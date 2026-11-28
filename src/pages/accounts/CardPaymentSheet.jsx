@@ -14,6 +14,7 @@ import { fmt, baseDecimals } from '../../lib/money'
 import { currencyOfAccountName } from '../../lib/fxContext'
 import { estimateConversion } from '../../lib/transferLegs'
 import { isLiquid } from '../../lib/accountMeta'
+import { nextBillLeft } from '../../lib/creditBills'
 
 /** The accent the app paints money leaving an account. */
 const PAY_COLOR = '#10b981'
@@ -90,6 +91,10 @@ export default function CardPaymentSheet({
     }
     add('Statement', status?.stmtOutstanding ?? 0)
     add('Minimum', status?.minimumDue ?? 0)
+    /* Paying early, with the closed statement settled: the bill still to
+       come, less anything already paid ahead. Full balance is that and every
+       later month of a plan, which is the other way people pay early. */
+    if (!(status?.stmtOutstanding > 0)) add('Next statement', nextBillLeft(status))
     add('Full balance', status?.currentBalance ?? 0)
     return out
   }, [status])

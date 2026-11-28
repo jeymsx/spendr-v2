@@ -6,7 +6,7 @@ import Divider from '../../components/ui/Divider'
 import ProgressBar from '../../components/ui/ProgressBar'
 import SectionLabel from '../../components/ui/SectionLabel'
 import { IconChevronRight, IconReceipt } from '../../components/icons'
-import { statementDueDate } from '../../lib/creditBills'
+import { statementDueDate, paidAhead, nextBillLeft } from '../../lib/creditBills'
 import { receivedAmount } from '../../lib/transferLegs'
 import { DetailTxRow } from './DetailParts'
 import { fmtCycleDate } from './shared'
@@ -80,6 +80,8 @@ export default function CreditSections({ account, credit, statements, money, onP
   const lastRange = `${fmtCycleDate(credit.cycleStart)} – ${fmtCycleDate(credit.cycleEnd)}`
   const currentRange = `${fmtCycleDate(credit.nextStart)} – ${fmtCycleDate(credit.nextCycleEnd)}`
   const currentDue = statementDueDate(credit.nextCycleEnd, Number(account.dueDate) || undefined)
+  const ahead = paidAhead(credit)
+  const aheadLeft = nextBillLeft(credit)
 
   const lastBody = (
     <StatementBody
@@ -199,6 +201,16 @@ export default function CreditSections({ account, credit, statements, money, onP
         Closes {fmtShort(credit.nextCycleEnd)}
         {currentDue ? `, due ${fmtLong(currentDue)}` : ''}
       </p>
+      {/* Money paid before the bills it was for: it pays each statement as
+          it closes, so the one running may already be covered. */}
+      {ahead > 0 && (
+        <p className="mt-1.5 text-12 text-slate-500 dark:text-slate-400">
+          <span className="font-semibold text-emerald-600 dark:text-emerald-400">{money(ahead)} paid ahead</span>
+          {credit.nextStatementTotal > EPS
+            ? (aheadLeft > 0 ? `, ${money(aheadLeft)} left for this bill` : ', covers this bill')
+            : ''}
+        </p>
+      )}
       {credit.stmtPaid && (
         <p className="mt-3 flex items-center gap-1.5 text-12 font-semibold text-emerald-600 dark:text-emerald-400">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -206,6 +218,12 @@ export default function CreditSections({ account, credit, statements, money, onP
           </svg>
           Last statement paid{newest?.paidOn ? ` on ${fmtShort(newest.paidOn)}` : ''}
         </p>
+      )}
+      {/* Paying before a bill closes: an installment paid off early, or this
+          cycle settled ahead of its due date. It only showed while a closed
+          statement was owed, which left Transfer as the only way. */}
+      {credit.currentBalance > EPS && (
+        <Button block variant="tint" className="mt-3" onClick={onPay}>Pay early</Button>
       )}
     </div>
   )

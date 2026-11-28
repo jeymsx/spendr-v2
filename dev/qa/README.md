@@ -63,6 +63,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `change-the-others` | Recategorising one row offers to move the others like it |
 | `template-amount` | A template's amount can be changed on its confirm sheet |
 | `installments` | An installment plan counts as one purchase everywhere |
+| `pay-early` | Paying a card before its bills close: Pay early, Next statement, paid ahead covering the bill (`THEME`) |
 | `wishlist` | The wishlist on the phone and computer: add, wait, decide, buy |
 | `pinned-top` | A page's pinned header is clear at rest, even with the window left moved as the iPhone keyboard leaves it, and frosts once scrolled |
 | `home-rail` | Home's eight round buttons, in order, scrolling sideways |

@@ -123,7 +123,10 @@ export function statementFor(account, date) {
  * due date itself that is already next month, so a card owing money today
  * said "Due Oct 25" on the one day it mattered most.
  *
- * @param {{stmtOutstanding?: number, cycleEnd?: Date, nextCycleEnd?: Date}|null|undefined} status
+ * Nothing once the running statement is already covered by money paid ahead:
+ * an installment paid off early still sat on the card face as "Due Jan 5".
+ *
+ * @param {{stmtOutstanding?: number, cycleEnd?: Date, nextCycleEnd?: Date, carried?: number, nextStatementTotal?: number}|null|undefined} status
  *   what getCreditStatus returns
  * @param {number|null|undefined} dueDay
  * @returns {Date|null}
@@ -131,8 +134,38 @@ export function statementFor(account, date) {
 export function upcomingDueDate(status, dueDay) {
   if (!status || !dueDay) return null
   const closed = (status.stmtOutstanding ?? 0) > 0
+  if (!closed && paidAhead(status) > 0 && nextBillLeft(status) <= 0) return null
   const end = closed ? status.cycleEnd : status.nextCycleEnd
   return end ? statementDueDate(end, dueDay) : null
+}
+
+/** Below this a figure is a rounding crumb, not money. */
+const EPS = 0.005
+
+/**
+ * Money on the card beyond everything billed so far: a payment made before
+ * the bills it was for. It is what getCreditStatus's `carried` is when it goes
+ * below zero, and it pays the next statements as they close.
+ *
+ * @param {{carried?: number}|null|undefined} status  what getCreditStatus returns
+ * @returns {number}
+ */
+export function paidAhead(status) {
+  const c = status?.carried ?? 0
+  return c < -EPS ? Math.round(-c * 100) / 100 : 0
+}
+
+/**
+ * What the statement now running will still ask for once it closes: its
+ * charges less anything paid ahead. Not the closed statement, which is
+ * `stmtOutstanding`, and not the months of a plan billed after it.
+ *
+ * @param {{carried?: number, nextStatementTotal?: number}|null|undefined} status  what getCreditStatus returns
+ * @returns {number}
+ */
+export function nextBillLeft(status) {
+  const left = (status?.nextStatementTotal ?? 0) - paidAhead(status)
+  return left > EPS ? Math.round(left * 100) / 100 : 0
 }
 
 /**

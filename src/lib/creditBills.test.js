@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { creditCardBills, statementDueDate, statementFor, daysToDue, upcomingDueDate } from './creditBills'
+import { creditCardBills, statementDueDate, statementFor, daysToDue, upcomingDueDate, paidAhead, nextBillLeft } from './creditBills'
 import { getCreditStatus } from '../utils/creditCycle'
 
 /** @param {Record<string, any>} [over] @returns {any} */
@@ -159,6 +159,44 @@ describe('upcomingDueDate', () => {
 
   it('is nothing without a due day', () => {
     expect(upcomingDueDate(getCreditStatus(same, [], at(9, 25)), null)).toBeNull()
+  })
+})
+
+describe('paying a plan off early', () => {
+  /* Three months of a plan, the first statement paid, then the other two
+     paid off early - the SPayLater case. */
+  const plan = [charge(8, 20, 3000), charge(9, 20, 3000), charge(10, 20, 3000), pay(9, 25, 3000)]
+  /** @param {Date|null} d */
+  const ymd = (d) => (d ? [d.getFullYear(), d.getMonth() + 1, d.getDate()] : null)
+
+  it('holds the extra as paid ahead, covering the next bill', () => {
+    const s = getCreditStatus(card(), [...plan, pay(9, 28, 6000)], at(9, 28))
+    expect(paidAhead(s)).toBe(6000)
+    expect(nextBillLeft(s)).toBe(0)
+    expect(s.currentBalance).toBe(0)
+    expect(upcomingDueDate(s, 5)).toBeNull()
+  })
+
+  it('asks for nothing when the early-paid statements close', () => {
+    const txs = [...plan, pay(9, 28, 6000)]
+    for (const day of [at(10, 20), at(11, 20)]) {
+      const s = getCreditStatus(card(), txs, day)
+      expect(s.stmtOutstanding).toBe(0)
+      expect(creditCardBills({ accounts: [card()], transactions: txs, today: day })).toEqual([])
+    }
+  })
+
+  it('says what is left when only part was paid ahead', () => {
+    const s = getCreditStatus(card(), [...plan, pay(9, 28, 2000)], at(9, 28))
+    expect(paidAhead(s)).toBe(2000)
+    expect(nextBillLeft(s)).toBe(1000)
+    expect(ymd(upcomingDueDate(s, 5))).toEqual([2026, 11, 5])
+  })
+
+  it('is nothing paid ahead when nothing was', () => {
+    const s = getCreditStatus(card(), plan, at(9, 28))
+    expect(paidAhead(s)).toBe(0)
+    expect(nextBillLeft(s)).toBe(3000)
   })
 })
 
