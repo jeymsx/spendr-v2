@@ -20,7 +20,7 @@ import { version } from '../../package.json'
 export const APP_VERSION = version
 
 /** When this release went out, 'YYYY-MM-DD'. */
-export const RELEASE_DATE = '2026-11-13'
+export const RELEASE_DATE = '2026-11-28'
 
 /**
  * @typedef {object} ReleaseNote
@@ -32,8 +32,8 @@ export const RELEASE_DATE = '2026-11-13'
 /** @type {ReleaseNote[]} */
 export const RELEASE_NOTES = [
   {
-    icon: 'phone',
-    title: 'A clear top on iPhone',
-    desc: 'The top of a page, Home’s greeting included, no longer looks blurred before you scroll.',
+    icon: 'card',
+    title: 'Pay a card early',
+    desc: 'Paid off an installment ahead of time? Press Pay early on the card. What you paid shows as paid ahead and covers each bill as it closes.',
   },
 ]

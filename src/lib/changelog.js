@@ -24,6 +24,13 @@ export const CHANGELOG = [
     items: RELEASE_NOTES.map(({ title, desc }) => ({ title, desc })),
   },
   {
+    version: '1.0.3',
+    date: '2026-11-13',
+    items: [
+      { title: 'A clear top on iPhone', desc: 'The top of a page, Home’s greeting included, no longer looks blurred before you scroll.' },
+    ],
+  },
+  {
     version: '1.0.2',
     date: '2026-10-13',
     items: [
