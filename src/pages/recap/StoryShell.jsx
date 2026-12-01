@@ -122,11 +122,12 @@ function Face({ dir, children }) {
  * @param {(p: {open: boolean, onClose: () => void, id: string, index: number}) => import('react').ReactNode} props.renderShare
  * @param {string} [props.shareLabel]             the share button's name on every slide but the last
  * @param {string} [props.shareLastLabel]         and on the last
+ * @param {boolean} [props.hold]                  held still from outside: a sheet of the story's own is open
  * @param {() => void} props.onClose
  */
 export default function StoryShell({
   ids, names, title, titleNote = '', chromeName = 'Wrapped', backdrop, backgrounds, texture = true, slideContext,
-  renderSlide, renderShare, shareLabel = 'Share this slide', shareLastLabel = 'Share your Wrapped', onClose,
+  renderSlide, renderShare, shareLabel = 'Share this slide', shareLastLabel = 'Share your Wrapped', hold: heldOutside = false, onClose,
 }) {
   // The phone's Reduce Motion or Spendr's own switch - Motion's hook only knows the phone.
   const reduce = useReduceMotion()
@@ -195,7 +196,7 @@ export default function StoryShell({
     document.addEventListener('visibilitychange', onVis)
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [])
-  const paused = fingerDown || chartHeld || userPaused || hidden || isLast || sharing
+  const paused = fingerDown || chartHeld || userPaused || hidden || isLast || sharing || heldOutside
 
   /** @param {boolean} on */
   const hold = useCallback((on) => {
@@ -227,7 +228,7 @@ export default function StoryShell({
      Except its own share sheet, which is above it and has keys of its own. */
   useEffect(() => {
     const onKey = (/** @type {KeyboardEvent} */ e) => {
-      if (sharing) return
+      if (sharing || heldOutside) return
       // Under the app lock the keys are the lock's: Space must reach its button.
       if (document.documentElement.classList.contains('app-locked')) return
       // Alt+Left is the browser's own Back; leave every chord alone.
@@ -244,7 +245,7 @@ export default function StoryShell({
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [next, prev, dismiss, sharing])
+  }, [next, prev, dismiss, sharing, heldOutside])
 
   // ── Touch: tap, hold, swipe, drag down ──
   /* One finger at a time: a second one landing mid-hold is ignored rather

@@ -76,6 +76,10 @@ export default {
         44: '44px',
         56: '56px',
         64: '64px',
+        /* The yearly Wrapped's one big number per slide - 2026, 341, +53% -
+           set the way a year-in-review sets it, edge to edge. Nowhere else. */
+        88: '88px',
+        112: '112px',
       },
       borderRadius: {
         '2xl': '18px',

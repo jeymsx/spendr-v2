@@ -66,6 +66,7 @@ const NoteEditor    = lazy(() => import('../pages/notes/NoteEditor'))
 const NotesDeleted  = lazy(() => import('../pages/notes/NotesDeleted'))
 const WebAchievements = lazy(() => import('./pages/WebAchievements'))
 const Recap         = lazy(() => import('../pages/recap/RecapPage'))
+const YearWrapped   = lazy(() => import('../pages/recap/year/YearPage'))
 
 const WebSettings = lazy(() => import('./pages/WebSettings'))
 const WebHelp = lazy(() => import('./pages/WebHelp'))
@@ -190,6 +191,8 @@ export default function WebApp() {
               <Route path="/badges" element={<Navigate to="/achievements?tab=badges" replace />} />
               <Route path="/recap" element={<PhonePage width={880}><Recap /></PhonePage>} />
               <Route path="/recap/:month" element={<PhonePage width={880}><Recap /></PhonePage>} />
+              <Route path="/wrapped" element={<PhonePage width={880}><YearWrapped /></PhonePage>} />
+              <Route path="/wrapped/:year" element={<PhonePage width={880}><YearWrapped /></PhonePage>} />
               <Route path="/import" element={<Page><WebImport /></Page>} />
               {/* The help centre (lib/help.js): /help/<id> is an answer, the same
                   address the website gives it. */}

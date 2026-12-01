@@ -45,7 +45,8 @@ corrects something, with its *why*.
 - Inter, named sizes only (`text-13`, never `text-[13px]`); the check fails
   a new one.
 - Figures that change are tabular. Semibold for names and numbers.
-- 44, 56 and 64px are Wrapped's alone.
+- 44, 56 and 64px are Wrapped's alone; 88 and 112px are the yearly
+  Wrapped's one big number per slide.
 
 ## Motion
 - **Things settle, they never overshoot.** Springs are critically damped.
@@ -55,6 +56,16 @@ corrects something, with its *why*.
   away from its card's edges reads as the list breaking.*
 - Hover changes colour, never position.
 - Reduce motion (the phone's or Spendr's switch) stops all of it.
+
+## The yearly Wrapped
+- **Its own colours, not the accent.** One calm two-tone gradient per slide,
+  each slide its own hue (`src/pages/recap/year/yearTheme.js`). *Why: the
+  first mockup in the accent read as one long blue screen.*
+- **Nothing behind the words but colour:** no rays, patterns or giant
+  symbols. *Why: the owner asked for Apple Music Replay's calm.*
+- White text only, and every base clears 4.5:1 against it (a test checks).
+- One big number per slide and one glass illustration from the app's own
+  art, tinted for the slide.
 
 ## Words
 - Sentence case, never all caps (only Wrapped's receipts and the PDF).

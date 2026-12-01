@@ -45,6 +45,7 @@ const RecurringForm   = lazy(() => import('./pages/RecurringForm'))
 const Achievements = lazy(() => import('./pages/Achievements'))
 const Notifications = lazy(() => import('./pages/Notifications'))
 const Recap        = lazy(() => import('./pages/recap/RecapPage'))
+const YearWrapped  = lazy(() => import('./pages/recap/year/YearPage'))
 const Settings     = lazy(() => import('./pages/Settings'))
 const SettingsAccent = lazy(() => import('./pages/SettingsAccent'))
 // Named exports, because both share their implementation with the desktop
@@ -163,6 +164,9 @@ export default function App() {
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/recap"        element={<Recap />} />
               <Route path="/recap/:month" element={<Recap />} />
+              {/* The yearly Wrapped: /wrapped is last year's, from January 1. */}
+              <Route path="/wrapped"       element={<YearWrapped />} />
+              <Route path="/wrapped/:year" element={<YearWrapped />} />
               <Route path="/settings"     element={<Settings />} />
               <Route path="/settings/preferences" element={<SettingsPreferences />} />
               <Route path="/settings/sync"       element={<SettingsSync />} />

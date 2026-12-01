@@ -4,7 +4,7 @@ import { roundMoney } from './currency'
 import { isFlowRow, isSpend } from './flows'
 import { spendingRows } from '../utils/installments'
 import {
-  MONTH_NAMES, buildRecap, foldLabel, goToPlace, isPurchase, monthKeyOf, purchasesIn,
+  MONTH_NAMES, biggestPurchase, buildRecap, foldLabel, goToPlace, isPurchase, monthKeyOf, purchasesIn,
 } from './recap'
 
 /**
@@ -24,6 +24,9 @@ import {
  * Like buildRecap: no clock, no database, no DOM. `now` decides which months
  * are over.
  */
+
+/** Payments that come every month whatever happens: never a year's biggest buy. */
+const BILLS = /rent|bill|utilit|mortgage|insurance|tuition|loan|amortization/i
 
 /** @param {number} n */
 const pad = (n) => String(n).padStart(2, '0')
@@ -198,13 +201,6 @@ export function buildYearRecap({
     }
   }
 
-  // ── The biggest buy: the biggest of the months' biggest ──
-  let biggest = /** @type {YearRecap['biggest']} */ (null)
-  recaps.forEach((r, i) => {
-    const b = r?.biggest
-    if (b && (!biggest || b.amount > biggest.amount)) biggest = { ...b, month: `${year}-${pad(i + 1)}` }
-  })
-
   // ── The year's own rows ──
   const lastDone = new Date(now.getFullYear(), now.getMonth(), 1).getTime() - 1
   const yearEnd = Math.min(new Date(year + 1, 0, 1).getTime() - 1, lastDone)
@@ -216,6 +212,19 @@ export function buildYearRecap({
   const expenses = inYear.filter(isSpend)
   const catIcon = new Map(categories.map(c => [c.name, c.icon ?? null]))
   const goTo = goToPlace(purchasesIn(expenses, priceOf), money, (name) => catIcon.get(name) ?? null)
+
+  /* The biggest buy: something chosen, not a bill. A bill from Recurring, or
+     anything filed as rent or bills, is the year's biggest payment every time
+     and says nothing about the year. Per month, so a refund only comes off
+     the purchase it returned within that month, as the monthly Wrapped does. */
+  const isBill = (/** @type {any} */ t) => t.recurringId != null || !!t.recurringSyncId || BILLS.test(String(t.category ?? ''))
+  let biggest = /** @type {YearRecap['biggest']} */ (null)
+  for (let i = 0; i < 12; i++) {
+    const key = `${year}-${pad(i + 1)}`
+    const rows = expenses.filter(t => txMonthKey(t.date) === key && !isBill(t))
+    const b = biggestPurchase(purchasesIn(rows, priceOf), money, (name) => catIcon.get(name) ?? null)
+    if (b && (!biggest || b.amount > biggest.amount)) biggest = { ...b, month: key }
+  }
 
   /** Local days, "2026-03-14". */
   const dayKey = (/** @type {any} */ t) => isoToDateInput(t.date)

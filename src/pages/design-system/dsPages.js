@@ -59,7 +59,7 @@ export function dsPage(slug) {
  * imported because the config pulls in Tailwind's plugin API, which has no
  * place in the app's bundle; dsPages.test.js checks the two agree.
  */
-export const TYPE_STEPS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 28, 32, 34, 38, 44, 56, 64]
+export const TYPE_STEPS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 28, 32, 34, 38, 44, 56, 64, 88, 112]
 
 /** What each step is for, where it has one job. @type {Record<number, string>} */
 export const TYPE_USES = {
@@ -74,4 +74,6 @@ export const TYPE_USES = {
   28: 'Onboarding headings',
   38: 'Hero figures',
   44: 'Wrapped figures',
+  88: 'Year Wrapped numbers',
+  112: 'Year Wrapped hero',
 }

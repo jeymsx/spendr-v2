@@ -1,0 +1,69 @@
+import { useMemo } from 'react'
+import { Navigate, useParams } from 'react-router-dom'
+import { useLiveQuery } from '../../../hooks/useLiveQuery'
+import useBack from '../../../hooks/useBack'
+import { useBaseCurrency } from '../../../context/CurrencyContext'
+import { useTheme } from '../../../context/ThemeContext'
+import SubPage from '../../../components/SubPage'
+import EmptyState from '../../../components/ui/EmptyState'
+import { wrappedYear } from '../../../lib/yearRecap'
+import { readRecapInputs } from '../recapData'
+import { StoryBackdrop } from '../StoryShell'
+import { YEAR_BACKDROP } from './yearTheme'
+import { yearFrom } from './yearData'
+import YearStory from './YearStory'
+
+/**
+ * /wrapped/2026: the yearly Wrapped. /wrapped on its own is last year's.
+ *
+ * A year opens from the 1st of January after it, the way the monthly one
+ * opens on the 1st of the next month. Before that it is still going, and the
+ * page says so. On a dev server ?preview shows the year so far, so the story
+ * can be looked at in December.
+ */
+export default function YearPage() {
+  const { year: param } = useParams()
+  const currency = useBaseCurrency()
+  const { accentColor } = useTheme()
+  const close = useBack('/insights')
+  const now = useMemo(() => new Date(), [])
+  const preview = import.meta.env.DEV && new URLSearchParams(window.location.search).has('preview')
+  const latest = preview ? now.getFullYear() : wrappedYear(now)
+  const year = param && /^\d{4}$/.test(param) ? Number(param) : null
+
+  const inputs = useLiveQuery(() => readRecapInputs(), [], undefined)
+  const y = useMemo(() => {
+    if (!inputs || !year || year > latest) return null
+    /* A preview of the year still running counts the months that are over
+       so far, the same rule the real one uses on New Year's Day. */
+    return yearFrom(inputs, { year, currency, now })
+  }, [inputs, year, latest, now, currency])
+
+  if (!param) return <Navigate to={`/wrapped/${latest}${preview ? '?preview' : ''}`} replace />
+  if (!year) return <Navigate to="/wrapped" replace />
+  if (!inputs) return <StoryBackdrop background={YEAR_BACKDROP} />
+
+  if (!y) {
+    const early = year > latest
+    return (
+      <SubPage title="Wrapped" onBack={close}>
+        <EmptyState
+          className="mt-10"
+          art="sparkles"
+          title={early ? `${year} isn’t over yet` : `Nothing in ${year}`}
+          body={early ? `Your ${year} Wrapped opens on January 1.` : 'Log something and next year has a story to tell.'}
+        />
+      </SubPage>
+    )
+  }
+
+  return (
+    <YearStory
+      y={y}
+      currency={currency}
+      accent={accentColor}
+      globalRollover={!!inputs.rollover}
+      onClose={close}
+    />
+  )
+}
