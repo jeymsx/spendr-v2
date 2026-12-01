@@ -13,7 +13,8 @@ import DesktopKit from '../../pages/design-system/DesktopComponents'
 export default function WebDesignSystem() {
   const developer = useIsDeveloper()
   const { slug } = useParams()
-  if (!developer) return <Navigate to="/settings" replace />
+  // A dev server is only ever run by whoever builds the app, signed in or not.
+  if (!developer && !import.meta.env.DEV) return <Navigate to="/settings" replace />
   const page = dsPage(slug)
   if (!page) return <Navigate to="/design-system/principles" replace />
   const Content = page.slug === 'desktop' ? DesktopKit : DS_CONTENT[page.slug]

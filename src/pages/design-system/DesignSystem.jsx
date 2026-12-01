@@ -19,7 +19,8 @@ export default function DesignSystem() {
   const developer = useIsDeveloper()
   const { slug } = useParams()
   const navigate = useNavigate()
-  if (!developer) return <Navigate to="/settings" replace />
+  // A dev server is only ever run by whoever builds the app, signed in or not.
+  if (!developer && !import.meta.env.DEV) return <Navigate to="/settings" replace />
 
   if (slug) {
     const page = dsPage(slug)
