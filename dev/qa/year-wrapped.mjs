@@ -63,11 +63,10 @@ try {
     await S.evaluate(`[...document.querySelectorAll('[role=dialog] button')].find(b => /^Use \\d move/.test(b.textContent.trim())).click()`)
     await sleep(1500)
     const plan = await S.evaluate(`new Promise(r => { const q = indexedDB.open('SpendrDB'); q.onsuccess = () => { const t = q.result.transaction('meta').objectStore('meta').get('yearPlan'); t.onsuccess = () => r(t.result?.value ?? null) } })`)
-    check('the plan is kept, for next year', plan?.year === YEAR + 1 && plan.moves.length > 0, JSON.stringify(plan ?? {}).slice(0, 200))
-    check('the slide now offers the plan to look at', /See your plan/.test(await text()))
+    check('a preview takes nothing: no plan is kept', plan === null, JSON.stringify(plan ?? {}).slice(0, 200))
 
-    // A monthly Wrapped of the plan's year ends on it: set the plan to this year to read last month's.
-    await S.evaluate(`new Promise(r => { const q = indexedDB.open('SpendrDB'); q.onsuccess = () => { const s = q.result.transaction('meta', 'readwrite').objectStore('meta'); const g = s.get('yearPlan'); g.onsuccess = () => { const v = g.result; v.value.year = ${YEAR}; s.put(v).onsuccess = () => r(true) } } })`)
+    // A monthly Wrapped of the plan's year ends on it: keep a plan for this year by hand to read last month's.
+    await S.evaluate(`new Promise(r => { const q = indexedDB.open('SpendrDB'); q.onsuccess = () => { const s = q.result.transaction('meta', 'readwrite').objectStore('meta'); s.put({ key: 'yearPlan', value: { year: ${YEAR}, acceptedAt: new Date().toISOString(), moves: [{ kind: 'repeats', title: 'Look again at 3 repeat charges', why: '', worth: 1, worthLabel: '', art: 'repeat', on: true }] }, updatedAt: new Date().toISOString() }).onsuccess = () => r(true) } })`)
     await S.goto(APP + '/recap', 3000)
     await S.until(`/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`, 30000)
     await key(' ')

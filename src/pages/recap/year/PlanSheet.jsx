@@ -25,9 +25,11 @@ function setsUp(m) {
  * @param {{open: boolean, onClose: () => void, year: number,
  *          moves: import('../../../lib/yearPlan').PlanMove[],
  *          taken: import('../../../lib/yearPlanStore').YearPlan|null,
- *          globalRollover: boolean, currency: string, z?: number}} props
+ *          globalRollover: boolean, currency: string, preview?: boolean, z?: number}} props
+ *        preview: the year is not over, so nothing is written - a plan taken in
+ *        December would set real budgets and goals before the year it is for.
  */
-export default function PlanSheet({ open, onClose, year, moves, taken, globalRollover, currency, z = 40 }) {
+export default function PlanSheet({ open, onClose, year, moves, taken, globalRollover, currency, preview = false, z = 40 }) {
   const { showToast } = useToast()
   const [on, setOn] = useState(() => moves.map(() => true))
   const [saving, setSaving] = useState(false)
@@ -35,6 +37,11 @@ export default function PlanSheet({ open, onClose, year, moves, taken, globalRol
   const shown = taken ? taken.moves : moves.map((m, i) => ({ ...m, on: on[i] }))
 
   async function use() {
+    if (preview) {
+      showToast('Preview: nothing was saved')
+      onClose()
+      return
+    }
     setSaving(true)
     try {
       await takeYearPlan({ year, moves: moves.map((m, i) => ({ ...m, on: on[i] })), globalRollover })
@@ -62,7 +69,9 @@ export default function PlanSheet({ open, onClose, year, moves, taken, globalRol
   return (
     <Sheet open={open} onClose={onClose} title={taken ? `Your ${year} plan` : 'Use this plan?'} footer={footer} dismissible={!saving} z={z}>
       <p className="px-1 text-14 text-slate-500 dark:text-slate-400">
-        {taken ? 'Each month of the year ends its Wrapped with how this is going.' : 'Each move sets itself up. Switch off any you don’t want.'}
+        {taken ? 'Each month of the year ends its Wrapped with how this is going.'
+          : preview ? 'A preview: on January 1 each move sets itself up. Nothing is saved now.'
+            : 'Each move sets itself up. Switch off any you don’t want.'}
       </p>
       <Card surface="recessed" clip className="mt-4">
         {shown.map((m, i) => (

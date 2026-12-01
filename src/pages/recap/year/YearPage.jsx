@@ -7,6 +7,7 @@ import { useTheme } from '../../../context/ThemeContext'
 import SubPage from '../../../components/SubPage'
 import EmptyState from '../../../components/ui/EmptyState'
 import { wrappedYear } from '../../../lib/yearRecap'
+import { useIsDeveloper } from '../../../hooks/useIsDeveloper'
 import { readRecapInputs } from '../recapData'
 import { StoryBackdrop } from '../StoryShell'
 import { YEAR_BACKDROP } from './yearTheme'
@@ -18,8 +19,10 @@ import YearStory from './YearStory'
  *
  * A year opens from the 1st of January after it, the way the monthly one
  * opens on the 1st of the next month. Before that it is still going, and the
- * page says so. On a dev server ?preview shows the year so far, so the story
- * can be looked at in December.
+ * page says so. ?preview shows the year so far, for whoever builds Spendr:
+ * on a dev server, or signed in as the developer on the live app
+ * (lib/developer.js), so the story can be tried on real data in December.
+ * In a preview, taking the plan writes nothing.
  */
 export default function YearPage() {
   const { year: param } = useParams()
@@ -27,7 +30,8 @@ export default function YearPage() {
   const { accentColor } = useTheme()
   const close = useBack('/insights')
   const now = useMemo(() => new Date(), [])
-  const preview = import.meta.env.DEV && new URLSearchParams(window.location.search).has('preview')
+  const developer = useIsDeveloper()
+  const preview = (import.meta.env.DEV || developer) && new URLSearchParams(window.location.search).has('preview')
   const latest = preview ? now.getFullYear() : wrappedYear(now)
   const year = param && /^\d{4}$/.test(param) ? Number(param) : null
 
@@ -63,6 +67,7 @@ export default function YearPage() {
       currency={currency}
       accent={accentColor}
       globalRollover={!!inputs.rollover}
+      preview={preview && year === now.getFullYear()}
       onClose={close}
     />
   )

@@ -40,9 +40,10 @@ const NAMES = {
  * the summary is.
  *
  * @param {{y: import('./yearData').YearWrapped, currency: string, accent: string,
- *          globalRollover: boolean, onClose: () => void}} props
+ *          globalRollover: boolean, preview?: boolean, onClose: () => void}} props
+ *        preview: the year so far, before it is over - the plan can be looked at but not taken.
  */
-export default function YearStory({ y: opened, currency, accent, globalRollover, onClose }) {
+export default function YearStory({ y: opened, currency, accent, globalRollover, preview = false, onClose }) {
   // The year as it was when the story opened: a sync mid-story must not rebuild it.
   const [y] = useState(opened)
   const ids = useMemo(() => yearSlides(y), [y])
@@ -85,6 +86,7 @@ export default function YearStory({ y: opened, currency, accent, globalRollover,
       ids={ids}
       names={NAMES}
       title={`${y.recap.year} Wrapped`}
+      titleNote={preview ? 'Preview' : ''}
       backdrop={YEAR_BACKDROP}
       backgrounds={backgrounds}
       texture={false}
@@ -116,6 +118,7 @@ export default function YearStory({ y: opened, currency, accent, globalRollover,
             taken={taken}
             globalRollover={globalRollover}
             currency={currency}
+            preview={preview}
             z={40}
           />
         </>
