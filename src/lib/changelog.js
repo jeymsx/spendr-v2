@@ -24,6 +24,13 @@ export const CHANGELOG = [
     items: RELEASE_NOTES.map(({ title, desc }) => ({ title, desc })),
   },
   {
+    version: '1.1.0',
+    date: '2026-11-28',
+    items: [
+      { title: 'Pay a card early', desc: 'Paid off an installment ahead of time? Press Pay early on the card. What you paid shows as paid ahead and covers each bill as it closes.' },
+    ],
+  },
+  {
     version: '1.0.3',
     date: '2026-11-13',
     items: [

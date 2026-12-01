@@ -20,7 +20,7 @@ import { version } from '../../package.json'
 export const APP_VERSION = version
 
 /** When this release went out, 'YYYY-MM-DD'. */
-export const RELEASE_DATE = '2026-11-28'
+export const RELEASE_DATE = '2026-12-01'
 
 /**
  * @typedef {object} ReleaseNote
@@ -32,8 +32,33 @@ export const RELEASE_DATE = '2026-11-28'
 /** @type {ReleaseNote[]} */
 export const RELEASE_NOTES = [
   {
+    icon: 'motion',
+    title: 'Smoother sheets and swipes',
+    desc: 'Sheets open and close smoothly and can be caught halfway. A quick tap no longer confirms a swipe by mistake.',
+  },
+  {
+    icon: 'wallet',
+    title: 'Amounts that always fit',
+    desc: 'Amounts are never cut off any more, and big figures on Home shrink to fit.',
+  },
+  {
     icon: 'card',
-    title: 'Pay a card early',
-    desc: 'Paid off an installment ahead of time? Press Pay early on the card. What you paid shows as paid ahead and covers each bill as it closes.',
+    title: 'Clearer credit cards',
+    desc: 'A card over its limit now says so plainly.',
+  },
+  {
+    icon: 'target',
+    title: 'Goals past the finish line',
+    desc: 'A goal’s ring keeps going round once you pass 100%.',
+  },
+  {
+    icon: 'contrast',
+    title: 'Instant theme switch',
+    desc: 'Light, dark and your accent colour change all at once, with no half-switched screen.',
+  },
+  {
+    icon: 'desktop',
+    title: 'A tidier computer view',
+    desc: 'Menus open from the button you pressed, the keyboard stays inside dialogs and side panels, and side panels close smoothly.',
   },
 ]
