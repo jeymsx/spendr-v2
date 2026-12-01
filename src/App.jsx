@@ -58,6 +58,7 @@ const SettingsReports    = lazy(() => import('./pages/settings/Reports'))
 const SettingsBackup     = lazy(() => import('./pages/settings/BackupRestore'))
 const SettingsChangelog  = lazy(() => import('./pages/settings/Changelog'))
 const SettingsFeedback   = lazy(() => import('./pages/settings/Feedback'))
+const DesignSystem       = lazy(() => import('./pages/design-system/DesignSystem'))
 const SettingsAppLock    = lazy(() => import('./pages/settings/AppLock'))
 const SettingsProfile    = lazy(() => import('./pages/settings/Profile').then(m => ({ default: m.ProfilePage })))
 const SettingsTemplates  = lazy(() => import('./pages/Settings').then(m => ({ default: m.TemplatesPage })))
@@ -166,6 +167,9 @@ export default function App() {
               <Route path="/settings/changelog"  element={<SettingsChangelog />} />
               {/* The developer's inbox of reports; anyone else is sent back to Settings. */}
               <Route path="/settings/feedback"   element={<SettingsFeedback />} />
+              {/* The developer's design system; anyone else is sent back to Settings. */}
+              <Route path="/design-system"       element={<DesignSystem />} />
+              <Route path="/design-system/:slug" element={<DesignSystem />} />
               <Route path="/settings/app-lock"   element={<SettingsAppLock />} />
               <Route path="/settings/accent" element={<SettingsAccent />} />
               <Route path="/settings/categories" element={<SettingsCategories />} />

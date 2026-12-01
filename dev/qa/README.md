@@ -60,6 +60,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `live-sync` | Two devices: an expense on the phone reaches the laptop live |
 | `balances` | Two devices: every balance ends where the ledger says |
 | `report-a-bug` | Report a bug from the phone; the developer's inbox on the computer |
+| `design-system` | Every design-system page for the developer, phone and computer, light and dark; anyone else sent back |
 | `change-the-others` | Recategorising one row offers to move the others like it |
 | `template-amount` | A template's amount can be changed on its confirm sheet |
 | `installments` | An installment plan counts as one purchase everywhere |

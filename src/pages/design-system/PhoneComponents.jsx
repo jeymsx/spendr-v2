@@ -1,0 +1,220 @@
+import { useState } from 'react'
+import Button from '../../components/ui/Button'
+import IconButton from '../../components/ui/IconButton'
+import Card from '../../components/ui/Card'
+import Divider from '../../components/ui/Divider'
+import DetailRow from '../../components/ui/DetailRow'
+import SectionHeading from '../../components/ui/SectionHeading'
+import SectionLabel from '../../components/ui/SectionLabel'
+import Field from '../../components/ui/Field'
+import Segmented from '../../components/ui/Segmented'
+import Switch from '../../components/ui/Switch'
+import EmptyState from '../../components/ui/EmptyState'
+import ProgressBar from '../../components/ui/ProgressBar'
+import { SkeletonRow } from '../../components/ui/Skeleton'
+import StatTrio from '../../components/ui/StatTrio'
+import Sheet from '../../components/ui/Sheet'
+import { IconCheck, IconChevronLeft, IconPlus } from '../../components/icons'
+import { DsSection, Lead, Rules, Specimen, Unsettled } from './kit'
+
+/*
+ * The phone's primitives (src/components/ui), drawn live. Every example is
+ * the real component with real props, so what is shown is what ships.
+ */
+
+const BUTTON_VARIANTS = /** @type {const} */ (['primary', 'secondary', 'tint', 'outline', 'quiet', 'danger', 'dangerTint'])
+const BUTTON_SIZES = /** @type {const} */ (['xs', 'sm', 'md', 'lg'])
+
+export function Buttons() {
+  return (
+    <>
+      <Lead>
+        The variant owns colour, shape, press and disabled. className is for where the button sits, never how it looks:
+        a missing look is a missing variant.
+      </Lead>
+      <DsSection title="Button" note="ui/Button">
+        <Specimen label="Variants">
+          {BUTTON_VARIANTS.map(v => <Button key={v} variant={v} className="px-5">{v}</Button>)}
+        </Specimen>
+        <Specimen label="Sizes" note="36, 40, 44 and 48px tall. md is the default and the minimum touch target.">
+          {BUTTON_SIZES.map(s => <Button key={s} size={s} className="px-5">{s}</Button>)}
+        </Specimen>
+        <Specimen label="States">
+          <Button loading className="px-5">Saving</Button>
+          <Button disabled className="px-5">Disabled</Button>
+        </Specimen>
+        <Specimen label="A pair" note="The page’s action and its companion, side by side, block.">
+          <div className="flex gap-3 w-full">
+            <Button variant="secondary" className="flex-1">Cancel</Button>
+            <Button className="flex-[2]">Save</Button>
+          </div>
+        </Specimen>
+      </DsSection>
+      <DsSection title="IconButton" note="ui/IconButton">
+        <Specimen label="Variants" note="label is required: it is the name a screen reader says.">
+          <IconButton label="Back"><IconChevronLeft /></IconButton>
+          <IconButton label="Add" variant="primary"><IconPlus /></IconButton>
+          <IconButton label="Done" variant="tint"><IconCheck /></IconButton>
+          <IconButton label="Add" variant="plain"><IconPlus /></IconButton>
+        </Specimen>
+      </DsSection>
+      <DsSection title="Rules">
+        <Rules items={[
+          { rule: 'One primary per screen', why: 'The accent says “this is what the screen is for”. Two of them say nothing.' },
+          { rule: 'Delete is dangerTint beside something more important', why: 'The full red is for the confirm step, not the first tap.' },
+        ]} />
+      </DsSection>
+    </>
+  )
+}
+
+export function Cards() {
+  return (
+    <>
+      <Lead>Lists are cards: a heading, then one card with hairline-separated rows. Never a flat full-bleed list.</Lead>
+      <div className="mb-8">
+        <SectionHeading subtitle="This month" actionLabel="See all" actionTo="/design-system/cards">Recent</SectionHeading>
+        <Card clip className="mx-5">
+          <DetailRow label="Groceries" value="₱2,480.00" />
+          <Divider inset="row" />
+          <DetailRow label="Grab" value="₱312.00" />
+          <Divider inset="row" />
+          <DetailRow label="Refund" value="+₱150.00" tone="text-emerald-600 dark:text-emerald-400" isLast />
+        </Card>
+      </div>
+      <DsSection title="Card" note="ui/Card">
+        <Specimen label="Surfaces and radii" className="grid grid-cols-2">
+          <Card padding="md"><p className="text-13 font-semibold">raised, 2xl</p></Card>
+          <Card padding="md" radius="3xl"><p className="text-13 font-semibold">raised, 3xl</p></Card>
+          <Card padding="md" surface="recessed"><p className="text-13 font-semibold">recessed</p></Card>
+          <Card as="button" padding="md" interactive><p className="text-13 font-semibold">interactive</p></Card>
+        </Specimen>
+      </DsSection>
+      <DsSection title="Headings">
+        <Specimen label="SectionHeading and SectionLabel" note="A 16px h2 names a part of the screen; the 12px label captions a field or card.">
+          <div className="w-full -mx-5">
+            <SectionHeading>Budget</SectionHeading>
+            <SectionLabel hint="One sentence for what the screen does not show.">Monthly limit</SectionLabel>
+          </div>
+        </Specimen>
+      </DsSection>
+      <DsSection title="Stat trio" note="ui/StatTrio">
+        <Card padding="md" className="mb-3">
+          <StatTrio items={[
+            { label: 'Spent', value: '₱18,240' },
+            { label: 'Left', value: '₱6,760', tone: 'text-emerald-600 dark:text-emerald-400' },
+            { label: 'Days', value: '12' },
+          ]} />
+        </Card>
+      </DsSection>
+    </>
+  )
+}
+
+export function Inputs() {
+  const [seg, setSeg] = useState('week')
+  const [on, setOn] = useState(true)
+  return (
+    <>
+      <Lead>Every field is the same capsule at the same height, whether it holds text, a select or a picker.</Lead>
+      <DsSection title="Field" note="ui/Field">
+        <div className="flex flex-col gap-4 mb-3">
+          <Field label="Name" placeholder="What was it" />
+          <Field label="Note" hint="Shown under the field, muted." placeholder="Optional" />
+          <Field label="Amount" error="Enter an amount above zero" defaultValue="0" />
+          <Field label="Account" disabled defaultValue="Maya" />
+        </div>
+      </DsSection>
+      <DsSection title="Segmented" note="ui/Segmented">
+        <div className="mb-3">
+          <Segmented
+            options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]}
+            value={seg}
+            onChange={(/** @type {string} */ v) => setSeg(v)}
+          />
+        </div>
+      </DsSection>
+      <DsSection title="Switch" note="ui/Switch">
+        <Specimen label="On, off, busy, disabled">
+          <Switch label="Demo" on={on} onChange={setOn} />
+          <Switch label="Off" on={false} onChange={() => {}} />
+          <Switch label="Busy" on busy onChange={() => {}} />
+          <Switch label="Disabled" on={false} disabled onChange={() => {}} />
+        </Specimen>
+      </DsSection>
+      <DsSection title="Where the code disagrees">
+        <Unsettled items={[
+          'Five switches, two segmented controls (plus the computer’s), two search fields.',
+          'Three different selected-chip styles, and both a text tick and an SVG tick.',
+        ]} />
+      </DsSection>
+    </>
+  )
+}
+
+export function Feedback() {
+  return (
+    <>
+      <Lead>Loading looks like what is coming. Empty says what to do next. Progress reveals, it does not jump.</Lead>
+      <DsSection title="Empty state" note="ui/EmptyState">
+        <Card className="mb-3">
+          <EmptyState art="receipt" title="No transactions yet" body="Log your first one with the plus button." size="sm" />
+        </Card>
+        <Card className="mb-3">
+          <EmptyState art="trophy" tone="good" title="All caught up" size="sm" />
+        </Card>
+      </DsSection>
+      <DsSection title="Progress" note="ui/ProgressBar">
+        <Card padding="md" className="mb-3 flex flex-col gap-3">
+          <ProgressBar value={32} fillClass="bg-primary" />
+          <ProgressBar value={78} color="#f59e0b" />
+          <ProgressBar value={112} color="#ef4444" />
+        </Card>
+      </DsSection>
+      <DsSection title="Loading" note="ui/Skeleton">
+        <Card clip className="mb-3">
+          <SkeletonRow />
+          <Divider inset="row" />
+          <SkeletonRow lines={1} />
+        </Card>
+        <Rules items={[
+          { rule: 'Skeletons are the size of what they replace', why: 'Same row heights, same card sizes, so nothing moves when the data lands.' },
+        ]} />
+      </DsSection>
+    </>
+  )
+}
+
+export function Sheets() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Lead>
+        Short tasks open in a sheet, never a new page. On the computer the same sheet becomes a centred dialog.
+        Sheet owns the dialog role, Escape, the focus trap, scroll lock and dragging it away.
+      </Lead>
+      <DsSection title="Sheet" note="ui/Sheet">
+        <Specimen label="Open one">
+          <Button className="px-5" onClick={() => setOpen(true)}>Open a sheet</Button>
+        </Specimen>
+        <Rules items={[
+          { rule: 'A sheet with unsaved input resists being dismissed', why: 'unsavedChanges asks “Discard changes?” before a drag, the scrim or Back can lose what was typed.' },
+          { rule: 'Not dismissible while saving', why: 'A sheet writing a transaction must not vanish from under the write.' },
+        ]} />
+      </DsSection>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Rename category"
+        footer={(
+          <div className="flex gap-3">
+            <Button variant="secondary" className="flex-1" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button className="flex-[2]" onClick={() => setOpen(false)}>Save</Button>
+          </div>
+        )}
+      >
+        <Field label="Name" defaultValue="Groceries" />
+      </Sheet>
+    </>
+  )
+}

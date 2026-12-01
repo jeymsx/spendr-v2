@@ -1,0 +1,67 @@
+# Spendr design rules
+
+The live design system is in the app at `/design-system` (developer only:
+Settings, then Design system). It draws the real components and reads its
+numbers from `src/index.css`, `src/web/pro.css` and
+`src/components/ui/motion.js`, so it cannot drift from the code. This file
+holds the rules and the reason for each. Add a rule here when the owner
+corrects something, with its *why*.
+
+## Character
+- **Simple beats more.** Two people use Spendr daily. *Why: a feature that
+  makes logging slower is a loss even when it is clever.*
+- **Calm.** No glows, no gradients, no bounce. Wrapped is the one place that
+  is allowed to be fun. *Why: money is stressful enough.*
+- **Rounded, blue, big type.** Big rounded cards, pill buttons, one accent
+  (blue by default, picked in Settings), navy at night, large figures. The
+  computer keeps the same look.
+
+## Layout
+- **Lists are cards:** a heading, then one card with hairline-separated rows.
+  *Why: flat full-bleed lists read as off-brand.*
+- **Both layouts, always.** The phone page in `src/pages`, the computer's
+  route in `src/web/WebApp.jsx`.
+- **The phone must not change for the computer's sake.** Desktop styling
+  goes in `web.css` or `pro.css`. *Why: the computer renders the phone's own
+  pages.*
+- **Nothing jumps.** Skeletons are the size of what they replace; space for
+  things that appear later is reserved. *Why: shifting content is the
+  clearest sign of an unfinished app.*
+
+## Colour and shape
+- One accent carries every "chosen" and "do this". Everything else is slate
+  and the three surfaces (`bg-page`, `bg-panel`, `bg-lifted`).
+- Emerald is money in and on track, red is money out, over and delete, amber
+  is a caveat.
+- Depth comes from the surface colour, not from blur or big shadows.
+
+## Type
+- Inter, named sizes only (`text-13`, never `text-[13px]`); the check fails
+  a new one.
+- Figures that change are tabular. Semibold for names and numbers.
+- 44, 56 and 64px are Wrapped's alone.
+
+## Motion
+- **Things settle, they never overshoot.** Springs are critically damped.
+- **Quick in, slow out:** a press answers in 90ms and settles over 320ms.
+  *Why: equal durations both ways feel rubbery.*
+- Rows inside a card dim on press; they do not shrink. *Why: a row shrinking
+  away from its card's edges reads as the list breaking.*
+- Hover changes colour, never position.
+- Reduce motion (the phone's or Spendr's switch) stops all of it.
+
+## Words
+- Sentence case, never all caps (only Wrapped's receipts and the PDF).
+- No em dashes; the check enforces it.
+- Short in tight spots: "vs last week", not "vs the week before".
+- Plain words. Help lives in `src/lib/help.js`, shared with the website.
+
+## Not settled yet
+The December 2026 polish pass found these; the design system's "To settle"
+page tracks them until each becomes a rule above.
+- Press scales (eight in use), durations (seventeen), hand-typed curves.
+- Two token sets (`slate-*` with `dark:` pairs on the phone, `--d-*` on the
+  computer), four scrims, two disabled opacities.
+- Radii: Card's 18px default against the 24px house rule.
+- Duplicate primitives: switches, segmented controls, search fields,
+  skeletons, Dialog beside Sheet.

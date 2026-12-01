@@ -32,7 +32,7 @@ import Btn from '../ui/Button'
 import Dialog from '../ui/Dialog'
 import { Progress } from '../ui/display'
 import {
-  IAlert, IBell, IChevronRight, ICopy, IDownload, IEdit, IFileText, IGauge, IGlobe, IInbox, IInfo, ILock, ILogOut, IMessage, IMonitor,
+  IAlert, IBell, IChevronRight, ICopy, IDownload, IEdit, IFileText, IGauge, IGlobe, IGrid, IInbox, IInfo, ILock, ILogOut, IMessage, IMonitor,
   IPalette, IRefresh, IShield, ISliders, ISparkle, ITag, ITrash, ITrophy, IZap, IHelp,
 } from '../ui/icons'
 
@@ -244,6 +244,7 @@ export default function WebSettingsOverview() {
                 sub={crashes.length ? `${crashes.length} error${crashes.length === 1 ? '' : 's'} on this device` : 'Nothing on this device'}>
                 <Btn size="sm" onClick={() => setCrashesOpen(true)}>Open</Btn>
               </ActionRow>
+              <LinkRow icon={<IGrid size={17} />} label="Design system" to="/design-system/principles" value="Tokens, rules, components" />
             </>
           )}
           <LinkRow icon={<IFileText size={17} />} label="Privacy policy" to="/settings/privacy" value={updatedLine(PRIVACY_SECTIONS)} />

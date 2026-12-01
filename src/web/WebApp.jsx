@@ -69,6 +69,7 @@ const Recap         = lazy(() => import('../pages/recap/RecapPage'))
 
 const WebSettings = lazy(() => import('./pages/WebSettings'))
 const WebHelp = lazy(() => import('./pages/WebHelp'))
+const WebDesignSystem = lazy(() => import('./pages/WebDesignSystem'))
 const WebNotes = lazy(() => import('./pages/WebNotes'))
 const SettingsOverview = lazy(() => import('./pages/WebSettingsOverview'))
 const SettingsAccent = lazy(() => import('./pages/WebSettingsAccent'))
@@ -193,6 +194,9 @@ export default function WebApp() {
               {/* The help centre (lib/help.js): /help/<id> is an answer, the same
                   address the website gives it. */}
               <Route path="/help" element={<WebHelp />} />
+              {/* The developer's design system; anyone else is sent back to Settings. */}
+              <Route path="/design-system" element={<WebDesignSystem />} />
+              <Route path="/design-system/:slug" element={<WebDesignSystem />} />
               <Route path="/help/topic/:topicId" element={<WebHelp />} />
               <Route path="/help/:articleId" element={<WebHelp />} />
 

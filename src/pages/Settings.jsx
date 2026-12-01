@@ -10,7 +10,7 @@ import db from '../db/db'
 import { useLiveQuery } from '../hooks/useLiveQuery'
 import { useToast } from '../context/ToastContext'
 import { toggleProbe } from '../components/ViewportProbe'
-import { IconTemplate, IconInfo, IconWarning, IconRates, IconTrash } from '../components/icons'
+import { IconTemplate, IconInfo, IconWarning, IconRates, IconTrash, IconPalette } from '../components/icons'
 import HelpGlyph from '../components/help/HelpGlyph'
 import { TRASH_DAYS } from '../db/trash'
 import { useAchievements } from '../context/AchievementContext'
@@ -369,6 +369,14 @@ export default function Settings() {
                 sublabel={crashes.length ? `${crashes.length} error${crashes.length === 1 ? '' : 's'} on this device` : 'Nothing on this device'}
                 right={<RowChevron />}
                 onTap={() => setCrashesOpen(true)}
+              />
+              <RowDivider />
+              <SettingsRow
+                iconEl={<RowIcon color="blue"><IconPalette /></RowIcon>}
+                label="Design system"
+                sublabel="Tokens, rules, components"
+                right={<RowChevron />}
+                onTap={() => navigate('/design-system')}
               />
               <RowDivider />
             </>
