@@ -264,6 +264,9 @@ function decorate(goal, saved, target, sources, linkedCount) {
     // fraction to report, and calling it 100% complete would be a lie that
     // reads as an achievement.
     pct: target > 0 ? Math.min(100, (saved / target) * 100) : 0,
+    // The same, uncapped: a goal saved one and a half times over is 150.
+    // Only the ring reads it, which goes round a second time.
+    progress: target > 0 ? (saved / target) * 100 : 0,
     complete: target > 0 && saved >= target,
     archived: false,
   }

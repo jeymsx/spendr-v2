@@ -7,7 +7,7 @@
  * differently on the detail page than on the grid is exactly the kind of
  * drift that makes a app feel assembled rather than designed.
  */
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { AccountChip } from '../../components/AccountPickerSheet'
 import { cx } from '../../components/ui/cx'
 import { fmtCompact } from '../../lib/money'
@@ -117,10 +117,30 @@ export function GoalRing({
   className = '',
   children,
 }) {
+  const maskId = useId()
   const r = (size - stroke) / 2
   const circumference = 2 * Math.PI * r
-  const p = Math.max(0, Math.min(100, pct ?? 0))
+  const raw = Math.max(0, pct ?? 0)
+  /* Past 100 the ring goes round again, the way Apple's activity rings do:
+     the first lap stays full underneath, and the share of the next lap is
+     drawn over it in the same colour. `lap` is that share; exactly 200 is a
+     second full lap, not an empty one. */
+  const over = raw > 100
+  const lap = over ? (raw % 100 === 0 ? 100 : raw % 100) : raw
   const mid = size / 2
+  const tone = muted ? 'text-slate-300 dark:text-slate-600'
+    : complete ? 'text-emerald-500'
+    : 'text-primary'
+
+  /* Where the arc ends, and which way it is travelling (clockwise from
+     twelve), for the shadow that shows the second lap lying on top of the
+     first. Without it a lapped ring is just a full circle. */
+  const angle = (-90 + 3.6 * lap) * (Math.PI / 180)
+  const tipX = mid + r * Math.cos(angle)
+  const tipY = mid + r * Math.sin(angle)
+  const ahead = stroke * 0.18
+  const shadowX = tipX - Math.sin(angle) * ahead
+  const shadowY = tipY + Math.cos(angle) * ahead
 
   return (
     <span
@@ -132,15 +152,42 @@ export function GoalRing({
           cx={mid} cy={mid} r={r} fill="none" strokeWidth={stroke} stroke="currentColor"
           className="text-slate-200/90 dark:text-white/[0.07]"
         />
+        {/* The first lap, full, once the goal is past it. */}
+        {over && (
+          <circle
+            cx={mid} cy={mid} r={r} fill="none" strokeWidth={stroke} stroke="currentColor"
+            className={tone}
+          />
+        )}
+        {/* The shadow under the second lap's leading end, kept inside the
+            ring's band so it darkens the lap beneath and nothing outside it.
+            It falls a little ahead of the tip, the way a strip laid over
+            another casts its shade forward. */}
+        {over && (
+          <>
+            <defs>
+              <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={size} height={size}>
+                <circle cx={mid} cy={mid} r={r} fill="none" stroke="white" strokeWidth={stroke} />
+              </mask>
+            </defs>
+            <g mask={`url(#${maskId})`}>
+              <circle
+                cx={shadowX} cy={shadowY} r={stroke / 2}
+                fill="black" opacity="0.45"
+                style={{ filter: `blur(${Math.max(1, stroke * 0.22)}px)` }}
+              />
+            </g>
+          </>
+        )}
         {/* Nothing at zero. A round cap on a zero-length dash still paints a
             dot in some engines, and a dot at twelve o'clock reads as "just
             started" on a goal that has not. */}
-        {p > 0 && (
+        {lap > 0 && (
           <circle
             cx={mid} cy={mid} r={r} fill="none" strokeWidth={stroke} stroke="currentColor"
             strokeLinecap="round"
             strokeDasharray={circumference}
-            strokeDashoffset={circumference * (1 - p / 100)}
+            strokeDashoffset={circumference * (1 - lap / 100)}
             transform={`rotate(-90 ${mid} ${mid})`}
             /* Transitions CHANGES only - the first paint has no previous
                offset to travel from. Which is the behaviour we want: the ring
@@ -148,11 +195,7 @@ export function GoalRing({
                but when a transfer moves it the arc should sweep rather than
                jump. */
             style={{ transition: 'stroke-dashoffset 520ms cubic-bezier(0.4, 0, 0.2, 1)' }}
-            className={
-              muted ? 'text-slate-300 dark:text-slate-600'
-              : complete ? 'text-emerald-500'
-              : 'text-primary'
-            }
+            className={tone}
           />
         )}
       </svg>
@@ -241,7 +284,7 @@ export function AccountPickRail({
             data-picked={on ? 'true' : undefined}
             className={cx(
               'relative shrink-0 w-[122px] rounded-2xl p-2.5 text-left',
-              'border transition-colors duration-100 active:scale-[0.97]',
+              'border press',
               on
                 ? 'border-primary bg-primary/[0.07] dark:bg-primary/[0.12]'
                 : 'border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-white/[0.04]',

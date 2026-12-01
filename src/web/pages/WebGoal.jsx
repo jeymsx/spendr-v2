@@ -153,9 +153,9 @@ export default function WebGoal() {
       <div className="grid grid-cols-12 gap-5">
         <Panel className="col-span-5 d-side" title="Progress">
           <div className="flex flex-col items-center text-center pb-2">
-            <GoalRing pct={goal.pct} complete={goal.complete} muted={goal.archived} size={200} stroke={13}>
+            <GoalRing pct={goal.progress} complete={goal.complete} muted={goal.archived} size={200} stroke={13}>
               <span className="text-[52px] leading-none" aria-hidden="true">{goal.icon || '🎯'}</span>
-              <span className={`mt-2.5 text-15 font-semibold d-num ${goal.complete ? 'd-pos' : 'text-[var(--d-text-3)]'}`}>{Math.round(goal.pct)}%</span>
+              <span className={`mt-2.5 text-15 font-semibold d-num ${goal.complete ? 'd-pos' : 'text-[var(--d-text-3)]'}`}>{Math.round(goal.progress)}%</span>
             </GoalRing>
             <p className="mt-5 text-28 font-semibold tracking-tight d-figure text-[var(--d-text)]">{fmt(goal.saved)}</p>
             <p className="mt-1 text-14 text-[var(--d-text-2)] d-num">of {fmt(goal.target)}</p>

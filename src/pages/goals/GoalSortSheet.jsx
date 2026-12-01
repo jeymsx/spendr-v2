@@ -75,7 +75,7 @@ function SortableGoalRow({ goal, rank }) {
 
         {/* Small, but the same ring the grid draws - so the list you reorder
             looks like the list the ordering is for. */}
-        <GoalRing pct={goal.pct} complete={goal.complete} size={34} stroke={3}>
+        <GoalRing pct={goal.progress} complete={goal.complete} size={34} stroke={3}>
           <span className="text-13 leading-none" aria-hidden="true">{goal.icon ?? '🎯'}</span>
         </GoalRing>
 

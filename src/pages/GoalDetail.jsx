@@ -174,12 +174,12 @@ export default function GoalDetail() {
     >
       {/* ── The ring, large ── */}
       <div className="flex flex-col items-center px-5 mt-2">
-        <GoalRing pct={goal.pct} complete={goal.complete} muted={goal.archived} size={168} stroke={11}>
+        <GoalRing pct={goal.progress} complete={goal.complete} muted={goal.archived} size={168} stroke={11}>
           <span className="text-[46px] leading-none" aria-hidden="true">{goal.icon ?? '🎯'}</span>
           <span className={`mt-2.5 text-14 font-bold tabular-nums ${
             goal.complete ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
           }`}>
-            {Math.round(goal.pct)}%
+            {Math.round(goal.progress)}%
           </span>
         </GoalRing>
 
