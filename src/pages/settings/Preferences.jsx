@@ -108,6 +108,7 @@ export default function Preferences() {
             label="Skip confirmation"
             sublabel="Save instantly, no review step"
             right={<ToggleSwitch on={skipConfirm} />}
+            checked={skipConfirm}
             onTap={() => put('skipConfirm', !skipConfirm)}
           />
           <RowDivider />
@@ -130,6 +131,7 @@ export default function Preferences() {
             label="Carry budgets over"
             sublabel="Unspent rolls into next month"
             right={<ToggleSwitch on={budgetRollover} />}
+            checked={budgetRollover}
             onTap={() => setBudgetRollover(!budgetRollover)}
           />
 
@@ -151,6 +153,7 @@ export default function Preferences() {
             label="Count debts in net worth"
             sublabel="Owed to you, less what you owe"
             right={<ToggleSwitch on={countDebts} />}
+            checked={countDebts}
             onTap={() => put('netWorthDebts', !countDebts)}
           />
 
@@ -359,7 +362,7 @@ function ReduceMotionRow() {
 
 function ToggleSwitch({ on }) {
   return (
-    <span className={`inline-flex items-center shrink-0 w-11 h-6 rounded-full p-0.5 transition-colors duration-200 ${on ? 'bg-primary' : 'bg-slate-200 dark:bg-white/25'}`}>
+    <span aria-hidden="true" className={`inline-flex items-center shrink-0 w-11 h-6 rounded-full p-0.5 transition-colors duration-200 ${on ? 'bg-primary' : 'bg-slate-200 dark:bg-white/25'}`}>
       <span className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${on ? 'translate-x-5' : 'translate-x-0'}`} />
     </span>
   )

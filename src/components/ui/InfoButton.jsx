@@ -63,7 +63,7 @@ export default function InfoButton({
         onClick={() => (onOpen ? onOpen() : setOpen(true))}
         aria-label={label ?? title}
         className={[
-          'shrink-0 -my-1.5 -mr-1 w-7 h-7 inline-flex items-center justify-center rounded-full',
+          'tap-44 [--tap-gap:8px] shrink-0 -my-1.5 -mr-1 w-7 h-7 inline-flex items-center justify-center rounded-full',
           'text-slate-400 dark:text-slate-500',
           'active:bg-slate-100 dark:active:bg-white/[0.08]',
           'transition-colors',

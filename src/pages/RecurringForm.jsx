@@ -24,6 +24,7 @@ import Button from '../components/ui/Button'
 import PageHeader from '../components/PageHeader'
 import SectionLabel from '../components/ui/SectionLabel'
 import Card from '../components/ui/Card'
+import Switch from '../components/ui/Switch'
 import { parseMoney } from '../utils/moneyInput'
 import { fmt, baseSymbol, baseDecimals, zeroAmount } from '../lib/money'
 import { fieldFrame } from '../components/ui/Field'
@@ -481,7 +482,7 @@ export default function RecurringForm() {
                       aria-pressed={on}
                       className={[
                         'shrink-0 h-9 px-4 rounded-full text-13 font-semibold',
-                        'border transition-colors duration-150 active:scale-95',
+                        'border press press-chip',
                         on
                           /* seg-active, not text-primary: the accent as text
                              on its own 8% tint measures 2.63:1. The class
@@ -553,21 +554,7 @@ export default function RecurringForm() {
                   Shows in upcoming, reminders and the forecast, and can be posted
                 </span>
               </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={active}
-                aria-label="Active"
-                onClick={() => setActive(v => !v)}
-                className={`inline-flex items-center shrink-0 w-11 h-6 rounded-full p-0.5
-                  transition-colors duration-200 ${
-                  active ? 'bg-primary' : 'bg-slate-200 dark:bg-white/25'
-                }`}
-              >
-                <span className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
-                  active ? 'translate-x-5' : 'translate-x-0'
-                }`} />
-              </button>
+              <Switch on={active} onChange={setActive} label="Active" />
             </Card>
 
             <Button size="lg" block onClick={handleSave} disabled={saving}>

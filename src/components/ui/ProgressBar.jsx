@@ -28,6 +28,20 @@ import { cx } from './cx'
  * geometry is shared and the encoding is a prop: `scale` shortens the track,
  * and everything else - grey, height, radius, easing - comes from here.
  */
+/**
+ * The fill is full width and clipped back to its share, rather than grown by
+ * its width: a clip animates on the compositor, a width lays out the page
+ * every frame, and the bars on Home all moved at once over 700ms. The
+ * `round` keeps the clipped end as rounded as the track's.
+ * @param {number} pct
+ */
+function reveal(pct) {
+  return {
+    clipPath: `inset(0 ${100 - pct}% 0 0 round 9999px)`,
+    transition: 'clip-path 300ms var(--ease-out), background-color 300ms var(--ease-out)',
+  }
+}
+
 export default function ProgressBar({
   /** 0-100. Values over 100 fill the bar; use `marker` to show the overshoot. */
   value = 0,
@@ -79,8 +93,8 @@ export default function ProgressBar({
     return (
       <div className={cx(h, 'rounded-full overflow-hidden bg-slate-200 dark:bg-white/[0.10]', className)}>
         <div
-          className={cx('h-full rounded-full transition-all duration-700', fillClass)}
-          style={{ width: `${pct}%`, backgroundColor: color }}
+          className={cx('h-full rounded-full', fillClass)}
+          style={{ ...reveal(pct), backgroundColor: color }}
         />
       </div>
     )
@@ -93,8 +107,8 @@ export default function ProgressBar({
         style={{ width: `${Math.max(0, Math.min(scale, 100))}%` }}
       />
       <div
-        className={cx('absolute inset-y-0 left-0 rounded-full transition-all duration-700', fillClass)}
-        style={{ width: `${pct}%`, backgroundColor: color }}
+        className={cx('absolute inset-y-0 left-0 w-full rounded-full', fillClass)}
+        style={{ ...reveal(pct), backgroundColor: color }}
       />
       {marker && (
         <span

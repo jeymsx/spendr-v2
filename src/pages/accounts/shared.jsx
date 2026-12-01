@@ -74,7 +74,7 @@ export const inputClass = fieldInputClass
 export function chipClass(on) {
   return [
     'shrink-0 px-3.5 h-[38px] rounded-full text-xs font-semibold',
-    'border transition-colors duration-150 active:scale-95',
+    'border press press-chip',
     on
       ? 'bg-primary border-primary text-on-primary'
       : 'bg-white dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-white/[0.09]',

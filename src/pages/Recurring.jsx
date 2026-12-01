@@ -1,27 +1,20 @@
-import { useState, useMemo, useCallback, useEffect } from 'react'
-import DateInput from '../components/ui/DateInput'
+import { useState, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBack } from '../hooks/useBack'
 import BillSpots from './recurring/BillSpots'
 import db from '../db/db'
 import { useLiveQuery } from '../hooks/useLiveQuery'
 import { useToast } from '../context/ToastContext'
-import { moneyChangeHandler, numToMoneyStr } from '../utils/moneyInput'
-import CategoryPickerSheet from '../components/CategoryPickerSheet'
-import AccountPickerSheet from '../components/AccountPickerSheet'
-import { deleteRecurringRemote } from '../lib/sync'
 import { IconChevronRight, IconPlus } from '../components/icons'
 import SegTabs from '../components/SegTabs'
-import { validateRecurring, saveRecurring, isIncomeRecurring } from '../lib/recurringWrite'
+import { isIncomeRecurring } from '../lib/recurringWrite'
 import {
-  FREQ_OPTIONS, FREQ_ORDER, FREQ_LABEL, FREQ_SHORT,
+  FREQ_ORDER, FREQ_LABEL, FREQ_SHORT,
   toMonthlyAmount, parseDateLocal, daysUntil, dueStatus, DUE_TONE,
 } from '../utils/recurring'
-import CategoryGlyph from '../components/CategoryGlyph'
 import BillMark from '../components/BillMark'
 import IconButton from '../components/ui/IconButton'
 import PageHeader from '../components/PageHeader'
-import Sheet from '../components/ui/Sheet'
 import StatTrio from '../components/ui/StatTrio'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
@@ -29,18 +22,17 @@ import Divider from '../components/ui/Divider'
 import EmptyState from '../components/ui/EmptyState'
 import SectionLabel from '../components/ui/SectionLabel'
 import { SkeletonHero, SkeletonStatTrio, SkeletonList } from '../components/ui/Skeleton'
-import { fmt, fmtCompact, baseSymbol, zeroAmount } from '../lib/money'
+import { fmt, fmtCompact } from '../lib/money'
 import { creditCardBills } from '../lib/creditBills'
 import { accountBrand } from '../lib/accountBrands'
 import { normalizeDesign } from '../lib/cardDesigns'
 import BrandMark from '../components/BrandMark'
 import { currencyOfAccountName } from '../lib/fxContext'
-import { isEverydayAccount, isLoan } from '../lib/accountMeta'
+import { isLoan } from '../lib/accountMeta'
 import { loanStatus } from '../lib/loans'
 import { payLoan } from '../db/accountWrites'
 import LoanPaySheet from './accounts/LoanPaySheet'
 import { BrandSquare } from './accounts/HoldingTile'
-import { toDateInput } from '../utils/txDate'
 
 // ── Formatters ─────────────────────────────────────────────────────────────────
 
@@ -326,341 +318,6 @@ function LoanDueRow({ due, onPay, onOpen, isLast }) {
     </>
   )
 }
-
-// ── Recurring Form Sheet ───────────────────────────────────────────────────────
-
-/**
- * The add/edit form.
- *
- * `showDelete` defaults to true because the web layer's table has no other
- * way to remove a bill - its comment says so, it reuses this delete flow
- * deliberately. The mobile detail page passes false: it owns deletion itself,
- * at the bottom of the page where a destructive action belongs, and two
- * delete buttons for one bill is one too many. Deleting from in here would
- * also strand you on a detail page for a bill that no longer exists.
- */
-export function RecurringFormSheet({ open, onClose, editRec, categories, accounts, showDelete = true }) {
-  const { showToast } = useToast()
-  const [name,         setName]         = useState('')
-  const [amountStr,    setAmountStr]    = useState('')
-  const [category,     setCategory]     = useState(null)
-  const [account,      setAccount]      = useState(null)
-  const [frequency,    setFrequency]    = useState('monthly')
-  const [nextDate,     setNextDate]     = useState('')
-  const [active,       setActive]       = useState(true)
-  const [saving,       setSaving]       = useState(false)
-  const [errors,       setErrors]       = useState({})
-  const [confirmDel,   setConfirmDel]   = useState(false)
-  const [deleting,     setDeleting]     = useState(false)
-  const [showCatPick,  setShowCatPick]  = useState(false)
-  const [showAcctPick, setShowAcctPick] = useState(false)
-
-  useEffect(() => {
-    if (!open) return
-    if (editRec) {
-      // Hydrate-on-open. The sheet renders null when closed but stays
-      // mounted through its own exit animation, so the parent can neither
-      // unmount nor re-key it to reset these fields for the next record.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setName(editRec.name ?? '')
-      setAmountStr(editRec.amount != null ? numToMoneyStr(editRec.amount) : '')
-      setCategory(categories.find(c => c.name === editRec.category) ?? null)
-      setAccount(accounts.find(a => a.name === editRec.account) ?? null)
-      setFrequency(editRec.frequency ?? 'monthly')
-      setNextDate(editRec.nextDate ? editRec.nextDate.slice(0, 10) : '')
-      setActive(editRec.active !== false)
-    } else {
-      setName('')
-      setAmountStr('')
-      setCategory(null)
-      setAccount(null)
-      setFrequency('monthly')
-      setNextDate(toDateInput())
-      setActive(true)
-    }
-    setErrors({})
-    setConfirmDel(false)
-  }, [open, editRec, categories, accounts])
-
-  /* Validation and the write itself come from lib/recurringWrite, which the
-     mobile page also calls. They are two layouts of one record, and a second
-     copy of "is this valid" is how one screen starts accepting a bill the
-     other rejects. */
-  async function handleSave() {
-    const draft = { name, amountStr, category, account, frequency, nextDate, active }
-    const errs = validateRecurring(draft)
-    if (Object.keys(errs).length) { setErrors(errs); return }
-
-    setSaving(true)
-    try {
-      const what = await saveRecurring(draft, editRec)
-      showToast(what === 'created' ? 'Bill added' : `${noun} updated`)
-      onClose()
-    } catch (e) {
-      console.error('[RecurringForm] save failed:', e)
-      showToast('Failed to save', 'error')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  async function handleDelete() {
-    if (!confirmDel) { setConfirmDel(true); return }
-    setDeleting(true)
-    try {
-      await db.recurring.delete(editRec.id)
-      await deleteRecurringRemote(editRec.id, editRec.name, editRec.syncId)
-      onClose()
-    } catch (e) {
-      console.error('[RecurringForm] delete failed:', e)
-      showToast('Failed to delete', 'error')
-      setDeleting(false)
-    }
-  }
-
-  /* The desktop table opens this for income too. It never CREATES income -
-     the draft carries no type, so a new row is a bill and an edited salary
-     stays a salary (toRecurringRow) - but editing one should say what it is
-     and offer income categories, not bill ones. */
-  const income = isIncomeRecurring(editRec)
-  const noun = income ? 'Income' : 'Bill'
-  const expenseCategories = useMemo(
-    () => (categories ?? []).filter(c => c.type === (income ? 'inflow' : 'expense'))
-      .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name)),
-    [categories, income],
-  )
-  // Money you hold: a bill is not paid from an investment, nor pay received into a loan.
-  const payAccounts = useMemo(() => (accounts ?? []).filter(isEverydayAccount), [accounts])
-
-  /* Sheet owns the overlay, the panel, the grab handle, the 92dvh cap, the
-     scroll lock, Escape, the focus trap and the exit animation. The Delete
-     button rides on the title row as `titleAction`, and Save is the pinned
-     `footer` - in the old panel it was the last thing in a column that
-     scrolled, so on a short screen it sat below the fold. */
-  return (
-    <>
-      <Sheet
-        open={open}
-        onClose={onClose}
-        // Typed into and dismissed by accident: asked first (ui/Sheet.jsx).
-        unsaved="typed"
-        scrim={40}
-        maxHeight="92dvh"
-        title={editRec ? `Edit ${noun.toLowerCase()}` : 'New bill'}
-        titleAction={editRec && showDelete && (
-          <Button
-            variant={confirmDel ? 'danger' : 'dangerTint'}
-            size="xs"
-            className="px-3"
-            onClick={handleDelete}
-            disabled={deleting}
-          >
-            {deleting ? 'Deleting…' : confirmDel ? 'Confirm delete' : 'Delete'}
-          </Button>
-        )}
-        footer={(
-          <Button block size="lg" onClick={handleSave} disabled={saving}>
-            {saving ? 'Saving…' : editRec ? 'Save changes' : 'Add recurring'}
-          </Button>
-        )}
-      >
-        <div className="space-y-4">
-
-          {/* Name */}
-          <div>
-            <SectionLabel>Name</SectionLabel>
-            <input
-              type="text"
-              value={name}
-              onChange={e => { setName(e.target.value); setErrors(p => ({ ...p, name: null })) }}
-              placeholder="e.g. Netflix, Rent, Gym"
-              className={[
-                'w-full h-[52px] px-4 rounded-2xl text-sm text-slate-800 dark:text-white',
-                'bg-white dark:bg-white/[0.05] outline-none',
-                'placeholder:text-slate-300 dark:placeholder:text-slate-600',
-                errors.name
-                  ? 'border border-red-300 dark:border-red-500/40'
-                  : 'border border-slate-200/80 dark:border-white/[0.08]',
-              ].join(' ')}
-            />
-            {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
-          </div>
-
-          {/* Amount */}
-          <div>
-            <SectionLabel>Amount</SectionLabel>
-            <div className={[
-              'flex items-center h-[52px] px-4 rounded-2xl',
-              'bg-white dark:bg-white/[0.05]',
-              errors.amount
-                ? 'border border-red-300 dark:border-red-500/40'
-                : 'border border-slate-200/80 dark:border-white/[0.08]',
-            ].join(' ')}>
-              <span className="text-slate-400 dark:text-slate-500 mr-1.5 text-sm shrink-0">{baseSymbol()}</span>
-              <input
-                type="text" inputMode="decimal"
-                value={amountStr}
-                onChange={e => { moneyChangeHandler(setAmountStr)(e); setErrors(p => ({ ...p, amount: null })) }}
-                placeholder={zeroAmount()}
-                className="flex-1 bg-transparent outline-none text-sm font-semibold text-slate-800 dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600 tabular-nums w-0"
-              />
-            </div>
-            {errors.amount && <p className="mt-1 text-xs text-red-500">{errors.amount}</p>}
-          </div>
-
-          {/* Frequency */}
-          <div>
-            <SectionLabel>Frequency</SectionLabel>
-            {/* Wrapping chips, not a four-across grid. The grid was four
-                wide because there were exactly four; there are seven now, and
-                "Every 6 months" does not fit a quarter of the sheet. */}
-            <div className="flex flex-wrap gap-2">
-              {FREQ_OPTIONS.map(opt => (
-                <button
-                  key={opt.value}
-                  onClick={() => setFrequency(opt.value)}
-                  className={[
-                    // active:scale-95 - the shrink every other chip row has.
-                    'h-9 px-4 rounded-full border text-13 font-semibold transition-all duration-150 active:scale-95',
-                    frequency === opt.value
-                      /* seg-active, not text-primary. Measured, the accent
-                         as text is 2.63:1 on its own 8% tint - worse than
-                         on bare white, and nowhere near the 4.5:1 that
-                         14px semibold needs. The class mixes it 65% into
-                         black for light mode and leaves it alone in dark,
-                         giving 5.53:1 and 5.59:1. Same mechanism as the
-                         Insights segmented control, for the same reason. */
-                      ? 'seg-active border-primary/40 bg-primary/[0.08] dark:bg-primary/[0.12]'
-                      : 'border-slate-200 dark:border-white/[0.08] text-slate-500 dark:text-slate-400 bg-white dark:bg-white/[0.03]',
-                  ].join(' ')}
-                  style={frequency === opt.value ? { '--seg-color': 'var(--color-primary)' } : undefined}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Category */}
-          <div>
-            <SectionLabel>Category</SectionLabel>
-            <button
-              onClick={() => setShowCatPick(true)}
-              className={[
-                'w-full h-[52px] px-4 rounded-2xl flex items-center gap-3 text-left',
-                'bg-white dark:bg-white/[0.05]',
-                'active:bg-slate-50 dark:active:bg-white/[0.08] transition-colors',
-                errors.category
-                  ? 'border border-red-300 dark:border-red-500/40'
-                  : 'border border-slate-200/80 dark:border-white/[0.08]',
-              ].join(' ')}
-            >
-              {category ? (
-                <>
-                  <span className="leading-none"><CategoryGlyph cat={category} size={20} /></span>
-                  <span className="flex-1 text-sm font-medium text-slate-800 dark:text-white">{category.name}</span>
-                </>
-              ) : (
-                <span className="flex-1 text-sm text-slate-400 dark:text-slate-500">Select category</span>
-              )}
-              <span className="text-slate-300 dark:text-slate-600"><IconChevronRight size={15} strokeWidth="2" /></span>
-            </button>
-            {errors.category && <p className="mt-1 text-xs text-red-500">{errors.category}</p>}
-          </div>
-
-          {/* Account */}
-          <div>
-            <SectionLabel>Account</SectionLabel>
-            <button
-              onClick={() => setShowAcctPick(true)}
-              className={[
-                'w-full h-[52px] px-4 rounded-2xl flex items-center gap-3 text-left',
-                'bg-white dark:bg-white/[0.05]',
-                'active:bg-slate-50 dark:active:bg-white/[0.08] transition-colors',
-                errors.account
-                  ? 'border border-red-300 dark:border-red-500/40'
-                  : 'border border-slate-200/80 dark:border-white/[0.08]',
-              ].join(' ')}
-            >
-              {account ? (
-                <>
-                  <span className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: account.color ?? '#2D9DFF' }} />
-                  <span className="flex-1 text-sm font-medium text-slate-800 dark:text-white">{account.name}</span>
-                </>
-              ) : (
-                <span className="flex-1 text-sm text-slate-400 dark:text-slate-500">Select account</span>
-              )}
-              <span className="text-slate-300 dark:text-slate-600"><IconChevronRight size={15} strokeWidth="2" /></span>
-            </button>
-            {errors.account && <p className="mt-1 text-xs text-red-500">{errors.account}</p>}
-          </div>
-
-          {/* Next date */}
-          <div>
-            <SectionLabel>Next due date</SectionLabel>
-            <DateInput
-              aria-label="Next due date"
-              value={nextDate}
-              onChange={e => { setNextDate(e.target.value); setErrors(p => ({ ...p, nextDate: null })) }}
-              className={[
-                'block w-full h-[52px] px-4 rounded-2xl text-sm text-slate-800 dark:text-white',
-                'bg-white dark:bg-white/[0.05] outline-none dark:[color-scheme:dark]',
-                errors.nextDate
-                  ? 'border border-red-300 dark:border-red-500/40'
-                  : 'border border-slate-200/80 dark:border-white/[0.08]',
-              ].join(' ')}
-            />
-            {errors.nextDate && <p className="mt-1 text-xs text-red-500">{errors.nextDate}</p>}
-          </div>
-
-          {/* Active toggle */}
-          <div className="flex items-center justify-between px-4 py-3.5 rounded-2xl
-            bg-white dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08]">
-            <div>
-              <p className="text-sm font-medium text-slate-800 dark:text-white">Active</p>
-              <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5">
-                {active
-                  ? 'Shows in upcoming, reminders and the forecast'
-                  : 'Paused: left out of upcoming, reminders and the forecast'}
-              </p>
-            </div>
-            <button
-              onClick={() => setActive(p => !p)}
-              className={[
-                'w-12 h-6.5 rounded-full relative transition-all duration-200 shrink-0',
-                active ? 'bg-primary' : 'bg-slate-200 dark:bg-white/[0.1]',
-              ].join(' ')}
-              style={{ height: '26px', width: '46px' }}
-            >
-              <span className={[
-                'absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-all duration-200',
-                active ? 'left-[22px]' : 'left-0.5',
-              ].join(' ')} />
-            </button>
-          </div>
-          <div className="h-4" />
-        </div>
-      </Sheet>
-
-      {/* Nested pickers at z-[110] */}
-      <CategoryPickerSheet
-        open={showCatPick}
-        onClose={() => setShowCatPick(false)}
-        categories={expenseCategories}
-        selected={category}
-        onSelect={cat => { setCategory(cat); setErrors(p => ({ ...p, category: null })) }}
-      />
-      <AccountPickerSheet
-        open={showAcctPick}
-        onClose={() => setShowAcctPick(false)}
-        accounts={payAccounts}
-        selected={account}
-        onSelect={acct => { setAccount(acct); setErrors(p => ({ ...p, account: null })) }}
-      />
-    </>
-  )
-}
-
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
 

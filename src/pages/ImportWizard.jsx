@@ -112,7 +112,7 @@ export default function ImportWizard() {
   }
 
   return (
-    <div className="page-enter min-h-screen pb-8">
+    <div className="page-enter min-h-dvh pb-8">
       {/* Header */}
       <div className="own-top sticky top-0 z-10 bg-white dark:bg-page">
         {/* A <header>, so the edge swipe finds this Back and steps back

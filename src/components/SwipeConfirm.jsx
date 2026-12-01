@@ -105,9 +105,16 @@ export default function SwipeConfirm({
 
   useEffect(() => { if (!busy) done.current = false }, [busy])
 
+  /* Where the finger landed and where the knob is now, as refs, so `end` reads
+     this gesture's values rather than the ones its render closed over. */
+  const landed = useRef(0)
+  const knobAt = useRef(0)
+
   const begin = (e) => {
     if (disabled || busy || done.current) return
     active.current = true
+    landed.current = e.clientX
+    knobAt.current = 0
     setTravel(maxX())
     setDragging(true)
     // Mice need this; touch pointers already have it implicitly.
@@ -122,15 +129,20 @@ export default function SwipeConfirm({
     const next = e.clientX - rect.left - PAD - KNOB / 2
     // maxX() rather than the state, so the first move of a gesture is not
     // clamped against the previous gesture's travel.
-    setX(Math.max(0, Math.min(maxX(), next)))
+    knobAt.current = Math.max(0, Math.min(maxX(), next))
+    setX(knobAt.current)
   }
 
-  const end = () => {
+  const end = (e) => {
     if (!active.current) return
     active.current = false
     const span = maxX()
-    const t = span > 0 ? x / span : 0
-    if (t >= THRESHOLD && !done.current) {
+    const t = span > 0 ? knobAt.current / span : 0
+    /* The knob jumps to the finger on contact, so a tap near the right end
+       already sits past the threshold. Only a real drag commits: the finger
+       has to have travelled a good part of the track from where it landed. */
+    const dragged = span > 0 && (e.clientX - landed.current) >= span * 0.4
+    if (t >= THRESHOLD && dragged && !done.current) {
       done.current = true
       setX(span)                // stay at the end while the work happens
       setDragging(false)

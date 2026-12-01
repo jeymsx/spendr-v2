@@ -11,7 +11,7 @@ import { fmt } from '../lib/money'
 
 function ToggleSwitch({ on }) {
   return (
-    <span className={`inline-flex items-center shrink-0 w-11 h-6 rounded-full p-0.5 transition-colors duration-200 ${on ? 'bg-primary' : 'bg-slate-200 dark:bg-white/25'}`}>
+    <span aria-hidden="true" className={`inline-flex items-center shrink-0 w-11 h-6 rounded-full p-0.5 transition-colors duration-200 ${on ? 'bg-primary' : 'bg-slate-200 dark:bg-white/25'}`}>
       <span className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${on ? 'translate-x-5' : 'translate-x-0'}`} />
     </span>
   )
@@ -342,6 +342,8 @@ export default function TxConfirmSheet({
             <button
               type="button"
               onClick={() => setSaveTemplate(v => !v)}
+              role="switch"
+              aria-checked={saveTemplate}
               className="w-full flex items-center justify-between gap-4 py-3
                 active:opacity-60 transition-opacity"
             >

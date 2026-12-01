@@ -63,16 +63,22 @@ export default function AmountHero({
   sub = null,
   className = '',
 }) {
+  /* 38px until the figure would not fit the sheet, then smaller, and never
+     broken across lines: -₱1,234,567.89 used to leave its minus on a line of
+     its own (U+2212 allows a break before the peso) and still overflow on a
+     320px phone. A digit is about 0.62 of the type size. */
+  const chars = typeof children === 'string' ? children.length : 0
+  const fontSize = chars > 0 ? `min(38px, calc(100cqi / ${(chars * 0.62).toFixed(2)}))` : undefined
   return (
-    <div className={`text-center ${className}`}>
+    <div className={`text-center @container ${className}`}>
       <div className="text-slate-400 dark:text-slate-600">
         <AmountRule color={color} />
       </div>
       {/* tracking-tight at this size: the default spacing makes a long peso
           amount sprawl past the rule it is supposed to sit under. */}
       <p
-        className="text-38 font-bold mt-1 tabular-nums leading-none tracking-tight"
-        style={{ color }}
+        className="text-38 font-bold mt-1 tabular-nums leading-none tracking-tight whitespace-nowrap"
+        style={{ color, fontSize }}
       >
         {children}
       </p>

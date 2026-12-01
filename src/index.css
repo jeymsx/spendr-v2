@@ -144,7 +144,14 @@ body {
   overscroll-behavior: none;
   min-height: 100dvh;
   @apply bg-slate-50 text-slate-900;
-  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* The frame a theme changes in (lib/themeSwitch.js): nothing fades, so the
+   whole screen turns at once rather than each part at its own speed. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
 }
 
 html.dark body {
@@ -1408,6 +1415,7 @@ html.dark body {
     background-color var(--press-out) var(--ease-settle),
     color var(--press-out) var(--ease-settle),
     opacity var(--press-out) var(--ease-settle),
+    border-color var(--press-out) var(--ease-settle),
     box-shadow var(--press-out) var(--ease-settle);
 }
 
@@ -1420,6 +1428,13 @@ html.dark body {
 /* A 36px chip reads a 2% shrink as nothing at all. */
 .press-icon {
   --press-scale: 0.9;
+}
+
+/* Filter chips, picker chips and the small toggles beside a figure. They
+   each wrote `active:scale-95` beside `transition-colors`, which does not
+   cover `scale`, so the press jumped in and jumped back. */
+.press-chip {
+  --press-scale: 0.95;
 }
 
 /* No shrink: the element's own `active:bg-*` or `active:opacity-*` is the
@@ -1518,6 +1533,55 @@ html.dark body {
 @media (prefers-reduced-motion: reduce) {
   .sheet-panel      { animation: fadeIn 0.18s ease forwards; }
   .sheet-panel-exit { animation: fadeOut 0.16s ease forwards; }
+}
+
+/* On a phone, transitions rather than the keyframes above, so a sheet can be
+   caught. A keyframe starts again from its first frame: a sheet closed while
+   it was still rising jumped to fully open and then slid away, and one
+   reopened while it was leaving jumped off the screen first. A transition
+   turns round from wherever the sheet is. Same curve, same timings.
+
+   Only where @starting-style is understood (iOS 17.5, Chrome 117), which is
+   what gives a transition its first frame; older browsers keep the
+   keyframes. Not on a computer, where the sheet is a centred modal whose own
+   entrance owns the transform. */
+@supports (transition-behavior: allow-discrete) {
+  html:not(.web) .sheet-overlay {
+    animation: none;
+    opacity: 1;
+  }
+  html:not(.web) .sheet-overlay.sheet-overlay-out {
+    opacity: 0;
+  }
+  html:not(.web) .sheet-panel {
+    animation: none;
+    transform: none;
+    transition: transform 0.32s var(--ease-sheet);
+  }
+  html:not(.web) .sheet-panel-exit {
+    animation: none;
+    transform: translateY(calc(100% + 80px));
+    transition: transform 0.24s var(--ease-sheet);
+  }
+  @starting-style {
+    html:not(.web) .sheet-overlay { opacity: 0; }
+    html:not(.web) .sheet-panel { transform: translateY(calc(100% + 80px)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not(.web) .sheet-panel {
+      opacity: 1;
+      transition: opacity 0.18s ease;
+    }
+    html:not(.web) .sheet-panel-exit {
+      transform: none;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+    @starting-style {
+      html:not(.web) .sheet-panel { transform: none; opacity: 0; }
+    }
+  }
 }
 
 /* ── Where a sheet sits: floating card, or docked to the bottom ─────────
@@ -1868,6 +1932,19 @@ html.web .pinned-top > * { translate: none; }
   inset: var(--hit-y, -12px) var(--hit-x, -12px);
 }
 
+/* The same reach, built into IconButton and InfoButton: each size grows its
+   target to 44px by exactly the gap it is short (--tap-gap), so two chips
+   8px apart meet rather than overlap. `position: relative` sits in the
+   components layer so a caller's `absolute` or `fixed` utility still wins. */
+@layer components {
+  .tap-44 { position: relative; }
+}
+.tap-44::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--tap-gap, 0px) * -1);
+}
+
 /* A note dragged over a folder that will take it (pages/notes/NoteFiling). */
 .note-filing [data-drop='true'] { box-shadow: inset 0 0 0 2px var(--color-primary); }
 
@@ -1987,6 +2064,30 @@ button, a {
 input, textarea, [contenteditable] {
   -webkit-user-select: text;
   user-select: text;
+}
+
+/* Only content selects. The interface stays unselectable, so a long press
+   on a button or a label never lights it up, but what someone might want to
+   copy opts back in: a detail sheet's values, a help article, a note. This
+   has to be a class of its own: the rule above is unlayered, so Tailwind's
+   `select-text` utility would lose to it. */
+.selectable,
+.selectable * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* On a computer, text is content by default: people copy a payee or an
+   amount out of the table. Controls stay unselectable, so a double-click on
+   a button does not paint its label blue. */
+html.web body * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html.web :is(button, [role='button'], [role='tab'], [role='switch'], [role='menuitem'], [role='radio'], [role='option'], label, nav),
+html.web :is(button, [role='button'], [role='tab'], [role='switch'], [role='menuitem'], [role='radio'], [role='option'], label, nav) * {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* ── Skeleton shimmer (dark-mode optimised) ───────────── */
@@ -2205,6 +2306,39 @@ html.web .onboarding-column {
   .toast-swap { animation: none; }
 }
 html.reduce-motion .toast-swap { animation: none; }
+
+/* The sync pill (SyncManager): fades and settles in, fades out quicker. A
+   transition rather than a keyframe, so a sync that starts again while the
+   last pill is leaving turns it round instead of restarting it. */
+.sync-pill {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out);
+}
+.sync-pill-out {
+  opacity: 0;
+  translate: 0 -4px;
+  transition-duration: 150ms;
+}
+@starting-style {
+  .sync-pill { opacity: 0; translate: 0 -4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sync-pill, .sync-pill-out { translate: none; }
+}
+
+/* The QR lightbox (accounts/QrSheets): a fade in, a quicker fade out. */
+.lightbox {
+  opacity: 1;
+  transition: opacity 200ms var(--ease-out);
+}
+.lightbox-out {
+  opacity: 0;
+  transition-duration: 150ms;
+}
+@starting-style {
+  .lightbox { opacity: 0; }
+}
 
 html.web .toast-host {
   bottom: 1.5rem;

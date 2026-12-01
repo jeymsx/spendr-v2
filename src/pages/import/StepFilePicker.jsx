@@ -78,7 +78,7 @@ export function StepFilePicker({ onParsed }) {
         className={[
           'relative flex flex-col items-center justify-center gap-3',
           'min-h-[220px] rounded-3xl border-2 border-dashed cursor-pointer',
-          'transition-all duration-200 select-none',
+          'transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-200 select-none',
           dragging
             ? 'border-primary bg-primary/[0.06] scale-[1.01]'
             : 'border-slate-200 dark:border-white/[0.12] bg-slate-50 dark:bg-white/[0.03]',

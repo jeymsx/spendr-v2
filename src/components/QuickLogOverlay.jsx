@@ -540,7 +540,7 @@ export default function QuickLogOverlay({ onClose }) {
                 text-13 font-medium
                 text-slate-700 bg-slate-900/[0.05] border border-slate-900/10
                 dark:text-white/85 dark:bg-white/[0.08] dark:border-white/15
-                active:scale-[0.98] transition-all duration-100"
+                active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-100"
             >
               <IconBell size={13} />
               Post the {parsed.recurringMatch.name} bill instead
@@ -575,7 +575,7 @@ export default function QuickLogOverlay({ onClose }) {
             flex items-center justify-center
             shadow-[0_8px_28px_-8px_rgba(0,0,0,0.55)]
             disabled:opacity-25 disabled:shadow-none
-            active:scale-95 transition-all duration-100"
+            active:scale-95 transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-100"
         >
           <IconTick size={22} />
         </button>

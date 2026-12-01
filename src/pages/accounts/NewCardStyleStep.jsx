@@ -81,7 +81,7 @@ export function CreatedStep({ draft, onDone, onAddTransaction }) {
     <section className="flex-1 flex flex-col items-center justify-center px-5 text-center">
       <Confetti />
 
-      <div style={{ animation: 'pageFadeIn 0.45s ease both' }}>
+      <div style={{ animation: 'pageFadeIn 0.24s var(--ease-out) both' }}>
         <h2 className="text-28 font-bold tracking-tight text-slate-900 dark:text-white">
           You&rsquo;re all set!
         </h2>
@@ -93,7 +93,7 @@ export function CreatedStep({ draft, onDone, onAddTransaction }) {
 
       {/* Rises a little later than the text, so the card arrives rather than
           appearing with it. */}
-      <div className="w-full mt-7" style={{ animation: 'quickIn 0.5s 0.12s cubic-bezier(0.32, 0.72, 0, 1) both' }}>
+      <div className="w-full mt-7" style={{ animation: 'quickIn 0.3s 0.05s var(--ease-sheet) both' }}>
         {draft.type === 'investment' || draft.type === 'loan' ? (
           <div className="mx-auto max-w-[184px] text-left">
             <HoldingTile acct={holdingFromDraft(draft)} preview />
@@ -113,7 +113,7 @@ export function CreatedStep({ draft, onDone, onAddTransaction }) {
               : 'Log expenses, income or transfers against it and the balance keeps itself.'}
       </p>
 
-      <div className="w-full mt-8 flex flex-col gap-2.5" style={{ animation: 'pageFadeIn 0.5s 0.3s ease both' }}>
+      <div className="w-full mt-8 flex flex-col gap-2.5" style={{ animation: 'pageFadeIn 0.24s 0.1s var(--ease-out) both' }}>
         <Button block onClick={onDone}>
           Done
         </Button>

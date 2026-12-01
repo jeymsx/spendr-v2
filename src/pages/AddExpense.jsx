@@ -779,7 +779,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null } = {}) {
                   onClick={() => { setCustomTerm(false); setInstallMonths(n) }}
                   className={[
                     'shrink-0 px-3.5 h-[38px] rounded-full text-xs font-semibold',
-                    'border transition-colors duration-150 active:scale-95',
+                    'border press press-chip',
                     !termIsCustom && installMonths === n
                       ? 'bg-primary border-primary text-on-primary'
                       : 'bg-white dark:bg-primary/[0.07] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-primary/[0.14]',
@@ -792,7 +792,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null } = {}) {
                 onClick={() => setCustomTerm(true)}
                 className={[
                   'shrink-0 px-3.5 h-[38px] rounded-full text-xs font-semibold',
-                  'border transition-colors duration-150 active:scale-95',
+                  'border press press-chip',
                   termIsCustom
                     ? 'bg-primary border-primary text-on-primary'
                     : 'bg-white dark:bg-primary/[0.07] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-primary/[0.14]',

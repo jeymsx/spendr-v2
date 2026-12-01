@@ -109,8 +109,11 @@ export const AccountCard = forwardRef(function AccountCard({
   const currentBalance = stmt?.currentBalance ?? 0
   const limit          = acct.creditLimit ?? 0
   const available      = isCredit ? limit - currentBalance : null
-  const stmtPct        = isCredit && limit > 0
-    ? Math.min((currentBalance / limit) * 100, 100) : 0
+  /* The share of the limit in use. The label says the true figure, so a card
+     over its limit reads 112%, not 100%; only the bar stops at full. */
+  const usedPct        = isCredit && limit > 0 ? (currentBalance / limit) * 100 : 0
+  const stmtPct        = Math.max(0, Math.min(usedPct, 100))
+  const overBy         = isCredit && limit > 0 && available < 0 ? -available : 0
   /* The statement's due date, not the next 25th on the calendar - see
      upcomingDueDate for the day those two disagree. */
   const dueOn          = isCredit ? upcomingDueDate(stmt, acct.dueDate) : null
@@ -197,7 +200,11 @@ export const AccountCard = forwardRef(function AccountCard({
           {/* Only a card's line holds a figure; "Balance" stays put. */}
           <span key={isCredit ? `left-${k}` : 'label'} className={`${isCredit ? swap : ''} block text-10 text-white/65`}>
             {isCredit
-              ? `${hidden ? '••••' : fmtCompact(available ?? 0, acct.currency)} left`
+              ? (limit <= 0
+                  ? 'No limit set'
+                  : overBy > 0
+                    ? `${hidden ? '••••' : fmtCompact(overBy, acct.currency)} over`
+                    : `${hidden ? '••••' : fmtCompact(available ?? 0, acct.currency)} left`)
               : figureLabel}
           </span>
         </span>
@@ -208,14 +215,19 @@ export const AccountCard = forwardRef(function AccountCard({
         {isCredit ? (
           <>
             <div className="h-1 rounded-full bg-black/25 overflow-hidden">
+              {/* Revealed with a clip rather than grown by width, so a change
+                  is a composited animation and not a layout every frame. */}
               <div
-                className="h-full rounded-full bg-white/85 transition-all duration-700"
-                style={{ width: `${stmtPct}%` }}
+                className="h-full rounded-full bg-white/85"
+                style={{
+                  clipPath: `inset(0 ${100 - stmtPct}% 0 0 round 9999px)`,
+                  transition: 'clip-path 300ms var(--ease-out)',
+                }}
               />
             </div>
             <div className="flex items-end justify-between mt-1.5 gap-2">
               <span key={`limit-${k}`} className={`${swap} text-10 text-white/60`}>
-                {Math.round(stmtPct)}% of {hidden ? '••••' : fmtCompact(limit, acct.currency)} used
+                {limit > 0 && <>{Math.round(usedPct)}% of {hidden ? '••••' : fmtCompact(limit, acct.currency)} used</>}
               </span>
               <SchemeMark scheme={acct.scheme} className="h-[34px]" />
             </div>

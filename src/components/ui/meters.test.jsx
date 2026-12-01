@@ -21,9 +21,15 @@ import Skeleton from './Skeleton'
 afterEach(cleanup)
 
 /** The fill is the only child with an inline width. */
+/* The share the fill shows. It is drawn full width and clipped back from the
+   right (ProgressBar's reveal), so the share is what the clip leaves. */
+const shareOf = (/** @type {HTMLElement} */ el) => {
+  const m = /inset\(0(?:px)? ([\d.]+)%/.exec(el.style.clipPath)
+  return m ? `${+(100 - Number(m[1])).toFixed(4)}%` : null
+}
 const fillWidth = (container) =>
   [...container.querySelectorAll('[style]')]
-    .map(el => el.style.width)
+    .map(shareOf)
     .find(Boolean)
 
 describe('ProgressBar', () => {
@@ -65,9 +71,9 @@ describe('ProgressBar', () => {
    */
   it('at a scale under 100, the fill sits on the same origin as the track', () => {
     const { container } = render(<ProgressBar value={50} scale={60} marker />)
-    const widths = [...container.querySelectorAll('[style]')].map(el => el.style.width)
-    expect(widths).toContain('60%')   // the track
-    expect(widths).toContain('50%')   // the fill, on the same origin
+    const els = [...container.querySelectorAll('[style]')]
+    expect(els.map(el => el.style.width)).toContain('60%')   // the track
+    expect(els.map(shareOf)).toContain('50%')                 // the fill, on the same origin
   })
 })
 

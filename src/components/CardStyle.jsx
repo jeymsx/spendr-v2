@@ -111,11 +111,12 @@ export function PortraitCard({ draft, turned }) {
           width: PORTRAIT_H,
           height: PORTRAIT_W,
           // The card turns from flat to upright once, on entering the step.
-          // 520ms with an overshoot: a card being stood on its end has
-          // weight, and easing it linearly reads as a diagram rather than an
-          // object.
+          // A card being stood on its end has weight, so it turns on the
+          // sheet's curve - fast away, long soft landing - rather than
+          // linearly. It used to overshoot, which is the bounce the app's
+          // motion otherwise never has.
           transform: `translate(-50%, -50%) rotate(${turned ? 90 : 0}deg) scale(${turned ? 1 : 0.92})`,
-          transition: 'transform 520ms cubic-bezier(0.34, 1.28, 0.64, 1)',
+          transition: 'transform 420ms var(--ease-sheet)',
         }}
       >
         <PreviewCard draft={draft} large />
@@ -331,7 +332,9 @@ export function CardDesignGallery({ draft, set }) {
             onClick={() => scrollTo(i)}
             aria-label={d.name}
             aria-pressed={i === activeIdx}
-            className={`rounded-full transition-all duration-200 ${
+            /* Drawn as 6px dots, touched at 30px tall (as far as the gap to the rail
+               allows) and the full gap wide. */
+            className={`relative hit-slop [--hit-y:-12px] [--hit-x:-4px] rounded-full transition-[width,background-color] ease-[var(--ease-out)] duration-200 ${
               i === activeIdx
                 ? 'w-5 h-1.5 bg-primary'
                 : 'w-1.5 h-1.5 bg-slate-300 dark:bg-white/25'
@@ -543,7 +546,7 @@ export function SchemeRail({ value, onChange }) {
             aria-label={o.label}
             onClick={() => onChange(o.value)}
             className={`shrink-0 snap-center w-20 h-12 rounded-xl flex flex-col items-center
-              justify-center gap-1.5 transition-opacity duration-200 active:scale-95 ${
+              justify-center gap-1.5 press press-chip ${
                 on ? 'opacity-100' : 'opacity-40'
               }`}
           >

@@ -23,6 +23,7 @@ import EmptyState from '../components/ui/EmptyState'
 import { SkeletonHero, SkeletonList } from '../components/ui/Skeleton'
 import ProgressBar from '../components/ui/ProgressBar'
 import { fmt, fmtCompact, baseSymbol } from '../lib/money'
+import { roundMoney } from '../lib/currency'
 import {
   effectiveLimit, monthKey, prevMonth, sweepable, sweepOutcome, sweptKey,
   SWEPT_MOVED, SWEPT_DISMISSED,
@@ -299,6 +300,9 @@ export default function Budget() {
   const spentByCat = useMemo(() => {
     const m = {}
     for (const t of monthExpenses) m[t.category] = (m[t.category] ?? 0) + txBase(t)
+    /* Rounded to the cent: 33.33 + 33.33 + 33.34 adds up to a hair over 100
+       in floats, and a budget spent exactly read "₱0.00 over". */
+    for (const k of Object.keys(m)) m[k] = roundMoney(m[k])
     return m
   }, [monthExpenses])
 
