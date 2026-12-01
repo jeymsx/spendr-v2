@@ -39,6 +39,28 @@ import { roundMoney } from './currency'
  * @property {Array<{label: string, usual: number}>} [charges]  repeats
  */
 
+/** The meta key a taken plan is kept under (lib/yearPlanStore.js). */
+export const YEAR_PLAN_KEY = 'yearPlan'
+
+const KINDS = ['cap', 'fund', 'repeats', 'save']
+
+/**
+ * A stored plan, checked on the way in: a row from a newer version, or
+ * written by hand, cannot break the monthly Wrapped.
+ *
+ * @param {unknown} value
+ * @returns {import('./yearPlanStore').YearPlan|null}
+ */
+export function readYearPlan(value) {
+  const v = /** @type {Record<string, any>} */ (value && typeof value === 'object' ? value : {})
+  if (!Number.isInteger(v.year) || !Array.isArray(v.moves)) return null
+  const moves = v.moves
+    .filter((/** @type {any} */ m) => m && KINDS.includes(m.kind) && typeof m.title === 'string')
+    .slice(0, 3)
+    .map((/** @type {any} */ m) => ({ ...m, on: m.on !== false }))
+  return { year: v.year, moves, acceptedAt: String(v.acceptedAt ?? '') }
+}
+
 /** Down to a round figure people would choose themselves. @param {number} v @param {number} step */
 const roundDown = (v, step) => Math.floor(v / step) * step
 /** @param {number} v @param {number} step */

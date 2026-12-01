@@ -396,6 +396,7 @@ export async function restoreBackup(raw) {
 const BACKUP_META_KEYS = [
   'displayName', 'userName', 'currency', 'skipConfirm', 'budgetRollover',
   'netWorthMode', 'netWorthDebts', 'forecastFloor', 'forecastSettings', 'trendSettings', 'dismissedBills',
+  'yearPlan',
 ]
 
 /**

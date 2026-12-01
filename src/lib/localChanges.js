@@ -4,6 +4,7 @@ import { FORECAST_FLOOR_KEY, FORECAST_SETTINGS_KEY } from './forecastSettings'
 import { NUDGE_KEY } from './nudge'
 import { isWritingRemote } from './syncSignal'
 import { TREND_SETTINGS_KEY } from './trendSettings'
+import { YEAR_PLAN_KEY } from './yearPlan'
 
 /**
  * Tells you when something you did changed what the cloud should have.
@@ -49,7 +50,7 @@ import { TREND_SETTINGS_KEY } from './trendSettings'
 /** The `meta` rows that are a preference the cloud keeps (lib/sync.js pushPreferences). */
 export const SYNCED_META_KEYS = new Set([
   'displayName', 'currency', 'skipConfirm', 'budgetRollover',
-  NUDGE_KEY, FORECAST_SETTINGS_KEY, FORECAST_FLOOR_KEY, TREND_SETTINGS_KEY,
+  NUDGE_KEY, FORECAST_SETTINGS_KEY, FORECAST_FLOOR_KEY, TREND_SETTINGS_KEY, YEAR_PLAN_KEY,
 ])
 
 /**
