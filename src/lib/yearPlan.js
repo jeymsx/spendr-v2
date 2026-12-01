@@ -177,25 +177,34 @@ export function gamePlan(y, fmt, opts) {
 }
 
 /**
- * How a taken plan is doing in one month of the new year.
+ * How a taken plan is doing in one month of the new year, for the slide that
+ * ends that month's Wrapped.
+ *
+ *   cap      on track when the category stayed at or under its limit
+ *   fund     on track when the month kept at least the amount to set aside -
+ *   save     goals are filled from what is left, not by a transfer, so what
+ *            the month kept is the honest measure
+ *   repeats  nothing to measure: it stays a reminder to look
  *
  * @param {Array<PlanMove & {on?: boolean}>} moves   the stored plan
- * @param {{categories: Array<{name: string, amount: number}>}} month   that month's recap
- * @param {{saved?: number}} [extra]  what went into the plan's goals that month
+ * @param {{categories: Array<{name: string, amount: number}>, net: number}} month   that month's recap
+ * @param {(v: number) => string} fmt
  * @returns {Array<{kind: MoveKind, title: string, ok: boolean|null, detail: string}>}
  */
-export function planProgress(moves, month, extra = {}) {
+export function planProgress(moves, month, fmt) {
   return moves.filter(m => m.on !== false).map(m => {
     if (m.kind === 'cap') {
       const spent = month.categories.find(c => c.name === m.category)?.amount ?? 0
-      const ok = spent <= (m.limit ?? 0)
-      return { kind: m.kind, title: m.title, ok, detail: ok ? `Under by ${roundMoney((m.limit ?? 0) - spent, 'PHP')}` : `Over by ${roundMoney(spent - (m.limit ?? 0), 'PHP')}` }
+      const limit = m.limit ?? 0
+      const ok = spent <= limit
+      return { kind: m.kind, title: m.title, ok, detail: ok ? `${fmt(spent)} spent, ${fmt(limit - spent)} to spare` : `${fmt(spent)} spent, ${fmt(spent - limit)} over` }
     }
     if (m.kind === 'fund' || m.kind === 'save') {
-      const saved = extra.saved ?? 0
-      const ok = saved >= (m.monthly ?? 0)
-      return { kind: m.kind, title: m.title, ok, detail: `${roundMoney(saved, 'PHP')} of ${m.monthly}` }
+      const need = m.monthly ?? 0
+      const kept = Math.max(0, month.net)
+      const ok = kept >= need
+      return { kind: m.kind, title: m.title, ok, detail: ok ? `Kept ${fmt(kept)}, enough for ${fmt(need)}` : `Kept ${fmt(kept)} of ${fmt(need)}` }
     }
-    return { kind: m.kind, title: m.title, ok: /** @type {boolean|null} */ (null), detail: 'To look at' }
+    return { kind: m.kind, title: m.title, ok: /** @type {boolean|null} */ (null), detail: 'A reminder to look again' }
   })
 }

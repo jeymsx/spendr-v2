@@ -70,6 +70,11 @@ describe('the year, added up from its months', () => {
     expect(y.goTo?.count).toBe(24)
   })
 
+  it('never calls rent the biggest buy', () => {
+    const y2 = year([spend(3, 1, 50000, 'Rent', { description: 'Rent' }), spend(3, 4, 900, 'Food', { description: 'Pizza' })])
+    expect(y2?.biggest?.description).toBe('Pizza')
+  })
+
   it('takes the biggest buy from all twelve months', () => {
     expect(y.biggest?.amount).toBe(20000)
     expect(y.biggest?.month).toBe('2026-12')
@@ -157,8 +162,10 @@ describe('the game plan', () => {
 
   it('checks a month against the plan', () => {
     const plan = gamePlan(y, fmt)
-    const progress = planProgress(plan, { categories: [{ name: 'Food', amount: 7500 }] }, { saved: 0 })
+    const progress = planProgress(plan, { categories: [{ name: 'Food', amount: 7500 }], net: 0 }, fmt)
     expect(progress.find(p => p.kind === 'cap')?.ok).toBe(true)
+    expect(progress.find(p => p.kind === 'fund')?.ok).toBe(false)
+    expect(progress.find(p => p.kind === 'repeats')?.ok).toBeNull()
   })
 })
 

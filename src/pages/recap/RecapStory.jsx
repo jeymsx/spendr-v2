@@ -9,6 +9,7 @@ import {
   IntroSlide, KeptSlide, NetWorthSlide, PersonalitySlide, SpentSlide,
 } from './slides'
 import SummarySlide from './SummarySlide'
+import PlanCheckSlide from './PlanCheckSlide'
 
 /**
  * The monthly recap, as a story: "August Wrapped", full screen, one slide at
@@ -45,6 +46,7 @@ const SLIDE_NAMES = {
   networth: 'Net worth',
   badges: 'New badges',
   personality: 'Your money personality',
+  plan: 'Your plan for the year',
   summary: 'Summary',
 }
 
@@ -59,13 +61,17 @@ export function RecapBackdrop({ pal }) {
 
 /**
  * @param {{recap: import('../../lib/recap').Recap, currency: string, accent: string, theme: 'light'|'dark',
- *          name?: string, onClose: () => void}} props
+ *          name?: string, plan?: import('../../lib/yearPlanStore').YearPlan|null, onClose: () => void}} props
+ *        plan: the year's game plan, when this month is in its year - a slide before the summary says how it is going.
  */
-export default function RecapStory({ recap: opened, currency, accent, theme, name, onClose }) {
+export default function RecapStory({ recap: opened, currency, accent, theme, name, plan = null, onClose }) {
   /* The month as it was when the story opened. A sync landing mid-story
      would otherwise rebuild the slides under the person reading them. */
   const [recap] = useState(opened)
-  const ids = useMemo(() => recapSlides(recap), [recap])
+  const ids = useMemo(() => {
+    const base = recapSlides(recap)
+    return plan?.moves.some(m => m.on !== false) ? [...base.slice(0, -1), 'plan', base[base.length - 1]] : base
+  }, [recap, plan])
   const pal = useMemo(() => recapPalette(accent, theme), [accent, theme])
   const tones = useMemo(() => tonesFor(ids).map(t => pal.tones[t]), [ids, pal])
   const backgrounds = useMemo(() => tones.map(t => t.background), [tones])
@@ -75,6 +81,7 @@ export default function RecapStory({ recap: opened, currency, accent, theme, nam
 
   const renderSlide = (/** @type {string} */ id) => {
     if (id === 'summary') return <SummarySlide recap={recap} name={name} />
+    if (id === 'plan' && plan) return <PlanCheckSlide recap={recap} plan={plan} />
     const Slide = SLIDES[/** @type {keyof typeof SLIDES} */ (id)]
     return Slide ? <Slide recap={recap} name={name} /> : null
   }

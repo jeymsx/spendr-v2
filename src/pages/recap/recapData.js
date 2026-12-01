@@ -7,6 +7,7 @@ import { txBase } from '../../lib/fxContext'
 import { RATES_META_KEY } from '../../lib/fx'
 import { isSpend } from '../../lib/flows'
 import { spendingRows } from '../../utils/installments'
+import { YEAR_PLAN_KEY, readYearPlan } from '../../lib/yearPlan'
 
 /**
  * Where a recap's figures come from, once.
@@ -37,7 +38,7 @@ import { spendingRows } from '../../utils/installments'
 
 /** Every table a recap reads, in one go. @returns {Promise<RecapInputs>} */
 export async function readRecapInputs() {
-  const [transactions, categories, accounts, badges, rollover, name, rates, debts, debtPref] = await Promise.all([
+  const [transactions, categories, accounts, badges, rollover, name, rates, debts, debtPref, plan] = await Promise.all([
     db.transactions.toArray(),
     db.categories.toArray(),
     db.accounts.toArray(),
@@ -47,6 +48,7 @@ export async function readRecapInputs() {
     db.meta.get(RATES_META_KEY),
     db.debts.toArray(),
     db.meta.get('netWorthDebts'),
+    db.meta.get(YEAR_PLAN_KEY),
   ])
   return {
     transactions, categories, accounts, badges,
@@ -55,6 +57,8 @@ export async function readRecapInputs() {
     rates: rates?.value ?? null,
     debts,
     includeDebts: debtsCountFrom(debtPref),
+    // The year's game plan, if one was taken: each month of its year ends on how it is going.
+    yearPlan: readYearPlan(plan?.value),
   }
 }
 

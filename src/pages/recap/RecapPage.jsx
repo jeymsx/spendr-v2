@@ -65,6 +65,7 @@ export default function RecapPage() {
       accent={accentColor}
       theme={tone}
       name={inputs.name || undefined}
+      plan={inputs.yearPlan && inputs.yearPlan.year === parseMonth(recap.month).year ? inputs.yearPlan : null}
       onClose={close}
     />
   )
