@@ -109,7 +109,8 @@ export function Type() {
             <div className="flex items-baseline gap-3 px-4 py-2.5">
               <span className="w-12 shrink-0 text-12 font-mono text-slate-400">{px}</span>
               <span className="flex-1 min-w-0 truncate font-semibold text-slate-800 dark:text-white" style={{ fontSize: px, lineHeight: 1.2 }}>
-                {px >= 32 ? '₱12,480' : px >= 22 ? 'Groceries' : 'Groceries at SM'}
+                {/* The year Wrapped's sizes show the kind of number they carry: a phone is too narrow for a peso amount at 112. */}
+                {px >= 88 ? '341' : px >= 32 ? '₱12,480' : px >= 22 ? 'Groceries' : 'Groceries at SM'}
               </span>
               {TYPE_USES[px] && <span className="shrink-0 text-12 text-slate-400 dark:text-slate-500">{TYPE_USES[px]}</span>}
             </div>
