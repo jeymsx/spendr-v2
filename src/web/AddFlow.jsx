@@ -99,11 +99,21 @@ export function AddFlowProvider({ children }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [flow])
 
-  const Form = flow === 'expense' ? AddExpense
-    : flow === 'inflow' ? AddInflow
-    : flow === 'transfer' ? Transfer
+  /* The form last opened in the drawer, kept after it closes so the drawer
+     slides out with its form in it (ui/Drawer stays a moment after `open`
+     goes false) rather than an empty panel. The drawer unmounts its
+     contents once it has gone, so the next opening starts fresh. */
+  const [shown, setShown] = useState({ flow: /** @type {string|null} */ (null), editId: /** @type {number|null} */ (null) })
+  const inDrawer = !!flow && flow !== 'quick'
+  if (inDrawer && (flow !== shown.flow || editId !== shown.editId)) setShown({ flow, editId })
+  const at = inDrawer ? { flow, editId } : shown
+
+  const Form = at.flow === 'expense' ? AddExpense
+    : at.flow === 'inflow' ? AddInflow
+    : at.flow === 'transfer' ? Transfer
     : null
-  const editing = flow === 'edit' && editId != null
+  const editing = at.flow === 'edit' && at.editId != null
+  const drawerOpen = inDrawer && (!!Form || editing)
 
   return (
     <AddFlowContext.Provider value={{ openAdd, closeAdd, isOpen: !!flow }}>
@@ -120,8 +130,8 @@ export function AddFlowProvider({ children }) {
           opens (ui/RouteDrawer, ui/Drawer): Escape, the scrim and the × close
           it, and closing is not a navigation - the page underneath stays
           exactly where it was. */}
-      {flow && (Form || editing) && (
-        <Drawer open onClose={closeAdd} label={editing ? 'Edit transaction' : `Add ${flow === 'inflow' ? 'income' : flow}`} width={560}>
+      {(Form || editing) && (
+        <Drawer open={drawerOpen} onClose={closeAdd} label={editing ? 'Edit transaction' : `Add ${at.flow === 'inflow' ? 'income' : at.flow}`} width={560}>
           <div className="d-drawer-phone">
             <Suspense fallback={
               <div className="flex items-center justify-center py-20">

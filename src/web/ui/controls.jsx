@@ -126,7 +126,7 @@ function SearchInput({ value, onChange, placeholder = 'Search', className = '', 
       {value && (
         <button
           type="button"
-          className="absolute right-1.5 w-6 h-6 rounded-md flex items-center justify-center text-[var(--d-text-3)] hover:bg-[var(--d-hover)] hover:text-[var(--d-text)]"
+          className="d-search-clear absolute right-1.5 w-6 h-6 rounded-full flex items-center justify-center text-[var(--d-text-3)] hover:bg-[var(--d-hover)] hover:text-[var(--d-text)]"
           aria-label="Clear search"
           onClick={() => onChange('')}
         >

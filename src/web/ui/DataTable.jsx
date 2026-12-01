@@ -122,14 +122,21 @@ export default function DataTable({
                 key={c.key}
                 style={{ top: stickyTop }}
                 className={`${c.align === 'right' ? 'is-num' : ''} ${can ? 'is-sortable' : ''} ${sorted ? 'is-sorted' : ''} ${c.optional ? 'd-col-opt' : ''} ${c.className ?? ''}`}
-                aria-sort={sorted ? (sort?.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                onClick={can ? () => onSort?.(c.key) : undefined}
+                aria-sort={sorted ? (sort?.dir === 'asc' ? 'ascending' : 'descending') : can ? 'none' : undefined}
                 title={c.title}
               >
-                <span className={`inline-flex items-center gap-1 ${c.align === 'right' ? 'flex-row-reverse' : ''}`}>
-                  {c.header}
-                  {sorted && (sort?.dir === 'asc' ? <IArrowUp size={12} /> : <IArrowDown size={12} />)}
-                </span>
+                {/* A button, so Tab reaches a sortable header and Enter or Space sorts by it. */}
+                {can ? (
+                  <button type="button" className="d-th-sort" onClick={() => onSort?.(c.key)}>
+                    {c.header}
+                    {sorted && (sort?.dir === 'asc' ? <IArrowUp size={12} /> : <IArrowDown size={12} />)}
+                  </button>
+                ) : (
+                  <span className={`inline-flex items-center gap-1 ${c.align === 'right' ? 'flex-row-reverse' : ''}`}>
+                    {c.header}
+                    {sorted && (sort?.dir === 'asc' ? <IArrowUp size={12} /> : <IArrowDown size={12} />)}
+                  </span>
+                )}
               </th>
             )
           })}

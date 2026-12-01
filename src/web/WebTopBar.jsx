@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import db from '../db/db'
 import { useLiveQuery } from '../hooks/useLiveQuery'
 import { useTheme } from '../context/ThemeContext'
+import WhatsNewModal from '../components/WhatsNewModal'
 import { useAuth } from '../context/AuthContext'
 import { useSyncManager } from '../components/SyncManager'
 import { syncedLabel } from '../pages/settings/shared'
@@ -17,7 +18,7 @@ import {
   ISun, IMoon, IPhone, IRefresh, IHelp,
 } from './ui/icons'
 
-const NotificationsPopover = lazy(() => import('./NotificationsPopover'))
+const NotificationsPanel = lazy(() => import('./NotificationsPopover').then(m => ({ default: m.NotificationsPanel })))
 
 /**
  * The bar across the top of every desktop page: search on the left; on the
@@ -60,11 +61,14 @@ function SyncIndicator() {
     : status === 'error' ? "Couldn't sync"
     : lastSync ? syncedLabel(lastSync) : 'Sync now'
   const dot = !signedIn ? 'bg-slate-400' : syncing ? 'bg-[var(--d-accent)] animate-pulse' : status === 'error' ? 'bg-red-500' : 'bg-emerald-500'
+  /* aria-disabled rather than disabled while it syncs: the button keeps its
+     look and its focus (disabled went faint and dropped the focus on every
+     sync), and a click then does nothing. */
   return (
     <button
       type="button"
-      disabled={syncing}
-      onClick={() => (signedIn ? runSync() : navigate('/settings/sync'))}
+      aria-disabled={syncing || undefined}
+      onClick={() => { if (syncing) return; if (signedIn) runSync(); else navigate('/settings/sync') }}
       className="d-btn d-btn-ghost d-btn-sm gap-2 text-12 font-medium"
       title={signedIn ? 'Sync now' : 'Sign in to sync between devices'}
       aria-label={text}
@@ -75,31 +79,43 @@ function SyncIndicator() {
   )
 }
 
-/** The bell: the unread count, and the newest notifications in a panel under it. */
+/**
+ * The bell: the unread count, and the newest notifications in a popover
+ * under it. The release notes row closes the popover and opens What's New,
+ * a modal of its own.
+ */
 function Bell() {
   const unread = useLiveQuery(() => db.notifications.where('read').equals(0).count(), [], 0)
-  const [open, setOpen] = useState(false)
+  const [whatsNew, setWhatsNew] = useState(false)
   return (
-    <span className="relative inline-flex" data-bell>
-      <Btn
-        variant="ghost"
-        icon={<IBell size={17} />}
-        label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => setOpen(o => !o)}
-        onMouseEnter={() => { import('./NotificationsPopover') }}
-      />
+    <span className="relative inline-flex">
+      <Popover
+        role="dialog"
+        label="Notifications"
+        align="end"
+        width={380}
+        offset={8}
+        trigger={
+          <Btn
+            variant="ghost"
+            icon={<IBell size={17} />}
+            label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+            onMouseEnter={() => { import('./NotificationsPopover') }}
+          />
+        }
+      >
+        {(close) => (
+          <Suspense fallback={<div className="h-24" />}>
+            <NotificationsPanel onClose={close} onWhatsNew={() => { close(); setWhatsNew(true) }} />
+          </Suspense>
+        )}
+      </Popover>
       {unread > 0 && (
         <span aria-hidden="true" className="pointer-events-none absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-10 font-semibold leading-4 text-center tabular-nums ring-2 ring-[var(--d-panel)]">
           {unread > 9 ? '9+' : unread}
         </span>
       )}
-      {open && (
-        <Suspense fallback={null}>
-          <NotificationsPopover onClose={() => setOpen(false)} />
-        </Suspense>
-      )}
+      {whatsNew && <WhatsNewModal onClose={() => setWhatsNew(false)} />}
     </span>
   )
 }
@@ -140,7 +156,7 @@ function AccountMenu() {
       align="end"
       width={248}
       trigger={
-        <button type="button" className="ml-1 w-9 h-9 rounded-full flex items-center justify-center text-14 font-bold text-on-primary focus-visible:outline-none focus-visible:shadow-[var(--d-ring)]" style={{ background: 'var(--d-accent)' }} aria-label="Your account">
+        <button type="button" className="d-avatar ml-1 w-9 h-9 rounded-full flex items-center justify-center text-14 font-bold text-on-primary focus-visible:outline-none focus-visible:shadow-[var(--d-ring)]" style={{ background: 'var(--d-accent)' }} aria-label="Your account">
           {initial}
         </button>
       }

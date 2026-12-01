@@ -486,25 +486,21 @@ function FilterBar({ search, onSearch, filters, setFilters, accounts, categories
         width={260}
         trigger={<Btn size="sm" variant={filters.range !== 'all' ? 'secondary' : 'ghost'} icon={<ICalendar size={14} />} iconRight={<IChevronDown size={13} />}>{rangeLabel}</Btn>}
       >
-        {(close) => (
-          <div className="p-1">
-            {DATE_OPTS.filter(o => o.value !== 'custom').map(o => (
-              <button key={o.value} type="button" className="d-menu-item" aria-checked={filters.range === o.value} onClick={() => { setFilters({ range: o.value }); close() }}>
-                <span className="flex-1">{o.label}</span>
-                {filters.range === o.value && <span className="text-[var(--d-accent)]">✓</span>}
-              </button>
-            ))}
-            <div className="d-menu-sep" />
-            <div className="px-2.5 pt-1.5 pb-2">
-              <div className="text-12 font-medium text-[var(--d-text-2)] mb-1.5">Custom range</div>
-              <div className="flex items-center gap-1.5">
-                <DateInput numeric clearable className="d-input flex-1 min-w-0 text-13 whitespace-nowrap tabular-nums" style={{ paddingInline: 12 }} aria-label="From" placeholder="From" max={filters.to || undefined} value={filters.from} onChange={e => setFilters({ range: 'custom', from: e.target.value })} />
-                <span className="d-cell-faint">–</span>
-                <DateInput numeric clearable align="end" className="d-input flex-1 min-w-0 text-13 whitespace-nowrap tabular-nums" style={{ paddingInline: 12 }} aria-label="To" placeholder="To" min={filters.from || undefined} value={filters.to} onChange={e => setFilters({ range: 'custom', to: e.target.value })} />
-              </div>
+        <div className="p-1">
+          {/* Ticked as the category filter's rows are (MenuItem's own tick), not with a text ✓. */}
+          {DATE_OPTS.filter(o => o.value !== 'custom').map(o => (
+            <MenuItem key={o.value} checked={filters.range === o.value} onSelect={() => setFilters({ range: o.value })}>{o.label}</MenuItem>
+          ))}
+          <div className="d-menu-sep" />
+          <div className="px-2.5 pt-1.5 pb-2">
+            <div className="text-12 font-medium text-[var(--d-text-2)] mb-1.5">Custom range</div>
+            <div className="flex items-center gap-1.5">
+              <DateInput numeric clearable className="d-input flex-1 min-w-0 text-13 whitespace-nowrap tabular-nums" style={{ paddingInline: 12 }} aria-label="From" placeholder="From" max={filters.to || undefined} value={filters.from} onChange={e => setFilters({ range: 'custom', from: e.target.value })} />
+              <span className="d-cell-faint">–</span>
+              <DateInput numeric clearable align="end" className="d-input flex-1 min-w-0 text-13 whitespace-nowrap tabular-nums" style={{ paddingInline: 12 }} aria-label="To" placeholder="To" min={filters.from || undefined} value={filters.to} onChange={e => setFilters({ range: 'custom', to: e.target.value })} />
             </div>
           </div>
-        )}
+        </div>
       </Popover>
       <Popover
         role="dialog"
@@ -660,7 +656,12 @@ function BulkBar({ rows, categories, onClear, onRefile, onDelete }) {
  *          onDelete: (t: Record<string, any>) => void, onRefile: (t: Record<string, any>, c: Record<string, any>) => void,
  *          onRefund: (t: Record<string, any>) => void, refundable: boolean}} props
  */
-function TxDrawer({ tx, catMap, acctMap, categories, onClose, onEdit, onDelete, onRefile, onRefund, refundable }) {
+function TxDrawer({ tx: openTx, catMap, acctMap, categories, onClose, onEdit, onDelete, onRefile, onRefund, refundable }) {
+  /* The row last shown stays in the panel while it slides out (ui/Drawer
+     keeps it a moment after closing), rather than an empty panel leaving. */
+  const [lastTx, setLastTx] = useState(openTx)
+  if (openTx && openTx !== lastTx) setLastTx(openTx)
+  const tx = openTx ?? lastTx
   const row = tx ? unfoldLoanPayment(tx) : null
   const m = tx ? moneyOf(tx) : null
   const cat = tx ? txGlyphCat(tx, catMap) : null
@@ -669,7 +670,7 @@ function TxDrawer({ tx, catMap, acctMap, categories, onClose, onEdit, onDelete, 
   const foreign = row && currencyOfTx(row) !== (row.baseCurrency ?? currencyOfTx(row))
   return (
     <Drawer
-      open={!!tx}
+      open={!!openTx}
       onClose={onClose}
       title={tx?.type === 'transfer' ? 'Transfer' : tx?.type === 'inflow' ? 'Income' : 'Expense'}
       footer={tx && (
