@@ -95,22 +95,28 @@ function writeLook(look) {
  * @param {{open: boolean, onClose: () => void, id: string,
  *          recap: import('../../lib/recap').Recap|null, currency: string,
  *          pal: import('./theme').RecapPalette, tone?: import('./theme').CardTone,
- *          name?: string, z?: number}} props
+ *          name?: string, z?: number, draw?: (o: {hideAmounts: boolean}) => Promise<Blob>,
+ *          drawKey?: string, fileName?: string, title?: string}} props
  *        recap: null while it is still being read - the sheet waits with it.
+ *        draw: a picture of something other than a month - the yearly Wrapped
+ *        draws its own (year/yearPicture.js). It has one look; `drawKey` says
+ *        when it must be drawn again, `fileName` what it is saved as.
  */
-export default function ShareSheet({ open, onClose, id, recap, currency, pal, tone, name, z = 100 }) {
+export default function ShareSheet({ open, onClose, id, recap, currency, pal, tone, name, z = 100, draw, drawKey, fileName, title }) {
   const { showToast } = useToast()
   const [hide, setHide] = useState(readHide)
   const [sends] = useState(canSendFiles)
   const [busy, setBusy] = useState(false)
-  const summary = id === 'summary'
+  const summary = id === 'summary' && !draw
   const looks = summary ? SUMMARY_IDS : ONE_LOOK
   const [chosen, setChosen] = useState(readLook)
   const look = summary ? chosen : ONE_LOOK[0]
   const [pictures, setPictures] = useState(/** @type {Record<string, Drawn>} */ ({}))
   // Which drawing failed, rather than whether one did: a new key starts clean.
   const [failures, setFailures] = useState(/** @type {Record<string, string>} */ ({}))
-  const base = recap ? [recap.month, id, hide ? 'hidden' : 'shown', pal.accent, currency, name ?? ''].join('|') : ''
+  const base = draw
+    ? [drawKey ?? id, hide ? 'hidden' : 'shown'].join('|')
+    : recap ? [recap.month, id, hide ? 'hidden' : 'shown', pal.accent, currency, name ?? ''].join('|') : ''
   const keyOf = (/** @type {string} */ l) => `${base}|${l}`
   const readyOf = (/** @type {string} */ l) => (base && pictures[l]?.key === keyOf(l) ? pictures[l] : null)
   const failedOf = (/** @type {string} */ l) => !!base && failures[l] === keyOf(l)
@@ -138,7 +144,7 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
   }, [])
 
   useEffect(() => {
-    if (!open || !recap) return
+    if (!open || (!recap && !draw)) return
     let live = true
     const first = lookNow.current
     const order = [first, ...looks.filter(l => l !== first)]
@@ -147,7 +153,9 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
         const key = `${base}|${l}`
         if (drawn.current[l]?.key === key) continue
         try {
-          const blob = await renderPicture({ id, recap, currency, pal, tone, name, hideAmounts: hide, look: l })
+          const blob = draw
+            ? await draw({ hideAmounts: hide })
+            : await renderPicture({ id, recap: /** @type {any} */ (recap), currency, pal, tone, name, hideAmounts: hide, look: l })
           if (!live) return
           const url = URL.createObjectURL(blob)
           setPictures(p => ({ ...p, [l]: { key, blob, url } }))
@@ -158,7 +166,7 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
       }
     })()
     return () => { live = false }
-  }, [open, base, looks, id, recap, currency, pal, tone, name, hide])
+  }, [open, base, looks, id, recap, currency, pal, tone, name, hide, draw])
 
   // ── The rail ──────────────────────────────────────────────────────────
 
@@ -238,10 +246,10 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
 
   /** @param {'send'|'save'} how */
   async function hand(how) {
-    if (!ready || busy || !recap) return
+    if (!ready || busy || (!recap && !draw)) return
     setBusy(true)
     try {
-      const file = pictureName(recap.month, id, look)
+      const file = fileName ?? pictureName(/** @type {any} */ (recap).month, id, look)
       const done = how === 'send' ? await sendFile(ready.blob, file) : await saveFile(ready.blob, file)
       if (done === 'downloaded') {
         showToast('Saved to your downloads')
@@ -275,7 +283,7 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
   const lookName = SUMMARY_LOOKS.find(l => l.id === look)?.name ?? ''
 
   return (
-    <Sheet open={open} onClose={onClose} title={summary ? 'Share your Wrapped' : 'Share this slide'} footer={footer} z={z}>
+    <Sheet open={open} onClose={onClose} title={title ?? (summary ? 'Share your Wrapped' : 'Share this slide')} footer={footer} z={z}>
       <div className="flex flex-col items-center gap-5 pb-1">
         {summary ? (
           <div className="w-full flex flex-col items-center">
