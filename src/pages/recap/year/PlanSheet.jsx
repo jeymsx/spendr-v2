@@ -7,6 +7,7 @@ import Card from '../../../components/ui/Card'
 import { useToast } from '../../../context/ToastContext'
 import { takeYearPlan } from '../../../lib/yearPlanStore'
 import { artUrl } from '../assets'
+import { fmt } from '../../../lib/money'
 
 /** What a move sets up, in a few words. @param {import('../../../lib/yearPlan').PlanMove} m */
 function setsUp(m) {
@@ -24,9 +25,9 @@ function setsUp(m) {
  * @param {{open: boolean, onClose: () => void, year: number,
  *          moves: import('../../../lib/yearPlan').PlanMove[],
  *          taken: import('../../../lib/yearPlanStore').YearPlan|null,
- *          globalRollover: boolean, z?: number}} props
+ *          globalRollover: boolean, currency: string, z?: number}} props
  */
-export default function PlanSheet({ open, onClose, year, moves, taken, globalRollover, z = 40 }) {
+export default function PlanSheet({ open, onClose, year, moves, taken, globalRollover, currency, z = 40 }) {
   const { showToast } = useToast()
   const [on, setOn] = useState(() => moves.map(() => true))
   const [saving, setSaving] = useState(false)
@@ -85,7 +86,10 @@ export default function PlanSheet({ open, onClose, year, moves, taken, globalRol
           <p className="px-1 text-12 font-semibold text-slate-500 dark:text-slate-400">The repeat charges</p>
           <ul className="mt-1.5 px-1 flex flex-col gap-1">
             {(moves.find(m => m.kind === 'repeats')?.charges ?? []).map(c => (
-              <li key={c.label} className="text-13 text-slate-600 dark:text-slate-300">{c.label}</li>
+              <li key={c.label} className="flex justify-between gap-3 text-13 text-slate-600 dark:text-slate-300">
+                <span className="truncate">{c.label}</span>
+                <span className="shrink-0 tabular-nums text-slate-400 dark:text-slate-500">{fmt(Math.round(c.usual), currency).replace(/[.,]00$/, '')} a month</span>
+              </li>
             ))}
           </ul>
         </div>

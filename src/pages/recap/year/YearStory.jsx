@@ -115,6 +115,7 @@ export default function YearStory({ y: opened, currency, accent, globalRollover,
             moves={y.plan}
             taken={taken}
             globalRollover={globalRollover}
+            currency={currency}
             z={40}
           />
         </>
