@@ -10,6 +10,8 @@ import Highlights, { shownHighlights } from './insights/Highlights'
 import Explore from './insights/Explore'
 import useForecast from '../hooks/useForecast'
 import WrappedLink from './insights/WrappedLink'
+import { YearWrappedLink } from './recap/year/YearWrappedEntry'
+import { useYearHasActivity } from '../hooks/useYearHasActivity'
 import { beginReturn, trackScroll } from './insights/zoom'
 import { useRecapMonth } from './recap/useRecapMonth'
 import {
@@ -113,6 +115,9 @@ export default function Insights() {
   }, [settled, kept.scroll])
 
   const showWrapped = !!recapMonth && !(wrappedOnHome() && recapMonth === addMonths(monthKeyOf(new Date()), -1))
+  // Last year's Wrapped stays here all year, once it has opened on January 1.
+  const lastYear = new Date().getFullYear() - 1
+  const lastYearReady = useYearHasActivity(lastYear) === true
   const highlights = shownHighlights(data.trivia)
 
   return (
@@ -156,8 +161,11 @@ export default function Insights() {
           {loading ? <ExploreSkeleton /> : <Explore data={data} range={period.range} netWorth={netWorth} forecast={forecast} />}
         </div>
 
+        {!loading && lastYearReady && (
+          <div className="mt-6"><YearWrappedLink year={lastYear} /></div>
+        )}
         {!loading && showWrapped && (
-          <div className="mt-6"><WrappedLink month={recapMonth} /></div>
+          <div className={lastYearReady ? 'mt-3' : 'mt-6'}><WrappedLink month={recapMonth} /></div>
         )}
       </div>
     </div>

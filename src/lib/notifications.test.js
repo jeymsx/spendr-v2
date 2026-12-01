@@ -289,10 +289,13 @@ describe('badges, the recap and this release', () => {
     expect(collectNotifications({ transactions: txs, now: early }).find(f => f.kind === 'recap')).toBeUndefined()
   })
 
-  it('names December by its month in January, as the push does', () => {
+  it('makes December’s message the year’s on New Year’s Day, as the push does', () => {
     const txs = [{ type: 'expense', category: 'Food', amount: 100, date: new Date(2026, 11, 3).toISOString() }]
     const recap = collectNotifications({ transactions: txs, now: new Date(2027, 0, 1, 10) }).find(f => f.kind === 'recap')
-    expect(recap?.title).toBe('Your December Wrapped is ready')
+    expect(recap?.title).toBe('Your 2026 Wrapped is ready')
+    expect(recap?.url).toBe('/wrapped/2026')
+    // The id stays the month's: stored ids must not change.
+    expect(recap?.id).toBe('recap:2026-12')
   })
 
   it('has no recap for a month with nothing in it', () => {

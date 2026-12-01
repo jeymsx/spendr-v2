@@ -4,7 +4,7 @@ import { advanceNextDate, parseDateLocal } from '../utils/recurring'
 import { currencyOfAccountName } from './fxContext'
 import { fmt } from './money'
 import { txMonthKey } from '../utils/txDate'
-import { addMonths, monthKeyOf, monthName, parseMonth } from './recap'
+import { addMonths, monthKeyOf, parseMonth, wrappedMessage } from './recap'
 import { isFlowRow } from './flows'
 import { loanStatus } from './loans'
 import { nudgeReminders } from './nudge'
@@ -255,9 +255,7 @@ export function buildReminders({ accounts = [], transactions = [], recurring = [
       tag: `recap:${month}`,
       fireAt: fireAt.toISOString(),
       // Worded as the bell words it (lib/notifications.js): the two are one message.
-      title: `Your ${monthName(month)} Wrapped is ready`,
-      body: 'See how your month went',
-      url: `/recap/${month}`,
+      ...wrappedMessage(month),
     })
   }
 

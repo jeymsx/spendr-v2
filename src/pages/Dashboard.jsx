@@ -47,6 +47,9 @@ import { currencyOfAccountName, txBase } from '../lib/fxContext'
 import { addMonths, monthKeyOf, wrappedOnHome } from '../lib/recap'
 import { useRecapMonth } from './recap/useRecapMonth'
 import LazyWrappedCard, { preloadWrappedCard } from './recap/LazyWrappedCard'
+import { YearWrappedCard } from './recap/year/YearWrappedEntry'
+import { useYearHasActivity } from '../hooks/useYearHasActivity'
+import { yearWrappedOnHome } from '../lib/yearRecap'
 import { isEverydayAccount } from '../lib/accountMeta'
 import { foldPlans, spendingRows } from '../utils/installments'
 import { effectiveLimit } from '../lib/rollover'
@@ -121,6 +124,11 @@ export default function Dashboard({ layout = 'phone' } = {}) {
   const wrappedMonth = wrappedDays && recapMonth === lastMonth ? recapMonth : null
   // Its code is fetched while the ledger is still being read, not after.
   useEffect(() => { if (wrappedDays) preloadWrappedCard() }, [wrappedDays])
+  /* The first two weeks of January, the year takes December's place: one
+     Wrapped on Home at a time, and the year is the bigger news. */
+  const [yearDays] = useState(() => yearWrappedOnHome())
+  const lastYear = new Date().getFullYear() - 1
+  const yearReady = useYearHasActivity(yearDays ? lastYear : null) === true
 
   // ── Derived values ────────────────────────────────────────────────────────────
   /* Every total on the wallet is in ONE currency, not in each account's own.
@@ -728,7 +736,9 @@ export default function Dashboard({ layout = 'phone' } = {}) {
   )
   const wrappedSection = (
     <>
-      {wrappedMonth && <LazyWrappedCard month={wrappedMonth} className="px-5 mt-8" />}
+      {yearReady
+        ? <YearWrappedCard year={lastYear} className="px-5 mt-8" />
+        : wrappedMonth && <LazyWrappedCard month={wrappedMonth} className="px-5 mt-8" />}
     </>
   )
   const budgetSection = (

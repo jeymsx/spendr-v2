@@ -96,6 +96,21 @@ export function wrappedOnHome(now = new Date()) {
   return now.getDate() <= WRAPPED_HOME_DAYS
 }
 
+/**
+ * What the Wrapped message says for a month. December's, on New Year's Day,
+ * is the year's: one message, not two, and the year is the bigger news.
+ * December's own story is still on Insights.
+ *
+ * @param {string} month "2026-12"
+ */
+export function wrappedMessage(month) {
+  const [year, m] = month.split('-').map(Number)
+  if (m === 12) {
+    return { title: `Your ${year} Wrapped is ready`, body: `See your year, and your plan for ${year + 1}`, url: `/wrapped/${year}` }
+  }
+  return { title: `Your ${monthName(month)} Wrapped is ready`, body: 'See how your month went', url: `/recap/${month}` }
+}
+
 /** "September", or "September 2025" when it is not this year. @param {string} key @param {Date} [now] */
 export function monthLabel(key, now = new Date()) {
   const { year } = parseMonth(key)

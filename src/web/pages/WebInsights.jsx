@@ -21,6 +21,8 @@ import { fmt, fmtCompact } from '../../lib/money'
 import TxDetailSheet from '../../components/TxDetailSheet'
 import { useRecapMonth } from '../../pages/recap/useRecapMonth'
 import { artUrl } from '../../pages/recap/assets'
+import { YEAR_TONES, yearBackground } from '../../pages/recap/year/yearTheme'
+import { yearWrappedOnHome } from '../../lib/yearRecap'
 import { cardGradient } from '../../lib/accentTheme'
 import { useTheme } from '../../context/ThemeContext'
 import Page from '../ui/Page'
@@ -161,6 +163,18 @@ function WrappedTile({ month }) {
   const [y, m] = month.split('-').map(Number)
   const d = new Date(y, m - 1, 1)
   const name = d.toLocaleDateString('en-US', d.getFullYear() === new Date().getFullYear() ? { month: 'long' } : { month: 'long', year: 'numeric' })
+  /* In the first weeks of January, December's tile opens the year instead:
+     the year is the bigger news, and December is one of its slides. */
+  if (m === 12 && yearWrappedOnHome()) {
+    return (
+      <Link to={`/wrapped/${y}`} className="d-wrapped-tile" style={{ background: yearBackground(YEAR_TONES.intro) }} aria-label={`${y} Wrapped: watch your year as a story`}>
+        <span className="d-wrapped-label">Wrapped</span>
+        <span className="d-wrapped-value">{y}</span>
+        <span className="d-wrapped-note">Your year, and {y + 1}’s plan <IChevronRight size={13} /></span>
+        <img src={artUrl('gift', YEAR_TONES.intro.art, 0)} alt="" width={84} height={84} className="d-wrapped-art" draggable={false} />
+      </Link>
+    )
+  }
   return (
     <Link to={`/recap/${month}`} className="d-wrapped-tile" style={{ background: cardGradient(accentColor, theme) }} aria-label={`${name} Wrapped: watch your month as a story`}>
       <span className="d-wrapped-label">Wrapped</span>

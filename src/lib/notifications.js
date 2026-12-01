@@ -5,7 +5,7 @@ import { currencyOfAccountName, txBase } from './fxContext'
 import { fmt } from './money'
 import { achievementDef } from './achievements'
 import { challengeDef } from './challenges'
-import { addMonths, monthKeyOf, monthName } from './recap'
+import { addMonths, monthKeyOf, wrappedMessage } from './recap'
 import { parseDateLocal } from '../utils/recurring'
 import { txMonthKey } from '../utils/txDate'
 import { isFlowRow, isSpend } from './flows'
@@ -328,9 +328,7 @@ export function collectNotifications({
       at: new Date(now.getFullYear(), now.getMonth(), 1, REMINDER_HOUR).toISOString(),
       // The month alone, as the push says it: the year is the one that just ended.
       // Wrapped, as every other screen calls it (the id and kind stay `recap`: stored ids must not change).
-      title: `Your ${monthName(lastMonth)} Wrapped is ready`,
-      body: 'See how your month went',
-      url: `/recap/${lastMonth}`,
+      ...wrappedMessage(lastMonth),
     })
   }
 
