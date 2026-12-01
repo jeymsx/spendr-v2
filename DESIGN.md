@@ -24,6 +24,12 @@ corrects something, with its *why*.
 - **The phone must not change for the computer's sake.** Desktop styling
   goes in `web.css` or `pro.css`. *Why: the computer renders the phone's own
   pages.*
+- **Every box pads what it holds; boxes never touch.** Cards pad 16px, and
+  nothing inside sits closer than 10px to an edge. A group spaces its
+  children with one `gap` on the parent, never a margin on each child, and
+  never a negative margin to pull something out. *Why: hand-spaced blocks
+  drifted on the design system's own first draft; `dev/qa/design-system.mjs`
+  now fails on it.*
 - **Nothing jumps.** Skeletons are the size of what they replace; space for
   things that appear later is reserved. *Why: shifting content is the
   clearest sign of an unfinished app.*

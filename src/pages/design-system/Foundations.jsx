@@ -1,11 +1,13 @@
 import { useRef } from 'react'
 import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
+import Divider from '../../components/ui/Divider'
 import { EASE_EXIT, EASE_MOVE, EASE_OUT, prefersReducedMotion } from '../../components/ui/motion'
 import { ACCENT_COLORS, CAT_COLORS } from '../settings/shared'
 import { PALETTE } from '../../lib/accountMeta'
 import { cx } from '../../components/ui/cx'
 import { TYPE_STEPS, TYPE_USES } from './dsPages'
-import { Chip, DsSection, Lead, LiveVar, Rules, TokenList, Unsettled } from './kit'
+import { Chip, DsSection, Lead, LiveVar, Rules, Specimen, TokenList, Unsettled } from './kit'
 
 /*
  * The foundations: what every screen shares before any component is drawn.
@@ -74,12 +76,12 @@ export function Colour() {
         ]} />
       </DsSection>
       <DsSection title="Data colours" note="Categories and accounts">
-        <div className="flex flex-wrap gap-2 mb-3">{CAT_COLORS.map(c => <Chip key={c} color={c} />)}</div>
-        <div className="flex flex-wrap gap-2 mb-3">{PALETTE.map(c => <Chip key={c} color={c} />)}</div>
+        <Specimen label="Categories" className="flex flex-wrap gap-2">{CAT_COLORS.map(c => <Chip key={c} color={c} />)}</Specimen>
+        <Specimen label="Accounts" className="flex flex-wrap gap-2">{PALETTE.map(c => <Chip key={c} color={c} />)}</Specimen>
       </DsSection>
       <DsSection title="Computer tokens" note="pro.css, live">
         <TokenList rows={DESKTOP_TOKENS.map(([v, name]) => ({ name, note: v, lead: <Chip color={`var(${v})`} ring />, value: <LiveVar name={v} /> }))} />
-        <p className="text-12 text-slate-400 dark:text-slate-500 mb-3">These only resolve with the computer's stylesheet loaded; on the phone they read “not set”.</p>
+        <p className="px-1 text-12 text-slate-400 dark:text-slate-500">These only resolve with the computer's stylesheet loaded; on the phone they read “not set”.</p>
       </DsSection>
       <DsSection title="Where the code disagrees">
         <Unsettled items={[
@@ -100,17 +102,20 @@ export function Type() {
         Inter, at named sizes only. text-13, never text-[13px]: the check fails a build that invents a new size.
       </Lead>
       <DsSection title="The scale">
-        <div className="card rounded-2xl overflow-hidden mb-3">
+        <Card clip>
           {TYPE_STEPS.map((px, i) => (
-            <div key={px} className={cx('flex items-baseline gap-3 px-4 py-2.5', i > 0 && 'border-t border-slate-100 dark:border-white/[0.06]')}>
+            <div key={px}>
+            {i > 0 && <Divider inset="row" />}
+            <div className="flex items-baseline gap-3 px-4 py-2.5">
               <span className="w-12 shrink-0 text-12 font-mono text-slate-400">{px}</span>
               <span className="flex-1 min-w-0 truncate font-semibold text-slate-800 dark:text-white" style={{ fontSize: px, lineHeight: 1.2 }}>
                 {px >= 32 ? '₱12,480' : px >= 22 ? 'Groceries' : 'Groceries at SM'}
               </span>
               {TYPE_USES[px] && <span className="shrink-0 text-12 text-slate-400 dark:text-slate-500">{TYPE_USES[px]}</span>}
             </div>
+            </div>
           ))}
-        </div>
+        </Card>
       </DsSection>
       <DsSection title="Rules">
         <Rules items={[
@@ -130,7 +135,7 @@ export function Shape() {
     <>
       <Lead>Big, soft corners and almost no shadow. Depth comes from the surface colour, not from blur.</Lead>
       <DsSection title="Radii" note="tailwind.config.js">
-        <div className="grid grid-cols-3 gap-3 mb-3">
+        <Specimen label="The steps" note="Fixed-size tiles, so the corner reads the same on a phone and a wide screen." className="grid grid-cols-3 sm:grid-cols-5 gap-3">
           {[
             ['rounded-xl', '12px', 'Chips, tiles'],
             ['rounded-2xl', '18px', 'Cards (default)'],
@@ -139,24 +144,24 @@ export function Shape() {
             ['rounded-full', 'pill', 'Buttons, fields'],
           ].map(([cls, px, use]) => (
             <div key={cls} className="flex flex-col items-center gap-1.5">
-              <div className={cx('card w-full aspect-square', cls)} />
+              <div className={cx('w-16 h-16 bg-slate-100 border border-slate-200 dark:bg-white/[0.06] dark:border-white/10', cls)} />
               <p className="text-12 font-semibold text-slate-700 dark:text-slate-200">{px}</p>
               <p className="text-11 text-slate-400 text-center">{use}</p>
             </div>
           ))}
-        </div>
+        </Specimen>
       </DsSection>
       <DsSection title="Surfaces">
-        <div className="grid grid-cols-2 gap-3 mb-3">
-          <div className="card rounded-2xl p-4">
+        <Specimen label="Card's two surfaces" className="grid grid-cols-2 gap-3">
+          <Card padding="md">
             <p className="text-13 font-semibold text-slate-800 dark:text-white">Raised</p>
             <p className="text-12 text-slate-400 mt-0.5">The page’s cards. .card owns fill, hairline and shadow.</p>
-          </div>
-          <div className="rounded-2xl p-4 bg-slate-50 border border-slate-100 dark:bg-white/[0.03] dark:border-white/[0.06]">
+          </Card>
+          <Card padding="md" surface="recessed">
             <p className="text-13 font-semibold text-slate-800 dark:text-white">Recessed</p>
             <p className="text-12 text-slate-400 mt-0.5">A group inside a sheet that is already raised.</p>
-          </div>
-        </div>
+          </Card>
+        </Specimen>
       </DsSection>
       <DsSection title="Where the code disagrees">
         <Unsettled items={[
@@ -218,14 +223,9 @@ export function Motion() {
       </Lead>
       <DsSection title="Curves" note="ui/motion.js">
         {CURVES.map(c => (
-          <div key={c.name} className="card rounded-2xl p-4 mb-3">
-            <div className="flex items-baseline justify-between gap-3 mb-3">
-              <p className="text-14 font-semibold text-slate-800 dark:text-white">{c.name}</p>
-              <p className="text-11 font-mono text-slate-400 truncate">{c.value}</p>
-            </div>
-            <p className="text-12 text-slate-400 dark:text-slate-500 mb-3">{c.note}</p>
+          <Specimen key={c.name} label={`${c.name}: ${c.value}`} note={c.note} className="block">
             <CurvePlot bezier={c.value} />
-          </div>
+          </Specimen>
         ))}
       </DsSection>
       <DsSection title="CSS timings" note="index.css, live">
@@ -237,10 +237,10 @@ export function Motion() {
         ]} />
       </DsSection>
       <DsSection title="Press">
-        <div className="flex flex-wrap items-center gap-3 mb-3">
-          <Button>Button, 0.98</Button>
+        <Specimen label="Press and hold each one">
+          <Button className="px-5">Button, 0.98</Button>
           <div className="press press-icon w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center text-13 font-semibold select-none" role="presentation">0.9</div>
-        </div>
+        </Specimen>
         <Rules items={[
           { rule: 'Springs are critically damped', why: 'bounce: 0. A released sheet keeps the speed the finger gave it, then settles. spring() in ui/motion.js.' },
           { rule: 'Rows inside a card dim, they do not shrink', why: 'A row shrinking away from its card’s edges reads as the list breaking. press-fade.' },

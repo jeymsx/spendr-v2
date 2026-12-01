@@ -14,6 +14,43 @@ const check = (name, ok, detail = '') => { S.check(name, ok, detail); all.push(o
 const fake = (dev) => JSON.stringify({ access_token: 'tok' + dev, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'refresh' + dev, user: { id: 'u1', aud: 'authenticated', role: 'authenticated', email: dev === 'D' ? 'sablayjames@gmail.com' : 'test@example.com', app_metadata: {}, user_metadata: { full_name: 'Test' }, created_at: '2026-01-01T00:00:00Z' } })
 const setUp = (mode, theme, dev) => S.evaluate(`localStorage.setItem('sb-localhost-auth-token', ${JSON.stringify(fake(dev))}); localStorage.setItem('spendr-view-mode', '${mode}'); localStorage.setItem('spendr-theme', '${theme}'); localStorage.setItem('spendr-developer', '${dev === 'D' ? '1' : '0'}')`)
 const text = () => S.evaluate(`document.body.innerText`)
+/* Every box on the page that is drawn (a fill, a border or a shadow) and holds text: the
+   text's nearest edge must be at least 10px inside it. A card with no padding, an example
+   pulled out with a negative margin, a label hanging off its card all fail here, which is
+   how the design system keeps its own pages consistent. Buttons and fields are left out:
+   their padding is their own primitive's business. */
+const TIGHT = `(() => {
+  const root = document.querySelector('.d-twopane-main') ?? document.querySelector('#app-main') ?? document.body
+  const out = []
+  for (const el of root.querySelectorAll('*')) {
+    if (el.closest('button, a, input, textarea, select, [role=dialog], [role=switch], [role=radiogroup], [role=group]')) continue
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect()
+    // Drawn boxes laid out side by side must not touch: a grid or row of cards needs its gap.
+    // Hairlines (2px or less) are meant to touch, so they are not boxes here.
+    if (cs.display === 'grid' || cs.display === 'flex') {
+      const kids = [...el.children].filter(k => { const s = getComputedStyle(k), b = k.getBoundingClientRect(); return (s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderTopWidth) > 0 || s.boxShadow !== 'none') && b.width > 40 && b.height > 2 })
+      for (let i = 1; i < kids.length; i++) {
+        const a = kids[i - 1].getBoundingClientRect(), b = kids[i].getBoundingClientRect()
+        if (Math.max(b.left - a.right, b.top - a.bottom) < 4) { out.push(el.tagName.toLowerCase() + '.' + String(el.className).split(' ').slice(0, 3).join('.') + ' children touch'); break }
+      }
+    }
+    if (r.width < 120 || r.height < 30) continue
+    const drawn = (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || parseFloat(cs.borderTopWidth) > 0 || cs.boxShadow !== 'none'
+    if (!drawn) continue
+    let l = 1e9, t = 1e9, rt = 1e9
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    while (w.nextNode()) {
+      const n = w.currentNode
+      if (!n.textContent.trim() || n.parentElement.closest('button, a, input, [role=switch]')) continue
+      const g = document.createRange(); g.selectNodeContents(n); const b = g.getBoundingClientRect()
+      if (!b.width) continue
+      l = Math.min(l, b.left - r.left); t = Math.min(t, b.top - r.top); rt = Math.min(rt, r.right - b.right)
+    }
+    if (l === 1e9) continue
+    if (l < 10 || t < 8 || rt < 4) out.push(el.tagName.toLowerCase() + '.' + String(el.className).split(' ').slice(0, 3).join('.') + ' left ' + Math.round(l) + ' top ' + Math.round(t) + ' right ' + Math.round(rt))
+  }
+  return out
+})()`
 const overflow = () => S.evaluate(`document.documentElement.scrollWidth - document.documentElement.clientWidth`)
 
 try {
@@ -25,8 +62,9 @@ try {
   await S.goto(APP + '/settings', 2000)
   await S.until(`/Help & about/.test(document.body.innerText)`, 60000)
   check('Settings has no Design system row for someone else', !/Design system/.test(await text()))
+  // A dev server lets anyone in (only the developer runs one); the live app sends them to Settings.
   await S.goto(APP + '/design-system/colour', 2500)
-  check('someone else opening it lands back in Settings', await S.evaluate(`location.pathname`) === '/settings')
+  check('on a dev server, anyone can open it', await S.evaluate(`location.pathname`) === '/design-system/colour')
 
   for (const [mode, width] of [['phone', 393], ['desktop', 1440]]) {
     await S.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: mode === 'phone' })
@@ -54,6 +92,10 @@ try {
         const phoneDesktopKit = mode === 'phone' && slug === 'desktop'
         check(`${mode} ${theme} ${slug}: draws`, phoneDesktopKit ? /Open this on a computer/.test(body) : body.length > 200)
         check(`${mode} ${theme} ${slug}: nothing wider than the screen`, (await overflow()) <= 0, String(await overflow()))
+        if (!phoneDesktopKit) {
+          const tight = await S.evaluate(TIGHT)
+          check(`${mode} ${theme} ${slug}: text clear of box edges, boxes not touching`, tight.length === 0, tight.slice(0, 3).join(' | '))
+        }
         if (theme === 'light' || slug === 'colour' || slug === 'buttons') await S.shot(`ds-${mode}-${theme}-${slug}.png`)
       }
 

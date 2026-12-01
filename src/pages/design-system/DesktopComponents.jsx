@@ -26,7 +26,7 @@ export default function DesktopKit() {
         (in PhonePage or RouteDrawer) keep their own primitives, restyled by web.css.
       </Lead>
       <DsSection title="Btn" note="web/ui/Button">
-        <Panel className="mb-3">
+        <Panel>
           <div className="flex flex-wrap items-center gap-2">
             {BTN_VARIANTS.map(v => <Btn key={v} variant={v}>{v}</Btn>)}
           </div>
@@ -39,7 +39,7 @@ export default function DesktopKit() {
         </Panel>
       </DsSection>
       <DsSection title="Panel" note="web/ui/Panel">
-        <Panel title="Spending" meta="This month" actions={<Btn size="sm" variant="ghost">See all</Btn>} className="mb-3">
+        <Panel title="Spending" meta="This month" actions={<Btn size="sm" variant="ghost">See all</Btn>}>
           <div className="grid grid-cols-3 gap-4">
             <Stat label="Spent" value="₱18,240" />
             <Stat label="Income" value="₱42,000" tone="pos" />
@@ -48,7 +48,7 @@ export default function DesktopKit() {
         </Panel>
       </DsSection>
       <DsSection title="Controls" note="web/ui/controls">
-        <Panel className="mb-3">
+        <Panel>
           <div className="flex flex-col items-start gap-4">
             <Segmented label="Period" value={seg} onChange={setSeg}
               options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} />
@@ -59,7 +59,7 @@ export default function DesktopKit() {
         </Panel>
       </DsSection>
       <DsSection title="Menus and dialogs" note="web/ui/Popover, Dialog">
-        <Panel className="mb-3">
+        <Panel>
           <div className="flex flex-wrap items-center gap-2">
             <Popover role="menu" width={220} label="More" trigger={<Btn>Open a menu</Btn>}>
               <MenuItem onSelect={() => {}}>Edit</MenuItem>
@@ -76,7 +76,7 @@ export default function DesktopKit() {
         </Dialog>
       </DsSection>
       <DsSection title="Empty" note="web/ui/display">
-        <Panel className="mb-3">
+        <Panel>
           <Empty title="Nothing here yet" body="Transactions you log show up here." />
         </Panel>
       </DsSection>

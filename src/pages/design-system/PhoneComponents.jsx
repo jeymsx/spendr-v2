@@ -83,7 +83,7 @@ export function Cards() {
         </Card>
       </div>
       <DsSection title="Card" note="ui/Card">
-        <Specimen label="Surfaces and radii" className="grid grid-cols-2">
+        <Specimen label="Surfaces and radii" className="grid grid-cols-2 gap-3">
           <Card padding="md"><p className="text-13 font-semibold">raised, 2xl</p></Card>
           <Card padding="md" radius="3xl"><p className="text-13 font-semibold">raised, 3xl</p></Card>
           <Card padding="md" surface="recessed"><p className="text-13 font-semibold">recessed</p></Card>
@@ -92,14 +92,14 @@ export function Cards() {
       </DsSection>
       <DsSection title="Headings">
         <Specimen label="SectionHeading and SectionLabel" note="A 16px h2 names a part of the screen; the 12px label captions a field or card.">
-          <div className="w-full -mx-5">
-            <SectionHeading>Budget</SectionHeading>
-            <SectionLabel hint="One sentence for what the screen does not show.">Monthly limit</SectionLabel>
+          <div className="w-full">
+            <SectionHeading inset="none">Budget</SectionHeading>
+            <SectionLabel inset="none" hint="One sentence for what the screen does not show.">Monthly limit</SectionLabel>
           </div>
         </Specimen>
       </DsSection>
       <DsSection title="Stat trio" note="ui/StatTrio">
-        <Card padding="md" className="mb-3">
+        <Card padding="md">
           <StatTrio items={[
             { label: 'Spent', value: '₱18,240' },
             { label: 'Left', value: '₱6,760', tone: 'text-emerald-600 dark:text-emerald-400' },
@@ -118,21 +118,21 @@ export function Inputs() {
     <>
       <Lead>Every field is the same capsule at the same height, whether it holds text, a select or a picker.</Lead>
       <DsSection title="Field" note="ui/Field">
-        <div className="flex flex-col gap-4 mb-3">
+        <Specimen label="Default, hint, error, disabled" className="flex flex-col gap-4">
           <Field label="Name" placeholder="What was it" />
           <Field label="Note" hint="Shown under the field, muted." placeholder="Optional" />
           <Field label="Amount" error="Enter an amount above zero" defaultValue="0" />
           <Field label="Account" disabled defaultValue="Maya" />
-        </div>
+        </Specimen>
       </DsSection>
       <DsSection title="Segmented" note="ui/Segmented">
-        <div className="mb-3">
+        <Specimen label="Three options" className="block">
           <Segmented
             options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]}
             value={seg}
             onChange={(/** @type {string} */ v) => setSeg(v)}
           />
-        </div>
+        </Specimen>
       </DsSection>
       <DsSection title="Switch" note="ui/Switch">
         <Specimen label="On, off, busy, disabled">
@@ -157,22 +157,20 @@ export function Feedback() {
     <>
       <Lead>Loading looks like what is coming. Empty says what to do next. Progress reveals, it does not jump.</Lead>
       <DsSection title="Empty state" note="ui/EmptyState">
-        <Card className="mb-3">
+        <Specimen label="A first-time empty, and a done empty" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <EmptyState art="receipt" title="No transactions yet" body="Log your first one with the plus button." size="sm" />
-        </Card>
-        <Card className="mb-3">
           <EmptyState art="trophy" tone="good" title="All caught up" size="sm" />
-        </Card>
+        </Specimen>
       </DsSection>
       <DsSection title="Progress" note="ui/ProgressBar">
-        <Card padding="md" className="mb-3 flex flex-col gap-3">
+        <Card padding="md" className="flex flex-col gap-3">
           <ProgressBar value={32} fillClass="bg-primary" />
           <ProgressBar value={78} color="#f59e0b" />
           <ProgressBar value={112} color="#ef4444" />
         </Card>
       </DsSection>
       <DsSection title="Loading" note="ui/Skeleton">
-        <Card clip className="mb-3">
+        <Card clip>
           <SkeletonRow />
           <Divider inset="row" />
           <SkeletonRow lines={1} />

@@ -5,9 +5,19 @@ import { cx } from '../../components/ui/cx'
 import { useCssVar } from './useCssVar'
 
 /*
- * The pieces every design-system page is built from. Built from the app's own
- * primitives, so the docs look like the app they describe: a heading, then one
- * card with hairline-separated rows.
+ * The pieces every design-system page is built from, and the only ones it
+ * may use: a page that frames an example by hand drifts, which is the very
+ * thing the design system is here to stop.
+ *
+ *   DsSection   a heading, then its blocks one gap apart. Blocks never carry
+ *               their own outer margin; the section owns the spacing.
+ *   Specimen    any live example: a card with 16px padding and a caption.
+ *   TokenList   name and value rows in one card.
+ *   Rules       a rule and its reason, rows in one card.
+ *   Unsettled   where the code still disagrees.
+ *
+ * dev/qa/design-system.mjs fails if any text sits closer than 10px to the
+ * edge of the box that holds it, in either layout.
  */
 
 /**
@@ -18,21 +28,22 @@ export function DsSection({ title, note, children }) {
   return (
     <section className="mb-8">
       <SectionHeading subtitle={note ?? null}>{title}</SectionHeading>
-      <div className="mx-5">{children}</div>
+      <div className="mx-5 flex flex-col gap-3">{children}</div>
     </section>
   )
 }
 
 /**
  * A live example: the real component, on a card, with what it is above it.
+ * `className` lays out the examples inside; the frame is always the same.
  * @param {{label: string, note?: string, children: import('react').ReactNode, className?: string}} props
  */
 export function Specimen({ label, note, children, className = '' }) {
   return (
-    <Card padding="md" className="mb-3">
+    <Card padding="md">
       <p className="text-12 font-semibold text-slate-500 dark:text-slate-400">{label}</p>
       {note && <p className="text-12 text-slate-400 dark:text-slate-500 mt-0.5">{note}</p>}
-      <div className={cx('mt-3 flex flex-wrap items-center gap-3', className)}>{children}</div>
+      <div className={cx('mt-3', className || 'flex flex-wrap items-center gap-3')}>{children}</div>
     </Card>
   )
 }
@@ -43,7 +54,7 @@ export function Specimen({ label, note, children, className = '' }) {
  */
 export function TokenList({ rows }) {
   return (
-    <Card clip className="mb-3">
+    <Card clip>
       {rows.map((r, i) => (
         // Names repeat on purpose ("Yes", "No" in Words), so the position is part of the key.
         <div key={`${i}-${r.name}`}>
@@ -92,7 +103,7 @@ export function Chip({ color, ring = false }) {
  */
 export function Rules({ items }) {
   return (
-    <Card clip className="mb-3">
+    <Card clip>
       {items.map((it, i) => (
         <div key={it.rule}>
           {i > 0 && <Divider inset="row" />}
@@ -114,7 +125,7 @@ export function Rules({ items }) {
  */
 export function Unsettled({ items }) {
   return (
-    <div className="mb-3 rounded-2xl px-4 py-3 bg-amber-50 border border-amber-100 dark:bg-amber-500/[0.08] dark:border-amber-500/20">
+    <div className="rounded-2xl px-4 py-3 bg-amber-50 border border-amber-100 dark:bg-amber-500/[0.08] dark:border-amber-500/20">
       <p className="text-12 font-semibold text-amber-700 dark:text-amber-300">Not settled yet</p>
       <ul className="mt-1.5 flex flex-col gap-1.5">
         {items.map(t => (
