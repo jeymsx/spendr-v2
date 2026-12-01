@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Outlet, Routes, Route } from 'react-router-dom'
+import { Navigate, Outlet, Routes, Route, useLocation } from 'react-router-dom'
 import { useLiveQuery } from './hooks/useLiveQuery'
 import db from './db/db'
 import AppLayout from './layouts/AppLayout'
@@ -90,8 +90,12 @@ export function OnboardingGuard() {
   // with `undefined` while the query is in-flight — use null as the "not found"
   // sentinel so we can tell the two apart.
   const meta = useLiveQuery(async () => (await db.meta.get('onboarded')) ?? null, [], undefined)
+  const { pathname } = useLocation()
   if (meta === undefined) return <LoadingScreen />
-  if (!meta?.value) return <Navigate to="/onboarding" replace />
+  // The design system needs no ledger: on a dev server it opens in a browser
+  // that has never been set up, rather than sending its developer through setup.
+  const designSystem = import.meta.env.DEV && pathname.startsWith('/design-system')
+  if (!meta?.value && !designSystem) return <Navigate to="/onboarding" replace />
   return <Outlet />
 }
 

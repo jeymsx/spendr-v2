@@ -46,6 +46,11 @@ npm run build
 
 - Use the primitives in `src/components/ui` (Button, Sheet, Field, Card ...).
   `npm run check` flags hand-rolled versions.
+- Start from the design system: `DESIGN.md` for the rules, `/design-system`
+  in the app (developer only, or any dev server) for the live components and
+  values. New and changed code uses its primitives, named tokens and the
+  shared motion in `ui/motion.js`; a rule it lacks gets added there first.
+  Old code is not migrated just for tokens: it moves when a change touches it.
 - Every feature needs both layouts: the phone page in `src/pages`, and the
   computer's route in `src/web/WebApp.jsx` (its own page or the phone's page
   in `PhonePage` / `RouteDrawer`).
