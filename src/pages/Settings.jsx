@@ -10,7 +10,7 @@ import db from '../db/db'
 import { useLiveQuery } from '../hooks/useLiveQuery'
 import { useToast } from '../context/ToastContext'
 import { toggleProbe } from '../components/ViewportProbe'
-import { IconTemplate, IconInfo, IconWarning, IconRates, IconTrash, IconPalette } from '../components/icons'
+import { IconTemplate, IconInfo, IconWarning, IconRates, IconTrash, IconPalette, IconGiftUI } from '../components/icons'
 import HelpGlyph from '../components/help/HelpGlyph'
 import { TRASH_DAYS } from '../db/trash'
 import { useAchievements } from '../context/AchievementContext'
@@ -377,6 +377,16 @@ export default function Settings() {
                 sublabel="Tokens, rules, components"
                 right={<RowChevron />}
                 onTap={() => navigate('/design-system')}
+              />
+              <RowDivider />
+              {/* The year so far as its Wrapped, on real data, before January 1:
+                  for trying it out. Taking its plan saves nothing (year/YearPage.jsx). */}
+              <SettingsRow
+                iconEl={<RowIcon color="amber"><IconGiftUI /></RowIcon>}
+                label={`${new Date().getFullYear()} Wrapped preview`}
+                sublabel="The year so far, as a story"
+                right={<RowChevron />}
+                onTap={() => navigate(`/wrapped/${new Date().getFullYear()}?preview`)}
               />
               <RowDivider />
             </>
