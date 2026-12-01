@@ -120,7 +120,7 @@ export function FilterModal({
                   key={o.value}
                   onClick={() => setDateRange(o.value)}
                   className={[
-                    'py-2.5 rounded-xl text-xs font-semibold transition-colors duration-150 active:scale-95',
+                    'py-2.5 rounded-xl text-xs font-semibold press press-chip',
                     span,
                     dateRange === o.value
                       ? 'bg-primary text-on-primary'

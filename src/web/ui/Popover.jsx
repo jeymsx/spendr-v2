@@ -1,5 +1,9 @@
 import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { focusables, trapTab } from './useFocusTrap'
+
+/** How long a mouse rests on a hover trigger before it opens: long enough to tell passing from meaning it. */
+const HOVER_OPEN_MS = 120
 
 /** What a menu item needs from the menu it is in: a way to close it - and,
  *  for a popover opened from inside this one, whose it is (`owner`). */
@@ -25,11 +29,19 @@ export const usePopover = () => useContext(PopoverCtx)
  *
  * A menu's checked item (or else its first) has the focus as it opens - a
  * frame later, since the popover is drawn hidden for its first frame, to be
- * measured, and nothing hidden takes focus.
+ * measured, and nothing hidden takes focus. A dialog's first control has it
+ * (or the panel, when it has none), and Tab stays inside it: it is portalled
+ * to the end of the body, so Tab from the trigger would never reach it.
+ * Closing a popover that had the focus hands it back to the trigger.
  *
- * `hover`: a mouse over the trigger opens it, with no click, and leaving the
- * trigger and the popover both closes it after a beat (long enough to cross
- * the gap between them). A click on the trigger while it is open that way
+ * It grows from the corner nearest its trigger: `place()` marks the side it
+ * opened on and the edge it lines up with (`data-side`, `data-align`), and
+ * pro.css turns those into its transform-origin and the way it rises.
+ *
+ * `hover`: a mouse resting on the trigger opens it, with no click - after a
+ * short beat, so a mouse passing over on its way elsewhere does not drop a
+ * menu over the page - and leaving the trigger and the popover both closes
+ * it after a beat (long enough to cross the gap between them). A click on the trigger while it is open that way
  * keeps it open - the click meant to open it - and the click after that
  * closes it as usual. A touch has no hover, so it still opens on a tap, and
  * a popover opened by hover does not take the focus from where it was.
@@ -49,21 +61,27 @@ export default function Popover({
   const byHover = useRef(false)
   const leaveCloses = useRef(false)
   const leaveTimer = useRef(0)
+  const enterTimer = useRef(0)
   const setOpen = useCallback((/** @type {boolean} */ v) => { setOpenState(v); onOpenChange?.(v) }, [onOpenChange])
   const close = useCallback(() => setOpen(false), [setOpen])
   useEffect(() => { if (!open) { byHover.current = false; leaveCloses.current = false } }, [open])
-  useEffect(() => () => window.clearTimeout(leaveTimer.current), [])
+  useEffect(() => () => { window.clearTimeout(leaveTimer.current); window.clearTimeout(enterTimer.current) }, [])
   // Only a mouse hovers; a pen or a finger passing over is not a wish to open.
   const hoverIn = (/** @type {import('react').PointerEvent} */ e) => {
     if (e.pointerType !== 'mouse') return
     window.clearTimeout(leaveTimer.current)
     if (open) return
-    byHover.current = true
-    leaveCloses.current = true
-    setOpen(true)
+    // Intent, not a mouse crossing the top bar: it opens only once the mouse has rested on it.
+    window.clearTimeout(enterTimer.current)
+    enterTimer.current = window.setTimeout(() => {
+      byHover.current = true
+      leaveCloses.current = true
+      setOpen(true)
+    }, HOVER_OPEN_MS)
   }
   const hoverOut = (/** @type {import('react').PointerEvent} */ e) => {
     if (e.pointerType !== 'mouse') return
+    window.clearTimeout(enterTimer.current)
     window.clearTimeout(leaveTimer.current)
     leaveTimer.current = window.setTimeout(() => { if (leaveCloses.current) close() }, 160)
   }
@@ -74,7 +92,7 @@ export default function Popover({
   const popRef = useRef(/** @type {HTMLDivElement|null} */ (null))
   const popId = `d-pop-${useId().replace(/[^a-z0-9]/gi, '')}`
   const { owner } = useContext(PopoverCtx)
-  const [pos, setPos] = useState(/** @type {{top: number, left: number}|null} */ (null))
+  const [pos, setPos] = useState(/** @type {{top: number, left: number, side: 'top'|'bottom'}|null} */ (null))
 
   const place = useCallback(() => {
     const r = triggerRef.current?.getBoundingClientRect()
@@ -85,25 +103,49 @@ export default function Popover({
     let left = align === 'end' ? r.right - w : r.left
     left = Math.max(8, Math.min(left, window.innerWidth - w - 8))
     let top = r.bottom + offset
-    if (top + h > window.innerHeight - 8 && r.top - offset - h > 8) top = r.top - offset - h
-    setPos({ top: Math.round(top), left: Math.round(left) })
+    /** @type {'top'|'bottom'} */
+    let side = 'bottom'
+    if (top + h > window.innerHeight - 8 && r.top - offset - h > 8) { top = r.top - offset - h; side = 'top' }
+    setPos({ top: Math.round(top), left: Math.round(left), side })
   }, [align, offset])
 
   // Placed before the first paint; until then it is drawn hidden at 0,0 to be measured.
   useLayoutEffect(() => { if (open) place() }, [open, place])
 
+  // Into it as it opens - not when a hover opened it, which leaves the focus where it was.
+  useEffect(() => {
+    if (!open || byHover.current || (!focusFirst && role !== 'dialog')) return
+    const raf = requestAnimationFrame(() => {
+      const pop = popRef.current
+      if (!pop) return
+      let first = /** @type {HTMLElement|null} */ (focusFirst
+        ? (pop.querySelector('[role^="menuitem"][aria-checked="true"]:not([disabled])')
+          ?? pop.querySelector('[role^="menuitem"]:not([disabled]), [role="option"]'))
+        : null)
+      if (!first && role === 'dialog') first = focusables(pop)[0] ?? pop
+      first?.focus({ preventScroll: true })
+      first?.scrollIntoView?.({ block: 'nearest' })
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [open, focusFirst, role])
+
+  /* Back to the trigger as it closes, when the focus was in it: otherwise
+     the popover leaves with the focus and drops it on the body. Not when
+     the focus has gone on somewhere else (a press on another field). The
+     popover is already gone when this runs, so "in it" is remembered. */
+  const hadFocus = useRef(false)
   useEffect(() => {
     if (!open) return
-    let raf = 0
-    if (focusFirst && !byHover.current) {
-      raf = requestAnimationFrame(() => {
-        const pop = popRef.current
-        const first = /** @type {HTMLElement|null} */ (pop?.querySelector('[role^="menuitem"][aria-checked="true"]:not([disabled])')
-          ?? pop?.querySelector('[role^="menuitem"]:not([disabled]), [role="option"]') ?? null)
-        first?.focus({ preventScroll: true })
-        first?.scrollIntoView?.({ block: 'nearest' })
-      })
+    return () => {
+      if (!hadFocus.current) return
+      hadFocus.current = false
+      const at = document.activeElement
+      if (!at || at === document.body) triggerRef.current?.focus({ preventScroll: true })
     }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
     const onDown = (/** @type {MouseEvent} */ e) => {
       const t = /** @type {Node} */ (e.target)
       if (popRef.current?.contains(t) || triggerRef.current?.contains(t)) return
@@ -121,12 +163,11 @@ export default function Popover({
     window.addEventListener('resize', onReflow)
     window.addEventListener('scroll', onReflow, true)
     return () => {
-      cancelAnimationFrame(raf)
       document.removeEventListener('mousedown', onDown)
       window.removeEventListener('resize', onReflow)
       window.removeEventListener('scroll', onReflow, true)
     }
-  }, [open, close, place, focusFirst])
+  }, [open, close, place])
 
   const onKey = (/** @type {import('react').KeyboardEvent} */ e) => {
     if (e.key === 'Escape') {
@@ -136,6 +177,8 @@ export default function Popover({
       triggerRef.current?.focus()
       return
     }
+    // A dialog keeps Tab inside it. Not a Tab from a popover opened inside this one: React hands its keys up here too.
+    if (role === 'dialog') { trapTab(e, popRef.current); return }
     if (role !== 'menu') return
     const items = /** @type {HTMLElement[]} */ ([...(popRef.current?.querySelectorAll('[role^="menuitem"]:not([disabled])') ?? [])])
     const at = items.indexOf(/** @type {HTMLElement} */ (document.activeElement))
@@ -155,6 +198,8 @@ export default function Popover({
     ref: setTrigger,
     onClick: (/** @type {import('react').MouseEvent} */ e) => {
       t.onClick?.(e)
+      // A click before the hover's beat is up opens it as a click: leaving will not close it.
+      window.clearTimeout(enterTimer.current)
       // The click that was meant to open it: it stays open, and the next click closes it.
       if (hover && leaveCloses.current) { leaveCloses.current = false; return }
       setOpen(!open)
@@ -178,10 +223,15 @@ export default function Popover({
             data-owner={owner ?? undefined}
             role={role}
             aria-label={label}
+            // A dialog with nothing to focus takes the focus itself, so Tab and Escape still reach it.
+            tabIndex={role === 'dialog' ? -1 : undefined}
+            data-side={pos?.side ?? 'bottom'}
+            data-align={align}
             onKeyDown={onKey}
+            onFocus={() => { hadFocus.current = true }}
             {...(hover ? { onPointerEnter: hoverIn, onPointerLeave: hoverOut } : {})}
-            className={`d-pop fixed z-[260] ${role === 'menu' ? 'd-menu' : ''} ${className}`}
-            style={{ width, ...(pos ?? { top: 0, left: 0, visibility: /** @type {const} */ ('hidden') }) }}
+            className={`d-pop fixed z-[260] outline-none ${role === 'menu' ? 'd-menu' : ''} ${className}`}
+            style={{ width, ...(pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, visibility: /** @type {const} */ ('hidden') }) }}
           >
             {typeof children === 'function' ? children(close) : children}
           </div>

@@ -167,13 +167,32 @@ export function QrCropSheet({ open, onClose, onConfirm, initialSrc = null }) {
 // ── QR Viewer Modal ────────────────────────────────────────────────────────────
 
 export function QrViewerModal({ open, onClose, qrImage, accountName }) {
-  useScrollLock(open)
-  if (!open) return null
+  /* Kept on screen for a short fade after `open` goes false, so the black
+     does not vanish in a frame. Followed during render, the documented way
+     to track a prop; the timer below ends the fade. */
+  const [shown, setShown] = useState(open)
+  const [leaving, setLeaving] = useState(false)
+  if (open && (!shown || leaving)) { setShown(true); setLeaving(false) }
+  if (!open && shown && !leaving) setLeaving(true)
+  useEffect(() => {
+    if (!leaving) return
+    const t = setTimeout(() => { setShown(false); setLeaving(false) }, 150)
+    return () => clearTimeout(t)
+  }, [leaving])
+  // Escape closes it, as it does every other overlay.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Escape') onClose?.() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+  useScrollLock(shown)
+  if (!shown) return null
   return (
     /* design-ok: a lightbox, not a sheet. There is no panel - the image sits
        on full black and a tap anywhere closes it. */
     <div
-      className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black/90"
+      className={`lightbox fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black/90 ${leaving ? 'lightbox-out' : ''}`}
       style={{ touchAction: 'none' }}
       role="dialog"
       aria-modal="true"

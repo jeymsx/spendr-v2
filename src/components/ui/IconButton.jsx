@@ -66,9 +66,9 @@ const VARIANT = {
 /* Fixed classes, not `w-${n}`: Tailwind scans source text, so a class name
    built at runtime is never generated. */
 const SIZE = {
-  sm: 'w-8 h-8',
-  md: 'w-9 h-9',
-  lg: 'w-10 h-10',
+  sm: 'w-8 h-8 [--tap-gap:6px]',
+  md: 'w-9 h-9 [--tap-gap:4px]',
+  lg: 'w-10 h-10 [--tap-gap:2px]',
   xl: 'w-11 h-11',
 }
 
@@ -89,7 +89,8 @@ export default function IconButton({
       aria-label={label}
       disabled={disabled}
       className={cx(
-        'rounded-full shrink-0 flex items-center justify-center',
+        // tap-44: drawn at 32 to 40px, touched at 44 (index.css).
+        'tap-44 rounded-full shrink-0 flex items-center justify-center',
         SIZE[size] ?? SIZE.md,
         VARIANT[variant] ?? VARIANT.surface,
         PRESS,

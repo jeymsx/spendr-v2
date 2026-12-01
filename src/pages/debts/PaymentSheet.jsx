@@ -136,7 +136,7 @@ export function PaymentSheet({ open, onClose, debt }) {
             className="w-full py-[15px] rounded-2xl font-semibold text-15 text-white
               bg-primary
               disabled:opacity-40 disabled:shadow-none
-              active:scale-[0.98] transition-all duration-100"
+              active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-100"
           >
             {saving
               ? 'Saving…'

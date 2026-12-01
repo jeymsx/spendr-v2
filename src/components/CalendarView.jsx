@@ -208,7 +208,7 @@ export default function CalendarView({
                 key={dateKey}
                 onClick={() => onSelectDate(isSelected ? null : dateKey)}
                 className={[
-                  'relative flex flex-col items-center justify-center h-12 rounded-lg transition-all duration-150 active:scale-90',
+                  'relative flex flex-col items-center justify-center h-12 rounded-lg transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-150 active:scale-90',
                   isSelected
                     ? 'bg-primary'
                     : isToday

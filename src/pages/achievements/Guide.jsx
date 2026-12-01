@@ -106,7 +106,7 @@ export default function Guide({ open, onClose, state }) {
             {steps.map((_, i) => (
               <span
                 key={i}
-                className={`h-1.5 rounded-full transition-all duration-300 ${i === step ? 'w-5 bg-primary' : 'w-1.5 bg-slate-200 dark:bg-white/[0.14]'}`}
+                className={`h-1.5 rounded-full transition-[width,background-color] ease-[var(--ease-out)] duration-300 ${i === step ? 'w-5 bg-primary' : 'w-1.5 bg-slate-200 dark:bg-white/[0.14]'}`}
               />
             ))}
           </div>

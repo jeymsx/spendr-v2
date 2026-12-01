@@ -138,7 +138,7 @@ function GoalCard({ goal, today, onOpen, muted = false }) {
     : { text: goal.targetDate ? `By ${fmtTargetDate(goal.targetDate)}` : 'No date set', cls: 'text-[var(--d-text-3)]' }
   return (
     <button type="button" onClick={onOpen} className="d-panel text-left px-6 py-5 flex items-center gap-5 hover:border-[rgba(var(--color-primary-rgb),0.35)] transition-colors">
-      <GoalRing pct={goal.pct} complete={goal.complete} muted={muted} size={84} stroke={7}>
+      <GoalRing pct={goal.progress} complete={goal.complete} muted={muted} size={84} stroke={7}>
         <span className="text-[22px] leading-none" aria-hidden="true">{goal.icon || '🎯'}</span>
       </GoalRing>
       <span className="flex-1 min-w-0">
@@ -147,7 +147,7 @@ function GoalCard({ goal, today, onOpen, muted = false }) {
           <span className="font-semibold text-[var(--d-text)]">{fmt(goal.saved)}</span> of {fmt(goal.target)}
         </span>
         <span className={`block mt-1 text-12 truncate ${line.cls}`}>{line.text}</span>
-        <span className="block mt-2 text-12 font-semibold d-num text-[var(--d-ink)]">{Math.round(goal.pct)}%</span>
+        <span className="block mt-2 text-12 font-semibold d-num text-[var(--d-ink)]">{Math.round(goal.progress)}%</span>
       </span>
     </button>
   )

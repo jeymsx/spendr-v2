@@ -123,7 +123,7 @@ export const StepAccounts = forwardRef(
                       type="button"
                       onClick={() => onRemoveCustom(a.name)}
                       aria-label={`Remove ${a.name}`}
-                      className="w-6 h-6 rounded-full flex items-center justify-center text-white/70 active:bg-white/10"
+                      className="relative hit-slop [--hit-y:-10px] [--hit-x:-10px] w-6 h-6 rounded-full flex items-center justify-center text-white/70 active:bg-white/10"
                     >
                       <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                         <path d="M2 2l6 6M8 2L2 8" />

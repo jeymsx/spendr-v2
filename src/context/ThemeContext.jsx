@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { switchThemeInOneFrame } from '../lib/themeSwitch'
 
 const ThemeContext = createContext(null)
 
@@ -76,11 +77,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     const root = document.documentElement
-    if (theme === 'dark') {
-      root.classList.add('dark')
-    } else {
-      root.classList.remove('dark')
-    }
+    switchThemeInOneFrame(() => root.classList.toggle('dark', theme === 'dark'))
     try {
       localStorage.setItem('spendr-theme', theme)
     } catch {
@@ -89,7 +86,7 @@ export function ThemeProvider({ children }) {
   }, [theme])
 
   useEffect(() => {
-    document.documentElement.classList.toggle('flat', style === 'flat')
+    switchThemeInOneFrame(() => document.documentElement.classList.toggle('flat', style === 'flat'))
     try {
       localStorage.setItem('spendr-style', style)
     } catch {
@@ -112,7 +109,7 @@ export function ThemeProvider({ children }) {
   }, [theme, style])
 
   useEffect(() => {
-    applyAccent(accentColor)
+    switchThemeInOneFrame(() => applyAccent(accentColor))
     try {
       localStorage.setItem('accentColor', accentColor)
     } catch {

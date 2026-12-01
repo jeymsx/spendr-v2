@@ -244,7 +244,9 @@ const MINUS = '−'
  * @returns {string}
  */
 export function formatAmount(v, code) {
-  const n = Number.isFinite(v) ? /** @type {number} */ (v) : 0
+  /* Rounded before the sign is read: a float sum a hair under zero
+     (-2.7e-17 from 0.30 - 0.10 - 0.20) otherwise printed "-₱0.00". */
+  const n = roundMoney(Number.isFinite(v) ? /** @type {number} */ (v) : 0, code)
   const { symbol, decimals } = currencyOf(code)
   return (n < 0 ? MINUS : '') + symbol + grouper(decimals).format(Math.abs(n))
 }
@@ -323,8 +325,14 @@ export function compactAmount(v, code) {
   const n = Number.isFinite(v) ? /** @type {number} */ (v) : 0
   const abs = Math.abs(n)
   const sign = (n < 0 ? MINUS : '') + symbolOf(code)
-  for (const [from, mark] of COMPACT_TIERS) {
-    if (abs >= from) return sign + (abs / from).toFixed(1) + mark
+  for (let i = 0; i < COMPACT_TIERS.length; i++) {
+    const [from, mark] = COMPACT_TIERS[i]
+    if (abs < from) continue
+    const short = (abs / from).toFixed(1)
+    /* ₱999,950 rounds to "1000.0" in thousands: that is the next tier up,
+       "₱1.0M", not "₱1000.0K". */
+    if (short === '1000.0' && i > 0) return sign + '1.0' + COMPACT_TIERS[i - 1][1]
+    return sign + short + mark
   }
   return formatAmount(n, code)
 }

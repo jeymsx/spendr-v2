@@ -280,12 +280,16 @@ export function ProfileAvatar({ letter, size = 88 }) {
  * before it reached the child. A select inside a button is invalid markup
  * anyway, disabled or not.
  */
-export function SettingsRow({ iconEl, label, sublabel, right, onTap, destructive = false, disabled = false }) {
+export function SettingsRow({ iconEl, label, sublabel, right, onTap, destructive = false, disabled = false, checked }) {
   const tappable = !!onTap
   const Wrap = tappable ? 'button' : 'div'
+  /* A row that turns something on or off says so: without the role a screen
+     reader heard "Skip confirmation, button" and never whether it was on. */
+  const toggle = tappable && typeof checked === 'boolean'
   return (
     <Wrap
       {...(tappable ? { type: 'button', onClick: onTap, disabled } : {})}
+      {...(toggle ? { role: 'switch', 'aria-checked': checked } : {})}
       className={[
         'w-full flex items-center gap-4 px-4 py-3.5 text-left select-none transition-colors',
         tappable && !disabled ? 'cursor-pointer active:bg-slate-50 dark:active:bg-white/[0.04]' : 'cursor-default',

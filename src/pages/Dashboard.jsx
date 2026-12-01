@@ -364,6 +364,9 @@ export default function Dashboard({ layout = 'phone' } = {}) {
 
   const netWorth = breakdown.total
   const unconverted = breakdown.missing
+  /** The headline as written: in full, or short from a billion. */
+  const heroFormat = (/** @type {number} */ v) => (Math.abs(v) >= 1e9 ? fmtCompact(v, shownCurrency) : fmt(v, shownCurrency))
+  const heroText = heroFormat(netWorth)
 
   /* The OTHER currencies' net worth, at face value, for the lines under the
      headline. Only in separated mode, and only the ones not currently on
@@ -533,7 +536,7 @@ export default function Dashboard({ layout = 'phone' } = {}) {
                       <button
                         onPointerDown={e => e.stopPropagation()}
                         onClick={() => pickSide(walletSide === 'have' ? 'owe' : 'have')}
-                        className="relative hit-slop [--hit-x:-7px] text-white/60 hover:text-white/90 transition-colors active:scale-95"
+                        className="relative hit-slop [--hit-x:-7px] text-white/60 hover:text-white/90 press press-chip"
                         aria-label={walletSide === 'have'
                           ? 'Showing what you have. Show what you owe.'
                           : 'Showing what you owe. Show what you have.'}
@@ -549,7 +552,7 @@ export default function Dashboard({ layout = 'phone' } = {}) {
                     <button
                       onPointerDown={e => e.stopPropagation()}
                       onClick={() => setBalanceHidden(h => !h)}
-                      className="relative hit-slop [--hit-x:-7px] text-white/60 hover:text-white/90 transition-colors active:scale-95"
+                      className="relative hit-slop [--hit-x:-7px] text-white/60 hover:text-white/90 press press-chip"
                       aria-label={balanceHidden ? 'Show balance' : 'Hide balance'}
                     >
                       {balanceHidden ? <IconEyeOff /> : <IconEye />}
@@ -557,7 +560,8 @@ export default function Dashboard({ layout = 'phone' } = {}) {
                   </div>
                 </div>
 
-                <div className="mt-2">
+                {/* A container, so the figure can size itself to the card. */}
+                <div className="mt-2 @container">
                   {revealed ? (
                     /* whitespace-nowrap: a long negative figure broke after
                        its minus sign - U+2212 allows a line break before the
@@ -565,11 +569,20 @@ export default function Dashboard({ layout = 'phone' } = {}) {
                        billion the figure is written short, as the tiles below
                        are from ₱100K, so nowrap does not push it out of the
                        card. */
-                    <span key="shown" className={`${swap} text-4xl font-semibold tracking-tight text-white tabular-nums whitespace-nowrap`}>
+                    <span
+                      key="shown"
+                      className={`${swap} text-4xl font-semibold tracking-tight text-white tabular-nums whitespace-nowrap`}
+                      /* 36px until the figure would not fit the card, then
+                         smaller: ₱12,345,678.90 was cut off mid-digit on a
+                         360px phone. A digit is about 0.62 of the type size,
+                         so the size is the card's width shared out over the
+                         characters the figure will have when it lands. */
+                      style={{ fontSize: `min(2.25rem, calc(100cqi / ${(heroText.length * 0.62).toFixed(2)}))` }}
+                    >
                       <RollingNumber
                         id={`home:net:${shownCurrency}`}
                         value={netWorth}
-                        format={v => (Math.abs(v) >= 1e9 ? fmtCompact(v, shownCurrency) : fmt(v, shownCurrency))}
+                        format={heroFormat}
                       />
                     </span>
                   ) : (
@@ -621,12 +634,12 @@ export default function Dashboard({ layout = 'phone' } = {}) {
                           <div key={tile.key} className="min-w-0">
                             <p className="text-white/50 text-11 mb-1 truncate">{tile.label}</p>
                             <p key={revealed ? 's' : 'h'} className={`${swap} text-white font-semibold text-sm tabular-nums`}>
-                              {/* Compact from ₱100K: a loan's ₱420,000.00 ran into
-                                  the next column on a 360px phone, and three
-                                  columns have no room for seven digits. The
-                                  exact figure is one tap away, on Accounts. */}
+                              {/* Compact from ₱10K: a loan's ₱420,000.00 ran into
+                                  the next column on a 360px phone, and on a
+                                  320px one so did -₱99,999.99. The exact
+                                  figure is one tap away, on Accounts. */}
                               {revealed
-                                ? <RollingNumber id={`home:${tile.key}:${shownCurrency}`} value={tile.value} format={v => (Math.abs(v) >= 1e5 ? fmtCompact(v, shownCurrency) : fmt(v, shownCurrency))} />
+                                ? <RollingNumber id={`home:${tile.key}:${shownCurrency}`} value={tile.value} format={v => (Math.abs(v) >= 1e4 ? fmtCompact(v, shownCurrency) : fmt(v, shownCurrency))} />
                                 : '••••'}
                             </p>
                             <p className="text-white/35 text-10 mt-0.5 truncate">{tile.note}</p>
@@ -674,7 +687,7 @@ export default function Dashboard({ layout = 'phone' } = {}) {
             <h2 className="text-base font-semibold text-slate-800 dark:text-white">Accounts</h2>
             <button
               onClick={() => setAccountsHidden(h => !h)}
-              className="relative hit-slop text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors active:scale-95"
+              className="relative hit-slop text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 press press-chip"
               aria-label={accountsHidden ? 'Show account balances' : 'Hide account balances'}
             >
               {accountsHidden ? <IconEyeOff size={15} /> : <IconEye size={15} />}

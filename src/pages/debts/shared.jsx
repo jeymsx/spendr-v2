@@ -48,11 +48,18 @@ export function getDueStatus(dueDate, isPaid) {
   return 'ok'
 }
 
+/* Whole characters, not UTF-16 halves: "🦊 Fox" took half of the fox's
+   surrogate pair and drew "�F". Segmenter keeps a skin-toned or joined emoji
+   in one piece; Array.from is the fallback that at least never splits one. */
+const graphemes = (/** @type {string} */ s) => (typeof Intl !== 'undefined' && Intl.Segmenter
+  ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s), x => x.segment)
+  : Array.from(s))
+
 export function getInitials(name) {
   if (!name) return '?'
   const parts = name.trim().split(/\s+/)
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+  if (parts.length === 1) return graphemes(parts[0]).slice(0, 2).join('').toUpperCase()
+  return (graphemes(parts[0])[0] + graphemes(parts[parts.length - 1])[0]).toUpperCase()
 }
 
 export function getAvatarColor(name) {

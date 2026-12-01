@@ -38,16 +38,24 @@ function initiallyCollapsed() {
   return typeof window !== 'undefined' && window.innerWidth < 1280
 }
 
-/** @param {NavEntry & {end?: boolean}} props */
-function NavItem({ to, label, Icon, badge = 0, end = false, also }) {
+/**
+ * A section's link. With the label showing it needs no tooltip; folded to
+ * its icon, the label is its name (aria-label) and the browser's own
+ * tooltip, with the count read out when there is one.
+ *
+ * @param {NavEntry & {end?: boolean, collapsed?: boolean}} props
+ */
+function NavItem({ to, label, Icon, badge = 0, end = false, also, collapsed = false }) {
   const { pathname } = useLocation()
   const alsoHere = !!also && pathname.startsWith(also)
+  const name = badge > 0 ? `${label}, ${badge} to see to` : label
   return (
     <NavLink
       to={to}
       end={end}
       className={({ isActive }) => `d-nav-item${isActive || alsoHere ? ' is-active' : ''}`}
-      title={label}
+      title={collapsed ? label : undefined}
+      aria-label={collapsed ? name : undefined}
     >
       <span className="d-nav-icon" aria-hidden="true"><Icon size={18} /></span>
       <span className="d-nav-label flex-1 truncate">{label}</span>
@@ -124,15 +132,15 @@ export default function WebSidebar() {
       </div>
 
       <nav className="d-nav flex-1 min-h-0 overflow-y-auto no-scrollbar" aria-label="Spendr">
-        {money.map(i => <NavItem key={i.to} {...i} end={i.to === '/'} />)}
+        {money.map(i => <NavItem key={i.to} {...i} end={i.to === '/'} collapsed={collapsed} />)}
         <p className="d-nav-heading">Plan</p>
-        {plans.map(i => <NavItem key={i.to} {...i} />)}
+        {plans.map(i => <NavItem key={i.to} {...i} collapsed={collapsed} />)}
         <p className="d-nav-heading">More</p>
-        {more.map(i => <NavItem key={i.to} {...i} />)}
+        {more.map(i => <NavItem key={i.to} {...i} collapsed={collapsed} />)}
       </nav>
 
       <div className="d-sidebar-foot">
-        <NavItem to="/settings" label="Settings" Icon={ISettings} />
+        <NavItem to="/settings" label="Settings" Icon={ISettings} collapsed={collapsed} />
       </div>
     </aside>
   )

@@ -216,6 +216,8 @@ interface AllocatedGoal extends Goal {
   remaining: number
   /** 0-100, capped. A goal with no target reports 0 rather than 100. */
   pct: number
+  /** The same share, uncapped: 150 when saved is one and a half targets. */
+  progress: number
   complete: boolean
   archived: boolean
   linkedCount: number

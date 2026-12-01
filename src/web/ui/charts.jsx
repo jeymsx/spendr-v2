@@ -74,7 +74,7 @@ export function AreaTrend({ data, color = 'var(--d-accent)', height = 220, curre
   const last = data.length - 1
   const marks = new Set([0, 0.25, 0.5, 0.75, 1].map(f => Math.round(f * last)))
   return (
-    <div className="[&_*]:outline-none">
+    <div className="d-chart">
       <ResponsiveContainer width="100%" height={height}>
         <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <defs>
@@ -143,7 +143,7 @@ export function TrendPlot({ trend, series, settings, height = 300, currency, emp
   const every = Math.max(1, Math.ceil(rows.length / 8))
   const animate = !prefersReducedMotion()
   return (
-    <div className="[&_*]:outline-none">
+    <div className="d-chart">
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap="22%" barGap={2}>
           <defs>
@@ -215,7 +215,7 @@ export function InOutBars({ data, height = 220, currency, empty }) {
   const max = Math.max(1, ...data.flatMap(d => [d.income, d.expense]))
   const { ceil, ticks } = niceAxis(0, max)
   return (
-    <div className={`[&_*]:outline-none ${typeof height === 'string' ? 'h-full' : ''}`}>
+    <div className={`d-chart ${typeof height === 'string' ? 'h-full' : ''}`}>
       <ResponsiveContainer width="100%" height={height}>
         <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={3} barCategoryGap="28%">
           <CartesianGrid vertical={false} stroke={GRID} />
@@ -251,7 +251,7 @@ export function Bars({ data, height = 200, currency, color = 'var(--d-accent)', 
   const last = data.length - 1
   const every = Math.max(1, Math.ceil(data.length / 8))
   return (
-    <div className={`[&_*]:outline-none ${typeof height === 'string' ? 'h-full' : ''}`}>
+    <div className={`d-chart ${typeof height === 'string' ? 'h-full' : ''}`}>
       <ResponsiveContainer width="100%" height={height}>
         <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap="22%">
           <CartesianGrid vertical={false} stroke={GRID} />
@@ -283,7 +283,7 @@ export function Bars({ data, height = 200, currency, color = 'var(--d-accent)', 
  */
 export function Ring({ data, size = 200, center, active = null, onActive }) {
   return (
-    <div className="relative [&_*]:outline-none" style={{ width: size, height: size }}>
+    <div className="relative d-chart" style={{ width: size, height: size }}>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <Pie

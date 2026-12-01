@@ -37,25 +37,36 @@ export default function Segmented({ options, value, onChange }) {
       className="relative flex p-1 rounded-full bg-slate-100 dark:bg-white/[0.06]
         border border-slate-200/70 dark:border-white/[0.06]"
       role="radiogroup"
+      /* Left and right move the choice, the way a radio group does with a
+         keyboard; Tab lands on the chosen one only. */
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+        e.preventDefault()
+        const step = e.key === 'ArrowRight' ? 1 : -1
+        const next = options[(index + step + options.length) % options.length]
+        onChange(next.value)
+        e.currentTarget.querySelectorAll('[role="radio"]')[options.indexOf(next)]?.focus()
+      }}
     >
       {/* The moving thumb, sized as a fraction of the track so it lands on
           each segment exactly however many there are. */}
       <span
         aria-hidden="true"
         className="absolute top-1 bottom-1 rounded-full bg-primary
-          shadow-sm transition-transform duration-200 ease-out"
+          shadow-sm transition-transform duration-200 ease-[var(--ease-out)]"
         style={{
           width: `calc((100% - 8px) / ${options.length})`,
           left: 4,
           transform: `translateX(${index * 100}%)`,
         }}
       />
-      {options.map(o => (
+      {options.map((o, i) => (
         <button
           key={o.value}
           type="button"
           role="radio"
           aria-checked={value === o.value}
+          tabIndex={i === index ? 0 : -1}
           onClick={() => onChange(o.value)}
           className={`relative z-10 flex-1 py-2 text-13 font-semibold rounded-full
             transition-colors duration-150 ${

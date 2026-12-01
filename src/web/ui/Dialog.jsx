@@ -1,43 +1,45 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import useFocusTrap from './useFocusTrap'
+
+/** Only what asks for it: a confirm should not land on its destructive button by itself. */
+const AUTOFOCUS = /** @type {const} */ (['[data-autofocus]'])
 
 /**
  * A small centred dialog: a question and its answers. For a confirm before
  * something destructive, or a short form.
  *
- * Escape and the scrim cancel; focus moves to the dialog's first button
- * marked `data-autofocus`, or the dialog itself, and back on close.
+ * Escape and the scrim cancel. Focus moves to the dialog's first element
+ * marked `data-autofocus`, or the dialog itself; Tab stays inside; and focus
+ * goes back on close (ui/useFocusTrap). It enters as a phone sheet shown as
+ * a dialog does (pro.css `.d-modal`), so every modal on a computer arrives
+ * the same way.
  *
  * @param {{open: boolean, onClose: () => void, title: import('react').ReactNode, children?: import('react').ReactNode,
  *          actions?: import('react').ReactNode, width?: number}} props
  */
 export default function Dialog({ open, onClose, title, children, actions, width = 420 }) {
   const ref = useRef(/** @type {HTMLDivElement|null} */ (null))
+  useFocusTrap(ref, open, AUTOFOCUS)
   useEffect(() => {
     if (!open) return
-    const before = /** @type {HTMLElement|null} */ (document.activeElement)
-    const target = /** @type {HTMLElement|null} */ (ref.current?.querySelector('[data-autofocus]') ?? ref.current)
-    target?.focus({ preventScroll: true })
     const onKey = (/** @type {KeyboardEvent} */ e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose() }
     }
     window.addEventListener('keydown', onKey, true)
-    return () => {
-      window.removeEventListener('keydown', onKey, true)
-      before?.focus?.({ preventScroll: true })
-    }
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [open, onClose])
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-[290] flex items-center justify-center p-6">
-      <div className="absolute inset-0 bg-[rgba(15,23,42,0.24)] dark:bg-black/55" onClick={onClose} aria-hidden="true" />
+      <div className="d-scrim absolute inset-0" onClick={onClose} aria-hidden="true" />
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
         tabIndex={-1}
-        className="d-pop relative w-full outline-none"
+        className="d-pop d-modal relative w-full outline-none"
         style={{ maxWidth: width }}
       >
         <div className="px-5 pt-5 pb-1">

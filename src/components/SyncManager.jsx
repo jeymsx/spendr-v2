@@ -55,10 +55,27 @@ function IconAlertCircle() {
 
 // ── Indicator pill ────────────────────────────────────────────────────────────
 
+/**
+ * What a failed sync says. The raw error ("Session expired: JWT ...") is for
+ * the bug log, not for the person holding the phone.
+ * @param {string} msg
+ */
+function friendlySyncError(msg) {
+  if (/session|jwt|auth|sign/i.test(msg)) return 'Sign in again to sync'
+  if (/fetch|network|offline|timeout|failed to/i.test(msg)) return 'Offline, will retry'
+  return 'Will try again shortly'
+}
+
 function SyncIndicator({ status, errMsg }) {
   const visible = status !== 'idle'
 
-  if (!visible) return null
+  /* The last state that showed, so the pill can fade out still saying it
+     rather than vanishing in a frame. Set during render, the documented way
+     to follow a prop. */
+  const [last, setLast] = useState(status)
+  const [lastErr, setLastErr] = useState(errMsg)
+  if (visible && status !== last) setLast(status)
+  if (visible && errMsg !== lastErr) setLastErr(errMsg)
 
   const styles = {
     syncing: {
@@ -76,14 +93,19 @@ function SyncIndicator({ status, errMsg }) {
       icon: <IconAlertCircle />,
       label: 'Sync failed',
     },
-  }[status] ?? null
+  }[visible ? status : last] ?? null
 
   if (!styles) return null
+  const shownStatus = visible ? status : last
 
+  /* pointer-events-none: it sits where Home's bell and settings are, and a
+     status is something to read, never to tap - it was taking their taps for
+     the three seconds it showed. */
   return (
     <div
-      className="fixed right-4 z-[400] flex flex-col items-end gap-0.5 transition-all duration-300"
+      className={`sync-pill fixed right-4 z-[400] flex flex-col items-end gap-0.5 pointer-events-none ${visible ? '' : 'sync-pill-out'}`}
       style={{ top: 'max(3.5rem, calc(env(safe-area-inset-top) + 0.75rem))' }}
+      aria-hidden={!visible}
     >
       <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full
         text-11 font-semibold shadow-lg ${styles.pill}`}
@@ -91,9 +113,9 @@ function SyncIndicator({ status, errMsg }) {
         {styles.icon}
         <span>{styles.label}</span>
       </div>
-      {status === 'error' && errMsg && (
+      {shownStatus === 'error' && lastErr && (
         <div className="max-w-[220px] px-3 py-1 rounded-full bg-red-600 text-white text-10 shadow-lg truncate">
-          {errMsg}
+          {friendlySyncError(lastErr)}
         </div>
       )}
     </div>

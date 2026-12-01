@@ -116,7 +116,7 @@ export default function LimitMeter({
         />
 
         <div
-          className="absolute inset-y-[3px] left-[3px] rounded-full transition-[width] duration-500"
+          className="absolute inset-y-[3px] left-[3px] rounded-full transition-[width] duration-300 ease-[var(--ease-out)]"
           style={{
             width: `calc(${clamped}% - 3px)`,
             background: t.fill,
@@ -128,7 +128,7 @@ export default function LimitMeter({
           <span
             aria-hidden="true"
             className="absolute top-1/2 rounded-full bg-white
-              shadow-[0_1px_3px_rgba(0,0,0,0.35)] transition-[left] duration-500"
+              shadow-[0_1px_3px_rgba(0,0,0,0.35)] transition-[left] duration-300 ease-[var(--ease-out)]"
             style={{
               left: knobPct,
               width: HANDLE,

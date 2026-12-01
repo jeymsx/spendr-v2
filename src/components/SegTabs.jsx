@@ -35,7 +35,9 @@ export default function SegTabs({ tabs, value, onChange, color = 'var(--color-pr
         style={{
           width: `calc(100% / ${tabs.length})`,
           transform: `translateX(${idx * 100}%)`,
-          transition: 'transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1)',
+          // No overshoot: it moved past the tab and came back, which is the
+          // bounce the app's motion rules out.
+          transition: 'transform 0.26s var(--ease-out)',
           // color-mix rather than a string-concatenated alpha suffix: the
           // accent is `var(--color-primary)`, and 'var(--color-primary)' + '22'
           // is not a colour.
@@ -46,11 +48,13 @@ export default function SegTabs({ tabs, value, onChange, color = 'var(--color-pr
       {tabs.map(t => (
         <button
           key={t.value}
+          type="button"
           onClick={() => onChange(t.value)}
           aria-pressed={value === t.value}
           className={[
-            'relative z-10 flex-1 py-1.5 px-1 text-12 font-semibold rounded-full truncate',
-            'transition-colors duration-200',
+            // 36px tall: 28 was under a thumb's reach for something used daily.
+            'relative z-10 flex-1 py-2.5 px-1 text-12 leading-4 font-semibold rounded-full truncate',
+            'transition-[color,opacity] duration-200 active:opacity-60 active:duration-75',
             value === t.value ? 'seg-active' : 'text-slate-500 dark:text-slate-400',
           ].join(' ')}
           style={value === t.value ? { '--seg-color': color } : undefined}

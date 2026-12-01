@@ -580,7 +580,7 @@ export default function TxDetailSheet({
                 {/* The descriptions and the interest's category are the app's own
                     words for the two halves - the rows above say it. */}
                 {!payment && rec.description && rec.description.trim() && (
-                  <DetailRow label="Description" value={rec.description} padded={false} isLast />
+                  <DetailRow label="Description" value={rec.description} wrap padded={false} isLast />
                 )}
                 {cat && !payment && (
                   <DetailRow
@@ -810,7 +810,7 @@ export default function TxDetailSheet({
                   </>
                 )}
                 {!payment && rec.description && rec.description.trim() && (
-                  <DetailRow label="Description" value={rec.description} padded={false} isLast />
+                  <DetailRow label="Description" value={rec.description} wrap padded={false} isLast />
                 )}
                 <DetailRow
                   label="Balance"

@@ -51,7 +51,8 @@ describe('fmtCompact', () => {
   it('switches to K at a thousand, with one decimal', () => {
     expect(fmtCompact(1000)).toBe('₱1.0K')
     expect(fmtCompact(1234)).toBe('₱1.2K')
-    expect(fmtCompact(999_999)).toBe('₱1000.0K')
+    // Rounds up into the next tier rather than writing "1000.0K".
+    expect(fmtCompact(999_999)).toBe('₱1.0M')
   })
 
   it('switches to M at a million', () => {

@@ -192,6 +192,8 @@ export function DebtFormSheet({ open, onClose, editDebt, defaultTab, defaultCont
               value={contact}
               onChange={e => { setContact(e.target.value); setErrors(p => ({ ...p, contact: null })) }}
               placeholder={type === 'i_owe' ? 'Who you owe' : 'Who owes you'}
+              // 40, like every other name in the app (accounts, goals).
+              maxLength={40}
               autoFocus={false}
             />
           </EditRow>

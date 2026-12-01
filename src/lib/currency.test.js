@@ -189,3 +189,14 @@ describe('the base currency', () => {
     expect(fmt(10)).toBe('S$10.00')
   })
 })
+
+describe('edges of the formatted figure', () => {
+  it('never prints a negative zero from a float sum', () => {
+    expect(formatAmount(0.3 - 0.1 - 0.2, 'PHP')).toBe('₱0.00')
+  })
+  it('steps up a tier instead of writing 1000.0K', () => {
+    expect(compactAmount(999_950, 'PHP')).toBe('₱1.0M')
+    expect(compactAmount(-999_999, 'PHP')).toBe('\u2212₱1.0M')
+    expect(compactAmount(999_940, 'PHP')).toBe('₱999.9K')
+  })
+})

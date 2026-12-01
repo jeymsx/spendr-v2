@@ -111,19 +111,21 @@ function GoalTile({ goal, onOpen, today }) {
     >
       {/* 104, down from the 116 it was bare. The card's own padding is the
           breathing room the ring used to have to find on an empty page. */}
-      <GoalRing pct={goal.pct} complete={goal.complete} size={104} stroke={7}>
+      <GoalRing pct={goal.progress} complete={goal.complete} size={104} stroke={7}>
         <span className="text-[24px] leading-none" aria-hidden="true">{goal.icon ?? '🎯'}</span>
         <span className={`mt-1.5 text-11 font-bold tabular-nums ${
           goal.complete ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
         }`}>
-          {Math.round(goal.pct)}%
+          {Math.round(goal.progress)}%
         </span>
       </GoalRing>
 
       <span className="mt-3 w-full truncate text-center text-13 font-semibold text-slate-800 dark:text-white">
         {goal.name}
       </span>
-      <span className={`mt-0.5 w-full truncate text-center text-11 tabular-nums ${sub.tone}`}>
+      {/* Wraps rather than truncates: the line is two amounts, and at 320px
+          the truncation was cutting off the figures themselves. */}
+      <span className={`mt-0.5 w-full text-center text-11 tabular-nums break-words line-clamp-2 ${sub.tone}`}>
         {sub.text}
       </span>
     </Card>

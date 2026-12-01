@@ -126,7 +126,7 @@ export function HelpArticlePage() {
   const related = present((article.related ?? []).map(helpArticle))
   return (
     <SubPage title={topic?.title ?? 'Help'}>
-      <article className="px-5">
+      <article className="selectable px-5">
         <h1 className="text-22 leading-7 font-bold tracking-tight text-slate-900 dark:text-white">{article.title}</h1>
         <p className="mt-2 text-15 leading-relaxed text-slate-500 dark:text-slate-400">{article.summary}</p>
         <div className="mt-6">

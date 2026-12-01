@@ -56,14 +56,14 @@ export default function Login() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-page">
+      <div className="min-h-dvh flex items-center justify-center bg-page">
         <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-6
+    <div className="min-h-dvh flex flex-col items-center justify-center px-6
       bg-page relative overflow-hidden">
 
       {/* Ambient glows */}

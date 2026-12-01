@@ -542,7 +542,7 @@ export default function AccountNew() {
                   onClick={() => setFilter(f.value)}
                   aria-pressed={filter === f.value}
                   className={`shrink-0 px-3.5 py-1.5 rounded-full text-12 font-semibold border
-                    transition-colors active:scale-[0.97] ${
+                    press ${
                       filter === f.value
                         ? 'bg-primary/[0.14] border-primary/45 text-primary'
                         : 'bg-white dark:bg-white/[0.05] border-slate-200 dark:border-white/[0.09] text-slate-600 dark:text-slate-300'
@@ -648,7 +648,7 @@ export default function AccountNew() {
                     onClick={() => set({ kind: k.value })}
                     aria-pressed={draft.kind === k.value}
                     className={`shrink-0 px-3.5 py-1.5 rounded-full text-12 font-semibold border
-                      transition-colors active:scale-[0.97] ${
+                      press ${
                         draft.kind === k.value
                           ? 'bg-primary/[0.14] border-primary/45 text-primary'
                           : 'bg-white dark:bg-white/[0.05] border-slate-200 dark:border-white/[0.09] text-slate-600 dark:text-slate-300'

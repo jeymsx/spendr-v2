@@ -13,6 +13,7 @@ import { fmt } from '../lib/money'
 import { useAddFlow } from './addFlowContext'
 import { PaletteContext } from './paletteContext'
 import { setViewMode } from './useViewMode'
+import useFocusTrap from './ui/useFocusTrap'
 import { AccountTile, CategoryTile } from './ui/display'
 import {
   ISearch, IHome, IList, IWallet, IChart, IGauge, ITarget, IGift, IRepeat, IUsers, INote, ITrophy, IImport, ISettings,
@@ -105,6 +106,9 @@ const PAGES = [
   { to: '/help', label: 'Help centre', Icon: IHelp, keywords: 'faq support questions how answers' },
 ]
 
+/** Where focus goes as the palette opens. */
+const PALETTE_FOCUS = /** @type {const} */ (['.d-palette-input'])
+
 /** @param {string} s @param {string} q */
 const hit = (s, q) => s.toLowerCase().includes(q)
 
@@ -119,8 +123,10 @@ function CommandPalette({ initial, onClose }) {
   const [active, setActive] = useState(0)
   const inputRef = useRef(/** @type {HTMLInputElement|null} */ (null))
   const listRef = useRef(/** @type {HTMLDivElement|null} */ (null))
+  const rootRef = useRef(/** @type {HTMLDivElement|null} */ (null))
 
-  useEffect(() => { inputRef.current?.focus() }, [])
+  // The field has the focus while it is open, Tab stays in it, and closing hands focus back.
+  useFocusTrap(rootRef, true, PALETTE_FOCUS)
 
   const data = useLiveQuery(async () => {
     const [accounts, categories, recurring, goals, debts, txs] = await Promise.all([
@@ -221,9 +227,11 @@ function CommandPalette({ initial, onClose }) {
   })
 
   return createPortal(
-    <div className="fixed inset-0 z-[300] flex items-start justify-center pt-[12vh] px-4" role="dialog" aria-modal="true" aria-label="Search and commands" onKeyDown={onKey}>
+    <div ref={rootRef} tabIndex={-1} className="fixed inset-0 z-[300] flex items-start justify-center pt-[12vh] px-4 outline-none" role="dialog" aria-modal="true" aria-label="Search and commands" onKeyDown={onKey}>
+      {/* No entrance, scrim or panel: it opens on every Ctrl+K and /, and at
+          that rate any animation is a wait (pro.css `.d-palette`). */}
       <div className="absolute inset-0 bg-[rgba(15,23,42,0.18)] dark:bg-black/50" onClick={onClose} aria-hidden="true" />
-      <div className="d-pop relative w-full max-w-[640px] overflow-hidden flex flex-col max-h-[70vh]">
+      <div className="d-pop d-palette relative w-full max-w-[640px] overflow-hidden flex flex-col max-h-[70vh]">
         <div className="flex items-center gap-2.5 px-4 h-[52px] border-b border-[var(--d-border)] shrink-0">
           <ISearch size={18} className="text-[var(--d-text-3)]" />
           <input

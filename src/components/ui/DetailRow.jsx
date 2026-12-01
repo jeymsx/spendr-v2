@@ -44,6 +44,8 @@ export default function DetailRow({
   isLast = false,
   /** Rows outside a card carry no horizontal padding. */
   padded = true,
+  /** Let a long text value wrap onto more lines instead of truncating. */
+  wrap = false,
   className = '',
 }) {
   return (
@@ -55,11 +57,19 @@ export default function DetailRow({
           className,
         )}
       >
-        <span className="text-13 text-slate-500 dark:text-slate-400 shrink-0">
+        {/* The label gives way first. A label can carry a name ("To BPI
+            Family Savings Payroll Account"), and when it could not shrink it
+            pushed the amount beside it down to "₱…". The value keeps up to 70%
+            of the row, which fits any amount, and the label truncates in what
+            is left. */}
+        <span
+          className="text-13 text-slate-500 dark:text-slate-400 min-w-0 truncate"
+          title={typeof label === 'string' ? label : undefined}
+        >
           {label}
         </span>
 
-        <div className="flex items-baseline gap-2 min-w-0">
+        <div className="flex items-baseline gap-2 shrink-0 max-w-[70%] min-w-0">
           {dot && (
             <span
               className="w-2 h-2 rounded-full shrink-0 self-center"
@@ -69,7 +79,9 @@ export default function DetailRow({
           <div className="text-right min-w-0">
             <p
               className={cx(
-                'text-14 font-medium truncate',
+                // Values are what someone copies: a reference, a name, a figure.
+                'selectable text-14 font-medium',
+                wrap ? 'whitespace-normal break-words' : 'truncate',
                 tone || 'text-slate-800 dark:text-white',
               )}
             >
