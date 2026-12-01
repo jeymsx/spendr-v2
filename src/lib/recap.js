@@ -110,7 +110,7 @@ const isFlow = (tx) => isFlowRow(tx)
 const dayOf = (tx) => Number(isoToDateInput(tx.date).slice(8, 10)) || 0
 
 /** A label people typed, folded so "Jollibee" and "jollibee " are one place. @param {string} s */
-const foldLabel = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
+export const foldLabel = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
 
 /** Categories the app files its own rows under. */
 const MACHINE_CATEGORIES = new Set(['Transfer Fee', 'Debt Payment', 'Debt Collection', LOAN_INTEREST])
@@ -122,7 +122,7 @@ const MACHINE_CATEGORIES = new Set(['Transfer Fee', 'Debt Payment', 'Debt Collec
  *
  * @param {Record<string, any>} t
  */
-function isPurchase(t) {
+export function isPurchase(t) {
   return t.type === 'expense' && (t.amount ?? 0) > 0 && !t.refundOf && !t.settles
     && !MACHINE_CATEGORIES.has(t.category) && !isAdjustment(t)
 }
@@ -377,7 +377,7 @@ function change(now, before, hadActivity) {
  * @param {(tx: any) => number} priceOf
  * @returns {Array<{place: string, description: string, category: string, amount: number, day: number}>}
  */
-function purchasesIn(expenses, priceOf) {
+export function purchasesIn(expenses, priceOf) {
   /** @type {Map<string, number>} refunded, by the purchase's txId */
   const refunded = new Map()
   for (const r of expenses) {
@@ -420,7 +420,7 @@ function purchasesIn(expenses, priceOf) {
  * @param {(v: number) => number} money
  * @param {(category: string) => string|null} iconOf
  */
-function biggestPurchase(bought, money, iconOf) {
+export function biggestPurchase(bought, money, iconOf) {
   let best = null
   for (const p of bought) {
     if (p.amount > 0.004 && (!best || p.amount > best.amount)) best = p
@@ -440,7 +440,7 @@ function biggestPurchase(bought, money, iconOf) {
  * @param {(v: number) => number} money
  * @param {(category: string) => string|null} iconOf
  */
-function goToPlace(bought, money, iconOf) {
+export function goToPlace(bought, money, iconOf) {
   /** @type {Map<string, {count: number, amount: number, spellings: Map<string, number>, categories: Map<string, number>}>} */
   const seen = new Map()
   for (const p of bought) {
