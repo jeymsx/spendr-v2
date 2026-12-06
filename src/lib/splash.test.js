@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { showsRealScreen, dismissSplash } from './splash'
 
 describe('showsRealScreen', () => {
+  /** @type {HTMLDivElement} */
   let root
   beforeEach(() => { root = document.createElement('div') })
 
