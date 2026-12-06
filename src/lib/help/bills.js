@@ -1,0 +1,103 @@
+/**
+ * Help articles for the 'bills' topic. Part of lib/help.js: the shape of an
+ * article and how one is written are documented there. Imports nothing, so
+ * the website can read it.
+ *
+ * @type {import('../help.js').HelpArticle[]}
+ */
+export const BILLS = [
+  // ── Bills and recurring ─────────────────────────────────────────────────────
+  {
+    id: 'post-bill',
+    topic: 'bills',
+    title: 'How do I mark a bill as paid?',
+    summary: 'Open the bill on Recurring, press Post now, check it and swipe to post. It logs the expense and moves the bill to its next date.',
+    keywords: ['pay bill', 'post', 'paid', 'mark paid', 'overdue bill', 'mark received'],
+    body: [
+      { p: 'Spendr never pays or posts a bill by itself. Once you’ve paid it, post it so the expense is logged and the bill moves on.' },
+      { steps: [
+        'On Home, press Recurring.',
+        'Tap the bill.',
+        'Press Post now.',
+        'Check the amount, category and account.',
+        'Swipe to post bill.',
+      ] },
+      { p: 'The expense is dated today, and the next due date moves forward one period. A bill due on the 31st keeps that day: in a shorter month it moves to the last day of it, then goes back to the 31st. Got it wrong? Press Undo on the message that follows and everything goes back.' },
+      { p: 'For income, the same button reads Mark received, and you swipe to mark it received.' },
+      { p: 'A paused bill can’t be posted. There is no Post now while it is paused, so press Resume first.' },
+      { tip: 'On a computer, a bill that is due has a Post now button right in the Recurring list.' },
+    ],
+    related: ['add-bill', 'edit-recurring', 'reminders'],
+  },
+  {
+    id: 'add-payday',
+    topic: 'bills',
+    title: 'How do I add my payday?',
+    summary: 'Add your pay to Recurring as Income, with how often it comes. The forecast and Safe to spend then count on it, and you mark it received each payday.',
+    keywords: ['salary', 'sahod', 'sweldo', 'payday', '15th and 30th', 'kinsenas', 'income schedule'],
+    body: [
+      { p: 'Your pay is what Safe to spend and the forecast count on, so tell Spendr when it comes.' },
+      { steps: [
+        'Open Recurring from Home and press +.',
+        'Choose Income.',
+        'Type the amount and a Name, like Salary.',
+        'Pick a Category and the Account it lands in.',
+        'Choose the Frequency. Twice a month means the 15th and the last day of the month.',
+        'Set the Next payday and press Add income.',
+      ] },
+      { p: 'Each payday, open it on Recurring and press Mark received, which logs the income. Pay that’s late isn’t counted until you do.' },
+      { tip: 'Haven’t added it? The forecast also looks for pay in what you’ve logged. Forecast settings chooses whether it counts pay on Recurring, pay found in your history, or both.' },
+      { go: '/recurring/new?type=income', label: 'Add your payday' },
+    ],
+    related: ['forecast', 'safe-to-spend', 'add-income'],
+  },
+  {
+    id: 'spotted-bills',
+    topic: 'bills',
+    title: 'What are the bills Spendr spotted?',
+    summary: 'Recurring lists payments in your history that come back every month, under Spotted in your history. Add one in a tap, or press Not a bill.',
+    keywords: ['suggested bills', 'spotted', 'detected', 'found subscriptions', 'auto detect'],
+    body: [
+      { p: 'Spendr reads the last six months of your spending for payments that come back every month: the same description, a similar amount, around the same day. Three or more of them make a suggestion.' },
+      { p: 'They show on Recurring under Spotted in your history, with the usual amount and day, like “Monthly, around the 20th”.' },
+      { p: 'Press Add to Recurring to open a new bill already filled in, then check it and press Add bill. Press Not a bill and it won’t be suggested again. Undo is on the message if you change your mind.' },
+      { tip: 'Suggestions show on the phone, and only for payments that come monthly.' },
+    ],
+    related: ['add-bill', 'post-bill'],
+  },
+  {
+    id: 'shared-subscription',
+    topic: 'bills',
+    title: 'How do I split a subscription with people?',
+    summary: 'On the bill, press Share it with someone and set each person’s share. Every time the bill posts, their shares become debts they owe you.',
+    keywords: ['shared netflix', 'family plan', 'split subscription', 'spotify family', 'share bill', 'ambagan'],
+    body: [
+      { p: 'Paying for a family plan that others chip in on? Set the split once, on the bill.' },
+      { steps: [
+        'Open the bill and press Edit, or start a new bill.',
+        'With the amount filled in, press Share it with someone.',
+        'Press Add someone for each person and type their name.',
+        'Choose how to split it: Evenly, Exact, %, Shares or +/−.',
+        'Save the bill.',
+      ] },
+      { p: 'Each time you post the bill, everyone’s share goes on Debts as money they owe you, with the bill’s name as the note. Undo the post and those debts go too, unless someone has already paid toward one.' },
+      { tip: 'Only bills can be shared. Income can’t.' },
+    ],
+    related: ['split-with-people', 'debt-payments', 'post-bill'],
+  },
+  {
+    id: 'edit-recurring',
+    topic: 'bills',
+    title: 'How do I change, pause or stop a bill?',
+    summary: 'Open it on Recurring. Edit changes it, Pause stops it for now, and Delete this bill removes it while keeping what you already posted.',
+    keywords: ['edit bill', 'pause', 'cancel subscription', 'stop bill', 'delete recurring', 'resume'],
+    body: [
+      { p: 'Open Recurring from Home and tap the bill.' },
+      { p: 'Press Edit to change its amount, name, category, account, frequency or next date, then press Save changes.' },
+      { p: 'Press Pause when it stops for a while. A paused bill leaves Upcoming, your monthly total, reminders and the forecast, and can’t be posted, until you press Resume. In Edit, the Active switch does the same.' },
+      { p: 'Press Delete this bill at the foot of its page, then swipe to delete. Charges you already posted stay in your transactions: only the schedule goes.' },
+      { tip: 'A bill’s page also shows its billing history and, for one that isn’t monthly, what it costs you a month.' },
+    ],
+    related: ['add-bill', 'post-bill', 'spotted-bills'],
+  },
+]
