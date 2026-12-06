@@ -1151,8 +1151,10 @@ export const HELP_ARTICLES = [
     body: [
       { p: 'On January 1, once the year has something logged in it, the bell says “Your 2026 Wrapped is ready” in place of December’s. For the first two weeks of January it’s a card on Home, and all year it’s a row at the foot of Insights. December’s own story is still there too.' },
       { p: 'It shows what you spent and kept, your biggest month, your top categories, your biggest buy and go-to place, the days you logged, your budgets and net worth across the year, your badges, and one of fourteen year personalities.' },
-      { p: 'The last slide before the summary is your game plan: up to three moves picked from your year. Keeping a category that grew under a monthly limit, looking again at charges that repeat every month, putting a little aside for your heaviest month, or keeping a bit more of what comes in. Each says why, in your own figures.' },
+      { p: 'Near the end comes your game plan: up to three moves picked from your year. Keeping a category that grew under a monthly limit, looking again at charges that repeat every month, putting a little aside for your heaviest month, or keeping a bit more of what comes in. Each says why, in your own figures.' },
       { p: 'Press Use this plan, switch off any move you don’t want, and Spendr sets up the rest: a budget for the category, or a goal for the money to put aside. Each monthly Wrapped of the new year then ends with how the plan is going.' },
+      { p: 'It ends on three cards to share: your year, your money personality and your top categories. Swipe to pick one, then press Share this card. Hide amounts turns the amount into a share of what came in.' },
+      { p: 'It plays with music, a track for each part of the year. It starts on your first tap; the speaker button at the top turns it off, and Spendr remembers.' },
       { tip: 'Change the plan’s budget or goal any time where they live, in Budget and Goals. The plan only remembers which moves you took.' },
     ],
     related: ['wrapped', 'insights-overview'],

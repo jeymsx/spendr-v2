@@ -11,7 +11,8 @@ corrects something, with its *why*.
 - **Simple beats more.** Two people use Spendr daily. *Why: a feature that
   makes logging slower is a loss even when it is clever.*
 - **Calm.** No glows, no gradients, no bounce. Wrapped is the one place that
-  is allowed to be fun. *Why: money is stressful enough.*
+  is allowed to be fun, and the yearly one may glow. *Why: money is
+  stressful enough.*
 - **Rounded, blue, big type.** Big rounded cards, pill buttons, one accent
   (blue by default, picked in Settings), navy at night, large figures. The
   computer keeps the same look.
@@ -58,14 +59,59 @@ corrects something, with its *why*.
 - Reduce motion (the phone's or Spendr's switch) stops all of it.
 
 ## The yearly Wrapped
-- **Its own colours, not the accent.** One calm two-tone gradient per slide,
-  each slide its own hue (`src/pages/recap/year/yearTheme.js`). *Why: the
-  first mockup in the accent read as one long blue screen.*
-- **Nothing behind the words but colour:** no rays, patterns or giant
-  symbols. *Why: the owner asked for Apple Music Replay's calm.*
-- White text only, and every base clears 4.5:1 against it (a test checks).
-- One big number per slide and one glass illustration from the app's own
-  art, tinted for the slide.
+It follows a study of Spotify Wrapped's design language, in Spendr's own type
+and art. *Why: the owner chose that look in December 2026; glows, gradients
+and grain are allowed here, and only here.*
+- **One dark ground, one key colour a slide.** Every word on a slide is in
+  its key: headline, figures, captions. White is only for the story's
+  controls, the hint and a list's picked-out row; a headline is never white.
+  Every key clears 4.5:1 on the ground (`yearTheme.test.js`).
+- **A field of heat at the edges, the middle left dark.** Six shapes (arcs,
+  rings, blobs, fan, portal, stage) drawn in WebGL through the chapter's eight-colour
+  ramp, with film grain (`year/fieldGl.js`, `YearField.jsx`). Never the same
+  shape on three slides in a row (a test checks). Without WebGL, the still
+  CSS glow (`YearGlow.jsx`).
+- **Chapters.** The money (coral), the habits (lime), who you were (lilac),
+  Spendr's blue for the opening, plan and close. Each opens with a short line
+  of its own, three seconds long.
+- **Each slide stays as long as it takes to read** (`YEAR_SLIDES` in
+  `yearTheme.js`). A counting number holds the clock until it is done;
+  share comes in 1.8 seconds into a slide.
+- **Motion:** lines rise 40px out of a light blur, 100ms apart, then hold
+  still. Words under a figure fade in on their own, after it. The big number
+  counts up over about two seconds, slow off the mark and quick through the
+  middle, at most twice a story. No bounce.
+- **A slide can be a scene,** not one still frame: the plan shows the year,
+  then each move on its own, then the list, with the title morphing between
+  them; the badges run on three rows at the field's slant, feathered at the
+  edges. *Why: the owner found single still slides basic.*
+- **Type:** semibold and set tight, never extrabold; the intro is a
+  wordmark, the name small over a large Wrapped. Paragraphs wrap with
+  `text-pretty` so no word is left alone on a line. *Why: the owner found
+  the heavy weights thick.*
+- **Words keep off the field's heat.** Lay a slide out round its field:
+  text and art sit on the dark middle.
+- **It ends on cards to share,** swiped side by side: the year, the
+  personality, the top categories (`yearPicture.js`). All three stand on
+  Spendr's blue rings held still (the last slide itself uses a quieter
+  version with the ring higher, the disc lower), with every word in
+  white: figures one weight down from the slides and set tight. The words
+  start under the ring and keep left of the bottom disc; the website sits at
+  the foot. Hide amounts turns the amount into its share of what came in, or
+  dots. *Why: the owner chose the last slide's background and white type in
+  December 2026.*
+- **No boxes behind the art or the words.** Glass art stands on the ground
+  with its own shadow; lists are rows split by a faint hairline in the key;
+  figures stand on their own. *Why: grey rounded tiles read as generated.*
+- **Few words.** A chapter opener is one line. A plan move is its title;
+  why and what it is worth are in the plan's sheet.
+- **Music, one track a chapter** (`year/yearMusic.js`, made in Lyria): the
+  chapters crossfade, the new track rising faster than the old one falls,
+  so there is never a quiet gap; a track picks up where it left off. A
+  hold, a pause or a hidden tab hushes it; a quick tap does not. It starts
+  on the first tap, as browsers require, and a switch beside pause turns it
+  off for good.
+- **On a computer,** next and back arrows sit beside the story.
 
 ## Words
 - Sentence case, never all caps (only Wrapped's receipts and the PDF).

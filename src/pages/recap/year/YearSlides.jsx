@@ -1,25 +1,52 @@
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, LayoutGroup, animate, motion } from 'motion/react'
 import { MONTH_NAMES } from '../../../lib/recap'
 import { fmt } from '../../../lib/money'
-import { heroAmount, percent } from '../../../lib/recapCopy'
-import { Piece, Stack, useSlide } from '../parts'
+import { percent } from '../../../lib/recapCopy'
+import { useReduceMotion } from '../../../hooks/useReduceMotion'
+import { useSlide } from '../parts'
 import { Art } from '../art'
-import { artUrl, glassForEmoji } from '../assets'
+import { glassBadgeSvg, svgUrl } from '../../../components/glass/glass'
+import { achievementArt } from '../../../lib/achievements'
+import { YEAR_GROUND, YEAR_TEXT } from './yearTheme'
 
 /*
  * The yearly Wrapped's slides (yearData.js yearSlides has the order).
  *
- * Calm by rule (DESIGN.md, The yearly Wrapped): the slide's colour, white
- * words, one big number and one glass picture. Built from the monthly
- * story's parts - Stack and Piece for the entrance, Art for the glass - so a
- * year and a month move the same way.
+ * The look (DESIGN.md, The yearly Wrapped), after the Spotify Wrapped study:
+ * one key colour a slide, and every word in it. White only for a list's
+ * picked-out row and the story's own controls. Everything centred over a
+ * dark middle, with the field of heat at the edges (YearField.jsx).
+ *
+ * Motion: each line rises once, 40 points out of a light blur, 100ms after
+ * the one before, then holds still. Words under a figure fade in on their
+ * own, after it. A slide's one big number counts up from zero, and its
+ * slide waits for the count before its time starts. No bounce.
+ *
+ * Spendr's own type, Inter, at its named sizes, semibold and set tight.
  */
 
 /** @typedef {import('./yearData').YearWrapped} YearWrapped */
 
+const EASE_OUT = [0.3, 0.95, 0.85, 1]
+// Slow off the mark, quick through the middle, settling on the last number.
+const EASE_COUNT = [0.83, 0, 0.17, 1]
+const COUNT_S = 1.95
+const COUNT_DELAY = 0.35
+// When the words under a counted figure come in: near the count's end.
+const AFTER_COUNT = COUNT_DELAY + COUNT_S * 0.73
+
 /** A year is read in whole pesos: "₱68,554", never "₱68,554.00". @param {number} v @param {string} code */
 const money = (v, code) => fmt(Math.round(v), code).replace(/[.,]00$/, '')
 
-/** The big number's size: as large as it fits on a phone. @param {string} text */
+/** The slide's key colour and what goes with it. */
+function useTone() {
+  const { tone, currency, pal } = useSlide()
+  const t = /** @type {import('./yearTheme').YearTone} */ (/** @type {unknown} */ (tone))
+  return { key: t.key ?? YEAR_TEXT, ink: t.ink ?? YEAR_GROUND, currency, hue: pal.accent }
+}
+
+/** The big number's size: as large as fits a phone. @param {string} text */
 function heroSize(text) {
   const n = String(text).length
   return n <= 4 ? 'text-112' : n <= 7 ? 'text-88' : n <= 9 ? 'text-64' : 'text-56'
@@ -31,385 +58,776 @@ function dayName(day) {
   return `${MONTH_NAMES[m - 1]} ${d}`
 }
 
-/** @param {{children: import('react').ReactNode}} props */
-function Label({ children }) {
-  return <Piece><p className="text-17 font-semibold text-white/90">{children}</p></Piece>
-}
+// ── Beats ─────────────────────────────────────────────────────────────────
 
-/** @param {{text: string, className?: string}} props */
-function Hero({ text, className = '' }) {
-  return (
-    <Piece>
-      <p className={`${heroSize(text)} font-bold leading-[0.92] tracking-[-0.05em] tabular-nums text-white ${className}`}>{text}</p>
-    </Piece>
-  )
+/* Reduce motion turns all of this into a plain appearance (MotionConfig in
+   StoryShell). */
+const RISE = {
+  hidden: { opacity: 0, y: 40, filter: 'blur(6px)' },
+  shown: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.65, ease: EASE_OUT } },
 }
 
 /** @param {{children: import('react').ReactNode, className?: string}} props */
-function Body({ children, className = '' }) {
-  return <Piece className={className}><p className="text-17 leading-snug text-white/90">{children}</p></Piece>
-}
-
-/** A figure with its label above it. @param {{label: string, value: string, note?: string}} props */
-function Figure({ label, value, note }) {
+function Beats({ children, className = '' }) {
   return (
-    <Piece>
-      <p className="text-15 text-white/85">{label}</p>
-      <p className="text-34 font-bold tracking-tight tabular-nums text-white leading-tight">{value}</p>
-      {note && <p className="text-15 text-white/85">{note}</p>}
-    </Piece>
+    <motion.div
+      className={`relative h-full flex flex-col items-center text-center px-6 ${className}`}
+      initial="hidden"
+      animate="shown"
+      variants={{ shown: { transition: { staggerChildren: 0.1, delayChildren: 0.2 } } }}
+    >
+      {children}
+    </motion.div>
   )
 }
 
-/** A glass picture on a soft square, for a row. @param {{name: string, px?: number}} props */
-function ArtTile({ name, px = 64 }) {
-  const { pal } = useSlide()
+/** One line, rising in its turn. @param {{children: import('react').ReactNode, className?: string, style?: import('react').CSSProperties}} props */
+function Beat({ children, className = '', style }) {
+  return <motion.div className={className} style={style} variants={RISE}>{children}</motion.div>
+}
+
+/**
+ * Words that fade in on their own, `after` seconds in: what a figure means,
+ * once the figure is there.
+ *
+ * @param {{children: import('react').ReactNode, after?: number, className?: string, style?: import('react').CSSProperties}} props
+ */
+function Later({ children, after = 0.75, className = '', style }) {
   return (
-    <span className="shrink-0 rounded-2xl bg-white/15 flex items-center justify-center" style={{ width: px, height: px }}>
-      <img src={artUrl(name, pal.accent, 0)} alt="" aria-hidden="true" width={px * 0.8} height={px * 0.8} draggable={false} />
-    </span>
+    <motion.div
+      className={className}
+      style={style}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.77, ease: 'linear', delay: after }}
+    >
+      {children}
+    </motion.div>
   )
 }
 
-/** Category names to the app's glass pictures, first match wins. */
-const CATEGORY_GLASS = /** @type {Array<[RegExp, string]>} */ ([
-  [/coffee|caf[eé]|milk ?tea/i, 'coffee'],
-  [/grocer|market|palengke/i, 'leaf'],
-  [/food|dining|meal|restaurant|eat|snack|lunch|dinner|breakfast/i, 'food'],
-  [/rent|house|home|mortgage|condo/i, 'bank'],
-  [/subscri|stream/i, 'repeat'],
-  [/bill|utilit|electric|water|internet|phone|load/i, 'receipt'],
-  [/transport|grab|taxi|fare|gas|fuel|car|commute|travel|trip/i, 'globe'],
-  [/shop|cloth|mall|online/i, 'bag'],
-  [/health|medic|pharm|doctor/i, 'heart'],
-  [/gift|family|padala/i, 'gift'],
-  [/save|invest/i, 'piggy'],
-  [/fun|entertain|movie|game|night/i, 'party'],
-  [/school|educ|tuition|book/i, 'note'],
-])
+/** A short line over what follows. @param {{children: import('react').ReactNode}} props */
+function Kicker({ children }) {
+  const { key } = useTone()
+  return <Beat><p className="text-22 font-semibold tracking-tight" style={{ color: key }}>{children}</p></Beat>
+}
 
-/** The glass for a category: by its name, then its emoji, then a receipt. @param {string} name @param {string|null} icon */
-const glassOf = (name, icon) => CATEGORY_GLASS.find(([re]) => re.test(name))?.[1] ?? ((icon && glassForEmoji(icon)) || 'receipt')
+/** The slide's sentence: one size on every slide. @param {{children: import('react').ReactNode}} props */
+function Headline({ children }) {
+  const { key } = useTone()
+  return <Beat><p className="text-34 font-semibold leading-[1.08] tracking-tighter text-balance" style={{ color: key }}>{children}</p></Beat>
+}
+
+/** A big figure that stands still. @param {{text: string}} props */
+function Hero({ text }) {
+  const { key } = useTone()
+  return (
+    <Beat>
+      <p className={`${heroSize(text)} font-semibold leading-[0.9] tracking-[-0.05em] tabular-nums`} style={{ color: key }}>{text}</p>
+    </Beat>
+  )
+}
+
+/**
+ * The slide's one big number, counting up from zero in whole steps. The
+ * slide's time waits for it (StoryShell's wait). Reduce motion shows the
+ * number as it ends.
+ *
+ * @param {{to: number, format: (v: number) => string}} props
+ */
+function CountHero({ to, format }) {
+  const { key } = useTone()
+  const { wait } = /** @type {{wait?: (on: boolean) => void}} */ (useSlide())
+  const reduce = useReduceMotion()
+  const ref = useRef(/** @type {HTMLParagraphElement|null} */ (null))
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (reduce) { el.textContent = format(to); return }
+    wait?.(true)
+    const c = animate(0, to, {
+      duration: COUNT_S, delay: COUNT_DELAY, ease: EASE_COUNT,
+      onUpdate: (v) => { el.textContent = format(v) },
+      onComplete: () => wait?.(false),
+    })
+    return () => { c.stop(); wait?.(false) }
+    // The count runs once per figure; format and wait are made afresh each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [to, reduce])
+  const end = format(to)
+  return (
+    <Beat>
+      <p ref={ref} className={`${heroSize(end)} font-semibold leading-[0.9] tracking-[-0.05em] tabular-nums`} style={{ color: key }} aria-label={end}>
+        {format(reduce ? to : 0)}
+      </p>
+    </Beat>
+  )
+}
+
+/** Words. @param {{children: import('react').ReactNode, after?: number}} props */
+function Body({ children, after }) {
+  const { key } = useTone()
+  const p = <p className="text-17 leading-snug max-w-[320px] font-medium text-pretty" style={{ color: key }}>{children}</p>
+  return after != null ? <Later after={after}>{p}</Later> : <Beat>{p}</Beat>
+}
+
+/** A figure inside words, heavier. @param {{children: import('react').ReactNode}} props */
+function T({ children }) {
+  return <b className="font-semibold">{children}</b>
+}
+
+/** A small, quieter line. @param {{children: import('react').ReactNode, after?: number}} props */
+function Caption({ children, after }) {
+  const { key } = useTone()
+  const p = <p className="text-13 font-semibold text-pretty" style={{ color: key, opacity: 0.75 }}>{children}</p>
+  return after != null ? <Later after={after}>{p}</Later> : <Beat>{p}</Beat>
+}
+
+/** Figures side by side, figure over label, with nothing round them. @param {{items: Array<{value: string, label: string}>, after?: number}} props */
+function Figures({ items, after }) {
+  const { key } = useTone()
+  const row = (
+    <div className="w-full grid gap-4" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      {items.map(c => (
+        <span key={c.label} className="flex flex-col items-center gap-1.5" style={{ color: key }}>
+          <b className="text-28 font-semibold tracking-tight tabular-nums leading-none">{c.value}</b>
+          <span className="text-13 font-medium leading-tight" style={{ opacity: 0.75 }}>{c.label}</span>
+        </span>
+      ))}
+    </div>
+  )
+  return after != null ? <Later after={after} className="w-full">{row}</Later> : <Beat className="w-full">{row}</Beat>
+}
+
+/** The hairline between a list's rows: the key, faint. */
+const RULE = (/** @type {string} */ key) => ({ borderTop: `1px solid ${key}33` })
+
+/** Big figure beside what it means. @param {{value: string, label: string, note?: string, after?: number}} props */
+function Fact({ value, label, note, after }) {
+  const { key } = useTone()
+  const row = (
+    <div className="w-full grid items-center gap-3 text-left" style={{ gridTemplateColumns: '46% 1fr' }}>
+      <b className={`${value.length > 7 ? 'text-28' : 'text-34'} font-semibold tracking-tight leading-none text-right tabular-nums whitespace-nowrap`} style={{ color: key }}>{value}</b>
+      <span className="text-15 leading-snug font-medium" style={{ color: key }}>
+        {label}
+        {note && <em className="block not-italic text-12 mt-0.5" style={{ opacity: 0.7 }}>{note}</em>}
+      </span>
+    </div>
+  )
+  return after != null ? <Later after={after} className="w-full">{row}</Later> : <Beat className="w-full">{row}</Beat>
+}
+
+// ── Openers ───────────────────────────────────────────────────────────────
+
+/**
+ * A chapter's first slide: one line, and one under it. Short, so it is read
+ * in the three seconds it stays.
+ *
+ * @param {{title: string, line?: string}} props
+ */
+export function YearTeaser({ title, line }) {
+  return (
+    <Beats className="justify-center gap-4">
+      <Headline>{title}</Headline>
+      {line && <Body after={0.8}>{line}</Body>}
+    </Beats>
+  )
+}
 
 /** @param {{y: YearWrapped}} props */
 export function YearIntro({ y }) {
+  const { key } = useTone()
   const r = y.recap
+  const since = r.partial ? `, since ${MONTH_NAMES[Number(r.firstMonth.slice(5)) - 1]}` : ''
   return (
-    <Stack className="relative h-full flex flex-col px-6 pb-4">
-      <div className="relative flex-1 min-h-0">
-        <Art name="gift" size="min(62cqw, 40cqh)" className="left-1/2 top-[12%] -translate-x-1/2" delay={0.1} shadow />
+    <Beats className="justify-center gap-3">
+      {/* A wordmark rather than a line of text: the name small, Wrapped large,
+          semibold and set tight so it reads as a title, not a heavy slab. */}
+      <Beat>
+        <p className="flex flex-col items-center gap-1.5 leading-none" style={{ color: key }}>
+          <span className="text-20 font-semibold tracking-tight opacity-75">Spendr</span>
+          <span className="text-56 font-semibold tracking-tighter">Wrapped</span>
+        </p>
+      </Beat>
+      <div className="relative w-full h-[28cqh] my-2">
+        <Art name="gift" size="min(46cqw, 26cqh)" className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" delay={0.5} shadow />
       </div>
-      <Label>{r.partial ? `Your year in money, since ${MONTH_NAMES[Number(r.firstMonth.slice(5)) - 1]}` : 'Your year in money'}</Label>
       <Hero text={String(r.year)} />
-      <Body className="mt-3">{r.transactionCount.toLocaleString('en-US')} transactions and {r.activeMonths === 12 ? 'twelve months' : `${r.activeMonths} months`}, wrapped up.</Body>
-    </Stack>
+      <Body after={1.1}><T>{r.transactionCount.toLocaleString('en-US')}</T> transactions across <T>{r.activeMonths}</T> {r.activeMonths === 1 ? 'month' : 'months'}{since}.</Body>
+    </Beats>
   )
 }
 
+// ── The money ─────────────────────────────────────────────────────────────
+
 /** @param {{y: YearWrapped}} props */
 export function YearSpent({ y }) {
-  const { currency } = useSlide()
+  const { currency } = useTone()
   const r = y.recap
   const perDay = r.trackedDays > 0 ? Math.max(0, r.spent) / r.trackedDays : 0
+  const chips = r.income > 0
+    ? [{ value: money(r.income, currency), label: 'came in' }, { value: money(Math.max(0, r.net), currency), label: 'you kept' }]
+    : []
   return (
-    <Stack className="relative h-full flex flex-col px-6 pt-4 pb-4">
-      <Label>This year you spent</Label>
-      <Hero text={heroAmount(r.spent, currency)} />
-      <Body className="mt-2">About {money(perDay, currency)} a day</Body>
-      <div className="relative flex-1 min-h-0">
-        <Art name="coins" size="min(44cqw, 26cqh)" className="left-1/2 top-[10%] -translate-x-1/2" delay={0.3} />
+    <Beats className="justify-center gap-3">
+      <Kicker>This year you spent</Kicker>
+      <CountHero to={Math.max(0, r.spent)} format={(v) => money(v, currency)} />
+      <Body after={AFTER_COUNT}>About <T>{money(perDay, currency)}</T> a day, <T>{money(r.spent / Math.max(1, r.activeMonths), currency)}</T> a month.</Body>
+      <div className="relative w-full h-[20cqh]">
+        <Art name="coins" size="min(34cqw, 18cqh)" className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" delay={AFTER_COUNT} />
       </div>
-      <div className="flex flex-col gap-4">
-        {r.income > 0 && <Figure label="Came in" value={money(r.income, currency)} />}
-        {r.income > 0 && <Figure label="You kept" value={money(Math.max(0, r.net), currency)} note={r.savingsRate != null && r.net > 0 ? `${percent(r.savingsRate)} of what came in` : undefined} />}
-      </div>
-    </Stack>
+      {chips.length > 0 && <Figures items={chips} after={AFTER_COUNT + 0.3} />}
+    </Beats>
   )
 }
 
 /** @param {{y: YearWrapped}} props */
 export function YearMonths({ y }) {
-  const { currency } = useSlide()
+  const { key, currency } = useTone()
   const r = y.recap
   const max = Math.max(...r.months.map(m => m.spent), 1)
   return (
-    <Stack className="relative h-full flex flex-col px-6 pt-4 pb-4">
-      <Label>Your biggest month</Label>
-      <Hero text={r.peak?.label ?? '-'} />
-      <Body className="mt-2">
-        {r.peak ? `${money(r.peak.spent, currency)}.` : ''}
-        {r.lightest ? ` ${r.lightest.label} was the lightest, at ${money(r.lightest.spent, currency)}.` : ''}
-      </Body>
-      <Piece className="flex-1 min-h-0 mt-6 flex items-end gap-1.5" >
-        <div className="w-full h-full flex items-end gap-1.5" role="img" aria-label={`Spending each month of ${r.year}`}>
-          {r.months.map((m, i) => (
-            <div key={m.month} className="flex-1 h-full flex flex-col justify-end items-center gap-2">
-              <div
-                className={`w-full rounded-lg ${m.month === r.peak?.month ? 'bg-white' : 'bg-white/30'}`}
-                style={{ height: `${Math.max(m.active ? 3 : 0, (m.spent / max) * 85)}%` }}
-              />
-              <span className="text-12 font-semibold text-white/85">{MONTH_NAMES[i][0]}</span>
-            </div>
-          ))}
+    <Beats className="justify-center gap-4">
+      <Headline>{r.peak ? `${r.peak.label} cost the most.` : 'Your year, month by month.'}{r.lightest ? ` ${r.lightest.label}, the least.` : ''}</Headline>
+      <Beat className="w-full">
+        <div className="w-full h-[42cqh] flex items-end gap-1.5" role="img" aria-label={`Spending each month of ${r.year}`}>
+          {r.months.map((m, i) => {
+            const peak = m.month === r.peak?.month
+            return (
+              <div key={m.month} className="flex-1 h-full flex flex-col justify-end items-center gap-2 relative">
+                {peak && <span className="absolute text-12 font-semibold whitespace-nowrap" style={{ color: YEAR_TEXT, bottom: `calc(${(m.spent / max) * 82}% + 30px)` }}>{money(m.spent, currency)}</span>}
+                <motion.div
+                  className="w-full rounded-xl origin-bottom"
+                  style={{
+                    height: `${Math.max(m.active ? 3 : 0, (m.spent / max) * 82)}%`,
+                    background: peak ? YEAR_TEXT : key,
+                    opacity: peak ? 1 : 0.45,
+                  }}
+                  initial={{ scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
+                  transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.5 + i * 0.05 }}
+                />
+                <span className="text-12 font-semibold" style={{ color: key, opacity: 0.75 }}>{MONTH_NAMES[i][0]}</span>
+              </div>
+            )
+          })}
         </div>
-      </Piece>
-    </Stack>
+      </Beat>
+      {r.peak && <Body after={1.4}>A usual month was <T>{money(r.usualMonth, currency)}</T>.</Body>}
+    </Beats>
   )
 }
 
 /** @param {{y: YearWrapped}} props */
 export function YearCategories({ y }) {
-  const { currency } = useSlide()
+  const { key, currency } = useTone()
   const r = y.recap
+  const top = r.categories[0]
+  const max = top?.amount || 1
   return (
-    <Stack className="relative h-full flex flex-col px-6 pt-4 pb-4" gap={0.08}>
-      <Label>Top categories</Label>
-      {r.grew && <Body className="mt-1">{r.grew.name} grew the most, up {r.grew.pct}% after June.</Body>}
-      <div className="mt-6 flex flex-col gap-4">
-        {r.categories.slice(0, 5).map((c, i) => (
-          <Piece key={c.name} className="flex items-center gap-4">
-            <span className="w-8 text-38 font-bold tracking-tight text-white text-center leading-none">{i + 1}</span>
-            <ArtTile name={glassOf(c.name, c.icon)} />
-            <span className="flex-1 min-w-0">
-              <span className="block text-18 font-bold text-white truncate">{c.name}</span>
-              <span className="block text-14 text-white/85 tabular-nums">{money(c.amount, currency)} · {percent(c.share)}</span>
-            </span>
-          </Piece>
-        ))}
+    <Beats className="justify-center gap-3">
+      <Headline>{top ? `${top.name} led the year.` : 'Where it went.'}</Headline>
+      {r.grew && <Caption>{`${r.grew.name} grew the most, up ${r.grew.pct}% after June`}</Caption>}
+      <div className="w-full mt-4 flex flex-col text-left">
+        {r.categories.slice(0, 5).map((c, i) => {
+          // The first row is picked out in white; the rest are in the key.
+          const ink = i === 0 ? YEAR_TEXT : key
+          return (
+            <Beat key={c.name} className="grid items-center gap-4 py-3.5" style={{ gridTemplateColumns: '18px 1fr auto', ...(i ? RULE(key) : {}) }}>
+              <span className="text-17 font-semibold text-center tabular-nums" style={{ color: ink, opacity: i === 0 ? 1 : 0.75 }}>{i + 1}</span>
+              <span className="min-w-0">
+                <span className="block text-20 font-semibold tracking-tight leading-none truncate" style={{ color: ink }}>{c.name}</span>
+                <span className="block mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <motion.span
+                    className="block h-full rounded-full origin-left"
+                    style={{ width: `${(c.amount / max) * 100}%`, background: ink }}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.6 + i * 0.1 }}
+                  />
+                </span>
+              </span>
+              <span className="text-right">
+                <span className="block text-15 font-semibold tabular-nums" style={{ color: ink }}>{money(c.amount, currency)}</span>
+                <span className="block text-12 font-semibold" style={{ color: ink, opacity: 0.7 }}>{percent(c.share)}</span>
+              </span>
+            </Beat>
+          )
+        })}
       </div>
-    </Stack>
+    </Beats>
   )
 }
 
 /** @param {{y: YearWrapped}} props */
 export function YearBiggest({ y }) {
-  const { currency } = useSlide()
+  const { key, currency } = useTone()
   const r = y.recap
   const b = r.biggest
   return (
-    <Stack className="relative h-full flex flex-col px-6 pt-4 pb-4">
+    <Beats className="justify-center gap-3">
       {b && (
         <>
-          <Piece className="relative h-[38cqh] rounded-3xl bg-white/15">
-            <Art name="bag" size="min(52cqw, 30cqh)" className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" delay={0.15} />
-          </Piece>
-          <div className="mt-6"><Label>Biggest buy</Label></div>
-          <Piece><p className="text-44 font-bold leading-tight tracking-tight text-white line-clamp-2 break-words">{b.description}</p></Piece>
-          <Body className="mt-1">{money(b.amount, currency)} on {MONTH_NAMES[Number(b.month.slice(5)) - 1]} {b.day}</Body>
+          <Kicker>Your biggest buy</Kicker>
+          <div className="relative w-full h-[28cqh]">
+            <Art name="bag" size="min(46cqw, 26cqh)" className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" delay={0.4} shadow />
+          </div>
+          <Headline><span className="line-clamp-2 break-words">{b.description}</span></Headline>
+          <Beat><p className="text-56 font-semibold tracking-[-0.04em] leading-none tabular-nums" style={{ color: key }}>{money(b.amount, currency)}</p></Beat>
+          <Caption after={1}>{`${MONTH_NAMES[Number(b.month.slice(5)) - 1]} ${b.day}`}</Caption>
         </>
       )}
       {r.goTo && (
-        <Piece className="mt-auto flex items-center gap-4">
-          <ArtTile name="pin" px={56} />
-          <span className="min-w-0">
-            <span className="block text-13 text-white/85">Your go-to place</span>
-            <span className="block text-17 font-bold text-white truncate">{r.goTo.label}, {r.goTo.count} visits</span>
-          </span>
-        </Piece>
+        <Later after={b ? 1.3 : 0.4} className="w-full mt-5 pt-5" style={RULE(key)}>
+          <p className="text-17 font-medium text-pretty" style={{ color: key }}>
+            Your go-to place was <T>{r.goTo.label}</T>, <T>{r.goTo.count}</T> visits.
+          </p>
+        </Later>
       )}
-    </Stack>
+    </Beats>
   )
 }
 
+// ── The habits ────────────────────────────────────────────────────────────
+
 /** @param {{y: YearWrapped}} props */
 export function YearDays({ y }) {
+  const { key } = useTone()
   const r = y.recap
+  // One dot a day from the first logged: lit for a day with anything in it.
+  const ratio = r.trackedDays > 0 ? r.daysLogged / r.trackedDays : 0
+  const dots = Math.min(r.trackedDays, 364)
+  const lit = Math.round(dots * ratio)
   return (
-    <Stack className="relative h-full flex flex-col px-6 pt-4 pb-4">
-      <Art name="flame" size="min(30cqw, 18cqh)" className="right-4 top-[14%]" delay={0.3} />
-      <Label>This year you logged on</Label>
-      <Hero text={String(r.daysLogged)} />
-      <Piece><p className="text-22 font-bold text-white">days out of {r.trackedDays}</p></Piece>
-      <div className="mt-auto flex flex-col gap-5">
-        {r.longestNoSpend && (
-          <Figure label="Longest run without spending" value={`${r.longestNoSpend.days} days`} note={`${dayName(r.longestNoSpend.from)} to ${dayName(r.longestNoSpend.to)}`} />
-        )}
-        {r.busiestDay && (
-          <Figure label="Busiest day" value={dayName(r.busiestDay.date)} note={`${r.busiestDay.count} ${r.busiestDay.count === 1 ? 'buy' : 'buys'}`} />
-        )}
+    <Beats className="justify-center gap-3">
+      <Kicker>This year you logged on</Kicker>
+      <CountHero to={r.daysLogged} format={(v) => String(Math.round(v))} />
+      <Body after={AFTER_COUNT}>days out of <T>{r.trackedDays}</T>.</Body>
+      <Later after={AFTER_COUNT} className="w-full mt-2">
+        <div className="grid gap-[3px] w-full" style={{ gridTemplateColumns: 'repeat(26, minmax(0, 1fr))' }} aria-hidden="true">
+          {Array.from({ length: dots }, (_, i) => (
+            <motion.span
+              key={i}
+              className="aspect-square rounded-full"
+              style={{ background: key, opacity: i < lit ? 1 : 0.15 }}
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.3, delay: AFTER_COUNT + (i / dots) * 0.9 }}
+            />
+          ))}
+        </div>
+      </Later>
+      <div className="w-full mt-4 flex flex-col gap-3">
+        {r.longestNoSpend && <Fact after={AFTER_COUNT + 0.9} value={`${r.longestNoSpend.days} days`} label="Longest run without spending" note={`${dayName(r.longestNoSpend.from)} to ${dayName(r.longestNoSpend.to)}`} />}
+        {r.busiestDay && <Fact after={AFTER_COUNT + 1.1} value={dayName(r.busiestDay.date)} label="Your busiest day" note={`${r.busiestDay.count} ${r.busiestDay.count === 1 ? 'buy' : 'buys'}`} />}
       </div>
-    </Stack>
+    </Beats>
   )
 }
 
 /** @param {{y: YearWrapped}} props */
 export function YearBudgets({ y }) {
+  const { key, ink } = useTone()
   const r = y.recap
   const b = r.budgets
   if (!b) return null
   const over = r.months.filter(m => m.onBudget === false).map(m => m.label)
   return (
-    <Stack className="relative h-full flex flex-col px-6 pt-4 pb-4">
-      <Art name="target" size="min(28cqw, 16cqh)" className="right-4 top-0" delay={0.3} />
-      <Label>Inside every budget</Label>
-      <Piece>
-        <p className="font-bold leading-[0.92] tracking-[-0.05em] text-white">
-          <span className="text-112">{b.onBudget}</span>
-          <span className="text-44 text-white/75"> of {b.tracked}</span>
-        </p>
-      </Piece>
-      <Piece><p className="text-20 font-bold text-white">months stayed on track</p></Piece>
-      <Piece className="mt-8 grid grid-cols-4 gap-2.5">
+    <Beats className="justify-center gap-4">
+      <Headline>{`${b.onBudget} of ${b.tracked} months stayed on budget.`}</Headline>
+      <Beat className="w-full mt-2 grid grid-cols-4 gap-2">
         {r.months.map(m => (
           <span
             key={m.month}
-            className={`h-14 rounded-2xl flex items-center justify-center text-15 font-bold ${
-              m.onBudget === true ? 'bg-white' : m.onBudget === false ? 'bg-white/[0.16] text-white' : 'border border-white/15 text-white/45'}`}
-            style={m.onBudget === true ? { color: '#166534' } : undefined}
+            className="h-12 rounded-2xl flex items-center justify-center text-15 font-semibold"
+            style={m.onBudget === true
+              ? { background: key, color: ink }
+              : m.onBudget === false
+                ? { boxShadow: `inset 0 0 0 1.5px ${key}`, color: key }
+                : { color: key, opacity: 0.3 }}
             aria-label={`${m.label}: ${m.onBudget === true ? 'on track' : m.onBudget === false ? 'went over' : 'no budgets yet'}`}
           >
             {m.label.slice(0, 3)}
           </span>
         ))}
-      </Piece>
-      {over.length > 0 && <Body className="mt-auto">{over.length === 1 ? `${over[0]} went over.` : `${over.slice(0, -1).join(', ')} and ${over[over.length - 1]} went over.`}</Body>}
-    </Stack>
+      </Beat>
+      {over.length > 0 && (
+        <Caption after={1}>{over.length === 1 ? `${over[0]} went over`
+          : over.length <= 3 ? `${over.slice(0, -1).join(', ')} and ${over[over.length - 1]} went over`
+            : `${over.length} months went over`}</Caption>
+      )}
+    </Beats>
   )
 }
 
 /** @param {{y: YearWrapped}} props */
 export function YearNetWorth({ y }) {
-  const { currency } = useSlide()
+  const { key, currency } = useTone()
   const nw = y.recap.netWorth
   if (!nw) return null
   const up = nw.change >= 0
-  // From the first month with anything in it: before that there is no year to draw.
-  const pts = y.recap.months.filter(m => m.active && m.netWorthEnd != null).map(m => /** @type {number} */ (m.netWorthEnd))
-  const lo = Math.min(nw.start, ...pts), hi = Math.max(nw.start, ...pts)
-  const span = hi - lo || 1
-  const all = [nw.start, ...pts]
-  const path = all.map((v, i) => `${i ? 'L' : 'M'}${(i / Math.max(1, all.length - 1)) * 390} ${170 - ((v - lo) / span) * 150}`).join(' ')
+  const pts = [nw.start, ...y.recap.months.filter(m => m.active && m.netWorthEnd != null).map(m => /** @type {number} */ (m.netWorthEnd))]
+  const lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1
+  // The line keeps to the chart's top 10-55%; below it the fill runs to the screen's foot.
+  const xy = pts.map((v, i) => [(i / Math.max(1, pts.length - 1)) * 100, 55 - ((v - lo) / span) * 45])
+  const path = xy.map(([x, yy], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${yy.toFixed(2)}`).join(' ')
+  const end = xy[xy.length - 1]
   return (
-    <Stack className="relative h-full flex flex-col px-6 pt-4">
-      <Label>Your net worth {up ? 'grew' : 'fell'}</Label>
-      <Hero text={nw.pct != null ? `${up ? '+' : '−'}${Math.abs(nw.pct)}%` : heroAmount(Math.abs(nw.change), currency)} />
-      <Body className="mt-2">From {money(nw.start, currency)} to {money(nw.end, currency)}. Up in {nw.monthsUp} of {y.recap.activeMonths} months.</Body>
-      <Art name="rocket" size="min(24cqw, 14cqh)" className="right-6 top-[46%]" delay={0.4} />
-      <Piece className="absolute inset-x-0 bottom-0 h-[34cqh]">
-        <svg viewBox="0 0 390 190" preserveAspectRatio="none" className="w-full h-full" aria-hidden="true">
-          <path d={`${path} L390 190 L0 190 Z`} fill="rgba(255,255,255,0.14)" />
-          <path d={path} fill="none" stroke="#ffffff" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        </svg>
-      </Piece>
-    </Stack>
+    <Beats className="justify-start gap-3 pt-[17cqh]">
+      <Kicker>{`Your net worth ${up ? 'grew' : 'fell'}`}</Kicker>
+      <Hero text={nw.pct != null ? `${up ? '+' : '−'}${Math.abs(nw.pct)}%` : money(Math.abs(nw.change), currency)} />
+      <Body after={0.9}>From <T>{money(nw.start, currency)}</T> to <T>{money(nw.end, currency)}</T>. Up in <T>{nw.monthsUp}</T> of {y.recap.activeMonths} months.</Body>
+      <NetWorthChart path={path} end={end} label={money(nw.end, currency)} color={key} />
+    </Beats>
+  )
+}
+
+/**
+ * The year's net worth as a landscape across the screen's lower half: edge
+ * to edge and down to the screen's foot, under the share button. Drawn in
+ * from the left. The fill fades from the key into the ground, so the field
+ * behind it is hidden low down and the line is the one thing that reads.
+ *
+ * @param {{path: string, end: number[], label: string, color: string}} props
+ */
+function NetWorthChart({ path, end, label, color }) {
+  const id = useId().replace(/:/g, '')
+  return (
+    <div
+      className="absolute inset-x-0 pointer-events-none"
+      // From the middle of the slide past the stage's foot, to the screen's bottom edge.
+      style={{ top: '48%', bottom: 'calc(-1 * (max(16px, env(safe-area-inset-bottom)) + 64px))' }}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible">
+        <defs>
+          <linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={color} stopOpacity="0.42" />
+            <stop offset="0.4" stopColor={color} stopOpacity="0.16" />
+            {/* Clear by the foot, so the field shows through rather than a dark band. */}
+            <stop offset="0.85" stopColor={color} stopOpacity="0" />
+          </linearGradient>
+          <clipPath id={`${id}-in`}>
+            <motion.rect x="0" y="-10" height="120" initial={{ width: 0 }} animate={{ width: 100 }} transition={{ duration: 1.8, ease: EASE_COUNT, delay: 0.9 }} />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#${id}-in)`}>
+          <path d={`${path} L100 100 L0 100 Z`} fill={`url(#${id}-fill)`} />
+          <path d={path} fill="none" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </g>
+      </svg>
+      <motion.span
+        className="absolute -translate-x-1/2 -translate-y-[170%] text-17 font-semibold whitespace-nowrap"
+        style={{ left: `${Math.min(84, Math.max(16, end[0]))}%`, top: `${end[1]}%`, color: YEAR_TEXT }}
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.7 }}
+      >
+        {label}
+      </motion.span>
+    </div>
   )
 }
 
 /** @param {{y: YearWrapped}} props */
 export function YearBadges({ y }) {
-  const { pal } = useSlide()
+  const { key, hue } = useTone()
   const r = y.recap
-  const shown = r.badges.slice(0, 6)
-  const arts = ['star', 'flame', 'target', 'piggy', 'medal', 'trophy']
+  // A badge can be earned in more than one month: count each kind once, most earned first.
+  const kinds = useMemo(() => {
+    /** @type {Map<string, {key: string, name: string, n: number}>} */
+    const tally = new Map()
+    for (const b of r.badges) tally.set(b.key, { ...b, n: (tally.get(b.key)?.n ?? 0) + 1 })
+    return [...tally.values()].sort((a, b) => b.n - a.n)
+  }, [r.badges])
+  const top = kinds.slice(0, 3)
   return (
-    <Stack className="relative h-full flex flex-col px-6 pt-4 pb-4" gap={0.07}>
-      <Label>Badges earned this year</Label>
-      <Hero text={String(r.badges.length)} />
-      <div className="mt-8 grid grid-cols-3 gap-3">
-        {shown.map((b, i) => (
-          <Piece key={`${b.key}-${i}`} className="rounded-3xl bg-white/[0.12] px-2 py-4 flex flex-col items-center gap-2 text-center">
-            <img src={artUrl(arts[i % arts.length], pal.accent, 0)} alt="" aria-hidden="true" width={64} height={64} draggable={false} />
-            <span className="text-13 font-bold leading-tight text-white">{b.name}</span>
-          </Piece>
-        ))}
+    // Laid along the rows' slant: the line high on the left, the list low on the right.
+    <Beats className="justify-start items-stretch gap-3 pt-[8cqh]">
+      <Beat><p className="text-34 font-semibold leading-[1.08] tracking-tighter text-left max-w-[90%]" style={{ color: key }}>{`You earned ${r.badges.length} ${r.badges.length === 1 ? 'badge' : 'badges'}.`}</p></Beat>
+      {/* The rows take a band of their own, so the list below stays on the
+          dark middle, above the field's heat at the foot. */}
+      <div className="relative h-[30cqh] shrink-0 -mx-6">
+        <BadgeMarquee kinds={kinds} hue={hue} />
       </div>
-      {r.badges.length > shown.length && <Body className="mt-auto">And {r.badges.length - shown.length} more.</Body>}
-    </Stack>
+      {/* Then which ones came most, under the moving rows. */}
+      <Later after={2.2} className="w-[78%] self-end">
+        {top.map((b, i) => (
+          <div key={b.key} className="flex items-baseline justify-between gap-4 py-3" style={i ? RULE(key) : {}}>
+            <span className="text-20 font-semibold tracking-tight text-left truncate" style={{ color: i === 0 ? YEAR_TEXT : key }}>{b.name}</span>
+            <span className="text-15 font-medium tabular-nums whitespace-nowrap" style={{ color: key, opacity: 0.8 }}>{b.n === 1 ? 'once' : `${b.n} times`}</span>
+          </div>
+        ))}
+      </Later>
+    </Beats>
   )
 }
 
-/** @param {{y: YearWrapped}} props */
+// The rows' wrapper is 180% of the screen wide: this fades each row out at the screen's own edges.
+const FEATHER = 'linear-gradient(90deg, transparent 18%, black 34%, black 66%, transparent 82%)'
+
+/**
+ * Every kind of badge earned, on three rows that slide past each other at the
+ * field's own slant: the year's collection, all at once. Held still with
+ * Reduce motion.
+ *
+ * @param {{kinds: Array<{key: string, name: string}>, hue: string}} props
+ */
+function BadgeMarquee({ kinds, hue }) {
+  const reduce = useReduceMotion()
+  // Each badge drawn once, as a picture every copy in the rows shares: tens of
+  // live glass drawings made the rows stutter with many badges.
+  const arts = useMemo(() => kinds.flatMap(k => {
+    const a = achievementArt(k.key)
+    return a ? [{ key: k.key, src: svgUrl(glassBadgeSvg({ glyph: a.glyph, hue, shape: a.shape, shadow: true, id: 'gb' })) }] : []
+  }), [kinds, hue])
+  if (!arts.length) return null
+  // Three rows, each starting a different badge along, so no two line up.
+  const rows = [0, 1, 2].map(r => arts.map((_, i) => arts[(i + r) % arts.length]))
+  return (
+    <motion.div
+      className="absolute left-[-40%] right-[-40%] top-[46%] -translate-y-1/2 flex flex-col gap-1 pointer-events-none"
+      style={{ rotate: -8 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.9, ease: 'linear', delay: 0.6 }}
+      aria-hidden="true"
+    >
+      {rows.map((row, r) => {
+        // Enough badges in one pass to run past the screen's edge, then the
+        // pass twice, so sliding by exactly one pass loops without a seam.
+        const pass = []
+        while (pass.length < 10) pass.push(...row)
+        const from = r % 2 ? '-50%' : '0%'
+        const to = r % 2 ? '0%' : '-50%'
+        return (
+          // Feathered at both ends, so a row fades in and out rather than cut off.
+          <div key={r} className="flex" style={{ maskImage: FEATHER, WebkitMaskImage: FEATHER }}>
+            <motion.div
+              className="flex w-max shrink-0 will-change-transform"
+              initial={{ x: from }}
+              animate={reduce ? { x: from } : { x: [from, to] }}
+              transition={{ duration: pass.length * 2.4, ease: 'linear', repeat: Infinity }}
+            >
+              {[...pass, ...pass].map((b, i) => (
+                <img key={i} src={b.src} alt="" width={72} height={72} draggable={false} decoding="async" className="mx-1 shrink-0 select-none" />
+              ))}
+            </motion.div>
+          </div>
+        )
+      })}
+    </motion.div>
+  )
+}
+
+// ── Who you were ──────────────────────────────────────────────────────────
+
+/**
+ * The reveal, told in three beats: the line, then the glass art on its own
+ * (no card behind it), then the name and what it means.
+ *
+ * @param {{y: YearWrapped}} props
+ */
 export function YearPersonalitySlide({ y }) {
+  const { key } = useTone()
   const r = y.recap
   const p = y.personality
-  const chips = [
-    r.savingsRate != null && r.net > 0 ? `Kept ${percent(r.savingsRate)}` : null,
-    r.budgets && r.budgets.onBudget > 0 ? `${r.budgets.onBudget} ${r.budgets.onBudget === 1 ? 'month' : 'months'} on budget` : null,
-    `${r.daysLogged} days logged`,
-  ].filter(Boolean)
   return (
-    <Stack className="relative h-full flex flex-col px-6 pt-4 pb-4">
-      <div className="relative flex-1 min-h-0">
-        <Piece className="absolute left-1/2 top-[6%] -translate-x-1/2 rounded-full bg-white/15" style={{ width: 'min(64cqw, 38cqh)', height: 'min(64cqw, 38cqh)' }}>
-          <span />
-        </Piece>
-        <Art name={p.top.art} size="min(48cqw, 28cqh)" className="left-1/2 top-[13%] -translate-x-1/2" delay={0.2} />
+    <Beats className="justify-center gap-4">
+      <Kicker>Your money personality is</Kicker>
+      <div className="relative w-full h-[32cqh]">
+        <Art name={p.top.art} size="min(56cqw, 30cqh)" className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" delay={0.7} shadow />
       </div>
-      <Label>In {r.year} you were</Label>
-      <Piece><p className="text-56 font-bold leading-[0.98] tracking-[-0.04em] text-white">{p.top.name}</p></Piece>
-      <Body className="mt-2">{p.top.line}</Body>
-      <Piece className="mt-5 flex flex-wrap gap-2">
-        {chips.map(c => <span key={c} className="h-8 px-3.5 rounded-full bg-white/[0.18] text-14 font-semibold text-white inline-flex items-center">{c}</span>)}
-      </Piece>
-      {p.runnerUp && <Piece className="mt-4"><p className="text-14 text-white/85">A close second: {p.runnerUp.name}</p></Piece>}
-    </Stack>
+      <Later after={1.5} className="flex flex-col items-center gap-2">
+        <p className="text-44 font-semibold leading-[1] tracking-[-0.03em]" style={{ color: key }}>{p.top.name}</p>
+        <p className="text-17 leading-snug max-w-[320px] font-medium text-pretty" style={{ color: key }}>{p.top.line}</p>
+        {p.runnerUp && <p className="text-13 font-semibold text-pretty" style={{ color: key, opacity: 0.75 }}>{`A close second: ${p.runnerUp.name}`}</p>}
+      </Later>
+      <span className="sr-only">{`In ${r.year}`}</span>
+    </Beats>
   )
 }
 
 /** @param {{y: YearWrapped, taken: boolean, onUse: () => void}} props */
 export function YearPlanSlide({ y, taken, onUse }) {
+  const { key, ink } = useTone()
+  const { wait } = /** @type {{wait?: (on: boolean) => void}} */ (useSlide())
+  const reduce = useReduceMotion()
   const next = y.recap.year + 1
+  const moves = y.plan
+  const end = moves.length + 1
+  // The scene in steps: 0 the year on its own, 1..n each move on its own,
+  // then the whole plan as a list. The slide's time waits for the steps.
+  const [step, setStep] = useState(reduce ? end : 0)
+  useEffect(() => {
+    if (reduce || step >= end) { wait?.(false); return }
+    wait?.(true)
+    const t = setTimeout(() => setStep(s => s + 1), step === 0 ? 1800 : 2100)
+    return () => clearTimeout(t)
+    // wait is made afresh each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, end, reduce])
+  useEffect(() => () => wait?.(false), []) // eslint-disable-line react-hooks/exhaustive-deps
+  const move = step >= 1 && step < end ? moves[step - 1] : null
+  const MORPH = { layout: { duration: 0.8, ease: EASE_OUT } }
+  // The title once the year has gone up: a quiet line over each move, then
+  // the list's heading. Over a move it is small and low, just over the
+  // picture, so it stays off the field's heat at the top and leaves the
+  // move's own words the loud ones.
+  const title = (/** @type {boolean} */ big) => (
+    <p
+      className={`flex items-baseline justify-center gap-[0.3em] leading-none ${big ? 'text-28 font-semibold tracking-tighter' : 'text-17 font-medium tracking-tight'}`}
+      style={{ color: key, opacity: big ? 1 : 0.8 }}
+    >
+      <motion.span layoutId="plan-for" transition={MORPH} className="inline-block">Your game plan for</motion.span>
+      <motion.span layoutId="plan-year" transition={MORPH} className="inline-block tabular-nums">{next}</motion.span>
+    </p>
+  )
+
   return (
-    <Stack className="relative h-full flex flex-col px-5 pt-2 pb-2" gap={0.08}>
-      <div className="px-1">
-        <Label>Your game plan for</Label>
-        <Hero text={String(next)} />
-        <Body className="mt-1">{['One move', 'Two moves', 'Three moves'][y.plan.length - 1] ?? 'Moves'}, from your own numbers.</Body>
+    <LayoutGroup>
+      <div className="relative h-full flex flex-col items-center text-center px-6 pt-[24cqh]">
+        {/* The year, big in the middle, then up into the title. */}
+        {step === 0 ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6">
+            <motion.p layoutId="plan-for" transition={MORPH} initial={RISE.hidden} animate={RISE.shown}
+              className="text-22 font-semibold tracking-tight" style={{ color: key }}>Your game plan for</motion.p>
+            <motion.p layoutId="plan-year" transition={MORPH} initial={RISE.hidden} animate={{ ...RISE.shown, transition: { ...RISE.shown.transition, delay: 0.15 } }}
+              className="text-112 font-semibold leading-[0.9] tracking-[-0.05em] tabular-nums" style={{ color: key }}>{next}</motion.p>
+          </div>
+        ) : step < end && title(false)}
+
+        {/* Each move on its own: its picture, then what to do. */}
+        <AnimatePresence mode="wait">
+          {move && (
+            <motion.div
+              key={move.kind}
+              className="absolute inset-x-6 top-[29%] flex flex-col items-center gap-4"
+              initial={{ opacity: 0, y: 36, filter: 'blur(8px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: EASE_OUT, delay: step === 1 ? 0.5 : 0 } }}
+              exit={{ opacity: 0, y: -28, filter: 'blur(8px)', transition: { duration: 0.4, ease: 'easeIn' } }}
+            >
+              <div className="relative w-full h-[26cqh]">
+                <Art name={move.art} size="min(44cqw, 24cqh)" className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" shadow />
+              </div>
+              <p className="text-15 font-medium tabular-nums" style={{ color: key, opacity: 0.75 }}>{`Move ${step} of ${moves.length}`}</p>
+              <p className="text-34 font-semibold leading-[1.08] tracking-tighter text-balance" style={{ color: key }}>{move.title}</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Then the whole plan, one line a move. Why, and what each is worth,
+            are in the sheet Use this plan opens. */}
+        {step >= end && (
+          <motion.div
+            className="absolute inset-x-6 top-1/2 -translate-y-1/2 flex flex-col"
+            initial="hidden"
+            animate="shown"
+            variants={{ shown: { transition: { staggerChildren: 0.1, delayChildren: 0.25 } } }}
+          >
+            {/* The title comes down to sit on the list, the two read as one. */}
+            {title(true)}
+            <div className="w-full mt-5 flex flex-col text-left">
+              {moves.map((m, i) => (
+                <Beat key={m.kind} className="grid items-baseline gap-4 py-4" style={{ gridTemplateColumns: '18px 1fr', ...(i ? RULE(key) : {}) }}>
+                  <span className="text-15 font-medium text-center tabular-nums" style={{ color: key, opacity: 0.7 }}>{i + 1}</span>
+                  <span className="text-20 font-semibold tracking-tight leading-snug" style={{ color: key }}>{m.title}</span>
+                </Beat>
+              ))}
+            </div>
+            <Beat className="w-full mt-6">
+              <button
+                type="button"
+                data-interactive
+                onClick={onUse}
+                className="w-full h-[52px] rounded-full bg-white hover:bg-white/90 text-16 font-semibold press"
+                style={{ color: ink }}
+              >
+                {taken ? 'See your plan' : 'Use this plan'}
+              </button>
+            </Beat>
+          </motion.div>
+        )}
       </div>
-      <div className="mt-5 flex flex-col gap-2.5">
-        {y.plan.map(m => (
-          <Piece key={m.kind} className="rounded-3xl bg-white/[0.08] px-4 py-3.5 flex gap-3.5 items-start">
-            <ArtTile name={m.art} px={52} />
-            <span className="min-w-0 flex flex-col gap-1">
-              <span className="text-16 font-bold leading-snug text-white">{m.title}</span>
-              <span className="text-13 leading-snug text-white/80">{m.why}</span>
-              <span className="text-13 font-semibold text-emerald-300">{m.worthLabel}</span>
-            </span>
-          </Piece>
-        ))}
-      </div>
-      <Piece className="mt-auto">
-        <button
-          type="button"
-          data-interactive
-          onClick={onUse}
-          className="w-full h-[52px] rounded-full bg-white text-16 font-semibold press"
-          style={{ color: '#171B26' }}
-        >
-          {taken ? 'See your plan' : 'Use this plan'}
-        </button>
-      </Piece>
-    </Stack>
+    </LayoutGroup>
   )
 }
 
-/** @param {{y: YearWrapped}} props */
-export function YearSummary({ y }) {
-  const { currency } = useSlide()
-  const r = y.recap
-  const rows = [
-    { label: 'I was', value: y.personality.top.name, art: y.personality.top.art },
-    r.categories[0] ? { label: 'Top category', value: `${r.categories[0].name}, ${percent(r.categories[0].share)}`, art: glassOf(r.categories[0].name, r.categories[0].icon) } : null,
-    r.goTo ? { label: 'Go-to place', value: `${r.goTo.label}, ${r.goTo.count} visits`, art: 'pin' } : null,
-    { label: 'Days logged', value: `${r.daysLogged} of ${r.trackedDays}`, art: 'flame' },
-  ].filter(Boolean)
-  const kept = r.net > 0
+// ── The close ─────────────────────────────────────────────────────────────
+
+/**
+ * The last slide: the cards to share, side by side, the one in the middle
+ * picked. Swipe between them, or tap one; Share sends the picked one.
+ *
+ * @param {{cards: Array<{id: string, name: string, render: () => Promise<Blob>}>, picked: number, onPick: (i: number) => void}} props
+ */
+export function YearCardsSlide({ cards, picked, onPick }) {
+  const { ink } = useTone()
+  const { share } = /** @type {{share?: () => void}} */ (useSlide())
+  const [urls, setUrls] = useState(/** @type {Record<string, string>} */ ({}))
+  const rail = useRef(/** @type {HTMLDivElement|null} */ (null))
+
+  // Each card drawn once, as the picture that will be shared.
+  useEffect(() => {
+    let alive = true
+    /** @type {string[]} */
+    const made = []
+    for (const c of cards) {
+      c.render().then((blob) => {
+        const url = URL.createObjectURL(blob)
+        made.push(url)
+        if (alive) setUrls(s => ({ ...s, [c.id]: url }))
+      }).catch(() => { /* the slot stays an empty card */ })
+    }
+    return () => { alive = false; made.forEach(u => URL.revokeObjectURL(u)) }
+  }, [cards])
+
+  const step = () => {
+    const el = rail.current
+    const first = /** @type {HTMLElement|null} */ (el?.firstElementChild ?? null)
+    return first ? first.offsetWidth + 16 : 1
+  }
+  const go = (/** @type {number} */ i) => rail.current?.scrollTo({ left: i * step(), behavior: 'smooth' })
+
   return (
-    <Stack className="relative h-full flex flex-col px-6 pt-4 pb-2" gap={0.07}>
-      <Label>{kept ? `Kept in ${r.year}` : `Spent in ${r.year}`}</Label>
-      <Hero text={heroAmount(kept ? r.net : r.spent, currency)} />
-      {kept && r.savingsRate != null && <Body className="mt-1">{percent(r.savingsRate)} of everything that came in</Body>}
-      <div className="mt-8 flex flex-col gap-5">
-        {rows.map(row => row && (
-          <Piece key={row.label} className="flex items-center gap-4">
-            <span className="flex-1 min-w-0">
-              <span className="block text-14 text-white/85">{row.label}</span>
-              <span className="block text-22 font-bold tracking-tight text-white truncate">{row.value}</span>
-            </span>
-            <ArtTile name={row.art} px={64} />
-          </Piece>
-        ))}
-      </div>
-    </Stack>
+    <Beats className="justify-center gap-4">
+      <Headline>Share your year</Headline>
+      <Beat className="w-[calc(100%+3rem)] -mx-6">
+        <div
+          ref={rail}
+          data-interactive
+          className="flex gap-4 overflow-x-auto snap-x snap-mandatory py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{ touchAction: 'pan-x', paddingInline: 'calc(50% - min(25cqw, 15cqh))' }}
+          onScroll={(e) => {
+            const i = Math.round(e.currentTarget.scrollLeft / step())
+            if (i !== picked && i >= 0 && i < cards.length) onPick(i)
+          }}
+        >
+          {cards.map((c, i) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => go(i)}
+              aria-label={c.name}
+              aria-current={i === picked ? 'true' : undefined}
+              className="snap-center shrink-0 rounded-[12px] overflow-hidden bg-white/[0.06] transition-[opacity,transform] duration-300"
+              style={{ width: 'min(50cqw, 30cqh)', aspectRatio: '9 / 16', opacity: i === picked ? 1 : 0.55, transform: `scale(${i === picked ? 1 : 0.94})` }}
+            >
+              {urls[c.id] && <img src={urls[c.id]} alt="" className="w-full h-full object-cover" draggable={false} />}
+            </button>
+          ))}
+        </div>
+      </Beat>
+      <Beat>
+        <button
+          type="button"
+          data-interactive
+          onClick={() => share?.()}
+          className="h-12 px-7 rounded-full bg-white hover:bg-white/90 text-16 font-semibold press"
+          style={{ color: ink }}
+        >
+          Share this card
+        </button>
+      </Beat>
+      <span className="sr-only">{cards[picked]?.name}</span>
+    </Beats>
   )
 }

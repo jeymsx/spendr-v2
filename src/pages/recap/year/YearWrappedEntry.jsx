@@ -2,12 +2,15 @@ import { Link } from 'react-router-dom'
 import { IconChevronRight } from '../../../components/icons'
 import { artUrl } from '../assets'
 import { YEAR_TONES, yearBackground } from './yearTheme'
+import { primeYearMusic } from './yearMusic'
 
 /*
  * The ways into the yearly Wrapped: a card on Home for the first two weeks of
  * January, while it is news, and a row on Insights for the rest of the year.
  * Both in the year's first colour and with its gift, so they read as the way
- * into that story - and none of the story's code comes with them.
+ * into that story - and none of the story's code comes with them, only the
+ * small music module: the tap that opens the story is the one an iPhone lets
+ * start its sound (yearMusic.js).
  */
 
 const TONE = YEAR_TONES.intro
@@ -18,6 +21,7 @@ export function YearWrappedCard({ year, className = '' }) {
     <div className={className}>
       <Link
         to={`/wrapped/${year}`}
+        onClick={primeYearMusic}
         className="press relative isolate overflow-hidden rounded-3xl block p-5 min-h-[168px] text-white"
         style={{ background: yearBackground(TONE) }}
       >
@@ -37,6 +41,7 @@ export function YearWrappedLink({ year }) {
     <div className="px-5">
       <Link
         to={`/wrapped/${year}`}
+        onClick={primeYearMusic}
         className="press relative isolate overflow-hidden rounded-2xl flex items-center gap-3 pl-2 pr-4 h-16 text-white"
         style={{ background: yearBackground(TONE) }}
       >
