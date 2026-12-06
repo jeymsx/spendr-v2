@@ -69,7 +69,7 @@ export { CreditTxSection, DetailTxRow }
  * Grouped by what an account COUNTS AS, not by what kind of institution runs
  * it. The app already had two taxonomies fighting each other: this page
  * grouped by `type` into Cash / E-Wallets / Bank Accounts / Credit Cards,
- * while the Dashboard tiles and useFinanceSummary bucket by `role` into
+ * while the Dashboard tiles bucket by `role` into
  * Spending / Savings / Credit. Following role means the subtotals here tie
  * back to the numbers on the home screen, a one-account "Cash" group stops
  * costing a whole header, and the split honours the form's own "Counts as"
