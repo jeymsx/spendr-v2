@@ -38,30 +38,79 @@ const BLUE = YEAR_THEMES.blue
  * @param {CanvasRenderingContext2D} g @param {number} px
  */
 function track(g, px) {
-  if ('letterSpacing' in g) /** @type {any} */ (g).letterSpacing = `${px}px`
+  try { if ('letterSpacing' in g) /** @type {any} */ (g).letterSpacing = `${px}px` } catch { /* keeps its own spacing */ }
 }
 
 /**
- * The card's ground: the last slide's rings in Spendr's blue, drawn small and
- * stretched with a blur as the story does, then grain. Without WebGL, soft
- * pools of the same blues where the ring and the disc would be.
+ * A soft blur, worked out by hand: a 3 by 3 box, run `passes` times across and
+ * down, which comes out close to a Gaussian. Used in place of the canvas's
+ * own filter, which an iPhone's Safari either lacks or failed to draw with.
  *
- * @param {CanvasRenderingContext2D} g
+ * @param {HTMLCanvasElement} c  small: the field still, a few hundred pixels across
+ * @param {number} passes
  */
-async function paintGround(g) {
+function softBlur(c, passes) {
+  const g = c.getContext('2d')
+  if (!g) return
+  const { width: w, height: h } = c
+  const img = g.getImageData(0, 0, w, h)
+  const a = img.data
+  const b = new Uint8ClampedArray(a.length)
+  for (let n = 0; n < passes; n++) {
+    // Across, from a into b; then down, from b back into a. Edges repeat.
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const l = (y * w + Math.max(0, x - 1)) * 4, m = (y * w + x) * 4, r = (y * w + Math.min(w - 1, x + 1)) * 4
+        for (let k = 0; k < 3; k++) b[m + k] = (a[l + k] + a[m + k] + a[r + k]) / 3
+        b[m + 3] = 255
+      }
+    }
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const u = (Math.max(0, y - 1) * w + x) * 4, m = (y * w + x) * 4, d = (Math.min(h - 1, y + 1) * w + x) * 4
+        for (let k = 0; k < 3; k++) a[m + k] = (b[u + k] + b[m + k] + b[d + k]) / 3
+      }
+    }
+  }
+  g.putImageData(img, 0, 0)
+}
+
+/** The ground is drawn at this fraction of the card and stretched: it is all soft. */
+const GROUND_SCALE = 0.5
+
+/**
+ * The card's ground without its grain: the last slide's rings in Spendr's
+ * blue, drawn small and blurred as the story does, with soft blue washes.
+ * Without WebGL, soft pools of the same blues where the ring and the disc
+ * would be. Made once and kept: every card shares it, so a phone makes one
+ * WebGL context for all of them, not one a card.
+ *
+ * @returns {HTMLCanvasElement|null}
+ */
+function makeGround() {
+  const w = Math.round(W * GROUND_SCALE)
+  const h = Math.round(H * GROUND_SCALE)
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const g = c.getContext('2d')
+  if (!g) return null
+  g.scale(GROUND_SCALE, GROUND_SCALE)
   g.fillStyle = YEAR_GROUND
   g.fillRect(0, 0, W, H)
   const still = fieldStill('rings', BLUE.ramp, YEAR_GROUND, 120, Math.round((120 * H) / W))
   if (still) {
-    // A little past each edge, so the blur has field to draw from there too.
+    softBlur(still, 5)
+    // A little past each edge, as the story's blurred field is.
     const over = 48
     g.save()
+    g.imageSmoothingEnabled = true
     g.imageSmoothingQuality = 'high'
-    if ('filter' in g) g.filter = 'blur(16px)'
     // Toned down over the ground: the brightest bands read too bright on a still card.
     g.globalAlpha = 0.72
     g.drawImage(still, -over, -over, W + over * 2, H + over * 2)
     g.restore()
+    still.width = still.height = 0
     // More colour than the story's last slide: soft blue washes through the
     // middle, deep enough that white words still read on them. The owner
     // wanted a card's gradient to show more than the slide's.
@@ -73,6 +122,33 @@ async function paintGround(g) {
     const pool = (/** @type {string} */ hex, /** @type {number} */ a) => /** @type {Array<[number, string]>} */ ([[0, rgba(hex, a)], [0.55, rgba(hex, a * 0.45)], [1, rgba(hex, 0)]])
     ellipseGlow(g, W * 0.6, -H * 0.06, W * 0.95, H * 0.22, pool(BLUE.ramp[3], 0.9))
     ellipseGlow(g, W * 1.05, H * 1.02, W * 0.75, H * 0.3, pool(BLUE.ramp[5], 0.9))
+  }
+  return c
+}
+
+/** @type {HTMLCanvasElement|null} */
+let ground = null
+
+/**
+ * The card's ground, then grain at the card's own size.
+ *
+ * @param {CanvasRenderingContext2D} g
+ */
+async function paintGround(g) {
+  g.fillStyle = YEAR_GROUND
+  g.fillRect(0, 0, W, H)
+  try {
+    ground ??= makeGround()
+  } catch (e) {
+    // A card on the plain ground beats no card.
+    console.warn('The card ground could not be drawn', e)
+  }
+  if (ground) {
+    g.save()
+    g.imageSmoothingEnabled = true
+    g.imageSmoothingQuality = 'high'
+    g.drawImage(ground, 0, 0, W, H)
+    g.restore()
   }
   const grain = await loadImage(grainTile())
   const pattern = grain && g.createPattern(grain, 'repeat')
@@ -122,8 +198,47 @@ function drawFoot(g) {
   g.fillText(SITE, L, 1800)
 }
 
+/**
+ * The finished card as a PNG, and then its canvas sized to nothing: an
+ * iPhone keeps a canvas's memory until then, and a few 1080 by 1920 cards
+ * left waiting for the collector are enough for it to refuse the next one.
+ *
+ * @param {HTMLCanvasElement} canvas
+ */
+async function finish(canvas) {
+  try {
+    return await toPng(canvas)
+  } finally {
+    canvas.width = canvas.height = 0
+  }
+}
+
+/** The card being drawn now: the next one waits for it. @type {Promise<unknown>} */
+let queue = Promise.resolve()
+
+/**
+ * One card at a time. The last slide draws every card at once, and the share
+ * sheet one more, which on an iPhone is more canvas memory than it allows.
+ *
+ * @template {any[]} A
+ * @param {(...args: A) => Promise<Blob>} draw
+ * @returns {(...args: A) => Promise<Blob>}
+ */
+const oneAtATime = (draw) => (...args) => {
+  const next = queue.then(() => draw(...args))
+  queue = next.catch(() => {})
+  return next
+}
+
 /** @param {CardInput} input @returns {Promise<Blob>} */
-export async function renderYearPicture({ y, currency, hideAmounts = false }) {
+export const renderYearPicture = oneAtATime((/** @type {CardInput} */ input) => drawYearPicture(input))
+/** @param {CardInput} input @returns {Promise<Blob>} */
+export const renderPersonalityPicture = oneAtATime((/** @type {CardInput} */ input) => drawPersonalityPicture(input))
+/** @param {CardInput} input @returns {Promise<Blob>} */
+export const renderTopPicture = oneAtATime((/** @type {CardInput} */ input) => drawTopPicture(input))
+
+/** @param {CardInput} input @returns {Promise<Blob>} */
+async function drawYearPicture({ y, currency, hideAmounts = false }) {
   const r = y.recap
   const kept = r.net > 0
   const rows = [
@@ -173,11 +288,11 @@ export async function renderYearPicture({ y, currency, hideAmounts = false }) {
     g.fillText(clip(g, row.value, IW - 160 - i * 70), L, top + 58)
   })
   drawFoot(g)
-  return toPng(canvas)
+  return finish(canvas)
 }
 
 /** @param {CardInput} input @returns {Promise<Blob>} */
-export async function renderPersonalityPicture({ y }) {
+async function drawPersonalityPicture({ y }) {
   const p = y.personality
   const head = `My ${y.recap.year} in Spendr`
   const ART = 400
@@ -215,11 +330,11 @@ export async function renderPersonalityPicture({ y }) {
     g.fillText(clip(g, `A close second: ${p.runnerUp.name}`, IW - 340), L, 1560)
   }
   drawFoot(g)
-  return toPng(canvas)
+  return finish(canvas)
 }
 
 /** @param {CardInput} input @returns {Promise<Blob>} */
-export async function renderTopPicture({ y }) {
+async function drawTopPicture({ y }) {
   const r = y.recap
   const head = `My ${r.year} in Spendr`
   const rows = r.categories.slice(0, 5)
@@ -265,7 +380,7 @@ export async function renderTopPicture({ y }) {
     g.restore()
   })
   drawFoot(g)
-  return toPng(canvas)
+  return finish(canvas)
 }
 
 /** What a card is saved as. @param {number} year @param {string} [card] */

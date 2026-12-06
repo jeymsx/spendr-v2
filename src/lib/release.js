@@ -32,23 +32,8 @@ export const RELEASE_DATE = '2026-12-07'
 /** @type {ReleaseNote[]} */
 export const RELEASE_NOTES = [
   {
-    icon: 'gift',
-    title: 'A brighter yearly Wrapped',
-    desc: 'Your year in review, out January 1, now moves through chapters on a living, grainy background, with numbers that count up.',
-  },
-  {
-    icon: 'sparkle',
-    title: 'Music for your year',
-    desc: 'The yearly Wrapped plays a track for each part of your year. The speaker button turns it off.',
-  },
-  {
-    icon: 'trophy',
-    title: 'Every badge, all at once',
-    desc: 'The yearly Wrapped shows every badge you earned on moving rows, and your game plan plays one move at a time.',
-  },
-  {
     icon: 'receipt',
-    title: 'Cards to share',
-    desc: 'It ends on three cards to share: your year, your money personality and your top categories. Hide amounts shows percentages instead.',
+    title: 'Cards to share on iPhone',
+    desc: 'The cards to share at the end of the yearly Wrapped now draw on an iPhone.',
   },
 ]
