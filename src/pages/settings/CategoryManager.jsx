@@ -92,7 +92,7 @@ export function CategoryManager({ open, onClose, variant = 'sheet' }) {
   const [localExpense,   setLocalExpense]   = useState([])
   const [localInflow,    setLocalInflow]    = useState([])
 
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const categories = useLiveQuery(() => db.categories.toArray(), [])
   /* No transactions query any more. This screen read EVERY transaction in the
      database - a live query that re-ran on each new expense - to draw the
      budget bar that used to sit at the top. The bar has gone to the pages
@@ -186,7 +186,7 @@ export function CategoryManager({ open, onClose, variant = 'sheet' }) {
                 bg-white border border-slate-100
                 dark:bg-white/[0.04] dark:border-white/[0.07]
                 shadow-[0_1px_4px_rgba(0,0,0,0.05)] dark:shadow-none mb-3">
-                {visibleCats.length === 0 ? (
+                {categories === undefined ? null : visibleCats.length === 0 ? (
                   <EmptyState size="sm" art="tiles" title={`No ${activeTab === 'inflow' ? 'income' : activeTab} categories`} body={'Tap "Add" below to create one'} />
                 ) : (
                   <DndContext

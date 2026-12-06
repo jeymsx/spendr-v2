@@ -427,7 +427,7 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }) {
   const [formOpen,   setFormOpen]   = useState(false)
   const [editingTpl, setEditingTpl] = useState(null)
 
-  const templates  = useLiveQuery(() => db.templates.toArray(), [], [])
+  const templates  = useLiveQuery(() => db.templates.toArray(), [])
   const accounts   = useLiveQuery(() => db.accounts.toArray(),  [], [])
   const categories = useLiveQuery(() => db.categories.toArray(), [], [])
 
@@ -450,7 +450,7 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }) {
      lets the document scroll, the sheet scrolls inside its panel. */
   const listBody = (
     <>
-      {(templates ?? []).length === 0 ? (
+      {templates === undefined ? null : templates.length === 0 ? (
         <EmptyState
           art="template"
           title="No templates yet"

@@ -63,7 +63,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }) {
      database to colour a progress bar and print a "spent" figure under each
      row - both of which the Budget page shows already, and this screen now
      hangs off that page. Setting a limit is the one job here. */
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const categories = useLiveQuery(() => db.categories.toArray(), [])
   /* The default a category with no opinion of its own falls back to. */
   const meta = useLiveQuery(() => db.meta.toArray(), [], [])
   const globalRollover = useMemo(
@@ -167,7 +167,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }) {
             <div className="mx-5 mb-6 rounded-2xl overflow-hidden
               bg-white border border-slate-100
               dark:bg-white/[0.04] dark:border-white/[0.07]">
-              {expenseCats.length === 0 ? (
+              {categories === undefined ? null : expenseCats.length === 0 ? (
                 <EmptyState size="sm" art="tiles" title="No expense categories yet" />
               ) : expenseCats.map((cat, i) => {
                 /* The field's text: whatever has been typed, else the saved
