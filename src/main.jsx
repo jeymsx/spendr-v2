@@ -9,6 +9,7 @@ import FxContextSync from './context/FxContextSync'
 import ErrorBoundary from './components/ErrorBoundary'
 import { recordCrash } from './lib/crashLog'
 import { dropStaleCaches } from './lib/staleCaches'
+import { watchForFirstScreen } from './lib/splash'
 import { version as APP_VERSION } from '../package.json'
 import Shell from './Shell'
 import LockGate from './components/lock/LockGate'
@@ -96,3 +97,6 @@ createRoot(document.getElementById('root')).render(
     </ErrorBoundary>
   </StrictMode>,
 )
+
+// index.html's splash stays up until the first real screen, then fades.
+watchForFirstScreen()

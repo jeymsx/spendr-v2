@@ -114,6 +114,9 @@ export default defineConfig({
           '**/inter-cyrillic*', '**/inter-greek*', '**/inter-vietnamese*', '**/*.woff',
           // …and the help centre's screenshots: a few megabytes most people never open.
           '**/assets/help/**',
+          // …and the iPhone launch images: iOS reads them when the app is
+          // added to the home screen, never from the service worker.
+          '**/splash/**',
         ],
         /* The push and notification-click handlers. A separate file pulled
            into the generated worker, because generateSW writes the worker

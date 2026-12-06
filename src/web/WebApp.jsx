@@ -89,7 +89,7 @@ const SettingsProfile    = lazy(() => import('../pages/settings/Profile').then(m
 
 function LoadingScreen() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-page">
+    <div data-booting="true" className="min-h-screen flex items-center justify-center bg-page">
       <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
     </div>
   )
