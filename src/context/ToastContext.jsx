@@ -51,8 +51,8 @@ function GlobalToast({ toast, onAction }) {
   return (
     <div
       className={`toast-host fixed bottom-28 inset-x-0 z-[650] flex justify-center px-6
-        transition-all duration-300
-        ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}
+        transition-[opacity,translate] duration-300 ease-[var(--ease-out)]
+        ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 motion-reduce:translate-y-0'}
         ${hasAction ? '' : 'pointer-events-none'}`}
     >
       <div key={toast?.id ?? 0} className="toast-swap flex items-center gap-2.5 px-5 py-3 rounded-2xl max-w-full
