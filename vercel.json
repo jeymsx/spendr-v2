@@ -11,7 +11,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-bd4XL4Vh2BcolJOI3mWIGsKzlRPis0t9iF4pmblnf04=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: https://edsxieulenqxrtzuvcdq.supabase.co wss://edsxieulenqxrtzuvcdq.supabase.co https://api.fxratesapi.com https://open.er-api.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-7vx+TiPTQTuCM5mekLZzE/bqmxhaBU7WthvidUQCdeY=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: https://edsxieulenqxrtzuvcdq.supabase.co wss://edsxieulenqxrtzuvcdq.supabase.co https://api.fxratesapi.com https://open.er-api.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         },
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },

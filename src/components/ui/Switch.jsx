@@ -1,5 +1,29 @@
 import { cx } from './cx'
 
+/* The drawing, shared by the control below and SwitchTrack. Kept as the exact
+   strings Switch always emitted, in the same order. */
+const TRACK = 'inline-flex items-center shrink-0 w-11 h-6 rounded-full p-0.5'
+const TRACK_MOTION = 'transition-colors duration-200'
+const trackFill = (/** @type {boolean} */ on) => (on ? 'bg-primary' : 'bg-slate-200 dark:bg-white/25')
+const THUMB = 'w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200'
+const thumbAt = (/** @type {boolean} */ on) => (on ? 'translate-x-5' : 'translate-x-0')
+
+/**
+ * The switch's picture alone, for a row that is itself the button: the whole
+ * row toggles, and a second button inside it would be a button in a button.
+ * Hidden from screen readers - the row carries the role and the state.
+ * Preferences and the confirm sheet each drew their own copy of this.
+ *
+ * @param {{ on: boolean }} props
+ */
+export function SwitchTrack({ on }) {
+  return (
+    <span aria-hidden="true" className={cx(TRACK, TRACK_MOTION, trackFill(on))}>
+      <span className={cx(THUMB, thumbAt(on))} />
+    </span>
+  )
+}
+
 /**
  * An on/off switch.
  *
@@ -25,9 +49,9 @@ export default function Switch({ on, onChange, label, disabled = false, busy = f
       disabled={disabled || busy}
       onClick={() => onChange?.(!on)}
       className={cx(
-        'inline-flex items-center shrink-0 w-11 h-6 rounded-full p-0.5',
-        'transition-colors duration-200',
-        on ? 'bg-primary' : 'bg-slate-200 dark:bg-white/25',
+        TRACK,
+        TRACK_MOTION,
+        trackFill(on),
         disabled && 'opacity-40',
         busy && 'opacity-60',
         className,
@@ -35,10 +59,7 @@ export default function Switch({ on, onChange, label, disabled = false, busy = f
     >
       <span
         aria-hidden="true"
-        className={cx(
-          'w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200',
-          on ? 'translate-x-5' : 'translate-x-0',
-        )}
+        className={cx(THUMB, thumbAt(on))}
       />
     </button>
   )

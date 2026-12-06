@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { EASE_SHEET } from './ui/motion'
 
 /**
  * A pill you drag to commit, for actions that should cost more than a tap.
@@ -203,7 +204,7 @@ export default function SwipeConfirm({
           left: PAD,
           width: KNOB + x,
           borderRadius: KNOB / 2,
-          transition: dragging ? 'none' : 'width 220ms cubic-bezier(0.32, 0.72, 0, 1)',
+          transition: dragging ? 'none' : `width 220ms ${EASE_SHEET}`,
         }}
       />
 
@@ -215,7 +216,7 @@ export default function SwipeConfirm({
         style={{
           left: PAD + x + KNOB / 2,
           transform: 'translate(-50%, -50%)',
-          transition: dragging ? 'none' : 'left 220ms cubic-bezier(0.32, 0.72, 0, 1)',
+          transition: dragging ? 'none' : `left 220ms ${EASE_SHEET}`,
         }}
       >
         {busy ? (

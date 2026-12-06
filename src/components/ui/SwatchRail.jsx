@@ -86,7 +86,7 @@ export default function SwatchRail({
             aria-pressed={on}
             className={cx(
               'w-9 h-9 shrink-0 snap-center rounded-full',
-              'transition-transform duration-150 active:scale-90',
+              'press press-icon tap-44 [--tap-gap:4px]',
               on && 'swatch-on',
             )}
             style={{

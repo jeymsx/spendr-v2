@@ -55,7 +55,7 @@ export default function CategoryPickerSheet({ open, onClose, categories, selecte
                   onClick={() => pick(cat)}
                   aria-pressed={isSelected}
                   className="flex flex-col items-center gap-1.5
-                    active:scale-95 transition-transform duration-75"
+                    press press-chip"
                 >
                   <CategoryTile cat={cat} on={isSelected} />
                 </button>

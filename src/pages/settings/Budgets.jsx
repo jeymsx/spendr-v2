@@ -18,6 +18,7 @@ import Sheet from '../../components/ui/Sheet'
 import { baseSymbol } from '../../lib/money'
 import { useLeaveGuard } from '../../hooks/useBackGuard'
 import DiscardSheet from '../../components/DiscardSheet'
+import Card from '../../components/ui/Card'
 
 // ── Budget summary card (inside category manager) ──────────────────────────────
 
@@ -63,7 +64,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }) {
      database to colour a progress bar and print a "spent" figure under each
      row - both of which the Budget page shows already, and this screen now
      hangs off that page. Setting a limit is the one job here. */
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const categories = useLiveQuery(() => db.categories.toArray(), [])
   /* The default a category with no opinion of its own falls back to. */
   const meta = useLiveQuery(() => db.meta.toArray(), [], [])
   const globalRollover = useMemo(
@@ -164,10 +165,8 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }) {
      which opens with the same figure in its gauge. */
   const listBody = (
     <>
-            <div className="mx-5 mb-6 rounded-2xl overflow-hidden
-              bg-white border border-slate-100
-              dark:bg-white/[0.04] dark:border-white/[0.07]">
-              {expenseCats.length === 0 ? (
+            <Card surface="list" clip className="mx-5 mb-6">
+              {categories === undefined ? null : expenseCats.length === 0 ? (
                 <EmptyState size="sm" art="tiles" title="No expense categories yet" />
               ) : expenseCats.map((cat, i) => {
                 /* The field's text: whatever has been typed, else the saved
@@ -252,7 +251,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }) {
                         aria-label={`Carry ${cat.name} over`}
                         title="Carry unspent, and overspending, into next month"
                         className={[
-                          'shrink-0 w-8 h-8 rounded-full flex items-center justify-center',
+                          'shrink-0 w-8 h-8 rounded-full flex items-center justify-center tap-44 [--tap-gap:6px]',
                           'transition-colors',
                           carriesOver(cat)
                             ? 'bg-primary/[0.12] text-primary dark:bg-primary/[0.18]'
@@ -271,7 +270,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }) {
                   </label>
                 )
               })}
-            </div>
+            </Card>
 
             {/* The ⟲ toggle's full meaning, said once where the decision is
                 made. Settings carries the same switch as a global default, but

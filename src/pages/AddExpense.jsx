@@ -5,7 +5,7 @@ import { useBack } from '../hooks/useBack'
 import { useLeaveGuard } from '../hooks/useBackGuard'
 import { homeAfterSave } from '../lib/navTrail'
 import DiscardSheet from '../components/DiscardSheet'
-import { useCategoryGuess, guessLabel } from '../hooks/useCategoryGuess'
+import { useCategoryGuess } from '../hooks/useCategoryGuess'
 import db, { UNSYNCED } from '../db/db'
 import { postSplitExpense, applyBalanceEffect, checkOverdraw, saveTemplate, updateTransaction } from '../db/txHelpers'
 import { useLiveQuery } from '../hooks/useLiveQuery'
@@ -16,12 +16,10 @@ import { advanceNextDate, dueDayOf, monthsAfter, parseDateLocal } from '../utils
 import { isInstallmentRow } from '../utils/installments'
 import { statementFor } from '../lib/creditBills'
 import { useCreditAvailMap } from '../hooks/useCreditAvailMap'
-import CategoryRail from '../components/CategoryRail'
 import AccountPickerSheet from '../components/AccountPickerSheet'
 import AccountSelectRow from '../components/AccountSelectRow'
 import TxConfirmSheet from '../components/TxConfirmSheet'
 import { fieldFrame } from '../components/ui/Field'
-import { IconChevronRight } from '../components/icons'
 import TemplatePickerSheet from '../components/TemplatePickerSheet'
 import DupWarningSheet from '../components/DupWarningSheet'
 import OverdrawWarningSheet from '../components/OverdrawWarningSheet'
@@ -33,38 +31,13 @@ import PinnedTop from '../components/ui/PinnedTop'
 import SectionLabel from '../components/ui/SectionLabel'
 import DivideScreen from '../components/DivideScreen'
 import { fmt, baseDecimals, zeroAmount } from '../lib/money'
-import Rail from '../components/ui/Rail'
 import AmountInput from '../components/ui/AmountInput'
 import ConversionChip from '../components/ConversionChip'
 import { isEverydayAccount } from '../lib/accountMeta'
 import { markBought } from '../db/wishes'
-
-// ── Helpers ────────────────────────────────────────────────────────────────────
-
-// Shortcuts only. Issuers vary and change their offers, so any term from
-// MIN_TERM to MAX_TERM can be typed in rather than picked from this list.
-const INSTALLMENT_TERMS = [3, 6, 9, 12, 18, 24, 36]
-const MIN_TERM = 2
-const MAX_TERM = 60
-
-function localDateStr(d) {
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
-}
-
-/** "Oct 5", with the year only when it is not this one. */
-function fmtShortDate(d) {
-  return d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined })
-}
-
-function fmtDateLabel(dateStr) {
-  const today = new Date()
-  const yest  = new Date(today); yest.setDate(today.getDate() - 1)
-  const todayKey = localDateStr(today)
-  const yesterKey = localDateStr(yest)
-  if (dateStr === todayKey)   return 'Today'
-  if (dateStr === yesterKey)  return 'Yesterday'
-  return fmtShortDate(new Date(dateStr + 'T00:00:00'))
-}
+import AddExpenseInstallment from './addExpense/AddExpenseInstallment'
+import AddExpenseCategory from './addExpense/AddExpenseCategory'
+import { INSTALLMENT_TERMS, fmtShortDate, fmtDateLabel, localDateStr } from './addExpense/terms'
 
 /** "Aug 26 – Sep 25", as the card's own page names a statement. */
 function fmtStatement({ cycleStart, cycleEnd }) {
@@ -656,75 +629,22 @@ export default function AddExpense({ onCancel, onSaved, editTx = null } = {}) {
           </div>
         </div>
 
-        {/* ── Category ──
-            A row you swipe, not a field that opens a sheet. The sheet was
-            three interactions for one choice - tap the field, tap the
-            category, watch it dismiss - and it covered the amount you had
-            just typed while you made it. See components/CategoryRail.jsx.
-
-            The error moved up beside the label: the rail has no empty box to
-            put "Required" inside, and next to the heading is where it is
-            legible without shifting the tiles. */}
-        <div>
-          <div className="flex items-baseline gap-2">
-            <SectionLabel>Category</SectionLabel>
-            {catError && !category && (
-              <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">Pick one</p>
-            )}
-            {guessed && (
-              <p className="text-xs text-slate-400 dark:text-slate-500 mb-1.5">{guessLabel(guess)}</p>
-            )}
-          </div>
-          {splitLegs ? (
-            /* Once it is split there is no single category to highlight, so
-               the rail would be lying. The legs replace it. */
-            <button
-              type="button"
-              onClick={() => setDivideOpen(true)}
-              className={`${fieldFrame()} press press-fade w-full text-left active:bg-slate-50 dark:active:bg-primary/[0.12]`}
-            >
-              <span className="flex-1 min-w-0">
-                <span className="block text-11 text-slate-400 dark:text-slate-500">
-                  Split {splitLegs.length} ways
-                </span>
-                <span className="block text-sm font-medium text-slate-800 dark:text-white truncate">
-                  {splitLegs.map(l => l.category).join(' · ')}
-                </span>
-              </span>
-              <span className="shrink-0 text-slate-300 dark:text-slate-600" aria-hidden="true">
-                <IconChevronRight />
-              </span>
-            </button>
-          ) : (
-            <CategoryRail
-              categories={categories ?? []}
-              selected={category}
-              onSelect={cat => { setCategory(cat); setCatChosen(true); setCatError(false) }}
-            />
-          )}
-
-          {/* ONE row, not five controls.
- 
-              Splitting across categories and owing part of it to somebody are
-              both real, and both belong to a minority of expenses - so they
-              get a door rather than a permanent residence on a form whose job
-              is amount, category, account, done. */}
-          {amount > 0 && !isInstallment && !isEdit && (
-            <button
-              type="button"
-              onClick={() => setDivideOpen(true)}
-              className="mt-2 w-full flex items-center gap-2 py-2 px-1 rounded-2xl text-left
-                active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-            >
-              <span className="flex-1 min-w-0 text-xs font-semibold text-primary">
-                {divideSummary ?? 'Split it, or share it with someone'}
-              </span>
-              <span className="shrink-0 text-slate-300 dark:text-slate-600" aria-hidden="true">
-                <IconChevronRight />
-              </span>
-            </button>
-          )}
-        </div>
+        <AddExpenseCategory
+          catError={catError}
+          category={category}
+          guessed={guessed}
+          guess={guess}
+          splitLegs={splitLegs}
+          setDivideOpen={setDivideOpen}
+          categories={categories}
+          setCategory={setCategory}
+          setCatChosen={setCatChosen}
+          setCatError={setCatError}
+          amount={amount}
+          isInstallment={isInstallment}
+          isEdit={isEdit}
+          divideSummary={divideSummary}
+        />
 
         {/* Account */}
         <div>
@@ -737,104 +657,24 @@ export default function AddExpense({ onCancel, onSaved, editTx = null } = {}) {
           />
         </div>
 
-        {/* Installment — credit accounts only, never on an edit, and never on
-            a purchase that is divided (see isDivided): a division has no plan
-            to be part of, so the term picker gives way to a note and a way to
-            remove the split.
-
-            A term is not a property of this row, it is how many rows exist:
-            picking 6 writes six charges dated a month apart. Offering it here
-            would mean "change 6 into 3" has to delete three future charges
-            and "3 into 6" has to invent three, which is a different operation
-            from editing the one you opened. Delete the plan and re-enter it,
-            which is what deleteTxGroup already handles as a unit. */}
-        {isCredit && !isEdit && isDivided && (
-          <div>
-            <SectionLabel>Installment</SectionLabel>
-            <p className="text-11 text-slate-500 dark:text-slate-400 px-1">
-              Installments can&apos;t be split.{' '}
-              <button type="button" onClick={clearDivision} className="font-semibold text-primary active:opacity-60">
-                Remove the split
-              </button>
-              {' '}to pay in installments.
-            </p>
-          </div>
-        )}
-        {isCredit && !isEdit && !isDivided && (
-          <div>
-            <SectionLabel>Installment</SectionLabel>
-            {/* -mx-4 px-4 to cancel the form's own px-4.
-
-                Without it the scrollport stopped where the form's padding
-                did, so a chip scrolling out was cut off 16px short of the
-                screen with a strip of empty page beyond it - the row read as
-                clipped rather than as continuing past the edge. Widening the
-                port to the full screen and putting the 16px back as padding
-                keeps the resting row aligned with every other field while
-                letting the chips run off both sides. */}
-            <Rail className="items-center gap-1.5 -mx-4 px-4 scroll-px-4">
-              {[0, ...INSTALLMENT_TERMS].map(n => (
-                <button
-                  key={n}
-                  onClick={() => { setCustomTerm(false); setInstallMonths(n) }}
-                  className={[
-                    'shrink-0 px-3.5 h-[38px] rounded-full text-xs font-semibold',
-                    'border press press-chip',
-                    !termIsCustom && installMonths === n
-                      ? 'bg-primary border-primary text-on-primary'
-                      : 'bg-white dark:bg-primary/[0.07] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-primary/[0.14]',
-                  ].join(' ')}
-                >
-                  {n === 0 ? 'Off' : `${n} mo`}
-                </button>
-              ))}
-              <button
-                onClick={() => setCustomTerm(true)}
-                className={[
-                  'shrink-0 px-3.5 h-[38px] rounded-full text-xs font-semibold',
-                  'border press press-chip',
-                  termIsCustom
-                    ? 'bg-primary border-primary text-on-primary'
-                    : 'bg-white dark:bg-primary/[0.07] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-primary/[0.14]',
-                ].join(' ')}
-              >
-                Custom
-              </button>
-
-              {/* Sits inside the same scrolling row so the control stays one line. */}
-              {termIsCustom && (
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoFocus
-                  placeholder="24"
-                  title={`${MIN_TERM}–${MAX_TERM} months`}
-                  aria-label={`Custom term in months, ${MIN_TERM} to ${MAX_TERM}`}
-                  value={installMonths > 1 ? String(installMonths) : ''}
-                  onChange={e => {
-                    const digits = e.target.value.replace(/[^0-9]/g, '').slice(0, 2)
-                    setInstallMonths(digits ? Math.min(Number(digits), MAX_TERM) : 0)
-                  }}
-                  className="shrink-0 w-[72px] px-2 h-[38px] rounded-full text-xs font-semibold tabular-nums text-center
-                    bg-white dark:bg-primary/[0.07] text-slate-800 dark:text-white outline-none
-                    border border-primary/60 dark:border-primary/60
-                    placeholder-slate-300 dark:placeholder-slate-600"
-                />
-              )}
-            </Rail>
-            {isInstallment && (
-              <p className="text-11 text-slate-500 dark:text-slate-400 mt-2 px-1 tabular-nums">
-                {installMonths} × {fmt(amount, account?.currency)} ={' '}
-                <span className="font-semibold text-slate-700 dark:text-slate-200">{fmt(installTotal, account?.currency)}</span> total
-                {' · '}
-                {/* Due dates when the card has a due day; the billing dates otherwise. */}
-                {dateBill?.due && lastBill?.due
-                  ? `due ${fmtShortDate(dateBill.due)} → ${fmtShortDate(lastBill.due)}`
-                  : `${fmtDateLabel(date)} → ${fmtDateLabel(installLast)}`}
-              </p>
-            )}
-          </div>
-        )}
+        <AddExpenseInstallment
+          isCredit={isCredit}
+          isEdit={isEdit}
+          isDivided={isDivided}
+          clearDivision={clearDivision}
+          setCustomTerm={setCustomTerm}
+          setInstallMonths={setInstallMonths}
+          termIsCustom={termIsCustom}
+          installMonths={installMonths}
+          isInstallment={isInstallment}
+          amount={amount}
+          account={account}
+          installTotal={installTotal}
+          dateBill={dateBill}
+          lastBill={lastBill}
+          date={date}
+          installLast={installLast}
+        />
 
         {/* Date — last */}
         <div>

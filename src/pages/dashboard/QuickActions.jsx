@@ -102,7 +102,7 @@ export function QuickAction({ to, icon, label, badge = 0, className = '' }) {
   return (
     <Link
       to={to}
-      className={`flex flex-col items-center gap-1.5 active:scale-95 transition-transform duration-75 ${className}`}
+      className={`flex flex-col items-center gap-1.5 press press-chip ${className}`}
       /* The count is part of the link's name, not a separate announcement:
          "Bills, 2 need attention, link". A bare "2" floating next to the
          label would be read out with no idea what it counted. */

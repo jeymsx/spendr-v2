@@ -32,6 +32,16 @@ export const EASE_EXIT = 'cubic-bezier(0.4, 0, 1, 1)'
  * row snapping shut rather than closing.
  */
 export const EASE_MOVE = 'cubic-bezier(0.4, 0, 0.2, 1)'
+/** A surface arriving from an edge: index.css's --ease-sheet, for inline styles. */
+export const EASE_SHEET = 'cubic-bezier(0.32, 0.72, 0, 1)'
+/** A press letting go: index.css's --ease-settle, for inline styles. */
+export const EASE_SETTLE = 'cubic-bezier(0.2, 0.7, 0.3, 1)'
+/**
+ * A page a thumb let go of mid-swipe, finishing on its own: the swipe back
+ * and the notes edge. Faster off the mark than --ease-sheet, because the
+ * finger already gave it speed.
+ */
+export const EASE_SWIPE = 'cubic-bezier(0.2, 0.9, 0.25, 1)'
 
 // ── Reduce motion ────────────────────────────────────────────────────────
 //

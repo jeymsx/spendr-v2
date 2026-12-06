@@ -17,9 +17,8 @@ function ToSettle() {
       </Lead>
       <DsSection title="Motion">
         <Unsettled items={[
-          'Press: eight scales in use. Proposed: 0.97 buttons and chips, 0.985 cards, 0.9 icon chips; text links dim.',
+          'Press: hand-written scales are gone; chips press to 0.97 (.press-chip). Buttons and cards stay at 0.98 until the yearly Wrapped can move with them.',
           'Durations: seventeen values from 75 to 700ms. Proposed: named presets, each with one use.',
-          'Easing: six curves hand-typed beside the three in ui/motion.js; only three files import the shared ones.',
         ]} />
       </DsSection>
       <DsSection title="Colour and shape">
@@ -31,7 +30,7 @@ function ToSettle() {
       </DsSection>
       <DsSection title="Components">
         <Unsettled items={[
-          'Five switches, two segmented controls plus the computer’s, two search fields, two skeletons, two buttons.',
+          'Two segmented controls plus the computer’s, two search fields, two skeletons, two buttons. Switch tracks share SwitchTrack.',
           'Dialog beside Sheet. Three selected-chip styles. A text tick and an SVG tick.',
         ]} />
       </DsSection>

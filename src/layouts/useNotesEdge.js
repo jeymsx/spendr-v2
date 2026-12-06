@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { prefersReducedMotion } from '../components/ui/motion'
+import { EASE_SWIPE, prefersReducedMotion } from '../components/ui/motion'
 
 /**
  * Whether Notes is being drawn under the finger - kept outside React state,
@@ -120,7 +120,7 @@ export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }) {
     const place = (x, settle) => {
       const w = width()
       const p = Math.min(1, Math.max(0, -x / w))
-      const curve = 'cubic-bezier(0.2, 0.9, 0.25, 1)'
+      const curve = EASE_SWIPE
       const layer = aheadRef.current
       const page = pageRef.current
       const dim = dimRef.current

@@ -94,18 +94,20 @@ export function ThemeProvider({ children }) {
     }
   }, [style])
 
-  /* The status bar, which the page cannot paint: true black under lights
-     out, the app's own near-black otherwise - what index.html ships. */
+  /* The page's own ground, which index.html set inline before the app
+     loaded - inline, it outranks the stylesheet, so it has to follow a
+     change here or the edges of an overscroll show the old colour. The
+     browser's bar (theme-color) and the splash's ground (--boot-bg) take the
+     same colour, so a light theme no longer gets a near-black bar on top. */
   useEffect(() => {
-    const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', theme === 'dark' && style === 'flat' ? '#000000' : '#0b0f14')
-    /* And the page's own ground, which index.html set inline before the app
-       loaded - inline, it outranks the stylesheet, so it has to follow a
-       change here or the edges of an overscroll show the old colour. */
     const flat = style === 'flat'
-    document.documentElement.style.background = theme === 'dark'
+    const ground = theme === 'dark'
       ? (flat ? '#000000' : '#0b0f14')
       : (flat ? '#f2f2f7' : '#f8fafc')
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', ground)
+    document.documentElement.style.background = ground
+    document.documentElement.style.setProperty('--boot-bg', ground)
   }, [theme, style])
 
   useEffect(() => {

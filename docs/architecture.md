@@ -10,7 +10,7 @@ Everything a person logs is written to IndexedDB on their device first
 network to save. Supabase is the copy that other devices sync from.
 
 - **Schema:** `src/db/db.js`, one `db.version(n)` per change. Record shapes
-  are declared once in `src/types.d.ts`.
+  are declared once in `src/types/rows.d.ts`.
 - **Writes:** `src/db/*.js` (transactions, balances, trash, bills, wishes).
   Pages call these rather than writing tables directly.
 - **Balances are worked out, not stored by hand.** An account's balance is

@@ -41,7 +41,7 @@ export const HelpSearchBox = forwardRef(function HelpSearchBox({ value, onChange
         className="flex-1 min-w-0 bg-transparent outline-none text-15 placeholder-slate-400 [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
-        <button type="button" onClick={() => onChange('')} aria-label="Clear search" className="shrink-0 -mr-1 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 active:bg-slate-100">
+        <button type="button" onClick={() => onChange('')} aria-label="Clear search" className="shrink-0 -mr-1 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 active:bg-slate-100 tap-44 [--tap-gap:6px]">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
       )}

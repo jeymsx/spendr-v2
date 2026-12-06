@@ -8,6 +8,7 @@ import { IconTick, IconWarning, IconBell } from './icons'
 import { fmt } from '../lib/money'
 import { currencyOfAccountName } from '../lib/fxContext'
 import { quietTaps } from './ui/tapGuard'
+import { EASE_SHEET } from './ui/motion'
 import { useBackGuard } from '../hooks/useBackGuard'
 
 /* Always a magnitude - this row never shows a sign - so it is fmt() of an
@@ -390,8 +391,8 @@ export default function QuickLogOverlay({ onClose }) {
           style={overlap > 0 ? {
             transform: `translateY(calc(-1 * min(${Math.round(overlap)}px, `
               + `max(0px, ${Math.round(contentTop)}px - env(safe-area-inset-top) - 16px))))`,
-            transition: 'transform 0.2s cubic-bezier(0.32, 0.72, 0, 1)',
-          } : { transition: 'transform 0.2s cubic-bezier(0.32, 0.72, 0, 1)' }}
+            transition: `transform 0.2s ${EASE_SHEET}`,
+          } : { transition: `transform 0.2s ${EASE_SHEET}` }}
         >
           {/*
             A question, not a label.
@@ -540,7 +541,7 @@ export default function QuickLogOverlay({ onClose }) {
                 text-13 font-medium
                 text-slate-700 bg-slate-900/[0.05] border border-slate-900/10
                 dark:text-white/85 dark:bg-white/[0.08] dark:border-white/15
-                active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-100"
+                press"
             >
               <IconBell size={13} />
               Post the {parsed.recurringMatch.name} bill instead
@@ -575,7 +576,7 @@ export default function QuickLogOverlay({ onClose }) {
             flex items-center justify-center
             shadow-[0_8px_28px_-8px_rgba(0,0,0,0.55)]
             disabled:opacity-25 disabled:shadow-none
-            active:scale-95 transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-100"
+            press press-chip"
         >
           <IconTick size={22} />
         </button>

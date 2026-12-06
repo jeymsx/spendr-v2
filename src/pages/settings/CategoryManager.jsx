@@ -19,6 +19,7 @@ import EmptyState from '../../components/ui/EmptyState'
 import { IconPlus } from '../../components/icons'
 import { CategoryRow, CategoryPresetsSheet } from './Categories'
 import { CategoryFormSheet } from './CategoryForm'
+import Card from '../../components/ui/Card'
 
 // ── Sortable category row (for drag-to-reorder) ────────────────────────────────
 
@@ -92,7 +93,7 @@ export function CategoryManager({ open, onClose, variant = 'sheet' }) {
   const [localExpense,   setLocalExpense]   = useState([])
   const [localInflow,    setLocalInflow]    = useState([])
 
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const categories = useLiveQuery(() => db.categories.toArray(), [])
   /* No transactions query any more. This screen read EVERY transaction in the
      database - a live query that re-ran on each new expense - to draw the
      budget bar that used to sit at the top. The bar has gone to the pages
@@ -182,11 +183,8 @@ export function CategoryManager({ open, onClose, variant = 'sheet' }) {
                   to the Budget page and to Monthly budgets, which both show
                   it already. Three copies of one figure is two too many. */}
 
-              <div className="mx-5 rounded-2xl overflow-hidden
-                bg-white border border-slate-100
-                dark:bg-white/[0.04] dark:border-white/[0.07]
-                shadow-[0_1px_4px_rgba(0,0,0,0.05)] dark:shadow-none mb-3">
-                {visibleCats.length === 0 ? (
+              <Card surface="list" clip className="mx-5 mb-3">
+                {categories === undefined ? null : visibleCats.length === 0 ? (
                   <EmptyState size="sm" art="tiles" title={`No ${activeTab === 'inflow' ? 'income' : activeTab} categories`} body={'Tap "Add" below to create one'} />
                 ) : (
                   <DndContext
@@ -209,7 +207,7 @@ export function CategoryManager({ open, onClose, variant = 'sheet' }) {
                     </SortableContext>
                   </DndContext>
                 )}
-              </div>
+              </Card>
 
               <div className="px-5 flex flex-col gap-2 pb-6">
                 {/* Solid, like the other ten primary buttons in the app.
@@ -236,7 +234,7 @@ export function CategoryManager({ open, onClose, variant = 'sheet' }) {
                     text-slate-500 dark:text-slate-400
                     bg-slate-100 dark:bg-white/[0.05]
                     border border-slate-200 dark:border-white/[0.07]
-                    active:scale-[0.98] transition-transform duration-100"
+                    press"
                 >
                   Browse presets
                 </button>

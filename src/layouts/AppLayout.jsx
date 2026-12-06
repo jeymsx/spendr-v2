@@ -19,7 +19,7 @@ import { useBack } from '../hooks/useBack'
 import { useKeyboardGuard } from '../hooks/useKeyboardGuard'
 import { formGuarded } from '../lib/backGuard'
 import { entryBehind, recordNav } from '../lib/navTrail'
-import { prefersReducedMotion } from '../components/ui/motion'
+import { EASE_SWIPE, prefersReducedMotion } from '../components/ui/motion'
 import { useNotesEdge, WhilePeeking } from './useNotesEdge'
 import { ViewportProbeGate } from '../components/ViewportProbe'
 
@@ -258,7 +258,7 @@ export default function AppLayout() {
     const slide = (/** @type {number} */ x, /** @type {boolean} */ settle) => {
       const page = pageRef.current
       if (!page) return
-      page.style.transition = settle ? 'transform 240ms cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 240ms' : 'none'
+      page.style.transition = settle ? `transform 240ms ${EASE_SWIPE}, box-shadow 240ms ${EASE_SWIPE}` : 'none'
       page.style.transform = x ? `translateX(${x}px)` : ''
       /* A hairline as well as the shadow: on a dark page over a dark ground
          the shadow alone is invisible, and the page floats with no edge. */
@@ -271,7 +271,7 @@ export default function AppLayout() {
       if (!behind || !layer) return
       const w = el.clientWidth || window.innerWidth
       const p = Math.min(1, Math.max(0, x / w))
-      const ease = settle ? '240ms cubic-bezier(0.2, 0.9, 0.25, 1)' : '0s'
+      const ease = settle ? `240ms ${EASE_SWIPE}` : '0s'
       const scroller = /** @type {HTMLElement} */ (layer.firstElementChild)
       const dim = /** @type {HTMLElement} */ (layer.lastElementChild)
       layer.style.transition = `clip-path ${ease}`
@@ -436,7 +436,7 @@ export default function AppLayout() {
     const setHint = (/** @type {number} */ h, /** @type {boolean} */ settle) => {
       const hint = pullRef.current
       if (!hint) return
-      hint.style.transition = settle ? 'height 220ms cubic-bezier(0.2, 0.9, 0.25, 1)' : 'none'
+      hint.style.transition = settle ? `height 220ms ${EASE_SWIPE}` : 'none'
       hint.style.height = `${h}px`
     }
     const cancel = () => {
@@ -539,7 +539,7 @@ export default function AppLayout() {
             <svg
               width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
               strokeLinecap="round" strokeLinejoin="round"
-              className="transition-transform duration-200"
+              className="transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
               style={{ transform: pullState === 'ready' ? 'rotate(180deg)' : 'none' }}
             >
               <path d="M12 5v14M6 13l6 6 6-6" />

@@ -19,7 +19,13 @@ corrects something, with its *why*.
 
 ## Layout
 - **Lists are cards:** a heading, then one card with hairline-separated rows.
-  *Why: flat full-bleed lists read as off-brand.*
+  *Why: flat full-bleed lists read as off-brand.* A settings-style list on
+  the page is `<Card surface="list" clip>`; a group inside a sheet is
+  `surface="recessed"`. Never the classes by hand.
+- **One component per job.** A switch picture inside a row that is itself the
+  button is `SwitchTrack`; the control is `Switch`. A big file is a folder
+  behind a front door (`lib/sync.js`, `AccountForm.jsx`): callers import the
+  front door, the work lives in the folder beside it.
 - **Both layouts, always.** The phone page in `src/pages`, the computer's
   route in `src/web/WebApp.jsx`.
 - **The phone must not change for the computer's sake.** Desktop styling
@@ -53,6 +59,13 @@ corrects something, with its *why*.
 - **Things settle, they never overshoot.** Springs are critically damped.
 - **Quick in, slow out:** a press answers in 90ms and settles over 320ms.
   *Why: equal durations both ways feel rubbery.*
+- Presses use the shared classes, never a hand-written `active:scale-*`:
+  `.press` (buttons, cards: 0.98), `.press-chip` (chips, swatches, small
+  controls: 0.97), `.press-icon` (icon chips: 0.9), `.press-fade` (dims).
+- Curves by name: `--ease-out`, `--ease-sheet`, `--ease-settle` in CSS;
+  `EASE_OUT`, `EASE_SHEET`, `EASE_SETTLE`, `EASE_MOVE`, `EASE_SWIPE` from
+  `ui/motion.js` in script. Never a hand-typed `cubic-bezier`, never
+  `transition-all`.
 - Rows inside a card dim on press; they do not shrink. *Why: a row shrinking
   away from its card's edges reads as the list breaking.*
 - Hover changes colour, never position.
@@ -122,9 +135,12 @@ and grain are allowed here, and only here.*
 ## Not settled yet
 The December 2026 polish pass found these; the design system's "To settle"
 page tracks them until each becomes a rule above.
-- Press scales (eight in use), durations (seventeen), hand-typed curves.
+- Durations (seventeen). Buttons and cards pressing to 0.97 rather than
+  0.98 (`.press` is shared with the yearly Wrapped, so it waits).
+- The phone's Reduce Motion reaches only rules written for it; a global
+  rule like the in-app switch's would also reach Wrapped.
 - Two token sets (`slate-*` with `dark:` pairs on the phone, `--d-*` on the
   computer), four scrims, two disabled opacities.
 - Radii: Card's 18px default against the 24px house rule.
-- Duplicate primitives: switches, segmented controls, search fields,
-  skeletons, Dialog beside Sheet.
+- Duplicate primitives: segmented controls, search fields, skeletons,
+  Dialog beside Sheet. (Switch tracks share `SwitchTrack` now.)

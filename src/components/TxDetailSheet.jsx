@@ -1,4 +1,4 @@
-import { cloneElement, useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import db, { UNSYNCED } from '../db/db'
 import { postRefund } from '../db/txHelpers'
 import { reverseBalanceEffect, applyBalanceEffect } from '../db/txHelpers'
@@ -6,29 +6,25 @@ import { moveToTrash, restoreFromTrash } from '../db/trash'
 import { findInstallmentGroup, isInstallmentRow, storedRow } from '../utils/installments'
 import { isoToDateInput, dateInputToIso } from '../utils/txDate'
 import { isRefund, refundedAmount, refundableAmount, splitGroup, splitTotal } from '../lib/txMoney'
-import { outstanding, isSettled } from '../lib/people'
+import { outstanding } from '../lib/people'
 import RefundSheet from './RefundSheet'
 import { useLiveQuery } from '../hooks/useLiveQuery'
 import CategoryPickerSheet from './CategoryPickerSheet'
 import AccountPickerSheet from './AccountPickerSheet'
 import { useToast } from '../context/ToastContext'
-import { EditRow, RowInput, RowDate, RowPicker } from './FormRows'
-import CategoryGlyph from './CategoryGlyph'
-import AmountHero from './ui/AmountHero'
 import SwipeConfirm from './SwipeConfirm'
-import { CardThumb, TransferLegs } from './AccountLine'
 import { feeOf } from '../lib/transferFee'
 import Button from './ui/Button'
-import Card from './ui/Card'
-import DetailRow from './ui/DetailRow'
 import IconButton from './ui/IconButton'
 import Sheet from './ui/Sheet'
-import { fmt, baseSymbol, baseDecimals, zeroAmount } from '../lib/money'
-import { typedAmount } from '../utils/moneyInput'
+import { fmt } from '../lib/money'
 import { currencyOfTx, repriceForEdit } from '../lib/fxContext'
 import { isAdjustment } from '../lib/flows'
-import { impliedRate, rederiveReceived } from '../lib/transferLegs'
+import { rederiveReceived } from '../lib/transferLegs'
 import { interestLoanOf, isLoanPayment, loanPairOf } from '../lib/loans'
+import TxDetailConfirmDelete from './txDetail/TxDetailConfirmDelete'
+import TxDetailEdit from './txDetail/TxDetailEdit'
+import TxDetailView from './txDetail/TxDetailView'
 
 const TYPE_CFG = {
   expense:  { label: 'Expense',  color: '#ef4444', badge: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400',      sign: '−' },
@@ -41,17 +37,6 @@ const TYPE_CFG = {
    different one to edit for anybody east of Greenwich in the evening. See
    utils/txDate.js. */
 const toLocalDateStr = isoToDateInput
-
-function fmtDisplayDate(isoStr) {
-  if (!isoStr) return ''
-  const d = new Date(isoStr)
-  return d.toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
-}
-
-function fmtTime(isoStr) {
-  if (!isoStr) return ''
-  return new Date(isoStr).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit', hour12: true })
-}
 
 // ── Edit rows ──────────────────────────────────────────────────────────────────
 
@@ -497,364 +482,65 @@ export default function TxDetailSheet({
       >
         <div>
 
-          {/* ── DETAIL MODE ── */}
-          {mode === 'detail' && (
-            <>
-              {/* The type, as a pill, centred where the confirm sheet puts
-                  its title. This sheet has no title of its own - the pill is
-                  the only thing naming what you are looking at, so it sits
-                  where the name goes rather than hard left. */}
-              <div className="flex justify-center">
-                <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-11 font-semibold ${cfg.badge}`}>
-                  {payment ? 'Loan payment' : cfg.label}
-                </span>
-              </div>
+          <TxDetailView
+            mode={mode}
+            cfg={cfg}
+            payment={payment}
+            heroAmount={heroAmount}
+            backAlready={backAlready}
+            txCur={txCur}
+            stillOut={stillOut}
+            sharedTotal={sharedTotal}
+            sharedLeft={sharedLeft}
+            legs={legs}
+            wholePurchase={wholePurchase}
+            rec={rec}
+            cat={cat}
+            acct={acct}
+            shares={shares}
+            transferFee={transferFee}
+            acctMap={acctMap}
+            fromAcct={fromAcct}
+            toAcct={toAcct}
+          />
 
-              <AmountHero color={cfg.color} className="mt-5 mb-6">
-                {heroAmount}
-              </AmountHero>
+          <TxDetailEdit
+            mode={mode}
+            editAmount={editAmount}
+            txCur={txCur}
+            setEditAmount={setEditAmount}
+            editDescription={editDescription}
+            setEditDescription={setEditDescription}
+            editDate={editDate}
+            setEditDate={setEditDate}
+            rec={rec}
+            editCategory={editCategory}
+            setShowCatPicker={setShowCatPicker}
+            editAccount={editAccount}
+            setShowAcctPicker={setShowAcctPicker}
+            editFrom={editFrom}
+            setShowFromPicker={setShowFromPicker}
+            editTo={editTo}
+            setShowToPicker={setShowToPicker}
+          />
 
-              {/* What the purchase actually cost, once money came back.
-
-                  Under the hero rather than replacing it, because the hero is
-                  what you paid and that stays true - editing it down would
-                  rewrite a statement the bank already billed. This is the
-                  second fact, not a correction of the first. */}
-              {backAlready > 0 && (
-                <p className="-mt-4 mb-6 text-center text-13 text-emerald-600 dark:text-emerald-400">
-                  Refunded {fmt(backAlready, txCur)}
-                  <span className="text-slate-400 dark:text-slate-500">
-                    {' · '}{fmt(Math.max(0, stillOut), txCur)} net
-                  </span>
-                </p>
-              )}
-
-              {/* The hero is what LEFT the account, and that stays true. But
-                  when part of it is owed back, a figure with nothing beside
-                  it reads as money you spent - so the share is said here,
-                  the same way a refund is. Without this there was no sign
-                  anywhere on the sheet that a purchase was shared at all. */}
-              {sharedTotal > 0 && (
-                <p className="-mt-4 mb-6 text-center text-13">
-                  <span className="text-emerald-600 dark:text-emerald-400">
-                    {fmt(sharedTotal, txCur)} shared
-                  </span>
-                  <span className="text-slate-400 dark:text-slate-500">
-                    {sharedLeft > 0.005
-                      ? ` · ${fmt(sharedLeft, txCur)} still owed to you`
-                      : ' · all settled'}
-                  </span>
-                </p>
-              )}
-
-              {/* One leg of a purchase filed under several categories. The
-                  hero shows THIS leg, because that is the row you tapped and
-                  the amount that hit this category - so the whole is said
-                  here rather than by inflating the figure above. */}
-              {legs.length > 1 && (
-                <p className="-mt-4 mb-6 text-center text-13 text-slate-400 dark:text-slate-500">
-                  Part of {fmt(wholePurchase, txCur)} across {legs.length} categories
-                </p>
-              )}
-
-              {/* One list, not a card of rows.
-
-                  This is the confirm sheet's stack, and deliberately: the two
-                  sheets show the same transaction either side of the moment it
-                  is written, and this one used to box its rows in a recessed
-                  card while the other laid them flat. Same object, two
-                  containers, so arriving from the ledger looked like a
-                  different kind of thing from arriving from the form.
-
-                  Every row is `isLast` on purpose - nothing is drawn between
-                  them. A label hard left and its value hard right is already
-                  two columns, and the sheet owns the horizontal inset, so
-                  `padded={false}` keeps them on its gutter. */}
-              <div className="flex flex-col">
-                {payment && (
-                  <>
-                    <DetailRow label={`To ${payment.principal.toAccount}`} value={fmt(payment.principal.amount, txCur)} padded={false} isLast />
-                    <DetailRow label="Interest" value={fmt(payment.interest.amount, txCur)} padded={false} isLast />
-                  </>
-                )}
-                {/* The descriptions and the interest's category are the app's own
-                    words for the two halves - the rows above say it. */}
-                {!payment && rec.description && rec.description.trim() && (
-                  <DetailRow label="Description" value={rec.description} wrap padded={false} isLast />
-                )}
-                {cat && !payment && (
-                  <DetailRow
-                    label="Category"
-                    value={<><CategoryGlyph cat={cat} size={14} className="inline-block mr-1.5 -mt-px" />{cat.name}</>}
-                    padded={false}
-                    isLast
-                  />
-                )}
-                {/* The account is a row like the others, with its card as
-                    the value rather than a coloured dot. It was a two-line
-                    block of its own under the list - a fourth fact about the
-                    transaction, presented as though it were a different kind
-                    of fact. */}
-                {acct && !payment && (
-                  <DetailRow
-                    label="Account"
-                    value={(
-                      <span className="inline-flex items-center gap-2 align-middle">
-                        <CardThumb account={acct} sm />
-                        {acct.name}
-                      </span>
-                    )}
-                    padded={false}
-                    isLast
-                  />
-                )}
-                {legs.length > 1 && (
-                  <DetailRow
-                    label="Split"
-                    value={legs.map(l => l.category).filter(Boolean).join(', ')}
-                    sub={`${fmt(wholePurchase, txCur)} in total`}
-                    padded={false}
-                    isLast
-                  />
-                )}
-                {shares.length > 0 && (
-                  <DetailRow
-                    label={shares.length === 1 ? 'Shared with' : `Shared with ${shares.length}`}
-                    value={shares.map(d => d.contact || d.name).filter(Boolean).join(', ')}
-                    sub={shares.every(isSettled)
-                      ? 'Settled up'
-                      : shares.map(d => `${d.contact || d.name} ${fmt(outstanding(d), txCur)}`).join(' · ')}
-                    padded={false}
-                    isLast
-                  />
-                )}
-                <DetailRow
-                  label="Date"
-                  value={fmtDisplayDate(rec.date)}
-                  sub={fmtTime(rec.date)}
-                  padded={false}
-                  isLast
-                />
-                {/* What arrived, when it was a different currency from what
-                    left - the hero above is the sent figure. */}
-                {rec.type === 'transfer' && rec.toAmount != null && (() => {
-                  const r = impliedRate(rec)
-                  return (
-                    <DetailRow
-                      label={`${rec.toAccount ?? 'Destination'} received`}
-                      value={fmt(rec.toAmount, rec.toCurrency)}
-                      sub={r ? `1 ${r.from} = ${Number(r.rate.toPrecision(4))} ${r.to}` : null}
-                      padded={false}
-                      isLast
-                    />
-                  )
-                })()}
-                {transferFee && (
-                  <DetailRow
-                    label="Fee"
-                    value={fmt(transferFee.amount ?? 0, txCur)}
-                    sub={`Spent from ${transferFee.account}`}
-                    padded={false}
-                    isLast
-                  />
-                )}
-                {payment ? (
-                  <TransferLegs from={acctMap[payment.principal.fromAccount]} to={acctMap[payment.principal.toAccount]} />
-                ) : (fromAcct || toAcct) && (
-                  <TransferLegs from={fromAcct} to={toAcct} />
-                )}
-              </div>
-            </>
-          )}
-
-          {/* ── EDIT MODE ── */}
-          {mode === 'edit' && (
-            <div className="pt-2">
-              {(() => {
-                const rows = [
-                  <EditRow key="amt" label="Amount">
-                    {/* The sign is part of the displayed value rather than a
-                        separate span. As a span it landed at the LEFT of the
-                        value column - the input is flex-1, so it claimed the
-                        space and pushed the ₱ back against the label, reading
-                        "Amount ₱      300". onChange keeps only the figure
-                        (typedAmount, ungrouped like the value it prefills),
-                        so the prefix round-trips harmlessly. */}
-                    <RowInput
-                      value={editAmount ? `${baseSymbol(txCur)}${editAmount}` : ''}
-                      onChange={e => {
-                        const v = typedAmount(e.target.value, baseDecimals(txCur))
-                        if (v !== null) setEditAmount(v)
-                      }}
-                      placeholder={`${baseSymbol(txCur)}${zeroAmount(txCur)}`}
-                      inputMode="decimal"
-                      autoFocus
-                    />
-                  </EditRow>,
-                  <EditRow key="desc" label="Description">
-                    <RowInput
-                      value={editDescription}
-                      onChange={e => setEditDescription(e.target.value)}
-                      placeholder="Optional"
-                      maxLength={100}
-                    />
-                  </EditRow>,
-                  <EditRow key="date" label="Date">
-                    <RowDate
-                      value={editDate}
-                      onChange={e => setEditDate(e.target.value)}
-                      display={editDate ? fmtDisplayDate(`${editDate}T00:00:00`) : ''}
-                    />
-                  </EditRow>,
-                  ...(rec.type !== 'transfer' ? [
-                    <EditRow key="cat" label="Category">
-                      <RowPicker
-                        label={editCategory?.name}
-                        icon={<CategoryGlyph cat={editCategory} size={17} emoji="🏷️" />}
-                        placeholder="Choose"
-                        onClick={() => setShowCatPicker(true)}
-                      />
-                    </EditRow>,
-                    <EditRow key="acct" label="Account">
-                      <RowPicker
-                        label={editAccount?.name}
-                        dot={editAccount?.color}
-                        placeholder="Choose"
-                        onClick={() => setShowAcctPicker(true)}
-                      />
-                    </EditRow>,
-                  ] : [
-                    <EditRow key="from" label="From">
-                      <RowPicker
-                        label={editFrom?.name}
-                        dot={editFrom?.color}
-                        placeholder="Choose"
-                        onClick={() => setShowFromPicker(true)}
-                      />
-                    </EditRow>,
-                    <EditRow key="to" label="To">
-                      <RowPicker
-                        label={editTo?.name}
-                        dot={editTo?.color}
-                        placeholder="Choose"
-                        onClick={() => setShowToPicker(true)}
-                      />
-                    </EditRow>,
-                  ]),
-                ]
-                return (
-                  <Card surface="recessed" clip>
-                    {rows.map((row, i) =>
-                      // isLast is injected here so each row does not have to
-                      // be told the length of a list it cannot see.
-                      cloneElement(row, { isLast: i === rows.length - 1 }))}
-                  </Card>
-                )
-              })()}
-            </div>
-          )}
-
-          {/* ── CONFIRM DELETE MODE ── */}
-          {mode === 'confirm-delete' && (
-            <div>
-              {/* The same shape as the sheet you just came from: something
-                  centred at the top naming what this is, then the figure,
-                  then the flat list. Delete used to be the odd one out - a
-                  left-aligned title, a centred paragraph and a boxed card -
-                  so the last screen before a destructive act was the one that
-                  looked least like the app.
-
-                  A red disc rather than the type pill: the pill says what the
-                  transaction IS, and at this moment what matters is what is
-                  about to happen to it. This is the disc the sign-out and
-                  reset confirmations already use. */}
-              <div className="flex justify-center">
-                <span className="w-14 h-14 rounded-2xl flex items-center justify-center
-                  bg-red-100 dark:bg-red-500/15 text-red-500 dark:text-red-400">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                    <path d="M10 11v6M14 11v6" />
-                  </svg>
-                </span>
-              </div>
-
-              <div className="text-center mt-4">
-                <h3 className="text-17 font-semibold text-slate-900 dark:text-white">
-                  {deleteHeading}
-                </h3>
-                <p className="mt-1 mx-auto max-w-[268px] text-13 leading-snug text-balance
-                  text-slate-400 dark:text-slate-500">
-                  It goes to Recently deleted, where you can put it back for 30 days.
-                </p>
-              </div>
-
-              <AmountHero color={cfg.color} className="mt-5 mb-6">
-                {planCount > 1 ? fmt(planTotal, txCur) : splitParts ? `${cfg.sign}${fmt(wholePurchase, txCur)}` : heroAmount}
-              </AmountHero>
-
-              {/* The same flat list the detail sheet uses, including the
-                  account as its card. You are being asked about one specific
-                  transaction, so it should look like the one you were just
-                  looking at. */}
-              <div className="flex flex-col">
-                {planCount > 1 && (
-                  <DetailRow label="Payments" value={`${planCount}`} padded={false} isLast />
-                )}
-                {/* Both go: one payment, two rows (db/txHelpers.js expandDeletion). */}
-                {payment && (
-                  <>
-                    <DetailRow label={`To ${payment.principal.toAccount}`} value={fmt(payment.principal.amount, txCur)} padded={false} isLast />
-                    <DetailRow label="Interest" value={fmt(payment.interest.amount, txCur)} padded={false} isLast />
-                  </>
-                )}
-                {!payment && rec.description && rec.description.trim() && (
-                  <DetailRow label="Description" value={rec.description} wrap padded={false} isLast />
-                )}
-                <DetailRow
-                  label="Balance"
-                  value="Reversed automatically"
-                  padded={false}
-                  isLast
-                />
-                {acct && (
-                  <DetailRow
-                    label="Account"
-                    value={(
-                      <span className="inline-flex items-center gap-2 align-middle">
-                        <CardThumb account={acct} sm />
-                        {acct.name}
-                      </span>
-                    )}
-                    padded={false}
-                    isLast
-                  />
-                )}
-                {(fromAcct || toAcct) && (
-                  <TransferLegs from={fromAcct} to={toAcct} />
-                )}
-              </div>
-
-              {/* Deleting one month would strand the rest, so the whole plan
-                  goes. Say so before it happens rather than after. */}
-              {planCount > 1 && (
-                <p className="text-12 font-medium text-amber-600 dark:text-amber-400 mt-3 text-center">
-                  All {planCount} payments in this plan ({fmt(rec.amount, txCur)} × {planCount}) will be deleted.
-                </p>
-              )}
-              {splitParts > 0 && (
-                <p className="text-12 font-medium text-amber-600 dark:text-amber-400 mt-3 text-center">
-                  {splitParts === 2 ? 'Both parts' : `All ${splitParts} parts`} of this split will be deleted.
-                </p>
-              )}
-              {transferFee && (
-                <p className="text-12 font-medium text-amber-600 dark:text-amber-400 mt-3 text-center">
-                  Its {fmt(transferFee.amount ?? 0, txCur)} fee will be deleted too.
-                </p>
-              )}
-            </div>
-          )}
+          <TxDetailConfirmDelete
+            mode={mode}
+            deleteHeading={deleteHeading}
+            cfg={cfg}
+            planCount={planCount}
+            planTotal={planTotal}
+            txCur={txCur}
+            splitParts={splitParts}
+            wholePurchase={wholePurchase}
+            heroAmount={heroAmount}
+            payment={payment}
+            rec={rec}
+            acct={acct}
+            fromAcct={fromAcct}
+            toAcct={toAcct}
+            transferFee={transferFee}
+          />
         </div>
       </Sheet>
 

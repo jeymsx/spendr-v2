@@ -80,7 +80,7 @@ function TemplateRow({ tpl, onTap, onLongPressDelete }) {
 export default function TemplatePickerSheet({ open, onClose, type, onSelect }) {
   const [deleting, setDeleting] = useState(null)
 
-  const rawTemplates = useLiveQuery(() => db.templates.toArray(), [], [])
+  const rawTemplates = useLiveQuery(() => db.templates.toArray(), [])
   const categories   = useLiveQuery(() => db.categories.toArray(), [], [])
 
   const templates = (rawTemplates ?? [])
@@ -113,7 +113,7 @@ export default function TemplatePickerSheet({ open, onClose, type, onSelect }) {
       title="Quick templates"
     >
       <div className="-mx-5">
-          {templates.length === 0 ? (
+          {rawTemplates === undefined ? null : templates.length === 0 ? (
             <EmptyState
               art="template"
               title="No templates yet"

@@ -274,7 +274,7 @@ export default function Navbar({ onAddClick, onQuickLog }) {
           className={[
             'w-14 h-14 rounded-full -mt-7',
             'flex items-center justify-center',
-            'active:scale-95 transition-transform duration-100',
+            'press press-chip',
             'border-4 border-white dark:border-navy',
             'select-none touch-none',
           ].join(' ')}

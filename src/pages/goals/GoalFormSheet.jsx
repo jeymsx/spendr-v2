@@ -157,7 +157,7 @@ export default function GoalFormSheet({
                     key={g}
                     onClick={() => setIcon(g)}
                     className={`aspect-square rounded-xl flex items-center justify-center text-18
-                      border active:scale-90 transition-transform duration-75 ${
+                      border press press-icon ${
                         icon === g
                           ? 'bg-primary/[0.12] border-primary'
                           : 'bg-white dark:bg-primary/[0.07] border-slate-200/80 dark:border-primary/[0.14]'

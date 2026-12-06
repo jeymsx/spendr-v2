@@ -27,7 +27,7 @@ import { useLocation } from 'react-router-dom'
  */
 export function useQuickPrefill({ categories, accounts, apply }) {
   const location = useLocation()
-  const appliedKey = useRef(null)
+  const appliedKey = useRef(/** @type {string|null} */ (null))
   const applyRef = useRef(apply)
   useEffect(() => { applyRef.current = apply }, [apply])
 

@@ -437,6 +437,11 @@ html.web .d-input {
 html.web.dark .d-input { background: rgba(255, 255, 255, 0.04); }
 /* The phone sets every field to 16px so iOS does not zoom into it; a desktop has no such zoom. */
 html.web .d-input { font-size: 14px !important; }
+/* ...but an iPad in landscape gets the desktop layout and does zoom. A
+   touch screen keeps the phone's 16px. */
+@media (pointer: coarse) {
+  html.web .d-input { font-size: 16px !important; }
+}
 html.web .d-palette-input { font-size: 17px !important; }
 html.web .d-input::placeholder { color: var(--d-text-3); }
 html.web .d-input:focus { outline: none; border-color: var(--d-accent); box-shadow: var(--d-ring); }

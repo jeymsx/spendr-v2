@@ -31,6 +31,7 @@ import SectionLabel from '../../components/ui/SectionLabel'
 import IconButton from '../../components/ui/IconButton'
 import { fieldFrame } from '../../components/ui/Field'
 import { fmt, baseSymbol, zeroAmount } from '../../lib/money'
+import Card from '../../components/ui/Card'
 
 // ── Template row ───────────────────────────────────────────────────────────────
 
@@ -284,7 +285,7 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
                       className={[
                         'h-9 px-4 rounded-full text-13 font-semibold border',
                         'transition-colors duration-150',
-                        isEdit ? 'opacity-60' : 'active:scale-95',
+                        isEdit ? 'opacity-60' : 'press press-chip',
                         on
                           ? 'seg-active border-primary/40 bg-primary/[0.08] dark:bg-primary/[0.12]'
                           : 'border-slate-200/80 dark:border-primary/[0.14] text-slate-500 dark:text-slate-400 bg-white dark:bg-primary/[0.07]',
@@ -427,7 +428,7 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }) {
   const [formOpen,   setFormOpen]   = useState(false)
   const [editingTpl, setEditingTpl] = useState(null)
 
-  const templates  = useLiveQuery(() => db.templates.toArray(), [], [])
+  const templates  = useLiveQuery(() => db.templates.toArray(), [])
   const accounts   = useLiveQuery(() => db.accounts.toArray(),  [], [])
   const categories = useLiveQuery(() => db.categories.toArray(), [], [])
 
@@ -450,15 +451,14 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }) {
      lets the document scroll, the sheet scrolls inside its panel. */
   const listBody = (
     <>
-      {(templates ?? []).length === 0 ? (
+      {templates === undefined ? null : templates.length === 0 ? (
         <EmptyState
           art="template"
           title="No templates yet"
           body={<>Add one below, or toggle &ldquo;Save as template&rdquo; when confirming any transaction</>}
         />
       ) : (
-        <div className="mx-5 rounded-2xl overflow-hidden bg-white border border-slate-100
-          dark:bg-white/[0.04] dark:border-white/[0.07] shadow-[0_1px_4px_rgba(0,0,0,0.05)] dark:shadow-none mb-3">
+        <Card surface="list" clip className="mx-5 mb-3">
           {(templates ?? []).map((tpl, i) => (
             <div key={tpl.id}>
               <TemplateRow
@@ -470,7 +470,7 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }) {
               {i < (templates ?? []).length - 1 && <Divider inset="row" />}
             </div>
           ))}
-        </div>
+        </Card>
       )}
 
       <div className="px-5">

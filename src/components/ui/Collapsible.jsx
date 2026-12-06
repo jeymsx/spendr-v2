@@ -75,7 +75,7 @@ function Chevron({ open }) {
     <svg
       width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-      className="shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-300"
+      className="shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
       style={{ transform: open ? 'rotate(180deg)' : 'none', transitionTimingFunction: EASE_MOVE }}
     >
       <polyline points="6 9 12 15 18 9" />

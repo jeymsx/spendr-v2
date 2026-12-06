@@ -513,7 +513,7 @@ export default function Dashboard({ layout = 'phone' } = {}) {
                         onClick={cycleCurrency}
                         className="flex items-center gap-1 pl-2 pr-1.5 py-0.5 rounded-full
                           bg-white/[0.12] text-white/75 text-10 font-bold tracking-wide
-                          active:scale-95 transition-transform duration-100"
+                          press press-chip"
                         aria-label={`Showing in ${shownCurrency}. Tap to switch currency.`}
                       >
                         {shownCurrency}
@@ -542,7 +542,7 @@ export default function Dashboard({ layout = 'phone' } = {}) {
                           : 'Showing what you owe. Show what you have.'}
                       >
                         <span
-                          className="block transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.3,1)]"
+                          className="block transition-transform duration-300 ease-[var(--ease-settle)] motion-reduce:transition-none"
                           style={{ transform: walletSide === 'owe' ? 'scaleY(-1)' : 'none' }}
                         >
                           <IconFlipSides />
@@ -794,7 +794,7 @@ export default function Dashboard({ layout = 'phone' } = {}) {
                     key={tpl.id}
                     onClick={() => { setQuickTemplate(tpl); setTimeout(() => setQuickConfirmOpen(true), 0) }}
                     className="card shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-2xl
-                      active:scale-[0.96] transition-transform duration-75"
+                      press"
                   >
                     <span className="leading-none">{icon}</span>
                     <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">{tpl.name}</span>

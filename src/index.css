@@ -87,6 +87,10 @@ html.reduce-motion .animate-spin {
 
 html {
   -webkit-tap-highlight-color: transparent;
+  /* Pinch zoom stays (index.html no longer locks the viewport: small print
+     has to be readable at any eyesight), but a double tap is two taps, not a
+     zoom - so a quick second tap on a stepper or a key never jumps the page. */
+  touch-action: manipulation;
   min-height: 100dvh;
   background-color: #f8fafc; /* light default */
 }
@@ -297,10 +301,10 @@ html.dark body {
      card answers a thumb in ~110ms but settles back over ~260ms. Equal
      durations in both directions is what makes a press feel rubbery. */
   transition:
-    transform 260ms cubic-bezier(0.2, 0.7, 0.3, 1),
-    box-shadow 260ms cubic-bezier(0.2, 0.7, 0.3, 1),
-    rotate 220ms cubic-bezier(0.2, 0.7, 0.3, 1),
-    scale 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    transform 260ms var(--ease-settle),
+    box-shadow 260ms var(--ease-settle),
+    rotate 220ms var(--ease-settle),
+    scale 220ms var(--ease-settle);
 }
 
 /* ── Card face designs ───────────────────────────────────────────────────────
@@ -851,7 +855,7 @@ html.dark body {
 .wallet-tab:active { color: rgba(255, 255, 255, 0.95); }
 
 .wallet-tab > svg {
-  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition: transform 240ms var(--ease-settle);
 }
 
 .wallet-tab[aria-expanded='false'] > svg {
@@ -916,7 +920,7 @@ html.dark body {
 .wallet-fold {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 260ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition: grid-template-rows 260ms var(--ease-settle);
 }
 
 .wallet-fold[data-open='false'] {
@@ -1432,9 +1436,15 @@ html.dark body {
 
 /* Filter chips, picker chips and the small toggles beside a figure. They
    each wrote `active:scale-95` beside `transition-colors`, which does not
-   cover `scale`, so the press jumped in and jumped back. */
+   cover `scale`, so the press jumped in and jumped back.
+
+   0.97, the house press for anything a thumb taps that is not an icon chip
+   (the design system's "To settle" list proposed it). Thirty-odd controls
+   had written their own `active:scale-*` - ten values from 0.86 to 0.99,
+   the same 75-150ms in and out, on Tailwind's slow-start curve - and now
+   take this one. */
 .press-chip {
-  --press-scale: 0.95;
+  --press-scale: 0.97;
 }
 
 /* No shrink: the element's own `active:bg-*` or `active:opacity-*` is the
@@ -1482,6 +1492,9 @@ html.dark body {
   scale: 0.86;
   transition-duration: var(--press-in);
   transition-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-tab-icon { transition: none; }
 }
 
 /* ── Bottom sheet ─────────────────────────────────────── */
@@ -1652,6 +1665,12 @@ html.dark body {
 @keyframes pageFadeIn {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+/* The phone's Reduce Motion: a page still fades in, it just does not rise.
+   (Spendr's own switch stops it outright - see the top of this file.) */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation-name: fadeIn; }
 }
 
 @keyframes addItemIn {
@@ -2126,7 +2145,7 @@ html.web :is(button, [role='button'], [role='tab'], [role='switch'], [role='menu
    8px of rise, not more. Past about ten it stops reading as the thing
    settling and starts reading as the thing travelling. */
 .quick-in {
-  animation: quickIn 0.24s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  animation: quickIn 0.24s var(--ease-sheet) forwards;
 }
 
 @keyframes quickIn {
@@ -2167,7 +2186,7 @@ html.web .sheet-panel-exit {
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34);
 }
 
-html.web .sheet-panel      { animation: webModalIn  0.18s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+html.web .sheet-panel      { animation: webModalIn  0.18s var(--ease-sheet) forwards; }
 html.web .sheet-panel-exit { animation: webModalOut 0.14s ease forwards; }
 
 /* The translate stays in every keyframe — otherwise the centring transform is
@@ -3349,6 +3368,9 @@ html.field-typing #app-main { overscroll-behavior-y: contain; }
 @keyframes noteFormatIn {
   from { transform: translateY(100%); }
   to   { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-format { animation: none; }
 }
 html.web .note-format { position: static; animation: none; box-shadow: none; padding: 0; border-radius: 0; }
 

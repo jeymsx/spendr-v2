@@ -68,6 +68,12 @@ export function fieldSurface(invalid = false) {
     invalid
       ? 'border-red-300 dark:border-red-500/45'
       : 'border-slate-200/80 dark:border-primary/[0.14]',
+    /* Where the caret is. The hairline turns primary while the field - or
+       the input inside a frame - has focus, so a form says which line is
+       being typed into. :focus-visible, not :focus, so a frame that is a
+       button (a picker row) does not light up on a tap. An invalid field
+       keeps its red. */
+    !invalid && 'focus-visible:border-primary/60 has-[:focus-visible]:border-primary/60 dark:focus-visible:border-primary/50 dark:has-[:focus-visible]:border-primary/50',
   )
 }
 

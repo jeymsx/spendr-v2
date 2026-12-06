@@ -1,24 +1,18 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useBack } from '../hooks/useBack'
 import db from '../db/db'
 import { useLiveQuery } from '../hooks/useLiveQuery'
 import { allocateGoals } from '../lib/goals'
 import { getCreditStatus, getNextCycleRange, cutoffDayOf } from '../utils/creditCycle'
 import { accountBrand } from '../lib/accountBrands'
-import { normalizeDesign } from '../lib/cardDesigns'
-import BrandMark from '../components/BrandMark'
-import BrandWatermark from '../components/BrandWatermark'
-import SchemeMark from '../components/SchemeMark'
 import TxDetailSheet from '../components/TxDetailSheet'
-import LimitMeter from '../components/LimitMeter'
 import { statementDueDate, daysToDue, upcomingDueDate } from '../lib/creditBills'
 import { creditStatements } from '../lib/creditStatements'
 import { receivedAmount } from '../lib/transferLegs'
 import { estimateFinanceCharge, financeChargeLogged } from '../lib/financeCharge'
 import { postCardPayment } from '../db/txHelpers'
 import { useToast } from '../context/ToastContext'
-import { IconChevronRight } from '../components/icons'
 import {
   AccountFormSheet,
   QrViewerModal,
@@ -27,32 +21,27 @@ import {
   nextOccurrenceDate,
 } from './Accounts'
 import Button from '../components/ui/Button'
-import Card from '../components/ui/Card'
-import Divider from '../components/ui/Divider'
 import EmptyState from '../components/ui/EmptyState'
 import IconButton from '../components/ui/IconButton'
 import PageHeader from '../components/PageHeader'
-import SectionLabel from '../components/ui/SectionLabel'
-import {
-  TREND_RANGES, RANGE_TITLE, buildTrend, TrendRangeChips, BalanceTrend,
-  IconChevronLeft, IconQr, DAY_MS,
-} from './accounts/Trend'
-import { TxList, TrendDelta } from './accounts/DetailBits'
+import { TREND_RANGES, buildTrend, IconChevronLeft, IconQr, DAY_MS } from './accounts/Trend'
 import CardPaymentSheet from './accounts/CardPaymentSheet'
-import CreditSections from './accounts/CreditSections'
 import OverdrawWarningSheet from '../components/OverdrawWarningSheet'
-import RollingNumber from '../components/ui/RollingNumber'
 import { useBaseCurrency } from '../context/CurrencyContext'
 import useRates from '../hooks/useRates'
 import { INVESTMENT_KIND_LABEL } from '../lib/accountMeta'
-import { investmentStatus, valuedAgo } from '../lib/investments'
+import { investmentStatus } from '../lib/investments'
 import { loanStatus } from '../lib/loans'
-import { ordinal } from '../utils/recurring'
 import { payLoan, recordValue, postFinanceCharge } from '../db/accountWrites'
 import UpdateValueSheet from './accounts/UpdateValueSheet'
 import LoanPaySheet from './accounts/LoanPaySheet'
-import { BrandSquare } from './accounts/HoldingTile'
 import { editTransaction } from '../lib/editTransaction'
+import AccountDetailBody from './accountDetail/AccountDetailBody'
+import AccountDetailEarmarks from './accountDetail/AccountDetailEarmarks'
+import AccountDetailTrend from './accountDetail/AccountDetailTrend'
+import AccountDetailCard from './accountDetail/AccountDetailCard'
+import AccountDetailLate from './accountDetail/AccountDetailLate'
+import AccountDetailHero from './accountDetail/AccountDetailHero'
 
 /**
  * One account, as a page rather than a sheet.
@@ -69,25 +58,6 @@ import { editTransaction } from '../lib/editTransaction'
  * as the Accounts list - so tapping a card takes you to a bigger version of
  * the thing you tapped rather than to an unrelated screen.
  */
-
-const CARD_RATIO = 1.586
-
-// ── Page ───────────────────────────────────────────────────────────────────────
-
-/**
- * A due date, written out.
- *
- * With the year, unlike fmtCycleDate: a cycle range is always recent enough
- * to read without one, and a due date can be months overdue - "by 15 Sep" on
- * a statement from last year says the wrong thing confidently.
- *
- * @param {Date|null} [d]
- */
-function fmtDueDate(d) {
-  if (!d) return ''
-  return d.toLocaleDateString('en-PH', { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
 export default function AccountDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -491,432 +461,74 @@ export default function AccountDetail() {
         )}
       />
 
-      {/* ── The one number, leading the page ── */}
-      <section className="px-5 mt-1 text-center">
-        {(isInvestment || isLoan) && (
-          <div className="flex flex-col items-center mb-3">
-            <BrandSquare acct={account} size={48} />
-            <p className="mt-1.5 text-12 text-slate-500 dark:text-slate-400">{typeLabel}</p>
-          </div>
-        )}
-        <SectionLabel>
-          {isCredit ? 'Balance used' : isLoan ? 'Owed' : isInvestment ? 'Value' : 'Current balance'}
-        </SectionLabel>
-        <p className={`text-38 leading-none font-semibold tracking-tight tabular-nums ${
-          isOwed ? 'text-red-500 dark:text-red-400' : 'text-slate-900 dark:text-white'
-        }`}>
-          {/* Rolls from what you last saw - ui/RollingNumber. Delete or
-              refund something here and the balance counts to its new self. */}
-          <RollingNumber
-            id={`acct-hero:${account?.id}:${account?.currency}`}
-            value={totalUsed}
-            format={acctFmt}
-          />
-        </p>
-        {/* Overpaid: the card owes you, and that is money of yours. */}
-        {isCredit && (creditData?.signedBalance ?? 0) < -0.005 && (
-          <p className="mt-2 text-13 font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
-            {acctFmt(-(creditData?.signedBalance ?? 0))} credit on the card
-          </p>
-        )}
+      <AccountDetailHero
+        isInvestment={isInvestment}
+        isLoan={isLoan}
+        account={account}
+        typeLabel={typeLabel}
+        isCredit={isCredit}
+        isOwed={isOwed}
+        totalUsed={totalUsed}
+        acctFmt={acctFmt}
+        creditData={creditData}
+        limit={limit}
+        usedPct={usedPct}
+        invStatus={invStatus}
+        setValueOpen={setValueOpen}
+        navigate={navigate}
+        loanInfo={loanInfo}
+      />
 
-        {isCredit && limit > 0 && (
-          /* The hairline this replaces was amber up to 80% and red past it,
-             so a card with a tenth of its line gone was already warning
-             about something. Tones come from limitTone now, which is
-             WebBar's scale - accent under 70, amber to 90, red past it - so
-             this and the budget meters agree about what 95% looks like.
+      <AccountDetailLate
+        isCredit={isCredit}
+        lateInfo={lateInfo}
+        acctFmt={acctFmt}
+        creditData={creditData}
+        logFinanceCharge={logFinanceCharge}
+        loggingCharge={loggingCharge}
+      />
 
-             The sentence went with it. "₱2,500.00 available of ₱10,000.00
-             limit (75% used)" said the percentage the bar had just drawn and
-             the limit the track's own length already stands for; what was
-             worth keeping is how much is left, which is now the label. */
-          <div className="mt-5 max-w-[320px] mx-auto text-left">
-            <LimitMeter
-              pct={usedPct}
-              label={`${acctFmt(Math.max(0, limit - totalUsed))} left`}
-              used={acctFmt(totalUsed)}
-              total={acctFmt(limit)}
-            />
-          </div>
-        )}
+      <AccountDetailCard
+        isInvestment={isInvestment}
+        isLoan={isLoan}
+        brand={brand}
+        account={account}
+        cardSubtitle={cardSubtitle}
+      />
 
-        {/* An investment: how old the figure is, what went in, and the
-            difference - then the two things you do with one. The age comes
-            first because a value is only as good as its date. */}
-        {isInvestment && invStatus && (
-          <>
-            <p className="mt-2 text-13 text-slate-500 dark:text-slate-400">
-              {valuedAgo(invStatus.valuedAt)}
-              {invStatus.stale && (
-                <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-11 font-semibold
-                  bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 align-middle">
-                  Old value
-                </span>
-              )}
-            </p>
-            {invStatus.paidIn > 0.005 && (
-              <p className="mt-1.5 text-13 tabular-nums">
-                <span className={`font-semibold ${
-                  Math.abs(invStatus.gain) < 0.005 ? 'text-slate-500 dark:text-slate-400'
-                    : invStatus.gain > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
-                }`}>
-                  {Math.abs(invStatus.gain) < 0.005 ? 'No change'
-                    : `${invStatus.gain > 0 ? '+' : '−'}${acctFmt(Math.abs(invStatus.gain))}`}
-                  {invStatus.gainPct != null && Math.abs(invStatus.gain) >= 0.005 &&
-                    ` (${Math.abs(invStatus.gainPct * 100).toFixed(1)}%)`}
-                </span>
-                <span className="text-slate-500 dark:text-slate-400"> on {acctFmt(invStatus.paidIn)} paid in</span>
-              </p>
-            )}
-            <div className="mt-5 flex gap-3 max-w-[320px] mx-auto">
-              <Button className="flex-1" onClick={() => setValueOpen(true)}>Update value</Button>
-              <Button
-                variant="tint"
-                className="flex-1"
-                onClick={() => navigate('/transfer', { state: { prefill: { toAccount: account.name } } })}
-              >
-                Add money
-              </Button>
-            </div>
-          </>
-        )}
+      <AccountDetailTrend
+        range={range}
+        trend={trend}
+        isOwed={isOwed}
+        account={account}
+        trendColor={trendColor}
+        isInvestment={isInvestment}
+        setTrendRange={setTrendRange}
+      />
 
-        {/* A loan: how far along, and when it ends - on the credit card's
-            meter, because it is the same object the other way round. On a
-            card the fill is debt and the striped run is what you can still
-            borrow; here the fill is what you have paid off and the run is
-            what is still owed. So its tone is passed, never limitTone(),
-            which reds out past 90% - right for a credit line filling up,
-            exactly wrong for a loan nearly cleared. The next payment has its
-            own card below, with the button. */}
-        {isLoan && loanInfo && (
-          <div className="mt-5 max-w-[320px] mx-auto text-left">
-            <LimitMeter
-              pct={loanInfo.progress * 100}
-              tone={loanInfo.owed <= 0.005 ? 'good' : 'accent'}
-              measure="paid off"
-              label={loanInfo.owed <= 0.005 ? 'Paid off'
-                : loanInfo.paidOffBy
-                  ? `Done by ${loanInfo.paidOffBy.toLocaleDateString('en-PH', { month: 'short', year: 'numeric' })}`
-                  : loanInfo.payment > 0 && !Number.isFinite(loanInfo.monthsLeft) ? 'Payment only covers interest' : 'Paid off so far'}
-              used={acctFmt(loanInfo.paidIn)}
-              total={`${acctFmt(loanInfo.paidIn + loanInfo.owed)} paid`}
-            />
-          </div>
-        )}
-      </section>
+      <AccountDetailEarmarks goalSplit={goalSplit} acctFmt={acctFmt} />
 
-      {/* ── Late, and what that is about to cost ──
-
-          Only when it can say what that is. There used to be a third state,
-          for a card with no interest rate: the same red "N days overdue -
-          PX unpaid" headline, under it "Add an interest rate to this card to
-          estimate what that costs."
-
-          Both halves were wrong. The headline is already the last line of the
-          Last billing cycle card above, word for word, so the box repeated a
-          sentence the reader had just read. And the body had nothing to
-          report - it was a prompt to go and configure something, dressed as
-          an alert about money. A card with no rate set is the DEFAULT, so
-          that empty version was the one most people saw.
-
-          What survives is the two states that carry a figure the page does
-          not otherwise have: the estimate, and the note that one was already
-          logged. */}
-      {isCredit && lateInfo?.isLate && (lateInfo.alreadyLogged || lateInfo.canEstimate) && (
-        <section className="px-5 mt-5">
-          <Card padding="md" className="border border-red-200 dark:border-red-500/30">
-            {/* Three lines became one and a button. The first draft explained
-                the estimate in a paragraph, and a paragraph about a caveat is
-                longer than the fact it qualifies - "Estimated" on the button
-                says the same thing in one word. */}
-            <p className="text-13 font-semibold text-red-500 dark:text-red-400">
-              {lateInfo.daysLate} day{lateInfo.daysLate === 1 ? '' : 's'} overdue
-              {' · '}{acctFmt(creditData.stmtOutstanding)} unpaid
-            </p>
-            {lateInfo.alreadyLogged ? (
-              <p className="mt-1.5 text-13 text-slate-500 dark:text-slate-400">
-                Finance charge logged. Edit it in the list below if your statement differs.
-              </p>
-            ) : (
-              <>
-                <p className="mt-1.5 text-13 text-slate-600 dark:text-slate-300 tabular-nums">
-                  {acctFmt(lateInfo.interest)} interest + {acctFmt(lateInfo.lateFee)} late fee
-                </p>
-                <Button
-                  variant="tint"
-                  size="sm"
-                  className="mt-3 px-4"
-                  onClick={logFinanceCharge}
-                  disabled={loggingCharge}
-                >
-                  {loggingCharge ? 'Logging…' : `Log ${acctFmt(lateInfo.total)} (estimated)`}
-                </Button>
-              </>
-            )}
-          </Card>
-        </section>
-      )}
-
-      {/* ── The card, laid back so it costs less height ──
-          Not for an investment or a loan: neither is something you pay with,
-          so neither is drawn as a card (accounts/HoldingTile). Their brand
-          square sits over the figure instead. */}
-      {!isInvestment && !isLoan && (
-      <section className="px-5 card-tilt">
-        <div
-          className="acct-card mx-auto w-full max-w-[300px] rounded-2xl px-5 pt-4 pb-4
-            flex flex-col text-left text-white"
-          style={{
-            '--card-from': brand.from,
-            '--card-to': brand.to,
-            aspectRatio: String(CARD_RATIO),
-          }}
-          data-brand={brand.key}
-          data-design={normalizeDesign(account.design)}
-        >
-          <BrandWatermark brand={brand} />
-
-          <div className="flex items-center gap-2.5">
-            <BrandMark mark={brand.mark} size={22} className="shrink-0" />
-            <div className="min-w-0">
-              <p className="text-13 font-semibold leading-tight truncate">{account.name}</p>
-              {cardSubtitle && (
-                <p className="text-10 text-white/65 truncate">{cardSubtitle}</p>
-              )}
-            </div>
-          </div>
-
-          {/* The face carries identity only. The balance used to be here too,
-              directly above the same figure set three times larger - the card
-              is what the account IS, the number below is what it currently
-              holds, and printing state on a card face is not what a card does
-              anyway. Currency in its place, matching the Accounts list. */}
-          <div className="mt-auto flex items-end justify-between gap-3">
-            <span className="text-10 font-semibold text-white/50">
-              {account.currency ?? 'PHP'}
-            </span>
-            <SchemeMark scheme={account.scheme} className="h-[30px]" />
-          </div>
-        </div>
-      </section>
-      )}
-
-      {/* ── Balance over time ──────────────────────────────────────────────
-
-          Chips below the chart, not above it: the reading order is "here is
-          the shape, and here is the span it covers", and it keeps the tap
-          targets away from the thumb's path across the line itself. ── */}
-      <section className="mt-7">
-        <div className="flex items-baseline justify-between px-5">
-          <SectionLabel>{RANGE_TITLE[range.key]}</SectionLabel>
-          <TrendDelta data={trend} isCredit={isOwed} currency={account?.currency} />
-        </div>
-        <BalanceTrend
-          data={trend}
-          color={trendColor}
-          isCredit={isOwed}
-          {...(isInvestment ? { valueLabel: 'Value' } : {})}
-          currency={account?.currency}
-          rangeKey={range.key}
-          rangeTitle={RANGE_TITLE[range.key]}
-        />
-        <div className="mt-2.5">
-          <TrendRangeChips range={range.key} onRange={setTrendRange} />
-        </div>
-      </section>
-
-      {/* ── What this balance is earmarked for ──────────────────────────────
-
-          The other half of a goal. On the Goals page you pick the account that
-          funds a goal; here you see what the money in front of you is already
-          promised to - otherwise the link only points one way and a balance
-          that looks spare on this screen is quietly someone's emergency fund.
-
-          Credit accounts are skipped: a card holds debt, and debt cannot fund
-          anything. ── */}
-      {goalSplit && goalSplit.goals.length > 0 && (
-        <section className="mt-7 px-5">
-          <div className="flex items-baseline justify-between">
-            <SectionLabel>
-              Funding {goalSplit.goals.length} goal{goalSplit.goals.length === 1 ? '' : 's'}
-            </SectionLabel>
-            <Link to="/goals" className="text-11 font-medium text-primary active:opacity-70">
-              Manage
-            </Link>
-          </div>
-          <Card clip>
-            {goalSplit.goals.map((g, i) => (
-              <div key={g.goalId}>
-                <div className="flex items-baseline justify-between gap-3 px-4 py-3">
-                  <span className="text-13 font-medium text-slate-700 dark:text-slate-200 truncate min-w-0">
-                    {g.name}
-                  </span>
-                  <span className="text-13 font-bold tabular-nums text-slate-800 dark:text-slate-100 shrink-0">
-                    {acctFmt(g.amount)}
-                  </span>
-                </div>
-                {i < goalSplit.goals.length - 1 && <Divider inset="row" />}
-              </div>
-            ))}
-            <Divider />
-            <div className="flex items-baseline justify-between gap-3 px-4 py-3
-              bg-slate-50/60 dark:bg-white/[0.02]">
-              <span className="text-12 font-semibold text-slate-500 dark:text-slate-400">
-                Unassigned
-              </span>
-              <span className="text-13 font-bold tabular-nums text-slate-600 dark:text-slate-300 shrink-0">
-                {acctFmt(goalSplit.unassigned)}
-              </span>
-            </div>
-          </Card>
-        </section>
-      )}
-
-      {/* ── Everything below is the detail, unchanged from the sheet ── */}
-      <div className="px-5 pt-7">
-        {isCredit && creditData ? (
-          /* The cycle that wants something from you leads, the others fold
-             away, and every statement before is a page of its own
-             (accounts/CreditSections.jsx). */
-          <CreditSections
-            account={account}
-            credit={creditData}
-            statements={statements}
-            money={acctFmt}
-            onPay={() => setPayOpen(true)}
-            onSelect={setSelectedTx}
-            catMap={catMap}
-          />
-        ) : isParent ? (
-          <>
-            <SectionLabel gap="loose">
-              Sub-accounts · {children.length}
-            </SectionLabel>
-            <Card clip className="mb-3">
-              {children.map((child, i) => (
-                <div key={child.id}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/accounts/${child.id}`)}
-                    className="w-full text-left flex items-center gap-3 px-4 py-3.5
-                      active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-                  >
-                    <span
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0"
-                      style={{ background: `linear-gradient(135deg, ${accountBrand(child).from}, ${accountBrand(child).to})` }}
-                    >
-                      <BrandMark mark={accountBrand(child).mark} size={16} />
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-13 font-semibold text-slate-800 dark:text-slate-100 truncate">{child.name}</p>
-                      <p className="text-10 text-slate-500 dark:text-slate-400">{TYPE_LABEL[child.type]}</p>
-                    </div>
-                    <p className="text-13 font-bold tabular-nums text-slate-700 dark:text-slate-200">
-                      {fmt(child.balance ?? 0, child.currency)}
-                    </p>
-                    <span className="text-slate-300 dark:text-slate-600 shrink-0">
-                      <IconChevronRight />
-                    </span>
-                  </button>
-                  {i < children.length - 1 && <Divider inset="row" />}
-                </div>
-              ))}
-            </Card>
-            <Button
-              variant="tint"
-              size="sm"
-              block
-              className="mb-5"
-              onClick={() => { setFormPrefill({ parentName: account.name }); setFormOpen(true) }}
-            >
-              + Add sub-account
-            </Button>
-
-            {acctTxs.length > 0 && (
-              <>
-                <SectionLabel gap="loose">
-                  Direct transactions · {acctTxs.length}
-                </SectionLabel>
-                <TxList txs={txsWithRunning} accountName={account.name} onSelect={setSelectedTx} catMap={catMap} />
-              </>
-            )}
-          </>
-        ) : (
-          <>
-            {/* ── A loan's next payment, as one card ──
-                The same card the credit page leads with - what is due, when,
-                and the verb - so the two things you owe on read alike. */}
-            {isLoan && loanInfo && loanInfo.owed > 0.005 && (
-              <Card padding="md" className="mb-5">
-                <div className="flex items-baseline justify-between gap-3">
-                  <SectionLabel inset="none" gap="none">Next payment</SectionLabel>
-                  {loanInfo.nextDue && (
-                    <span className="text-11 tabular-nums text-slate-400 dark:text-slate-500">
-                      {fmtDueDate(loanInfo.nextDue)}
-                    </span>
-                  )}
-                </div>
-                {loanInfo.next ? (
-                  <>
-                    <div className="mt-2.5 flex items-baseline justify-between gap-3">
-                      <span className="text-13 text-slate-500 dark:text-slate-400">Amount</span>
-                      <span className="text-22 font-bold tabular-nums text-slate-900 dark:text-white">
-                        {acctFmt(loanInfo.next.amount)}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-12 text-slate-500 dark:text-slate-400 tabular-nums">
-                      {acctFmt(loanInfo.next.principal)} off what you owe · {acctFmt(loanInfo.next.interest)} interest
-                    </p>
-                    {loanInfo.overdue ? (
-                      <p className="mt-2 text-12 font-semibold text-red-500 dark:text-red-400">
-                        Overdue since {fmtDueDate(loanInfo.nextDue)}
-                      </p>
-                    ) : loanInfo.paidThisCycle ? (
-                      <p className="mt-2 text-12 font-semibold text-emerald-600 dark:text-emerald-400">
-                        This month is paid
-                      </p>
-                    ) : null}
-                  </>
-                ) : (
-                  <p className="mt-3 text-13 text-slate-500 dark:text-slate-400">
-                    Add the monthly payment in Edit to see what is due.
-                  </p>
-                )}
-                {!account.dueDate && loanInfo.next && (
-                  <p className="mt-2 text-12 text-slate-500 dark:text-slate-400">
-                    Add a due day in Edit to be reminded.
-                  </p>
-                )}
-                <Button block className="mt-3" onClick={() => setLoanPayOpen(true)}>
-                  Make a payment
-                </Button>
-                {account.dueDate ? (
-                  <p className="mt-2 text-center text-11 text-slate-400 dark:text-slate-500">
-                    Due on the {ordinal(account.dueDate)} of every month
-                  </p>
-                ) : null}
-              </Card>
-            )}
-
-            <SectionLabel gap="loose">
-              Transactions · {acctTxs.length}
-            </SectionLabel>
-            {acctTxs.length === 0 ? (
-              <EmptyState
-                art="ledger"
-                title="No transactions yet"
-                body={isInvestment ? 'Money you move in, and each value you save, shows up here'
-                  : isLoan ? 'Payments you make show up here'
-                  : 'Anything you spend or receive here will show up'}
-              />
-            ) : (
-              <TxList txs={txsWithRunning} accountName={account.name} onSelect={setSelectedTx} catMap={catMap} />
-            )}
-          </>
-        )}
-      </div>
+      <AccountDetailBody
+        isCredit={isCredit}
+        creditData={creditData}
+        account={account}
+        statements={statements}
+        acctFmt={acctFmt}
+        setPayOpen={setPayOpen}
+        setSelectedTx={setSelectedTx}
+        catMap={catMap}
+        isParent={isParent}
+        children={children}
+        navigate={navigate}
+        setFormPrefill={setFormPrefill}
+        setFormOpen={setFormOpen}
+        acctTxs={acctTxs}
+        txsWithRunning={txsWithRunning}
+        isLoan={isLoan}
+        loanInfo={loanInfo}
+        setLoanPayOpen={setLoanPayOpen}
+        isInvestment={isInvestment}
+      />
 
       <AccountFormSheet
         open={formOpen}

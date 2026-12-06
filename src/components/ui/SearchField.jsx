@@ -83,9 +83,10 @@ const SearchField = forwardRef(function SearchField({
       />
       {onClear && value && (
         <button
+          type="button"
           onClick={onClear}
           aria-label="Clear search"
-          className={cx(t.clear, 'active:scale-90 transition-transform')}
+          className={cx(t.clear, 'press press-icon tap-44 [--tap-gap:16px]')}
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"

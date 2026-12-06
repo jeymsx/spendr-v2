@@ -9,7 +9,7 @@ import Segmented from '../../components/ui/Segmented'
 import { setViewMode, getViewPreference } from '../../web/useViewMode'
 import useRates from '../../hooks/useRates'
 import { PauseCircle } from '@untitledui/icons'
-import Switch from '../../components/ui/Switch'
+import Switch, { SwitchTrack } from '../../components/ui/Switch'
 import { setReduceMotion, systemReducesMotion } from '../../components/ui/motion'
 import { useReduceMotionChosen } from '../../hooks/useReduceMotion'
 import { setBudgetRollover } from '../../lib/rolloverSettings'
@@ -107,7 +107,7 @@ export default function Preferences() {
             }
             label="Skip confirmation"
             sublabel="Save instantly, no review step"
-            right={<ToggleSwitch on={skipConfirm} />}
+            right={<SwitchTrack on={skipConfirm} />}
             checked={skipConfirm}
             onTap={() => put('skipConfirm', !skipConfirm)}
           />
@@ -130,7 +130,7 @@ export default function Preferences() {
             }
             label="Carry budgets over"
             sublabel="Unspent rolls into next month"
-            right={<ToggleSwitch on={budgetRollover} />}
+            right={<SwitchTrack on={budgetRollover} />}
             checked={budgetRollover}
             onTap={() => setBudgetRollover(!budgetRollover)}
           />
@@ -152,7 +152,7 @@ export default function Preferences() {
             }
             label="Count debts in net worth"
             sublabel="Owed to you, less what you owe"
-            right={<ToggleSwitch on={countDebts} />}
+            right={<SwitchTrack on={countDebts} />}
             checked={countDebts}
             onTap={() => put('netWorthDebts', !countDebts)}
           />
@@ -256,7 +256,7 @@ function StyleChoice({ value, current, dark, label, hint, onPick }) {
       role="radio"
       aria-checked={on}
       onClick={() => onPick(value)}
-      className={`rounded-2xl p-2 text-left transition-shadow active:scale-[0.98] transition-transform ${
+      className={`rounded-2xl p-2 text-left press ${
         on ? 'ring-2 ring-primary' : 'ring-1 ring-slate-200 dark:ring-white/[0.10]'
       }`}
     >
@@ -358,12 +358,3 @@ function ReduceMotionRow() {
   )
 }
 
-// ── Toggle switch ──────────────────────────────────────────────────────────────
-
-function ToggleSwitch({ on }) {
-  return (
-    <span aria-hidden="true" className={`inline-flex items-center shrink-0 w-11 h-6 rounded-full p-0.5 transition-colors duration-200 ${on ? 'bg-primary' : 'bg-slate-200 dark:bg-white/25'}`}>
-      <span className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${on ? 'translate-x-5' : 'translate-x-0'}`} />
-    </span>
-  )
-}

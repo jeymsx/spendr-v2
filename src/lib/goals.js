@@ -119,7 +119,7 @@ export function isArchived(goal) {
  *
  * Pure: same inputs, same output, no clock and no database.
  *
- * The returned shape is GoalAllocation in src/types.d.ts:
+ * The returned shape is GoalAllocation in src/types/rows.d.ts:
  *
  *   goals      every goal, active first, each with saved/pct/sources
  *   active     just the ones being funded, in rank order

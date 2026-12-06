@@ -8,6 +8,7 @@ import Divider from '../../components/ui/Divider'
 import { AccountCard, STACK_STRIP } from './ListCard'
 import Rail from '../../components/ui/Rail'
 import SearchField from '../../components/ui/SearchField'
+import { EASE_SETTLE } from '../../components/ui/motion'
 
 // ── Quick-add sheet helpers ────────────────────────────────────────────────────
 
@@ -70,7 +71,7 @@ export function SortableAccountCard(props) {
     // precisely so they can carry their own timing. Idle cards fall back to
     // dnd-kit's own transform transition for the reflow.
     transition: isDragging
-      ? 'rotate 200ms cubic-bezier(0.2, 0.7, 0.3, 1), scale 200ms cubic-bezier(0.2, 0.7, 0.3, 1)'
+      ? `rotate 200ms ${EASE_SETTLE}, scale 200ms ${EASE_SETTLE}`
       : transition,
   }
 
@@ -128,7 +129,7 @@ export function AccountChip({ acct, onPick }) {
       onClick={() => onPick(acct)}
       className="flex items-center gap-2 px-3 py-2 rounded-2xl border text-sm font-medium
         bg-white dark:bg-white/[0.04] text-slate-700 dark:text-slate-200
-        active:scale-[0.94] transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-75"
+        press press-chip"
       style={{ borderColor: `${acct.color}40` }}
     >
       <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: acct.color }} />
@@ -143,7 +144,7 @@ export function PopularCard({ acct, onPick }) {
       onClick={() => onPick(acct)}
       className="shrink-0 flex flex-col gap-0.5 px-4 py-3 rounded-2xl border text-left
         bg-white dark:bg-white/[0.05] min-w-[108px]
-        active:scale-[0.96] transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-75"
+        press"
       style={{ borderColor: `${acct.color}45` }}
     >
       <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: acct.color }} />
