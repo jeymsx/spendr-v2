@@ -6,7 +6,7 @@ import { collectNotifications, freshBudgetToast } from '../lib/notifications'
 import { recordNotifications, releaseSeenAt } from '../db/notifications'
 import { CURRENT_VERSION, WHATS_NEW_HEADLINE } from './WhatsNewModal'
 import useForecast from '../hooks/useForecast'
-import { LAST_BACKUP_KEY } from '../lib/backup'
+import { LAST_BACKUP_KEY } from '../lib/backupKey'
 
 /** How often to look again while the app stays open, for the 9am items. */
 const TICK_MS = 5 * 60 * 1000

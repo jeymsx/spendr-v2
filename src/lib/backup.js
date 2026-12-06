@@ -471,9 +471,8 @@ export async function buildBackupPayload() {
   }
 }
 
-/** meta: when a backup file was last saved on this device - for the reminder
- *  in the bell when it is two weeks old (lib/notifications.js). */
-export const LAST_BACKUP_KEY = 'lastBackup'
+import { LAST_BACKUP_KEY } from './backupKey'
+export { LAST_BACKUP_KEY }
 
 /** Trigger a browser download of the JSON backup. Returns the row counts. */
 export async function downloadBackupJson() {
