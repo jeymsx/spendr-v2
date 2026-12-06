@@ -37,6 +37,11 @@ import { prefersReducedMotion, spring } from './motion'
  * pan-y`, so the browser keeps those and hands over only the sideways ones.
  * And the tap at the end of a drag, which is not a tap on the row.
  *
+ * ── The keyboard ──
+ *
+ * A swipe has no key, so Delete or Backspace on the focused row opens it on
+ * the bin and moves focus there; Enter presses it, Escape closes the row.
+ *
  * ── Reduced motion ──
  *
  * The row still follows the finger - that is the finger, not an animation -
@@ -250,11 +255,32 @@ export default function SwipeRow({ children, onDelete, label, disabled = false, 
     close()
   }
 
+  /* The keyboard's way to the same button: Delete (or Backspace) on the
+     focused row opens it and moves focus to the bin, Escape closes it again.
+     Never from inside a text field, where those keys edit the text. */
+  /** @param {React.KeyboardEvent<HTMLDivElement>} e */
+  function onKeyDown(e) {
+    if (disabled) return
+    const el = /** @type {HTMLElement} */ (e.target)
+    if (el.closest('input, textarea, select, [contenteditable="true"]')) return
+    if ((e.key === 'Delete' || e.key === 'Backspace') && !open) {
+      e.preventDefault()
+      openUp()
+      requestAnimationFrame(() => bin.current?.focus())
+    } else if (e.key === 'Escape' && open) {
+      e.preventDefault()
+      e.stopPropagation()
+      close()
+      face.current?.querySelector(/** @type {string} */ ('button, a, [tabindex="0"]'))?.focus?.()
+    }
+  }
+
   return (
     <div
       ref={root}
       className={cx('swipe-row relative', className)}
       data-lifted="false"
+      onKeyDown={onKeyDown}
       onClickCapture={(e) => { if (swallow.current) { e.preventDefault(); e.stopPropagation() } }}
     >
       {/* The gap the row leaves: a softened red, shown only while the row is
