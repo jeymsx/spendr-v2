@@ -24,6 +24,16 @@ export const CHANGELOG = [
     items: RELEASE_NOTES.map(({ title, desc }) => ({ title, desc })),
   },
   {
+    version: '1.3.0',
+    date: '2026-12-07',
+    items: [
+      { title: 'A brighter yearly Wrapped', desc: 'Your year in review, out January 1, now moves through chapters on a living, grainy background, with numbers that count up.' },
+      { title: 'Music for your year', desc: 'The yearly Wrapped plays a track for each part of your year. The speaker button turns it off.' },
+      { title: 'Every badge, all at once', desc: 'The yearly Wrapped shows every badge you earned on moving rows, and your game plan plays one move at a time.' },
+      { title: 'Cards to share', desc: 'It ends on three cards to share: your year, your money personality and your top categories. Hide amounts shows percentages instead.' },
+    ],
+  },
+  {
     version: '1.2.0',
     date: '2026-12-01',
     items: [

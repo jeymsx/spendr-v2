@@ -296,19 +296,29 @@ export function grainTile() {
  */
 export function fieldStill(kind, ramp, ground, w, h, t = 3.2) {
   const canvas = document.createElement('canvas')
-  const r = createFieldRenderer(canvas, ground, { keep: true })
-  if (!r) return null
-  r.size(w, h)
-  const look = { kind: FIELD_KINDS[kind], ramp: rampData(ramp) }
-  r.draw(t, look, look, 1)
-  // Copied out, then the context let go at once: a browser keeps only a
-  // handful of WebGL contexts, and the story's own field is one of them.
-  const copy = document.createElement('canvas')
-  copy.width = canvas.width
-  copy.height = canvas.height
-  copy.getContext('2d')?.drawImage(canvas, 0, 0)
-  r.dispose()
-  const gl = /** @type {WebGLRenderingContext|null} */ (canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
-  gl?.getExtension('WEBGL_lose_context')?.loseContext()
-  return copy
+  try {
+    const r = createFieldRenderer(canvas, ground, { keep: true })
+    if (!r) return null
+    r.size(w, h)
+    const look = { kind: FIELD_KINDS[kind], ramp: rampData(ramp) }
+    r.draw(t, look, look, 1)
+    // Copied out, then the context let go at once: a browser keeps only a
+    // handful of WebGL contexts, and the story's own field is one of them.
+    const copy = document.createElement('canvas')
+    copy.width = canvas.width
+    copy.height = canvas.height
+    const g = copy.getContext('2d')
+    if (!g) return null
+    g.drawImage(canvas, 0, 0)
+    r.dispose()
+    const gl = /** @type {WebGLRenderingContext|null} */ (canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return copy
+  } catch (e) {
+    console.warn('The year field still could not be drawn', e)
+    return null
+  } finally {
+    // An iPhone holds a canvas's memory until it is sized to nothing.
+    canvas.width = canvas.height = 0
+  }
 }
