@@ -8,6 +8,7 @@ import Divider from '../../components/ui/Divider'
 import { AccountCard, STACK_STRIP } from './ListCard'
 import Rail from '../../components/ui/Rail'
 import SearchField from '../../components/ui/SearchField'
+import { EASE_SETTLE } from '../../components/ui/motion'
 
 // ── Quick-add sheet helpers ────────────────────────────────────────────────────
 
@@ -70,7 +71,7 @@ export function SortableAccountCard(props) {
     // precisely so they can carry their own timing. Idle cards fall back to
     // dnd-kit's own transform transition for the reflow.
     transition: isDragging
-      ? 'rotate 200ms cubic-bezier(0.2, 0.7, 0.3, 1), scale 200ms cubic-bezier(0.2, 0.7, 0.3, 1)'
+      ? `rotate 200ms ${EASE_SETTLE}, scale 200ms ${EASE_SETTLE}`
       : transition,
   }
 

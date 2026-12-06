@@ -12,6 +12,7 @@ import { AccountChip } from '../../components/AccountPickerSheet'
 import { cx } from '../../components/ui/cx'
 import { fmtCompact } from '../../lib/money'
 import Rail from '../../components/ui/Rail'
+import { EASE_MOVE } from '../../components/ui/motion'
 
 // ── Money and dates ──────────────────────────────────────────────────────────
 
@@ -194,7 +195,7 @@ export function GoalRing({
                is a fact about your balance, not an animation to sit through,
                but when a transfer moves it the arc should sweep rather than
                jump. */
-            style={{ transition: 'stroke-dashoffset 520ms cubic-bezier(0.4, 0, 0.2, 1)' }}
+            style={{ transition: `stroke-dashoffset 520ms ${EASE_MOVE}` }}
             className={tone}
           />
         )}

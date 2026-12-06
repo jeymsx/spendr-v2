@@ -8,6 +8,7 @@ import { IconTick, IconWarning, IconBell } from './icons'
 import { fmt } from '../lib/money'
 import { currencyOfAccountName } from '../lib/fxContext'
 import { quietTaps } from './ui/tapGuard'
+import { EASE_SHEET } from './ui/motion'
 import { useBackGuard } from '../hooks/useBackGuard'
 
 /* Always a magnitude - this row never shows a sign - so it is fmt() of an
@@ -390,8 +391,8 @@ export default function QuickLogOverlay({ onClose }) {
           style={overlap > 0 ? {
             transform: `translateY(calc(-1 * min(${Math.round(overlap)}px, `
               + `max(0px, ${Math.round(contentTop)}px - env(safe-area-inset-top) - 16px))))`,
-            transition: 'transform 0.2s cubic-bezier(0.32, 0.72, 0, 1)',
-          } : { transition: 'transform 0.2s cubic-bezier(0.32, 0.72, 0, 1)' }}
+            transition: `transform 0.2s ${EASE_SHEET}`,
+          } : { transition: `transform 0.2s ${EASE_SHEET}` }}
         >
           {/*
             A question, not a label.
