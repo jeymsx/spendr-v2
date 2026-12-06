@@ -375,7 +375,7 @@ export default function AccountNew() {
       className="w-full px-8 py-3 min-h-[44px] rounded-full
         text-15 font-semibold text-white bg-primary
         shadow-[0_6px_20px_-4px_rgba(0,0,0,0.45)]
-        disabled:opacity-50 active:scale-[0.97] transition-transform duration-75"
+        disabled:opacity-50 press"
     >
       {saving ? 'Adding\u2026' : 'Add account'}
     </button>
@@ -386,7 +386,7 @@ export default function AccountNew() {
       className="w-full px-8 py-3 min-h-[44px] rounded-full
         text-15 font-semibold text-white bg-primary
         shadow-[0_6px_20px_-4px_rgba(0,0,0,0.45)]
-        disabled:opacity-50 active:scale-[0.97] transition-transform duration-75"
+        disabled:opacity-50 press"
     >
       Continue
     </button>

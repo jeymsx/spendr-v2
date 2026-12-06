@@ -33,7 +33,7 @@ export function Milestones({ tracks, achievements, onOpen }) {
                 type="button"
                 onClick={() => topDef && onOpen(topDef, track)}
                 aria-label={`${topDef?.name ?? track.name}${top.earned ? '' : ', not yet reached'}`}
-                className="shrink-0 -m-1 rounded-full active:scale-95 transition-transform"
+                className="shrink-0 -m-1 rounded-full press press-chip"
               >
                 <GlassBadge glyph={track.glyph} hue={track.hue} shape="circle" level={top.label} locked={!top.earned} size={68} />
               </button>
@@ -70,7 +70,7 @@ export function Milestones({ tracks, achievements, onOpen }) {
                     type="button"
                     onClick={() => def && onOpen(def, track)}
                     aria-label={`${def?.name ?? t.label}${t.earned ? ', reached' : ''}`}
-                    className={`shrink-0 h-8 min-w-[44px] px-2.5 rounded-full text-12 font-bold tabular-nums active:scale-95 transition-transform ${
+                    className={`shrink-0 h-8 min-w-[44px] px-2.5 rounded-full text-12 font-bold tabular-nums press press-chip ${
                       t.earned ? 'text-white' : 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/[0.07]'
                     }`}
                     /* The palette's ink ground, not the hue: white on a clear

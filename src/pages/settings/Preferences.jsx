@@ -256,7 +256,7 @@ function StyleChoice({ value, current, dark, label, hint, onPick }) {
       role="radio"
       aria-checked={on}
       onClick={() => onPick(value)}
-      className={`rounded-2xl p-2 text-left transition-shadow active:scale-[0.98] transition-transform ${
+      className={`rounded-2xl p-2 text-left press ${
         on ? 'ring-2 ring-primary' : 'ring-1 ring-slate-200 dark:ring-white/[0.10]'
       }`}
     >

@@ -26,7 +26,7 @@ export function ProfileHero({ name, email, currency, onOpen }) {
         type="button"
         onClick={onOpen}
         aria-label={`Edit profile, ${name}`}
-        className="max-w-full flex flex-col items-center text-center gap-2 rounded-3xl px-4 py-2 active:scale-[0.98] transition-transform"
+        className="max-w-full flex flex-col items-center text-center gap-2 rounded-3xl px-4 py-2 press"
       >
         <span className="relative mb-1">
           <ProfileAvatar letter={letter} size={84} />
@@ -77,7 +77,7 @@ export function AchievementsCard({ state, onOpen }) {
         type="button"
         onClick={onOpen}
         aria-label={`Achievements. ${sub}`}
-        className="card relative w-full overflow-hidden rounded-2xl text-left active:scale-[0.99] transition-transform"
+        className="card relative w-full overflow-hidden rounded-2xl text-left press"
       >
         <span
           className="absolute inset-y-0 right-0 w-3/4 pointer-events-none"

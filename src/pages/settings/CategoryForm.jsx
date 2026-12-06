@@ -300,7 +300,7 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
                   {[{ value: 'expense', label: '↑ Expense' }, { value: 'inflow', label: '↓ Income' }].map(o => (
                     <button key={o.value} onClick={() => { setType(o.value); setNameError(false) }}
                       className={[
-                        'py-3 rounded-full text-sm font-semibold transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-75 active:scale-[0.97]',
+                        'press py-3 rounded-full text-sm font-semibold',
                         type === o.value
                           ? 'bg-primary text-on-primary'
                           : 'bg-slate-100 dark:bg-white/[0.07] text-slate-500 dark:text-slate-400',
@@ -329,7 +329,7 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
                     <button key={e} onClick={() => setIcon(e)}
                       className={[
                         'h-10 rounded-xl flex items-center justify-center text-20',
-                        'active:scale-90 transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-75',
+                        'press press-icon',
                         icon === e
                           ? 'bg-primary/[0.12] ring-2 ring-primary/40'
                           : 'hover:bg-white dark:hover:bg-white/[0.06]',
@@ -481,7 +481,7 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
                   <button key={cat.id} onClick={() => setReassignTarget(cat)}
                     className={[
                       'flex items-center gap-3 px-4 py-3 rounded-2xl text-left',
-                      'active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-75',
+                      'press',
                       reassignTarget?.id === cat.id
                         ? 'ring-2 ring-primary/40 bg-primary/[0.06] dark:bg-primary/[0.12]'
                         : 'bg-slate-50 dark:bg-white/[0.04] active:bg-slate-100 dark:active:bg-white/[0.08]',

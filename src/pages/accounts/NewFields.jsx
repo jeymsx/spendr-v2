@@ -42,7 +42,7 @@ export function BrandTile({ preset, selected, onPick }) {
       onClick={() => onPick(preset)}
       aria-pressed={selected}
       className="flex flex-col items-center gap-1 rounded-xl
-        active:scale-[0.94] transition-transform duration-75"
+        press press-chip"
     >
       <span
         className={`relative w-full aspect-square rounded-xl flex items-center justify-center

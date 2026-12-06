@@ -71,7 +71,7 @@ function GlobalToast({ toast, onAction }) {
             tabIndex={hasAction ? 0 : -1}
             className="shrink-0 ml-1 px-3 py-1 -my-1 rounded-xl text-sm font-bold
               text-primary bg-white/[0.12] dark:bg-slate-900/[0.08]
-              active:scale-95 transition-transform duration-75"
+              press press-chip"
           >
             {toast.actionLabel}
           </button>

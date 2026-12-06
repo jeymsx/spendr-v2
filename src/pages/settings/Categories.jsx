@@ -158,7 +158,7 @@ export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategor
                   'transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-100',
                   exists
                     ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400 cursor-default'
-                    : 'bg-white dark:bg-white/[0.04] border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-400 active:scale-95',
+                    : 'bg-white dark:bg-white/[0.04] border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-400 press press-chip',
                 ].join(' ')}
               >
                 <CategoryGlyph cat={preset} size={15} color={!exists} />

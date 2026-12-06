@@ -284,7 +284,7 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
                       className={[
                         'h-9 px-4 rounded-full text-13 font-semibold border',
                         'transition-colors duration-150',
-                        isEdit ? 'opacity-60' : 'active:scale-95',
+                        isEdit ? 'opacity-60' : 'press press-chip',
                         on
                           ? 'seg-active border-primary/40 bg-primary/[0.08] dark:bg-primary/[0.12]'
                           : 'border-slate-200/80 dark:border-primary/[0.14] text-slate-500 dark:text-slate-400 bg-white dark:bg-primary/[0.07]',

@@ -742,7 +742,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
                   text-xs font-semibold text-primary
                   bg-primary/[0.08] dark:bg-primary/[0.14]
                   border border-primary/20 dark:border-primary/25
-                  active:scale-95 transition-transform duration-75"
+                  press press-chip"
               >
                 <IconCard size={14} />
                 Customise card
@@ -1190,7 +1190,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
                     onClick={pickQrFile}
                     className="shrink-0 rounded-2xl overflow-hidden bg-white
                       border border-slate-200/80 dark:border-white/10
-                      active:scale-95 transition-transform duration-75"
+                      press press-chip"
                     aria-label="Replace payment QR"
                   >
                     <img

@@ -1432,9 +1432,15 @@ html.dark body {
 
 /* Filter chips, picker chips and the small toggles beside a figure. They
    each wrote `active:scale-95` beside `transition-colors`, which does not
-   cover `scale`, so the press jumped in and jumped back. */
+   cover `scale`, so the press jumped in and jumped back.
+
+   0.97, the house press for anything a thumb taps that is not an icon chip
+   (the design system's "To settle" list proposed it). Thirty-odd controls
+   had written their own `active:scale-*` - ten values from 0.86 to 0.99,
+   the same 75-150ms in and out, on Tailwind's slow-start curve - and now
+   take this one. */
 .press-chip {
-  --press-scale: 0.95;
+  --press-scale: 0.97;
 }
 
 /* No shrink: the element's own `active:bg-*` or `active:opacity-*` is the

@@ -405,7 +405,7 @@ export default function Budget() {
               <Link
                 to="/settings/budgets"
                 className="inline-block px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-primary
-                  active:scale-[0.97] transition-transform duration-75"
+                  press"
               >
                 Set a budget
               </Link>

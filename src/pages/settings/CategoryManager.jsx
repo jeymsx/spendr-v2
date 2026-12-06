@@ -236,7 +236,7 @@ export function CategoryManager({ open, onClose, variant = 'sheet' }) {
                     text-slate-500 dark:text-slate-400
                     bg-slate-100 dark:bg-white/[0.05]
                     border border-slate-200 dark:border-white/[0.07]
-                    active:scale-[0.98] transition-transform duration-100"
+                    press"
                 >
                   Browse presets
                 </button>

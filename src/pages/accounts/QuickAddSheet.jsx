@@ -129,7 +129,7 @@ export function AccountChip({ acct, onPick }) {
       onClick={() => onPick(acct)}
       className="flex items-center gap-2 px-3 py-2 rounded-2xl border text-sm font-medium
         bg-white dark:bg-white/[0.04] text-slate-700 dark:text-slate-200
-        active:scale-[0.94] transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-75"
+        press press-chip"
       style={{ borderColor: `${acct.color}40` }}
     >
       <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: acct.color }} />
@@ -144,7 +144,7 @@ export function PopularCard({ acct, onPick }) {
       onClick={() => onPick(acct)}
       className="shrink-0 flex flex-col gap-0.5 px-4 py-3 rounded-2xl border text-left
         bg-white dark:bg-white/[0.05] min-w-[108px]
-        active:scale-[0.96] transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-75"
+        press"
       style={{ borderColor: `${acct.color}45` }}
     >
       <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: acct.color }} />

@@ -132,7 +132,7 @@ export default function CategoryRail({ categories = [], selected, onSelect, clas
             role="radio"
             aria-checked={on}
             className="shrink-0 snap-start w-[54px] flex flex-col items-center gap-1.5
-              active:scale-95 transition-transform duration-75"
+              press press-chip"
           >
             {/* The tile itself is components/CategoryTile.jsx - the sheet
                 that edits a transaction's category picks from the same one,
