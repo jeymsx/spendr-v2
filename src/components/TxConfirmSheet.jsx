@@ -4,18 +4,11 @@ import Button from './ui/Button'
 import DetailRow from './ui/DetailRow'
 import Divider from './ui/Divider'
 import Sheet from './ui/Sheet'
+import { SwitchTrack } from './ui/Switch'
 import CategoryGlyph from './CategoryGlyph'
 import AmountHero from './ui/AmountHero'
 import AccountLine, { TransferLegs } from './AccountLine'
 import { fmt } from '../lib/money'
-
-function ToggleSwitch({ on }) {
-  return (
-    <span aria-hidden="true" className={`inline-flex items-center shrink-0 w-11 h-6 rounded-full p-0.5 transition-colors duration-200 ${on ? 'bg-primary' : 'bg-slate-200 dark:bg-white/25'}`}>
-      <span className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${on ? 'translate-x-5' : 'translate-x-0'}`} />
-    </span>
-  )
-}
 
 /* The type chip is gone. It sat above the amount saying "Expense" while the
    amount directly under it was already red with a minus in front of it, and
@@ -353,7 +346,7 @@ export default function TxConfirmSheet({
                 </svg>
                 <span className="text-13 text-slate-500 dark:text-slate-400">Save as template</span>
               </div>
-              <ToggleSwitch on={saveTemplate} />
+              <SwitchTrack on={saveTemplate} />
             </button>
           </div>
         )}
