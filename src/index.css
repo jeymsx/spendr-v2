@@ -87,6 +87,10 @@ html.reduce-motion .animate-spin {
 
 html {
   -webkit-tap-highlight-color: transparent;
+  /* Pinch zoom stays (index.html no longer locks the viewport: small print
+     has to be readable at any eyesight), but a double tap is two taps, not a
+     zoom - so a quick second tap on a stepper or a key never jumps the page. */
+  touch-action: manipulation;
   min-height: 100dvh;
   background-color: #f8fafc; /* light default */
 }
