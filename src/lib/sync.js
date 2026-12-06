@@ -105,3 +105,6 @@ export {
   checkFirstSync,
   fullSync,
 } from './sync/fullSync'
+
+/** @typedef {import('./sync/fullSync').FirstSyncInfo} FirstSyncInfo */
+/** @typedef {import('./sync/fullSync').FirstSyncChoice} FirstSyncChoice */
