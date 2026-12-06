@@ -8,7 +8,7 @@ import { stampTxCurrency } from '../lib/fxContext'
  * `.stores()` is about to attach.
  *
  * It is a JSDoc cast and nothing more: no wrapper, no subclass, no runtime
- * cost. The record shapes come from src/types.d.ts.
+ * cost. The record shapes come from src/types/rows.d.ts.
  *
  * @typedef {Dexie & {
  *   transactions: import('dexie').Table<Transaction, number>,

@@ -22,7 +22,7 @@
  * import, and a `tplCat` that never existed.
  *
  * typecheck is `tsc --noEmit` over the logic layer - lib, utils, db, hooks -
- * reading the JSDoc on those modules and the record shapes in src/types.d.ts.
+ * reading the JSDoc on those modules and the record shapes in src/types/rows.d.ts.
  * Nothing is emitted and no file is transformed, so it can only ever fail a
  * build, never change one. It runs FIRST because it is the cheapest way to
  * find the largest class of mistake, and because a type error usually
@@ -75,6 +75,29 @@ const TS_ERROR = /error TS[0-9]+/
     if (errors.length > 25) console.log(`        ... and ${errors.length - 25} more`)
   } else {
     console.log(`ok    ${'typecheck'.padEnd(11)} OK - no type errors in the logic layer`)
+  }
+}
+
+/* Strict, a layer at a time. tsconfig.strict.json is the same program under
+   `strict: true` (null checks, no implicit this, strict function types). The
+   whole logic layer is not there yet, so only errors in the layers listed
+   here fail the check; the rest of the layer is reported nowhere until its
+   turn. Add a folder once it is clean - never remove one. */
+const STRICT_LAYERS = ['src/hooks/', 'src/types/']
+{
+  const r = spawnSync('npx', ['tsc', '-p', 'tsconfig.strict.json'], {
+    cwd: ROOT, encoding: 'utf8', shell: true, stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  const out = ((r.stdout ?? '') + (r.stderr ?? '')).trim()
+  const errors = out.split(LF)
+    .filter(l => TS_ERROR.test(l))
+    .filter(l => STRICT_LAYERS.some(layer => l.replace(/\\/g, '/').startsWith(layer)))
+  if (errors.length) {
+    failed++
+    console.log(`FAIL  ${'strictcheck'.padEnd(11)} ${errors.length} strict type error(s)`)
+    for (const line of errors.slice(0, 25)) console.log(`        TYPE ${line}`)
+  } else {
+    console.log(`ok    ${'strictcheck'.padEnd(11)} OK - strict in ${STRICT_LAYERS.join(', ')}`)
   }
 }
 

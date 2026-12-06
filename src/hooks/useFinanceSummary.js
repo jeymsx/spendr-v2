@@ -94,12 +94,13 @@ export function useFinanceSummary() {
   const budgets = useMemo(() => {
     /** @type {Record<string, number>} */
     const spent = {}
-    monthExpenses.forEach(t => { spent[t.category] = (spent[t.category] ?? 0) + txBase(t) })
+    monthExpenses.forEach(t => { const key = String(t.category); spent[key] = (spent[key] ?? 0) + txBase(t) })
     // Expense categories with a limit: an inflow category's stray budget is not one.
     return (categories ?? [])
       .filter(isBudgeted)
       .map(c => ({ ...c, spent: spent[c.name] ?? 0 }))
-      .sort((a, b) => (b.spent / b.budget) - (a.spent / a.budget))
+      // isBudgeted kept only categories with a limit.
+      .sort((a, b) => (b.spent / /** @type {number} */ (b.budget)) - (a.spent / /** @type {number} */ (a.budget)))
   }, [categories, monthExpenses])
 
   const recent = useMemo(() => {
