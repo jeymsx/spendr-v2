@@ -1,5 +1,6 @@
 // The yearly Wrapped: every slide draws on a phone and a computer, light and dark, nothing wider than the
-// screen, the plan can be taken and is kept, and a monthly Wrapped of the plan's year ends on how it is going.
+// screen, it ends on cards to share, the first-time hint shows once, a counting number holds the clock, the
+// plan can be taken and is kept, and a monthly Wrapped of the plan's year ends on how it is going.
 //
 // The sample ledger (dev/seed-sample-data.html) is this year's, so the story is opened as a preview of the
 // year so far (?preview, dev servers only). The plan is then for next year, so the monthly check is read
@@ -40,8 +41,46 @@ try {
         if (theme === 'dark' || i === 1) await S.shot(`yw-${mode}-${theme}-${String(i).padStart(2, '0')}.png`)
         if (i < total) await key('ArrowRight')
       }
-      check(`${mode} ${theme}: the last slide is the summary, with Done`, /Done/.test(await text()) && /Days logged/.test(await text()))
+      check(`${mode} ${theme}: the last slide is the cards to share, with Done`, /Done/.test(await text()) && /Share your year/.test(await text()))
+      const drawn = await S.until(`document.querySelectorAll('[data-current-slide] [aria-current], [data-current-slide] button img').length >= 2`, 20000)
+      check(`${mode} ${theme}: the cards are drawn`, !!drawn)
+      if (mode === 'desktop') {
+        check('desktop: next and back sit beside the story', await S.evaluate(`!!document.querySelector('button[aria-label="Next slide"][tabindex="-1"]')?.offsetWidth`))
+      }
     }
+  }
+
+  // ── Openers, the count, the reveal, the hint ──
+  await S.send('Emulation.setDeviceMetricsOverride', { width: 393, height: 852, deviceScaleFactor: 1, mobile: true })
+  await setUp('phone', 'dark')
+  await S.evaluate(`localStorage.removeItem('spendr-year-wrapped-hint')`)
+  await S.goto(APP + `/wrapped/${YEAR}?preview`, 2500)
+  await S.until(`/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`, 30000)
+  check('the first-time hint shows on the first slide', !!(await S.until(`/Tap to go on/.test(document.body.innerText)`, 6000)))
+  await key('ArrowRight')
+  await sleep(600)
+  check('a chapter opens with its own line', /follow the money/.test(await text()))
+  await key('ArrowLeft')
+  await sleep(600)
+  check('the hint is gone once you have moved on', !/Tap to go on/.test(await text()))
+  {
+    // The story is playing here; on the spent slide its count holds the clock until it ends.
+    const goTo = async (re) => {
+      const total = Number((await slideName()).match(/of (\d+)/)?.[1] ?? 0)
+      for (let i = 1; i <= total && !re.test(await slideName()); i++) { await key('ArrowRight'); await sleep(150) }
+    }
+    await goTo(/What you spent/)
+    const bar = () => S.evaluate(`(() => { const bars = [...document.querySelectorAll('[role=dialog] header .flex-1 > span')]; const i = Number((document.querySelector('[role=dialog][aria-modal] [aria-live=polite]').textContent.match(/Slide (\\d+)/) || [])[1]) - 1; return bars[i]?.style.transform ?? '' })()`)
+    const scale = async () => Math.abs(Number((await bar()).match(/scaleX\(([-\d.e]+)\)/)?.[1] ?? 1))
+    await sleep(1200)
+    check('a counting number holds the clock while it counts', (await scale()) < 0.01, await bar())
+    await sleep(2500)
+    check('the clock runs once the count is done', (await scale()) > 0.01, await bar())
+    await key(' ')
+    await goTo(/money personality/)
+    await sleep(2600)
+    check('the personality shows its glass art and name, no card', /A close second|The /.test(await text()) && !(await S.evaluate(`!!document.querySelector('[data-current-slide] button[aria-label="Turn over your card"]')`)))
+    await S.shot('yw-personality.png')
   }
 
   // ── The plan ──
@@ -51,11 +90,15 @@ try {
   await S.until(`/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`, 30000)
   await key(' ')
   const total = Number((await slideName()).match(/of (\d+)/)?.[1] ?? 0)
-  for (let i = 1; i < total - 1; i++) { await key('ArrowRight'); await sleep(150) }
+  for (let i = 1; i < total - 2; i++) { await key('ArrowRight'); await sleep(150) }
   await sleep(600)
   const onPlan = /Your game plan for/.test(await text())
-  check('the slide before the summary is the game plan', onPlan)
+  check('the game plan comes before the closing line and the cards', onPlan)
   if (onPlan) {
+    // The plan plays in steps (the year, each move) before its list and button.
+    check('the plan shows its first move on its own', !!(await S.until(`/Move 1 of/.test(document.body.innerText)`, 6000)))
+    check('then the whole plan with its button', !!(await S.until(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Use this plan')`, 15000)))
+    await S.shot('yw-plan.png')
     await S.evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Use this plan').click()`)
     await sleep(900)
     check('Use this plan opens the sheet, and the story holds still', /Use this plan\?/.test(await text()))

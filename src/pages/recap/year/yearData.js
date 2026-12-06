@@ -51,20 +51,27 @@ export function yearFrom(inputs, { year, currency, now = new Date() }) {
  * The slides, in order, for this year: a slide with nothing to say is left
  * out rather than shown empty.
  *
+ * In chapters, each opened by a line on its own slide: the money, the habits
+ * behind it, then who you were. The plan follows, a closing line, and last
+ * the cards to share, which wait for you. A chapter with nothing in it is
+ * left out with its opening line.
+ *
  * @param {YearWrapped} w
  * @returns {string[]}
  */
 export function yearSlides(w) {
   const r = w.recap
-  const ids = ['intro', 'spent', 'months']
+  const ids = ['intro', 'money', 'spent', 'months']
   if (r.categories.length) ids.push('categories')
   if (r.biggest || r.goTo) ids.push('biggest')
-  if (r.daysLogged > 0) ids.push('days')
-  if (r.budgets) ids.push('budgets')
-  if (r.netWorth && r.netWorth.change !== 0) ids.push('networth')
-  if (r.badges.length) ids.push('badges')
-  ids.push('personality')
+  const habits = []
+  if (r.daysLogged > 0) habits.push('days')
+  if (r.budgets) habits.push('budgets')
+  if (r.netWorth && r.netWorth.change !== 0) habits.push('networth')
+  if (r.badges.length) habits.push('badges')
+  if (habits.length) ids.push('habits', ...habits)
+  ids.push('you', 'personality')
   if (w.plan.length) ids.push('plan')
-  ids.push('summary')
+  ids.push('outro', 'cards')
   return ids
 }

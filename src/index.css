@@ -2586,6 +2586,25 @@ html.web.dark input[type="date"] {
   .recap-drop { animation: none; opacity: 0; }
 }
 
+/* The yearly Wrapped's edge glows (pages/recap/year/YearGlow.jsx): two soft
+   colour fields at the top and bottom edges, each drifting on its own slow
+   loop, out of step, so the light breathes rather than pulses. Transform
+   only, so it never repaints the words over it. Reduce motion holds them
+   still: the rule for html.reduce-motion above, and this one for the phone's. */
+@keyframes yearDriftTop {
+  0%   { transform: translate3d(-8%, -4%, 0) scale(1); }
+  100% { transform: translate3d(8%, 3%, 0) scale(1.12); }
+}
+@keyframes yearDriftBottom {
+  0%   { transform: translate3d(7%, 3%, 0) scale(1.08); }
+  100% { transform: translate3d(-7%, -3%, 0) scale(0.96); }
+}
+.year-drift-top    { animation: yearDriftTop 11s ease-in-out infinite alternate; }
+.year-drift-bottom { animation: yearDriftBottom 13s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .year-drift-top, .year-drift-bottom { animation: none; }
+}
+
 /* A row dragged left to delete (components/ui/SwipeRow.jsx).
 
    Lifted: the moment it moves, the row becomes its own card - rounded,

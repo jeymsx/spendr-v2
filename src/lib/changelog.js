@@ -24,6 +24,18 @@ export const CHANGELOG = [
     items: RELEASE_NOTES.map(({ title, desc }) => ({ title, desc })),
   },
   {
+    version: '1.2.0',
+    date: '2026-12-01',
+    items: [
+      { title: 'Smoother sheets and swipes', desc: 'Sheets open and close smoothly and can be caught halfway. A quick tap no longer confirms a swipe by mistake.' },
+      { title: 'Amounts that always fit', desc: 'Amounts are never cut off any more, and big figures on Home shrink to fit.' },
+      { title: 'Clearer credit cards', desc: 'A card over its limit now says so plainly.' },
+      { title: 'Goals past the finish line', desc: 'A goal’s ring keeps going round once you pass 100%.' },
+      { title: 'Instant theme switch', desc: 'Light, dark and your accent colour change all at once, with no half-switched screen.' },
+      { title: 'A tidier computer view', desc: 'Menus open from the button you pressed, the keyboard stays inside dialogs and side panels, and side panels close smoothly.' },
+    ],
+  },
+  {
     version: '1.1.0',
     date: '2026-11-28',
     items: [

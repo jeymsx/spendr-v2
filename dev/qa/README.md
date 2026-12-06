@@ -61,6 +61,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `balances` | Two devices: every balance ends where the ledger says |
 | `report-a-bug` | Report a bug from the phone; the developer's inbox on the computer |
 | `year-wrapped` | The yearly Wrapped on phone and computer, light and dark; taking the plan; the plan check in a monthly Wrapped |
+| `year-wrapped-music` | The yearly Wrapped's music: starts on a tap, crossfades between chapters with no gap, survives fast Next and Back, pause and the switch |
 | `design-system` | Every design-system page for the developer, phone and computer, light and dark; anyone else sent back |
 | `change-the-others` | Recategorising one row offers to move the others like it |
 | `template-amount` | A template's amount can be changed on its confirm sheet |

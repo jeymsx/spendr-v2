@@ -117,17 +117,25 @@ function Face({ dir, children }) {
  * @param {string} props.backdrop                 behind the story on a wide screen
  * @param {string[]} props.backgrounds            each slide's own, by place
  * @param {boolean} [props.texture]               the card's grain and light over each background
+ * @param {(id: string, index: number) => import('react').ReactNode} [props.renderUnderlay]  drawn once under every slide and kept across them - the year's moving field
  * @param {(index: number) => Record<string, any>} props.slideContext  what SlideContext holds for a slide, besides hold and tapAt
  * @param {(id: string) => import('react').ReactNode} props.renderSlide
  * @param {(p: {open: boolean, onClose: () => void, id: string, index: number}) => import('react').ReactNode} props.renderShare
  * @param {string} [props.shareLabel]             the share button's name on every slide but the last
  * @param {string} [props.shareLastLabel]         and on the last
+ * @param {boolean} [props.shareOnLast]          false: the last slide has a share button of its own
  * @param {boolean} [props.hold]                  held still from outside: a sheet of the story's own is open
+ * @param {(index: number) => number} [props.slideMs]  how long each slide stays, by place; 0 waits for you. SLIDE_MS for all without it
+ * @param {number} [props.shareDelay]             ms after a slide opens before its share button comes in; 0 has it there throughout
+ * @param {{key: string, text: string}} [props.hint]  a line shown once per person on the first slide, until they move on
+ * @param {import('react').ReactNode} [props.headerExtra]  a control of the story's own beside pause - the year's sound switch
+ * @param {(state: {index: number, still: boolean}) => void} [props.onState]  where the story is, and whether someone is holding it or has left the tab
  * @param {() => void} props.onClose
  */
 export default function StoryShell({
-  ids, names, title, titleNote = '', chromeName = 'Wrapped', backdrop, backgrounds, texture = true, slideContext,
-  renderSlide, renderShare, shareLabel = 'Share this slide', shareLastLabel = 'Share your Wrapped', hold: heldOutside = false, onClose,
+  ids, names, title, titleNote = '', chromeName = 'Wrapped', backdrop, backgrounds, texture = true, renderUnderlay, slideContext,
+  renderSlide, renderShare, shareLabel = 'Share this slide', shareLastLabel = 'Share your Wrapped', shareOnLast = true, hold: heldOutside = false,
+  slideMs, shareDelay = 0, hint, headerExtra, onState, onClose,
 }) {
   // The phone's Reduce Motion or Spendr's own switch - Motion's hook only knows the phone.
   const reduce = useReduceMotion()
@@ -196,7 +204,17 @@ export default function StoryShell({
     document.addEventListener('visibilitychange', onVis)
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [])
-  const paused = fingerDown || chartHeld || userPaused || hidden || isLast || sharing || heldOutside
+  /* A slide may ask the clock to wait: a count still running, a card not yet
+     turned over. Kept by slide, so a slide on its way out letting go cannot
+     release the one that has just come in. */
+  const [waits, setWaits] = useState(() => new Set())
+  const ms = slideMs ? slideMs(at) : SLIDE_MS
+  // Told to the owner on every change: the year's music follows the slide and the hold.
+  const still = fingerDown || userPaused || hidden
+  const stateRef = useRef(onState)
+  useEffect(() => { stateRef.current = onState })
+  useEffect(() => { stateRef.current?.({ index: at, still }) }, [at, still])
+  const paused = fingerDown || chartHeld || userPaused || hidden || isLast || sharing || heldOutside || waits.has(at) || ms <= 0
 
   /** @param {boolean} on */
   const hold = useCallback((on) => {
@@ -211,7 +229,7 @@ export default function StoryShell({
     let raf = 0
     let last = performance.now()
     const step = (/** @type {number} */ now) => {
-      const p = progress.get() + (now - last) / SLIDE_MS
+      const p = progress.get() + (now - last) / ms
       last = now
       if (p >= 1) { progress.set(1); next(); return }
       progress.set(p)
@@ -219,7 +237,7 @@ export default function StoryShell({
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
-  }, [paused, at, next, progress])
+  }, [paused, at, next, progress, ms])
 
   // ── Keyboard ──
   /* On the capture phase, and stopped there: while the story is open it is
@@ -308,10 +326,41 @@ export default function StoryShell({
 
   // One context per slide, made once: a fresh object per render would render
   // the slide again on every tap and hold.
-  const contexts = useMemo(() => ids.map((_, i) => ({ ...slideContext(i), hold, tapAt })), [ids, slideContext, hold, tapAt])
+  const share = useCallback(() => setSharing(true), [])
+  const contexts = useMemo(() => ids.map((_, i) => ({
+    ...slideContext(i), hold, tapAt, share,
+    /** @param {boolean} on */
+    wait: (on) => setWaits(s => {
+      if (s.has(i) === on) return s
+      const n = new Set(s)
+      if (on) n.add(i)
+      else n.delete(i)
+      return n
+    }),
+  })), [ids, slideContext, hold, tapAt, share])
+
+  // ── The first-time hint ──
+  /* Shown once per person, on the first slide, a moment after it opens; gone
+     for good the first time they move on. */
+  const [hintOn, setHintOn] = useState(false)
+  useEffect(() => {
+    if (!hint) return
+    let seen
+    try { seen = localStorage.getItem(hint.key) === '1' } catch { /* private mode: show it */ seen = false }
+    if (seen || at !== 0) { setHintOn(false); return }
+    const id = setTimeout(() => setHintOn(true), 1600)
+    return () => clearTimeout(id)
+  }, [hint, at])
+  useEffect(() => {
+    if (!hint || at === 0) return
+    try { localStorage.setItem(hint.key, '1') } catch { /* nothing to keep it in */ }
+  }, [hint, at])
 
   /** A button on the colour: the story's own chrome. */
-  const chrome = 'w-10 h-10 rounded-full flex items-center justify-center text-white active:scale-95 transition-transform'
+  const chrome = 'w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 active:scale-95 transition-[transform,background-color]'
+  /* Beside the story on a computer: next and back for a mouse, which has no
+     swipe. Only where the screen is wide enough to have room either side. */
+  const side = 'absolute top-1/2 -translate-y-1/2 z-10 hidden sm:flex w-12 h-12 rounded-full items-center justify-center text-white bg-white/10 hover:bg-white/20 transition-[background-color,opacity] disabled:opacity-0'
 
   return createPortal(
     <MotionConfig reducedMotion={reduce ? 'always' : 'never'}>
@@ -319,6 +368,14 @@ export default function StoryShell({
           viewport and a drag-down close; Sheet's docked panel, handle and
           scrim are the opposite of that. */}
       <div className="fixed inset-0 z-[500]" style={{ background: backdrop, touchAction: 'none', overscrollBehavior: 'none' }}>
+        {/* Out of the Tab order: the story keeps Tab inside itself, and its
+            own Previous and Next buttons are there for a keyboard. */}
+        <button type="button" tabIndex={-1} aria-label="Previous slide" onClick={prev} disabled={at === 0} className={side} style={{ left: 'calc(50% - 220px - 72px)' }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button type="button" tabIndex={-1} aria-label="Next slide" onClick={next} disabled={isLast} className={side} style={{ left: 'calc(50% + 220px + 24px)' }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
         <motion.div
           ref={dialogRef}
           role="dialog"
@@ -331,6 +388,7 @@ export default function StoryShell({
           {/* The slide's colour, full bleed. The next fades in over the last,
               which stays until it is covered, so no frame shows the
               backdrop between them. */}
+          {renderUnderlay?.(id, at)}
           <AnimatePresence initial={false}>
             <motion.div
               key={id}
@@ -362,6 +420,7 @@ export default function StoryShell({
               <p className="flex-1 min-w-0 truncate text-15 font-semibold text-white">
                 {title} {titleNote && <span className="font-medium text-white/80">{titleNote}</span>}
               </p>
+              {headerExtra}
               {!isLast && (
                 <button
                   type="button"
@@ -424,17 +483,39 @@ export default function StoryShell({
                 Done
               </button>
             )}
-            <button
+            {/* With a delay, share comes in once the slide has been read,
+                rather than sitting under every slide from its first frame. */}
+            {(!isLast || shareOnLast) && <motion.button
+              key={shareDelay > 0 && !isLast ? `share-${at}` : 'share'}
               type="button"
               onClick={() => setSharing(true)}
               aria-label={isLast ? shareLastLabel : shareLabel}
-              className="flex-none w-12 h-12 rounded-full flex items-center justify-center text-white bg-white/20 active:scale-95 transition-transform"
+              className="flex-none w-12 h-12 rounded-full flex items-center justify-center text-white bg-white/20 hover:bg-white/30 active:scale-95 transition-[transform,background-color]"
+              initial={shareDelay > 0 && !isLast ? { opacity: 0, scale: 0.8 } : false}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: shareDelay / 1000, duration: 0.6, ease: [0.3, 0.95, 0.85, 1] }}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 15V4M8 8l4-4 4 4M6 12H5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1" />
               </svg>
-            </button>
+            </motion.button>}
           </footer>
+
+          <AnimatePresence>
+            {hintOn && at === 0 && (
+              <motion.p
+                key="hint"
+                className="pointer-events-none absolute inset-x-0 z-20 mx-auto w-fit rounded-full px-4 py-2 text-13 font-semibold text-white"
+                style={{ bottom: 'calc(max(16px, env(safe-area-inset-bottom)) + 72px)', background: 'rgba(0,0,0,0.73)' }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.4, ease: [0.3, 0.95, 0.85, 1] }}
+              >
+                {hint?.text}
+              </motion.p>
+            )}
+          </AnimatePresence>
 
           {renderShare({ open: sharing, onClose: () => setSharing(false), id, index: at })}
 

@@ -97,6 +97,9 @@ const pick = (arr) => arr[Math.floor(rand() * arr.length)]
 const money = (a, b, step = 10) => Math.round(between(a, b) / step) * step
 
 const now = new Date()
+/* ?months=12 loads a longer ledger - a whole year, for the yearly Wrapped's
+   preview. Seven by default, 2 to 24. */
+const MONTHS = Math.min(24, Math.max(2, Number(new URLSearchParams(location.search).get('months')) || 7))
 const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate())
 const at = (y, m, d, h = 12, min = 0) => new Date(y, m, d, h, min).toISOString()
 const daysAgo = (n, h = 12) => at(now.getFullYear(), now.getMonth(), now.getDate() - n, h)
@@ -139,11 +142,11 @@ const RIDES = ['Grab', 'Angkas', 'MRT', 'Jeepney', 'Grab']
 const SHOPS = [['Shopee', 600, 3400], ['Lazada', 450, 2800], ['Uniqlo', 1200, 3900], ['SM Department Store', 900, 3200], ['Decathlon', 800, 4500]]
 const OUTINGS = [['Cinema', 380, 900], ['Concert ticket', 1500, 3800], ['Bowling', 450, 900], ['Arcade', 300, 700], ['Karaoke', 600, 1400]]
 
-/** Seven months of rows, oldest first, none after today. */
+/** MONTHS months of rows (seven unless ?months= says otherwise), oldest first, none after today. */
 function ledger() {
   const rows = []
   const add = (row, date) => { if (date <= now) rows.push({ ...row, date: date.toISOString() }) }
-  for (let m = -6; m <= 0; m++) {
+  for (let m = -(MONTHS - 1); m <= 0; m++) {
     const y = now.getFullYear(); const mo = now.getMonth() + m
     const first = new Date(y, mo, 1)
     const dim = lastDay(first.getFullYear(), first.getMonth())
@@ -251,7 +254,7 @@ async function seed() {
     log(`Added ${ACCOUNTS.length} accounts: ${ACCOUNTS.map(a => a.name).join(', ')}`)
 
     await db.transactions.bulkAdd(rows.map(r => ({ txId: crypto.randomUUID(), synced: 0, updatedAt: stamp, demoSeed: TAG, ...r })))
-    log(`Added ${rows.length} transactions over seven months`)
+    log(`Added ${rows.length} transactions over ${MONTHS} months`)
 
     const recurring = [
       { name: 'Salary', type: 'inflow', category: 'Income', amount: 24000, frequency: 'semimonthly', nextDate: nextOn(now.getDate() <= 15 ? 15 : lastDay(now.getFullYear(), now.getMonth())), account: 'BPI' },

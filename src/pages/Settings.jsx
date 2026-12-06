@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef } from 'react'
+import { primeYearMusic } from './recap/year/yearMusic'
 import { useNavigate } from 'react-router-dom'
 import { useBack } from '../hooks/useBack'
 import PageHeader from '../components/PageHeader'
@@ -386,7 +387,7 @@ export default function Settings() {
                 label={`${new Date().getFullYear()} Wrapped preview`}
                 sublabel="The year so far, as a story"
                 right={<RowChevron />}
-                onTap={() => navigate(`/wrapped/${new Date().getFullYear()}?preview`)}
+                onTap={() => { primeYearMusic(); navigate(`/wrapped/${new Date().getFullYear()}?preview`) }}
               />
               <RowDivider />
             </>

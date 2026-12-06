@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { primeYearMusic } from '../../pages/recap/year/yearMusic'
 import { ChartPanelSkeleton, InsightsSkeleton, PanelSkeleton, StatsSkeleton } from '../ui/Skeletons'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import db from '../../db/db'
@@ -167,7 +168,7 @@ function WrappedTile({ month }) {
      the year is the bigger news, and December is one of its slides. */
   if (m === 12 && yearWrappedOnHome()) {
     return (
-      <Link to={`/wrapped/${y}`} className="d-wrapped-tile" style={{ background: yearBackground(YEAR_TONES.intro) }} aria-label={`${y} Wrapped: watch your year as a story`}>
+      <Link to={`/wrapped/${y}`} onClick={primeYearMusic} className="d-wrapped-tile" style={{ background: yearBackground(YEAR_TONES.intro) }} aria-label={`${y} Wrapped: watch your year as a story`}>
         <span className="d-wrapped-label">Wrapped</span>
         <span className="d-wrapped-value">{y}</span>
         <span className="d-wrapped-note">Your year, and {y + 1}’s plan <IChevronRight size={13} /></span>
