@@ -68,7 +68,7 @@ export default function Segmented({ options, value, onChange }) {
           aria-checked={value === o.value}
           tabIndex={i === index ? 0 : -1}
           onClick={() => onChange(o.value)}
-          className={`relative z-10 flex-1 py-2 text-13 font-semibold rounded-full
+          className={`relative z-10 flex-1 py-2 text-13 font-semibold rounded-full hit-slop [--hit-y:-4px] [--hit-x:0px]
             transition-colors duration-150 ${
               value === o.value
                 ? 'text-on-primary'

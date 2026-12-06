@@ -436,7 +436,7 @@ export function ColorRail({ draft, set }) {
           aria-label={`${(draft.name ?? '').trim() || 'Brand'} colours`}
           aria-pressed={!draft.customColor}
           className={`w-9 h-9 shrink-0 snap-center rounded-full
-            press press-icon ${
+            press press-icon tap-44 [--tap-gap:4px] ${
               !draft.customColor ? 'swatch-on' : ''
             }`}
           style={{
@@ -461,7 +461,7 @@ export function ColorRail({ draft, set }) {
             aria-label={`Gradient ${a} to ${b}`}
             aria-pressed={on}
             className={`w-9 h-9 shrink-0 snap-center rounded-full
-              press press-icon ${on ? 'swatch-on' : ''}`}
+              press press-icon tap-44 [--tap-gap:4px] ${on ? 'swatch-on' : ''}`}
             style={{
               background: `linear-gradient(135deg, ${a} 0%, ${b} 100%)`,
               // The ring takes the first stop; ringing a two-colour swatch
@@ -492,7 +492,7 @@ export function ColorRail({ draft, set }) {
             aria-label={`Colour ${c}`}
             aria-pressed={on}
             className={`w-9 h-9 shrink-0 snap-center rounded-full
-              press press-icon ${on ? 'swatch-on' : ''}`}
+              press press-icon tap-44 [--tap-gap:4px] ${on ? 'swatch-on' : ''}`}
             style={{ background: c, '--swatch-color': c }}
           />
         )

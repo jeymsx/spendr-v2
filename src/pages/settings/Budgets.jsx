@@ -252,7 +252,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }) {
                         aria-label={`Carry ${cat.name} over`}
                         title="Carry unspent, and overspending, into next month"
                         className={[
-                          'shrink-0 w-8 h-8 rounded-full flex items-center justify-center',
+                          'shrink-0 w-8 h-8 rounded-full flex items-center justify-center tap-44 [--tap-gap:6px]',
                           'transition-colors',
                           carriesOver(cat)
                             ? 'bg-primary/[0.12] text-primary dark:bg-primary/[0.18]'
