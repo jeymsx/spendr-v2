@@ -18,7 +18,13 @@ corrects something, with its *why*.
 
 ## Layout
 - **Lists are cards:** a heading, then one card with hairline-separated rows.
-  *Why: flat full-bleed lists read as off-brand.*
+  *Why: flat full-bleed lists read as off-brand.* A settings-style list on
+  the page is `<Card surface="list" clip>`; a group inside a sheet is
+  `surface="recessed"`. Never the classes by hand.
+- **One component per job.** A switch picture inside a row that is itself the
+  button is `SwitchTrack`; the control is `Switch`. A big file is a folder
+  behind a front door (`lib/sync.js`, `AccountForm.jsx`): callers import the
+  front door, the work lives in the folder beside it.
 - **Both layouts, always.** The phone page in `src/pages`, the computer's
   route in `src/web/WebApp.jsx`.
 - **The phone must not change for the computer's sake.** Desktop styling
