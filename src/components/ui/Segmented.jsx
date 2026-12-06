@@ -53,7 +53,7 @@ export default function Segmented({ options, value, onChange }) {
       <span
         aria-hidden="true"
         className="absolute top-1 bottom-1 rounded-full bg-primary
-          shadow-sm transition-transform duration-200 ease-[var(--ease-out)]"
+          shadow-sm transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
         style={{
           width: `calc((100% - 8px) / ${options.length})`,
           left: 4,

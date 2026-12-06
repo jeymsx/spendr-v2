@@ -542,7 +542,7 @@ export default function Dashboard({ layout = 'phone' } = {}) {
                           : 'Showing what you owe. Show what you have.'}
                       >
                         <span
-                          className="block transition-transform duration-300 ease-[var(--ease-settle)]"
+                          className="block transition-transform duration-300 ease-[var(--ease-settle)] motion-reduce:transition-none"
                           style={{ transform: walletSide === 'owe' ? 'scaleY(-1)' : 'none' }}
                         >
                           <IconFlipSides />

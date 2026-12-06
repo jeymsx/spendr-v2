@@ -1493,6 +1493,9 @@ html.dark body {
   transition-duration: var(--press-in);
   transition-timing-function: var(--ease-out);
 }
+@media (prefers-reduced-motion: reduce) {
+  .nav-tab-icon { transition: none; }
+}
 
 /* ── Bottom sheet ─────────────────────────────────────── */
 
@@ -1662,6 +1665,12 @@ html.dark body {
 @keyframes pageFadeIn {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+/* The phone's Reduce Motion: a page still fades in, it just does not rise.
+   (Spendr's own switch stops it outright - see the top of this file.) */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation-name: fadeIn; }
 }
 
 @keyframes addItemIn {
@@ -3340,6 +3349,9 @@ html.field-typing #app-main { overscroll-behavior-y: contain; }
 @keyframes noteFormatIn {
   from { transform: translateY(100%); }
   to   { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-format { animation: none; }
 }
 html.web .note-format { position: static; animation: none; box-shadow: none; padding: 0; border-radius: 0; }
 

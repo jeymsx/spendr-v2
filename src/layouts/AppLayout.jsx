@@ -539,7 +539,7 @@ export default function AppLayout() {
             <svg
               width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
               strokeLinecap="round" strokeLinejoin="round"
-              className="transition-transform duration-200"
+              className="transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
               style={{ transform: pullState === 'ready' ? 'rotate(180deg)' : 'none' }}
             >
               <path d="M12 5v14M6 13l6 6 6-6" />
