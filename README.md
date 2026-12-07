@@ -5,7 +5,7 @@
   <p><a href="https://spendr-v2.vercel.app">spendr-v2.vercel.app</a></p>
 </div>
 
-![Spendr](docs/images/spendr-main.png)
+![Spendr on a phone and a computer](docs/images/spendr-main.png)
 
 ## What it does
 
@@ -26,70 +26,127 @@
   and exports CSV, locks with Face ID, and deletes your account from inside
   the app.
 
-## Run it
+It has two layouts from one codebase: a phone layout that installs as a PWA,
+and a computer layout with split views, side panels and a command palette.
+
+## How it works, in one paragraph
+
+Everything you log is saved on your device first, in IndexedDB. The app never
+waits on the network to save, and runs fully offline. When you sign in, a sync
+engine sends your changes to Supabase (Postgres with row-level security) and
+pulls changes from your other devices, live over Realtime. Balances are worked
+out from the ledger, never typed in. More in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Built with
+
+- **TypeScript**, strict mode, checked by `tsc` in CI
+- **React 18** and **React Router 7**, built by **Vite 6**
+- **Tailwind CSS 4**, with Spendr's own design system (see [DESIGN.md](DESIGN.md))
+- **Dexie 4** over IndexedDB, the source of truth on the device
+- **Supabase**: Postgres, row-level security, Realtime and Broadcast, an edge
+  function for push reminders
+- **Motion** for animation, **Recharts** for charts, **Tiptap** for notes,
+  **react-pdf** for reports
+- **vite-plugin-pwa** (Workbox) for install and offline
+- **Vitest** and Testing Library for tests, **ESLint** for lint
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 22 or newer (CI runs 22) and npm
+- Optional: a Supabase project, for sign-in and sync
+
+### Run it
 
 ```bash
 npm ci
-cp .env.example .env    # your Supabase URL and anon key; leave blank to run without sync
+cp .env.example .env    # optional: leave it blank to run without sync
 npm run dev             # http://localhost:5173
 ```
 
-Without Supabase settings the app runs fully on the device, signed out.
+Without Supabase settings the app runs fully on the device, signed out. That
+is a supported mode, not a broken one.
+
+### Environment variables
+
+Set these in `.env` (copied from `.env.example`). Both are public client
+values; never put a service role key here.
+
+| Name | What it is |
+|---|---|
+| `VITE_SUPABASE_URL` | Your Supabase project's URL |
+| `VITE_SUPABASE_ANON_KEY` | Your Supabase project's anon (public) key |
 
 ### Supabase (for sign-in and sync)
 
 1. Create a project, and copy its URL and anon key into `.env`.
 2. Run every file in `supabase/migrations/`, in number order, in the SQL
    editor. Each one is safe to run twice.
-3. Turn on Google under Authentication › Providers.
+3. Turn on Google under Authentication, then Providers.
 4. For push reminders, deploy `supabase/functions/send-reminders` (its header
    lists the secrets it needs; `node scripts/vapid-keys.mjs` makes the keys).
 
-## Checks
+## Scripts
 
-```bash
-npm run check   # types, plus AST checks: unbound names, use before declaration,
-                # hooks after an early return, broken imports, hand-rolled UI,
-                # em dashes in copy
-npm test        # vitest
-npm run lint
-npm run build
-```
+| Script | What it does |
+|---|---|
+| `npm run dev` | Starts Vite on port 5173 (copies the flag icons first, via `predev`) |
+| `npm run build` | Builds the app into `dist/` (copies the flag icons first, via `prebuild`) |
+| `npm run preview` | Serves the built `dist/` locally |
+| `npm run check` | The type checker, then the AST checks: unbound names, use before declaration, hooks after an early return, broken imports, hand-rolled UI, em dashes in copy |
+| `npm run typecheck` | `tsc` over the app and the Vite config, strict, no output |
+| `npm test` | Runs the Vitest suite once |
+| `npm run test:watch` | Runs Vitest in watch mode |
+| `npm run lint` | ESLint over the repo |
+| `npm run design` | The design check on its own (also part of `check`) |
+| `npm run format` | Formats with Prettier |
+| `npm run format:check` | Reports files Prettier would change, without changing them |
 
-CI runs the same four on every push (`.github/workflows/ci.yml`).
+CI runs typecheck, check, lint, tests and the build on every push and pull
+request (`.github/workflows/ci.yml`). A green build alone proves nothing: run
+`npm run check` too.
 
-## Project layout
+## Project structure
+
+<!-- structure: updated after the feature-layout move -->
 
 ```text
 src/
+  App.jsx       the phone's routes
+  Shell.jsx     picks the phone or the computer layout
   pages/        the phone's pages; a folder when a page has parts
-  web/          the computer's layout and its own pages
+  web/          the computer's layout, its routes and its own pages
   components/   shared components; ui/ is the design system
   lib/          domain rules (sync, budgets, forecast, help centre, ...)
   db/           the local database (Dexie) and the writes to it
+  types/        shared types, including the row shapes
   utils/  hooks/  context/  layouts/
 supabase/
   migrations/   numbered SQL, run by hand in order
   functions/    the push reminder function
 site/           the landing page (Astro)
 scripts/        checks/ (npm run check), tools/ (one-off code edits), build helpers
-docs/           how it's built, how releases work, and old plans
-dev/            dev-only pages (local/ is not tracked)
+docs/           releases, reviews and old plans
+dev/            dev-only pages and the browser checks in dev/qa
 ```
 
-More in [docs/architecture.md](docs/architecture.md).
+A move to a feature-based layout is proposed in
+[ARCHITECTURE.md](ARCHITECTURE.md#proposed-target-layout).
+
+## Documentation
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): conventions, commits, checks and releases
+- [ARCHITECTURE.md](ARCHITECTURE.md): data flow, sync, offline rules, the two layouts
+- [DESIGN.md](DESIGN.md): the design rules, with the reason for each
+- [docs/releasing.md](docs/releasing.md): versions and release steps
+- [dev/qa/README.md](dev/qa/README.md): the browser checks
 
 ## Versions
 
 Semantic versioning from 1.0.0: MAJOR for changes people have to relearn,
 MINOR for anything new, PATCH for fixes. See
 [docs/releasing.md](docs/releasing.md).
-
-## Built with
-
-React 18, Vite 6, Tailwind CSS 4, Dexie 4 (IndexedDB), Supabase (Postgres,
-row-level security, Realtime), Motion, Recharts, Tiptap, react-pdf, and
-vite-plugin-pwa.
 
 ## License
 
