@@ -1,0 +1,32 @@
+name: Feature request
+description: Something Spendr could do
+title: "Idea: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Spendr stays simple on purpose. Say what you are trying to do, not only the feature you have in mind.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you are trying to do
+      description: The moment you wished Spendr did more.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+  - type: dropdown
+    id: layout
+    attributes:
+      label: Where
+      options:
+        - Phone
+        - Computer
+        - Both
+  - type: textarea
+    id: today
+    attributes:
+      label: How you do it today
+      description: A workaround, another app, or not at all.
