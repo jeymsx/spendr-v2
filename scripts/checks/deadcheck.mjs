@@ -21,10 +21,11 @@ import { parse } from '@babel/parser'
 import _traverse from '@babel/traverse'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, extname, resolve as resolvePath, join } from 'node:path'
+import { pluginsFor, SOURCE_EXTS, candidatesFor } from './source.mjs'
 
 const traverse = _traverse.default ?? _traverse
-const JS = new Set(['.js', '.jsx', '.mjs'])
-const SKIP = /\.test\.|\.spec\.|[\\/](main|index)\.jsx?$/
+const JS = new Set(SOURCE_EXTS)
+const SKIP = /\.test\.|\.spec\.|[\\/](main|index)\.(tsx?|jsx?)$/
 
 /* Absolute, because resolveSpecifier below returns absolute paths and the two
    have to be the same key. Keying one map by the relative argv path and the
@@ -37,15 +38,14 @@ const files = process.argv.slice(2)
 function parseFile(file) {
   return parse(readFileSync(file, 'utf8'), {
     sourceType: 'module',
-    plugins: ['jsx', 'classProperties', 'optionalChaining', 'nullishCoalescingOperator', 'dynamicImport'],
+    plugins: pluginsFor(file),
   })
 }
 
 function resolveSpecifier(fromFile, spec) {
   if (!spec.startsWith('.')) return null
   const base = resolvePath(dirname(fromFile), spec.split('?')[0])
-  for (const c of [base, `${base}.js`, `${base}.jsx`, `${base}.mjs`,
-                   join(base, 'index.js'), join(base, 'index.jsx')]) {
+  for (const c of candidatesFor(base, join)) {
     if (existsSync(c) && statSync(c).isFile() && JS.has(extname(c))) return c
   }
   return null

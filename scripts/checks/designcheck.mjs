@@ -52,6 +52,7 @@ import _traverse from '@babel/traverse'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { pluginsFor, JSX_FILE } from './source.mjs'
 
 const traverse = _traverse.default ?? _traverse
 
@@ -63,7 +64,7 @@ function collect(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name)
     if (statSync(full).isDirectory()) collect(full, out)
-    else if (/\.jsx$/.test(name)) out.push(full)
+    else if (JSX_FILE.test(name)) out.push(full)
   }
   return out
 }
@@ -77,7 +78,7 @@ let problems = 0
 /** The primitives themselves are allowed to spell things out - they are where
  *  the spelling lives. Same for the desktop layer, which has its own idiom,
  *  and for tests, which assert on raw markup on purpose. */
-const EXEMPT_PATH = /[\\/]components[\\/]ui[\\/]|(?:^|[\\/])src[\\/]web[\\/]|\.test\.jsx?$/
+const EXEMPT_PATH = /[\\/]components[\\/]ui[\\/]|(?:^|[\\/])src[\\/]web[\\/]|\.test\.(tsx?|jsx?)$/
 
 const norm = (p) => p.replace(/\\/g, '/')
 
@@ -171,7 +172,7 @@ function tagNameOf(node) {
 
 for (const file of files) {
   if (EXEMPT_PATH.test(file)) continue
-  if (!/\.jsx$/.test(file)) continue
+  if (!JSX_FILE.test(file)) continue
 
   const src = readFileSync(file, 'utf8')
   const lines = src.split('\n')
@@ -202,7 +203,7 @@ for (const file of files) {
   try {
     ast = parse(src, {
       sourceType: 'module',
-      plugins: ['jsx', 'classProperties', 'optionalChaining', 'nullishCoalescingOperator'],
+      plugins: pluginsFor(file),
     })
   } catch (e) {
     problems++

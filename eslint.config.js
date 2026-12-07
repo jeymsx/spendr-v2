@@ -2,6 +2,7 @@ import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
 
 /**
  * ESLint, flat config.
@@ -26,12 +27,15 @@ import reactRefresh from 'eslint-plugin-react-refresh'
  * clutter. At zero, the next one fails the build instead of joining a crowd.
  */
 export default [
-  { ignores: ['dist/**', 'dev-dist/**', 'node_modules/**', 'dev/local/**', 'site/**'] },
+  /* supabase/ is the edge function: Deno TypeScript, with its own runtime and
+     globals, linted by nothing here before the app moved to TypeScript and
+     left out now for the same reason. */
+  { ignores: ['dist/**', 'dev-dist/**', 'node_modules/**', 'dev/local/**', 'site/**', 'supabase/**'] },
 
   js.configs.recommended,
 
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,jsx,ts,tsx}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -171,16 +175,41 @@ export default [
     },
   },
 
+  /* TypeScript. The block above applies to these files too; this adds the
+     parser and typescript-eslint's recommended rules, and swaps the two core
+     rules that cannot read types for the versions that can.
+
+     no-undef is off here because the compiler already reports every unbound
+     name (TS2304) under the same `npm run check`, and the core rule cannot
+     see type-only globals such as `JSX` or DOM interfaces, so it would only
+     add false alarms. no-unused-vars becomes the typescript-eslint rule with
+     the same options, because the core one counts a name used only as a type
+     as unused. no-explicit-any stays an error: the few untyped boundaries
+     that need `any` say so at the line, with the reason. */
+  ...tseslint.configs.recommended.map(config => ({ ...config, files: ['**/*.{ts,tsx}'] })),
+  {
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      'no-undef': 'off',
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', {
+        args: 'none',
+        ignoreRestSiblings: true,
+        varsIgnorePattern: '^_',
+      }],
+    },
+  },
+
   // Node scripts and config files run outside the browser.
   {
-    files: ['scripts/**/*.mjs', 'dev/qa/**/*.mjs', 'vite.config.js', 'eslint.config.js'],
+    files: ['scripts/**/*.mjs', 'dev/qa/**/*.mjs', 'vite.config.ts', 'eslint.config.js'],
     languageOptions: { globals: { ...globals.node } },
   },
 
   // Vitest injects its own globals only where configured; these files import
   // them explicitly, so this block just adds the Node ones they use.
   {
-    files: ['**/*.test.{js,jsx}'],
+    files: ['**/*.test.{js,jsx,ts,tsx}'],
     languageOptions: { globals: { ...globals.node } },
   },
 ]

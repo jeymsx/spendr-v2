@@ -18,6 +18,7 @@
 import { parse } from '@babel/parser'
 import traverse from '@babel/traverse'
 import { readFileSync } from 'node:fs'
+import { pluginsFor } from './source.mjs'
 
 const files = process.argv.slice(2)
 const HOOK = /^use[A-Z]/
@@ -31,7 +32,7 @@ for (const file of files) {
   try {
     ast = parse(src, {
       sourceType: 'module',
-      plugins: ['jsx', 'classProperties', 'optionalChaining', 'nullishCoalescingOperator'],
+      plugins: pluginsFor(file),
     })
   } catch (e) {
     console.log(`PARSE FAIL ${file}: ${e.message}`)

@@ -1,20 +1,6 @@
 /**
  * The shapes stored in Dexie, declared once.
  *
- * ── Why a .d.ts and not TypeScript ──
- *
- * This project is JavaScript and stays JavaScript. TypeScript is here as a
- * CHECKER, not a compiler: `tsc --noEmit` reads these declarations plus the
- * JSDoc on the modules that matter and reports what does not line up. Nothing
- * is transformed, nothing is emitted, and Vite still hands the same .js and
- * .jsx files to esbuild that it always did - so a type error is a build-time
- * conversation and never a runtime difference.
- *
- * That trade is deliberate. A full .ts migration would touch all 194 files to
- * catch the same class of bug this catches in the twenty files where money is
- * actually computed, and every one of those touches is a chance to change
- * behaviour in an app that moves people's money.
- *
  * ── Why so many fields are optional ──
  *
  * Because they genuinely are. These records have been written by ten versions
@@ -27,15 +13,27 @@
  * Required means "every code path that writes this row writes this field, and
  * every reader may assume it". Everything else is optional and the readers
  * are expected to cope, which is what they already do.
+ *
+ * ── Why there are no index signatures ──
+ *
+ * Every field a row can carry is named here, so a misspelt property is a type
+ * error rather than an `undefined` at runtime. A field that is new to a table
+ * is added here first, with a line on where it comes from.
  */
 
+/** 0 or 1, never a boolean: IndexedDB will not key a boolean, so a record
+ *  written `synced: false` fell out of its own index. See db/db.ts. Declared as
+ *  a number rather than that literal union, because rows predating
+ *  normalizeSyncedFlags carry whatever they carry and the readers cope. */
+export type SyncedFlag = number
+
 /** A ledger entry. The only table that grows without bound. */
-interface Transaction {
+export interface Transaction {
   id?: number
   /** A UUID minted at creation. Supabase upserts on it, so it is the identity
    *  that survives a round trip; rows predating it have none. */
   txId?: string
-  type: 'expense' | 'inflow' | 'transfer' | string
+  type: 'expense' | 'inflow' | 'transfer' | (string & {})
   amount: number
   date: string
   description?: string
@@ -45,18 +43,26 @@ interface Transaction {
   payment?: string | null
   fromAccount?: string | null
   toAccount?: string | null
-  /** 0 or 1, never a boolean: IndexedDB will not key a boolean, so a record
-   *  written `synced: false` fell out of its own index. See db.js. Declared as
-   *  a number rather than that literal union, because rows predating
-   *  normalizeSyncedFlags carry whatever they carry and the readers cope. */
-  synced?: number
+  synced?: SyncedFlag
   updatedAt?: string
   /** Set when a bill posted this charge, with the date the bill was due
    *  before it advanced - which is what lets an undo put the bill back. */
   recurringId?: number
   recurringPrevDate?: string
+  /** The bill's syncId, which survives a round trip where its local id does not. */
+  recurringSyncId?: string | null
   /** Groups the two halves of a transfer, and a fee with its parent. */
   groupId?: string
+  /** The txId of the expense this row refunds. */
+  refundOf?: string | null
+  /** Shared by the rows a split expense made. */
+  splitId?: string | null
+  /** The debt (by syncId) a repayment settles. */
+  settles?: string | null
+  /** The credit account (by syncId) a payment or charge belongs to. */
+  creditSyncId?: string | null
+  /** A balance adjustment rather than real money moving; what kind. */
+  adjust?: string
   /** 018. What `amount` is denominated in - the account's currency when the
    *  row was written. Absent on every row predating the column, and absent
    *  reads as the ledger's own currency. */
@@ -68,21 +74,23 @@ interface Transaction {
   /** 019. A transfer between two currencies: what ARRIVED, in the
    *  destination's currency, and which currency that is. Absent on every
    *  other row, and absent means the destination moved by `amount`. See
-   *  lib/transferLegs.js. */
+   *  lib/transferLegs.ts. */
   toAmount?: number | null
   toCurrency?: string | null
-  [key: string]: any
 }
 
 /** A wallet, bank account, e-wallet or credit card. */
-interface Account {
+export interface Account {
   id?: number
+  syncId?: string
   name: string
-  type: 'cash' | 'bank' | 'ewallet' | 'savings' | 'credit' | string
+  type: 'cash' | 'bank' | 'ewallet' | 'savings' | 'credit' | (string & {})
   role?: string | null
   /** What it holds now: `opening` plus every transaction's move on it
-   *  (db/balances.js reconcileBalances). */
+   *  (db/balances.ts reconcileBalances). */
   balance?: number
+  /** The balance the cloud last received, so an unchanged one is not sent again. */
+  balanceSent?: number
   /** What it held before any transaction here: the part of the balance the
    *  ledger does not explain. Synced as opening_balance (033). */
   opening?: number | null
@@ -101,76 +109,103 @@ interface Account {
   lateFee?: number | null
   qrImage?: string | null
   /** Names a parent account, so sub-accounts roll up. By NAME, like the rest
-   *  of the schema - see the note in db.js. */
+   *  of the schema - see the note in db.ts. */
   parentName?: string | null
   sort_order?: number
   /** The card face. Unindexed; normalizeDesign() falls back for unknown keys. */
-  design?: string
+  design?: string | null
   /** The card network mark. */
   scheme?: string | null
   customColor?: boolean
+  /** What the account is for, beyond its type: an investment, say. */
+  kind?: string
+  /** An investment's amount put in, for its gain. */
+  investedStart?: number
+  /** When an investment's value was last set by hand. */
+  valuedAt?: string
   updatedAt?: string
-  synced?: number
-  [key: string]: any
+  synced?: SyncedFlag
 }
 
 /** What the ledger actually reads. Kept in step with `accounts.balance`. */
-interface BalanceRow {
+export interface BalanceRow {
   account: string
   balance: number
 }
 
-interface Category {
+export interface Category {
   id?: number
+  syncId?: string
   name: string
   icon?: string
   color?: string
   type?: string
   /** The monthly limit, or 0/undefined for a category with none. */
   budget?: number
+  /** Whether what is left of the budget carries into next month. */
+  rollover?: boolean
+  /** The month a carry-over was turned on, 'YYYY-MM'. */
+  rolloverFrom?: string
   sort_order?: number
-  [key: string]: any
+  updatedAt?: string
+  synced?: SyncedFlag
 }
 
-interface Debt {
+export interface Debt {
   id?: number
+  syncId?: string
   name: string
   contact?: string | null
   amount: number
   amountPaid?: number
   dueDate?: string | null
   /** Which way the money goes. */
-  type: 'i_owe' | 'owed_to_me' | string
+  type: 'i_owe' | 'owed_to_me' | (string & {})
   notes?: string | null
   createdAt?: string
   settledAt?: string | null
+  archivedAt?: string | null
   /** The purchase that opened this receivable, when it came from a shared
    *  expense - and the category to credit when it settles, so the repayment
    *  lands back where the money left instead of counting as income. */
   sourceTxId?: string | null
   sourceCategory?: string | null
-  [key: string]: any
+  updatedAt?: string
+  synced?: SyncedFlag
+}
+
+/** A standing division between people, as TYPED rather than resolved, so it
+ *  re-resolves against whatever the bill charges this month. See
+ *  lib/splitModes.ts resolveBillShares. */
+export interface BillSplit {
+  mode?: string
+  you?: number | null
+  people?: unknown[]
 }
 
 /** A bill that posts itself on a schedule. */
-interface Recurring {
+export interface Recurring {
   id?: number
+  syncId?: string
   name: string
   amount: number
+  /** 'expense' for a bill, 'inflow' for pay; absent on rows before the column. */
+  type?: string
   category?: string | null
   account?: string | null
   frequency: string
   nextDate: string
+  /** The day of the month the bill falls on, when it is pinned to one. */
+  dueDay?: number | null
   active?: boolean
-  /** A standing division between people, as TYPED rather than resolved -
-   *  { mode, you, people } - so it re-resolves against whatever the bill
-   *  charges this month. See lib/splitModes.resolveBillShares. */
-  split?: Record<string, any> | null
-  [key: string]: any
+  split?: BillSplit | null
+  updatedAt?: string
+  synced?: SyncedFlag
 }
 
-interface Template {
+export interface Template {
   id?: number
+  syncId?: string
   name: string
   type: string
   amount?: number
@@ -180,7 +215,8 @@ interface Template {
   fromAccount?: string | null
   toAccount?: string | null
   createdAt?: string
-  [key: string]: any
+  updatedAt?: string
+  synced?: SyncedFlag
 }
 
 /**
@@ -188,11 +224,12 @@ interface Template {
  *
  * There is no `saved` field, on purpose: progress is derived from real
  * balances every time it is read, so there is nothing to top up and nothing
- * that can drift. lib/goals.js explains the waterfall that splits a shared
+ * that can drift. lib/goals.ts explains the waterfall that splits a shared
  * balance between several goals without counting a peso twice.
  */
-interface Goal {
+export interface Goal {
   id?: number
+  syncId?: string
   name: string
   icon?: string
   target: number
@@ -205,12 +242,11 @@ interface Goal {
   createdAt?: string
   updatedAt?: string
   archivedAt?: string | null
-  synced?: number
-  [key: string]: any
+  synced?: SyncedFlag
 }
 
 /** A goal with its derived progress attached - what allocateGoals returns. */
-interface AllocatedGoal extends Goal {
+export interface AllocatedGoal extends Goal {
   target: number
   saved: number
   remaining: number
@@ -225,14 +261,14 @@ interface AllocatedGoal extends Goal {
 }
 
 /** One account's side of the split. */
-interface AccountSplit {
+export interface AccountSplit {
   balance: number
   assigned: number
   unassigned: number
   goals: Array<{ goalId?: number, name: string, amount: number }>
 }
 
-interface GoalTotals {
+export interface GoalTotals {
   target: number
   saved: number
   unassigned: number
@@ -243,7 +279,7 @@ interface GoalTotals {
   pct: number
 }
 
-interface GoalAllocation {
+export interface GoalAllocation {
   goals: AllocatedGoal[]
   active: AllocatedGoal[]
   byAccount: Record<string, AccountSplit>
@@ -251,68 +287,78 @@ interface GoalAllocation {
 }
 
 /** One row per EARNED badge, keyed by the definition's own string key. */
-interface BadgeRow {
+export interface BadgeRow {
   key: string
   earnedAt: string
-  synced?: number
-  [key: string]: any
+  updatedAt?: string
+  synced?: SyncedFlag
 }
 
-/** One attempt at a challenge. See lib/challenges.js. */
-interface ChallengeRow {
+/** One attempt at a challenge. See lib/challenges.ts. */
+export interface ChallengeRow {
   id?: number
   syncId?: string
   key: string
-  params?: Record<string, any>
+  params?: Record<string, unknown>
   /** Local 'YYYY-MM-DD', inclusive at both ends. */
   startDay: string
   endDay: string
   status: 'active' | 'won' | 'lost' | 'quit'
-  startedAt?: string
+  startedAt?: string | null
   finishedAt?: string | null
   updatedAt?: string
-  synced?: number
-  [key: string]: any
+  synced?: SyncedFlag
 }
 
-/** A note (lib/notes.js): its document, and what is read off it on save. */
-interface NoteRow {
+/** A ProseMirror document as JSON: what the notes editor reads and writes. */
+export interface NoteDoc {
+  type: string
+  attrs?: Record<string, unknown>
+  content?: NoteDoc[]
+  marks?: Array<{ type: string, attrs?: Record<string, unknown> }>
+  text?: string
+}
+
+/** A note (lib/notes.ts): its document, and what is read off it on save. */
+export interface NoteRow {
   id?: number
   syncId?: string
-  /** The editor's document, ProseMirror JSON. */
-  doc: Record<string, any>
+  /** The editor's document. */
+  doc: NoteDoc
   /** Its first line, for the list. */
   title: string
   /** All of it as plain text, for the list's second line and for search. */
   text: string
   pinned?: boolean
-  createdAt?: string
+  createdAt?: string | null
   /** When its words last changed. */
-  editedAt?: string
+  editedAt?: string | null
   /** In Recently deleted since; null when it is not. */
   deletedAt?: string | null
   updatedAt?: string
-  synced?: number
-  /** The syncId of the folder it is filed in; none when it is not (lib/notes.js). */
+  synced?: SyncedFlag
+  /** Set once the note has been on the server at least once. */
+  pushed?: boolean
+  /** The syncId of the folder it is filed in; none when it is not (lib/notes.ts). */
   folder?: string | null
   /** Its tags, lower case, without the #. */
   tags?: string[]
-  [key: string]: any
 }
 
-/** A folder of notes (lib/notes.js). */
-interface NoteFolderRow {
+/** A folder of notes (lib/notes.ts). */
+export interface NoteFolderRow {
   id?: number
   syncId?: string
   name: string
-  createdAt?: string
+  createdAt?: string | null
   updatedAt?: string
-  synced?: number
-  [key: string]: any
+  synced?: SyncedFlag
 }
 
-/** Something wanted, parked to cool off before it is bought (lib/wishes.js). */
-interface WishRow {
+export type WishStatus = 'waiting' | 'bought' | 'skipped' | 'saving'
+
+/** Something wanted, parked to cool off before it is bought (lib/wishes.ts). */
+export interface WishRow {
   id?: number
   syncId?: string
   name: string
@@ -323,29 +369,29 @@ interface WishRow {
   note?: string | null
   /** The day to ask "Still want it?", 'YYYY-MM-DD'. */
   coolUntil?: string | null
-  status?: 'waiting' | 'bought' | 'skipped' | 'saving'
+  status?: WishStatus
   decidedAt?: string | null
   /** The expense it was bought with, when bought through Add expense. */
   txId?: string | null
   /** The goal it became, when saved up for. */
   goalName?: string | null
-  createdAt?: string
+  createdAt?: string | null
   updatedAt?: string
   syncedAt?: string
-  synced?: number
-  [key: string]: any
+  synced?: SyncedFlag
 }
 
 /** The key-value table: seeded flags, tombstones, the user's settings. */
-interface MetaRow {
+export interface MetaRow<V = unknown> {
   key: string
-  /** Heterogeneous by design: flags, tombstone lists, settings blobs. */
-  value?: any
-  [key: string]: any
+  /** Heterogeneous by design: flags, tombstone lists, settings blobs. Read
+   *  through a typed helper that narrows it for its own key. */
+  value?: V
+  updatedAt?: string
 }
 
-/** One entry in the notifications list. See lib/notifications.js. */
-interface NotificationRow {
+/** One entry in the notifications list. See lib/notifications.ts. */
+export interface NotificationRow {
   /** The event's own id, e.g. 'budget:<category>:2026-09:80'. */
   id: string
   kind: string

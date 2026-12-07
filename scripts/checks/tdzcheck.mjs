@@ -21,6 +21,7 @@
 import { readFileSync } from 'node:fs'
 import { parse } from '@babel/parser'
 import _traverse from '@babel/traverse'
+import { pluginsFor } from './source.mjs'
 
 const traverse = _traverse.default ?? _traverse
 
@@ -32,7 +33,7 @@ for (const file of files) {
   try {
     ast = parse(readFileSync(file, 'utf8'), {
       sourceType: 'module',
-      plugins: ['jsx', 'classProperties', 'optionalChaining', 'nullishCoalescingOperator'],
+      plugins: pluginsFor(file),
       errorRecovery: true,
     })
   } catch (err) {

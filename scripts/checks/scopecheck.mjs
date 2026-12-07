@@ -8,6 +8,7 @@
 import { parse } from '@babel/parser'
 import _traverse from '@babel/traverse'
 import { readFileSync } from 'node:fs'
+import { pluginsFor } from './source.mjs'
 
 
 const traverse = _traverse.default ?? _traverse
@@ -54,6 +55,20 @@ const GLOBALS = new Set([
  */
 const SUSPECT_CALLS = new Set(['close', 'open', 'print', 'stop', 'focus', 'blur'])
 
+/* TypeScript nodes that wrap a VALUE: `x as T`, `x satisfies T`, `x!`, `<T>x`,
+   `f<T>(x)`. An identifier under one of these is still a value reference and
+   still checked. Under any other TS node it names a type, which the compiler
+   resolves and checks itself - and type names are not bindings this checker
+   can see, so it would report every one of them. */
+const TS_VALUE_WRAPPERS = new Set([
+  'TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression',
+  'TSTypeAssertion', 'TSInstantiationExpression', 'TSParameterProperty',
+  'TSExportAssignment',
+])
+
+const inTypePosition = (path) =>
+  !!path.findParent(p => p.type.startsWith('TS') && !TS_VALUE_WRAPPERS.has(p.type))
+
 const files = process.argv.slice(2)
 let problems = 0
 
@@ -63,7 +78,7 @@ for (const file of files) {
   try {
     ast = parse(code, {
       sourceType: 'module',
-      plugins: ['jsx', 'classProperties', 'optionalChaining', 'nullishCoalescingOperator', 'dynamicImport'],
+      plugins: pluginsFor(file),
     })
   } catch (e) {
     console.log(`PARSE FAIL ${file}: ${e.message}`)
@@ -74,6 +89,7 @@ for (const file of files) {
   traverse(ast, {
     ReferencedIdentifier(path) {
       const name = path.node.name
+      if (inTypePosition(path)) return
 
       /* A bare call to one of these, with nothing local by that name. See
          SUSPECT_CALLS - this is the one bug class the globals list hides. */

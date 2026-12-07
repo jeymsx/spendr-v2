@@ -4,12 +4,13 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "allowJs": true,
-    "checkJs": true,
-    "noEmit": true,
     "jsx": "react-jsx",
-    "strict": false,
-    "noImplicitAny": true,
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowJs": true,
+    "checkJs": false,
     "skipLibCheck": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
@@ -17,11 +18,5 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["vite/client", "vitest/globals"]
   },
-  "include": [
-    "src/types/**/*.d.ts",
-    "src/lib/**/*.js",
-    "src/utils/**/*.js",
-    "src/db/**/*.js",
-    "src/hooks/**/*.js"
-  ]
+  "include": ["src"]
 }

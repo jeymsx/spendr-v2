@@ -39,12 +39,12 @@
 import { parse } from '@babel/parser'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, extname, resolve as resolvePath, join } from 'node:path'
+import { pluginsFor, SOURCE_EXTS, candidatesFor } from './source.mjs'
 
-const PLUGINS = ['jsx', 'classProperties', 'optionalChaining', 'nullishCoalescingOperator', 'dynamicImport']
-const JS = new Set(['.js', '.jsx', '.mjs'])
+const JS = new Set(SOURCE_EXTS)
 
 function parseFile(file) {
-  return parse(readFileSync(file, 'utf8'), { sourceType: 'module', plugins: PLUGINS })
+  return parse(readFileSync(file, 'utf8'), { sourceType: 'module', plugins: pluginsFor(file) })
 }
 
 /**
@@ -61,8 +61,7 @@ function resolveSpecifier(fromFile, spec) {
   const clean = spec.split('?')[0]
   const base = resolvePath(dirname(fromFile), clean)
 
-  const candidates = [base, `${base}.js`, `${base}.jsx`, `${base}.mjs`,
-                      join(base, 'index.js'), join(base, 'index.jsx')]
+  const candidates = candidatesFor(base, join)
   for (const c of candidates) {
     if (existsSync(c) && statSync(c).isFile() && JS.has(extname(c))) return c
   }

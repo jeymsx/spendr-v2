@@ -45,6 +45,7 @@ import _traverse from '@babel/traverse'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { pluginsFor, SOURCE_FILE, TEST_FILE } from './source.mjs'
 
 const traverse = _traverse.default ?? _traverse
 
@@ -73,13 +74,13 @@ const FORMS = [
 
 /* Tests name themselves after the thing they test, and a couple quote a
    heading that has one in it. Nobody reads a test title but us. */
-const EXEMPT_PATH = /\.test\.jsx?$/
+const EXEMPT_PATH = TEST_FILE
 
 function collect(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name)
     if (statSync(full).isDirectory()) collect(full, out)
-    else if (/\.jsx?$/.test(name)) out.push(full)
+    else if (SOURCE_FILE.test(name) && !name.endsWith('.mjs')) out.push(full)
   }
   return out
 }
@@ -93,7 +94,7 @@ const norm = (p) => p.replace(/\\/g, '/')
 let problems = 0
 
 for (const file of files) {
-  if (EXEMPT_PATH.test(file) || !/\.jsx?$/.test(file)) continue
+  if (EXEMPT_PATH.test(file) || !/\.(tsx?|jsx?)$/.test(file)) continue
 
   const src = readFileSync(file, 'utf8')
   if (!FORMS.some(f => src.includes(f.find))) continue
@@ -103,7 +104,7 @@ for (const file of files) {
   try {
     ast = parse(src, {
       sourceType: 'module',
-      plugins: ['jsx', 'classProperties', 'optionalChaining', 'nullishCoalescingOperator'],
+      plugins: pluginsFor(file),
     })
   } catch (e) {
     problems++
