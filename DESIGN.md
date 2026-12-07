@@ -88,7 +88,18 @@ corrects something, with its *why*.
 - What opens and closes (sheets, popovers, drawers) runs on transitions from
   `@starting-style`, not keyframes. *Why: closing half way then turns round
   from where it is instead of jumping to its first frame.*
-- Reduce motion (the phone's or Spendr's switch) stops all of it.
+- **Reduce motion: nothing slides, grows or blurs.** The phone's setting
+  reaches CSS through a `prefers-reduced-motion` rule beside each moving
+  rule: a slide or blur becomes a short fade, a loop stops, a small shift
+  happens in one frame. Spendr's switch cannot be a media query, so it marks
+  `<html class="reduce-motion">` and finishes every CSS animation at once.
+  Script reads `prefersReducedMotion()` (once per gesture) or
+  `useReduceMotion()` (in render), never Motion's own hook, which only knows
+  the phone; a Motion tree sits in `<MotionConfig reducedMotion>` fed by
+  `useReduceMotion()`. Spinners keep turning. *Why per rule and not one
+  global block: a global block would turn the sheet and page fades into cuts
+  and reach the yearly Wrapped, which has reduced versions of its own.* A
+  new animation that moves something ships with its reduce rule.
 
 ## The yearly Wrapped
 It follows a study of Spotify Wrapped's design language, in Spendr's own type
@@ -156,8 +167,6 @@ The December 2026 polish pass found these; the design system's "To settle"
 page tracks them until each becomes a rule above.
 - Buttons and cards pressing to 0.97 rather than 0.98 (`.press` is shared
   with the yearly Wrapped, so it waits).
-- The phone's Reduce Motion reaches only rules written for it; a global
-  rule like the in-app switch's would also reach Wrapped.
 - Two token sets (`slate-*` with `dark:` pairs on the phone, `--d-*` on the
   computer), four scrims, two disabled opacities.
 - Radii: Card's 18px default against the 24px house rule.

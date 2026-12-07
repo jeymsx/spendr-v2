@@ -413,6 +413,10 @@ export function Motion() {
               rule: 'What opens and closes can be caught',
               why: 'Transitions from @starting-style, not keyframes, so closing half way turns round from where it is.',
             },
+            {
+              rule: 'Reduce motion: nothing slides, grows or blurs',
+              why: 'The phone’s setting: a prefers-reduced-motion rule beside each moving rule turns it into a short fade or one frame. Spendr’s switch finishes every CSS animation at once. Script reads prefersReducedMotion() or useReduceMotion(); Motion trees sit in MotionConfig. Spinners keep turning.',
+            },
           ]}
         />
       </DsSection>
