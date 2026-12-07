@@ -89,7 +89,7 @@ s.check('and still frosts when it is scrolled', await s.evaluate(frosted) === tr
 await s.evaluate(`document.getElementById('qa-spacer')?.remove(); window.scrollTo(0, 0)`)
 for (const path of ['/settings', '/debts', '/expense', '/inflow', '/transfer', '/accounts/new', '/wishlist/new']) {
   await open(path)
-  const root = await s.evaluate(`import('/src/utils/scrollParent.ts').then(({ scrollParent }) => {
+  const root = await s.evaluate(`import('/src/shared/lib/scrollParent.ts').then(({ scrollParent }) => {
     const sentinel = document.querySelector('#app-main .pinned-top')?.previousElementSibling
     if (!sentinel) return 'no pinned top'
     const main = document.getElementById('app-main')

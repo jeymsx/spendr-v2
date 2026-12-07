@@ -10,7 +10,7 @@ const chips = () => ev(`[...document.querySelectorAll('.sheet-panel button')].ma
 try {
   await s.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
   await s.send('Page.navigate', { url: BASE + '/' }); await s.until(`document.querySelector('#root')?.children.length`, 60000); await s.sleep(2000)
-  const version = await ev(`(async () => (await import('/src/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
+  const version = await ev(`(async () => (await import('/src/features/settings/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
   await ev(seedIdb({ version }))
 
   /* SPayLater, a cycle from the 26th, due on the 5th, with a three-month
@@ -18,7 +18,7 @@ try {
      statement running, one on the statement after. */
   const card = await ev(`(async () => {
     const db = (await import('/src/db/db.ts')).default
-    const { getCycleRange, cutoffDayOf } = await import('/src/utils/creditCycle.ts')
+    const { getCycleRange, cutoffDayOf } = await import('/src/features/accounts/lib/creditCycle.ts')
     const acct = { name: 'SPayLater', type: 'credit', balance: 0, creditLimit: 20000, cutoffDate: 26, dueDate: 5, minimumPayment: 0, currency: 'PHP', color: '#a6361f', sort_order: 9, syncId: crypto.randomUUID(), updatedAt: new Date().toISOString() }
     const id = await db.accounts.add(acct)
     await db.balances.put({ account: 'SPayLater', balance: 0 })
@@ -79,7 +79,7 @@ try {
   // 5. Nothing on Recurring or in the forecast asks for it.
   const bills = await ev(`(async () => {
     const db = (await import('/src/db/db.ts')).default
-    const { creditCardBills } = await import('/src/lib/creditBills.ts')
+    const { creditCardBills } = await import('/src/features/accounts/lib/creditBills.ts')
     return creditCardBills({ accounts: await db.accounts.toArray(), transactions: await db.transactions.toArray() }).filter(b => b.name === 'SPayLater').length
   })()`)
   s.check('no card bill for it', bills === 0, `${bills} bills`)

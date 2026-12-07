@@ -81,7 +81,7 @@ async function open(theme, desktop = false) {
       if (rows.length) await t.bulkPut(rows)
     }
     // This version's What's New has been read, whatever the dump saw.
-    const { APP_VERSION } = await import('/src/lib/release.ts')
+    const { APP_VERSION } = await import('/src/features/settings/lib/release.ts')
     await db.meta.put({ key: 'whatsNewSeen', value: APP_VERSION })
     db.close()
   }, [dump, theme])

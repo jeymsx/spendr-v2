@@ -58,7 +58,7 @@ const svg =
   + `%3Cg mask='url(%23b)'%3E%3Cg filter='url(%23s)'%3E${rects.join('')}%3C/g%3E%3C/g%3E`
   + `%3C/svg%3E`
 
-const file = 'src/index.css'
+const file = 'src/app/index.css'
 const css = readFileSync(file, 'utf8')
 const re = /(\[data-design='mosaic'\]\s*\{\s*--card-pattern:\s*url\(")[\s\S]*?("\);)/
 if (!re.test(css)) {

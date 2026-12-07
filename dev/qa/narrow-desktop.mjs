@@ -11,7 +11,7 @@ const s = await session()
 try {
   await s.send('Emulation.setDeviceMetricsOverride', { width: W, height: 900, deviceScaleFactor: 1, mobile: false })
   await s.send('Page.navigate', { url: APP + '/' }); await s.sleep(3000)
-  const version = await s.evaluate(`(async () => (await import('/src/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
+  const version = await s.evaluate(`(async () => (await import('/src/features/settings/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
   await s.evaluate(seedIdb({ version }))
   await s.evaluate(`localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-sidebar', ${JSON.stringify(SIDEBAR)})`)
   for (const p of PAGES) {

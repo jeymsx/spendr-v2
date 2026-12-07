@@ -1,4 +1,4 @@
-import { advanceNextDate } from '@/utils/recurring'
+import { advanceNextDate } from '@/features/recurring/lib/recurring'
 
 import db from './db'
 

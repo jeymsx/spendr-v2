@@ -170,7 +170,7 @@ const {
   updateTransaction, settleWithPerson, saveTemplate, recategorize, refile, syncTransferFee,
   postRecurringCharge, restoreDeletedTx,
 } = await import('./txHelpers')
-const { isFeeOf } = await import('@/lib/transferFee')
+const { isFeeOf } = await import('@/features/transactions/lib/transferFee')
 const { moveToTrash, restoreFromTrash, purgeTrash, describeEntry, deleteForever, MissingAccountError } = await import('./trash')
 
 /* The fake stores loose rows; each is handed to the module as the row it

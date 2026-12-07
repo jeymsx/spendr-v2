@@ -3,8 +3,8 @@
 import { applyBalanceEffect } from '@/db/balances'
 import { chargeFor } from '@/db/bills'
 import db, { UNSYNCED } from '@/db/db'
-import { resolveBillShares } from '@/lib/splitModes'
-import { advanceNextDate } from '@/utils/recurring'
+import { resolveBillShares } from '@/features/logging/lib/splitModes'
+import { advanceNextDate } from '@/features/recurring/lib/recurring'
 
 import { OverdrawError, checkOverdraw } from './overdraw'
 

@@ -1,6 +1,6 @@
-import { getBaseCurrency } from '@/lib/money'
-import { queueRemoteDelete, cancelRemoteDelete } from '@/lib/sync'
-import { cleanLink, coolDaysFor, coolUntilFrom } from '@/lib/wishes'
+import { cleanLink, coolDaysFor, coolUntilFrom } from '@/features/wishlist/lib/wishes'
+import { getBaseCurrency } from '@/shared/lib/money/money'
+import { queueRemoteDelete, cancelRemoteDelete } from '@/sync/sync'
 
 import db, { UNSYNCED } from './db'
 

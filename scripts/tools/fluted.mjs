@@ -73,7 +73,7 @@ const svg =
   + `%3Crect width='${W}' height='${H}' fill='url(%23r)' mask='url(%23mv)'/%3E`
   + `%3C/svg%3E`
 
-const file = 'src/index.css'
+const file = 'src/app/index.css'
 const css = readFileSync(file, 'utf8')
 const re = /(\[data-design='fluted'\]\s*\{\s*--card-pattern:\s*)[\s\S]*?(\n {2}--card-pattern-size)/
 if (!re.test(css)) {

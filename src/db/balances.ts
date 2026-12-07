@@ -1,5 +1,5 @@
-import { roundMoney } from '@/lib/currency'
-import { receivedAmount } from '@/lib/transferLegs'
+import { receivedAmount } from '@/features/transactions/lib/transferLegs'
+import { roundMoney } from '@/shared/lib/money/currency'
 
 import db from './db'
 

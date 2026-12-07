@@ -2,8 +2,8 @@
 
 import { applyBalanceEffect } from '@/db/balances'
 import db, { UNSYNCED } from '@/db/db'
-import { currencyOfAccountName } from '@/lib/fxContext'
-import { estimateConversion } from '@/lib/transferLegs'
+import { estimateConversion } from '@/features/transactions/lib/transferLegs'
+import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 
 import { OverdrawError, checkOverdraw } from './overdraw'
 

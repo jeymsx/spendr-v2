@@ -4,7 +4,7 @@
  * This file only types it and resolves ids; the words live in the app.
  */
 // @ts-ignore - the app's modules are JS with JSDoc
-import { HELP_TOPICS, HELP_ARTICLES, HELP_POPULAR, HELP_QUICK, WIDE_SHOTS, DARK_ONLY_SHOTS } from '../../../src/lib/help'
+import { HELP_TOPICS, HELP_ARTICLES, HELP_POPULAR, HELP_QUICK, WIDE_SHOTS, DARK_ONLY_SHOTS } from '../../../src/features/help/lib/help'
 import { screens } from './screens'
 
 export type HelpBlock =

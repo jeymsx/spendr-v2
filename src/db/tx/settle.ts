@@ -2,7 +2,7 @@
 
 import { applyBalanceEffect } from '@/db/balances'
 import db, { UNSYNCED } from '@/db/db'
-import { applyPayment } from '@/lib/people'
+import { applyPayment } from '@/features/logging/lib/people'
 
 import { postRefund } from './special'
 

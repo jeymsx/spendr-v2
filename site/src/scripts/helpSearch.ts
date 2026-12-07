@@ -19,9 +19,9 @@ let engine: Promise<Engine> | null = null
 export function loadEngine(): Promise<Engine> {
   engine ??= Promise.all([
     // @ts-ignore - the app's modules are JS with JSDoc
-    import('../../../src/lib/helpSearch'),
+    import('../../../src/features/help/lib/helpSearch'),
     // @ts-ignore
-    import('../../../src/lib/help'),
+    import('../../../src/features/help/lib/help'),
   ]).then(([s, h]) => ({
     search: (q: string, limit: number) => s.searchHelp(q, { limit }) as Hit[],
     topicTitle: (id: string) => (h.helpTopic(id)?.title as string | undefined) ?? '',

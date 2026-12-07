@@ -2,11 +2,11 @@
 
 import { applyBalanceEffect, reverseBalanceEffect } from '@/db/balances'
 import db, { UNSYNCED } from '@/db/db'
-import { unfoldLoanPayment, loanPairOf } from '@/lib/loans'
-import { deleteDebtRemote } from '@/lib/sync'
-import { isFeeOf } from '@/lib/transferFee'
-import { isInstallmentRow, findInstallmentGroup } from '@/utils/installments'
-import { advanceNextDate } from '@/utils/recurring'
+import { unfoldLoanPayment, loanPairOf } from '@/features/accounts/lib/loans'
+import { advanceNextDate } from '@/features/recurring/lib/recurring'
+import { isInstallmentRow, findInstallmentGroup } from '@/features/transactions/lib/installments'
+import { isFeeOf } from '@/features/transactions/lib/transferFee'
+import { deleteDebtRemote } from '@/sync/sync'
 
 import type { DeletionJournal, MetaRow, Transaction } from '@/types'
 

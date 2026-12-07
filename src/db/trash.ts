@@ -1,6 +1,6 @@
-import { txBase } from '@/lib/fxContext'
-import { cancelRemoteDelete, queueRemoteDelete } from '@/lib/sync'
-import { isFeeOf } from '@/lib/transferFee'
+import { isFeeOf } from '@/features/transactions/lib/transferFee'
+import { txBase } from '@/shared/lib/money/fxContext'
+import { cancelRemoteDelete, queueRemoteDelete } from '@/sync/sync'
 
 import db, { SYNCED, TRASH_DAYS, UNSYNCED } from './db'
 import { deleteTxGroup, newJournal, restoreDeletedTxs } from './txHelpers'

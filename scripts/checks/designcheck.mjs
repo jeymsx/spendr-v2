@@ -80,7 +80,7 @@ let problems = 0
 /** The primitives themselves are allowed to spell things out - they are where
  *  the spelling lives. Same for the desktop layer, which has its own idiom,
  *  and for tests, which assert on raw markup on purpose. */
-const EXEMPT_PATH = /[\\/]components[\\/]ui[\\/]|(?:^|[\\/])src[\\/]web[\\/]|\.test\.(tsx?|jsx?)$/
+const EXEMPT_PATH = /[\\/]shared[\\/]ui[\\/]|(?:^|[\\/])src[\\/]app[\\/]desktop[\\/]|[\\/]features[\\/][^\\/]+[\\/]components[\\/]desktop[\\/]|\.test\.(tsx?|jsx?)$/
 
 const norm = (p) => p.replace(/\\/g, '/')
 

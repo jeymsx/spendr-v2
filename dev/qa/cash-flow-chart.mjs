@@ -18,7 +18,7 @@ try {
   let seeded = ''
   for (let i = 0; i < 4 && !seeded; i++) {
     await open(APP + '/', 3000)
-    const version = await s.evaluate(`(async () => (await import('/src/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
+    const version = await s.evaluate(`(async () => (await import('/src/features/settings/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
     try { seeded = await s.evaluate(seedIdb({ version })) } catch { /* the database is still opening: go round again */ }
   }
   // A long tail: ten more categories, each with a little spent and a little earned this month.

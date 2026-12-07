@@ -1,0 +1,90 @@
+import { Suspense, useEffect, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+
+import ErrorBoundary from '@/app/ErrorBoundary'
+import db from '@/db/db'
+import { AchievementProvider } from '@/features/achievements/components/AchievementContext'
+import Moments from '@/features/achievements/components/Moments'
+import WhatsNewModal, { CURRENT_VERSION } from '@/features/settings/components/WhatsNewModal'
+import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { keepStorage } from '@/shared/lib/keepStorage'
+import { RouteSkeleton } from '@/shared/ui/desktop/Skeletons'
+
+import { AddFlowProvider } from './AddFlow'
+import { CommandProvider } from './CommandPalette'
+import WebSidebar from './WebSidebar'
+import WebTopBar from './WebTopBar'
+
+/* A page's code arriving: that page's own outline - Notes' list and editor,
+   Settings' column and pane - rather than a spinner in the middle of the
+   window (ui/Skeletons RouteSkeleton). */
+function PageFallback() {
+  return <RouteSkeleton />
+}
+
+/**
+ * The part of the address that names a section: '/accounts/12/edit' is
+ * Accounts. A split view keeps its list mounted as the right half changes,
+ * so the page only enters afresh when the section does.
+ */
+const sectionOf = (pathname: string) => pathname.split('/')[1] || 'home'
+
+/**
+ * Desktop shell: the sidebar, and the page beside it, filling the window.
+ *
+ * Each page lays itself out (web/ui/Page.tsx, PhonePage.tsx): its own
+ * scrolling column. So the shell does not scroll - it only holds them.
+ *
+ * Same ErrorBoundary and Suspense placement as the phone's AppLayout, so a
+ * page that throws or is still loading keeps the sidebar there to leave by.
+ */
+function Chrome() {
+  const location = useLocation()
+  const section = sectionOf(location.pathname)
+  // What's New, once per version, as the phone's AppLayout shows it.
+  const whatsNewMeta = useLiveQuery(async () => (await db.meta.get('whatsNewSeen')) ?? null, [], undefined)
+  const [whatsNewDismissed, setWhatsNewDismissed] = useState(false)
+  const showWhatsNew = whatsNewMeta !== undefined && whatsNewMeta?.value !== CURRENT_VERSION && !whatsNewDismissed
+
+  return (
+    <div className="d-shell web-shell h-[100dvh] flex overflow-hidden">
+      <WebSidebar />
+
+      <div className="flex-1 min-w-0 h-full flex flex-col">
+        <WebTopBar />
+        <main className="web-main flex-1 min-h-0 overflow-hidden relative">
+          <div key={section} className="page-enter h-full">
+            <ErrorBoundary compact resetKeys={[location.pathname]}>
+              <Suspense fallback={<PageFallback />}>
+                <Outlet />
+              </Suspense>
+            </ErrorBoundary>
+          </div>
+        </main>
+      </div>
+
+      {showWhatsNew && <WhatsNewModal onClose={() => setWhatsNewDismissed(true)} />}
+
+      {/* Renders nothing until something is actually earned. */}
+      <Moments />
+    </div>
+  )
+}
+
+export default function WebLayout() {
+  // As on the phone (layouts/AppLayout.tsx): keep the ledger from being cleared.
+  useEffect(() => { keepStorage() }, [])
+  // The providers wrap the chrome so both the sidebar and any page can open
+  // the add overlay through useAddFlow(), and so the one achievement
+  // evaluation - the same as the phone's, in AppLayout - is shared by every
+  // page and still celebrates something earned on the way to another.
+  return (
+    <AchievementProvider>
+      <AddFlowProvider>
+        <CommandProvider>
+          <Chrome />
+        </CommandProvider>
+      </AddFlowProvider>
+    </AchievementProvider>
+  )
+}

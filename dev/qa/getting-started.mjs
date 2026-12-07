@@ -16,7 +16,7 @@ try {
   await sleep(1500)
   await s.evaluate(`localStorage.setItem('spendr-view-mode', 'mobile'); localStorage.setItem('spendr-theme', '${THEME}')`)
   // A fresh ledger that has been through setup, as Onboarding leaves it, less most categories.
-  await db(`const { APP_VERSION } = await import('/src/lib/release.ts');
+  await db(`const { APP_VERSION } = await import('/src/features/settings/lib/release.ts');
     await db.meta.put({ key: 'onboarded', value: true }); await db.meta.put({ key: 'whatsNewSeen', value: APP_VERSION });
     await db.categories.bulkAdd([{ name: 'Food', icon: '🍔', color: '#f59e0b', type: 'expense', budget: 0 }])`)
 

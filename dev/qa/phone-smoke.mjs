@@ -30,7 +30,7 @@ try {
   await s.evaluate(seedIdb({ version: '0.11.0' }))
   await open(APP + '/', 3500)
   const wn = await s.evaluate(`[...document.querySelectorAll('[role="dialog"]')].map(d => d.innerText).join(' ')`)
-  const notes = await s.evaluate(`(async () => { const r = await import('/src/lib/release.ts'); return { version: r.APP_VERSION, titles: r.RELEASE_NOTES.map(n => n.title) } })()`)
+  const notes = await s.evaluate(`(async () => { const r = await import('/src/features/settings/lib/release.ts'); return { version: r.APP_VERSION, titles: r.RELEASE_NOTES.map(n => n.title) } })()`)
   check("What's New shows this version's notes", wn.includes(notes.version) && notes.titles.every(t => wn.includes(t)), wn.replace(/\s+/g, ' ').slice(0, 160))
   await s.shot('final-whatsnew.png')
   await s.clickText('Got it')

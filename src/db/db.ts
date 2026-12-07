@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 
-import { stampTxCurrency } from '@/lib/fxContext'
+import { stampTxCurrency } from '@/shared/lib/money/fxContext'
 
 import { changedKeys } from './changedKeys'
 

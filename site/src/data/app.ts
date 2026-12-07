@@ -5,19 +5,19 @@
  * what the app does and cannot drift from it.
  */
 // @ts-ignore - the app's modules are JS with JSDoc
-import { CHANGELOG } from '../../../src/lib/changelog'
+import { CHANGELOG } from '../../../src/features/settings/lib/changelog'
 // @ts-ignore
-import { APP_VERSION, RELEASE_DATE, RELEASE_NOTES } from '../../../src/lib/release'
+import { APP_VERSION, RELEASE_DATE, RELEASE_NOTES } from '../../../src/features/settings/lib/release'
 // @ts-ignore
-import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '../../../src/lib/policy'
+import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '../../../src/features/settings/lib/policy'
 // @ts-ignore
-import { ACHIEVEMENTS, achievementArt } from '../../../src/lib/achievements'
+import { ACHIEVEMENTS, achievementArt } from '../../../src/features/achievements/lib/achievements'
 // @ts-ignore
-import { CHALLENGES } from '../../../src/lib/challenges'
+import { CHALLENGES } from '../../../src/features/achievements/lib/challenges'
 // @ts-ignore
-import { toneHue, TRACKS, tierKey, tierLabel } from '../../../src/lib/achievements'
+import { toneHue, TRACKS, tierKey, tierLabel } from '../../../src/features/achievements/lib/achievements'
 // @ts-ignore
-import { PH_ACCOUNTS, PH_HOLDINGS } from '../../../src/lib/phAccounts'
+import { PH_ACCOUNTS, PH_HOLDINGS } from '../../../src/features/accounts/lib/phAccounts'
 
 export interface ChangelogItem { title: string; desc: string }
 export interface Release { version: string; date: string; items: ChangelogItem[] }

@@ -1,6 +1,6 @@
 import db from './db'
 
-import type { FeedItem } from '@/lib/notifications'
+import type { FeedItem } from '@/features/notifications/lib/notifications'
 import type { MetaRow } from '@/types'
 
 

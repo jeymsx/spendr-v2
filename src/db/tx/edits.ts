@@ -2,8 +2,8 @@
 
 import { reverseBalanceEffect, applyBalanceEffect } from '@/db/balances'
 import db, { UNSYNCED } from '@/db/db'
-import { repriceForEdit } from '@/lib/fxContext'
-import { feeDescription, isFormFeeDescription, TRANSFER_FEE } from '@/lib/transferFee'
+import { feeDescription, isFormFeeDescription, TRANSFER_FEE } from '@/features/transactions/lib/transferFee'
+import { repriceForEdit } from '@/shared/lib/money/fxContext'
 
 import { deleteTxGroup } from './deleteRestore'
 

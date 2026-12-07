@@ -10,7 +10,7 @@ try {
   await s.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
   await s.send('Emulation.setTouchEmulationEnabled', { enabled: false })
   await s.send('Page.navigate', { url: BASE + '/' }); await s.until(`document.querySelector('#root')?.children.length`, 60000); await s.sleep(2000)
-  const version = await ev(`(async () => (await import('/src/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
+  const version = await ev(`(async () => (await import('/src/features/settings/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
   await ev(seedIdb({ version }))
   await ev(`localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-sidebar', 'open'); localStorage.setItem('spendr-theme', 'dark')`)
   await s.send('Page.navigate', { url: BASE + '/' }); await s.until(`document.querySelector('.d-sidebar')`, 60000); await s.sleep(1200)
@@ -92,7 +92,7 @@ try {
   // 6. Deleting one payment - handed over as a list draws it - takes the whole plan, and stores nothing drawn.
   const del = await ev(`(async () => {
     const db = (await import('/src/db/db.ts')).default
-    const { foldPlans } = await import('/src/utils/installments.ts')
+    const { foldPlans } = await import('/src/features/transactions/lib/installments.ts')
     const { moveToTrash } = await import('/src/db/trash.ts')
     const all = await db.transactions.toArray()
     const drawn = foldPlans(all).find(t => t.plan && /iPhone 17/.test(t.description ?? ''))
