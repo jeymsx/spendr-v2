@@ -91,7 +91,7 @@ export default function Sankey({
             fill={n.color}
             fillOpacity={0.3 * dim(n.id)}
             className="d-sankey-hit"
-            style={{ transition: 'fill-opacity 0.15s' }}
+            style={{ transition: 'fill-opacity var(--dur-quick) var(--ease-out)' }}
             onMouseEnter={() => enter(n)}
             onClick={e => press(n, { x: e.clientX, y: e.clientY })}
           />
@@ -131,7 +131,7 @@ export default function Sankey({
             tabIndex={0}
             aria-label={aria(n.name, n.value, n.pct)}
             opacity={dim(n.id)}
-            style={{ transition: 'opacity 0.15s' }}
+            style={{ transition: 'opacity var(--dur-quick) var(--ease-out)' }}
             onMouseEnter={() => enter(n)}
             onClick={e => press(n, { x: e.clientX, y: e.clientY })}
             onKeyDown={key(n)}

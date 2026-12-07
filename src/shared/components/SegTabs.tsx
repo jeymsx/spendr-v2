@@ -58,7 +58,7 @@ export default function SegTabs<V extends string = string>({
           transform: `translateX(${idx * 100}%)`,
           // No overshoot: it moved past the tab and came back, which is the
           // bounce the app's motion rules out.
-          transition: 'transform 0.26s var(--ease-out)',
+          transition: 'transform var(--dur-slow) var(--ease-out)',
           // color-mix rather than a string-concatenated alpha suffix: the
           // accent is `var(--color-primary)`, and 'var(--color-primary)' + '22'
           // is not a colour.
@@ -75,7 +75,7 @@ export default function SegTabs<V extends string = string>({
           className={[
             // 36px tall: 28 was under a thumb's reach for something used daily.
             'relative z-10 flex-1 py-2.5 px-1 text-12 leading-4 font-semibold rounded-full truncate',
-            'transition-[color,opacity] duration-200 active:opacity-60 active:duration-75',
+            'transition-[color,opacity] duration-base active:opacity-60 active:duration-press-in',
             value === t.value ? 'seg-active' : 'text-slate-500 dark:text-slate-400',
           ].join(' ')}
           style={value === t.value ? ({ '--seg-color': color } as React.CSSProperties) : undefined}

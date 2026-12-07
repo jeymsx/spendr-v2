@@ -276,7 +276,7 @@ export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(funct
                 className="h-full rounded-full bg-white/85"
                 style={{
                   clipPath: `inset(0 ${100 - stmtPct}% 0 0 round 9999px)`,
-                  transition: 'clip-path 300ms var(--ease-out)',
+                  transition: 'clip-path var(--dur-slow) var(--ease-out)',
                 }}
               />
             </div>

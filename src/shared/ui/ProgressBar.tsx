@@ -37,7 +37,7 @@ import { cx } from './cx'
 function reveal(pct: number) {
   return {
     clipPath: `inset(0 ${100 - pct}% 0 0 round 9999px)`,
-    transition: 'clip-path 300ms var(--ease-out), background-color 300ms var(--ease-out)',
+    transition: 'clip-path var(--dur-slow) var(--ease-out), background-color var(--dur-slow) var(--ease-out)',
   }
 }
 

@@ -43,7 +43,7 @@ function readViewport() {
 /**
  * How long the dissolve takes on the way out.
  *
- * Matches the duration-200 on the shell below; the two have to agree or the
+ * Matches the duration-base on the shell below; the two have to agree or the
  * overlay either unmounts mid-fade or hangs visible after it has finished.
  * Zero when the reader has asked for less motion - waiting 200ms for an
  * animation that is not playing is just lag.
@@ -355,7 +355,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
        enter and exit, positioned against the visual viewport rather than
        the layout viewport - see the note above; Sheet does not do that. */
     <div
-      className={`fixed inset-0 z-[200] transition-opacity duration-200 ease-out
+      className={`fixed inset-0 z-[200] transition-opacity duration-base ease-out
         ${closing ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       style={{ touchAction: 'none' }}
     >
@@ -418,9 +418,9 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
                   transform:
                     `translateY(calc(-1 * min(${Math.round(overlap)}px, ` +
                     `max(0px, ${Math.round(contentTop)}px - env(safe-area-inset-top) - 16px))))`,
-                  transition: `transform 0.2s ${EASE_SHEET}`,
+                  transition: `transform var(--dur-base) ${EASE_SHEET}`,
                 }
-              : { transition: `transform 0.2s ${EASE_SHEET}` }
+              : { transition: `transform var(--dur-base) ${EASE_SHEET}` }
           }
         >
           {/*

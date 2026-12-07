@@ -111,7 +111,7 @@ export function CreatedStep({ draft, onDone, onAddTransaction }: CreatedStepProp
     <section className="flex-1 flex flex-col items-center justify-center px-5 text-center">
       <Confetti />
 
-      <div style={{ animation: 'pageFadeIn 0.24s var(--ease-out) both' }}>
+      <div className="all-set-words">
         <h2 className="text-28 font-bold tracking-tight text-slate-900 dark:text-white">You&rsquo;re all set!</h2>
         <p className="mt-2 text-14 leading-relaxed text-slate-500 dark:text-slate-400">
           <span className="font-semibold text-slate-700 dark:text-slate-200">{draft.name.trim()}</span>{' '}
@@ -121,7 +121,7 @@ export function CreatedStep({ draft, onDone, onAddTransaction }: CreatedStepProp
 
       {/* Rises a little later than the text, so the card arrives rather than
           appearing with it. */}
-      <div className="w-full mt-7" style={{ animation: 'quickIn 0.3s 0.05s var(--ease-sheet) both' }}>
+      <div className="w-full mt-7 all-set-card">
         {draft.type === 'investment' || draft.type === 'loan' ? (
           <div className="mx-auto max-w-[184px] text-left">
             <HoldingTile acct={holdingFromDraft(draft)} preview />
@@ -141,10 +141,7 @@ export function CreatedStep({ draft, onDone, onAddTransaction }: CreatedStepProp
               : 'Log expenses, income or transfers against it and the balance keeps itself.'}
       </p>
 
-      <div
-        className="w-full mt-8 flex flex-col gap-2.5"
-        style={{ animation: 'pageFadeIn 0.24s 0.1s var(--ease-out) both' }}
-      >
+      <div className="w-full mt-8 flex flex-col gap-2.5 all-set-actions">
         <Button block onClick={onDone}>
           Done
         </Button>

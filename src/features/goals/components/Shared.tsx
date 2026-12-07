@@ -250,7 +250,9 @@ export function GoalRing({
                offset to travel from. Which is the behaviour we want: the ring
                is a fact about your balance, not an animation to sit through,
                but when a transfer moves it the arc should sweep rather than
-               jump. */
+               jump.
+               design-ok: 520ms, longer than any duration token, because a
+               sweep can be most of a lap and needs the time to read as one. */
             style={{ transition: `stroke-dashoffset 520ms ${EASE_MOVE}` }}
             className={tone}
           />
@@ -365,7 +367,7 @@ export function AccountPickRail({
             <span
               className={cx(
                 'absolute top-2.5 right-2.5 w-[18px] h-[18px] rounded-full',
-                'flex items-center justify-center transition-colors duration-100',
+                'flex items-center justify-center transition-colors duration-instant',
                 on ? 'bg-primary text-on-primary' : 'border border-slate-200 dark:border-white/[0.12]',
               )}
               aria-hidden="true"

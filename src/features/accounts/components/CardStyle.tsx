@@ -154,7 +154,7 @@ export function PortraitCard({ draft, turned }: PortraitCardProps) {
           // linearly. It used to overshoot, which is the bounce the app's
           // motion otherwise never has.
           transform: `translate(-50%, -50%) rotate(${turned ? 90 : 0}deg) scale(${turned ? 1 : 0.92})`,
-          transition: 'transform 420ms var(--ease-sheet)',
+          transition: 'transform var(--dur-morph) var(--ease-sheet)',
         }}
       >
         <PreviewCard draft={draft} large />
@@ -385,7 +385,7 @@ export function CardDesignGallery({ draft, set }: CardDesignGalleryProps) {
             aria-pressed={i === activeIdx}
             /* Drawn as 6px dots, touched at 30px tall (as far as the gap to the rail
                allows) and the full gap wide. */
-            className={`relative hit-slop [--hit-y:-12px] [--hit-x:-4px] rounded-full transition-[width,background-color] ease-[var(--ease-out)] duration-200 ${
+            className={`relative hit-slop [--hit-y:-12px] [--hit-x:-4px] rounded-full transition-[width,background-color] ease-[var(--ease-out)] duration-base ${
               i === activeIdx ? 'w-5 h-1.5 bg-primary' : 'w-1.5 h-1.5 bg-slate-300 dark:bg-white/25'
             }`}
           />
@@ -624,7 +624,7 @@ export function SchemeRail({ value, onChange }: SchemeRailProps) {
             {/* Always rendered, so selecting one does not change the
                 height of the row and shift the fields below it. */}
             <span
-              className={`block w-6 h-[2px] rounded-full transition-colors duration-200 ${
+              className={`block w-6 h-[2px] rounded-full transition-colors duration-base ${
                 on ? 'bg-primary' : 'bg-transparent'
               }`}
             />
