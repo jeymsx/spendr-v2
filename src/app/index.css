@@ -2468,6 +2468,35 @@ html.web .sheet-panel-exit {
   }
 }
 
+/* Transitions where @starting-style is understood, as on the phone, so a
+   modal closed while it is still arriving shrinks away from where it is
+   rather than jumping to fully open first. Same curves and timings as the
+   keyframes above, which stay for older browsers. */
+@supports (transition-behavior: allow-discrete) {
+  html.web .sheet-panel {
+    animation: none;
+    opacity: 1;
+    transform: translate(-50%, -50%);
+    transition:
+      opacity 0.18s var(--ease-sheet),
+      transform 0.18s var(--ease-sheet);
+  }
+  html.web .sheet-panel-exit {
+    animation: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.975);
+    transition:
+      opacity 0.14s ease,
+      transform 0.14s ease;
+  }
+  @starting-style {
+    html.web .sheet-panel {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.965);
+    }
+  }
+}
+
 /* The grab handle is a drag affordance for a bottom sheet; a centred modal
    isn't draggable, so it would just be a stray pill. */
 html.web .sheet-panel .w-10.h-1,

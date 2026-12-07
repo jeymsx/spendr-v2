@@ -405,6 +405,14 @@ export function Motion() {
               rule: 'Hover changes colour, never position',
               why: 'A hover that moves things makes a pointer chase its target.',
             },
+            {
+              rule: 'Move with transform, opacity and clip-path',
+              why: 'Never width, left or top: those lay the page out every frame. A row opening its height is the one exception. A drag writes the style itself, not React state.',
+            },
+            {
+              rule: 'What opens and closes can be caught',
+              why: 'Transitions from @starting-style, not keyframes, so closing half way turns round from where it is.',
+            },
           ]}
         />
       </DsSection>

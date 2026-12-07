@@ -78,7 +78,7 @@ interface TipProps {
 
 function Tip({ title, rows }: TipProps) {
   return (
-    <div className="d-pop px-3 py-2 text-12 min-w-[140px]" style={{ animation: 'none' }}>
+    <div className="d-pop px-3 py-2 text-12 min-w-[140px]" style={{ transition: 'none' }}>
       {title && <div className="font-semibold text-[var(--d-text)] mb-1">{title}</div>}
       {rows.map(r => (
         <div key={r.label} className="flex items-center justify-between gap-4">

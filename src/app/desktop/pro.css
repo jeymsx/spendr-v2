@@ -1132,13 +1132,25 @@ html.web .d-badge-lg {
 /* A popover grows from the corner of it nearest its trigger, and comes
    from the trigger's side: down from a trigger above it, up from one below
    (ui/Popover sets data-side and data-align as it places it). Anything
-   without them (a centred dialog) grows from its middle. */
+   without them (a centred dialog) grows from its middle.
+
+   A transition from @starting-style rather than a keyframe, as the phone's
+   sheet does: anything that changes while it is still arriving turns round
+   from where it is instead of jumping back to a first frame. */
 html.web .d-pop {
   --d-pop-rise: -4px;
   background: var(--d-panel);
   border-radius: 20px;
   box-shadow: var(--d-shadow-pop);
-  animation: d-pop-in 0.16s var(--ease-out);
+  transition:
+    opacity 0.16s var(--ease-out),
+    transform 0.16s var(--ease-out);
+}
+@starting-style {
+  html.web .d-pop {
+    opacity: 0;
+    transform: translateY(var(--d-pop-rise, -4px)) scale(0.98);
+  }
 }
 html.web .d-pop[data-side='top'] {
   --d-pop-rise: 4px;
@@ -1157,27 +1169,30 @@ html.web .d-pop[data-side='top'][data-align='end'] {
 }
 /* The command palette opens on every Ctrl+K and /: at that rate an entrance is only a wait. */
 html.web .d-pop.d-palette {
-  animation: none;
+  transition: none;
 }
 /* A centred dialog (ui/Dialog) arrives as a phone sheet shown as a dialog
    does: the scale and curve of webModalIn in index.css, without the centring
    translate that keyframe carries for the sheet's own positioning. */
 html.web .d-pop.d-modal {
-  animation: d-modal-in 0.18s var(--ease-sheet);
+  transition:
+    opacity 0.18s var(--ease-sheet),
+    transform 0.18s var(--ease-sheet);
 }
-@keyframes d-modal-in {
-  from {
+@starting-style {
+  html.web .d-pop.d-modal {
     opacity: 0;
     transform: scale(0.965);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 /* Every desktop scrim fades in the same way; a class may set its own colour. */
 html.web .d-scrim {
-  animation: d-fade 0.15s var(--ease-out);
+  transition: opacity 0.15s var(--ease-out);
+}
+@starting-style {
+  html.web .d-scrim {
+    opacity: 0;
+  }
 }
 @layer components {
   html.web .d-scrim {
@@ -1287,16 +1302,6 @@ html.web .d-cal-foot {
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--d-border);
-}
-@keyframes d-pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--d-pop-rise, -4px)) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 /* The cash-flow chart (pages/CashFlow, ui/Sankey): what is under the mouse,
    named above it; and the panel a pressed band opens, listing what is in it. */
@@ -1578,19 +1583,19 @@ html.web .d-drawer {
   box-shadow:
     var(--d-shadow-pop),
     0 30px 80px -20px rgba(0, 0, 0, 0.3);
-  animation: d-drawer-in 0.22s var(--ease-out);
+  /* Transitions, so a drawer closed while it is still sliding in turns
+     round from where it is rather than starting its exit from fully open. */
+  transition:
+    opacity 0.22s var(--ease-out),
+    transform 0.22s var(--ease-out);
   /* Clip to the corners: a phone page's pinned header paints the panel's
      colour edge to edge, and squared the top corners off. */
   overflow: hidden;
 }
-@keyframes d-drawer-in {
-  from {
+@starting-style {
+  html.web .d-drawer {
     opacity: 0;
     transform: translateX(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 @keyframes d-fade {
@@ -1604,30 +1609,14 @@ html.web .d-drawer {
 /* Leaving (ui/Drawer keeps it mounted for this): quicker than the entrance,
    a shorter slide, and nothing in it takes a click on the way out. */
 html.web .d-drawer.is-exiting {
-  animation: d-drawer-out 0.15s var(--ease-out) forwards;
+  opacity: 0;
+  transform: translateX(12px);
+  transition-duration: 0.15s;
   pointer-events: none;
 }
 html.web .d-drawer-scrim.is-exiting {
-  animation: d-fade-out 0.15s var(--ease-out) forwards;
+  opacity: 0;
   pointer-events: none;
-}
-@keyframes d-drawer-out {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 0;
-    transform: translateX(12px);
-  }
-}
-@keyframes d-fade-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
 }
 html.web .d-drawer-head {
   display: flex;
@@ -2024,17 +2013,15 @@ html.web .d-card-all:hover .d-card-all-go {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Arriving and leaving at once; leaving still ends hidden, because the
+     hidden state is the rule's own, not the end of an animation. */
   html.web .d-pop,
   html.web .d-pop.d-modal,
   html.web .d-drawer,
+  html.web .d-drawer.is-exiting,
   html.web .d-drawer-scrim,
   html.web .d-scrim {
-    animation: none;
-  }
-  /* Leaving still has to end hidden: over at once rather than not at all. */
-  html.web .d-drawer.is-exiting,
-  html.web .d-drawer-scrim.is-exiting {
-    animation-duration: 0.01ms;
+    transition: none;
   }
 }
 

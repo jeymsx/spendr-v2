@@ -81,6 +81,13 @@ corrects something, with its *why*.
 - Rows inside a card dim on press; they do not shrink. *Why: a row shrinking
   away from its card's edges reads as the list breaking.*
 - Hover changes colour, never position.
+- Move with `transform`, `opacity` and `clip-path`; never animate `width`,
+  `left` or `top`. A row opening its height (`Collapsible`, `Presence`) is
+  the one exception. A drag writes the element's style, not React state.
+  *Why: layout every frame drops frames on a phone.*
+- What opens and closes (sheets, popovers, drawers) runs on transitions from
+  `@starting-style`, not keyframes. *Why: closing half way then turns round
+  from where it is instead of jumping to its first frame.*
 - Reduce motion (the phone's or Spendr's switch) stops all of it.
 
 ## The yearly Wrapped
