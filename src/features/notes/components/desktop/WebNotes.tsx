@@ -1,8 +1,8 @@
 import { lazy, Suspense, useState } from 'react'
 import { Outlet, matchPath, useLocation, useNavigate } from 'react-router-dom'
 
-import { useFolders } from '@/features/notes/components/NoteFiling'
-import { NotesViewSheet } from '@/features/notes/components/NoteFiling'
+import { NotesViewSheet } from '@/features/notes/components/filing/NotesViewSheet'
+import { useFolders } from '@/features/notes/hooks/useFolders'
 import { createNote } from '@/features/notes/lib/notes'
 import { useNotesPrefs } from '@/features/notes/lib/notesPrefs'
 import { filingOf, screenOf, useNotesView } from '@/features/notes/lib/notesView'

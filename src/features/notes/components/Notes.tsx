@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, matchPath, useLocation, useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
+import { useFolderMenu } from '@/features/notes/hooks/useFolderMenu'
+import { useFolders } from '@/features/notes/hooks/useFolders'
+import { NOTE_DRAG } from '@/features/notes/lib/noteDrag'
 import { folderCounts, inView, tagCounts } from '@/features/notes/lib/noteFiling'
 import { createFolder, renameFolder } from '@/features/notes/lib/noteFolders'
 import { createNote, moveNote, purgeNotes, restoreNote, trashNote } from '@/features/notes/lib/notes'
@@ -25,11 +28,12 @@ import SectionLabel from '@/shared/ui/SectionLabel'
 import { SkeletonList } from '@/shared/ui/Skeleton'
 import SwipeRow from '@/shared/ui/SwipeRow'
 
+import { DeleteFolderSheet } from './filing/DeleteFolderSheet'
+import { FolderMenu } from './filing/FolderMenu'
+import { FolderNameSheet } from './filing/FolderNameSheet'
+import { NotesViewSheet } from './filing/NotesViewSheet'
 import { IconFolder, IconSliders } from './Icons'
-import {
-  DeleteFolderSheet, FolderChips, FolderHeader, FolderList, FolderMenu, FolderNameSheet, FolderOptionsButton, NOTE_DRAG, NotesViewSheet,
-  TagRail, useFolderMenu, useFolders,
-} from './NoteFiling'
+import { FolderChips, FolderHeader, FolderList, FolderOptionsButton, TagRail } from './NoteFiling'
 
 import type { NoteFolderRow, NoteRow } from '@/types'
 
