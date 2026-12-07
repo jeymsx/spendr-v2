@@ -82,7 +82,7 @@ export function RowInput({ value, onChange, placeholder, inputMode = 'text', ...
 export interface RowDateProps {
   value: string
   onChange: (e: { target: { value: string } }) => void
-  display?: string
+  display?: string | null
 }
 
 export function RowDate({ value, onChange, display }: RowDateProps) {

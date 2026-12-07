@@ -7,6 +7,7 @@ import SegTabs from '../components/SegTabs'
 import { IconPlus } from '../components/icons'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
+import type { EmptyStateTone } from '../components/ui/EmptyState'
 import IconButton from '../components/ui/IconButton'
 import PageHeader from '../components/PageHeader'
 import SectionLabel from '../components/ui/SectionLabel'
@@ -53,7 +54,7 @@ import type { Debt } from '../types'
  * look busy. The All copy keeps its line, because that one says what the page
  * is for rather than repeating what it just said.
  */
-const EMPTY_COPY: Record<string, { title: string, body: string | null, art: string, tone: string }> = {
+const EMPTY_COPY: Record<string, { title: string, body: string | null, art: string, tone: EmptyStateTone }> = {
   all:        { title: 'No debts yet',    body: 'Track what you owe and what you are owed.', art: 'people', tone: 'calm' },
   i_owe:      { title: 'You owe nothing', body: null, art: 'allClear', tone: 'good' },
   owed_to_me: { title: 'Nobody owes you', body: null, art: 'people', tone: 'calm' },

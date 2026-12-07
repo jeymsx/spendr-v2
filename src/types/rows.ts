@@ -223,6 +223,8 @@ export interface BillSplitPerson {
   name?: string | null
   value?: string | number | null
   included?: boolean
+  /** The category their share is against; absent for the whole purchase. */
+  category?: string | null
 }
 
 /** A bill that posts itself on a schedule. */

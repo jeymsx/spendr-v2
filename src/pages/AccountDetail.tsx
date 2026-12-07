@@ -289,7 +289,7 @@ export default function AccountDetail() {
         })
       } else {
         console.error('[AccountDetail] card payment failed:', e)
-        showToast(/no exchange rate/i.test(err?.message ?? '') ? err!.message : 'Could not record the payment', 'error')
+        showToast(err?.message && /no exchange rate/i.test(err.message) ? err.message : 'Could not record the payment', 'error')
       }
     } finally {
       setPaying(false)

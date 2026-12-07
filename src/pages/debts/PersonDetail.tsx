@@ -5,6 +5,7 @@ import db from '../../db/db'
 import { useLiveQuery } from '../../hooks/useLiveQuery'
 import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
+import type { Auth } from '../settings/untyped'
 import { deleteDebtRemote } from '../../lib/sync'
 import Card from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
@@ -50,7 +51,8 @@ import type { Debt } from '../../types'
 export default function PersonDetail() {
   const { key } = useParams()
   const { showToast } = useToast()
-  const { user } = useAuth()
+  // AuthContext is still JavaScript, so its hook reads as `never` until typed.
+  const { user } = useAuth() as Auth
 
   const [editDebt, setEditDebt] = useState<Debt | null>(null)
   const [formOpen, setFormOpen] = useState(false)

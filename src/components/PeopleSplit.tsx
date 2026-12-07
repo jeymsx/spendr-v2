@@ -10,7 +10,7 @@ import { chipClass } from '../pages/accounts/shared'
 import { fmt, baseSymbol, baseDecimals, zeroAmount } from '../lib/money'
 import { resolveSplit, SPLIT_MODES, MODE_FIELD } from '../lib/splitModes'
 import type { SplitResult } from '../lib/splitModes'
-import type { Category } from '../types'
+import type { BillSplit, Category } from '../types'
 
 /** One person on the split, as typed: every figure is the field's own text. */
 export interface SplitPerson {
@@ -29,12 +29,8 @@ export interface SplitValue {
 }
 
 /** A split as stored, which resolveSplitValue also reads: a bill's keeps
- *  whatever its row carries (BillSplit), so every part may be missing. */
-export interface SplitInput {
-  mode?: string
-  you?: { included?: boolean, value?: string | number | null } | null
-  people?: Array<{ name?: string | null, value?: string | number | null, included?: boolean, category?: string | null }>
-}
+ *  whatever its row carries, so every part may be missing. */
+export type SplitInput = BillSplit
 
 /** What resolveSplitValue comes to: the division, and who owes what of it. */
 export interface ResolvedSplit extends SplitResult {

@@ -104,7 +104,7 @@ export default function AccountFormIdentity({ isInvestmentType, isLoanType, acco
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setName(e.target.value); setNameError(false) }}
           placeholder="e.g. BDO Savings"
           maxLength={40}
-          className={inputClass(nameError)}
+          className={inputClass(nameError !== false)}
         />
         {nameError && (
           <p className="text-xs text-red-500 mt-1.5 px-1">

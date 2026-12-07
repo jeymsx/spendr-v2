@@ -29,10 +29,11 @@ import { parseMoney } from '../utils/moneyInput'
 import { fmt, baseSymbol, baseDecimals, zeroAmount } from '../lib/money'
 import { fieldFrame } from '../components/ui/Field'
 import PeopleSplit, { EMPTY_SPLIT, resolveSplitValue } from '../components/PeopleSplit'
+import type { SplitValue } from '../components/PeopleSplit'
 import SubPage from '../components/SubPage'
 import { toDateInput } from '../utils/txDate'
 import type { RecurringErrors, ValidRecurringDraft } from '../lib/recurringWrite'
-import type { Account, BillSplit, Category } from '../types'
+import type { Account, Category } from '../types'
 
 /* The form clears one message at a time by setting it to null. */
 type FormErrors = { [K in keyof RecurringErrors]?: string | null }
@@ -125,7 +126,7 @@ export default function RecurringForm() {
   const [frequency, setFrequency] = useState(askedIncome ? 'semimonthly' : (pre?.frequency ?? DRAFT_DEFAULTS.frequency))
   const [nextDate, setNextDate] = useState(() => (askedIncome ? snapToCutoff(toDateInput()) : (pre?.next ?? toDateInput())))
   const [active, setActive] = useState(DRAFT_DEFAULTS.active)
-  const [split, setSplit] = useState<BillSplit | null>(null)
+  const [split, setSplit] = useState<SplitValue | null>(null)
   const [dividing, setDividing] = useState(false)
   const [errors, setErrors] = useState<FormErrors>({})
   const [saving, setSaving] = useState(false)
@@ -154,7 +155,9 @@ export default function RecurringForm() {
     setFrequency(editRec.frequency ?? 'monthly')
     setNextDate(editRec.nextDate ? editRec.nextDate.slice(0, 10) : toDateInput())
     setActive(editRec.active !== false)
-    setSplit(editRec.split ?? null)
+    // A stored split is the one PeopleSplit wrote, so it has the editor's own
+    // shape; BillSplit is looser only because it also describes rows off the wire.
+    setSplit((editRec.split ?? null) as SplitValue | null)
   }, [isEdit, editRec])
 
   /* The category and account are objects, so they can only be resolved once
@@ -211,7 +214,7 @@ export default function RecurringForm() {
      chip, past the right edge on a phone, and it is what income opens on -
      a selection you cannot see reads as no selection. Instant the first
      time, so the form does not open with the row sliding. */
-  const freqRail = useRef<HTMLElement | null>(null)
+  const freqRail = useRef<HTMLDivElement | null>(null)
   const freqSeen = useRef(false)
   useEffect(() => {
     const rail = freqRail.current

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import db from '../../db/db'
 import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
+import type { Auth } from '../settings/untyped'
 import { deleteDebtRemote } from '../../lib/sync'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '../../utils/moneyInput'
 import SegTabs from '../../components/SegTabs'
@@ -30,7 +31,8 @@ type FormErrors = { contact?: string | null, amount?: string | null, paid?: stri
 
 export function DebtFormSheet({ open, onClose, editDebt, defaultTab, defaultContact }: DebtFormSheetProps) {
   const { showToast } = useToast()
-  const { user } = useAuth()
+  // AuthContext is still JavaScript, so its hook reads as `never` until typed.
+  const { user } = useAuth() as Auth
   const [contact,    setContact]    = useState('')
   const [amountStr,  setAmountStr]  = useState('')
   const [paidStr,    setPaidStr]    = useState('0')
@@ -236,7 +238,7 @@ export function DebtFormSheet({ open, onClose, editDebt, defaultTab, defaultCont
           <EditRow label="Due date">
             <RowDate
               value={dueDate}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDueDate(e.target.value)}
+              onChange={e => setDueDate(e.target.value)}
               display={dueDate ? fmtDueDate(dueDate) : ''}
             />
           </EditRow>

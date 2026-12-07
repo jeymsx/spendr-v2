@@ -40,6 +40,7 @@ import AddExpenseCategory from './addExpense/AddExpenseCategory'
 import { INSTALLMENT_TERMS, fmtShortDate, fmtDateLabel, localDateStr } from './addExpense/terms'
 import type { Account, Category, Template, Transaction } from '../types'
 import type { SplitLeg } from './addExpense/AddExpenseCategory'
+import type { SplitValue } from '../components/PeopleSplit'
 
 /** "Aug 26 – Sep 25", as the card's own page names a statement. */
 function fmtStatement({ cycleStart, cycleEnd }: { cycleStart: Date, cycleEnd: Date }) {
@@ -110,7 +111,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
   /** [{ name, amount }] owed back to you on this expense. */
   const [people,         setPeople]         = useState<PersonShare[] | null>(null)
   /** The division as it was ENTERED, so reopening the screen restores it. */
-  const [peopleSplit,    setPeopleSplit]    = useState<unknown>(null)
+  const [peopleSplit,    setPeopleSplit]    = useState<SplitValue | null>(null)
 
   /* What the one row says once something has been divided. */
   const divideSummary = useMemo(() => {
@@ -548,7 +549,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
             }))
           : null}
         initialSplit={peopleSplit}
-        onApply={({ legs, people: shares, split }: { legs: SplitLeg[] | null, people: PersonShare[] | null, split: unknown }) => {
+        onApply={({ legs, people: shares, split }: { legs: SplitLeg[] | null, people: PersonShare[] | null, split: SplitValue | null }) => {
           setSplitLegs(legs)
           setPeople(shares)
           setPeopleSplit(split)

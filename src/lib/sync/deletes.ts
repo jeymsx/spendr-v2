@@ -105,8 +105,11 @@ export async function flushPendingDeletes(userId: string) {
 // These queue rather than delete inline, so a deletion made offline still lands
 // on the next successful sync instead of being quietly reverted by the pull.
 
-/** @param syncId  the row's stable id, when it has one */
-export async function deleteDebtRemote(_userId: string, debtId: number, syncId: string | null = null, queue: typeof queueRemoteDelete = queueRemoteDelete) {
+/**
+ * @param _userId  unused; callers hand in whatever user they hold, often none
+ * @param syncId  the row's stable id, when it has one
+ */
+export async function deleteDebtRemote(_userId: string | null | undefined, debtId: number, syncId: string | null = null, queue: typeof queueRemoteDelete = queueRemoteDelete) {
   await queue('debts', { local_id: debtId })
   /* And by the stable id when the row has one, for the reason spelled out
      under deleteRecurringRemote: a local_id shifts whenever the database is

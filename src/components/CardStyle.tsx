@@ -40,8 +40,19 @@ export interface CardDraft {
   presetColor?: string | null
 }
 
+/**
+ * What the gallery and the colour rail ever write back: a design key, a
+ * colour, and the custom-colour flag. Keeping it to these fields lets each
+ * screen pass its own setter, typed against its own stricter draft.
+ */
+export interface CardDraftPatch {
+  design?: string
+  color?: string
+  customColor?: boolean
+}
+
 /** Merges a patch into the draft. */
-export type SetCardDraft = (patch: Partial<CardDraft>) => void
+export type SetCardDraft = (patch: CardDraftPatch) => void
 
 export const CARD_RATIO = 1.586
 export const PORTRAIT_W = 224

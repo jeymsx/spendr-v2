@@ -23,7 +23,7 @@ import type { Transaction } from '../../types'
 /** A row as an account's history hands it in: a transaction, maybe with its
  *  installment plan folded on (utils/installments) or a loan payment's
  *  interest (lib/loans). */
-export type DetailTx = PlanTx & { loanInterest?: Partial<Transaction> }
+export type DetailTx = Transaction & PlanTx & { loanInterest?: Partial<Transaction> }
 
 // ── Account detail sheet ───────────────────────────────────────────────────────
 

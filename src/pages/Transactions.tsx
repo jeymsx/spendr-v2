@@ -81,7 +81,7 @@ export default function Transactions() {
   const [filterOpen,     setFilterOpen]     = useState(false)
   const [selectedTx,     setSelectedTx]     = useState<Transaction | null>(null)
   // Opened from a swipe on a plan's payment: straight to the delete confirmation.
-  const [detailIntent,   setDetailIntent]   = useState('detail')
+  const [detailIntent,   setDetailIntent]   = useState<'detail' | 'delete'>('detail')
   const [quickCatTx,     setQuickCatTx]     = useState<Transaction | null>(null)
   const trashCount = useLiveQuery(() => db.trash.count(), [], 0)
   const [amountMin,      setAmountMin]      = useState<number | null>(null)

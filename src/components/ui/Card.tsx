@@ -75,9 +75,18 @@ interface CardOwnProps<T extends React.ElementType> {
   children?: React.ReactNode
 }
 
-/** Card's own props, plus whatever the element it renders as accepts. */
+/**
+ * Card's own props, plus whatever the element it renders as accepts.
+ *
+ * The element's props are taken one element at a time, so a tile that is a
+ * `div` in a preview and a `button` otherwise (`as={preview ? 'div' :
+ * 'button'}`) may still pass a button's `type`. A plain Omit over the union
+ * would keep only the props both elements share.
+ */
 export type CardProps<T extends React.ElementType = 'div'> =
-  CardOwnProps<T> & Omit<React.ComponentPropsWithoutRef<T>, keyof CardOwnProps<T>>
+  CardOwnProps<T> & (T extends React.ElementType
+    ? Omit<React.ComponentPropsWithoutRef<T>, keyof CardOwnProps<T>>
+    : never)
 
 export default function Card<T extends React.ElementType = 'div'>({
   /** `div` by default; `button`, `label` or a router Link when it acts. */
