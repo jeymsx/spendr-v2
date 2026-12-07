@@ -297,7 +297,7 @@ export async function downloadMonthlyReport(
     year, month, currencyMeta?.value ?? DEFAULT_CURRENCY, ratesMeta?.value ?? null,
   )
 
-  const { default: MonthlyReport } = await import('../components/pdf/MonthlyReport.jsx')
+  const { default: MonthlyReport } = await import('../components/pdf/MonthlyReport')
   const { pdf }                    = await import('@react-pdf/renderer')
 
   const generatedAt = new Date().toLocaleString('en-PH', {

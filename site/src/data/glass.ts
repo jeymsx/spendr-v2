@@ -6,7 +6,7 @@
  * each other's gradients, so every call gets its own prefix.
  */
 // @ts-ignore - the app's module is JS with JSDoc
-import { glassSvg, glassBadgeSvg, svgUrl } from '../../../src/components/glass/glass.js'
+import { glassSvg, glassBadgeSvg, svgUrl } from '../../../src/components/glass/glass'
 
 let n = 0
 const nextId = (p: string) => `${p}${(++n).toString(36)}`
