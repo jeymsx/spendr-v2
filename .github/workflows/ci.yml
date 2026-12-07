@@ -1,4 +1,5 @@
-# Runs the same four commands a human would before pushing.
+# Runs the same commands a human would before pushing: typecheck, check,
+# lint, tests and the build.
 #
 # Order is deliberate: cheapest and most specific first, so a red run tells you
 # what broke without reading a wall of output. `check` is seven AST checkers and
@@ -6,13 +7,17 @@
 # the others missed.
 #
 # What this cannot do is click. The credit-card sign bug that shipped for months
-# would pass all four of these - it took driving the flow in a browser to find.
+# would pass all of these - it took driving the flow in a browser to find.
 # CI guards what is already pinned; it does not find what was never tested.
 name: CI
 
 on:
   push:
   pull_request:
+
+# Read-only: CI checks code, it never writes to the repo.
+permissions:
+  contents: read
 
 # A second push to the same branch cancels the first. Nobody needs the results
 # of a commit that has already been replaced.
@@ -38,6 +43,12 @@ jobs:
       # fails if the two have drifted, which is the whole point of running this
       # somewhere other than the machine that wrote the lockfile.
       - run: npm ci
+
+      # On its own as well as inside `check`, so a type error shows up as its
+      # own red step, named for what it is, while the app moves to strict
+      # TypeScript. It costs one more tsc run.
+      - name: Typecheck
+        run: npm run typecheck
 
       # tsc, then scope/tdz/hooks/imports/design/copy. The scope checker is the
       # one that earns its place: a green build proves nothing about unbound
