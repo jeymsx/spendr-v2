@@ -70,6 +70,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `wishlist` | The wishlist on the phone and computer: add, wait, decide, buy |
 | `polish-pass` | The December 2026 polish pass: Home's figure fits at 360, an over-limit card says "over", a sheet caught mid-rise turns round, 36px tabs, desktop text selection, a palette that opens without animating (`THEME`) |
 | `pinned-top` | A page's pinned header is clear at rest, even with the window left moved as the iPhone keyboard leaves it, and frosts once scrolled |
+| `reduced-motion` | Reduce motion both ways, the phone's setting and the switch: a sheet opens without rising, the monthly Wrapped's slides arrive without moving; a run with neither sees both move (`MODES`) |
 | `home-rail` | Home's eight round buttons, in order, scrolling sideways |
 | `getting-started` | The Getting started list in Notifications (not Home or Help), its panel and bell row on the computer, its help article |
 | `notes`, `note-order` | Folders, tags and search; opening a note doesn't reorder the list |
