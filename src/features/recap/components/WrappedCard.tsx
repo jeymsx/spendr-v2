@@ -112,8 +112,17 @@ export default function WrappedCard({ month, className = '' }: WrappedCardProps)
             <span className="recap-texture" aria-hidden="true" />
 
             {/* The picture band. A tap on it opens the story too; the button
-                below is the way in for a keyboard and a screen reader. */}
-            <div className="relative h-[150px] cursor-pointer" onClick={open} aria-hidden="true">
+                below is the way in for a keyboard and a screen reader. So the
+                band is a real button, kept out of the tab order and hidden
+                from assistive tech, rather than a clickable div: one "View"
+                is announced, and nothing hidden can take focus. */}
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              onClick={open}
+              className="relative block w-full h-[150px] cursor-pointer"
+            >
               {bits.map((b, i) => (
                 <span
                   key={i}
@@ -161,7 +170,7 @@ export default function WrappedCard({ month, className = '' }: WrappedCardProps)
               />
               <Sticker emoji={icons[1]} size={36} rotate={10} delay={0.45} className="left-1/2 top-[84px] ml-[66px]" />
               <Sticker emoji={icons[2]} size={32} rotate={-4} delay={0.55} className="left-1/2 top-[96px] -ml-[92px]" />
-            </div>
+            </button>
 
             <div className="relative px-5 pb-5">
               <h2 className="text-22 font-semibold tracking-tight leading-tight" style={{ color: pal.ink }}>
@@ -174,7 +183,7 @@ export default function WrappedCard({ month, className = '' }: WrappedCardProps)
                 <button
                   type="button"
                   onClick={open}
-                  className="flex-1 min-w-0 h-12 px-4 rounded-full text-15 font-semibold truncate active:scale-[0.98] transition-transform"
+                  className="flex-1 min-w-0 h-12 px-4 rounded-full text-15 font-semibold truncate press"
                   style={{ backgroundColor: pal.paper, color: pal.deepInk }}
                 >
                   View {title}
@@ -183,7 +192,7 @@ export default function WrappedCard({ month, className = '' }: WrappedCardProps)
                   type="button"
                   onClick={share}
                   aria-label={sends ? `Share ${title}` : `Save ${title} picture`}
-                  className="w-12 h-12 shrink-0 rounded-full flex items-center justify-center active:scale-95 transition-transform"
+                  className="w-12 h-12 shrink-0 rounded-full flex items-center justify-center press press-icon"
                   style={{ backgroundColor: pal.track, color: pal.ink }}
                 >
                   <svg
