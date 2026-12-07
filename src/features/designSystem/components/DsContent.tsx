@@ -19,7 +19,6 @@ function ToSettle() {
         <Unsettled
           items={[
             'Press: hand-written scales are gone; chips press to 0.97 (.press-chip). Buttons and cards stay at 0.98 until the yearly Wrapped can move with them.',
-            'Durations: seventeen values from 75 to 700ms. Proposed: named presets, each with one use.',
           ]}
         />
       </DsSection>

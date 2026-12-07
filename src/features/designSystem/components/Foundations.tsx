@@ -7,7 +7,15 @@ import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import { cx } from '@/shared/ui/cx'
 import Divider from '@/shared/ui/Divider'
-import { EASE_EXIT, EASE_MOVE, EASE_OUT, prefersReducedMotion } from '@/shared/ui/motion'
+import {
+  EASE_EXIT,
+  EASE_MOVE,
+  EASE_OUT,
+  EASE_SETTLE,
+  EASE_SHEET,
+  EASE_SWIPE,
+  prefersReducedMotion,
+} from '@/shared/ui/motion'
 
 import { Chip, DsSection, Lead, LiveVar, Rules, Specimen, TokenList, Unsettled } from './Kit'
 
@@ -291,8 +299,27 @@ export function Shape() {
 
 const CURVES = [
   { name: 'Out', note: 'Arrivals and settles. EASE_OUT, --ease-out', value: EASE_OUT },
-  { name: 'Exit', note: 'Leaving: starts gently, accelerates away. EASE_EXIT', value: EASE_EXIT },
-  { name: 'Move', note: 'A row opening or closing in place. EASE_MOVE', value: EASE_MOVE },
+  { name: 'Exit', note: 'Leaving: starts gently, accelerates away. EASE_EXIT, --ease-exit', value: EASE_EXIT },
+  { name: 'Move', note: 'A row opening or closing in place. EASE_MOVE, --ease-move', value: EASE_MOVE },
+  { name: 'Sheet', note: 'A surface arriving from an edge. EASE_SHEET, --ease-sheet', value: EASE_SHEET },
+  { name: 'Settle', note: 'A press letting go. EASE_SETTLE, --ease-settle', value: EASE_SETTLE },
+  {
+    name: 'Swipe',
+    note: 'A page a thumb let go of, finishing on its own. EASE_SWIPE, --ease-swipe',
+    value: EASE_SWIPE,
+  },
+]
+
+/** By role, quickest first. Each is a value the app already used most. */
+const DURATIONS = [
+  { name: 'Press in', token: '--press-in', note: 'How fast a press answers' },
+  { name: 'Instant', token: '--dur-instant', note: 'A hover tint on a dense desktop list' },
+  { name: 'Quick', token: '--dur-quick', note: 'A colour or a fade answering a hover, a focus or a pick' },
+  { name: 'Base', token: '--dur-base', note: 'A control changing state: a switch, a segment, a chevron' },
+  { name: 'Slow', token: '--dur-slow', note: 'Something bigger moving: a fill, a reveal, a sliding pill' },
+  { name: 'Press out', token: '--press-out', note: 'The settle when the finger lifts' },
+  { name: 'Morph', token: '--dur-morph', note: 'A surface turning into another: the card flip, the zoom' },
+  { name: 'Slower', token: '--dur-slower', note: 'A colour washing over a whole meter while you read it' },
 ]
 
 const points = (bezier: string) => (bezier.match(/[\d.]+/g) ?? []).map(Number)
@@ -351,15 +378,8 @@ export function Motion() {
           </Specimen>
         ))}
       </DsSection>
-      <DsSection title="CSS timings" note="index.css, live">
-        <TokenList
-          rows={[
-            { name: 'Press in', note: 'How fast a press answers', value: <LiveVar name="--press-in" /> },
-            { name: 'Press out', note: 'The settle when the finger lifts', value: <LiveVar name="--press-out" /> },
-            { name: 'Sheet', note: 'Sheets rising and falling', value: <LiveVar name="--ease-sheet" /> },
-            { name: 'Settle', note: 'The press release curve', value: <LiveVar name="--ease-settle" /> },
-          ]}
-        />
+      <DsSection title="Durations" note="index.css, live. Tailwind: duration-quick; script: DUR_QUICK">
+        <TokenList rows={DURATIONS.map(d => ({ ...d, value: <LiveVar name={d.token} /> }))} />
       </DsSection>
       <DsSection title="Press">
         <Specimen label="Press and hold each one">
@@ -392,8 +412,6 @@ export function Motion() {
         <Unsettled
           items={[
             'Press scales in use: 0.86, 0.90, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, plus about 42 controls that dim. Proposed: 0.97 buttons and chips, 0.985 cards, 0.9 icon chips.',
-            'Seventeen different durations, none named. Proposed: named presets with one use each.',
-            'Six curves hand-typed in components beside the three shared ones.',
           ]}
         />
       </DsSection>

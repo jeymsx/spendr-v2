@@ -62,10 +62,22 @@ corrects something, with its *why*.
 - Presses use the shared classes, never a hand-written `active:scale-*`:
   `.press` (buttons, cards: 0.98), `.press-chip` (chips, swatches, small
   controls: 0.97), `.press-icon` (icon chips: 0.9), `.press-fade` (dims).
-- Curves by name: `--ease-out`, `--ease-sheet`, `--ease-settle` in CSS;
-  `EASE_OUT`, `EASE_SHEET`, `EASE_SETTLE`, `EASE_MOVE`, `EASE_SWIPE` from
-  `ui/motion.ts` in script. Never a hand-typed `cubic-bezier`, never
-  `transition-all`.
+- Curves by name, by role: `--ease-out` (arriving, settling), `--ease-exit`
+  (leaving), `--ease-move` (moving in place), `--ease-sheet` (a surface from
+  an edge), `--ease-settle` (a press letting go), `--ease-swipe` (finishing
+  what a thumb started). In script the same names from `ui/motion.ts`:
+  `EASE_OUT` as a string, `EASE_OUT_ARR` for Motion's `ease`. Never a
+  hand-typed `cubic-bezier`, never `transition-all`; decoration's one-off
+  curves are named together in index.css's token block.
+- Durations by name, by role: `--press-in` 90ms, `--dur-instant` 100ms (a
+  hover tint on a dense desktop list), `--dur-quick` 150ms (a colour or fade
+  answering a hover or a pick), `--dur-base` 200ms (a control changing
+  state), `--dur-slow` 300ms (a fill, a reveal, a sliding pill),
+  `--press-out` 320ms, `--dur-morph` 420ms (one surface turning into
+  another), `--dur-slower` 500ms (colour washing over a meter). Tailwind:
+  `duration-base`; script: `DUR_BASE`. Never `duration-200` or an inline
+  `'300ms'`; the design check flags both, and a real exception says why
+  with `design-ok:`.
 - Rows inside a card dim on press; they do not shrink. *Why: a row shrinking
   away from its card's edges reads as the list breaking.*
 - Hover changes colour, never position.
@@ -135,8 +147,8 @@ and grain are allowed here, and only here.*
 ## Not settled yet
 The December 2026 polish pass found these; the design system's "To settle"
 page tracks them until each becomes a rule above.
-- Durations (seventeen). Buttons and cards pressing to 0.97 rather than
-  0.98 (`.press` is shared with the yearly Wrapped, so it waits).
+- Buttons and cards pressing to 0.97 rather than 0.98 (`.press` is shared
+  with the yearly Wrapped, so it waits).
 - The phone's Reduce Motion reaches only rules written for it; a global
   rule like the in-app switch's would also reach Wrapped.
 - Two token sets (`slate-*` with `dark:` pairs on the phone, `--d-*` on the
