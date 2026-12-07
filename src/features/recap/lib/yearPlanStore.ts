@@ -83,8 +83,3 @@ export async function takeYearPlan({ year, moves, globalRollover = false, now = 
   await db.meta.put({ key: YEAR_PLAN_KEY, value: plan, updatedAt: at })
   return plan
 }
-
-/** The plan as it is kept, or null. */
-export async function loadYearPlan() {
-  return readYearPlan((await db.meta.get(YEAR_PLAN_KEY))?.value)
-}
