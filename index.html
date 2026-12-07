@@ -10,12 +10,13 @@
     <meta name="apple-touch-fullscreen" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Spendr" />
     <!-- The tab icon can keep its transparency; the home-screen one cannot.
+         (No 512px icon link: the manifest has it, and a link here made every
+         page download it.)
          iOS composites an apple-touch-icon's alpha onto BLACK, so a
          transparent logo installs as a black tile - apple-touch-icon.png is
          flattened onto white for exactly that reason, and iOS rounds the
          corners itself. -->
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <!-- The launch image iOS shows while the installed app starts: one per
          iPhone screen size, light and dark, drawn by scripts/make-splash.mjs
@@ -40,7 +41,6 @@
     <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/828x1792-dark.png" />
     <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/750x1334-light.png" />
     <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/750x1334-dark.png" />
-    <link rel="dns-prefetch" href="https://supabase.co" />
     <!-- No font link: Inter is bundled with the app now (see src/app/main.tsx),
          so opening Spendr no longer asks Google for anything. -->
     <title>Spendr</title>
@@ -87,7 +87,7 @@
     </script>
   </head>
   <body>
-    <div id="boot-splash" aria-hidden="true"><img src="/icons/icon-512.png" alt="" width="88" height="88" /></div>
+    <div id="boot-splash" aria-hidden="true"><img src="/icons/icon-176.png" srcset="/icons/icon-176.png 2x, /icons/icon-264.png 3x" alt="" width="88" height="88" /></div>
     <div id="root"></div>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>

@@ -97,8 +97,16 @@ export default function Login() {
               The tile was a stand-in from before there was a logo, and it was
               the last place in the app still introducing Spendr as an "S" -
               the sign-in screen being, of all of them, the one where a first
-              impression is the entire job. */}
-          <img src="/icons/icon-192.png" alt="Spendr" width={80} height={80} className="w-20 h-20 mb-5" />
+              impression is the entire job. Sized for 80px at 2x and 3x
+              (scripts/make-icons.mjs), not the 192px manifest icon. */}
+          <img
+            src="/icons/icon-160.png"
+            srcSet="/icons/icon-160.png 2x, /icons/icon-240.png 3x"
+            alt="Spendr"
+            width={80}
+            height={80}
+            className="w-20 h-20 mb-5"
+          />
           <h1 className="text-28 font-semibold tracking-tight text-slate-900 dark:text-white">Spendr</h1>
           <p className="text-sm text-slate-400 dark:text-slate-500 mt-1.5 text-center">
             Your finances, beautifully tracked.
