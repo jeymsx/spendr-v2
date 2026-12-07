@@ -7,7 +7,7 @@ import { useState, useMemo } from 'react'
 
 import db from '@/db/db'
 import { rollsOver, monthKey, planLimitSave } from '@/features/budget/lib/rollover'
-import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import DiscardSheet from '@/shared/components/DiscardSheet'
 import SubPage from '@/shared/components/SubPage'
 import { useBack } from '@/shared/hooks/useBack'
@@ -205,12 +205,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
                   isDirty ? 'bg-primary/[0.04] dark:bg-primary/[0.07]' : '',
                 ].join(' ')}
               >
-                <span
-                  className="cat-tile w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                  style={{ '--cat-color': cat.color ?? '#64748b' } as React.CSSProperties}
-                >
-                  <CategoryGlyph cat={cat} size={19} />
-                </span>
+                <CategoryTile cat={cat} size={36} glyph={19} emoji="📦" />
 
                 <span className="flex-1 min-w-0 text-sm font-semibold text-slate-800 dark:text-white truncate">
                   {cat.name}

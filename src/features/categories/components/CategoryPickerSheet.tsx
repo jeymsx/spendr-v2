@@ -69,7 +69,7 @@ export default function CategoryPickerSheet({
                 className="flex flex-col items-center gap-1.5
                     press press-chip"
               >
-                <CategoryTile cat={cat} on={isSelected} />
+                <CategoryTile cat={cat} on={isSelected} size={50} glyph={23} emoji="🏷️" label />
               </button>
             )
           })}

@@ -17,6 +17,7 @@ import {
   SWEPT_DISMISSED,
 } from '@/features/budget/lib/rollover'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import { isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
@@ -150,13 +151,7 @@ function CategoryRow({ cat }: CategoryRowProps) {
             keeps aria-hidden; the badge carries its own label, because "!"
             on its own tells a screen reader nothing. */}
         <span className="relative shrink-0">
-          <span
-            className="cat-tile w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{ '--cat-color': cat?.color ?? '#64748b' } as React.CSSProperties}
-            aria-hidden="true"
-          >
-            <CategoryGlyph cat={cat} size={20} emoji="💸" />
-          </span>
+          <CategoryTile cat={cat} size={36} />
           {(over || near) && (
             <span
               className={`absolute -top-1 -right-1 w-[17px] h-[17px] rounded-full
@@ -648,13 +643,7 @@ export default function Budget() {
                         className="flex items-center gap-3 px-4 py-3
                           active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
                       >
-                        <span
-                          className="cat-tile w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                          style={{ '--cat-color': c?.color ?? '#64748b' } as React.CSSProperties}
-                          aria-hidden="true"
-                        >
-                          <CategoryGlyph cat={c} size={18} emoji="💸" />
-                        </span>
+                        <CategoryTile cat={c} size={36} glyph={18} />
                         <p className="flex-1 min-w-0 text-14 font-semibold text-slate-800 dark:text-slate-100 truncate">
                           {c.name}
                         </p>

@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import { IconPlus } from '@/features/goals/components/Shared'
 import { useWishActions } from '@/features/wishlist/hooks/useWishActions'
 import { sortWishes, keptTotal } from '@/features/wishlist/lib/wishes'
@@ -9,6 +10,7 @@ import SubPage from '@/shared/components/SubPage'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
 import { fmt } from '@/shared/lib/money/money'
+import { ACCENT, CATEGORY_FALLBACK } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
@@ -220,14 +222,11 @@ function WishLine({ wish, sub, tone, onOpen }: WishLineProps) {
   const kept = wish.status === 'skipped'
   return (
     <button type="button" onClick={onOpen} className="w-full flex items-center gap-3 text-left active:opacity-70">
-      <span
-        className={`cat-tile w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center ${tone === 'decided' ? 'opacity-60' : ''}`}
-        style={{ '--cat-color': tone === 'waiting' ? '#64748b' : 'var(--color-primary)' } as React.CSSProperties}
-      >
+      <CategoryTile color={tone === 'waiting' ? CATEGORY_FALLBACK : ACCENT} dim={tone === 'decided' ? 0.6 : undefined}>
         <span className="cat-glyph flex">
           <IconGift />
         </span>
-      </span>
+      </CategoryTile>
       <span className="flex-1 min-w-0">
         <span
           className={`block text-sm font-semibold truncate ${tone === 'decided' ? 'text-slate-500 dark:text-slate-400' : 'text-slate-900 dark:text-white'}`}

@@ -6,7 +6,7 @@
  * while, and these stayed behind.
  */
 import { interestCarried, isLoanPayment, unfoldLoanPayment } from '@/features/accounts/lib/loans'
-import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import { planFactor } from '@/features/transactions/lib/installments'
 import { amountDisplay, TONE_CLASS, isRefund } from '@/features/transactions/lib/txMoney'
 import { txGlyphCat, txKindLabel, planWords } from '@/features/transactions/lib/txRow'
@@ -203,13 +203,7 @@ export function DetailTxRow({
       {/* The same tile the Transactions page draws, so a row means the same
           thing on both screens. It was a hex wash of its own, a shade off in
           each theme, with the emoji for a transfer. */}
-      <span
-        className="cat-tile w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
-        style={{ '--cat-color': glyph?.color ?? '#64748b' } as React.CSSProperties}
-        aria-hidden="true"
-      >
-        <CategoryGlyph cat={glyph} size={18} emoji="💸" />
-      </span>
+      <CategoryTile cat={glyph} glyph={18} />
 
       <span className="flex-1 min-w-0">
         <span className="flex items-center gap-2">

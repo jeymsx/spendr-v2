@@ -1,3 +1,5 @@
+import CategoryTile from '@/features/categories/components/CategoryTile'
+
 /**
  * The glyphs of the help centre and the Getting started list.
  *
@@ -180,16 +182,11 @@ export interface GlyphTileProps {
 }
 
 export function GlyphTile({ name, color = 'var(--color-primary)', size = 'md', on = false }: GlyphTileProps) {
-  const box = size === 'lg' ? 'w-12 h-12 rounded-[18px]' : 'w-10 h-10 rounded-2xl'
   return (
-    <span
-      className={`cat-tile ${box} shrink-0 flex items-center justify-center`}
-      data-on={on ? 'true' : undefined}
-      style={{ '--cat-color': color } as React.CSSProperties}
-    >
+    <CategoryTile color={color} size={size === 'lg' ? 48 : 40} corner={size === 'lg' ? 18 : undefined} on={on}>
       <span className="cat-glyph flex">
         <HelpGlyph name={name} size={size === 'lg' ? 22 : 20} />
       </span>
-    </span>
+    </CategoryTile>
   )
 }

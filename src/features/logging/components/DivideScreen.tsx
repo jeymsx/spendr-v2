@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import { IconChevronLeft } from '@/shared/components/Icons'
 import { useBackGuard } from '@/shared/hooks/useBackGuard'
 import { fmt, baseSymbol, baseDecimals, zeroAmount } from '@/shared/lib/money/money'
@@ -252,13 +252,7 @@ export default function DivideScreen({
             <p className="text-12 text-slate-400 dark:text-slate-500 mb-3">The first row takes whatever is left.</p>
 
             <div className="flex items-center gap-3 py-3">
-              <span
-                className="cat-tile w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                style={{ '--cat-color': head?.color ?? '#64748b' } as React.CSSProperties}
-                aria-hidden="true"
-              >
-                <CategoryGlyph cat={head} size={16} emoji="🏷️" />
-              </span>
+              <CategoryTile cat={head} size={36} glyph={16} emoji="🏷️" />
               <CategorySelect
                 categories={categories}
                 value={head?.name}
@@ -278,13 +272,7 @@ export default function DivideScreen({
               <div key={i}>
                 <Divider />
                 <div className="flex items-center gap-3 py-3">
-                  <span
-                    className="cat-tile w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                    style={{ '--cat-color': leg.cat?.color ?? '#64748b' } as React.CSSProperties}
-                    aria-hidden="true"
-                  >
-                    <CategoryGlyph cat={leg.cat} size={16} emoji="🏷️" />
-                  </span>
+                  <CategoryTile cat={leg.cat} size={36} glyph={16} emoji="🏷️" />
                   <CategorySelect
                     categories={categories}
                     value={leg.cat?.name}

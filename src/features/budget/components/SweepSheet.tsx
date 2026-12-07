@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import AccountPickerSheet, { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
-import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import { IconChevronRight } from '@/shared/components/Icons'
 import { fmt } from '@/shared/lib/money/money'
 import Button from '@/shared/ui/Button'
@@ -131,12 +131,7 @@ export default function SweepSheet({
               <div key={r.name}>
                 {i > 0 && <Divider />}
                 <div className="flex items-center gap-3 py-2.5">
-                  <span
-                    className="cat-tile w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                    style={{ '--cat-color': r.color ?? '#64748b' } as React.CSSProperties}
-                  >
-                    <CategoryGlyph cat={r} size={15} />
-                  </span>
+                  <CategoryTile cat={r} size={32} glyph={15} emoji="📦" />
                   <span className="flex-1 min-w-0 text-13 font-medium text-slate-700 dark:text-slate-200 truncate">
                     {r.name}
                   </span>

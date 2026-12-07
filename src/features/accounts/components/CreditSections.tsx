@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 
 import { statementDueDate, paidAhead, nextBillLeft } from '@/features/accounts/lib/creditBills'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import { receivedAmount } from '@/features/transactions/lib/transferLegs'
 import { IconChevronRight, IconReceipt } from '@/shared/components/Icons'
 import Button from '@/shared/ui/Button'
@@ -373,13 +374,9 @@ export default function CreditSections({
             className="press press-fade w-full flex items-center gap-3 px-4 py-3.5 text-left
               active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
           >
-            <span
-              className="cat-tile w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
-              style={{ '--cat-color': '#64748b' } as React.CSSProperties}
-              aria-hidden="true"
-            >
+            <CategoryTile>
               <IconReceipt size={18} className="cat-glyph" />
-            </span>
+            </CategoryTile>
             <span className="flex-1 min-w-0">
               <span className="block text-13 font-semibold text-slate-800 dark:text-slate-100">Statement history</span>
               <span className="block mt-0.5 text-11 text-slate-500 dark:text-slate-400 truncate">

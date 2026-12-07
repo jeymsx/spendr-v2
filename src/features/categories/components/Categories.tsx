@@ -11,11 +11,13 @@ import { isBudgeted } from '@/features/budget/lib/budgetLevels'
 import { EXPENSE_PRESETS, INFLOW_PRESETS } from '@/features/categories/lib/phCategories'
 import { IconChevronRight, IconTick } from '@/shared/components/Icons'
 import { fmt } from '@/shared/lib/money/money'
+import { DEFAULT_ACCENT } from '@/shared/lib/tones'
 import { useToast } from '@/shared/providers/ToastContext'
 import Sheet from '@/shared/ui/Sheet'
 import Spinner from '@/shared/ui/Spinner'
 
 import CategoryGlyph from './CategoryGlyph'
+import CategoryTile from './CategoryTile'
 
 export { SortableCategoryRow, CategoryManager, CategoryManagerSheet, CategoriesPage } from './CategoryManager'
 export { CategoryFormSheet } from './CategoryForm'
@@ -68,15 +70,10 @@ export function CategoryRow({ cat, onTap, onLongPressDelete }: CategoryRowProps)
         pressed ? 'bg-slate-50 dark:bg-white/[0.06]' : 'active:bg-slate-50 dark:active:bg-white/[0.04]',
       ].join(' ')}
     >
-      <div
-        /* The mapped icon, not the stored emoji. This list is for scanning,
-           and every other list in the app shows the icon; the emoji is still
-           what you EDIT, in the form sheet, which is where it belongs. */
-        className="cat-tile w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
-        style={{ '--cat-color': cat.color ?? '#64748b' } as React.CSSProperties}
-      >
-        <CategoryGlyph cat={cat} size={20} emoji="🏷️" />
-      </div>
+      {/* The mapped icon, not the stored emoji. This list is for scanning,
+          and every other list in the app shows the icon; the emoji is still
+          what you EDIT, in the form sheet, which is where it belongs. */}
+      <CategoryTile cat={cat} emoji="🏷️" />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{cat.name}</p>
         {/* Not for an inflow category: the form once offered it a limit, and the stray number would read as one. */}
@@ -85,7 +82,7 @@ export function CategoryRow({ cat, onTap, onLongPressDelete }: CategoryRowProps)
         )}
       </div>
       <div className="flex items-center gap-2 shrink-0">
-        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat.color ?? '#2D9DFF' }} />
+        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat.color ?? DEFAULT_ACCENT }} />
         <span className="text-slate-300 dark:text-slate-600">
           <IconChevronRight size={14} strokeWidth="2" />
         </span>

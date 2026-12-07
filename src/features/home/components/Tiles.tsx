@@ -7,7 +7,7 @@ import { INVESTMENT_KIND_LABEL } from '@/features/accounts/lib/accountMeta'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
 import { interestCarried } from '@/features/accounts/lib/loans'
 import BudgetMeter, { budgetTone } from '@/features/budget/components/BudgetMeter'
-import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import { planFactor } from '@/features/transactions/lib/installments'
 import { isRefund } from '@/features/transactions/lib/txMoney'
 import { txRowWords, planWords } from '@/features/transactions/lib/txRow'
@@ -224,12 +224,7 @@ export function TxRow({ tx, cat, glyph = cat, isLast }: TxRowProps) {
     <>
       <div className="flex items-center gap-3 px-4 py-3.5">
         {/* category icon */}
-        <div
-          className="cat-tile w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
-          style={{ '--cat-color': glyph?.color ?? '#64748b' } as React.CSSProperties}
-        >
-          <CategoryGlyph cat={glyph} size={18} emoji="💸" />
-        </div>
+        <CategoryTile cat={glyph} glyph={18} />
 
         {/* description + account */}
         <div className="flex-1 min-w-0">

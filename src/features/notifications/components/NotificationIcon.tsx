@@ -1,3 +1,6 @@
+import CategoryTile from '@/features/categories/components/CategoryTile'
+import { CAVEAT, MONEY_OUT } from '@/shared/lib/tones'
+
 /**
  * The icon a notification wears, by kind.
  *
@@ -137,8 +140,8 @@ const GLYPHS = {
  * colours are, so .cat-glyph darkens it for light mode the same way.
  */
 const TONES = {
-  soon: '#F59E0B',
-  late: '#EF4444',
+  soon: CAVEAT,
+  late: MONEY_OUT,
   good: '#8B5CF6',
   news: 'var(--color-primary)',
 }
@@ -170,15 +173,12 @@ export interface NotificationIconProps {
 export default function NotificationIcon({ kind }: NotificationIconProps) {
   const spec = NOTIFICATION_KINDS[kind]
   return (
-    <span
-      className="cat-tile w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center"
-      // Unknown kinds keep the tile's own slate: a bell, and no claim about urgency.
-      style={spec ? ({ '--cat-color': TONES[spec.tone] } as React.CSSProperties) : undefined}
-    >
+    // Unknown kinds keep the tile's own slate: a bell, and no claim about urgency.
+    <CategoryTile color={spec ? TONES[spec.tone] : null}>
       <span className="cat-glyph flex">
         <Glyph>{GLYPHS[spec?.glyph ?? 'bell']}</Glyph>
       </span>
-    </span>
+    </CategoryTile>
   )
 }
 

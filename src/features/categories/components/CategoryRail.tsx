@@ -159,7 +159,7 @@ export default function CategoryRail({
                 and it used to pick from a smaller tile with different label
                 colours. What is left here is the row: the width, the snap and
                 the press. */}
-            <CategoryTile cat={cat} on={on} />
+            <CategoryTile cat={cat} on={on} size={50} glyph={23} emoji="🏷️" label />
           </button>
         )
       })}

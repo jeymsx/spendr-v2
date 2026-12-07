@@ -11,7 +11,7 @@ import {
   purgeTrash,
   restoreFromTrash,
 } from '@/db/trash'
-import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import { useDeferredForget } from '@/features/transactions/hooks/useDeferredForget'
 import { txRowTone } from '@/features/transactions/lib/shared'
 import { txGlyphCat } from '@/features/transactions/lib/txRow'
@@ -164,12 +164,7 @@ export default function RecentlyDeleted() {
                           onClick={() => setPicked(entry.id!)}
                           className="press press-fade flex-1 min-w-0 flex items-center gap-3 pl-4 pr-2 py-3 text-left active:bg-slate-50 dark:active:bg-white/[0.04]"
                         >
-                          <span
-                            className="cat-tile w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 opacity-70"
-                            style={{ '--cat-color': glyph?.color ?? '#64748b' } as React.CSSProperties}
-                          >
-                            <CategoryGlyph cat={glyph} size={20} emoji="💸" />
-                          </span>
+                          <CategoryTile cat={glyph} dim={0.7} />
                           <span className="flex-1 min-w-0">
                             <span className="block text-13 font-semibold text-slate-800 dark:text-slate-100 truncate leading-snug">
                               {name}

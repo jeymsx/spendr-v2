@@ -3,8 +3,8 @@ import BrandWatermark from '@/features/accounts/components/BrandWatermark'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
 import { interestCarried, unfoldLoanPayment } from '@/features/accounts/lib/loans'
-import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import CategoryRail from '@/features/categories/components/CategoryRail'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import { planFactor } from '@/features/transactions/lib/installments'
 import { DATE_OPTS, canRecategorize, txRowTone, fmtTime } from '@/features/transactions/lib/shared'
 import { txGlyphCat, txRowWords, planWords } from '@/features/transactions/lib/txRow'
@@ -314,14 +314,7 @@ export function TxRow<T extends TxRowRow>({ tx: row, catMap, onClick, onCategory
   // An installment plan's purchase: its whole price (features/transactions/lib/installments).
   const magnitude = own * planFactor(row) + interestCarried(row)
   const plan = planWords(row)
-  const tile = (
-    <div
-      className="cat-tile w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
-      style={{ '--cat-color': glyph?.color ?? '#64748b' } as React.CSSProperties}
-    >
-      <CategoryGlyph cat={glyph} size={20} emoji="💸" />
-    </div>
-  )
+  const tile = <CategoryTile cat={glyph} />
 
   if (onCategory && canRecategorize(tx)) {
     /* The pressed tint belongs to the whole row, tile included - row-press in

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
 import { foldLoanPayments, interestCarried, unfoldLoanPayment } from '@/features/accounts/lib/loans'
-import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import { planFactor } from '@/features/transactions/lib/installments'
 import { amountDisplay, TONE_CLASS } from '@/features/transactions/lib/txMoney'
 import { txGlyphCat, txRowWords, planWords } from '@/features/transactions/lib/txRow'
@@ -82,12 +82,7 @@ function TxRow({ tx: row, catMap, onClick }: TxRowProps) {
       className="w-full flex items-center gap-3 px-4 py-3 text-left
         active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
     >
-      <div
-        className="cat-tile w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
-        style={{ '--cat-color': glyph?.color ?? '#64748b' } as React.CSSProperties}
-      >
-        <CategoryGlyph cat={glyph} size={16} emoji="💸" />
-      </div>
+      <CategoryTile cat={glyph} glyph={16} />
       <div className="flex-1 min-w-0">
         <p className="text-13 font-semibold text-slate-800 dark:text-slate-100 truncate leading-snug">{title}</p>
         <p className="text-11 text-slate-400 dark:text-slate-500 truncate mt-0.5">

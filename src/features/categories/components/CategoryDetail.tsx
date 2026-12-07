@@ -25,6 +25,7 @@ import { useBack } from '@/shared/hooks/useBack'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
+import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 import { txMonthKey } from '@/shared/lib/txDate'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
@@ -34,7 +35,7 @@ import ProgressBar from '@/shared/ui/ProgressBar'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import { SkeletonHero, SkeletonList } from '@/shared/ui/Skeleton'
 
-import CategoryGlyph from './CategoryGlyph'
+import CategoryTile from './CategoryTile'
 
 import type { Transaction } from '@/types'
 
@@ -199,13 +200,7 @@ export default function CategoryDetail() {
           <section className="px-5 mt-2">
             <Card padding="md">
               <div className="flex items-center gap-3.5">
-                <span
-                  className="cat-tile w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
-                  style={{ '--cat-color': cat?.color ?? '#64748b' } as React.CSSProperties}
-                  aria-hidden="true"
-                >
-                  <CategoryGlyph cat={cat} size={24} emoji="💸" />
-                </span>
+                <CategoryTile cat={cat} size={48} glyph={24} />
                 <div className="min-w-0">
                   <p className="text-11 font-semibold text-slate-400 dark:text-slate-500">{verb} this month</p>
                   <p className="text-28 font-bold tabular-nums text-slate-900 dark:text-white leading-tight">
@@ -271,7 +266,7 @@ export default function CategoryDetail() {
               </div>
               <BalanceTrend
                 data={trend}
-                color={cat?.color ?? '#64748b'}
+                color={cat?.color ?? CATEGORY_FALLBACK}
                 rangeKey={range.key}
                 rangeTitle={RANGE_TITLE[range.key]}
                 valueLabel={verb}

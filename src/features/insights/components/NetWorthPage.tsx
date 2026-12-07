@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { TrendRangeChips } from '@/features/accounts/components/Trend'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import { netWorthBreakdown } from '@/features/insights/lib/netWorth'
 import { NET_RANGES, NET_RANGE_WORDS, monthEnds, useNetWorthSeries } from '@/features/insights/lib/netWorthOverTime'
 import { setInsights, useInsightsState } from '@/features/insights/lib/period'
@@ -11,6 +12,7 @@ import { IconBankUI, IconCardUI, IconDebt, IconReceipt, IconTrendUp, IconWalletU
 import SubPage from '@/shared/components/SubPage'
 import useRates from '@/shared/hooks/useRates'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
+import { CAVEAT, MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
@@ -135,7 +137,7 @@ export default function NetWorthPage() {
               ) : (
                 <NetWorthChart
                   data={data}
-                  color={delta >= 0 ? '#10b981' : '#ef4444'}
+                  color={delta >= 0 ? MONEY_IN : MONEY_OUT}
                   currency={base}
                   rangeKey={range.key}
                 />
@@ -241,7 +243,7 @@ function Makeup({ b, base, includeDebts, onOpen }: MakeupProps) {
         label: 'Savings',
         note: 'Banks, deposits',
         value: b.savings,
-        color: '#10b981',
+        color: MONEY_IN,
         Icon: IconBankUI,
         to: '/accounts',
       },
@@ -272,7 +274,7 @@ function Makeup({ b, base, includeDebts, onOpen }: MakeupProps) {
         label: 'Credit cards',
         note: b.credit > 0.005 ? 'Outstanding' : 'Paid off',
         value: b.credit,
-        color: '#f59e0b',
+        color: CAVEAT,
         Icon: IconCardUI,
         to: '/accounts',
       },
@@ -281,7 +283,7 @@ function Makeup({ b, base, includeDebts, onOpen }: MakeupProps) {
         label: 'Loans',
         note: 'Left to pay',
         value: b.loans,
-        color: '#ef4444',
+        color: MONEY_OUT,
         Icon: IconReceipt,
         to: '/accounts',
       },
@@ -467,12 +469,9 @@ function PileCard({ rows, base, onOpen }: PileCardProps) {
             onClick={() => onOpen(r.to)}
             className="press press-fade w-full flex items-center gap-3 px-4 py-3 text-left active:bg-slate-50 dark:active:bg-white/[0.04]"
           >
-            <span
-              className="cat-tile w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-              style={{ '--cat-color': r.color } as React.CSSProperties}
-            >
+            <CategoryTile color={r.color} size={36}>
               <r.Icon size={17} />
-            </span>
+            </CategoryTile>
             <span className="flex-1 min-w-0">
               <span className="block text-13 font-medium text-slate-800 dark:text-white truncate">{r.label}</span>
               <span className="block text-11 text-slate-400 dark:text-slate-500 truncate">{r.note}</span>
