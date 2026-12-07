@@ -44,7 +44,7 @@
  *
  * ── The two exceptions, kept local on purpose ──
  *
- * features/reports/components/MonthlyReport.tsx writes "PHP 1,200.00" rather than
+ * features/reports/lib/pdfFormat.ts writes "PHP 1,200.00" rather than
  * "₱1,200.00". That is not drift: the PDF renders with Helvetica, which has
  * no peso glyph, so importing this would put a blank box in every row of a
  * document people print.
