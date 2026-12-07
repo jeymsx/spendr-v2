@@ -9,6 +9,7 @@ import { forwardDelta } from './trend'
 import { getCreditStatus } from '../utils/creditCycle'
 import { amountDisplay } from './txMoney'
 import { toDexieRecord, toSupabaseRow } from './sync'
+import type { KnownRemoteTransaction } from './sync/fromRemote'
 
 /**
  * The two ends of a transfer between two currencies.
@@ -185,7 +186,7 @@ describe('sync', () => {
   })
 
   it('pulls it back', () => {
-    const rec = toDexieRecord({ tx_id: 't1', type: 'transfer', amount: 100, to_amount: 5750, to_currency: 'PHP' })
+    const rec = toDexieRecord({ tx_id: 't1', type: 'transfer', amount: 100, to_amount: 5750, to_currency: 'PHP' } as KnownRemoteTransaction)
     expect(rec.toAmount).toBe(5750)
     expect(rec.toCurrency).toBe('PHP')
   })
@@ -194,7 +195,7 @@ describe('sync', () => {
      spreads the record over the local row, so writing null here would wipe
      a received leg this device knows about. */
   it('leaves a local received leg alone when the remote has no column for it', () => {
-    const rec = toDexieRecord({ tx_id: 't1', type: 'transfer', amount: 100 })
+    const rec = toDexieRecord({ tx_id: 't1', type: 'transfer', amount: 100 } as KnownRemoteTransaction)
     expect('toAmount' in rec).toBe(false)
     expect({ ...CROSS, ...rec }.toAmount).toBe(5750)
   })
