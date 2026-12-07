@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Help centre
+    url: https://spendr-v2.vercel.app
+    about: How Spendr works, from logging to sync. In the app it is under Settings, then Help.

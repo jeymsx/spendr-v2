@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in Spendr does the wrong thing
+title: "Bug: "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      placeholder: |
+        1. Open Accounts
+        2. Tap a credit card
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: layout
+    attributes:
+      label: Layout
+      options:
+        - Phone
+        - Computer
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, installed app / Windows, Chrome
+  - type: input
+    id: version
+    attributes:
+      label: Spendr version
+      description: At the foot of Settings.
+      placeholder: 1.3.1
+  - type: dropdown
+    id: signed-in
+    attributes:
+      label: Signed in and syncing?
+      options:
+        - "Yes"
+        - "No, on this device only"
+        - Not sure
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Hide amounts first if you'd rather not share them.

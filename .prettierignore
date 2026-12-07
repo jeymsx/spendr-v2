@@ -1,0 +1,18 @@
+# Built and installed output
+dist/
+dev-dist/
+node_modules/
+coverage/
+public/flags/
+package-lock.json
+
+# Their own projects, with their own tooling
+site/
+supabase/
+
+# Dev-only pages that stay on one machine
+dev/local/
+
+# Prose and SQL are written by hand; Prettier would rewrap them
+*.md
+*.sql

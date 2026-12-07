@@ -1,0 +1,16 @@
+# Matches what the code already does: two spaces, LF in the repo, a final
+# newline. Git's autocrlf may give CRLF in a Windows checkout; the index
+# stays LF either way.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Two trailing spaces are a line break in Markdown.
+[*.md]
+trim_trailing_whitespace = false
