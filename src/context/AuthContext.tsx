@@ -1,14 +1,28 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { rememberDeveloper } from '../lib/developer'
 import { dropStaleCaches } from '../lib/staleCaches'
 
-const AuthContext = createContext(null)
+/** What useAuth() hands out. */
+export interface AuthValue {
+  /** undefined = still loading, null = not signed in, object = signed in */
+  session: Session | null | undefined
+  loading: boolean
+  user: User | null
+  signInWithGoogle: (opts?: { reauthenticate?: boolean }) => ReturnType<typeof supabase.auth.signInWithOAuth>
+  signOut: () => ReturnType<typeof supabase.auth.signOut>
+}
 
-/** @param {{children: import('react').ReactNode}} props */
-export function AuthProvider({ children }) {
+const AuthContext = createContext<AuthValue | null>(null)
+
+export interface AuthProviderProps {
+  children: React.ReactNode
+}
+
+export function AuthProvider({ children }: AuthProviderProps) {
   // undefined = still loading, null = not signed in, object = signed in
-  const [session, setSession] = useState(undefined)
+  const [session, setSession] = useState<Session | null | undefined>(undefined)
 
   useEffect(() => {
     // Hydrate with the current session (handles OAuth redirect tokens in URL)
@@ -28,13 +42,13 @@ export function AuthProvider({ children }) {
   useEffect(() => { rememberDeveloper(session?.user?.email) }, [session])
 
   /**
-   * @param {{reauthenticate?: boolean}} [opts]  `reauthenticate`: make Google
+   * @param [opts]  `reauthenticate`: make Google
    *   ask for the password again, not just pick the account it remembers. For
    *   the App lock's "Forgot? Sign in again", which turns the lock off - an
    *   account Google keeps signed in on the phone would otherwise be one tap
    *   from anybody holding it.
    */
-  function signInWithGoogle({ reauthenticate = false } = {}) {
+  function signInWithGoogle({ reauthenticate = false }: { reauthenticate?: boolean } = {}) {
     return supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -61,7 +75,7 @@ export function AuthProvider({ children }) {
           ])
         }
       } catch (e) {
-        console.warn('[auth] could not turn reminders off before signing out:', e?.message ?? e)
+        console.warn('[auth] could not turn reminders off before signing out:', (e as { message?: unknown } | null)?.message ?? e)
       }
     }
     // A copy of the cloud an old service worker kept goes with the session (lib/staleCaches.js).

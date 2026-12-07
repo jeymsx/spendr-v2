@@ -63,21 +63,21 @@ export default function AppLayout() {
   const showWhatsNew = whatsNewMeta !== undefined && whatsNewMeta?.value !== CURRENT_VERSION
   const [whatsNewDismissed, setWhatsNewDismissed] = useState(false)
   const location = useLocation()
-  const mainRef = useRef(null)
-  const pageRef = useRef(/** @type {HTMLDivElement|null} */ (null))
-  const pullRef = useRef(/** @type {HTMLDivElement|null} */ (null))
+  const mainRef = useRef<HTMLElement>(null)
+  const pageRef = useRef<HTMLDivElement | null>(null)
+  const pullRef = useRef<HTMLDivElement | null>(null)
   // The status bar's frost (index.css .status-frost), shown once the page scrolls.
-  const statusRef = useRef(/** @type {HTMLDivElement|null} */ (null))
+  const statusRef = useRef<HTMLDivElement | null>(null)
   // Set by the edge swipe: the page it goes back to is already in place.
   const swipedBack = useRef(false)
   const back = useBack()
   const backRef = useRef(back)
   useEffect(() => { backRef.current = back }, [back])
   const touchStartY = useRef(-1)
-  const [pullState, setPullState] = useState('idle') // idle | pulling | ready
+  const [pullState, setPullState] = useState<'idle' | 'pulling' | 'ready'>('idle') // idle | pulling | ready
   const runSyncRef   = useRef(runSync)
   const canSyncRef   = useRef(canSync)
-  const promptRef    = useRef(null)
+  const promptRef    = useRef<(() => void) | null>(null)
   const pathnameRef  = useRef(location.pathname)
   useEffect(() => { runSyncRef.current  = runSync },          [runSync])
   useEffect(() => { canSyncRef.current  = canSync },          [canSync])
@@ -131,7 +131,7 @@ export default function AppLayout() {
      to reset to the top on every navigation, Back included. Kept per history
      entry (location.key), so the same page opened twice keeps two places. */
   const navType = useNavigationType()
-  const positions = useRef(/** @type {Map<string, number>} */ (new Map()))
+  const positions = useRef<Map<string, number>>(new Map())
   const shownKey = useRef(location.key)
 
   /* ── The page behind, for the edge swipe to uncover ──
@@ -142,14 +142,14 @@ export default function AppLayout() {
      goes, and the scroll it was left at - and the swipe shows the copy of the
      entry behind. Which entry that is comes from the history's own order
      (lib/navTrail.js); a few back is as far as a swipe ever reaches. */
-  const pictures = useRef(/** @type {Map<string, {node: HTMLElement, scroll: number}>} */ (new Map()))
-  const behindRef = useRef(/** @type {HTMLDivElement|null} */ (null))
+  const pictures = useRef<Map<string, { node: HTMLElement, scroll: number }>>(new Map())
+  const behindRef = useRef<HTMLDivElement | null>(null)
   useEffect(() => { if (behindRef.current) behindRef.current.inert = true }, [])
-  const setPage = useCallback((/** @type {HTMLDivElement|null} */ node) => {
+  const setPage = useCallback((node: HTMLDivElement|null) => {
     const leaving = pageRef.current
     pageRef.current = node
     if (node || !leaving) return
-    const copy = /** @type {HTMLElement} */ (leaving.cloneNode(true))
+    const copy = leaving.cloneNode(true) as HTMLElement
     copy.classList.remove('page-enter')
     copy.removeAttribute('style')
     // No second copy of any id on the page: getElementById must find the real one.
@@ -168,7 +168,7 @@ export default function AppLayout() {
     if (!layer) return
     layer.removeAttribute('data-shown')
     layer.style.clipPath = ''
-    const scroller = /** @type {HTMLElement|null} */ (layer.firstElementChild)
+    const scroller = layer.firstElementChild as HTMLElement | null
     scroller?.replaceChildren()
   }, [])
   useEffect(() => {
@@ -200,14 +200,14 @@ export default function AppLayout() {
      while a sheet is up. */
   useEffect(() => {
     const el = mainRef.current
-    if (!el || typeof navigator === 'undefined' || !(/** @type {any} */ (navigator).standalone)) return
+    if (!el || typeof navigator === 'undefined' || !(navigator as Navigator & { standalone?: boolean }).standalone) return
     const EDGE = 20
     const TABS = new Set(['/', '/transactions', '/accounts', '/insights'])
     /* Scrolled sideways already: a drag right there is the rail scrolling
        back, not a way out of the page. At the rail's start it can only be
        the swipe, which is what iOS does too. */
-    const inScrolledRail = (/** @type {EventTarget|null} */ t) => {
-      for (let n = /** @type {HTMLElement|null} */ (t instanceof HTMLElement ? t : null); n && n !== el; n = n.parentElement) {
+    const inScrolledRail = (t: EventTarget | null) => {
+      for (let n: HTMLElement | null = t instanceof HTMLElement ? t : null; n && n !== el; n = n.parentElement) {
         if (n.scrollLeft > 0 && n.scrollWidth > n.clientWidth) return true
       }
       return false
@@ -216,9 +216,9 @@ export default function AppLayout() {
        steps (New account, the import wizard), the zoom back into an
        Insights card - so the swipe and the button never disagree. The
        generic back only when a page has no button of its own. */
-    /** @returns {boolean} whether it goes to another page, not a step back inside this one */
-    const pageBack = () => {
-      const btn = /** @type {HTMLButtonElement|null} */ (pageRef.current?.querySelector('header button'))
+    /** @returns whether it goes to another page, not a step back inside this one */
+    const pageBack = (): boolean => {
+      const btn = pageRef.current?.querySelector<HTMLButtonElement>('header button')
       const label = btn?.getAttribute('aria-label') ?? ''
       if (btn && /back|previous|leave|close/i.test(label)) {
         btn.click()
@@ -238,16 +238,14 @@ export default function AppLayout() {
       if (!layer || !behindEntry || /previous|step/i.test(btn?.getAttribute('aria-label') ?? '')) return false
       const pic = pictures.current.get(behindEntry.key)
       if (!pic) return false
-      const scroller = /** @type {HTMLElement} */ (layer.firstElementChild)
+      const scroller = layer.firstElementChild as HTMLElement
       scroller.replaceChildren(pic.node)
       layer.setAttribute('data-shown', '')
       scroller.scrollTop = pic.scroll
       return true
     }
-    /** @type {{x: number, y: number, t: number}|null} */
-    let start = null
-    /** @type {'x'|'y'|null} */
-    let axis = null
+    let start: { x: number, y: number, t: number } | null = null
+    let axis: 'x' | 'y' | null = null
     let dx = 0
     let leaving = false
     const putAway = () => {
@@ -255,7 +253,7 @@ export default function AppLayout() {
       behind = false
       setTimeout(hideBehind, 260)
     }
-    const slide = (/** @type {number} */ x, /** @type {boolean} */ settle) => {
+    const slide = (x: number, settle: boolean) => {
       const page = pageRef.current
       if (!page) return
       page.style.transition = settle ? `transform 240ms ${EASE_SWIPE}, box-shadow 240ms ${EASE_SWIPE}` : 'none'
@@ -272,8 +270,8 @@ export default function AppLayout() {
       const w = el.clientWidth || window.innerWidth
       const p = Math.min(1, Math.max(0, x / w))
       const ease = settle ? `240ms ${EASE_SWIPE}` : '0s'
-      const scroller = /** @type {HTMLElement} */ (layer.firstElementChild)
-      const dim = /** @type {HTMLElement} */ (layer.lastElementChild)
+      const scroller = layer.firstElementChild as HTMLElement
+      const dim = layer.lastElementChild as HTMLElement
       layer.style.transition = `clip-path ${ease}`
       layer.style.clipPath = `inset(0 ${Math.max(0, w - x)}px 0 0)`
       scroller.style.transition = `transform ${ease}`
@@ -281,7 +279,7 @@ export default function AppLayout() {
       dim.style.transition = `opacity ${ease}`
       dim.style.opacity = String((1 - p) * 0.14)
     }
-    const onStart = (/** @type {TouchEvent} */ e) => {
+    const onStart = (e: TouchEvent) => {
       /* A second finger mid-swipe - a palm, the other thumb - calls the
          swipe off. It used to leave the page frozen half off the screen. */
       if (start && e.touches.length > 1) { start = null; slide(0, true); putAway(); return }
@@ -294,7 +292,7 @@ export default function AppLayout() {
       axis = null
       dx = 0
     }
-    const onMove = (/** @type {TouchEvent} */ e) => {
+    const onMove = (e: TouchEvent) => {
       if (!start) return
       const t = e.touches[0]
       const mx = t.clientX - start.x
@@ -310,7 +308,7 @@ export default function AppLayout() {
       dx = Math.max(0, mx)
       slide(dx, false)
     }
-    const onEnd = (/** @type {TouchEvent} */ e) => {
+    const onEnd = (e: TouchEvent) => {
       if (e.touches.length > 0) return
       if (!start || axis !== 'x') { start = null; return }
       const speed = dx / Math.max(1, performance.now() - start.t)
@@ -431,9 +429,8 @@ export default function AppLayout() {
        what swaps the words. */
     const READY = 64
     let startX = 0
-    /** @type {'x'|'y'|null} */
-    let axis = null
-    const setHint = (/** @type {number} */ h, /** @type {boolean} */ settle) => {
+    let axis: 'x' | 'y' | null = null
+    const setHint = (h: number, settle: boolean) => {
       const hint = pullRef.current
       if (!hint) return
       hint.style.transition = settle ? `height 220ms ${EASE_SWIPE}` : 'none'
@@ -445,7 +442,7 @@ export default function AppLayout() {
       setPullState('idle')
     }
 
-    const onTouchStart = (e) => {
+    const onTouchStart = (e: TouchEvent) => {
       axis = null
       /* Not on a form, an editor or a settings page (lib/pullToSync.js), and
          not while anything modal is up - a sheet, the QR lightbox - whose own
@@ -455,7 +452,7 @@ export default function AppLayout() {
       startX = e.touches[0].clientX
       touchStartY.current = el.scrollTop <= 0 ? e.touches[0].clientY : -1
     }
-    const onTouchMove = (e) => {
+    const onTouchMove = (e: TouchEvent) => {
       if (touchStartY.current < 0) return
       const dx = e.touches[0].clientX - startX
       const dy = e.touches[0].clientY - touchStartY.current
@@ -473,7 +470,7 @@ export default function AppLayout() {
         setPullState('idle')
       }
     }
-    const onTouchEnd = (e) => {
+    const onTouchEnd = (e: TouchEvent) => {
       if (touchStartY.current < 0) return
       const dy = e.changedTouches[0].clientY - touchStartY.current
       const ready = axis === 'y' && dy > READY

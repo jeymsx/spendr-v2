@@ -9,28 +9,40 @@ import { EASE_SWIPE, prefersReducedMotion } from '../components/ui/motion'
  */
 function createPeek() {
   let on = false
-  const listeners = new Set()
+  const listeners = new Set<() => void>()
   return {
     get: () => on,
-    /** @param {boolean} v */
-    set: (v) => {
+    set: (v: boolean) => {
       if (v === on) return
       on = v
       for (const l of listeners) l()
     },
-    /** @param {() => void} l */
-    subscribe: (l) => { listeners.add(l); return () => { listeners.delete(l) } },
+    subscribe: (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } },
   }
+}
+
+/** Whether Notes is being drawn under the finger, as a store (createPeek). */
+export type Peek = ReturnType<typeof createPeek>
+
+export interface WhilePeekingProps {
+  peek: Peek
+  children: React.ReactNode
 }
 
 /**
  * Draws its children only while the swipe is drawing Notes.
- *
- * @param {{peek: ReturnType<typeof createPeek>, children: import('react').ReactNode}} props
  */
-export function WhilePeeking({ peek, children }) {
+export function WhilePeeking({ peek, children }: WhilePeekingProps) {
   const on = useSyncExternalStore(peek.subscribe, peek.get, () => false)
   return on ? children : null
+}
+
+export interface NotesEdgeOptions {
+  mainRef: React.RefObject<HTMLElement | null>
+  pageRef: React.RefObject<HTMLElement | null>
+  pathnameRef: React.RefObject<string>
+  /** go to Notes, once the slide has finished */
+  onOpen: () => void
 }
 
 /**
@@ -57,20 +69,12 @@ export function WhilePeeking({ peek, children }) {
  * finishes and the route changes under it; the drawn copy stays over the real
  * page for a moment, so the swap cannot be seen. Short of that it slides back
  * off. Reduced motion keeps the finger's own movement and drops the drift.
- *
- * @param {{
- *   mainRef: import('react').RefObject<HTMLElement|null>,
- *   pageRef: import('react').RefObject<HTMLElement|null>,
- *   pathnameRef: import('react').RefObject<string>,
- *   onOpen: () => void,
- * }} opts
- *   onOpen: go to Notes, once the slide has finished
  */
-export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }) {
-  const [standalone] = useState(() => typeof navigator !== 'undefined' && !!/** @type {any} */ (navigator).standalone)
+export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }: NotesEdgeOptions) {
+  const [standalone] = useState(() => typeof navigator !== 'undefined' && !!(navigator as Navigator & { standalone?: boolean }).standalone)
   const [peek] = useState(createPeek)
-  const aheadRef = useRef(/** @type {HTMLDivElement|null} */ (null))
-  const dimRef = useRef(/** @type {HTMLDivElement|null} */ (null))
+  const aheadRef = useRef<HTMLDivElement | null>(null)
+  const dimRef = useRef<HTMLDivElement | null>(null)
   const openRef = useRef(onOpen)
   useEffect(() => { openRef.current = onOpen }, [onOpen])
   // Set when a swipe finished: the page it opened is already in place.
@@ -106,8 +110,8 @@ export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }) {
 
     /* A rail that can still scroll towards the finger's direction has the
        drag. At its end, the edge does. */
-    const railCanTake = (/** @type {EventTarget|null} */ t) => {
-      for (let n = /** @type {HTMLElement|null} */ (t instanceof HTMLElement ? t : null); n && n !== el; n = n.parentElement) {
+    const railCanTake = (t: EventTarget | null) => {
+      for (let n: HTMLElement | null = t instanceof HTMLElement ? t : null; n && n !== el; n = n.parentElement) {
         if (n.scrollWidth <= n.clientWidth + 1 || n.scrollLeft + n.clientWidth >= n.scrollWidth - 1) continue
         // Only a box that scrolls: a card's clipped name is wider than the card too.
         const { overflowX } = getComputedStyle(n)
@@ -116,8 +120,8 @@ export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }) {
       return false
     }
 
-    /** @param {number} x how far left of where it started, 0 or less @param {boolean} settle */
-    const place = (x, settle) => {
+    /** @param x how far left of where it started, 0 or less */
+    const place = (x: number, settle: boolean) => {
       const w = width()
       const p = Math.min(1, Math.max(0, -x / w))
       const curve = EASE_SWIPE
@@ -139,27 +143,25 @@ export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }) {
       }
     }
 
-    /** @type {{x: number, y: number, t: number}|null} */
-    let start = null
-    /** @type {'x'|'y'|null} */
-    let axis = null
+    let start: { x: number, y: number, t: number } | null = null
+    let axis: 'x' | 'y' | null = null
     let dx = 0
     let busy = false
 
-    const onStart = (/** @type {TouchEvent} */ e) => {
+    const onStart = (e: TouchEvent) => {
       if (start && e.touches.length > 1) { start = null; place(0, true); setTimeout(reset, 280); return }
       start = null
       const t = e.touches[0]
       if (busy || e.touches.length !== 1 || t.clientX < width() - EDGE || !TABS.has(pathnameRef.current ?? '')) return
       if (document.querySelector('.sheet-overlay, [aria-modal="true"]')) return
       // A chart's SVG is not an HTMLElement, so this asks for `closest` rather than the class.
-      const target = /** @type {{closest?: (s: string) => unknown}|null} */ (e.target)
+      const target = e.target as { closest?: (s: string) => unknown } | null
       if (target?.closest?.('.swipe-row, .recharts-wrapper') || railCanTake(e.target)) return
       start = { x: t.clientX, y: t.clientY, t: performance.now() }
       axis = null
       dx = 0
     }
-    const onMove = (/** @type {TouchEvent} */ e) => {
+    const onMove = (e: TouchEvent) => {
       if (!start) return
       const t = e.touches[0]
       const mx = t.clientX - start.x
@@ -174,7 +176,7 @@ export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }) {
       dx = Math.min(0, mx)
       place(dx, false)
     }
-    const onEnd = (/** @type {TouchEvent} */ e) => {
+    const onEnd = (e: TouchEvent) => {
       if (e.touches.length > 0) return
       if (!start || axis !== 'x') { start = null; return }
       const speed = -dx / Math.max(1, performance.now() - start.t)
@@ -216,7 +218,7 @@ export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }) {
    * skip its fade (it is already in place) and take the drawn copy away once
    * the real one has had a moment to draw.
    *
-   * @returns {boolean} whether it did
+   * @returns whether it did
    */
   const land = useCallback(() => {
     if (!arrived.current) return false

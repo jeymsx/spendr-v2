@@ -4,15 +4,15 @@ import { useEffect } from 'react'
 import { render, screen, act, cleanup } from '@testing-library/react'
 import { ToastProvider, useToast, setToastPresenter } from './ToastContext'
 
-/** The provider's API, handed out of the tree the way a page would use it. @type {ReturnType<typeof useToast>} */
-let api
+/** The provider's API, handed out of the tree the way a page would use it. */
+let api: ReturnType<typeof useToast>
 function Grab() {
   const toast = useToast()
   useEffect(() => { api = toast })
   return null
 }
 const mount = () => render(<ToastProvider><Grab /></ToastProvider>)
-const host = () => /** @type {HTMLElement} */ (document.querySelector('.toast-host'))
+const host = () => document.querySelector('.toast-host') as HTMLElement
 
 beforeEach(() => { vi.useFakeTimers() })
 afterEach(() => { cleanup(); vi.useRealTimers() })

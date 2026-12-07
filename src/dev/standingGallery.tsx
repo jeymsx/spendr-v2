@@ -9,6 +9,8 @@ import NoteView from '../components/standing/NoteView'
 import useStandingFacts from '../components/standing/useStandingFacts'
 import { composeNote } from '../lib/standing/compose'
 import { LEVELS } from '../lib/standing/level'
+import type { LevelId } from '../lib/standing/level'
+import type { Note } from '../lib/standing/compose'
 import { SCENARIOS, SCENARIO_ACCOUNTS, SCENARIO_CATEGORIES } from '../lib/standing/scenarios'
 import { setBaseCurrency } from '../lib/money'
 
@@ -31,8 +33,14 @@ const LOOKUPS = {
 const params = new URLSearchParams(location.search)
 const LEVEL_IDS = ['all', ...Object.keys(LEVELS)]
 
-/** @param {{label: string, options: Array<[string, string]>, value: string, onChange: (v: string) => void}} p */
-function Pick({ label, options, value, onChange }) {
+interface PickProps {
+  label: string
+  options: Array<[string, string]>
+  value: string
+  onChange: (v: string) => void
+}
+
+function Pick({ label, options, value, onChange }: PickProps) {
   return (
     <div className="flex items-center gap-2">
       <span className="text-12 text-slate-500 dark:text-white/50">{label}</span>
@@ -48,8 +56,13 @@ function Pick({ label, options, value, onChange }) {
   )
 }
 
+interface FrameProps {
+  wide: boolean
+  children: React.ReactNode
+}
+
 /** The frame a note sits in: the overlay's own ground, at the width of the phone or the desktop's column. */
-function Frame({ wide, children }) {
+function Frame({ wide, children }: FrameProps) {
   return (
     <div
       className="rounded-[28px] border border-slate-900/10 dark:border-white/10 bg-white/90 dark:bg-black/[0.88] overflow-hidden"
@@ -60,7 +73,16 @@ function Frame({ wide, children }) {
   )
 }
 
-function Card({ id, title, blurb, level, note, wide }) {
+interface CardProps {
+  id: string
+  title: string
+  blurb: string
+  level: LevelId
+  note: Note
+  wide: boolean
+}
+
+function Card({ id, title, blurb, level, note, wide }: CardProps) {
   return (
     <section data-scenario={id} className="flex flex-col gap-3">
       <header style={{ width: wide ? 640 : 390 }}>
@@ -78,8 +100,13 @@ function Card({ id, title, blurb, level, note, wide }) {
   )
 }
 
+interface LiveProps {
+  wide: boolean
+  salt: number
+}
+
 /** This device's own ledger, through the real hook. */
-function Live({ wide, salt }) {
+function Live({ wide, salt }: LiveProps) {
   const { facts, ready, lookups } = useStandingFacts()
   const note = useMemo(() => (facts ? composeNote(facts, { salt }) : null), [facts, salt])
   if (!ready || !note) {
@@ -104,7 +131,7 @@ function Gallery() {
   const [theme, setTheme] = useState(params.get('theme') === 'light' ? 'light' : 'dark')
   const [device, setDevice] = useState(params.get('device') === 'desktop' ? 'desktop' : 'phone')
   const [day, setDay] = useState(Number(params.get('day') ?? 0) || 0)
-  const [only, setOnly] = useState(LEVEL_IDS.includes(params.get('only') ?? '') ? /** @type {string} */ (params.get('only')) : 'all')
+  const [only, setOnly] = useState(LEVEL_IDS.includes(params.get('only') ?? '') ? params.get('only') as string : 'all')
   const [live, setLive] = useState(params.get('live') !== '0')
   const wide = device === 'desktop'
 
@@ -130,7 +157,7 @@ function Gallery() {
         <Pick label="Theme" value={theme} onChange={setTheme} options={[['dark', 'Dark'], ['light', 'Light']]} />
         <Pick label="Device" value={device} onChange={setDevice} options={[['phone', 'Phone'], ['desktop', 'Desktop']]} />
         <Pick label="Day" value={String(day)} onChange={v => setDay(Number(v))} options={[0, 1, 2, 3, 4, 5].map(n => [String(n), `+${n}`])} />
-        <Pick label="Show" value={only} onChange={setOnly} options={LEVEL_IDS.map(id => [id, id === 'all' ? 'All' : LEVELS[/** @type {keyof typeof LEVELS} */ (id)].label])} />
+        <Pick label="Show" value={only} onChange={setOnly} options={LEVEL_IDS.map(id => [id, id === 'all' ? 'All' : LEVELS[id as keyof typeof LEVELS].label])} />
         <Pick label="Live" value={live ? '1' : '0'} onChange={v => setLive(v === '1')} options={[['1', 'On'], ['0', 'Off']]} />
         <span className="text-12 text-slate-500 dark:text-white/50">{notes.filter(n => only === 'all' || n.sc.level === only).length} situations. Day changes the wording, as tomorrow would.</span>
       </header>
@@ -148,5 +175,5 @@ function Gallery() {
   )
 }
 
-createRoot(/** @type {HTMLElement} */ (document.getElementById('root'))).render(<StrictMode><Gallery /></StrictMode>)
+createRoot(document.getElementById('root') as HTMLElement).render(<StrictMode><Gallery /></StrictMode>)
 document.body.dataset.ready = '1'
