@@ -1,12 +1,14 @@
 /** The user_preferences row, pushed and pulled. Part of lib/sync.ts. */
 
 import db from '@/db/db'
-import { supabase } from '@/lib/supabase'
-import { NUDGE_KEY } from '@/lib/nudge'
 import { FORECAST_SETTINGS_KEY, FORECAST_FLOOR_KEY, readForecastSettings } from '@/lib/forecastSettings'
+import { NUDGE_KEY } from '@/lib/nudge'
+import { supabase } from '@/lib/supabase'
 import { TREND_SETTINGS_KEY, readTrendSettings } from '@/lib/trendSettings'
 import { YEAR_PLAN_KEY, readYearPlan } from '@/lib/yearPlan'
+
 import { upsertWithoutUnknown } from './columns'
+
 import type { RemotePreferences } from '@/types'
 
 // ── User preferences ─────────────────────────────────────────────────────────

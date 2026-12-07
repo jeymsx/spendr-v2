@@ -1,9 +1,10 @@
 /** Form values to an accounts row, and creating one. Part of the account form (../AccountForm.tsx). */
 
-import db from '@/db/db'
-import { parseMoney } from '@/utils/moneyInput'
 import { openingFor } from '@/db/balances'
+import db from '@/db/db'
 import { getBaseCurrency } from '@/lib/money'
+import { parseMoney } from '@/utils/moneyInput'
+
 import type { Account } from '@/types'
 
 // ── Account form sheet ─────────────────────────────────────────────────────────

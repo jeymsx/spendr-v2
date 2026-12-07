@@ -6,12 +6,14 @@
  * their keys as levels, and every track keeps going past the last badge.
  */
 import { describe, it, expect } from 'vitest'
+
 import {
   ACHIEVEMENTS, TRACKS, achievementDef, addDays, dayKey, daysBetween, evaluateAchievements,
   loggingStreak, noSpendStreak, trackProgress, trackView, tierKey,
 } from './achievements'
-import type { AchievementCtx } from './achievements'
 import { BADGES } from './badges'
+
+import type { AchievementCtx } from './achievements'
 import type { Account, ChallengeRow } from '@/types'
 
 const TODAY = new Date(2026, 8, 20, 10)           // Sun 20 Sep 2026, 10:00 local

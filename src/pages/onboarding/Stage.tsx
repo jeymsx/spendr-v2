@@ -1,9 +1,11 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { GlassArt, GlassBadge } from '@/components/glass/GlassArt'
+
 import { PreviewCard } from '@/components/CardStyle'
+import { GlassArt, GlassBadge } from '@/components/glass/GlassArt'
 import RollingNumber from '@/components/ui/RollingNumber'
 import { fmt } from '@/lib/money'
 import { SPRING, EXIT } from '@/pages/recap/theme'
+
 import type { StepId } from './flow'
 
 /**

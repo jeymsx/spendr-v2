@@ -1,17 +1,19 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+
+import Moments from '@/components/achievements/Moments'
+import ErrorBoundary from '@/components/ErrorBoundary'
+import WhatsNewModal, { CURRENT_VERSION } from '@/components/WhatsNewModal'
+import { AchievementProvider } from '@/context/AchievementContext'
 import db from '@/db/db'
 import { useLiveQuery } from '@/hooks/useLiveQuery'
-import WhatsNewModal, { CURRENT_VERSION } from '@/components/WhatsNewModal'
+import { keepStorage } from '@/lib/keepStorage'
+
+import { AddFlowProvider } from './AddFlow'
+import { CommandProvider } from './CommandPalette'
+import { RouteSkeleton } from './ui/Skeletons'
 import WebSidebar from './WebSidebar'
 import WebTopBar from './WebTopBar'
-import { CommandProvider } from './CommandPalette'
-import ErrorBoundary from '@/components/ErrorBoundary'
-import { AddFlowProvider } from './AddFlow'
-import { AchievementProvider } from '@/context/AchievementContext'
-import Moments from '@/components/achievements/Moments'
-import { keepStorage } from '@/lib/keepStorage'
-import { RouteSkeleton } from './ui/Skeletons'
 
 /* A page's code arriving: that page's own outline - Notes' list and editor,
    Settings' column and pane - rather than a spinner in the middle of the

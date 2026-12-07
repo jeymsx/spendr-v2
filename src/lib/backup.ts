@@ -1,8 +1,11 @@
-import db, { SYNCED, UNSYNCED } from '@/db/db'
-import { queueRemoteDelete, resetLedgerWatermark } from './sync'
-import { toDateInput } from '@/utils/txDate'
-import { PRIMED_META } from './achievements'
 import { ledgerMoves, settleAccount } from '@/db/balances'
+import db, { SYNCED, UNSYNCED } from '@/db/db'
+import { toDateInput } from '@/utils/txDate'
+
+import { PRIMED_META } from './achievements'
+import { LAST_BACKUP_KEY } from './backupKey'
+import { queueRemoteDelete, resetLedgerWatermark } from './sync'
+
 import type {
   Account, BadgeRow, Category, ChallengeRow, Debt, Goal, NoteFolderRow, NoteRow, Recurring, Template, Transaction, TrashRow, WishRow,
 } from '@/types'
@@ -477,7 +480,6 @@ export async function buildBackupPayload() {
   }
 }
 
-import { LAST_BACKUP_KEY } from './backupKey'
 export { LAST_BACKUP_KEY }
 
 /** Trigger a browser download of the JSON backup. Returns the row counts. */

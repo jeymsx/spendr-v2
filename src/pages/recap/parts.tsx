@@ -1,10 +1,12 @@
-import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { SPRING } from './theme'
+import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
+
 import { artUrl, glassForEmoji } from './assets'
+import { SPRING } from './theme'
+
 import type { RecapPalette, CardTone } from './theme'
-import type { ReactNode, CSSProperties, RefObject } from 'react'
 import type { YearTone } from './year/yearTheme'
+import type { ReactNode, CSSProperties, RefObject } from 'react'
 
 /**
  * The small set of pieces every recap slide is built from, so eleven slides

@@ -1,4 +1,5 @@
 import { forwardRef } from 'react'
+
 import { ISearch, IX } from './icons'
 
 /**

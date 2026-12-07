@@ -5,9 +5,11 @@
  * and an unresolved identifier is legal JS until it runs. Three showToast
  * ReferenceErrors in this codebase shipped past a green build.
  */
+import { readFileSync } from 'node:fs'
+
 import { parse } from '@babel/parser'
 import _traverse from '@babel/traverse'
-import { readFileSync } from 'node:fs'
+
 import { pluginsFor } from './source.mjs'
 
 

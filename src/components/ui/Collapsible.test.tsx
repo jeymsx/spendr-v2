@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
+import { describe, it, expect, afterEach } from 'vitest'
+
 import Collapsible, { useOpenState } from './Collapsible'
 
 /**

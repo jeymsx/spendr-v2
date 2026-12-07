@@ -1,13 +1,15 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+
 import db from '@/db/db'
-import { useLiveQuery } from './useLiveQuery'
 import { isIncome, isSpend } from '@/lib/flows'
 import { GETTING_STARTED_KEY, progressOf, stepsFrom } from '@/lib/gettingStarted'
-import type { MetaRow } from '@/types'
+
+import { useLiveQuery } from './useLiveQuery'
 
 import type { Facts } from '@/lib/gettingStarted'
 import type { GettingStartedState } from '@/lib/gettingStarted'
+import type { MetaRow } from '@/types'
 
 /**
  * What the ledger shows, for the Getting started list (lib/gettingStarted.ts).

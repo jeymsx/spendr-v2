@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+
 import { niceAxis } from './Charts'
 
 /** The side of the net worth chart: round steps, with room above and below. */

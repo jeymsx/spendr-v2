@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+
 import { IChevronLeft, IChevronRight } from './icons'
 
 /**

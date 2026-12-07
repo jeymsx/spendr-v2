@@ -1,9 +1,12 @@
 import { useMemo } from 'react'
-import { isoToDateInput } from '@/utils/txDate'
+
 import { txBase } from '@/lib/fxContext'
+import { isoToDateInput } from '@/utils/txDate'
+
 import { MONTHS_SHORT } from './period'
-import type { Transaction } from '@/types'
+
 import type { useInsightsData } from './useInsightsData'
+import type { Transaction } from '@/types'
 
 /**
  * What the Trend chart draws, from the period's rows: one point per day, per

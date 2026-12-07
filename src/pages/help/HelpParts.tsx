@@ -1,12 +1,15 @@
 import { forwardRef } from 'react'
-import Card from '@/components/ui/Card'
-import Divider from '@/components/ui/Divider'
+
 import HelpGlyph, { GlyphTile } from '@/components/help/HelpGlyph'
 import { IconChevronRight } from '@/components/icons'
+import Card from '@/components/ui/Card'
+import Divider from '@/components/ui/Divider'
 import { useTheme } from '@/context/ThemeContext'
-import { HELP_TOPICS, WIDE_SHOTS, helpTopic, articlesIn } from '@/lib/help'
-import { shotUrl } from './helpShots'
 import { CONTACT_EMAIL } from '@/lib/contact'
+import { HELP_TOPICS, WIDE_SHOTS, helpTopic, articlesIn } from '@/lib/help'
+
+import { shotUrl } from './helpShots'
+
 import type { HelpArticle } from '@/lib/help'
 
 /**

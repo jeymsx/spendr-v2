@@ -1,7 +1,9 @@
 import { motion } from 'motion/react'
+
 import { LOGO, artUrl } from './assets'
 import { useSlide } from './parts'
 import { SPRING } from './theme'
+
 import type { CSSProperties } from 'react'
 
 export interface ArtProps {

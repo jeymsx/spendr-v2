@@ -6,6 +6,7 @@
  * the machine running the tests happens to be.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
 import { spring, tween } from './motion'
 
 let now = 0

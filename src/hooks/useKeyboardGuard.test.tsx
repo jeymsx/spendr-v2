@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { cleanup, renderHook } from '@testing-library/react'
-import { useKeyboardGuard, guarded, keepFieldClear, typing, SETTLE_AFTER, RELEASE_AFTER } from './useKeyboardGuard'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+
 import { forgetKeyboard } from '@/lib/keyboard'
+
+import { useKeyboardGuard, guarded, keepFieldClear, typing, SETTLE_AFTER, RELEASE_AFTER } from './useKeyboardGuard'
 
 /**
  * The page kept still while you type on a phone, and put back if iOS moved

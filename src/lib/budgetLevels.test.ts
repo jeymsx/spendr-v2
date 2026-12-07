@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest'
+
+import { budgetTone } from '@/components/BudgetMeter'
+
 import {
   BUDGET_NEAR_AT, BUDGET_OVER_AT, BUDGET_NEAR_PCT, BUDGET_OVER_PCT,
   levelOfPct, budgetLevel, canHaveBudget, isBudgeted,
 } from './budgetLevels'
-import { budgetTone } from '@/components/BudgetMeter'
 
 describe('the two thresholds', () => {
   /** The bell's 80% is the number the other surfaces were moved to. */

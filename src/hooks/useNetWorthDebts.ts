@@ -1,6 +1,8 @@
 import db from '@/db/db'
-import { useLiveQuery } from './useLiveQuery'
 import { debtsCountFrom } from '@/lib/netWorth'
+
+import { useLiveQuery } from './useLiveQuery'
+
 import type { Debt } from '@/types'
 
 /* One empty list, not a new one each render: the memos downstream (Home's

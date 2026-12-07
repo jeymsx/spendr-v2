@@ -1,5 +1,6 @@
-import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase as defaultClient } from './supabase'
+
+import type { RealtimeChannel } from '@supabase/supabase-js'
 
 /**
  * The cloud tells this device when something changed, instead of this device

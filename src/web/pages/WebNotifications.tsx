@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
+
 import NotificationIcon from '@/components/NotificationIcon'
 import WhatsNewModal from '@/components/WhatsNewModal'
-import { groupByDay, timeOf } from '@/lib/notifications'
+import db from '@/db/db'
 import { markRead } from '@/db/notifications'
+import useGettingStarted, { useShowChecklistParam } from '@/hooks/useGettingStarted'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { groupByDay, timeOf } from '@/lib/notifications'
+import Btn from '@/web/ui/Button'
+import { Empty } from '@/web/ui/display'
+import { ICheck, IChevronRight } from '@/web/ui/icons'
 import Page from '@/web/ui/Page'
 import Panel from '@/web/ui/Panel'
-import { Empty } from '@/web/ui/display'
-import Btn from '@/web/ui/Button'
-import { ICheck, IChevronRight } from '@/web/ui/icons'
-import useGettingStarted, { useShowChecklistParam } from '@/hooks/useGettingStarted'
+
 import GettingStartedPanel from './GettingStartedPanel'
+
 import type { NotificationRow } from '@/types'
 
 /** How long the page is open before what was new on arrival is marked read. */

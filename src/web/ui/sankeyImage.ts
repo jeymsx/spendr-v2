@@ -1,6 +1,8 @@
 import { fmt } from '@/lib/money'
 import { font, loadFonts, roundRect, toPng } from '@/pages/recap/canvasKit'
+
 import { NODE, bandOf, flowLayout, labelOf, pctOf } from './sankeyLayout'
+
 import type { FlowNode } from './sankeyLayout'
 
 /**

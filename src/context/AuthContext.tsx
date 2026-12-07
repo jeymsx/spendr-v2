@@ -1,8 +1,10 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import type { Session, User } from '@supabase/supabase-js'
-import { supabase } from '@/lib/supabase'
+
 import { rememberDeveloper } from '@/lib/developer'
 import { dropStaleCaches } from '@/lib/staleCaches'
+import { supabase } from '@/lib/supabase'
+
+import type { Session, User } from '@supabase/supabase-js'
 
 /** What useAuth() hands out. */
 export interface AuthValue {

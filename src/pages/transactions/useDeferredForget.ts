@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+
 import { useToast } from '@/context/ToastContext'
 import { deleteForever } from '@/db/trash'
 

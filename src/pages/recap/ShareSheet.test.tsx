@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
-import type { Recap } from '@/lib/recap'
-import type { RecapPalette } from './theme'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
+
 import type { PictureInput } from './pictures'
 import type { ShareSheetProps } from './ShareSheet'
+import type { RecapPalette } from './theme'
+import type { Recap } from '@/lib/recap'
 
 /**
  * The share sheet, and the summary's four looks on it.

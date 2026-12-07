@@ -3,7 +3,6 @@
  *
  * Lifted out of Accounts.tsx unchanged.
  */
-import { useState, useMemo, useEffect, useRef } from 'react'
 import {
   DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors,
 } from '@dnd-kit/core'
@@ -11,16 +10,19 @@ import {
   SortableContext, useSortable, verticalListSortingStrategy, arrayMove,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import db from '@/db/db'
-import { useCreditAvailMap } from '@/hooks/useCreditAvailMap'
+import { useState, useMemo, useEffect, useRef } from 'react'
+
 import { AccountChip as AccountCardFace } from '@/components/AccountPickerSheet'
-import { TYPE_LABEL } from '@/lib/accountMeta'
-import { fmt } from '@/lib/money'
-import Sheet from '@/components/ui/Sheet'
 import Card from '@/components/ui/Card'
 import Divider from '@/components/ui/Divider'
-import type { DragEndEvent } from '@dnd-kit/core'
+import Sheet from '@/components/ui/Sheet'
+import db from '@/db/db'
+import { useCreditAvailMap } from '@/hooks/useCreditAvailMap'
+import { TYPE_LABEL } from '@/lib/accountMeta'
+import { fmt } from '@/lib/money'
+
 import type { Account } from '@/types'
+import type { DragEndEvent } from '@dnd-kit/core'
 
 // ── Account Sort Sheet ─────────────────────────────────────────────────────────
 

@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
+
 import pkg from '../../package.json'
-import { APP_VERSION, RELEASE_DATE, RELEASE_NOTES } from './release'
+
 import { CHANGELOG } from './changelog'
+import { APP_VERSION, RELEASE_DATE, RELEASE_NOTES } from './release'
 
 /** [0, 6, 0] from '0.6.0'. */
 const parts = (v: string) => v.split('.').map(Number)

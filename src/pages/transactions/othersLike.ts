@@ -1,5 +1,7 @@
 import { nameKey } from '@/lib/nameKey'
+
 import { canRecategorize } from './shared'
+
 import type { Transaction } from '@/types'
 
 /**

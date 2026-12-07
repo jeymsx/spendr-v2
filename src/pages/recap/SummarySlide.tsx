@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
+
+import { ConfettiBurst } from '@/components/Confetti'
 import { monthName, parseMonth } from '@/lib/recap'
 import { SUMMARY_TILES, personalityOf, summaryHero, summaryTiles } from '@/lib/recapCopy'
-import { ConfettiBurst } from '@/components/Confetti'
-import { CONFETTI } from './assets'
+
 import { Art, LogoChip } from './art'
+import { CONFETTI } from './assets'
 import { Piece, Pill, Stack, Tile, useRowsThatFit, useSlide } from './parts'
 import { WrappedMark } from './slides'
+
 import type { Recap } from '@/lib/recap'
 
 /** One row of tiles, and the space between rows. */

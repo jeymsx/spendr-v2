@@ -2,11 +2,13 @@
 
 import db, { SYNCED } from '@/db/db'
 import { supabase } from '@/lib/supabase'
-import { fetchAllRows } from './pull'
+
 import { isPendingDelete } from './deletes'
-import type { PendingDelete } from './deletes'
+import { fetchAllRows } from './pull'
 import { accountPatch, pulledMark, sendOpeningsTheCloudLacks, updateIfUnchanged } from './pullTxs'
 import { followRename } from './push'
+
+import type { PendingDelete } from './deletes'
 import type { LocalSyncedRow, SyncedTable } from './pushTable'
 import type { RemoteAccount, RemoteBadge } from '@/types'
 

@@ -1,6 +1,8 @@
 import { useState } from 'react'
+
 import Divider from '@/components/ui/Divider'
 import Skeleton from '@/components/ui/Skeleton'
+
 import { CARD_RATIO, STACK_STRIP } from './ListCard'
 
 /**

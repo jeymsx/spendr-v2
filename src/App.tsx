@@ -1,10 +1,10 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Outlet, Routes, Route, useLocation } from 'react-router-dom'
-import { useLiveQuery } from './hooks/useLiveQuery'
-import db from './db/db'
-import AppLayout from './layouts/AppLayout'
-import SyncManager from './components/SyncManager'
 
+import SyncManager from './components/SyncManager'
+import db from './db/db'
+import { useLiveQuery } from './hooks/useLiveQuery'
+import AppLayout from './layouts/AppLayout'
 // Dashboard stays eager: it is the landing route, so lazy-loading it would add
 // a chunk round-trip in front of first paint for the most common path.
 import Dashboard from './pages/Dashboard'

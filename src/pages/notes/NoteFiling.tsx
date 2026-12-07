@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { createFolder, deleteFolder } from '@/lib/noteFolders'
-import { moveNote, setNoteTags } from '@/lib/notes'
-import { FOLDER_MAX, MAX_TAGS, TAG_MAX, normalizeTag, tagCounts } from '@/lib/noteFiling'
+
+import FadeScroller from '@/components/FadeScroller'
+import { IconChevronLeft, IconChevronRight, IconNotes } from '@/components/icons'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Divider from '@/components/ui/Divider'
@@ -14,10 +12,15 @@ import { RAIL_TOUCH } from '@/components/ui/Rail'
 import SectionLabel from '@/components/ui/SectionLabel'
 import Sheet from '@/components/ui/Sheet'
 import Switch from '@/components/ui/Switch'
-import FadeScroller from '@/components/FadeScroller'
-import { IconChevronLeft, IconChevronRight, IconNotes } from '@/components/icons'
-import { useNotesPrefs } from './notesPrefs'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { FOLDER_MAX, MAX_TAGS, TAG_MAX, normalizeTag, tagCounts } from '@/lib/noteFiling'
+import { createFolder, deleteFolder } from '@/lib/noteFolders'
+import { moveNote, setNoteTags } from '@/lib/notes'
+
 import { IconAdd, IconBin, IconClose, IconEdit, IconFolder, IconFolderPlus, IconMore, IconTag, IconTick } from './icons'
+import { useNotesPrefs } from './notesPrefs'
+
 import type { NoteFolderRow, NoteRow } from '@/types'
 
 /**

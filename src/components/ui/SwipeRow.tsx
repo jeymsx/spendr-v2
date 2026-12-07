@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
 import { Trash01 } from '@untitledui/icons'
+import { useEffect, useRef, useState } from 'react'
+
 import { cx } from './cx'
 import { prefersReducedMotion, spring } from './motion'
 

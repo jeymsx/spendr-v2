@@ -1,4 +1,5 @@
 import { INCOME_LOOKBACKS } from './incomeStreams'
+
 import type { LookbackKey } from './incomeStreams'
 
 /**

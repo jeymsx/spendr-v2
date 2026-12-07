@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest'
+
 import { titleFor, setPageTitle } from './pageTitle'
 
 describe('titleFor', () => {

@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { keepCaretClear } from './keyboardRoom'
+
 import { forgetKeyboard, rememberKeyboard } from '@/lib/keyboard'
+
+import { keepCaretClear } from './keyboardRoom'
+
 import type { EditorView } from '@tiptap/pm/view'
 
 /**

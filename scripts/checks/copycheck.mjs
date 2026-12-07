@@ -40,11 +40,13 @@
  *   node scripts/copycheck.mjs
  *   node scripts/copycheck.mjs src/pages/Foo.jsx
  */
-import { parse } from '@babel/parser'
-import _traverse from '@babel/traverse'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { parse } from '@babel/parser'
+import _traverse from '@babel/traverse'
+
 import { pluginsFor, SOURCE_FILE, TEST_FILE } from './source.mjs'
 
 const traverse = _traverse.default ?? _traverse

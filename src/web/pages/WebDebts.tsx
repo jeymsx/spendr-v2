@@ -1,19 +1,21 @@
 import { useMemo, useState } from 'react'
-import { RowsSkeleton, StatsSkeleton } from '@/web/ui/Skeletons'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+
 import db from '@/db/db'
 import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { byPerson } from '@/lib/people'
-import { isSettled, owedOn, daysToDue, getInitials, getAvatarColor, fmtDueDate } from '@/pages/debts/shared'
-import { DebtFormSheet } from '@/pages/debts/DebtFormSheet'
 import { fmt } from '@/lib/money'
-import Page from '@/web/ui/Page'
-import Panel from '@/web/ui/Panel'
+import { byPerson } from '@/lib/people'
+import { DebtFormSheet } from '@/pages/debts/DebtFormSheet'
+import { isSettled, owedOn, daysToDue, getInitials, getAvatarColor, fmtDueDate } from '@/pages/debts/shared'
 import Btn from '@/web/ui/Button'
-import DataTable from '@/web/ui/DataTable'
 import { Tabs } from '@/web/ui/controls'
+import DataTable from '@/web/ui/DataTable'
 import { Stat, Empty } from '@/web/ui/display'
 import { IPlus } from '@/web/ui/icons'
+import Page from '@/web/ui/Page'
+import Panel from '@/web/ui/Panel'
+import { RowsSkeleton, StatsSkeleton } from '@/web/ui/Skeletons'
+
 import { shortDate } from './txParts'
 
 /**

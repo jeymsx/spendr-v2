@@ -1,11 +1,13 @@
 import { useNavigate } from 'react-router-dom'
-import Sheet from '@/components/ui/Sheet'
-import Button from '@/components/ui/Button'
-import Card from '@/components/ui/Card'
-import Divider from '@/components/ui/Divider'
+
 import { GlyphTile } from '@/components/help/HelpGlyph'
 import HelpGlyph from '@/components/help/HelpGlyph'
 import { IconChevronRight } from '@/components/icons'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Divider from '@/components/ui/Divider'
+import Sheet from '@/components/ui/Sheet'
+
 import type useGettingStarted from '@/hooks/useGettingStarted'
 
 /**

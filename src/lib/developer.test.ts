@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
+
 import { DEVELOPER_EMAIL, deviceIsDeveloper, isDeveloper, rememberDeveloper } from './developer'
 
 /** A localStorage that holds what it is given. */

@@ -16,8 +16,9 @@
  * press reaches the handler, and whether it submits a form it happens to be
  * standing in.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+
 import Button, { type ButtonVariant } from './Button'
 import IconButton from './IconButton'
 

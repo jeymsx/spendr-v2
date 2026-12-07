@@ -1,22 +1,25 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { useBack } from '@/hooks/useBack'
-import { creditStatements } from '@/lib/creditStatements'
-import { fmt } from '@/lib/money'
+
 import SubPage from '@/components/SubPage'
 import TxDetailSheet from '@/components/TxDetailSheet'
 import Collapsible, { useOpenState } from '@/components/ui/Collapsible'
 import Divider from '@/components/ui/Divider'
 import EmptyState from '@/components/ui/EmptyState'
 import { SkeletonList } from '@/components/ui/Skeleton'
+import db from '@/db/db'
+import { useBack } from '@/hooks/useBack'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { creditStatements } from '@/lib/creditStatements'
+import { editTransaction } from '@/lib/editTransaction'
+import { fmt } from '@/lib/money'
+
 import { StatementBody, StatusPill } from './CreditSections'
 import { fmtCycleDate } from './shared'
-import { editTransaction } from '@/lib/editTransaction'
+
+import type { DetailTx } from './DetailParts'
 import type { Statement } from '@/lib/creditStatements'
 import type { Category } from '@/types'
-import type { DetailTx } from './DetailParts'
 
 /**
  * Every statement a card has closed, newest first, each folded to its dates,

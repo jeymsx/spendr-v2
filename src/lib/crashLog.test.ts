@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest'
+
 import { MAX_ENTRIES, clearCrashes, crashReport, readCrashes, recordCrash } from './crashLog'
 
 /**

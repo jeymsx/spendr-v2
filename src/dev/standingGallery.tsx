@@ -1,18 +1,20 @@
 import { StrictMode, useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
 import '@/index.css'
-import { CurrencyProvider } from '@/context/CurrencyContext'
 import NoteView from '@/components/standing/NoteView'
 import useStandingFacts from '@/components/standing/useStandingFacts'
+import { CurrencyProvider } from '@/context/CurrencyContext'
+import { setBaseCurrency } from '@/lib/money'
 import { composeNote } from '@/lib/standing/compose'
 import { LEVELS } from '@/lib/standing/level'
-import type { LevelId } from '@/lib/standing/level'
-import type { Note } from '@/lib/standing/compose'
 import { SCENARIOS, SCENARIO_ACCOUNTS, SCENARIO_CATEGORIES } from '@/lib/standing/scenarios'
-import { setBaseCurrency } from '@/lib/money'
+
+import type { Note } from '@/lib/standing/compose'
+import type { LevelId } from '@/lib/standing/level'
 
 /**
  * Dev only: every way the note can read, drawn as the note itself.

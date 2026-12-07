@@ -12,12 +12,13 @@
  * rename's follow-on writes are not run - the account's own update is the
  * first thing the save does, and what it is handed is what is pinned here.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import type { DependencyList } from 'react'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
 import type { Account } from '@/types'
+import type { DependencyList } from 'react'
 
 const store: { accounts: Account[] } = { accounts: [] }
 // Takes the id and the patch, as db.accounts.update does.

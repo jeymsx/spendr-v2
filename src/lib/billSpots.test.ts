@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+
 import { billFormQuery, spotBills } from './billSpots'
+
 import type { Transaction } from '@/types'
 
 const NOW = new Date(2026, 8, 29, 12)   // Tue Sep 29, 2026

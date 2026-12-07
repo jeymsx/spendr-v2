@@ -36,8 +36,9 @@
  */
 
 import { currencyOfTx } from './fxContext'
-import type { TxMoneyRow } from './fxContext'
 import { receivedAmount, receivedCurrency } from './transferLegs'
+
+import type { TxMoneyRow } from './fxContext'
 
 /** True when this row is money coming back on a purchase. */
 export function isRefund(tx?: TxMoneyRow | null) {

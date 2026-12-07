@@ -1,5 +1,7 @@
-import { daysBetween, num } from './format'
 import { BUDGET_NEAR_AT, isBudgeted } from '@/lib/budgetLevels'
+
+import { daysBetween, num } from './format'
+
 import type { BillFact, MonthFact, StandingFacts } from './facts'
 
 /**

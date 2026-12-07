@@ -1,20 +1,23 @@
 import { Activity, ArrowDownLeft, ArrowUpRight, Dotpoints01, Minus, Scales02 } from '@untitledui/icons'
-import Card from '@/components/ui/Card'
-import { SettingsRow } from '@/pages/settings/shared'
-import Skeleton from '@/components/ui/Skeleton'
+
 import SubPage from '@/components/SubPage'
-import Switch from '@/components/ui/Switch'
+import Card from '@/components/ui/Card'
 import Segmented from '@/components/ui/Segmented'
+import Skeleton from '@/components/ui/Skeleton'
+import Switch from '@/components/ui/Switch'
 import { useBack } from '@/hooks/useBack'
 import useTrendSettings, { saveTrendSettings } from '@/hooks/useTrendSettings'
 import { TREND_SERIES } from '@/lib/trendSettings'
-import type { TrendSeriesKey, TrendSettings as TrendSettingsValue } from '@/lib/trendSettings'
+import { SettingsRow } from '@/pages/settings/shared'
 import { RowDivider, RowIcon, SectionCard, SectionHeader } from '@/pages/settings/shared'
+
 import { TREND_HEIGHT, TREND_NAMES, TrendChart } from './Charts'
 import { usePeriod } from './period'
 import { TrendEmpty, trendTitle } from './Trend'
 import { useTrend } from './trendData'
 import { useInsightsData } from './useInsightsData'
+
+import type { TrendSeriesKey, TrendSettings as TrendSettingsValue } from '@/lib/trendSettings'
 
 /** What an Untitled UI glyph takes: its own props are not exported. */
 type GlyphProps = React.SVGProps<SVGSVGElement> & { size?: number }

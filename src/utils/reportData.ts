@@ -1,23 +1,25 @@
 import { createElement, type ReactElement } from 'react'
-import type { DocumentProps } from '@react-pdf/renderer'
-import type { MetaRow } from '@/types'
+
 import db from '@/db/db'
-import { getCreditStatus, getNextCycleRange, cutoffDayOf } from './creditCycle'
-import { scheduledCutoff } from './scheduled'
-import { RATES_META_KEY, sumInBase } from '@/lib/fx'
-import { DEFAULT_CURRENCY } from '@/lib/currency'
-import { txBase } from '@/lib/fxContext'
-import { statementDueDate } from '@/lib/creditBills'
-import { receivedAmount } from '@/lib/transferLegs'
-import { saveFile } from '@/lib/share'
-import { isIncome, isSpend } from '@/lib/flows'
 import { bucketOf } from '@/lib/accountMeta'
 import { isBudgeted } from '@/lib/budgetLevels'
-import { debtsNetAt } from '@/lib/trend'
+import { statementDueDate } from '@/lib/creditBills'
+import { DEFAULT_CURRENCY } from '@/lib/currency'
+import { isIncome, isSpend } from '@/lib/flows'
+import { RATES_META_KEY, sumInBase } from '@/lib/fx'
+import { txBase } from '@/lib/fxContext'
 import { debtsCountFrom } from '@/lib/netWorth'
+import { saveFile } from '@/lib/share'
+import { receivedAmount } from '@/lib/transferLegs'
+import { debtsNetAt } from '@/lib/trend'
+
+import { getCreditStatus, getNextCycleRange, cutoffDayOf } from './creditCycle'
 import { spendingRows } from './installments'
+import { scheduledCutoff } from './scheduled'
 
 import type { RateTable } from '@/lib/fx'
+import type { MetaRow } from '@/types'
+import type { DocumentProps } from '@react-pdf/renderer'
 
 // ── Formatter ──────────────────────────────────────────────────────────────────
 

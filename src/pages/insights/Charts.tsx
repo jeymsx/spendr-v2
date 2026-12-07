@@ -5,16 +5,18 @@ import {
   AreaChart, Area, ReferenceLine, ReferenceDot,
   ComposedChart, Line,
 } from 'recharts'
+
 import CategoryGlyph from '@/components/CategoryGlyph'
+import { prefersReducedMotion } from '@/components/ui/motion'
 import SectionLabel from '@/components/ui/SectionLabel'
 import { fmt, fmtCompact } from '@/lib/money'
-import { prefersReducedMotion } from '@/components/ui/motion'
 import { TREND_SERIES } from '@/lib/trendSettings'
-import type { TrendSeriesKey, TrendSettings } from '@/lib/trendSettings'
-import type { TrendPoint as NetWorthPoint } from '@/lib/trend'
-import type { XAxisTickContentProps } from 'recharts'
+
 import type { TrendSeries } from './trendData'
 import type { CategorySegment } from './useInsightsData'
+import type { TrendPoint as NetWorthPoint } from '@/lib/trend'
+import type { TrendSeriesKey, TrendSettings } from '@/lib/trendSettings'
+import type { XAxisTickContentProps } from 'recharts'
 
 // ── Chart: Donut ───────────────────────────────────────────────────────────────
 

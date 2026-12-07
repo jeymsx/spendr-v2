@@ -4,20 +4,22 @@
  * Lifted out of Settings.tsx unchanged.
  */
 import { useState, useEffect } from 'react'
-import { useBack } from '@/hooks/useBack'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import db from '@/db/db'
-import { useToast } from '@/context/ToastContext'
-import Button from '@/components/ui/Button'
-import Sheet from '@/components/ui/Sheet'
-import SectionLabel from '@/components/ui/SectionLabel'
-import { inputClass } from './shared'
-import { fieldFrame } from '@/components/ui/Field'
+
 import CurrencyPickerSheet from '@/components/CurrencyPickerSheet'
-import { currencyOf, symbolOf } from '@/lib/currency'
-import SubPage from '@/components/SubPage'
-import { useLeaveGuard } from '@/hooks/useBackGuard'
 import DiscardSheet from '@/components/DiscardSheet'
+import SubPage from '@/components/SubPage'
+import Button from '@/components/ui/Button'
+import { fieldFrame } from '@/components/ui/Field'
+import SectionLabel from '@/components/ui/SectionLabel'
+import Sheet from '@/components/ui/Sheet'
+import { useToast } from '@/context/ToastContext'
+import db from '@/db/db'
+import { useBack } from '@/hooks/useBack'
+import { useLeaveGuard } from '@/hooks/useBackGuard'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { currencyOf, symbolOf } from '@/lib/currency'
+
+import { inputClass } from './shared'
 
 
 // ── Profile sheet ──────────────────────────────────────────────────────────────

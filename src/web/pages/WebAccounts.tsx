@@ -1,23 +1,26 @@
 import { useMemo, useState } from 'react'
-import { CardsSkeleton, RowsSkeleton, StatsSkeleton } from '@/web/ui/Skeletons'
-import { AccountCard } from '@/pages/dashboard/Tiles'
 import { useNavigate } from 'react-router-dom'
+
 import { TYPE_LABEL, INVESTMENT_KIND_LABEL } from '@/lib/accountMeta'
 import { sumInBase } from '@/lib/fx'
 import { fmt } from '@/lib/money'
-import { nextDueDate } from '@/utils/creditCycle'
+import { AccountCard } from '@/pages/dashboard/Tiles'
 import { useNetWorthSeries, monthEnds } from '@/pages/insights/netWorth'
+import { nextDueDate } from '@/utils/creditCycle'
 import { useAccountsView } from '@/web/data/accounts'
-import Page from '@/web/ui/Page'
-import Panel from '@/web/ui/Panel'
 import Btn from '@/web/ui/Button'
+import { Segmented } from '@/web/ui/controls'
 import DataTable from '@/web/ui/DataTable'
 import { Stat, Money, AccountTile, Progress, Empty, Roll } from '@/web/ui/display'
 import { IPlus, IGrid, IList } from '@/web/ui/icons'
-import { Segmented } from '@/web/ui/controls'
+import Page from '@/web/ui/Page'
+import Panel from '@/web/ui/Panel'
+import { CardsSkeleton, RowsSkeleton, StatsSkeleton } from '@/web/ui/Skeletons'
+
 import { shortDate } from './txParts'
-import type { GroupRow } from '@/web/ui/DataTable'
+
 import type { AccountRow } from '@/web/data/accounts'
+import type { GroupRow } from '@/web/ui/DataTable'
 
 /**
  * Accounts on a computer: every account in one table, in the phone's piles

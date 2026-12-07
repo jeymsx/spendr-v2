@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import {
   LOAN_INTEREST, dueOn, foldLoanPayments, loanPairOf, loanStatus, matchInstallments, monthsToClear, rateLabel,
   solveMonthlyRate, splitPayment, unfoldLoanPayment, upcomingLoanPayments,

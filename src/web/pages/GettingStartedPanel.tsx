@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom'
-import Panel from '@/web/ui/Panel'
+
+import { GlyphTile } from '@/components/help/HelpGlyph'
 import Btn from '@/web/ui/Button'
 import { Progress } from '@/web/ui/display'
-import { GlyphTile } from '@/components/help/HelpGlyph'
+import Panel from '@/web/ui/Panel'
+
 import type useGettingStarted from '@/hooks/useGettingStarted'
 
 type GS = ReturnType<typeof useGettingStarted>

@@ -1,7 +1,9 @@
-import db, { UNSYNCED } from './db'
-import { queueRemoteDelete, cancelRemoteDelete } from '@/lib/sync'
 import { getBaseCurrency } from '@/lib/money'
+import { queueRemoteDelete, cancelRemoteDelete } from '@/lib/sync'
 import { cleanLink, coolDaysFor, coolUntilFrom } from '@/lib/wishes'
+
+import db, { UNSYNCED } from './db'
+
 import type { WishRow, WishStatus } from '@/types'
 
 /**

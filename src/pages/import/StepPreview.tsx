@@ -1,17 +1,20 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
+
 import { ACCOUNT_TYPE_ICON, IconCashUI, IconCheck, IconInfo } from '@/components/icons'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import DetailRow from '@/components/ui/DetailRow'
 import Divider from '@/components/ui/Divider'
 import SectionLabel from '@/components/ui/SectionLabel'
-import DetailRow from '@/components/ui/DetailRow'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
 import { fmt, baseSymbol, zeroAmount } from '@/lib/money'
-import { isoToDateInput } from '@/utils/txDate'
 import { fmtDateFull } from '@/utils/recurring'
-import { IconArrowLeft, fmtBytes, VALID_TYPES, IconFile, LIMITS, canImport, nameIndex } from './shared'
+import { isoToDateInput } from '@/utils/txDate'
+
 import { WarnBanner, TypeBadge } from './bits'
+import { IconArrowLeft, fmtBytes, VALID_TYPES, IconFile, LIMITS, canImport, nameIndex } from './shared'
+
 import type { CsvFormat, ImportRow } from './csv'
 import type { Account } from '@/types'
 

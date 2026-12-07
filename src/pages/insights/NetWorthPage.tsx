@@ -1,25 +1,28 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+
+import { IconBankUI, IconCardUI, IconDebt, IconReceipt, IconTrendUp, IconWalletUI } from '@/components/icons'
+import SubPage from '@/components/SubPage'
 import Card from '@/components/ui/Card'
+import Divider from '@/components/ui/Divider'
 import EmptyState from '@/components/ui/EmptyState'
 import SectionHeading from '@/components/ui/SectionHeading'
 import SectionLabel from '@/components/ui/SectionLabel'
-import SubPage from '@/components/SubPage'
-import { TrendRangeChips } from '@/pages/accounts/Trend'
-import Divider from '@/components/ui/Divider'
 import { SkeletonHero } from '@/components/ui/Skeleton'
-import { IconBankUI, IconCardUI, IconDebt, IconReceipt, IconTrendUp, IconWalletUI } from '@/components/icons'
 import { useBaseCurrency } from '@/context/CurrencyContext'
+import useRates from '@/hooks/useRates'
 import { fmt, fmtCompact } from '@/lib/money'
 import { netWorthBreakdown } from '@/lib/netWorth'
-import useRates from '@/hooks/useRates'
 import { monthName, monthKeyOf } from '@/lib/recap'
+import { TrendRangeChips } from '@/pages/accounts/Trend'
+
 import { NetWorthChart } from './Charts'
 import { NET_RANGES, NET_RANGE_WORDS, monthEnds, useNetWorthSeries } from './netWorth'
 import { setInsights, useInsightsState } from './period'
 import { NetWorthSkeleton } from './Skeleton'
 import { TrendEmpty } from './Trend'
 import { useArrival, useZoomBack } from './zoom'
+
 import type { NetWorthBreakdown } from '@/lib/netWorth'
 
 /**

@@ -5,17 +5,19 @@
  * were sharing that file, at nearly 900 lines on its own.
  */
 import { useState, useRef, useCallback } from 'react'
-import db from '@/db/db'
-import { useToast } from '@/context/ToastContext'
-import { EXPENSE_PRESETS, INFLOW_PRESETS } from '@/lib/phCategories'
+
 import CategoryGlyph from '@/components/CategoryGlyph'
 import {
   IconChevronRight,
   IconTick,
 } from '@/components/icons'
 import Sheet from '@/components/ui/Sheet'
-import { fmt } from '@/lib/money'
+import { useToast } from '@/context/ToastContext'
+import db from '@/db/db'
 import { isBudgeted } from '@/lib/budgetLevels'
+import { fmt } from '@/lib/money'
+import { EXPENSE_PRESETS, INFLOW_PRESETS } from '@/lib/phCategories'
+
 export {
   SortableCategoryRow, CategoryManager, CategoryManagerSheet, CategoriesPage,
 } from './CategoryManager'

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+
 import { cleanTags, folderCounts, inView, normalizeFolderName, normalizeTag, tagCounts, MAX_TAGS, TAG_MAX } from './noteFiling'
 
 describe('normalizeTag', () => {

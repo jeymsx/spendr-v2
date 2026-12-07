@@ -1,9 +1,11 @@
 /** Where the last pull got to, and deletions pulled since. Part of lib/sync.ts. */
 
-import db, { UNSYNCED, SYNCED_TABLES } from '@/db/db'
 import { reconcileBalances } from '@/db/balances'
+import db, { UNSYNCED, SYNCED_TABLES } from '@/db/db'
 import { supabase } from '@/lib/supabase'
+
 import { fetchAllRows } from './pull'
+
 import type { RemoteDeletion } from '@/types'
 
 /** How far each stream has been read, as the newest updated_at (or deleted_at) seen. */

@@ -7,8 +7,10 @@
  * OPEN - so they can be about timing; the untracked cases say so.
  */
 import { describe, it, expect } from 'vitest'
-import { CHALLENGES, challengeDef, judgeChallenge, niceAmount, timeLeft, topCategory } from './challenges'
+
 import { addDays, dayKey } from './achievements'
+import { CHALLENGES, challengeDef, judgeChallenge, niceAmount, timeLeft, topCategory } from './challenges'
+
 import type { Category, Transaction } from '@/types'
 
 /** Wed 16 Sep 2026, 10:00 local. */

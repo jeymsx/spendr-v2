@@ -1,18 +1,20 @@
 import { useMemo, useRef } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import Page from '@/web/ui/Page'
-import Panel from '@/web/ui/Panel'
-import Btn from '@/web/ui/Button'
-import { SearchInput } from '@/web/ui/controls'
-import { IChevronRight } from '@/web/ui/icons'
+
+import { useFeedback } from '@/components/feedback/useFeedback'
 import { GlyphTile } from '@/components/help/HelpGlyph'
 import HelpGlyph from '@/components/help/HelpGlyph'
+import { CONTACT_EMAIL } from '@/lib/contact'
 import { HELP_POPULAR, HELP_QUICK, HELP_TOPICS, articlesIn, helpArticle, helpTopic } from '@/lib/help'
 import { searchHelp } from '@/lib/helpSearch'
-import { CONTACT_EMAIL } from '@/lib/contact'
 import { HelpBody, HelpSearchBox } from '@/pages/help/HelpParts'
+import Btn from '@/web/ui/Button'
+import { SearchInput } from '@/web/ui/controls'
 import FeedbackDialog from '@/web/ui/FeedbackDialog'
-import { useFeedback } from '@/components/feedback/useFeedback'
+import { IChevronRight } from '@/web/ui/icons'
+import Page from '@/web/ui/Page'
+import Panel from '@/web/ui/Panel'
+
 import type { HelpArticle } from '@/lib/help'
 
 /**

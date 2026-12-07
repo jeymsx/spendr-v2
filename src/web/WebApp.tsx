@@ -1,12 +1,14 @@
 import { lazy, Suspense, useState } from 'react'
 import { Routes, Route, Navigate, useLocation, matchPath } from 'react-router-dom'
+
 import { OnboardingGuard } from '@/App'
 import SyncManager from '@/components/SyncManager'
+
+import { NotesIndex } from './pages/WebSections'
+import Page from './ui/Page'
+import PhonePage from './ui/PhonePage'
 import WebLayout from './WebLayout'
 import WebToaster from './WebToaster'
-import PhonePage from './ui/PhonePage'
-import Page from './ui/Page'
-import { NotesIndex } from './pages/WebSections'
 // The desktop's own styles: loaded with this bundle only, so a phone never
 // downloads them.
 import './web.css'

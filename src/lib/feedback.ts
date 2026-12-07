@@ -1,5 +1,6 @@
-import { supabase, isSupabaseConfigured } from './supabase'
 import { APP_VERSION } from './release'
+import { supabase, isSupabaseConfigured } from './supabase'
+
 import type { CrashEntry } from './crashLog'
 
 /**

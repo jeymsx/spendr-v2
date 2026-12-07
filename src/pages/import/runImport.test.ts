@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { Account, BalanceRow, Category, MetaRow, Transaction } from '@/types'
+
 import type { ImportRow } from './csv'
+import type { Account, BalanceRow, Category, MetaRow, Transaction } from '@/types'
 
 /**
  * What an import does to the balances.

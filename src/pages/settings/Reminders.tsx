@@ -1,19 +1,21 @@
-import PickSelect from '@/components/ui/PickSelect'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import Sheet from '@/components/ui/Sheet'
+
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Divider from '@/components/ui/Divider'
+import PickSelect from '@/components/ui/PickSelect'
+import Sheet from '@/components/ui/Sheet'
 import Switch from '@/components/ui/Switch'
-import { REMINDER_HOUR } from '@/lib/reminders'
-import { DEFAULT_NUDGE, NUDGE_TIMES, nudgeLabel, parseNudge } from '@/lib/nudge'
 import { setNudge, useNudge } from '@/hooks/useNudge'
-import { RowChevron, RowIcon, SettingsRow } from './shared'
+import { DEFAULT_NUDGE, NUDGE_TIMES, nudgeLabel, parseNudge } from '@/lib/nudge'
 import {
   disableReminders, enableReminders, pushSupport, remindersOn, sendTestReminder, serverKey,
 } from '@/lib/push'
+import { REMINDER_HOUR } from '@/lib/reminders'
 import { isIos } from '@/utils/platform'
+
+import { RowChevron, RowIcon, SettingsRow } from './shared'
 
 
 /**

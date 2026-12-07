@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import Sheet from '@/components/ui/Sheet'
+
+import AccountPickerSheet, { AccountChip } from '@/components/AccountPickerSheet'
+import FadeScroller from '@/components/FadeScroller'
+import { IconChevronRight } from '@/components/icons'
 import SwipeConfirm from '@/components/SwipeConfirm'
 import AmountHero from '@/components/ui/AmountHero'
 import AmountInput from '@/components/ui/AmountInput'
 import DetailRow from '@/components/ui/DetailRow'
-import AccountPickerSheet, { AccountChip } from '@/components/AccountPickerSheet'
-import FadeScroller from '@/components/FadeScroller'
 import { RAIL_TOUCH } from '@/components/ui/Rail'
-import { IconChevronRight } from '@/components/icons'
-import { parseMoney, numToMoneyStr, typedAmount } from '@/utils/moneyInput'
-import { chipClass } from './shared'
-import { fmt, baseDecimals } from '@/lib/money'
+import Sheet from '@/components/ui/Sheet'
 import { isLiquid } from '@/lib/accountMeta'
 import { rateLabel, splitLoanPayment } from '@/lib/loans'
+import { fmt, baseDecimals } from '@/lib/money'
+import { parseMoney, numToMoneyStr, typedAmount } from '@/utils/moneyInput'
+
+import { chipClass } from './shared'
+
 import type { Account } from '@/types'
 
 /** What the sheet reads of loanStatus. */

@@ -1,27 +1,30 @@
 import { useState, useMemo, useCallback } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
-import { useBack } from '@/hooks/useBack'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import SegTabs from '@/components/SegTabs'
+
 import { IconPlus } from '@/components/icons'
+import PageHeader from '@/components/PageHeader'
+import SegTabs from '@/components/SegTabs'
 import Button from '@/components/ui/Button'
 import EmptyState from '@/components/ui/EmptyState'
-import type { EmptyStateTone } from '@/components/ui/EmptyState'
 import IconButton from '@/components/ui/IconButton'
-import PageHeader from '@/components/PageHeader'
 import SectionLabel from '@/components/ui/SectionLabel'
-import StatTrio from '@/components/ui/StatTrio'
 import { SkeletonHero, SkeletonStatTrio, SkeletonList } from '@/components/ui/Skeleton'
+import StatTrio from '@/components/ui/StatTrio'
+import db from '@/db/db'
+import { useBack } from '@/hooks/useBack'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
 import { fmt, fmtCompact } from '@/lib/money'
+import { byPerson } from '@/lib/people'
+
+import { DebtFormSheet } from './debts/DebtFormSheet'
+import PersonCard from './debts/PersonCard'
 import {
   daysToDue,
   isSettled,
   owedOn,
 } from './debts/shared'
-import PersonCard from './debts/PersonCard'
-import { byPerson } from '@/lib/people'
-import { DebtFormSheet } from './debts/DebtFormSheet'
+
+import type { EmptyStateTone } from '@/components/ui/EmptyState'
 import type { Debt } from '@/types'
 
 // ── Pieces ─────────────────────────────────────────────────────────────────────

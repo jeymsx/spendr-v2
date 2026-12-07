@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest'
+
 import {
   buildSpendTrend, SPEND_TREND_RANGES, TREND_RANGES, DAY_MS,
   spendSpan, spendBaseline, BASELINE_MIN_DAYS, BASELINE_MIN_ROWS,
   buildNetWorthTrend, netWorthDelta,
 } from './trend'
+
 import type { TrendPoint } from './trend'
 import type { Transaction } from '@/types'
 

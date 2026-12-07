@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+
 import { isAndroid, isIos, isStandalone } from '@/utils/platform'
 
 /**

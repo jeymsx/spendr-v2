@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
+
 import { SHARE_EVENT, shareTopic, startShare } from './liveShare'
+
 import type { RemoteTransaction } from '@/types'
 
 interface FakeState {

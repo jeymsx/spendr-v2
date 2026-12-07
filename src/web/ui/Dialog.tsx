@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+
 import useFocusTrap from './useFocusTrap'
 
 /** Only what asks for it: a confirm should not land on its destructive button by itself. */

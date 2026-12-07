@@ -1,9 +1,12 @@
 import { Component, type ErrorInfo } from 'react'
-import Button from './ui/Button'
+
 import { crashReport, readCrashes, recordCrash } from '@/lib/crashLog'
-import { shareOrCopy } from '@/lib/share'
 import { deviceIsDeveloper } from '@/lib/developer'
+import { shareOrCopy } from '@/lib/share'
+
 import { version as APP_VERSION } from '../../package.json'
+
+import Button from './ui/Button'
 
 /**
  * Catches render-time errors so one failure doesn't blank the whole app.

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, afterEach } from 'vitest'
-import { useState } from 'react'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
-import type { Transaction } from '@/types'
+import { useState } from 'react'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+
 import type { SplitValue } from './PeopleSplit'
+import type { Transaction } from '@/types'
 
 /**
  * The amount fields that used to strip their own input to [0-9.].

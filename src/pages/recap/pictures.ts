@@ -1,19 +1,21 @@
-import { formatAmount, maskedAmount } from '@/lib/currency'
-import { achievementArt, achievementDef, earnedLabel } from '@/lib/achievements'
 import { glassBadgeSvg } from '@/components/glass/glass'
+import { achievementArt, achievementDef, earnedLabel } from '@/lib/achievements'
+import { formatAmount, maskedAmount } from '@/lib/currency'
 import { monthName, parseMonth } from '@/lib/recap'
 import {
   budgetsCopy, dayLabel, daysCopy, heroAmount, keptCopy, netWorthCopy, percent, personalityOf,
   spentCopy, summaryHero, summaryTiles, weeksOf,
 } from '@/lib/recapCopy'
+
 import { EMOJI_GLASS, LOGO_LARGE, artSvg, glassForEmoji, seeded, seedOf } from './assets'
 import {
   H, INNER, P, W, clip, cssLinear, drawArt, drawBrand, drawChip, drawConfetti, drawEmoji, drawPill, drawRays,
   drawSign, drawSticker, drawSurface, drawTile, drawWrappedMark, ellipseGlow, fit, font, glow, loadFonts,
   loadGlass, loadImage, makeCanvas, rgba, roundRect, shadowed, toPng, wrap,
 } from './canvasKit'
-import type { Recap } from '@/lib/recap'
+
 import type { RecapPalette, CardTone } from './theme'
+import type { Recap } from '@/lib/recap'
 
 /**
  * Every slide of the story as a picture to post: the slide's own colours,

@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { titleOf, achievementFileName, earnedDate } from './achievementPicture'
+
 import { ACHIEVEMENTS } from '@/lib/achievements'
 import { CHALLENGES } from '@/lib/challenges'
+
+import { titleOf, achievementFileName, earnedDate } from './achievementPicture'
 
 describe('titleOf', () => {
   it('puts the closer on its own line after a name that needs one', () => {

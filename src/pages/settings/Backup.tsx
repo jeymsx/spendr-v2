@@ -6,14 +6,16 @@
  * and they should be read side by side.
  */
 import { useState, useEffect, useRef } from 'react'
+
+import { IconUpload } from '@/components/icons'
+import Button from '@/components/ui/Button'
+import SectionLabel from '@/components/ui/SectionLabel'
+import Sheet from '@/components/ui/Sheet'
 import { useAuth } from '@/context/AuthContext'
 import { useToast } from '@/context/ToastContext'
 import { inspectBackup, restoreBackup } from '@/lib/backup'
 import { eraseThisDevice } from '@/lib/eraseDevice'
-import { IconUpload } from '@/components/icons'
-import Button from '@/components/ui/Button'
-import Sheet from '@/components/ui/Sheet'
-import SectionLabel from '@/components/ui/SectionLabel'
+
 import { IconTrash, inputClass } from './shared'
 
 

@@ -1,8 +1,9 @@
 /// <reference types="node" />
 // Node's own modules, for reading the repo's files: a test reads them, the app never imports them.
-import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+
+import { describe, it, expect } from 'vitest'
 
 /**
  * The site's security headers (vercel.json), held to what the app needs.

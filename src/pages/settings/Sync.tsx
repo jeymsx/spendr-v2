@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { useAuth } from '@/context/AuthContext'
-import { useSyncManager } from '@/components/SyncManager'
+
 import SubPage from '@/components/SubPage'
+import { useSyncManager } from '@/components/SyncManager'
 import Button from '@/components/ui/Button'
 import EmptyState, { EmptyArt } from '@/components/ui/EmptyState'
-import { IconSyncing, syncedLabel } from './shared'
+import { useAuth } from '@/context/AuthContext'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+
 import { DeleteAccountSheet } from './DeleteAccount'
+import { IconSyncing, syncedLabel } from './shared'
 
 /**
  * Cloud sync: whether this device is signed in, when it last synced, and the

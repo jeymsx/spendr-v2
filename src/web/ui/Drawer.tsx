@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+
 import Btn from './Button'
 import { IX } from './icons'
 import useFocusTrap from './useFocusTrap'

@@ -8,11 +8,13 @@
  * drift that makes a app feel assembled rather than designed.
  */
 import { useEffect, useId, useRef } from 'react'
+
 import { AccountChip } from '@/components/AccountPickerSheet'
 import { cx } from '@/components/ui/cx'
-import { fmtCompact } from '@/lib/money'
-import Rail from '@/components/ui/Rail'
 import { EASE_MOVE } from '@/components/ui/motion'
+import Rail from '@/components/ui/Rail'
+import { fmtCompact } from '@/lib/money'
+
 import type { Account } from '@/types'
 
 // ── Money and dates ──────────────────────────────────────────────────────────

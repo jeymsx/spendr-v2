@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
+
 import type { Transaction } from '@/types'
 
 vi.mock('@/db/db', () => ({ default: {}, dbReady: Promise.resolve() }))

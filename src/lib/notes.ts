@@ -1,7 +1,9 @@
 import db, { TRASH_DAYS, UNSYNCED } from '@/db/db'
-import { queueRemoteDelete } from './sync'
-import { NEW_NOTE_DOC, docText, noteTitle } from './noteText'
+
 import { cleanTags } from './noteFiling'
+import { NEW_NOTE_DOC, docText, noteTitle } from './noteText'
+import { queueRemoteDelete } from './sync'
+
 import type { NoteDoc } from '@/types'
 
 /**

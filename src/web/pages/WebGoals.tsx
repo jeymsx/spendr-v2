@@ -1,20 +1,22 @@
 import { useMemo, useState } from 'react'
-import { BoardSkeleton } from '@/web/ui/Skeletons'
 import { useNavigate } from 'react-router-dom'
+
+import { useBaseCurrency } from '@/context/CurrencyContext'
 import db from '@/db/db'
 import { useLiveQuery } from '@/hooks/useLiveQuery'
 import useRates from '@/hooks/useRates'
-import { useBaseCurrency } from '@/context/CurrencyContext'
 import { allocateGoals, pace, isFundable } from '@/lib/goals'
 import { fmt } from '@/lib/money'
-import { GoalRing, fmtTargetDate } from '@/pages/goals/shared'
 import GoalFormSheet from '@/pages/goals/GoalFormSheet'
 import GoalSortSheet from '@/pages/goals/GoalSortSheet'
-import Page from '@/web/ui/Page'
-import Panel from '@/web/ui/Panel'
+import { GoalRing, fmtTargetDate } from '@/pages/goals/shared'
 import Btn from '@/web/ui/Button'
 import { Stat, AccountTile, Progress, Empty, Money } from '@/web/ui/display'
 import { IPlus, ISliders } from '@/web/ui/icons'
+import Page from '@/web/ui/Page'
+import Panel from '@/web/ui/Panel'
+import { BoardSkeleton } from '@/web/ui/Skeletons'
+
 import type { AllocatedGoal } from '@/types'
 
 /**

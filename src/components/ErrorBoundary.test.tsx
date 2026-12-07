@@ -3,8 +3,9 @@
  * The crash screen: plain words for everybody, and the error's own message
  * and the way to send it only on the developer's device (lib/developer.ts).
  */
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
+
 import ErrorBoundary from './ErrorBoundary'
 
 function Boom(): React.ReactNode {

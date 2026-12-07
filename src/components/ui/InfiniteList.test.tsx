@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup, act } from '@testing-library/react'
+import { describe, it, expect, afterEach, beforeEach } from 'vitest'
+
 import { ListEnd, useInfiniteList } from './InfiniteList'
 
 /**

@@ -1,7 +1,9 @@
-import type { Account, Transaction } from '@/types'
 import { getCycleRange, cutoffDayOf } from '@/utils/creditCycle'
-import { receivedAmount } from './transferLegs'
+
 import { statementDueDate } from './creditBills'
+import { receivedAmount } from './transferLegs'
+
+import type { Account, Transaction } from '@/types'
 
 /**
  * Every statement a card has closed, newest first, and what paid each one.

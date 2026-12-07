@@ -1,5 +1,7 @@
 import db from '@/db/db'
 import { markRead } from '@/db/notifications'
+import { APP_VERSION, RELEASE_NOTES } from '@/lib/release'
+
 import {
   IconSparkle, IconBarChart, IconBell, IconTarget, IconTransferUI, IconTrophy, IconContrast, IconSettings, IconLock,
   IconTrash, IconCategories, IconMotion, IconWalletUI, IconBankUI, IconDesktop, IconNotes, IconCardUI, IconReceipt,
@@ -8,7 +10,6 @@ import {
 import Button from './ui/Button'
 import Divider from './ui/Divider'
 import Sheet from './ui/Sheet'
-import { APP_VERSION, RELEASE_NOTES } from '@/lib/release'
 
 /* The version is package.json's, through lib/release.ts - one number for the
    whole app. */

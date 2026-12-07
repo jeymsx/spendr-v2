@@ -1,21 +1,24 @@
 import { useState } from 'react'
-import { ListEnd, useInfiniteList } from '@/components/ui/InfiniteList'
 import { useNavigate } from 'react-router-dom'
-import Card from '@/components/ui/Card'
-import { DetailTxRow } from '@/pages/accounts/DetailParts'
-import EmptyState from '@/components/ui/EmptyState'
-import SectionLabel from '@/components/ui/SectionLabel'
+
 import SubPage from '@/components/SubPage'
 import TxDetailSheet from '@/components/TxDetailSheet'
+import Card from '@/components/ui/Card'
 import Divider from '@/components/ui/Divider'
+import EmptyState from '@/components/ui/EmptyState'
+import { ListEnd, useInfiniteList } from '@/components/ui/InfiniteList'
+import SectionLabel from '@/components/ui/SectionLabel'
 import { SkeletonList } from '@/components/ui/Skeleton'
-import { fmtCompact } from '@/lib/money'
+import { editTransaction } from '@/lib/editTransaction'
 import { txBase } from '@/lib/fxContext'
-import { PeriodControls } from './PeriodBar'
+import { fmtCompact } from '@/lib/money'
+import { DetailTxRow } from '@/pages/accounts/DetailParts'
+
 import { periodPhrase, usePeriod } from './period'
+import { PeriodControls } from './PeriodBar'
 import { useInsightsData } from './useInsightsData'
 import { useArrival, useZoomBack } from './zoom'
-import { editTransaction } from '@/lib/editTransaction'
+
 import type { Transaction } from '@/types'
 
 /**

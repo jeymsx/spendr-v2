@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
+
 import { allocateGoals, monthsUntil, pace } from './goals'
+
 import type { Account, Goal } from '@/types'
 
 /**

@@ -1,18 +1,21 @@
-import { useState, useEffect } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { PH_ACCOUNTS, PH_GROUPS, POPULAR_ACCOUNTS } from '@/lib/phAccounts'
+import { useState, useEffect } from 'react'
+
 import Button from '@/components/ui/Button'
-import Sheet from '@/components/ui/Sheet'
 import Divider from '@/components/ui/Divider'
-import { AccountCard, STACK_STRIP } from './ListCard'
+import { EASE_SETTLE } from '@/components/ui/motion'
 import Rail from '@/components/ui/Rail'
 import SearchField from '@/components/ui/SearchField'
-import { EASE_SETTLE } from '@/components/ui/motion'
-import type { Modifier } from '@dnd-kit/core'
-import type { SortingStrategy } from '@dnd-kit/sortable'
+import Sheet from '@/components/ui/Sheet'
+import { PH_ACCOUNTS, PH_GROUPS, POPULAR_ACCOUNTS } from '@/lib/phAccounts'
+
+import { AccountCard, STACK_STRIP } from './ListCard'
+
 import type { AccountCardProps } from './ListCard'
 import type { PhAccountPreset } from '@/lib/phAccounts'
+import type { Modifier } from '@dnd-kit/core'
+import type { SortingStrategy } from '@dnd-kit/sortable'
 
 // ── Quick-add sheet helpers ────────────────────────────────────────────────────
 

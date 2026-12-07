@@ -1,10 +1,13 @@
-import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, Scales02 } from '@untitledui/icons'
+import { Link, useNavigate } from 'react-router-dom'
+
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import { fmt, fmtCompact } from '@/lib/money'
+
 import { DonutChart } from './Charts'
 import { openFrom } from './zoom'
+
 import type { CategorySegment } from './useInsightsData'
 
 /**

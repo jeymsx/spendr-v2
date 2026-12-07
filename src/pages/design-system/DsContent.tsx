@@ -1,6 +1,6 @@
 import { Colour, Motion, Principles, Shape, Type, Words } from './Foundations'
-import { Buttons, Cards, Feedback, Inputs, Sheets } from './PhoneComponents'
 import { DsSection, Lead, Rules, Unsettled } from './kit'
+import { Buttons, Cards, Feedback, Inputs, Sheets } from './PhoneComponents'
 
 /*
  * Each design-system page, by slug (dsPages.ts has the order and titles).

@@ -1,5 +1,6 @@
 import { formatAmount, formatWhole } from './currency'
 import { monthName } from './recap'
+
 import type { Recap } from './recap'
 
 export { WRAPPED_HOME_DAYS, wrappedOnHome } from './recap'

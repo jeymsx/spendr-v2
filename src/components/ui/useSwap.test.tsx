@@ -2,8 +2,9 @@
 /**
  * The eye buttons' blur swap plays after a tap, never on arrival.
  */
-import { describe, it, expect } from 'vitest'
 import { renderHook } from '@testing-library/react'
+import { describe, it, expect } from 'vitest'
+
 import { useSwap } from './useSwap'
 
 describe('useSwap', () => {

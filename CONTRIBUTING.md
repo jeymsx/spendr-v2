@@ -71,7 +71,7 @@ Run these before you ask for a review. CI runs the same ones.
 | `npm run typecheck` | `tsc` passes, strict, over the app and the Vite config |
 | `npm run check` | The type check, then the AST checks: unbound names, use before declaration, hooks after an early return, broken imports, hand-rolled UI, em dashes |
 | `npm run design` | The design check on its own (part of `check`) |
-| `npm run lint` | ESLint, with no new errors |
+| `npm run lint` | ESLint, with no new errors; it also keeps imports in one order (`npx eslint --fix` sorts them) |
 | `npm test` | The Vitest suite |
 | `npm run build` | The production build |
 | `npm run format:check` | What Prettier would change (not yet gating) |

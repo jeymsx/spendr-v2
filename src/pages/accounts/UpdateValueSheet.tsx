@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import Sheet from '@/components/ui/Sheet'
-import Button from '@/components/ui/Button'
+
 import AmountHero from '@/components/ui/AmountHero'
 import AmountInput from '@/components/ui/AmountInput'
+import Button from '@/components/ui/Button'
 import DetailRow from '@/components/ui/DetailRow'
-import { parseMoney, numToMoneyStr, typedAmount } from '@/utils/moneyInput'
-import { fmt, baseDecimals } from '@/lib/money'
+import Sheet from '@/components/ui/Sheet'
 import { valuedAgo } from '@/lib/investments'
+import { fmt, baseDecimals } from '@/lib/money'
+import { parseMoney, numToMoneyStr, typedAmount } from '@/utils/moneyInput'
+
 import type { Account } from '@/types'
 
 /** The accent, the colour a transfer is drawn in: a value update is a move

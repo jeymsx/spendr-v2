@@ -1,20 +1,23 @@
 import { useNavigate } from 'react-router-dom'
+
+import { IconChevronRight, IconReceipt } from '@/components/icons'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Collapsible, { useOpenState } from '@/components/ui/Collapsible'
 import Divider from '@/components/ui/Divider'
 import ProgressBar from '@/components/ui/ProgressBar'
 import SectionLabel from '@/components/ui/SectionLabel'
-import { IconChevronRight, IconReceipt } from '@/components/icons'
 import { statementDueDate, paidAhead, nextBillLeft } from '@/lib/creditBills'
 import { receivedAmount } from '@/lib/transferLegs'
+
 import { DetailTxRow } from './DetailParts'
 import { fmtCycleDate } from './shared'
+
 import type { DetailTx } from './DetailParts'
 import type { Statement } from '@/lib/creditStatements'
 import type { GlyphCategory } from '@/lib/txRow'
-import type { Account } from '@/types'
 import type { CreditData } from '@/pages/AccountDetail'
+import type { Account } from '@/types'
 
 /**
  * A credit card's page below its figure: the cycle that matters now, the

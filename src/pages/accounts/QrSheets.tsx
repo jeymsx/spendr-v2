@@ -1,10 +1,12 @@
 import { useState, useRef, useEffect } from 'react'
 import ReactCrop from 'react-image-crop'
-import type { Crop, PixelCrop } from 'react-image-crop'
+
 import 'react-image-crop/dist/ReactCrop.css'
-import { useScrollLock } from '@/hooks/useScrollLock'
 import Button from '@/components/ui/Button'
 import Sheet from '@/components/ui/Sheet'
+import { useScrollLock } from '@/hooks/useScrollLock'
+
+import type { Crop, PixelCrop } from 'react-image-crop'
 
 // ── QR Crop Sheet ─────────────────────────────────────────────────────────────
 

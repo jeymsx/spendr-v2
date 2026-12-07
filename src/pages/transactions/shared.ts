@@ -1,7 +1,8 @@
-import { amountDisplay, TONE_CLASS } from '@/lib/txMoney'
 import { isAdjustment } from '@/lib/flows'
-import { isoToDateInput } from '@/utils/txDate'
 import { LOAN_INTEREST } from '@/lib/loans'
+import { amountDisplay, TONE_CLASS } from '@/lib/txMoney'
+import { isoToDateInput } from '@/utils/txDate'
+
 import type { Transaction } from '@/types'
 
 /** "12:30 PM". The time under a transaction's description. */

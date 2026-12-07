@@ -1,4 +1,3 @@
-import { useState, useEffect, useRef } from 'react'
 import {
   DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors,
 } from '@dnd-kit/core'
@@ -6,16 +5,20 @@ import {
   SortableContext, useSortable, verticalListSortingStrategy, arrayMove,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import db from '@/db/db'
-import { reRank } from '@/lib/goals'
-import { useToast } from '@/context/ToastContext'
-import Sheet from '@/components/ui/Sheet'
+import { useState, useEffect, useRef } from 'react'
+
 import Card from '@/components/ui/Card'
 import Divider from '@/components/ui/Divider'
-import { GoalRing, IconGrip } from './shared'
+import Sheet from '@/components/ui/Sheet'
+import { useToast } from '@/context/ToastContext'
+import db from '@/db/db'
+import { reRank } from '@/lib/goals'
 import { fmtCompact } from '@/lib/money'
-import type { DragEndEvent } from '@dnd-kit/core'
+
+import { GoalRing, IconGrip } from './shared'
+
 import type { AllocatedGoal } from '@/types'
+import type { DragEndEvent } from '@dnd-kit/core'
 
 /**
  * Drag the goals into the order they are funded in.

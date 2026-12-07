@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+
 import { buildRecap } from '@/lib/recap'
 import { recapSlides } from '@/lib/recapCopy'
+
 import type { Recap } from '@/lib/recap'
 import type { Transaction } from '@/types'
 

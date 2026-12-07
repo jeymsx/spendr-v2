@@ -1,5 +1,7 @@
 import { accountBrand } from '@/lib/accountBrands'
+
 import BrandMark from './BrandMark'
+
 import type { Account } from '@/types'
 
 /**

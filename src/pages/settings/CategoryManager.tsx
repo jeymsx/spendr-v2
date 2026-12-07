@@ -1,28 +1,31 @@
-import { useState, useMemo, useEffect, useRef } from 'react'
 import {
   DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors,
 } from '@dnd-kit/core'
-import type { DragEndEvent } from '@dnd-kit/core'
 import {
   SortableContext, useSortable, verticalListSortingStrategy, arrayMove,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { useBack } from '@/hooks/useBack'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import SubPage from '@/components/SubPage'
-import SegTabs from '@/components/SegTabs'
-import Button from '@/components/ui/Button'
-import Sheet from '@/components/ui/Sheet'
-import Divider from '@/components/ui/Divider'
-import IconButton from '@/components/ui/IconButton'
-import EmptyState from '@/components/ui/EmptyState'
+import { useState, useMemo, useEffect, useRef } from 'react'
+
 import { IconPlus } from '@/components/icons'
+import SegTabs from '@/components/SegTabs'
+import SubPage from '@/components/SubPage'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Divider from '@/components/ui/Divider'
+import EmptyState from '@/components/ui/EmptyState'
+import IconButton from '@/components/ui/IconButton'
+import Sheet from '@/components/ui/Sheet'
+import db from '@/db/db'
+import { useBack } from '@/hooks/useBack'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+
 import { CategoryRow, CategoryPresetsSheet } from './Categories'
 import { CategoryFormSheet } from './CategoryForm'
-import Card from '@/components/ui/Card'
-import type { Category } from '@/types'
+
 import type { CategoryRowProps } from './Categories'
+import type { Category } from '@/types'
+import type { DragEndEvent } from '@dnd-kit/core'
 
 
 // ── Sortable category row (for drag-to-reorder) ────────────────────────────────

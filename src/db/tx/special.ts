@@ -1,8 +1,10 @@
 /** Templates, refunds and split expenses. Part of db/txHelpers.ts. */
 
-import db, { UNSYNCED } from '@/db/db'
 import { applyBalanceEffect } from '@/db/balances'
+import db, { UNSYNCED } from '@/db/db'
+
 import { OverdrawError, checkOverdraw } from './overdraw'
+
 import type { Template } from '@/types'
 
 /**

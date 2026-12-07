@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { storageKept } from '@/lib/keepStorage'
-import { useToast } from '@/context/ToastContext'
+
+import { IconUpload } from '@/components/icons'
 import SubPage from '@/components/SubPage'
 import Button from '@/components/ui/Button'
 import Sheet from '@/components/ui/Sheet'
-import { IconUpload } from '@/components/icons'
+import { useToast } from '@/context/ToastContext'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
 import { downloadBackupJson, LAST_BACKUP_KEY } from '@/lib/backup'
+import { storageKept } from '@/lib/keepStorage'
+
 import { RestoreBackupSheet, ResetConfirmModal } from './Backup'
 import {
   IconDatabase, IconDownload, IconShield, IconTrash, RowChevron, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow,

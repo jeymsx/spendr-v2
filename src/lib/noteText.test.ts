@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest'
+
 import {
   NEW_NOTE_DOC, docLines, docText, isBlankDoc, noteTitle, notePreview, noteWhen, noteStamp,
   noteGroups, noteMatches,
 } from './noteText'
+
 import type { NoteDoc } from '@/types'
 
 /**

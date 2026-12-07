@@ -1,4 +1,5 @@
 import { receivedAmount } from './transferLegs'
+
 import type { Transaction } from '@/types'
 
 /**

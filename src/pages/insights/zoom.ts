@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
+
 import { EASE_OUT, prefersReducedMotion } from '@/components/ui/motion'
 import { useBack } from '@/hooks/useBack'
+
 import { setInsights } from './period'
 
 /**

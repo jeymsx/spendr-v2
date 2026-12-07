@@ -12,14 +12,16 @@
  * choice they make - not the exact markup, which is the part that is supposed
  * to be free to change.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
-import { StepName, StepCurrency, StepWelcome } from './StepsIntro'
-import { StepBalances } from './StepBalances'
-import { StepStayOnTrack } from './StepStayOnTrack'
-import { StepDone } from './StepDone'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+
 import InstallGuide from '@/components/InstallGuide'
+
 import { CURRENCIES, CUSTOM_TYPES, CASH } from './shared'
+import { StepBalances } from './StepBalances'
+import { StepDone } from './StepDone'
+import { StepName, StepCurrency, StepWelcome } from './StepsIntro'
+import { StepStayOnTrack } from './StepStayOnTrack'
 
 afterEach(cleanup)
 

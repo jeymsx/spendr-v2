@@ -1,15 +1,18 @@
 import { useCallback, useMemo, useState } from 'react'
-import { recapSlides, wrappedTitle } from '@/lib/recapCopy'
+
 import { parseMonth } from '@/lib/recap'
-import { recapPalette, tonesFor } from './theme'
+import { recapSlides, wrappedTitle } from '@/lib/recapCopy'
+
+import PlanCheckSlide from './PlanCheckSlide'
 import ShareSheet from './ShareSheet'
-import StoryShell, { StoryBackdrop } from './StoryShell'
 import {
   BadgesSlide, BiggestSlide, BudgetsSlide, CategoriesSlide, DaysSlide, GoToSlide,
   IntroSlide, KeptSlide, NetWorthSlide, PersonalitySlide, SpentSlide,
 } from './slides'
+import StoryShell, { StoryBackdrop } from './StoryShell'
 import SummarySlide from './SummarySlide'
-import PlanCheckSlide from './PlanCheckSlide'
+import { recapPalette, tonesFor } from './theme'
+
 import type { RecapPalette } from './theme'
 import type { Recap } from '@/lib/recap'
 import type { YearPlan } from '@/lib/yearPlanStore'

@@ -1,6 +1,8 @@
 import db, { UNSYNCED } from '@/db/db'
-import { queueRemoteDelete } from './sync'
+
 import { normalizeFolderName } from './noteFiling'
+import { queueRemoteDelete } from './sync'
+
 import type { NoteFolderRow } from '@/types'
 
 /**

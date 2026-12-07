@@ -1,10 +1,13 @@
 import { useMemo } from 'react'
+
 import Card from '@/components/ui/Card'
-import { foldLoanPayments } from '@/lib/loans'
-import { ListEnd, useInfiniteList } from '@/components/ui/InfiniteList'
 import Divider from '@/components/ui/Divider'
+import { ListEnd, useInfiniteList } from '@/components/ui/InfiniteList'
+import { foldLoanPayments } from '@/lib/loans'
 import { fmtCompact } from '@/lib/money'
+
 import { DetailTxRow } from './DetailParts'
+
 import type { DetailTx } from './DetailParts'
 import type { GlyphCategory } from '@/lib/txRow'
 

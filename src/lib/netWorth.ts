@@ -1,9 +1,11 @@
 import { getCreditStatus } from '@/utils/creditCycle'
-import { convert, sumInBase } from './fx'
+
 import { bucketOf } from './accountMeta'
+import { convert, sumInBase } from './fx'
 import { byPerson, totals as peopleTotals } from './people'
-import type { RateTable } from './fx'
+
 import type { Bucket } from './accountMeta'
+import type { RateTable } from './fx'
 import type { Account, Debt, Transaction } from '@/types'
 
 /** The two figures of a card's status this reads (utils/creditCycle's

@@ -1,21 +1,24 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FaceId } from '@untitledui/icons'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+
+import { useAppLock } from '@/components/lock/LockGate'
+import PinPad from '@/components/lock/PinPad'
 import SubPage from '@/components/SubPage'
 import Button from '@/components/ui/Button'
 import Segmented from '@/components/ui/Segmented'
 import Sheet from '@/components/ui/Sheet'
 import Switch from '@/components/ui/Switch'
-import PinPad from '@/components/lock/PinPad'
-import { useAppLock } from '@/components/lock/LockGate'
 import { useAuth } from '@/context/AuthContext'
 import { useToast } from '@/context/ToastContext'
-import { PASSKEY_PROBLEMS } from '@/lib/passkey'
 import { clearTries, unlockName } from '@/lib/appLock'
-import type { LockConfig, PinHash } from '@/lib/appLock'
+import { PASSKEY_PROBLEMS } from '@/lib/passkey'
 import { hashPin, makeLockPasskey, tryLockPin, unlockWithPasskey } from '@/lib/unlock'
+
 import {
   IconCloud, IconFaceId, IconPasscode, IconTrash, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow,
 } from './shared'
+
+import type { LockConfig, PinHash } from '@/lib/appLock'
 
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)

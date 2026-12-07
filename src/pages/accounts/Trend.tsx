@@ -1,9 +1,10 @@
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
 } from 'recharts'
-import { fmt } from '@/lib/money'
-import { EASE_OUT, prefersReducedMotion } from '@/components/ui/motion'
+
 import { EmptyArt } from '@/components/ui/EmptyState'
+import { EASE_OUT, prefersReducedMotion } from '@/components/ui/motion'
+import { fmt } from '@/lib/money'
 import { TREND_RANGES } from '@/lib/trend'
 
 /* The arithmetic moved to lib/trend.ts when the category page needed

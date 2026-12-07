@@ -10,15 +10,17 @@
  *
  * Nothing here changed in the move. It is the same code at the same values.
  */
-import Divider from '@/components/ui/Divider'
-import { fieldFrame } from '@/components/ui/Field'
-import SectionLabel from '@/components/ui/SectionLabel'
-import { IconChevronRight } from '@/components/icons'
 import {
   Database01, FaceId, FileDownload02, Inbox01, LogOut01, MessageAlertCircle, Passcode, RefreshCw01, ShieldTick, Sliders04,
 } from '@untitledui/icons'
-import { toDateInput } from '@/utils/txDate'
+
+import { IconChevronRight } from '@/components/icons'
+import Divider from '@/components/ui/Divider'
+import { fieldFrame } from '@/components/ui/Field'
+import SectionLabel from '@/components/ui/SectionLabel'
 import { transactionsToCsv } from '@/pages/import/export'
+import { toDateInput } from '@/utils/txDate'
+
 import type { Transaction } from '@/types'
 
 // ── Constants ──────────────────────────────────────────────────────────────────

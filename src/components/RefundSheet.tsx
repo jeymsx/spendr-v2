@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
-import Sheet from './ui/Sheet'
-import AmountHero from './ui/AmountHero'
-import AmountInput from './ui/AmountInput'
-import DetailRow from './ui/DetailRow'
-import Button from './ui/Button'
-import AccountPickerSheet, { AccountChip } from './AccountPickerSheet'
-import FadeScroller from './FadeScroller'
-import { RAIL_TOUCH } from './ui/Rail'
-import { IconChevronRight } from './icons'
-import { parseMoney, numToMoneyStr, typedAmount } from '@/utils/moneyInput'
-import { chipClass } from '@/pages/accounts/shared'
+
+import { currencyOfTx } from '@/lib/fxContext'
 import { fmt, baseDecimals } from '@/lib/money'
 import { refundableAmount, refundedAmount } from '@/lib/txMoney'
-import { currencyOfTx } from '@/lib/fxContext'
+import { chipClass } from '@/pages/accounts/shared'
+import { parseMoney, numToMoneyStr, typedAmount } from '@/utils/moneyInput'
+
+import AccountPickerSheet, { AccountChip } from './AccountPickerSheet'
+import FadeScroller from './FadeScroller'
+import { IconChevronRight } from './icons'
+import AmountHero from './ui/AmountHero'
+import AmountInput from './ui/AmountInput'
+import Button from './ui/Button'
+import DetailRow from './ui/DetailRow'
+import { RAIL_TOUCH } from './ui/Rail'
+import Sheet from './ui/Sheet'
+
 import type { Account, Transaction } from '@/types'
 
 /** The accent for money coming back. */

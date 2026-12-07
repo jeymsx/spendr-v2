@@ -1,6 +1,7 @@
 import FadeScroller from '@/components/FadeScroller'
 import DateInput from '@/components/ui/DateInput'
 import Divider from '@/components/ui/Divider'
+
 import { TYPE_OPTS } from './shared'
 
 // ── Quick type filter (always visible) ────────────────────────────────────────

@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { useViewMode } from './web/useViewMode'
+
 import App from './App'
-import { PageTitle } from './lib/pageTitle'
-import { dbReady, storageProblem } from './db/db'
 import StorageBlocked from './components/StorageBlocked'
+import { dbReady, storageProblem } from './db/db'
+import { PageTitle } from './lib/pageTitle'
+import { useViewMode } from './web/useViewMode'
 
 // Lazy so a phone never downloads the desktop UI, and vice versa is free
 // because App is the eager default.

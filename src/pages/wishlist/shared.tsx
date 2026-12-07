@@ -1,4 +1,5 @@
 import { daysToGo, daysWaited, daysLabel } from '@/lib/wishes'
+
 import type { WishRow } from '@/types'
 
 /**

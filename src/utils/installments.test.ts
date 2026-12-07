@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest'
+
 import {
   parseInstallmentLabel, isInstallmentRow, findInstallmentGroup,
   spendingRows, foldPlans, planFactor, storedRow,
 } from './installments'
+
 import type { PlanTx } from './installments'
 
 /**

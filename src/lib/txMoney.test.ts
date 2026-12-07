@@ -1,9 +1,10 @@
 import { describe, it, expect, afterEach } from 'vitest'
+
+import { resetFxContext, setFxContext } from './fxContext'
 import {
   isRefund, isSplit, amountDisplay, netOf, refundedAmount,
   refundableAmount, splitGroup, splitTotal,
 } from './txMoney'
-import { resetFxContext, setFxContext } from './fxContext'
 
 /**
  * The semantics every screen reads refunds and splits through.

@@ -4,8 +4,8 @@
  * The text itself is lib/policy.ts, which the website reads too, so the app
  * and the site can never tell two different stories.
  */
-import Sheet from '@/components/ui/Sheet'
 import Divider from '@/components/ui/Divider'
+import Sheet from '@/components/ui/Sheet'
 import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '@/lib/policy'
 
 

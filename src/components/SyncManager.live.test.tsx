@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, cleanup, screen, act } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import type { IndexableType } from 'dexie'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
 import type { ChangeEvent, LiveState } from '@/lib/realtime'
 import type { RemoteTransaction, Transaction } from '@/types'
+import type { IndexableType } from 'dexie'
 
 /** What the stand-ins hand around: as much of a transaction as each test needs. */
 type TestTx = Partial<Transaction>

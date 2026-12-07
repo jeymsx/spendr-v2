@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+
 import { expectedRoom, forgetKeyboard, keyboardIsUp, keyboardKind, rememberKeyboard, visibleSlice } from './keyboard'
 
 /**

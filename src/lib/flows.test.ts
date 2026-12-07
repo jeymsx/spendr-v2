@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { isAdjustment, isFlowRow, isIncome, isSpend } from './flows'
 
 describe('what counts as income and spending', () => {

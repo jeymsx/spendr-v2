@@ -1,9 +1,12 @@
-import { useEffect, useId, useMemo, useRef } from 'react'
 import { motion } from 'motion/react'
+import { useEffect, useId, useMemo, useRef } from 'react'
+
 import { useReduceMotion } from '@/hooks/useReduceMotion'
-import { SPRING, TAP_MS, TAP_SLOP } from './theme'
-import { useBox, useSlide } from './parts'
+
 import { artUrl } from './assets'
+import { useBox, useSlide } from './parts'
+import { SPRING, TAP_MS, TAP_SLOP } from './theme'
+
 import type { PointerEvent, CSSProperties } from 'react'
 
 /**

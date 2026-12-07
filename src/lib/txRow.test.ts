@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { txGlyphCat, txKindLabel, txRowWords } from './txRow'
+
 import { categoryIcon } from '@/components/CategoryGlyph'
+
 import { loanPaymentNote, loanInterestNote, LOAN_INTEREST } from './loans'
+import { txGlyphCat, txKindLabel, txRowWords } from './txRow'
 
 /* Every row a list draws should come out as a line icon. These are the rows
    that used to print an emoji: a transfer, a loan payment's two halves, a

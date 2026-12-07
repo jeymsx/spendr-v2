@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
+
 import { NUDGE_DAYS, NUDGE_TIMES, nudgeLabel, nudgeReminders, parseNudge } from './nudge'
 import { buildReminders, MAX_REMINDERS } from './reminders'
+
 import type { Reminder } from './reminders'
 
 /* 2026-09-25, 08:00 local - the same fixed morning reminders.test.ts uses. */

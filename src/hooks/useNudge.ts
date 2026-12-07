@@ -1,6 +1,8 @@
 import db from '@/db/db'
-import { useLiveQuery } from './useLiveQuery'
 import { NUDGE_KEY, parseNudge } from '@/lib/nudge'
+
+import { useLiveQuery } from './useLiveQuery'
+
 import type { MetaRow } from '@/types'
 
 /**

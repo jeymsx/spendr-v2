@@ -1,15 +1,17 @@
 import { useMemo } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import useBack from '@/hooks/useBack'
-import { useBaseCurrency } from '@/context/CurrencyContext'
-import { useTheme } from '@/context/ThemeContext'
-import { addMonths, monthKeyOf, monthLabel, parseMonth, recapMonths } from '@/lib/recap'
+
 import SubPage from '@/components/SubPage'
 import EmptyState from '@/components/ui/EmptyState'
+import { useBaseCurrency } from '@/context/CurrencyContext'
+import { useTheme } from '@/context/ThemeContext'
+import useBack from '@/hooks/useBack'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { addMonths, monthKeyOf, monthLabel, parseMonth, recapMonths } from '@/lib/recap'
+
 import { readRecapInputs, recapFrom } from './recapData'
-import { recapPalette } from './theme'
 import RecapStory, { RecapBackdrop } from './RecapStory'
+import { recapPalette } from './theme'
 
 /** "2026-09", and nothing else: a real month, zero-padded. */
 const MONTH_PARAM = /^\d{4}-(0[1-9]|1[0-2])$/

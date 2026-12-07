@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { useTheme } from '@/context/ThemeContext'
+
 import { useSyncManager } from '@/components/SyncManager'
 import { useAuth } from '@/context/AuthContext'
-import { searchEverything, txMatches } from '@/lib/search'
-import { txRowWords, planWords } from '@/lib/txRow'
-import { amountDisplay } from '@/lib/txMoney'
+import { useTheme } from '@/context/ThemeContext'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { helpTopic } from '@/lib/help'
+import { searchHelp } from '@/lib/helpSearch'
 import { fmt } from '@/lib/money'
+import { searchEverything, txMatches } from '@/lib/search'
+import { amountDisplay } from '@/lib/txMoney'
+import { txRowWords, planWords } from '@/lib/txRow'
+import { foldPlans, planFactor } from '@/utils/installments'
+
 import { useAddFlow } from './addFlowContext'
 import { PaletteContext } from './paletteContext'
-import { setViewMode } from './useViewMode'
-import useFocusTrap from './ui/useFocusTrap'
 import { AccountTile, CategoryTile } from './ui/display'
 import {
   ISearch, IHome, IList, IWallet, IChart, IGauge, ITarget, IGift, IRepeat, IUsers, INote, ITrophy, IImport, ISettings,
@@ -21,9 +24,8 @@ import {
   ISliders, ILock, IPalette, IFileText,
   IHelp,
 } from './ui/icons'
-import { foldPlans, planFactor } from '@/utils/installments'
-import { searchHelp } from '@/lib/helpSearch'
-import { helpTopic } from '@/lib/help'
+import useFocusTrap from './ui/useFocusTrap'
+import { setViewMode } from './useViewMode'
 
 /**
  * Search everything, go anywhere, do anything: Ctrl+K (⌘K on a Mac), or /,

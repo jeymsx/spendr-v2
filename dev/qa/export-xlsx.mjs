@@ -1,9 +1,11 @@
 // The spreadsheet export from Reports: one file arrives, with every sheet,
 // the sample's accounts and bills, a row per transaction and no Notes.
-import { session, APP, ROOT, OUT } from './harness.mjs'
 import { mkdirSync, readFileSync, rmSync, statSync, copyFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
+
+import { session, APP, ROOT, OUT } from './harness.mjs'
+
 const require = createRequire(ROOT + '/package.json')
 const { unzipSync, strFromU8 } = require('fflate')
 const DL = join(OUT, 'xlsx-downloads')

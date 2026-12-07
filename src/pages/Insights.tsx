@@ -1,22 +1,24 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigationType } from 'react-router-dom'
-import { addMonths, monthKeyOf, wrappedOnHome } from '@/lib/recap'
-import { changeOf, monthOfPeriod, periodPhrase, useInsightsState, usePeriod } from './insights/period'
-import { useInsightsData } from './insights/useInsightsData'
-import { useNetWorthSeries } from './insights/netWorth'
-import { MonthNav, RangeChips } from './insights/PeriodBar'
-import { CategoryLegend, DonutHero, StatPair } from './insights/Summary'
-import Highlights, { shownHighlights } from './insights/Highlights'
-import Explore from './insights/Explore'
+
 import useForecast from '@/hooks/useForecast'
-import WrappedLink from './insights/WrappedLink'
-import { YearWrappedLink } from './recap/year/YearWrappedEntry'
 import { useYearHasActivity } from '@/hooks/useYearHasActivity'
-import { beginReturn, trackScroll } from './insights/zoom'
-import { useRecapMonth } from './recap/useRecapMonth'
+import { addMonths, monthKeyOf, wrappedOnHome } from '@/lib/recap'
+
+import Explore from './insights/Explore'
+import Highlights, { shownHighlights } from './insights/Highlights'
+import { useNetWorthSeries } from './insights/netWorth'
+import { changeOf, monthOfPeriod, periodPhrase, useInsightsState, usePeriod } from './insights/period'
+import { MonthNav, RangeChips } from './insights/PeriodBar'
 import {
   DonutSkeleton, ExploreSkeleton, HighlightsSkeleton, LegendSkeleton, StatPairSkeleton,
 } from './insights/Skeleton'
+import { CategoryLegend, DonutHero, StatPair } from './insights/Summary'
+import { useInsightsData } from './insights/useInsightsData'
+import WrappedLink from './insights/WrappedLink'
+import { beginReturn, trackScroll } from './insights/zoom'
+import { useRecapMonth } from './recap/useRecapMonth'
+import { YearWrappedLink } from './recap/year/YearWrappedEntry'
 
 /* The pages the Explore cards open, fetched while this one is read, so a
    tap never waits on a download behind the card that is opening. */

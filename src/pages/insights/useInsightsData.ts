@@ -1,14 +1,17 @@
 import { useMemo } from 'react'
+
 import db from '@/db/db'
 import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { isIncome, isSpend } from '@/lib/flows'
+import { txBase } from '@/lib/fxContext'
+import { spendingRows } from '@/utils/installments'
 import { scheduledCutoff } from '@/utils/scheduled'
 import { isoToDateInput, localMonthStartIso } from '@/utils/txDate'
-import { txBase } from '@/lib/fxContext'
-import { isIncome, isSpend } from '@/lib/flows'
+
 import { MONTHS_SHORT, periodName, periodWindow, previousWindow } from './period'
-import type { Period } from './period'
 import { generateTrivia } from './Trivia'
-import { spendingRows } from '@/utils/installments'
+
+import type { Period } from './period'
 import type { Account, Category, Transaction } from '@/types'
 
 const pad = (n: number) => String(n).padStart(2, '0')

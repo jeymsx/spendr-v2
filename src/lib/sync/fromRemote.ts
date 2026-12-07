@@ -2,6 +2,7 @@
 
 import { SYNCED } from '@/db/db'
 import { noteTitle, docText } from '@/lib/noteText'
+
 import type {
   Account, Category, ChallengeRow, Debt, Goal, NoteDoc, NoteFolderRow, NoteRow, Recurring, Template, Transaction, TrashRow, WishRow, WishStatus,
   RemoteAccount, RemoteCategory, RemoteChallenge, RemoteDebt, RemoteGoal, RemoteNote, RemoteNoteFolder, RemoteRecurring,

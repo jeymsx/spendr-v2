@@ -1,12 +1,13 @@
+import { choose, isoOf, money, monthName, num, rand01, shortDate, weekdayName } from './format'
 import { LEVELS, standingOf } from './level'
 import { metricsOf } from './metrics'
 import { candidatesA, candidatesB, candidatesC, candidatesFresh } from './sentences'
-import { choose, isoOf, money, monthName, num, rand01, shortDate, weekdayName } from './format'
 import { countObjects, countWords, paragraph, textOf } from './tokens'
-import type { Token } from './tokens'
+
 import type { StandingFacts } from './facts'
 import type { Level, LevelId } from './level'
 import type { Candidate, ClosingKind, Ctx } from './sentences'
+import type { Token } from './tokens'
 
 /**
  * Writes the note: facts in, a few short paragraphs out.

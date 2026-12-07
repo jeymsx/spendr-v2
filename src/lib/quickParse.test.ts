@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+
 import { quickParse, learnMerchants, learnLedger } from './quickParse'
 import {
   LEDGER, FIXTURE_NOW, ACCOUNTS as FX_ACCOUNTS, CATEGORIES as FX_CATEGORIES,

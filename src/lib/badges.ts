@@ -1,10 +1,12 @@
-import { allocateGoals } from './goals'
+import { spendingRows } from '@/utils/installments'
 import { isoToDateInput } from '@/utils/txDate'
-import { txBase } from './fxContext'
-import { isIncome, isSpend } from './flows'
+
 import { isLiquid } from './accountMeta'
 import { isBudgeted } from './budgetLevels'
-import { spendingRows } from '@/utils/installments'
+import { isIncome, isSpend } from './flows'
+import { txBase } from './fxContext'
+import { allocateGoals } from './goals'
+
 import type { Account, AllocatedGoal, Category, Debt, Goal, Recurring, Transaction } from '@/types'
 
 /**

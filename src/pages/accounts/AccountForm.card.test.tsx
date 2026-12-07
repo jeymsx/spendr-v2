@@ -11,12 +11,13 @@
  * The database is a stand-in with the one read this screen makes of a card's
  * ledger, and useLiveQuery runs its querier once, which is all these need.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import type { DependencyList } from 'react'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+
 import type { Account, Transaction } from '@/types'
+import type { DependencyList } from 'react'
 
 const store: { accounts: Account[], transactions: Transaction[] } = { accounts: [], transactions: [] }
 

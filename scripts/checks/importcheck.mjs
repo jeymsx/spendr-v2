@@ -36,9 +36,11 @@
  * parse. It reports a name only when it has read the target and the name is
  * definitively not there.
  */
-import { parse } from '@babel/parser'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join } from 'node:path'
+
+import { parse } from '@babel/parser'
+
 import { pluginsFor, SOURCE_EXTS, candidatesFor, localBase } from './source.mjs'
 
 const JS = new Set(SOURCE_EXTS)

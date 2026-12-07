@@ -1,6 +1,8 @@
 import { useId, useMemo } from 'react'
-import { glassBadgeSvg, glassSvg, svgUrl } from './glass'
+
 import { useIsDark } from '@/context/ThemeContext'
+
+import { glassBadgeSvg, glassSvg, svgUrl } from './glass'
 
 /**
  * A glass picture on the page.

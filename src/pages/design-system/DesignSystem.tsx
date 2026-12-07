@@ -1,11 +1,13 @@
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import EmptyState from '@/components/ui/EmptyState'
-import { SettingsRow } from '@/pages/settings/shared'
+
 import SubPage from '@/components/SubPage'
+import EmptyState from '@/components/ui/EmptyState'
 import { useIsDeveloper } from '@/hooks/useIsDeveloper'
+import { SettingsRow } from '@/pages/settings/shared'
 import { RowChevron, RowDivider, SectionCard, SectionHeader } from '@/pages/settings/shared'
-import { DS_GROUPS, dsPage } from './dsPages'
+
 import { DS_CONTENT } from './DsContent'
+import { DS_GROUPS, dsPage } from './dsPages'
 
 /**
  * Spendr's design system, on the phone: the contents at /design-system, a

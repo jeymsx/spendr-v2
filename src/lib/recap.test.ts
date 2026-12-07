@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest'
+
 import { addMonths, buildRecap, daysInMonth, monthLabel, recapMonths } from './recap'
 import {
   budgetsCopy, daysCopy, heroAmount, heroFormatFor, keptCopy, netWorthCopy, percent, recapSlides,
   personalityOf, signedAmount, spentComparison, spentCopy, summaryHero, summaryTiles, weeksOf, wrappedOnHome, wrappedTitle,
 } from './recapCopy'
+
 import type { Recap, RecapInput } from './recap'
 import type { Transaction } from '@/types'
 

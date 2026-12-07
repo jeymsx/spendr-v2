@@ -1,9 +1,12 @@
 import { useEffect } from 'react'
+
 import db from '@/db/db'
 import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { useBaseCurrency } from './CurrencyContext'
 import { RATES_META_KEY } from '@/lib/fx'
 import { setFxContext } from '@/lib/fxContext'
+
+import { useBaseCurrency } from './CurrencyContext'
+
 import type { RateTable } from '@/lib/fx'
 import type { MetaRow } from '@/types'
 

@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
+
 import { IconChevronRight } from '@/components/icons'
 import { artUrl } from '@/pages/recap/assets'
-import { YEAR_TONES, yearBackground } from './yearTheme'
+
 import { primeYearMusic } from './yearMusic'
+import { YEAR_TONES, yearBackground } from './yearTheme'
 
 /*
  * The ways into the yearly Wrapped: a card on Home for the first two weeks of

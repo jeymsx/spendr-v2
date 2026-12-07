@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
+
 import { accountHasData, deviceStanding, firstSyncCopy, localOnlyDeltas } from './firstSync'
+
 import type { Transaction } from '@/types'
 
 /**

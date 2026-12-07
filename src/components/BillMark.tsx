@@ -1,5 +1,6 @@
-import CategoryGlyph, { type GlyphCat } from './CategoryGlyph'
 import { billBrandKey, BILL_BRAND_COLORS } from '@/lib/billBrands'
+
+import CategoryGlyph, { type GlyphCat } from './CategoryGlyph'
 
 /**
  * A bill's own logo, where one is known, and its category glyph otherwise.

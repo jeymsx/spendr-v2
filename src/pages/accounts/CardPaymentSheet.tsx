@@ -1,20 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import Sheet from '@/components/ui/Sheet'
+
+import AccountPickerSheet, { AccountChip } from '@/components/AccountPickerSheet'
+import FadeScroller from '@/components/FadeScroller'
+import { IconChevronRight } from '@/components/icons'
 import SwipeConfirm from '@/components/SwipeConfirm'
 import AmountHero from '@/components/ui/AmountHero'
 import AmountInput from '@/components/ui/AmountInput'
 import DetailRow from '@/components/ui/DetailRow'
-import AccountPickerSheet, { AccountChip } from '@/components/AccountPickerSheet'
-import FadeScroller from '@/components/FadeScroller'
 import { RAIL_TOUCH } from '@/components/ui/Rail'
-import { IconChevronRight } from '@/components/icons'
-import { parseMoney, numToMoneyStr, typedAmount } from '@/utils/moneyInput'
-import { chipClass } from './shared'
-import { fmt, baseDecimals } from '@/lib/money'
-import { currencyOfAccountName } from '@/lib/fxContext'
-import { estimateConversion } from '@/lib/transferLegs'
+import Sheet from '@/components/ui/Sheet'
 import { isLiquid } from '@/lib/accountMeta'
 import { nextBillLeft } from '@/lib/creditBills'
+import { currencyOfAccountName } from '@/lib/fxContext'
+import { fmt, baseDecimals } from '@/lib/money'
+import { estimateConversion } from '@/lib/transferLegs'
+import { parseMoney, numToMoneyStr, typedAmount } from '@/utils/moneyInput'
+
+import { chipClass } from './shared'
+
 import type { Account } from '@/types'
 
 /** What the sheet reads of a card's standing (AccountDetail's creditData). */

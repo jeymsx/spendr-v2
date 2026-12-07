@@ -19,8 +19,10 @@
  * bailing at the first function scope is what encodes that.
  */
 import { readFileSync } from 'node:fs'
+
 import { parse } from '@babel/parser'
 import _traverse from '@babel/traverse'
+
 import { pluginsFor } from './source.mjs'
 
 const traverse = _traverse.default ?? _traverse

@@ -1,15 +1,17 @@
 import { useState } from 'react'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { useTheme } from '@/context/ThemeContext'
-import { useToast } from '@/context/ToastContext'
+
 import SubPage from '@/components/SubPage'
 import Button from '@/components/ui/Button'
 import IconButton from '@/components/ui/IconButton'
 import Sheet from '@/components/ui/Sheet'
+import { useTheme } from '@/context/ThemeContext'
+import { useToast } from '@/context/ToastContext'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
 /* The desktop's menu, for the month on a computer only: the phone keeps
    the native picker, which is the wheel an iPhone does best. */
 import Popover, { MenuItem } from '@/web/ui/Popover'
+
 import {
   IconDownload, IconReport, RowChevron, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow, buildAndDownloadCSV,
 } from './shared'

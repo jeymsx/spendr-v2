@@ -1,14 +1,17 @@
+import { AnimatePresence, MotionConfig, animate, motion, useIsPresent, useMotionValue } from 'motion/react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, MotionConfig, animate, motion, useIsPresent, useMotionValue } from 'motion/react'
-import type { Variants } from 'motion/react'
+
+import { keepTabInside } from '@/components/ui/focus'
 import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { useScrollLock } from '@/hooks/useScrollLock'
-import { keepTabInside } from '@/components/ui/focus'
-import { EXIT, SLIDE_MS, SPRING, TAP_MS, TAP_SLOP } from './theme'
-import { CardTexture, SlideContext } from './parts'
-import type { SlideContextValue } from './parts'
+
 import { LogoChip } from './art'
+import { CardTexture, SlideContext } from './parts'
+import { EXIT, SLIDE_MS, SPRING, TAP_MS, TAP_SLOP } from './theme'
+
+import type { SlideContextValue } from './parts'
+import type { Variants } from 'motion/react'
 import type { ReactNode, PointerEvent } from 'react'
 
 /**

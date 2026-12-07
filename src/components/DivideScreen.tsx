@@ -1,17 +1,20 @@
-import PickSelect from './ui/PickSelect'
 import { useEffect, useMemo, useState } from 'react'
-import Segmented from './ui/Segmented'
-import Button from './ui/Button'
-import Divider from './ui/Divider'
-import CategoryGlyph from './CategoryGlyph'
-import IconButton from './ui/IconButton'
-import { IconChevronLeft } from './icons'
-import { moneyChangeHandler, parseMoney } from '@/utils/moneyInput'
-import { fmt, baseSymbol, baseDecimals, zeroAmount } from '@/lib/money'
-import PeopleSplit, { EMPTY_SPLIT, resolveSplitValue } from './PeopleSplit'
-import type { ResolvedSplit, SplitValue } from './PeopleSplit'
+
 import { useTheme } from '@/context/ThemeContext'
 import { useBackGuard } from '@/hooks/useBackGuard'
+import { fmt, baseSymbol, baseDecimals, zeroAmount } from '@/lib/money'
+import { moneyChangeHandler, parseMoney } from '@/utils/moneyInput'
+
+import CategoryGlyph from './CategoryGlyph'
+import { IconChevronLeft } from './icons'
+import PeopleSplit, { EMPTY_SPLIT, resolveSplitValue } from './PeopleSplit'
+import Button from './ui/Button'
+import Divider from './ui/Divider'
+import IconButton from './ui/IconButton'
+import PickSelect from './ui/PickSelect'
+import Segmented from './ui/Segmented'
+
+import type { ResolvedSplit, SplitValue } from './PeopleSplit'
 import type { Category } from '@/types'
 
 /**

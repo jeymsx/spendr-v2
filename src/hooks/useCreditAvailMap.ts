@@ -1,6 +1,8 @@
-import { useLiveQuery } from './useLiveQuery'
-import { getCreditStatus } from '@/utils/creditCycle'
 import db from '@/db/db'
+import { getCreditStatus } from '@/utils/creditCycle'
+
+import { useLiveQuery } from './useLiveQuery'
+
 import type { Account } from '@/types'
 
 /**

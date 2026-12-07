@@ -1,18 +1,21 @@
 import { useMemo } from 'react'
-import CategoryGlyph from './CategoryGlyph'
-import { txGlyphCat, txRowWords, planWords } from '@/lib/txRow'
+
 import { foldLoanPayments, interestCarried, unfoldLoanPayment } from '@/lib/loans'
+import { fmt } from '@/lib/money'
 import { amountDisplay, TONE_CLASS } from '@/lib/txMoney'
+import { txGlyphCat, txRowWords, planWords } from '@/lib/txRow'
+import { planFactor } from '@/utils/installments'
+import { isoToDateInput } from '@/utils/txDate'
+
+import CategoryGlyph from './CategoryGlyph'
 import Card from './ui/Card'
 import Divider from './ui/Divider'
 import EmptyState from './ui/EmptyState'
-import { fmt } from '@/lib/money'
-import { isoToDateInput } from '@/utils/txDate'
-import { planFactor } from '@/utils/installments'
-import type { PlanLead } from '@/utils/installments'
-import type { GlyphCategory } from '@/lib/txRow'
+
 import type { LoanFolded } from '@/lib/loans'
+import type { GlyphCategory } from '@/lib/txRow'
 import type { Transaction } from '@/types'
+import type { PlanLead } from '@/utils/installments'
 
 /** A row as the list hands it over: a plan's purchase carries its plan. */
 export type CalendarTx = Transaction & { plan?: PlanLead }

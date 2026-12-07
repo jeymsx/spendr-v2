@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Camera01, Check } from '@untitledui/icons'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
 import IconButton from '@/components/ui/IconButton'
 import { quietTaps } from '@/components/ui/tapGuard'
 import { useBackGuard } from '@/hooks/useBackGuard'
+import { saveFile } from '@/lib/share'
 import { composeNote } from '@/lib/standing/compose'
 import { isoOf } from '@/lib/standing/format'
-import { saveFile } from '@/lib/share'
+
 import NoteView from './NoteView'
 import useStandingFacts from './useStandingFacts'
 

@@ -1,7 +1,8 @@
 import db from './db'
-import type { MetaRow } from '@/types'
 
 import type { FeedItem } from '@/lib/notifications'
+import type { MetaRow } from '@/types'
+
 
 /**
  * The notifications list, as stored.

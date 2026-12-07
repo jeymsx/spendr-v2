@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
-import type { CategoryUsage } from '@/lib/categoryRefs'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
 import type { CategoryFormSheetProps } from './CategoryForm'
+import type { CategoryUsage } from '@/lib/categoryRefs'
 
 /**
  * The category form: what it offers, and what it hands to the database.

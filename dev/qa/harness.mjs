@@ -2,9 +2,9 @@
 // Every check in this folder starts here; see README.md for how to run them.
 import { spawn } from 'node:child_process'
 import { writeFileSync, mkdirSync, mkdtempSync, rmSync, realpathSync } from 'node:fs'
-import { join } from 'node:path'
-import { tmpdir } from 'node:os'
 import { createServer } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))

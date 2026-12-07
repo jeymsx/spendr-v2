@@ -1,7 +1,8 @@
 import db from '@/db/db'
+
 import { clearLock } from './appLock'
-import { supabase } from './supabase'
 import { dropStaleCaches } from './staleCaches'
+import { supabase } from './supabase'
 
 /**
  * Everything Spendr keeps on this device, gone: what Reset app does, and what

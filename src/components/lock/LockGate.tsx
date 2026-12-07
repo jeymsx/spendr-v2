@@ -1,13 +1,15 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+
 import { useAuth } from '@/context/AuthContext'
 import { useToast } from '@/context/ToastContext'
-import { supabase } from '@/lib/supabase'
-import { showPageTitle } from '@/lib/pageTitle'
 import {
   LOCK_KEY, awayTooLong, cancelRecovery, clearAway, clearLock, clearTries, forgetFaceIdTest, locksOnLaunch, noteAway,
   noteReload, readAway, readLock, recoveryOutcome, saveLock, spendReload,
 } from '@/lib/appLock'
+import { showPageTitle } from '@/lib/pageTitle'
+import { supabase } from '@/lib/supabase'
+
 import type { LockConfig } from '@/lib/appLock'
 
 /* The lock screen is only ever needed by someone who turned the lock on, so

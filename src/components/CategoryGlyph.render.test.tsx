@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest'
 import { render, cleanup } from '@testing-library/react'
+import { describe, it, expect, afterEach } from 'vitest'
+
 import CategoryGlyph from './CategoryGlyph'
 
 /* What reaches the screen: a line icon (an svg) or the emoji as text. */

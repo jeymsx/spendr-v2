@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react'
+
 import { useAuth } from '@/context/AuthContext'
 import { useToast } from '@/context/ToastContext'
+import { CONTACT_EMAIL } from '@/lib/contact'
 import { clearCrashes, readCrashes, type CrashEntry } from '@/lib/crashLog'
 import { canSendFeedback, emailLink, FEEDBACK_KINDS, sendFeedback, type FeedbackKind } from '@/lib/feedback'
-import { CONTACT_EMAIL } from '@/lib/contact'
 
 /**
  * Report a bug: whether the form is open, what is in it, and sending it - for

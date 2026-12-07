@@ -1,4 +1,5 @@
 import { receivedAmount } from '@/lib/transferLegs'
+
 import type { Account, Transaction } from '@/types'
 
 function clampDay(year: number, month: number, day: number) {

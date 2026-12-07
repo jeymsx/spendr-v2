@@ -1,13 +1,14 @@
 import {
-  acct, arrow, cat, date, dotfig, fig, list, pace, s, spark, split, text,
-} from './tokens'
-import {
   count, daysBetween, isoOf, moneyK, num, onDay, pct, shortDate, soft,
 } from './format'
-import type { DateTok, Token } from './tokens'
+import {
+  acct, arrow, cat, date, dotfig, fig, list, pace, s, spark, split, text,
+} from './tokens'
+
 import type { BillFact, StandingFacts } from './facts'
-import type { Metrics } from './metrics'
 import type { Level } from './level'
+import type { Metrics } from './metrics'
+import type { DateTok, Token } from './tokens'
 
 /**
  * Everything the note can say, as candidates: a sentence, what it is about

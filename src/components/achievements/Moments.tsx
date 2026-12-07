@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
+
 import { useAchievements } from '@/context/AchievementContext'
 
 /* The screen itself - glass, canvas, the share - loads only when something

@@ -1,7 +1,9 @@
+import { fmt } from '@/lib/money'
+
+import { dupWhen } from './dupWhen'
 import Button from './ui/Button'
 import Sheet from './ui/Sheet'
-import { fmt } from '@/lib/money'
-import { dupWhen } from './dupWhen'
+
 import type { Account } from '@/types'
 
 const TYPE_LABEL: Partial<Record<string, string>> = { expense: 'expense', inflow: 'income', transfer: 'transfer' }

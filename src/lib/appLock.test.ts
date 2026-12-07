@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest'
+
 import {
   DELAYS, LOCK_KEY, RELOAD_GRACE, arrivalKind, awayTooLong, clearAway, clearLock, clearTries, locksOnLaunch,
   noteAway, noteReload, noteWrongPin, pauseAfter, pinWait, readAway, readLock, readTries,
   recoveryOutcome, recoveryPending, saveLock, spendReload, startRecovery, validPin,
 } from './appLock'
-import type { LockConfig } from './appLock'
 import { hashPin, pinMatches, tryLockPin } from './unlock'
+
+import type { LockConfig } from './appLock'
 
 /**
  * The rules the app lock runs on: when it locks, how a PIN is kept and

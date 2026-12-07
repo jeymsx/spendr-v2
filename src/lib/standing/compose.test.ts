@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
+
 import { LIMITS, composeNote, noteText, normalise } from './compose'
 import { SAMPLE_FACTS, SCENARIOS } from './scenarios'
 import { countObjects, countWords, textOf } from './tokens'
+
 import type { Note } from './compose'
 import type { MonthFact, StandingFacts } from './facts'
 

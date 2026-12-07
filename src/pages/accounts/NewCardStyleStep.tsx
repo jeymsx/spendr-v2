@@ -1,7 +1,9 @@
 import { CardDesignGallery, ColorRail, PreviewCard } from '@/components/CardStyle'
 import Confetti from '@/components/Confetti'
 import Button from '@/components/ui/Button'
+
 import { HoldingTile, holdingFromDraft } from './HoldingTile'
+
 import type { CardStyleDraft, CardStylePatch } from './CardStyleSheet'
 
 /** The new-account flow's draft (pages/AccountNew): every field as typed. */

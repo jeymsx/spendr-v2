@@ -1,6 +1,7 @@
 import { roundMoney } from './currency'
-import type { YearRecap } from './yearRecap'
+
 import type { YearPlan } from './yearPlanStore'
+import type { YearRecap } from './yearRecap'
 
 /**
  * Next year's game plan: three moves, picked from this year's own numbers.

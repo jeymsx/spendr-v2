@@ -1,12 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import Button from '@/components/ui/Button'
-import IconButton from '@/components/ui/IconButton'
-import { keepTabInside } from '@/components/ui/focus'
-import { GlassBadge } from '@/components/glass/GlassArt'
+
 import { glassPalette } from '@/components/glass/glass'
+import { GlassBadge } from '@/components/glass/GlassArt'
+import Button from '@/components/ui/Button'
+import { keepTabInside } from '@/components/ui/focus'
+import IconButton from '@/components/ui/IconButton'
 import { useScrollLock } from '@/hooks/useScrollLock'
 import { addDays, dayKey, toneHue } from '@/lib/achievements'
+
 import type { AchievementsState, ChallengeItem, TrackItem } from './format'
 
 export interface GuideProps {

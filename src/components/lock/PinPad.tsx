@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
 import { Delete } from '@untitledui/icons'
+import { useEffect, useRef, useState } from 'react'
+
 import { PIN_LENGTH } from '@/lib/appLock'
 
 /**

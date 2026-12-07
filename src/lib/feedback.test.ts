@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+
 import type { CrashEntry } from './crashLog'
 import type { FeedbackRow, NewFeedback } from './feedback'
 

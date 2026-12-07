@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+
 import FadeScroller from '@/components/FadeScroller'
 import { RAIL_TOUCH } from '@/components/ui/Rail'
 import { IconGift } from '@/pages/wishlist/shared'

@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
+
+import { IconChevronRight } from '@/components/icons'
 import NotificationIcon from '@/components/NotificationIcon'
 import WhatsNewModal from '@/components/WhatsNewModal'
-import { groupByDay, timeOf } from '@/lib/notifications'
+import db from '@/db/db'
 import { markRead } from '@/db/notifications'
 import useGettingStarted from '@/hooks/useGettingStarted'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { groupByDay, timeOf } from '@/lib/notifications'
 import { GoalRing } from '@/pages/goals/shared'
-import { IconChevronRight } from '@/components/icons'
+
 import type { NotificationRow } from '@/types'
 
 /** How many of the newest it shows; "See all" opens the rest. */

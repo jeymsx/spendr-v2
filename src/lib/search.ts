@@ -31,8 +31,9 @@
  * find it; the separators are stripped from both sides.
  */
 
-import type { Account, Category, Debt, Goal, Recurring, Transaction } from '@/types'
 import { SINGLE_MARKS } from './currency'
+
+import type { Account, Category, Debt, Goal, Recurring, Transaction } from '@/types'
 
 /** One hit, as the search page lists it. */
 export interface SearchItem {

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+
 import { STEPS, stepsFrom, progressOf } from './gettingStarted'
 import { HELP_ARTICLES } from './help'
 

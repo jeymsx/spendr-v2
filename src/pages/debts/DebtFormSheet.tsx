@@ -1,17 +1,20 @@
 import { useState, useEffect } from 'react'
-import db from '@/db/db'
-import { useToast } from '@/context/ToastContext'
+
+import DeleteConfirmSheet from '@/components/DeleteConfirmSheet'
+import { RowGroup, EditRow, RowInput, RowDate } from '@/components/FormRows'
+import SegTabs from '@/components/SegTabs'
+import Button from '@/components/ui/Button'
+import DetailRow from '@/components/ui/DetailRow'
+import Sheet from '@/components/ui/Sheet'
 import { useAuth } from '@/context/AuthContext'
+import { useToast } from '@/context/ToastContext'
+import db from '@/db/db'
+import { fmt, baseSymbol, zeroAmount } from '@/lib/money'
 import { deleteDebtRemote } from '@/lib/sync'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/utils/moneyInput'
-import SegTabs from '@/components/SegTabs'
-import { RowGroup, EditRow, RowInput, RowDate } from '@/components/FormRows'
-import Sheet from '@/components/ui/Sheet'
-import Button from '@/components/ui/Button'
-import DeleteConfirmSheet from '@/components/DeleteConfirmSheet'
-import DetailRow from '@/components/ui/DetailRow'
-import { fmt, baseSymbol, zeroAmount } from '@/lib/money'
+
 import { fmtDueDate } from './shared'
+
 import type { Debt } from '@/types'
 
 // ── Debt Form Sheet ────────────────────────────────────────────────────────────

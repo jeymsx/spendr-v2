@@ -1,10 +1,12 @@
 /** Sending one table's unsent rows. Part of lib/sync.ts. */
 
-import type { Table } from 'dexie'
 import db from '@/db/db'
 import { supabase } from '@/lib/supabase'
+
 import { isLocalIdConflict, isSyncIdConflict, upsertWithoutUnknown, versionOf } from './columns'
+
 import type { CloudError } from './columns'
+import type { Table } from 'dexie'
 
 /**
  * A row of one of the small tables, as the push and the pull handle it

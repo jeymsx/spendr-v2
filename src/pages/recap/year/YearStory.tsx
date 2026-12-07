@@ -1,20 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
+
 import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
 import { YEAR_PLAN_KEY, readYearPlan } from '@/lib/yearPlan'
-import StoryShell from '@/pages/recap/StoryShell'
 import ShareSheet from '@/pages/recap/ShareSheet'
+import StoryShell from '@/pages/recap/StoryShell'
 import { recapPalette } from '@/pages/recap/theme'
+
 import PlanSheet from './PlanSheet'
-import { YEAR_BACKDROP, YEAR_SLIDES, toneOf } from './yearTheme'
-import { SOUND_KEY, createYearMusic } from './yearMusic'
-import YearField from './YearField'
 import { yearSlides } from './yearData'
+import YearField from './YearField'
+import { SOUND_KEY, createYearMusic } from './yearMusic'
 import { yearCards, yearPictureName } from './yearPicture'
 import {
   YearBadges, YearBiggest, YearBudgets, YearCardsSlide, YearCategories, YearDays, YearIntro, YearMonths,
   YearNetWorth, YearPersonalitySlide, YearPlanSlide, YearSpent, YearTeaser,
 } from './YearSlides'
+import { YEAR_BACKDROP, YEAR_SLIDES, toneOf } from './yearTheme'
+
 import type { YearWrapped } from './yearData'
 import type { YearMusic } from './yearMusic'
 

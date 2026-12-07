@@ -1,5 +1,6 @@
-import type { Account, Transaction } from '@/types'
 import { getCreditStatus, getNextCycleRange, cutoffDayOf } from '@/utils/creditCycle'
+
+import type { Account, Transaction } from '@/types'
 
 /** A card's statement, as the Bills page lists it beside real bills. */
 export interface CardBill {

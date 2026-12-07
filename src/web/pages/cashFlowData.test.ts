@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+
 import { buildCashFlow } from './cashFlowData'
 
 const inflow = (description: string, amount: number, extra = {}) => ({ type: 'inflow', description, category: 'Income', amount, account: 'BPI', ...extra })

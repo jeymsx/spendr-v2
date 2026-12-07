@@ -1,14 +1,16 @@
+import { spendingRows } from '@/utils/installments'
+import { isoToDateInput } from '@/utils/txDate'
+
+import { isLiquid } from './accountMeta'
 import {
   BADGES, evaluateBadges, longestDayStreak, monthStats, nextMonth, inTheGreen, withinLimits,
 } from './badges'
-import { allocateGoals } from './goals'
-import { isoToDateInput } from '@/utils/txDate'
-import { getFxContext, txBase } from './fxContext'
-import { toBase } from './fx'
-import { isSpend } from './flows'
-import { isLiquid } from './accountMeta'
 import { isBudgeted } from './budgetLevels'
-import { spendingRows } from '@/utils/installments'
+import { isSpend } from './flows'
+import { toBase } from './fx'
+import { getFxContext, txBase } from './fxContext'
+import { allocateGoals } from './goals'
+
 import type { MonthStat } from './badges'
 import type {
   Account, AllocatedGoal, Category, ChallengeRow, Debt, Goal, Recurring, Transaction,

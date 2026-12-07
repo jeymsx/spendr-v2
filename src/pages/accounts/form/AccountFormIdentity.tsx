@@ -1,14 +1,16 @@
-import { HoldingTile } from '@/pages/accounts/HoldingTile'
-import SectionLabel from '@/components/ui/SectionLabel'
 import { ColorRail, PreviewCard, SchemeRail } from '@/components/CardStyle'
 import { IconCard } from '@/components/icons'
-import { inputClass, chipClass } from '@/pages/accounts/shared'
-import { TYPE_LABEL, TYPE_OPTIONS, defaultRole, INVESTMENT_KINDS, ROLE_OPTIONS } from '@/lib/accountMeta'
-import { onDesktop } from './accountRow'
 import Rail from '@/components/ui/Rail'
+import SectionLabel from '@/components/ui/SectionLabel'
 import Segmented from '@/components/ui/Segmented'
-import type { Account } from '@/types'
+import { TYPE_LABEL, TYPE_OPTIONS, defaultRole, INVESTMENT_KINDS, ROLE_OPTIONS } from '@/lib/accountMeta'
+import { HoldingTile } from '@/pages/accounts/HoldingTile'
+import { inputClass, chipClass } from '@/pages/accounts/shared'
+
+import { onDesktop } from './accountRow'
+
 import type { CardStyleDraft, CardStylePatch } from '@/pages/accounts/CardStyleSheet'
+import type { Account } from '@/types'
 
 export interface AccountFormIdentityProps {
   isInvestmentType: boolean

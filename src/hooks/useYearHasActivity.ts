@@ -1,6 +1,7 @@
 import db from '@/db/db'
-import { useLiveQuery } from './useLiveQuery'
 import { localMonthStartIso } from '@/utils/txDate'
+
+import { useLiveQuery } from './useLiveQuery'
 
 /**
  * Whether anything was logged in a year, for the ways into its Wrapped: a

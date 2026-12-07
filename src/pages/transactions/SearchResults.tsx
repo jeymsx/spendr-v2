@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
-import SectionLabel from '@/components/ui/SectionLabel'
+
+import { IconChevronRight } from '@/components/icons'
 import Card from '@/components/ui/Card'
 import Divider from '@/components/ui/Divider'
-import { IconChevronRight } from '@/components/icons'
+import SectionLabel from '@/components/ui/SectionLabel'
+
 import type { SearchItem } from '@/lib/search'
 
 export interface SearchResultsProps {

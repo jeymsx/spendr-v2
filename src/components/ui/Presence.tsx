@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { usePresence } from 'motion/react'
-import Divider, { type DividerInset } from './Divider'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+
 import { cx } from './cx'
+import Divider, { type DividerInset } from './Divider'
 import { EASE_EXIT, EASE_MOVE, EASE_OUT, prefersReducedMotion } from './motion'
 
 /**

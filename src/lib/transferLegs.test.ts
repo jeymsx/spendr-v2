@@ -1,14 +1,17 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+
+import { getCreditStatus } from '@/utils/creditCycle'
+
 import { parseRates } from './fx'
 import { resetFxContext, setFxContext } from './fxContext'
+import { toDexieRecord, toSupabaseRow } from './sync'
 import {
   crossesCurrency, estimateConversion, impliedRate, legFor, receivedAmount,
   receivedCurrency, receivedLeg, rederiveReceived,
 } from './transferLegs'
 import { forwardDelta } from './trend'
-import { getCreditStatus } from '@/utils/creditCycle'
 import { amountDisplay } from './txMoney'
-import { toDexieRecord, toSupabaseRow } from './sync'
+
 import type { KnownRemoteTransaction } from './sync/fromRemote'
 
 /**

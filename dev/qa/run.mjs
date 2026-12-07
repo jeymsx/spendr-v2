@@ -13,8 +13,8 @@
 // so with --jobs they run side by side, each in its own Chrome.
 import { spawn } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const STANDIN = process.env.STANDIN_URL ?? 'http://localhost:54321'

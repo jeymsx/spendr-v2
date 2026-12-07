@@ -1,12 +1,15 @@
 import { useState, useMemo } from 'react'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
+
 import { IconImport, IconBankUI, IconSparkle, IconBalance } from '@/components/icons'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
-import { IconArrowLeft, IconWarning, LIMITS, canImport, nameIndex } from './shared'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
 import { fmt } from '@/lib/money'
+
 import { runImport } from './runImport'
+import { IconArrowLeft, IconWarning, LIMITS, canImport, nameIndex } from './shared'
+
 import type { ImportRow } from './csv'
 
 // ── Step 4: Confirm import ─────────────────────────────────────────────────────

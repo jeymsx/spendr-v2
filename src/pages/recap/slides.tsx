@@ -1,21 +1,24 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+
+import { ConfettiBurst } from '@/components/Confetti'
+import { GlassBadge } from '@/components/glass/GlassArt'
+import { achievementArt, achievementDef, earnedLabel } from '@/lib/achievements'
 import { formatAmount } from '@/lib/currency'
+import { monthName, parseMonth } from '@/lib/recap'
 import {
   budgetsCopy, dayLabel, daysCopy, heroAmount, heroFormatFor, keptCopy, netWorthCopy, percent,
   personalityOf, spentCopy, weeksOf,
 } from '@/lib/recapCopy'
-import { monthName, parseMonth } from '@/lib/recap'
-import { achievementArt, achievementDef, earnedLabel } from '@/lib/achievements'
-import { GlassBadge } from '@/components/glass/GlassArt'
-import { ConfettiBurst } from '@/components/Confetti'
+
 import AnimatedNumber from './AnimatedNumber'
-import { CONFETTI, artUrl } from './assets'
 import { Art, Glow, Rays } from './art'
+import { CONFETTI, artUrl } from './assets'
 import { CATEGORY_GAP_PX, CATEGORY_ROW_PX, CalendarHeat, CategoryRows, NetWorthArea } from './charts'
 import { PriceTag, Receipt, SavingsRing, StampCard } from './objects'
 import { Eyebrow, FitBox, Line, Piece, Pill, Stack, Sticker, Tile, heroClass, useRowsThatFit, useSlide, Mark } from './parts'
 import { SPRING } from './theme'
+
 import type { Recap } from '@/lib/recap'
 import type { ReactNode } from 'react'
 

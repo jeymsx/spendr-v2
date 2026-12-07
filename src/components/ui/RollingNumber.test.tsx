@@ -6,8 +6,9 @@
  * balance" and "it lands exactly on the new one" are checked as facts about
  * the text node rather than eyeballed.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, cleanup } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
 import RollingNumber from './RollingNumber'
 
 let now = 0

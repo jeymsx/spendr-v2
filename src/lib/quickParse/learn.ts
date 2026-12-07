@@ -1,8 +1,9 @@
 /** What the ledger teaches the quick parser: usual categories, accounts and amounts. Part of lib/quickParse.ts. */
 
-import type { Transaction } from '@/types'
 import { isNoise, norm } from './text'
+
 import type { Knowledge, LearnOpts } from './text'
+import type { Transaction } from '@/types'
 
 /** Number.isFinite, said so the checker narrows on it. */
 const isFiniteNumber = (v: unknown): v is number => Number.isFinite(v)

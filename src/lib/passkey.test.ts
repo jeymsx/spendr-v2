@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest'
+
 import { ES256, derToRaw, fromB64url, parseAuthData, readRegistration, toB64url, verifyAssertion } from './passkey'
+
 import type { Asked } from './passkey'
 
 /**

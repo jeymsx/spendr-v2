@@ -7,8 +7,9 @@
  * so a release plays out on demand. Pointer events are dispatched as
  * MouseEvents with pointer types, which is all the hook reads.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, cleanup, act } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
 import Sheet, { type SheetProps } from './Sheet'
 
 let now = 0

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
+
 import { REALTIME_TABLES, startRealtime } from './realtime'
 
 /**

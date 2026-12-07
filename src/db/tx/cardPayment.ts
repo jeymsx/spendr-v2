@@ -1,9 +1,10 @@
 /** Paying a credit card. Part of db/txHelpers.ts. */
 
-import db, { UNSYNCED } from '@/db/db'
 import { applyBalanceEffect } from '@/db/balances'
+import db, { UNSYNCED } from '@/db/db'
 import { currencyOfAccountName } from '@/lib/fxContext'
 import { estimateConversion } from '@/lib/transferLegs'
+
 import { OverdrawError, checkOverdraw } from './overdraw'
 
 /**

@@ -1,8 +1,11 @@
 import { useMemo } from 'react'
+
 import { useBaseCurrency } from '@/context/CurrencyContext'
-import useRates from './useRates'
-import useNetWorthDebts from './useNetWorthDebts'
 import { netWorthNow } from '@/lib/netWorth'
+
+import useNetWorthDebts from './useNetWorthDebts'
+import useRates from './useRates'
+
 import type { Account, Transaction } from '@/types'
 
 /**

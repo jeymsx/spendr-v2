@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+
 import { EASE_SWIPE, prefersReducedMotion } from '@/components/ui/motion'
 
 /**

@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
-import Button from './ui/Button'
-import { IconCheckCircle } from './icons'
-import { prefersReducedMotion } from './ui/motion'
+
 import {
   chromeIntentUrl, inAppBrowser, iosBrowser, isIpad, promptInstall, safariVersion, useInstall,
 } from '@/lib/install'
-import type { InstallContext } from '@/lib/install'
 import { isAndroid } from '@/utils/platform'
+
+import { IconCheckCircle } from './icons'
+import Button from './ui/Button'
+import { prefersReducedMotion } from './ui/motion'
+
+import type { InstallContext } from '@/lib/install'
 
 /**
  * How to put Spendr on this phone's Home Screen, whichever phone it is.

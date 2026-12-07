@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { createGuard, formGuarded, leaveThen, resetGuards } from './backGuard'
 
 /* jsdom runs history traversals a task later and fires popstate, as a

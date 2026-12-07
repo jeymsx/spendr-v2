@@ -1,8 +1,10 @@
+import { isInstallmentRow } from '@/utils/installments'
+
 import { isSpend } from './flows'
 import { txBase } from './fxContext'
-import { LOAN_INTEREST } from './loans'
-import { isInstallmentRow } from '@/utils/installments'
 import { payName, rhythmLabel, rhythmOf, streamDates } from './incomeStreams'
+import { LOAN_INTEREST } from './loans'
+
 import type { IncomeStream } from './incomeStreams'
 import type { Recurring, Transaction } from '@/types'
 

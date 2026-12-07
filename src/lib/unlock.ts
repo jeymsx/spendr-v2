@@ -1,5 +1,6 @@
-import { createPasskey, fromB64url, getAssertion, readRegistration, toB64url, verifyAssertion } from './passkey'
 import { clearTries, noteWrongPin, pinWait, readLockUser, readTries, saveLockUser, validPin } from './appLock'
+import { createPasskey, fromB64url, getAssertion, readRegistration, toB64url, verifyAssertion } from './passkey'
+
 import type { LockConfig, PinHash, Store } from './appLock'
 
 /**

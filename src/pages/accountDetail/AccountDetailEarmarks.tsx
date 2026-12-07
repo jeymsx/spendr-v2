@@ -1,9 +1,11 @@
-import SectionLabel from '@/components/ui/SectionLabel'
 import { Link } from 'react-router-dom'
+
 import Card from '@/components/ui/Card'
 import Divider from '@/components/ui/Divider'
-import type { AccountSplit } from '@/types'
+import SectionLabel from '@/components/ui/SectionLabel'
+
 import type { AcctFmt } from '@/pages/AccountDetail'
+import type { AccountSplit } from '@/types'
 
 export interface AccountDetailEarmarksProps {
   goalSplit: AccountSplit | null

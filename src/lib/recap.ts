@@ -1,12 +1,14 @@
+import { spendingRows } from '@/utils/installments'
 import { isoToDateInput, txMonthKey } from '@/utils/txDate'
-import { txBase } from './fxContext'
+
+import { achievementDef } from './achievements'
 import { roundMoney } from './currency'
+import { isAdjustment, isFlowRow, isIncome, isSpend } from './flows'
+import { txBase } from './fxContext'
+import { LOAN_INTEREST } from './loans'
 import { effectiveLimit } from './rollover'
 import { netWorthMoves } from './trend'
-import { achievementDef } from './achievements'
-import { isAdjustment, isFlowRow, isIncome, isSpend } from './flows'
-import { LOAN_INTEREST } from './loans'
-import { spendingRows } from '@/utils/installments'
+
 import type { Category, Debt, Transaction } from '@/types'
 
 /**

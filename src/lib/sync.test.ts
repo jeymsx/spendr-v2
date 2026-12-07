@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'vitest'
+
+import { UNSYNCED, SYNCED } from '@/db/db'
+
 import {
   toSupabaseRow, toDexieRecord,
   accountToRow, rowToAccount,
@@ -15,9 +18,9 @@ import {
   deleteRecurringRemote,
   fetchAllRows, newest, needsStamping,
 } from './sync'
-import { UNSYNCED, SYNCED } from '@/db/db'
-import type { CloudClient } from './sync/pull'
+
 import type { KnownRemoteTransaction } from './sync/fromRemote'
+import type { CloudClient } from './sync/pull'
 import type {
   Account, BillSplit, Debt, Goal, NoteRow, Recurring, TrashRow, RemoteAccount, RemoteCategory, RemoteDebt, RemoteGoal, RemoteRecurring, RemoteTemplate, Template,
 } from '@/types'

@@ -2,14 +2,16 @@
 
 import db, { SYNCED, TRASH_DAYS } from '@/db/db'
 import { supabase } from '@/lib/supabase'
+
+import { upsertWithoutUnknown } from './columns'
+import { isPendingDelete, queueRemoteDelete } from './deletes'
+import { rowToNote, rowToTrash } from './fromRemote'
+import { fetchAllRows } from './pull'
+import { pullSimpleTable } from './pullSimple'
+import { updateIfUnchanged } from './pullTxs'
 import { SMALL_TABLES, noteIsUnsent, trashIsUnsent } from './push'
 import { noteToRow, trashToRow } from './toRemoteMore'
-import { upsertWithoutUnknown } from './columns'
-import { fetchAllRows } from './pull'
-import { isPendingDelete, queueRemoteDelete } from './deletes'
-import { updateIfUnchanged } from './pullTxs'
-import { rowToNote, rowToTrash } from './fromRemote'
-import { pullSimpleTable } from './pullSimple'
+
 import type { PendingDelete } from './deletes'
 import type { NoteRow, RemoteNote, TrashRow } from '@/types'
 

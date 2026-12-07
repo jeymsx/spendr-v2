@@ -1,5 +1,6 @@
-import { fmt } from '@/lib/money'
 import { celebrationOf } from '@/context/AchievementContext'
+import { fmt } from '@/lib/money'
+
 import type { AchievementDef, TrackDef, TrackProgress, trackView } from '@/lib/achievements'
 import type { ChallengeCtx, ChallengeDef, ChallengeParams, ChallengeRow, Judged } from '@/lib/challenges'
 

@@ -2,14 +2,16 @@
 
 import db, { getUnsyncedTxs, SYNCED, UNSYNCED, dbReady } from '@/db/db'
 import { supabase } from '@/lib/supabase'
-import { accountToRow, categoryToRow, debtToRow, recurringToRow, toSupabaseRow } from './toRemote'
+
 import { upsertWithoutUnknown } from './columns'
-import { WATERMARK_KEY, getWatermarks } from './watermarks'
-import { badgeToRow, challengeToRow, folderToRow, goalToRow, templateToRow, wishToRow } from './toRemoteMore'
-import { pushTable, unsentRows } from './pushTable'
-import type { SyncedTable, ToCloudRow } from './pushTable'
-import { pushNotes, pushTrash } from './pushNotes'
 import { pushPreferences } from './preferences'
+import { pushNotes, pushTrash } from './pushNotes'
+import { pushTable, unsentRows } from './pushTable'
+import { accountToRow, categoryToRow, debtToRow, recurringToRow, toSupabaseRow } from './toRemote'
+import { badgeToRow, challengeToRow, folderToRow, goalToRow, templateToRow, wishToRow } from './toRemoteMore'
+import { WATERMARK_KEY, getWatermarks } from './watermarks'
+
+import type { SyncedTable, ToCloudRow } from './pushTable'
 import type { Account, NoteRow, Transaction, TrashRow } from '@/types'
 
 // ── Tables that may not exist remotely yet ───────────────────────────────────

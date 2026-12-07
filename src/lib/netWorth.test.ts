@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { debtsCountFrom, netWorthBreakdown, netWorthNow } from './netWorth'
+
 import { bucketOf, isLiquid } from './accountMeta'
+import { debtsCountFrom, netWorthBreakdown, netWorthNow } from './netWorth'
+
 import type { Account } from '@/types'
 
 const wallet = { name: 'Wallet', type: 'cash', balance: 2000, currency: 'PHP' }

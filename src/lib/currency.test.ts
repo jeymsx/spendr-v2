@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest'
+
 import {
   CURRENCIES, CURRENCY_CODES, DEFAULT_CURRENCY, SINGLE_MARKS,
   compactAmount, currencyOf, formatAmount, maskedAmount, roundMoney, symbolOf,

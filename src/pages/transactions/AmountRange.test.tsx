@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, beforeAll } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
-import { AmountRangeFilter } from './AmountRange'
+import { describe, it, expect, afterEach, beforeAll } from 'vitest'
+
 import { setBaseCurrency } from '@/lib/money'
+
+import { AmountRangeFilter } from './AmountRange'
 
 /**
  * The two ends of the amount filter's slider, as text.

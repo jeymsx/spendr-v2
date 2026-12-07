@@ -1,7 +1,8 @@
-import type { Transaction } from '@/types'
 import { DEFAULT_CURRENCY } from './currency'
 import { convert } from './fx'
+
 import type { RateTable } from './fx'
+import type { Transaction } from '@/types'
 
 /**
  * What the currency situation is, readable synchronously.

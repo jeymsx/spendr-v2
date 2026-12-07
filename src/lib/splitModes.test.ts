@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+
 import { distribute, resolveSplit, resolveBillShares, SPLIT_MODES, MODE_FIELD } from './splitModes'
 
 /**

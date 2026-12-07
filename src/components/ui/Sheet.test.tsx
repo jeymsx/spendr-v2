@@ -8,9 +8,10 @@
  * made those sheets inconsistent: dialog semantics, Escape, the scrim, focus,
  * and whether the exit animation still unmounts.
  */
+import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
 import { useRef } from 'react'
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
+
 import Sheet, { type SheetProps } from './Sheet'
 
 afterEach(cleanup)

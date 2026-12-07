@@ -1,23 +1,26 @@
-import type { IndexableType } from 'dexie'
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react'
 import { Outlet } from 'react-router-dom'
+
 import { useAuth } from '@/context/AuthContext'
 import { useToast } from '@/context/ToastContext'
-import { supabase, isSupabaseConfigured } from '@/lib/supabase'
-import { fullSync, pullChanges, applyRemoteTransaction, settleBalances, balancesToSend, toShareRow, unsentTables, FirstSyncChoiceNeeded } from '@/lib/sync'
-import { startRealtime } from '@/lib/realtime'
-import { startShare } from '@/lib/liveShare'
-import { watchLocalChanges } from '@/lib/localChanges'
-import { remoteToastMessage } from '@/lib/remoteToast'
 import db, { getUnsyncedTxs } from '@/db/db'
 import { setSyncState } from '@/hooks/useSyncState'
-import ReminderSync from './ReminderSync'
-import NotificationSync from './NotificationSync'
+import { startShare } from '@/lib/liveShare'
+import { watchLocalChanges } from '@/lib/localChanges'
+import { startRealtime } from '@/lib/realtime'
+import { remoteToastMessage } from '@/lib/remoteToast'
+import { supabase, isSupabaseConfigured } from '@/lib/supabase'
+import { fullSync, pullChanges, applyRemoteTransaction, settleBalances, balancesToSend, toShareRow, unsentTables, FirstSyncChoiceNeeded } from '@/lib/sync'
+
 import FirstSyncSheet from './FirstSyncSheet'
-import type { FirstSyncChoice, FirstSyncInfo } from '@/lib/sync'
+import NotificationSync from './NotificationSync'
+import ReminderSync from './ReminderSync'
+
 import type { ChangeEvent, LiveState } from '@/lib/realtime'
 import type { ToastTx } from '@/lib/remoteToast'
+import type { FirstSyncChoice, FirstSyncInfo } from '@/lib/sync'
 import type { RemoteTransaction } from '@/types'
+import type { IndexableType } from 'dexie'
 
 // ── Context ───────────────────────────────────────────────────────────────────
 

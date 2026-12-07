@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+
+import { GlassArt } from '@/components/glass/GlassArt'
+import { useTheme } from '@/context/ThemeContext'
 import { useBack } from '@/hooks/useBack'
 import { useReduceMotion } from '@/hooks/useReduceMotion'
-import { useTheme } from '@/context/ThemeContext'
 import { GoogleIcon, useGoogleLogin } from '@/pages/Login'
 import { PolicySheet } from '@/pages/settings/Policy'
-import { GlassArt } from '@/components/glass/GlassArt'
 import Btn from '@/web/ui/Button'
 import { IMonitor } from '@/web/ui/icons'
 

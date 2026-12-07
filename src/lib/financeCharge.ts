@@ -1,5 +1,6 @@
-import type { Account, Transaction } from '@/types'
 import { EXPENSE_PRESETS } from './phCategories'
+
+import type { Account, Transaction } from '@/types'
 
 /**
  * What a card is about to charge you for paying late.

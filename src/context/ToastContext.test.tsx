@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { useEffect } from 'react'
 import { render, screen, act, cleanup } from '@testing-library/react'
+import { useEffect } from 'react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
 import { ToastProvider, useToast, setToastPresenter } from './ToastContext'
 
 /** The provider's API, handed out of the tree the way a page would use it. */

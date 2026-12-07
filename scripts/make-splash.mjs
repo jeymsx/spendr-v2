@@ -15,6 +15,7 @@
  */
 import { readFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+
 /* global document */
 import { chromium } from 'playwright-core'
 

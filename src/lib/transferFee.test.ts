@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+
 import { TRANSFER_FEE, isFeeOf, feeOf, feeDescription, isFormFeeDescription } from './transferFee'
 
 const transfer = { type: 'transfer', fromAccount: 'BPI', toAccount: 'GCash', amount: 5000, date: '2026-12-01T03:00:00.000Z' }

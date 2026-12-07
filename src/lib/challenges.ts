@@ -1,10 +1,12 @@
-import { addDays, dayKey, daysBetween } from './achievements'
-import { isoToDateInput } from '@/utils/txDate'
-import { getFxContext, txBase } from './fxContext'
-import { effectiveLimit } from './rollover'
-import { fmt } from './money'
-import { isIncome, isSpend } from './flows'
 import { spendingRows } from '@/utils/installments'
+import { isoToDateInput } from '@/utils/txDate'
+
+import { addDays, dayKey, daysBetween } from './achievements'
+import { isIncome, isSpend } from './flows'
+import { getFxContext, txBase } from './fxContext'
+import { fmt } from './money'
+import { effectiveLimit } from './rollover'
+
 import type { Category, ChallengeRow, Transaction } from '@/types'
 
 /**

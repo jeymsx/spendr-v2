@@ -1,9 +1,11 @@
-import { H, W, ellipseGlow, fit, font, loadFonts, loadGlass, loadImage, makeCanvas, rgba, roundRect, toPng, clip, wrap } from '@/pages/recap/canvasKit'
-import { LOGO_LARGE, artSvg } from '@/pages/recap/assets'
 import { fmtHidden } from '@/lib/money'
 import { heroAmount, percent } from '@/lib/recapCopy'
+import { LOGO_LARGE, artSvg } from '@/pages/recap/assets'
+import { H, W, ellipseGlow, fit, font, loadFonts, loadGlass, loadImage, makeCanvas, rgba, roundRect, toPng, clip, wrap } from '@/pages/recap/canvasKit'
+
 import { fieldStill, grainTile } from './fieldGl'
 import { YEAR_GROUND, YEAR_TEXT, YEAR_THEMES } from './yearTheme'
+
 import type { YearWrapped } from './yearData'
 
 /**

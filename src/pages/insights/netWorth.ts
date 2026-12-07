@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
+
 import db from '@/db/db'
 import { useLiveQuery } from '@/hooks/useLiveQuery'
-import useNetWorthNow from '@/hooks/useNetWorthNow'
 import useNetWorthDebts from '@/hooks/useNetWorthDebts'
+import useNetWorthNow from '@/hooks/useNetWorthNow'
 import { txBase } from '@/lib/fxContext'
-import { TREND_RANGES, buildNetWorthTrend, netWorthMoves } from '@/lib/trend'
 import { monthKeyOf } from '@/lib/recap'
+import { TREND_RANGES, buildNetWorthTrend, netWorthMoves } from '@/lib/trend'
+
 import type { Debt, Transaction } from '@/types'
 
 /**

@@ -1,4 +1,5 @@
 import { supabase as defaultClient } from './supabase'
+
 import type { RemoteTransaction } from '@/types'
 
 /**

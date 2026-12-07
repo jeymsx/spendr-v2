@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { PH_ACCOUNTS, PH_HOLDINGS, PH_RETIRED_ACCOUNTS } from './phAccounts'
+
 import { accountBrand, logoCandidates } from './accountBrands'
+import { PH_ACCOUNTS, PH_HOLDINGS, PH_RETIRED_ACCOUNTS } from './phAccounts'
 
 /**
  * Citi's Philippine consumer cards moved to UnionBank in 2022, so a new card

@@ -1,19 +1,21 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+
+import BrandWatermark from '@/components/BrandWatermark'
 import Card from '@/components/ui/Card'
 import ProgressBar from '@/components/ui/ProgressBar'
-import BrandWatermark from '@/components/BrandWatermark'
 import { useSwap } from '@/components/ui/useSwap'
 import { accountBrand } from '@/lib/accountBrands'
 import { INVESTMENT_KIND_LABEL } from '@/lib/accountMeta'
 import { fmt, fmtCompact, fmtHidden } from '@/lib/money'
-import { ordinal } from '@/utils/recurring'
 import { parseMoney } from '@/utils/moneyInput'
-import type { Modifier } from '@dnd-kit/core'
-import type { Account } from '@/types'
+import { ordinal } from '@/utils/recurring'
+
+import type { NewAccountDraft } from './NewCardStyleStep'
 import type { investmentStatus } from '@/lib/investments'
 import type { loanStatus } from '@/lib/loans'
-import type { NewAccountDraft } from './NewCardStyleStep'
+import type { Account } from '@/types'
+import type { Modifier } from '@dnd-kit/core'
 
 /**
  * An investment or a loan, as a tile - two to a row on Accounts.

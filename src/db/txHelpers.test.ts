@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
+
 import type { Recurring, Template, Transaction, TrashRow } from '@/types'
 
 /**

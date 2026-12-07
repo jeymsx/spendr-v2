@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
+
 import {
   outstanding, isSettled, personKey, byPerson, totals, applyPayment,
 } from './people'
+
 import type { Debt } from '@/types'
 
 /**

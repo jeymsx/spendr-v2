@@ -1,18 +1,20 @@
-import PickSelect from '@/components/ui/PickSelect'
+import { PauseCircle } from '@untitledui/icons'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+
+import SubPage from '@/components/SubPage'
+import { setReduceMotion, systemReducesMotion } from '@/components/ui/motion'
+import PickSelect from '@/components/ui/PickSelect'
+import Segmented from '@/components/ui/Segmented'
+import Switch, { SwitchTrack } from '@/components/ui/Switch'
+import { useTheme } from '@/context/ThemeContext'
 import db from '@/db/db'
 import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { useTheme } from '@/context/ThemeContext'
-import SubPage from '@/components/SubPage'
-import Segmented from '@/components/ui/Segmented'
-import { setViewMode, getViewPreference } from '@/web/useViewMode'
 import useRates from '@/hooks/useRates'
-import { PauseCircle } from '@untitledui/icons'
-import Switch, { SwitchTrack } from '@/components/ui/Switch'
-import { setReduceMotion, systemReducesMotion } from '@/components/ui/motion'
 import { useReduceMotionChosen } from '@/hooks/useReduceMotion'
 import { setBudgetRollover } from '@/lib/rolloverSettings'
+import { setViewMode, getViewPreference } from '@/web/useViewMode'
+
 import {
   ACCENT_COLORS, IconPalette, RowChevron, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow,
 } from './shared'

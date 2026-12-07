@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { investmentStatus, valueRow, valuedAgo } from './investments'
 
 const NOW = new Date(2026, 8, 28, 12)

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+
 import { onDay, dayName } from './dayWords'
 
 // Local times throughout: the words are about the person's own calendar day.

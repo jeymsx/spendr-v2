@@ -1,11 +1,13 @@
-import CategoryGlyph from '@/components/CategoryGlyph'
-import type { GlyphCat } from '@/components/CategoryGlyph'
-import { EmptyArt } from '@/components/ui/EmptyState'
 import BrandMark from '@/components/BrandMark'
-import { accountBrand } from '@/lib/accountBrands'
+import CategoryGlyph from '@/components/CategoryGlyph'
+import { EmptyArt } from '@/components/ui/EmptyState'
 import RollingNumber from '@/components/ui/RollingNumber'
+import { accountBrand } from '@/lib/accountBrands'
 import { fmt } from '@/lib/money'
+
 import { useFitText } from './fitText'
+
+import type { GlyphCat } from '@/components/CategoryGlyph'
 import type { Account } from '@/types'
 
 /**

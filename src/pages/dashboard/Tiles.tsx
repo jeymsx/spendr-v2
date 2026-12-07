@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
-import { accountBrand } from '@/lib/accountBrands'
-import { normalizeDesign } from '@/lib/cardDesigns'
+
 import BrandMark from '@/components/BrandMark'
 import BrandWatermark from '@/components/BrandWatermark'
 import BudgetMeter, { budgetTone } from '@/components/BudgetMeter'
@@ -10,18 +9,22 @@ import { EmptyArt } from '@/components/ui/EmptyState'
 import { RowDivider } from '@/components/ui/Presence'
 import RollingNumber from '@/components/ui/RollingNumber'
 import { useSwap } from '@/components/ui/useSwap'
-import { fmt, fmtHidden } from '@/lib/money'
-import { ACCOUNT_ICON, fmtDate } from './shared'
-import { currencyOfTx } from '@/lib/fxContext'
-import { txRowWords, planWords } from '@/lib/txRow'
-import { interestCarried } from '@/lib/loans'
-import { isRefund } from '@/lib/txMoney'
+import { accountBrand } from '@/lib/accountBrands'
 import { INVESTMENT_KIND_LABEL } from '@/lib/accountMeta'
+import { normalizeDesign } from '@/lib/cardDesigns'
+import { currencyOfTx } from '@/lib/fxContext'
+import { interestCarried } from '@/lib/loans'
+import { fmt, fmtHidden } from '@/lib/money'
+import { isRefund } from '@/lib/txMoney'
+import { txRowWords, planWords } from '@/lib/txRow'
 import { planFactor } from '@/utils/installments'
-import type { PlanLead } from '@/utils/installments'
+
+import { ACCOUNT_ICON, fmtDate } from './shared'
+
 import type { LoanFolded } from '@/lib/loans'
 import type { GlyphCategory } from '@/lib/txRow'
 import type { Account, Category, Transaction } from '@/types'
+import type { PlanLead } from '@/utils/installments'
 
 // ── Account card ───────────────────────────────────────────────────────────────
 

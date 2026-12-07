@@ -1,14 +1,17 @@
 ﻿import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import Button from '@/components/ui/Button'
-import IconButton from '@/components/ui/IconButton'
-import Divider from '@/components/ui/Divider'
-import { IconSuccess, StepDots } from './import/shared'
+
 import { IconChevronLeft } from '@/components/icons'
+import Button from '@/components/ui/Button'
+import Divider from '@/components/ui/Divider'
+import IconButton from '@/components/ui/IconButton'
 import { useBack } from '@/hooks/useBack'
+
+import { IconSuccess, StepDots } from './import/shared'
+import { StepConfirm } from './import/StepConfirm'
 import { StepFilePicker } from './import/StepFilePicker'
 import { StepPreview, StepOpeningBalances } from './import/StepPreview'
-import { StepConfirm } from './import/StepConfirm'
+
 import type { CsvFormat, ImportRow } from './import/csv'
 import type { OpeningFigures } from './import/StepPreview'
 

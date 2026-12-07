@@ -1,10 +1,11 @@
+import SubPage from '@/components/SubPage'
 import EmptyState from '@/components/ui/EmptyState'
 import SectionLabel from '@/components/ui/SectionLabel'
-import SubPage from '@/components/SubPage'
 import { SkeletonList } from '@/components/ui/Skeleton'
 import { fmtCompact } from '@/lib/money'
-import { PeriodControls } from './PeriodBar'
+
 import { periodPhrase, usePeriod } from './period'
+import { PeriodControls } from './PeriodBar'
 import { AccountBreakdown } from './Tables'
 import { useInsightsData } from './useInsightsData'
 import { useArrival, useZoomBack } from './zoom'

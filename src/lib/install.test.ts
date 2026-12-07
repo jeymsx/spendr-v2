@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+
 import { inAppBrowser, iosBrowser, safariVersion, chromeIntentUrl } from './install'
 
 /* Real user-agent strings, trimmed only where they wrap. */

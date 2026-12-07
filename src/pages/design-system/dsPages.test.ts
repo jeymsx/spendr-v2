@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+
 import config from '../../../tailwind.config.js'
+
 import { DS_PAGES, TYPE_STEPS, dsPage } from './dsPages'
 
 describe('design system pages', () => {

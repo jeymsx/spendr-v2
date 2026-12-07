@@ -1,14 +1,16 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
+
 import { accountBrand, GRADIENT_PRESETS } from '@/lib/accountBrands'
-import { CARD_DESIGNS, designMeta, normalizeDesign } from '@/lib/cardDesigns'
 import { PALETTE, TYPE_LABEL } from '@/lib/accountMeta'
+import { CARD_DESIGNS, designMeta, normalizeDesign } from '@/lib/cardDesigns'
 import { fmt } from '@/lib/money'
+import { getBaseCurrency } from '@/lib/money'
 import { parseMoney } from '@/utils/moneyInput'
+
 import BrandMark from './BrandMark'
 import BrandWatermark from './BrandWatermark'
 import FadeScroller from './FadeScroller'
 import SchemeMark, { SCHEME_OPTIONS } from './SchemeMark'
-import { getBaseCurrency } from '@/lib/money'
 
 /**
  * The pieces that make an account look like a card.

@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
+
+import GettingStartedPin from '@/components/gettingStarted/GettingStartedPin'
+import NotificationIcon from '@/components/NotificationIcon'
 import SubPage from '@/components/SubPage'
 import Card from '@/components/ui/Card'
-import EmptyState from '@/components/ui/EmptyState'
 import Divider from '@/components/ui/Divider'
-import NotificationIcon from '@/components/NotificationIcon'
+import EmptyState from '@/components/ui/EmptyState'
 import WhatsNewModal from '@/components/WhatsNewModal'
-import { groupByDay, timeOf } from '@/lib/notifications'
+import db from '@/db/db'
 import { markRead } from '@/db/notifications'
 import useGettingStarted, { useShowChecklistParam } from '@/hooks/useGettingStarted'
-import GettingStartedPin from '@/components/gettingStarted/GettingStartedPin'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { groupByDay, timeOf } from '@/lib/notifications'
+
 import type { NotificationRow } from '@/types'
 
 /** How long unread rows keep their dot on the way in, before they are marked read. */

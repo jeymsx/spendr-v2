@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react'
-import Sheet from '@/components/ui/Sheet'
+
+import SwipeConfirm from '@/components/SwipeConfirm'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Divider from '@/components/ui/Divider'
 import EmptyState from '@/components/ui/EmptyState'
-import SwipeConfirm from '@/components/SwipeConfirm'
+import Sheet from '@/components/ui/Sheet'
 import { useToast } from '@/context/ToastContext'
 import { surveyDuplicates, applyDedupe } from '@/lib/dedupeWrite'
 import { fmt } from '@/lib/money'
+
 import type { DedupePlan, DedupeRow, DedupeTable } from '@/lib/dedupe'
 
 

@@ -7,9 +7,10 @@
 //   STANDIN=1 node dev/qa/csp.mjs                      signed in, against the stand-in;
 //                                                      build with VITE_SUPABASE_URL=http://localhost:54321
 //   DIST=<folder>                                      a build somewhere other than dist/
-import { createServer } from 'node:http'
 import { readFileSync, existsSync, statSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { join, extname } from 'node:path'
+
 import { session, sleep, ROOT } from './harness.mjs'
 
 const DIST = process.env.DIST ?? join(ROOT, 'dist')

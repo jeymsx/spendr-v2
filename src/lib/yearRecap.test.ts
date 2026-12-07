@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { buildYearRecap, median, repeatCharges, wrappedYear, yearWrappedOnHome } from './yearRecap'
+
 import { YEAR_PERSONALITY_KEYS, yearPersonality } from './yearPersonality'
 import { gamePlan, planCandidates, planProgress } from './yearPlan'
+import { buildYearRecap, median, repeatCharges, wrappedYear, yearWrappedOnHome } from './yearRecap'
+
 import type { YearRecap } from './yearRecap'
 import type { Transaction } from '@/types'
 

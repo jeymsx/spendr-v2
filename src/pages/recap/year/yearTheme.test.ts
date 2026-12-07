@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
+
 import { contrastRatio, parseHex } from '@/lib/color'
+
 import { YEAR_GROUND, YEAR_SLIDES, YEAR_TEXT, YEAR_THEMES, YEAR_TONES, yearBackground } from './yearTheme'
 
 const rgb = (hex: string) => (parseHex(hex) as number[])

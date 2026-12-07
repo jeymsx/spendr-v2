@@ -1,9 +1,12 @@
 import { useLayoutEffect, useState } from 'react'
-import Popover from './Popover'
+
 import { AccountChip } from '@/components/AccountPickerSheet'
 import { TYPE_LABEL } from '@/lib/accountMeta'
 import { fmt } from '@/lib/money'
+
 import { ICheck } from './icons'
+import Popover from './Popover'
+
 import type { Account } from '@/types'
 
 /**

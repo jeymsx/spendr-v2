@@ -1,11 +1,13 @@
 /** Posting a recurring bill's charge. Part of db/txHelpers.ts. */
 
-import db, { UNSYNCED } from '@/db/db'
 import { applyBalanceEffect } from '@/db/balances'
-import { advanceNextDate } from '@/utils/recurring'
 import { chargeFor } from '@/db/bills'
+import db, { UNSYNCED } from '@/db/db'
 import { resolveBillShares } from '@/lib/splitModes'
+import { advanceNextDate } from '@/utils/recurring'
+
 import { OverdrawError, checkOverdraw } from './overdraw'
+
 import type { Recurring, Transaction } from '@/types'
 
 /**

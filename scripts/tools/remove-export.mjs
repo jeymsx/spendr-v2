@@ -11,8 +11,9 @@
  * The leading comment goes with it. A doc block explaining a function nobody
  * calls is worse than no comment: it reads as documentation of a live API.
  */
-import { parse } from '@babel/parser'
 import { readFileSync, writeFileSync } from 'node:fs'
+
+import { parse } from '@babel/parser'
 
 const [file, ...names] = process.argv.slice(2)
 if (!file || !names.length) {

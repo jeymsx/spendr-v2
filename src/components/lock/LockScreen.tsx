@@ -1,11 +1,14 @@
-import { useEffect, useId, useRef, useState } from 'react'
 import { FaceId } from '@untitledui/icons'
+import { useEffect, useId, useRef, useState } from 'react'
+
 import Button from '@/components/ui/Button'
-import PinPad from './PinPad'
 import { useAuth } from '@/context/AuthContext'
-import { isSupabaseConfigured } from '@/lib/supabase'
 import { cancelRecovery, pinWait, startRecovery, unlockName } from '@/lib/appLock'
+import { isSupabaseConfigured } from '@/lib/supabase'
 import { tryLockPin, unlockWithPasskey } from '@/lib/unlock'
+
+import PinPad from './PinPad'
+
 import type { LockConfig } from '@/lib/appLock'
 
 /** "0:30", "14:59". */

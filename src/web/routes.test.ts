@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { describe, it, expect } from 'vitest'
 
 /**
  * Everything on the phone is on the desktop: every address App.tsx routes,

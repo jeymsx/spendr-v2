@@ -1,10 +1,13 @@
-import { useId, useMemo } from 'react'
 import { motion } from 'motion/react'
+import { useId, useMemo } from 'react'
+
 import { useReduceMotion } from '@/hooks/useReduceMotion'
-import { seeded, seedOf } from './assets'
+
 import { Logo } from './art'
+import { seeded, seedOf } from './assets'
 import { useBox, useSlide } from './parts'
 import { SPRING } from './theme'
+
 import type { ReactNode } from 'react'
 
 /**

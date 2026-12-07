@@ -17,10 +17,12 @@
  * It also counts a symbol as live if its own module references it, so a
  * component exported for testing but used in its own file is not reported.
  */
-import { parse } from '@babel/parser'
-import _traverse from '@babel/traverse'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, resolve as resolvePath, join } from 'node:path'
+
+import { parse } from '@babel/parser'
+import _traverse from '@babel/traverse'
+
 import { pluginsFor, SOURCE_EXTS, candidatesFor, localBase } from './source.mjs'
 
 const traverse = _traverse.default ?? _traverse

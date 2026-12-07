@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
+
 import { repriceForEdit } from './fxContext'
-import type { FxContext } from './fxContext'
+
 import type { RateTable } from './fx'
+import type { FxContext } from './fxContext'
 
 const ctx: FxContext = {
   base: 'PHP',

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 
 /**
  * The top of the Insights overview, and the pieces its cards are made of.

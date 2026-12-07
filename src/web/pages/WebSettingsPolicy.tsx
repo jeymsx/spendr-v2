@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+
 import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '@/lib/policy'
 import { Segmented } from '@/web/ui/controls'
 

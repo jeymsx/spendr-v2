@@ -1,12 +1,14 @@
-import type { CreatingHookContext, IndexableType, Transaction as DexieTransaction } from 'dexie'
-import db, { BOOKKEEPING, SYNCED_TABLES } from '@/db/db'
 import { changedKeys } from '@/db/changedKeys'
+import db, { BOOKKEEPING, SYNCED_TABLES } from '@/db/db'
+
 import { FORECAST_FLOOR_KEY, FORECAST_SETTINGS_KEY } from './forecastSettings'
 import { NUDGE_KEY } from './nudge'
 import { isWritingRemote } from './syncSignal'
 import { TREND_SETTINGS_KEY } from './trendSettings'
 import { YEAR_PLAN_KEY } from './yearPlan'
+
 import type { MetaRow } from '@/types'
+import type { CreatingHookContext, IndexableType, Transaction as DexieTransaction } from 'dexie'
 
 /**
  * Tells you when something you did changed what the cloud should have.

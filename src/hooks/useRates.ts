@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import db from '@/db/db'
-import { useLiveQuery } from './useLiveQuery'
+
 import { useBaseCurrency } from '@/context/CurrencyContext'
+import db from '@/db/db'
 import {
   RATES_META_KEY, fetchRates, foreignCurrencies, isStale, needsRefresh, singleFlight,
 } from '@/lib/fx'
-import type { MetaRow } from '@/types'
+
+import { useLiveQuery } from './useLiveQuery'
 
 import type { RateTable } from '@/lib/fx'
+import type { MetaRow } from '@/types'
+
 
 /**
  * The exchange-rate table, fetched only if this ledger actually needs one.

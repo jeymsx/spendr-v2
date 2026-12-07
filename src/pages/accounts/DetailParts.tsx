@@ -6,19 +6,21 @@
  * while, and these stayed behind.
  */
 import CategoryGlyph from '@/components/CategoryGlyph'
-import { txGlyphCat, txKindLabel, planWords } from '@/lib/txRow'
-import { interestCarried, isLoanPayment, unfoldLoanPayment } from '@/lib/loans'
 import Card from '@/components/ui/Card'
 import Divider from '@/components/ui/Divider'
 import EmptyState from '@/components/ui/EmptyState'
+import { currencyOfAccountName } from '@/lib/fxContext'
+import { interestCarried, isLoanPayment, unfoldLoanPayment } from '@/lib/loans'
 import { fmt } from '@/lib/money'
 import { amountDisplay, TONE_CLASS, isRefund } from '@/lib/txMoney'
-import { fmtTxDate, fmtTxTime } from './shared'
-import { currencyOfAccountName } from '@/lib/fxContext'
+import { txGlyphCat, txKindLabel, planWords } from '@/lib/txRow'
 import { planFactor } from '@/utils/installments'
-import type { PlanTx } from '@/utils/installments'
+
+import { fmtTxDate, fmtTxTime } from './shared'
+
 import type { GlyphCategory } from '@/lib/txRow'
 import type { Transaction } from '@/types'
+import type { PlanTx } from '@/utils/installments'
 
 /** A row as an account's history hands it in: a transaction, maybe with its
  *  installment plan folded on (utils/installments) or a loan payment's

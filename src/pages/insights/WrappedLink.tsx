@@ -1,8 +1,9 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
+
+import { IconChevronRight } from '@/components/icons'
 import { useTheme } from '@/context/ThemeContext'
 import { wrappedTitle } from '@/lib/recapCopy'
-import { IconChevronRight } from '@/components/icons'
 import { artUrl } from '@/pages/recap/assets'
 import { recapPalette } from '@/pages/recap/theme'
 

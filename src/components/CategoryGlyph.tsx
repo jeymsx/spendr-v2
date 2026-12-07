@@ -15,6 +15,7 @@ import {
   // The app's own rows, and the fallbacks callers pass.
   IconBuildingBank, IconUserDollar, IconAdjustmentsDollar, IconBolt,
 } from '@tabler/icons-react'
+
 import type { Icon as TablerIcon } from '@tabler/icons-react'
 
 /**

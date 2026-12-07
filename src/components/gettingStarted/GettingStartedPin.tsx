@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import Card from '@/components/ui/Card'
-import Button from '@/components/ui/Button'
-import { GoalRing } from '@/pages/goals/shared'
+
 import { GlyphTile } from '@/components/help/HelpGlyph'
 import { IconChevronRight } from '@/components/icons'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import { GoalRing } from '@/pages/goals/shared'
+
 import GettingStartedSheet from './GettingStartedSheet'
+
 import type useGettingStarted from '@/hooks/useGettingStarted'
 
 /**

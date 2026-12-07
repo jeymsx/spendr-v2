@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+
+import { GlassArt } from '@/components/glass/GlassArt'
 import Rail from '@/components/ui/Rail'
 import SectionHeading from '@/components/ui/SectionHeading'
-import { GlassArt } from '@/components/glass/GlassArt'
 import { useTheme } from '@/context/ThemeContext'
 import { recapPalette } from '@/pages/recap/theme'
+
 import type { TriviaItem } from './Trivia'
 
 /**

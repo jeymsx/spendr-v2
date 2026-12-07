@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { onReducedMotionChange, prefersReducedMotion, reduceMotionChosen, setReduceMotion } from './motion'
+import { describe, it, expect, afterEach, vi } from 'vitest'
+
 import { useReduceMotion, useReduceMotionChosen } from '@/hooks/useReduceMotion'
+
+import { onReducedMotionChange, prefersReducedMotion, reduceMotionChosen, setReduceMotion } from './motion'
 
 /**
  * Reduce motion: the phone's setting or Spendr's own switch, either one.

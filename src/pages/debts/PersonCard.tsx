@@ -1,7 +1,9 @@
-import Card from '@/components/ui/Card'
 import { IconChevronRight } from '@/components/icons'
-import { getInitials, getAvatarColor } from './shared'
+import Card from '@/components/ui/Card'
 import { fmt } from '@/lib/money'
+
+import { getInitials, getAvatarColor } from './shared'
+
 import type { PersonGroup } from '@/lib/people'
 import type { Debt } from '@/types'
 

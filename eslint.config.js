@@ -1,7 +1,8 @@
 import js from '@eslint/js'
-import globals from 'globals'
+import importX from 'eslint-plugin-import-x'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
+import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 /**
@@ -196,6 +197,27 @@ export default [
         args: 'none',
         ignoreRestSiblings: true,
         varsIgnorePattern: '^_',
+      }],
+    },
+  },
+
+  /* One import order everywhere, so a file's imports read the same way in
+     every file and a merge does not reshuffle them: Node's own modules, then
+     packages, then the app's own through @/, then ../, then ./, and type-only
+     imports last. Alphabetical inside each group, a blank line between groups.
+     `eslint --fix` puts them in order.
+
+     Side-effect imports (`import './index.css'`) are left where they are: the
+     rule does not move an import that binds nothing, and CSS order matters. */
+  {
+    files: ['**/*.{js,jsx,ts,tsx,mjs}'],
+    plugins: { 'import-x': importX },
+    settings: { 'import-x/internal-regex': '^@/' },
+    rules: {
+      'import-x/order': ['error', {
+        groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index', 'type'],
+        'newlines-between': 'always',
+        alphabetize: { order: 'asc', caseInsensitive: true },
       }],
     },
   },

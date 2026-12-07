@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+
 import { switchThemeInOneFrame } from '@/lib/themeSwitch'
 
 /** What useTheme() hands out. */

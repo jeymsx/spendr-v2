@@ -1,14 +1,17 @@
-import PickSelect from './ui/PickSelect'
 import { useMemo } from 'react'
+
 import { useTheme } from '@/context/ThemeContext'
-import CategoryGlyph from './CategoryGlyph'
-import Divider from './ui/Divider'
-import Button from './ui/Button'
-import { getInitials, getAvatarColor } from '@/pages/debts/shared'
-import { parseMoney, typedAmount, typedMoneyDigits } from '@/utils/moneyInput'
-import { chipClass } from '@/pages/accounts/shared'
 import { fmt, baseSymbol, baseDecimals, zeroAmount } from '@/lib/money'
 import { resolveSplit, SPLIT_MODES, MODE_FIELD } from '@/lib/splitModes'
+import { chipClass } from '@/pages/accounts/shared'
+import { getInitials, getAvatarColor } from '@/pages/debts/shared'
+import { parseMoney, typedAmount, typedMoneyDigits } from '@/utils/moneyInput'
+
+import CategoryGlyph from './CategoryGlyph'
+import Button from './ui/Button'
+import Divider from './ui/Divider'
+import PickSelect from './ui/PickSelect'
+
 import type { SplitResult } from '@/lib/splitModes'
 import type { BillSplit, Category } from '@/types'
 

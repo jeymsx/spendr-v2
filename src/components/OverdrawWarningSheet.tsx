@@ -1,8 +1,9 @@
+import { currencyOfAccountName } from '@/lib/fxContext'
+import { fmt } from '@/lib/money'
+
 import Button from './ui/Button'
 import Divider from './ui/Divider'
 import Sheet from './ui/Sheet'
-import { fmt } from '@/lib/money'
-import { currencyOfAccountName } from '@/lib/fxContext'
 
 /**
  * Shown when a spend would take a non-credit account below zero.

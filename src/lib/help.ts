@@ -58,16 +58,16 @@ export interface HelpArticle {
 
 export interface HelpTopic { id: string, title: string, blurb: string, icon: string }
 
-import { START } from './help/start'
-import { LOGGING } from './help/logging'
-import { TRANSACTIONS } from './help/transactions'
 import { ACCOUNTS } from './help/accounts'
-import { BUDGETS } from './help/budgets'
 import { BILLS } from './help/bills'
-import { PLANS } from './help/plans'
+import { BUDGETS } from './help/budgets'
 import { INSIGHTS } from './help/insights'
-import { SYNC } from './help/sync'
+import { LOGGING } from './help/logging'
+import { PLANS } from './help/plans'
 import { SETTINGS } from './help/settings'
+import { START } from './help/start'
+import { SYNC } from './help/sync'
+import { TRANSACTIONS } from './help/transactions'
 
 /**
  * The screenshots an article may show: the website's captures

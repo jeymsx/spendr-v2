@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import useForecast from '@/hooks/useForecast'
-import useRates from '@/hooks/useRates'
+
 import { useBaseCurrency } from '@/context/CurrencyContext'
-import { monthEnds, useNetWorthSeries } from '@/pages/insights/netWorth'
+import db from '@/db/db'
+import useForecast from '@/hooks/useForecast'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import useRates from '@/hooks/useRates'
 import { gatherFacts } from '@/lib/standing/gather'
+import { monthEnds, useNetWorthSeries } from '@/pages/insights/netWorth'
+
 import type { MetaRow } from '@/types'
 
 /**

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '@/context/AuthContext'
+
 import Button from '@/components/ui/Button'
 import Sheet from '@/components/ui/Sheet'
+import { useAuth } from '@/context/AuthContext'
 import { deleteMyAccount, eraseThisDevice } from '@/lib/eraseDevice'
+
 import { IconTrash, inputClass } from './shared'
 
 

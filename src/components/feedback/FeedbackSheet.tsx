@@ -1,11 +1,12 @@
-import Sheet from '@/components/ui/Sheet'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
-import Switch from '@/components/ui/Switch'
-import Segmented from '@/components/ui/Segmented'
-import { fieldSurface } from '@/components/ui/Field'
 import { cx } from '@/components/ui/cx'
+import { fieldSurface } from '@/components/ui/Field'
+import Segmented from '@/components/ui/Segmented'
+import Sheet from '@/components/ui/Sheet'
+import Switch from '@/components/ui/Switch'
 import { FEEDBACK_KINDS, MAX_MESSAGE, feedbackTitle } from '@/lib/feedback'
+
 import type { FeedbackForm } from './useFeedback'
 
 /**

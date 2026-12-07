@@ -1,7 +1,8 @@
 import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
+
 import Card from './Card'
-import Divider from './Divider'
 import { cx } from './cx'
+import Divider from './Divider'
 import { EASE_EXIT, EASE_MOVE, EASE_OUT, prefersReducedMotion } from './motion'
 
 /**

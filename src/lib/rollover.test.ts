@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest'
+
 import {
   monthKey, prevMonth, rollsOver, spendByMonth, carryInto, effectiveLimit, sweepable,
   keptLeftover, startsForGlobalOn, startForLimit, planLimitSave, sweepOutcome, sweptKey,
 } from './rollover'
+
 import type { Category } from '@/types'
 
 const spend = (month: string, amount: number, category = 'Groceries') => ({

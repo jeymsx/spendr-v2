@@ -1,18 +1,20 @@
 import { forwardRef } from 'react'
-import { accountBrand } from '@/lib/accountBrands'
-import { normalizeDesign } from '@/lib/cardDesigns'
+
 import BrandMark from '@/components/BrandMark'
 import BrandWatermark from '@/components/BrandWatermark'
 import SchemeMark from '@/components/SchemeMark'
-import { INVESTMENT_KIND_LABEL, TYPE_LABEL } from '@/lib/accountMeta'
-import { ordinal } from '@/utils/recurring'
-import { fmt, fmtCompact, fmtHidden } from '@/lib/money'
-import SectionLabel from '@/components/ui/SectionLabel'
 import RollingNumber from '@/components/ui/RollingNumber'
+import SectionLabel from '@/components/ui/SectionLabel'
 import { useSwap } from '@/components/ui/useSwap'
+import { accountBrand } from '@/lib/accountBrands'
+import { INVESTMENT_KIND_LABEL, TYPE_LABEL } from '@/lib/accountMeta'
+import { normalizeDesign } from '@/lib/cardDesigns'
 import { upcomingDueDate } from '@/lib/creditBills'
-import type { getCreditStatus } from '@/utils/creditCycle'
+import { fmt, fmtCompact, fmtHidden } from '@/lib/money'
+import { ordinal } from '@/utils/recurring'
+
 import type { Account, Transaction } from '@/types'
+import type { getCreditStatus } from '@/utils/creditCycle'
 
 /** A credit card's standing, as utils/creditCycle works it out. */
 export type CreditStatus = ReturnType<typeof getCreditStatus<Transaction>>

@@ -1,9 +1,11 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+
 import db from '@/db/db'
 import { useLiveQuery } from '@/hooks/useLiveQuery'
-import IconButton from './ui/IconButton'
+
 import { BellGlyph } from './NotificationIcon'
+import IconButton from './ui/IconButton'
 
 // The desktop's panel (web/NotificationsPopover.tsx): a phone never loads it.
 const loadPopover = () => import('@/web/NotificationsPopover')

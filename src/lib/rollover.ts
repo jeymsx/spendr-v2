@@ -40,10 +40,12 @@
  * write at all.
  */
 
-import { txBase } from './fxContext'
+import { spendingRows } from '@/utils/installments'
+
 import { canHaveBudget } from './budgetLevels'
 import { isSpend } from './flows'
-import { spendingRows } from '@/utils/installments'
+import { txBase } from './fxContext'
+
 import type { Category, Transaction } from '@/types'
 
 /** The carry flag as stored: a boolean, or nothing on a category that never

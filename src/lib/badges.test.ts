@@ -8,7 +8,9 @@
  * months means ADJACENT months.
  */
 import { describe, it, expect } from 'vitest'
+
 import { evaluateBadges, longestDayStreak, liquidTotal, BADGES } from './badges'
+
 import type { BadgeCtx } from './badges'
 import type { Transaction } from '@/types'
 

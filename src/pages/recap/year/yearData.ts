@@ -1,11 +1,12 @@
-import { buildYearRecap } from '@/lib/yearRecap'
+import { fmt } from '@/lib/money'
+import { netWorthNow } from '@/lib/netWorth'
 import { yearPersonality } from '@/lib/yearPersonality'
 import { gamePlan } from '@/lib/yearPlan'
-import { netWorthNow } from '@/lib/netWorth'
-import { fmt } from '@/lib/money'
-import type { YearRecap } from '@/lib/yearRecap'
+import { buildYearRecap } from '@/lib/yearRecap'
+
 import type { YearPersonality } from '@/lib/yearPersonality'
 import type { PlanMove } from '@/lib/yearPlan'
+import type { YearRecap } from '@/lib/yearRecap'
 import type { RecapInputs } from '@/pages/recap/recapData'
 
 /**

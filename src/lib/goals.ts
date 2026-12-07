@@ -56,8 +56,9 @@
  * be tested without a database or a clock.
  */
 
-import { convert } from './fx'
 import { isLiquid } from './accountMeta'
+import { convert } from './fx'
+
 import type { RateTable } from './fx'
 import type { Account, AccountSplit, AllocatedGoal, Goal, GoalAllocation, GoalTotals } from '@/types'
 

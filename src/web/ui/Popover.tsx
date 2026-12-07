@@ -1,5 +1,6 @@
 import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+
 import { focusables, trapTab } from './useFocusTrap'
 
 /** How long a mouse rests on a hover trigger before it opens: long enough to tell passing from meaning it. */

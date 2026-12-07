@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest'
+
 import {
   coolDaysFor, coolUntilFrom, readyAt, isReady, daysToGo, daysWaited, sortWishes, readyCount,
   keptTotal, cleanLink, readShared, wishBody, ASK_HOUR,
 } from './wishes'
+
 import type { RateTable } from './fx'
 import type { WishRow } from '@/types'
 

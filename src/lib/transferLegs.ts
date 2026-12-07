@@ -1,8 +1,9 @@
-import { convert } from './fx'
-import type { RateTable } from './fx'
-import { currencyOfTx, currencyOfAccountName, getFxContext } from './fxContext'
-import type { FxContext, TxMoneyRow } from './fxContext'
 import { roundMoney } from './currency'
+import { convert } from './fx'
+import { currencyOfTx, currencyOfAccountName, getFxContext } from './fxContext'
+
+import type { RateTable } from './fx'
+import type { FxContext, TxMoneyRow } from './fxContext'
 
 /** What the arriving side of a transfer works out to. */
 export interface ReceivedLeg {

@@ -1,15 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { GlassBadge } from '@/components/glass/GlassArt'
-import { glassPalette } from '@/components/glass/glass'
+
 import { ConfettiBurst } from '@/components/Confetti'
+import { glassPalette } from '@/components/glass/glass'
+import { GlassBadge } from '@/components/glass/GlassArt'
 import { keepTabInside } from '@/components/ui/focus'
-import { useScrollLock } from '@/hooks/useScrollLock'
 import { useTheme } from '@/context/ThemeContext'
+import { useScrollLock } from '@/hooks/useScrollLock'
 import { canSendFiles, saveFile, sendFile } from '@/lib/share'
 import { isIos } from '@/utils/platform'
-import type { Celebration as CelebrationItem } from '@/context/AchievementContext'
+
 import { EYEBROW, achievementFileName, earnedDate, renderAchievementPicture, titleOf } from './achievementPicture'
+
+import type { Celebration as CelebrationItem } from '@/context/AchievementContext'
 
 /**
  * The moment an achievement lands, full screen.

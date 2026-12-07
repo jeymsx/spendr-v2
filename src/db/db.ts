@@ -1,5 +1,9 @@
 import Dexie, { type Table } from 'dexie'
+
 import { stampTxCurrency } from '@/lib/fxContext'
+
+import { changedKeys } from './changedKeys'
+
 import type {
   Account, BadgeRow, BalanceRow, Category, ChallengeRow, Debt, Goal, MetaRow, NoteFolderRow, NoteRow,
   NotificationRow, Recurring, Template, Transaction, TrashRow, WishRow,
@@ -306,7 +310,6 @@ export const BOOKKEEPING = new Set(['syncId', 'synced', 'pushed', 'syncedAt', 'b
 
 // What a write really changes (db/changedKeys.ts), re-exported for the hooks' readers.
 export { changedKeys } from './changedKeys'
-import { changedKeys } from './changedKeys'
 
 /* Stamped on the way IN, for every writer at once.
  *

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { canPullToSync } from './pullToSync'
 
 describe('where pulling down syncs', () => {

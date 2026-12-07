@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest'
 import { render, cleanup } from '@testing-library/react'
-import NoteView from './NoteView'
+import { describe, it, expect, afterEach } from 'vitest'
+
 import { composeNote } from '@/lib/standing/compose'
 import { SCENARIOS, SCENARIO_ACCOUNTS, SCENARIO_CATEGORIES } from '@/lib/standing/scenarios'
 import { textOf } from '@/lib/standing/tokens'
+
+import NoteView from './NoteView'
 
 /* What reaches the screen: the note's words, once, and its pictures drawn. */
 afterEach(cleanup)

@@ -1,8 +1,9 @@
+import CategoryRail from '@/components/CategoryRail'
+import { IconChevronRight } from '@/components/icons'
+import { fieldFrame } from '@/components/ui/Field'
 import SectionLabel from '@/components/ui/SectionLabel'
 import { guessLabel } from '@/hooks/useCategoryGuess'
-import { fieldFrame } from '@/components/ui/Field'
-import { IconChevronRight } from '@/components/icons'
-import CategoryRail from '@/components/CategoryRail'
+
 import type { CategoryGuess } from '@/hooks/useCategoryGuess'
 import type { Category } from '@/types'
 

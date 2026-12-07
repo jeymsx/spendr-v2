@@ -1,15 +1,17 @@
 import { useCreditAvailMap } from '@/hooks/useCreditAvailMap'
 import { accountBrand } from '@/lib/accountBrands'
-import { normalizeDesign } from '@/lib/cardDesigns'
 import { TYPE_LABEL } from '@/lib/accountMeta'
+import { normalizeDesign } from '@/lib/cardDesigns'
+import { fmt } from '@/lib/money'
+import AccountMenu, { useOpener } from '@/web/ui/AccountMenu'
+
 import BrandMark from './BrandMark'
 import Card from './ui/Card'
 import Sheet from './ui/Sheet'
-import { fmt } from '@/lib/money'
+
 /* On a computer the picker is a menu under the field that opened it, not a
    sheet in the middle of the window (web/ui/AccountMenu). The phone never
    draws it. */
-import AccountMenu, { useOpener } from '@/web/ui/AccountMenu'
 import type { Account } from '@/types'
 
 

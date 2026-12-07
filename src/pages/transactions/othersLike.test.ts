@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
+
 import { othersLike } from './othersLike'
+
 import type { Transaction } from '@/types'
 
 // Only the fields othersLike reads, and some odd on purpose (a bare id for settles).

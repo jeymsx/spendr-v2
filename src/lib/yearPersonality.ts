@@ -1,4 +1,5 @@
 import { percent } from './recapCopy'
+
 import type { YearRecap } from './yearRecap'
 
 /**

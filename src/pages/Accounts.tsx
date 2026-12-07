@@ -1,6 +1,4 @@
-﻿import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import {
+﻿import {
   DndContext,
   closestCenter,
   MouseSensor,
@@ -8,52 +6,56 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
-import type { UniqueIdentifier } from '@dnd-kit/core'
-
 import {
   SortableContext,
   arrayMove,
   rectSortingStrategy,
 } from '@dnd-kit/sortable'
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+
 import 'react-image-crop/dist/ReactCrop.css'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { getCreditStatus, nextDueDate } from '@/utils/creditCycle'
-import { useToast } from '@/context/ToastContext'
 import { IconPlus } from '@/components/icons'
 /* Aliased: this file already has an AccountChip, and it is a different
    thing - a tappable name-and-dot chip in the quick-add sheet. This one
    is the account's card face at row size. */
+import Divider from '@/components/ui/Divider'
+import EmptyState from '@/components/ui/EmptyState'
+import IconButton from '@/components/ui/IconButton'
+import { useBaseCurrency } from '@/context/CurrencyContext'
+import { useToast } from '@/context/ToastContext'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import useNetWorthDebts from '@/hooks/useNetWorthDebts'
+import useRates from '@/hooks/useRates'
 import {
   PALETTE, TYPE_OPTIONS, TYPE_LABEL, ROLE_OPTIONS, defaultRole, bucketOf,
 } from '@/lib/accountMeta'
-import { netWorthBreakdown } from '@/lib/netWorth'
-import useNetWorthDebts from '@/hooks/useNetWorthDebts'
-import { fmt, fmtHidden } from '@/lib/money'
-import IconButton from '@/components/ui/IconButton'
-import Divider from '@/components/ui/Divider'
-import EmptyState from '@/components/ui/EmptyState'
-import { AccountFormSheet, buildAccountRow, createAccount } from './accounts/AccountForm'
-import { QrViewerModal } from './accounts/QrSheets'
-import { AccountSortSheet } from './accounts/SortSheet'
-import { CreditTxSection, DetailTxRow } from './accounts/DetailParts'
-import { SummaryBar, AccountCard } from './accounts/ListCard'
-import { SortableHoldingTile, withinGrid } from './accounts/HoldingTile'
+import { sumInBase } from '@/lib/fx'
 import { investmentStatus } from '@/lib/investments'
 import { loanStatus } from '@/lib/loans'
+import { fmt, fmtHidden } from '@/lib/money'
+import { netWorthBreakdown } from '@/lib/netWorth'
+import { getCreditStatus, nextDueDate } from '@/utils/creditCycle'
+
+import { AccountFormSheet, buildAccountRow, createAccount } from './accounts/AccountForm'
+import { CreditTxSection, DetailTxRow } from './accounts/DetailParts'
+import { SortableHoldingTile, withinGrid } from './accounts/HoldingTile'
+import { SummaryBar, AccountCard } from './accounts/ListCard'
 import AccountsSkeleton, { rememberStacks } from './accounts/ListSkeleton'
+import { QrViewerModal } from './accounts/QrSheets'
 import {
   QuickAddSheet, SortableAccountCard, lockToVerticalAxis, stackSortingStrategy,
 } from './accounts/QuickAddSheet'
-import { sumInBase } from '@/lib/fx'
-import { useBaseCurrency } from '@/context/CurrencyContext'
-import useRates from '@/hooks/useRates'
-import type { Account } from '@/types'
+import { AccountSortSheet } from './accounts/SortSheet'
+
+import type { AccountPrefill } from './accounts/form/AccountFormSheet'
+import type { HoldingStatus } from './accounts/HoldingTile'
+import type { CreditStatus } from './accounts/ListCard'
 import type { RateTable } from '@/lib/fx'
 import type { PhAccountPreset } from '@/lib/phAccounts'
-import type { AccountPrefill } from './accounts/form/AccountFormSheet'
-import type { CreditStatus } from './accounts/ListCard'
-import type { HoldingStatus } from './accounts/HoldingTile'
+import type { Account } from '@/types'
+import type { UniqueIdentifier } from '@dnd-kit/core'
 
 /* Re-exported, not redefined. They moved to lib/accountMeta.ts so that
    components/CardStyle.tsx can have them without importing a page - see the

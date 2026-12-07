@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+
 import { buildForecast, everydaySpend, liquidHistory, spendRange } from './forecast'
+
 import type { ForecastInput } from './forecast'
 import type { Recurring, Transaction } from '@/types'
 

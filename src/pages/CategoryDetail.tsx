@@ -1,36 +1,39 @@
 import { useState, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useBack } from '@/hooks/useBack'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { scheduledCutoff } from '@/utils/scheduled'
-import { txMonthKey } from '@/utils/txDate'
-import SubPage from '@/components/SubPage'
+
+import { budgetTone } from '@/components/BudgetMeter'
 import CategoryGlyph from '@/components/CategoryGlyph'
+import SubPage from '@/components/SubPage'
 import TxDetailSheet from '@/components/TxDetailSheet'
 import Card from '@/components/ui/Card'
 import Divider from '@/components/ui/Divider'
-import SectionLabel from '@/components/ui/SectionLabel'
 import EmptyState from '@/components/ui/EmptyState'
+import { ListEnd, useInfiniteList } from '@/components/ui/InfiniteList'
 import ProgressBar from '@/components/ui/ProgressBar'
+import SectionLabel from '@/components/ui/SectionLabel'
 import { SkeletonHero, SkeletonList } from '@/components/ui/Skeleton'
-import { budgetTone } from '@/components/BudgetMeter'
+import db from '@/db/db'
+import { useBack } from '@/hooks/useBack'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { editTransaction } from '@/lib/editTransaction'
+import { isAdjustment, isIncome, isSpend } from '@/lib/flows'
+import { txBase } from '@/lib/fxContext'
+import { fmt, fmtCompact } from '@/lib/money'
+import { effectiveLimit } from '@/lib/rollover'
+import { foldPlans, spendingRows } from '@/utils/installments'
+import { scheduledCutoff } from '@/utils/scheduled'
+import { txMonthKey } from '@/utils/txDate'
+
+import { DetailTxRow } from './accounts/DetailParts'
 import {
   RANGE_TITLE, SPEND_TREND_RANGES, DAY_MS,
   buildSpendTrend, spendSpan, spendBaseline,
   TrendRangeChips, BalanceTrend,
 } from './accounts/Trend'
-import { DetailTxRow } from './accounts/DetailParts'
-import { fmt, fmtCompact } from '@/lib/money'
-import { txBase } from '@/lib/fxContext'
-import { isAdjustment, isIncome, isSpend } from '@/lib/flows'
-import { ListEnd, useInfiniteList } from '@/components/ui/InfiniteList'
+
+import type { Transaction } from '@/types'
 
 const NO_ROWS: Transaction[] = []
-import { effectiveLimit } from '@/lib/rollover'
-import { editTransaction } from '@/lib/editTransaction'
-import { foldPlans, spendingRows } from '@/utils/installments'
-import type { Transaction } from '@/types'
 
 /**
  * One category.

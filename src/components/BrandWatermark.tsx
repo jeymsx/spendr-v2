@@ -1,5 +1,7 @@
-import BrandMark from './BrandMark'
 import { baseSymbol } from '@/lib/money'
+
+import BrandMark from './BrandMark'
+
 import type { AccountBrand } from '@/lib/accountBrands'
 
 /**

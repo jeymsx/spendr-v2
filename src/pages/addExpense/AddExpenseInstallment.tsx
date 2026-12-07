@@ -1,7 +1,9 @@
-import SectionLabel from '@/components/ui/SectionLabel'
 import Rail from '@/components/ui/Rail'
+import SectionLabel from '@/components/ui/SectionLabel'
 import { fmt } from '@/lib/money'
+
 import { INSTALLMENT_TERMS, MIN_TERM, MAX_TERM, fmtShortDate, fmtDateLabel } from './terms'
+
 import type { statementFor } from '@/lib/creditBills'
 import type { Account } from '@/types'
 

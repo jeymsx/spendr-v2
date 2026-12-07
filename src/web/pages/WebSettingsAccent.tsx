@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+
 import { useTheme } from '@/context/ThemeContext'
 import { ACCENT_COLORS } from '@/pages/settings/shared'
 import { AccentScreen } from '@/pages/SettingsAccent'

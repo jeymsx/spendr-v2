@@ -1,22 +1,25 @@
 import { lazy, Suspense, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import db from '@/db/db'
-import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { useTheme } from '@/context/ThemeContext'
+
+import { useSyncManager } from '@/components/SyncManager'
 import WhatsNewModal from '@/components/WhatsNewModal'
 import { useAuth } from '@/context/AuthContext'
-import { useSyncManager } from '@/components/SyncManager'
+import { useTheme } from '@/context/ThemeContext'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
 import { syncedLabel } from '@/pages/settings/shared'
+
 import { useAddFlow } from './addFlowContext'
 import { usePalette } from './paletteContext'
-import { setViewMode } from './useViewMode'
 import Btn from './ui/Button'
-import Popover, { MenuItem, MenuSep, MenuLabel } from './ui/Popover'
 import { MOD } from './ui/controls'
 import {
   ISearch, IPlus, IChevronDown, IBell, IArrowUpRight, IArrowDownLeft, ITransfer, IZap, IUser, ISettings,
   ISun, IMoon, IPhone, IRefresh, IHelp,
 } from './ui/icons'
+import Popover, { MenuItem, MenuSep, MenuLabel } from './ui/Popover'
+import { setViewMode } from './useViewMode'
+
 import type { MetaRow } from '@/types'
 
 const NotificationsPanel = lazy(() => import('./NotificationsPopover').then(m => ({ default: m.NotificationsPanel })))

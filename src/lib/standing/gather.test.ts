@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { gatherFacts } from './gather'
+
 import { composeNote, noteText } from './compose'
 import { quietRunOf, weekdayPatternOf } from './facts'
+import { gatherFacts } from './gather'
+
 import type { Transaction } from '@/types'
 
 /** Local noon on a day, as the ledger stores it. */

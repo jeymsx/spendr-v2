@@ -1,14 +1,17 @@
 import { useEditorState } from '@tiptap/react'
-import type { ChainedCommands, Editor } from '@tiptap/react'
+
 import { cx } from '@/components/ui/cx'
-import { HIGHLIGHTS } from './extensions'
 /* The desktop's menu, for the desktop's bar only (layout 'bar'): the phone's
    panel never draws it. */
 import Popover, { MenuItem } from '@/web/ui/Popover'
+
+import { HIGHLIGHTS } from './extensions'
 import {
   IconBold, IconItalic, IconUnderline, IconStrike, IconBullets, IconDashes, IconNumbered,
   IconChecklist, IconIndent, IconOutdent, IconQuote,
 } from './icons'
+
+import type { ChainedCommands, Editor } from '@tiptap/react'
 
 /**
  * What a note's words can be made: its paragraph styles, its marks, its

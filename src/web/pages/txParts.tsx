@@ -1,16 +1,17 @@
-import { isInstallmentRow, planFactor } from '@/utils/installments'
-import { scheduledCutoff } from '@/utils/scheduled'
-import { unfoldLoanPayment, interestCarried } from '@/lib/loans'
-import { amountDisplay, isRefund } from '@/lib/txMoney'
-import { txGlyphCat, txRowWords, planWords } from '@/lib/txRow'
 import { isSpend, isIncome } from '@/lib/flows'
 import { txBase, currencyOfTx } from '@/lib/fxContext'
+import { unfoldLoanPayment, interestCarried } from '@/lib/loans'
 import { fmt } from '@/lib/money'
+import { amountDisplay, isRefund } from '@/lib/txMoney'
+import { txGlyphCat, txRowWords, planWords } from '@/lib/txRow'
+import { isInstallmentRow, planFactor } from '@/utils/installments'
+import { scheduledCutoff } from '@/utils/scheduled'
 import { Amount, AccountTile, CategoryTile } from '@/web/ui/display'
 import { ITransfer } from '@/web/ui/icons'
+
 import type { GlyphCategory } from '@/lib/txRow'
-import type { PlanTx } from '@/utils/installments'
 import type { Account, Transaction } from '@/types'
+import type { PlanTx } from '@/utils/installments'
 
 /**
  * A transaction row's cells, shared by every desktop table that lists

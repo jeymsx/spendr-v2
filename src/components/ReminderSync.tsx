@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+
 import db from '@/db/db'
 import { useLiveQuery } from '@/hooks/useLiveQuery'
 import { useNudge } from '@/hooks/useNudge'
 import { useSyncState } from '@/hooks/useSyncState'
-import { buildReminders } from '@/lib/reminders'
 import { REMINDERS_CHANGED, refreshSubscription, syncReminders } from '@/lib/push'
+import { buildReminders } from '@/lib/reminders'
 
 /**
  * Keeps the server's reminder list in step with the ledger. Renders nothing.

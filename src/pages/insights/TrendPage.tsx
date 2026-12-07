@@ -1,24 +1,27 @@
+import { Sliders04 } from '@untitledui/icons'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Sliders04 } from '@untitledui/icons'
+
+import SubPage from '@/components/SubPage'
 import Card from '@/components/ui/Card'
+import Divider from '@/components/ui/Divider'
+import IconButton from '@/components/ui/IconButton'
 import SectionHeading from '@/components/ui/SectionHeading'
 import SectionLabel from '@/components/ui/SectionLabel'
-import SubPage from '@/components/SubPage'
-import IconButton from '@/components/ui/IconButton'
-import Divider from '@/components/ui/Divider'
-import { fmtCompact } from '@/lib/money'
-import { TREND_SERIES, TREND_SETTINGS_PATH } from '@/lib/trendSettings'
-import type { TrendSeriesKey } from '@/lib/trendSettings'
 import useTrendSettings from '@/hooks/useTrendSettings'
 import { txBase } from '@/lib/fxContext'
-import { PeriodControls } from './PeriodBar'
+import { fmtCompact } from '@/lib/money'
+import { TREND_SERIES, TREND_SETTINGS_PATH } from '@/lib/trendSettings'
+
 import { changeOf, usePeriod } from './period'
-import { SpendingTrend, trendTitle } from './Trend'
+import { PeriodControls } from './PeriodBar'
 import { TrendSkeleton } from './Skeleton'
-import { useInsightsData } from './useInsightsData'
+import { SpendingTrend, trendTitle } from './Trend'
 import { useTrend } from './trendData'
+import { useInsightsData } from './useInsightsData'
 import { useArrival, useZoomBack } from './zoom'
+
+import type { TrendSeriesKey } from '@/lib/trendSettings'
 
 /**
  * How the period's money moved: the chart the overview used to carry, with

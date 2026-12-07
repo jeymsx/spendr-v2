@@ -8,9 +8,10 @@
  * a mass deletion, a sync that ripples the whole ledger. Each scope below is
  * its own, because what a list has shown is remembered for the session.
  */
-import { describe, it, expect, afterEach } from 'vitest'
 import { renderHook, render, cleanup, act } from '@testing-library/react'
 import { AnimatePresence } from 'motion/react'
+import { describe, it, expect, afterEach } from 'vitest'
+
 import { useRowMotion, RowDivider, PresenceItem, type RowMotionOptions } from './Presence'
 
 afterEach(cleanup)

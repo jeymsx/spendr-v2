@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
+
 import db from '@/db/db'
-import { useLiveQuery } from './useLiveQuery'
 import { TREND_SETTINGS_KEY, readTrendSettings } from '@/lib/trendSettings'
+
+import { useLiveQuery } from './useLiveQuery'
 
 import type { TrendSettings } from '@/lib/trendSettings'
 

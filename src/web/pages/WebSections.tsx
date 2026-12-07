@@ -1,4 +1,5 @@
 import { Navigate } from 'react-router-dom'
+
 import db from '@/db/db'
 import { useLiveQuery } from '@/hooks/useLiveQuery'
 import { Empty } from '@/web/ui/display'

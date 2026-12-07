@@ -1,7 +1,8 @@
-import { normalizeDesign } from '@/lib/cardDesigns'
-import BrandWatermark from '@/components/BrandWatermark'
 import BrandMark from '@/components/BrandMark'
+import BrandWatermark from '@/components/BrandWatermark'
 import SchemeMark from '@/components/SchemeMark'
+import { normalizeDesign } from '@/lib/cardDesigns'
+
 import type { AccountBrand } from '@/lib/accountBrands'
 import type { Account } from '@/types'
 

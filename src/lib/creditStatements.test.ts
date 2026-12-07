@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { creditStatements } from './creditStatements'
+
 import { getCreditStatus } from '@/utils/creditCycle'
+
+import { creditStatements } from './creditStatements'
+
 import type { Account } from '@/types'
 
 /**

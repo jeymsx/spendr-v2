@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import { useEffect, useState } from 'react'
+import { describe, it, expect, vi } from 'vitest'
 
 /**
  * A page that mounts again starts from the last answer, not from "not known

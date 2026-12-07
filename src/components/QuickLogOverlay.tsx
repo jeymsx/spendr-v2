@@ -1,15 +1,18 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
+
 import db from '@/db/db'
+import { useBackGuard } from '@/hooks/useBackGuard'
 import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { currencyOfAccountName } from '@/lib/fxContext'
+import { fmt } from '@/lib/money'
 import { quickParse, learnLedger } from '@/lib/quickParse'
+
 import CategoryGlyph from './CategoryGlyph'
 import { IconTick, IconWarning, IconBell } from './icons'
-import { fmt } from '@/lib/money'
-import { currencyOfAccountName } from '@/lib/fxContext'
-import { quietTaps } from './ui/tapGuard'
 import { EASE_SHEET } from './ui/motion'
-import { useBackGuard } from '@/hooks/useBackGuard'
+import { quietTaps } from './ui/tapGuard'
+
 import type { MatchVia } from '@/lib/quickParse/parse'
 import type { Account, Transaction } from '@/types'
 

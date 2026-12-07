@@ -1,12 +1,13 @@
 /** Deleting a transaction with everything tied to it, and bringing it back. Part of db/txHelpers.ts. */
 
-import db, { UNSYNCED } from '@/db/db'
 import { applyBalanceEffect, reverseBalanceEffect } from '@/db/balances'
-import { advanceNextDate } from '@/utils/recurring'
-import { deleteDebtRemote } from '@/lib/sync'
+import db, { UNSYNCED } from '@/db/db'
 import { unfoldLoanPayment, loanPairOf } from '@/lib/loans'
+import { deleteDebtRemote } from '@/lib/sync'
 import { isFeeOf } from '@/lib/transferFee'
 import { isInstallmentRow, findInstallmentGroup } from '@/utils/installments'
+import { advanceNextDate } from '@/utils/recurring'
+
 import type { DeletionJournal, MetaRow, Transaction } from '@/types'
 
 export type { DeletionJournal }

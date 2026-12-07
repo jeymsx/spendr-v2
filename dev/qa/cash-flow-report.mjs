@@ -1,8 +1,9 @@
 // Insights' cash flow on the computer, by mouse and keyboard: hovering a band
 // names it and dims the rest, pressing one lists its transactions, Escape and
 // Enter work, grouping by account, and saving the picture.
-import { session, APP, OUT } from './harness.mjs'
 import { mkdirSync, readdirSync, statSync } from 'node:fs'
+
+import { session, APP, OUT } from './harness.mjs'
 const DL = OUT + '/downloads'
 mkdirSync(DL, { recursive: true })
 const s = await session()

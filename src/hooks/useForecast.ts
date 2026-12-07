@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
-import db from '@/db/db'
-import { useLiveQuery } from './useLiveQuery'
+
 import { useBaseCurrency } from '@/context/CurrencyContext'
-import useRates from './useRates'
+import db from '@/db/db'
 import { buildForecast } from '@/lib/forecast'
 import { FORECAST_FLOOR_KEY, FORECAST_SETTINGS_KEY, forecastOptions, readForecastSettings } from '@/lib/forecastSettings'
+
+import { useLiveQuery } from './useLiveQuery'
+import useRates from './useRates'
 
 import type { ForecastSettings } from '@/lib/forecastSettings'
 

@@ -1,11 +1,13 @@
 import { useRef } from 'react'
+
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import { cx } from '@/components/ui/cx'
 import Divider from '@/components/ui/Divider'
 import { EASE_EXIT, EASE_MOVE, EASE_OUT, prefersReducedMotion } from '@/components/ui/motion'
-import { ACCENT_COLORS, CAT_COLORS } from '@/pages/settings/shared'
 import { PALETTE } from '@/lib/accountMeta'
-import { cx } from '@/components/ui/cx'
+import { ACCENT_COLORS, CAT_COLORS } from '@/pages/settings/shared'
+
 import { TYPE_STEPS, TYPE_USES } from './dsPages'
 import { Chip, DsSection, Lead, LiveVar, Rules, Specimen, TokenList, Unsettled } from './kit'
 

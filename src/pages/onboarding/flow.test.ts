@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest'
+
 import { clearDraft, guessCurrency, planSteps, readDraft, saveDraft, starterCategories } from './flow'
 
 afterEach(() => {

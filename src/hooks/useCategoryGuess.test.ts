@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
+
 import type { Transaction } from '@/types'
 
 // The hook reads Dexie; there is no IndexedDB in a node test, and the pure

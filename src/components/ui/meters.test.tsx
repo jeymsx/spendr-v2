@@ -9,14 +9,16 @@
  * layout bug. What is worth pinning is the ARITHMETIC - the clamping, the
  * sliver, the handle inset - not the classes, which are free to change.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
-import ProgressBar from './ProgressBar'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+
 import LimitMeter, { limitTone } from '@/components/LimitMeter'
-import StatTrio from './StatTrio'
+
 import AmountHero from './AmountHero'
-import SwatchRail from './SwatchRail'
+import ProgressBar from './ProgressBar'
 import Skeleton from './Skeleton'
+import StatTrio from './StatTrio'
+import SwatchRail from './SwatchRail'
 
 afterEach(cleanup)
 

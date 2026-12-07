@@ -1,21 +1,24 @@
 import { useState, useEffect } from 'react'
+
+import { useToast } from '@/context/ToastContext'
 import db, { UNSYNCED } from '@/db/db'
 import { applyBalanceEffect } from '@/db/txHelpers'
 import { useLiveQuery } from '@/hooks/useLiveQuery'
-import { useToast } from '@/context/ToastContext'
+import { currencyOfAccountName } from '@/lib/fxContext'
+import { fmt, baseDecimals } from '@/lib/money'
+import { receivedLeg } from '@/lib/transferLegs'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/utils/moneyInput'
-import { IconTemplate } from './icons'
+
+import { CardThumb, TransferLegs } from './AccountLine'
 import CategoryGlyph from './CategoryGlyph'
+import { IconTemplate } from './icons'
 import AmountHero from './ui/AmountHero'
 import AmountInput from './ui/AmountInput'
-import { CardThumb, TransferLegs } from './AccountLine'
 import Button from './ui/Button'
 import DetailRow from './ui/DetailRow'
-import Sheet from './ui/Sheet'
 import { fieldFrame } from './ui/Field'
-import { currencyOfAccountName } from '@/lib/fxContext'
-import { receivedLeg } from '@/lib/transferLegs'
-import { fmt, baseDecimals } from '@/lib/money'
+import Sheet from './ui/Sheet'
+
 import type { Template } from '@/types'
 
 const TYPE_CONFIG: Record<string, { label: string, sign: string, color: string, badge: string }> = {

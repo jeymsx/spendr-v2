@@ -1,6 +1,7 @@
-import type { Category, Transaction } from '@/types'
-import { isLoanPayment } from './loans'
 import { CORRECTION_DESC } from './flows'
+import { isLoanPayment } from './loans'
+
+import type { Category, Transaction } from '@/types'
 
 /** A row as a list hands it in: any transaction, or the part of one it has. */
 type ListTx = Partial<Transaction>

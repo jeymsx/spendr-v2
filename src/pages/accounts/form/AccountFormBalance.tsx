@@ -1,8 +1,8 @@
-import SectionLabel from '@/components/ui/SectionLabel'
 import MoneyField from '@/components/ui/MoneyField'
-import { moneyChangeHandler } from '@/utils/moneyInput'
-import { baseDecimals, fmt } from '@/lib/money'
+import SectionLabel from '@/components/ui/SectionLabel'
 import { symbolOf, currencyOf } from '@/lib/currency'
+import { baseDecimals, fmt } from '@/lib/money'
+import { moneyChangeHandler } from '@/utils/moneyInput'
 
 export interface AccountFormBalanceProps {
   isEdit: boolean

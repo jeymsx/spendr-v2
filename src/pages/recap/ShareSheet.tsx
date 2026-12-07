@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Sheet from '@/components/ui/Sheet'
+
 import Button from '@/components/ui/Button'
-import Switch from '@/components/ui/Switch'
-import { RAIL_TOUCH } from '@/components/ui/Rail'
 import { prefersReducedMotion } from '@/components/ui/motion'
+import { RAIL_TOUCH } from '@/components/ui/Rail'
+import Sheet from '@/components/ui/Sheet'
+import Switch from '@/components/ui/Switch'
 import { useSwap } from '@/components/ui/useSwap'
 import { useToast } from '@/context/ToastContext'
 import { canSendFiles, saveFile, sendFile } from '@/lib/share'
 import { isIos } from '@/utils/platform'
+
 import { SUMMARY_LOOKS, pictureName, renderPicture } from './pictures'
-import type { Recap } from '@/lib/recap'
+
 import type { RecapPalette, CardTone } from './theme'
+import type { Recap } from '@/lib/recap'
 
 /** Remembered on this device: someone who hides amounts once will want to again. */
 const HIDE_KEY = 'wrappedHideAmounts'

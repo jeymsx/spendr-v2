@@ -4,8 +4,9 @@
  * and able to say when it is wrong. The notch is geometry and is checked in a
  * browser; these are the parts jsdom can hold to account.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+
 import Field from './Field'
 
 afterEach(cleanup)

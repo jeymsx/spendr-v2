@@ -1,19 +1,21 @@
 /** The pull from Supabase: whole tables, and the changes since the watermark. Part of lib/sync.ts. */
 
-import db, { dbReady, UNSYNCED } from '@/db/db'
 import { reconcileBalances } from '@/db/balances'
 import { settlePaidBills } from '@/db/bills'
-import { supabase } from '@/lib/supabase'
+import db, { dbReady, UNSYNCED } from '@/db/db'
 import { SYSTEM_CATS } from '@/lib/phCategories'
+import { supabase } from '@/lib/supabase'
 import { asRemoteWrites } from '@/lib/syncSignal'
-import { PAGE, pullDeletions } from './watermarks'
+
 import { getPendingDeletes } from './deletes'
-import { pullPreferences } from './preferences'
-import { pullTxs } from './pullTxs'
-import { pullBadges, pullSimpleTable } from './pullSimple'
 import { hasTxId, rowToAccount, rowToCategory, rowToChallenge, rowToDebt, rowToFolder, rowToGoal, rowToRecurring, rowToTemplate, rowToWish, toDexieRecord } from './fromRemote'
+import { pullPreferences } from './preferences'
+import { pullBadges, pullSimpleTable } from './pullSimple'
+import { pullTxs } from './pullTxs'
 import { optionalSync } from './push'
 import { pullNotes, pullTrash } from './pushNotes'
+import { PAGE, pullDeletions } from './watermarks'
+
 import type { RemoteTransaction, Transaction } from '@/types'
 
 /** The cloud's client, or a stand-in for it in a test. */

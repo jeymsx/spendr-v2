@@ -1,4 +1,5 @@
 import { previewInstall } from '@/lib/install'
+
 import type { InstallContext } from '@/lib/install'
 
 /**

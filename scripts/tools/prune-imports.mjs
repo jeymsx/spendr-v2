@@ -26,10 +26,11 @@
  * It edits only import declarations, and only bindings eslint has already
  * called unused, so it cannot remove anything that is referenced.
  */
+import { spawnSync } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
+
 import { parse } from '@babel/parser'
 import _traverse from '@babel/traverse'
-import { readFileSync, writeFileSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
 
 const traverse = _traverse.default ?? _traverse
 const file = process.argv[2]

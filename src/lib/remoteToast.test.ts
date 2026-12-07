@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
+
 import { remoteToastMessage } from './remoteToast'
+
 import type { ToastTx } from './remoteToast'
 
 const lunch = { type: 'expense', amount: 150, description: 'Lunch', category: 'Food', account: 'GCash', currency: 'PHP' }

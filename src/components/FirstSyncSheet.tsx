@@ -1,7 +1,9 @@
-import Sheet from './ui/Sheet'
-import Button from './ui/Button'
-import { IconCloud } from './icons'
 import { firstSyncCopy } from '@/lib/firstSync'
+
+import { IconCloud } from './icons'
+import Button from './ui/Button'
+import Sheet from './ui/Sheet'
+
 import type { FirstSyncChoice, FirstSyncInfo } from '@/lib/sync'
 
 /**

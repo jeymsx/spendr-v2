@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import PreferencesPage from '@/pages/settings/Preferences'
+
 import { AppLockSections } from '@/pages/settings/AppLock'
+import PreferencesPage from '@/pages/settings/Preferences'
 import { SectionHeader } from '@/pages/settings/shared'
 
 /**

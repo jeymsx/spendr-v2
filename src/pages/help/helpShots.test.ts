@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
+
+import { describe, it, expect } from 'vitest'
+
 import { HELP_SHOTS, DARK_ONLY_SHOTS } from '@/lib/help'
 
 /**

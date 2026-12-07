@@ -1,11 +1,13 @@
 import EmptyState from '@/components/ui/EmptyState'
 import { TREND_SERIES } from '@/lib/trendSettings'
+
 import { CHART_COLORS, TREND_HEIGHT, TREND_NAMES, TrendChart } from './Charts'
-import { SectionHeading } from './shared'
 import { periodName } from './period'
+import { SectionHeading } from './shared'
+
 import type { Period } from './period'
-import type { TrendSeriesKey, TrendSettings } from '@/lib/trendSettings'
 import type { TrendSeries } from './trendData'
+import type { TrendSeriesKey, TrendSettings } from '@/lib/trendSettings'
 
 // ── Trend placeholder ──────────────────────────────────────────────────────────
 

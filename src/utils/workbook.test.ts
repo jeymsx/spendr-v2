@@ -1,6 +1,7 @@
+import { unzipSync, strFromU8 } from 'fflate'
 import { describe, it, expect, vi } from 'vitest'
 import writeXlsxFile from 'write-excel-file/node'
-import { unzipSync, strFromU8 } from 'fflate'
+
 import type { Transaction } from '@/types'
 
 vi.mock('@/db/db', () => ({ default: {} }))

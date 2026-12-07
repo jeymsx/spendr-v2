@@ -1,16 +1,19 @@
 import { useId } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import Card from '@/components/ui/Card'
-import SectionHeading from '@/components/ui/SectionHeading'
+
 import CategoryGlyph from '@/components/CategoryGlyph'
 import { IconChevronRight } from '@/components/icons'
-import { fmt, fmtCompact } from '@/lib/money'
+import Card from '@/components/ui/Card'
+import SectionHeading from '@/components/ui/SectionHeading'
 import { txBase } from '@/lib/fxContext'
+import { fmt, fmtCompact } from '@/lib/money'
+
 import { CHART_COLORS } from './Charts'
 import { NET_RANGE_WORDS } from './netWorth'
 import { openFrom } from './zoom'
-import type { InsightsData, AccountShare } from './useInsightsData'
+
 import type { useNetWorthSeries } from './netWorth'
+import type { InsightsData, AccountShare } from './useInsightsData'
 import type { buildForecast } from '@/lib/forecast'
 
 /**

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import type { Account, RemoteAccount, RemoteTransaction } from '@/types'
+
 import type { LocalSyncedRow } from './sync/pushTable'
+import type { Account, RemoteAccount, RemoteTransaction } from '@/types'
 
 /**
  * What the small tables send, and when a row counts as sent.

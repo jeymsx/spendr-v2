@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+
+import { AccountChip } from '@/components/AccountPickerSheet'
 import Card from '@/components/ui/Card'
 import ProgressBar from '@/components/ui/ProgressBar'
-import { AccountChip } from '@/components/AccountPickerSheet'
 import { fmt } from '@/lib/money'
+
 import type { AccountShare } from './useInsightsData'
 
 // ── Account Breakdown ──────────────────────────────────────────────────────────

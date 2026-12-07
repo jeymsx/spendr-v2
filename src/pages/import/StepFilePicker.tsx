@@ -1,9 +1,12 @@
 import { useState, useRef, useCallback } from 'react'
+
+import { IconUpload } from '@/components/icons'
 import Card from '@/components/ui/Card'
 import SectionLabel from '@/components/ui/SectionLabel'
-import { IconUpload } from '@/components/icons'
-import { IconWarning, SPENDR_REQUIRED_COLS } from './shared'
+
 import { parseCSV } from './csv'
+import { IconWarning, SPENDR_REQUIRED_COLS } from './shared'
+
 import type { CsvFormat, ImportRow } from './csv'
 
 // ── Step 1: File picker ────────────────────────────────────────────────────────

@@ -1,10 +1,12 @@
+import { useMemo, useState } from 'react'
+
+import useRates from '@/hooks/useRates'
 import { CURRENCY_CODES, currencyName } from '@/lib/currency'
+
 import CurrencyFlag from './CurrencyFlag'
 import Card from './ui/Card'
-import Sheet from './ui/Sheet'
-import { useMemo, useState } from 'react'
 import SearchField from './ui/SearchField'
-import useRates from '@/hooks/useRates'
+import Sheet from './ui/Sheet'
 
 /**
  * Which currency, from the twenty-two the app knows.

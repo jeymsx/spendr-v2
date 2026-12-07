@@ -15,9 +15,11 @@
  *
  *   node hookcheck.mjs src/pages/*.jsx
  */
+import { readFileSync } from 'node:fs'
+
 import { parse } from '@babel/parser'
 import traverse from '@babel/traverse'
-import { readFileSync } from 'node:fs'
+
 import { pluginsFor } from './source.mjs'
 
 const files = process.argv.slice(2)

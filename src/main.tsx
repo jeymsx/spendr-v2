@@ -1,18 +1,20 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { ThemeProvider } from './context/ThemeContext'
+
+import { version as APP_VERSION } from '../package.json'
+
+import ErrorBoundary from './components/ErrorBoundary'
+import LockGate from './components/lock/LockGate'
 import { AuthProvider } from './context/AuthContext'
-import { ToastProvider } from './context/ToastContext'
 import { CurrencyProvider } from './context/CurrencyContext'
 import FxContextSync from './context/FxContextSync'
-import ErrorBoundary from './components/ErrorBoundary'
+import { ThemeProvider } from './context/ThemeContext'
+import { ToastProvider } from './context/ToastContext'
 import { recordCrash } from './lib/crashLog'
-import { dropStaleCaches } from './lib/staleCaches'
 import { watchForFirstScreen } from './lib/splash'
-import { version as APP_VERSION } from '../package.json'
+import { dropStaleCaches } from './lib/staleCaches'
 import Shell from './Shell'
-import LockGate from './components/lock/LockGate'
 /* For its side effect: the browser's one-time install prompt is caught as
    the app starts, before any screen that offers it has mounted. */
 import './lib/install'

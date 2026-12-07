@@ -1,19 +1,22 @@
+import { MotionConfig } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MotionConfig } from 'motion/react'
-import { useReduceMotion } from '@/hooks/useReduceMotion'
-import { useTheme } from '@/context/ThemeContext'
+
 import { useBaseCurrency } from '@/context/CurrencyContext'
+import { useTheme } from '@/context/ThemeContext'
 import { useToast } from '@/context/ToastContext'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { monthName } from '@/lib/recap'
 import { wrappedTitle } from '@/lib/recapCopy'
 import { canSendFiles } from '@/lib/share'
-import { CONFETTI, seeded, seedOf } from './assets'
+
 import { Art, Glow, Rays } from './art'
+import { CONFETTI, seeded, seedOf } from './assets'
 import { SlideContext, Sticker } from './parts'
 import { readRecapInputs, recapFrom, useMonthIcons } from './recapData'
 import ShareSheet from './ShareSheet'
 import { recapPalette } from './theme'
+
 import type { Recap } from '@/lib/recap'
 
 /**

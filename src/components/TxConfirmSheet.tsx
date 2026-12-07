@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react'
+
+import { fmt } from '@/lib/money'
+
+import AccountLine, { TransferLegs } from './AccountLine'
+import CategoryGlyph from './CategoryGlyph'
 import SwipeConfirm from './SwipeConfirm'
+import AmountHero from './ui/AmountHero'
 import Button from './ui/Button'
 import DetailRow from './ui/DetailRow'
 import Divider from './ui/Divider'
 import Sheet from './ui/Sheet'
 import { SwitchTrack } from './ui/Switch'
-import CategoryGlyph from './CategoryGlyph'
-import AmountHero from './ui/AmountHero'
-import AccountLine, { TransferLegs } from './AccountLine'
-import { fmt } from '@/lib/money'
+
 import type { Account, Category } from '@/types'
 
 /* The type chip is gone. It sat above the amount saying "Expense" while the

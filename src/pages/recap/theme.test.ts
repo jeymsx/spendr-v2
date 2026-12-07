@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
+
 import { contrastRatio, parseHex } from '@/lib/color'
-import { CARD_CONTRAST, TOP_LIGHT, recapPalette, rgbToHsl, tonesFor } from './theme'
+
 import { seeded, seedOf } from './assets'
+import { CARD_CONTRAST, TOP_LIGHT, recapPalette, rgbToHsl, tonesFor } from './theme'
 
 /**
  * The recap's colours, for every accent the app offers, in both themes.

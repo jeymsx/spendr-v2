@@ -1,6 +1,7 @@
+import { GlassArt } from '@/components/glass/GlassArt'
 import Card from '@/components/ui/Card'
 import ProgressBar from '@/components/ui/ProgressBar'
-import { GlassArt } from '@/components/glass/GlassArt'
+
 import type { TrackItem } from './format'
 
 export interface StreaksProps {

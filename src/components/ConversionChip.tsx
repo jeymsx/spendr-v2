@@ -1,9 +1,10 @@
 import { useNavigate } from 'react-router-dom'
+
 import { useBaseCurrency } from '@/context/CurrencyContext'
 import useRates from '@/hooks/useRates'
+import { symbolOf } from '@/lib/currency'
 import { convert } from '@/lib/fx'
 import { fmt } from '@/lib/money'
-import { symbolOf } from '@/lib/currency'
 
 /**
  * What this figure is worth in the ledger's currency, under the figure.

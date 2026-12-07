@@ -1,7 +1,7 @@
-import StarterKit from '@tiptap/starter-kit'
+import Highlight from '@tiptap/extension-highlight'
 import { BulletList, TaskItem, TaskList } from '@tiptap/extension-list'
 import { Placeholder } from '@tiptap/extensions'
-import Highlight from '@tiptap/extension-highlight'
+import StarterKit from '@tiptap/starter-kit'
 
 /**
  * What a note can hold, which is what iOS Notes offers in its Aa panel: a

@@ -1,11 +1,13 @@
 import {
   AlertCircle, AlertTriangle, Calendar, CheckCircle, Stars01, Sun,
 } from '@untitledui/icons'
-import CategoryGlyph from '@/components/CategoryGlyph'
+
 import { CardThumb } from '@/components/AccountLine'
-import type { Token, Tone } from '@/lib/standing/tokens'
+import CategoryGlyph from '@/components/CategoryGlyph'
+
 import type { Note } from '@/lib/standing/compose'
 import type { LevelId } from '@/lib/standing/level'
+import type { Token, Tone } from '@/lib/standing/tokens'
 import type { Account, Category } from '@/types'
 
 /**

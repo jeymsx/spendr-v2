@@ -9,15 +9,17 @@
  * announced, whether a card you can press answers the press, whether the
  * last row in a group draws a line under itself.
  */
-import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
-import SectionLabel from './SectionLabel'
-import Divider, { type DividerInset } from './Divider'
-import EmptyState from './EmptyState'
-import { ThemeProvider } from '@/context/ThemeContext'
+import { describe, it, expect, afterEach } from 'vitest'
+
 import { glassPalette } from '@/components/glass/glass'
+import { ThemeProvider } from '@/context/ThemeContext'
+
 import Card from './Card'
 import DetailRow from './DetailRow'
+import Divider, { type DividerInset } from './Divider'
+import EmptyState from './EmptyState'
+import SectionLabel from './SectionLabel'
 
 afterEach(cleanup)
 

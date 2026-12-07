@@ -34,10 +34,11 @@
  * `$(...)` command substitution does not work in cmd.exe, and a shell glob
  * would blow the command-line length limit on Windows once src grew.
  */
-import { readdirSync, statSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { readdirSync, statSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import { SOURCE_FILE } from './source.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))

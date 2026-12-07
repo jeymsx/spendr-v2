@@ -1,4 +1,5 @@
 import Button from '@/components/ui/Button'
+
 import type { WishRow } from '@/types'
 
 /**
