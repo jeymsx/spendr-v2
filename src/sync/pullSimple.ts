@@ -6,7 +6,7 @@ import { isPendingDelete } from './deletes'
 import { fetchAllRows } from './pull'
 import { accountPatch, pulledMark, sendOpeningsTheCloudLacks, updateIfUnchanged } from './pullTxs'
 import { followRename } from './push'
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 
 import type { PendingDelete } from './deletes'
 import type { LocalSyncedRow, SyncedTable } from './pushTable'
@@ -231,7 +231,13 @@ async function stampRemote(tableName: string, rows: Array<{ id: string; sync_id:
   if (!rows.length) return
   let done = 0
   for (const r of rows) {
-    const { error } = await supabase.from(tableName).update({ sync_id: r.sync_id }).eq('id', r.id).is('sync_id', null) // never overwrite an id somebody else set
+    const { error } = await (
+      await getSupabase()
+    )
+      .from(tableName)
+      .update({ sync_id: r.sync_id })
+      .eq('id', r.id)
+      .is('sync_id', null) // never overwrite an id somebody else set
     if (error) {
       console.warn('[sync] %s: could not stamp a row:', tableName, error.message)
       return

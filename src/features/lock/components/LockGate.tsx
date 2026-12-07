@@ -32,7 +32,7 @@ import {
 import { showPageTitle } from '@/shared/lib/pageTitle'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
-import { supabase } from '@/sync/supabase'
+import { getSupabase } from '@/sync/supabase'
 
 import type { LockConfig } from '@/features/lock/lib/appLock'
 
@@ -274,7 +274,9 @@ export default function LockGate({ children }: LockGateProps) {
       uncover()
       showToast('App lock is off. You can turn it on again in Settings.', 'success')
     } else if (outcome === 'wrong-account') {
-      supabase.auth.signOut({ scope: 'local' }).catch(() => {})
+      getSupabase()
+        .then(client => client.auth.signOut({ scope: 'local' }))
+        .catch(() => {})
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the sign-in came back from Google, which is outside React
     setS(prev =>

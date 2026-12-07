@@ -1,6 +1,6 @@
 /** Reading Supabase's refusals: columns it does not have yet, and id conflicts. Part of sync/sync.ts. */
 
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 
 /**
  * Columns that may not exist remotely yet, per table.
@@ -192,7 +192,7 @@ export async function upsertWithoutUnknown<R extends object>(
       for (const col of drop) delete (copy as Record<string, unknown>)[col]
       return copy
     })
-    ;({ error } = await supabase.from(table).upsert(current, opts))
+    ;({ error } = await (await getSupabase()).from(table).upsert(current, opts))
   }
   if (!error && dropped.length) {
     console.warn('[sync] %s: pushed without %s. Run the migration that adds them.', table, dropped.join(', '))

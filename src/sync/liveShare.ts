@@ -1,5 +1,4 @@
-import { supabase as defaultClient } from './supabase'
-
+import type { Supabase } from './supabase'
 import type { RemoteTransaction } from '@/types'
 
 /**
@@ -42,7 +41,7 @@ export const shareTopic = (userId: string) => `spendr:live:${userId}`
 export function startShare(
   userId: string,
   { onTransaction }: { onTransaction: (row: RemoteTransaction) => void },
-  client: typeof defaultClient = defaultClient,
+  client: Supabase,
 ): { share: (row: RemoteTransaction | null | undefined) => boolean; stop: () => void } {
   let stopped = false
   let joined = false

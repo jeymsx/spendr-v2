@@ -4,7 +4,7 @@ import { reconcileBalances } from '@/db/balances'
 import db, { UNSYNCED, SYNCED_TABLES } from '@/db/db'
 
 import { fetchAllRows } from './pull'
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 
 import type { RemoteDeletion } from '@/types'
 
@@ -115,7 +115,7 @@ export async function pullDeletions(userId: string) {
   const rows = await fetchAllRows<RemoteDeletion>(
     'deletions',
     userId,
-    supabase,
+    await getSupabase(),
     marks.deletions ? { column: 'deleted_at', after: marks.deletions } : null,
   )
   if (!rows.length) return

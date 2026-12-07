@@ -16,7 +16,7 @@ vi.mock('@/shared/providers/AuthContext', () => ({
 }))
 vi.mock('@/shared/providers/ToastContext', () => ({ useToast: () => ({ showToast: () => {} }) }))
 vi.mock('@/sync/supabase', () => ({
-  supabase: { auth: { signOut: () => Promise.resolve({}) } },
+  getSupabase: async () => ({ auth: { signOut: () => Promise.resolve({}) } }),
   isSupabaseConfigured: false,
 }))
 vi.mock('./LockScreen', () => ({

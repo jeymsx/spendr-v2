@@ -3,7 +3,7 @@
 import db from '@/db/db'
 
 import { forgetSent } from './pushNotes'
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 
 // ── Pending remote deletes ────────────────────────────────────────────────────
 // Deleting a row locally has to delete it remotely too, or the next pull re-adds
@@ -86,7 +86,7 @@ export async function flushPendingDeletes(userId: string) {
   /** The entries that went, by what they say. */
   const done = new Set<string>()
   for (const entry of list) {
-    let q = supabase.from(entry.table).delete().eq('user_id', userId)
+    let q = (await getSupabase()).from(entry.table).delete().eq('user_id', userId)
     for (const [col, val] of Object.entries(entry.match ?? {})) q = q.eq(col, val)
     const { error } = await q
     if (error) {

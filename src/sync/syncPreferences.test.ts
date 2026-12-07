@@ -44,7 +44,7 @@ vi.mock('@/db/db', () => ({
 }))
 
 vi.mock('./supabase', () => ({
-  supabase: {
+  getSupabase: async () => ({
     from: () => ({
       select: () => ({
         eq: () => ({
@@ -52,7 +52,7 @@ vi.mock('./supabase', () => ({
         }),
       }),
     }),
-  },
+  }),
 }))
 
 const { pullPreferences } = await import('./sync')

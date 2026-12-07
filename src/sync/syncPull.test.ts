@@ -220,8 +220,9 @@ vi.mock('./supabase', () => {
     }
     return builder
   }
+  const supabase = { from, auth: { getSession: async () => ({ data: { session: {} }, error: none }) } }
   return {
-    supabase: { from, auth: { getSession: async () => ({ data: { session: {} }, error: none }) } },
+    getSupabase: async () => supabase,
     isSupabaseConfigured: true,
   }
 })
@@ -318,7 +319,7 @@ describe('pullChanges', () => {
 
   it('stops marking even when the pull fails', async () => {
     server.transactions = [remoteTx('t1')]
-    const { supabase } = await import('./supabase')
+    const supabase = await (await import('./supabase')).getSupabase()
     const real = supabase.from
     supabase.from = () => {
       throw new Error('offline')

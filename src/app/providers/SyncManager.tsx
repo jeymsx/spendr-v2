@@ -12,7 +12,7 @@ import { startShare } from '@/sync/liveShare'
 import { watchLocalChanges } from '@/sync/localChanges'
 import { startRealtime } from '@/sync/realtime'
 import { remoteToastMessage } from '@/sync/remoteToast'
-import { supabase, isSupabaseConfigured } from '@/sync/supabase'
+import { getSupabase, isSupabaseConfigured } from '@/sync/supabase'
 import {
   fullSync,
   pullChanges,
@@ -308,11 +308,11 @@ export default function SyncManager() {
 
       try {
         if (light) {
-          const { data, error: sessionErr } = await supabase.auth.getSession()
+          const { data, error: sessionErr } = await (await getSupabase()).auth.getSession()
           if (sessionErr || !data.session) throw new Error(`Session expired: ${sessionErr?.message ?? 'signed out'}`)
         } else {
           // Refresh the session first — iOS Safari PWA can have stale tokens
-          const { error: sessionErr } = await supabase.auth.refreshSession()
+          const { error: sessionErr } = await (await getSupabase()).auth.refreshSession()
           if (sessionErr) throw new Error(`Session expired: ${sessionErr.message}`)
         }
 
@@ -383,7 +383,7 @@ export default function SyncManager() {
     pullTables.current = new Set()
     const only = asked.has('*') ? null : asked
     try {
-      const { data, error: sessionErr } = await supabase.auth.getSession()
+      const { data, error: sessionErr } = await (await getSupabase()).auth.getSession()
       if (sessionErr || !data.session) throw new Error(`Session expired: ${sessionErr?.message ?? 'signed out'}`)
       // Said as soon as the ledger is in, not when the last table is.
       await pullChanges(user.id, { onAdded: announce, only })
@@ -617,15 +617,24 @@ export default function SyncManager() {
   // Listen for what other devices do.
   useEffect(() => {
     if (!user?.id || !isSupabaseConfigured) return
-    /* A browser or network that refuses a WebSocket outright throws here, and
-       an effect that throws takes the whole app down. Without the stream the
-       app still syncs, on the slow timer below. */
-    try {
-      return startRealtime(user.id, { onChange: heard, onState: setLive })
-    } catch (err) {
-      // The live state stays 'off', which is where it starts, and the slow timer stands in.
-      console.warn('[SyncManager] live updates could not start:', (err as Error | undefined)?.message ?? err)
-      return undefined
+    const userId = user.id
+    let stop: (() => void) | undefined
+    let ended = false
+    // The client is loaded on first use (sync/supabase.ts); signed in, it already has been.
+    void getSupabase().then(client => {
+      if (ended) return
+      /* A browser or network that refuses a WebSocket outright throws here.
+         Without the stream the app still syncs, on the slow timer below. */
+      try {
+        stop = startRealtime(userId, { onChange: heard, onState: setLive }, client)
+      } catch (err) {
+        // The live state stays 'off', which is where it starts, and the slow timer stands in.
+        console.warn('[SyncManager] live updates could not start:', (err as Error | undefined)?.message ?? err)
+      }
+    })
+    return () => {
+      ended = true
+      stop?.()
     }
   }, [user?.id, heard])
 
@@ -636,17 +645,24 @@ export default function SyncManager() {
     if (!user?.id || !isSupabaseConfigured) return
     const userId = user.id
     let channel: ReturnType<typeof startShare> | null = null
-    // Refused like the stream above, it is a head start lost, not the app.
-    try {
-      channel = startShare(userId, {
-        onTransaction: row => heard('transactions', { eventType: 'BROADCAST', new: row }),
-      })
-    } catch (err) {
-      console.warn('[SyncManager] direct sharing could not start:', (err as Error | undefined)?.message ?? err)
-    }
-    sharing.current = channel
+    let ended = false
+    void getSupabase().then(client => {
+      if (ended) return
+      // Refused like the stream above, it is a head start lost, not the app.
+      try {
+        channel = startShare(
+          userId,
+          { onTransaction: row => heard('transactions', { eventType: 'BROADCAST', new: row }) },
+          client,
+        )
+      } catch (err) {
+        console.warn('[SyncManager] direct sharing could not start:', (err as Error | undefined)?.message ?? err)
+      }
+      sharing.current = channel
+    })
     const waiting = heardRows.current
     return () => {
+      ended = true
       sharing.current = null
       waiting.clear()
       channel?.stop()

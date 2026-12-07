@@ -9,7 +9,7 @@ import { fetchAllRows } from './pull'
 import { pullSimpleTable } from './pullSimple'
 import { updateIfUnchanged } from './pullTxs'
 import { SMALL_TABLES, noteIsUnsent, trashIsUnsent } from './push'
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 import { noteToRow, trashToRow } from './toRemoteMore'
 
 import type { PendingDelete } from './deletes'
@@ -63,7 +63,7 @@ export async function pushNotes(userId: string) {
   if (!rows.length) return
   const opts = { onConflict: 'user_id,sync_id', ignoreDuplicates: false }
   const payload = rows.map(r => noteToRow(r, userId))
-  const { error } = await supabase.from('notes').upsert(payload, opts)
+  const { error } = await (await getSupabase()).from('notes').upsert(payload, opts)
   if (error) {
     const { error: again } = await upsertWithoutUnknown('notes', payload, opts, error)
     if (again) throw new Error(`notes push: ${again.message}`)
@@ -93,7 +93,7 @@ export async function pullNotes(userId: string, pending: PendingDelete[], { firs
   const heads = await fetchAllRows<Pick<RemoteNote, 'id' | 'sync_id' | 'updated_at'>>(
     'notes',
     userId,
-    supabase,
+    await getSupabase(),
     null,
     'id,sync_id,updated_at',
   )
@@ -113,7 +113,9 @@ export async function pullNotes(userId: string, pending: PendingDelete[], { firs
     .map(h => h.sync_id!)
 
   for (let i = 0; i < want.length; i += 100) {
-    const { data, error } = await supabase
+    const { data, error } = await (
+      await getSupabase()
+    )
       .from('notes')
       .select('*')
       .eq('user_id', userId)
@@ -144,7 +146,7 @@ export async function pushTrash(userId: string) {
   // db.ts types the trash table loosely; what it holds are TrashRows (db/trash.ts).
   const rows = ((await db.trash.toArray()) as TrashRow[]).filter(trashIsUnsent)
   if (!rows.length) return
-  const { error } = await supabase.from('trash').upsert(
+  const { error } = await (await getSupabase()).from('trash').upsert(
     rows.map(r => trashToRow(r, userId)),
     { onConflict: 'user_id,sync_id', ignoreDuplicates: false },
   )

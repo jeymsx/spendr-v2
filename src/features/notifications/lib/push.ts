@@ -1,5 +1,5 @@
 import { isIos, isStandalone } from '@/shared/lib/platform'
-import { supabase, isSupabaseConfigured } from '@/sync/supabase'
+import { getSupabase, isSupabaseConfigured } from '@/sync/supabase'
 
 import { reminderDigest } from './reminders'
 
@@ -96,8 +96,8 @@ let keyRequest: Promise<string | null> | null = null
  */
 export function serverKey(): Promise<string | null> {
   if (!keyRequest) {
-    keyRequest = supabase.functions
-      .invoke(FUNCTION, { method: 'GET' })
+    keyRequest = getSupabase()
+      .then(client => client.functions.invoke(FUNCTION, { method: 'GET' }))
       .then(({ data, error }) => {
         if (error || !data?.publicKey) {
           keyRequest = null
@@ -135,7 +135,7 @@ export async function remindersOn() {
 
 async function saveSubscription(userId: string, sub: PushSubscription) {
   const j = sub.toJSON()
-  const { error } = await supabase.from('push_subscriptions').upsert(
+  const { error } = await (await getSupabase()).from('push_subscriptions').upsert(
     {
       user_id: userId,
       endpoint: j.endpoint,
@@ -206,15 +206,17 @@ export async function disableReminders(userId: string) {
   writeFlag(false)
   const sub = await currentSubscription().catch((): PushSubscription | null => null)
   if (sub) {
-    await supabase.from('push_subscriptions').delete().eq('user_id', userId).eq('endpoint', sub.endpoint)
+    await (await getSupabase()).from('push_subscriptions').delete().eq('user_id', userId).eq('endpoint', sub.endpoint)
     await sub.unsubscribe().catch(() => {})
   }
-  const { count } = await supabase
+  const { count } = await (
+    await getSupabase()
+  )
     .from('push_subscriptions')
     .select('id', { count: 'exact', head: true })
     .eq('user_id', userId)
   if (!count) {
-    await supabase.from('reminders').delete().eq('user_id', userId).is('sent_at', null)
+    await (await getSupabase()).from('reminders').delete().eq('user_id', userId).is('sent_at', null)
   }
   forgetDigest(userId)
 }
@@ -223,7 +225,9 @@ export async function disableReminders(userId: string) {
 export async function sendTestReminder(): Promise<{ ok: boolean; message?: string }> {
   const sub = await currentSubscription().catch((): PushSubscription | null => null)
   if (!sub) return { ok: false, message: 'Reminders are not on for this device.' }
-  const { data, error } = await supabase.functions.invoke(FUNCTION, {
+  const { data, error } = await (
+    await getSupabase()
+  ).functions.invoke(FUNCTION, {
     body: { action: 'test', endpoint: sub.endpoint },
   })
   if (error) {
@@ -287,7 +291,9 @@ export async function syncReminders(
 
   if (last === digest || last === `none:${digest}`) return 'unchanged'
 
-  const { count, error: countErr } = await supabase
+  const { count, error: countErr } = await (
+    await getSupabase()
+  )
     .from('push_subscriptions')
     .select('id', { count: 'exact', head: true })
     .eq('user_id', userId)
@@ -310,13 +316,13 @@ export async function syncReminders(
       body: r.body,
       url: r.url,
     }))
-    const { error } = await supabase.from('reminders').upsert(rows, { onConflict: 'user_id,tag' })
+    const { error } = await (await getSupabase()).from('reminders').upsert(rows, { onConflict: 'user_id,tag' })
     if (error) throw new Error(error.message)
   }
 
   // Whatever is still waiting and no longer on the list - a card paid off, a
   // bill deleted - goes. Sent rows are the server's and are left alone.
-  let stale = supabase.from('reminders').delete().eq('user_id', userId).is('sent_at', null)
+  let stale = (await getSupabase()).from('reminders').delete().eq('user_id', userId).is('sent_at', null)
   if (list.length) stale = stale.not('tag', 'in', `(${list.map(r => `"${r.tag}"`).join(',')})`)
   const { error: delErr } = await stale
   if (delErr) throw new Error(delErr.message)

@@ -7,7 +7,7 @@ import { hasTxId, toDexieRecord } from './fromRemote'
 import { fetchAllRows } from './pull'
 import { SMALL_TABLES } from './push'
 import { isUnsent } from './pushTable'
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 import { advanceWatermark, getWatermarks, newest } from './watermarks'
 
 import type { LocalSyncedRow, LooseTable } from './pushTable'
@@ -33,7 +33,7 @@ export async function pullTxs(userId: string, { first = false }: { first?: boole
   const data = await fetchAllRows<RemoteTransaction>(
     'transactions',
     userId,
-    supabase,
+    await getSupabase(),
     marks.transactions ? { column: 'updated_at', after: marks.transactions } : null,
   )
   if (!data.length) return []

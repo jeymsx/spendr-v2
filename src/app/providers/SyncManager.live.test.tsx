@@ -60,7 +60,7 @@ const h = vi.hoisted(() => ({
 vi.mock('@/shared/providers/AuthContext', () => ({ useAuth: () => ({ user: h.user, signOut: async () => {} }) }))
 vi.mock('@/shared/providers/ToastContext', () => ({ useToast: () => ({ showToast: h.showToast }) }))
 vi.mock('@/sync/supabase', () => ({
-  supabase: { auth: { getSession: h.getSession, refreshSession: h.refreshSession } },
+  getSupabase: async () => ({ auth: { getSession: h.getSession, refreshSession: h.refreshSession } }),
   isSupabaseConfigured: true,
 }))
 vi.mock('@/sync/sync', () => ({

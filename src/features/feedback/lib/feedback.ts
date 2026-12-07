@@ -1,5 +1,5 @@
 import { APP_VERSION } from '@/features/settings/lib/release'
-import { supabase, isSupabaseConfigured } from '@/sync/supabase'
+import { getSupabase, isSupabaseConfigured } from '@/sync/supabase'
 
 import type { CrashEntry } from './crashLog'
 
@@ -210,7 +210,7 @@ export const canSendFeedback = () => isSupabaseConfigured
 export async function sendFeedback(input: FeedbackInput) {
   const built = feedbackRow(input)
   if ('error' in built) throw new Error(built.error)
-  const { error } = await supabase.from('feedback').insert(built.row)
+  const { error } = await (await getSupabase()).from('feedback').insert(built.row)
   if (!error) return
   if (/rate limit/i.test(error.message ?? '')) throw new Error('That’s a lot of reports in an hour. Try again later.')
   if (/relation .*feedback|could not find the table|schema cache/i.test(error.message ?? '')) {
@@ -224,7 +224,9 @@ export async function sendFeedback(input: FeedbackInput) {
  * developer - newest first.
  */
 export async function listFeedback(): Promise<FeedbackRow[]> {
-  const { data, error } = await supabase
+  const { data, error } = await (
+    await getSupabase()
+  )
     .from('feedback')
     .select('*')
     .order('created_at', { ascending: false })
@@ -236,7 +238,9 @@ export async function listFeedback(): Promise<FeedbackRow[]> {
 
 /** How many are waiting to be read. */
 export async function countNewFeedback(): Promise<number> {
-  const { count, error } = await supabase
+  const { count, error } = await (
+    await getSupabase()
+  )
     .from('feedback')
     .select('id', { count: 'exact', head: true })
     .eq('status', 'new')
@@ -246,7 +250,9 @@ export async function countNewFeedback(): Promise<number> {
 
 /** File one as done, or back as new. */
 export async function markFeedback(id: number, done: boolean) {
-  const { error } = await supabase
+  const { error } = await (
+    await getSupabase()
+  )
     .from('feedback')
     .update({ status: done ? 'done' : 'new', done_at: done ? new Date().toISOString() : null })
     .eq('id', id)
@@ -254,7 +260,7 @@ export async function markFeedback(id: number, done: boolean) {
 }
 
 export async function deleteFeedback(id: number) {
-  const { error } = await supabase.from('feedback').delete().eq('id', id)
+  const { error } = await (await getSupabase()).from('feedback').delete().eq('id', id)
   if (error) throw new Error(error.message)
 }
 

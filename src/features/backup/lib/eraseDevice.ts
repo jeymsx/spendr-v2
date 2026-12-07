@@ -1,7 +1,7 @@
 import db from '@/db/db'
 import { clearLock } from '@/features/lock/lib/appLock'
 import { dropStaleCaches } from '@/shared/lib/staleCaches'
-import { supabase } from '@/sync/supabase'
+import { getSupabase } from '@/sync/supabase'
 
 /**
  * Everything Spendr keeps on this device, gone: what Reset app does, and what
@@ -46,7 +46,7 @@ export async function deleteMyAccount() {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     throw new Error('You’re offline. Connect to the internet to delete your account.')
   }
-  const { error } = await supabase.rpc('delete_my_account')
+  const { error } = await (await getSupabase()).rpc('delete_my_account')
   if (!error) return
   if (/could not find the function|schema cache|does not exist/i.test(error.message ?? '')) {
     throw new Error('Account deletion isn’t set up on the server yet.')

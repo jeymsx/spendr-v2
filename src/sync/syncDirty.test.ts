@@ -304,8 +304,9 @@ vi.mock('./supabase', () => {
     }
     return builder
   }
+  const supabase = { from, auth: { getSession: async () => ({ data: { session: {} }, error: none }) } }
   return {
-    supabase: { from, auth: { getSession: async () => ({ data: { session: {} }, error: none }) } },
+    getSupabase: async () => supabase,
     isSupabaseConfigured: true,
   }
 })
@@ -1162,7 +1163,7 @@ describe('a delete that landed', () => {
   it('and a delete that has to wait leaves the table as it is', async () => {
     await tables.accounts.add(account({ name: 'Cash', syncId: 'a1', ...clean }))
     await tables.meta.put({ key: 'pendingDeletes', value: [{ table: 'accounts', match: { name: 'Old' } }] })
-    const { supabase } = await import('./supabase')
+    const supabase = await (await import('./supabase')).getSupabase()
     // The stand-in above, whose `from` this test swaps for a while.
     const client = supabase as unknown as { from: (t: string) => Record<string, Method> }
     const real = client.from

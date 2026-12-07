@@ -9,7 +9,7 @@ import { SYNCED_WITH_KEY, deviceStanding, accountHasData, localOnlyDeltas } from
 import { fetchAllRows, pullScope, syncFromSupabase } from './pull'
 import { optionalSync, pushLedger, recheckLedgerOnce, syncToSupabase } from './push'
 import { forgetSent } from './pushNotes'
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 import { asRemoteWrites } from './syncSignal'
 import { pullDeletions, resetWatermarks } from './watermarks'
 
@@ -70,7 +70,9 @@ export class FirstSyncChoiceNeeded extends Error {
 }
 
 async function countRemote(tableName: string, userId: string) {
-  const { count, error } = await supabase
+  const { count, error } = await (
+    await getSupabase()
+  )
     .from(tableName)
     .select('id', { count: 'exact', head: true })
     .eq('user_id', userId)
@@ -205,8 +207,14 @@ const PERSONAL_META_KEYS = [
 async function planKeepBoth(userId: string) {
   const [txs, remoteTxs, remoteAccounts] = await Promise.all([
     db.transactions.toArray(),
-    fetchAllRows<Pick<RemoteTransaction, 'id' | 'tx_id'>>('transactions', userId, supabase, null, 'id,tx_id'),
-    fetchAllRows<Pick<RemoteAccount, 'id' | 'name'>>('accounts', userId, supabase, null, 'id,name'),
+    fetchAllRows<Pick<RemoteTransaction, 'id' | 'tx_id'>>(
+      'transactions',
+      userId,
+      await getSupabase(),
+      null,
+      'id,tx_id',
+    ),
+    fetchAllRows<Pick<RemoteAccount, 'id' | 'name'>>('accounts', userId, await getSupabase(), null, 'id,name'),
   ])
   const remoteTxIds = new Set(remoteTxs.map(r => r.tx_id).filter((id): id is string => Boolean(id)))
 

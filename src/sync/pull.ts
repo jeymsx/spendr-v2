@@ -24,14 +24,15 @@ import { pullBadges, pullSimpleTable } from './pullSimple'
 import { pullTxs } from './pullTxs'
 import { optionalSync } from './push'
 import { pullNotes, pullTrash } from './pushNotes'
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 import { asRemoteWrites } from './syncSignal'
 import { PAGE, pullDeletions } from './watermarks'
 
+import type { Supabase } from './supabase'
 import type { RemoteTransaction, Transaction } from '@/types'
 
 /** The cloud's client, or a stand-in for it in a test. */
-export type CloudClient = typeof supabase
+export type CloudClient = Supabase
 
 /**
  * What a pull is asked to do. `first`: see pullSimpleTable. `onAdded` is
@@ -91,10 +92,11 @@ export interface PullOptions {
 export async function fetchAllRows<R>(
   tableName: string,
   userId: string,
-  client: CloudClient = supabase,
+  client?: CloudClient,
   since: { column: string; after: string } | null = null,
   columns = '*',
 ): Promise<R[]> {
+  const cloud = client ?? (await getSupabase())
   const out: R[] = []
   let from = 0
 
@@ -102,7 +104,7 @@ export async function fetchAllRows<R>(
      only exists so a server that somehow always returns rows cannot spin
      forever. 1,000 pages is a million rows. */
   for (let guard = 0; guard < 1000; guard++) {
-    let q = client.from(tableName).select(columns).eq('user_id', userId)
+    let q = cloud.from(tableName).select(columns).eq('user_id', userId)
     if (since) q = q.gt(since.column, since.after)
 
     const { data, error } = await q.order('id', { ascending: true }).range(from, from + PAGE - 1)

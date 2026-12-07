@@ -6,7 +6,7 @@ import { upsertWithoutUnknown } from './columns'
 import { pushPreferences } from './preferences'
 import { pushNotes, pushTrash } from './pushNotes'
 import { pushTable, unsentRows } from './pushTable'
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 import { accountToRow, categoryToRow, debtToRow, recurringToRow, toSupabaseRow } from './toRemote'
 import { badgeToRow, challengeToRow, folderToRow, goalToRow, templateToRow, wishToRow } from './toRemoteMore'
 import { WATERMARK_KEY, getWatermarks } from './watermarks'
@@ -71,7 +71,9 @@ export async function pushLedger(userId: string) {
   // meta holds every kind of value; this key only ever holds tx_ids.
   const deletedTxIds = (deletedMeta?.value ?? []) as string[]
   if (deletedTxIds.length > 0) {
-    const { error: delErr } = await supabase
+    const { error: delErr } = await (
+      await getSupabase()
+    )
       .from('transactions')
       .delete()
       .eq('user_id', userId)
@@ -101,7 +103,7 @@ export async function pushLedger(userId: string) {
     for (let i = 0; i < sendable.length; i += BATCH) {
       const batch = sendable.slice(i, i + BATCH)
       const rows = batch.map(r => toSupabaseRow(r, userId))
-      const { error } = await supabase.from('transactions').upsert(rows, opts)
+      const { error } = await (await getSupabase()).from('transactions').upsert(rows, opts)
       if (error) {
         /* Transactions do not go through pushTable, so they never had its
            unknown-column net - which meant 009 was the first migration that
@@ -359,7 +361,9 @@ export async function balancesToSend() {
 async function pushBalances(userId: string) {
   const due = await db.accounts.filter(balanceIsUnsent).toArray()
   for (const a of due) {
-    const { error } = await supabase
+    const { error } = await (
+      await getSupabase()
+    )
       .from('accounts')
       .update({ balance: a.balance })
       .eq('user_id', userId)

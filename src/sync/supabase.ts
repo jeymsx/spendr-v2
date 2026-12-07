@@ -1,4 +1,6 @@
-import { createClient } from '@supabase/supabase-js'
+import type { Supabase } from './supabaseClient'
+
+export type { Supabase }
 
 const url = import.meta.env.VITE_SUPABASE_URL ?? ''
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY ?? ''
@@ -13,18 +15,65 @@ if (!isSupabaseConfigured) {
   )
 }
 
-// createClient throws outright on an empty URL, and this module sits on
-// main.tsx's import path via AuthContext. An unset env var therefore used to
-// take the entire app down to a blank screen instead of just disabling sync —
-// the opposite of the offline-first behaviour the warning above promises.
-//
-// The placeholder keeps construction valid. getSession() reads from
-// localStorage and resolves to null without touching the network, so the app
-// mounts and every local feature works; only requests that genuinely need a
-// backend fail, and those are already gated behind a signed-in user.
-export const supabase = createClient(url || 'http://localhost/unconfigured', key || 'unconfigured', {
-  global: { fetch: fetchWithTimeout },
+/* The client lives in its own module, loaded on first use. supabase-js is
+   about a hundred kilobytes, and a first visit, or anybody who never signs in,
+   has no use for it: imported here, it was fetched and parsed before the first
+   screen on every launch. */
+let loading: Promise<Supabase> | null = null
+let markLoaded: (client: Supabase) => void = () => {}
+
+/** Settles when the client has loaded, without loading it: for whoever listens to it (AuthContext). */
+export const supabaseLoaded = new Promise<Supabase>(resolve => {
+  markLoaded = resolve
 })
+
+/** The Supabase client, loading it the first time it is asked for. */
+export function getSupabase(): Promise<Supabase> {
+  loading ??= import('./supabaseClient').then(
+    m => {
+      const client = m.createSupabase(url, key)
+      markLoaded(client)
+      return client
+    },
+    (err: unknown) => {
+      // A failed download (offline, before the service worker had it) is tried again next time.
+      loading = null
+      throw err
+    },
+  )
+  return loading
+}
+
+/**
+ * Whether this launch needs the client straight away: a session is kept on
+ * this device, or the address is Google's sign-in coming back. Read before
+ * anything else so a signed-in launch restores its session as promptly as it
+ * did when the client was part of the start-up bundle.
+ *
+ * The key is supabase-js's own default, `sb-<project ref>-auth-token` (its
+ * `-user` and `-code-verifier` companions start the same way).
+ */
+export function needsSupabaseNow(): boolean {
+  if (!isSupabaseConfigured || typeof window === 'undefined') return false
+  try {
+    const address = window.location.hash + window.location.search
+    if (/[#&?](access_token|error_description|code)=/.test(address)) return true
+    const prefix = storageKeyPrefix()
+    for (let i = 0; i < localStorage.length; i++) {
+      if (localStorage.key(i)?.startsWith(prefix)) return true
+    }
+  } catch {
+    // Storage that cannot be read: load the client, which is what always happened.
+    return true
+  }
+  return false
+}
+
+/** supabase-js's default storage key for this project, which a sign-in elsewhere writes. */
+export function storageKeyPrefix(): string {
+  if (!isSupabaseConfigured) return 'sb-unconfigured-auth-token'
+  return `sb-${new URL(url).hostname.split('.')[0]}-auth-token`
+}
 
 /** How long one request to the cloud may take before it is given up on. */
 export const REQUEST_TIMEOUT_MS = 20_000

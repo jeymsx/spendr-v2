@@ -14,14 +14,14 @@ let inserted: NewFeedback[] = []
 
 vi.mock('@/sync/supabase', () => ({
   isSupabaseConfigured: true,
-  supabase: {
+  getSupabase: async () => ({
     from: () => ({
       insert: async (row: NewFeedback) => {
         inserted.push(row)
         return { error: answer }
       },
     }),
-  },
+  }),
 }))
 vi.mock('@/features/settings/lib/release', () => ({ APP_VERSION: '9.9.9' }))
 

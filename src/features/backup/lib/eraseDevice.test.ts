@@ -8,12 +8,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 let rpcAnswer: { message: string } | null = null
 let rpcCalls: string[] = []
 vi.mock('@/sync/supabase', () => ({
-  supabase: {
+  getSupabase: async () => ({
     rpc: async (name: string) => {
       rpcCalls.push(name)
       return { error: rpcAnswer }
     },
-  },
+  }),
 }))
 
 let cleared: string[] = []

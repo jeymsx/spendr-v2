@@ -1,5 +1,4 @@
-import { supabase as defaultClient } from './supabase'
-
+import type { Supabase } from './supabase'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 
 /**
@@ -82,7 +81,7 @@ export function startRealtime(
     onChange,
     onState,
   }: { onChange: (table: string, event?: ChangeEvent) => void; onState?: (state: LiveState, why?: string) => void },
-  client: typeof defaultClient = defaultClient,
+  client: Supabase,
 ): () => void {
   let stopped = false
   const channels: RealtimeChannel[] = []

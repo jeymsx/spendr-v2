@@ -3,7 +3,7 @@
 import db from '@/db/db'
 
 import { isLocalIdConflict, isSyncIdConflict, upsertWithoutUnknown, versionOf } from './columns'
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 
 import type { CloudError } from './columns'
 import type { Table } from 'dexie'
@@ -206,7 +206,7 @@ export async function pushTable(
 
   const rows = pending.map(p => p.row)
   const opts = { onConflict: conflictCols, ignoreDuplicates: false }
-  const { error } = await supabase.from(tableName).upsert(rows, opts)
+  const { error } = await (await getSupabase()).from(tableName).upsert(rows, opts)
   if (!error) {
     await markSent(tableName, dexieTable, pending)
     return
@@ -222,7 +222,7 @@ export async function pushTable(
      letting the push throw costs every table after this one. */
   if (isLocalIdConflict(failure.message) && !conflictCols.includes('local_id')) {
     const withoutLocalId = sending.map(({ local_id: _drop, ...rest }) => rest)
-    const retry = await supabase.from(tableName).upsert(withoutLocalId, opts)
+    const retry = await (await getSupabase()).from(tableName).upsert(withoutLocalId, opts)
     if (!retry.error) {
       console.warn(
         '[sync] %s: a renamed row collided on local_id, so it was pushed without one.' +
@@ -271,7 +271,11 @@ export async function pushTable(
       return true
     })
     if (unique.length) {
-      const byId = await supabase.from(tableName).upsert(unique, { ...opts, onConflict: 'user_id,sync_id' })
+      const byId = await (
+        await getSupabase()
+      )
+        .from(tableName)
+        .upsert(unique, { ...opts, onConflict: 'user_id,sync_id' })
       if (!byId.error) {
         console.warn('[sync] %s: a renamed row was pushed on its syncId, its name having matched nothing.', tableName)
         await markSent(

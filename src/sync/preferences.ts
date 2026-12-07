@@ -12,7 +12,7 @@ import { YEAR_PLAN_KEY, readYearPlan } from '@/features/recap/lib/yearPlan'
 import { DEFAULT_ACCENT } from '@/shared/lib/tones'
 
 import { upsertWithoutUnknown } from './columns'
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 
 import type { RemotePreferences } from '@/types'
 
@@ -82,7 +82,7 @@ export async function pushPreferences(userId: string) {
     year_plan: planMeta?.value ?? null,
     updated_at: new Date(localTs || Date.now()).toISOString(),
   }
-  const { error } = await supabase.from('user_preferences').upsert(row, { onConflict: 'user_id' })
+  const { error } = await (await getSupabase()).from('user_preferences').upsert(row, { onConflict: 'user_id' })
   if (!error) return
 
   /* Leave out the column the database does not have yet and try again, the
@@ -99,7 +99,13 @@ export async function pushPreferences(userId: string) {
  *   that already has data: the account's settings win, whatever the stamps say
  */
 export async function pullPreferences(userId: string, { first = false }: { first?: boolean } = {}) {
-  const { data: found, error } = await supabase.from('user_preferences').select('*').eq('user_id', userId).single()
+  const { data: found, error } = await (
+    await getSupabase()
+  )
+    .from('user_preferences')
+    .select('*')
+    .eq('user_id', userId)
+    .single()
   if (error) {
     if (error.code === 'PGRST116') return // no row yet — first sign-in
     throw new Error(`user_preferences pull: ${error.message}`)
