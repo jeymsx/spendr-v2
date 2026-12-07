@@ -1424,19 +1424,66 @@ html.dark body {
 }
 
 /* ── Motion: the timings every surface shares ──────────────────────────────
-   Three curves and two durations, and shared/ui/motion.ts holds the same
-   numbers for what a finger drives. Zero bounce anywhere: things settle, they
-   do not overshoot.
+   Six curves and a scale of durations, and shared/ui/motion.ts holds the same
+   numbers for what script drives (motion.test.ts keeps the two in step).
+   Zero bounce anywhere: things settle, they do not overshoot.
 
    --ease-settle is the account card's release curve, which was already the
    best press in the app: it answers a thumb fast and settles back slowly.
-   Equal durations both ways is what makes a press feel rubbery.          */
+   Equal durations both ways is what makes a press feel rubbery.
+
+   The durations are named by what they are for, and each is a value the app
+   already used most, so naming them moved almost nothing. Tailwind has them
+   too, as duration-quick, duration-base and so on (the @theme below).    */
 :root {
+  /* Arriving and settling: fast off the mark, a long soft landing. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* A surface arriving from an edge. */
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  /* A press letting go. */
   --ease-settle: cubic-bezier(0.2, 0.7, 0.3, 1);
+  /* Something a thumb already set moving, or that arrives with that speed. */
+  --ease-swipe: cubic-bezier(0.2, 0.9, 0.25, 1);
+  /* Leaving: starts gently and accelerates away. */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* Moving in place, symmetric: a row opening, a ring filling. */
+  --ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Decoration only, one place each, never for a control. Confetti flung up
+     and slowing; the recap's falling coin, which speeds up as it drops; the
+     glass stage's slow light sweep. */
+  --ease-confetti: cubic-bezier(0.12, 0.75, 0.25, 1);
+  --ease-drop: cubic-bezier(0.55, 0, 0.8, 0.4);
+  --ease-shine: cubic-bezier(0.45, 0, 0.3, 1);
+
   --press-in: 90ms;
   --press-out: 320ms;
+  /* A hover tint on a dense desktop list. */
+  --dur-instant: 100ms;
+  /* A colour or a fade answering a hover, a focus or a pick. */
+  --dur-quick: 150ms;
+  /* A control changing state: a switch, a segment, a chevron, a dissolve. */
+  --dur-base: 200ms;
+  /* Something bigger moving: a progress fill, a reveal, a toast, a pager. */
+  --dur-slow: 300ms;
+  /* A surface turning into another: the card flip, the insight zoom. */
+  --dur-morph: 420ms;
+  /* A colour washing over a whole meter or row while you read it. */
+  --dur-slower: 500ms;
+}
+
+/* The same durations as Tailwind utilities: duration-base, active:duration-
+   press-in. `inline` so a utility writes var(--dur-base) itself, and a
+   change to the token above reaches every class. */
+@theme inline {
+  --transition-duration-press-in: var(--press-in);
+  --transition-duration-press-out: var(--press-out);
+  --transition-duration-instant: var(--dur-instant);
+  --transition-duration-quick: var(--dur-quick);
+  --transition-duration-base: var(--dur-base);
+  --transition-duration-slow: var(--dur-slow);
+  --transition-duration-morph: var(--dur-morph);
+  --transition-duration-slower: var(--dur-slower);
 }
 
 /* ── Press ─────────────────────────────────────────────────────────────────
@@ -1549,7 +1596,7 @@ html.dark body {
    belongs to the element again, so a drag can write it and the exit can
    transition it. A forwards fill would hold it at 1 over both.          */
 .sheet-overlay {
-  animation: fadeIn 0.22s ease backwards;
+  animation: fadeIn 0.22s var(--ease-out) backwards;
   transition: opacity 0.24s var(--ease-sheet);
 }
 
@@ -1728,7 +1775,7 @@ html.dark body {
 
 /* ── Page enter ───────────────────────────────────────── */
 .page-enter {
-  animation: pageFadeIn 0.22s ease;
+  animation: pageFadeIn 0.22s var(--ease-out);
 }
 
 @keyframes pageFadeIn {
@@ -2306,7 +2353,7 @@ html.web
 
 /* ── Sheet overlay exit ───────────────────────────────── */
 .sheet-overlay-exit {
-  animation: fadeOut 0.22s ease forwards;
+  animation: fadeOut 0.22s var(--ease-exit) forwards;
 }
 
 /* Quick log arrives and leaves as a dissolve.
@@ -2342,6 +2389,19 @@ html.web
   .quick-in {
     animation: none;
   }
+}
+
+/* A new account's "all set" step: the words, then the card a beat later so
+   it arrives rather than appearing with them, then the buttons. `both`, so
+   nothing shows before its turn. */
+.all-set-words {
+  animation: pageFadeIn 0.24s var(--ease-out) both;
+}
+.all-set-card {
+  animation: quickIn var(--dur-slow) 0.05s var(--ease-sheet) both;
+}
+.all-set-actions {
+  animation: pageFadeIn 0.24s 0.1s var(--ease-out) both;
 }
 
 @keyframes fadeOut {
@@ -2707,7 +2767,7 @@ html.web.dark input[type='date'] {
 }
 
 .badge-flip {
-  animation: badgeFlip 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: badgeFlip 900ms var(--ease-out) both;
 }
 
 /* Thrown outward from the centre. Each particle supplies its own --bx/--by/--br
@@ -2737,7 +2797,7 @@ html.web.dark input[type='date'] {
   animation-name: confettiBurst;
   /* Fast out of the badge, then a long coast. A linear or symmetric curve
      reads as floating rather than as being thrown. */
-  animation-timing-function: cubic-bezier(0.12, 0.75, 0.25, 1);
+  animation-timing-function: var(--ease-confetti);
   animation-fill-mode: forwards;
 }
 
@@ -2922,7 +2982,7 @@ html.web.dark input[type='date'] {
 }
 
 .recap-drop {
-  animation: recapDrop 2.4s cubic-bezier(0.55, 0, 0.8, 0.4) infinite;
+  animation: recapDrop 2.4s var(--ease-drop) infinite;
   opacity: 0;
 }
 
@@ -3109,11 +3169,11 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
    header down rather than squashed to the card's shape. */
 ::view-transition-group(insight-zoom) {
   animation-duration: 0.42s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-timing-function: var(--ease-out);
 }
 ::view-transition-image-pair(insight-zoom) {
   overflow: clip;
-  animation: zoomBoxOpen 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: zoomBoxOpen var(--dur-morph) var(--ease-out) both;
 }
 :root[data-zoom='close']::view-transition-image-pair(insight-zoom) {
   animation-name: zoomBoxClose;
@@ -3177,7 +3237,7 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
    under the overview: the new picture is drawn over the old one, so a
    ground there from the start would hide the overview at once. */
 :root[data-zoom='open']::view-transition-old(root) {
-  animation: zoomUnder 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: zoomUnder var(--dur-morph) var(--ease-out) both;
 }
 :root[data-zoom='open']::view-transition-new(root) {
   animation: zoomFaceIn 0.42s linear both;
@@ -3186,7 +3246,7 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   animation: none;
 }
 :root[data-zoom='close']::view-transition-new(root) {
-  animation: zoomOver 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: zoomOver var(--dur-morph) var(--ease-out) both;
 }
 @keyframes zoomUnder {
   to {
@@ -3269,16 +3329,16 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
 }
 
 .glass-enter .gx-s {
-  animation: gxBack 0.8s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation: gxBack 0.8s var(--ease-swipe) both;
   animation-delay: calc(var(--i) * 70ms + var(--gx-delay, 0ms));
 }
 .glass-enter .gx-g {
-  animation: gxPane 0.8s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation: gxPane 0.8s var(--ease-swipe) both;
   animation-delay: calc(var(--i) * 70ms + var(--gx-delay, 0ms));
 }
 .glass-enter .gx-y,
 .glass-enter .gx-p {
-  animation: gxMark 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation: gxMark 0.6s var(--ease-swipe) both;
   animation-delay: calc(var(--i) * 70ms + 120ms + var(--gx-delay, 0ms));
 }
 
@@ -3322,7 +3382,7 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
 .glass-shine .gx-shine {
   transform-box: view-box;
   transform-origin: 64px 64px;
-  animation: gxShine 4.6s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+  animation: gxShine 4.6s var(--ease-shine) infinite;
   animation-delay: var(--gx-shine-delay, 1.4s);
 }
 @keyframes gxFloat {
@@ -3349,7 +3409,7 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
    with no overshoot, the way everything outside the Wrapped story moves. */
 .highlight-lift {
   transform-origin: 70% 85%;
-  animation: highlightLift 0.62s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation: highlightLift 0.62s var(--ease-swipe) both;
 }
 @keyframes highlightLift {
   0% {
@@ -3369,10 +3429,10 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
    last. */
 .grow-x {
   transform-origin: left center;
-  animation: growX 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation: growX 0.7s var(--ease-swipe) both;
 }
 .grow-y {
-  animation: growY 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation: growY 0.55s var(--ease-swipe) both;
 }
 .balance-short {
   animation: fadeIn 0.35s ease-out 0.45s both;
@@ -3466,11 +3526,11 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   animation: celebrateFade 0.6s ease-out both;
 }
 .celebrate-in {
-  animation: celebrateIn 1s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation: celebrateIn 1s var(--ease-swipe) both;
   transform-style: preserve-3d;
 }
 .celebrate-rise {
-  animation: celebrateRise 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation: celebrateRise 0.6s var(--ease-swipe) both;
 }
 .celebrate-fall {
   animation-name: celebrateFall;
@@ -3596,16 +3656,16 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   animation: guideScrim 0.22s ease-out both;
 }
 .guide-card {
-  animation: guideCard 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: guideCard 0.38s var(--ease-out) both;
 }
 .guide-step {
-  animation: guideStep 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: guideStep 0.34s var(--ease-out) both;
 }
 .guide-closing .guide-card {
-  animation: guideOut 0.18s ease-in both;
+  animation: guideOut 0.18s var(--ease-exit) both;
 }
 .guide-closing .guide-scrim {
-  animation: guideScrimOut 0.18s ease-in both;
+  animation: guideScrimOut 0.18s var(--ease-exit) both;
 }
 .guide-light {
   --guide-off: #f1f5f9;
@@ -3617,10 +3677,10 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   --guide-off-ink: #94a3b8;
 }
 .guide-light-in {
-  animation: guideRise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: guideRise 0.4s var(--ease-out) both;
 }
 .guide-fill {
-  animation: guideFill 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+  animation: guideFill 1.1s var(--ease-out) 0.35s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3691,11 +3751,11 @@ html.app-covered body::after {
   }
 }
 .app-lock-leaving {
-  animation: lockLeave 0.22s ease-in both;
+  animation: lockLeave 0.22s var(--ease-exit) both;
   pointer-events: none;
 }
 .lock-swap {
-  animation: lockSwap 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: lockSwap 0.32s var(--ease-out) both;
 }
 
 /* The PIN: dots that fill, and round keys a thumb can find. The keys press
@@ -3706,8 +3766,8 @@ html.app-covered body::after {
   border-radius: 9999px;
   border: 2px solid #cbd5e1;
   transition:
-    background-color 0.12s ease-out,
-    border-color 0.12s ease-out;
+    background-color 0.12s var(--ease-out),
+    border-color 0.12s var(--ease-out);
 }
 .dark .pin-dot {
   border-color: rgba(255, 255, 255, 0.32);

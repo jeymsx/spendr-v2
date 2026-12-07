@@ -3,9 +3,9 @@
  *
  * ── One vocabulary ──
  *
- * Three curves and one spring, shared by everything that moves. The same
- * numbers live as custom properties in index.css (--ease-out, --ease-sheet,
- * --ease-settle, --press-in, --press-out) for the things CSS animates, and
+ * Six curves, a scale of durations and one spring, shared by everything that
+ * moves. The same numbers live as custom properties in index.css (--ease-out,
+ * --ease-sheet, --dur-base and the rest) for the things CSS animates, and
  * here for the few things a finger drives. They are the recap's values too
  * (recap/theme.ts): zero bounce, arrivals that settle rather than stop, and
  * nothing that overshoots. A shared spring is what makes separate movements
@@ -21,27 +21,68 @@
  * they cannot drift or depend on the frame rate.
  */
 
+/** A curve's four control points, the form Motion's `ease` takes. */
+export type Bezier = readonly [number, number, number, number]
+
+const bezier = (p: Bezier) => `cubic-bezier(${p.join(', ')})`
+
+// ── Curves ───────────────────────────────────────────────────────────────
+//
+// Each curve twice: the points, for Motion (`ease: EASE_OUT_ARR`), and the
+// CSS string, for inline styles and WAAPI. index.css has the same numbers as
+// --ease-out, --ease-exit and so on; motion.test.ts holds the two together.
+
 /** Arrivals and settles: fast out of the gate, a long soft landing. */
-export const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)'
+export const EASE_OUT_ARR: Bezier = [0.22, 1, 0.36, 1]
+export const EASE_OUT = bezier(EASE_OUT_ARR)
 /** Leaving: starts gently and accelerates away rather than settling. */
-export const EASE_EXIT = 'cubic-bezier(0.4, 0, 1, 1)'
+export const EASE_EXIT_ARR: Bezier = [0.4, 0, 1, 1]
+export const EASE_EXIT = bezier(EASE_EXIT_ARR)
 /**
  * Moving in place - a row opening or closing its height, and the rows under
  * it following. Symmetric, the way a table deletion is on iOS: the sheet
  * curve spends two thirds of a collapse in its first 45ms, which reads as the
  * row snapping shut rather than closing.
  */
-export const EASE_MOVE = 'cubic-bezier(0.4, 0, 0.2, 1)'
-/** A surface arriving from an edge: index.css's --ease-sheet, for inline styles. */
-export const EASE_SHEET = 'cubic-bezier(0.32, 0.72, 0, 1)'
-/** A press letting go: index.css's --ease-settle, for inline styles. */
-export const EASE_SETTLE = 'cubic-bezier(0.2, 0.7, 0.3, 1)'
+export const EASE_MOVE_ARR: Bezier = [0.4, 0, 0.2, 1]
+export const EASE_MOVE = bezier(EASE_MOVE_ARR)
+/** A surface arriving from an edge: index.css's --ease-sheet. */
+export const EASE_SHEET_ARR: Bezier = [0.32, 0.72, 0, 1]
+export const EASE_SHEET = bezier(EASE_SHEET_ARR)
+/** A press letting go: index.css's --ease-settle. */
+export const EASE_SETTLE_ARR: Bezier = [0.2, 0.7, 0.3, 1]
+export const EASE_SETTLE = bezier(EASE_SETTLE_ARR)
 /**
  * A page a thumb let go of mid-swipe, finishing on its own: the swipe back
  * and the notes edge. Faster off the mark than --ease-sheet, because the
- * finger already gave it speed.
+ * finger already gave it speed. Also what the glass stage and the
+ * celebration rise on.
  */
-export const EASE_SWIPE = 'cubic-bezier(0.2, 0.9, 0.25, 1)'
+export const EASE_SWIPE_ARR: Bezier = [0.2, 0.9, 0.25, 1]
+export const EASE_SWIPE = bezier(EASE_SWIPE_ARR)
+
+// ── Durations ────────────────────────────────────────────────────────────
+//
+// Milliseconds, named by what they are for. index.css has them as --press-in,
+// --dur-quick and so on, and Tailwind as duration-press-in, duration-quick.
+// Script that hands Motion a duration divides by 1000: Motion counts seconds.
+
+/** A press answering a thumb. */
+export const DUR_PRESS_IN = 90
+/** A press settling back once the thumb lifts. */
+export const DUR_PRESS_OUT = 320
+/** A hover tint on a dense desktop list. */
+export const DUR_INSTANT = 100
+/** A colour or a fade answering a hover, a focus or a pick. */
+export const DUR_QUICK = 150
+/** A control changing state: a switch, a segment, a chevron, a dissolve. */
+export const DUR_BASE = 200
+/** Something bigger moving: a progress fill, a reveal, a toast, a pager. */
+export const DUR_SLOW = 300
+/** A surface turning into another: the card flip, the insight zoom. */
+export const DUR_MORPH = 420
+/** A colour washing over a whole meter or row while you read it. */
+export const DUR_SLOWER = 500
 
 // ── Reduce motion ────────────────────────────────────────────────────────
 //

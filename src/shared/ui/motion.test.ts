@@ -5,8 +5,13 @@
  * the maths - where the value is at a given time - and not about how fast
  * the machine running the tests happens to be.
  */
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
+import * as motion from './motion'
 import { spring, tween } from './motion'
 
 let now = 0
@@ -118,5 +123,61 @@ describe('tween', () => {
     // A third of the way through, well over half the distance is covered.
     const third = seen[Math.floor(seen.length / 3)]
     expect(third).toBeGreaterThan(60)
+  })
+})
+
+/**
+ * The curves and durations are written twice: as custom properties in
+ * index.css for what CSS animates, and as exports in motion.ts for what script
+ * drives. Two copies drift unless something reads both, so this does.
+ *
+ * Read from the stylesheet as text: jsdom does not resolve custom properties,
+ * and the question is about what is written, not what a browser computes.
+ */
+
+const here = dirname(fileURLToPath(import.meta.url))
+const css = readFileSync(join(here, '..', '..', 'app', 'index.css'), 'utf8')
+
+/** The value of a custom property in the stylesheet, or undefined. */
+function cssVar(name: string) {
+  const m = css.match(new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'm'))
+  return m?.[1].trim()
+}
+
+const CURVES: Array<[string, motion.Bezier, string]> = [
+  ['--ease-out', motion.EASE_OUT_ARR, motion.EASE_OUT],
+  ['--ease-exit', motion.EASE_EXIT_ARR, motion.EASE_EXIT],
+  ['--ease-move', motion.EASE_MOVE_ARR, motion.EASE_MOVE],
+  ['--ease-sheet', motion.EASE_SHEET_ARR, motion.EASE_SHEET],
+  ['--ease-settle', motion.EASE_SETTLE_ARR, motion.EASE_SETTLE],
+  ['--ease-swipe', motion.EASE_SWIPE_ARR, motion.EASE_SWIPE],
+]
+
+const DURATIONS: Array<[string, number]> = [
+  ['--press-in', motion.DUR_PRESS_IN],
+  ['--press-out', motion.DUR_PRESS_OUT],
+  ['--dur-instant', motion.DUR_INSTANT],
+  ['--dur-quick', motion.DUR_QUICK],
+  ['--dur-base', motion.DUR_BASE],
+  ['--dur-slow', motion.DUR_SLOW],
+  ['--dur-morph', motion.DUR_MORPH],
+  ['--dur-slower', motion.DUR_SLOWER],
+]
+
+describe('motion tokens', () => {
+  it.each(CURVES)('%s is the same curve in CSS and in script', (name, points, str) => {
+    expect(cssVar(name)).toBe(str)
+    expect(str).toBe(`cubic-bezier(${points.join(', ')})`)
+  })
+
+  it.each(DURATIONS)('%s is the same duration in CSS and in script', (name, ms) => {
+    expect(cssVar(name)).toBe(`${ms}ms`)
+  })
+
+  it('every duration has a Tailwind utility that reads the token', () => {
+    for (const [name] of DURATIONS) {
+      const utility = name.replace(/^--(dur-)?/, '')
+      expect(cssVar(`--transition-duration-${utility}`)).toBe(`var(${name})`)
+    }
   })
 })
