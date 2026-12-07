@@ -6,7 +6,7 @@ try {
   await s.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
   await s.send('Emulation.setTouchEmulationEnabled', { enabled: false })
   await s.send('Page.navigate', { url: APP + '/' }); await s.until(`document.querySelector('#root')?.children.length`, 60000); await s.sleep(2500)
-  const version = await s.evaluate(`(async () => (await import('/src/lib/release.js')).APP_VERSION)()`).catch(() => '0.0.0')
+  const version = await s.evaluate(`(async () => (await import('/src/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
   await s.evaluate(seedIdb({ version }))
   await s.evaluate(`localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-sidebar', 'open')`)
   await s.send('Page.navigate', { url: APP + '/' })

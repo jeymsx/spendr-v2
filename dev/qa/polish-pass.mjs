@@ -18,7 +18,7 @@ const go = async (path, ready) => {
 try {
   await phone()
   await go('/', `document.querySelector('#root')?.children.length`)
-  const version = await ev(`(async () => (await import('/src/lib/release.js')).APP_VERSION)()`).catch(() => '0.0.0')
+  const version = await ev(`(async () => (await import('/src/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
   await ev(seedIdb({ version }))
   await ev(`localStorage.setItem('spendr-view-mode', 'mobile'); localStorage.setItem('spendr-theme', ${JSON.stringify(THEME)})`)
 

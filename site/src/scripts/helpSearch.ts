@@ -2,7 +2,7 @@
  * The help centre's search field: answers drop down under it as you type,
  * and Enter (or "Show all results") opens the full list at /help/search.
  *
- * The answers come from the app's own search (src/lib/helpSearch.js), so the
+ * The answers come from the app's own search (src/lib/helpSearch.ts), so the
  * website and the app find the same answers for the same words. It carries
  * every article's text, so it's fetched only once someone reaches for the
  * field: on hover, focus or a tap, well before the first letter lands.
@@ -19,9 +19,9 @@ let engine: Promise<Engine> | null = null
 export function loadEngine(): Promise<Engine> {
   engine ??= Promise.all([
     // @ts-ignore - the app's modules are JS with JSDoc
-    import('../../../src/lib/helpSearch.js'),
+    import('../../../src/lib/helpSearch'),
     // @ts-ignore
-    import('../../../src/lib/help.js'),
+    import('../../../src/lib/help'),
   ]).then(([s, h]) => ({
     search: (q: string, limit: number) => s.searchHelp(q, { limit }) as Hit[],
     topicTitle: (id: string) => (h.helpTopic(id)?.title as string | undefined) ?? '',

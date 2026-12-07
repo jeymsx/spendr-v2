@@ -16,11 +16,11 @@ try {
   await s.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
   await s.send('Emulation.setFocusEmulationEnabled', { enabled: true })
   await s.send('Page.navigate', { url: APP + '/' }); await s.sleep(3000)
-  const version = await s.evaluate(`(async () => (await import('/src/lib/release.js')).APP_VERSION)()`).catch(() => '0.0.0')
+  const version = await s.evaluate(`(async () => (await import('/src/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
   await s.evaluate(seedIdb({ version }))
   await s.evaluate(`localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-sidebar', 'open')`)
   const ids = JSON.parse(await s.evaluate(`(async () => {
-    const { createNote } = await import('/src/lib/notes.js')
+    const { createNote } = await import('/src/lib/notes.ts')
     const doc = (t, b) => ({ type: 'doc', content: [{ type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: t }] }, { type: 'paragraph', content: [{ type: 'text', text: b }] }] })
     const a = await createNote(doc('Alpha note', 'first body'))
     await new Promise(r => setTimeout(r, 30))
