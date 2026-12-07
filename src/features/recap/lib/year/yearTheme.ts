@@ -69,7 +69,7 @@ export const YEAR_THEMES = {
 /**
  * Every slide the story can show: its chapter, its field, and its reading
  * time. A slide with a count waits for the count before its time starts
- * (YearSlides.tsx Count); the last slide waits for you.
+ * (useCountUp.ts); the last slide waits for you.
  */
 export const YEAR_SLIDES: Record<string, { theme: keyof typeof YEAR_THEMES; field: FieldKind; ms: number}> = {
   intro: { theme: 'blue', field: 'arcs', ms: 5000 },

@@ -12,11 +12,11 @@ import { YEAR_PLAN_KEY, readYearPlan } from '@/features/recap/lib/yearPlan'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 
 import PlanSheet from './PlanSheet'
+import { YearCardsSlide } from './YearCardsSlide'
 import YearField from './YearField'
-import {
-  YearBadges, YearBiggest, YearBudgets, YearCardsSlide, YearCategories, YearDays, YearIntro, YearMonths,
-  YearNetWorth, YearPersonalitySlide, YearPlanSlide, YearSpent, YearTeaser,
-} from './YearSlides'
+import { YearBadges, YearBudgets, YearDays, YearNetWorth, YearPersonalitySlide } from './YearHabitSlides'
+import { YearPlanSlide } from './YearPlanSlide'
+import { YearBiggest, YearCategories, YearIntro, YearMonths, YearSpent, YearTeaser } from './YearSlides'
 
 import type { YearWrapped } from '@/features/recap/lib/year/yearData'
 import type { YearMusic } from '@/features/recap/lib/year/yearMusic'
