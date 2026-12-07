@@ -9,6 +9,7 @@
  * forms at the end are the app's own screens, reached the same way.
  */
 import Phone from '../Phone.astro'
+import { PHONE_WIDTHS, screenSizes } from '../phoneSizes'
 import Shot from '../Shot.astro'
 import Icon from '../Icon.astro'
 
@@ -69,11 +70,11 @@ const finalChips = first.steps[first.steps.length - 1][1]
     <div class="order-2 mx-auto lg:order-1" data-reveal="scale">
       <Phone width="var(--ql-w)" class="ql-phone">
         <div class="ql" data-quicklog data-phrases={JSON.stringify(PHRASES)} aria-hidden="true">
-          <div class="ql-bg"><Shot name="home" alt="" sizes="(min-width: 1024px) 300px, 72vw" /></div>
+          <div class="ql-bg"><Shot name="home" alt="" sizes={screenSizes("(min-width: 1024px) 308px, (min-width: 417px) 300px, 72vw")} widths={PHONE_WIDTHS} /></div>
           <div class="ql-scrim"></div>
           <div class="ql-forms">
             {PHRASES.map(p => (
-              <div class="ql-form" data-form={p.form}><Shot name={p.form} alt="" sizes="(min-width: 1024px) 300px, 72vw" /></div>
+              <div class="ql-form" data-form={p.form}><Shot name={p.form} alt="" sizes={screenSizes("(min-width: 1024px) 308px, (min-width: 417px) 300px, 72vw")} widths={PHONE_WIDTHS} /></div>
             ))}
           </div>
           <div class="ql-sheet">

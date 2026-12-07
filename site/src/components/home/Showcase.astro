@@ -5,6 +5,7 @@
  * and stops for good the moment you choose one.
  */
 import Phone from '../Phone.astro'
+import { PHONE_WIDTHS, screenSizes } from '../phoneSizes'
 import Shot from '../Shot.astro'
 import Icon from '../Icon.astro'
 
@@ -89,7 +90,7 @@ const TABS = [
       <Phone width="var(--sc-w)">
         {TABS.map((t, i) => (
           <div class:list={['sc-screen', i === 0 && 'is-active']} data-screen={i} aria-hidden={i === 0 ? undefined : 'true'}>
-            <Shot name={t.shot} alt={`${t.label}: ${t.title}`} sizes="(min-width: 1024px) 300px, 72vw" class="phone-shot" />
+            <Shot name={t.shot} alt={`${t.label}: ${t.title}`} sizes={screenSizes("(min-width: 1024px) 308px, (min-width: 417px) 300px, 72vw")} widths={PHONE_WIDTHS} class="phone-shot" />
           </div>
         ))}
       </Phone>

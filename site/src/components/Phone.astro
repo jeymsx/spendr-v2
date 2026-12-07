@@ -7,6 +7,7 @@
  * `onColor` is for screens that are colour in both themes - Wrapped - where
  * the status bar is always white.
  */
+import { PHONE_WIDTHS, screenSizes } from './phoneSizes'
 import Shot from './Shot.astro'
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
   alt?: string
   /** CSS width of the whole phone, e.g. "300px" or "min(72vw, 300px)". */
   width?: string
+  /** The phone's rendered width, as a `sizes` list; the screen's is worked out from it. */
   sizes?: string
   eager?: boolean
   onColor?: boolean
@@ -30,7 +32,7 @@ const tone = onColor ? 'light' : undefined
 ---
 <div class:list={['phone', cls]} style={`--w:${width};${style}`} {...rest}>
   <div class="phone-screen">
-    {shot && <Shot name={shot} alt={alt} sizes={sizes} eager={eager} class="phone-shot" />}
+    {shot && <Shot name={shot} alt={alt} sizes={screenSizes(sizes)} widths={PHONE_WIDTHS} eager={eager} class="phone-shot" />}
     <slot />
     <div class="phone-status" data-tone={tone} aria-hidden="true">
       <span class="phone-time">9:41</span>

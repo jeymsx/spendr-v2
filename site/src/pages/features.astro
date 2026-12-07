@@ -73,7 +73,7 @@ import { APP_HOST } from '../config'
                 shot={s.name}
                 alt={s.alt}
                 width="var(--fs-w)"
-                sizes="(min-width: 1024px) 260px, 46vw"
+                sizes={g.shots.length > 1 ? '(min-width: 1024px) 260px, (min-width: 544px) 250px, 46vw' : '(min-width: 1024px) 290px, (min-width: 452px) 280px, 62vw'}
                 onColor={s.name.startsWith('wrapped')}
                 class={`fs-phone fs-${i}`}
               />

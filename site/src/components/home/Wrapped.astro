@@ -9,6 +9,7 @@
  * captures: twelve segments across the top, just under the status bar.
  */
 import Phone from '../Phone.astro'
+import { PHONE_WIDTHS, screenSizes } from '../phoneSizes'
 import Shot from '../Shot.astro'
 import Icon from '../Icon.astro'
 
@@ -54,7 +55,7 @@ const cq = (px: number) => `${((px / 1179) * 100).toFixed(3)}cqw`
           <Phone width="var(--wr-w)" onColor>
             {SLIDES.map((s, i) => (
               <div class:list={['wr-slide', i === 0 && 'is-on']} data-slide={i} aria-hidden={i === 0 ? undefined : 'true'}>
-                <Shot name={s.shot} alt={s.alt} sizes="(min-width: 1024px) 290px, 70vw" class="phone-shot" />
+                <Shot name={s.shot} alt={s.alt} sizes={screenSizes("(min-width: 415px) 290px, 70vw")} widths={PHONE_WIDTHS} class="phone-shot" />
               </div>
             ))}
             <span class="wr-seg" style={`left:${cq(SEG_LEFT[0])};width:${cq(SEG_W)};top:${cq(176.5)};height:${cq(9)}`} aria-hidden="true"><span></span></span>
