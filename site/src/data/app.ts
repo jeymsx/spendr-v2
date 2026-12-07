@@ -5,17 +5,17 @@
  * what the app does and cannot drift from it.
  */
 // @ts-ignore - the app's modules are JS with JSDoc
-import { CHANGELOG } from '../../../src/lib/changelog.js'
+import { CHANGELOG } from '../../../src/lib/changelog'
 // @ts-ignore
-import { APP_VERSION, RELEASE_DATE, RELEASE_NOTES } from '../../../src/lib/release.js'
+import { APP_VERSION, RELEASE_DATE, RELEASE_NOTES } from '../../../src/lib/release'
 // @ts-ignore
-import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '../../../src/lib/policy.js'
+import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '../../../src/lib/policy'
 // @ts-ignore
-import { ACHIEVEMENTS, achievementArt } from '../../../src/lib/achievements.js'
+import { ACHIEVEMENTS, achievementArt } from '../../../src/lib/achievements'
 // @ts-ignore
-import { CHALLENGES } from '../../../src/lib/challenges.js'
+import { CHALLENGES } from '../../../src/lib/challenges'
 // @ts-ignore
-import { toneHue, TRACKS, tierKey, tierLabel } from '../../../src/lib/achievements.js'
+import { toneHue, TRACKS, tierKey, tierLabel } from '../../../src/lib/achievements'
 // @ts-ignore
 import { PH_ACCOUNTS, PH_HOLDINGS } from '../../../src/lib/phAccounts.js'
 

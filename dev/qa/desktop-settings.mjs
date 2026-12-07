@@ -28,7 +28,7 @@ try {
   let seeded = ''
   for (let i = 0; i < 4 && !seeded; i++) {
     await open(APP + '/', 3000)
-    const version = await s.evaluate(`(async () => (await import('/src/lib/release.js')).APP_VERSION)()`).catch(() => '0.0.0')
+    const version = await s.evaluate(`(async () => (await import('/src/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
     try { seeded = await s.evaluate(seedIdb({ version })) } catch { /* the database is still opening: go round again */ }
   }
   await s.evaluate(`localStorage.setItem('spendr-theme', ${JSON.stringify(THEME)}); localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-sidebar', 'open'); localStorage.setItem('accentColor', '#2D9DFF')`)

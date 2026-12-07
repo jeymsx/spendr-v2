@@ -10,7 +10,7 @@ const chips = () => ev(`[...document.querySelectorAll('.sheet-panel button')].ma
 try {
   await s.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
   await s.send('Page.navigate', { url: BASE + '/' }); await s.until(`document.querySelector('#root')?.children.length`, 60000); await s.sleep(2000)
-  const version = await ev(`(async () => (await import('/src/lib/release.js')).APP_VERSION)()`).catch(() => '0.0.0')
+  const version = await ev(`(async () => (await import('/src/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
   await ev(seedIdb({ version }))
 
   /* SPayLater, a cycle from the 26th, due on the 5th, with a three-month

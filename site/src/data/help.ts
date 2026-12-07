@@ -1,10 +1,10 @@
 /**
  * The help centre's content, read from the app's own module at build time
- * (src/lib/help.js), so the website and the app's /help say the same thing.
+ * (src/lib/help.ts), so the website and the app's /help say the same thing.
  * This file only types it and resolves ids; the words live in the app.
  */
 // @ts-ignore - the app's modules are JS with JSDoc
-import { HELP_TOPICS, HELP_ARTICLES, HELP_POPULAR, HELP_QUICK, WIDE_SHOTS, DARK_ONLY_SHOTS } from '../../../src/lib/help.js'
+import { HELP_TOPICS, HELP_ARTICLES, HELP_POPULAR, HELP_QUICK, WIDE_SHOTS, DARK_ONLY_SHOTS } from '../../../src/lib/help'
 import { screens } from './screens'
 
 export type HelpBlock =
