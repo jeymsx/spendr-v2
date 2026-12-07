@@ -193,7 +193,7 @@ export function describeEntry(entry: TrashEntry, now = new Date()) {
   const lead: Partial<Transaction> = txs[0] ?? {}
   const plan = txs.length > 1 && txs.every(t => t.installmentId && t.installmentId === lead.installmentId)
   const split = txs.length > 1 && !!lead.splitId && txs.every(t => t.splitId === lead.splitId)
-  const withFee = txs.length === 2 && lead.type === 'transfer' && isFeeOf(txs[1], lead)
+  const withFee = txs.length === 2 && lead.type === 'transfer' && isFeeOf(txs[1], txs[0])
   const sameKind = txs.filter(t => t.type === lead.type)
   const total = sameKind.reduce((s, t) => s + txBase(t), 0)
   const age = Math.max(0, now.getTime() - Date.parse(entry.deletedAt))

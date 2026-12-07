@@ -1130,7 +1130,7 @@ describe("a transfer's fee", () => {
     const added = await syncTransferFee(null, transfer(), 25)
     const row = store.transactions.find(t => t.category === 'Transfer Fee')
     expect(row).toMatchObject({ amount: 25, account: 'Maya Savings', date: at })
-    expect(isFeeOf(row, transfer())).toBe(true)
+    expect(isFeeOf(row as Transaction | undefined, transfer())).toBe(true)
     expect(added?.txId).toBe(row?.txId)
     expect(store.categories.some((c: Row) => c.name === 'Transfer Fee')).toBe(true)
   })
