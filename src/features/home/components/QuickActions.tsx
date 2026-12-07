@@ -180,6 +180,15 @@ export function QuickAction({ to, icon, label, badge = 0, className = '' }: Quic
          label would be read out with no idea what it counted. */
       aria-label={badge > 0 ? `${label}, ${badge} need${badge === 1 ? 's' : ''} attention` : undefined}
     >
+      {/* First in the markup, last on screen (order-last). A link's name has
+          to hold its visible words in order, and the badge's count, hidden
+          from screen readers, still counts as visible text to an audit; read
+          label first, then count, it matches "Recurring, 1 needs attention".
+          The space keeps the two words apart and, between flex items, draws
+          nothing. */}
+      <span className="order-last text-10 font-medium text-slate-600 dark:text-slate-300 text-center leading-tight">
+        {label}
+      </span>{' '}
       {/* `card` rather than a bespoke fill: same glass as the budget and
           transaction panels, and it tracks that material if it ever changes.
 
@@ -224,7 +233,6 @@ export function QuickAction({ to, icon, label, badge = 0, className = '' }: Quic
           </span>
         )}
       </span>
-      <span className="text-10 font-medium text-slate-600 dark:text-slate-300 text-center leading-tight">{label}</span>
     </Link>
   )
 }

@@ -55,7 +55,13 @@ export default function WebTopBar() {
   const { openPalette } = usePalette()
   return (
     <header className="d-topbar">
-      <button type="button" className="d-search-trigger" onClick={() => openPalette()} aria-label="Search and commands">
+      {/* The name holds the visible words, in order, then what the button is. */}
+      <button
+        type="button"
+        className="d-search-trigger"
+        onClick={() => openPalette()}
+        aria-label={`Search transactions, accounts, pages… ${MOD} K, search and commands`}
+      >
         <ISearch size={17} />
         <span className="flex-1 text-left truncate">Search transactions, accounts, pages…</span>
         <kbd className="d-kbd">{MOD} K</kbd>

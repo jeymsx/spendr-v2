@@ -608,11 +608,14 @@ function MoreAccounts({ hidden }: MoreAccountsProps) {
         {shown.map(a => (
           <AccountTile key={a.id} account={a} size="sm" />
         ))}
-        {rest > 0 && <span className="d-tile d-tile-sm d-card-all-rest">+{rest}</span>}
+        {/* The count is drawn by CSS (pro.css, ::before) rather than written:
+            the link's name has to hold its visible text, and "+2" ahead of
+            "View all accounts" would be read as part of it. */}
+        {rest > 0 && <span className="d-tile d-tile-sm d-card-all-rest" data-rest={`+${rest}`} />}
       </span>
       <span className="d-card-all-foot">
         <span className="min-w-0">
-          <span className="d-card-all-title">View all accounts</span>
+          <span className="d-card-all-title">View all accounts</span>{' '}
           <span className="d-card-all-sub">{hidden.length} more</span>
         </span>
         <span className="d-card-all-go" aria-hidden="true">

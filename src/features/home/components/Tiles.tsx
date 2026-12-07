@@ -151,13 +151,15 @@ export function BudgetSummaryTile({ totals }: BudgetSummaryTileProps) {
       padding="md"
       interactive
       className="block"
-      aria-label={`Using ${pct}% of your spending budget. View the full breakdown.`}
+      // The visible words, in order, as a link's name must hold them; then where it goes.
+      aria-label={`Using ${pct}% of spending budget, ${fmt(totals.spent)} of ${fmt(totals.budget)}. View the full breakdown.`}
     >
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <p className="text-15 text-slate-800 dark:text-white">
             Using <span className={`font-bold ${textClass}`}>{pct}%</span> of spending budget
           </p>
+          {/* Keeps the two lines' words apart for the link's name check; between blocks it draws nothing. */}{' '}
           <p className="text-12 text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
             {fmt(totals.spent)} of {fmt(totals.budget)}
           </p>

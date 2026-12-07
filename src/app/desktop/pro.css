@@ -1963,6 +1963,10 @@ html.web .d-card-all-rest {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+/* "+2", drawn here so it stays out of the link's name (WebHome MoreAccounts). */
+html.web .d-card-all-rest::before {
+  content: attr(data-rest);
+}
 html.web .d-card-all-foot {
   display: flex;
   align-items: flex-end;

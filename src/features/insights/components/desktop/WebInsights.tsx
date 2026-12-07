@@ -222,6 +222,10 @@ function Figures({ data, period }: FiguresProps) {
  * opening the story. The phone has it as a row under its Insights figures
  * (features/insights/components/WrappedLink); this is the desktop's way in, beside the
  * bell's monthly notification.
+ *
+ * Its name starts with the words on it, in order, as a link's name must; the
+ * spaces between the lines keep those words apart, and between flex items
+ * they draw nothing.
  */
 interface WrappedTileProps {
   month: string
@@ -244,10 +248,9 @@ function WrappedTile({ month }: WrappedTileProps) {
         onClick={primeYearMusic}
         className="d-wrapped-tile"
         style={{ background: yearBackground(YEAR_TONES.intro) }}
-        aria-label={`${y} Wrapped: watch your year as a story`}
+        aria-label={`Wrapped ${y}: your year, and ${y + 1}’s plan. Watch your year as a story`}
       >
-        <span className="d-wrapped-label">Wrapped</span>
-        <span className="d-wrapped-value">{y}</span>
+        <span className="d-wrapped-label">Wrapped</span> <span className="d-wrapped-value">{y}</span>{' '}
         <span className="d-wrapped-note">
           Your year, and {y + 1}’s plan <IChevronRight size={13} />
         </span>
@@ -267,10 +270,9 @@ function WrappedTile({ month }: WrappedTileProps) {
       to={`/recap/${month}`}
       className="d-wrapped-tile"
       style={{ background: cardGradient(accentColor, theme) }}
-      aria-label={`${name} Wrapped: watch your month as a story`}
+      aria-label={`Wrapped ${name}: watch the story of your month`}
     >
-      <span className="d-wrapped-label">Wrapped</span>
-      <span className="d-wrapped-value">{name}</span>
+      <span className="d-wrapped-label">Wrapped</span> <span className="d-wrapped-value">{name}</span>{' '}
       <span className="d-wrapped-note">
         Watch the story <IChevronRight size={13} />
       </span>
