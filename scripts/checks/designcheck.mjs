@@ -44,6 +44,10 @@
  *
  * It is in CHECKERS in check.mjs now, so `npm run check` fails on new drift.
  *
+ * Rules 7 and 8 are about motion: a curve or a duration typed by hand where a
+ * named one exists. They read every source file and the stylesheets too,
+ * because most of the app's motion lives in index.css and shared/ui.
+ *
  *   npm run design
  *   node scripts/designcheck.mjs src/features/budget/components/Budget.tsx
  */
@@ -54,7 +58,7 @@ import { fileURLToPath } from 'node:url'
 import { parse } from '@babel/parser'
 import _traverse from '@babel/traverse'
 
-import { pluginsFor, JSX_FILE } from './source.mjs'
+import { pluginsFor, JSX_FILE, SOURCE_FILE, TEST_FILE } from './source.mjs'
 
 const traverse = _traverse.default ?? _traverse
 
@@ -66,7 +70,7 @@ function collect(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name)
     if (statSync(full).isDirectory()) collect(full, out)
-    else if (JSX_FILE.test(name)) out.push(full)
+    else if (SOURCE_FILE.test(name) || /\.css$/.test(name)) out.push(full)
   }
   return out
 }
@@ -86,6 +90,25 @@ const norm = p => p.replace(/\\/g, '/')
 function report(file, line, rule, msg) {
   problems++
   console.log(`DESIGN ${norm(file)}:${line}  [${rule}] ${msg}`)
+}
+
+/**
+ * Rule 7 in a stylesheet: a cubic-bezier() is allowed only where it defines a
+ * custom property (`--ease-out: cubic-bezier(...)`), which is what the token
+ * block in index.css is. Anywhere else it is a curve typed by hand. Waived
+ * the same way as in a component, with `design-ok:` on the line or the eight
+ * above it.
+ */
+function checkCssMotion(file) {
+  const lines = readFileSync(file, 'utf8').split('\n')
+  lines.forEach((text, i) => {
+    if (!text.includes('cubic-bezier(')) return
+    if (/^\s*--[\w-]+\s*:/.test(text)) return
+    for (let j = i; j >= 0 && j > i - 9; j--) {
+      if (/design-ok:/.test(lines[j])) return
+    }
+    report(file, i + 1, 'raw-curve', 'cubic-bezier() outside the token block - use var(--ease-...)')
+  })
 }
 
 /** Every className string this element carries, flattened. */
@@ -171,8 +194,17 @@ function tagNameOf(node) {
 }
 
 for (const file of files) {
-  if (EXEMPT_PATH.test(file)) continue
-  if (!JSX_FILE.test(file)) continue
+  if (TEST_FILE.test(file)) continue
+  if (/\.css$/.test(file)) {
+    checkCssMotion(file)
+    continue
+  }
+  // The motion rules (7 and 8) reach every source file, the primitives and
+  // the desktop included: a token is as easy to use there as anywhere, and
+  // shared/ui is where most of the motion lives. The other rules keep to
+  // JSX outside the primitives.
+  const uiRules = !EXEMPT_PATH.test(file) && JSX_FILE.test(file)
+  if (!uiRules && !SOURCE_FILE.test(file)) continue
 
   const src = readFileSync(file, 'utf8')
   const lines = src.split('\n')
@@ -211,8 +243,69 @@ for (const file of files) {
     continue
   }
 
+  // ── 7. A curve typed by hand ──────────────────────────────────────────
+  // Twenty-two cubic-bezier() literals sat in index.css beside the three that
+  // had names, nine of them --ease-out spelled out again. The curves are
+  // named in index.css and exported from shared/ui/motion.ts (with array
+  // forms for Motion), which is the one file allowed to spell one.
+  //
+  // ── 8. A duration typed by hand ───────────────────────────────────────
+  // 61 Tailwind duration-NNN classes in six values, and a dozen inline
+  // `transition: 'transform 0.3s ...'` strings, with no name for any of them.
+  // The durations are tokens now: duration-quick, duration-base and the rest
+  // in a className, var(--dur-base) in a style, DUR_BASE in script.
+  const curveOk = /[\\/]shared[\\/]ui[\\/]motion\.ts$/.test(file)
+  const lineAt = (node, text, index) => (node.loc?.start.line ?? 0) + (text.slice(0, index).match(/\n/g)?.length ?? 0)
+  const checkText = (node, text) => {
+    const cls = /(?:^|[\s'"`:])(duration-\d+)\b/.exec(text)
+    if (cls) {
+      const line = lineAt(node, text, cls.index)
+      if (!waived(line)) {
+        report(file, line, 'raw-duration', `${cls[1]} - use a named duration (duration-quick, duration-base ...)`)
+      }
+    }
+    const curve = text.indexOf('cubic-bezier(')
+    if (curve >= 0 && !curveOk) {
+      const line = lineAt(node, text, curve)
+      if (!waived(line)) report(file, line, 'raw-curve', 'cubic-bezier() typed by hand - use a curve from ui/motion.ts')
+    }
+  }
+  const MOTION_KEYS = new Set(['transition', 'animation', 'transitionDuration', 'animationDuration'])
+  const keyName = k => (k?.type === 'Identifier' ? k.name : k?.type === 'StringLiteral' ? k.value : '')
+  const checkTiming = (key, value) => {
+    if (!MOTION_KEYS.has(key) || !value) return
+    const text =
+      value.type === 'StringLiteral'
+        ? value.value
+        : value.type === 'TemplateLiteral'
+          ? value.quasis.map(q => q.value.cooked ?? '').join('${}')
+          : ''
+    // A number with its unit, in the literal text itself. `${p.duration}s`,
+    // a duration worked out per particle, is data and passes.
+    const raw = /(?:^|[\s(,])(\d*\.?\d+m?s)\b/.exec(text)
+    if (!raw) return
+    const line = value.loc?.start.line ?? 0
+    if (!waived(line)) {
+      report(file, line, 'raw-duration', `${key}: '${raw[1]}' - use var(--dur-...) or a class, or waive with a reason`)
+    }
+  }
+
   traverse(ast, {
+    StringLiteral(path) {
+      checkText(path.node, path.node.value)
+    },
+    TemplateElement(path) {
+      checkText(path.node, path.node.value.raw)
+    },
+    ObjectProperty(path) {
+      checkTiming(keyName(path.node.key), path.node.value)
+    },
+    AssignmentExpression(path) {
+      const left = path.node.left
+      if (left.type === 'MemberExpression') checkTiming(keyName(left.property), path.node.right)
+    },
     JSXOpeningElement(path) {
+      if (!uiRules) return
       const node = path.node
       const tag = tagNameOf(node)
       const line = node.loc?.start.line ?? 0

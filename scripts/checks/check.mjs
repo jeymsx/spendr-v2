@@ -105,10 +105,21 @@ const BATCH = 300
 const batches = []
 for (let i = 0; i < relFiles.length; i += BATCH) batches.push(relFiles.slice(i, i + BATCH))
 
+/* designcheck also reads the stylesheets, for curves typed outside the token
+   block. Only designcheck: the others would try to parse CSS as script. */
+const cssFiles = []
+;(function css(dir) {
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name)
+    if (statSync(full).isDirectory()) css(full)
+    else if (name.endsWith('.css')) cssFiles.push(relative(ROOT, full))
+  }
+})(join(ROOT, 'src'))
+
 for (const checker of CHECKERS) {
   let out = ''
   let status = 0
-  for (const batch of batches) {
+  for (const batch of checker === 'designcheck.mjs' ? [...batches, cssFiles] : batches) {
     const r = spawnSync(process.execPath, [join(HERE, checker), ...batch], {
       cwd: ROOT,
       encoding: 'utf8',
