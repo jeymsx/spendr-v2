@@ -5,6 +5,7 @@ import useStandingFacts from '@/features/home/hooks/useStandingFacts'
 import { composeNote } from '@/features/home/lib/standing/compose'
 import { isoOf } from '@/features/home/lib/standing/format'
 import { useBackGuard } from '@/shared/hooks/useBackGuard'
+import { useEscape } from '@/shared/hooks/useEscape'
 import { saveFile } from '@/shared/lib/share'
 import IconButton from '@/shared/ui/IconButton'
 import { quietTaps } from '@/shared/ui/tapGuard'
@@ -65,13 +66,7 @@ export default function StandingNote({ onClose }: StandingNoteProps) {
   useBackGuard(true, () => {
     dismiss()
   })
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') dismiss()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [dismiss])
+  useEscape(dismiss, { target: 'document' })
 
   /* The picture, drawn ahead of the tap that wants it - a moment after the
      note settles, so a ledger still arriving does not draw it again and again. */

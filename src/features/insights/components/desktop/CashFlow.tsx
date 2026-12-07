@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { buildCashFlow } from '@/features/insights/lib/cashFlowData'
 import { monthOfPeriod, periodName } from '@/features/insights/lib/period'
 import { shortDate, TxDescription, TxAmount } from '@/features/transactions/components/desktop/TxParts'
+import { useEscape } from '@/shared/hooks/useEscape'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { saveFile } from '@/shared/lib/share'
@@ -59,15 +60,13 @@ export default function CashFlow({ data, period, onPick }: CashFlowProps) {
   )
 
   // Escape closes the panel from wherever focus is: a click on a band leaves it on the chart, not in the panel.
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('.sheet-panel')) return
+  useEscape(
+    e => {
+      if (e.defaultPrevented || document.querySelector('.sheet-panel')) return
       setOpen(null)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+    },
+    { enabled: !!open },
+  )
 
   if (!flow.sources.length && !flow.targets.length) return null
   const rows = Math.max(flow.sources.length, flow.targets.length)

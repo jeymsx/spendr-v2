@@ -117,6 +117,12 @@ corrects something, with its *why*.
   `current` to follow the text). An icon that turns, such as the sync
   arrows, is `Spin`. Never `animate-spin` by hand; the check fails it. When
   the shape of what is coming is known, a skeleton beats any spinner.
+- **Escape closes the overlay on top,** through `useEscape(onClose,
+  {enabled, capture, target})` rather than a keydown listener of its own.
+  Modals listen in capture and stop the key so the drawer or page under
+  them does not also close; drawers and panels step aside when
+  `e.defaultPrevented` or a sheet is open. A listener that also reads
+  arrows or Tab keeps its own, one listener per component.
 
 ## The yearly Wrapped
 It follows a study of Spotify Wrapped's design language, in Spendr's own type
@@ -194,6 +200,8 @@ page tracks them until each becomes a rule above.
 - Spinner tones kept only so old screens did not change: `white-40` and
   `white-25` beside `white`, the `-gap` rings, `slate`. Each should fold
   into `primary`, `white` or `current` when its screen is next touched.
+- Escape is per overlay: two overlays open together each hear it. Sheet
+  keeps its own stack; the rest rely on capture and `defaultPrevented`.
 - Radii: Card's 18px default against the 24px house rule.
 - Duplicate primitives: segmented controls, search fields, skeletons,
   Dialog beside Sheet. (Switch tracks share `SwitchTrack` now.)

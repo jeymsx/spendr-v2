@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { useEscape } from '@/shared/hooks/useEscape'
+
 import Btn from './Button'
 import { IX } from './Icons'
 import useFocusTrap from './useFocusTrap'
@@ -58,18 +60,16 @@ export default function Drawer({ open, onClose, title, actions, footer, children
 
   useFocusTrap(ref, open, FIRST_FIELD)
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return
+  useEscape(
+    e => {
+      if (e.defaultPrevented) return
       // A modal (a phone sheet) above the drawer owns Escape.
       if (document.querySelector('.sheet-panel')) return
       e.preventDefault()
       onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+    },
+    { enabled: open },
+  )
 
   if (!open && phase === 'closed') return null
   const exiting = !open

@@ -6,6 +6,7 @@ import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { quickParse, learnLedger } from '@/features/logging/lib/quickParse'
 import { IconTick, IconWarning, IconBell } from '@/shared/components/Icons'
 import { useBackGuard } from '@/shared/hooks/useBackGuard'
+import { useEscape } from '@/shared/hooks/useEscape'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
@@ -257,13 +258,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
     return () => clearTimeout(t)
   }, [])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') dismiss()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [dismiss])
+  useEscape(dismiss, { target: 'document' })
 
   /*
     Where the visible slice of the screen actually is.

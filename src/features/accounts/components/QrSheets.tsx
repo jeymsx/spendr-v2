@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import ReactCrop from 'react-image-crop'
 
 import 'react-image-crop/dist/ReactCrop.css'
+import { useEscape } from '@/shared/hooks/useEscape'
 import { useScrollLock } from '@/shared/hooks/useScrollLock'
 import Button from '@/shared/ui/Button'
 import Sheet from '@/shared/ui/Sheet'
@@ -210,14 +211,7 @@ export function QrViewerModal({ open, onClose, qrImage, accountName }: QrViewerM
     return () => clearTimeout(t)
   }, [leaving])
   // Escape closes it, as it does every other overlay.
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose?.()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  useEscape(() => onClose?.(), { enabled: open })
   useScrollLock(shown)
   if (!shown) return null
   return (

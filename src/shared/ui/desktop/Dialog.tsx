@@ -1,5 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { createPortal } from 'react-dom'
+
+import { useEscape } from '@/shared/hooks/useEscape'
 
 import useFocusTrap from './useFocusTrap'
 
@@ -28,18 +30,14 @@ export interface DialogProps {
 export default function Dialog({ open, onClose, title, children, actions, width = 420 }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null)
   useFocusTrap(ref, open, AUTOFOCUS)
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        e.stopPropagation()
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [open, onClose])
+  useEscape(
+    e => {
+      e.preventDefault()
+      e.stopPropagation()
+      onClose()
+    },
+    { enabled: open, capture: true },
+  )
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-[290] flex items-center justify-center p-6">

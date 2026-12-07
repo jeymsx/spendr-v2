@@ -9,6 +9,7 @@ import { groupByDay, timeOf } from '@/features/notifications/lib/notifications'
 import useGettingStarted from '@/features/onboarding/hooks/useGettingStarted'
 import WhatsNewModal from '@/features/settings/components/WhatsNewModal'
 import { IconChevronRight } from '@/shared/components/Icons'
+import { useEscape } from '@/shared/hooks/useEscape'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 
 import type { NotificationRow } from '@/types'
@@ -223,21 +224,20 @@ export default function NotificationsPopover({ onClose }: NotificationsPopoverPr
       if (panel.current?.contains(t) || t.closest?.('[data-bell]')) return
       onClose()
     }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-      }
-    }
     document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
       const at = document.activeElement
       if (before?.isConnected && (!at || at === document.body)) before.focus({ preventScroll: true })
     }
   }, [whatsNew, onClose])
+  useEscape(
+    e => {
+      e.preventDefault()
+      onClose()
+    },
+    { enabled: !whatsNew, target: 'document' },
+  )
 
   if (whatsNew) return <WhatsNewModal onClose={onClose} />
 
