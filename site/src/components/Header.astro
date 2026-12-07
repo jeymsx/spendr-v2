@@ -59,6 +59,11 @@ const isHere = (href: string) => here === href || here.startsWith(`${href}/`)
 <div id="site-menu" data-menu class="site-menu fixed inset-x-0 bottom-0 top-16 z-40 min-[900px]:hidden" hidden>
   <div class="container-site">
     <div class="surface-solid menu-card rounded-[var(--radius-panel)] p-2">
+      {/* Tabler's chevron-right, drawn once and used by every row below,
+          rather than a copy of the path in each. */}
+      <svg width="0" height="0" class="absolute" aria-hidden="true">
+        <symbol id="menu-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6" /></symbol>
+      </svg>
       <nav aria-label="Menu">
         <ul>
           {NAV.map((n, i) => (
@@ -69,7 +74,7 @@ const isHere = (href: string) => here === href || here.startsWith(`${href}/`)
                 class="menu-link press press-fade flex items-center justify-between rounded-[20px] px-4 py-3.5 text-[1.1875rem] font-semibold tracking-[-0.01em] hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
               >
                 {n.label}
-                <Icon name="chevron-right" size={18} class="text-muted" />
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-muted" aria-hidden="true"><use href="#menu-chevron" /></svg>
               </a>
             </li>
           ))}
