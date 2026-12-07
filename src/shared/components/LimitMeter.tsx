@@ -91,7 +91,19 @@ export default function LimitMeter({
      still runs to the true percentage, only the handle is inset, which is
      the half nobody measures off. */
   const HANDLE = 20
-  const knobPct = `calc(${clamped}% + ${((50 - clamped) / 50) * (HANDLE / 2)}px)`
+  const knobOffset = ((50 - clamped) / 50) * (HANDLE / 2)
+
+  /* Both moves are compositor work, not layout. The fill is full width and
+     clipped back to its share, as ProgressBar's is, keeping its 14px nub for
+     a sliver; the handle is translated along, in cqw - the track is a size
+     container - because a translate's own percentages are of the handle,
+     and a left that changes lays the card out again on every frame of the
+     300ms it eases over. */
+  const fillClip =
+    clamped > 0
+      ? `inset(0 calc(100% - max(14px, ${clamped}% - 3px)) 0 0 round 9999px)`
+      : 'inset(0 100% 0 0 round 9999px)'
+  const knobMove = `translate(calc(${clamped}cqw + ${knobOffset}px - 50%), -50%)`
 
   return (
     <div className={className}>
@@ -101,7 +113,7 @@ export default function LimitMeter({
            nowhere to put its own edge, let alone its shadow. Nothing else
            here needs the clip: the fill and the hatch are both inset from
            the track and rounded themselves, so neither can reach a corner. */
-        className="relative h-[18px] rounded-full bg-slate-100 dark:bg-white/[0.05]
+        className="@container relative h-[18px] rounded-full bg-slate-100 dark:bg-white/[0.05]
           border border-slate-200/70 dark:border-white/[0.07]"
         role="progressbar"
         aria-valuenow={Math.round(clamped)}
@@ -128,24 +140,20 @@ export default function LimitMeter({
         />
 
         <div
-          className="absolute inset-y-[3px] left-[3px] rounded-full transition-[width] duration-slow ease-[var(--ease-out)] motion-reduce:transition-none"
-          style={{
-            width: `calc(${clamped}% - 3px)`,
-            background: t.fill,
-            minWidth: clamped > 0 ? 14 : 0,
-          }}
+          className="absolute inset-y-[3px] left-[3px] w-full transition-[clip-path] duration-slow ease-[var(--ease-out)] motion-reduce:transition-none"
+          style={{ clipPath: fillClip, background: t.fill }}
         />
 
         {clamped > 0 && (
           <span
             aria-hidden="true"
             className="absolute top-1/2 rounded-full bg-white
-              shadow-[0_1px_3px_rgba(0,0,0,0.35)] transition-[left] duration-slow ease-[var(--ease-out)] motion-reduce:transition-none"
+              shadow-[0_1px_3px_rgba(0,0,0,0.35)] transition-transform duration-slow ease-[var(--ease-out)] motion-reduce:transition-none"
             style={{
-              left: knobPct,
+              left: 0,
               width: HANDLE,
               height: HANDLE,
-              transform: 'translate(-50%, -50%)',
+              transform: knobMove,
               border: `3px solid ${t.fill}`,
             }}
           />
