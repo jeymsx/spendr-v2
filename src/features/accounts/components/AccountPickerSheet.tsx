@@ -217,7 +217,7 @@ function AccountRow({
       onClick={() => onPick(acct)}
       className={[
         'flex items-center gap-3 w-full px-4 py-3 text-left',
-        'active:opacity-70 transition-opacity duration-press-in',
+        'press press-fade active:opacity-70',
         roundedTop ? 'rounded-t-2xl' : '',
         roundedBottom ? 'rounded-b-2xl' : '',
         isSelected
@@ -277,7 +277,7 @@ function ChildRow({ acct, selected, creditAvailMap, onPick, isLast }: ChildRowPr
       onClick={() => onPick(acct)}
       className={[
         'flex items-center gap-3 w-full pl-4 pr-4 py-3 text-left',
-        'active:opacity-70 transition-opacity duration-press-in',
+        'press press-fade active:opacity-70',
         isLast ? 'rounded-b-2xl' : '',
         isSelected
           ? 'bg-primary/[0.06] dark:bg-primary/[0.12]'

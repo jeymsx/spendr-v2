@@ -376,7 +376,7 @@ export default function RatesPage() {
                 }}
                 className={[
                   'flex items-center gap-3 w-full px-4 py-3 text-left rounded-2xl',
-                  'active:opacity-70 transition-opacity duration-press-in',
+                  'press press-fade active:opacity-70',
                   code === fromCode ? 'bg-primary/[0.08] dark:bg-primary/[0.15]' : 'bg-slate-50 dark:bg-white/[0.04]',
                 ].join(' ')}
               >

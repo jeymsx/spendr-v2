@@ -82,8 +82,10 @@ export default function Segmented<V extends string | number>({ options, value, o
           aria-checked={value === o.value}
           tabIndex={i === index ? 0 : -1}
           onClick={() => onChange(o.value)}
+          /* The thumb answers once the finger lifts; the dim answers the
+             moment it lands, the same press SegTabs gives its options. */
           className={`relative z-10 flex-1 py-2 text-13 font-semibold rounded-full hit-slop [--hit-y:-4px] [--hit-x:0px]
-            transition-colors duration-quick ${
+            press press-fade active:opacity-60 ${
               value === o.value ? 'text-on-primary' : 'text-slate-500 dark:text-slate-400'
             }`}
         >

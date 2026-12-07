@@ -63,7 +63,7 @@ export function CategoryRow({ cat, onTap, onLongPressDelete }: CategoryRowProps)
       onPointerLeave={cancelPress}
       onPointerCancel={cancelPress}
       className={[
-        'flex items-center gap-3 px-4 py-3.5 select-none cursor-pointer transition-colors duration-press-in',
+        'flex items-center gap-3 px-4 py-3.5 select-none cursor-pointer press press-fade',
         pressed ? 'bg-slate-50 dark:bg-white/[0.06]' : 'active:bg-slate-50 dark:active:bg-white/[0.04]',
       ].join(' ')}
     >
