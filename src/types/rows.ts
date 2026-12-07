@@ -134,10 +134,11 @@ export interface Account {
   /** The card network mark. */
   scheme?: string | null
   customColor?: boolean
-  /** What the account is for, beyond its type: an investment, say. */
-  kind?: string
-  /** An investment's amount put in, for its gain. */
-  investedStart?: number
+  /** What the account is for, beyond its type: an investment, say. Null on
+   *  everything else, which is what buildAccountRow writes. */
+  kind?: string | null
+  /** An investment's amount put in, for its gain; null on everything else. */
+  investedStart?: number | null
   /** Read by the workbook's Archived column (utils/workbook.ts); nothing in
    *  the app writes it today. */
   archived?: boolean
