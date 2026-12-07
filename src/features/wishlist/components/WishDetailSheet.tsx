@@ -1,5 +1,6 @@
 import { isReady, cleanLink } from '@/features/wishlist/lib/wishes'
 import { fmt } from '@/shared/lib/money/money'
+import { ACCENT, CATEGORY_FALLBACK, MONEY_IN } from '@/shared/lib/tones'
 import AmountHero from '@/shared/ui/AmountHero'
 import Button from '@/shared/ui/Button'
 import DetailRow from '@/shared/ui/DetailRow'
@@ -107,22 +108,22 @@ export default function WishDetailSheet({ wish, open, onClose, onEdit, onBuy }: 
 const LOOK = {
   waiting: {
     label: 'Cooling off',
-    color: '#64748b',
+    color: CATEGORY_FALLBACK,
     badge: 'bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300',
   },
   ready: {
     label: 'Ready to decide',
-    color: 'var(--color-primary)',
+    color: ACCENT,
     badge: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',
   },
   skipped: {
     label: 'Skipped',
-    color: '#22c55e',
+    color: MONEY_IN,
     badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400',
   },
   bought: {
     label: 'Bought',
-    color: '#64748b',
+    color: CATEGORY_FALLBACK,
     badge: 'bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300',
   },
 }

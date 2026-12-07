@@ -14,6 +14,7 @@ import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { dayName } from '@/shared/lib/dayWords'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { moneyChangeHandler, numToMoneyStr, parseMoney } from '@/shared/lib/money/moneyInput'
+import { MONEY_IN } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
@@ -422,7 +423,7 @@ function StreamRow({ stream, cat, currency, today, onOpen }: StreamRowProps) {
     >
       <span
         className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-        style={{ backgroundColor: (cat?.color ?? '#22c55e') + '1f' }}
+        style={{ backgroundColor: (cat?.color ?? MONEY_IN) + '1f' }}
         aria-hidden="true"
       >
         <CategoryGlyph cat={cat} size={17} emoji="💰" />

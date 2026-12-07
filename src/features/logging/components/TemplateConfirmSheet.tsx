@@ -10,6 +10,7 @@ import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt, baseDecimals } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
+import { KIND, type KindLook } from '@/shared/lib/tones'
 import { useToast } from '@/shared/providers/ToastContext'
 import AmountHero from '@/shared/ui/AmountHero'
 import AmountInput from '@/shared/ui/AmountInput'
@@ -20,26 +21,7 @@ import Sheet from '@/shared/ui/Sheet'
 
 import type { Template } from '@/types'
 
-const TYPE_CONFIG: Record<string, { label: string; sign: string; color: string; badge: string }> = {
-  expense: {
-    label: 'Expense',
-    sign: '−',
-    color: '#ef4444',
-    badge: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400',
-  },
-  inflow: {
-    label: 'Income',
-    sign: '+',
-    color: '#22c55e',
-    badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400',
-  },
-  transfer: {
-    label: 'Transfer',
-    sign: '',
-    color: 'var(--color-primary)',
-    badge: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',
-  },
-}
+const TYPE_CONFIG: Record<string, KindLook> = KIND
 
 export interface TemplateConfirmSheetProps {
   open: boolean

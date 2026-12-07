@@ -17,6 +17,7 @@ import SwipeConfirm from '@/shared/components/SwipeConfirm'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { currencyOfTx, repriceForEdit } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
+import { KIND, type KindLook } from '@/shared/lib/tones'
 import { isoToDateInput, dateInputToIso } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
@@ -30,26 +31,7 @@ import TxDetailView from './txDetail/TxDetailView'
 
 import type { Account, Category, Transaction } from '@/types'
 
-const TYPE_CFG: Record<string, { label: string; color: string; badge: string; sign: string }> = {
-  expense: {
-    label: 'Expense',
-    color: '#ef4444',
-    badge: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400',
-    sign: '−',
-  },
-  inflow: {
-    label: 'Income',
-    color: '#22c55e',
-    badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400',
-    sign: '+',
-  },
-  transfer: {
-    label: 'Transfer',
-    color: 'var(--color-primary)',
-    badge: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',
-    sign: '',
-  },
-}
+const TYPE_CFG: Record<string, KindLook> = KIND
 
 /* Was `isoStr.slice(0, 10)`, which is the UTC date. The row two lines down
    renders with toLocaleDateString, so the sheet SHOWED one day and offered a

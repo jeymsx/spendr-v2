@@ -4,6 +4,7 @@ import AccountLine, { TransferLegs } from '@/features/accounts/components/Accoun
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import SwipeConfirm from '@/shared/components/SwipeConfirm'
 import { fmt } from '@/shared/lib/money/money'
+import { KIND, type KindLook } from '@/shared/lib/tones'
 import AmountHero from '@/shared/ui/AmountHero'
 import Button from '@/shared/ui/Button'
 import DetailRow from '@/shared/ui/DetailRow'
@@ -17,11 +18,7 @@ import type { Account, Category } from '@/types'
    amount directly under it was already red with a minus in front of it, and
    the title can carry the word without spending a row on it. What is left per
    type is the sign, the colour, and the noun the title uses. */
-const TYPE_CONFIG: Record<string, { noun: string; sign: string; color: string }> = {
-  expense: { noun: 'expense', sign: '−', color: '#ef4444' },
-  inflow: { noun: 'income', sign: '+', color: '#22c55e' },
-  transfer: { noun: 'transfer', sign: '', color: 'var(--color-primary)' },
-}
+const TYPE_CONFIG: Record<string, KindLook> = KIND
 
 /** The template a confirmed save asks for: only the fields that apply. */
 export interface TxTemplatePayload {
