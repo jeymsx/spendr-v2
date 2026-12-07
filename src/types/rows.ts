@@ -57,8 +57,12 @@ export interface Transaction {
   refundOf?: string | null
   /** Shared by the rows a split expense made. */
   splitId?: string | null
-  /** The debt (by syncId) a repayment settles. */
-  settles?: string | null
+  /** Shared by the rows of one installment plan, one row per month. */
+  installmentId?: string | null
+  /** The debt (by syncId) a repayment settles. Written as a list of
+   *  DebtSettlement entries - one per debt and how much of it - which is what
+   *  every reader (lib/trend.ts debtBook, the forecast) tests for. */
+  settles?: string | DebtSettlement[] | null
   /** The credit account (by syncId) a payment or charge belongs to. */
   creditSyncId?: string | null
   /** A balance adjustment rather than real money moving; what kind. */
@@ -77,6 +81,15 @@ export interface Transaction {
    *  lib/transferLegs.ts. */
   toAmount?: number | null
   toCurrency?: string | null
+}
+
+/** One debt a repayment settles, and by how much (Transaction.settles). */
+export interface DebtSettlement {
+  /** The debt's syncId; the id is the fallback for rows without one. */
+  syncId?: string | null
+  id?: number | null
+  /** How much of the debt this row paid. */
+  delta?: number
 }
 
 /** A wallet, bank account, e-wallet or credit card. */
