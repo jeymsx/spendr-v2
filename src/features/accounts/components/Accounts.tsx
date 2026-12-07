@@ -34,11 +34,11 @@ import IconButton from '@/shared/ui/IconButton'
 
 import { AccountFormSheet, buildAccountRow, createAccount } from './AccountForm'
 import { CreditTxSection, DetailTxRow } from './DetailParts'
-import { SortableHoldingTile, withinGrid } from './HoldingTile'
 import { SummaryBar, AccountCard } from './ListCard'
 import AccountsSkeleton, { rememberStacks } from './ListSkeleton'
 import { QrViewerModal } from './QrSheets'
 import { QuickAddSheet, SortableAccountCard, lockToVerticalAxis, stackSortingStrategy } from './QuickAddSheet'
+import { SortableHoldingTile, withinGrid } from './SortableHoldingTile'
 import { AccountSortSheet } from './SortSheet'
 
 import type { AccountPrefill } from './form/AccountFormSheet'
