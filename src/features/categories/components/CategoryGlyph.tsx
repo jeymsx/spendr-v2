@@ -69,6 +69,8 @@ import {
   IconBolt,
 } from '@tabler/icons-react'
 
+import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
+
 import type { Icon as TablerIcon } from '@tabler/icons-react'
 
 /**
@@ -342,7 +344,7 @@ export default function CategoryGlyph({
         size={size}
         stroke={1.8}
         className={`${color ? 'cat-glyph' : ''} ${className}`}
-        style={color ? ({ '--cat-color': cat?.color ?? '#64748b' } as React.CSSProperties) : undefined}
+        style={color ? ({ '--cat-color': cat?.color ?? CATEGORY_FALLBACK } as React.CSSProperties) : undefined}
         aria-hidden="true"
       />
     )

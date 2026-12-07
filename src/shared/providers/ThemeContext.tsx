@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 import { switchThemeInOneFrame } from '@/shared/lib/themeSwitch'
+import { DEFAULT_ACCENT } from '@/shared/lib/tones'
 
 /** What useTheme() hands out. */
 export interface ThemeValue {
@@ -15,8 +16,6 @@ export interface ThemeValue {
 }
 
 const ThemeContext = createContext<ThemeValue | null>(null)
-
-const DEFAULT_ACCENT = '#2D9DFF'
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace('#', '')
@@ -46,7 +45,7 @@ function applyAccent(color: string) {
   document.documentElement.style.setProperty('--color-primary-rgb', `${r}, ${g}, ${b}`)
   document.documentElement.style.setProperty('--color-on-primary', onAccent([r, g, b]))
   const root = document.documentElement
-  if (color === '#2D9DFF') {
+  if (color === DEFAULT_ACCENT) {
     root.classList.remove('accent-custom')
     root.classList.add('accent-blue')
   } else {

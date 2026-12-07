@@ -34,6 +34,7 @@ import { editTransaction } from '@/features/transactions/lib/editTransaction'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { cardGradient } from '@/shared/lib/accentTheme'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
+import { CAVEAT, MONEY_IN, MONEY_OUT, QUIET } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import Btn from '@/shared/ui/desktop/Button'
@@ -952,7 +953,7 @@ function Forecast() {
     )
   const neg = forecast.firstNegative
   const low = forecast.lowest
-  const color = neg ? '#ef4444' : forecast.firstBelowFloor ? '#f59e0b' : '#10b981'
+  const color = neg ? MONEY_OUT : forecast.firstBelowFloor ? CAVEAT : MONEY_IN
   return (
     <>
       <div className="d-stats grid grid-cols-4 gap-5 mb-8">
@@ -1041,7 +1042,7 @@ function Forecast() {
                     <AccountTile account={acctMap[e.name] ?? { name: e.name }} size="sm" />
                   ) : (
                     <CategoryTile
-                      cat={(e.category && catMap[e.category]) || { name: e.name, color: '#94a3b8' }}
+                      cat={(e.category && catMap[e.category]) || { name: e.name, color: QUIET }}
                       size="sm"
                     />
                   )}

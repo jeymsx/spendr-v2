@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { GlyphTile } from '@/features/help/components/HelpGlyph'
 import HelpGlyph from '@/features/help/components/HelpGlyph'
 import { IconChevronRight } from '@/shared/components/Icons'
+import { MONEY_IN } from '@/shared/lib/tones'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
@@ -71,7 +72,7 @@ export default function GettingStartedSheet({ open, onClose, gs }: GettingStarte
               disabled={s.done}
               className="w-full flex items-center gap-3 px-4 py-3 text-left enabled:active:bg-slate-100 dark:enabled:active:bg-white/[0.04] transition-colors"
             >
-              <GlyphTile name={s.done ? 'check' : s.glyph} color={s.done ? '#10B981' : undefined} on={s.done} />
+              <GlyphTile name={s.done ? 'check' : s.glyph} color={s.done ? MONEY_IN : undefined} on={s.done} />
               <span className="flex-1 min-w-0">
                 <span
                   className={`block text-15 font-semibold leading-snug ${s.done ? 'text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}`}

@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { categoryIcon, type Glyph } from '@/features/categories/components/CategoryGlyph'
-import { TONE_COLOR, type Lookups } from '@/features/home/components/standing/NoteView'
 import {
   H,
   SAFE_BOTTOM,
@@ -17,9 +16,11 @@ import {
   toPng,
 } from '@/features/recap/lib/canvasKit'
 import { svgUrl } from '@/shared/lib/glass'
+import { CATEGORY_FALLBACK, TONE as TONE_COLOR } from '@/shared/lib/tones'
 
 import type { Note } from './compose'
 import type { Token, Tone } from './tokens'
+import type { Lookups } from '@/features/home/components/standing/NoteView'
 
 /**
  * The note as a picture to keep: the same sentences, figures, tiles, dates
@@ -217,7 +218,7 @@ function atomsOf(
             let at = x
             if (cat) {
               const cy = centre(base)
-              c.fillStyle = alpha(cat.color ?? '#64748b', 0.24)
+              c.fillStyle = alpha(cat.color ?? CATEGORY_FALLBACK, 0.24)
               roundRect(c, x, cy - tile / 2, tile, tile, tile * 0.28)
               c.fill()
               if (img) c.drawImage(img, x + (tile - PX * 0.74) / 2, cy - PX * 0.37, PX * 0.74, PX * 0.74)
@@ -452,7 +453,10 @@ export async function renderNoteImage(note: Note, lookups: Lookups, opts: { dark
       .map(async t => {
         const cat = lookups.cats[t.name]
         const Icon = cat ? categoryIcon(cat) : null
-        icons.set(`cat:${t.name}`, Icon ? await loadImage(svgUrl(iconSvg(Icon, 96, cat.color ?? '#64748b'))) : null)
+        icons.set(
+          `cat:${t.name}`,
+          Icon ? await loadImage(svgUrl(iconSvg(Icon, 96, cat.color ?? CATEGORY_FALLBACK))) : null,
+        )
       }),
   )
 

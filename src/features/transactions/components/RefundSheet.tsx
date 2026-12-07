@@ -8,6 +8,7 @@ import { IconChevronRight } from '@/shared/components/Icons'
 import { currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt, baseDecimals } from '@/shared/lib/money/money'
 import { parseMoney, numToMoneyStr, typedAmount } from '@/shared/lib/money/moneyInput'
+import { MONEY_IN } from '@/shared/lib/tones'
 import AmountHero from '@/shared/ui/AmountHero'
 import AmountInput from '@/shared/ui/AmountInput'
 import Button from '@/shared/ui/Button'
@@ -18,7 +19,7 @@ import Sheet from '@/shared/ui/Sheet'
 import type { Account, Transaction } from '@/types'
 
 /** The accent for money coming back. */
-const BACK_COLOR = '#10b981'
+const BACK_COLOR = MONEY_IN
 
 /**
  * Money coming back on a purchase.

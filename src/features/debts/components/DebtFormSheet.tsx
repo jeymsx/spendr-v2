@@ -6,6 +6,7 @@ import { RowGroup, EditRow, RowInput, RowDate } from '@/shared/components/FormRo
 import SegTabs from '@/shared/components/SegTabs'
 import { fmt, baseSymbol, zeroAmount } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
+import { MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
@@ -210,7 +211,7 @@ export function DebtFormSheet({ open, onClose, editDebt, defaultTab, defaultCont
             ]}
             value={type}
             onChange={setType}
-            color={type === 'i_owe' ? '#ef4444' : '#10b981'}
+            color={type === 'i_owe' ? MONEY_OUT : MONEY_IN}
           />
 
           <RowGroup className="mt-4">

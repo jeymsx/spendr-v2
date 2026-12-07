@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { artUrl } from '@/features/recap/lib/assets'
 import { takeYearPlan } from '@/features/recap/lib/yearPlanStore'
 import { fmt } from '@/shared/lib/money/money'
+import { DEFAULT_ACCENT } from '@/shared/lib/tones'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
@@ -114,7 +115,7 @@ export default function PlanSheet({
             {i > 0 && <Divider inset="row" />}
             <div className="flex items-center gap-3 px-4 py-3.5">
               <img
-                src={artUrl(m.art, '#2D9DFF', 0)}
+                src={artUrl(m.art, DEFAULT_ACCENT, 0)}
                 alt=""
                 aria-hidden="true"
                 width={40}

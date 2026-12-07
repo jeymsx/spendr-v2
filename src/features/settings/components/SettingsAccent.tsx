@@ -3,6 +3,7 @@ import { useRef, useEffect, useCallback, useState, memo } from 'react'
 import SubPage from '@/shared/components/SubPage'
 import { cardGradient } from '@/shared/lib/accentTheme'
 import { baseSymbol } from '@/shared/lib/money/money'
+import { QUIET } from '@/shared/lib/tones'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import Rail from '@/shared/ui/Rail'
 
@@ -105,7 +106,7 @@ export function AccentScreen({ hex, theme }: AccentScreenProps) {
   }
   const dim = isDark ? 'rgba(255,255,255,0.13)' : '#e2e8f0'
   const ink = isDark ? '#ffffff' : '#0f172a'
-  const mute = isDark ? 'rgba(255,255,255,0.42)' : '#94a3b8'
+  const mute = isDark ? 'rgba(255,255,255,0.42)' : QUIET
 
   return (
     <div

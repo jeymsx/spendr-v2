@@ -9,6 +9,7 @@ import {
 import { TREND_SETTINGS_KEY, readTrendSettings } from '@/features/insights/lib/trendSettings'
 import { NUDGE_KEY } from '@/features/notifications/lib/nudge'
 import { YEAR_PLAN_KEY, readYearPlan } from '@/features/recap/lib/yearPlan'
+import { DEFAULT_ACCENT } from '@/shared/lib/tones'
 
 import { upsertWithoutUnknown } from './columns'
 import { supabase } from './supabase'
@@ -30,7 +31,7 @@ export async function pushPreferences(userId: string) {
       db.meta.get(TREND_SETTINGS_KEY),
       db.meta.get(YEAR_PLAN_KEY),
     ])
-  const accentColor = localStorage.getItem('accentColor') ?? '#2D9DFF'
+  const accentColor = localStorage.getItem('accentColor') ?? DEFAULT_ACCENT
   /* 'spendr-theme' - ThemeContext namespaces its key. Theme and accent both
      live in localStorage rather than Dexie because they have to be readable
      before the database opens, or the first paint is the wrong colour. */

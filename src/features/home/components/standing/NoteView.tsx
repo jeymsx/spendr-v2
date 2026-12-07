@@ -2,6 +2,7 @@ import { AlertCircle, AlertTriangle, Calendar, CheckCircle, Stars01, Sun } from 
 
 import { CardThumb } from '@/features/accounts/components/AccountLine'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
+import { ACCENT, CATEGORY_FALLBACK, TONE as TONE_COLOR } from '@/shared/lib/tones'
 
 import type { Note } from '@/features/home/lib/standing/compose'
 import type { LevelId } from '@/features/home/lib/standing/level'
@@ -35,8 +36,6 @@ const TONE: Record<ToneName, string> = {
   bad: 'text-red-600 dark:text-red-400',
   warn: 'text-amber-700 dark:text-amber-400',
 }
-/** The same tones as colours, for what is drawn rather than written. */
-export const TONE_COLOR: Record<ToneName, string> = { good: '#10b981', bad: '#ef4444', warn: '#f59e0b' }
 
 /** What each standing looks like at the top of the note. */
 const LEVEL_LOOK: Record<LevelId, { Icon: typeof Stars01; ink: string }> = {
@@ -50,7 +49,7 @@ const LEVEL_LOOK: Record<LevelId, { Icon: typeof Stars01; ink: string }> = {
 
 /** The pace bar's colour: how the budget is going against the month, as the sentence beside it says. */
 export function paceColor(tone: Tone) {
-  return tone ? TONE_COLOR[tone] : 'var(--color-primary)'
+  return tone ? TONE_COLOR[tone] : ACCENT
 }
 
 interface PaceBarProps {
@@ -170,7 +169,7 @@ function Tok({ t, lookups, px }: TokProps) {
                 width: '1.3em',
                 height: '1.3em',
                 borderRadius: '0.36em',
-                background: `color-mix(in srgb, ${cat.color ?? '#64748b'} 24%, transparent)`,
+                background: `color-mix(in srgb, ${cat.color ?? CATEGORY_FALLBACK} 24%, transparent)`,
               }}
             >
               <CategoryGlyph cat={cat} size={icon} />

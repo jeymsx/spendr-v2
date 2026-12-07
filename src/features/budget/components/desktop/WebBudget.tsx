@@ -21,6 +21,7 @@ import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
+import { QUIET } from '@/shared/lib/tones'
 import { useToast } from '@/shared/providers/ToastContext'
 import Btn from '@/shared/ui/desktop/Button'
 import { Bars } from '@/shared/ui/desktop/Charts'
@@ -170,7 +171,7 @@ export default function WebBudget() {
     const byName = Object.fromEntries((categories ?? []).map(c => [c.name, c]))
     return Object.entries(spentByCat)
       .filter(([name, amt]) => !limited.has(name) && amt > 0)
-      .map(([name, amt]) => ({ ...(byName[name] ?? { name, color: '#94a3b8' }), name, spent: amt }))
+      .map(([name, amt]) => ({ ...(byName[name] ?? { name, color: QUIET }), name, spent: amt }))
       .sort((a, b) => b.spent - a.spent)
   }, [categories, spentByCat])
 

@@ -2,6 +2,7 @@ import { Document } from '@react-pdf/renderer'
 
 import { computePdfColors } from '@/features/reports/lib/pdfColors'
 import { MONTH_NAMES } from '@/features/reports/lib/pdfFormat'
+import { DEFAULT_ACCENT } from '@/shared/lib/tones'
 
 import { CoverPage } from './monthlyReport/CoverPage'
 import { SpendingPage } from './monthlyReport/SpendingPage'
@@ -30,7 +31,7 @@ export default function MonthlyReport(props: MonthlyReportProps) {
     netWorth,
     categoryBreakdown,
     transactions,
-    accentColor = '#2D9DFF',
+    accentColor = DEFAULT_ACCENT,
     generatedAt = '',
     asOf,
   } = props

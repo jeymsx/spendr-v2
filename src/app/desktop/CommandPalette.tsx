@@ -13,6 +13,7 @@ import { txRowWords, planWords } from '@/features/transactions/lib/txRow'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { setViewMode } from '@/shared/hooks/useViewMode'
 import { fmt } from '@/shared/lib/money/money'
+import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import { AccountTile, CategoryTile } from '@/shared/ui/desktop/Display'
@@ -381,7 +382,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
               t.type === 'transfer' ? (
                 <ITransfer />
               ) : (
-                <CategoryTile cat={cat ?? { name: t.category, color: '#64748b' }} size="sm" />
+                <CategoryTile cat={cat ?? { name: t.category, color: CATEGORY_FALLBACK }} size="sm" />
               ),
             run: () => go(`/transactions?tx=${t.id}`),
           })

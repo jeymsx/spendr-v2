@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { GoalRing } from '@/features/goals/components/Shared'
 import { GlyphTile } from '@/features/help/components/HelpGlyph'
 import { IconChevronRight } from '@/shared/components/Icons'
+import { MONEY_IN } from '@/shared/lib/tones'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 
@@ -35,7 +36,7 @@ export default function GettingStartedPin({ gs, className = '' }: GettingStarted
     return (
       <section className={className} aria-label="Getting started">
         <Card radius="3xl" className="flex items-center gap-3 px-4 py-3.5">
-          <GlyphTile name="check" color="#10B981" on />
+          <GlyphTile name="check" color={MONEY_IN} on />
           <span className="flex-1 min-w-0">
             <span className="block text-15 font-semibold text-slate-900 dark:text-white">You’re all set</span>
             <span className="block text-13 text-slate-500 dark:text-slate-400">Every first step is done.</span>

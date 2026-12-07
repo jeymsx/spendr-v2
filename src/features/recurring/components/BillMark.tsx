@@ -1,5 +1,6 @@
 import CategoryGlyph, { type GlyphCat } from '@/features/categories/components/CategoryGlyph'
 import { billBrandKey, BILL_BRAND_COLORS } from '@/features/recurring/lib/billBrands'
+import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 
 /**
  * A bill's own logo, where one is known, and its category glyph otherwise.
@@ -59,7 +60,7 @@ export default function BillMark({ name, cat, size = 20, boxClass = '', dim = fa
   return (
     <span
       className={`shrink-0 flex items-center justify-center text-lg ${boxClass}`}
-      style={{ backgroundColor: (cat?.color ?? '#64748b') + (dim ? '14' : '20') }}
+      style={{ backgroundColor: (cat?.color ?? CATEGORY_FALLBACK) + (dim ? '14' : '20') }}
     >
       <CategoryGlyph cat={cat} size={size} emoji="🔁" />
     </span>

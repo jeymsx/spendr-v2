@@ -1,3 +1,4 @@
+import { MONEY_OUT } from '@/shared/lib/tones'
 import AmountHero from '@/shared/ui/AmountHero'
 import Button from '@/shared/ui/Button'
 import Sheet from '@/shared/ui/Sheet'
@@ -5,7 +6,7 @@ import Sheet from '@/shared/ui/Sheet'
 import SwipeConfirm from './SwipeConfirm'
 
 /** The red used for a deletion, matching the transaction sheet's. */
-const DANGER = '#ef4444'
+const DANGER = MONEY_OUT
 
 /**
  * Asking before destroying something, in one shape.

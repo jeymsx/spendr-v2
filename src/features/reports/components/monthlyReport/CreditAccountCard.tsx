@@ -1,6 +1,7 @@
 import { View, Text, Svg, Rect } from '@react-pdf/renderer'
 
 import { fmt } from '@/features/reports/lib/pdfFormat'
+import { CAVEAT } from '@/shared/lib/tones'
 
 import { BORDER, DARK_TEXT, GRAY_TEXT, GREEN, RED } from './styles'
 
@@ -29,7 +30,7 @@ export function CreditAccountCard({ acct, creditDetailMap, colors }: CreditAccou
     minimumDue = 0,
   } = det
   const barFill = Math.max((usedPct / 100) * 450, 0)
-  const usedColor = usedPct >= 90 ? RED : usedPct >= 70 ? '#f59e0b' : colors.primary
+  const usedColor = usedPct >= 90 ? RED : usedPct >= 70 ? CAVEAT : colors.primary
 
   return (
     <View style={{ marginTop: 6, borderWidth: 1, borderColor: BORDER, borderRadius: 6, overflow: 'hidden' }}>

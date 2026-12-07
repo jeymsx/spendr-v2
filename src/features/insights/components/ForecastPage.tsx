@@ -13,6 +13,7 @@ import SubPage from '@/shared/components/SubPage'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { dayName, onDay } from '@/shared/lib/dayWords'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
+import { CAVEAT, MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
@@ -136,7 +137,7 @@ export default function ForecastPage() {
   const until = payday
     ? `Until payday, ${payday === 'Tomorrow' || payday === 'Today' ? payday.toLowerCase() : payday}`
     : 'For the next 2 weeks'
-  const color = neg ? '#ef4444' : under ? '#f59e0b' : '#10b981'
+  const color = neg ? MONEY_OUT : under ? CAVEAT : MONEY_IN
   /* Occasional income is in the walk a day at a time, so it is in the pay
      too: switched on, it raised the projection while this row, and Pay
      ahead in the settings, left it out. */

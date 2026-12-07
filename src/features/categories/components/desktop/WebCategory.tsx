@@ -14,6 +14,7 @@ import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
+import { QUIET } from '@/shared/lib/tones'
 import { txMonthKey } from '@/shared/lib/txDate'
 import Btn from '@/shared/ui/desktop/Button'
 import { Bars } from '@/shared/ui/desktop/Charts'
@@ -135,7 +136,7 @@ export default function WebCategory() {
       }
       title={
         <span className="flex items-center gap-3">
-          <CategoryTile cat={cat ?? { name, color: '#94a3b8' }} size="lg" />
+          <CategoryTile cat={cat ?? { name, color: QUIET }} size="lg" />
           <span className="truncate">{name}</span>
         </span>
       }

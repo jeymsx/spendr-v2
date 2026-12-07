@@ -6,6 +6,7 @@ import { amountDisplay, isRefund } from '@/features/transactions/lib/txMoney'
 import { txGlyphCat, txRowWords, planWords } from '@/features/transactions/lib/txRow'
 import { txBase, currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
+import { QUIET } from '@/shared/lib/tones'
 import { Amount, AccountTile, CategoryTile } from '@/shared/ui/desktop/Display'
 import { ITransfer } from '@/shared/ui/desktop/Icons'
 
@@ -143,7 +144,7 @@ export function TxCategoryText({ tx, catMap }: TxCategoryTextProps) {
   const cat = txGlyphCat(tx, catMap)
   return (
     <span className="inline-flex items-center gap-1.5 d-cell-muted min-w-0">
-      <span className="d-swatch rounded-full" style={{ background: cat?.color ?? '#94a3b8' }} />
+      <span className="d-swatch rounded-full" style={{ background: cat?.color ?? QUIET }} />
       <span className="truncate">{cat?.name ?? tx.category ?? '—'}</span>
     </span>
   )

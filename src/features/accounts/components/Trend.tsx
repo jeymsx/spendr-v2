@@ -2,6 +2,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'rec
 
 import { TREND_RANGES } from '@/features/insights/lib/trend'
 import { fmt } from '@/shared/lib/money/money'
+import { QUIET } from '@/shared/lib/tones'
 import { EmptyArt } from '@/shared/ui/EmptyState'
 import { EASE_OUT, prefersReducedMotion } from '@/shared/ui/motion'
 
@@ -204,7 +205,7 @@ export function BalanceTrend({
             <Line
               type="linear"
               dataKey={baselineKey}
-              stroke="#94a3b8"
+              stroke={QUIET}
               strokeWidth={1.5}
               strokeDasharray="5 4"
               strokeOpacity={0.75}

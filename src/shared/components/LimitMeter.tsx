@@ -1,3 +1,5 @@
+import { CAVEAT, MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
+
 /**
  * How far along a total you are, as a track with a handle on it.
  *
@@ -42,12 +44,12 @@ const TONES = {
      half the ink a 2px one did, so holding the old values would have faded
      the hatching as it got finer. */
   accent: { fill: 'var(--color-primary)', stripe: 'rgba(var(--color-primary-rgb), 0.62)' },
-  warn: { fill: '#f59e0b', stripe: 'rgba(245, 158, 11, 0.66)' },
-  bad: { fill: '#ef4444', stripe: 'rgba(239, 68, 68, 0.66)' },
+  warn: { fill: CAVEAT, stripe: 'rgba(245, 158, 11, 0.66)' },
+  bad: { fill: MONEY_OUT, stripe: 'rgba(239, 68, 68, 0.66)' },
   /* Arriving, rather than running out. A funded goal, which the bar it
      replaced already drew in this green for the reason its own note gives:
      scanning, "done" has to be legible without reading the number. */
-  good: { fill: '#10b981', stripe: 'rgba(16, 185, 129, 0.66)' },
+  good: { fill: MONEY_IN, stripe: 'rgba(16, 185, 129, 0.66)' },
 }
 
 export type LimitTone = keyof typeof TONES

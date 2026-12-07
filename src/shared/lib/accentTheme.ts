@@ -1,3 +1,5 @@
+import { DEFAULT_ACCENT } from '@/shared/lib/tones'
+
 /**
  * The net-worth card's gradient, for a given accent.
  *
@@ -19,7 +21,7 @@
  */
 export function cardGradient(accentHex: string, theme: string) {
   const isDark = theme === 'dark'
-  if (accentHex === '#2D9DFF') {
+  if (accentHex === DEFAULT_ACCENT) {
     return isDark
       ? 'linear-gradient(135deg, #0d47a1 0%, #1565c0 35%, #2196f3 70%, #42a5f5 100%)'
       : 'linear-gradient(135deg, #1565c0 0%, #1e88e5 45%, #64b5f6 100%)'

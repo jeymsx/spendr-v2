@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 
+import { MONEY_OUT } from '@/shared/lib/tones'
 import { EASE_SHEET } from '@/shared/ui/motion'
 import Spinner from '@/shared/ui/Spinner'
 
@@ -89,7 +90,7 @@ const ride = (x: number) => `translate(calc(-50% + ${x}px), -50%)`
  * suddenly spin in the accent colour. */
 const TONE = {
   primary: { track: 'bg-primary', ink: 'var(--color-primary)' },
-  danger: { track: 'bg-red-500', ink: '#ef4444' },
+  danger: { track: 'bg-red-500', ink: MONEY_OUT },
 }
 
 export interface SwipeConfirmProps {

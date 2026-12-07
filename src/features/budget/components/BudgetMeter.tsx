@@ -14,6 +14,7 @@
  */
 
 import { levelOfPct } from '@/features/budget/lib/budgetLevels'
+import { CAVEAT, DEFAULT_ACCENT, MONEY_OUT } from '@/shared/lib/tones'
 
 /**
  * The tone for a given percentage.
@@ -43,15 +44,15 @@ export function budgetTone(pct: number, accentHex?: string | null) {
   // Where amber starts and red starts is features/budget/lib/budgetLevels.ts, for every surface.
   const level = levelOfPct(pct)
   if (level === 'over') {
-    return { key: 'over', color: '#ef4444', svgColor: '#ef4444', textClass: 'text-red-500 dark:text-red-400' }
+    return { key: 'over', color: MONEY_OUT, svgColor: MONEY_OUT, textClass: 'text-red-500 dark:text-red-400' }
   }
   if (level === 'near') {
-    return { key: 'warn', color: '#f59e0b', svgColor: '#f59e0b', textClass: 'text-amber-600 dark:text-amber-400' }
+    return { key: 'warn', color: CAVEAT, svgColor: CAVEAT, textClass: 'text-amber-600 dark:text-amber-400' }
   }
   return {
     key: 'ok',
     color: 'var(--color-primary)',
-    svgColor: accentHex || '#2D9DFF',
+    svgColor: accentHex || DEFAULT_ACCENT,
     textClass: 'budget-tone-ok',
   }
 }

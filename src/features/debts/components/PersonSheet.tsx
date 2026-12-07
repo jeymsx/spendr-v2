@@ -8,6 +8,7 @@ import { IconChevronRight } from '@/shared/components/Icons'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { fmt } from '@/shared/lib/money/money'
 import { parseMoney, numToMoneyStr, moneyChangeHandler } from '@/shared/lib/money/moneyInput'
+import { CAVEAT, MONEY_IN } from '@/shared/lib/tones'
 import { useToast } from '@/shared/providers/ToastContext'
 import AmountHero from '@/shared/ui/AmountHero'
 import AmountInput from '@/shared/ui/AmountInput'
@@ -178,12 +179,12 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
               rendered figure rather than an input, which quietly made every
               settlement all-or-nothing. */}
           {!square && (
-            <AmountHero color={theyOwe ? '#10b981' : '#f59e0b'} className="mt-4 mb-5">
+            <AmountHero color={theyOwe ? MONEY_IN : CAVEAT} className="mt-4 mb-5">
               <AmountInput
                 value={amountStr}
                 onChange={moneyChangeHandler(setAmountStr)}
                 label={theyOwe ? 'Amount received' : 'Amount paid'}
-                color={theyOwe ? '#10b981' : '#f59e0b'}
+                color={theyOwe ? MONEY_IN : CAVEAT}
               />
             </AmountHero>
           )}

@@ -7,6 +7,7 @@ import { IconChevronRight } from '@/shared/components/Icons'
 import SwipeConfirm from '@/shared/components/SwipeConfirm'
 import { fmt, baseDecimals } from '@/shared/lib/money/money'
 import { parseMoney, numToMoneyStr, typedAmount } from '@/shared/lib/money/moneyInput'
+import { MONEY_IN } from '@/shared/lib/tones'
 import AmountHero from '@/shared/ui/AmountHero'
 import AmountInput from '@/shared/ui/AmountInput'
 import DetailRow from '@/shared/ui/DetailRow'
@@ -36,7 +37,7 @@ export interface LoanPaySheetProps {
 }
 
 /** The accent the app paints money leaving an account. */
-const PAY_COLOR = '#10b981'
+const PAY_COLOR = MONEY_IN
 
 /**
  * Paying a loan, from the loan's own page.

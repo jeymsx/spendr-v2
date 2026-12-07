@@ -1,6 +1,7 @@
 import { isLoanPayment } from '@/features/accounts/lib/loans'
 import { canRecategorize } from '@/features/transactions/lib/shared'
 import { txGlyphCat } from '@/features/transactions/lib/txRow'
+import { QUIET } from '@/shared/lib/tones'
 import { CategoryTile } from '@/shared/ui/desktop/Display'
 import { IChevronDown } from '@/shared/ui/desktop/Icons'
 import Popover, { MenuItem, MenuLabel } from '@/shared/ui/desktop/Popover'
@@ -30,7 +31,7 @@ export function TxCategoryCell({ tx, categories, catMap, onPick }: CategoryCellP
   if (!canRecategorize(tx)) {
     return (
       <span className="inline-flex items-center gap-1.5 d-cell-muted min-w-0">
-        <span className="d-swatch rounded-full" style={{ background: cat?.color ?? '#94a3b8' }} />
+        <span className="d-swatch rounded-full" style={{ background: cat?.color ?? QUIET }} />
         <span className="truncate">{label}</span>
       </span>
     )
@@ -49,7 +50,7 @@ export function TxCategoryCell({ tx, categories, catMap, onPick }: CategoryCellP
           data-stop
           className="group inline-flex items-center gap-1.5 max-w-full h-8 px-2.5 -mx-2.5 rounded-full hover:bg-[var(--d-hover)] text-[var(--d-text-2)] hover:text-[var(--d-text)]"
         >
-          <span className="d-swatch rounded-full" style={{ background: cat?.color ?? '#94a3b8' }} />
+          <span className="d-swatch rounded-full" style={{ background: cat?.color ?? QUIET }} />
           <span className="truncate">{label}</span>
           <IChevronDown size={12} className="opacity-0 group-hover:opacity-70 shrink-0" />
         </button>

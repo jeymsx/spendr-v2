@@ -1,4 +1,5 @@
 import { isLoanPayment } from '@/features/accounts/lib/loans'
+import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 
 import { CORRECTION_DESC } from './flows'
 
@@ -24,7 +25,7 @@ export type PlanInfo =
 
 /** The Transfer system category as the app seeds it (features/categories/lib/phCategories.ts). */
 const TRANSFER: GlyphCategory = { name: 'Transfer', icon: '🔄', color: '#2D9DFF' }
-const NEUTRAL = '#64748b'
+const NEUTRAL = CATEGORY_FALLBACK
 /** The categories the app files a row under without making one for it, in
  *  the colours the Net worth page gives people: what you owe them, and what
  *  they owe you. */

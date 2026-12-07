@@ -13,6 +13,7 @@ import { IconWarning, IconCheck } from '@/shared/components/Icons'
 import { fmt, baseSymbol, zeroAmount } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { nameKey, stripInvisible } from '@/shared/lib/nameKey'
+import { DEFAULT_ACCENT } from '@/shared/lib/tones'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
 import Field from '@/shared/ui/Field'
@@ -475,7 +476,7 @@ export function CategoryFormSheet({
             <div className="flex items-center justify-center gap-3 mb-6">
               <div
                 className="w-12 h-12 rounded-2xl flex items-center justify-center"
-                style={{ backgroundColor: (category?.color ?? '#2D9DFF') + '22' }}
+                style={{ backgroundColor: (category?.color ?? DEFAULT_ACCENT) + '22' }}
               >
                 <CategoryGlyph cat={category} size={24} />
               </div>
@@ -570,7 +571,7 @@ export function CategoryFormSheet({
                   >
                     <div
                       className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: (cat.color ?? '#2D9DFF') + '22' }}
+                      style={{ backgroundColor: (cat.color ?? DEFAULT_ACCENT) + '22' }}
                     >
                       <CategoryGlyph cat={cat} size={18} />
                     </div>

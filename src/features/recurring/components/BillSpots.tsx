@@ -6,6 +6,7 @@ import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { billFormQuery, spotBills } from '@/features/recurring/lib/billSpots'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { fmt } from '@/shared/lib/money/money'
+import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 import { toDateInput } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
@@ -82,7 +83,7 @@ export default function BillSpots({ transactions, recurring, categories, classNa
                 <div className="flex gap-3 px-4 py-3.5">
                   <span
                     className="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center"
-                    style={{ backgroundColor: (cat?.color ?? '#64748b') + '1f' }}
+                    style={{ backgroundColor: (cat?.color ?? CATEGORY_FALLBACK) + '1f' }}
                     aria-hidden="true"
                   >
                     <CategoryGlyph cat={cat} size={17} emoji="🧾" />

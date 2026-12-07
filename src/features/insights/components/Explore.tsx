@@ -7,6 +7,7 @@ import { openFrom } from '@/features/insights/lib/zoom'
 import { IconChevronRight } from '@/shared/components/Icons'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
+import { DEFAULT_ACCENT, MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
 import Card from '@/shared/ui/Card'
 import SectionHeading from '@/shared/ui/SectionHeading'
 
@@ -245,7 +246,7 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
               <span
                 className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-15"
                 aria-hidden="true"
-                style={{ backgroundColor: (topCat?.color ?? '#2D9DFF') + '22' }}
+                style={{ backgroundColor: (topCat?.color ?? DEFAULT_ACCENT) + '22' }}
               >
                 <CategoryGlyph cat={topCat} size={16} />
               </span>
@@ -298,7 +299,7 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
             <span className="text-17 font-semibold text-slate-900 dark:text-white tabular-nums truncate">
               {fmtCompact(netWorth.current ?? 0)}
             </span>
-            <Sparkline values={nw.map(p => p.value)} color={rising ? '#10b981' : '#ef4444'} zero={false} />
+            <Sparkline values={nw.map(p => p.value)} color={rising ? MONEY_IN : MONEY_OUT} zero={false} />
           </span>
         </Tile>
 
@@ -333,7 +334,7 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
               <span className="flex-1 min-w-0">
                 <Sparkline
                   values={forecast.days.map(d => d.balance)}
-                  color={forecast.firstNegative ? '#ef4444' : '#10b981'}
+                  color={forecast.firstNegative ? MONEY_OUT : MONEY_IN}
                   zero={false}
                 />
               </span>

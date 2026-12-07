@@ -22,6 +22,7 @@ import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { cardGradient } from '@/shared/lib/accentTheme'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
+import { QUIET } from '@/shared/lib/tones'
 import { txMonthKey } from '@/shared/lib/txDate'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import Btn from '@/shared/ui/desktop/Button'
@@ -419,7 +420,7 @@ export default function WebHome() {
                     {e.kind === 'card' || e.kind === 'loan' ? (
                       <AccountTile account={acct ?? { name: e.name }} size="sm" />
                     ) : (
-                      <CategoryTile cat={cat ?? { name: e.name, color: '#94a3b8' }} size="sm" />
+                      <CategoryTile cat={cat ?? { name: e.name, color: QUIET }} size="sm" />
                     )}
                     <span className="flex-1 min-w-0">
                       <span className="block truncate text-13 font-medium text-[var(--d-text)]">{e.name}</span>

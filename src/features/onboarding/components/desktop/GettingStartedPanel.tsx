@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 
 import { GlyphTile } from '@/features/help/components/HelpGlyph'
+import { MONEY_IN } from '@/shared/lib/tones'
 import Btn from '@/shared/ui/desktop/Button'
 import { Progress } from '@/shared/ui/desktop/Display'
 import Panel from '@/shared/ui/desktop/Panel'
@@ -32,7 +33,7 @@ export default function GettingStartedPanel({ gs, className = '' }: GettingStart
     return (
       <Panel className={className}>
         <div className="flex items-center gap-4">
-          <GlyphTile name="check" color="#10B981" on />
+          <GlyphTile name="check" color={MONEY_IN} on />
           <div className="flex-1 min-w-0">
             <p className="text-15 font-semibold text-[var(--d-text)]">You’re all set</p>
             <p className="text-13 text-[var(--d-text-3)]">
@@ -73,7 +74,7 @@ export default function GettingStartedPanel({ gs, className = '' }: GettingStart
             onClick={() => navigate(s.to)}
             className={`d-gs-step${s.done ? ' is-done' : ''}`}
           >
-            <GlyphTile name={s.done ? 'check' : s.glyph} color={s.done ? '#10B981' : undefined} on={s.done} />
+            <GlyphTile name={s.done ? 'check' : s.glyph} color={s.done ? MONEY_IN : undefined} on={s.done} />
             <span className="min-w-0">
               <span className="d-gs-step-title">{s.title}</span>
               <span className="d-gs-step-hint">{s.done ? 'Done' : (s.blocked ?? s.hint)}</span>

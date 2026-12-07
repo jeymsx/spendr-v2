@@ -8,6 +8,7 @@ import { GlassArt } from '@/shared/components/GlassArt'
 import { IconCardUI } from '@/shared/components/Icons'
 import { dayName, onDay } from '@/shared/lib/dayWords'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
+import { DEFAULT_ACCENT, MONEY_OUT } from '@/shared/lib/tones'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
@@ -238,7 +239,7 @@ export function UpcomingRow({ item, isLast }: UpcomingRowProps) {
           ) : (
             <span
               className="w-10 h-10 rounded-2xl flex items-center justify-center text-base opacity-70"
-              style={{ backgroundColor: (item.color ?? '#2D9DFF') + '18' }}
+              style={{ backgroundColor: (item.color ?? DEFAULT_ACCENT) + '18' }}
               aria-hidden="true"
             >
               {item.icon}
@@ -356,7 +357,7 @@ export default function UpcomingSection({ forecast, items }: UpcomingSectionProp
           >
             <GlassArt
               name="coins"
-              hue={short ? '#ef4444' : accentColor}
+              hue={short ? MONEY_OUT : accentColor}
               size={200}
               style={{ width: WALLET_SIZE, height: WALLET_SIZE }}
               className="absolute left-0 top-0"

@@ -21,6 +21,7 @@ import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { MONEY_OUT } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
@@ -493,7 +494,7 @@ export default function AccountDetail() {
   const children = (accounts ?? []).filter(a => a.parentName === account.name)
   const isParent = children.length > 0
   const isChild = !!account.parentName
-  const trendColor = isOwed ? '#ef4444' : brand.from
+  const trendColor = isOwed ? MONEY_OUT : brand.from
 
   // An account named after its own type - "Cash" - would otherwise label
   // itself twice on the card face. Declared after isChild, which it reads.

@@ -1,6 +1,7 @@
 import { Page, View, Text } from '@react-pdf/renderer'
 
 import { fmt, MONTH_NAMES } from '@/features/reports/lib/pdfFormat'
+import { QUIET } from '@/shared/lib/tones'
 
 import { CreditAccountCard } from './CreditAccountCard'
 import { HeaderBar, ReportFooter } from './ReportChrome'
@@ -67,7 +68,7 @@ export function CoverPage({
     <Page size="A4" style={styles.page}>
       <HeaderBar subtitle="MONTHLY REPORT" colors={colors} />
       {generatedAt ? (
-        <Text style={{ fontSize: 7, color: '#94a3b8', marginTop: -10, marginBottom: 14, textAlign: 'right' }}>
+        <Text style={{ fontSize: 7, color: QUIET, marginTop: -10, marginBottom: 14, textAlign: 'right' }}>
           Generated on {generatedAt}
         </Text>
       ) : null}

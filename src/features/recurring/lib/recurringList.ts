@@ -3,6 +3,7 @@ import { loanStatus } from '@/features/accounts/lib/loans'
 import { FREQ_ORDER, FREQ_LABEL, toMonthlyAmount, parseDateLocal, daysUntil } from '@/features/recurring/lib/recurring'
 import { isIncomeRecurring } from '@/features/recurring/lib/recurringWrite'
 import { fmtCompact } from '@/shared/lib/money/money'
+import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 
 import type { Account, Category, Recurring as RecurringRow, Transaction } from '@/types'
 
@@ -29,7 +30,7 @@ export function enrichRecurring(
     // The category itself, not a pre-resolved glyph: CategoryGlyph needs the
     // name to look up an icon, and a bare emoji string has thrown that away.
     _cat: catMap[r.category as string] ?? null,
-    _catColor: catMap[r.category as string]?.color ?? '#64748b',
+    _catColor: catMap[r.category as string]?.color ?? CATEGORY_FALLBACK,
   }))
 }
 

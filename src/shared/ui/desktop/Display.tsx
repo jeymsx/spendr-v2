@@ -2,6 +2,7 @@ import BrandMark from '@/features/accounts/components/BrandMark'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { fmt } from '@/shared/lib/money/money'
+import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 import { EmptyArt } from '@/shared/ui/EmptyState'
 import RollingNumber from '@/shared/ui/RollingNumber'
 
@@ -192,7 +193,7 @@ export function AccountTile({ account, size = 'md', className = '' }: AccountTil
   return (
     <span
       className={`d-tile ${size === 'sm' ? 'd-tile-sm' : size === 'lg' ? 'd-tile-lg' : size === 'xl' ? 'd-tile-xl' : ''} ${className}`}
-      style={{ background: brand ? `linear-gradient(135deg, ${brand.from}, ${brand.to})` : '#64748b' }}
+      style={{ background: brand ? `linear-gradient(135deg, ${brand.from}, ${brand.to})` : CATEGORY_FALLBACK }}
       aria-hidden="true"
     >
       <BrandMark mark={brand?.mark ?? 'bank'} size={px} />
@@ -214,7 +215,7 @@ export function CategoryTile({ cat, size = 'md', className = '' }: CategoryTileP
   return (
     <span
       className={`d-tile cat-tile ${size === 'sm' ? 'd-tile-sm' : size === 'lg' ? 'd-tile-lg' : ''} ${className}`}
-      style={{ '--cat-color': cat?.color ?? '#64748b' } as React.CSSProperties}
+      style={{ '--cat-color': cat?.color ?? CATEGORY_FALLBACK } as React.CSSProperties}
       aria-hidden="true"
     >
       <CategoryGlyph cat={cat} size={px} emoji="💸" />

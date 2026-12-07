@@ -1,3 +1,5 @@
+import { DEFAULT_ACCENT } from '@/shared/lib/tones'
+
 /**
  * The month's spending, as a fan of ticks over a half circle.
  *
@@ -67,7 +69,7 @@ const hslCss = (h: number, s: number, l: number) =>
 
 /** Two stops from one accent hex: its own hue, darker to lighter. */
 function rampFor(accent?: string | null) {
-  const hex = /^#[0-9a-f]{6}$/i.test(accent ?? '') ? accent! : '#2D9DFF'
+  const hex = /^#[0-9a-f]{6}$/i.test(accent ?? '') ? accent! : DEFAULT_ACCENT
   const [h, s0, l] = hexToHsl(hex)
   const s = clamp(s0, 0.45, 0.95)
   // Two is all a single-hue ramp needs: rampAt interpolates between them, so
