@@ -344,7 +344,7 @@ export function Motion() {
         Things settle, they never overshoot. Quick to answer a thumb, slow to let go. Reduce motion (the phone’s, or
         Spendr’s own switch) stops all of it.
       </Lead>
-      <DsSection title="Curves" note="ui/motion.js">
+      <DsSection title="Curves" note="shared/ui/motion.ts">
         {CURVES.map(c => (
           <Specimen key={c.name} label={`${c.name}: ${c.value}`} note={c.note} className="block">
             <CurvePlot bezier={c.value} />
@@ -375,7 +375,7 @@ export function Motion() {
           items={[
             {
               rule: 'Springs are critically damped',
-              why: 'bounce: 0. A released sheet keeps the speed the finger gave it, then settles. spring() in ui/motion.js.',
+              why: 'bounce: 0. A released sheet keeps the speed the finger gave it, then settles. spring() in shared/ui/motion.ts.',
             },
             {
               rule: 'Rows inside a card dim, they do not shrink',
