@@ -1,25 +1,54 @@
 import { createContext, useContext, useState, useCallback, useRef } from 'react'
 import { IconTick, IconWarning, IconX } from '../components/icons'
 
-const ToastContext = createContext(null)
+export interface ToastPresenter {
+  show: (t: {
+    message: string
+    type: string
+    actionLabel: string | null
+    onAction: (() => void) | null
+    duration?: number
+  }) => void
+  dismiss: () => void
+}
+
+export interface ToastOptions {
+  actionLabel?: string | null
+  onAction?: (() => void) | null
+  duration?: number
+  /** News that can wait: dropped rather than shown over a toast with a button on it. */
+  ifIdle?: boolean
+}
+
+/** What useToast() hands out. */
+export interface ToastValue {
+  showToast: (message: string, type?: 'success' | 'error' | 'warning' | (string & {}), options?: ToastOptions) => void
+  dismiss: () => void
+}
+
+/** The toast on the bar, and whether it is on its way out. */
+interface ToastState {
+  message: string
+  type: string
+  id: number
+  actionLabel: string | null
+  leaving?: boolean
+}
+
+const ToastContext = createContext<ToastValue | null>(null)
 
 /**
  * Somewhere else to show toasts: the desktop registers one (src/web
  * WebToaster), so a toast there is a stacked card in the bottom corner
  * rather than the phone's bar over its tab bar. Every caller keeps calling
  * showToast() and never knows which it got.
- *
- * @typedef {{show: (t: {message: string, type: string, actionLabel: string|null,
- *   onAction: (() => void)|null, duration?: number}) => void, dismiss: () => void}} ToastPresenter
- * @type {ToastPresenter|null}
  */
-let presenter = null
+let presenter: ToastPresenter | null = null
 
 /**
- * @param {ToastPresenter} p
- * @returns {() => void} stop using it
+ * @returns stop using it
  */
-export function setToastPresenter(p) {
+export function setToastPresenter(p: ToastPresenter): () => void {
   presenter = p
   return () => { if (presenter === p) presenter = null }
 }
@@ -28,7 +57,7 @@ export function setToastPresenter(p) {
    with `font-bold` on them - a text tick rendered by whatever font the OS
    picked, next to a toast whose every other element is drawn. font-bold also
    did nothing an SVG can use; the weight now comes from the icon's stroke. */
-const VARIANTS = {
+const VARIANTS: Record<string, { Icon: typeof IconTick, iconClass: string } | undefined> = {
   success: { Icon: IconTick,    iconClass: 'text-emerald-400 dark:text-emerald-500' },
   warning: { Icon: IconWarning, iconClass: 'text-amber-400 dark:text-amber-500'    },
   error:   { Icon: IconX,       iconClass: 'text-red-400 dark:text-red-500'        },
@@ -43,7 +72,12 @@ const VARIANTS = {
  * new words come in over a short blur (index.css `.toast-swap`), keyed by the
  * toast, while the bar itself stays put.
  */
-function GlobalToast({ toast, onAction }) {
+interface GlobalToastProps {
+  toast: ToastState | null
+  onAction: () => void
+}
+
+function GlobalToast({ toast, onAction }: GlobalToastProps) {
   const v = VARIANTS[toast?.type ?? 'success']
   const shown = !!toast && !toast.leaving
   const hasAction = shown && !!toast?.actionLabel
@@ -81,11 +115,15 @@ function GlobalToast({ toast, onAction }) {
   )
 }
 
-export function ToastProvider({ children }) {
-  const [toast, setToast] = useState(null)
-  const timerRef  = useRef(null)
+export interface ToastProviderProps {
+  children?: React.ReactNode
+}
+
+export function ToastProvider({ children }: ToastProviderProps) {
+  const [toast, setToast] = useState<ToastState | null>(null)
+  const timerRef  = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Held in a ref, not in state, so firing it can't be stale after a re-render.
-  const actionRef = useRef(null)
+  const actionRef = useRef<(() => void) | null>(null)
 
   /**
    * @param message
@@ -97,7 +135,7 @@ export function ToastProvider({ children }) {
    *                 with it. There is one slot, and the button is the one
    *                 that cannot be got back.
    */
-  const showToast = useCallback((message, type = 'success', options = {}) => {
+  const showToast = useCallback((message: string, type: string = 'success', options: ToastOptions = {}) => {
     const { actionLabel = null, onAction = null, duration, ifIdle = false } = options
     /* Stacked, nothing is pushed out by what comes after it - so news that
        can wait (ifIdle) is simply shown too. */
@@ -141,6 +179,8 @@ export function ToastProvider({ children }) {
   )
 }
 
-export function useToast() {
-  return useContext(ToastContext)
+/* Every caller sits inside ToastProvider (main.tsx mounts it at the root)
+   and reads it without a check. */
+export function useToast(): ToastValue {
+  return useContext(ToastContext)!
 }

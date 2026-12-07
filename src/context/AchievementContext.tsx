@@ -8,28 +8,81 @@ import {
   trackProgress, trackView,
 } from '../lib/achievements'
 import { CHALLENGES, MAX_ACTIVE, challengeDef, judgeChallenge } from '../lib/challenges'
+import type { AchievementDef, TrackDef, TrackProgress } from '../lib/achievements'
+import type { ChallengeCtx, ChallengeDef, ChallengeParams, Judged } from '../lib/challenges'
+import type { ChallengeRow, MetaRow } from '../types'
 
-const AchievementContext = createContext(null)
+export interface Celebration {
+  id: string
+  kind: 'badge' | 'milestone' | 'challenge'
+  key: string
+  name: string
+  blurb: string
+  glyph: string
+  hue: string
+  shape: 'hex' | 'circle' | 'shield'
+  level?: string
+  earnedAt?: string | null
+}
+
+/** An achievement as the pages list it: its definition, and whether it is yours. */
+export interface AchievementItem extends AchievementDef {
+  hue: string
+  earned: boolean
+  earnedAt: string | null
+}
+
+/** A track as the pages list it: where it stands, and its levels laid out. */
+export interface TrackItem extends TrackDef {
+  hue: string
+  progress: TrackProgress
+  view: ReturnType<typeof trackView>
+}
+
+/** A challenge taken, with how it stands and what it is. */
+export interface ChallengeItem extends ChallengeRow {
+  judged: Judged
+  def: ChallengeDef
+}
+
+/** A challenge on offer. */
+export interface CatalogueItem {
+  def: ChallengeDef
+  running: boolean
+  availability: ReturnType<ChallengeDef['available']>
+  defaults: ChallengeParams
+}
+
+/** What useAchievements() hands out. */
+export interface AchievementsValue {
+  loading: boolean
+  achievements: AchievementItem[]
+  badges: AchievementItem[]
+  tracks: TrackItem[]
+  earnedCount: number
+  total: number
+  challenges: {
+    active: ChallengeItem[]
+    finished: ChallengeItem[]
+    catalogue: CatalogueItem[]
+    won: number
+    max: number
+  }
+  ctx: ChallengeCtx | null
+  startChallenge: (key: string, params?: ChallengeParams) => Promise<number>
+  quitChallenge: (id: number) => Promise<void>
+  celebrating: Celebration | null
+  queued: number
+  dismissCelebration: () => void
+}
+
+const AchievementContext = createContext<AchievementsValue | null>(null)
 
 /** Days kept in the record of when the app was open. A little over two years. */
 const ACTIVE_DAYS_KEPT = 800
 
-/**
- * @typedef {object} Celebration
- * @property {string} id
- * @property {'badge'|'milestone'|'challenge'} kind
- * @property {string} key
- * @property {string} name
- * @property {string} blurb
- * @property {string} glyph
- * @property {string} hue
- * @property {'hex'|'circle'|'shield'} shape
- * @property {string} [level]
- * @property {string|null} [earnedAt]
- */
-
-/** An achievement definition, as the celebration and the picture want it. @param {import('../lib/achievements').AchievementDef} def @param {string|null} [earnedAt] @returns {Celebration} */
-export function celebrationOf(def, earnedAt = null) {
+/** An achievement definition, as the celebration and the picture want it. */
+export function celebrationOf(def: AchievementDef, earnedAt: string | null = null): Celebration {
   return {
     id: def.key, kind: def.kind, key: def.key, name: def.name, blurb: def.blurb, glyph: def.glyph,
     hue: toneHue(def.tone), shape: def.kind === 'milestone' ? 'circle' : 'hex', level: def.level, earnedAt,
@@ -42,14 +95,10 @@ export function celebrationOf(def, earnedAt = null) {
  * month of history arriving, limits set on a ledger that was already inside
  * them - is one moment, at the highest of the three, not three screens in a
  * row saying nearly the same thing.
- *
- * @param {string[]} keys @param {string} earnedAt
- * @returns {Celebration[]}
  */
-export function momentsFor(keys, earnedAt) {
-  /** @type {Map<string, import('../lib/achievements').AchievementDef>} */
-  const top = new Map()
-  const rest = []
+export function momentsFor(keys: string[], earnedAt: string): Celebration[] {
+  const top = new Map<string, AchievementDef>()
+  const rest: AchievementDef[] = []
   for (const def of keys.map(achievementDef)) {
     if (!def) continue
     if (def.kind !== 'milestone' || !def.track) { rest.push(def); continue }
@@ -62,8 +111,8 @@ export function momentsFor(keys, earnedAt) {
     .map(def => celebrationOf(def, earnedAt))
 }
 
-/** A won challenge, as a celebration. @param {ChallengeRow} row @returns {Celebration | null} */
-export function challengeCelebration(row) {
+/** A won challenge, as a celebration. */
+export function challengeCelebration(row: ChallengeRow): Celebration | null {
   const def = challengeDef(row.key)
   if (!def) return null
   return {
@@ -114,7 +163,11 @@ export function challengeCelebration(row) {
  * judged until one has finished this session - see hooks/useSyncState.js for
  * what goes wrong otherwise. Signed out, nothing waits.
  */
-export function AchievementProvider({ children }) {
+export interface AchievementProviderProps {
+  children?: React.ReactNode
+}
+
+export function AchievementProvider({ children }: AchievementProviderProps) {
   const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
   const accounts     = useLiveQuery(() => db.accounts.toArray(),     [], undefined)
   const categories   = useLiveQuery(() => db.categories.toArray(),   [], undefined)
@@ -123,13 +176,13 @@ export function AchievementProvider({ children }) {
   const goals        = useLiveQuery(() => db.goals.toArray(),        [], undefined)
   const stored       = useLiveQuery(() => db.badges.toArray(),       [], undefined)
   const challenges   = useLiveQuery(() => db.challenges.toArray(),   [], undefined)
-  const activeDays   = useLiveQuery(async () => {
+  const activeDays   = useLiveQuery(async (): Promise<string[]> => {
     const row = await db.meta.get('activeDays')
     return Array.isArray(row?.value) ? row.value : []
   }, [], undefined)
   const rollover     = useLiveQuery(async () => !!(await db.meta.get('budgetRollover'))?.value, [], undefined)
-  const primedFor    = useLiveQuery(async () => (await db.meta.get(PRIMED_META))?.value ?? null, [], undefined)
-  const budgetFrom   = useLiveQuery(async () => (await db.meta.get(BUDGET_FROM_META))?.value ?? null, [], undefined)
+  const primedFor    = useLiveQuery(async () => ((await db.meta.get(PRIMED_META)) as MetaRow<string> | undefined)?.value ?? null, [], undefined)
+  const budgetFrom   = useLiveQuery(async () => ((await db.meta.get(BUDGET_FROM_META)) as MetaRow<string> | undefined)?.value ?? null, [], undefined)
 
   const loading = [transactions, accounts, categories, debts, recurring, goals, stored, challenges, activeDays, rollover, primedFor, budgetFrom]
     .some(v => v === undefined)
@@ -160,18 +213,19 @@ export function AchievementProvider({ children }) {
      on every render. */
   const todayKey = new Date().toDateString()
 
+  // Not loading means every query has answered, so the transactions are there.
   const input = useMemo(() => (loading ? null : {
-    transactions, accounts, categories, debts, recurring, goals, challenges, activeDays, budgetFrom,
+    transactions: transactions!, accounts, categories, debts, recurring, goals, challenges, activeDays, budgetFrom,
     today: new Date(todayKey),
   }), [loading, transactions, accounts, categories, debts, recurring, goals, challenges, activeDays, budgetFrom, todayKey])
 
-  const progress = useMemo(() => (input ? trackProgress(input) : {}), [input])
-  const satisfied = useMemo(() => (input ? evaluateAchievements(input, progress) : new Set()), [input, progress])
+  const progress = useMemo((): Record<string, TrackProgress> => (input ? trackProgress(input) : {}), [input])
+  const satisfied = useMemo(() => (input ? evaluateAchievements(input, progress) : new Set<string>()), [input, progress])
 
   /** Keys and challenge verdicts this provider has written, so a write that
    *  re-runs its own query does not go out twice. */
-  const written = useRef(new Set())
-  const [queue, setQueue] = useState(/** @type {Celebration[]} */ ([]))
+  const written = useRef(new Set<string>())
+  const [queue, setQueue] = useState<Celebration[]>([])
 
   // ── Award ──
   useEffect(() => {
@@ -252,7 +306,7 @@ export function AchievementProvider({ children }) {
   }, [judged, caughtUp, syncing])
 
   // ── Actions ──
-  const startChallenge = useCallback(async (/** @type {string} */ key, /** @type {Record<string, any>} */ params = {}) => {
+  const startChallenge = useCallback(async (key: string, params: ChallengeParams = {}) => {
     const def = challengeDef(key)
     if (!def || !ctx) throw new Error('That challenge is not available.')
     /* Only the ones this version knows. One started on a newer version
@@ -270,17 +324,17 @@ export function AchievementProvider({ children }) {
     })
   }, [challenges, ctx])
 
-  const quitChallenge = useCallback(async (/** @type {number} */ id) => {
+  const quitChallenge = useCallback(async (id: number) => {
     await db.challenges.update(id, { status: 'quit', finishedAt: new Date().toISOString(), synced: UNSYNCED })
   }, [])
 
   const dismissCelebration = useCallback(() => setQueue(q => q.slice(1)), [])
 
   // ── For the pages ──
-  const value = useMemo(() => {
+  const value = useMemo((): AchievementsValue => {
     const at = Object.fromEntries((stored ?? []).map(r => [r.key, r.earnedAt]))
     const have = new Set([...Object.keys(at), ...satisfied])
-    const all = ACHIEVEMENTS.map(def => ({
+    const all = ACHIEVEMENTS.map((def): AchievementItem => ({
       ...def, hue: toneHue(def.tone), earned: have.has(def.key), earnedAt: at[def.key] ?? null,
     }))
     const tracks = TRACKS.map(t => ({
@@ -290,11 +344,11 @@ export function AchievementProvider({ children }) {
     }))
     const rows = judged
       .filter(j => j.judged && challengeDef(j.row.key))
-      .map(j => ({ ...j.row, judged: /** @type {import('../lib/challenges').Judged} */ (j.judged), def: /** @type {import('../lib/challenges').ChallengeDef} */ (challengeDef(j.row.key)) }))
+      .map((j): ChallengeItem => ({ ...j.row, judged: j.judged as Judged, def: challengeDef(j.row.key) as ChallengeDef }))
     const active = rows.filter(r => r.status === 'active').sort((a, b) => a.endDay.localeCompare(b.endDay))
     const finished = rows.filter(r => r.status !== 'active')
       .sort((a, b) => String(b.finishedAt ?? b.endDay).localeCompare(String(a.finishedAt ?? a.endDay)))
-    const catalogue = CHALLENGES.map(def => ({
+    const catalogue = CHALLENGES.map((def): CatalogueItem => ({
       def,
       running: active.some(r => r.key === def.key),
       availability: ctx ? def.available(ctx) : { ok: false },
@@ -322,7 +376,7 @@ export function AchievementProvider({ children }) {
   return <AchievementContext.Provider value={value}>{children}</AchievementContext.Provider>
 }
 
-const EMPTY = {
+const EMPTY: AchievementsValue = {
   loading: true, achievements: [], badges: [], tracks: [], earnedCount: 0, total: ACHIEVEMENTS.length,
   challenges: { active: [], finished: [], catalogue: [], won: 0, max: MAX_ACTIVE },
   ctx: null,
@@ -335,9 +389,7 @@ const EMPTY = {
  * Read the achievement state. A safe empty shape outside the provider: the
  * tests mount pieces on their own, and a count is never worth taking a
  * screen down for.
- *
- * @returns {any}
  */
-export function useAchievements() {
+export function useAchievements(): AchievementsValue {
   return useContext(AchievementContext) ?? EMPTY
 }

@@ -58,7 +58,7 @@ function routesOf(src) {
 }
 
 describe('the desktop has every phone address', () => {
-  const phone = routesOf(read('../App.jsx'))
+  const phone = routesOf(read('../App.tsx'))
   const desktop = routesOf(read('./WebApp.jsx'))
 
   it('reads both tables', () => {

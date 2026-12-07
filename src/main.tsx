@@ -42,7 +42,7 @@ import './index.css'
  * second failure in a session is left to surface as a normal error.
  */
 const RELOADED_KEY = 'spendr-chunk-reload'
-function recoverFromStaleChunk(event) {
+function recoverFromStaleChunk(event?: Event | null) {
   let alreadyTried = false
   try { alreadyTried = sessionStorage.getItem(RELOADED_KEY) === '1' } catch { /* private mode */ }
   if (alreadyTried) return
@@ -77,7 +77,7 @@ window.addEventListener('error', (e) => {
   recordCrash(e?.error ?? e?.message, 'error', { version: APP_VERSION })
 })
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
     <ErrorBoundary>
       <BrowserRouter>

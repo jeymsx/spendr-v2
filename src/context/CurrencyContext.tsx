@@ -3,6 +3,7 @@ import { useLiveQuery } from '../hooks/useLiveQuery'
 import db from '../db/db'
 import { DEFAULT_CURRENCY, isCurrencyCode } from '../lib/currency'
 import { setBaseCurrency } from '../lib/money'
+import type { MetaRow } from '../types'
 
 /**
  * Which currency the ledger is kept in.
@@ -47,11 +48,13 @@ import { setBaseCurrency } from '../lib/money'
 
 const STORAGE_KEY = 'spendr-currency'
 
-const CurrencyContext = createContext(DEFAULT_CURRENCY)
+/** The context's value: the ledger's currency code itself. */
+export type CurrencyValue = string
 
-/** Shape, not membership - see isCurrencyCode.
- *  @param {string|null|undefined} code */
-function sane(code) {
+const CurrencyContext = createContext<CurrencyValue>(DEFAULT_CURRENCY)
+
+/** Shape, not membership - see isCurrencyCode. */
+function sane(code: string | null | undefined) {
   const up = code ? String(code).toUpperCase() : ''
   return isCurrencyCode(up) ? up : DEFAULT_CURRENCY
 }
@@ -64,8 +67,11 @@ function readMirror() {
   }
 }
 
-/** @param {{children: import('react').ReactNode}} props */
-export function CurrencyProvider({ children }) {
+export interface CurrencyProviderProps {
+  children: React.ReactNode
+}
+
+export function CurrencyProvider({ children }: CurrencyProviderProps) {
   /* Set during the initialiser rather than in an effect. An effect runs after
      the first paint, which is one frame of the wrong symbol on every figure
      on the screen. */
@@ -73,7 +79,7 @@ export function CurrencyProvider({ children }) {
 
   /* `?? null` so a missing row is distinguishable from a pending read -
      Dexie answers undefined for both. See the same note in useRates. */
-  const stored = useLiveQuery(async () => (await db.meta.get('currency')) ?? null, [], undefined)
+  const stored = useLiveQuery(async () => ((await db.meta.get('currency')) as MetaRow<string> | undefined) ?? null, [], undefined)
 
   useEffect(() => {
     // undefined is "Dexie has not answered yet"; a missing row answers null.
@@ -103,9 +109,8 @@ export function CurrencyProvider({ children }) {
 
 /**
  * The app-wide currency code, as a value that re-renders when it changes.
- * @returns {string}
  */
-export function useBaseCurrency() {
+export function useBaseCurrency(): string {
   return useContext(CurrencyContext)
 }
 

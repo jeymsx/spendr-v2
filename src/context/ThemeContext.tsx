@@ -1,11 +1,23 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { switchThemeInOneFrame } from '../lib/themeSwitch'
 
-const ThemeContext = createContext(null)
+/** What useTheme() hands out. */
+export interface ThemeValue {
+  /** 'light' or 'dark' */
+  theme: string
+  setTheme: React.Dispatch<React.SetStateAction<string>>
+  toggleTheme: () => void
+  style: 'flat' | 'vivid'
+  setStyle: (next: string) => void
+  accentColor: string
+  setAccentColor: (color: string) => void
+}
+
+const ThemeContext = createContext<ThemeValue | null>(null)
 
 const DEFAULT_ACCENT = '#2D9DFF'
 
-function hexToRgb(hex) {
+function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace('#', '')
   return [
     parseInt(h.slice(0, 2), 16),
@@ -21,16 +33,14 @@ function hexToRgb(hex) {
  * reads 2.9:1 against white and 6:1 against ink, and Spendr's blue button
  * has always been white on blue. The threshold keeps that, and turns the
  * pale accents that were genuinely hard to read.
- *
- * @param {[number, number, number]} rgb
  */
-export function onAccent([r, g, b]) {
-  const lin = (/** @type {number} */ c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
+export function onAccent([r, g, b]: [number, number, number]) {
+  const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
   const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
   return 1.05 / (L + 0.05) >= 2.5 ? '#ffffff' : '#0f172a'
 }
 
-function applyAccent(color) {
+function applyAccent(color: string) {
   const [r, g, b] = hexToRgb(color)
   document.documentElement.style.setProperty('--color-primary', color)
   document.documentElement.style.setProperty('--color-primary-rgb', `${r}, ${g}, ${b}`)
@@ -45,8 +55,12 @@ function applyAccent(color) {
   }
 }
 
-export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
+export interface ThemeProviderProps {
+  children?: React.ReactNode
+}
+
+export function ThemeProvider({ children }: ThemeProviderProps) {
+  const [theme, setTheme] = useState<string>(() => {
     try {
       return localStorage.getItem('spendr-theme') || 'dark'
     } catch {
@@ -59,7 +73,7 @@ export function ThemeProvider({ children }) {
      surfaces and hairlines, iOS and shadcn rather than Spendr's own glow -
      and in dark mode it goes to true black: lights out. Orthogonal to the
      theme, so either works in light and dark. See `html.flat` in index.css. */
-  const [style, setStyleState] = useState(() => {
+  const [style, setStyleState] = useState<'flat' | 'vivid'>(() => {
     try {
       return localStorage.getItem('spendr-style') === 'flat' ? 'flat' : 'vivid'
     } catch {
@@ -120,8 +134,8 @@ export function ThemeProvider({ children }) {
   }, [accentColor])
 
   const toggleTheme = () => setTheme(t => (t === 'light' ? 'dark' : 'light'))
-  const setAccentColor = (color) => setAccentColorState(color)
-  const setStyle = (next) => setStyleState(next === 'flat' ? 'flat' : 'vivid')
+  const setAccentColor = (color: string) => setAccentColorState(color)
+  const setStyle = (next: string) => setStyleState(next === 'flat' ? 'flat' : 'vivid')
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, style, setStyle, accentColor, setAccentColor }}>
@@ -130,7 +144,7 @@ export function ThemeProvider({ children }) {
   )
 }
 
-export const useTheme = () => {
+export const useTheme = (): ThemeValue => {
   const ctx = useContext(ThemeContext)
   if (!ctx) throw new Error('useTheme must be used inside ThemeProvider')
   return ctx
