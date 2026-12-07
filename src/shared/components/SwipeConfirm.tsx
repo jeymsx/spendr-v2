@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 import { EASE_SHEET } from '@/shared/ui/motion'
 
@@ -27,6 +27,17 @@ import { EASE_SHEET } from '@/shared/ui/motion'
  * 22px is never more than half of either dimension, so the cap is always a
  * true semicircle.
  *
+ * ── It is revealed, not grown ──
+ *
+ * The capsule is always the track's full length and a clip-path shows the
+ * part of it the knob has reached; the arrow moves by transform. Growing a
+ * width and moving a `left` laid the sheet out again on every pointermove,
+ * through a React render each time. The drag writes both straight to the
+ * elements' styles, so a move costs neither a render nor a layout, and the
+ * release eases them with a transition that can be caught by the next touch.
+ * The shadow is a drop-shadow on a wrapper, because a clip-path cuts off the
+ * element's own box-shadow along with everything else outside it.
+ *
  * ── Why a pointerdown anywhere on the track, not only the knob ──
  *
  * A 44px knob on a 320px track is a small target for a thumb arriving at the
@@ -52,6 +63,21 @@ import { EASE_SHEET } from '@/shared/ui/motion'
 
 /** How far along the travel counts as committed. */
 const THRESHOLD = 0.82
+
+/** The knob's diameter, and the capsule's height. */
+const KNOB = 44
+/** The groove between the capsule and the track's edge. */
+const PAD = 4
+/** How long a released knob takes to reach the end or come home. */
+const GLIDE_MS = 220
+
+/* The capsule's clip for a knob x along: the knob's own circle plus the run
+   behind it, with an explicit KNOB/2 corner so the cap is a true semicircle
+   whatever the length. */
+const reveal = (x: number) => `inset(0 calc(100% - ${KNOB + x}px) 0 0 round ${KNOB / 2}px)`
+
+/* The arrow, centred on the knob's middle and moved along with it. */
+const ride = (x: number) => `translate(calc(-50% + ${x}px), -50%)`
 
 /* The track's colour, and the arrow's to match.
  *
@@ -88,37 +114,46 @@ export default function SwipeConfirm({
 }: SwipeConfirmProps) {
   const skin = TONE[tone] ?? TONE.primary
   const trackRef = useRef<HTMLDivElement>(null)
-  const [x, setX] = useState(0) // knob offset in px
-  const [dragging, setDragging] = useState(false)
-  /* State, not a ref. The fill width and the label's fade are computed from
-     x/travel during render, and a ref read there does not make the component
-     re-render when it changes - which the hooks rule is right to flag even
-     though this one happens to be set before x ever moves. */
-  const [travel, setTravel] = useState(0)
+  const capsuleRef = useRef<HTMLSpanElement>(null)
+  const knobRef = useRef<HTMLSpanElement>(null)
+  const labelRef = useRef<HTMLSpanElement>(null)
   const done = useRef(false)
   /* Whether a gesture is in flight, as a ref.
-  
-     This gate has to be readable in the same task that set it. `dragging`
-     state is not: React commits it on a later tick, so a pointermove
-     arriving in the same task as the pointerdown - which is exactly what a
-     fast flick delivers, and what a synthetic gesture always delivers - was
-     tested against `false` and dropped. The knob never moved and a full
-     swipe did nothing.
-  
-     The state stays, because the transitions need to know; it just is not
-     what decides whether a move counts. */
-  const active = useRef(false)
 
-  const KNOB = 44
-  const PAD = 4
+     This gate has to be readable in the same task that set it. A pointermove
+     arriving in the same task as the pointerdown - which is exactly what a
+     fast flick delivers, and what a synthetic gesture always delivers - has
+     to see it already set, or the knob never moves and a full swipe does
+     nothing. React state is committed on a later tick, which is how that
+     happened once. */
+  const active = useRef(false)
 
   const maxX = () => Math.max(0, (trackRef.current?.clientWidth ?? 0) - KNOB - PAD * 2)
 
+  /* Where the knob is, written to the elements rather than kept in state so a
+     drag never re-renders the sheet. `glide` eases there (a release), without
+     it the knob is wherever the finger is. The label fades as the capsule
+     comes to cover it, against the travel there is now. */
+  const place = useCallback((x: number, glide: boolean) => {
+    const capsule = capsuleRef.current
+    const knob = knobRef.current
+    const text = labelRef.current
+    const travel = Math.max(0, (trackRef.current?.clientWidth ?? 0) - KNOB - PAD * 2)
+    if (capsule) {
+      capsule.style.transition = glide ? `clip-path ${GLIDE_MS}ms ${EASE_SHEET}` : 'none'
+      capsule.style.clipPath = reveal(x)
+    }
+    if (knob) {
+      knob.style.transition = glide ? `transform ${GLIDE_MS}ms ${EASE_SHEET}` : 'none'
+      knob.style.transform = ride(x)
+    }
+    if (text) text.style.opacity = String(1 - (travel > 0 ? Math.min(1, x / travel) : 0) * 0.8)
+  }, [])
+
   const reset = useCallback(() => {
     active.current = false
-    setX(0)
-    setDragging(false)
-  }, [])
+    place(0, true)
+  }, [place])
 
   useEffect(() => {
     if (!busy) done.current = false
@@ -134,8 +169,6 @@ export default function SwipeConfirm({
     active.current = true
     landed.current = e.clientX
     knobAt.current = 0
-    setTravel(maxX())
-    setDragging(true)
     // Mice need this; touch pointers already have it implicitly.
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
@@ -150,10 +183,10 @@ export default function SwipeConfirm({
     if (!rect) return
     // The knob centres on the finger, so the gesture starts where you touched.
     const next = e.clientX - rect.left - PAD - KNOB / 2
-    // maxX() rather than the state, so the first move of a gesture is not
-    // clamped against the previous gesture's travel.
+    // Measured on every move, so a gesture is never clamped against the
+    // travel of a track that has since changed size.
     knobAt.current = Math.max(0, Math.min(maxX(), next))
-    setX(knobAt.current)
+    place(knobAt.current, false)
   }
 
   const end = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -167,15 +200,13 @@ export default function SwipeConfirm({
     const dragged = span > 0 && e.clientX - landed.current >= span * 0.4
     if (t >= THRESHOLD && dragged && !done.current) {
       done.current = true
-      setX(span) // stay at the end while the work happens
-      setDragging(false)
+      place(span, true) // stay at the end while the work happens
       onConfirm?.()
       return
     }
     reset()
   }
 
-  const progress = travel > 0 ? Math.min(1, x / travel) : 0
   const showLabel = busy ? confirmingLabel : label
 
   return (
@@ -209,43 +240,43 @@ export default function SwipeConfirm({
     >
       {/* White on the accent, fading as the capsule comes to cover it. */}
       <span
+        ref={labelRef}
         className="absolute inset-0 flex items-center justify-center
           text-14 font-semibold text-white pointer-events-none"
-        style={{ opacity: 1 - progress * 0.8 }}
       >
         {showLabel}
       </span>
 
-      {/* The one white shape. Explicit 22px radius, never 9999 - see above. */}
+      {/* The one white shape, full length and clipped back to the knob. The
+          wrapper carries the shadow, which the clip would otherwise cut away.
+
+          Centred by construction rather than by two paddings that have to
+          agree with the track's height. top/bottom: PAD only lands in the
+          middle while the track is exactly KNOB + 2*PAD tall, and the track
+          takes a className - so one caller passing a height was all it took
+          for the capsule to sit low in its own groove. An explicit height
+          with a 50% offset cannot drift. */}
       <span
-        className="absolute bg-white shadow-[0_1px_4px_rgba(0,0,0,0.2)] pointer-events-none"
-        /* Centred by construction rather than by two paddings that have to
-           agree with the track's height. top/bottom: PAD only lands in the
-           middle while the track is exactly KNOB + 2*PAD tall, and the track
-           takes a className - so one caller passing a height was all it took
-           for the capsule to sit low in its own groove. An explicit height
-           with a 50% offset cannot drift. */
+        className="absolute pointer-events-none"
         style={{
           top: '50%',
-          transform: 'translateY(-50%)',
-          height: KNOB,
           left: PAD,
-          width: KNOB + x,
-          borderRadius: KNOB / 2,
-          transition: dragging ? 'none' : `width 220ms ${EASE_SHEET}`,
+          right: PAD,
+          height: KNOB,
+          transform: 'translateY(-50%)',
+          filter: 'drop-shadow(0 1px 4px rgba(0,0,0,0.2))',
         }}
-      />
+      >
+        <span ref={capsuleRef} className="absolute inset-0 bg-white" style={{ clipPath: reveal(0) }} />
+      </span>
 
-      {/* Rides the capsule's leading cap, which is why it is positioned
-          against the same x rather than parented to the shape - a child
-          centred in a growing box would drift left as the box grew. */}
+      {/* Rides the capsule's leading cap, which is why it is moved by the
+          same x rather than parented to the shape - a child centred in a
+          growing box would drift left as the box grew. */}
       <span
+        ref={knobRef}
         className="absolute top-1/2 flex items-center justify-center pointer-events-none"
-        style={{
-          left: PAD + x + KNOB / 2,
-          transform: 'translate(-50%, -50%)',
-          transition: dragging ? 'none' : `left 220ms ${EASE_SHEET}`,
-        }}
+        style={{ left: PAD + KNOB / 2, transform: ride(0) }}
       >
         {busy ? (
           <span

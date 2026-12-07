@@ -66,4 +66,20 @@ describe('SwipeConfirm', () => {
     fireEvent.pointerUp(el, { clientX: 180, pointerId: 1 })
     expect(onConfirm).not.toHaveBeenCalled()
   })
+
+  it('moves the knob by transform, without a render, and glides home on release', () => {
+    const onConfirm = vi.fn()
+    const el = track(onConfirm)
+    const knob = el.querySelector('svg')?.parentElement as HTMLElement
+    const label = el.querySelector('span') as HTMLElement
+    fireEvent.pointerDown(el, { clientX: 20, pointerId: 1 })
+    fireEvent.pointerMove(el, { clientX: 180, pointerId: 1 })
+    // 180 - 4px of padding - half the 44px knob.
+    expect(knob.style.transform).toBe('translate(calc(-50% + 154px), -50%)')
+    expect(knob.style.transition).toBe('none')
+    expect(Number(label.style.opacity)).toBeCloseTo(1 - (154 / 293) * 0.8)
+    fireEvent.pointerUp(el, { clientX: 180, pointerId: 1 })
+    expect(knob.style.transform).toBe('translate(calc(-50% + 0px), -50%)')
+    expect(knob.style.transition).toContain('transform 220ms')
+  })
 })
