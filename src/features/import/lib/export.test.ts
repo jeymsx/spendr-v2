@@ -163,8 +163,8 @@ describe('Reports > Transactions as CSV', () => {
 })
 
 /**
- * The desktop Transactions page's Export CSV is a function inside a component
- * file that is not exported (and drags the whole page with it), so it is run
+ * The desktop Transactions page's Export CSV writes a file through the DOM
+ * (and its imports drag in the money context), so it is run
  * here from its own source with its few outside names stubbed. What is under
  * test is what it does with a row: that its text goes through csvCell and its
  * amounts stay numbers. The file is TypeScript, so its types are stripped
@@ -172,7 +172,7 @@ describe('Reports > Transactions as CSV', () => {
  */
 describe('desktop Transactions > Export CSV', () => {
   const MINUS = String.fromCodePoint(0x2212)
-  const source = readFileSync(new URL('../../transactions/components/desktop/WebTransactions.tsx', import.meta.url), 'utf8')
+  const source = readFileSync(new URL('../../transactions/lib/exportTxCsv.ts', import.meta.url), 'utf8')
 
   /** The function's text: from its name to the brace that closes it. */
   function extract() {
