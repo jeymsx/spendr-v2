@@ -94,11 +94,12 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
         className={[
           'relative flex flex-col items-center justify-center gap-3',
           'min-h-[220px] rounded-3xl border-2 border-dashed cursor-pointer',
-          'transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-base select-none',
+          // The shared press carries the drag-over lift and the tint too: it
+          // transitions scale, colours and borders on the same settle.
+          'press select-none',
           dragging
             ? 'border-primary bg-primary/[0.06] scale-[1.01]'
             : 'border-slate-200 dark:border-white/[0.12] bg-slate-50 dark:bg-white/[0.03]',
-          'active:scale-[0.99]',
         ].join(' ')}
       >
         {loading ? (

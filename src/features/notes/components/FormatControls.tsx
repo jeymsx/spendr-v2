@@ -156,7 +156,7 @@ export function NoteButton({
       onClick={onPress}
       className={cx(
         'press press-icon shrink-0 flex items-center justify-center rounded-xl transition-colors duration-quick',
-        'disabled:opacity-35 disabled:active:scale-100',
+        'disabled:opacity-35',
         active
           ? 'bg-primary/[0.12] accent-ink dark:bg-primary/[0.22]'
           : 'text-slate-600 dark:text-slate-300 enabled:active:bg-slate-100 dark:enabled:active:bg-white/[0.08]',

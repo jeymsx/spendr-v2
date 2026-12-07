@@ -483,8 +483,7 @@ export default function StoryShell({
   }, [hint, at])
 
   /** A button on the colour: the story's own chrome. */
-  const chrome =
-    'w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 active:scale-95 transition-[transform,background-color]'
+  const chrome = 'w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 press press-icon'
   /* Beside the story on a computer: next and back for a mouse, which has no
      swipe. Only where the screen is wide enough to have room either side. */
   const side =
@@ -687,7 +686,7 @@ export default function StoryShell({
               <button
                 type="button"
                 onClick={dismiss}
-                className="flex-1 h-12 rounded-full text-15 font-semibold text-white bg-white/20 active:scale-[0.98] transition-transform"
+                className="flex-1 h-12 rounded-full text-15 font-semibold text-white bg-white/20 press"
               >
                 Done
               </button>
@@ -700,7 +699,7 @@ export default function StoryShell({
                 type="button"
                 onClick={() => setSharing(true)}
                 aria-label={isLast ? shareLastLabel : shareLabel}
-                className="flex-none w-12 h-12 rounded-full flex items-center justify-center text-white bg-white/20 hover:bg-white/30 active:scale-95 transition-[transform,background-color]"
+                className="flex-none w-12 h-12 rounded-full flex items-center justify-center text-white bg-white/20 hover:bg-white/30 press press-icon"
                 initial={shareDelay > 0 && !isLast ? { opacity: 0, scale: 0.8 } : false}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: shareDelay / 1000, duration: 0.6, ease: EASE_RISE }}

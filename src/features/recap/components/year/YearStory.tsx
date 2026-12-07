@@ -224,7 +224,7 @@ export default function YearStory({
           onClick={toggleSound}
           aria-label={sound ? 'Turn the music off' : 'Turn the music on'}
           aria-pressed={sound}
-          className="w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 active:scale-95 transition-[transform,background-color]"
+          className="w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 press press-icon"
         >
           <svg
             width="20"
