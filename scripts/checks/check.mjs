@@ -89,28 +89,40 @@ const TS_ERROR = /error TS[0-9]+/
    ENAMETOOLONG) - on a clean tree. Relative, the same list is a third of that. */
 const relFiles = files.map(f => relative(ROOT, f))
 
+/* Relative paths ran out too: at 801 files the list came to 33,500 again.
+   Every checker reads each file on its own, so the list goes in batches,
+   each well under the cap, and the batches' verdicts are added up. */
+const BATCH = 300
+const batches = []
+for (let i = 0; i < relFiles.length; i += BATCH) batches.push(relFiles.slice(i, i + BATCH))
+
 for (const checker of CHECKERS) {
-  const r = spawnSync(process.execPath, [join(HERE, checker), ...relFiles], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    // Not `inherit`: the verdict line has to be parsed, and one checker
-    // prints a leading blank line - a `tail` of its output once hid a real
-    // failure from me, so the summary is built here instead.
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
-  const out = (r.stdout ?? '') + (r.stderr ?? '')
-  const bad = /problem\(s\)/.test(out) || r.status !== 0
+  let out = ''
+  let status = 0
+  for (const batch of batches) {
+    const r = spawnSync(process.execPath, [join(HERE, checker), ...batch], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      // Not `inherit`: the verdict line has to be parsed, and one checker
+      // prints a leading blank line - a `tail` of its output once hid a real
+      // failure from me, so the summary is built here instead.
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    out += (r.stdout ?? '') + (r.stderr ?? '')
+    if (r.status !== 0 && status === 0) status = r.status
+  }
+  const bad = /problem\(s\)/.test(out) || status !== 0
   const name = checker.replace('.mjs', '')
   if (bad) {
     failed++
-    const verdict = out.split('\n').find(l => /problem\(s\)/.test(l)) ?? `exit ${r.status}`
+    const verdict = out.split('\n').find(l => /problem\(s\)/.test(l)) ?? `exit ${status}`
     console.log(`FAIL  ${name.padEnd(11)} ${verdict.trim()}`)
     for (const line of out.split('\n')) {
       if (/^(UNBOUND|TDZ|HOOK|IMPORT|DESIGN|PARSE|TYPE)/.test(line)) console.log(`        ${line}`)
     }
   } else {
     const verdict = out.split('\n').find(l => l.startsWith('OK')) ?? 'ok'
-    console.log(`ok    ${name.padEnd(11)} ${verdict.trim()}`)
+    console.log(`ok    ${name.padEnd(11)} ${verdict.trim().replace(/across \d+ files/, `across ${relFiles.length} files`)}`)
   }
 }
 
