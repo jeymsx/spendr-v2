@@ -121,7 +121,7 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
               navigate('/notifications')
             }}
             className="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-[14px] text-left bg-[var(--d-selected)]
-              hover:bg-[var(--d-hover)] focus-visible:bg-[var(--d-hover)] outline-none transition-colors duration-100"
+              hover:bg-[var(--d-hover)] focus-visible:bg-[var(--d-hover)] outline-none transition-colors duration-instant"
           >
             <GoalRing pct={(gettingStarted.doneCount / gettingStarted.total) * 100} size={40} stroke={4}>
               <span className="text-10 font-bold tabular-nums text-[var(--d-text)]">
@@ -164,7 +164,7 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
                       type="button"
                       onClick={() => open(n)}
                       className="w-full flex items-start gap-3 px-2.5 py-2.5 rounded-[14px] text-left
-                        hover:bg-[var(--d-hover)] focus-visible:bg-[var(--d-hover)] outline-none transition-colors duration-100"
+                        hover:bg-[var(--d-hover)] focus-visible:bg-[var(--d-hover)] outline-none transition-colors duration-instant"
                     >
                       <NotificationIcon kind={n.kind} />
                       <span className={`flex-1 min-w-0 ${n.body ? 'pt-0.5' : 'self-center'}`}>

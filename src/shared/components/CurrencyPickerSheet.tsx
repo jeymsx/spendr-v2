@@ -109,7 +109,7 @@ export default function CurrencyPickerSheet({
                   onClick={() => pick(code)}
                   className={[
                     'flex items-center gap-3 w-full px-4 py-3 text-left rounded-2xl',
-                    'active:opacity-70 transition-opacity duration-75',
+                    'active:opacity-70 transition-opacity duration-press-in',
                     isSelected
                       ? 'bg-primary/[0.08] dark:bg-primary/[0.15]'
                       : 'bg-slate-50 dark:bg-white/[0.04] active:bg-slate-100 dark:active:bg-white/[0.07]',

@@ -146,12 +146,12 @@ function Steps({ steps }: StepsProps) {
       {steps.map((s, i) => (
         <li
           key={s.title}
-          className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-500 ${
+          className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-slower ${
             i === active ? 'bg-primary/[0.08] dark:bg-primary/[0.12]' : 'bg-slate-50 dark:bg-white/[0.04]'
           }`}
         >
           <span
-            className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center transition-colors duration-500 ${
+            className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center transition-colors duration-slower ${
               i === active
                 ? 'bg-primary text-on-primary'
                 : 'bg-white text-primary dark:bg-white/[0.08] dark:text-primary'

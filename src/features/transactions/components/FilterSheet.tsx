@@ -231,7 +231,7 @@ export function FilterModal({
                           separate from the card's own edge. */}
                       <span
                         className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0
-                        transition-opacity duration-150 ${on ? 'opacity-100 bg-white' : 'opacity-0'}`}
+                        transition-opacity duration-quick ${on ? 'opacity-100 bg-white' : 'opacity-0'}`}
                       >
                         <svg
                           width="10"

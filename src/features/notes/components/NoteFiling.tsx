@@ -81,7 +81,7 @@ function Chip({ on = false, tone = 'folder', children, className = '', ...rest }
     <button
       type="button"
       aria-pressed={tone === 'ghost' ? undefined : on}
-      className={`press press-fade shrink-0 inline-flex items-center gap-1.5 rounded-full font-semibold whitespace-nowrap transition-colors duration-150 ${size} ${look} ${className}`}
+      className={`press press-fade shrink-0 inline-flex items-center gap-1.5 rounded-full font-semibold whitespace-nowrap transition-colors duration-quick ${size} ${look} ${className}`}
       {...rest}
     >
       {children}

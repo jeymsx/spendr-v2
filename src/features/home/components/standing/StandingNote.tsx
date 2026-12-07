@@ -124,7 +124,7 @@ export default function StandingNote({ onClose }: StandingNoteProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Where you stand"
-      className={`fixed inset-0 z-[200] transition-opacity duration-200 ease-out ${closing ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+      className={`fixed inset-0 z-[200] transition-opacity duration-base ease-out ${closing ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
     >
       <div className="sheet-overlay absolute inset-0 bg-white/88 dark:bg-black/[0.88] backdrop-blur-[10px]" />
       {/* The scroll surface is the close button: a tap off the text closes. When the note is

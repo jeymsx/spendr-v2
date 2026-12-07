@@ -65,7 +65,7 @@ export function fieldSurface(invalid = false) {
   return cx(
     'bg-white dark:bg-primary/[0.07]',
     'shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(var(--color-primary-rgb),0.08)]',
-    'border transition-colors duration-150',
+    'border transition-colors duration-quick',
     invalid ? 'border-red-300 dark:border-red-500/45' : 'border-slate-200/80 dark:border-primary/[0.14]',
     /* Where the caret is. The hairline turns primary while the field - or
        the input inside a frame - has focus, so a form says which line is

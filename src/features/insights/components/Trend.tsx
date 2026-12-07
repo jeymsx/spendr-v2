@@ -113,7 +113,7 @@ export function SpendingTrend({ trend, series, onSeries, settings, title, animKe
             onClick={() => toggle(key)}
             aria-pressed={on}
             className={[
-              'w-[60px] py-1 text-10 font-semibold rounded-full border transition-colors duration-200',
+              'w-[60px] py-1 text-10 font-semibold rounded-full border transition-colors duration-base',
               on ? 'seg-active' : 'text-slate-500 dark:text-slate-400',
             ].join(' ')}
             style={{

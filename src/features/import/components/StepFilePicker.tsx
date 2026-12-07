@@ -94,7 +94,7 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
         className={[
           'relative flex flex-col items-center justify-center gap-3',
           'min-h-[220px] rounded-3xl border-2 border-dashed cursor-pointer',
-          'transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-200 select-none',
+          'transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-base select-none',
           dragging
             ? 'border-primary bg-primary/[0.06] scale-[1.01]'
             : 'border-slate-200 dark:border-white/[0.12] bg-slate-50 dark:bg-white/[0.03]',
@@ -109,7 +109,7 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
         ) : (
           <>
             <div
-              className={`${dragging ? 'text-primary' : 'text-slate-300 dark:text-slate-600'} transition-colors duration-200`}
+              className={`${dragging ? 'text-primary' : 'text-slate-300 dark:text-slate-600'} transition-colors duration-base`}
             >
               <IconUpload size={32} strokeWidth="1.5" />
             </div>

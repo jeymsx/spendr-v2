@@ -188,7 +188,7 @@ export default function WebImport() {
               to="/settings/backup"
               className="mt-3 inline-flex items-center h-8 px-3 rounded-xl text-11 font-semibold
                 text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-white/[0.07]
-                hover:bg-slate-200 dark:hover:bg-white/[0.12] transition-colors duration-150"
+                hover:bg-slate-200 dark:hover:bg-white/[0.12] transition-colors duration-quick"
             >
               Open Backup &amp; restore
             </Link>

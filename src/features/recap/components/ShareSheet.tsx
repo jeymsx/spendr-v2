@@ -473,7 +473,7 @@ function Preview({ picture, ready, failed, alt = '', status = false }: PreviewPr
           src={picture.url}
           alt={alt}
           draggable={false}
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${ready ? '' : 'opacity-50'}`}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-base ${ready ? '' : 'opacity-50'}`}
         />
       )}
       {!ready && !failed && (

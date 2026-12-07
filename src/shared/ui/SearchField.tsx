@@ -50,7 +50,7 @@ const TONE: Record<SearchFieldTone, SearchTone> = {
     clear: 'text-slate-400 dark:text-slate-500',
   },
   onDark: {
-    frame: 'bg-primary/[0.07] border border-primary/[0.14] transition-colors duration-150',
+    frame: 'bg-primary/[0.07] border border-primary/[0.14] transition-colors duration-quick',
     input: 'text-white placeholder-slate-500',
     icon: 'text-slate-500',
     clear: 'text-slate-500',

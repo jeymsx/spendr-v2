@@ -93,7 +93,7 @@ function Chevron({ open }: { open: boolean }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
+      className="shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-base ease-[var(--ease-out)] motion-reduce:transition-none"
       style={{ transform: open ? 'rotate(180deg)' : 'none', transitionTimingFunction: EASE_MOVE }}
     >
       <polyline points="6 9 12 15 18 9" />

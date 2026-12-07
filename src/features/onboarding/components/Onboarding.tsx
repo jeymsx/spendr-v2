@@ -546,7 +546,7 @@ export default function Onboarding() {
               style={{ marginTop: 'env(safe-area-inset-top, 0px)' }}
             >
               <span
-                className={`transition-opacity duration-300 ${index > 0 && !following ? '' : 'opacity-0 pointer-events-none'}`}
+                className={`transition-opacity duration-slow ${index > 0 && !following ? '' : 'opacity-0 pointer-events-none'}`}
               >
                 <IconButton label="Back" onClick={() => go(-1)} disabled={index === 0 || following}>
                   <svg
@@ -609,7 +609,7 @@ function Progress({ count, at }: ProgressProps) {
   const shown = at >= 0
   return (
     <div
-      className={`flex items-center gap-1.5 transition-opacity duration-300 ${shown ? '' : 'opacity-0'}`}
+      className={`flex items-center gap-1.5 transition-opacity duration-slow ${shown ? '' : 'opacity-0'}`}
       role="progressbar"
       aria-label="Setup"
       aria-valuemin={1}
@@ -623,7 +623,7 @@ function Progress({ count, at }: ProgressProps) {
           initial={false}
           animate={{ width: i === at ? 22 : 6 }}
           transition={SPRING}
-          className={`block h-1.5 rounded-full transition-colors duration-300 ${i === at ? 'bg-primary' : i < at ? 'bg-primary/55' : 'bg-white/20'}`}
+          className={`block h-1.5 rounded-full transition-colors duration-slow ${i === at ? 'bg-primary' : i < at ? 'bg-primary/55' : 'bg-white/20'}`}
         />
       ))}
     </div>

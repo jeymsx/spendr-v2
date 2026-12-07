@@ -95,7 +95,7 @@ export function StepProgress({ steps, index, className = '' }: StepProgressProps
       {steps.map((s, i) => (
         <span
           key={s}
-          className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
+          className={`h-1 flex-1 rounded-full transition-colors duration-slow ${
             i <= index ? 'bg-primary' : 'bg-slate-200 dark:bg-white/[0.10]'
           }`}
         />

@@ -252,7 +252,7 @@ export function StepDots({ step }: StepDotsProps) {
         <div
           key={s}
           className={[
-            'rounded-full transition-[width,background-color] ease-[var(--ease-out)] duration-300',
+            'rounded-full transition-[width,background-color] ease-[var(--ease-out)] duration-slow',
             s === step
               ? 'w-6 h-2 bg-primary'
               : s < step

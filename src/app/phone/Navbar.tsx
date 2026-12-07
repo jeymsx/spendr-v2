@@ -204,7 +204,7 @@ function Tab({ path, label, Icon }: TabSpec) {
       onClick={onClick}
       /* nav-tab / nav-tab-icon: the icon gives under the thumb - see
          index.css. The most-pressed control in the app answered nothing. */
-      className="nav-tab flex flex-col items-center gap-0.5 flex-1 py-2 transition-colors duration-150"
+      className="nav-tab flex flex-col items-center gap-0.5 flex-1 py-2 transition-colors duration-quick"
       style={{ color: active ? 'var(--color-primary)' : undefined }}
     >
       <span className={`nav-tab-icon ${active ? 'text-primary' : 'text-slate-400 dark:text-slate-500'}`}>

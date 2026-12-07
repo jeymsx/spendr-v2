@@ -121,7 +121,7 @@ function PopupItem({ label, danger = false, onPress, children }: PopupItemProps)
       type="button"
       role="menuitem"
       onClick={onPress}
-      className={`w-full flex items-center gap-2.5 px-2.5 h-10 rounded-lg text-left text-13 font-medium outline-none transition-colors duration-100
+      className={`w-full flex items-center gap-2.5 px-2.5 h-10 rounded-lg text-left text-13 font-medium outline-none transition-colors duration-instant
         hover:bg-slate-100 dark:hover:bg-white/[0.07] focus-visible:bg-slate-100 dark:focus-visible:bg-white/[0.07]
         ${danger ? 'text-red-600 dark:text-red-400' : 'text-slate-800 dark:text-slate-100'}`}
     >

@@ -593,7 +593,7 @@ export default function AppLayout() {
                 strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
+                className="transition-transform duration-base ease-[var(--ease-out)] motion-reduce:transition-none"
                 style={{ transform: pullState === 'ready' ? 'rotate(180deg)' : 'none' }}
               >
                 <path d="M12 5v14M6 13l6 6 6-6" />

@@ -88,7 +88,7 @@ function GlobalToast({ toast, onAction }: GlobalToastProps) {
   return (
     <div
       className={`toast-host fixed bottom-28 inset-x-0 z-[650] flex justify-center px-6
-        transition-[opacity,translate] duration-300 ease-[var(--ease-out)]
+        transition-[opacity,translate] duration-slow ease-[var(--ease-out)]
         ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 motion-reduce:translate-y-0'}
         ${hasAction ? '' : 'pointer-events-none'}`}
     >

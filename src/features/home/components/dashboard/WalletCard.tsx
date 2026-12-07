@@ -132,7 +132,7 @@ export default function WalletCard({
                       }
                     >
                       <span
-                        className="block transition-transform duration-300 ease-[var(--ease-settle)] motion-reduce:transition-none"
+                        className="block transition-transform duration-slow ease-[var(--ease-settle)] motion-reduce:transition-none"
                         style={{ transform: walletSide === 'owe' ? 'scaleY(-1)' : 'none' }}
                       >
                         <IconFlipSides />

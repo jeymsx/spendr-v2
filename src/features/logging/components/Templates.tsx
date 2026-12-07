@@ -87,7 +87,7 @@ export function TemplateRow({ tpl, cat, onTap, onLongPressDelete }: TemplateRowP
       onPointerUp={end}
       onPointerLeave={cancel}
       onPointerCancel={cancel}
-      className={`flex items-center gap-3 px-4 py-3.5 select-none cursor-pointer transition-colors duration-75
+      className={`flex items-center gap-3 px-4 py-3.5 select-none cursor-pointer transition-colors duration-press-in
         ${pressed ? 'bg-slate-50 dark:bg-white/[0.06]' : ''}`}
     >
       <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-18 shrink-0 ${ts.bg}`}>
@@ -332,7 +332,7 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
                     }}
                     className={[
                       'h-9 px-4 rounded-full text-13 font-semibold border',
-                      'transition-colors duration-150',
+                      'transition-colors duration-quick',
                       isEdit ? 'opacity-60' : 'press press-chip',
                       on
                         ? 'seg-active border-primary/40 bg-primary/[0.08] dark:bg-primary/[0.12]'

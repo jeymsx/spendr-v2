@@ -176,7 +176,7 @@ export function RowDivider({ hidden, inset = 'glyph' }: RowDividerProps) {
   return (
     <div
       aria-hidden="true"
-      className={cx('overflow-hidden transition-[height,opacity] duration-300', hidden ? 'h-0 opacity-0' : 'h-px')}
+      className={cx('overflow-hidden transition-[height,opacity] duration-slow', hidden ? 'h-0 opacity-0' : 'h-px')}
     >
       <Divider inset={inset} />
     </div>

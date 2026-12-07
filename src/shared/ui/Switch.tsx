@@ -3,9 +3,9 @@ import { cx } from './cx'
 /* The drawing, shared by the control below and SwitchTrack. Kept as the exact
    strings Switch always emitted, in the same order. */
 const TRACK = 'inline-flex items-center shrink-0 w-11 h-6 rounded-full p-0.5'
-const TRACK_MOTION = 'transition-colors duration-200'
+const TRACK_MOTION = 'transition-colors duration-base'
 const trackFill = (on: boolean) => (on ? 'bg-primary' : 'bg-slate-200 dark:bg-white/25')
-const THUMB = 'w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200'
+const THUMB = 'w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-base'
 const thumbAt = (on: boolean) => (on ? 'translate-x-5' : 'translate-x-0')
 
 /**

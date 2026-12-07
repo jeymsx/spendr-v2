@@ -121,7 +121,7 @@ export default function ConversionChip({ amount = 0, currency, at = null, classN
         'text-11 font-medium tabular-nums',
         'bg-slate-900/[0.06] text-slate-600',
         'dark:bg-white/[0.08] dark:text-slate-300',
-        'active:opacity-60 transition-opacity duration-75',
+        'active:opacity-60 transition-opacity duration-press-in',
         className,
       ]
         .filter(Boolean)

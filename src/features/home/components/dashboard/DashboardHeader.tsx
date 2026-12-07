@@ -41,7 +41,7 @@ export default function DashboardHeader({
             >
               {getGreeting()},{' '}
               <span
-                className={`font-semibold text-slate-900 dark:text-white transition-opacity duration-150 ${userMetaLoaded ? 'opacity-100' : 'opacity-0'}`}
+                className={`font-semibold text-slate-900 dark:text-white transition-opacity duration-quick ${userMetaLoaded ? 'opacity-100' : 'opacity-0'}`}
               >
                 {userName}
               </span>

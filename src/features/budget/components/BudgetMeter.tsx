@@ -85,7 +85,7 @@ export default function BudgetMeter({
       {Array.from({ length: segments }, (_, i) => (
         <span
           key={i}
-          className={`flex-1 rounded-full transition-colors duration-500 ${
+          className={`flex-1 rounded-full transition-colors duration-slower ${
             i < lit ? '' : 'bg-slate-200 dark:bg-white/[0.13]'
           }`}
           style={i < lit ? { backgroundColor: color } : undefined}

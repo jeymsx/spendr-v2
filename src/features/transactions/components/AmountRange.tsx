@@ -95,7 +95,7 @@ export function AmountRangeFilter({ allTxs, amountMin, amountMax, onAmountMin, o
           return (
             <div
               key={i}
-              className="flex-1 rounded-full transition-colors duration-150"
+              className="flex-1 rounded-full transition-colors duration-quick"
               style={{
                 height: `${heightPct}%`,
                 backgroundColor: inRange

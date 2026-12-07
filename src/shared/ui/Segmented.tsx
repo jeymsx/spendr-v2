@@ -67,7 +67,7 @@ export default function Segmented<V extends string | number>({ options, value, o
       <span
         aria-hidden="true"
         className="absolute top-1 bottom-1 rounded-full bg-primary
-          shadow-sm transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
+          shadow-sm transition-transform duration-base ease-[var(--ease-out)] motion-reduce:transition-none"
         style={{
           width: `calc((100% - 8px) / ${options.length})`,
           left: 4,
@@ -83,7 +83,7 @@ export default function Segmented<V extends string | number>({ options, value, o
           tabIndex={i === index ? 0 : -1}
           onClick={() => onChange(o.value)}
           className={`relative z-10 flex-1 py-2 text-13 font-semibold rounded-full hit-slop [--hit-y:-4px] [--hit-x:0px]
-            transition-colors duration-150 ${
+            transition-colors duration-quick ${
               value === o.value ? 'text-on-primary' : 'text-slate-500 dark:text-slate-400'
             }`}
         >

@@ -66,7 +66,7 @@ function TemplateRow({ tpl, onTap, onLongPressDelete }: TemplateRowProps) {
       onPointerUp={end}
       onPointerLeave={cancel}
       onPointerCancel={cancel}
-      className={`flex items-center gap-3 px-4 py-3.5 select-none cursor-pointer transition-colors duration-75
+      className={`flex items-center gap-3 px-4 py-3.5 select-none cursor-pointer transition-colors duration-press-in
         ${pressed ? 'bg-slate-50 dark:bg-white/[0.06]' : 'active:bg-slate-50 dark:active:bg-white/[0.04]'}`}
     >
       <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${tc.bg}`}>

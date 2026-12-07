@@ -184,7 +184,7 @@ export function CategoryLegend({ segments, selected }: CategoryLegendProps) {
         <Link
           key={seg.name}
           to={`/categories/${encodeURIComponent(seg.name)}`}
-          className={`press press-fade flex items-center gap-2 min-w-0 py-1.5 transition-opacity duration-150 ${
+          className={`press press-fade flex items-center gap-2 min-w-0 py-1.5 transition-opacity duration-quick ${
             selected != null && selected !== i ? 'opacity-30' : 'active:opacity-60'
           }`}
         >

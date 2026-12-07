@@ -155,7 +155,7 @@ export function NoteButton({
       onMouseDown={e => e.preventDefault()}
       onClick={onPress}
       className={cx(
-        'press press-icon shrink-0 flex items-center justify-center rounded-xl transition-colors duration-150',
+        'press press-icon shrink-0 flex items-center justify-center rounded-xl transition-colors duration-quick',
         'disabled:opacity-35 disabled:active:scale-100',
         active
           ? 'bg-primary/[0.12] accent-ink dark:bg-primary/[0.22]'
@@ -354,7 +354,7 @@ export default function FormatControls({ editor, layout }: FormatControlsProps) 
             onMouseDown={e => e.preventDefault()}
             onClick={x.run}
             className={cx(
-              'press press-fade shrink-0 h-10 px-3.5 rounded-xl transition-colors duration-150',
+              'press press-fade shrink-0 h-10 px-3.5 rounded-xl transition-colors duration-quick',
               x.cls,
               x.on
                 ? 'bg-primary/[0.14] accent-ink dark:bg-primary/[0.24]'

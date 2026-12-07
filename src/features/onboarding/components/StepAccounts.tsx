@@ -67,7 +67,7 @@ export const StepAccounts = forwardRef<HTMLHeadingElement, StepAccountsProps>(fu
                 aria-pressed={on}
                 aria-label={acct.name}
                 onClick={() => onToggle(acct.name)}
-                className={`press relative rounded-2xl transition-shadow duration-300 ${
+                className={`press relative rounded-2xl transition-shadow duration-slow ${
                   on ? 'ring-2 ring-primary ring-offset-2 ring-offset-navy' : ''
                 }`}
               >
@@ -75,7 +75,7 @@ export const StepAccounts = forwardRef<HTMLHeadingElement, StepAccountsProps>(fu
                 <PreviewCard draft={{ ...acct, currency }} />
                 <span
                   className={`absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center
-                      bg-primary text-on-primary shadow-md transition-[opacity,scale] duration-200 ease-[var(--ease-out)] ${on ? 'opacity-100 scale-100' : 'opacity-0 scale-90 motion-reduce:scale-100'}`}
+                      bg-primary text-on-primary shadow-md transition-[opacity,scale] duration-base ease-[var(--ease-out)] ${on ? 'opacity-100 scale-100' : 'opacity-0 scale-90 motion-reduce:scale-100'}`}
                   aria-hidden="true"
                 >
                   <IconTick size={12} />

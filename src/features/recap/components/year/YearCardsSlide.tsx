@@ -53,7 +53,7 @@ export function YearCardsSlide({ cards, picked, onPick }: YearCardsSlideProps) {
               onClick={() => go(i)}
               aria-label={c.name}
               aria-current={i === picked ? 'true' : undefined}
-              className="snap-center shrink-0 rounded-[12px] overflow-hidden bg-white/[0.06] transition-[opacity,transform] duration-300"
+              className="snap-center shrink-0 rounded-[12px] overflow-hidden bg-white/[0.06] transition-[opacity,transform] duration-slow"
               style={{
                 width: 'min(50cqw, 30cqh)',
                 aspectRatio: '9 / 16',
