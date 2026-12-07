@@ -20,6 +20,7 @@ import {
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { TREND_SERIES } from '@/features/insights/lib/trendSettings'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
+import { ACCENT, CAVEAT, MONEY_IN, MONEY_OUT, chartTheme } from '@/shared/lib/tones'
 import { prefersReducedMotion } from '@/shared/ui/motion'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
@@ -127,12 +128,40 @@ export function DonutChart({ segments, total, animKey, selected, onSelect, capti
   )
 }
 
+/**
+ * A label under a chart's x axis, in the frame's grey. The three charts pick
+ * which days to label in their own ways; this is only how one is drawn.
+ */
+interface AxisTickProps {
+  x?: number | string
+  y?: number | string
+  anchor: 'start' | 'middle' | 'end'
+  bold?: boolean
+  children: React.ReactNode
+}
+
+function AxisTick({ x, y, anchor, bold, children }: AxisTickProps) {
+  return (
+    <text
+      x={x}
+      // Recharts places a tick at a number; the type allows a percentage string too.
+      y={(y as number) + 12}
+      textAnchor={anchor}
+      fontSize={chartTheme.tickSize}
+      fill={chartTheme.tick}
+      fontWeight={bold === undefined ? undefined : bold ? 600 : 400}
+    >
+      {children}
+    </text>
+  )
+}
+
 // ── Chart: Trend ───────────────────────────────────────────────────────────────
 
 export const CHART_COLORS: Record<TrendSeriesKey, string> = {
-  expenses: '#ef4444',
-  income: '#22c55e',
-  netflow: 'var(--color-primary)',
+  expenses: MONEY_OUT,
+  income: MONEY_IN,
+  netflow: ACCENT,
 }
 
 /** The Trend chart's height - its empty state holds exactly this much too. */
@@ -214,11 +243,10 @@ export function TrendChart({ trend, series, settings, animKey = '' }: TrendChart
     if (!regular && payload.index !== last) return null
     // Anchored inward at the right edge, or "30" is cut to "3".
     const anchor = payload.index === last && chart !== 'bars' ? 'end' : 'middle'
-    // Recharts places a tick at a number; the type allows a percentage string too.
     return (
-      <text x={x} y={(y as number) + 12} textAnchor={anchor} fontSize={10} fill="#94a3b8">
+      <AxisTick x={x} y={y} anchor={anchor}>
         {payload.value}
-      </text>
+      </AxisTick>
     )
   }
   // A line's last point sits on the right edge, so its dot needs a little room or it is cut in half.
@@ -242,19 +270,19 @@ export function TrendChart({ trend, series, settings, animKey = '' }: TrendChart
               </linearGradient>
             ))}
           </defs>
-          <CartesianGrid strokeDasharray="4 3" vertical={false} stroke="rgba(148,163,184,0.12)" />
+          <CartesianGrid strokeDasharray="4 3" vertical={false} stroke={chartTheme.grid} />
           <XAxis dataKey="tick" tick={xTick} axisLine={false} tickLine={false} interval={0} />
           <YAxis
             domain={[floor, ceil]}
             ticks={ticks}
             interval={0}
             tickFormatter={compactTick}
-            tick={{ fontSize: 10, fill: '#94a3b8' }}
+            tick={{ fontSize: chartTheme.tickSize, fill: chartTheme.tick }}
             axisLine={false}
             tickLine={false}
             width={axisWidth(ticks)}
           />
-          {floor < 0 && ceil > 0 && <ReferenceLine y={0} stroke="rgba(148,163,184,0.4)" />}
+          {floor < 0 && ceil > 0 && <ReferenceLine y={0} stroke={chartTheme.zero} />}
           <Tooltip
             content={({ active, payload }) => {
               const p = active ? payload?.[0]?.payload : null
@@ -277,9 +305,7 @@ export function TrendChart({ trend, series, settings, animKey = '' }: TrendChart
               )
             }}
             cursor={
-              chart === 'bars'
-                ? { fill: 'rgba(148,163,184,0.08)' }
-                : { stroke: lead, strokeWidth: 1, strokeDasharray: '4 2' }
+              chart === 'bars' ? { fill: chartTheme.cursor } : { stroke: lead, strokeWidth: 1, strokeDasharray: '4 2' }
             }
           />
           {average &&
@@ -454,9 +480,9 @@ export function NetWorthChart({ data, color, currency, rangeKey }: NetWorthChart
     if (!marks.has(i)) return null
     const anchor = i === 0 ? 'start' : i === last ? 'end' : 'middle'
     return (
-      <text x={x} y={(y as number) + 12} textAnchor={anchor} fontSize={10} fill="#94a3b8">
+      <AxisTick x={x} y={y} anchor={anchor}>
         {payload.value}
-      </text>
+      </AxisTick>
     )
   }
   const gradId = `netWorthGrad-${rangeKey}`
@@ -470,20 +496,20 @@ export function NetWorthChart({ data, color, currency, rangeKey }: NetWorthChart
               <stop offset="100%" stopColor={color} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="4 3" vertical={false} stroke="rgba(148,163,184,0.12)" />
+          <CartesianGrid strokeDasharray="4 3" vertical={false} stroke={chartTheme.grid} />
           <XAxis dataKey="day" tick={xTick} axisLine={false} tickLine={false} interval={0} />
           <YAxis
             domain={[floor, ceil]}
             ticks={ticks}
             interval={0}
             tickFormatter={compactTick}
-            tick={{ fontSize: 10, fill: '#94a3b8' }}
+            tick={{ fontSize: chartTheme.tickSize, fill: chartTheme.tick }}
             axisLine={false}
             tickLine={false}
             width={axisWidth(ticks)}
           />
           {/* Where it crosses from owing to owning, when the line goes near it. */}
-          {floor < 0 && ceil > 0 && <ReferenceLine y={0} stroke="rgba(148,163,184,0.45)" strokeWidth={1} />}
+          {floor < 0 && ceil > 0 && <ReferenceLine y={0} stroke={chartTheme.marker} strokeWidth={1} />}
           <Tooltip
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null
@@ -583,16 +609,9 @@ export function ForecastChart({
     if (i !== todayIndex && Math.abs(i - todayIndex) < Math.max(3, last * 0.12)) return null
     const anchor = i === 0 ? 'start' : i === last ? 'end' : 'middle'
     return (
-      <text
-        x={x}
-        y={(y as number) + 12}
-        textAnchor={anchor}
-        fontSize={10}
-        fill="#94a3b8"
-        fontWeight={i === todayIndex ? 600 : 400}
-      >
+      <AxisTick x={x} y={y} anchor={anchor} bold={i === todayIndex}>
         {payload.value}
-      </text>
+      </AxisTick>
     )
   }
   const bandId = `forecastBand-${rangeKey}`
@@ -615,14 +634,14 @@ export function ForecastChart({
               <stop offset="100%" stopColor={color} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="4 3" vertical={false} stroke="rgba(148,163,184,0.12)" />
+          <CartesianGrid strokeDasharray="4 3" vertical={false} stroke={chartTheme.grid} />
           <XAxis dataKey="day" tick={xTick} axisLine={false} tickLine={false} interval={0} />
           <YAxis
             domain={[axis.floor, axis.ceil]}
             ticks={axis.ticks}
             interval={0}
             tickFormatter={compactTick}
-            tick={{ fontSize: 10, fill: '#94a3b8' }}
+            tick={{ fontSize: chartTheme.tickSize, fill: chartTheme.tick }}
             axisLine={false}
             tickLine={false}
             width={axisWidth(axis.ticks)}
@@ -630,16 +649,16 @@ export function ForecastChart({
           {floor > 0 && (
             <ReferenceLine
               y={floor}
-              stroke="#f59e0b"
+              stroke={CAVEAT}
               strokeDasharray="5 4"
               strokeWidth={1.5}
               ifOverflow="extendDomain"
             />
           )}
-          {nearZero && <ReferenceLine y={0} stroke="#ef4444" strokeDasharray="5 4" strokeWidth={1.25} />}
+          {nearZero && <ReferenceLine y={0} stroke={MONEY_OUT} strokeDasharray="5 4" strokeWidth={1.25} />}
           {/* Where the ledger stops and the guess begins. */}
           {today && todayIndex > 0 && (
-            <ReferenceLine x={today.day} stroke="rgba(148,163,184,0.45)" strokeDasharray="2 3" strokeWidth={1} />
+            <ReferenceLine x={today.day} stroke={chartTheme.marker} strokeDasharray="2 3" strokeWidth={1} />
           )}
           <Tooltip
             content={({ active, payload, label }) => {
@@ -703,7 +722,7 @@ export function ForecastChart({
               x={low.day}
               y={low.value}
               r={4.5}
-              fill={low.value < 0 ? '#ef4444' : low.value < floor ? '#f59e0b' : color}
+              fill={low.value < 0 ? MONEY_OUT : low.value < floor ? CAVEAT : color}
               stroke="white"
               strokeWidth={2}
               ifOverflow="visible"
