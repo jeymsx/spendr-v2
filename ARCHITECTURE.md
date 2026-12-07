@@ -218,7 +218,7 @@ src/
     lib/money/         money formatting, currency, exchange rates, money input
   db/                  Dexie schema, versions and the writes
   sync/                the sync engine, Realtime, Broadcast, first sync,
-                       the Supabase client
+                       the Supabase client (loaded on first use, see supabase.ts)
   types/               row shapes and shared types
   assets/              logos read at build time
   dev/                 the standing note gallery (dev/standing-gallery.html)
