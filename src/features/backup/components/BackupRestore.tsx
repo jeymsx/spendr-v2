@@ -22,6 +22,7 @@ import { storageKept } from '@/shared/lib/keepStorage'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
 import Sheet from '@/shared/ui/Sheet'
+import Spinner from '@/shared/ui/Spinner'
 
 import { RestoreBackupSheet, ResetConfirmModal } from './Backup'
 
@@ -91,13 +92,7 @@ export default function BackupRestorePage() {
             }
             label="Download a backup"
             sublabel={busy ? 'Preparing download…' : lastLine}
-            right={
-              busy ? (
-                <span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-              ) : (
-                <RowChevron />
-              )
-            }
+            right={busy ? <Spinner /> : <RowChevron />}
             onTap={() => setConfirm(true)}
             disabled={busy}
           />

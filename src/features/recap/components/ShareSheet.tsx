@@ -8,6 +8,7 @@ import Button from '@/shared/ui/Button'
 import { prefersReducedMotion } from '@/shared/ui/motion'
 import { RAIL_TOUCH } from '@/shared/ui/Rail'
 import Sheet from '@/shared/ui/Sheet'
+import Spinner from '@/shared/ui/Spinner'
 import Switch from '@/shared/ui/Switch'
 import { useSwap } from '@/shared/ui/useSwap'
 
@@ -481,10 +482,7 @@ function Preview({ picture, ready, failed, alt = '', status = false }: PreviewPr
           className="absolute inset-0 flex items-center justify-center"
           {...(status ? { role: 'status', 'aria-label': 'Drawing the picture' } : { 'aria-hidden': true })}
         >
-          <span
-            className="w-6 h-6 rounded-full border-2 border-slate-300 border-t-primary animate-spin"
-            aria-hidden="true"
-          />
+          <Spinner size={24} tone="slate" />
         </span>
       )}
       {failed && (

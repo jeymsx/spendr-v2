@@ -1,4 +1,5 @@
 import { cx } from './cx'
+import Spinner from './Spinner'
 
 /**
  * The app's action button.
@@ -137,12 +138,7 @@ export default function Button({
       )}
       {...rest}
     >
-      {loading && (
-        <span
-          className="w-4 h-4 rounded-full border-2 border-current/30 border-t-current animate-spin shrink-0"
-          aria-hidden="true"
-        />
-      )}
+      {loading && <Spinner tone="current" className="shrink-0" />}
       {children}
     </button>
   )

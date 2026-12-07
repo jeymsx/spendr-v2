@@ -32,6 +32,7 @@ import { useAuth } from '@/shared/providers/AuthContext'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import IconButton from '@/shared/ui/IconButton'
+import Spinner from '@/shared/ui/Spinner'
 import { isSupabaseConfigured } from '@/sync/supabase'
 import { fullSync } from '@/sync/sync'
 
@@ -444,10 +445,7 @@ export default function Onboarding() {
       return (
         <StepBody className="justify-center items-center text-center">
           <Heading ref={headingRef} title="Getting your account ready" sub="This only takes a moment." />
-          <span
-            className="w-6 h-6 rounded-full border-2 border-white/25 border-t-white animate-spin"
-            aria-hidden="true"
-          />
+          <Spinner size={24} tone="white-25" />
         </StepBody>
       )
     }

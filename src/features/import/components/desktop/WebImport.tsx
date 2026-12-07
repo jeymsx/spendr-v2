@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 
+import { LoadingPane } from '@/shared/ui/LoadingScreen'
+
 const ImportWizard = lazy(() => import('@/features/import/components/ImportWizard'))
 
 /**
@@ -88,13 +90,7 @@ export default function WebImport() {
             fields and a wide one is harder to read, not easier. */}
         <div className="w-full xl:flex-1 min-w-0 xl:max-w-[720px]">
           <div className="web-embed card-solid rounded-2xl">
-            <Suspense
-              fallback={
-                <div className="flex items-center justify-center py-24">
-                  <div className="w-7 h-7 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                </div>
-              }
-            >
+            <Suspense fallback={<LoadingPane className="py-24" />}>
               <ImportWizard />
             </Suspense>
           </div>

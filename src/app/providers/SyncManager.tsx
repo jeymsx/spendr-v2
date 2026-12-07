@@ -7,6 +7,7 @@ import ReminderSync from '@/features/notifications/components/ReminderSync'
 import { setSyncState } from '@/shared/hooks/useSyncState'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
+import { Spin } from '@/shared/ui/Spinner'
 import { startShare } from '@/sync/liveShare'
 import { watchLocalChanges } from '@/sync/localChanges'
 import { startRealtime } from '@/sync/realtime'
@@ -151,9 +152,9 @@ function SyncIndicator({ status, errMsg }: SyncIndicatorProps) {
         syncing: {
           pill: 'bg-slate-900/90 dark:bg-white/90 text-white dark:text-slate-900',
           icon: (
-            <span className="animate-spin inline-block">
+            <Spin className="inline-block">
               <IconSpinner />
-            </span>
+            </Spin>
           ),
           label: 'Syncing…',
         },

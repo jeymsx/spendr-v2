@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { handleEditTransaction } from '@/features/transactions/lib/editTransaction'
 import Drawer from '@/shared/ui/desktop/Drawer'
+import { LoadingPane } from '@/shared/ui/LoadingScreen'
 
 import { AddFlowContext, type AddFlowKind } from './addFlowContext'
 
@@ -149,13 +150,7 @@ export function AddFlowProvider({ children }: AddFlowProviderProps) {
           width={560}
         >
           <div className="d-drawer-phone">
-            <Suspense
-              fallback={
-                <div className="flex items-center justify-center py-20">
-                  <div className="w-7 h-7 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                </div>
-              }
-            >
+            <Suspense fallback={<LoadingPane className="py-20" />}>
               {editing ? (
                 <EditTransaction id={editId} onDone={closeAdd} />
               ) : (

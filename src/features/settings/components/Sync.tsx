@@ -9,6 +9,7 @@ import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { useAuth } from '@/shared/providers/AuthContext'
 import Button from '@/shared/ui/Button'
 import EmptyState, { EmptyArt } from '@/shared/ui/EmptyState'
+import { Spin } from '@/shared/ui/Spinner'
 
 import { IconSyncing, syncedLabel } from './Shared'
 
@@ -70,9 +71,9 @@ export default function SyncPage() {
           </p>
           <Button className="mt-5 px-6" onClick={() => runSync()} disabled={status === 'syncing'}>
             <span className="inline-flex items-center gap-2">
-              <span className={status === 'syncing' ? 'animate-spin inline-flex' : 'inline-flex'}>
+              <Spin on={status === 'syncing'} className="inline-flex">
                 <IconSyncing size={16} />
-              </span>
+              </Spin>
               {status === 'syncing' ? 'Syncing…' : 'Sync now'}
             </span>
           </Button>

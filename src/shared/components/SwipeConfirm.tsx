@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 
 import { EASE_SHEET } from '@/shared/ui/motion'
+import Spinner from '@/shared/ui/Spinner'
 
 /**
  * A pill you drag to commit, for actions that should cost more than a tap.
@@ -279,10 +280,7 @@ export default function SwipeConfirm({
         style={{ left: PAD + KNOB / 2, transform: ride(0) }}
       >
         {busy ? (
-          <span
-            className="w-4 h-4 rounded-full border-2 animate-spin"
-            style={{ borderColor: `${skin.ink}4d`, borderTopColor: skin.ink }}
-          />
+          <Spinner style={{ borderColor: `${skin.ink}4d`, borderTopColor: skin.ink }} />
         ) : (
           <svg
             width="20"

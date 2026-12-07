@@ -4,6 +4,7 @@ import { Routes, Route, Navigate, useLocation, matchPath } from 'react-router-do
 import { OnboardingGuard } from '@/app/phone/App'
 import SyncManager from '@/app/providers/SyncManager'
 import Page from '@/shared/ui/desktop/Page'
+import LoadingScreen from '@/shared/ui/LoadingScreen'
 
 import PhonePage from './PhonePage'
 import WebLayout from './WebLayout'
@@ -97,14 +98,6 @@ const SettingsProfile = lazy(() =>
   import('@/features/settings/components/Profile').then(m => ({ default: m.ProfilePage })),
 )
 
-function LoadingScreen() {
-  return (
-    <div data-booting="true" className="min-h-screen flex items-center justify-center bg-page">
-      <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-    </div>
-  )
-}
-
 /* The forms and settings that open as panels over a page. Opened from a page
    (an account's Transfer, a card's Pay, a link, Forecast's settings icon),
    the page you were on stays underneath and live - mounted, so it keeps its
@@ -138,7 +131,7 @@ export default function WebApp() {
   const under = onForm && page ? page : null
 
   return (
-    <Suspense fallback={<LoadingScreen />}>
+    <Suspense fallback={<LoadingScreen booting />}>
       <WebToaster />
       <Routes location={under ?? location}>
         <Route path="/login" element={<Login />} />

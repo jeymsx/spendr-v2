@@ -20,6 +20,7 @@ import Button from '@/shared/ui/Button'
 import Popover, { MenuItem } from '@/shared/ui/desktop/Popover'
 import IconButton from '@/shared/ui/IconButton'
 import Sheet from '@/shared/ui/Sheet'
+import Spinner from '@/shared/ui/Spinner'
 /* The desktop's menu, for the month on a computer only: the phone keeps
    the native picker, which is the wheel an iPhone does best. */
 
@@ -209,11 +210,7 @@ export default function ReportsPage() {
                 onClick={makeReport}
                 disabled={making}
               >
-                {making ? (
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                ) : (
-                  <IconDownload />
-                )}
+                {making ? <Spinner tone="white" /> : <IconDownload />}
               </IconButton>
             </div>
           </div>
@@ -235,13 +232,7 @@ export default function ReportsPage() {
                 ? 'Preparing the file…'
                 : 'Accounts, balances, transactions, budgets and more · Excel or Google Sheets'
             }
-            right={
-              sheeting ? (
-                <span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-              ) : (
-                <RowChevron />
-              )
-            }
+            right={sheeting ? <Spinner /> : <RowChevron />}
             onTap={exportWorkbook}
             disabled={sheeting}
           />
@@ -254,13 +245,7 @@ export default function ReportsPage() {
             }
             label="Transactions as CSV"
             sublabel={exporting ? 'Preparing download…' : `${txCount ?? 0} transactions · opens in any spreadsheet`}
-            right={
-              exporting ? (
-                <span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-              ) : (
-                <RowChevron />
-              )
-            }
+            right={exporting ? <Spinner /> : <RowChevron />}
             onTap={() => setConfirm(true)}
             disabled={exporting}
           />

@@ -7,6 +7,7 @@ import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { fmt } from '@/shared/lib/money/money'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
+import Spinner from '@/shared/ui/Spinner'
 
 import { IconArrowLeft, IconWarning, LIMITS, canImport, nameIndex } from './Shared'
 
@@ -196,7 +197,7 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
         <Button className="flex-[2]" onClick={handleImport} disabled={importing || importable.length === 0}>
           {importing ? (
             <span className="flex items-center justify-center gap-2">
-              <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+              <Spinner tone="white-40" />
               Importing…
             </span>
           ) : (

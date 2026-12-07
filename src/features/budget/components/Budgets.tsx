@@ -20,6 +20,7 @@ import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import EmptyState from '@/shared/ui/EmptyState'
 import Sheet from '@/shared/ui/Sheet'
+import Spinner from '@/shared/ui/Spinner'
 
 import type { Category } from '@/types'
 
@@ -330,7 +331,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
     <Button block onClick={saveAll} disabled={!hasPendingChanges || saving}>
       {saving ? (
         <>
-          <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Saving…
+          <Spinner tone="white" /> Saving…
         </>
       ) : (
         'Save changes'

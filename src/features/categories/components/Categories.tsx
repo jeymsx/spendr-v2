@@ -13,6 +13,7 @@ import { IconChevronRight, IconTick } from '@/shared/components/Icons'
 import { fmt } from '@/shared/lib/money/money'
 import { useToast } from '@/shared/providers/ToastContext'
 import Sheet from '@/shared/ui/Sheet'
+import Spinner from '@/shared/ui/Spinner'
 
 import CategoryGlyph from './CategoryGlyph'
 
@@ -178,9 +179,7 @@ export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategor
                     <IconTick size={11} />
                   </span>
                 )}
-                {isAdding && (
-                  <span className="w-3 h-3 border border-current border-t-transparent rounded-full animate-spin ml-0.5" />
-                )}
+                {isAdding && <Spinner size={12} tone="current-gap" className="ml-0.5" />}
               </button>
             )
           })}

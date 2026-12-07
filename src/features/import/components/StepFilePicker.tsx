@@ -4,6 +4,7 @@ import { parseCSV } from '@/features/import/lib/csv'
 import { IconUpload } from '@/shared/components/Icons'
 import Card from '@/shared/ui/Card'
 import SectionLabel from '@/shared/ui/SectionLabel'
+import Spinner from '@/shared/ui/Spinner'
 
 import { IconWarning, SPENDR_REQUIRED_COLS } from './Shared'
 
@@ -104,7 +105,7 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
       >
         {loading ? (
           <div className="flex flex-col items-center gap-3">
-            <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+            <Spinner size={40} tone="primary-gap" />
             <p className="text-sm text-slate-500 dark:text-slate-400">Parsing…</p>
           </div>
         ) : (

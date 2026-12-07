@@ -26,7 +26,7 @@ function ToSettle() {
         <Unsettled
           items={[
             'Two token sets (slate-* with dark: pairs, and --d-*). Proposed: one set of role tokens for both.',
-            'Four scrims, two disabled opacities (40% and 50%), focus rings that differ between layouts.',
+            'Six scrims, two disabled opacities (40% and 50%), focus rings that differ between layouts.',
             'Radii: 18px Card default against a 24px house rule, with 8, 9, 20, 22, 26, 28 and 30px elsewhere.',
           ]}
         />

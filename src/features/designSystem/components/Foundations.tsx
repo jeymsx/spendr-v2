@@ -179,7 +179,7 @@ export function Colour() {
         <Unsettled
           items={[
             'Two token sets: the phone writes slate-* with dark: pairs, the computer has --d-* roles. One set of role tokens (ground, surface, raised, line, ink, muted, scrim) should serve both.',
-            'Four different scrims behind sheets and dialogs.',
+            'Six different scrims behind sheets and dialogs (DESIGN.md lists them).',
           ]}
         />
       </DsSection>

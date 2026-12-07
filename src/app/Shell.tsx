@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { dbReady, storageProblem } from '@/db/db'
 import { useViewMode } from '@/shared/hooks/useViewMode'
 import { PageTitle } from '@/shared/lib/pageTitle'
+import LoadingScreen from '@/shared/ui/LoadingScreen'
 
 import App from './phone/App'
 import StorageBlocked from './StorageBlocked'
@@ -10,14 +11,6 @@ import StorageBlocked from './StorageBlocked'
 // Lazy so a phone never downloads the desktop UI, and vice versa is free
 // because App is the eager default.
 const WebApp = lazy(() => import('./desktop/WebApp'))
-
-function Booting() {
-  return (
-    <div data-booting="true" className="min-h-screen flex items-center justify-center bg-page">
-      <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-    </div>
-  )
-}
 
 /**
  * Picks which UI to mount: the existing mobile app, or the desktop one.
@@ -54,7 +47,7 @@ export default function Shell() {
     return (
       <>
         <PageTitle />
-        <Suspense fallback={<Booting />}>
+        <Suspense fallback={<LoadingScreen booting />}>
           <WebApp />
         </Suspense>
       </>

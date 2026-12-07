@@ -10,6 +10,7 @@ import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import Sheet from '@/shared/ui/Sheet'
+import Spinner from '@/shared/ui/Spinner'
 import { deleteTemplateRemote } from '@/sync/sync'
 
 import type { GlyphCat } from '@/features/categories/components/CategoryGlyph'
@@ -137,7 +138,7 @@ export default function TemplatePickerSheet({ open, onClose, type, onSelect }: T
               <div key={tpl.id}>
                 {deleting === tpl.id ? (
                   <div className="flex items-center justify-center px-4 py-3.5">
-                    <span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                    <Spinner />
                   </div>
                 ) : (
                   <TemplateRow

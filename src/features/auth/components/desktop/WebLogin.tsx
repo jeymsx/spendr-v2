@@ -8,6 +8,8 @@ import { useReduceMotion } from '@/shared/hooks/useReduceMotion'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import Btn from '@/shared/ui/desktop/Button'
 import { IMonitor } from '@/shared/ui/desktop/Icons'
+import LoadingScreen from '@/shared/ui/LoadingScreen'
+import Spinner from '@/shared/ui/Spinner'
 
 /**
  * Signing in on a computer: two halves, as a desktop app's sign-in is laid
@@ -27,11 +29,7 @@ export default function WebLogin() {
   const [policy, setPolicy] = useState<'privacy' | 'terms' | null>(null)
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--d-bg)]">
-        <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-      </div>
-    )
+    return <LoadingScreen surface="desktop" />
   }
 
   return (
@@ -84,7 +82,7 @@ export default function WebLogin() {
           <Btn size="lg" className="w-full mt-8 d-login-google" onClick={handleGoogleSignIn} disabled={signingIn}>
             {signingIn ? (
               <>
-                <span className="w-4 h-4 border-2 border-[var(--d-border-strong)] border-t-[var(--d-text)] rounded-full animate-spin" />
+                <Spinner tone="desktop" />
                 Redirecting…
               </>
             ) : (

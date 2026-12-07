@@ -18,6 +18,7 @@ import { keepStorage } from '@/shared/lib/keepStorage'
 import { entryBehind, recordNav } from '@/shared/lib/navTrail'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
+import { LoadingPane } from '@/shared/ui/LoadingScreen'
 import { EASE_SWIPE, prefersReducedMotion } from '@/shared/ui/motion'
 import { isSupabaseConfigured } from '@/sync/supabase'
 
@@ -31,11 +32,7 @@ const NotesPeek = lazy(() => import('@/features/notes/components/Notes'))
 // Shown while a lazy route chunk loads. Sized to roughly a screen so the
 // navbar and scroll position stay stable instead of collapsing to zero height.
 function PageFallback() {
-  return (
-    <div className="flex items-center justify-center" style={{ minHeight: '60dvh' }}>
-      <div className="w-7 h-7 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-    </div>
-  )
+  return <LoadingPane className="min-h-[60dvh]" />
 }
 
 export default function AppLayout() {

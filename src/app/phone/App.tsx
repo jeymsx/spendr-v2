@@ -5,6 +5,7 @@ import SyncManager from '@/app/providers/SyncManager'
 import db from '@/db/db'
 import Dashboard from '@/features/home/components/Dashboard'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import LoadingScreen from '@/shared/ui/LoadingScreen'
 
 import AppLayout from './AppLayout'
 // Dashboard stays eager: it is the landing route, so lazy-loading it would add
@@ -82,16 +83,6 @@ const NotesDeleted = lazy(() => import('@/features/notes/components/NotesDeleted
 const Onboarding = lazy(() => import('@/features/onboarding/components/Onboarding'))
 const Login = lazy(() => import('@/features/auth/components/Login'))
 
-// ── Shared spinner ─────────────────────────────────────────────────────────────
-
-function LoadingScreen() {
-  return (
-    <div data-booting="true" className="min-h-screen flex items-center justify-center bg-page">
-      <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-    </div>
-  )
-}
-
 // ── Onboarding guard ───────────────────────────────────────────────────────────
 // Redirects to /onboarding until meta 'onboarded' is truthy.
 
@@ -101,7 +92,7 @@ export function OnboardingGuard() {
   // sentinel so we can tell the two apart.
   const meta = useLiveQuery(async () => (await db.meta.get('onboarded')) ?? null, [], undefined)
   const { pathname } = useLocation()
-  if (meta === undefined) return <LoadingScreen />
+  if (meta === undefined) return <LoadingScreen booting />
   // The design system needs no ledger: on a dev server it opens in a browser
   // that has never been set up, rather than sending its developer through setup.
   const designSystem = import.meta.env.DEV && pathname.startsWith('/design-system')
@@ -116,7 +107,7 @@ export default function App() {
     // Outer boundary covers the routes rendered outside AppLayout (/login,
     // /onboarding). Pages inside AppLayout suspend against its own inner
     // boundary instead, so the navbar never unmounts on navigation.
-    <Suspense fallback={<LoadingScreen />}>
+    <Suspense fallback={<LoadingScreen booting />}>
       <Routes>
         {/* Public */}
         <Route path="/login" element={<Login />} />

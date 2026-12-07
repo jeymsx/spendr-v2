@@ -7,8 +7,8 @@
  * spinner, a white flash, or a layout drawing itself.
  *
  * It leaves when the first real screen is in #root: anything that is not one
- * of the boot spinners, which carry `data-booting` (Shell's Booting, App's
- * and WebApp's LoadingScreen). Then a 200ms fade, or none under Reduce
+ * of the boot spinners, which carry `data-booting` (the LoadingScreen that
+ * Shell, App and WebApp render with `booting`). Then a 200ms fade, or none under Reduce
  * Motion, and it is removed so it can never sit over the app. A ceiling of a
  * few seconds stops a slow or broken start from hiding behind it.
  */

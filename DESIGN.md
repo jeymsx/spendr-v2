@@ -109,6 +109,14 @@ corrects something, with its *why*.
   global block: a global block would turn the sheet and page fades into cuts
   and reach the yearly Wrapped, which has reduced versions of its own.* A
   new animation that moves something ships with its reduce rule.
+- **Waiting has three sizes, all in `ui`:** `LoadingScreen` for the whole
+  screen (32px ring on the page ground; `booting` on the screens the app
+  boots through, so the splash hands over once), `LoadingPane` for part of
+  one (28px, in a box sized like what is coming), and `Spinner` beside words
+  in a button or row (`size`, `tone`: `primary`, `white` on the accent,
+  `current` to follow the text). An icon that turns, such as the sync
+  arrows, is `Spin`. Never `animate-spin` by hand; the check fails it. When
+  the shape of what is coming is known, a skeleton beats any spinner.
 
 ## The yearly Wrapped
 It follows a study of Spotify Wrapped's design language, in Spendr's own type
@@ -177,7 +185,15 @@ page tracks them until each becomes a rule above.
 - Buttons and cards pressing to 0.97 rather than 0.98 (`.press` is shared
   with the yearly Wrapped, so it waits).
 - Two token sets (`slate-*` with `dark:` pairs on the phone, `--d-*` on the
-  computer), four scrims, two disabled opacities.
+  computer), two disabled opacities.
+- Scrims, six looks: Sheet's black at its `scrim` prop, the guide's
+  `bg-black/55`, the QR lightbox's `bg-black/90`, quick log's frosted
+  `bg-white/88`, and on the computer `.d-scrim` (slate at 24%) beside the
+  drawer's and command palette's lighter slate at 18%. Probably two
+  strengths, a dim and a dark, in one `Scrim`.
+- Spinner tones kept only so old screens did not change: `white-40` and
+  `white-25` beside `white`, the `-gap` rings, `slate`. Each should fold
+  into `primary`, `white` or `current` when its screen is next touched.
 - Radii: Card's 18px default against the 24px house rule.
 - Duplicate primitives: segmented controls, search fields, skeletons,
   Dialog beside Sheet. (Switch tracks share `SwitchTrack` now.)

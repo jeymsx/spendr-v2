@@ -11,8 +11,8 @@
  * None of that was anyone being careless. It is what happens when the only
  * thing standing between a new screen and the fifty-fifth recipe is whether
  * someone remembers. Cleanup without a ratchet is a treadmill, so these are
- * the rules that turn "we agreed on this" into a build failure. Rules 7 and
- * 8 are about presses, and also read the primitives in shared/ui.
+ * the rules that turn "we agreed on this" into a build failure. Rules 7 to
+ * 11 (motion, presses, spinners) also read the primitives in shared/ui.
  *
  * ── Escape hatch ──
  *
@@ -228,6 +228,11 @@ function tagNameOf(node) {
   return ''
 }
 
+/** The spinner is the one rule the desktop layer and the other primitives
+ *  are held to as well: a turning ring looks the same on both, so only
+ *  Spinner itself (and tests, which assert on its markup) may spell it. */
+const SPIN_EXEMPT = /[\\/]shared[\\/]ui[\\/]Spinner\.tsx$|\.test\.(tsx?|jsx?)$/
+
 for (const file of files) {
   if (TEST_FILE.test(file)) continue
   if (/\.css$/.test(file)) {
@@ -380,6 +385,12 @@ for (const file of files) {
         }
       }
 
+      // ── 11. A spinner, written by hand ──────────────────────────────────
+      // 24 rings in six sizes and nine colourings became <Spinner>. An icon
+      // that turns on its own (the sync arrows) is <Spin>.
+      if (/\banimate-spin\b/.test(classes) && !SPIN_EXEMPT.test(file)) {
+        report(file, line, 'spinner', 'hand-rolled spinner - use <Spinner> (a ring) or <Spin> (an icon that turns)')
+      }
       if (exempt) return
 
       // ── 1. A new bottom sheet, written by hand ──────────────────────────

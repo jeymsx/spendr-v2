@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom'
 import { useBack } from '@/shared/hooks/useBack'
 import { useAuth } from '@/shared/providers/AuthContext'
 import Button from '@/shared/ui/Button'
+import LoadingScreen from '@/shared/ui/LoadingScreen'
+import Spinner from '@/shared/ui/Spinner'
 
 export function GoogleIcon() {
   return (
@@ -68,11 +70,7 @@ export default function Login() {
   const { loading, signingIn, error, handleGoogleSignIn } = useGoogleLogin()
 
   if (loading) {
-    return (
-      <div className="min-h-dvh flex items-center justify-center bg-page">
-        <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-      </div>
-    )
+    return <LoadingScreen height="dvh" />
   }
 
   return (
@@ -121,7 +119,7 @@ export default function Login() {
           <Button block onClick={handleGoogleSignIn} disabled={signingIn}>
             {signingIn ? (
               <>
-                <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                <Spinner tone="white-40" />
                 Redirecting…
               </>
             ) : (

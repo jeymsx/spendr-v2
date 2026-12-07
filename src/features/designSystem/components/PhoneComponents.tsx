@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { IconSyncing } from '@/features/settings/components/Shared'
 import { IconCheck, IconChevronLeft, IconPlus } from '@/shared/components/Icons'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
@@ -8,12 +9,14 @@ import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import Field from '@/shared/ui/Field'
 import IconButton from '@/shared/ui/IconButton'
+import { LoadingPane } from '@/shared/ui/LoadingScreen'
 import ProgressBar from '@/shared/ui/ProgressBar'
 import SectionHeading from '@/shared/ui/SectionHeading'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Segmented from '@/shared/ui/Segmented'
 import Sheet from '@/shared/ui/Sheet'
 import { SkeletonRow } from '@/shared/ui/Skeleton'
+import Spinner, { Spin } from '@/shared/ui/Spinner'
 import StatTrio from '@/shared/ui/StatTrio'
 import Switch from '@/shared/ui/Switch'
 
@@ -26,6 +29,7 @@ import { DsSection, Lead, Rules, Specimen, Unsettled } from './Kit'
 
 const BUTTON_VARIANTS = ['primary', 'secondary', 'tint', 'outline', 'quiet', 'danger', 'dangerTint'] as const
 const BUTTON_SIZES = ['xs', 'sm', 'md', 'lg'] as const
+const SPINNER_SIZES = [12, 16, 24, 28, 32, 40] as const
 
 export function Buttons() {
   return (
@@ -240,6 +244,49 @@ export function Feedback() {
             {
               rule: 'Skeletons are the size of what they replace',
               why: 'Same row heights, same card sizes, so nothing moves when the data lands.',
+            },
+          ]}
+        />
+      </DsSection>
+      <DsSection title="Spinner" note="ui/Spinner">
+        <Specimen label="Tones" note="primary on a page, white on the accent, current follows the text.">
+          <Spinner />
+          <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary">
+            <Spinner tone="white" />
+          </span>
+          <span className="inline-flex items-center gap-2 text-13 font-semibold text-slate-500 dark:text-slate-400">
+            <Spinner tone="current" />
+            Saving
+          </span>
+          <Spin className="inline-flex text-primary">
+            <IconSyncing size={16} />
+          </Spin>
+        </Specimen>
+        <Specimen label="Sizes" note="12, 16, 24, 28, 32 and 40px. The 12px ring is a 1px line.">
+          {SPINNER_SIZES.map(s => (
+            <Spinner key={s} size={s} />
+          ))}
+        </Specimen>
+      </DsSection>
+      <DsSection title="Loading screen" note="ui/LoadingScreen">
+        <Specimen
+          label="LoadingPane"
+          note="Part of a screen: a 28px ring in a box sized like what is coming. LoadingScreen is the same at 32px, filling the screen on the page ground."
+          className="block"
+        >
+          <Card clip>
+            <LoadingPane className="py-10" />
+          </Card>
+        </Specimen>
+        <Rules
+          items={[
+            {
+              rule: 'Spinners keep turning under Reduce motion',
+              why: 'A still ring reads as frozen; the turn is the only sign the app has not hung.',
+            },
+            {
+              rule: 'A skeleton when the shape is known',
+              why: 'A spinner says “wait”; a skeleton also says what is coming, and nothing jumps when it lands.',
             },
           ]}
         />
