@@ -77,8 +77,10 @@ const TIGHT = `(() => {
     const cs = getComputedStyle(el), r = el.getBoundingClientRect()
     // Drawn boxes laid out side by side must not touch: a grid or row of cards needs its gap.
     // Hairlines (2px or less) are meant to touch, so they are not boxes here.
+    // A box that is animating (a spinner turning) is left out: a rotated square's bounding box
+    // grows by up to 41%, so a 40px ring mid-turn measures 56px and seems to swallow its gap.
     if (cs.display === 'grid' || cs.display === 'flex') {
-      const kids = [...el.children].filter(k => { const s = getComputedStyle(k), b = k.getBoundingClientRect(); return (s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderTopWidth) > 0 || s.boxShadow !== 'none') && b.width > 40 && b.height > 2 })
+      const kids = [...el.children].filter(k => { const s = getComputedStyle(k), b = k.getBoundingClientRect(); return s.animationName === 'none' && (s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderTopWidth) > 0 || s.boxShadow !== 'none') && b.width > 40 && b.height > 2 })
       for (let i = 1; i < kids.length; i++) {
         const a = kids[i - 1].getBoundingClientRect(), b = kids[i].getBoundingClientRect()
         if (Math.max(b.left - a.right, b.top - a.bottom) < 4) { out.push(el.tagName.toLowerCase() + '.' + String(el.className).split(' ').slice(0, 3).join('.') + ' children touch'); break }
