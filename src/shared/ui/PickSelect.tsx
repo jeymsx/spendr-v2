@@ -76,6 +76,9 @@ export default function PickSelect({
       width={menuWidth}
       align={align}
       label={ariaLabel}
+      /* design-ok: press-missing. The trigger is a field, drawn by the
+         caller's className; a field answers with focus and its menu, it
+         does not shrink. */
       trigger={
         <button
           type="button"

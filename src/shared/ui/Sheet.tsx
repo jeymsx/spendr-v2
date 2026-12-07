@@ -508,7 +508,9 @@ export default function Sheet({
                 {shown.titleAction}
                 {/* A close button for a computer, where a modal has one at
                     its corner; display: none on a phone (index.css), which
-                    closes by a swipe, the scrim or Back. */}
+                    closes by a swipe, the scrim or Back.
+                    design-ok: press-missing. Only a mouse reaches it, and
+                    it answers with the hover in index.css. */}
                 {!shown.titleAction && dismissible && (
                   <button type="button" className="sheet-close" aria-label="Close" onClick={attemptClose}>
                     <svg

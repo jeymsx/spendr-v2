@@ -93,6 +93,9 @@ export default function DateInput({
       role="dialog"
       label={ariaLabel ?? 'Date'}
       align={align}
+      /* design-ok: press-missing. The trigger is a field, drawn by the
+         caller's className; a field answers with focus and its panel, it
+         does not shrink. */
       trigger={
         <button
           type="button"

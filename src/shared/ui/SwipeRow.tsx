@@ -333,7 +333,9 @@ export default function SwipeRow({ children, onDelete, label, disabled = false, 
     >
       {/* The gap the row leaves: a softened red, shown only while the row is
           lifted and opaque, so a see-through card at rest never shows it; the
-          bin in it, transparent and scaled down until the gap opens. */}
+          bin in it, transparent and scaled down until the gap opens.
+          design-ok: press-missing. The swipe drives the bin's scale and
+          opacity from script; a press class would fight it. */}
       <div aria-hidden={!open} className="absolute inset-0 pointer-events-none">
         <span className="swipe-back absolute" />
         <button

@@ -546,7 +546,9 @@ export default function Settings() {
         </p>
         <p className="text-11 text-slate-400 dark:text-slate-500">
           {/* Five taps on the version: the keyboard readout, on or off
-              (shared/components/ViewportProbe.tsx). Not a control, on purpose. */}
+              (shared/components/ViewportProbe.tsx). Not a control, on purpose.
+              design-ok: a hidden developer tap, so no role, no focus and no
+              press; a button here would announce a control nobody else has. */}
           © {new Date().getFullYear()} James Sablay · <span onClick={tapVersion}>v{APP_VERSION}</span>
           {' · '}
           <button

@@ -46,6 +46,8 @@ export interface SwitchProps {
 }
 
 export default function Switch({ on, onChange, label, disabled = false, busy = false, className = '' }: SwitchProps) {
+  // design-ok: press-missing. The thumb sliding across is the answer, as on
+  // the platform's own switch; a shrinking track would be a second one.
   return (
     <button
       type="button"

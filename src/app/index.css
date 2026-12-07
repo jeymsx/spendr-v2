@@ -1538,6 +1538,13 @@ html.dark body {
   --press-scale: 1;
 }
 
+/* A slider's thumb grows under the finger instead of shrinking: a 20px
+   knob that shrinks disappears under the thumb pressing it. The one press
+   that grows, on the same quick-in, slow-out timing. */
+.press-grab {
+  --press-scale: 1.1;
+}
+
 /* A row made of two buttons - TxRow's category tile and its body. Pressing
    the body tints the whole row, tile and all, on the same quick-in, slow-out
    timing; pressing the tile leaves the row alone, since the tile answers

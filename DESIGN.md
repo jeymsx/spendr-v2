@@ -61,7 +61,16 @@ corrects something, with its *why*.
   *Why: equal durations both ways feel rubbery.*
 - Presses use the shared classes, never a hand-written `active:scale-*`:
   `.press` (buttons, cards: 0.98), `.press-chip` (chips, swatches, small
-  controls: 0.97), `.press-icon` (icon chips: 0.9), `.press-fade` (dims).
+  controls: 0.97), `.press-icon` (icon chips: 0.9), `.press-fade` (dims,
+  beside the element's own `active:opacity-*` or `active:bg-*`),
+  `.press-grab` (a slider thumb grows to 1.1, so the finger does not hide
+  it). `npm run check` fails on `active:scale-*` outside `shared/ui`, and on
+  a primitive's control with no press unless a `design-ok:` says why.
+- Every tappable thing answers the moment the finger lands: text links and
+  menu rows dim (`.press-fade`), cards and buttons shrink. `Segmented` and
+  `SegTabs` options dim too; the thumb follows on release. A clickable
+  element is a `<button>`; a pointer-only twin of a real control is a
+  `<button tabIndex={-1} aria-hidden>`, never a clickable `<div>`.
 - Curves by name, by role: `--ease-out` (arriving, settling), `--ease-exit`
   (leaving), `--ease-move` (moving in place), `--ease-sheet` (a surface from
   an edge), `--ease-settle` (a press letting go), `--ease-swipe` (finishing

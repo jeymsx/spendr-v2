@@ -129,7 +129,7 @@ export function AmountRangeFilter({ allTxs, amountMin, amountMax, onAmountMin, o
         {[0, 1].map(i => (
           <RadixSlider.Thumb
             key={i}
-            className="block w-5 h-5 rounded-full bg-white shadow-[0_1px_6px_rgba(0,0,0,0.25)] border border-slate-200 dark:border-white/20 outline-none focus:ring-2 focus:ring-primary/40 cursor-grab active:cursor-grabbing transition-transform active:scale-110"
+            className="block w-5 h-5 rounded-full bg-white shadow-[0_1px_6px_rgba(0,0,0,0.25)] border border-slate-200 dark:border-white/20 outline-none focus:ring-2 focus:ring-primary/40 cursor-grab active:cursor-grabbing press press-grab"
           />
         ))}
       </RadixSlider.Root>

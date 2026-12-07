@@ -11,7 +11,8 @@
  * None of that was anyone being careless. It is what happens when the only
  * thing standing between a new screen and the fifty-fifth recipe is whether
  * someone remembers. Cleanup without a ratchet is a treadmill, so these are
- * the five rules that turn "we agreed on this" into a build failure.
+ * the rules that turn "we agreed on this" into a build failure. Rules 7 and
+ * 8 are about presses, and also read the primitives in shared/ui.
  *
  * ── Escape hatch ──
  *
@@ -85,6 +86,11 @@ let problems = 0
 const EXEMPT_PATH =
   /[\\/]shared[\\/]ui[\\/]|(?:^|[\\/])src[\\/]app[\\/]desktop[\\/]|[\\/]features[\\/][^\\/]+[\\/]components[\\/]desktop[\\/]|\.test\.(tsx?|jsx?)$/
 
+/** Where the press classes are defined and every press primitive lives. A
+ *  hand `active:scale-*` is allowed here and nowhere else; the computer's own
+ *  primitives in ui/desktop answer a mouse with hover and are left out. */
+const UI_PATH = /[\\/]shared[\\/]ui[\\/](?!desktop[\\/])/
+
 const norm = p => p.replace(/\\/g, '/')
 
 function report(file, line, rule, msg) {
@@ -143,6 +149,35 @@ function walkStrings(node, out) {
     if (Array.isArray(v)) v.forEach(n => walkStrings(n, out))
     else if (v && typeof v === 'object' && v.type) walkStrings(v, out)
   }
+}
+
+/** Whether the className expression names an identifier matching `re` -
+ *  Button and IconButton keep their press in a `PRESS` constant, which the
+ *  string walk above cannot see into. */
+function namesIdentifier(node, re) {
+  let found = false
+  const walk = n => {
+    if (found || !n || typeof n !== 'object') return
+    if (n.type === 'Identifier' && re.test(n.name)) {
+      found = true
+      return
+    }
+    for (const key of Object.keys(n)) {
+      if (key === 'loc' || key === 'start' || key === 'end' || key === 'type') continue
+      const v = n[key]
+      if (Array.isArray(v)) v.forEach(walk)
+      else if (v && typeof v === 'object' && v.type) walk(v)
+    }
+  }
+  for (const attr of node.attributes ?? []) {
+    if (attr.type === 'JSXAttribute' && attr.name?.name === 'className') walk(attr.value)
+  }
+  return found
+}
+
+function attrValue(node, name) {
+  const a = (node.attributes ?? []).find(x => x.type === 'JSXAttribute' && x.name?.name === name)
+  return a?.value?.type === 'StringLiteral' ? a.value.value : undefined
 }
 
 function hasAttr(node, name) {
@@ -205,6 +240,10 @@ for (const file of files) {
   // JSX outside the primitives.
   const uiRules = !EXEMPT_PATH.test(file) && JSX_FILE.test(file)
   if (!uiRules && !SOURCE_FILE.test(file)) continue
+  // The press rules (9 and 10) reach the primitives and the desktop layer
+  // too: those are exactly the files they are about.
+  const exempt = EXEMPT_PATH.test(file)
+  const inUi = UI_PATH.test(file)
 
   const src = readFileSync(file, 'utf8')
   const lines = src.split('\n')
@@ -305,12 +344,43 @@ for (const file of files) {
       if (left.type === 'MemberExpression') checkTiming(keyName(left.property), path.node.right)
     },
     JSXOpeningElement(path) {
-      if (!uiRules) return
+      if (!JSX_FILE.test(file)) return
       const node = path.node
       const tag = tagNameOf(node)
       const line = node.loc?.start.line ?? 0
       if (waived(line)) return
       const classes = classNamesOf(node).join(' ')
+
+      // ── 9. A press written by hand ──────────────────────────────────────
+      // Thirty-odd controls once wrote their own `active:scale-*`: ten values
+      // from 0.86 to 0.99, the same 75-150ms in and out. The shared classes in
+      // index.css (.press, .press-chip, .press-icon, .press-fade, .press-grab)
+      // are quick in and slow out, and are the only place a press scale lives.
+      if (!inUi && /\bactive:scale-/.test(classes)) {
+        report(
+          file,
+          line,
+          'press-scale',
+          'hand-written active:scale-* - use .press, .press-chip, .press-icon or .press-grab (DESIGN.md, Motion)',
+        )
+      }
+
+      // ── 10. A primitive's control that does not answer a press ──────────
+      // Every control built from a primitive inherits its press, so a
+      // primitive without one spreads that silence to every screen using it.
+      if (inUi && (tag === 'button' || attrValue(node, 'role') === 'button')) {
+        const pressed = /\b(press|row-press)\b/.test(classes) || namesIdentifier(node, /^PRESS$/)
+        if (!pressed) {
+          report(
+            file,
+            line,
+            'press-missing',
+            'a tappable element in a primitive with no press class - add .press (or press-fade, press-icon, press-chip), or waive with a reason',
+          )
+        }
+      }
+
+      if (exempt) return
 
       // ── 1. A new bottom sheet, written by hand ──────────────────────────
       // 28 of these were migrated onto <Sheet>. A fresh `fixed inset-0` with

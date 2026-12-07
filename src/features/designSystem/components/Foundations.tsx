@@ -390,12 +390,33 @@ export function Motion() {
           >
             0.9
           </div>
+          <div
+            className="press press-chip h-9 px-4 rounded-full bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 flex items-center text-13 font-semibold select-none"
+            role="presentation"
+          >
+            Chip, 0.97
+          </div>
+          <div
+            className="press press-fade h-9 px-1 flex items-center text-13 font-semibold accent-ink select-none active:opacity-60"
+            role="presentation"
+          >
+            Text, dims
+          </div>
+          <div
+            className="press press-grab w-5 h-5 rounded-full bg-white border border-slate-200 dark:border-white/20 shadow-[0_1px_6px_rgba(0,0,0,0.25)]"
+            role="presentation"
+            title="Slider thumb, 1.1"
+          />
         </Specimen>
         <Rules
           items={[
             {
               rule: 'Springs are critically damped',
               why: 'bounce: 0. A released sheet keeps the speed the finger gave it, then settles. spring() in shared/ui/motion.ts.',
+            },
+            {
+              rule: 'Every press is a shared class',
+              why: 'press, press-chip, press-icon, press-fade, press-grab: quick in, slow out. A hand-written active:scale-* outside shared/ui fails npm run check, and so does a primitive’s control with no press.',
             },
             {
               rule: 'Rows inside a card dim, they do not shrink',
@@ -423,7 +444,7 @@ export function Motion() {
       <DsSection title="Where the code disagrees">
         <Unsettled
           items={[
-            'Press scales in use: 0.86, 0.90, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, plus about 42 controls that dim. Proposed: 0.97 buttons and chips, 0.985 cards, 0.9 icon chips.',
+            'Press scales: hand-written ones are gone, five classes remain (0.98, 0.97, 0.9, a dim, 1.1 for a slider thumb). Proposed: 0.97 buttons too, 0.985 cards.',
           ]}
         />
       </DsSection>
