@@ -37,12 +37,5 @@ export default function AccountEdit() {
   // edit, and the list is the honest place to land.
   if (!account) return <Navigate to="/accounts" replace />
 
-  return (
-    <AccountFormSheet
-      open
-      variant="page"
-      account={account}
-      onClose={back}
-    />
-  )
+  return <AccountFormSheet open variant="page" account={account} onClose={back} />
 }

@@ -9,26 +9,60 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 /** A stored row, as loosely as the fake needs it. */
 type Row = Record<string, unknown> & { id?: number }
 
-let store: {recurring: Row[], transactions: Row[]}
+let store: { recurring: Row[]; transactions: Row[] }
 const table = (rows: () => Row[]) => ({
-  async toArray() { return rows().map(r => ({ ...r })) },
+  async toArray() {
+    return rows().map(r => ({ ...r }))
+  },
   filter(fn: (r: Row) => boolean) {
     const hits = () => rows().filter(fn)
-    return { async first() { return hits()[0] }, async toArray() { return hits() } }
+    return {
+      async first() {
+        return hits()[0]
+      },
+      async toArray() {
+        return hits()
+      },
+    }
   },
-  async update(id: number, patch: Row) { const r = rows().find(x => x.id === id); if (r) Object.assign(r, patch); return r ? 1 : 0 },
+  async update(id: number, patch: Row) {
+    const r = rows().find(x => x.id === id)
+    if (r) Object.assign(r, patch)
+    return r ? 1 : 0
+  },
 })
-vi.mock('./db', () => ({ default: { recurring: table(() => store.recurring), transactions: table(() => store.transactions) } }))
+vi.mock('./db', () => ({
+  default: { recurring: table(() => store.recurring), transactions: table(() => store.transactions) },
+}))
 
 const { chargeFor, settlePaidBills } = await import('./bills')
 
-const bill = (over = {}) => ({ id: 1, syncId: 'b-rent', name: 'Rent', frequency: 'monthly', dueDay: 5, nextDate: '2026-10-05', active: true, ...over })
-const charge = (over = {}) => ({ id: 100, txId: 'c1', type: 'expense', amount: 12000, recurringSyncId: 'b-rent', recurringPrevDate: '2026-10-05', ...over })
+const bill = (over = {}) => ({
+  id: 1,
+  syncId: 'b-rent',
+  name: 'Rent',
+  frequency: 'monthly',
+  dueDay: 5,
+  nextDate: '2026-10-05',
+  active: true,
+  ...over,
+})
+const charge = (over = {}) => ({
+  id: 100,
+  txId: 'c1',
+  type: 'expense',
+  amount: 12000,
+  recurringSyncId: 'b-rent',
+  recurringPrevDate: '2026-10-05',
+  ...over,
+})
 
-beforeEach(() => { store = { recurring: [bill()], transactions: [] } })
+beforeEach(() => {
+  store = { recurring: [bill()], transactions: [] }
+})
 
 describe('chargeFor', () => {
-  it('finds the charge that paid this due date, by the bill\'s own id or its stable one', async () => {
+  it("finds the charge that paid this due date, by the bill's own id or its stable one", async () => {
     store.transactions = [charge()]
     expect(await chargeFor(bill())).toMatchObject({ txId: 'c1' })
     store.transactions = [charge({ recurringSyncId: null, recurringId: 1 })]
@@ -48,9 +82,12 @@ describe('settlePaidBills', () => {
     expect(store.recurring[0].nextDate).toBe('2026-11-05')
   })
 
-  it('moves past every period already paid, and keeps a bill\'s day', async () => {
+  it("moves past every period already paid, and keeps a bill's day", async () => {
     store.recurring = [bill({ nextDate: '2026-01-31', dueDay: 31 })]
-    store.transactions = [charge({ recurringPrevDate: '2026-01-31' }), charge({ id: 101, recurringPrevDate: '2026-02-28' })]
+    store.transactions = [
+      charge({ recurringPrevDate: '2026-01-31' }),
+      charge({ id: 101, recurringPrevDate: '2026-02-28' }),
+    ]
     await settlePaidBills()
     expect(store.recurring[0].nextDate).toBe('2026-03-31')
   })

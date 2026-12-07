@@ -43,14 +43,19 @@ const DAY_MS = 864e5
 export type LookbackKey = '3m' | '6m' | '12m'
 
 /** How far back "from your history" reads, by the setting's key. */
-export const INCOME_LOOKBACKS: Array<{ key: LookbackKey, label: string, days: number }> = [
+export const INCOME_LOOKBACKS: Array<{ key: LookbackKey; label: string; days: number }> = [
   { key: '3m', label: '3M', days: 92 },
   { key: '6m', label: '6M', days: 183 },
   { key: '12m', label: '12M', days: 365 },
 ]
 
 /** Days in one cycle, by frequency - for staleness and tolerances. */
-export const STREAM_CYCLE_DAYS: Record<StreamFrequency, number> = { weekly: 7, fortnightly: 14, semimonthly: 15.2, monthly: 30.4 }
+export const STREAM_CYCLE_DAYS: Record<StreamFrequency, number> = {
+  weekly: 7,
+  fortnightly: 14,
+  semimonthly: 15.2,
+  monthly: 30.4,
+}
 /** Fewest payments before a rhythm is believed. */
 const MIN_PAYMENTS: Record<StreamFrequency, number> = { weekly: 4, fortnightly: 3, semimonthly: 3, monthly: 2 }
 /** Share of payments that must keep to the rhythm. */
@@ -92,7 +97,8 @@ export interface Payment {
 }
 
 const startOfDay = (d: Date): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate())
-const isoDay = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const isoDay = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const daysIn = (y: number, m: number): number => new Date(y, m + 1, 0).getDate()
 const round2 = (n: number): number => Math.round(n * 100) / 100
 function median(xs: number[]): number {
@@ -104,8 +110,13 @@ function median(xs: number[]): number {
 function mostCommon(xs: Array<string | null>): string | null {
   const n = new Map<string | null, number>()
   for (const x of xs) n.set(x, (n.get(x) ?? 0) + 1)
-  let best: string | null = null, count = 0
-  for (const [x, c] of n) if (c > count) { best = x; count = c }
+  let best: string | null = null,
+    count = 0
+  for (const [x, c] of n)
+    if (c > count) {
+      best = x
+      count = c
+    }
   return best
 }
 
@@ -123,7 +134,10 @@ const isSettlement = (t: Transaction): boolean => Array.isArray(t?.settles) || t
 export function payName(s: string | null | undefined): string {
   return String(s ?? '')
     .toLowerCase()
-    .replace(/\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)\b/g, ' ')
+    .replace(
+      /\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)\b/g,
+      ' ',
+    )
     .replace(/[0-9]+(st|nd|rd|th)?/g, ' ')
     .replace(/[^a-zÀ-ɏ]+/g, ' ')
     .trim()
@@ -174,15 +188,23 @@ function anchorsOf(days: number[], count: 1 | 2): number[] | null {
       }
     }
   }
-  let best: number[] | null = null, bestKept = -1, bestCost = Infinity
+  let best: number[] | null = null,
+    bestKept = -1,
+    bestCost = Infinity
   for (const anchors of tries) {
-    let kept = 0, cost = 0
+    let kept = 0,
+      cost = 0
     for (const d of days) {
       const off = Math.min(...anchors.map(a => offBy(d, a)))
-      if (off <= SLACK) { kept++; cost += off }
+      if (off <= SLACK) {
+        kept++
+        cost += off
+      }
     }
     if (kept > bestKept || (kept === bestKept && cost < bestCost)) {
-      best = anchors; bestKept = kept; bestCost = cost
+      best = anchors
+      bestKept = kept
+      bestCost = cost
     }
   }
   if (!best || bestKept < Math.ceil(days.length * KEEP)) return null
@@ -251,13 +273,18 @@ export function rhythmOf(payments: Payment[], today: Date): Rhythm | null {
        tells them apart is the weekday: pay every other Friday is always a
        Friday, while the 15th and the 30th move through the week. */
     const two = sameWeekday(payments) ? null : anchorsOf(days, 2)
-    if (two && payments.length >= MIN_PAYMENTS.semimonthly) { frequency = 'semimonthly'; anchors = two }
-    else if (keepsTo(gaps, 14, 1) && payments.length >= MIN_PAYMENTS.fortnightly) frequency = 'fortnightly'
+    if (two && payments.length >= MIN_PAYMENTS.semimonthly) {
+      frequency = 'semimonthly'
+      anchors = two
+    } else if (keepsTo(gaps, 14, 1) && payments.length >= MIN_PAYMENTS.fortnightly) frequency = 'fortnightly'
   } else if (m >= 26 && m <= 35) {
     const one = anchorsOf(days, 1)
-    const enough = payments.length >= 3
-      || (payments.length >= MIN_PAYMENTS.monthly && gaps.every(g => g >= 26 && g <= 35))
-    if (one && enough) { frequency = 'monthly'; anchors = one }
+    const enough =
+      payments.length >= 3 || (payments.length >= MIN_PAYMENTS.monthly && gaps.every(g => g >= 26 && g <= 35))
+    if (one && enough) {
+      frequency = 'monthly'
+      anchors = one
+    }
   } else if (m >= 6 && m <= 8) {
     if (keepsTo(gaps, 7, 1) && payments.length >= MIN_PAYMENTS.weekly) frequency = 'weekly'
   }
@@ -266,9 +293,11 @@ export function rhythmOf(payments: Payment[], today: Date): Rhythm | null {
   // Which payments keep to it: on one of its days, or a cycle (or two) from a neighbour.
   const step = frequency === 'weekly' ? 7 : 14
   const onCycle = (g: number): boolean => Math.abs(g - step) <= 1 || Math.abs(g - 2 * step) <= 1
-  const fit = payments.map((p, i) => (anchors.length
-    ? Math.min(...anchors.map(a => offBy(dayOf(p.date), a))) <= SLACK
-    : (i > 0 && onCycle(gaps[i - 1])) || (i < gaps.length && onCycle(gaps[i]))))
+  const fit = payments.map((p, i) =>
+    anchors.length
+      ? Math.min(...anchors.map(a => offBy(dayOf(p.date), a))) <= SLACK
+      : (i > 0 && onCycle(gaps[i - 1])) || (i < gaps.length && onCycle(gaps[i])),
+  )
   /* One payday per slot. A gift on the 17th is near the 15th, but the 15th
      already has its salary: of the payments claiming one day of one month,
      the closest keeps it (the larger, if they tie) and the rest are left
@@ -284,17 +313,25 @@ export function rhythmOf(payments: Payment[], today: Date): Rhythm | null {
       const month = new Date(p.date.getFullYear(), p.date.getMonth() - (wrapped ? 1 : 0), 1)
       const slot = `${month.getFullYear()}-${month.getMonth()}-${k}`
       const held = holder.get(slot)
-      if (held == null) { holder.set(slot, i); return }
+      if (held == null) {
+        holder.set(slot, i)
+        return
+      }
       const heldOff = Math.min(...anchors.map(a => offBy(dayOf(payments[held].date), a)))
       const better = offs[k] < heldOff || (offs[k] === heldOff && p.amount > payments[held].amount)
-      if (better) { fit[held] = false; holder.set(slot, i) } else fit[i] = false
+      if (better) {
+        fit[held] = false
+        holder.set(slot, i)
+      } else fit[i] = false
     })
   }
   /* A payment far smaller than the rest is not the payday, however close to
      it it lands: ₱750 filed as Income the day before a ₱21,000 salary took
      the salary's place, and the forecast stopped expecting the salary. */
   const typical = median(payments.filter((_, i) => fit[i]).map(p => p.amount))
-  payments.forEach((p, i) => { if (fit[i] && p.amount < typical * 0.5) fit[i] = false })
+  payments.forEach((p, i) => {
+    if (fit[i] && p.amount < typical * 0.5) fit[i] = false
+  })
   const kept = payments.filter((_, i) => fit[i])
   if (kept.length < MIN_PAYMENTS[frequency]) return null
   const last = kept[kept.length - 1]
@@ -312,7 +349,10 @@ export function rhythmOf(payments: Payment[], today: Date): Rhythm | null {
     return offs.indexOf(Math.min(...offs))
   }
   const amounts = anchors.map((_, k) => {
-    const on = kept.filter(p => nearest(p) === k).slice(-3).map(p => p.amount)
+    const on = kept
+      .filter(p => nearest(p) === k)
+      .slice(-3)
+      .map(p => p.amount)
     return round2(on.length ? median(on) : amount)
   })
   return { frequency, anchors, amounts, amount: round2(amount), fit, last: last.date, count: kept.length }
@@ -321,7 +361,13 @@ export function rhythmOf(payments: Payment[], today: Date): Rhythm | null {
 /**
  * Income streams in the ledger's history, and what arrived outside them.
  */
-export function findIncomeStreams({ transactions, now = new Date(), lookbackDays = 183, priceOf = txBase, skip }: {
+export function findIncomeStreams({
+  transactions,
+  now = new Date(),
+  lookbackDays = 183,
+  priceOf = txBase,
+  skip,
+}: {
   transactions: Transaction[] | null | undefined
   now?: Date
   lookbackDays?: number
@@ -329,12 +375,12 @@ export function findIncomeStreams({ transactions, now = new Date(), lookbackDays
   priceOf?: (tx: Transaction) => number
   /** Rows to leave out. */
   skip?: (tx: Transaction) => boolean
-}): { streams: IncomeStream[], occasionalPerDay: number } {
+}): { streams: IncomeStream[]; occasionalPerDay: number } {
   const today = startOfDay(now)
   const from = today.getTime() - lookbackDays * DAY_MS
   const nowMs = now.getTime()
 
-  const rows: Array<{ t: Transaction, at: number, amount: number }> = []
+  const rows: Array<{ t: Transaction; at: number; amount: number }> = []
   let first = Infinity
   for (const t of transactions ?? []) {
     const at = t?.date ? Date.parse(t.date) : NaN
@@ -377,9 +423,11 @@ export function findIncomeStreams({ transactions, now = new Date(), lookbackDays
     const common = mostCommon(names)
     const share = names.filter(n => n === common).length / Math.max(1, names.length)
     // What the rows are called, when nearly all of them agree and it says more than the category.
-    const called = label ?? (common && share >= 0.6 && common !== category.toLowerCase()
-      ? mine.find(r => payName(r.t.description) === common)?.t.description?.trim()
-      : null)
+    const called =
+      label ??
+      (common && share >= 0.6 && common !== category.toLowerCase()
+        ? mine.find(r => payName(r.t.description) === common)?.t.description?.trim()
+        : null)
     const { fit: _fit, ...shape } = rhythm
     streams.push({
       key: `pay:${category}:${label ?? ''}`,
@@ -413,7 +461,10 @@ export function findIncomeStreams({ transactions, now = new Date(), lookbackDays
 
   /* The rest, as a daily average over the days the ledger actually covers -
      a ledger started six weeks ago is not averaged over six months. */
-  const span = Math.max(28, Math.min(lookbackDays, (today.getTime() - (Number.isFinite(first) ? first : today.getTime())) / DAY_MS))
+  const span = Math.max(
+    28,
+    Math.min(lookbackDays, (today.getTime() - (Number.isFinite(first) ? first : today.getTime())) / DAY_MS),
+  )
   const occasional = rows.filter(r => !used.has(r)).reduce((s, r) => s + r.amount, 0)
 
   streams.sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name))
@@ -425,8 +476,8 @@ export function findIncomeStreams({ transactions, now = new Date(), lookbackDays
  * each with its amount - oldest first. Dates before today are included: the
  * forecast decides what a payday that has not come in yet means.
  */
-export function streamDates(s: IncomeStream, until: Date): Array<{ date: Date, amount: number }> {
-  const out: Array<{ date: Date, amount: number }> = []
+export function streamDates(s: IncomeStream, until: Date): Array<{ date: Date; amount: number }> {
+  const out: Array<{ date: Date; amount: number }> = []
   const last = startOfDay(s.last)
   if (s.frequency === 'weekly' || s.frequency === 'fortnightly') {
     const step = s.frequency === 'weekly' ? 7 : 14
@@ -439,14 +490,18 @@ export function streamDates(s: IncomeStream, until: Date): Array<{ date: Date, a
   }
   // Monthly and twice monthly: each anchor, month by month, after the last payment.
   for (let i = 0; i < 40; i++) {
-    const y = last.getFullYear(), m = last.getMonth() + i
+    const y = last.getFullYear(),
+      m = last.getMonth() + i
     let past = false
     s.anchors.forEach((a, k) => {
       const d = onAnchor(y, m, a)
       /* A payment that landed early - pay on the 13th for a 15th that fell
          on a Sunday - is that anchor's, not a reason to expect it again. */
       if (d.getTime() <= last.getTime() + SLACK * DAY_MS) return
-      if (d > until) { past = true; return }
+      if (d > until) {
+        past = true
+        return
+      }
       out.push({ date: d, amount: s.amounts[k] ?? s.amount })
     })
     if (past) break
@@ -459,12 +514,16 @@ const ORDINAL_ENDS: Partial<Record<number, string>> = { 1: 'st', 2: 'nd', 3: 'rd
 
 /** "Twice a month", for the settings page and the forecast's rows. */
 export function rhythmLabel(s: IncomeStream): string {
-  const suffix = (d: number): string => (d >= 11 && d <= 13 ? 'th' : ORDINAL_ENDS[d % 10] ?? 'th')
+  const suffix = (d: number): string => (d >= 11 && d <= 13 ? 'th' : (ORDINAL_ENDS[d % 10] ?? 'th'))
   const ord = (d: number): string => (d === MONTH_END ? 'month end' : `the ${d}${suffix(d)}`)
   switch (s.frequency) {
-    case 'weekly': return 'Every week'
-    case 'fortnightly': return 'Every two weeks'
-    case 'semimonthly': return `Twice a month, ${ord(s.anchors[0])} and ${ord(s.anchors[1])}`
-    default: return `Monthly, around ${ord(s.anchors[0])}`
+    case 'weekly':
+      return 'Every week'
+    case 'fortnightly':
+      return 'Every two weeks'
+    case 'semimonthly':
+      return `Twice a month, ${ord(s.anchors[0])} and ${ord(s.anchors[1])}`
+    default:
+      return `Monthly, around ${ord(s.anchors[0])}`
   }
 }

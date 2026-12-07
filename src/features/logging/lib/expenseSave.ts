@@ -14,23 +14,31 @@ export interface PersonShare {
 }
 
 /** Where a share settles: the leg written for a category, and that category. */
-type LegByCategory = Record<string, { txId: string | null, category: string }>
+type LegByCategory = Record<string, { txId: string | null; category: string }>
 
 /** Whether an expense of this amount on this account is already logged on that day. */
 export async function hasSameDayDup(date: string, amount: number, accountName: string) {
   const [y, m, d] = date.split('-').map(Number)
   const dayStart = new Date(y, m - 1, d, 0, 0, 0, 0)
-  const dayEnd   = new Date(y, m - 1, d, 23, 59, 59, 999)
+  const dayEnd = new Date(y, m - 1, d, 23, 59, 59, 999)
   const sameDayTxs = await db.transactions
-    .where('date').between(dayStart.toISOString(), dayEnd.toISOString(), true, true)
+    .where('date')
+    .between(dayStart.toISOString(), dayEnd.toISOString(), true, true)
     .toArray()
-  return sameDayTxs.some(tx =>
-    tx.type === 'expense' && tx.amount === amount && tx.account === accountName
-  )
+  return sameDayTxs.some(tx => tx.type === 'expense' && tx.amount === amount && tx.account === accountName)
 }
 
 /** The rows a new expense writes: one, or one per month of a plan. */
-export function buildExpenseRows({ amount, note, categoryName, accountName, date, count, now, updISO }: {
+export function buildExpenseRows({
+  amount,
+  note,
+  categoryName,
+  accountName,
+  date,
+  count,
+  now,
+  updISO,
+}: {
   amount: number
   note: string
   categoryName: string
@@ -49,7 +57,7 @@ export function buildExpenseRows({ amount, note, categoryName, accountName, date
   const installmentId = count > 1 ? crypto.randomUUID() : null
 
   const rows: Array<Transaction & { txId: string }> = []
-  let   dueOn = date
+  let dueOn = date
   /* Every month steps from the day the plan was bought on, not from the
      date before it: a plan bought on the 31st is due Feb 28 and then
      Mar 31, where stepping on from Feb 28 left the rest on the 28th. */
@@ -58,17 +66,15 @@ export function buildExpenseRows({ amount, note, categoryName, accountName, date
     const [y, m, d] = dueOn.split('-').map(Number)
     const txDate = new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds())
     rows.push({
-      txId:        crypto.randomUUID(),
-      type:        'expense',
+      txId: crypto.randomUUID(),
+      type: 'expense',
       amount,
-      description: count > 1
-        ? `${note || categoryName} (${i + 1}/${count})`
-        : note,
-      category:    categoryName,
-      account:     accountName,
-      date:        txDate.toISOString(),
-      synced:      UNSYNCED,
-      updatedAt:   updISO,
+      description: count > 1 ? `${note || categoryName} (${i + 1}/${count})` : note,
+      category: categoryName,
+      account: accountName,
+      date: txDate.toISOString(),
+      synced: UNSYNCED,
+      updatedAt: updISO,
       ...(installmentId ? { installmentId } : {}),
     })
     dueOn = advanceNextDate(dueOn, 'monthly', firstDay)
@@ -93,22 +99,29 @@ export function buildExpenseRows({ amount, note, categoryName, accountName, date
  * @param categoryName  the fallback category
  * @param byCategory  the leg written for each category
  */
-export async function openReceivables(shares: PersonShare[], note: string, updISO: string, txId: string | null, categoryName: string, byCategory: LegByCategory = {}) {
+export async function openReceivables(
+  shares: PersonShare[],
+  note: string,
+  updISO: string,
+  txId: string | null,
+  categoryName: string,
+  byCategory: LegByCategory = {},
+) {
   for (const p of shares) {
     const pinned = p.category ? byCategory[p.category] : null
     await db.debts.add({
-      name:           p.name,
-      contact:        p.name,
-      amount:         p.amount,
-      amountPaid:     0,
-      type:           'owed_to_me',
-      dueDate:        null,
-      notes:          note || pinned?.category || categoryName,
-      createdAt:      updISO,
-      sourceTxId:     pinned?.txId ?? txId,
+      name: p.name,
+      contact: p.name,
+      amount: p.amount,
+      amountPaid: 0,
+      type: 'owed_to_me',
+      dueDate: null,
+      notes: note || pinned?.category || categoryName,
+      createdAt: updISO,
+      sourceTxId: pinned?.txId ?? txId,
       sourceCategory: pinned?.category ?? categoryName,
-      synced:         UNSYNCED,
-      updatedAt:      updISO,
+      synced: UNSYNCED,
+      updatedAt: updISO,
     })
   }
 }
@@ -117,7 +130,14 @@ export async function openReceivables(shares: PersonShare[], note: string, updIS
  * Writes a purchase divided across categories, and what people owe on it.
  * Returns the first leg's txId, which a bought wish points at.
  */
-export async function postSplitWithReceivables({ accountName, date, note, splitLegs, shares, updISO }: {
+export async function postSplitWithReceivables({
+  accountName,
+  date,
+  note,
+  splitLegs,
+  shares,
+  updISO,
+}: {
   accountName: string
   date: string
   note: string
@@ -151,8 +171,8 @@ export async function postExpenseRows(rows: Transaction[], amount: number, count
     // One adjustment for the whole plan -- same net effect as applying each
     // row, without re-reading the account once per month.
     await applyBalanceEffect({
-      type:    'expense',
-      amount:  Math.round(amount * count * 100) / 100,
+      type: 'expense',
+      amount: Math.round(amount * count * 100) / 100,
       account: accountName,
     })
   })

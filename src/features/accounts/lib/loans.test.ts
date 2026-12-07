@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  LOAN_INTEREST, dueOn, foldLoanPayments, loanPairOf, loanStatus, matchInstallments, monthsToClear, rateLabel,
-  solveMonthlyRate, splitPayment, unfoldLoanPayment, upcomingLoanPayments,
+  LOAN_INTEREST,
+  dueOn,
+  foldLoanPayments,
+  loanPairOf,
+  loanStatus,
+  matchInstallments,
+  monthsToClear,
+  rateLabel,
+  solveMonthlyRate,
+  splitPayment,
+  unfoldLoanPayment,
+  upcomingLoanPayments,
 } from './loans'
 
 describe('the rate a lender never told you', () => {
@@ -40,7 +50,7 @@ describe('the rate a lender never told you', () => {
 })
 
 describe('splitting a payment', () => {
-  it('takes the month\'s interest first and the rest off the principal', () => {
+  it("takes the month's interest first and the rest off the principal", () => {
     expect(splitPayment(100000, 8884.88, 1)).toEqual({ interest: 1000, principal: 7884.88 })
   })
 
@@ -61,8 +71,15 @@ describe('due dates', () => {
 })
 
 describe('a loan, as its page reads it', () => {
-  const loan = { name: 'Car Loan', type: 'loan', balance: -100000, minimumPayment: 8884.88, interestRate: 1, dueDate: 15 }
-  const NOW = new Date(2026, 8, 10, 12)   // Sep 10
+  const loan = {
+    name: 'Car Loan',
+    type: 'loan',
+    balance: -100000,
+    minimumPayment: 8884.88,
+    interestRate: 1,
+    dueDate: 15,
+  }
+  const NOW = new Date(2026, 8, 10, 12) // Sep 10
 
   it('owes the balance, and the next payment is this month', () => {
     const s = loanStatus(loan, [], NOW)
@@ -74,15 +91,31 @@ describe('a loan, as its page reads it', () => {
   })
 
   it('moves the next payment on once this one is paid, even early', () => {
-    const paid = [{ type: 'transfer', fromAccount: 'BPI', toAccount: 'Car Loan', amount: 7884.88, date: new Date(2026, 8, 5).toISOString() }]
+    const paid = [
+      {
+        type: 'transfer',
+        fromAccount: 'BPI',
+        toAccount: 'Car Loan',
+        amount: 7884.88,
+        date: new Date(2026, 8, 5).toISOString(),
+      },
+    ]
     const s = loanStatus({ ...loan, balance: -92115.12 }, paid, NOW)
     expect(s.paidThisCycle).toBe(true)
     expect(s.nextDue!.getMonth()).toBe(9)
     expect(s.paidIn).toBe(7884.88)
   })
 
-  it('does not count the previous due date\'s own payment for the next one', () => {
-    const paid = [{ type: 'transfer', fromAccount: 'BPI', toAccount: 'Car Loan', amount: 7884.88, date: new Date(2026, 7, 15, 9).toISOString() }]
+  it("does not count the previous due date's own payment for the next one", () => {
+    const paid = [
+      {
+        type: 'transfer',
+        fromAccount: 'BPI',
+        toAccount: 'Car Loan',
+        amount: 7884.88,
+        date: new Date(2026, 7, 15, 9).toISOString(),
+      },
+    ]
     const s = loanStatus(loan, paid, NOW)
     expect(s.paidThisCycle).toBe(false)
     expect(s.nextDue!.getMonth()).toBe(8)
@@ -149,9 +182,24 @@ describe('matching payments to installments', () => {
 })
 
 describe('a missed installment, through the page and the forecast', () => {
-  const loan = { name: 'Car Loan', type: 'loan', balance: -100000, minimumPayment: 8884.88, interestRate: 1, dueDate: 15 }
-  const aug = [{ type: 'transfer', fromAccount: 'BPI', toAccount: 'Car Loan', amount: 7884.88, date: new Date(2026, 7, 14).toISOString() }]
-  const NOW = new Date(2026, 8, 20, 12)   // Sep 20: September's was not paid
+  const loan = {
+    name: 'Car Loan',
+    type: 'loan',
+    balance: -100000,
+    minimumPayment: 8884.88,
+    interestRate: 1,
+    dueDate: 15,
+  }
+  const aug = [
+    {
+      type: 'transfer',
+      fromAccount: 'BPI',
+      toAccount: 'Car Loan',
+      amount: 7884.88,
+      date: new Date(2026, 7, 14).toISOString(),
+    },
+  ]
+  const NOW = new Date(2026, 8, 20, 12) // Sep 20: September's was not paid
 
   it('says the loan is overdue on its page', () => {
     const s = loanStatus(loan, aug, NOW)
@@ -163,7 +211,9 @@ describe('a missed installment, through the page and the forecast', () => {
   it('lists the missed one once, overdue, then carries on from next month', () => {
     const list = upcomingLoanPayments(loan, aug, NOW, new Date(2026, 10, 30))
     expect(list.map(p => [p.date.getMonth() + 1, p.date.getDate(), p.overdue])).toEqual([
-      [9, 15, true], [10, 15, false], [11, 15, false],
+      [9, 15, true],
+      [10, 15, false],
+      [11, 15, false],
     ])
   })
 })
@@ -174,9 +224,33 @@ describe('a missed installment, through the page and the forecast', () => {
  */
 describe('the two rows of one loan payment', () => {
   const at = '2026-09-28T02:00:00.000Z'
-  const principal = { id: 1, type: 'transfer', amount: 9070, fromAccount: 'BPI', toAccount: 'Car Loan', description: 'Loan payment · Car Loan', date: at }
-  const interest = { id: 2, type: 'expense', amount: 3780, account: 'BPI', category: LOAN_INTEREST, description: 'Interest · Car Loan', date: at }
-  const lunch = { id: 3, type: 'expense', amount: 200, account: 'BPI', category: 'Food', description: 'Lunch', date: at }
+  const principal = {
+    id: 1,
+    type: 'transfer',
+    amount: 9070,
+    fromAccount: 'BPI',
+    toAccount: 'Car Loan',
+    description: 'Loan payment · Car Loan',
+    date: at,
+  }
+  const interest = {
+    id: 2,
+    type: 'expense',
+    amount: 3780,
+    account: 'BPI',
+    category: LOAN_INTEREST,
+    description: 'Interest · Car Loan',
+    date: at,
+  }
+  const lunch = {
+    id: 3,
+    type: 'expense',
+    amount: 200,
+    account: 'BPI',
+    category: 'Food',
+    description: 'Lunch',
+    date: at,
+  }
 
   it('finds each half from the other', () => {
     const all = [principal, interest, lunch]
@@ -203,9 +277,33 @@ describe('the two rows of one loan payment', () => {
 
 describe('a loan payment as one row in a list', () => {
   const at = '2026-09-28T02:00:00.000Z'
-  const principal = { id: 1, type: 'transfer', amount: 9070, fromAccount: 'BPI', toAccount: 'Car Loan', description: 'Loan payment · Car Loan', date: at }
-  const interest = { id: 2, type: 'expense', amount: 3780, account: 'BPI', category: LOAN_INTEREST, description: 'Interest · Car Loan', date: at }
-  const lunch = { id: 3, type: 'expense', amount: 200, account: 'BPI', category: 'Food', description: 'Lunch', date: '2026-09-27T02:00:00.000Z' }
+  const principal = {
+    id: 1,
+    type: 'transfer',
+    amount: 9070,
+    fromAccount: 'BPI',
+    toAccount: 'Car Loan',
+    description: 'Loan payment · Car Loan',
+    date: at,
+  }
+  const interest = {
+    id: 2,
+    type: 'expense',
+    amount: 3780,
+    account: 'BPI',
+    category: LOAN_INTEREST,
+    description: 'Interest · Car Loan',
+    date: at,
+  }
+  const lunch = {
+    id: 3,
+    type: 'expense',
+    amount: 200,
+    account: 'BPI',
+    category: 'Food',
+    description: 'Lunch',
+    date: '2026-09-27T02:00:00.000Z',
+  }
 
   it('draws the transfer, carrying its interest, where the two were', () => {
     const rows = foldLoanPayments([interest, principal, lunch])

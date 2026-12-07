@@ -49,8 +49,22 @@ export const LABEL = 160
 /* A label is two lines, 34px from one's middle to the next's. */
 const SLOT = 34
 
-export function flowLayout<T extends FlowNode>({ sources, targets, width, height }: { sources: T[], targets: T[], width: number, height: number }): FlowLayout<T> {
-  const total = Math.max(sources.reduce((s, n) => s + n.value, 0), targets.reduce((s, n) => s + n.value, 0), 1)
+export function flowLayout<T extends FlowNode>({
+  sources,
+  targets,
+  width,
+  height,
+}: {
+  sources: T[]
+  targets: T[]
+  width: number
+  height: number
+}): FlowLayout<T> {
+  const total = Math.max(
+    sources.reduce((s, n) => s + n.value, 0),
+    targets.reduce((s, n) => s + n.value, 0),
+    1,
+  )
   const inner = height - TOP - BOTTOM
   const scale = Math.min(
     (inner - GAP * Math.max(0, sources.length - 1)) / total,
@@ -65,7 +79,7 @@ export function flowLayout<T extends FlowNode>({ sources, targets, width, height
      the chart grows taller when the column needs it. The bands bend to
      follow; their thickness never changes. */
   const stack = (list: FlowNode[]) => {
-    const out: { y: number, h: number }[] = []
+    const out: { y: number; h: number }[] = []
     let y = 0
     for (let i = 0; i < list.length; i++) {
       const h = Math.max(1.5, list[i].value * scale)
@@ -89,18 +103,43 @@ export function flowLayout<T extends FlowNode>({ sources, targets, width, height
   const midX = (leftX + rightX) / 2 - NODE / 2
   const midY = TOP + (room - midH) / 2
 
-  const column = (list: T[], st: { out: { y: number, h: number }[], span: number }, x: number, side: 'left' | 'right'): PlacedNode<T>[] => {
+  const column = (
+    list: T[],
+    st: { out: { y: number; h: number }[]; span: number },
+    x: number,
+    side: 'left' | 'right',
+  ): PlacedNode<T>[] => {
     const top = TOP + (room - st.span) / 2
     let my = midY
     return list.map((n, i) => {
       const { y, h } = st.out[i]
       const band = Math.max(1, n.value * scale)
-      const node = { ...n, id: n.id ?? n.name, x, y: top + y, h, my, band, pct: (n.value / total) * 100, side, ly: top + y + h / 2 }
+      const node = {
+        ...n,
+        id: n.id ?? n.name,
+        x,
+        y: top + y,
+        h,
+        my,
+        band,
+        pct: (n.value / total) * 100,
+        side,
+        ly: top + y + h / 2,
+      }
       my += band
       return node
     })
   }
-  return { NODE, total, midX, midY, midH, tall, left: column(sources, ls, leftX, 'left'), right: column(targets, rs, rightX, 'right') }
+  return {
+    NODE,
+    total,
+    midX,
+    midY,
+    midH,
+    tall,
+    left: column(sources, ls, leftX, 'left'),
+    right: column(targets, rs, rightX, 'right'),
+  }
 }
 
 /** A band between two vertical spans, as a filled curve. */
@@ -110,7 +149,10 @@ export function bandPath(x0: number, y0: number, x1: number, y1: number, h: numb
 }
 
 /** The band a laid-out node draws, between it and the middle. */
-export function bandOf(layout: { midX: number }, n: { side: 'left' | 'right', x: number, y: number, my: number, band: number }) {
+export function bandOf(
+  layout: { midX: number },
+  n: { side: 'left' | 'right'; x: number; y: number; my: number; band: number },
+) {
   return n.side === 'left'
     ? bandPath(n.x + NODE, n.y, layout.midX, n.my, n.band)
     : bandPath(layout.midX + NODE, n.my, n.x, n.y, n.band)

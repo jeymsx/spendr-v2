@@ -1,6 +1,19 @@
 import { LOGO_LARGE, seeded, seedOf } from '@/features/recap/lib/assets'
 import {
-  H, INNER, P, W, clip, font, loadFonts, loadGlass, loadImage, makeCanvas, roundRect, shadowed, toPng, wrap,
+  H,
+  INNER,
+  P,
+  W,
+  clip,
+  font,
+  loadFonts,
+  loadGlass,
+  loadImage,
+  makeCanvas,
+  roundRect,
+  shadowed,
+  toPng,
+  wrap,
 } from '@/features/recap/lib/canvasKit'
 import { glassBadgeSvg, glassPalette, type GlassPalette } from '@/shared/lib/glass'
 
@@ -31,7 +44,11 @@ export const EYEBROW: Record<AchievementKind, string> = {
 }
 
 /** The second line of the title. */
-export const CLOSER: Record<AchievementKind, string> = { badge: 'Earned.', milestone: 'Reached.', challenge: 'Complete.' }
+export const CLOSER: Record<AchievementKind, string> = {
+  badge: 'Earned.',
+  milestone: 'Reached.',
+  challenge: 'Complete.',
+}
 
 /* A name that already says what happened - "Goal Funded", "3 Challenges
    Won", "Debt Free" - says it twice with a closer after it ("100K Held
@@ -42,7 +59,7 @@ const SAYS_IT = /\b(won|held|funded|set|cleared|free|diversified|budget|limit|fo
  * The title, as both the screen and the picture set it: the name, then the
  * closer on a line of its own - or the name alone when it already says it.
  */
-export function titleOf(item: { name: string, kind: AchievementKind }): { name: string, closer: string } {
+export function titleOf(item: { name: string; kind: AchievementKind }): { name: string; closer: string } {
   const name = item.name.trim()
   return SAYS_IT.test(name) ? { name: `${name}.`, closer: '' } : { name, closer: CLOSER[item.kind] ?? '' }
 }
@@ -62,11 +79,20 @@ export function earnedDate(iso: string | null | undefined) {
 
 export async function renderAchievementPicture(item: Celebration): Promise<Blob> {
   const pal = glassPalette(item.hue)
-  const art = glassBadgeSvg({ glyph: item.glyph, hue: item.hue, shape: item.shape, level: item.level, id: 'p', size: MEDALLION })
+  const art = glassBadgeSvg({
+    glyph: item.glyph,
+    hue: item.hue,
+    shape: item.shape,
+    level: item.level,
+    id: 'p',
+    size: MEDALLION,
+  })
   const [logo, badge] = await Promise.all([
     loadImage(LOGO_LARGE),
     loadGlass(art, MEDALLION),
-    loadFonts(`${item.name} ${item.blurb} ${EYEBROW[item.kind]} ${CLOSER[item.kind]}. Spendr Made with 0123456789 ${earnedDate(item.earnedAt)}`),
+    loadFonts(
+      `${item.name} ${item.blurb} ${EYEBROW[item.kind]} ${CLOSER[item.kind]}. Spendr Made with 0123456789 ${earnedDate(item.earnedAt)}`,
+    ),
   ])
   const { canvas, g } = makeCanvas()
   const rand = seeded(seedOf(item.id))
@@ -81,7 +107,8 @@ export async function renderAchievementPicture(item: Celebration): Promise<Blob>
   g.fillRect(0, 0, W, H)
 
   // Rays behind the medallion, faded to nothing at their ends.
-  const cx = W / 2, cy = 830
+  const cx = W / 2,
+    cy = 830
   drawSoftRays(g, cx, cy, 700)
   const halo = g.createRadialGradient(cx, cy, 0, cx, cy, 420)
   halo.addColorStop(0, 'rgba(255, 255, 255, 0.75)')
@@ -92,11 +119,17 @@ export async function renderAchievementPicture(item: Celebration): Promise<Blob>
   drawPaper(g, rand, pal)
 
   // The top: Spendr's mark and name, and when it was earned.
-  shadowed(g, () => {
-    g.fillStyle = '#FFFFFF'
-    roundRect(g, P, 262, 80, 80, 24)
-    g.fill()
-  }, 24, 8, 0.14)
+  shadowed(
+    g,
+    () => {
+      g.fillStyle = '#FFFFFF'
+      roundRect(g, P, 262, 80, 80, 24)
+      g.fill()
+    },
+    24,
+    8,
+    0.14,
+  )
   if (logo) g.drawImage(logo, P + 8, 270, 64, 64)
   g.fillStyle = pal.deeper
   g.font = font(600, 46)
@@ -140,14 +173,20 @@ export async function renderAchievementPicture(item: Celebration): Promise<Blob>
   const title = titleOf(item)
   const nameLines = wrap(g, title.name, INNER, 2)
   let y = 1356
-  for (const line of nameLines) { g.fillText(line, cx, y); y += 104 }
+  for (const line of nameLines) {
+    g.fillText(line, cx, y)
+    y += 104
+  }
   if (title.closer) g.fillText(title.closer, cx, y)
   else y -= 104
   y += 70
 
   g.font = font(500, 42)
   g.fillStyle = '#475569'
-  for (const line of wrap(g, item.blurb, INNER - 40, nameLines.length > 1 ? 1 : 2)) { g.fillText(line, cx, y); y += 54 }
+  for (const line of wrap(g, item.blurb, INNER - 40, nameLines.length > 1 ? 1 : 2)) {
+    g.fillText(line, cx, y)
+    y += 54
+  }
   g.textAlign = 'left'
 
   // The foot.
@@ -200,10 +239,16 @@ function drawSoftRays(g: CanvasRenderingContext2D, cx: number, cy: number, r: nu
  */
 function drawPaper(g: CanvasRenderingContext2D, rand: () => number, pal: GlassPalette) {
   const colours = [pal.deep, pal.mid, pal.light, '#FBBF24', '#F472B6', '#34D399']
-  const areas: Array<[number, number, number, number]> = [[0, 30, W, 200], [0, 1680, W, 220], [0, 380, 90, 1200], [W - 90, 380, 90, 1200]]
+  const areas: Array<[number, number, number, number]> = [
+    [0, 30, W, 200],
+    [0, 1680, W, 220],
+    [0, 380, 90, 1200],
+    [W - 90, 380, 90, 1200],
+  ]
   for (let i = 0; i < 44; i++) {
     const [ax, ay, aw, ah] = areas[i < 18 ? 0 : i < 32 ? 1 : i % 2 ? 2 : 3]
-    const x = ax + rand() * aw, y = ay + rand() * ah
+    const x = ax + rand() * aw,
+      y = ay + rand() * ah
     const s = 8 + rand() * 9
     g.save()
     g.translate(x, y)
@@ -211,9 +256,20 @@ function drawPaper(g: CanvasRenderingContext2D, rand: () => number, pal: GlassPa
     g.fillStyle = g.strokeStyle = colours[Math.floor(rand() * colours.length)]
     g.globalAlpha = 0.9
     const kind = Math.floor(rand() * 3)
-    if (kind === 0) { roundRect(g, -s, -s * 0.4, s * 2, s * 0.8, 3); g.fill() }
-    else if (kind === 1) { g.beginPath(); g.arc(0, 0, s * 0.55, 0, Math.PI * 2); g.fill() }
-    else { g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, s, Math.PI * 1.1, Math.PI * 1.9); g.stroke() }
+    if (kind === 0) {
+      roundRect(g, -s, -s * 0.4, s * 2, s * 0.8, 3)
+      g.fill()
+    } else if (kind === 1) {
+      g.beginPath()
+      g.arc(0, 0, s * 0.55, 0, Math.PI * 2)
+      g.fill()
+    } else {
+      g.lineWidth = 5
+      g.lineCap = 'round'
+      g.beginPath()
+      g.arc(0, 0, s, Math.PI * 1.1, Math.PI * 1.9)
+      g.stroke()
+    }
     g.restore()
   }
 }

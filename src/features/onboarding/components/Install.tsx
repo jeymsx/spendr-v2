@@ -7,8 +7,6 @@ import Sheet from '@/shared/ui/Sheet'
 
 import InstallGuide from './InstallGuide'
 
-
-
 /**
  * Settings > App > Install Spendr: a row, and the sheet it opens.
  *
@@ -24,7 +22,17 @@ import InstallGuide from './InstallGuide'
 
 function IconInstall() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <rect x="6" y="2.5" width="12" height="19" rx="3" />
       <path d="M12 7.5v6M9.5 11l2.5 2.5 2.5-2.5M10.5 18.5h3" />
     </svg>
@@ -56,7 +64,11 @@ export interface InstallRowProps {
 export function InstallRow({ s }: InstallRowProps) {
   return (
     <SettingsRow
-      iconEl={<RowIcon color="teal"><IconInstall /></RowIcon>}
+      iconEl={
+        <RowIcon color="teal">
+          <IconInstall />
+        </RowIcon>
+      }
       label="Install Spendr"
       sublabel={s.context === 'in-app' ? 'Open it in your browser first' : 'Add it to your Home Screen'}
       right={<RowChevron />}
@@ -73,9 +85,7 @@ export function InstallSheet({ s }: InstallSheetProps) {
       <div className="pt-3 pb-2">
         <div className="text-center">
           <GlassArt name="phone" size={80} animate={s.open} className="mx-auto" />
-          <h3 className="mt-3 text-18 font-semibold text-slate-900 dark:text-white">
-            Spendr on your Home Screen
-          </h3>
+          <h3 className="mt-3 text-18 font-semibold text-slate-900 dark:text-white">Spendr on your Home Screen</h3>
           <p className="mt-1 mx-auto max-w-[270px] text-13 leading-snug text-slate-500 dark:text-slate-400">
             It opens like an app, full screen, and works offline.
           </p>

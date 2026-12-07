@@ -31,7 +31,10 @@ describe('which pile an account is in', () => {
 describe('net worth', () => {
   it('adds what you own and takes off what you owe', () => {
     const b = netWorthBreakdown({
-      accounts: [wallet, bank, mp2, loan, card], transactions: [charge], view: 'PHP', rates: null,
+      accounts: [wallet, bank, mp2, loan, card],
+      transactions: [charge],
+      view: 'PHP',
+      rates: null,
     })
     expect(b.spending).toBe(2000)
     expect(b.savings).toBe(50000)
@@ -55,7 +58,14 @@ describe('net worth', () => {
     ]
     const off = netWorthBreakdown({ accounts: [bank], transactions: [], view: 'PHP', rates: null, debts })
     expect(off.total).toBe(50000)
-    const on = netWorthBreakdown({ accounts: [bank], transactions: [], view: 'PHP', rates: null, debts, includeDebts: true })
+    const on = netWorthBreakdown({
+      accounts: [bank],
+      transactions: [],
+      view: 'PHP',
+      rates: null,
+      debts,
+      includeDebts: true,
+    })
     expect(on.owedToYou).toBe(800)
     expect(on.youOwe).toBe(300)
     expect(on.total).toBe(50500)
@@ -74,7 +84,14 @@ describe('net worth', () => {
     const debts = [{ name: 'Gelo', type: 'owed_to_me', amount: 1000, amountPaid: 0 }]
     const scope = (accts: Account[]) => accts.filter(a => a.currency === 'USD')
     const b = netWorthBreakdown({
-      accounts: [bank, usd], transactions: [], view: 'USD', ledger: 'PHP', rates: null, debts, includeDebts: true, scope,
+      accounts: [bank, usd],
+      transactions: [],
+      view: 'USD',
+      ledger: 'PHP',
+      rates: null,
+      debts,
+      includeDebts: true,
+      scope,
     })
     expect(b.total).toBe(100)
   })
@@ -87,15 +104,27 @@ describe('cards in net worth', () => {
       { type: 'transfer', fromAccount: 'BPI', toAccount: 'Card', amount: 4000, date: new Date().toISOString() },
     ]
     // The bank's stored balance already lost the 4,000; the card holds 2,500 of it.
-    const nw = netWorthBreakdown({ accounts: [{ ...bank, balance: 46000 }, card], transactions: paid, view: 'PHP', rates: null })
+    const nw = netWorthBreakdown({
+      accounts: [{ ...bank, balance: 46000 }, card],
+      transactions: paid,
+      view: 'PHP',
+      rates: null,
+    })
     expect(nw.credit).toBe(-2500)
     expect(nw.total).toBe(48500)
   })
 
   it('does not let a cash advance off a card raise net worth', () => {
-    const advance = [{ type: 'transfer', fromAccount: 'Card', toAccount: 'Wallet', amount: 1000, date: new Date().toISOString() }]
+    const advance = [
+      { type: 'transfer', fromAccount: 'Card', toAccount: 'Wallet', amount: 1000, date: new Date().toISOString() },
+    ]
     const before = netWorthBreakdown({ accounts: [wallet, card], transactions: [], view: 'PHP', rates: null }).total
-    const after = netWorthBreakdown({ accounts: [{ ...wallet, balance: 3000 }, card], transactions: advance, view: 'PHP', rates: null }).total
+    const after = netWorthBreakdown({
+      accounts: [{ ...wallet, balance: 3000 }, card],
+      transactions: advance,
+      view: 'PHP',
+      rates: null,
+    }).total
     expect(after).toBe(before)
   })
 })

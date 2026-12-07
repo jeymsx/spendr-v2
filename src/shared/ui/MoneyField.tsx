@@ -52,10 +52,7 @@ export default function MoneyField({
 }: MoneyFieldProps) {
   return (
     <div className={cx(fieldFrame(invalid), className)}>
-      <span
-        className="shrink-0 text-sm text-slate-400 dark:text-slate-500"
-        aria-hidden="true"
-      >
+      <span className="shrink-0 text-sm text-slate-400 dark:text-slate-500" aria-hidden="true">
         {baseSymbol(currency)}
       </span>
       <input

@@ -23,16 +23,24 @@ export async function readFacts(): Promise<Facts> {
     db.transactions.where('type').equals('expense').filter(isSpend).first(),
     db.transactions.where('type').equals('inflow').filter(isIncome).first(),
     db.transactions.where('type').equals('transfer').first(),
-    db.categories.where('budget').above(0).filter(c => c.type !== 'inflow' && c.type !== 'transfer').first(),
+    db.categories
+      .where('budget')
+      .above(0)
+      .filter(c => c.type !== 'inflow' && c.type !== 'transfer')
+      .first(),
     db.recurring.filter(r => r.type !== 'inflow').first(),
   ])
   return { accounts, spent: !!spent, earned: !!earned, moved: !!moved, budgeted: !!budgeted, bills: !!bills }
 }
 
 async function patchState(patch: Partial<GettingStartedState>) {
-  const prev: Partial<GettingStartedState> = ((await db.meta.get(GETTING_STARTED_KEY)) as MetaRow<GettingStartedState> | undefined)?.value ?? {}
+  const prev: Partial<GettingStartedState> =
+    ((await db.meta.get(GETTING_STARTED_KEY)) as MetaRow<GettingStartedState> | undefined)?.value ?? {}
   const now = new Date().toISOString()
-  await db.meta.put({ key: GETTING_STARTED_KEY, value: { since: prev.since ?? now, ...prev, ...patch, updatedAt: now } })
+  await db.meta.put({
+    key: GETTING_STARTED_KEY,
+    value: { since: prev.since ?? now, ...prev, ...patch, updatedAt: now },
+  })
 }
 
 /** Start the list on this device: the last step of setup calls this (features/onboarding/components/Onboarding.tsx). */
@@ -52,7 +60,11 @@ export const hideGettingStarted = () => patchState({ hidden: true })
  * everything under it, or draws "0 of 6" for a frame before the real count.
  */
 export default function useGettingStarted() {
-  const state = useLiveQuery(async () => ((await db.meta.get(GETTING_STARTED_KEY)) as MetaRow<GettingStartedState> | undefined)?.value ?? null, [], undefined)
+  const state = useLiveQuery(
+    async () => ((await db.meta.get(GETTING_STARTED_KEY)) as MetaRow<GettingStartedState> | undefined)?.value ?? null,
+    [],
+    undefined,
+  )
   const on = !!state?.since && !state.hidden
   // Nothing is asked of the ledger for a list that is not there.
   const facts = useLiveQuery(() => (on ? readFacts() : Promise.resolve(null)), [on], undefined)

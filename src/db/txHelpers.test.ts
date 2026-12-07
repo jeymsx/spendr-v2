@@ -38,7 +38,7 @@ import type { Recurring, Template, Transaction, TrashRow } from '@/types'
  */
 
 /** A stored row, as loosely as the fake needs it: the module under test reads the fields. */
-type Row = { id?: number, [field: string]: unknown }
+type Row = { id?: number; [field: string]: unknown }
 
 interface Store {
   nextId: number
@@ -68,7 +68,7 @@ function table(rows: () => Row[], key: string) {
       return id
     },
     /** id:  by the table's own key, as Dexie does - meta is keyed by `key` */
-    async get(id: number|string) {
+    async get(id: number | string) {
       return rows().find(r => (key === 'id' ? r.id === id : r[key] === id)) ?? undefined
     },
     async update(id: number, patch: Row) {
@@ -77,7 +77,7 @@ function table(rows: () => Row[], key: string) {
       Object.assign(row, patch)
       return 1
     },
-    async delete(id: number|string) {
+    async delete(id: number | string) {
       const all = rows()
       const i = all.findIndex(r => r.id === id || r[key] === id)
       if (i !== -1) all.splice(i, 1)
@@ -89,15 +89,21 @@ function table(rows: () => Row[], key: string) {
       else all[i] = { ...all[i], ...row }
       return row[key]
     },
-    async clear() { rows().splice(0) },
-    async count() { return rows().length },
+    async clear() {
+      rows().splice(0)
+    },
+    async count() {
+      return rows().length
+    },
     where(field: string) {
       return {
         below(value: string | number) {
           // Only ever compared like with like: dates with dates.
           const hits = () => rows().filter(r => (r[field] as string | number) < value)
           return {
-            async toArray() { return hits() },
+            async toArray() {
+              return hits()
+            },
             async delete() {
               const gone = new Set(hits())
               const all = rows()
@@ -113,34 +119,51 @@ function table(rows: () => Row[], key: string) {
              .where().equals().filter().first() to tell an expense template
              from an inflow one of the same name. */
           const collection = (get: () => Row[]) => ({
-            async first() { return get()[0] ?? undefined },
-            async toArray() { return get() },
-            async count() { return get().length },
-            filter(fn: (r: Row) => boolean) { return collection(() => get().filter(fn)) },
+            async first() {
+              return get()[0] ?? undefined
+            },
+            async toArray() {
+              return get()
+            },
+            async count() {
+              return get().length
+            },
+            filter(fn: (r: Row) => boolean) {
+              return collection(() => get().filter(fn))
+            },
           })
           return collection(hits)
         },
       }
     },
-    async toArray() { return rows().slice() },
+    async toArray() {
+      return rows().slice()
+    },
     /** A Collection of the whole table, narrowed: db/bills.ts chargeFor reads .filter().first(). */
     filter(fn: (r: Row) => boolean) {
       const hits = () => rows().filter(fn)
-      return { async first() { return hits()[0] ?? undefined }, async toArray() { return hits() } }
+      return {
+        async first() {
+          return hits()[0] ?? undefined
+        },
+        async toArray() {
+          return hits()
+        },
+      }
     },
   }
 }
 
 const db = {
   transactions: table(() => store.transactions, 'id'),
-  accounts:     table(() => store.accounts, 'id'),
-  balances:     table(() => store.balances, 'account'),
-  debts:        table(() => store.debts, 'id'),
-  recurring:    table(() => store.recurring, 'id'),
-  templates:    table(() => store.templates, 'id'),
-  meta:         table(() => store.meta, 'key'),
-  trash:        table(() => store.trash, 'id'),
-  categories:   table(() => store.categories, 'id'),
+  accounts: table(() => store.accounts, 'id'),
+  balances: table(() => store.balances, 'account'),
+  debts: table(() => store.debts, 'id'),
+  recurring: table(() => store.recurring, 'id'),
+  templates: table(() => store.templates, 'id'),
+  meta: table(() => store.meta, 'key'),
+  trash: table(() => store.trash, 'id'),
+  categories: table(() => store.categories, 'id'),
   /**
    * Dexie runs the body and rolls back if it throws. The rollback is the part
    * a fake cannot fake cheaply, so this snapshots the tables first and
@@ -148,12 +171,14 @@ const db = {
    * atomicity test below mean something rather than pass by default.
    */
   async transaction(_mode: string, _tables: unknown, fn: () => Promise<unknown>) {
-    const snapshot = JSON.parse(JSON.stringify({
-      transactions: store.transactions,
-      accounts:     store.accounts,
-      balances:     store.balances,
-      debts:        store.debts,
-    }))
+    const snapshot = JSON.parse(
+      JSON.stringify({
+        transactions: store.transactions,
+        accounts: store.accounts,
+        balances: store.balances,
+        debts: store.debts,
+      }),
+    )
     try {
       return await fn()
     } catch (e) {
@@ -166,12 +191,23 @@ const db = {
 vi.mock('./db', () => ({ default: db, UNSYNCED: 0, SYNCED: 1, TRASH_DAYS: 30 }))
 
 const {
-  postCardPayment, postRefund, postSplitExpense, deleteTxGroup, OverdrawError,
-  updateTransaction, settleWithPerson, saveTemplate, recategorize, refile, syncTransferFee,
-  postRecurringCharge, restoreDeletedTx,
+  postCardPayment,
+  postRefund,
+  postSplitExpense,
+  deleteTxGroup,
+  OverdrawError,
+  updateTransaction,
+  settleWithPerson,
+  saveTemplate,
+  recategorize,
+  refile,
+  syncTransferFee,
+  postRecurringCharge,
+  restoreDeletedTx,
 } = await import('./txHelpers')
 const { isFeeOf } = await import('@/features/transactions/lib/transferFee')
-const { moveToTrash, restoreFromTrash, purgeTrash, describeEntry, deleteForever, MissingAccountError } = await import('./trash')
+const { moveToTrash, restoreFromTrash, purgeTrash, describeEntry, deleteForever, MissingAccountError } =
+  await import('./trash')
 
 /* The fake stores loose rows; each is handed to the module as the row it
    expects, with the fields that path reads. */
@@ -187,7 +223,7 @@ beforeEach(() => {
     accounts: [
       { id: 1, name: 'ZZ Test Card', type: 'credit', balance: -3200, creditLimit: 20000 },
       { id: 2, name: 'Maya Savings', type: 'savings', balance: 10000 },
-      { id: 3, name: 'Other Card',   type: 'credit', balance: -500 },
+      { id: 3, name: 'Other Card', type: 'credit', balance: -500 },
     ],
     balances: [
       { account: 'ZZ Test Card', balance: -3200 },
@@ -205,9 +241,13 @@ beforeEach(() => {
 // Every name these look up is seeded in beforeEach.
 const acct = (name: string) => store.accounts.find(a => a.name === name)!
 const bal = (name: string) => store.balances.find(b => b.account === name)!
-const pay = (over: Row = {}) => postCardPayment(({
-  cardName: 'ZZ Test Card', fromName: 'Maya Savings', amount: 3200, ...over,
-} as unknown as CardPaymentIn))
+const pay = (over: Row = {}) =>
+  postCardPayment({
+    cardName: 'ZZ Test Card',
+    fromName: 'Maya Savings',
+    amount: 3200,
+    ...over,
+  } as unknown as CardPaymentIn)
 
 describe('postCardPayment', () => {
   it('writes one categoryless transfer from the funder to the card', async () => {
@@ -333,7 +373,9 @@ describe('postCardPayment', () => {
      */
     it('does not fire for a credit funder, which has no balance to overdraw', async () => {
       await postCardPayment({
-        cardName: 'ZZ Test Card', fromName: 'Other Card', amount: 9999,
+        cardName: 'ZZ Test Card',
+        fromName: 'Other Card',
+        amount: 9999,
       })
 
       expect(store.transactions).toHaveLength(1)
@@ -347,7 +389,9 @@ describe('postCardPayment', () => {
    */
   it('rolls the row back if the balance write fails', async () => {
     const realUpdate = db.accounts.update
-    db.accounts.update = async () => { throw new Error('disk on fire') }
+    db.accounts.update = async () => {
+      throw new Error('disk on fire')
+    }
 
     await expect(pay()).rejects.toThrow(/disk on fire/)
 
@@ -362,8 +406,13 @@ describe('postRefund', () => {
   /** A 2,400 purchase on the card, already stored with its balance applied. */
   beforeEach(() => {
     store.transactions.push({
-      id: 90, txId: 'buy-1', type: 'expense', amount: 2400,
-      category: 'Groceries', account: 'ZZ Test Card', date: '2026-09-02T08:00:00+08:00',
+      id: 90,
+      txId: 'buy-1',
+      type: 'expense',
+      amount: 2400,
+      category: 'Groceries',
+      account: 'ZZ Test Card',
+      date: '2026-09-02T08:00:00+08:00',
     })
   })
 
@@ -439,16 +488,17 @@ describe('postSplitExpense', () => {
   it('needs two categories to be a split at all', async () => {
     await expect(split({ legs: [legs[0]] })).rejects.toThrow(/at least two/i)
     // A leg with no amount is not a leg, so this is still a split of one.
-    await expect(split({ legs: [legs[0], { category: 'X', amount: 0 }] }))
-      .rejects.toThrow(/at least two/i)
+    await expect(split({ legs: [legs[0], { category: 'X', amount: 0 }] })).rejects.toThrow(/at least two/i)
     expect(store.transactions).toHaveLength(0)
   })
 
   it('checks the total against the balance, not each leg', async () => {
-    const err = (await split({ legs: [
-      { category: 'Groceries', amount: 6000 },
-      { category: 'Household', amount: 6000 },
-    ] }).catch((e: unknown) => e)) as Overdraw
+    const err = (await split({
+      legs: [
+        { category: 'Groceries', amount: 6000 },
+        { category: 'Household', amount: 6000 },
+      ],
+    }).catch((e: unknown) => e)) as Overdraw
 
     // Neither leg overdraws 10,000 on its own; together they do.
     expect(err).toBeInstanceOf(OverdrawError)
@@ -457,10 +507,13 @@ describe('postSplitExpense', () => {
   })
 
   it('goes through on a retry with allowOverdraw', async () => {
-    await split({ legs: [
-      { category: 'Groceries', amount: 6000 },
-      { category: 'Household', amount: 6000 },
-    ], allowOverdraw: true })
+    await split({
+      legs: [
+        { category: 'Groceries', amount: 6000 },
+        { category: 'Household', amount: 6000 },
+      ],
+      allowOverdraw: true,
+    })
 
     expect(store.transactions).toHaveLength(2)
     expect(acct('Maya Savings').balance).toBe(-2000)
@@ -477,8 +530,13 @@ describe('postSplitExpense', () => {
  */
 describe('deleteTxGroup takes the rows that cannot stand alone', () => {
   const purchase = () => ({
-    id: 90, txId: 'buy-1', type: 'expense', amount: 1000,
-    category: 'Groceries', account: 'Maya Savings', date: '2026-09-02T08:00:00+08:00',
+    id: 90,
+    txId: 'buy-1',
+    type: 'expense',
+    amount: 1000,
+    category: 'Groceries',
+    account: 'Maya Savings',
+    date: '2026-09-02T08:00:00+08:00',
   })
 
   it('deletes a refund along with the purchase it refunded', async () => {
@@ -486,7 +544,7 @@ describe('deleteTxGroup takes the rows that cannot stand alone', () => {
     await postRefund({ originalTxId: 'buy-1', amount: 300 })
     expect(store.transactions).toHaveLength(2)
 
-    await deleteTxGroup(([store.transactions.find(t => t.txId === 'buy-1')] as unknown as Transaction[]))
+    await deleteTxGroup([store.transactions.find(t => t.txId === 'buy-1')] as unknown as Transaction[])
 
     expect(store.transactions).toHaveLength(0)
   })
@@ -501,7 +559,7 @@ describe('deleteTxGroup takes the rows that cannot stand alone', () => {
     await applyStartingSpend(1000)
     await postRefund({ originalTxId: 'buy-1', amount: 300 })
 
-    await deleteTxGroup(([store.transactions.find(t => t.txId === 'buy-1')] as unknown as Transaction[]))
+    await deleteTxGroup([store.transactions.find(t => t.txId === 'buy-1')] as unknown as Transaction[])
 
     expect(acct('Maya Savings').balance).toBe(10000)
   })
@@ -513,11 +571,14 @@ describe('deleteTxGroup takes the rows that cannot stand alone', () => {
   it('deletes every leg of a split, not just the one tapped', async () => {
     const { ids } = await postSplitExpense({
       account: 'Maya Savings',
-      legs: [{ category: 'Groceries', amount: 600 }, { category: 'Household', amount: 400 }],
+      legs: [
+        { category: 'Groceries', amount: 600 },
+        { category: 'Household', amount: 400 },
+      ],
     })
     expect(store.transactions).toHaveLength(2)
 
-    await deleteTxGroup(([store.transactions.find(t => t.id === ids[0])] as unknown as Transaction[]))
+    await deleteTxGroup([store.transactions.find(t => t.id === ids[0])] as unknown as Transaction[])
 
     expect(store.transactions).toHaveLength(0)
     expect(acct('Maya Savings').balance).toBe(10000)
@@ -529,11 +590,38 @@ describe('deleteTxGroup takes the rows that cannot stand alone', () => {
   it('deletes both halves of a loan payment, whichever was tapped', async () => {
     const at = '2026-09-28T02:00:00.000Z'
     store.transactions.push(
-      { id: 70, txId: 'lp-1', type: 'transfer', amount: 9070, fromAccount: 'Maya Savings', toAccount: 'Car Loan', description: 'Loan payment · Car Loan', date: at },
-      { id: 71, txId: 'lp-2', type: 'expense', amount: 3780, account: 'Maya Savings', category: 'Loan interest', description: 'Interest · Car Loan', date: at },
-      { id: 72, txId: 'lunch', type: 'expense', amount: 200, account: 'Maya Savings', category: 'Food', description: 'Lunch', date: at },
+      {
+        id: 70,
+        txId: 'lp-1',
+        type: 'transfer',
+        amount: 9070,
+        fromAccount: 'Maya Savings',
+        toAccount: 'Car Loan',
+        description: 'Loan payment · Car Loan',
+        date: at,
+      },
+      {
+        id: 71,
+        txId: 'lp-2',
+        type: 'expense',
+        amount: 3780,
+        account: 'Maya Savings',
+        category: 'Loan interest',
+        description: 'Interest · Car Loan',
+        date: at,
+      },
+      {
+        id: 72,
+        txId: 'lunch',
+        type: 'expense',
+        amount: 200,
+        account: 'Maya Savings',
+        category: 'Food',
+        description: 'Lunch',
+        date: at,
+      },
     )
-    await deleteTxGroup(([store.transactions.find(t => t.id === 71)] as unknown as Transaction[]))
+    await deleteTxGroup([store.transactions.find(t => t.id === 71)] as unknown as Transaction[])
     expect(store.transactions.map(t => t.txId)).toEqual(['lunch'])
   })
 
@@ -547,8 +635,14 @@ describe('deleteTxGroup takes the rows that cannot stand alone', () => {
    * "when i delete the transaction, the debt of that person remains".
    */
   const receivable = (over = {}) => ({
-    id: 5, name: 'Gelo', contact: 'Gelo', amount: 300, amountPaid: 0,
-    type: 'owed_to_me', sourceTxId: 'buy-1', sourceCategory: 'Groceries',
+    id: 5,
+    name: 'Gelo',
+    contact: 'Gelo',
+    amount: 300,
+    amountPaid: 0,
+    type: 'owed_to_me',
+    sourceTxId: 'buy-1',
+    sourceCategory: 'Groceries',
     ...over,
   })
 
@@ -556,7 +650,7 @@ describe('deleteTxGroup takes the rows that cannot stand alone', () => {
     store.transactions.push(purchase())
     store.debts.push(receivable())
 
-    await deleteTxGroup(([store.transactions.find(t => t.txId === 'buy-1')] as unknown as Transaction[]))
+    await deleteTxGroup([store.transactions.find(t => t.txId === 'buy-1')] as unknown as Transaction[])
 
     expect(store.debts).toHaveLength(0)
   })
@@ -571,7 +665,7 @@ describe('deleteTxGroup takes the rows that cannot stand alone', () => {
     store.transactions.push(purchase())
     store.debts.push(receivable({ amountPaid: 100 }))
 
-    await deleteTxGroup(([store.transactions.find(t => t.txId === 'buy-1')] as unknown as Transaction[]))
+    await deleteTxGroup([store.transactions.find(t => t.txId === 'buy-1')] as unknown as Transaction[])
 
     expect(store.debts).toHaveLength(1)
     expect(store.debts[0].sourceTxId).toBeNull()
@@ -583,7 +677,7 @@ describe('deleteTxGroup takes the rows that cannot stand alone', () => {
     store.transactions.push(purchase())
     store.debts.push(receivable({ id: 6, sourceTxId: null }))
 
-    await deleteTxGroup(([store.transactions.find(t => t.txId === 'buy-1')] as unknown as Transaction[]))
+    await deleteTxGroup([store.transactions.find(t => t.txId === 'buy-1')] as unknown as Transaction[])
 
     expect(store.debts).toHaveLength(1)
   })
@@ -608,9 +702,15 @@ async function applyStartingSpend(amount: number) {
 describe('updateTransaction', () => {
   const expense = (over: Row = {}) => {
     const row = {
-      id: 90, txId: 'tx-90', type: 'expense', amount: 500,
-      description: 'Lunch', category: 'Food', account: 'Maya Savings',
-      date: '2026-09-01T10:00:00.000Z', ...over,
+      id: 90,
+      txId: 'tx-90',
+      type: 'expense',
+      amount: 500,
+      description: 'Lunch',
+      category: 'Food',
+      account: 'Maya Savings',
+      date: '2026-09-01T10:00:00.000Z',
+      ...over,
     }
     store.transactions.push(row)
     return row
@@ -619,19 +719,19 @@ describe('updateTransaction', () => {
   it('moves the balance by the difference, not by the new figure', async () => {
     const tx = expense()
     // The 500 is already out: the account holds 10,000 with it spent.
-    await updateTransaction((tx as unknown as Transaction), { amount: 800 })
+    await updateTransaction(tx as unknown as Transaction, { amount: 800 })
     expect(acct('Maya Savings').balance).toBe(10000 - 300)
   })
 
   it('gives money back when the amount comes down', async () => {
     const tx = expense()
-    await updateTransaction((tx as unknown as Transaction), { amount: 200 })
+    await updateTransaction(tx as unknown as Transaction, { amount: 200 })
     expect(acct('Maya Savings').balance).toBe(10000 + 300)
   })
 
   it('leaves the balance alone when the amount does not change', async () => {
     const tx = expense()
-    await updateTransaction((tx as unknown as Transaction), { description: 'Dinner' })
+    await updateTransaction(tx as unknown as Transaction, { description: 'Dinner' })
     expect(acct('Maya Savings').balance).toBe(10000)
     expect(store.transactions[0].description).toBe('Dinner')
   })
@@ -639,7 +739,7 @@ describe('updateTransaction', () => {
   /** Moving an expense to another account has to credit one and charge the other. */
   it('hands the charge over when the account changes', async () => {
     const tx = expense()
-    await updateTransaction((tx as unknown as Transaction), { account: 'ZZ Test Card' })
+    await updateTransaction(tx as unknown as Transaction, { account: 'ZZ Test Card' })
     expect(acct('Maya Savings').balance).toBe(10500)
     expect(acct('ZZ Test Card').balance).toBe(-3700)
   })
@@ -647,17 +747,21 @@ describe('updateTransaction', () => {
   /** An inflow moves the other way, and reversing it has to as well. */
   it('reverses an inflow in the right direction', async () => {
     const tx = expense({ type: 'inflow', amount: 1000 })
-    await updateTransaction((tx as unknown as Transaction), { amount: 400 })
+    await updateTransaction(tx as unknown as Transaction, { amount: 400 })
     expect(acct('Maya Savings').balance).toBe(10000 - 600)
   })
 
   it('swaps both legs of a transfer', async () => {
     const tx = expense({
-      type: 'transfer', amount: 1000, account: undefined,
-      fromAccount: 'Maya Savings', toAccount: 'ZZ Test Card',
+      type: 'transfer',
+      amount: 1000,
+      account: undefined,
+      fromAccount: 'Maya Savings',
+      toAccount: 'ZZ Test Card',
     })
-    await updateTransaction((tx as unknown as Transaction), {
-      fromAccount: 'ZZ Test Card', toAccount: 'Maya Savings',
+    await updateTransaction(tx as unknown as Transaction, {
+      fromAccount: 'ZZ Test Card',
+      toAccount: 'Maya Savings',
     })
     // Undo: savings +1000, card -1000. Apply: card -1000, savings +1000.
     expect(acct('Maya Savings').balance).toBe(12000)
@@ -667,20 +771,19 @@ describe('updateTransaction', () => {
   /** The identity other rows point at. A refund's refundOf would be orphaned. */
   it('never changes txId', async () => {
     const tx = expense()
-    await updateTransaction((tx as unknown as Transaction), { amount: 900 })
+    await updateTransaction(tx as unknown as Transaction, { amount: 900 })
     expect(store.transactions[0].txId).toBe('tx-90')
   })
 
   it('marks the row unsynced so the change is pushed', async () => {
     const tx = expense()
-    await updateTransaction((tx as unknown as Transaction), { amount: 900 })
+    await updateTransaction(tx as unknown as Transaction, { amount: 900 })
     expect(store.transactions[0].synced).toBe(0)
     expect(typeof store.transactions[0].updatedAt).toBe('string')
   })
 
   it('refuses a row that is not stored', async () => {
-    await expect(updateTransaction(({} as unknown as Transaction), { amount: 1 }))
-      .rejects.toThrow(/nothing to update/i)
+    await expect(updateTransaction({} as unknown as Transaction, { amount: 1 })).rejects.toThrow(/nothing to update/i)
   })
 })
 
@@ -696,17 +799,28 @@ describe('updateTransaction', () => {
 describe('settleWithPerson, and reversing it', () => {
   const owed = (over: Row = {}) => {
     const row = {
-      id: 70, syncId: 'debt-70', contact: 'Gelo', name: 'Gelo',
-      type: 'owed_to_me', amount: 250, amountPaid: 0,
-      createdAt: '2026-08-01', ...over,
+      id: 70,
+      syncId: 'debt-70',
+      contact: 'Gelo',
+      name: 'Gelo',
+      type: 'owed_to_me',
+      amount: 250,
+      amountPaid: 0,
+      createdAt: '2026-08-01',
+      ...over,
     }
     store.debts.push(row)
     return row
   }
 
-  const settle = (rows: Row[], amount: number) => settleWithPerson(({
-    person: 'Gelo', rows, amount, account: 'Maya Savings', direction: 'owed_to_me',
-  } as unknown as SettleIn))
+  const settle = (rows: Row[], amount: number) =>
+    settleWithPerson({
+      person: 'Gelo',
+      rows,
+      amount,
+      account: 'Maya Savings',
+      direction: 'owed_to_me',
+    } as unknown as SettleIn)
 
   it('takes a part payment and leaves the rest owing', async () => {
     const d = owed()
@@ -725,7 +839,7 @@ describe('settleWithPerson, and reversing it', () => {
   it('puts the debt back when the payment is deleted', async () => {
     const d = owed()
     const { tx } = await settle([d], 100)
-    await deleteTxGroup(([tx] as unknown as Transaction[]))
+    await deleteTxGroup([tx] as unknown as Transaction[])
 
     expect(store.debts.find(x => x.id === 70)!.amountPaid).toBe(0)
     expect(acct('Maya Savings').balance).toBe(10000)
@@ -735,7 +849,7 @@ describe('settleWithPerson, and reversing it', () => {
     const d = owed({ amountPaid: 50 })
     const { tx } = await settle([d], 100)
     expect(store.debts[0].amountPaid).toBe(150)
-    await deleteTxGroup(([tx] as unknown as Transaction[]))
+    await deleteTxGroup([tx] as unknown as Transaction[])
     expect(store.debts[0].amountPaid).toBe(50)
   })
 
@@ -748,7 +862,7 @@ describe('settleWithPerson, and reversing it', () => {
     expect(store.debts[1].type).toBe('i_owe')
     expect(store.debts[1].amount).toBe(150)
 
-    await deleteTxGroup(([tx] as unknown as Transaction[]))
+    await deleteTxGroup([tx] as unknown as Transaction[])
     expect(store.debts).toHaveLength(1)
     expect(store.debts[0].amountPaid).toBe(0)
   })
@@ -760,7 +874,7 @@ describe('settleWithPerson, and reversing it', () => {
     expect(store.debts.find(x => x.id === 70)!.amountPaid).toBe(100)
     expect(store.debts.find(x => x.id === 71)!.amountPaid).toBe(150)
 
-    await deleteTxGroup(([tx] as unknown as Transaction[]))
+    await deleteTxGroup([tx] as unknown as Transaction[])
     expect(store.debts.find(x => x.id === 70)!.amountPaid).toBe(0)
     expect(store.debts.find(x => x.id === 71)!.amountPaid).toBe(0)
   })
@@ -771,7 +885,7 @@ describe('settleWithPerson, and reversing it', () => {
     const { tx } = await settle([d], 100)
     // What a JSON restore does: same row, new counter.
     store.debts[0].id = 900
-    await deleteTxGroup(([tx] as unknown as Transaction[]))
+    await deleteTxGroup([tx] as unknown as Transaction[])
     expect(store.debts[0].amountPaid).toBe(0)
   })
 })
@@ -794,7 +908,7 @@ describe('saveTemplate', () => {
   const tpl = { name: 'Grab to work', type: 'expense', amount: 180, category: 'Transpo' }
 
   it('stores what it was given', async () => {
-    await saveTemplate((tpl as unknown as Template))
+    await saveTemplate(tpl as unknown as Template)
     expect(store.templates).toHaveLength(1)
     expect(store.templates[0].name).toBe('Grab to work')
     expect(store.templates[0].amount).toBe(180)
@@ -806,28 +920,28 @@ describe('saveTemplate', () => {
    * be, on the next sync".
    */
   it('gives the row a timestamp, so a sync cannot treat it as ancient', async () => {
-    await saveTemplate((tpl as unknown as Template))
+    await saveTemplate(tpl as unknown as Template)
     const saved = store.templates[0]
     expect(typeof saved.updatedAt).toBe('string')
     expect(Number.isNaN(Date.parse(saved.updatedAt as string))).toBe(false)
   })
 
   it('updates the one already there rather than adding a second', async () => {
-    await saveTemplate((tpl as unknown as Template))
-    await saveTemplate(({ ...tpl, amount: 200 } as unknown as Template))
+    await saveTemplate(tpl as unknown as Template)
+    await saveTemplate({ ...tpl, amount: 200 } as unknown as Template)
     expect(store.templates).toHaveLength(1)
     expect(store.templates[0].amount).toBe(200)
   })
 
   /** Same name, different type, is a different template. */
   it('keeps an expense and an inflow of the same name apart', async () => {
-    await saveTemplate((tpl as unknown as Template))
-    await saveTemplate(({ ...tpl, type: 'inflow' } as unknown as Template))
+    await saveTemplate(tpl as unknown as Template)
+    await saveTemplate({ ...tpl, type: 'inflow' } as unknown as Template)
     expect(store.templates).toHaveLength(2)
   })
 
   it('refuses a template with no name rather than storing a blank one', async () => {
-    expect(await saveTemplate(({ type: 'expense', amount: 1 } as unknown as Template))).toBeNull()
+    expect(await saveTemplate({ type: 'expense', amount: 1 } as unknown as Template)).toBeNull()
     expect(store.templates).toHaveLength(0)
   })
 })
@@ -838,8 +952,14 @@ describe('saveTemplate', () => {
  */
 describe('Recently deleted', () => {
   const purchase = (over = {}) => ({
-    id: 90, txId: 'buy-1', type: 'expense', amount: 1000,
-    category: 'Groceries', account: 'Maya Savings', date: '2026-09-02T08:00:00+08:00', ...over,
+    id: 90,
+    txId: 'buy-1',
+    type: 'expense',
+    amount: 1000,
+    category: 'Groceries',
+    account: 'Maya Savings',
+    date: '2026-09-02T08:00:00+08:00',
+    ...over,
   })
   const tombstones = () => store.meta.find(m => m.key === 'deletedTxIds')?.value ?? []
 
@@ -855,7 +975,7 @@ describe('Recently deleted', () => {
     expect(acct('Maya Savings').balance).toBe(10000)
     expect(tombstones()).toContain('buy-1')
 
-    const n = await restoreFromTrash((moved?.id as number))
+    const n = await restoreFromTrash(moved?.id as number)
     expect(n).toBe(2)
     expect(store.transactions.map(t => t.txId).sort()).toEqual(expect.arrayContaining(['buy-1']))
     expect(store.transactions).toHaveLength(2)
@@ -867,37 +987,52 @@ describe('Recently deleted', () => {
   it('keeps a split whole: one leg swiped away takes, and brings back, every leg', async () => {
     const { ids } = await postSplitExpense({
       account: 'Maya Savings',
-      legs: [{ category: 'Groceries', amount: 600 }, { category: 'Household', amount: 400 }],
+      legs: [
+        { category: 'Groceries', amount: 600 },
+        { category: 'Household', amount: 400 },
+      ],
     })
     const moved = await moveToTrash([store.transactions.find(t => t.id === ids[0])] as unknown as Transaction[])
     expect(moved?.count).toBe(2)
     expect(store.transactions).toHaveLength(0)
 
-    await restoreFromTrash((moved?.id as number))
+    await restoreFromTrash(moved?.id as number)
     expect(store.transactions.map(t => t.category).sort()).toEqual(['Groceries', 'Household'])
     expect(acct('Maya Savings').balance).toBe(9000)
   })
 
   it('brings back the share of a split it removed with the purchase', async () => {
     store.transactions.push(purchase())
-    store.debts.push({ id: 5, syncId: 'debt-5', name: 'Gelo', amount: 300, amountPaid: 0, type: 'owed_to_me', sourceTxId: 'buy-1' })
+    store.debts.push({
+      id: 5,
+      syncId: 'debt-5',
+      name: 'Gelo',
+      amount: 300,
+      amountPaid: 0,
+      type: 'owed_to_me',
+      sourceTxId: 'buy-1',
+    })
 
     const moved = await moveToTrash([store.transactions[0]] as unknown as Transaction[])
     expect(store.debts).toHaveLength(0)
     // The remote delete is waiting to go out...
-    expect((store.meta.find(m => m.key === 'pendingDeletes')?.value as unknown[] | undefined)?.length).toBeGreaterThan(0)
+    expect((store.meta.find(m => m.key === 'pendingDeletes')?.value as unknown[] | undefined)?.length).toBeGreaterThan(
+      0,
+    )
 
-    await restoreFromTrash((moved?.id as number))
+    await restoreFromTrash(moved?.id as number)
     expect(store.debts).toHaveLength(1)
     expect(store.debts[0]).toMatchObject({ syncId: 'debt-5', sourceTxId: 'buy-1', amount: 300 })
     const pending = (store.meta.find(m => m.key === 'pendingDeletes')?.value ?? []) as Array<{ table: string }>
     // ...and is taken back, or the next sync would delete the share again...
     expect(pending.filter(p => p.table === 'debts')).toHaveLength(0)
     // ...and the tombstones go too, the share's and the purchase's, or the next pull would apply them.
-    expect(pending).toEqual(expect.arrayContaining([
-      { table: 'deletions', match: { table_name: 'debts', row_key: 'debt-5' } },
-      { table: 'deletions', match: { table_name: 'transactions', row_key: 'buy-1' } },
-    ]))
+    expect(pending).toEqual(
+      expect.arrayContaining([
+        { table: 'deletions', match: { table_name: 'debts', row_key: 'debt-5' } },
+        { table: 'deletions', match: { table_name: 'transactions', row_key: 'buy-1' } },
+      ]),
+    )
   })
 
   it('takes a deletion that went up down again, when it is put back or deleted for good', async () => {
@@ -905,7 +1040,7 @@ describe('Recently deleted', () => {
     const moved = await moveToTrash([store.transactions[0]] as unknown as Transaction[])
     // As the push leaves it.
     Object.assign(store.trash[0], { syncId: 'trash-1', synced: 1 })
-    await restoreFromTrash((moved?.id as number))
+    await restoreFromTrash(moved?.id as number)
     const pending = (store.meta.find(m => m.key === 'pendingDeletes')?.value ?? []) as Array<{ table: string }>
     expect(pending).toEqual(expect.arrayContaining([{ table: 'trash', match: { sync_id: 'trash-1' } }]))
   })
@@ -914,7 +1049,7 @@ describe('Recently deleted', () => {
     store.transactions.push(purchase())
     const moved = await moveToTrash([store.transactions[0]] as unknown as Transaction[])
     Object.assign(store.trash[0], { syncId: 'trash-2' }) // made, not pushed
-    await deleteForever((moved?.id as number))
+    await deleteForever(moved?.id as number)
     const pending = (store.meta.find(m => m.key === 'pendingDeletes')?.value ?? []) as Array<{ table: string }>
     expect(pending.some(p => p.table === 'trash')).toBe(false)
     expect(store.trash).toHaveLength(0)
@@ -922,25 +1057,48 @@ describe('Recently deleted', () => {
 
   it('hooks a part-paid share back onto the purchase it was cut loose from', async () => {
     store.transactions.push(purchase())
-    store.debts.push({ id: 6, syncId: 'debt-6', name: 'Gelo', amount: 300, amountPaid: 100, type: 'owed_to_me', sourceTxId: 'buy-1' })
+    store.debts.push({
+      id: 6,
+      syncId: 'debt-6',
+      name: 'Gelo',
+      amount: 300,
+      amountPaid: 100,
+      type: 'owed_to_me',
+      sourceTxId: 'buy-1',
+    })
 
     const moved = await moveToTrash([store.transactions[0]] as unknown as Transaction[])
     expect(store.debts[0].sourceTxId).toBeNull()
 
-    await restoreFromTrash((moved?.id as number))
+    await restoreFromTrash(moved?.id as number)
     expect(store.debts[0].sourceTxId).toBe('buy-1')
     expect(store.debts[0].amountPaid).toBe(100)
   })
 
   it('puts back what a deleted settlement had paid off', async () => {
-    store.debts.push({ id: 70, syncId: 'debt-70', contact: 'Gelo', name: 'Gelo', type: 'owed_to_me', amount: 250, amountPaid: 0, createdAt: '2026-08-01' })
-    await settleWithPerson(({ person: 'Gelo', rows: [store.debts[0]], amount: 100, account: 'Maya Savings', direction: 'owed_to_me' } as unknown as SettleIn))
+    store.debts.push({
+      id: 70,
+      syncId: 'debt-70',
+      contact: 'Gelo',
+      name: 'Gelo',
+      type: 'owed_to_me',
+      amount: 250,
+      amountPaid: 0,
+      createdAt: '2026-08-01',
+    })
+    await settleWithPerson({
+      person: 'Gelo',
+      rows: [store.debts[0]],
+      amount: 100,
+      account: 'Maya Savings',
+      direction: 'owed_to_me',
+    } as unknown as SettleIn)
     expect(store.debts[0].amountPaid).toBe(100)
 
     const moved = await moveToTrash([store.transactions[0]] as unknown as Transaction[])
     expect(store.debts[0].amountPaid).toBe(0)
 
-    await restoreFromTrash((moved?.id as number))
+    await restoreFromTrash(moved?.id as number)
     expect(store.debts[0].amountPaid).toBe(100)
     expect(acct('Maya Savings').balance).toBe(10100)
   })
@@ -950,7 +1108,7 @@ describe('Recently deleted', () => {
     const moved = await moveToTrash([store.transactions[0]] as unknown as Transaction[])
     store.accounts = store.accounts.filter(a => a.name !== 'Maya Savings')
 
-    const put = restoreFromTrash((moved?.id as number))
+    const put = restoreFromTrash(moved?.id as number)
     await expect(put).rejects.toBeInstanceOf(MissingAccountError)
     await expect(put).rejects.toMatchObject({ names: ['Maya Savings'] })
     // Nothing half-done: no row back, and it is still in Recently deleted.
@@ -961,26 +1119,32 @@ describe('Recently deleted', () => {
   it('puts back once: a second tap finds nothing to do', async () => {
     store.transactions.push(purchase())
     const moved = await moveToTrash([store.transactions[0]] as unknown as Transaction[])
-    expect(await restoreFromTrash((moved?.id as number))).toBe(1)
-    expect(await restoreFromTrash((moved?.id as number))).toBe(0)
+    expect(await restoreFromTrash(moved?.id as number)).toBe(1)
+    expect(await restoreFromTrash(moved?.id as number)).toBe(0)
     expect(store.transactions).toHaveLength(1)
   })
 
   it('forgets what is older than thirty days, and keeps the rest', async () => {
-    store.trash.push({ id: 1, deletedAt: '2026-08-01T00:00:00.000Z', txs: [] }, { id: 2, deletedAt: '2026-09-20T00:00:00.000Z', txs: [] })
+    store.trash.push(
+      { id: 1, deletedAt: '2026-08-01T00:00:00.000Z', txs: [] },
+      { id: 2, deletedAt: '2026-09-20T00:00:00.000Z', txs: [] },
+    )
     await purgeTrash(new Date('2026-09-27T12:00:00.000Z'))
     expect(store.trash.map(e => e.id)).toEqual([2])
   })
 
   it('reads a deletion by the row you acted on, and what went with it', () => {
-    const entry = ({
-      id: 1, deletedAt: '2026-09-25T10:00:00.000Z',
+    const entry = {
+      id: 1,
+      deletedAt: '2026-09-25T10:00:00.000Z',
       txs: [
         { txId: 'a', type: 'expense', amount: 600, splitId: 's1', description: 'Market' },
         { txId: 'b', type: 'expense', amount: 400, splitId: 's1', description: 'Market' },
       ],
-      debts: [], unhooked: [], paid: [],
-    } as unknown as TrashRow)
+      debts: [],
+      unhooked: [],
+      paid: [],
+    } as unknown as TrashRow
     const d = describeEntry(entry, new Date('2026-09-27T12:00:00.000Z'))
     expect(d.lead.txId).toBe('a')
     expect(d.total).toBe(1000)
@@ -994,20 +1158,29 @@ describe('Recently deleted', () => {
    a deleted post back has to step the same way, or an Undo would undo that. */
 describe('a month-end bill keeps its day', () => {
   const rent = (over = {}) => ({
-    id: 50, syncId: 'rent-1', name: 'Rent', amount: 100, account: 'Maya Savings', category: 'Bills',
-    frequency: 'monthly', nextDate: '2026-02-28', dueDay: 31, active: true, ...over,
+    id: 50,
+    syncId: 'rent-1',
+    name: 'Rent',
+    amount: 100,
+    account: 'Maya Savings',
+    category: 'Bills',
+    frequency: 'monthly',
+    nextDate: '2026-02-28',
+    dueDay: 31,
+    active: true,
+    ...over,
   })
 
   it('posts from its short-month date back to the 31st', async () => {
     store.recurring.push(rent())
-    const { nextDate } = await postRecurringCharge((store.recurring[0] as unknown as Recurring), { allowOverdraw: true })
+    const { nextDate } = await postRecurringCharge(store.recurring[0] as unknown as Recurring, { allowOverdraw: true })
     expect(nextDate).toBe('2026-03-31')
     expect(store.recurring[0].nextDate).toBe('2026-03-31')
   })
 
   it('still steps from the date alone when the row has no due day yet', async () => {
     store.recurring.push(rent({ dueDay: undefined }))
-    const { nextDate } = await postRecurringCharge((store.recurring[0] as unknown as Recurring), { allowOverdraw: true })
+    const { nextDate } = await postRecurringCharge(store.recurring[0] as unknown as Recurring, { allowOverdraw: true })
     expect(nextDate).toBe('2026-03-28')
   })
 
@@ -1015,26 +1188,50 @@ describe('a month-end bill keeps its day', () => {
     // The delete rolled the bill back to the date it was posted from.
     store.recurring.push(rent())
     const post = {
-      id: 90, txId: 'rent-post', type: 'expense', amount: 100, account: 'Maya Savings', category: 'Bills',
-      date: '2026-02-28T08:00:00+08:00', recurringId: 50, recurringPrevDate: '2026-02-28',
+      id: 90,
+      txId: 'rent-post',
+      type: 'expense',
+      amount: 100,
+      account: 'Maya Savings',
+      category: 'Bills',
+      date: '2026-02-28T08:00:00+08:00',
+      recurringId: 50,
+      recurringPrevDate: '2026-02-28',
     }
-    expect(await restoreDeletedTx((post as unknown as Transaction))).toBe(true)
+    expect(await restoreDeletedTx(post as unknown as Transaction)).toBe(true)
     expect(store.recurring[0].nextDate).toBe('2026-03-31')
   })
 })
 
 describe('a due date already paid', () => {
   const rent = (over = {}) => ({
-    id: 50, syncId: 'rent-1', name: 'Rent', amount: 100, account: 'Maya Savings', category: 'Bills',
-    frequency: 'monthly', nextDate: '2026-10-05', dueDay: 5, active: true, ...over,
+    id: 50,
+    syncId: 'rent-1',
+    name: 'Rent',
+    amount: 100,
+    account: 'Maya Savings',
+    category: 'Bills',
+    frequency: 'monthly',
+    nextDate: '2026-10-05',
+    dueDay: 5,
+    active: true,
+    ...over,
   })
 
   it('is not paid again: the bill moves on, nothing is charged, and the caller is told', async () => {
     store.recurring.push(rent())
     // Paid on another device, its charge already here, while this device's bill still says it is due.
-    store.transactions.push({ id: 91, txId: 'paid-elsewhere', type: 'expense', amount: 100, account: 'Maya Savings', recurringSyncId: 'rent-1', recurringPrevDate: '2026-10-05' })
+    store.transactions.push({
+      id: 91,
+      txId: 'paid-elsewhere',
+      type: 'expense',
+      amount: 100,
+      account: 'Maya Savings',
+      recurringSyncId: 'rent-1',
+      recurringPrevDate: '2026-10-05',
+    })
     const balance = acct('Maya Savings').balance
-    const result = await postRecurringCharge((store.recurring[0] as unknown as Recurring), { allowOverdraw: true })
+    const result = await postRecurringCharge(store.recurring[0] as unknown as Recurring, { allowOverdraw: true })
     expect(result).toMatchObject({ alreadyPaid: true, tx: null, nextDate: '2026-11-05' })
     expect(store.transactions).toHaveLength(1)
     expect(acct('Maya Savings').balance).toBe(balance)
@@ -1044,8 +1241,8 @@ describe('a due date already paid', () => {
   it('a second tap on the same due date posts nothing more', async () => {
     store.recurring.push(rent())
     const stale = { ...store.recurring[0] }
-    await postRecurringCharge((stale as unknown as Recurring), { allowOverdraw: true })
-    const again = await postRecurringCharge((stale as unknown as Recurring), { allowOverdraw: true })
+    await postRecurringCharge(stale as unknown as Recurring, { allowOverdraw: true })
+    const again = await postRecurringCharge(stale as unknown as Recurring, { allowOverdraw: true })
     expect(again.alreadyPaid).toBe(true)
     expect(store.transactions.filter(t => t.recurringSyncId === 'rent-1')).toHaveLength(1)
   })
@@ -1066,7 +1263,14 @@ describe('recategorize', () => {
   })
 
   it('leaves balances alone: only the filing changed', async () => {
-    store.transactions.push({ id: 1, txId: 'a', type: 'expense', amount: 50, category: 'Food', account: 'Maya Savings' })
+    store.transactions.push({
+      id: 1,
+      txId: 'a',
+      type: 'expense',
+      amount: 50,
+      category: 'Food',
+      account: 'Maya Savings',
+    })
     await recategorize(store.transactions.slice() as unknown as Transaction[], 'Coffee')
     expect(acct('Maya Savings').balance).toBe(10000)
   })
@@ -1079,8 +1283,27 @@ describe('recategorize', () => {
  */
 describe("a transfer's fee", () => {
   const at = '2026-09-20T10:00:00.000Z'
-  const transfer = (over = {}) => ({ id: 50, txId: 'tr-1', type: 'transfer', amount: 2000, fromAccount: 'Maya Savings', toAccount: 'ZZ Test Card', date: at, ...over })
-  const feeRow = (over = {}) => ({ id: 51, txId: 'fee-1', type: 'expense', amount: 15, category: 'Transfer Fee', description: 'Transfer fee · Maya Savings → ZZ Test Card', account: 'Maya Savings', date: at, ...over })
+  const transfer = (over = {}) => ({
+    id: 50,
+    txId: 'tr-1',
+    type: 'transfer',
+    amount: 2000,
+    fromAccount: 'Maya Savings',
+    toAccount: 'ZZ Test Card',
+    date: at,
+    ...over,
+  })
+  const feeRow = (over = {}) => ({
+    id: 51,
+    txId: 'fee-1',
+    type: 'expense',
+    amount: 15,
+    category: 'Transfer Fee',
+    description: 'Transfer fee · Maya Savings → ZZ Test Card',
+    account: 'Maya Savings',
+    date: at,
+    ...over,
+  })
 
   it('is found by the moment and the account, however the server wrote the date', () => {
     expect(isFeeOf(feeRow({ date: '2026-09-20T10:00:00+00:00' }), transfer())).toBe(true)
@@ -1094,15 +1317,15 @@ describe("a transfer's fee", () => {
     const moved = await moveToTrash([store.transactions[0]] as unknown as Transaction[])
     expect(moved?.count).toBe(2)
     expect(store.transactions).toHaveLength(0)
-    expect(describeEntry((store.trash[0] as unknown as TrashRow)).extra).toBe('With its fee')
+    expect(describeEntry(store.trash[0] as unknown as TrashRow).extra).toBe('With its fee')
 
-    await restoreFromTrash((moved?.id as number))
+    await restoreFromTrash(moved?.id as number)
     expect(store.transactions.map(t => t.txId).sort()).toEqual(['fee-1', 'tr-1'])
   })
 
   it('can go on its own, and the transfer stays', async () => {
     store.transactions.push(transfer(), feeRow())
-    await deleteTxGroup([(store.transactions[1] as unknown as Transaction)])
+    await deleteTxGroup([store.transactions[1] as unknown as Transaction])
     expect(store.transactions.map(t => t.txId)).toEqual(['tr-1'])
   })
 
@@ -1112,14 +1335,22 @@ describe("a transfer's fee", () => {
     const fee = { ...store.transactions[1] }
     await syncTransferFee(fee as unknown as Transaction, transfer({ fromAccount: 'Other Card' }), 15)
     const f = store.transactions.find(t => t.txId === 'fee-1')
-    expect(f).toMatchObject({ account: 'Other Card', description: 'Transfer fee · Other Card → ZZ Test Card', amount: 15 })
+    expect(f).toMatchObject({
+      account: 'Other Card',
+      description: 'Transfer fee · Other Card → ZZ Test Card',
+      amount: 15,
+    })
     // Off the account it no longer leaves.
     expect(acct('Maya Savings')?.balance).toBe(before + 15)
   })
 
   it('keeps a description you wrote yourself', async () => {
     store.transactions.push(transfer(), feeRow({ description: 'ATM fee' }))
-    await syncTransferFee({ ...store.transactions[1] } as unknown as Transaction, transfer({ toAccount: 'Other Card' }), 20)
+    await syncTransferFee(
+      { ...store.transactions[1] } as unknown as Transaction,
+      transfer({ toAccount: 'Other Card' }),
+      20,
+    )
     expect(store.transactions.find(t => t.txId === 'fee-1')).toMatchObject({ description: 'ATM fee', amount: 20 })
   })
 

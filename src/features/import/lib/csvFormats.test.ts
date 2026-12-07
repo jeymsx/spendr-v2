@@ -17,7 +17,15 @@ const { transactionsToCsv, CSV_HEADERS } = await import('./export')
 describe('which layout a file is', () => {
   it('knows the file Spendr itself writes, and says so', () => {
     const csv = transactionsToCsv([
-      { txId: 't1', type: 'expense', date: '2026-09-10T04:00:00.000Z', description: 'Lunch', category: 'Food', account: 'Cash', amount: 120 },
+      {
+        txId: 't1',
+        type: 'expense',
+        date: '2026-09-10T04:00:00.000Z',
+        description: 'Lunch',
+        category: 'Food',
+        account: 'Cash',
+        amount: 120,
+      },
     ])
     const { rows, format } = parseCSV(csv)
     expect(format).toBe('spendr')
@@ -27,7 +35,15 @@ describe('which layout a file is', () => {
 
   it('writes money in as income, the word on screen, and reads it back as an inflow', () => {
     const csv = transactionsToCsv([
-      { txId: 't1', type: 'inflow', date: '2026-09-10T04:00:00.000Z', description: 'Pay', category: 'Salary', account: 'BPI', amount: 5000 },
+      {
+        txId: 't1',
+        type: 'inflow',
+        date: '2026-09-10T04:00:00.000Z',
+        description: 'Pay',
+        category: 'Salary',
+        account: 'BPI',
+        amount: 5000,
+      },
     ])
     expect(csv.split('\r\n')[1]).toMatch(/^"t1","income",/)
     const { rows } = parseCSV(csv)
@@ -69,9 +85,19 @@ describe('which layout a file is', () => {
   })
 
   it('strips a byte-order mark', () => {
-    const csv = '﻿' + transactionsToCsv([
-      { txId: 't', type: 'inflow', date: '2026-09-10T04:00:00.000Z', description: '', category: 'Salary', account: 'BPI', amount: 1 },
-    ])
+    const csv =
+      '﻿' +
+      transactionsToCsv([
+        {
+          txId: 't',
+          type: 'inflow',
+          date: '2026-09-10T04:00:00.000Z',
+          description: '',
+          category: 'Salary',
+          account: 'BPI',
+          amount: 1,
+        },
+      ])
     expect(parseCSV(csv).format).toBe('spendr')
   })
 
@@ -123,20 +149,53 @@ describe('the desktop Transactions Export CSV', () => {
  * loose charges and a dollar transfer as a peso one.
  */
 describe('what a row carries through', () => {
-  const CARRIED: string[] = ['refundOf', 'splitId', 'installmentId', 'toAmount', 'toCurrency', 'currency', 'baseAmount', 'baseCurrency', 'adjust']
+  const CARRIED: string[] = [
+    'refundOf',
+    'splitId',
+    'installmentId',
+    'toAmount',
+    'toCurrency',
+    'currency',
+    'baseAmount',
+    'baseCurrency',
+    'adjust',
+  ]
 
   it('reads every field the export writes, under its own name', () => {
     const full = {
-      txId: 'x', type: 'expense', date: '2026-09-10T04:00:00.000Z', description: 'd', category: 'c',
-      payment: 'Card', account: 'A', fromAccount: '', toAccount: '', amount: -50,
-      refundOf: 'orig', splitId: 'sp', installmentId: 'pl', toAmount: 5800, toCurrency: 'php',
-      currency: 'usd', baseAmount: -2900, baseCurrency: 'php', adjust: 'value',
+      txId: 'x',
+      type: 'expense',
+      date: '2026-09-10T04:00:00.000Z',
+      description: 'd',
+      category: 'c',
+      payment: 'Card',
+      account: 'A',
+      fromAccount: '',
+      toAccount: '',
+      amount: -50,
+      refundOf: 'orig',
+      splitId: 'sp',
+      installmentId: 'pl',
+      toAmount: 5800,
+      toCurrency: 'php',
+      currency: 'usd',
+      baseAmount: -2900,
+      baseCurrency: 'php',
+      adjust: 'value',
     }
     const { rows } = parseCSV(transactionsToCsv([full]))
     expect(rows[0]).toMatchObject({
-      refundOf: 'orig', splitId: 'sp', installmentId: 'pl',
-      toAmount: 5800, toCurrency: 'PHP', currency: 'USD', baseAmount: -2900, baseCurrency: 'PHP', adjust: 'value',
-      payment: 'Card', amount: -50,
+      refundOf: 'orig',
+      splitId: 'sp',
+      installmentId: 'pl',
+      toAmount: 5800,
+      toCurrency: 'PHP',
+      currency: 'USD',
+      baseAmount: -2900,
+      baseCurrency: 'PHP',
+      adjust: 'value',
+      payment: 'Card',
+      amount: -50,
     })
   })
 
@@ -145,21 +204,50 @@ describe('what a row carries through', () => {
   })
 
   it('adds nothing to an ordinary row', () => {
-    const { rows } = parseCSV(transactionsToCsv([
-      { txId: 'p', type: 'expense', date: '2026-09-10T04:00:00.000Z', description: '', category: 'Food', account: 'Cash', amount: 5 },
-    ]))
+    const { rows } = parseCSV(
+      transactionsToCsv([
+        {
+          txId: 'p',
+          type: 'expense',
+          date: '2026-09-10T04:00:00.000Z',
+          description: '',
+          category: 'Food',
+          account: 'Cash',
+          amount: 5,
+        },
+      ]),
+    )
     for (const k of CARRIED) expect(rows[0]).not.toHaveProperty(k)
   })
 
   it('takes a received amount only with its currency, and only above zero', () => {
-    const base = { txId: 'x', type: 'transfer', date: '2026-09-10T04:00:00.000Z', description: '', category: '', fromAccount: 'A', toAccount: 'B', amount: 10 }
+    const base = {
+      txId: 'x',
+      type: 'transfer',
+      date: '2026-09-10T04:00:00.000Z',
+      description: '',
+      category: '',
+      fromAccount: 'A',
+      toAccount: 'B',
+      amount: 10,
+    }
     expect(parseCSV(transactionsToCsv([{ ...base, toAmount: 580 }])).rows[0]).not.toHaveProperty('toAmount')
     expect(parseCSV(transactionsToCsv([{ ...base, toCurrency: 'PHP' }])).rows[0]).not.toHaveProperty('toCurrency')
-    expect(parseCSV(transactionsToCsv([{ ...base, toAmount: 0, toCurrency: 'PHP' }])).rows[0]).not.toHaveProperty('toAmount')
+    expect(parseCSV(transactionsToCsv([{ ...base, toAmount: 0, toCurrency: 'PHP' }])).rows[0]).not.toHaveProperty(
+      'toAmount',
+    )
   })
 
   it('ignores an adjust value it does not know', () => {
-    const base = { txId: 'x', type: 'inflow', date: '2026-09-10T04:00:00.000Z', description: '', category: 'c', account: 'A', amount: 1 }
+    const base = {
+      txId: 'x',
+      type: 'inflow',
+      date: '2026-09-10T04:00:00.000Z',
+      description: '',
+      category: 'c',
+      account: 'A',
+      amount: 1,
+    }
     expect(parseCSV(transactionsToCsv([{ ...base, adjust: 'bogus' }])).rows[0]).not.toHaveProperty('adjust')
   })
 
@@ -169,7 +257,12 @@ describe('what a row carries through', () => {
       't3,expense,2026-09-10,Back,Food,Cash,,-50,t1,s1,,,USD,-2900,PHP',
     ].join('\n')
     expect(parseCSV(csv).rows[0]).toMatchObject({
-      refundOf: 't1', splitId: 's1', currency: 'USD', baseAmount: -2900, baseCurrency: 'PHP', amount: -50,
+      refundOf: 't1',
+      splitId: 's1',
+      currency: 'USD',
+      baseAmount: -2900,
+      baseCurrency: 'PHP',
+      amount: -50,
     })
   })
 })

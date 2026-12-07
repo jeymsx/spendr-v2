@@ -1,9 +1,16 @@
 import { describe, it, expect } from 'vitest'
 
 import {
-  buildSpendTrend, SPEND_TREND_RANGES, TREND_RANGES, DAY_MS,
-  spendSpan, spendBaseline, BASELINE_MIN_DAYS, BASELINE_MIN_ROWS,
-  buildNetWorthTrend, netWorthDelta,
+  buildSpendTrend,
+  SPEND_TREND_RANGES,
+  TREND_RANGES,
+  DAY_MS,
+  spendSpan,
+  spendBaseline,
+  BASELINE_MIN_DAYS,
+  BASELINE_MIN_ROWS,
+  buildNetWorthTrend,
+  netWorthDelta,
 } from './trend'
 
 import type { TrendPoint } from './trend'
@@ -11,8 +18,12 @@ import type { Transaction } from '@/types'
 
 /** A fixed "now" so nothing here depends on when it runs. */
 const NOW = new Date(2026, 8, 13, 12, 0, 0).getTime()
-const spend = (daysAgo: number, amount: number): Transaction =>
-  ({ type: 'expense', category: 'Food', amount, date: new Date(NOW - daysAgo * DAY_MS).toISOString() })
+const spend = (daysAgo: number, amount: number): Transaction => ({
+  type: 'expense',
+  category: 'Food',
+  amount,
+  date: new Date(NOW - daysAgo * DAY_MS).toISOString(),
+})
 
 const RANGE_1M = TREND_RANGES.find(r => r.key === '1m')!
 const RANGE_ALL = TREND_RANGES.find(r => r.key === 'all')!
@@ -73,8 +84,7 @@ describe('buildSpendTrend', () => {
    * month's total would report money spent that has not been.
    */
   it('ignores anything dated ahead of now', () => {
-    const future = { type: 'expense', category: 'Food', amount: 5000,
-      date: new Date(NOW + 30 * DAY_MS).toISOString() }
+    const future = { type: 'expense', category: 'Food', amount: 5000, date: new Date(NOW + 30 * DAY_MS).toISOString() }
     const out = buildSpendTrend({ txs: [spend(1, 100), future], range: RANGE_1M, now: NOW })
     expect(last(out).value).toBe(100)
   })
@@ -114,8 +124,7 @@ describe('buildSpendTrend', () => {
   /** An inflow category runs through the same arithmetic; only the word on it
    *  differs, and that is the page's business rather than this function's. */
   it('adds whatever it is given, inflow rows included', () => {
-    const income = { type: 'inflow', category: 'Salary', amount: 40000,
-      date: new Date(NOW - DAY_MS).toISOString() }
+    const income = { type: 'inflow', category: 'Salary', amount: 40000, date: new Date(NOW - DAY_MS).toISOString() }
     const out = buildSpendTrend({ txs: [income], range: RANGE_1M, now: NOW })
     expect(last(out).value).toBe(40000)
   })
@@ -130,10 +139,13 @@ describe('buildSpendTrend', () => {
      *  is the whole reason the comparison reads at a glance. */
     it('rises in a straight line from zero at the given rate', () => {
       const out = buildSpendTrend({
-        txs: [spend(1, 100)], range: RANGE_1M, now: NOW, usualPerDay: 100,
+        txs: [spend(1, 100)],
+        range: RANGE_1M,
+        now: NOW,
+        usualPerDay: 100,
       })
       expect(out[0].usual).toBe(0)
-      expect(last(out).usual).toBeCloseTo(3000, 6)   // 100/day over 30 days
+      expect(last(out).usual).toBeCloseTo(3000, 6) // 100/day over 30 days
       // Evenly spaced: every step is the same size.
       const steps = out.slice(1).map((p, i) => p.usual! - out[i].usual!)
       for (const s of steps) expect(s).toBeCloseTo(steps[0], 6)
@@ -147,19 +159,15 @@ describe('spendSpan', () => {
   })
 
   it('reaches past the oldest row on ALL, and never under a week', () => {
-    expect(spendSpan({ txs: [spend(100, 100)], range: RANGE_ALL, now: NOW }))
-      .toBeGreaterThan(100 * DAY_MS)
-    expect(spendSpan({ txs: [spend(0, 100)], range: RANGE_ALL, now: NOW }))
-      .toBeGreaterThanOrEqual(7 * DAY_MS)
+    expect(spendSpan({ txs: [spend(100, 100)], range: RANGE_ALL, now: NOW })).toBeGreaterThan(100 * DAY_MS)
+    expect(spendSpan({ txs: [spend(0, 100)], range: RANGE_ALL, now: NOW })).toBeGreaterThanOrEqual(7 * DAY_MS)
   })
 })
 
 describe('spendBaseline', () => {
   const SPAN = 30 * DAY_MS
   /** Enough history to clear both bars, at a known ₱100/day. */
-  const priorHistory = () => [
-    spend(60, 1000), spend(50, 1000), spend(40, 1000), spend(31, 1000),
-  ]
+  const priorHistory = () => [spend(60, 1000), spend(50, 1000), spend(40, 1000), spend(31, 1000)]
 
   /**
    * The baseline exists to answer "is this window unusual". One that included
@@ -191,8 +199,7 @@ describe('spendBaseline', () => {
    * reference the reader trusts and should not is worse than none.
    */
   it('is null on too few rows', () => {
-    const thin = Array.from({ length: BASELINE_MIN_ROWS - 1 },
-      (_, i) => spend(60 + i, 1000))
+    const thin = Array.from({ length: BASELINE_MIN_ROWS - 1 }, (_, i) => spend(60 + i, 1000))
     expect(spendBaseline({ txs: thin, span: SPAN, now: NOW })).toBeNull()
   })
 
@@ -204,11 +211,7 @@ describe('spendBaseline', () => {
   })
 
   it('accepts a history exactly at the bar', () => {
-    const rows = [
-      spend(30 + BASELINE_MIN_DAYS, 300),
-      spend(30 + BASELINE_MIN_DAYS / 2, 300),
-      spend(30.5, 300),
-    ]
+    const rows = [spend(30 + BASELINE_MIN_DAYS, 300), spend(30 + BASELINE_MIN_DAYS / 2, 300), spend(30.5, 300)]
     expect(spendBaseline({ txs: rows, span: SPAN, now: NOW })).not.toBeNull()
   })
 
@@ -229,7 +232,10 @@ describe('net worth over time', () => {
   const range = { span: 10 * DAY, points: 11 }
   /** Face value - the ledger is single-currency in these. */
   const face = (tx: Partial<Transaction>) => tx.amount ?? 0
-  const on = (daysAgo: number, r: Partial<Transaction> & Pick<Transaction, 'type' | 'amount'>): Transaction => ({ date: new Date(NOW - daysAgo * DAY).toISOString(), ...r })
+  const on = (daysAgo: number, r: Partial<Transaction> & Pick<Transaction, 'type' | 'amount'>): Transaction => ({
+    date: new Date(NOW - daysAgo * DAY).toISOString(),
+    ...r,
+  })
 
   it('lowers on an expense, raises on an inflow, whichever account', () => {
     expect(netWorthDelta({ type: 'expense', account: 'Card', amount: 800 }, face)).toBe(-800)
@@ -253,8 +259,8 @@ describe('net worth over time', () => {
 
   it('undoes history walking backwards', () => {
     const txs = [
-      on(3, { type: 'expense', amount: 200 }),   // 5,000 now, 5,200 before this
-      on(6, { type: 'inflow', amount: 1000 }),   // and 4,200 before this
+      on(3, { type: 'expense', amount: 200 }), // 5,000 now, 5,200 before this
+      on(6, { type: 'inflow', amount: 1000 }), // and 4,200 before this
     ]
     const line = buildNetWorthTrend({ txs, current: 5000, range, priceOf: face, now: NOW })
     const at = (d: number) => line.find(p => Math.round((NOW - p.t) / DAY) === d)?.value

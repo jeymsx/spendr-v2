@@ -13,22 +13,37 @@ import type { Account } from '@/types'
  */
 
 const card = (over: Partial<Account> = {}): Account => ({
-  name: 'Card', type: 'credit', creditLimit: 50000,
-  cutoffDate: 15, dueDate: 5, minimumPayment: 500, ...over,
+  name: 'Card',
+  type: 'credit',
+  creditLimit: 50000,
+  cutoffDate: 15,
+  dueDate: 5,
+  minimumPayment: 500,
+  ...over,
 })
-const charge = (m: number, d: number, amount: number, y: number = 2026) =>
-  ({ type: 'expense', account: 'Card', amount, date: new Date(y, m - 1, d, 12).toISOString() })
-const pay = (m: number, d: number, amount: number, y: number = 2026) =>
-  ({ type: 'transfer', fromAccount: 'BPI', toAccount: 'Card', amount, date: new Date(y, m - 1, d, 12).toISOString() })
+const charge = (m: number, d: number, amount: number, y: number = 2026) => ({
+  type: 'expense',
+  account: 'Card',
+  amount,
+  date: new Date(y, m - 1, d, 12).toISOString(),
+})
+const pay = (m: number, d: number, amount: number, y: number = 2026) => ({
+  type: 'transfer',
+  fromAccount: 'BPI',
+  toAccount: 'Card',
+  amount,
+  date: new Date(y, m - 1, d, 12).toISOString(),
+})
 const at = (m: number, d: number) => new Date(2026, m - 1, d, 10)
 const ymd = (d: Date | null) => (d ? [d.getFullYear(), d.getMonth() + 1, d.getDate()] : null)
 
 describe('creditStatements', () => {
   it('lists each closed statement, newest first, with the payment that settled it', () => {
     const txs = [
-      charge(7, 20, 1000), charge(8, 1, 500),   // Jul 15 - Aug 14
+      charge(7, 20, 1000),
+      charge(8, 1, 500), // Jul 15 - Aug 14
       pay(8, 20, 1500),
-      charge(8, 20, 300),                       // Aug 15 - Sep 14
+      charge(8, 20, 300), // Aug 15 - Sep 14
       pay(9, 25, 300),
     ]
     const [aug, jul, ...rest] = creditStatements(card(), txs, at(9, 30))
@@ -67,14 +82,20 @@ describe('creditStatements', () => {
   it('skips the months nothing happened in', () => {
     const txs = [charge(1, 20, 400), pay(2, 20, 400), charge(7, 20, 250), pay(8, 20, 250)]
     const list = creditStatements(card(), txs, at(9, 30))
-    expect(list.map(s => ymd(s.cycleEnd))).toEqual([[2026, 8, 14], [2026, 2, 14]])
+    expect(list.map(s => ymd(s.cycleEnd))).toEqual([
+      [2026, 8, 14],
+      [2026, 2, 14],
+    ])
     expect(list.map(s => s.status)).toEqual(['paid', 'paid'])
   })
 
   it('keeps a statement for a month with no charges while money is still owed', () => {
     const txs = [charge(7, 20, 250)]
     const list = creditStatements(card(), txs, at(9, 30))
-    expect(list.map(s => ymd(s.cycleEnd))).toEqual([[2026, 9, 14], [2026, 8, 14]])
+    expect(list.map(s => ymd(s.cycleEnd))).toEqual([
+      [2026, 9, 14],
+      [2026, 8, 14],
+    ])
     expect(list.map(s => s.status)).toEqual(['due', 'carried'])
     expect(list[0]).toMatchObject({ total: 0, carriedIn: 250, balance: 250 })
   })
@@ -119,7 +140,13 @@ describe('creditStatements', () => {
   })
 
   it('counts cash taken from the card as a charge and a refund onto it as a payment', () => {
-    const advance = { type: 'transfer', fromAccount: 'Card', toAccount: 'Cash', amount: 2000, date: new Date(2026, 6, 20, 12).toISOString() }
+    const advance = {
+      type: 'transfer',
+      fromAccount: 'Card',
+      toAccount: 'Cash',
+      amount: 2000,
+      date: new Date(2026, 6, 20, 12).toISOString(),
+    }
     const refund = { type: 'inflow', account: 'Card', amount: 500, date: new Date(2026, 7, 18, 12).toISOString() }
     const [jul] = creditStatements(card(), [advance, refund, pay(8, 20, 1500)], at(8, 30))
     expect(jul).toMatchObject({ total: 2000, paid: 2000, remaining: 0, status: 'paid' })
@@ -149,12 +176,31 @@ describe('creditStatements', () => {
      this list; the two must never disagree about the newest statement. */
   it('agrees with getCreditStatus about what the newest statement still wants', () => {
     const txs = [
-      charge(3, 2, 1200), charge(3, 20, 800), pay(4, 1, 500), charge(4, 16, 90),
-      pay(4, 30, 1500), charge(5, 9, 3000), pay(6, 3, 2000), charge(6, 20, 45),
-      pay(7, 8, 900), charge(7, 30, 610), charge(8, 3, 77), pay(8, 30, 100),
-      charge(9, 1, 400), charge(9, 20, 1200),
+      charge(3, 2, 1200),
+      charge(3, 20, 800),
+      pay(4, 1, 500),
+      charge(4, 16, 90),
+      pay(4, 30, 1500),
+      charge(5, 9, 3000),
+      pay(6, 3, 2000),
+      charge(6, 20, 45),
+      pay(7, 8, 900),
+      charge(7, 30, 610),
+      charge(8, 3, 77),
+      pay(8, 30, 100),
+      charge(9, 1, 400),
+      charge(9, 20, 1200),
     ]
-    for (const [m, d] of [[5, 1], [6, 10], [7, 20], [8, 16], [9, 14], [9, 16], [10, 3], [10, 20]]) {
+    for (const [m, d] of [
+      [5, 1],
+      [6, 10],
+      [7, 20],
+      [8, 16],
+      [9, 14],
+      [9, 16],
+      [10, 3],
+      [10, 20],
+    ]) {
       const today = at(m, d)
       const [newest] = creditStatements(card(), txs, today)
       const status = getCreditStatus(card(), txs, today)

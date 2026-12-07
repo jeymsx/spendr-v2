@@ -58,7 +58,7 @@ export type SetCardDraft = (patch: CardDraftPatch) => void
 
 export const CARD_RATIO = 1.586
 export const PORTRAIT_W = 224
-export const PORTRAIT_H = Math.round(PORTRAIT_W * CARD_RATIO)   // 355
+export const PORTRAIT_H = Math.round(PORTRAIT_W * CARD_RATIO) // 355
 
 /** The card face, lying flat. The real one, not a diagram of it. */
 export interface PreviewCardProps {
@@ -84,22 +84,22 @@ export function PreviewCard({ draft, large = false }: PreviewCardProps) {
   const typeLabel = TYPE_LABEL[draft.type ?? '']
   const named = (draft.name ?? '').trim()
   // An account named after its own type would otherwise label itself twice.
-  const subtitle = typeLabel && typeLabel.toLowerCase() !== named.toLowerCase()
-    ? typeLabel
-    : null
+  const subtitle = typeLabel && typeLabel.toLowerCase() !== named.toLowerCase() ? typeLabel : null
 
   return (
     <div
       className={`acct-card mx-auto w-full rounded-2xl flex flex-col text-left text-white ${
         large ? 'max-w-[350px] px-6 pt-5 pb-5' : 'max-w-[300px] px-5 pt-4 pb-4'
       }`}
-      style={{
-        // Custom properties, not `background` - the shorthand would beat the
-        // design patterns in index.css. Same as every other card renderer.
-        '--card-from': brand.from,
-        '--card-to': brand.to,
-        aspectRatio: String(CARD_RATIO),
-      } as React.CSSProperties}
+      style={
+        {
+          // Custom properties, not `background` - the shorthand would beat the
+          // design patterns in index.css. Same as every other card renderer.
+          '--card-from': brand.from,
+          '--card-to': brand.to,
+          aspectRatio: String(CARD_RATIO),
+        } as React.CSSProperties
+      }
       data-brand={brand.key}
       data-design={normalizeDesign(draft.design)}
     >
@@ -142,10 +142,7 @@ export interface PortraitCardProps {
 
 export function PortraitCard({ draft, turned }: PortraitCardProps) {
   return (
-    <div
-      className="relative mx-auto"
-      style={{ width: PORTRAIT_W, height: PORTRAIT_H }}
-    >
+    <div className="relative mx-auto" style={{ width: PORTRAIT_W, height: PORTRAIT_H }}>
       <div
         className="absolute top-1/2 left-1/2"
         style={{
@@ -180,7 +177,10 @@ export interface CardDesignGalleryProps {
 export function CardDesignGallery({ draft, set }: CardDesignGalleryProps) {
   const railRef = useRef<HTMLDivElement>(null)
   const [turned, setTurned] = useState(false)
-  const activeIdx = Math.max(0, CARD_DESIGNS.findIndex(d => d.key === normalizeDesign(draft.design)))
+  const activeIdx = Math.max(
+    0,
+    CARD_DESIGNS.findIndex(d => d.key === normalizeDesign(draft.design)),
+  )
   const meta = designMeta(draft.design)
 
   // The turn happens after the first paint, so the transition has a `from`
@@ -216,10 +216,11 @@ export function CardDesignGallery({ draft, set }: CardDesignGalleryProps) {
     const rail = railRef.current
     if (!rail) return
     const mid = rail.scrollLeft + rail.clientWidth / 2
-    let best = 0, bestDist = Infinity
+    let best = 0,
+      bestDist = Infinity
     for (const node of rail.querySelectorAll<HTMLElement>('[data-design-idx]')) {
       const centre = node.offsetLeft + node.offsetWidth / 2
-      const away = (centre - mid) / node.offsetWidth        // in card widths
+      const away = (centre - mid) / node.offsetWidth // in card widths
       // Clamped to one card width, so `clamped * -62` tops out at exactly 62
       // degrees. At the 1.2 this first used it reached 74.4 - past the point
       // the comment below says is too far, which is the kind of thing a
@@ -248,14 +249,16 @@ export function CardDesignGallery({ draft, set }: CardDesignGalleryProps) {
       // translateZ pushes the turning cards back as well as around, so they
       // pass behind the centred one rather than beside it.
       node.style.transform =
-        `perspective(620px) rotateY(${clamped * -46}deg)`
-        + ` translateZ(${-fade * 30}px) scale(${1 - fade * 0.06})`
+        `perspective(620px) rotateY(${clamped * -46}deg)` + ` translateZ(${-fade * 30}px) scale(${1 - fade * 0.06})`
       node.style.opacity = String(1 - fade * 0.6)
       // The turned-away cards must not sit on top of the centred one.
       node.style.zIndex = String(10 - Math.round(fade * 10))
 
       const dist = Math.abs(centre - mid)
-      if (dist < bestDist) { bestDist = dist; best = Number(node.dataset.designIdx) }
+      if (dist < bestDist) {
+        bestDist = dist
+        best = Number(node.dataset.designIdx)
+      }
     }
     return best
   }, [])
@@ -281,7 +284,9 @@ export function CardDesignGallery({ draft, set }: CardDesignGalleryProps) {
   // only turn after the rail is touched.
   useEffect(() => {
     paintRail()
-    return () => { if (frame.current) cancelAnimationFrame(frame.current) }
+    return () => {
+      if (frame.current) cancelAnimationFrame(frame.current)
+    }
   }, [paintRail])
 
   /**
@@ -381,9 +386,7 @@ export function CardDesignGallery({ draft, set }: CardDesignGalleryProps) {
             /* Drawn as 6px dots, touched at 30px tall (as far as the gap to the rail
                allows) and the full gap wide. */
             className={`relative hit-slop [--hit-y:-12px] [--hit-x:-4px] rounded-full transition-[width,background-color] ease-[var(--ease-out)] duration-200 ${
-              i === activeIdx
-                ? 'w-5 h-1.5 bg-primary'
-                : 'w-1.5 h-1.5 bg-slate-300 dark:bg-white/25'
+              i === activeIdx ? 'w-5 h-1.5 bg-primary' : 'w-1.5 h-1.5 bg-slate-300 dark:bg-white/25'
             }`}
           />
         ))}
@@ -432,9 +435,13 @@ export function ColorRail({ draft, set }: ColorRailProps) {
     if (b.key !== 'custom' && b.key !== 'fallback') return { from: b.from, to: b.to }
     // No hard-coded gradient, but the grid may still have handed over a house
     // colour - solve it the same way the card will.
-    const own = draft.presetColor ? accountBrand({
-      name: draft.name, type: draft.type, color: draft.presetColor,
-    }) : null
+    const own = draft.presetColor
+      ? accountBrand({
+          name: draft.name,
+          type: draft.type,
+          color: draft.presetColor,
+        })
+      : null
     return own ? { from: own.from, to: own.to } : null
   }, [draft.name, draft.type, draft.presetColor])
 
@@ -476,24 +483,26 @@ export function ColorRail({ draft, set }: ColorRailProps) {
       {brandColor && (
         <button
           type="button"
-          onClick={() => set({
-            customColor: false,
-            // Put the house colour back on the draft as well as clearing
-            // the flag: for a brand with no BRAND_GRADIENTS entry the card
-            // reads `color` even with the flag off, so clearing alone
-            // would leave the last override showing.
-            ...(draft.presetColor ? { color: draft.presetColor } : {}),
-          })}
+          onClick={() =>
+            set({
+              customColor: false,
+              // Put the house colour back on the draft as well as clearing
+              // the flag: for a brand with no BRAND_GRADIENTS entry the card
+              // reads `color` even with the flag off, so clearing alone
+              // would leave the last override showing.
+              ...(draft.presetColor ? { color: draft.presetColor } : {}),
+            })
+          }
           aria-label={`${(draft.name ?? '').trim() || 'Brand'} colours`}
           aria-pressed={!draft.customColor}
           className={`w-9 h-9 shrink-0 snap-center rounded-full
-            press press-icon tap-44 [--tap-gap:4px] ${
-              !draft.customColor ? 'swatch-on' : ''
-            }`}
-          style={{
-            background: `linear-gradient(135deg, ${brandColor.from} 0%, ${brandColor.to} 100%)`,
-            '--swatch-color': brandColor.from,
-          } as React.CSSProperties}
+            press press-icon tap-44 [--tap-gap:4px] ${!draft.customColor ? 'swatch-on' : ''}`}
+          style={
+            {
+              background: `linear-gradient(135deg, ${brandColor.from} 0%, ${brandColor.to} 100%)`,
+              '--swatch-color': brandColor.from,
+            } as React.CSSProperties
+          }
         />
       )}
 
@@ -513,20 +522,19 @@ export function ColorRail({ draft, set }: ColorRailProps) {
             aria-pressed={on}
             className={`w-9 h-9 shrink-0 snap-center rounded-full
               press press-icon tap-44 [--tap-gap:4px] ${on ? 'swatch-on' : ''}`}
-            style={{
-              background: `linear-gradient(135deg, ${a} 0%, ${b} 100%)`,
-              // The ring takes the first stop; ringing a two-colour swatch
-              // in two colours is a worse problem than picking one.
-              '--swatch-color': a,
-            } as React.CSSProperties}
+            style={
+              {
+                background: `linear-gradient(135deg, ${a} 0%, ${b} 100%)`,
+                // The ring takes the first stop; ringing a two-colour swatch
+                // in two colours is a worse problem than picking one.
+                '--swatch-color': a,
+              } as React.CSSProperties
+            }
           />
         )
       })}
 
-      <span
-        className="shrink-0 w-px h-6 bg-slate-200 dark:bg-white/[0.12]"
-        aria-hidden="true"
-      />
+      <span className="shrink-0 w-px h-6 bg-slate-200 dark:bg-white/[0.12]" aria-hidden="true" />
 
       {PALETTE.map(c => {
         // (!draft.customColor || !brandColor): with no brand to override,
@@ -602,23 +610,24 @@ export function SchemeRail({ value, onChange }: SchemeRailProps) {
             aria-label={o.label}
             onClick={() => onChange(o.value)}
             className={`shrink-0 snap-center w-20 h-12 rounded-xl flex flex-col items-center
-              justify-center gap-1.5 press press-chip ${
-                on ? 'opacity-100' : 'opacity-40'
-              }`}
+              justify-center gap-1.5 press press-chip ${on ? 'opacity-100' : 'opacity-40'}`}
           >
             {o.value ? (
-              <SchemeMark scheme={o.value} className="scheme-ink h-[17px]
-                text-slate-800 dark:text-white" />
+              <SchemeMark
+                scheme={o.value}
+                className="scheme-ink h-[17px]
+                text-slate-800 dark:text-white"
+              />
             ) : (
-              <span className="text-12 font-semibold text-slate-700 dark:text-slate-200">
-                None
-              </span>
+              <span className="text-12 font-semibold text-slate-700 dark:text-slate-200">None</span>
             )}
             {/* Always rendered, so selecting one does not change the
                 height of the row and shift the fields below it. */}
-            <span className={`block w-6 h-[2px] rounded-full transition-colors duration-200 ${
-              on ? 'bg-primary' : 'bg-transparent'
-            }`} />
+            <span
+              className={`block w-6 h-[2px] rounded-full transition-colors duration-200 ${
+                on ? 'bg-primary' : 'bg-transparent'
+              }`}
+            />
           </button>
         )
       })}

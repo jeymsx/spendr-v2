@@ -35,11 +35,14 @@ export default function WebWishlist() {
   const wishes = useLiveQuery(() => db.wishes.toArray(), [], undefined)
   const navigate = useNavigate()
   const actions = useWishActions({ base })
-  const [shownId, setShownId] = useState<number|null>(null)
+  const [shownId, setShownId] = useState<number | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
   const shown = (wishes ?? []).find(w => w.id === shownId) ?? null
   /** A wish's details. */
-  const openWish = (w: WishRow) => { setShownId(w.id ?? null); setDetailOpen(true) }
+  const openWish = (w: WishRow) => {
+    setShownId(w.id ?? null)
+    setDetailOpen(true)
+  }
   const newWish = () => navigate('/wishlist/new')
 
   const { ready, cooling, decided } = useMemo(() => sortWishes(wishes ?? [], new Date()), [wishes])
@@ -54,23 +57,46 @@ export default function WebWishlist() {
     <Page
       title="Wishlist"
       subtitle={loading ? ' ' : `${waitingCount} waiting${ready.length ? ` · ${ready.length} ready to decide` : ''}`}
-      actions={<Btn variant="primary" icon={<IPlus size={15} />} onClick={newWish}>New wish</Btn>}
+      actions={
+        <Btn variant="primary" icon={<IPlus size={15} />} onClick={newWish}>
+          New wish
+        </Btn>
+      }
     >
-      {loading ? <BoardSkeleton /> : (wishes ?? []).length === 0 ? (
+      {loading ? (
+        <BoardSkeleton />
+      ) : (wishes ?? []).length === 0 ? (
         <Panel>
           <Empty
             art="gift"
             title="Nothing on your wishlist"
             body="Want something? Park it here with its price. Spendr asks if you still want it in a few days, and what you skip counts as kept."
-            action={<Btn variant="primary" onClick={newWish}>Add a wish</Btn>}
+            action={
+              <Btn variant="primary" onClick={newWish}>
+                Add a wish
+              </Btn>
+            }
           />
         </Panel>
       ) : (
         <>
           <div className="d-stats grid grid-cols-4 gap-5 mb-8">
-            <Stat label="Kept by waiting" value={fmt(kept)} tone={kept > 0 ? 'pos' : null} note={skipped ? `${skipped} skipped` : 'Skip a wish to count it here'} />
-            <Stat label="Ready to decide" value={String(ready.length)} note={ready.length ? 'Still want them?' : 'Nothing to decide yet'} />
-            <Stat label="Cooling off" value={String(cooling.length)} note={cooling.length ? `Next asks ${fmtDay(cooling[0].coolUntil) ?? 'soon'}` : 'Nothing waiting'} />
+            <Stat
+              label="Kept by waiting"
+              value={fmt(kept)}
+              tone={kept > 0 ? 'pos' : null}
+              note={skipped ? `${skipped} skipped` : 'Skip a wish to count it here'}
+            />
+            <Stat
+              label="Ready to decide"
+              value={String(ready.length)}
+              note={ready.length ? 'Still want them?' : 'Nothing to decide yet'}
+            />
+            <Stat
+              label="Cooling off"
+              value={String(cooling.length)}
+              note={cooling.length ? `Next asks ${fmtDay(cooling[0].coolUntil) ?? 'soon'}` : 'Nothing waiting'}
+            />
             <Stat label="Bought" value={String(bought)} note="After waiting" />
           </div>
 
@@ -93,15 +119,22 @@ export default function WebWishlist() {
               )}
               <Panel title="Cooling off" flush>
                 {cooling.length === 0 ? (
-                  <Empty art="calendar" size="sm" title="Nothing cooling off" body="A new wish waits here until Spendr asks about it." />
-                ) : cooling.map((w, i) => (
-                  <Fragment key={w.id}>
-                    {i > 0 && <div className="mx-6 border-t border-[var(--d-line)]" />}
-                    <div className="px-6 py-3.5">
-                      <WishLine wish={w} sub={waitWords(w, now)} tone="waiting" onOpen={() => openWish(w)} />
-                    </div>
-                  </Fragment>
-                ))}
+                  <Empty
+                    art="calendar"
+                    size="sm"
+                    title="Nothing cooling off"
+                    body="A new wish waits here until Spendr asks about it."
+                  />
+                ) : (
+                  cooling.map((w, i) => (
+                    <Fragment key={w.id}>
+                      {i > 0 && <div className="mx-6 border-t border-[var(--d-line)]" />}
+                      <div className="px-6 py-3.5">
+                        <WishLine wish={w} sub={waitWords(w, now)} tone="waiting" onOpen={() => openWish(w)} />
+                      </div>
+                    </Fragment>
+                  ))
+                )}
               </Panel>
             </div>
 
@@ -126,8 +159,14 @@ export default function WebWishlist() {
         wish={shown}
         open={detailOpen && !!shown}
         onClose={() => setDetailOpen(false)}
-        onEdit={(w) => { setDetailOpen(false); navigate(`/wishlist/${w.id}`) }}
-        onBuy={(w) => { setDetailOpen(false); actions.buy(w) }}
+        onEdit={w => {
+          setDetailOpen(false)
+          navigate(`/wishlist/${w.id}`)
+        }}
+        onBuy={w => {
+          setDetailOpen(false)
+          actions.buy(w)
+        }}
       />
     </Page>
   )
@@ -146,18 +185,30 @@ interface WishLineProps {
 function WishLine({ wish, sub, tone, onOpen }: WishLineProps) {
   const kept = wish.status === 'skipped'
   return (
-    <button type="button" onClick={onOpen} className="flex-1 min-w-0 w-full flex items-center gap-3.5 text-left hover:opacity-80">
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex-1 min-w-0 w-full flex items-center gap-3.5 text-left hover:opacity-80"
+    >
       <span
         className={`cat-tile w-10 h-10 shrink-0 rounded-xl flex items-center justify-center ${tone === 'decided' ? 'opacity-60' : ''}`}
         style={{ '--cat-color': tone === 'waiting' ? '#64748b' : 'var(--color-primary)' } as React.CSSProperties}
       >
-        <span className="cat-glyph flex"><IconGift size={18} /></span>
+        <span className="cat-glyph flex">
+          <IconGift size={18} />
+        </span>
       </span>
       <span className="flex-1 min-w-0">
-        <span className={`block truncate text-14 font-semibold ${tone === 'decided' ? 'text-[var(--d-text-2)]' : 'text-[var(--d-text)]'}`}>{wish.name}</span>
+        <span
+          className={`block truncate text-14 font-semibold ${tone === 'decided' ? 'text-[var(--d-text-2)]' : 'text-[var(--d-text)]'}`}
+        >
+          {wish.name}
+        </span>
         <span className="block mt-0.5 truncate text-12 text-[var(--d-text-3)]">{sub}</span>
       </span>
-      <span className={`shrink-0 text-14 font-semibold d-num ${kept ? 'd-pos' : tone === 'decided' ? 'text-[var(--d-text-3)]' : 'text-[var(--d-text)]'}`}>
+      <span
+        className={`shrink-0 text-14 font-semibold d-num ${kept ? 'd-pos' : tone === 'decided' ? 'text-[var(--d-text-3)]' : 'text-[var(--d-text)]'}`}
+      >
         {fmt(wish.price, wish.currency || undefined)}
       </span>
     </button>

@@ -77,11 +77,7 @@ export default function SwatchRail({
       axis="x"
       role="group"
       aria-label={ariaLabel}
-      className={cx(
-        'flex items-center gap-3 snap-x',
-        '-mx-5 px-5 scroll-px-5 py-2.5',
-        className,
-      )}
+      className={cx('flex items-center gap-3 snap-x', '-mx-5 px-5 scroll-px-5 py-2.5', className)}
       style={{ touchAction: 'pan-x pan-y', overscrollBehaviorX: 'contain' }}
     >
       {colors.map(c => {
@@ -99,12 +95,12 @@ export default function SwatchRail({
               'press press-icon tap-44 [--tap-gap:4px]',
               on && 'swatch-on',
             )}
-            style={{
-              background: to
-                ? `linear-gradient(135deg, ${from} 0%, ${to} 100%)`
-                : from,
-              '--swatch-color': from,
-            } as React.CSSProperties}
+            style={
+              {
+                background: to ? `linear-gradient(135deg, ${from} 0%, ${to} 100%)` : from,
+                '--swatch-color': from,
+              } as React.CSSProperties
+            }
           />
         )
       })}

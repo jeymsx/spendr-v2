@@ -51,7 +51,7 @@ const ARRIVAL_MS = 700
 
 let arrivedAt = -Infinity
 /** The card the overview was left through, and the history entry of the page it opened. */
-let leftThrough: { key: string, entry?: string } | null = null
+let leftThrough: { key: string; entry?: string } | null = null
 let busy = false
 
 // ── The page itself, through the View Transitions API ──
@@ -65,7 +65,7 @@ let closing = false
 /** The element named for a transition, to unname when it is over. */
 let named: HTMLElement | null = null
 /** A transition held open until its page is ready. */
-let waiting: { kind: 'open' | 'close', resolve: () => void } | null = null
+let waiting: { kind: 'open' | 'close'; resolve: () => void } | null = null
 
 const canMorph = () => typeof document !== 'undefined' && typeof document.startViewTransition === 'function'
 /* On the desktop the card's page opens beside the overview, not over it
@@ -102,7 +102,7 @@ function surfaceOf(card: HTMLElement) {
  * is first: a page that never says so must not hold the screen.
  */
 function hold(kind: 'open' | 'close'): Promise<void> {
-  return new Promise<void>((resolve) => {
+  return new Promise<void>(resolve => {
     const done = () => {
       clearTimeout(timer)
       if (waiting?.resolve === done) waiting = null
@@ -167,7 +167,15 @@ export function closeInto(go: () => void) {
   /* Only from the very page the card opened. Reached any other way - the
      same page opened again from Home, after leaving this one by the tab
      bar - Back leads somewhere with no card to close into. */
-  if (!trip || !trip.entry || trip.entry !== entryKey() || busy || prefersReducedMotion() || !canMorph() || onDesktop()) {
+  if (
+    !trip ||
+    !trip.entry ||
+    trip.entry !== entryKey() ||
+    busy ||
+    prefersReducedMotion() ||
+    !canMorph() ||
+    onDesktop()
+  ) {
     go()
     return
   }
@@ -214,14 +222,16 @@ function pageColour() {
  * that colour would be nearly transparent.
  */
 function over(top: string, under: string) {
-  const t = channels(top), u = channels(under)
+  const t = channels(top),
+    u = channels(under)
   if (!t || t[3] >= 1 || !u) return top
   return `rgb(${[0, 1, 2].map(i => Math.round(t[i] * t[3] + u[i] * (1 - t[3]))).join(', ')})`
 }
 
 const inset = (r: DOMRect | null, radius: number) => {
   if (!r) return 'inset(0px 0px 0px 0px round 0px)'
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight
+  const vw = document.documentElement.clientWidth,
+    vh = window.innerHeight
   return `inset(${r.top}px ${vw - r.right}px ${vh - r.bottom}px ${r.left}px round ${radius}px)`
 }
 
@@ -240,8 +250,16 @@ function faceOf(card: HTMLElement, r: DOMRect) {
   face.removeAttribute('href')
   face.removeAttribute('data-zoom')
   Object.assign(face.style, {
-    position: 'absolute', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
-    margin: '0', background: 'transparent', boxShadow: 'none', scale: '1', transition: 'none',
+    position: 'absolute',
+    left: `${r.left}px`,
+    top: `${r.top}px`,
+    width: `${r.width}px`,
+    height: `${r.height}px`,
+    margin: '0',
+    background: 'transparent',
+    boxShadow: 'none',
+    scale: '1',
+    transition: 'none',
   })
   return face
 }
@@ -256,9 +274,18 @@ const scrolled = () => document.getElementById('app-main')?.scrollTop ?? 0
 export function openFrom(card: HTMLElement, go: () => void, key: string) {
   leftThrough = { key }
   setInsights({ scroll: scrolled() }, true)
-  if (busy || prefersReducedMotion() || onDesktop()) { go(); return }
-  if (canMorph()) { morphOpen(card, go); return }
-  if (typeof card.animate !== 'function') { go(); return }
+  if (busy || prefersReducedMotion() || onDesktop()) {
+    go()
+    return
+  }
+  if (canMorph()) {
+    morphOpen(card, go)
+    return
+  }
+  if (typeof card.animate !== 'function') {
+    go()
+    return
+  }
   busy = true
   const r = card.getBoundingClientRect()
   const style = getComputedStyle(card)
@@ -269,20 +296,37 @@ export function openFrom(card: HTMLElement, go: () => void, key: string) {
   const face = faceOf(card, r)
   surface.appendChild(face)
 
-  const done = () => { surface.remove(); busy = false }
+  const done = () => {
+    surface.remove()
+    busy = false
+  }
   face.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FACE_MS, easing: 'linear', fill: 'forwards' })
-  surface.animate(
-    [{ clipPath: inset(r, radius), backgroundColor: from }, { clipPath: inset(null, 0), backgroundColor: page }],
-    { duration: GROW_MS, easing: EASE_OUT, fill: 'forwards' },
-  ).finished.then(() => {
-    arrivedAt = performance.now()
-    go()
-    // Two frames: the new page has committed and painted under the surface.
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      surface.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'linear', fill: 'forwards' })
-        .finished.then(done, done)
-    }))
-  }, () => { done(); go() })
+  surface
+    .animate(
+      [
+        { clipPath: inset(r, radius), backgroundColor: from },
+        { clipPath: inset(null, 0), backgroundColor: page },
+      ],
+      { duration: GROW_MS, easing: EASE_OUT, fill: 'forwards' },
+    )
+    .finished.then(
+      () => {
+        arrivedAt = performance.now()
+        go()
+        // Two frames: the new page has committed and painted under the surface.
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            surface
+              .animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'linear', fill: 'forwards' })
+              .finished.then(done, done)
+          }),
+        )
+      },
+      () => {
+        done()
+        go()
+      },
+    )
 }
 
 /**
@@ -296,13 +340,22 @@ export function openFrom(card: HTMLElement, go: () => void, key: string) {
  */
 export function useArrival(ready = true) {
   const [cls] = useState(() => (performance.now() - arrivedAt < ARRIVAL_MS ? 'zoom-arrive' : ''))
-  useEffect(() => { if (ready) release('open') }, [ready])
+  useEffect(() => {
+    if (ready) release('open')
+  }, [ready])
   return cls
 }
 
-export interface Return { land: () => void, cancel: () => void }
+export interface Return {
+  land: () => void
+  cancel: () => void
+}
 
-interface Returning { handle: Return, finished: boolean, cancelling: number }
+interface Returning {
+  handle: Return
+  finished: boolean
+  cancelling: number
+}
 
 let returning: Returning | null = null
 
@@ -330,7 +383,10 @@ export function beginReturn(back: boolean): Return | null {
   leftThrough = null
   if (onDesktop()) return null
   if (closing) {
-    if (!trip || !back) { release('close'); return null }
+    if (!trip || !back) {
+      release('close')
+      return null
+    }
     return landing(trip)
   }
   if (!trip || !back || prefersReducedMotion() || typeof document.body.animate !== 'function') return null
@@ -343,7 +399,8 @@ export function beginReturn(back: boolean): Return | null {
     if (state.finished) return
     state.finished = true
     if (returning === state) returning = null
-    surface.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'linear', fill: 'forwards' })
+    surface
+      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'linear', fill: 'forwards' })
       .finished.then(remove, remove)
   }
   // However long the page takes, the screen is not held hostage for it.
@@ -356,7 +413,10 @@ export function beginReturn(back: boolean): Return | null {
     /** The page went before it was ready: let go - unless it is back at once. */
     cancel() {
       clearTimeout(state.cancelling)
-      state.cancelling = window.setTimeout(() => { clearTimeout(giveUp); fade() }, 0)
+      state.cancelling = window.setTimeout(() => {
+        clearTimeout(giveUp)
+        fade()
+      }, 0)
     },
   }
   // A frame after the scroll is put back, so the card is where it will be seen.
@@ -365,16 +425,28 @@ export function beginReturn(back: boolean): Return | null {
     if (state.finished) return
     const card = document.querySelector<HTMLElement>(`[data-zoom="${trip!.key}"]`)
     const r = card?.getBoundingClientRect()
-    if (!card || !r || r.bottom < 0 || r.top > window.innerHeight) { fade(); return }
+    if (!card || !r || r.bottom < 0 || r.top > window.innerHeight) {
+      fade()
+      return
+    }
     state.finished = true
     if (returning === state) returning = null
     const style = getComputedStyle(card)
     const to = over(style.backgroundColor, page)
     const radius = parseFloat(style.borderTopLeftRadius) || 16
-    surface.animate(
-      [{ clipPath: inset(null, 0), backgroundColor: page }, { clipPath: inset(r, radius), backgroundColor: to }],
-      { duration: GROW_MS, easing: EASE_OUT, fill: 'forwards' },
-    ).finished.then(() => surface.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FACE_MS, easing: 'linear', fill: 'forwards' }).finished)
+    surface
+      .animate(
+        [
+          { clipPath: inset(null, 0), backgroundColor: page },
+          { clipPath: inset(r, radius), backgroundColor: to },
+        ],
+        { duration: GROW_MS, easing: EASE_OUT, fill: 'forwards' },
+      )
+      .finished.then(
+        () =>
+          surface.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FACE_MS, easing: 'linear', fill: 'forwards' })
+            .finished,
+      )
       .then(remove, remove)
   }
   returning = state
@@ -434,11 +506,15 @@ export function trackScroll() {
   const onScroll = () => {
     if (!armed) return
     cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => { if (live) setInsights({ scroll: scrolled() }, true) })
+    frame = requestAnimationFrame(() => {
+      if (live) setInsights({ scroll: scrolled() }, true)
+    })
   }
   main?.addEventListener('scroll', onScroll, { passive: true })
   return {
-    ready() { armed = true },
+    ready() {
+      armed = true
+    },
     stop() {
       live = false
       cancelAnimationFrame(frame)

@@ -37,7 +37,10 @@ export interface SegmentedProps<V extends string | number> {
 }
 
 export default function Segmented<V extends string | number>({ options, value, onChange }: SegmentedProps<V>) {
-  const index = Math.max(0, options.findIndex(o => o.value === value))
+  const index = Math.max(
+    0,
+    options.findIndex(o => o.value === value),
+  )
   /* A capsule, like every other field and button in the app - the track and
      the thumb both, so the thumb's curve sits concentric inside the track's
      rather than cutting across it. The track keeps its fill and hairline: the
@@ -50,7 +53,7 @@ export default function Segmented<V extends string | number>({ options, value, o
       role="radiogroup"
       /* Left and right move the choice, the way a radio group does with a
          keyboard; Tab lands on the chosen one only. */
-      onKeyDown={(e) => {
+      onKeyDown={e => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
         e.preventDefault()
         const step = e.key === 'ArrowRight' ? 1 : -1
@@ -81,9 +84,7 @@ export default function Segmented<V extends string | number>({ options, value, o
           onClick={() => onChange(o.value)}
           className={`relative z-10 flex-1 py-2 text-13 font-semibold rounded-full hit-slop [--hit-y:-4px] [--hit-x:0px]
             transition-colors duration-150 ${
-              value === o.value
-                ? 'text-on-primary'
-                : 'text-slate-500 dark:text-slate-400'
+              value === o.value ? 'text-on-primary' : 'text-slate-500 dark:text-slate-400'
             }`}
         >
           {o.label}

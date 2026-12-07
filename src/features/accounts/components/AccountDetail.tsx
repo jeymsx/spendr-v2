@@ -33,13 +33,7 @@ import AccountDetailEarmarks from './accountDetail/AccountDetailEarmarks'
 import AccountDetailHero from './accountDetail/AccountDetailHero'
 import AccountDetailLate from './accountDetail/AccountDetailLate'
 import AccountDetailTrend from './accountDetail/AccountDetailTrend'
-import {
-  AccountFormSheet,
-  QrViewerModal,
-  TYPE_LABEL,
-  fmt,
-  nextOccurrenceDate,
-} from './Accounts'
+import { AccountFormSheet, QrViewerModal, TYPE_LABEL, fmt, nextOccurrenceDate } from './Accounts'
 import CardPaymentSheet from './CardPaymentSheet'
 import LoanPaySheet from './LoanPaySheet'
 import { TREND_RANGES, buildTrend, IconChevronLeft, IconQr, DAY_MS } from './Trend'
@@ -105,33 +99,27 @@ export default function AccountDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const accounts     = useLiveQuery(() => db.accounts.toArray(), [])
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [])
   const transactions = useLiveQuery(() => db.transactions.toArray(), [])
-  const categories   = useLiveQuery(() => db.categories.toArray(), [])
+  const categories = useLiveQuery(() => db.categories.toArray(), [])
   // Every goal, not just this account's, because the split depends on them.
   // A goal higher up the list can drain this balance before the goals shown
   // here ever see it, so allocating from a filtered set would overstate them.
-  const goals        = useLiveQuery(() => db.goals.toArray(), [], [])
+  const goals = useLiveQuery(() => db.goals.toArray(), [], [])
 
   // Category name -> {icon, color}, so a ledger row can show the same emoji
   // and tint the Transactions page shows.
-  const catMap = useMemo(
-    () => Object.fromEntries((categories ?? []).map(c => [c.name, c])),
-    [categories],
-  )
+  const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
 
   // 1m is the old fixed behaviour, so the page opens on what it always showed.
-  const [trendRange,  setTrendRange]  = useState('1m')
-  const [selectedTx,  setSelectedTx]  = useState<DetailTx | null>(null)
-  const [qrVisible,   setQrVisible]   = useState(false)
-  const [formOpen,    setFormOpen]    = useState(false)
+  const [trendRange, setTrendRange] = useState('1m')
+  const [selectedTx, setSelectedTx] = useState<DetailTx | null>(null)
+  const [qrVisible, setQrVisible] = useState(false)
+  const [formOpen, setFormOpen] = useState(false)
   const [formPrefill, setFormPrefill] = useState<AccountPrefill | null>(null)
 
   // Route params are strings; account ids are numbers from Dexie.
-  const account = useMemo(
-    () => (accounts ?? []).find(a => String(a.id) === String(id)),
-    [accounts, id],
-  )
+  const account = useMemo(() => (accounts ?? []).find(a => String(a.id) === String(id)), [accounts, id])
 
   /* Every figure on this page is one account's, so it is formatted in that
      account's currency rather than the ledger's. A local wrapper rather than
@@ -144,10 +132,7 @@ export default function AccountDetail() {
   const baseCurrency = useBaseCurrency()
   const { table: rates } = useRates()
 
-  const acctFmt = useCallback(
-    (v: number | undefined) => fmt(v, account?.currency),
-    [account?.currency],
-  )
+  const acctFmt = useCallback((v: number | undefined) => fmt(v, account?.currency), [account?.currency])
 
   /* Back to where you came from - Home's card, the list scrolled halfway -
      not always to the list: going there by a new navigation dropped the
@@ -167,7 +152,10 @@ export default function AccountDetail() {
   // list for an account that still exists.
   const hadAccount = useRef(false)
   useEffect(() => {
-    if (account) { hadAccount.current = true; return }
+    if (account) {
+      hadAccount.current = true
+      return
+    }
     if (accounts && hadAccount.current) navigate('/accounts', { replace: true })
   }, [accounts, account, navigate])
 
@@ -179,11 +167,7 @@ export default function AccountDetail() {
   const acctTxs = useMemo(() => {
     if (!accountName) return []
     return (transactions ?? [])
-      .filter(tx =>
-        tx.account === accountName ||
-        tx.fromAccount === accountName ||
-        tx.toAccount === accountName
-      )
+      .filter(tx => tx.account === accountName || tx.fromAccount === accountName || tx.toAccount === accountName)
       .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
   }, [transactions, accountName])
 
@@ -197,12 +181,12 @@ export default function AccountDetail() {
     let bal = account.balance ?? 0
     return acctTxs.map(tx => {
       const balAfter = bal
-      if (tx.type === 'expense' && tx.account === account.name)       bal += tx.amount ?? 0
-      else if (tx.type === 'inflow' && tx.account === account.name)   bal -= tx.amount ?? 0
+      if (tx.type === 'expense' && tx.account === account.name) bal += tx.amount ?? 0
+      else if (tx.type === 'inflow' && tx.account === account.name) bal -= tx.amount ?? 0
       else if (tx.type === 'transfer') {
         if (tx.fromAccount === account.name) bal += tx.amount ?? 0
         // What arrived, which is the received leg across currencies.
-        if (tx.toAccount   === account.name) bal += acctIsCredit ? receivedAmount(tx) : -receivedAmount(tx)
+        if (tx.toAccount === account.name) bal += acctIsCredit ? receivedAmount(tx) : -receivedAmount(tx)
       }
       return { ...tx, balAfter }
     })
@@ -220,22 +204,24 @@ export default function AccountDetail() {
   const lateInfo = useMemo((): LateInfo | null => {
     if (!account || account.type !== 'credit') return null
     const status = getCreditStatus(account, txsWithRunning)
-    const due    = statementDueDate(status.cycleEnd, account.dueDate)
-    const days   = daysToDue(due, new Date())
-    const late   = days == null ? null : -days
+    const due = statementDueDate(status.cycleEnd, account.dueDate)
+    const days = daysToDue(due, new Date())
+    const late = days == null ? null : -days
     return {
       ...estimateFinanceCharge({
         account,
         outstanding: status.stmtOutstanding,
-        minimumDue:  status.minimumDue,
-        daysLate:    late,
+        minimumDue: status.minimumDue,
+        daysLate: late,
       }),
       daysLate: late,
       /* Once one is logged the offer has to go. Logging raises the balance,
          which keeps the statement late and makes the next estimate bigger -
          so the button would sit there compounding itself on every tap. */
       alreadyLogged: financeChargeLogged({
-        transactions: txsWithRunning, accountName: account.name, since: due,
+        transactions: txsWithRunning,
+        accountName: account.name,
+        since: due,
       }),
     }
   }, [account, txsWithRunning])
@@ -243,7 +229,7 @@ export default function AccountDetail() {
   const { showToast } = useToast()
   const [loggingCharge, setLoggingCharge] = useState(false)
   const [payOpen, setPayOpen] = useState(false)
-  const [paying,  setPaying]  = useState(false)
+  const [paying, setPaying] = useState(false)
   const [payOverdraw, setPayOverdraw] = useState<PayOverdraw | null>(null)
   /* A ref as well as the state, because the state guard only takes effect on
      the next render - two taps inside one frame, or a re-render landing
@@ -265,39 +251,61 @@ export default function AccountDetail() {
    * warning sheet, which retries with the flag set - the same shape the bill
    * page uses for Post now.
    */
-  const handlePay = useCallback(async ({ amount, from, sourceAmount = null, force = false }: {
-    amount: number, from: Account | null, sourceAmount?: number | null, force?: boolean,
-  }) => {
-    if (!account || !from || !(amount > 0)) return
-    setPaying(true)
-    try {
-      await postCardPayment({
-        cardName: account.name, fromName: from.name, amount, sourceAmount, allowOverdraw: force,
-      })
-      setPayOpen(false)
-      setPayOverdraw(null)
-      showToast(`Paid ${fmt(amount, account.currency)} to ${account.name}`)
-    } catch (e) {
-      // An OverdrawError, or whatever else the write threw.
-      const err = e as { name?: string, message?: string, account?: string, balance?: number, amount?: number } | null
-      if (err?.name === 'OverdrawError') {
-        /* The warning is about the account the money LEAVES, in its own
+  const handlePay = useCallback(
+    async ({
+      amount,
+      from,
+      sourceAmount = null,
+      force = false,
+    }: {
+      amount: number
+      from: Account | null
+      sourceAmount?: number | null
+      force?: boolean
+    }) => {
+      if (!account || !from || !(amount > 0)) return
+      setPaying(true)
+      try {
+        await postCardPayment({
+          cardName: account.name,
+          fromName: from.name,
+          amount,
+          sourceAmount,
+          allowOverdraw: force,
+        })
+        setPayOpen(false)
+        setPayOverdraw(null)
+        showToast(`Paid ${fmt(amount, account.currency)} to ${account.name}`)
+      } catch (e) {
+        // An OverdrawError, or whatever else the write threw.
+        const err = e as { name?: string; message?: string; account?: string; balance?: number; amount?: number } | null
+        if (err?.name === 'OverdrawError') {
+          /* The warning is about the account the money LEAVES, in its own
            currency - which is what the error carries. `amount` and
            `sourceAmount` ride along unchanged for the retry. It read
            `e.accountName`, which OverdrawError has never set, so the sheet
            named no account at all. */
-        setPayOverdraw({
-          accountName: err.account, balance: err.balance, shortAmount: err.amount,
-          amount, sourceAmount, from,
-        })
-      } else {
-        console.error('[AccountDetail] card payment failed:', e)
-        showToast(err?.message && /no exchange rate/i.test(err.message) ? err.message : 'Could not record the payment', 'error')
+          setPayOverdraw({
+            accountName: err.account,
+            balance: err.balance,
+            shortAmount: err.amount,
+            amount,
+            sourceAmount,
+            from,
+          })
+        } else {
+          console.error('[AccountDetail] card payment failed:', e)
+          showToast(
+            err?.message && /no exchange rate/i.test(err.message) ? err.message : 'Could not record the payment',
+            'error',
+          )
+        }
+      } finally {
+        setPaying(false)
       }
-    } finally {
-      setPaying(false)
-    }
-  }, [account, showToast])
+    },
+    [account, showToast],
+  )
 
   const logFinanceCharge = useCallback(async () => {
     if (!account || !lateInfo?.canEstimate || lateInfo.total <= 0) return
@@ -327,20 +335,24 @@ export default function AccountDetail() {
        statementDueDate can return a date in the past, which is the point -
        nextOccurrence always answers with a future one and would tell an
        overdue card it had a fortnight. */
-    const stmtDue  = statementDueDate(status.cycleEnd, account.dueDate)
+    const stmtDue = statementDueDate(status.cycleEnd, account.dueDate)
     const stmtDays = daysToDue(stmtDue, new Date())
     return {
       ...status,
-      nextStart, nextEnd, stmtDue, stmtDays,
+      nextStart,
+      nextEnd,
+      stmtDue,
+      stmtDays,
       // minimumDue now comes from ...status, which caps it at what is still
       // owed rather than printing the account's stored figure regardless.
       /* What the payment sheet says it is due by: the statement's date, not
          the next time the due day comes round - on the due date itself that
          is already next month. */
-      nextDue:    upcomingDueDate(status, account.dueDate)
-        ?.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) ?? null,
-      dueSoon:    dueDate && ((dueDate.getTime() - new Date().getTime()) / DAY_MS) <= 7,
-      tone:       !status.hasStatement ? 'none' : status.stmtPaid ? 'paid' : 'owing',
+      nextDue:
+        upcomingDueDate(status, account.dueDate)?.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) ??
+        null,
+      dueSoon: dueDate && (dueDate.getTime() - new Date().getTime()) / DAY_MS <= 7,
+      tone: !status.hasStatement ? 'none' : status.stmtPaid ? 'paid' : 'owing',
     }
   }, [account, txsWithRunning])
 
@@ -351,14 +363,14 @@ export default function AccountDetail() {
     [account, txsWithRunning],
   )
 
-  const isCredit  = account?.type === 'credit'
+  const isCredit = account?.type === 'credit'
   /* A loan is read the way a card is - by what you owe, which goes DOWN as
      you pay - so its trend runs through buildTrend's owed branch and its
      figure is the stored balance turned positive. An investment is read by
      its value, like any balance. */
-  const isLoan       = account?.type === 'loan'
+  const isLoan = account?.type === 'loan'
   const isInvestment = account?.type === 'investment'
-  const isOwed       = isCredit || isLoan
+  const isOwed = isCredit || isLoan
 
   const invStatus = useMemo(
     () => (isInvestment ? investmentStatus(account, transactions ?? []) : null),
@@ -369,57 +381,71 @@ export default function AccountDetail() {
     [isLoan, account, transactions],
   )
 
-  const totalUsed = isCredit ? (creditData?.currentBalance ?? 0)
-    : isLoan ? (loanInfo?.owed ?? 0)
-    : (account?.balance ?? 0)
+  const totalUsed = isCredit
+    ? (creditData?.currentBalance ?? 0)
+    : isLoan
+      ? (loanInfo?.owed ?? 0)
+      : (account?.balance ?? 0)
 
-  const range = useMemo(
-    () => TREND_RANGES.find(r => r.key === trendRange) ?? TREND_RANGES[3],
-    [trendRange],
-  )
+  const range = useMemo(() => TREND_RANGES.find(r => r.key === trendRange) ?? TREND_RANGES[3], [trendRange])
   const trend = useMemo(() => {
     if (!accountName) return []
     return buildTrend(acctTxs, accountName, isOwed, totalUsed, range)
   }, [acctTxs, accountName, isOwed, totalUsed, range])
 
-  const [valueOpen,   setValueOpen]   = useState(false)
+  const [valueOpen, setValueOpen] = useState(false)
   const [valueSaving, setValueSaving] = useState(false)
   const [loanPayOpen, setLoanPayOpen] = useState(false)
-  const [loanPaying,  setLoanPaying]  = useState(false)
+  const [loanPaying, setLoanPaying] = useState(false)
 
-  const saveValue = useCallback(async (value: number) => {
-    if (!account) return
-    setValueSaving(true)
-    try {
-      const { delta } = await recordValue(account, value, new Date().toISOString())
-      setValueOpen(false)
-      showToast(Math.abs(delta) < 0.005
-        ? 'Value confirmed'
-        : `Value updated, ${delta > 0 ? 'up' : 'down'} ${fmt(Math.abs(delta), account.currency)}`)
-    } catch (e) {
-      console.error('[AccountDetail] value update failed:', e)
-      showToast('Could not save the value', 'error')
-    } finally {
-      setValueSaving(false)
-    }
-  }, [account, showToast])
+  const saveValue = useCallback(
+    async (value: number) => {
+      if (!account) return
+      setValueSaving(true)
+      try {
+        const { delta } = await recordValue(account, value, new Date().toISOString())
+        setValueOpen(false)
+        showToast(
+          Math.abs(delta) < 0.005
+            ? 'Value confirmed'
+            : `Value updated, ${delta > 0 ? 'up' : 'down'} ${fmt(Math.abs(delta), account.currency)}`,
+        )
+      } catch (e) {
+        console.error('[AccountDetail] value update failed:', e)
+        showToast('Could not save the value', 'error')
+      } finally {
+        setValueSaving(false)
+      }
+    },
+    [account, showToast],
+  )
 
-  const handleLoanPay = useCallback(async ({ amount, from }: { amount: number, from: Account | null }) => {
-    if (!account || !from || !(amount > 0)) return
-    setLoanPaying(true)
-    try {
-      const { interest } = await payLoan({ loan: account, from: from.name, amount, dateIso: new Date().toISOString() })
-      setLoanPayOpen(false)
-      showToast(interest > 0.005
-        ? `Paid ${fmt(amount, account.currency)}, ${fmt(interest, account.currency)} of it interest`
-        : `Paid ${fmt(amount, account.currency)} to ${account.name}`)
-    } catch (e) {
-      console.error('[AccountDetail] loan payment failed:', e)
-      showToast('Could not record the payment', 'error')
-    } finally {
-      setLoanPaying(false)
-    }
-  }, [account, showToast])
+  const handleLoanPay = useCallback(
+    async ({ amount, from }: { amount: number; from: Account | null }) => {
+      if (!account || !from || !(amount > 0)) return
+      setLoanPaying(true)
+      try {
+        const { interest } = await payLoan({
+          loan: account,
+          from: from.name,
+          amount,
+          dateIso: new Date().toISOString(),
+        })
+        setLoanPayOpen(false)
+        showToast(
+          interest > 0.005
+            ? `Paid ${fmt(amount, account.currency)}, ${fmt(interest, account.currency)} of it interest`
+            : `Paid ${fmt(amount, account.currency)} to ${account.name}`,
+        )
+      } catch (e) {
+        console.error('[AccountDetail] loan payment failed:', e)
+        showToast('Could not record the payment', 'error')
+      } finally {
+        setLoanPaying(false)
+      }
+    },
+    [account, showToast],
+  )
 
   // What this balance is already promised to. Every goal is passed in, not
   // just this account's: a higher-ranked goal can drain the balance before the
@@ -461,12 +487,12 @@ export default function AccountDetail() {
     )
   }
 
-  const brand     = accountBrand(account)
-  const limit     = account.creditLimit ?? 0
-  const usedPct   = isCredit && limit > 0 ? Math.min((totalUsed / limit) * 100, 100) : 0
-  const children  = (accounts ?? []).filter(a => a.parentName === account.name)
-  const isParent  = children.length > 0
-  const isChild   = !!account.parentName
+  const brand = accountBrand(account)
+  const limit = account.creditLimit ?? 0
+  const usedPct = isCredit && limit > 0 ? Math.min((totalUsed / limit) * 100, 100) : 0
+  const children = (accounts ?? []).filter(a => a.parentName === account.name)
+  const isParent = children.length > 0
+  const isChild = !!account.parentName
   const trendColor = isOwed ? '#ef4444' : brand.from
 
   // An account named after its own type - "Cash" - would otherwise label
@@ -476,7 +502,9 @@ export default function AccountDetail() {
     : TYPE_LABEL[account.type]
   const cardSubtitle = isChild
     ? `Part of ${account.parentName}`
-    : (typeLabel && typeLabel.toLowerCase() !== (account.name ?? '').trim().toLowerCase() ? typeLabel : null)
+    : typeLabel && typeLabel.toLowerCase() !== (account.name ?? '').trim().toLowerCase()
+      ? typeLabel
+      : null
 
   return (
     <div className="pb-10">
@@ -485,7 +513,7 @@ export default function AccountDetail() {
         title={account.name}
         backLabel="Back to accounts"
         onBack={back}
-        action={(
+        action={
           <>
             {account.qrImage && (
               <IconButton label="Show payment QR" onClick={() => setQrVisible(true)}>
@@ -505,7 +533,7 @@ export default function AccountDetail() {
               Edit
             </Button>
           </>
-        )}
+        }
       />
 
       <AccountDetailHero
@@ -579,7 +607,10 @@ export default function AccountDetail() {
 
       <AccountFormSheet
         open={formOpen}
-        onClose={() => { setFormOpen(false); setFormPrefill(null) }}
+        onClose={() => {
+          setFormOpen(false)
+          setFormPrefill(null)
+        }}
         account={formPrefill ? null : account}
         prefill={formPrefill}
       />
@@ -651,4 +682,3 @@ export default function AccountDetail() {
     </div>
   )
 }
-

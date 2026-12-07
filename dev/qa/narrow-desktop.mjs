@@ -4,21 +4,51 @@ import { session, APP } from './harness.mjs'
 import { seedIdb } from './seed.mjs'
 const W = Number(process.env.W || 1100)
 const SIDEBAR = process.env.SIDEBAR || 'open'
-const PAGES = ['/', '/transactions', '/accounts', '/accounts/1', '/accounts/5', '/insights', '/insights/spending', '/insights/trend', '/insights/net-worth', '/insights/forecast',
-  '/budget', '/categories/Food', '/goals', '/recurring', '/debts', '/achievements', '/settings', '/settings/deleted']
+const PAGES = [
+  '/',
+  '/transactions',
+  '/accounts',
+  '/accounts/1',
+  '/accounts/5',
+  '/insights',
+  '/insights/spending',
+  '/insights/trend',
+  '/insights/net-worth',
+  '/insights/forecast',
+  '/budget',
+  '/categories/Food',
+  '/goals',
+  '/recurring',
+  '/debts',
+  '/achievements',
+  '/settings',
+  '/settings/deleted',
+]
 let failures = 0
 const s = await session()
 try {
   await s.send('Emulation.setDeviceMetricsOverride', { width: W, height: 900, deviceScaleFactor: 1, mobile: false })
-  await s.send('Page.navigate', { url: APP + '/' }); await s.sleep(3000)
-  const version = await s.evaluate(`(async () => (await import('/src/features/settings/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
+  await s.send('Page.navigate', { url: APP + '/' })
+  await s.sleep(3000)
+  const version = await s
+    .evaluate(`(async () => (await import('/src/features/settings/lib/release.ts')).APP_VERSION)()`)
+    .catch(() => '0.0.0')
   await s.evaluate(seedIdb({ version }))
-  await s.evaluate(`localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-sidebar', ${JSON.stringify(SIDEBAR)})`)
+  await s.evaluate(
+    `localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-sidebar', ${JSON.stringify(SIDEBAR)})`,
+  )
   for (const p of PAGES) {
     await s.send('Page.navigate', { url: APP + p })
-    try { await s.until(`!!document.querySelector('.d-title, .d-page-inner')`, 60000) } catch { console.log('FAIL', p, 'never loaded'); failures++; continue }
+    try {
+      await s.until(`!!document.querySelector('.d-title, .d-page-inner')`, 60000)
+    } catch {
+      console.log('FAIL', p, 'never loaded')
+      failures++
+      continue
+    }
     await s.sleep(1600)
-    const r = JSON.parse(await s.evaluate(`JSON.stringify((() => {
+    const r = JSON.parse(
+      await s.evaluate(`JSON.stringify((() => {
       const page = document.querySelector('.d-page')
       const over = page ? page.scrollWidth - page.clientWidth : 0
       const cut = [...document.querySelectorAll('.d-stat-value, .d-stat-note, .d-stat-label, .d-panel-title, .d-section-title, .d-title')]
@@ -30,10 +60,13 @@ try {
       const stats = document.querySelector('.d-stats')
       const cols = stats ? getComputedStyle(stats).gridTemplateColumns.split(' ').length : null
       return { over, cut, cols }
-    })())`))
+    })())`),
+    )
     const ok = r.over <= 1 && r.cut.length === 0
     if (!ok) failures++
-    console.log(`${ok ? 'PASS' : 'FAIL'}  ${p}  cols=${r.cols}  ${r.over > 1 ? 'over ' + r.over : ''} ${r.cut.length ? 'cut: ' + JSON.stringify(r.cut) : ''}`)
+    console.log(
+      `${ok ? 'PASS' : 'FAIL'}  ${p}  cols=${r.cols}  ${r.over > 1 ? 'over ' + r.over : ''} ${r.cut.length ? 'cut: ' + JSON.stringify(r.cut) : ''}`,
+    )
     if (process.env.SHOTS) await s.shot(`narrow-${SIDEBAR}${p.replace(/\//g, '_')}.png`)
   }
 } finally {

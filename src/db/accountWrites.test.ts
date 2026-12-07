@@ -11,30 +11,61 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 import type { Account, BalanceRow, Category, Transaction } from '@/types'
 
-let store: { accounts: Account[], transactions: Transaction[], categories: Category[], balances: BalanceRow[] }
+let store: { accounts: Account[]; transactions: Transaction[]; categories: Category[]; balances: BalanceRow[] }
 
 const db = {
-  async transaction(_mode: string, _tables: unknown, fn: () => Promise<unknown>) { return fn() },
+  async transaction(_mode: string, _tables: unknown, fn: () => Promise<unknown>) {
+    return fn()
+  },
   accounts: {
-    async get(id: number) { return store.accounts.find(a => a.id === id) },
-    async add(row: Account) { store.accounts.push({ id: store.accounts.length + 1, ...row }); return store.accounts.length },
+    async get(id: number) {
+      return store.accounts.find(a => a.id === id)
+    },
+    async add(row: Account) {
+      store.accounts.push({ id: store.accounts.length + 1, ...row })
+      return store.accounts.length
+    },
   },
   balances: {
-    async put(row: BalanceRow) { store.balances = store.balances.filter(b => b.account !== row.account).concat(row) },
+    async put(row: BalanceRow) {
+      store.balances = store.balances.filter(b => b.account !== row.account).concat(row)
+    },
   },
   transactions: {
     // Only ids the module just read are updated.
-    async update(id: number, patch: Partial<Transaction>) { Object.assign(store.transactions.find(t => t.id === id)!, patch) },
-    where(field: keyof Transaction) {
-      return { equals: (v: unknown) => ({ async toArray() { return store.transactions.filter(t => t[field] === v) } }) }
+    async update(id: number, patch: Partial<Transaction>) {
+      Object.assign(
+        store.transactions.find(t => t.id === id)!,
+        patch,
+      )
     },
-    async add(row: Transaction) { store.transactions.push({ id: store.transactions.length + 1, ...row }); return store.transactions.length },
+    where(field: keyof Transaction) {
+      return {
+        equals: (v: unknown) => ({
+          async toArray() {
+            return store.transactions.filter(t => t[field] === v)
+          },
+        }),
+      }
+    },
+    async add(row: Transaction) {
+      store.transactions.push({ id: store.transactions.length + 1, ...row })
+      return store.transactions.length
+    },
   },
   categories: {
     where(field: keyof Category) {
-      return { equals: (v: unknown) => ({ async first() { return store.categories.find(c => c[field] === v) } }) }
+      return {
+        equals: (v: unknown) => ({
+          async first() {
+            return store.categories.find(c => c[field] === v)
+          },
+        }),
+      }
     },
-    async add(row: Category) { store.categories.push(row) },
+    async add(row: Category) {
+      store.categories.push(row)
+    },
   },
 }
 
@@ -43,20 +74,37 @@ vi.mock('./balances', () => ({
   async applyBalanceEffect(t: Transaction) {
     // Every row these tests write names an account the store holds, with a balance.
     const acct = (name: string | null | undefined) => store.accounts.find(a => a.name === name)!
-    if (t.type === 'transfer') { acct(t.fromAccount).balance! -= t.amount; acct(t.toAccount).balance! += t.amount }
-    else if (t.type === 'expense') acct(t.account).balance! -= t.amount
+    if (t.type === 'transfer') {
+      acct(t.fromAccount).balance! -= t.amount
+      acct(t.toAccount).balance! += t.amount
+    } else if (t.type === 'expense') acct(t.account).balance! -= t.amount
     else if (t.type === 'inflow') acct(t.account).balance! += t.amount
   },
   // No rows name a new card in these tests, so it opens with what it is given.
-  async openingFor(_name: string, balance: number) { return balance },
+  async openingFor(_name: string, balance: number) {
+    return balance
+  },
 }))
 
 const {
-  payLoan, cardOwedChange, cardOwedRow, recordCardOwed, createCard,
-  renameAccountInTransactions, postFinanceCharge,
+  payLoan,
+  cardOwedChange,
+  cardOwedRow,
+  recordCardOwed,
+  createCard,
+  renameAccountInTransactions,
+  postFinanceCharge,
 } = await import('./accountWrites')
 
-const LOAN = { id: 7, name: 'Car Loan', type: 'loan', balance: -96000, minimumPayment: 5000, interestRate: 1, dueDate: 15 }
+const LOAN = {
+  id: 7,
+  name: 'Car Loan',
+  type: 'loan',
+  balance: -96000,
+  minimumPayment: 5000,
+  interestRate: 1,
+  dueDate: 15,
+}
 const at = (m: number, d: number) => new Date(2026, m - 1, d, 12).toISOString()
 // Both are seeded before every test.
 const loan = () => store.accounts.find(a => a.name === 'Car Loan')!
@@ -67,7 +115,9 @@ beforeEach(() => {
   store = {
     accounts: [{ ...LOAN }, { id: 1, name: 'BPI', type: 'bank', balance: 200000 }],
     // September's installment, paid on the 10th.
-    transactions: [{ id: 1, type: 'transfer', amount: 4000, fromAccount: 'BPI', toAccount: 'Car Loan', date: at(9, 10) }],
+    transactions: [
+      { id: 1, type: 'transfer', amount: 4000, fromAccount: 'BPI', toAccount: 'Car Loan', date: at(9, 10) },
+    ],
     categories: [],
     balances: [],
   }
@@ -156,15 +206,25 @@ describe('cardOwedRow', () => {
   it('owing more is an expense on the card, filed under Others, that is not spending', () => {
     const r = cardOwedRow({ accountName: 'Visa', change: 12000, nowIso })
     expect(r).toMatchObject({
-      type: 'expense', account: 'Visa', amount: 12000, category: 'Others',
-      description: 'Balance adjustment', adjust: 'correction', date: nowIso, synced: 0,
+      type: 'expense',
+      account: 'Visa',
+      amount: 12000,
+      category: 'Others',
+      description: 'Balance adjustment',
+      adjust: 'correction',
+      date: nowIso,
+      synced: 0,
     })
     expect(typeof r?.txId).toBe('string')
   })
 
   it('owing less is an inflow on the card, filed under Income, that is not income', () => {
-    expect(cardOwedRow({ accountName: 'Visa', change: -3000, nowIso }))
-      .toMatchObject({ type: 'inflow', amount: 3000, category: 'Income', adjust: 'correction' })
+    expect(cardOwedRow({ accountName: 'Visa', change: -3000, nowIso })).toMatchObject({
+      type: 'inflow',
+      amount: 3000,
+      category: 'Income',
+      adjust: 'correction',
+    })
   })
 
   it('writes nothing for no change', () => {
@@ -184,7 +244,12 @@ describe('recordCardOwed and createCard', () => {
   it('writes the correction and moves the stored balance like any charge on the card', async () => {
     store.accounts.push({ ...VISA })
     const row = await recordCardOwed('Visa', 12000)
-    expect(store.transactions.at(-1)).toMatchObject({ txId: row?.txId, type: 'expense', amount: 12000, adjust: 'correction' })
+    expect(store.transactions.at(-1)).toMatchObject({
+      txId: row?.txId,
+      type: 'expense',
+      amount: 12000,
+      adjust: 'correction',
+    })
     expect(store.accounts.find(a => a.name === 'Visa')?.balance).toBe(-12000)
   })
 
@@ -199,14 +264,19 @@ describe('recordCardOwed and createCard', () => {
     const card = store.accounts.find(a => a.name === 'Visa')
     expect(card?.balance).toBe(-8500)
     expect(store.balances).toEqual([{ account: 'Visa', balance: 0 }])
-    expect(store.transactions.at(-1)).toMatchObject({ account: 'Visa', type: 'expense', amount: 8500, adjust: 'correction' })
+    expect(store.transactions.at(-1)).toMatchObject({
+      account: 'Visa',
+      type: 'expense',
+      amount: 8500,
+      adjust: 'correction',
+    })
   })
 
   it('adds a new card with no row at all when it owes nothing', async () => {
     await createCard({ name: 'Visa', type: 'credit', currency: 'PHP' })
     await createCard({ name: 'Amex', type: 'credit', currency: 'PHP' }, 0)
     expect(store.accounts.map(a => a.name)).toEqual(['Car Loan', 'BPI', 'Visa', 'Amex'])
-    expect(store.transactions).toHaveLength(1)   // only the loan payment the suite starts with
+    expect(store.transactions).toHaveLength(1) // only the loan payment the suite starts with
   })
 })
 
@@ -226,8 +296,18 @@ describe('renameAccountInTransactions', () => {
     await renameAccountInTransactions('BPI', 'BPI Payroll', '2026-10-08T01:00:00.000Z')
     const [a, b, c, d] = store.transactions
     expect(a).toMatchObject({ account: 'BPI Payroll', synced: 0, updatedAt: '2026-10-08T01:00:00.000Z' })
-    expect(b).toMatchObject({ fromAccount: 'BPI Payroll', toAccount: 'Cash', synced: 0, updatedAt: '2026-10-08T01:00:00.000Z' })
-    expect(c).toMatchObject({ fromAccount: 'Cash', toAccount: 'BPI Payroll', synced: 0, updatedAt: '2026-10-08T01:00:00.000Z' })
+    expect(b).toMatchObject({
+      fromAccount: 'BPI Payroll',
+      toAccount: 'Cash',
+      synced: 0,
+      updatedAt: '2026-10-08T01:00:00.000Z',
+    })
+    expect(c).toMatchObject({
+      fromAccount: 'Cash',
+      toAccount: 'BPI Payroll',
+      synced: 0,
+      updatedAt: '2026-10-08T01:00:00.000Z',
+    })
     // Untouched: nothing to push.
     expect(d).toMatchObject({ account: 'Cash', synced: 1, updatedAt: 'old' })
   })
@@ -239,7 +319,13 @@ describe('postFinanceCharge', () => {
   it('files the charge under Fees & Charges, creating the category when the ledger has none', async () => {
     store.accounts.push({ ...VISA })
     const row = await postFinanceCharge({ accountName: 'Visa', amount: 635 })
-    expect(row).toMatchObject({ type: 'expense', category: 'Fees & Charges', account: 'Visa', amount: 635, financeCharge: true })
+    expect(row).toMatchObject({
+      type: 'expense',
+      category: 'Fees & Charges',
+      account: 'Visa',
+      amount: 635,
+      financeCharge: true,
+    })
     expect(store.categories).toHaveLength(1)
     expect(store.categories[0]).toMatchObject({ name: 'Fees & Charges', type: 'expense', budget: 0 })
     expect(store.transactions.at(-1)).toMatchObject({ category: 'Fees & Charges', synced: 0 })

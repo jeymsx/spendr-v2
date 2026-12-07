@@ -1,4 +1,14 @@
-import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import {
+  cloneElement,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 
 import { focusables, trapTab } from './useFocusTrap'
@@ -8,7 +18,7 @@ const HOVER_OPEN_MS = 120
 
 /** What a menu item needs from the menu it is in: a way to close it - and,
  *  for a popover opened from inside this one, whose it is (`owner`). */
-const PopoverCtx = createContext<{close: () => void, owner: string|null}>({ close: () => {}, owner: null })
+const PopoverCtx = createContext<{ close: () => void; owner: string | null }>({ close: () => {}, owner: null })
 export const usePopover = () => useContext(PopoverCtx)
 
 /**
@@ -77,8 +87,19 @@ export interface PopoverProps {
 }
 
 export default function Popover({
-  trigger, anchor = null, children, align = 'start', width, role = 'dialog', label, className = '',
-  open: openProp, onOpenChange, offset = 6, focusFirst = role === 'menu', hover = false,
+  trigger,
+  anchor = null,
+  children,
+  align = 'start',
+  width,
+  role = 'dialog',
+  label,
+  className = '',
+  open: openProp,
+  onOpenChange,
+  offset = 6,
+  focusFirst = role === 'menu',
+  hover = false,
 }: PopoverProps) {
   const [openState, setOpenState] = useState(false)
   const open = openProp ?? openState
@@ -87,10 +108,27 @@ export default function Popover({
   const leaveCloses = useRef(false)
   const leaveTimer = useRef(0)
   const enterTimer = useRef(0)
-  const setOpen = useCallback((v: boolean) => { setOpenState(v); onOpenChange?.(v) }, [onOpenChange])
+  const setOpen = useCallback(
+    (v: boolean) => {
+      setOpenState(v)
+      onOpenChange?.(v)
+    },
+    [onOpenChange],
+  )
   const close = useCallback(() => setOpen(false), [setOpen])
-  useEffect(() => { if (!open) { byHover.current = false; leaveCloses.current = false } }, [open])
-  useEffect(() => () => { window.clearTimeout(leaveTimer.current); window.clearTimeout(enterTimer.current) }, [])
+  useEffect(() => {
+    if (!open) {
+      byHover.current = false
+      leaveCloses.current = false
+    }
+  }, [open])
+  useEffect(
+    () => () => {
+      window.clearTimeout(leaveTimer.current)
+      window.clearTimeout(enterTimer.current)
+    },
+    [],
+  )
   // Only a mouse hovers; a pen or a finger passing over is not a wish to open.
   const hoverIn = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return
@@ -108,16 +146,22 @@ export default function Popover({
     if (e.pointerType !== 'mouse') return
     window.clearTimeout(enterTimer.current)
     window.clearTimeout(leaveTimer.current)
-    leaveTimer.current = window.setTimeout(() => { if (leaveCloses.current) close() }, 160)
+    leaveTimer.current = window.setTimeout(() => {
+      if (leaveCloses.current) close()
+    }, 160)
   }
   const triggerRef = useRef<PopoverAnchor | null>(null)
-  const setTrigger = useCallback((node: HTMLElement|null) => { triggerRef.current = node }, [])
+  const setTrigger = useCallback((node: HTMLElement | null) => {
+    triggerRef.current = node
+  }, [])
   // An anchor stands where a trigger would: it is what the popover drops from and returns focus to.
-  useLayoutEffect(() => { if (anchor) triggerRef.current = anchor }, [anchor])
-  const popRef = useRef<HTMLDivElement|null>(null)
+  useLayoutEffect(() => {
+    if (anchor) triggerRef.current = anchor
+  }, [anchor])
+  const popRef = useRef<HTMLDivElement | null>(null)
   const popId = `d-pop-${useId().replace(/[^a-z0-9]/gi, '')}`
   const { owner } = useContext(PopoverCtx)
-  const [pos, setPos] = useState<{top: number, left: number, side: 'top'|'bottom'}|null>(null)
+  const [pos, setPos] = useState<{ top: number; left: number; side: 'top' | 'bottom' } | null>(null)
 
   const place = useCallback(() => {
     const r = triggerRef.current?.getBoundingClientRect()
@@ -129,12 +173,17 @@ export default function Popover({
     left = Math.max(8, Math.min(left, window.innerWidth - w - 8))
     let top = r.bottom + offset
     let side: 'top' | 'bottom' = 'bottom'
-    if (top + h > window.innerHeight - 8 && r.top - offset - h > 8) { top = r.top - offset - h; side = 'top' }
+    if (top + h > window.innerHeight - 8 && r.top - offset - h > 8) {
+      top = r.top - offset - h
+      side = 'top'
+    }
     setPos({ top: Math.round(top), left: Math.round(left), side })
   }, [align, offset])
 
   // Placed before the first paint; until then it is drawn hidden at 0,0 to be measured.
-  useLayoutEffect(() => { if (open) place() }, [open, place])
+  useLayoutEffect(() => {
+    if (open) place()
+  }, [open, place])
 
   // Into it as it opens - not when a hover opened it, which leaves the focus where it was.
   useEffect(() => {
@@ -143,8 +192,8 @@ export default function Popover({
       const pop = popRef.current
       if (!pop) return
       let first = focusFirst
-        ? (pop.querySelector<HTMLElement>('[role^="menuitem"][aria-checked="true"]:not([disabled])')
-          ?? pop.querySelector<HTMLElement>('[role^="menuitem"]:not([disabled]), [role="option"]'))
+        ? (pop.querySelector<HTMLElement>('[role^="menuitem"][aria-checked="true"]:not([disabled])') ??
+          pop.querySelector<HTMLElement>('[role^="menuitem"]:not([disabled]), [role="option"]'))
         : null
       if (!first && role === 'dialog') first = focusables(pop)[0] ?? pop
       first?.focus({ preventScroll: true })
@@ -202,11 +251,17 @@ export default function Popover({
       return
     }
     // A dialog keeps Tab inside it. Not a Tab from a popover opened inside this one: React hands its keys up here too.
-    if (role === 'dialog') { trapTab(e, popRef.current); return }
+    if (role === 'dialog') {
+      trapTab(e, popRef.current)
+      return
+    }
     if (role !== 'menu') return
     const items = [...(popRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled])') ?? [])]
     const at = items.indexOf(document.activeElement as HTMLElement)
-    const go = (i: number) => { e.preventDefault(); items[(i + items.length) % items.length]?.focus() }
+    const go = (i: number) => {
+      e.preventDefault()
+      items[(i + items.length) % items.length]?.focus()
+    }
     if (e.key === 'ArrowDown') go(at + 1)
     else if (e.key === 'ArrowUp') go(at < 0 ? items.length - 1 : at - 1)
     else if (e.key === 'Home') go(0)
@@ -216,52 +271,72 @@ export default function Popover({
 
   const t: TriggerProps = trigger?.props ?? {}
   // The callbacks handed to the trigger read refs when they run, not now.
-  // eslint-disable-next-line react-hooks/refs
-  const triggerEl = trigger && cloneElement(trigger, {
-    // The trigger's own ref, if it had one, is not kept: none of the callers set one.
-    ref: setTrigger,
-    onClick: (e: React.MouseEvent) => {
-      t.onClick?.(e)
-      // A click before the hover's beat is up opens it as a click: leaving will not close it.
-      window.clearTimeout(enterTimer.current)
-      // The click that was meant to open it: it stays open, and the next click closes it.
-      if (hover && leaveCloses.current) { leaveCloses.current = false; return }
-      setOpen(!open)
-    },
-    ...(hover ? {
-      onPointerEnter: (e: React.PointerEvent) => { t.onPointerEnter?.(e); hoverIn(e) },
-      onPointerLeave: (e: React.PointerEvent) => { t.onPointerLeave?.(e); hoverOut(e) },
-    } : {}),
-    'aria-expanded': open,
-    'aria-haspopup': role === 'menu' ? 'menu' : role === 'listbox' ? 'listbox' : 'dialog',
-  })
+  /* eslint-disable react-hooks/refs */
+  const triggerEl =
+    trigger &&
+    cloneElement(trigger, {
+      /* eslint-enable react-hooks/refs */
+      // The trigger's own ref, if it had one, is not kept: none of the callers set one.
+      ref: setTrigger,
+      onClick: (e: React.MouseEvent) => {
+        t.onClick?.(e)
+        // A click before the hover's beat is up opens it as a click: leaving will not close it.
+        window.clearTimeout(enterTimer.current)
+        // The click that was meant to open it: it stays open, and the next click closes it.
+        if (hover && leaveCloses.current) {
+          leaveCloses.current = false
+          return
+        }
+        setOpen(!open)
+      },
+      ...(hover
+        ? {
+            onPointerEnter: (e: React.PointerEvent) => {
+              t.onPointerEnter?.(e)
+              hoverIn(e)
+            },
+            onPointerLeave: (e: React.PointerEvent) => {
+              t.onPointerLeave?.(e)
+              hoverOut(e)
+            },
+          }
+        : {}),
+      'aria-expanded': open,
+      'aria-haspopup': role === 'menu' ? 'menu' : role === 'listbox' ? 'listbox' : 'dialog',
+    })
 
   return (
     <>
       {triggerEl}
-      {open && createPortal(
-        <PopoverCtx.Provider value={{ close, owner: popId }}>
-          <div
-            ref={popRef}
-            id={popId}
-            data-owner={owner ?? undefined}
-            role={role}
-            aria-label={label}
-            // A dialog with nothing to focus takes the focus itself, so Tab and Escape still reach it.
-            tabIndex={role === 'dialog' ? -1 : undefined}
-            data-side={pos?.side ?? 'bottom'}
-            data-align={align}
-            onKeyDown={onKey}
-            onFocus={() => { hadFocus.current = true }}
-            {...(hover ? { onPointerEnter: hoverIn, onPointerLeave: hoverOut } : {})}
-            className={`d-pop fixed z-[260] outline-none ${role === 'menu' ? 'd-menu' : ''} ${className}`}
-            style={{ width, ...(pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, visibility: 'hidden' as const }) }}
-          >
-            {typeof children === 'function' ? children(close) : children}
-          </div>
-        </PopoverCtx.Provider>,
-        document.body,
-      )}
+      {open &&
+        createPortal(
+          <PopoverCtx.Provider value={{ close, owner: popId }}>
+            <div
+              ref={popRef}
+              id={popId}
+              data-owner={owner ?? undefined}
+              role={role}
+              aria-label={label}
+              // A dialog with nothing to focus takes the focus itself, so Tab and Escape still reach it.
+              tabIndex={role === 'dialog' ? -1 : undefined}
+              data-side={pos?.side ?? 'bottom'}
+              data-align={align}
+              onKeyDown={onKey}
+              onFocus={() => {
+                hadFocus.current = true
+              }}
+              {...(hover ? { onPointerEnter: hoverIn, onPointerLeave: hoverOut } : {})}
+              className={`d-pop fixed z-[260] outline-none ${role === 'menu' ? 'd-menu' : ''} ${className}`}
+              style={{
+                width,
+                ...(pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, visibility: 'hidden' as const }),
+              }}
+            >
+              {typeof children === 'function' ? children(close) : children}
+            </div>
+          </PopoverCtx.Provider>,
+          document.body,
+        )}
     </>
   )
 }
@@ -281,7 +356,17 @@ export interface MenuItemProps {
   hint?: React.ReactNode
 }
 
-export function MenuItem({ icon, onSelect, danger = false, kbd, checked, keepOpen = false, disabled = false, hint, children }: MenuItemProps) {
+export function MenuItem({
+  icon,
+  onSelect,
+  danger = false,
+  kbd,
+  checked,
+  keepOpen = false,
+  disabled = false,
+  hint,
+  children,
+}: MenuItemProps) {
   const { close } = usePopover()
   return (
     <button
@@ -289,13 +374,31 @@ export function MenuItem({ icon, onSelect, danger = false, kbd, checked, keepOpe
       role={checked === undefined ? 'menuitem' : 'menuitemradio'}
       aria-checked={checked === undefined ? undefined : checked}
       disabled={disabled}
-      onClick={() => { if (!keepOpen) close(); onSelect?.() }}
+      onClick={() => {
+        if (!keepOpen) close()
+        onSelect?.()
+      }}
       className={`d-menu-item${danger ? ' is-danger' : ''}`}
     >
       {icon}
       <span className="flex-1 min-w-0 truncate">{children}</span>
       {hint && <span className="text-12 d-cell-faint shrink-0">{hint}</span>}
-      {checked && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-[var(--d-accent)]"><path d="M20 6 9 17l-5-5" /></svg>}
+      {checked && (
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="text-[var(--d-accent)]"
+        >
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      )}
       {kbd && <span className="d-kbd">{kbd}</span>}
     </button>
   )

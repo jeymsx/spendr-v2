@@ -12,17 +12,19 @@ import { useKeyboardInset, KEYBOARD_MIN } from './useKeyboardInset'
  * actually leaves the gap this is meant to close - is not testable anywhere
  * but a real phone, and is not what these assert.
  */
-function fakeViewport({ height, offsetTop = 0 }: { height: number, offsetTop?: number }) {
+function fakeViewport({ height, offsetTop = 0 }: { height: number; offsetTop?: number }) {
   const listeners: Record<string, Array<() => void>> = {}
   return {
     height,
     offsetTop,
-    addEventListener: (t: string, fn: () => void) => { (listeners[t] ??= []).push(fn) },
+    addEventListener: (t: string, fn: () => void) => {
+      ;(listeners[t] ??= []).push(fn)
+    },
     removeEventListener: (t: string, fn: () => void) => {
       listeners[t] = (listeners[t] ?? []).filter(f => f !== fn)
     },
     /** Move the visible slice, the way opening a keyboard does. */
-    set(next: { height?: number, offsetTop?: number }) {
+    set(next: { height?: number; offsetTop?: number }) {
       Object.assign(this, next)
       for (const fn of listeners.resize ?? []) fn()
     },
@@ -39,13 +41,18 @@ describe('useKeyboardInset', () => {
   })
   afterEach(() => {
     Object.defineProperty(window, 'visualViewport', {
-      value: original, configurable: true, writable: true,
+      value: original,
+      configurable: true,
+      writable: true,
     })
   })
 
-  const install = (vv: object | undefined) => Object.defineProperty(window, 'visualViewport', {
-    value: vv, configurable: true, writable: true,
-  })
+  const install = (vv: object | undefined) =>
+    Object.defineProperty(window, 'visualViewport', {
+      value: vv,
+      configurable: true,
+      writable: true,
+    })
 
   it('is closed and flat when the viewport fills the window', () => {
     install(fakeViewport({ height: WIN_H }))

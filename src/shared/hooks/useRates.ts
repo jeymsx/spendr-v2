@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import db from '@/db/db'
 import {
-  RATES_META_KEY, fetchRates, foreignCurrencies, isStale, needsRefresh, singleFlight,
+  RATES_META_KEY,
+  fetchRates,
+  foreignCurrencies,
+  isStale,
+  needsRefresh,
+  singleFlight,
 } from '@/shared/lib/money/fx'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 
@@ -10,7 +15,6 @@ import { useLiveQuery } from './useLiveQuery'
 
 import type { RateTable } from '@/shared/lib/money/fx'
 import type { MetaRow } from '@/types'
-
 
 /**
  * The exchange-rate table, fetched only if this ledger actually needs one.
@@ -94,7 +98,11 @@ export function useRates() {
      below waits forever for a row that is never coming. Which is exactly what
      it did: the first ledger with a dollar account in it sat there saying it
      had no rate rather than going and getting one. */
-  const stored = useLiveQuery(async () => ((await db.meta.get(RATES_META_KEY)) as MetaRow<RateTable> | undefined) ?? null, [], undefined)
+  const stored = useLiveQuery(
+    async () => ((await db.meta.get(RATES_META_KEY)) as MetaRow<RateTable> | undefined) ?? null,
+    [],
+    undefined,
+  )
 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -104,10 +112,7 @@ export function useRates() {
   const needed = foreign.length > 0
 
   /** Currencies this ledger holds that the cached table cannot price. */
-  const missing = useMemo(
-    () => foreign.filter(c => !(table?.rates ?? {})[c]),
-    [foreign, table],
-  )
+  const missing = useMemo(() => foreign.filter(c => !(table?.rates ?? {})[c]), [foreign, table])
 
   const refresh = useCallback(async () => {
     setBusy(true)

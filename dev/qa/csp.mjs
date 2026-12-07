@@ -16,17 +16,38 @@ import { session, sleep, ROOT } from './harness.mjs'
 const DIST = process.env.DIST ?? join(ROOT, 'dist')
 const PORT = 5230
 const cfg = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'))
-const headers = cfg.headers[0].headers.map(h => process.env.STANDIN && h.key === 'Content-Security-Policy' ? { ...h, value: h.value.replaceAll('https://edsxieulenqxrtzuvcdq.supabase.co', 'http://localhost:54321').replaceAll('wss://edsxieulenqxrtzuvcdq.supabase.co', 'ws://localhost:54321') } : h)
+const headers = cfg.headers[0].headers.map(h =>
+  process.env.STANDIN && h.key === 'Content-Security-Policy'
+    ? {
+        ...h,
+        value: h.value
+          .replaceAll('https://edsxieulenqxrtzuvcdq.supabase.co', 'http://localhost:54321')
+          .replaceAll('wss://edsxieulenqxrtzuvcdq.supabase.co', 'ws://localhost:54321'),
+      }
+    : h,
+)
 const rewrite = new RegExp('^' + cfg.rewrites[0].source + '$')
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.json': 'application/json', '.wasm': 'application/wasm' }
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
+  '.woff2': 'font/woff2',
+  '.json': 'application/json',
+  '.wasm': 'application/wasm',
+}
 
 const server = createServer((req, res) => {
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
   let file = join(DIST, path)
   if (!(existsSync(file) && statSync(file).isFile())) {
     if (rewrite.test(path)) file = join(DIST, 'index.html')
-    else { res.writeHead(404); return res.end() }
+    else {
+      res.writeHead(404)
+      return res.end()
+    }
   }
   for (const h of headers) res.setHeader(h.key, h.value)
   res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream')
@@ -38,18 +59,60 @@ const violations = []
 const logs = []
 s.listeners.push(m => {
   if (m.method === 'Log.entryAdded') logs.push(m.params.entry.text)
-  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') logs.push(m.params.args.map(a => a.value ?? a.description).join(' '))
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error')
+    logs.push(m.params.args.map(a => a.value ?? a.description).join(' '))
 })
 await s.send('Log.enable')
-await s.send('Page.addScriptToEvaluateOnNewDocument', { source: `
+await s.send('Page.addScriptToEvaluateOnNewDocument', {
+  source: `
   document.addEventListener('securitypolicyviolation', e => {
     (window.__csp ??= []).push(e.violatedDirective + ' ' + e.blockedURI + ' ' + (e.sourceFile ?? '') + ':' + e.lineNumber)
-  })` })
+  })`,
+})
 
 const base = `http://127.0.0.1:${PORT}`
-const fake = JSON.stringify({ access_token: 'tokA', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'refreshA', user: { id: 'u1', aud: 'authenticated', role: 'authenticated', email: 'test@example.com', app_metadata: {}, user_metadata: { full_name: 'Test User' }, created_at: '2026-01-01T00:00:00Z' } })
-if (process.env.STANDIN) { await s.goto(base + '/', 1500); await s.evaluate(`localStorage.setItem('sb-localhost-auth-token', ${JSON.stringify(fake)}); localStorage.setItem('spendr-view-mode', '${process.env.MODE ?? 'phone'}')`) }
-const routes = ['/', '/settings', '/settings/sync', '/settings/sync/delete', '/transactions', '/insights', '/insights/forecast', '/accounts', '/budget', '/recurring', '/goals', '/debts', '/achievements', '/settings/help', '/settings/backup', '/settings/feedback', '/notes', '/import']
+const fake = JSON.stringify({
+  access_token: 'tokA',
+  token_type: 'bearer',
+  expires_in: 3600,
+  expires_at: Math.floor(Date.now() / 1000) + 3600,
+  refresh_token: 'refreshA',
+  user: {
+    id: 'u1',
+    aud: 'authenticated',
+    role: 'authenticated',
+    email: 'test@example.com',
+    app_metadata: {},
+    user_metadata: { full_name: 'Test User' },
+    created_at: '2026-01-01T00:00:00Z',
+  },
+})
+if (process.env.STANDIN) {
+  await s.goto(base + '/', 1500)
+  await s.evaluate(
+    `localStorage.setItem('sb-localhost-auth-token', ${JSON.stringify(fake)}); localStorage.setItem('spendr-view-mode', '${process.env.MODE ?? 'phone'}')`,
+  )
+}
+const routes = [
+  '/',
+  '/settings',
+  '/settings/sync',
+  '/settings/sync/delete',
+  '/transactions',
+  '/insights',
+  '/insights/forecast',
+  '/accounts',
+  '/budget',
+  '/recurring',
+  '/goals',
+  '/debts',
+  '/achievements',
+  '/settings/help',
+  '/settings/backup',
+  '/settings/feedback',
+  '/notes',
+  '/import',
+]
 for (const r of routes) {
   await s.goto(base + r, 2500)
   const got = await s.evaluate('window.__csp ?? []')

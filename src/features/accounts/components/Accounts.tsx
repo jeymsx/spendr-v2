@@ -1,23 +1,17 @@
-﻿import {
-  DndContext,
-  closestCenter,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core'
-import {
-  SortableContext,
-  arrayMove,
-  rectSortingStrategy,
-} from '@dnd-kit/sortable'
+﻿import { DndContext, closestCenter, MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortable'
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import 'react-image-crop/dist/ReactCrop.css'
 import db from '@/db/db'
 import {
-  PALETTE, TYPE_OPTIONS, TYPE_LABEL, ROLE_OPTIONS, defaultRole, bucketOf,
+  PALETTE,
+  TYPE_OPTIONS,
+  TYPE_LABEL,
+  ROLE_OPTIONS,
+  defaultRole,
+  bucketOf,
 } from '@/features/accounts/lib/accountMeta'
 import { getCreditStatus, nextDueDate } from '@/features/accounts/lib/creditCycle'
 import { investmentStatus } from '@/features/accounts/lib/investments'
@@ -44,9 +38,7 @@ import { SortableHoldingTile, withinGrid } from './HoldingTile'
 import { SummaryBar, AccountCard } from './ListCard'
 import AccountsSkeleton, { rememberStacks } from './ListSkeleton'
 import { QrViewerModal } from './QrSheets'
-import {
-  QuickAddSheet, SortableAccountCard, lockToVerticalAxis, stackSortingStrategy,
-} from './QuickAddSheet'
+import { QuickAddSheet, SortableAccountCard, lockToVerticalAxis, stackSortingStrategy } from './QuickAddSheet'
 import { AccountSortSheet } from './SortSheet'
 
 import type { AccountPrefill } from './form/AccountFormSheet'
@@ -72,7 +64,6 @@ export { CreditTxSection, DetailTxRow }
 
 // ── Formatters ─────────────────────────────────────────────────────────────────
 
-
 // ── Constants ──────────────────────────────────────────────────────────────────
 
 /**
@@ -96,12 +87,12 @@ interface AccountGroup {
 }
 
 const ACCOUNT_GROUPS: AccountGroup[] = [
-  { label: 'Spending',    roles: ['spending'] },
-  { label: 'Savings',     roles: ['savings']  },
+  { label: 'Spending', roles: ['spending'] },
+  { label: 'Savings', roles: ['savings'] },
   // Tiles, two to a row, not card faces - see accounts/HoldingTile.
   { label: 'Investments', roles: ['invested'], tiles: true },
-  { label: 'Credit',      roles: ['credit']   },
-  { label: 'Loans',       roles: ['loan'],     tiles: true },
+  { label: 'Credit', roles: ['credit'] },
+  { label: 'Loans', roles: ['loan'], tiles: true },
 ]
 
 /**
@@ -125,7 +116,12 @@ function acctTotal(a: Account, creditStmtMap: Record<string, CreditStatus>) {
  * necessary. Each CARD still shows its own account in its own currency;
  * only the roll-up converts.
  */
-function groupTotalInBase(accounts: Account[], creditStmtMap: Record<string, CreditStatus>, base: string, rates: RateTable | null | undefined) {
+function groupTotalInBase(
+  accounts: Account[],
+  creditStmtMap: Record<string, CreditStatus>,
+  base: string,
+  rates: RateTable | null | undefined,
+) {
   return sumInBase(accounts, base, rates, a => acctTotal(a, creditStmtMap)).total
 }
 
@@ -146,7 +142,16 @@ export { fmtCycleDate } from './Shared'
 
 function IconEye() {
   return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
       <circle cx="12" cy="12" r="3" />
     </svg>
@@ -155,7 +160,16 @@ function IconEye() {
 
 function IconEyeOff() {
   return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24" />
       <line x1="1" y1="1" x2="23" y2="23" />
     </svg>
@@ -170,29 +184,31 @@ export default function Accounts() {
   const { showToast } = useToast()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [balanceHidden,   setBalanceHidden]   = useState(false)
-  const [editingAccount,  setEditingAccount]  = useState<Account | null>(null)
-  const [formOpen,        setFormOpen]        = useState(false)
-  const [formPrefill,     setFormPrefill]     = useState<AccountPrefill | null>(null)
-  const [quickAddOpen,    setQuickAddOpen]    = useState(false)
-  const [sortOpen,        setSortOpen]        = useState(false)
+  const [balanceHidden, setBalanceHidden] = useState(false)
+  const [editingAccount, setEditingAccount] = useState<Account | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
+  const [formPrefill, setFormPrefill] = useState<AccountPrefill | null>(null)
+  const [quickAddOpen, setQuickAddOpen] = useState(false)
+  const [sortOpen, setSortOpen] = useState(false)
 
   /* undefined until read, not [], and the page waits for both: a card's
      balance owed comes from the transactions, so drawing the accounts first
      showed every credit card at nothing owed for a moment. See
      accounts/ListSkeleton.tsx. */
-  const accounts     = useLiveQuery(() => db.accounts.toArray(),     [], undefined)
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
   const baseCurrency = useBaseCurrency()
   const { table: rates } = useRates()
   const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
-  const nwDebts      = useNetWorthDebts()
-  const loading      = accounts === undefined || transactions === undefined || !nwDebts.ready
+  const nwDebts = useNetWorthDebts()
+  const loading = accounts === undefined || transactions === undefined || !nwDebts.ready
 
   const creditStmtMap = useMemo(() => {
     const map: Record<string, CreditStatus> = {}
-    ;(accounts ?? []).filter(a => a.type === 'credit').forEach(acct => {
-      map[acct.name] = getCreditStatus(acct, transactions ?? [])
-    })
+    ;(accounts ?? [])
+      .filter(a => a.type === 'credit')
+      .forEach(acct => {
+        map[acct.name] = getCreditStatus(acct, transactions ?? [])
+      })
     return map
   }, [accounts, transactions])
 
@@ -207,22 +223,24 @@ export default function Accounts() {
     return map
   }, [accounts, transactions])
 
-  const parentNames = useMemo(() =>
-    new Set((accounts ?? []).filter(a => a.parentName).map(a => a.parentName)),
+  const parentNames = useMemo(
+    () => new Set((accounts ?? []).filter(a => a.parentName).map(a => a.parentName)),
     [accounts],
   )
 
-  const parentAccts = useMemo(() =>
-    (accounts ?? [])
-      .filter(a => parentNames.has(a.name))
-      .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999)),
+  const parentAccts = useMemo(
+    () =>
+      (accounts ?? [])
+        .filter(a => parentNames.has(a.name))
+        .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999)),
     [accounts, parentNames],
   )
 
-  const flatAccts = useMemo(() =>
-    (accounts ?? [])
-      .filter(a => !a.parentName && !parentNames.has(a.name))
-      .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999)),
+  const flatAccts = useMemo(
+    () =>
+      (accounts ?? [])
+        .filter(a => !a.parentName && !parentNames.has(a.name))
+        .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999)),
     [accounts, parentNames],
   )
 
@@ -231,8 +249,13 @@ export default function Accounts() {
      dollar account counted its dollars as pesos here and nowhere else. */
   const summary = useMemo(() => {
     const b = netWorthBreakdown({
-      accounts: accounts ?? [], transactions: transactions ?? [], view: baseCurrency, rates,
-      creditStatus: creditStmtMap, debts: nwDebts.debts, includeDebts: nwDebts.include,
+      accounts: accounts ?? [],
+      transactions: transactions ?? [],
+      view: baseCurrency,
+      rates,
+      creditStatus: creditStmtMap,
+      debts: nwDebts.debts,
+      includeDebts: nwDebts.include,
     })
     return {
       net: b.total,
@@ -242,24 +265,23 @@ export default function Accounts() {
     }
   }, [accounts, transactions, baseCurrency, rates, creditStmtMap, nwDebts.debts, nwDebts.include])
 
-  const groups = useMemo(() =>
-    ACCOUNT_GROUPS
-      .map(g => ({
+  const groups = useMemo(
+    () =>
+      ACCOUNT_GROUPS.map(g => ({
         ...g,
         // `role` is user-editable and may be unset on older rows - bucketOf
         // falls back to what the type implies, and fixes the three kinds whose
         // meaning never changes.
         accounts: flatAccts.filter(a => g.roles.includes(bucketOf(a))),
-      }))
-      .filter(g => g.accounts.length > 0),
+      })).filter(g => g.accounts.length > 0),
     [flatAccts],
   )
 
   // Merge parent sections and type groups into one list sorted by sort_order
   const sections = useMemo(() => {
     const list: Array<
-      | { kind: 'parent', parent: Account, order: number }
-      | { kind: 'group', group: AccountGroup & { accounts: Account[] }, order: number }
+      | { kind: 'parent'; parent: Account; order: number }
+      | { kind: 'group'; group: AccountGroup & { accounts: Account[] }; order: number }
     > = []
     for (const parent of parentAccts) {
       list.push({ kind: 'parent', parent, order: parent.sort_order ?? 9999 })
@@ -275,9 +297,15 @@ export default function Accounts() {
   useEffect(() => {
     if (loading) return
     // A grid section is remembered as a negative count - ListSkeleton draws tiles for it.
-    rememberStacks(sections.map(s => (s.kind === 'parent'
-      ? 1 + accounts!.filter(a => a.parentName === s.parent.name).length
-      : s.group.tiles ? -s.group.accounts.length : s.group.accounts.length)))
+    rememberStacks(
+      sections.map(s =>
+        s.kind === 'parent'
+          ? 1 + accounts!.filter(a => a.parentName === s.parent.name).length
+          : s.group.tiles
+            ? -s.group.accounts.length
+            : s.group.accounts.length,
+      ),
+    )
   }, [loading, sections, accounts])
 
   // ?open=<accountName> used to pop the detail sheet. The detail view is a
@@ -345,7 +373,11 @@ export default function Accounts() {
      ignores this, which is why it is a bonus signal and not the only one -
      the card also tilts and lifts as it is picked up. */
   const buzz = useCallback(() => {
-    try { navigator.vibrate?.(12) } catch { /* unsupported, or denied */ }
+    try {
+      navigator.vibrate?.(12)
+    } catch {
+      /* unsupported, or denied */
+    }
   }, [])
 
   /* A long-press that is released without moving is still a tap as far as the
@@ -375,7 +407,7 @@ export default function Accounts() {
    */
   async function reorderWithinGroup(groupAccounts: Account[], activeId: UniqueIdentifier, overId: UniqueIdentifier) {
     const from = groupAccounts.findIndex(a => a.id === activeId)
-    const to   = groupAccounts.findIndex(a => a.id === overId)
+    const to = groupAccounts.findIndex(a => a.id === overId)
     if (from === -1 || to === -1 || from === to) return
 
     const moved = arrayMove(groupAccounts, from, to)
@@ -385,9 +417,7 @@ export default function Accounts() {
 
     const now = new Date().toISOString()
     try {
-      await Promise.all(full.map((a, i) =>
-        db.accounts.update(a.id!, { sort_order: i, updatedAt: now })
-      ))
+      await Promise.all(full.map((a, i) => db.accounts.update(a.id!, { sort_order: i, updatedAt: now })))
     } catch (e) {
       console.error('[Accounts] reorder failed:', e)
       showToast('Could not save the new order', 'error')
@@ -415,11 +445,17 @@ export default function Accounts() {
             {balanceHidden ? <IconEyeOff /> : <IconEye />}
           </IconButton>
           {(accounts ?? []).length > 1 && (
-            <IconButton
-              label="Sort accounts"
-              onClick={() => setSortOpen(true)}
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <IconButton label="Sort accounts" onClick={() => setSortOpen(true)}>
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M8 18V6M8 6L5 9M8 6l3 3" />
                 <path d="M16 6v12M16 18l-3-3M16 18l3-3" />
               </svg>
@@ -432,140 +468,138 @@ export default function Accounts() {
       </div>
 
       {/* ── Summary ── */}
-      {loading
-        ? <AccountsSkeleton />
-        : <SummaryBar summary={summary} hidden={balanceHidden} />}
+      {loading ? <AccountsSkeleton /> : <SummaryBar summary={summary} hidden={balanceHidden} />}
 
       {/* ── Empty state ── */}
       {!loading && (accounts ?? []).length === 0 && (
-        <EmptyState
-          art="wallet"
-          title="No accounts yet"
-          body="Tap + to get started"
-        />
+        <EmptyState art="wallet" title="No accounts yet" body="Tap + to get started" />
       )}
 
       {/* ── Account sections (parents + type groups, ordered by sort_order) ── */}
-      {!loading && sections.map(section => {
-        if (section.kind === 'parent') {
-          const { parent } = section
-          const children = (accounts ?? []).filter(a => a.parentName === parent.name)
-          const groupTotal = groupTotalInBase(
-            [parent, ...children], creditStmtMap, baseCurrency, rates)
-          return (
-            <section key={parent.id} className="mb-3">
-              <div className="flex items-center gap-3 px-5 py-2">
-                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 whitespace-nowrap">
-                  {parent.name}
-                </span>
-                <Divider className="flex-1" />
-                {/* Masked with the cards under it: the eye hides every balance
+      {!loading &&
+        sections.map(section => {
+          if (section.kind === 'parent') {
+            const { parent } = section
+            const children = (accounts ?? []).filter(a => a.parentName === parent.name)
+            const groupTotal = groupTotalInBase([parent, ...children], creditStmtMap, baseCurrency, rates)
+            return (
+              <section key={parent.id} className="mb-3">
+                <div className="flex items-center gap-3 px-5 py-2">
+                  <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                    {parent.name}
+                  </span>
+                  <Divider className="flex-1" />
+                  {/* Masked with the cards under it: the eye hides every balance
                     on the page, and a subtotal is a balance. */}
-                <span className="text-11 tabular-nums text-slate-400 dark:text-slate-500">
-                  {balanceHidden ? fmtHidden() : fmt(groupTotal)}
-                </span>
-              </div>
-              {/* Stacked, wallet-style: each card overlaps the one above it
+                  <span className="text-11 tabular-nums text-slate-400 dark:text-slate-500">
+                    {balanceHidden ? fmtHidden() : fmt(groupTotal)}
+                  </span>
+                </div>
+                {/* Stacked, wallet-style: each card overlaps the one above it
                   so a whole group is visible at once, and the strip that stays
                   showing carries the name and balance. */}
-              <div className="mx-5 flex flex-col">
-                <AccountCard
-                  acct={parent}
-                  hidden={balanceHidden}
-                  onTap={() => openDetail(parent)}
-                  stmt={creditStmtMap[parent.name]}
-                  depth={0}
-                />
-                {children.map((acct, i) => (
-                  <AccountCard
-                    key={acct.id}
-                    acct={acct}
-                    hidden={balanceHidden}
-                    onTap={() => openDetail(acct)}
-                    stmt={creditStmtMap[acct.name]}
-                    indent
-                    depth={i + 1}
-                  />
-                ))}
-              </div>
-            </section>
-          )
-        }
-
-        const { group } = section
-        return (
-          <section key={group.label} className="mb-3">
-            <div className="flex items-center gap-3 px-5 py-2">
-              <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 whitespace-nowrap">
-                {group.label}
-              </span>
-              <Divider className="flex-1" />
-              <span className="text-11 tabular-nums text-slate-400 dark:text-slate-500">
-                {balanceHidden ? fmtHidden() : fmt(groupTotalInBase(group.accounts, creditStmtMap, baseCurrency, rates))}
-              </span>
-            </div>
-            {/* One DndContext per group: reordering is within a group, since
-                which group a card lands in is decided by its role, not by
-                where you drop it. */}
-            <DndContext
-              sensors={cardSensors}
-              collisionDetection={closestCenter}
-              // A grid moves both ways; a stack only up and down.
-              modifiers={group.tiles ? [withinGrid] : [lockToVerticalAxis]}
-              autoScroll={{ threshold: { x: 0, y: 0.2 } }}
-              onDragStart={buzz}
-              onDragEnd={({ active, over }) => {
-                dragEndedAt.current = performance.now()
-                if (over && active.id !== over.id) {
-                  reorderWithinGroup(group.accounts, active.id, over.id)
-                }
-              }}
-              // Held, then released without moving - or scrolled away from.
-              // Still has to block the click the browser is about to send.
-              onDragCancel={() => { dragEndedAt.current = performance.now() }}
-            >
-              <SortableContext
-                items={group.accounts.map(a => a.id!)}
-                strategy={group.tiles ? rectSortingStrategy : stackSortingStrategy}
-              >
-                {group.tiles ? (
-                  <div className="mx-5 grid grid-cols-2 gap-3">
-                    {group.accounts.map(acct => (
-                      <SortableHoldingTile
-                        key={acct.id}
-                        acct={acct}
-                        status={holdingStatus[acct.name]}
-                        hidden={balanceHidden}
-                        onTap={() => { if (!tapAfterDrag()) openDetail(acct) }}
-                      />
-                    ))}
-                  </div>
-                ) : (
                 <div className="mx-5 flex flex-col">
-                  {group.accounts.map((acct, i) => (
-                    <SortableAccountCard
+                  <AccountCard
+                    acct={parent}
+                    hidden={balanceHidden}
+                    onTap={() => openDetail(parent)}
+                    stmt={creditStmtMap[parent.name]}
+                    depth={0}
+                  />
+                  {children.map((acct, i) => (
+                    <AccountCard
                       key={acct.id}
                       acct={acct}
                       hidden={balanceHidden}
-                      onTap={() => { if (!tapAfterDrag()) openDetail(acct) }}
+                      onTap={() => openDetail(acct)}
                       stmt={creditStmtMap[acct.name]}
-                      depth={i}
+                      indent
+                      depth={i + 1}
                     />
                   ))}
                 </div>
-                )}
-              </SortableContext>
-            </DndContext>
-          </section>
-        )
-      })}
+              </section>
+            )
+          }
+
+          const { group } = section
+          return (
+            <section key={group.label} className="mb-3">
+              <div className="flex items-center gap-3 px-5 py-2">
+                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                  {group.label}
+                </span>
+                <Divider className="flex-1" />
+                <span className="text-11 tabular-nums text-slate-400 dark:text-slate-500">
+                  {balanceHidden
+                    ? fmtHidden()
+                    : fmt(groupTotalInBase(group.accounts, creditStmtMap, baseCurrency, rates))}
+                </span>
+              </div>
+              {/* One DndContext per group: reordering is within a group, since
+                which group a card lands in is decided by its role, not by
+                where you drop it. */}
+              <DndContext
+                sensors={cardSensors}
+                collisionDetection={closestCenter}
+                // A grid moves both ways; a stack only up and down.
+                modifiers={group.tiles ? [withinGrid] : [lockToVerticalAxis]}
+                autoScroll={{ threshold: { x: 0, y: 0.2 } }}
+                onDragStart={buzz}
+                onDragEnd={({ active, over }) => {
+                  dragEndedAt.current = performance.now()
+                  if (over && active.id !== over.id) {
+                    reorderWithinGroup(group.accounts, active.id, over.id)
+                  }
+                }}
+                // Held, then released without moving - or scrolled away from.
+                // Still has to block the click the browser is about to send.
+                onDragCancel={() => {
+                  dragEndedAt.current = performance.now()
+                }}
+              >
+                <SortableContext
+                  items={group.accounts.map(a => a.id!)}
+                  strategy={group.tiles ? rectSortingStrategy : stackSortingStrategy}
+                >
+                  {group.tiles ? (
+                    <div className="mx-5 grid grid-cols-2 gap-3">
+                      {group.accounts.map(acct => (
+                        <SortableHoldingTile
+                          key={acct.id}
+                          acct={acct}
+                          status={holdingStatus[acct.name]}
+                          hidden={balanceHidden}
+                          onTap={() => {
+                            if (!tapAfterDrag()) openDetail(acct)
+                          }}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="mx-5 flex flex-col">
+                      {group.accounts.map((acct, i) => (
+                        <SortableAccountCard
+                          key={acct.id}
+                          acct={acct}
+                          hidden={balanceHidden}
+                          onTap={() => {
+                            if (!tapAfterDrag()) openDetail(acct)
+                          }}
+                          stmt={creditStmtMap[acct.name]}
+                          depth={i}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </SortableContext>
+              </DndContext>
+            </section>
+          )
+        })}
 
       {/* ── Sheets ── */}
-      <AccountSortSheet
-        open={sortOpen}
-        onClose={() => setSortOpen(false)}
-        accounts={accounts ?? []}
-      />
+      <AccountSortSheet open={sortOpen} onClose={() => setSortOpen(false)} accounts={accounts ?? []} />
       <QuickAddSheet
         open={quickAddOpen}
         onClose={() => setQuickAddOpen(false)}
@@ -574,11 +608,13 @@ export default function Accounts() {
       />
       <AccountFormSheet
         open={formOpen}
-        onClose={() => { setFormOpen(false); setFormPrefill(null) }}
+        onClose={() => {
+          setFormOpen(false)
+          setFormPrefill(null)
+        }}
         account={editingAccount}
         prefill={formPrefill}
       />
     </div>
   )
 }
-

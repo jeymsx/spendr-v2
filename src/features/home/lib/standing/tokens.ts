@@ -16,24 +16,60 @@
 export type Tone = 'good' | 'bad' | 'warn' | null
 
 /** Context, in the quiet tone. */
-export interface TextTok { k: 't', v: string }
+export interface TextTok {
+  k: 't'
+  v: string
+}
 /** A figure, or a few words, that matter. */
-export interface FigTok { k: 'fig', v: string, tone: Tone }
+export interface FigTok {
+  k: 'fig'
+  v: string
+  tone: Tone
+}
 /** A category: its tile, then its name. */
-export interface CatTok { k: 'cat', name: string }
+export interface CatTok {
+  k: 'cat'
+  name: string
+}
 /** An account: its card, then its name. */
-export interface AcctTok { k: 'acct', name: string }
+export interface AcctTok {
+  k: 'acct'
+  name: string
+}
 /** A date, as a chip. */
-export interface DateTok { k: 'date', iso: string, label: string }
+export interface DateTok {
+  k: 'date'
+  iso: string
+  label: string
+}
 /** How much of a budget is used, against how much of the month has gone; the tone is how that is going. */
-export interface PaceTok { k: 'pace', used: number, elapsed: number, tone: Tone }
+export interface PaceTok {
+  k: 'pace'
+  used: number
+  elapsed: number
+  tone: Tone
+}
 /** A thin bar of what a total is made of. */
-export interface SplitTok { k: 'split', parts: Array<{ v: number, color: string }> }
+export interface SplitTok {
+  k: 'split'
+  parts: Array<{ v: number; color: string }>
+}
 /** A figure with its colour in front, for reading a split. */
-export interface DotFigTok { k: 'dotfig', v: string, color: string }
-export interface ArrowTok { k: 'arrow', dir: 'up' | 'down', tone: Tone }
+export interface DotFigTok {
+  k: 'dotfig'
+  v: string
+  color: string
+}
+export interface ArrowTok {
+  k: 'arrow'
+  dir: 'up' | 'down'
+  tone: Tone
+}
 /** A few days of spending, as a line. */
-export interface SparkTok { k: 'spark', values: number[] }
+export interface SparkTok {
+  k: 'spark'
+  values: number[]
+}
 
 export type Token = TextTok | FigTok | CatTok | AcctTok | DateTok | PaceTok | SplitTok | DotFigTok | ArrowTok | SparkTok
 
@@ -46,7 +82,7 @@ export const cat = (name: string): CatTok => ({ k: 'cat', name })
 export const acct = (name: string): AcctTok => ({ k: 'acct', name })
 export const date = (iso: string, label: string): DateTok => ({ k: 'date', iso, label })
 export const pace = (used: number, elapsed: number, tone: Tone = null): PaceTok => ({ k: 'pace', used, elapsed, tone })
-export const split = (parts: Array<{ v: number, color: string }>): SplitTok => ({ k: 'split', parts })
+export const split = (parts: Array<{ v: number; color: string }>): SplitTok => ({ k: 'split', parts })
 export const dotfig = (v: string, color: string): DotFigTok => ({ k: 'dotfig', v, color })
 export const arrow = (dir: 'up' | 'down', tone: Tone = null): ArrowTok => ({ k: 'arrow', dir, tone })
 export const spark = (values: number[]): SparkTok => ({ k: 'spark', values })
@@ -82,7 +118,10 @@ export function tidy(tokens: Token[]): Token[] {
     const last = out[out.length - 1]
     if (t.k === 't') {
       if (!t.v) continue
-      if (last && last.k === 't') { out[out.length - 1] = text(last.v + t.v); continue }
+      if (last && last.k === 't') {
+        out[out.length - 1] = text(last.v + t.v)
+        continue
+      }
     }
     out.push(t)
   }
@@ -124,14 +163,27 @@ export function countWords(tokens: Token[]): number {
  * here; its figures are in the words around it.
  */
 export function textOf(tokens: Token[]): string {
-  return tokens.map(t => {
-    switch (t.k) {
-      case 't': return t.v
-      case 'fig': case 'dotfig': return t.v
-      case 'cat': case 'acct': return t.name
-      case 'date': return t.label
-      case 'arrow': return t.dir === 'up' ? '↑' : '↓'
-      default: return ''
-    }
-  }).join('').replace(/ {2,}/g, ' ').replace(/ ([.,;:!?])/g, '$1').trim()
+  return tokens
+    .map(t => {
+      switch (t.k) {
+        case 't':
+          return t.v
+        case 'fig':
+        case 'dotfig':
+          return t.v
+        case 'cat':
+        case 'acct':
+          return t.name
+        case 'date':
+          return t.label
+        case 'arrow':
+          return t.dir === 'up' ? '↑' : '↓'
+        default:
+          return ''
+      }
+    })
+    .join('')
+    .replace(/ {2,}/g, ' ')
+    .replace(/ ([.,;:!?])/g, '$1')
+    .trim()
 }

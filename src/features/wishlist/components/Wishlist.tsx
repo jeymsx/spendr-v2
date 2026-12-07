@@ -55,7 +55,10 @@ export default function Wishlist() {
   const [shownId, setShownId] = useState<number | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
   const shown = (wishes ?? []).find(w => w.id === shownId) ?? null
-  const openWish = (w: WishRow) => { setShownId(w.id ?? null); setDetailOpen(true) }
+  const openWish = (w: WishRow) => {
+    setShownId(w.id ?? null)
+    setDetailOpen(true)
+  }
   const newWish = () => navigate('/wishlist/new')
 
   // Sorted again whenever the list changes; the words read the clock each render.
@@ -85,7 +88,11 @@ export default function Wishlist() {
           art="gift"
           title="Nothing on your wishlist"
           body="Want something? Park it here with its price. Spendr asks if you still want it in a few days, and what you skip counts as kept."
-          action={<Button className="px-4" onClick={newWish}>Add a wish</Button>}
+          action={
+            <Button className="px-4" onClick={newWish}>
+              Add a wish
+            </Button>
+          }
         />
       ) : (
         <>
@@ -104,7 +111,9 @@ export default function Wishlist() {
 
           {ready.length > 0 && (
             <section className="mt-8">
-              <SectionLabel inset="gutter" gap="loose">Ready to decide</SectionLabel>
+              <SectionLabel inset="gutter" gap="loose">
+                Ready to decide
+              </SectionLabel>
               <div className="px-5">
                 <Card clip>
                   {ready.map((w, i) => (
@@ -125,7 +134,9 @@ export default function Wishlist() {
 
           {cooling.length > 0 && (
             <section className="mt-8">
-              <SectionLabel inset="gutter" gap="loose">Cooling off</SectionLabel>
+              <SectionLabel inset="gutter" gap="loose">
+                Cooling off
+              </SectionLabel>
               <div className="px-5">
                 <Card clip>
                   {cooling.map((w, i) => (
@@ -146,15 +157,17 @@ export default function Wishlist() {
               <SectionLabel
                 inset="gutter"
                 gap="loose"
-                action={decided.length > DECIDED_SHOWN ? (
-                  <button
-                    type="button"
-                    onClick={() => setAllDecided(v => !v)}
-                    className="text-13 font-semibold accent-ink active:opacity-60"
-                  >
-                    {allDecided ? 'Show fewer' : `Show all ${decided.length}`}
-                  </button>
-                ) : null}
+                action={
+                  decided.length > DECIDED_SHOWN ? (
+                    <button
+                      type="button"
+                      onClick={() => setAllDecided(v => !v)}
+                      className="text-13 font-semibold accent-ink active:opacity-60"
+                    >
+                      {allDecided ? 'Show fewer' : `Show all ${decided.length}`}
+                    </button>
+                  ) : null
+                }
               >
                 Decided
               </SectionLabel>
@@ -179,8 +192,14 @@ export default function Wishlist() {
         wish={shown}
         open={detailOpen && !!shown}
         onClose={() => setDetailOpen(false)}
-        onEdit={(w) => { setDetailOpen(false); navigate(`/wishlist/${w.id}`) }}
-        onBuy={(w) => { setDetailOpen(false); actions.buy(w) }}
+        onEdit={w => {
+          setDetailOpen(false)
+          navigate(`/wishlist/${w.id}`)
+        }}
+        onBuy={w => {
+          setDetailOpen(false)
+          actions.buy(w)
+        }}
       />
     </SubPage>
   )
@@ -205,19 +224,26 @@ function WishLine({ wish, sub, tone, onOpen }: WishLineProps) {
         className={`cat-tile w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center ${tone === 'decided' ? 'opacity-60' : ''}`}
         style={{ '--cat-color': tone === 'waiting' ? '#64748b' : 'var(--color-primary)' } as React.CSSProperties}
       >
-        <span className="cat-glyph flex"><IconGift /></span>
+        <span className="cat-glyph flex">
+          <IconGift />
+        </span>
       </span>
       <span className="flex-1 min-w-0">
-        <span className={`block text-sm font-semibold truncate ${tone === 'decided' ? 'text-slate-500 dark:text-slate-400' : 'text-slate-900 dark:text-white'}`}>
+        <span
+          className={`block text-sm font-semibold truncate ${tone === 'decided' ? 'text-slate-500 dark:text-slate-400' : 'text-slate-900 dark:text-white'}`}
+        >
           {wish.name}
         </span>
         <span className="block mt-0.5 text-12 text-slate-500 dark:text-slate-400 truncate">{sub}</span>
       </span>
-      <span className={`shrink-0 text-sm font-semibold tabular-nums ${
-        kept ? 'text-emerald-600 dark:text-emerald-400'
-          : tone === 'decided' ? 'text-slate-400 dark:text-slate-500'
-          : 'text-slate-900 dark:text-white'
-      }`}
+      <span
+        className={`shrink-0 text-sm font-semibold tabular-nums ${
+          kept
+            ? 'text-emerald-600 dark:text-emerald-400'
+            : tone === 'decided'
+              ? 'text-slate-400 dark:text-slate-500'
+              : 'text-slate-900 dark:text-white'
+        }`}
       >
         {fmt(wish.price, wish.currency || undefined)}
       </span>

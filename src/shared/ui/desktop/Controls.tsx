@@ -11,7 +11,7 @@ import { ISearch, IX } from './Icons'
  * Two to five choices side by side, one on.
  */
 export interface SegmentedProps<V extends string> {
-  options: Array<{ value: V, label: React.ReactNode }>
+  options: Array<{ value: V; label: React.ReactNode }>
   value: V
   onChange: (v: V) => void
   label?: string
@@ -42,7 +42,7 @@ export function Segmented<V extends string>({ options, value, onChange, label, c
  * cannot be turned off, unless `none` says an empty set is fine.
  */
 export interface MultiSegmentedProps<V extends string> {
-  options: Array<{ value: V, label: React.ReactNode }>
+  options: Array<{ value: V; label: React.ReactNode }>
   value: V[]
   onChange: (v: V[]) => void
   label?: string
@@ -50,7 +50,14 @@ export interface MultiSegmentedProps<V extends string> {
   none?: boolean
 }
 
-export function MultiSegmented<V extends string>({ options, value, onChange, label, className = '', none = false }: MultiSegmentedProps<V>) {
+export function MultiSegmented<V extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  className = '',
+  none = false,
+}: MultiSegmentedProps<V>) {
   const toggle = (v: V) => {
     const on = value.includes(v)
     if (on && value.length === 1 && !none) return
@@ -78,7 +85,7 @@ export function MultiSegmented<V extends string>({ options, value, onChange, lab
  * Tabs under a page's header: the sections of one thing.
  */
 export interface TabsProps<V extends string> {
-  tabs: Array<{ value: V, label: React.ReactNode, count?: number }>
+  tabs: Array<{ value: V; label: React.ReactNode; count?: number }>
   value: V
   onChange: (v: V) => void
   label?: string
@@ -129,8 +136,10 @@ export interface SearchInputProps {
   label?: string
 }
 
-export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
-function SearchInput({ value, onChange, placeholder = 'Search', className = '', autoFocus, onKeyDown, label }, ref) {
+export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(function SearchInput(
+  { value, onChange, placeholder = 'Search', className = '', autoFocus, onKeyDown, label },
+  ref,
+) {
   return (
     <div className={`d-input-wrap ${className}`}>
       <ISearch size={15} />
@@ -144,8 +153,11 @@ function SearchInput({ value, onChange, placeholder = 'Search', className = '', 
         aria-label={label ?? placeholder}
         autoFocus={autoFocus}
         onChange={e => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape' && value) { e.stopPropagation(); onChange('') }
+        onKeyDown={e => {
+          if (e.key === 'Escape' && value) {
+            e.stopPropagation()
+            onChange('')
+          }
           onKeyDown?.(e)
         }}
       />
@@ -164,4 +176,5 @@ function SearchInput({ value, onChange, placeholder = 'Search', className = '', 
 })
 
 /** Ctrl on Windows and Linux, ⌘ on a Mac. */
-export const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl'
+export const MOD =
+  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl'

@@ -69,7 +69,17 @@ export function glassSvg(name: string, o: GlassSvgOptions = {}) {
 // ── Medallions: the achievements' own shapes ──────────────────────────────────
 
 const HEX_OUTER = rpoly(ring(64, 64, 46, 6, undefined, -90), 10)
-const SHIELD_BADGE = rpoly([[64, 16], [104, 30], [104, 62], [64, 112], [24, 62], [24, 30]], 12)
+const SHIELD_BADGE = rpoly(
+  [
+    [64, 16],
+    [104, 30],
+    [104, 62],
+    [64, 112],
+    [24, 62],
+    [24, 30],
+  ],
+  12,
+)
 
 /**
  * An achievement, as a glass medallion: a solid shape of its tone set back and
@@ -107,8 +117,16 @@ export function glassBadgeSvg(o: GlassBadgeOptions) {
     const text = String(o.level)
     const w = Math.max(30, 12 + text.length * 11)
     const x = 68 - w / 2
-    layers.push(X(`<path d="${rr(x, 96, w, 22, 11)}" fill="${pal.ink}"/><path d="${rr(x + 3, 97.2, w - 6, 8, 4)}" fill="#fff" opacity="0.16"/>`))
-    layers.push(X(`<text x="68" y="112" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#fff">${text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c)}</text>`))
+    layers.push(
+      X(
+        `<path d="${rr(x, 96, w, 22, 11)}" fill="${pal.ink}"/><path d="${rr(x + 3, 97.2, w - 6, 8, 4)}" fill="#fff" opacity="0.16"/>`,
+      ),
+    )
+    layers.push(
+      X(
+        `<text x="68" y="112" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#fff">${text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c)}</text>`,
+      ),
+    )
   }
   return render(layers, pal, o.id ?? 'b', { shadow: o.shadow, locked: o.locked, size: o.size })
 }

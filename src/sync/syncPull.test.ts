@@ -25,7 +25,7 @@ type Row = Record<string, unknown>
 /** A stand-in method: whatever it is called with, it answers. */
 type Method = (...args: never[]) => unknown
 /** An answer from the cloud, as the query builder hands it to `then`. */
-type Answer = { data: unknown, error: unknown }
+type Answer = { data: unknown; error: unknown }
 
 /** What the fake server holds, by table. */
 let server: Record<string, Row[]> = {}
@@ -38,7 +38,7 @@ let remoteWhileWriting: boolean[] = []
 const metaStore = new Map<string, Row>()
 let localTxs: Row[] = []
 /** Run once, just after the pull has read the ledger: another road putting a row in while the pull is in flight. */
-let duringPull: (() => void)|null = null
+let duringPull: (() => void) | null = null
 
 const { isWritingRemote } = await import('./syncSignal')
 
@@ -49,13 +49,29 @@ const noRows = (): Row[] => []
 /** A table that is empty and takes whatever it is asked: any method not named is a call that does nothing. */
 function emptyTable(): Record<string, Method> {
   const chain: Record<string, Method> = new Proxy<Record<string, Method>>(
-    { first: async () => none, toArray: async () => noRows(), count: async () => 0, modify: async () => 0, delete: async () => 0 },
+    {
+      first: async () => none,
+      toArray: async () => noRows(),
+      count: async () => 0,
+      modify: async () => 0,
+      delete: async () => 0,
+    },
     { get: (t, k) => (k in t ? t[k as string] : () => chain) },
   )
   return {
-    toArray: async () => noRows(), get: async () => none, put: async () => 1, add: async () => 1, update: async () => 1,
-    delete: async () => none, bulkAdd: async () => 0, bulkPut: async () => 0, bulkDelete: async () => none, count: async () => 0,
-    where: () => chain, filter: () => chain, toCollection: () => chain,
+    toArray: async () => noRows(),
+    get: async () => none,
+    put: async () => 1,
+    add: async () => 1,
+    update: async () => 1,
+    delete: async () => none,
+    bulkAdd: async () => 0,
+    bulkPut: async () => 0,
+    bulkDelete: async () => none,
+    count: async () => 0,
+    where: () => chain,
+    filter: () => chain,
+    toCollection: () => chain,
   }
 }
 
@@ -76,7 +92,11 @@ vi.mock('@/db/db', () => {
       toArray: async () => localFolders,
       get: async (id: number) => localFolders.find(f => f.id === id),
       // A new row is given a stable id on the way in, as db.ts's creating hook does.
-      add: async (row: Row) => { const id = localFolders.length + 1; localFolders.push({ ...row, syncId: row.syncId ?? `minted-${id}`, id }); return id },
+      add: async (row: Row) => {
+        const id = localFolders.length + 1
+        localFolders.push({ ...row, syncId: row.syncId ?? `minted-${id}`, id })
+        return id
+      },
       update: async (id: number, patch: Row) => {
         const at = localFolders.findIndex(f => f.id === id)
         if (at < 0) return 0
@@ -84,7 +104,10 @@ vi.mock('@/db/db', () => {
         return 1
       },
       where: (key: string) => {
-        if (key !== 'syncId') throw Object.assign(new Error(`KeyPath ${key} on object store note_folders is not indexed`), { name: 'SchemaError' })
+        if (key !== 'syncId')
+          throw Object.assign(new Error(`KeyPath ${key} on object store note_folders is not indexed`), {
+            name: 'SchemaError',
+          })
         return { equals: (v: string) => ({ first: async () => localFolders.find(f => f.syncId === v) }) }
       },
     },
@@ -92,58 +115,136 @@ vi.mock('@/db/db', () => {
     goals: { ...emptyTable(), toArray: async () => localGoals },
     meta: {
       get: async (k: string) => metaStore.get(k),
-      put: async (r: Row & { key: string }) => { metaStore.set(r.key, r); return r.key },
+      put: async (r: Row & { key: string }) => {
+        metaStore.set(r.key, r)
+        return r.key
+      },
     },
     transactions: {
       ...emptyTable(),
       toArray: async () => {
         const snapshot = [...localTxs]
-        if (duringPull) { const run = duringPull; duringPull = null; run() }
+        if (duringPull) {
+          const run = duringPull
+          duringPull = null
+          run()
+        }
         return snapshot
       },
-      bulkAdd: async (rows: Row[]) => { remoteWhileWriting.push(isWritingRemote()); localTxs.push(...rows); return rows.length },
+      bulkAdd: async (rows: Row[]) => {
+        remoteWhileWriting.push(isWritingRemote())
+        localTxs.push(...rows)
+        return rows.length
+      },
       bulkPut: async () => 0,
       bulkGet: async (ids: unknown[]) => ids.map(id => localTxs.find(tx => tx.id === id)),
       where: (key: string) => ({
         equals: (v: string) => ({ first: async () => localTxs.find(tx => tx[key] === v) }),
-        anyOf: (keys: unknown[]) => ({ modify: async () => 0, toArray: async () => localTxs.filter(tx => keys.includes(tx[key])) }),
+        anyOf: (keys: unknown[]) => ({
+          modify: async () => 0,
+          toArray: async () => localTxs.filter(tx => keys.includes(tx[key])),
+        }),
       }),
-      add: async (row: Row) => { remoteWhileWriting.push(isWritingRemote()); localTxs.push({ ...row, id: localTxs.length + 100 }); return 1 },
-      put: async (row: Row) => { remoteWhileWriting.push(isWritingRemote()); localTxs = localTxs.map(tx => (tx.id === row.id ? row : tx)); return row.id },
+      add: async (row: Row) => {
+        remoteWhileWriting.push(isWritingRemote())
+        localTxs.push({ ...row, id: localTxs.length + 100 })
+        return 1
+      },
+      put: async (row: Row) => {
+        remoteWhileWriting.push(isWritingRemote())
+        localTxs = localTxs.map(tx => (tx.id === row.id ? row : tx))
+        return row.id
+      },
     },
     transaction: async (_mode: unknown, _tables: unknown, fn: () => Promise<unknown>) => fn(),
   }
   // Any table not named above is an empty one, made the first time it is asked for.
   const db = new Proxy(base, { get: (t, k) => (k in t ? t[k as string] : (t[k as string] = emptyTable())) })
-  return { default: db, dbReady: Promise.resolve(), SYNCED: 1, UNSYNCED: 0, SYNCED_TABLES: ['accounts', 'categories', 'debts', 'recurring', 'templates', 'goals', 'challenges', 'trash', 'notes', 'note_folders'], TRASH_DAYS: 30, getUnsyncedTxs: async () => unsyncedTxs }
+  return {
+    default: db,
+    dbReady: Promise.resolve(),
+    SYNCED: 1,
+    UNSYNCED: 0,
+    SYNCED_TABLES: [
+      'accounts',
+      'categories',
+      'debts',
+      'recurring',
+      'templates',
+      'goals',
+      'challenges',
+      'trash',
+      'notes',
+      'note_folders',
+    ],
+    TRASH_DAYS: 30,
+    getUnsyncedTxs: async () => unsyncedTxs,
+  }
 })
 
 vi.mock('./supabase', () => {
   const from = (table: string) => {
     asked.push(table)
     const builder: Record<string, Method> = {
-      select: () => builder, eq: () => builder, gt: () => builder, gte: () => builder, in: () => builder, order: () => builder, limit: () => builder, is: () => builder, not: () => builder,
-      range: (from: number, to: number) => ({ then: (res: (a: Answer) => unknown) => res({ data: (server[table] ?? []).slice(from, to + 1), error: none }) }),
+      select: () => builder,
+      eq: () => builder,
+      gt: () => builder,
+      gte: () => builder,
+      in: () => builder,
+      order: () => builder,
+      limit: () => builder,
+      is: () => builder,
+      not: () => builder,
+      range: (from: number, to: number) => ({
+        then: (res: (a: Answer) => unknown) => res({ data: (server[table] ?? []).slice(from, to + 1), error: none }),
+      }),
       single: async () => ({ data: none, error: { code: 'PGRST116' } }),
       maybeSingle: async () => ({ data: none, error: none }),
-      upsert: async () => { serverWrites.push(`upsert ${table}`); return { error: none } },
-      insert: async () => { serverWrites.push(`insert ${table}`); return { error: none } },
-      update: () => { serverWrites.push(`update ${table}`); return builder },
-      delete: () => { serverWrites.push(`delete ${table}`); return builder },
+      upsert: async () => {
+        serverWrites.push(`upsert ${table}`)
+        return { error: none }
+      },
+      insert: async () => {
+        serverWrites.push(`insert ${table}`)
+        return { error: none }
+      },
+      update: () => {
+        serverWrites.push(`update ${table}`)
+        return builder
+      },
+      delete: () => {
+        serverWrites.push(`delete ${table}`)
+        return builder
+      },
       then: (res: (a: Answer) => unknown) => res({ data: server[table] ?? [], error: none }),
     }
     return builder
   }
-  return { supabase: { from, auth: { getSession: async () => ({ data: { session: {} }, error: none }) } }, isSupabaseConfigured: true }
+  return {
+    supabase: { from, auth: { getSession: async () => ({ data: { session: {} }, error: none }) } },
+    isSupabaseConfigured: true,
+  }
 })
 
-const { pullChanges, syncToSupabase, pushLedger, applyRemoteTransaction, pullScope, toShareRow } = await import('./sync')
+const { pullChanges, syncToSupabase, pushLedger, applyRemoteTransaction, pullScope, toShareRow } =
+  await import('./sync')
 
 // The cloud's id is a uuid; a number stands in for it here.
-const remoteTx = (id: string, extra: Row = {}) => ({
-  id: 1, user_id: 'u1', tx_id: id, type: 'expense', transaction_date: '2026-10-08T04:00:00.000Z', description: 'Lunch',
-  category: 'Food', from_account: 'GCash', to_account: null, amount: 150, updated_at: '2026-10-08T04:00:01.000Z', ...extra,
-}) as unknown as RemoteTransaction
+const remoteTx = (id: string, extra: Row = {}) =>
+  ({
+    id: 1,
+    user_id: 'u1',
+    tx_id: id,
+    type: 'expense',
+    transaction_date: '2026-10-08T04:00:00.000Z',
+    description: 'Lunch',
+    category: 'Food',
+    from_account: 'GCash',
+    to_account: null,
+    amount: 150,
+    updated_at: '2026-10-08T04:00:01.000Z',
+    ...extra,
+  }) as unknown as RemoteTransaction
 
 beforeEach(() => {
   server = {}
@@ -171,7 +272,9 @@ describe('pullChanges', () => {
   it('does not add twice a transaction that was told of directly while the pull was in flight, nor announce it again', async () => {
     server.transactions = [remoteTx('t1')]
     // The pull has read the ledger and found nothing; then the other device's message puts the row in.
-    duringPull = () => { localTxs.push({ id: 50, txId: 't1', type: 'expense', amount: 150, updatedAt: '2026-10-08T04:00:00.500Z' }) }
+    duringPull = () => {
+      localTxs.push({ id: 50, txId: 't1', type: 'expense', amount: 150, updatedAt: '2026-10-08T04:00:00.500Z' })
+    }
     const { added } = await pullChanges('u1')
     expect(added).toEqual([])
     expect(localTxs.filter(t => t.txId === 't1')).toHaveLength(1)
@@ -179,7 +282,9 @@ describe('pullChanges', () => {
 
   it('adds the ones it has not got when another was already there', async () => {
     server.transactions = [remoteTx('t1'), remoteTx('t2', { id: 2 })]
-    duringPull = () => { localTxs.push({ id: 50, txId: 't1', type: 'expense', amount: 150, updatedAt: '2026-10-08T04:00:00.500Z' }) }
+    duringPull = () => {
+      localTxs.push({ id: 50, txId: 't1', type: 'expense', amount: 150, updatedAt: '2026-10-08T04:00:00.500Z' })
+    }
     const { added } = await pullChanges('u1')
     expect(added.map(t => t.txId)).toEqual(['t2'])
     expect(localTxs.map(t => t.txId).sort()).toEqual(['t1', 't2'])
@@ -203,7 +308,7 @@ describe('pullChanges', () => {
     expect(serverWrites.filter(w => /^(upsert|insert|delete)/.test(w))).toEqual([])
   })
 
-  it('marks what it writes as the cloud\'s, and stops when it is done', async () => {
+  it("marks what it writes as the cloud's, and stops when it is done", async () => {
     server.transactions = [remoteTx('t1')]
     expect(isWritingRemote()).toBe(false)
     await pullChanges('u1')
@@ -215,14 +320,26 @@ describe('pullChanges', () => {
     server.transactions = [remoteTx('t1')]
     const { supabase } = await import('./supabase')
     const real = supabase.from
-    supabase.from = () => { throw new Error('offline') }
+    supabase.from = () => {
+      throw new Error('offline')
+    }
     await expect(pullChanges('u1')).rejects.toThrow('offline')
     supabase.from = real
     expect(isWritingRemote()).toBe(false)
   })
 
   it('brings down a note folder it has never seen, without asking the table for an index it has not got', async () => {
-    server.note_folders = [{ id: 1, user_id: 'u1', local_id: 5, sync_id: 'f1', name: 'Work', created_at: '2026-10-01T00:00:00.000Z', updated_at: '2026-10-01T00:00:00.000Z' }]
+    server.note_folders = [
+      {
+        id: 1,
+        user_id: 'u1',
+        local_id: 5,
+        sync_id: 'f1',
+        name: 'Work',
+        created_at: '2026-10-01T00:00:00.000Z',
+        updated_at: '2026-10-01T00:00:00.000Z',
+      },
+    ]
     await pullChanges('u1')
     expect(localFolders.map(f => f.name)).toEqual(['Work'])
     expect(localFolders[0].syncId).toBe('f1')
@@ -230,7 +347,17 @@ describe('pullChanges', () => {
 
   it('recognises a folder it already has by its name, whatever the case, and does not add it twice', async () => {
     localFolders = [{ id: 1, name: 'work', syncId: 'older', updatedAt: '2026-09-01T00:00:00.000Z' }]
-    server.note_folders = [{ id: 1, user_id: 'u1', local_id: 99, sync_id: 'f1', name: 'Work', created_at: '2026-10-01T00:00:00.000Z', updated_at: '2026-10-01T00:00:00.000Z' }]
+    server.note_folders = [
+      {
+        id: 1,
+        user_id: 'u1',
+        local_id: 99,
+        sync_id: 'f1',
+        name: 'Work',
+        created_at: '2026-10-01T00:00:00.000Z',
+        updated_at: '2026-10-01T00:00:00.000Z',
+      },
+    ]
     await pullChanges('u1')
     expect(localFolders).toHaveLength(1)
   })
@@ -238,11 +365,35 @@ describe('pullChanges', () => {
   /* A row in the cloud with no stable id, named like one the cloud also holds
      under its own: a copy left from before rows were stamped (an old bill's
      price and due date, months stale). It is not that row. */
-  const twinOf = (name: string) => ({ id: 7, user_id: 'u1', local_id: 3, sync_id: null as string | null, name, created_at: '2026-05-01T00:00:00.000Z', updated_at: '2026-05-01T00:00:00.000Z' })
-  const real = (name: string) => ({ id: 1, user_id: 'u1', local_id: 99, sync_id: 'f1', name, created_at: '2026-10-01T00:00:00.000Z', updated_at: '2026-10-01T00:00:00.000Z' })
+  const twinOf = (name: string) => ({
+    id: 7,
+    user_id: 'u1',
+    local_id: 3,
+    sync_id: null as string | null,
+    name,
+    created_at: '2026-05-01T00:00:00.000Z',
+    updated_at: '2026-05-01T00:00:00.000Z',
+  })
+  const real = (name: string) => ({
+    id: 1,
+    user_id: 'u1',
+    local_id: 99,
+    sync_id: 'f1',
+    name,
+    created_at: '2026-10-01T00:00:00.000Z',
+    updated_at: '2026-10-01T00:00:00.000Z',
+  })
 
-  it('passes over a stale twin of a row it has, and does not try to give it that row\'s id', async () => {
-    localFolders = [{ id: 1, name: 'Work', syncId: 'f1', updatedAt: '2026-10-01T00:00:00.000Z', syncedAt: '2026-10-01T00:00:00.000Z' }]
+  it("passes over a stale twin of a row it has, and does not try to give it that row's id", async () => {
+    localFolders = [
+      {
+        id: 1,
+        name: 'Work',
+        syncId: 'f1',
+        updatedAt: '2026-10-01T00:00:00.000Z',
+        syncedAt: '2026-10-01T00:00:00.000Z',
+      },
+    ]
     server.note_folders = [real('Work'), twinOf('Work')]
     await pullChanges('u1')
     expect(localFolders).toHaveLength(1)
@@ -268,7 +419,8 @@ describe('pullChanges', () => {
   it('reads only the tables it is asked for: a budget changed elsewhere is not a reason to read the whole account', async () => {
     await pullChanges('u1', { only: new Set(['accounts']) })
     expect(asked).toContain('accounts')
-    for (const other of ['transactions', 'categories', 'notes', 'goals', 'user_preferences', 'deletions']) expect(asked, other).not.toContain(other)
+    for (const other of ['transactions', 'categories', 'notes', 'goals', 'user_preferences', 'deletions'])
+      expect(asked, other).not.toContain(other)
   })
 
   it('reads the tombstones alone when only they are asked for', async () => {
@@ -278,14 +430,27 @@ describe('pullChanges', () => {
 
   it('reads every table when it is not told which', async () => {
     await pullChanges('u1')
-    for (const table of ['transactions', 'accounts', 'categories', 'notes', 'user_preferences', 'deletions']) expect(asked, table).toContain(table)
+    for (const table of ['transactions', 'accounts', 'categories', 'notes', 'user_preferences', 'deletions'])
+      expect(asked, table).toContain(table)
   })
 
   it('says what is new the moment the ledger is in, not when the last table has been read', async () => {
     server.transactions = [remoteTx('t1')]
-    server.note_folders = [{ id: 1, user_id: 'u1', local_id: 5, sync_id: 'f1', name: 'Work', created_at: '2026-10-01T00:00:00.000Z', updated_at: '2026-10-01T00:00:00.000Z' }]
-    const calls: Array<{ids: Array<string | undefined>, folders: number}> = []
-    await pullChanges('u1', { onAdded: added => calls.push({ ids: added.map(t => t.txId), folders: localFolders.length }) })
+    server.note_folders = [
+      {
+        id: 1,
+        user_id: 'u1',
+        local_id: 5,
+        sync_id: 'f1',
+        name: 'Work',
+        created_at: '2026-10-01T00:00:00.000Z',
+        updated_at: '2026-10-01T00:00:00.000Z',
+      },
+    ]
+    const calls: Array<{ ids: Array<string | undefined>; folders: number }> = []
+    await pullChanges('u1', {
+      onAdded: added => calls.push({ ids: added.map(t => t.txId), folders: localFolders.length }),
+    })
     // Called once, with the transaction, before the folders further down the list came in.
     expect(calls).toEqual([{ ids: ['t1'], folders: 0 }])
     expect(localFolders).toHaveLength(1)
@@ -310,7 +475,7 @@ describe('applyRemoteTransaction', () => {
     expect(localTxs).toHaveLength(1)
   })
 
-  it('marks the write as the cloud\'s, so it is not sent back', async () => {
+  it("marks the write as the cloud's, so it is not sent back", async () => {
     await applyRemoteTransaction(remoteTx('t1'))
     expect(remoteWhileWriting).toEqual([true])
     expect(isWritingRemote()).toBe(false)
@@ -322,9 +487,13 @@ describe('applyRemoteTransaction', () => {
     expect(asked).toEqual([])
   })
 
-  it('replaces one it has when the cloud\'s stamp is newer, and says nothing was added', async () => {
-    localTxs = [{ id: 7, txId: 't1', type: 'expense', amount: 150, description: 'Lunch', updatedAt: '2026-10-08T04:00:01.000Z' }]
-    const { handled, added } = await applyRemoteTransaction(remoteTx('t1', { amount: 200, description: 'Lunch with Ana', updated_at: '2026-10-08T05:00:00.000Z' }))
+  it("replaces one it has when the cloud's stamp is newer, and says nothing was added", async () => {
+    localTxs = [
+      { id: 7, txId: 't1', type: 'expense', amount: 150, description: 'Lunch', updatedAt: '2026-10-08T04:00:01.000Z' },
+    ]
+    const { handled, added } = await applyRemoteTransaction(
+      remoteTx('t1', { amount: 200, description: 'Lunch with Ana', updated_at: '2026-10-08T05:00:00.000Z' }),
+    )
     expect(handled).toBe(true)
     expect(added).toBeNull()
     expect(localTxs).toHaveLength(1)
@@ -353,10 +522,29 @@ describe('applyRemoteTransaction', () => {
 })
 
 describe('toShareRow', () => {
-  const saved = { id: 4, txId: 't4', type: 'expense', date: '2026-10-08T04:00:00.000Z', description: 'Lunch', category: 'Food', account: 'GCash', amount: 150, updatedAt: '2026-10-08T04:00:02.000Z', synced: 0 }
+  const saved = {
+    id: 4,
+    txId: 't4',
+    type: 'expense',
+    date: '2026-10-08T04:00:00.000Z',
+    description: 'Lunch',
+    category: 'Food',
+    account: 'GCash',
+    amount: 150,
+    updatedAt: '2026-10-08T04:00:02.000Z',
+    synced: 0,
+  }
 
   it("is the row the cloud will hold, with this device's own stamp where the cloud's is not written yet", () => {
-    expect(toShareRow(saved, 'u1')).toMatchObject({ user_id: 'u1', tx_id: 't4', type: 'expense', transaction_date: saved.date, from_account: 'GCash', amount: 150, updated_at: saved.updatedAt })
+    expect(toShareRow(saved, 'u1')).toMatchObject({
+      user_id: 'u1',
+      tx_id: 't4',
+      type: 'expense',
+      transaction_date: saved.date,
+      from_account: 'GCash',
+      amount: 150,
+      updated_at: saved.updatedAt,
+    })
   })
 
   it("is something applyRemoteTransaction takes as it takes one from the stream, and the cloud's later row then replaces it", async () => {
@@ -371,8 +559,10 @@ describe('toShareRow', () => {
 })
 
 describe('pullScope', () => {
-  it('is the tables a change is about to send, by the cloud\'s names, without the ledger', () => {
-    expect(pullScope(new Set(['transactions', 'accounts', 'meta', 'note_folders']))).toEqual(new Set(['accounts', 'user_preferences', 'note_folders']))
+  it("is the tables a change is about to send, by the cloud's names, without the ledger", () => {
+    expect(pullScope(new Set(['transactions', 'accounts', 'meta', 'note_folders']))).toEqual(
+      new Set(['accounts', 'user_preferences', 'note_folders']),
+    )
     expect(pullScope(new Set(['transactions']))).toEqual(new Set())
   })
 })
@@ -382,32 +572,61 @@ describe('what a push sends', () => {
   const goal = { id: 1, name: 'Trip', target: 5000, saved: 0, syncId: 'g1' }
 
   // The preferences read the theme from the browser, which a test in node has not got.
-  beforeEach(() => { vi.stubGlobal('localStorage', { getItem: () => none, setItem: () => {} }) })
-  afterEach(() => { vi.unstubAllGlobals() })
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', { getItem: () => none, setItem: () => {} })
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
 
   it('is every small table when nothing says which changed', async () => {
-    localAccounts = [account]; localGoals = [goal]
+    localAccounts = [account]
+    localGoals = [goal]
     await syncToSupabase('u1')
     expect(serverWrites).toContain('upsert accounts')
     expect(serverWrites).toContain('upsert goals')
   })
 
   it('is only the tables this device wrote to, when it is told which: the rest would be streamed to every device for nothing', async () => {
-    localAccounts = [account]; localGoals = [goal]
+    localAccounts = [account]
+    localGoals = [goal]
     await syncToSupabase('u1', { only: new Set(['goals']) })
     expect(serverWrites).toContain('upsert goals')
     expect(serverWrites).not.toContain('upsert accounts')
   })
 
   it('always sends the transactions that are unsent, whichever tables were named', async () => {
-    unsyncedTxs = [{ id: 3, txId: 't3', type: 'expense', amount: 20, date: '2026-10-08T04:00:00.000Z', category: 'Food', account: 'Cash', synced: 0 }]
+    unsyncedTxs = [
+      {
+        id: 3,
+        txId: 't3',
+        type: 'expense',
+        amount: 20,
+        date: '2026-10-08T04:00:00.000Z',
+        category: 'Food',
+        account: 'Cash',
+        synced: 0,
+      },
+    ]
     await syncToSupabase('u1', { only: new Set() })
     expect(serverWrites).toContain('upsert transactions')
   })
 
   it('has the ledger as a step of its own, which sends nothing else', async () => {
-    localAccounts = [account]; localGoals = [goal]
-    unsyncedTxs = [{ id: 3, txId: 't3', type: 'expense', amount: 20, date: '2026-10-08T04:00:00.000Z', category: 'Food', account: 'Cash', synced: 0 }]
+    localAccounts = [account]
+    localGoals = [goal]
+    unsyncedTxs = [
+      {
+        id: 3,
+        txId: 't3',
+        type: 'expense',
+        amount: 20,
+        date: '2026-10-08T04:00:00.000Z',
+        category: 'Food',
+        account: 'Cash',
+        synced: 0,
+      },
+    ]
     await pushLedger('u1')
     expect(serverWrites).toEqual(['upsert transactions'])
   })

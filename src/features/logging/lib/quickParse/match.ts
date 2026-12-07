@@ -86,7 +86,9 @@ function editBudget(word: string): number {
  * measured junk - "with", "run", "team" - cannot be reached here at all.
  */
 export function nearestMiss(text: string, pairs: Array<[string, string]>): NearMiss | null {
-  const words = norm(text).split(' ').filter(w => !isNoise(w))
+  const words = norm(text)
+    .split(' ')
+    .filter(w => !isNoise(w))
   let best: NearMiss | null = null
   for (const w of words) {
     const budget = editBudget(w)
@@ -105,14 +107,16 @@ export function nearestMiss(text: string, pairs: Array<[string, string]>): NearM
 }
 
 /** "yesterday", "today", or nothing. Deliberately small - see the note. */
-export function readDate(text: string, today: Date): { date: string, word: string | null } {
+export function readDate(text: string, today: Date): { date: string; word: string | null } {
   const hay = norm(text)
   const base = new Date(today)
   base.setHours(0, 0, 0, 0)
-  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const iso = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
   if (/\byesterday\b|\bkahapon\b/.test(hay)) {
-    const d = new Date(base); d.setDate(d.getDate() - 1)
+    const d = new Date(base)
+    d.setDate(d.getDate() - 1)
     return { date: iso(d), word: /kahapon/.test(hay) ? 'kahapon' : 'yesterday' }
   }
   if (/\btoday\b|\bngayon\b/.test(hay)) {

@@ -16,7 +16,6 @@ import { RATES_META_KEY, sumInBase } from '@/shared/lib/money/fx'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { saveFile } from '@/shared/lib/share'
 
-
 import type { RateTable } from '@/shared/lib/money/fx'
 import type { MetaRow } from '@/types'
 import type { DocumentProps } from '@react-pdf/renderer'
@@ -50,9 +49,9 @@ export interface CreditDetail {
  */
 export async function fetchReportData(year: number, month: number, base = '', rates: RateTable | null = null) {
   const start = new Date(year, month - 1, 1)
-  const end   = new Date(year, month, 1)
+  const end = new Date(year, month, 1)
 
-  const allTxs    = await db.transactions.toArray()
+  const allTxs = await db.transactions.toArray()
 
   // A charge dated after today is committed, not spent - the rule in
   // features/transactions/lib/scheduled, which names budgets among the surfaces that must hide it.
@@ -60,9 +59,9 @@ export async function fetchReportData(year: number, month: number, base = '', ra
   // the current month is the default selection, so an installment dated later
   // this month was being reported as money already gone and could flag a
   // category over budget.
-  const cutoff    = scheduledCutoff()
+  const cutoff = scheduledCutoff()
   // An installment plan is spent in full the month it was bought (features/transactions/lib/installments).
-  const monthTxs  = spendingRows(allTxs).filter(tx => {
+  const monthTxs = spendingRows(allTxs).filter(tx => {
     if ((tx.date ?? '') > cutoff) return false
     const d = new Date(tx.date)
     return d >= start && d < end
@@ -82,11 +81,11 @@ export async function fetchReportData(year: number, month: number, base = '', ra
   // August's charges and payments.
   const txsAsOf = allTxs.filter(tx => new Date(tx.date) <= asOf)
 
-  const accounts   = await db.accounts.toArray()
+  const accounts = await db.accounts.toArray()
   const categories = await db.categories.toArray()
-  const nameMeta   = await db.meta.get('displayName') as MetaRow<string> | undefined
-  const userName   = nameMeta?.value ?? 'Spendr User'
-  const debts      = await db.debts.toArray()
+  const nameMeta = (await db.meta.get('displayName')) as MetaRow<string> | undefined
+  const userName = nameMeta?.value ?? 'Spendr User'
+  const debts = await db.debts.toArray()
   const includeDebts = debtsCountFrom(await db.meta.get('netWorthDebts'))
 
   const catMap = Object.fromEntries(categories.map(c => [c.name, c]))
@@ -94,20 +93,20 @@ export async function fetchReportData(year: number, month: number, base = '', ra
   // Income and spending as features/transactions/lib/flows.ts defines them - a balance correction
   // or an investment's value moving is neither.
   const expenses = monthTxs.filter(isSpend)
-  const inflows  = monthTxs.filter(isIncome)
+  const inflows = monthTxs.filter(isIncome)
 
   const r2 = (v: number) => Math.round(v * 100) / 100
 
   /* In the ledger's currency. The per-transaction rows further down keep
      each amount as it was recorded, because a row in a statement should
      say what actually left the account. */
-  const totalIncome   = r2(inflows.reduce((s, t)  => s + txBase(t), 0))
+  const totalIncome = r2(inflows.reduce((s, t) => s + txBase(t), 0))
   const totalExpenses = r2(expenses.reduce((s, t) => s + txBase(t), 0))
-  const netSavings    = r2(totalIncome - totalExpenses)
-  const savingsRate   = totalIncome > 0 ? (netSavings / totalIncome) * 100 : 0
+  const netSavings = r2(totalIncome - totalExpenses)
+  const savingsRate = totalIncome > 0 ? (netSavings / totalIncome) * 100 : 0
 
   // Category breakdown
-  const catTotals: Record<string, { total: number, count: number }> = {}
+  const catTotals: Record<string, { total: number; count: number }> = {}
   for (const tx of expenses) {
     // A row with no category is keyed as JavaScript always keyed it: 'null' or 'undefined'.
     const category = tx.category as string
@@ -125,8 +124,8 @@ export async function fetchReportData(year: number, month: number, base = '', ra
         name,
         total,
         count,
-        pct:    totalExpenses > 0 ? (total / totalExpenses) * 100 : 0,
-        color:  cat?.color ?? '#6366f1',
+        pct: totalExpenses > 0 ? (total / totalExpenses) * 100 : 0,
+        color: cat?.color ?? '#6366f1',
         // Only an expense category has a limit: an inflow of the same name must not lend its stray one.
         budget: isBudgeted(cat) ? cat!.budget : null,
       }
@@ -136,27 +135,33 @@ export async function fetchReportData(year: number, month: number, base = '', ra
   // Account totals. Loans are owed, not owned: their balance is stored
   // negative, and they are counted with what you owe rather than netted
   // silently out of "Total Assets".
-  const creditAccounts    = accounts.filter(a => bucketOf(a) === 'credit')
-  const loanAccounts      = accounts.filter(a => bucketOf(a) === 'loan')
-  const assetAccounts     = accounts.filter(a => !['credit', 'loan'].includes(bucketOf(a)))
+  const creditAccounts = accounts.filter(a => bucketOf(a) === 'credit')
+  const loanAccounts = accounts.filter(a => bucketOf(a) === 'loan')
+  const assetAccounts = accounts.filter(a => !['credit', 'loan'].includes(bucketOf(a)))
 
   // Credit detail: uses current billing cycle (same logic as Dashboard / account modal)
-  const fmtDate = (d?: Date | null) => d
-    ? d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
-    : '—'
+  const fmtDate = (d?: Date | null) =>
+    d ? d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
 
   const creditDetailMap: Record<string, CreditDetail> = {}
   for (const acct of creditAccounts) {
-    const { cycleStart, cycleEnd, thisTotal: stmtTotal, nextTotal,
-            nextStatementTotal, laterTotal, nextCycleEnd, currentBalance: balanceUsed,
-            minimumDue }
-      = getCreditStatus(acct, txsAsOf, asOf)
+    const {
+      cycleStart,
+      cycleEnd,
+      thisTotal: stmtTotal,
+      nextTotal,
+      nextStatementTotal,
+      laterTotal,
+      nextCycleEnd,
+      currentBalance: balanceUsed,
+      minimumDue,
+    } = getCreditStatus(acct, txsAsOf, asOf)
     // From the account, so a card with only a Statement day gets the same open cycle getCreditStatus used above.
     const { cycleStart: nextStart } = getNextCycleRange(cutoffDayOf(acct), asOf)
 
     const limit = acct.creditLimit ?? 0
-    const available   = Math.max(limit - balanceUsed, 0)
-    const usedPct     = limit > 0 ? Math.min((balanceUsed / limit) * 100, 100) : 0
+    const available = Math.max(limit - balanceUsed, 0)
+    const usedPct = limit > 0 ? Math.min((balanceUsed / limit) * 100, 100) : 0
 
     /* The same rule the app uses, not a copy of it. This had its own: always
        the month after the close, and no clamping - so a due day of 31 in a
@@ -167,19 +172,19 @@ export async function fetchReportData(year: number, month: number, base = '', ra
 
     creditDetailMap[acct.name] = {
       stmtTotal,
-      stmtRange:    `${fmtDate(cycleStart)} – ${fmtDate(cycleEnd)}`,
+      stmtRange: `${fmtDate(cycleStart)} – ${fmtDate(cycleEnd)}`,
       // nextTotal is every future plan month and is what balanceUsed and the
       // limit are built from; nextStatementTotal is what the next bill asks
       // for. The report shows the latter and names the remainder separately.
       nextTotal,
       nextStatementTotal,
       laterTotal,
-      nextRange:    `${fmtDate(nextStart)} – ${fmtDate(nextCycleEnd)}`,
+      nextRange: `${fmtDate(nextStart)} – ${fmtDate(nextCycleEnd)}`,
       balanceUsed,
       available,
       usedPct,
       limit,
-      dueDate:      fmtDate(dueDateObj),
+      dueDate: fmtDate(dueDateObj),
       // What is still owed on the closed statement, capped at the account's
       // minimum - not the stored minimum printed against any balance at all.
       minimumDue,
@@ -198,12 +203,12 @@ export async function fetchReportData(year: number, month: number, base = '', ra
     for (const tx of afterMonthTxs) {
       const a = tx.amount ?? 0
       if (tx.type === 'expense') {
-        if (tx.account === acct.name) bal += a      // reverse: expense reduced balance
+        if (tx.account === acct.name) bal += a // reverse: expense reduced balance
       } else if (tx.type === 'inflow') {
-        if (tx.account === acct.name) bal -= a      // reverse: inflow increased balance
+        if (tx.account === acct.name) bal -= a // reverse: inflow increased balance
       } else if (tx.type === 'transfer') {
         const from = tx.fromAccount || tx.account
-        if (from === acct.name) bal += a  // reverse: transfer out reduced balance
+        if (from === acct.name) bal += a // reverse: transfer out reduced balance
         /* -a for every destination, credit included. applyBalanceEffect used
            to special-case a transfer landing on a card as -a, and this line
            was written to undo that. The special case is gone: it had the sign
@@ -223,25 +228,25 @@ export async function fetchReportData(year: number, month: number, base = '', ra
      the totals and named in `unconverted`, rather than being added at face
      value - a dollar counted as a peso is a wrong net worth, where an
      acknowledged omission is only an incomplete one. */
-  const assets      = sumInBase(assetAccounts, base, rates, a => endingBalances[a.name] ?? 0)
-  const creditUsed  = sumInBase(creditAccounts, base, rates, a => creditDetailMap[a.name]?.balanceUsed ?? 0)
+  const assets = sumInBase(assetAccounts, base, rates, a => endingBalances[a.name] ?? 0)
+  const creditUsed = sumInBase(creditAccounts, base, rates, a => creditDetailMap[a.name]?.balanceUsed ?? 0)
   const creditLimit = sumInBase(creditAccounts, base, rates, a => a.creditLimit ?? 0)
-  const loansOwed   = sumInBase(loanAccounts, base, rates, a => -(endingBalances[a.name] ?? 0))
+  const loansOwed = sumInBase(loanAccounts, base, rates, a => -(endingBalances[a.name] ?? 0))
 
   /* People, as of the same instant - Preferences › Count debts. Worked back
      from the ledger rather than read off today's rows, since a July report
      must not know what was repaid in August. */
   const people = includeDebts ? debtsNetAt({ debts, txs: allTxs, at: asOf.getTime() }) : 0
 
-  const totalAssets      = assets.total + Math.max(0, people)
-  const totalCreditUsed  = creditUsed.total
+  const totalAssets = assets.total + Math.max(0, people)
+  const totalCreditUsed = creditUsed.total
   const totalCreditLimit = creditLimit.total
-  const totalLoans       = loansOwed.total
-  const totalOwed        = totalCreditUsed + totalLoans + Math.max(0, -people)
-  const netWorth         = totalAssets - totalOwed
-  const unconverted      = [...new Set([
-    ...assets.missing, ...creditUsed.missing, ...creditLimit.missing, ...loansOwed.missing,
-  ])].sort()
+  const totalLoans = loansOwed.total
+  const totalOwed = totalCreditUsed + totalLoans + Math.max(0, -people)
+  const netWorth = totalAssets - totalOwed
+  const unconverted = [
+    ...new Set([...assets.missing, ...creditUsed.missing, ...creditLimit.missing, ...loansOwed.missing]),
+  ].sort()
 
   // Transactions sorted ascending by date
   const transactions = [...monthTxs].sort((a, b) => {
@@ -285,8 +290,10 @@ export async function fetchReportData(year: number, month: number, base = '', ra
  * @param month  1-indexed
  */
 export async function downloadMonthlyReport(
-  year: number, month: number, accentColor = '#2D9DFF',
-): Promise<{ how: Awaited<ReturnType<typeof saveFile>>, again: () => ReturnType<typeof saveFile> }> {
+  year: number,
+  month: number,
+  accentColor = '#2D9DFF',
+): Promise<{ how: Awaited<ReturnType<typeof saveFile>>; again: () => ReturnType<typeof saveFile> }> {
   /* Read here rather than passed in, because this is called from a menu item
      that has no business knowing about exchange rates. Both are ordinary meta
      rows: the ledger's currency syncs, the rate table is a device-local cache
@@ -295,16 +302,18 @@ export async function downloadMonthlyReport(
     db.meta.get('currency') as Promise<MetaRow<string> | undefined>,
     db.meta.get(RATES_META_KEY) as Promise<MetaRow<RateTable> | undefined>,
   ])
-  const data = await fetchReportData(
-    year, month, currencyMeta?.value ?? DEFAULT_CURRENCY, ratesMeta?.value ?? null,
-  )
+  const data = await fetchReportData(year, month, currencyMeta?.value ?? DEFAULT_CURRENCY, ratesMeta?.value ?? null)
 
   const { default: MonthlyReport } = await import('@/features/reports/components/MonthlyReport')
-  const { pdf }                    = await import('@react-pdf/renderer')
+  const { pdf } = await import('@react-pdf/renderer')
 
   const generatedAt = new Date().toLocaleString('en-PH', {
-    year: 'numeric', month: 'long', day: 'numeric',
-    hour: 'numeric', minute: '2-digit', hour12: true,
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
   })
 
   /* pdf() is typed for a <Document> element, and MonthlyReport is a

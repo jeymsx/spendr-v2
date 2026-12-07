@@ -35,9 +35,15 @@ export function FolderMenu({ state, onClose, onRename, onDelete }: FolderMenuPro
     if (!popup) return
     const el = box.current
     el?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
-    const onDown = (e: MouseEvent) => { if (el && !el.contains(e.target as Node)) onClose() }
+    const onDown = (e: MouseEvent) => {
+      if (el && !el.contains(e.target as Node)) onClose()
+    }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); onClose(); return }
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+        return
+      }
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
       e.preventDefault()
       const items = [...(el?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
@@ -56,28 +62,45 @@ export function FolderMenu({ state, onClose, onRename, onDelete }: FolderMenuPro
     }
   }, [popup, onClose])
 
-  const pick = (fn: (f: NoteFolderRow) => void) => () => { const f = shown?.folder; onClose(); if (f) fn(f) }
+  const pick = (fn: (f: NoteFolderRow) => void) => () => {
+    const f = shown?.folder
+    onClose()
+    if (f) fn(f)
+  }
 
   return (
     <>
-      {popup && state && createPortal(
-        <div
-          ref={box}
-          role="menu"
-          aria-label={`${state.folder.name} folder`}
-          className="note-menu card-solid fixed z-[260] w-[200px] p-1.5 rounded-xl"
-          style={{ left: Math.max(8, Math.min(state.x, window.innerWidth - 208)), top: Math.max(8, Math.min(state.y, window.innerHeight - 100)) }}
-        >
-          <PopupItem label="Rename folder" onPress={pick(onRename)}><IconEdit size={17} /></PopupItem>
-          <PopupItem label="Delete folder" danger onPress={pick(onDelete)}><IconBin size={17} /></PopupItem>
-        </div>,
-        document.body,
-      )}
+      {popup &&
+        state &&
+        createPortal(
+          <div
+            ref={box}
+            role="menu"
+            aria-label={`${state.folder.name} folder`}
+            className="note-menu card-solid fixed z-[260] w-[200px] p-1.5 rounded-xl"
+            style={{
+              left: Math.max(8, Math.min(state.x, window.innerWidth - 208)),
+              top: Math.max(8, Math.min(state.y, window.innerHeight - 100)),
+            }}
+          >
+            <PopupItem label="Rename folder" onPress={pick(onRename)}>
+              <IconEdit size={17} />
+            </PopupItem>
+            <PopupItem label="Delete folder" danger onPress={pick(onDelete)}>
+              <IconBin size={17} />
+            </PopupItem>
+          </div>,
+          document.body,
+        )}
       <Sheet open={!!state?.sheet} onClose={onClose} title={shown?.folder.name ?? ''}>
         <Card clip className="mb-2">
-          <FolderRow label="Rename folder" onPress={pick(onRename)}><IconEdit size={19} /></FolderRow>
+          <FolderRow label="Rename folder" onPress={pick(onRename)}>
+            <IconEdit size={19} />
+          </FolderRow>
           <Divider inset="row" />
-          <FolderRow label="Delete folder" danger onPress={pick(onDelete)}><IconBin size={19} /></FolderRow>
+          <FolderRow label="Delete folder" danger onPress={pick(onDelete)}>
+            <IconBin size={19} />
+          </FolderRow>
         </Card>
       </Sheet>
     </>

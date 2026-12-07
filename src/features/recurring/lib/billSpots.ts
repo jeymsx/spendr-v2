@@ -58,13 +58,25 @@ const SPREAD = 0.35
 function mostCommon(xs: Array<string | null>): string | null {
   const n = new Map<string | null, number>()
   for (const x of xs) n.set(x, (n.get(x) ?? 0) + 1)
-  let best: string | null = null, count = 0
-  for (const [x, c] of n) if (c > count) { best = x; count = c }
+  let best: string | null = null,
+    count = 0
+  for (const [x, c] of n)
+    if (c > count) {
+      best = x
+      count = c
+    }
   return best
 }
 
 /** Biggest first. */
-export function spotBills({ transactions, recurring = [], dismissed = [], now = new Date(), lookbackDays = 183, priceOf = txBase }: {
+export function spotBills({
+  transactions,
+  recurring = [],
+  dismissed = [],
+  now = new Date(),
+  lookbackDays = 183,
+  priceOf = txBase,
+}: {
   transactions: Transaction[] | null | undefined
   recurring?: Array<Partial<Recurring> | null | undefined> | null
   /** Keys you said are not bills. */
@@ -81,11 +93,17 @@ export function spotBills({ transactions, recurring = [], dismissed = [], now = 
   const known = (recurring ?? []).map(r => payName(r?.name)).filter(Boolean)
   const isKnown = (key: string): boolean => known.some(k => k === key || k.includes(key) || key.includes(k))
 
-  const groups = new Map<string, Array<{ t: Transaction, at: number, amount: number }>>()
+  const groups = new Map<string, Array<{ t: Transaction; at: number; amount: number }>>()
   for (const t of transactions ?? []) {
     if (!isSpend(t)) continue
     if (t.recurringId != null || t.recurringSyncId) continue
-    if (isInstallmentRow(t) || Array.isArray(t.settles) || t.category === 'Debt Payment' || t.category === LOAN_INTEREST) continue
+    if (
+      isInstallmentRow(t) ||
+      Array.isArray(t.settles) ||
+      t.category === 'Debt Payment' ||
+      t.category === LOAN_INTEREST
+    )
+      continue
     const at = t.date ? Date.parse(t.date) : NaN
     if (!Number.isFinite(at) || at < from || at > nowMs) continue
     const amount = priceOf(t)
@@ -100,7 +118,7 @@ export function spotBills({ transactions, recurring = [], dismissed = [], now = 
   for (const [key, rows] of groups) {
     if (rows.length < 3 || skip.has(key) || isKnown(key)) continue
     // One payment per day, oldest first.
-    const perDay = new Map<string, { date: Date, amount: number, account: string | null, name: string }>()
+    const perDay = new Map<string, { date: Date; amount: number; account: string | null; name: string }>()
     for (const r of [...rows].sort((a, b) => a.at - b.at)) {
       const d = new Date(r.at)
       const day = new Date(d.getFullYear(), d.getMonth(), d.getDate())
@@ -118,8 +136,10 @@ export function spotBills({ transactions, recurring = [], dismissed = [], now = 
 
     const latest = rows.reduce((a, b) => (b.at > a.at ? b : a))
     const stream: IncomeStream = { key, name: key, category: null, account: null, ...rhythm }
-    const next = streamDates(stream, new Date(today.getFullYear(), today.getMonth() + 2, today.getDate()))
-      .find(x => x.date >= today)?.date ?? null
+    const next =
+      streamDates(stream, new Date(today.getFullYear(), today.getMonth() + 2, today.getDate())).find(
+        x => x.date >= today,
+      )?.date ?? null
     out.push({
       key,
       name: String(latest.t.description ?? key).trim(),

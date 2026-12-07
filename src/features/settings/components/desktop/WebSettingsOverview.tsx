@@ -32,8 +32,33 @@ import Btn from '@/shared/ui/desktop/Button'
 import Dialog from '@/shared/ui/desktop/Dialog'
 import { Progress } from '@/shared/ui/desktop/Display'
 import {
-  IAlert, IBell, IChevronRight, ICopy, IDownload, IEdit, IFileText, IGauge, IGift, IGlobe, IGrid, IInbox, IInfo, ILock, ILogOut, IMessage, IMonitor,
-  IPalette, IRefresh, IShield, ISliders, ISparkle, ITag, ITrash, ITrophy, IZap, IHelp,
+  IAlert,
+  IBell,
+  IChevronRight,
+  ICopy,
+  IDownload,
+  IEdit,
+  IFileText,
+  IGauge,
+  IGift,
+  IGlobe,
+  IGrid,
+  IInbox,
+  IInfo,
+  ILock,
+  ILogOut,
+  IMessage,
+  IMonitor,
+  IPalette,
+  IRefresh,
+  IShield,
+  ISliders,
+  ISparkle,
+  ITag,
+  ITrash,
+  ITrophy,
+  IZap,
+  IHelp,
 } from '@/shared/ui/desktop/Icons'
 import { isSupabaseConfigured } from '@/sync/supabase'
 
@@ -78,10 +103,18 @@ export default function WebSettingsOverview() {
   const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
   const templateCount = useLiveQuery(() => db.templates.count(), [], undefined)
   const trashCount = useLiveQuery(() => db.trash.count(), [], 0)
-  const dupPlan = useLiveQuery(async () => {
-    const [debts, recurring, templates] = await Promise.all([db.debts.toArray(), db.recurring.toArray(), db.templates.toArray()])
-    return planDedupe({ debts, recurring, templates })
-  }, [], null)
+  const dupPlan = useLiveQuery(
+    async () => {
+      const [debts, recurring, templates] = await Promise.all([
+        db.debts.toArray(),
+        db.recurring.toArray(),
+        db.templates.toArray(),
+      ])
+      return planDedupe({ debts, recurring, templates })
+    },
+    [],
+    null,
+  )
   const dupCount = dupPlan?.total ?? 0
 
   const [dedupeOpen, setDedupeOpen] = useState(false)
@@ -90,7 +123,10 @@ export default function WebSettingsOverview() {
   const [crashNote, setCrashNote] = useState('')
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
-  const closeCrashes = useCallback(() => { setCrashesOpen(false); setCrashNote('') }, [])
+  const closeCrashes = useCallback(() => {
+    setCrashesOpen(false)
+    setCrashNote('')
+  }, [])
   const closeSignOut = useCallback(() => setSignOutOpen(false), [])
 
   const name = read('displayName') || user?.email?.split('@')[0] || 'You'
@@ -99,9 +135,12 @@ export default function WebSettingsOverview() {
 
   const accent = ACCENT_COLORS.find(c => c.hex.toLowerCase() === String(accentColor).toLowerCase())
   const lastSync = read('lastSync')
-  const sync = !user ? { text: 'Off', dot: 'bg-slate-300 dark:bg-slate-600', tone: '' }
-    : syncStatus === 'syncing' ? { text: 'Syncing…', dot: 'bg-primary animate-pulse', tone: '' }
-      : syncStatus === 'error' ? { text: 'The last sync failed', dot: 'bg-red-400', tone: 'd-neg' }
+  const sync = !user
+    ? { text: 'Off', dot: 'bg-slate-300 dark:bg-slate-600', tone: '' }
+    : syncStatus === 'syncing'
+      ? { text: 'Syncing…', dot: 'bg-primary animate-pulse', tone: '' }
+      : syncStatus === 'error'
+        ? { text: 'The last sync failed', dot: 'bg-red-400', tone: 'd-neg' }
         : { text: syncedLabel(lastSync), dot: lastSync ? 'bg-emerald-400' : 'bg-slate-300 dark:bg-slate-600', tone: '' }
 
   const money = useMemo(() => {
@@ -117,13 +156,17 @@ export default function WebSettingsOverview() {
   }, [categories])
 
   const backupAt = read(LAST_BACKUP_KEY) ? new Date(read(LAST_BACKUP_KEY)!) : null
-  const backupLine = backupAt && Number.isFinite(backupAt.getTime())
-    ? `Last one ${backupAt.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}`
-    : 'None saved yet'
+  const backupLine =
+    backupAt && Number.isFinite(backupAt.getTime())
+      ? `Last one ${backupAt.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}`
+      : 'None saved yet'
 
-  const rates = !fx.needed ? { text: `All in ${currency}`, tone: '' }
-    : fx.error ? { text: 'Could not update', tone: 'd-warn' }
-      : fx.table ? { text: `Updated ${rateAge(fx.table)}`, tone: fx.stale ? 'd-warn' : '' }
+  const rates = !fx.needed
+    ? { text: `All in ${currency}`, tone: '' }
+    : fx.error
+      ? { text: 'Could not update', tone: 'd-warn' }
+      : fx.table
+        ? { text: `Updated ${rateAge(fx.table)}`, tone: fx.stale ? 'd-warn' : '' }
         : { text: 'Not downloaded yet', tone: 'd-warn' }
 
   const counted = achievements && !achievements.loading
@@ -131,27 +174,47 @@ export default function WebSettingsOverview() {
 
   const device = [
     install.shown && (
-      <ActionRow key="install" icon={<IMonitor size={17} />} label="Install Spendr"
-        sub={install.context === 'in-app' ? 'Open it in your browser first' : 'Open it in a window of its own'}>
-        <Btn size="sm" onClick={install.tap}>Install</Btn>
+      <ActionRow
+        key="install"
+        icon={<IMonitor size={17} />}
+        label="Install Spendr"
+        sub={install.context === 'in-app' ? 'Open it in your browser first' : 'Open it in a window of its own'}
+      >
+        <Btn size="sm" onClick={install.tap}>
+          Install
+        </Btn>
       </ActionRow>
     ),
     isSupabaseConfigured && (
       <ActionRow key="reminders" icon={<IBell size={17} />} label="Reminders" sub={sublabelFor(reminders)}>
-        <Btn size="sm" onClick={() => reminders.setOpen(true)}>{reminders.on ? 'Manage' : 'Set up'}</Btn>
+        <Btn size="sm" onClick={() => reminders.setOpen(true)}>
+          {reminders.on ? 'Manage' : 'Set up'}
+        </Btn>
       </ActionRow>
     ),
     dupCount > 0 && (
-      <ActionRow key="dupes" icon={<ICopy size={17} />} label="Merge duplicates"
-        sub={`${dupCount} row${dupCount === 1 ? '' : 's'} stored more than once`}>
-        <Btn size="sm" onClick={() => setDedupeOpen(true)}>Review</Btn>
+      <ActionRow
+        key="dupes"
+        icon={<ICopy size={17} />}
+        label="Merge duplicates"
+        sub={`${dupCount} row${dupCount === 1 ? '' : 's'} stored more than once`}
+      >
+        <Btn size="sm" onClick={() => setDedupeOpen(true)}>
+          Review
+        </Btn>
       </ActionRow>
     ),
   ].filter(Boolean)
 
   async function shareLog() {
     const outcome = await shareOrCopy('Spendr error log', crashReport(crashes))
-    setCrashNote(outcome === 'copied' ? 'Copied - paste it where you need it.' : outcome === 'failed' ? 'Could not copy it on this browser.' : '')
+    setCrashNote(
+      outcome === 'copied'
+        ? 'Copied - paste it where you need it.'
+        : outcome === 'failed'
+          ? 'Could not copy it on this browser.'
+          : '',
+    )
   }
 
   async function doSignOut() {
@@ -181,18 +244,30 @@ export default function WebSettingsOverview() {
             </div>
           </div>
           <div className="d-set-profile-actions">
-            <Btn icon={<IEdit size={15} />} onClick={() => navigate('/settings/profile')}>Edit profile</Btn>
-            {user
-              ? <Btn variant="danger" icon={<ILogOut size={15} />} onClick={() => setSignOutOpen(true)}>Sign out</Btn>
-              : <Btn variant="primary" onClick={() => navigate('/login')}>Sign in</Btn>}
+            <Btn icon={<IEdit size={15} />} onClick={() => navigate('/settings/profile')}>
+              Edit profile
+            </Btn>
+            {user ? (
+              <Btn variant="danger" icon={<ILogOut size={15} />} onClick={() => setSignOutOpen(true)}>
+                Sign out
+              </Btn>
+            ) : (
+              <Btn variant="primary" onClick={() => navigate('/login')}>
+                Sign in
+              </Btn>
+            )}
           </div>
         </div>
         <button type="button" className="d-set-ach" onClick={() => navigate('/achievements')}>
-          <RowIcon color="violet"><ITrophy size={18} /></RowIcon>
+          <RowIcon color="violet">
+            <ITrophy size={18} />
+          </RowIcon>
           <span className="min-w-0 shrink-0">
             <span className="block text-14 font-semibold text-[var(--d-text)]">Achievements</span>
             <span className="block text-13 text-[var(--d-text-3)] d-num">
-              {counted ? `${achievements.earnedCount} of ${achievements.total} earned` : 'Challenges, milestones and badges'}
+              {counted
+                ? `${achievements.earnedCount} of ${achievements.total} earned`
+                : 'Challenges, milestones and badges'}
             </span>
           </span>
           <Progress className="flex-1 min-w-[48px] max-w-[280px] ml-auto" value={earnedPct} />
@@ -203,62 +278,168 @@ export default function WebSettingsOverview() {
       {/* ── Every section and where it stands, in one list ── */}
       <div className="mx-5 mt-6 d-panel d-set-list">
         <Section title="App" note="How Spendr looks, locks and syncs.">
-          <LinkRow icon={<ISliders size={17} />} label="Preferences" to="/settings/preferences"
-            value={`${theme === 'dark' ? 'Dark' : 'Light'} · ${style === 'flat' ? (theme === 'dark' ? 'Lights out' : 'Clean') : 'Vivid'}`} />
-          <LinkRow icon={<IPalette size={17} />} label="Accent colour" to="/settings/accent"
-            value={<><span className="d-set-swatch" style={{ background: accentColor }} aria-hidden="true" /><span className="truncate">{accent?.name ?? 'Custom'}</span></>} />
-          <LinkRow icon={<ILock size={17} />} label="App lock" to="/settings/preferences#app-lock" value={lockSummary(appLock.config)} />
-          <LinkRow icon={<IRefresh size={17} />} label="Cloud sync" to="/settings/sync" valueTone={sync.tone}
-            value={<><span className={`w-2 h-2 rounded-full shrink-0 ${sync.dot}`} aria-hidden="true" /><span className="truncate">{sync.text}</span></>} />
+          <LinkRow
+            icon={<ISliders size={17} />}
+            label="Preferences"
+            to="/settings/preferences"
+            value={`${theme === 'dark' ? 'Dark' : 'Light'} · ${style === 'flat' ? (theme === 'dark' ? 'Lights out' : 'Clean') : 'Vivid'}`}
+          />
+          <LinkRow
+            icon={<IPalette size={17} />}
+            label="Accent colour"
+            to="/settings/accent"
+            value={
+              <>
+                <span className="d-set-swatch" style={{ background: accentColor }} aria-hidden="true" />
+                <span className="truncate">{accent?.name ?? 'Custom'}</span>
+              </>
+            }
+          />
+          <LinkRow
+            icon={<ILock size={17} />}
+            label="App lock"
+            to="/settings/preferences#app-lock"
+            value={lockSummary(appLock.config)}
+          />
+          <LinkRow
+            icon={<IRefresh size={17} />}
+            label="Cloud sync"
+            to="/settings/sync"
+            valueTone={sync.tone}
+            value={
+              <>
+                <span className={`w-2 h-2 rounded-full shrink-0 ${sync.dot}`} aria-hidden="true" />
+                <span className="truncate">{sync.text}</span>
+              </>
+            }
+          />
         </Section>
 
         <Section title="Money" note="How your money is sorted and capped.">
-          <LinkRow icon={<ITag size={17} />} label="Categories" to="/settings/categories"
-            value={categories === undefined ? '' : `${money.spending} spending · ${money.income} income`} />
-          <LinkRow icon={<IGauge size={17} />} label="Budget limits" to="/settings/budgets"
-            value={categories === undefined ? '' : money.limits ? `${money.limits} set · ${fmtCompact(money.limitTotal)} a month` : 'None set'} />
-          <LinkRow icon={<IZap size={17} />} label="Quick templates" to="/settings/templates"
-            value={templateCount === undefined ? '' : templateCount ? `${templateCount} saved` : 'None yet'} />
-          <LinkRow icon={<IGlobe size={17} />} label="Exchange rates" to="/settings/rates" value={rates.text} valueTone={rates.tone} />
+          <LinkRow
+            icon={<ITag size={17} />}
+            label="Categories"
+            to="/settings/categories"
+            value={categories === undefined ? '' : `${money.spending} spending · ${money.income} income`}
+          />
+          <LinkRow
+            icon={<IGauge size={17} />}
+            label="Budget limits"
+            to="/settings/budgets"
+            value={
+              categories === undefined
+                ? ''
+                : money.limits
+                  ? `${money.limits} set · ${fmtCompact(money.limitTotal)} a month`
+                  : 'None set'
+            }
+          />
+          <LinkRow
+            icon={<IZap size={17} />}
+            label="Quick templates"
+            to="/settings/templates"
+            value={templateCount === undefined ? '' : templateCount ? `${templateCount} saved` : 'None yet'}
+          />
+          <LinkRow
+            icon={<IGlobe size={17} />}
+            label="Exchange rates"
+            to="/settings/rates"
+            value={rates.text}
+            valueTone={rates.tone}
+          />
         </Section>
 
         <Section title="Data" note="Reports, backups and what you deleted.">
-          <LinkRow icon={<IDownload size={17} />} label="Reports & exports" to="/settings/reports" value="Monthly report, spreadsheet, CSV" />
+          <LinkRow
+            icon={<IDownload size={17} />}
+            label="Reports & exports"
+            to="/settings/reports"
+            value="Monthly report, spreadsheet, CSV"
+          />
           <LinkRow icon={<IShield size={17} />} label="Backup & restore" to="/settings/backup" value={backupLine} />
-          <LinkRow icon={<ITrash size={17} />} label="Recently deleted" to="/settings/deleted"
-            value={trashCount ? `${trashCount} kept ${TRASH_DAYS} days` : 'Empty'} />
-          <LinkRow icon={<ISparkle size={17} />} label="What’s new" to="/settings/changelog" value={`Version ${APP_VERSION}`} />
+          <LinkRow
+            icon={<ITrash size={17} />}
+            label="Recently deleted"
+            to="/settings/deleted"
+            value={trashCount ? `${trashCount} kept ${TRASH_DAYS} days` : 'Empty'}
+          />
+          <LinkRow
+            icon={<ISparkle size={17} />}
+            label="What’s new"
+            to="/settings/changelog"
+            value={`Version ${APP_VERSION}`}
+          />
         </Section>
 
-        {device.length > 0 && <Section title="This device" note="What this browser can do.">{device}</Section>}
+        {device.length > 0 && (
+          <Section title="This device" note="What this browser can do.">
+            {device}
+          </Section>
+        )}
 
         <Section title="Help & about" note="Answers, bugs and ideas, and the fine print.">
           <LinkRow icon={<IHelp size={17} />} label="Help centre" to="/help" value="Search every question" />
           {/* Everyone's: it reaches the developer's inbox below (features/feedback/lib/feedback.ts). */}
           <ActionRow icon={<IMessage size={17} />} label="Report a bug" sub="Or suggest an idea">
-            <Btn size="sm" onClick={() => feedback.show('bug')}>Report</Btn>
+            <Btn size="sm" onClick={() => feedback.show('bug')}>
+              Report
+            </Btn>
           </ActionRow>
           {developer && (
             <>
-              <LinkRow icon={<IInbox size={17} />} label="Bug reports & ideas" to="/settings/feedback"
-                value={newReports == null ? '' : newReports ? `${newReports} new` : 'Nothing new'} />
-              <ActionRow icon={<IAlert size={17} />} label="Error log"
-                sub={crashes.length ? `${crashes.length} error${crashes.length === 1 ? '' : 's'} on this device` : 'Nothing on this device'}>
-                <Btn size="sm" onClick={() => setCrashesOpen(true)}>Open</Btn>
+              <LinkRow
+                icon={<IInbox size={17} />}
+                label="Bug reports & ideas"
+                to="/settings/feedback"
+                value={newReports == null ? '' : newReports ? `${newReports} new` : 'Nothing new'}
+              />
+              <ActionRow
+                icon={<IAlert size={17} />}
+                label="Error log"
+                sub={
+                  crashes.length
+                    ? `${crashes.length} error${crashes.length === 1 ? '' : 's'} on this device`
+                    : 'Nothing on this device'
+                }
+              >
+                <Btn size="sm" onClick={() => setCrashesOpen(true)}>
+                  Open
+                </Btn>
               </ActionRow>
-              <LinkRow icon={<IGrid size={17} />} label="Design system" to="/design-system/principles" value="Tokens, rules, components" />
-              <LinkRow icon={<IGift size={17} />} label={`${new Date().getFullYear()} Wrapped preview`} to={`/wrapped/${new Date().getFullYear()}?preview`} value="The year so far, as a story" />
+              <LinkRow
+                icon={<IGrid size={17} />}
+                label="Design system"
+                to="/design-system/principles"
+                value="Tokens, rules, components"
+              />
+              <LinkRow
+                icon={<IGift size={17} />}
+                label={`${new Date().getFullYear()} Wrapped preview`}
+                to={`/wrapped/${new Date().getFullYear()}?preview`}
+                value="The year so far, as a story"
+              />
             </>
           )}
-          <LinkRow icon={<IFileText size={17} />} label="Privacy policy" to="/settings/privacy" value={updatedLine(PRIVACY_SECTIONS)} />
-          <LinkRow icon={<IInfo size={17} />} label="Terms of use" to="/settings/terms" value={updatedLine(TERMS_SECTIONS)} />
+          <LinkRow
+            icon={<IFileText size={17} />}
+            label="Privacy policy"
+            to="/settings/privacy"
+            value={updatedLine(PRIVACY_SECTIONS)}
+          />
+          <LinkRow
+            icon={<IInfo size={17} />}
+            label="Terms of use"
+            to="/settings/terms"
+            value={updatedLine(TERMS_SECTIONS)}
+          />
         </Section>
       </div>
 
       <footer className="mx-5 mt-10 mb-4 flex flex-col items-center gap-2 text-center">
         <img src="/icons/icon-192.png" alt="" width={40} height={40} className="w-10 h-10" />
         <p className="text-13 text-[var(--d-text-2)]">
-          <span className="font-semibold text-[var(--d-text)]">Spendr {APP_VERSION}</span> · © {new Date().getFullYear()} James Sablay
+          <span className="font-semibold text-[var(--d-text)]">Spendr {APP_VERSION}</span> · ©{' '}
+          {new Date().getFullYear()} James Sablay
         </p>
         <p className="max-w-[420px] text-12 leading-relaxed text-[var(--d-text-3)]">
           Spendr is an independent tool and is not affiliated with any financial institutions mentioned within the app.
@@ -270,14 +451,28 @@ export default function WebSettingsOverview() {
         onClose={closeCrashes}
         title="Error log"
         width={480}
-        actions={crashes.length > 0 ? (
-          <>
-            <Btn onClick={() => { clearCrashes(); setCrashes([]); closeCrashes() }}>Clear</Btn>
-            <Btn variant="primary" data-autofocus onClick={shareLog}>Copy the log</Btn>
-          </>
-        ) : (
-          <Btn variant="primary" data-autofocus onClick={closeCrashes}>Done</Btn>
-        )}
+        actions={
+          crashes.length > 0 ? (
+            <>
+              <Btn
+                onClick={() => {
+                  clearCrashes()
+                  setCrashes([])
+                  closeCrashes()
+                }}
+              >
+                Clear
+              </Btn>
+              <Btn variant="primary" data-autofocus onClick={shareLog}>
+                Copy the log
+              </Btn>
+            </>
+          ) : (
+            <Btn variant="primary" data-autofocus onClick={closeCrashes}>
+              Done
+            </Btn>
+          )
+        }
       >
         <p>
           {crashes.length
@@ -291,8 +486,14 @@ export default function WebSettingsOverview() {
               <div key={i} className="px-3.5 py-3 rounded-2xl bg-[var(--d-subtle)] border border-[var(--d-border)]">
                 <p className="text-13 font-semibold text-[var(--d-text)] break-words">{c.message}</p>
                 <p className="text-12 text-[var(--d-text-3)] mt-0.5">
-                  {new Date(c.last).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
-                  {' · '}{c.route || '/'}
+                  {new Date(c.last).toLocaleString('en-PH', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  })}
+                  {' · '}
+                  {c.route || '/'}
                   {c.count > 1 ? ` · ${c.count} times` : ''}
                 </p>
               </div>
@@ -305,12 +506,16 @@ export default function WebSettingsOverview() {
         open={signOutOpen}
         onClose={closeSignOut}
         title="Sign out?"
-        actions={(
+        actions={
           <>
-            <Btn onClick={closeSignOut} disabled={signingOut}>Cancel</Btn>
-            <Btn variant="danger-solid" data-autofocus onClick={doSignOut} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</Btn>
+            <Btn onClick={closeSignOut} disabled={signingOut}>
+              Cancel
+            </Btn>
+            <Btn variant="danger-solid" data-autofocus onClick={doSignOut} disabled={signingOut}>
+              {signingOut ? 'Signing out…' : 'Sign out'}
+            </Btn>
           </>
-        )}
+        }
       >
         Your data stays on this device. You can sign back in anytime to sync again.
       </Dialog>
@@ -324,7 +529,7 @@ export default function WebSettingsOverview() {
 }
 
 /** "Updated September 2026", from a policy's untitled first entry. */
-function updatedLine(sections: Array<{ h: string | null, b: string }>) {
+function updatedLine(sections: Array<{ h: string | null; b: string }>) {
   const m = /Last updated: ([^.]+)/.exec(sections.find(x => x.h === null)?.b ?? '')
   return m ? `Updated ${m[1]}` : ''
 }
@@ -369,7 +574,9 @@ function LinkRow({ icon, label, value, valueTone = '', to }: LinkRowProps) {
     <button type="button" className="d-set-line" onClick={() => navigate(to)}>
       <span className="d-set-line-icon">{icon}</span>
       <span className="d-set-line-label">{label}</span>
-      <span className={`d-set-line-value ${valueTone}`}>{typeof value === 'string' ? <span className="truncate">{value}</span> : value}</span>
+      <span className={`d-set-line-value ${valueTone}`}>
+        {typeof value === 'string' ? <span className="truncate">{value}</span> : value}
+      </span>
       <IChevronRight size={15} className="d-set-line-go" />
     </button>
   )

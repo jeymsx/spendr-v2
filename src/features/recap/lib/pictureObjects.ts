@@ -8,15 +8,31 @@ import type { Picture } from './pictureFrame'
 /**
  * The receipt, printed: the month a week at a time, the total, a barcode.
  */
-export function receipt(g: CanvasRenderingContext2D, c: Picture, rows: Array<{ label: string; value: string}>, total: string, sub: string, refunded: boolean) {
-  const x = 150, w = 780, top = 790
+export function receipt(
+  g: CanvasRenderingContext2D,
+  c: Picture,
+  rows: Array<{ label: string; value: string }>,
+  total: string,
+  sub: string,
+  refunded: boolean,
+) {
+  const x = 150,
+    w = 780,
+    top = 790
   const rowH = 56
   const h = 40 + 76 + 46 + 28 + rows.length * rowH + 28 + 64 + 90 + 44 + 16
-  const ink = c.pal.paperInk, muted = c.pal.paperMuted
-  shadowed(g, () => {
-    g.fillStyle = c.pal.paper
-    g.fillRect(x, top, w, h)
-  }, 40, 16, 0.22)
+  const ink = c.pal.paperInk,
+    muted = c.pal.paperMuted
+  shadowed(
+    g,
+    () => {
+      g.fillStyle = c.pal.paper
+      g.fillRect(x, top, w, h)
+    },
+    40,
+    16,
+    0.22,
+  )
   // The torn foot.
   g.fillStyle = c.pal.paper
   g.beginPath()
@@ -27,7 +43,8 @@ export function receipt(g: CanvasRenderingContext2D, c: Picture, rows: Array<{ l
   }
   g.fill()
 
-  const ix = x + 44, iw = w - 88
+  const ix = x + 44,
+    iw = w - 88
   let y = top + 40
   /* Who printed it and when, stacked on the left the way a till prints
      them: the right-hand end is where the illustration lands, and a date
@@ -111,11 +128,14 @@ export function receipt(g: CanvasRenderingContext2D, c: Picture, rows: Array<{ l
  * A price tag on a string: the category's emoji, its name, the day.
  */
 export function priceTag(g: CanvasRenderingContext2D, c: Picture, emoji: string, label: string, date: string) {
-  const px = 770, py = 830
+  const px = 770,
+    py = 830
   g.save()
   g.translate(px, py)
   g.rotate((6 * Math.PI) / 180)
-  const w = 300, h = 400, top = 70
+  const w = 300,
+    h = 400,
+    top = 70
   // The string, down into the hole it is threaded through.
   g.strokeStyle = 'rgba(255, 255, 255, 0.85)'
   g.lineWidth = 5
@@ -124,21 +144,27 @@ export function priceTag(g: CanvasRenderingContext2D, c: Picture, emoji: string,
   g.moveTo(0, 0)
   g.bezierCurveTo(-14, 34, 14, 72, 0, top + 52)
   g.stroke()
-  shadowed(g, () => {
-    g.fillStyle = c.pal.paper
-    g.beginPath()
-    g.moveTo(0, top)
-    g.lineTo(w / 2, top + 70)
-    g.lineTo(w / 2, top + h)
-    g.lineTo(-w / 2, top + h)
-    g.lineTo(-w / 2, top + 70)
-    g.closePath()
-    /* The hole the string goes through: left out of the shape rather than
+  shadowed(
+    g,
+    () => {
+      g.fillStyle = c.pal.paper
+      g.beginPath()
+      g.moveTo(0, top)
+      g.lineTo(w / 2, top + 70)
+      g.lineTo(w / 2, top + h)
+      g.lineTo(-w / 2, top + h)
+      g.lineTo(-w / 2, top + 70)
+      g.closePath()
+      /* The hole the string goes through: left out of the shape rather than
        cut from the picture, which would cut through the card under it too. */
-    g.moveTo(14, top + 60)
-    g.arc(0, top + 60, 14, 0, Math.PI * 2)
-    g.fill('evenodd')
-  }, 30, 14, 0.24)
+      g.moveTo(14, top + 60)
+      g.arc(0, top + 60, 14, 0, Math.PI * 2)
+      g.fill('evenodd')
+    },
+    30,
+    14,
+    0.24,
+  )
   drawEmoji(g, emoji, 0, top + 190, 110)
   g.textAlign = 'center'
   g.font = font(600, 40)
@@ -155,17 +181,27 @@ export function priceTag(g: CanvasRenderingContext2D, c: Picture, emoji: string,
  * A loyalty card with a stamp for every visit, up to ten.
  */
 export function stampCard(g: CanvasRenderingContext2D, c: Picture, count: number, emoji: string) {
-  const cw = 820, ch = 420, cx = W / 2, cy = 1130
+  const cw = 820,
+    ch = 420,
+    cx = W / 2,
+    cy = 1130
   const next = seeded(seedOf(`stamps-${c.recap.month}`))
   g.save()
   g.translate(cx, cy)
   g.rotate((-3 * Math.PI) / 180)
-  shadowed(g, () => {
-    g.fillStyle = c.pal.paper
-    roundRect(g, -cw / 2, -ch / 2, cw, ch, 56)
-    g.fill()
-  }, 40, 18, 0.26)
-  const left = -cw / 2 + 50, topY = -ch / 2 + 70
+  shadowed(
+    g,
+    () => {
+      g.fillStyle = c.pal.paper
+      roundRect(g, -cw / 2, -ch / 2, cw, ch, 56)
+      g.fill()
+    },
+    40,
+    18,
+    0.26,
+  )
+  const left = -cw / 2 + 50,
+    topY = -ch / 2 + 70
   g.font = font(600, 30)
   g.fillStyle = c.pal.paperMuted
   g.fillText('L O Y A L T Y   C A R D', left, topY)
@@ -173,7 +209,8 @@ export function stampCard(g: CanvasRenderingContext2D, c: Picture, count: number
   g.fillStyle = c.pal.deepInk
   const visits = `${count} ${count === 1 ? 'visit' : 'visits'}`
   g.fillText(visits, cw / 2 - 50 - g.measureText(visits).width, topY)
-  const d = 118, gap = 26
+  const d = 118,
+    gap = 26
   const x0 = -(5 * d + 4 * gap) / 2
   const over = count > 10 ? count - 9 : 0
   for (let i = 0; i < 10; i++) {

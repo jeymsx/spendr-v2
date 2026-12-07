@@ -55,7 +55,10 @@ describe('txGlyphCat', () => {
   })
 
   it('gives a balance correction a tile of its own, old or new', () => {
-    const fresh = txGlyphCat({ type: 'inflow', category: 'Income', adjust: 'correction', description: 'Balance adjustment' }, catMap)
+    const fresh = txGlyphCat(
+      { type: 'inflow', category: 'Income', adjust: 'correction', description: 'Balance adjustment' },
+      catMap,
+    )
     const old = txGlyphCat({ type: 'expense', category: 'Others', description: 'Balance adjustment' }, catMap)
     expect(fresh?.name).toBe('Balance adjustment')
     expect(old?.name).toBe('Balance adjustment')
@@ -63,7 +66,10 @@ describe('txGlyphCat', () => {
   })
 
   it('leaves an investment value update on its category', () => {
-    const g = txGlyphCat({ type: 'inflow', category: 'Investment', adjust: 'value', description: 'Value update' }, catMap)
+    const g = txGlyphCat(
+      { type: 'inflow', category: 'Investment', adjust: 'value', description: 'Value update' },
+      catMap,
+    )
     expect(g?.name).toBe('Investment')
     expect(categoryIcon(g)).toBeTruthy()
   })
@@ -81,13 +87,17 @@ describe('txRowWords', () => {
   })
 
   it('keeps a plain transfer as its two accounts, with no kind', () => {
-    expect(txRowWords({ type: 'transfer', fromAccount: 'BPI', toAccount: 'GCash' }))
-      .toEqual({ title: 'Transfer to GCash', where: 'BPI → GCash', kind: '' })
+    expect(txRowWords({ type: 'transfer', fromAccount: 'BPI', toAccount: 'GCash' })).toEqual({
+      title: 'Transfer to GCash',
+      where: 'BPI → GCash',
+      kind: '',
+    })
   })
 
   it('gives an ordinary row its category', () => {
-    expect(txRowWords({ type: 'expense', description: 'Lunch', category: 'Food', account: 'GCash' }, catMap.Food))
-      .toEqual({ title: 'Lunch', where: 'GCash', kind: 'Food' })
+    expect(
+      txRowWords({ type: 'expense', description: 'Lunch', category: 'Food', account: 'GCash' }, catMap.Food),
+    ).toEqual({ title: 'Lunch', where: 'GCash', kind: 'Food' })
   })
 })
 

@@ -62,20 +62,23 @@ export type DedupeTables = { [T in DedupeTable]?: readonly DedupeRow[] | null }
 
 /** Fields that make a debt what it is. Anything absent counts as absent. */
 const DEBT_KEY = [
-  'contact', 'name', 'amount', 'amountPaid', 'type', 'notes', 'dueDate',
-  'createdAt', 'sourceTxId', 'sourceCategory',
+  'contact',
+  'name',
+  'amount',
+  'amountPaid',
+  'type',
+  'notes',
+  'dueDate',
+  'createdAt',
+  'sourceTxId',
+  'sourceCategory',
 ]
 
 /** A bill. `nextDate` is in here on purpose: two rows at different points in
  *  their cycle are not interchangeable, whatever else they share. */
-const RECURRING_KEY = [
-  'name', 'amount', 'category', 'account', 'frequency', 'nextDate', 'active',
-]
+const RECURRING_KEY = ['name', 'amount', 'category', 'account', 'frequency', 'nextDate', 'active']
 
-const TEMPLATE_KEY = [
-  'name', 'type', 'amount', 'description', 'category', 'account',
-  'fromAccount', 'toAccount',
-]
+const TEMPLATE_KEY = ['name', 'type', 'amount', 'description', 'category', 'account', 'fromAccount', 'toAccount']
 
 export const DEDUPE_KEYS: Record<DedupeTable, string[]> = {
   debts: DEBT_KEY,

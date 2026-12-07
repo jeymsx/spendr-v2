@@ -26,7 +26,11 @@ const isDeveloperEmail = (email: string | null | undefined) => !!email && email.
 
 /** This device has been signed in as the developer. */
 export function deviceIsDeveloper() {
-  try { return localStorage.getItem(KEY) === '1' } catch { return false }
+  try {
+    return localStorage.getItem(KEY) === '1'
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -35,7 +39,11 @@ export function deviceIsDeveloper() {
  */
 export function rememberDeveloper(email: string | null | undefined) {
   if (!isDeveloperEmail(email)) return
-  try { localStorage.setItem(KEY, '1') } catch { /* storage off: it is the account that says so then */ }
+  try {
+    localStorage.setItem(KEY, '1')
+  } catch {
+    /* storage off: it is the account that says so then */
+  }
 }
 
 /**

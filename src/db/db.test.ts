@@ -53,7 +53,13 @@ describe('bookkeeping', () => {
   })
 
   it('leaves an explicit updatedAt alone: that is what a pull writes beside syncedAt', () => {
-    expect(updatingHooks('categories', { name: 'Food', updatedAt: '2026-10-08T04:00:00.000Z', syncedAt: '2026-10-08T04:00:00.000Z' })).toEqual([])
+    expect(
+      updatingHooks('categories', {
+        name: 'Food',
+        updatedAt: '2026-10-08T04:00:00.000Z',
+        syncedAt: '2026-10-08T04:00:00.000Z',
+      }),
+    ).toEqual([])
   })
 })
 

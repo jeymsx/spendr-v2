@@ -30,12 +30,21 @@ const lines = (bom ? raw.slice(1) : raw).split('\n')
 
 const start = lines.findIndex(l => l.startsWith(startMark))
 const end = endMark === 'EOF' ? lines.length : lines.findIndex(l => l.startsWith(endMark))
-if (start < 0) { console.error(`start marker not found: ${startMark}`); process.exit(1) }
-if (end < 0 || end <= start) { console.error(`end marker not found after start: ${endMark}`); process.exit(1) }
+if (start < 0) {
+  console.error(`start marker not found: ${startMark}`)
+  process.exit(1)
+}
+if (end < 0 || end <= start) {
+  console.error(`end marker not found after start: ${endMark}`)
+  process.exit(1)
+}
 
 let block = lines.slice(start, end).join('\n').replace(/\s+$/, '')
 
-for (const name of names.split(',').map(s => s.trim()).filter(Boolean)) {
+for (const name of names
+  .split(',')
+  .map(s => s.trim())
+  .filter(Boolean)) {
   const before = block
   block = block
     .replace(new RegExp(`^(const ${name}\\b)`, 'm'), 'export $1')

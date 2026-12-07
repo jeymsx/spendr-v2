@@ -1,7 +1,11 @@
 /** The user_preferences row, pushed and pulled. Part of sync/sync.ts. */
 
 import db from '@/db/db'
-import { FORECAST_SETTINGS_KEY, FORECAST_FLOOR_KEY, readForecastSettings } from '@/features/insights/lib/forecastSettings'
+import {
+  FORECAST_SETTINGS_KEY,
+  FORECAST_FLOOR_KEY,
+  readForecastSettings,
+} from '@/features/insights/lib/forecastSettings'
 import { TREND_SETTINGS_KEY, readTrendSettings } from '@/features/insights/lib/trendSettings'
 import { NUDGE_KEY } from '@/features/notifications/lib/nudge'
 import { YEAR_PLAN_KEY, readYearPlan } from '@/features/recap/lib/yearPlan'
@@ -14,17 +18,18 @@ import type { RemotePreferences } from '@/types'
 // ── User preferences ─────────────────────────────────────────────────────────
 
 export async function pushPreferences(userId: string) {
-  const [nameMeta, currencyMeta, skipMeta, rolloverMeta, nudgeMeta, forecastMeta, floorMeta, trendMeta, planMeta] = await Promise.all([
-    db.meta.get('displayName'),
-    db.meta.get('currency'),
-    db.meta.get('skipConfirm'),
-    db.meta.get('budgetRollover'),
-    db.meta.get(NUDGE_KEY),
-    db.meta.get(FORECAST_SETTINGS_KEY),
-    db.meta.get(FORECAST_FLOOR_KEY),
-    db.meta.get(TREND_SETTINGS_KEY),
-    db.meta.get(YEAR_PLAN_KEY),
-  ])
+  const [nameMeta, currencyMeta, skipMeta, rolloverMeta, nudgeMeta, forecastMeta, floorMeta, trendMeta, planMeta] =
+    await Promise.all([
+      db.meta.get('displayName'),
+      db.meta.get('currency'),
+      db.meta.get('skipConfirm'),
+      db.meta.get('budgetRollover'),
+      db.meta.get(NUDGE_KEY),
+      db.meta.get(FORECAST_SETTINGS_KEY),
+      db.meta.get(FORECAST_FLOOR_KEY),
+      db.meta.get(TREND_SETTINGS_KEY),
+      db.meta.get(YEAR_PLAN_KEY),
+    ])
   const accentColor = localStorage.getItem('accentColor') ?? '#2D9DFF'
   /* 'spendr-theme' - ThemeContext namespaces its key. Theme and accent both
      live in localStorage rather than Dexie because they have to be readable
@@ -36,13 +41,23 @@ export async function pushPreferences(userId: string) {
      defeats the comparison on the other side the moment two devices are in
      play - the second device's pull would always lose to whichever one
      synced last, regardless of who actually changed a setting. */
-  const localTs = [nameMeta, currencyMeta, skipMeta, rolloverMeta, nudgeMeta, forecastMeta, floorMeta, trendMeta, planMeta]
+  const localTs = [
+    nameMeta,
+    currencyMeta,
+    skipMeta,
+    rolloverMeta,
+    nudgeMeta,
+    forecastMeta,
+    floorMeta,
+    trendMeta,
+    planMeta,
+  ]
     .map(m => (m?.updatedAt ? new Date(m.updatedAt).getTime() : 0))
     .reduce((a, b) => Math.max(a, b), 0)
   const row: RemotePreferences = {
-    user_id:      userId,
+    user_id: userId,
     display_name: nameMeta?.value ?? null,
-    currency:     currencyMeta?.value ?? 'PHP',
+    currency: currencyMeta?.value ?? 'PHP',
     accent_color: accentColor,
     skip_confirm: skipMeta?.value ?? false,
     /* Both were the settings that reset themselves on a new device: theme
@@ -50,25 +65,23 @@ export async function pushPreferences(userId: string) {
        The second matters more than it sounds - it decides whether every
        category carries its unspent budget forward, so a fresh install
        quietly changed what the budget page reported. */
-    theme:           theme ?? null,
+    theme: theme ?? null,
     budget_rollover: rolloverMeta?.value ?? null,
     /* The daily check-in (024). It has to reach every device, or the next
        device to upload the reminder list deletes the check-ins it did not
        know to build - see features/notifications/lib/nudge.ts. */
-    daily_nudge:     nudgeMeta?.value ?? null,
+    daily_nudge: nudgeMeta?.value ?? null,
     /* 025. How the forecast is worked out, and its floor - so the phone and
        the laptop tell you the same thing about the next 30 days. */
     forecast_settings: forecastMeta?.value ?? null,
-    forecast_floor:    floorMeta?.value ?? null,
+    forecast_floor: floorMeta?.value ?? null,
     /* 029. How the Trend chart is drawn. */
-    trend_settings:    trendMeta?.value ?? null,
+    trend_settings: trendMeta?.value ?? null,
     /* 038. The year's game plan, once taken (features/recap/lib/yearPlanStore.ts). */
-    year_plan:         planMeta?.value ?? null,
-    updated_at:   new Date(localTs || Date.now()).toISOString(),
+    year_plan: planMeta?.value ?? null,
+    updated_at: new Date(localTs || Date.now()).toISOString(),
   }
-  const { error } = await supabase
-    .from('user_preferences')
-    .upsert(row, { onConflict: 'user_id' })
+  const { error } = await supabase.from('user_preferences').upsert(row, { onConflict: 'user_id' })
   if (!error) return
 
   /* Leave out the column the database does not have yet and try again, the
@@ -85,11 +98,7 @@ export async function pushPreferences(userId: string) {
  *   that already has data: the account's settings win, whatever the stamps say
  */
 export async function pullPreferences(userId: string, { first = false }: { first?: boolean } = {}) {
-  const { data: found, error } = await supabase
-    .from('user_preferences')
-    .select('*')
-    .eq('user_id', userId)
-    .single()
+  const { data: found, error } = await supabase.from('user_preferences').select('*').eq('user_id', userId).single()
   if (error) {
     if (error.code === 'PGRST116') return // no row yet — first sign-in
     throw new Error(`user_preferences pull: ${error.message}`)
@@ -113,7 +122,6 @@ export async function pullPreferences(userId: string, { first = false }: { first
      information there is. */
   const remoteTs = data.updated_at ? new Date(data.updated_at).getTime() : 0
   const localIsNewer = async (key: string) => {
-
     /* Setup stamps the name and currency as it saves them, so they beat a
        new account's defaults. Against an account with a history, those
        stamps are only the time setup ran. See sync/firstSync.ts. */
@@ -125,7 +133,7 @@ export async function pullPreferences(userId: string, { first = false }: { first
 
   if (data.display_name && !(await localIsNewer('displayName'))) {
     await db.meta.put({ key: 'displayName', value: data.display_name, updatedAt: data.updated_at })
-    await db.meta.put({ key: 'userName',    value: data.display_name, updatedAt: data.updated_at })
+    await db.meta.put({ key: 'userName', value: data.display_name, updatedAt: data.updated_at })
   }
   if (data.currency && !(await localIsNewer('currency'))) {
     await db.meta.put({ key: 'currency', value: data.currency, updatedAt: data.updated_at })
@@ -154,14 +162,30 @@ export async function pullPreferences(userId: string, { first = false }: { first
   }
   // Checked on the way in: a row written by a newer version cannot break the forecast.
   if (data.forecast_settings != null && !(await localIsNewer(FORECAST_SETTINGS_KEY))) {
-    await db.meta.put({ key: FORECAST_SETTINGS_KEY, value: readForecastSettings(data.forecast_settings), updatedAt: data.updated_at })
+    await db.meta.put({
+      key: FORECAST_SETTINGS_KEY,
+      value: readForecastSettings(data.forecast_settings),
+      updatedAt: data.updated_at,
+    })
   }
-  if (data.forecast_floor != null && Number.isFinite(Number(data.forecast_floor)) && !(await localIsNewer(FORECAST_FLOOR_KEY))) {
-    await db.meta.put({ key: FORECAST_FLOOR_KEY, value: Math.max(0, Number(data.forecast_floor)), updatedAt: data.updated_at })
+  if (
+    data.forecast_floor != null &&
+    Number.isFinite(Number(data.forecast_floor)) &&
+    !(await localIsNewer(FORECAST_FLOOR_KEY))
+  ) {
+    await db.meta.put({
+      key: FORECAST_FLOOR_KEY,
+      value: Math.max(0, Number(data.forecast_floor)),
+      updatedAt: data.updated_at,
+    })
   }
   // The same: checked on the way in, so a row from a newer version cannot break the chart.
   if (data.trend_settings != null && !(await localIsNewer(TREND_SETTINGS_KEY))) {
-    await db.meta.put({ key: TREND_SETTINGS_KEY, value: readTrendSettings(data.trend_settings), updatedAt: data.updated_at })
+    await db.meta.put({
+      key: TREND_SETTINGS_KEY,
+      value: readTrendSettings(data.trend_settings),
+      updatedAt: data.updated_at,
+    })
   }
   // The game plan: checked the same way, and a plan that does not read is left alone.
   const plan = data.year_plan != null ? readYearPlan(data.year_plan) : null

@@ -7,7 +7,17 @@ import { INSTALLMENT_TERMS } from './terms'
 import type { Account, Transaction } from '@/types'
 
 /** What the expense form knows about a payment plan, worked out from its fields. */
-export function expensePlan({ account, installMonths, customTerm, amount, date, isEdit, editTx, splitLegs, people }: {
+export function expensePlan({
+  account,
+  installMonths,
+  customTerm,
+  amount,
+  date,
+  isEdit,
+  editTx,
+  splitLegs,
+  people,
+}: {
   account: Account | null
   installMonths: number
   customTerm: boolean
@@ -22,7 +32,7 @@ export function expensePlan({ account, installMonths, customTerm, amount, date, 
   // the card or BNPL app quotes -- interest already baked in -- so a 0% term and
   // an interest-bearing term are entered exactly the same way, and the total is
   // always what they actually bill rather than a number we derived.
-  const isCredit      = account?.type === 'credit'
+  const isCredit = account?.type === 'credit'
   const isInstallment = isCredit && installMonths > 1
   /* Divided, by category or with people. A plan and a division are different
      ways of writing the purchase down - a plan is N charges on the card, a
@@ -31,11 +41,10 @@ export function expensePlan({ account, installMonths, customTerm, amount, date, 
      term to pick (see Installment below), and with a term picked there is no
      door to divide. It used to allow both and quietly save the plan without
      the division, while the review sheet still showed it. */
-  const isDivided     = !!splitLegs?.length || !!people?.length
-  const installTotal  = Math.round(amount * installMonths * 100) / 100
-  const installLast   = isInstallment ? monthsAfter(date, installMonths - 1) : null
-  const termIsCustom  = customTerm
-    || (installMonths > 1 && !INSTALLMENT_TERMS.includes(installMonths))
+  const isDivided = !!splitLegs?.length || !!people?.length
+  const installTotal = Math.round(amount * installMonths * 100) / 100
+  const installLast = isInstallment ? monthsAfter(date, installMonths - 1) : null
+  const termIsCustom = customTerm || (installMonths > 1 && !INSTALLMENT_TERMS.includes(installMonths))
 
   /* Which bill the date lands on, and when that bill is due.
 
@@ -60,5 +69,16 @@ export function expensePlan({ account, installMonths, customTerm, amount, date, 
   const dateBill = isInstallment || editsPlanPayment ? billOf(date) : null
   const lastBill = isInstallment ? billOf(installLast) : null
 
-  return { isCredit, isInstallment, isDivided, installTotal, installLast, termIsCustom, editsPlanPayment, futureOk, dateBill, lastBill }
+  return {
+    isCredit,
+    isInstallment,
+    isDivided,
+    installTotal,
+    installLast,
+    termIsCustom,
+    editsPlanPayment,
+    futureOk,
+    dateBill,
+    lastBill,
+  }
 }

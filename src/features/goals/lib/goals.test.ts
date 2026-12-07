@@ -45,16 +45,13 @@ describe('allocateGoals', () => {
 
   it('pays goals in priority order when they share one account', () => {
     const r = allocateGoals({
-      goals: [
-        goal('First',  8000, ['BPI'], 0),
-        goal('Second', 8000, ['BPI'], 1),
-      ],
+      goals: [goal('First', 8000, ['BPI'], 0), goal('Second', 8000, ['BPI'], 1)],
       accounts: [acct('BPI', 10000)],
     })
-    const first  = r.active.find(g => g.name === 'First')
+    const first = r.active.find(g => g.name === 'First')
     const second = r.active.find(g => g.name === 'Second')
     expect(first!.saved).toBe(8000)
-    expect(second!.saved).toBe(2000)          // only what was left
+    expect(second!.saved).toBe(2000) // only what was left
     expect(second!.complete).toBe(false)
   })
 
@@ -97,8 +94,8 @@ describe('allocateGoals', () => {
     const r = allocateGoals({
       goals: [
         goal('Emergency', 30000, ['GCash', 'BPI'], 0),
-        goal('Laptop',    60000, ['BPI'],          1),
-        goal('Japan',     80000, ['GCash'],        2),
+        goal('Laptop', 60000, ['BPI'], 1),
+        goal('Japan', 80000, ['GCash'], 2),
       ],
       accounts,
     })
@@ -121,29 +118,20 @@ describe('pace', () => {
   })
 
   it('splits what is left across the months remaining', () => {
-    const p = pace(
-      { target: 12000, saved: 0, targetDate: '2026-07-01' },
-      new Date('2026-01-01'),
-    )
+    const p = pace({ target: 12000, saved: 0, targetDate: '2026-07-01' }, new Date('2026-01-01'))
     expect(p!.months).toBe(6)
     expect(p!.perMonth).toBeCloseTo(2000, 6)
     expect(p!.done).toBe(false)
   })
 
   it('flags a past date rather than dividing by zero', () => {
-    const p = pace(
-      { target: 5000, saved: 1000, targetDate: '2025-01-01' },
-      new Date('2026-01-01'),
-    )
+    const p = pace({ target: 5000, saved: 1000, targetDate: '2025-01-01' }, new Date('2026-01-01'))
     expect(p!.overdue).toBe(true)
     expect(p!.perMonth).toBe(4000)
   })
 
   it('says done when the target is met, whatever the date', () => {
-    const p = pace(
-      { target: 5000, saved: 5000, targetDate: '2025-01-01' },
-      new Date('2026-01-01'),
-    )
+    const p = pace({ target: 5000, saved: 5000, targetDate: '2025-01-01' }, new Date('2026-01-01'))
     expect(p!.done).toBe(true)
     expect(p!.perMonth).toBe(0)
   })

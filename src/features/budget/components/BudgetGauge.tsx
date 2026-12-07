@@ -52,18 +52,18 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 
 function hexToHsl(hex: string): [number, number, number] {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
-  const max = Math.max(r, g, b), min = Math.min(r, g, b)
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b)
   const l = (max + min) / 2
   const d = max - min
   if (!d) return [0, 0, l]
   const sat = l > 0.5 ? d / (2 - max - min) : d / (max + min)
-  const h = max === r ? ((g - b) / d + (g < b ? 6 : 0))
-    : max === g ? (b - r) / d + 2
-    : (r - g) / d + 4
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4
   return [h * 60, sat, l]
 }
 
-const hslCss = (h: number, s: number, l: number) => `hsl(${((h % 360) + 360) % 360} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`
+const hslCss = (h: number, s: number, l: number) =>
+  `hsl(${((h % 360) + 360) % 360} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`
 
 /** Two stops from one accent hex: its own hue, darker to lighter. */
 function rampFor(accent?: string | null) {
@@ -72,8 +72,7 @@ function rampFor(accent?: string | null) {
   const s = clamp(s0, 0.45, 0.95)
   // Two is all a single-hue ramp needs: rampAt interpolates between them, so
   // four evenly spaced stops on one line described the same colours twice.
-  return [clamp(l * 0.72, 0.32, 0.50), clamp(l * 1.18, 0.54, 0.66)]
-    .map(li => hslCss(h, s, li))
+  return [clamp(l * 0.72, 0.32, 0.5), clamp(l * 1.18, 0.54, 0.66)].map(li => hslCss(h, s, li))
 }
 
 /** A colour `t` of the way along `ramp`, 0..1. Stops are hsl() strings, so
@@ -89,7 +88,7 @@ function rampAt(ramp: string[], t: number) {
 
 const TICKS = 34
 const W = 330
-const CY = 158          // centre sits on the baseline, so the fan is a half
+const CY = 158 // centre sits on the baseline, so the fan is a half
 const R_OUT = 151
 const R_IN = 117
 
@@ -103,9 +102,9 @@ const R_IN = 117
    
    It is also why these are paths rather than lines. A stroke cannot change
    width along its length, so the shape has to be drawn. */
-const W_OUT = 4.0       // half-width at the rim
-const W_IN = 1.4        // half-width at the hub
-const PAD = W_OUT       // so the widest cap cannot clip the viewBox
+const W_OUT = 4.0 // half-width at the rim
+const W_IN = 1.4 // half-width at the hub
+const PAD = W_OUT // so the widest cap cannot clip the viewBox
 
 export interface BudgetGaugeProps {
   pct: number
@@ -140,15 +139,19 @@ export default function BudgetGauge({
   const ticks = Array.from({ length: TICKS }, (_, i) => {
     // 180deg on the left through 0deg on the right, over the top.
     const a = Math.PI * (1 - i / (TICKS - 1))
-    const cos = Math.cos(a), sin = Math.sin(a)
+    const cos = Math.cos(a),
+      sin = Math.sin(a)
     const on = i < filled
 
     /* Screen coords, so y runs down: the outward radial unit is
        (cos, -sin) and rotating it a quarter turn gives (sin, cos), which
        is the direction the tick's width is measured along. */
-    const px = Math.sin(a), py = Math.cos(a)
-    const ox = W / 2 + R_OUT * cos, oy = CY - R_OUT * sin
-    const ix = W / 2 + R_IN * cos,  iy = CY - R_IN * sin
+    const px = Math.sin(a),
+      py = Math.cos(a)
+    const ox = W / 2 + R_OUT * cos,
+      oy = CY - R_OUT * sin
+    const ix = W / 2 + R_IN * cos,
+      iy = CY - R_IN * sin
 
     const p = (x: number, y: number) => `${x.toFixed(2)} ${y.toFixed(2)}`
     /* Round cap at the rim bulging outward (sweep 0), down one side,
@@ -184,23 +187,27 @@ export default function BudgetGauge({
         {/* Unlit ticks take currentColor, so one class answers both themes -
             an inline stroke cannot. */}
         <g className="text-slate-200 dark:text-white/[0.13]">
-          {ticks.filter(t => !t.on).map(t => (
-            <path key={t.i} d={t.d} fill="currentColor" />
-          ))}
+          {ticks
+            .filter(t => !t.on)
+            .map(t => (
+              <path key={t.i} d={t.d} fill="currentColor" />
+            ))}
         </g>
 
-        {ticks.filter(t => t.on).map(t => (
-          <path
-            key={t.i}
-            d={t.d}
-            fill={t.color ?? undefined}
-            className="gauge-tick"
-            /* Swept rather than appearing at once: the fan fills the way the
+        {ticks
+          .filter(t => t.on)
+          .map(t => (
+            <path
+              key={t.i}
+              d={t.d}
+              fill={t.color ?? undefined}
+              className="gauge-tick"
+              /* Swept rather than appearing at once: the fan fills the way the
                month did. 14ms apart is fast enough to read as one motion and
                slow enough to have a direction. */
-            style={{ animationDelay: `${t.i * 14}ms` }}
-          />
-        ))}
+              style={{ animationDelay: `${t.i * 14}ms` }}
+            />
+          ))}
       </svg>
 
       {/* HTML, not <text>. The amount wants the app's own font stack, its
@@ -208,8 +215,10 @@ export default function BudgetGauge({
           without restating them. */}
       <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: '49%' }}>
         <p className="text-12 font-medium text-slate-400 dark:text-slate-500">{label}</p>
-        <p className="mt-0.5 text-32 leading-none font-semibold tracking-tight tabular-nums
-          text-slate-900 dark:text-white">
+        <p
+          className="mt-0.5 text-32 leading-none font-semibold tracking-tight tabular-nums
+          text-slate-900 dark:text-white"
+        >
           {amount}
         </p>
       </div>

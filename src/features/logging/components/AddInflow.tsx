@@ -12,7 +12,7 @@ import { useCategoryGuess, guessLabel } from '@/features/logging/hooks/useCatego
 import { useQuickPrefill } from '@/features/logging/hooks/useQuickPrefill'
 import ConversionChip from '@/shared/components/ConversionChip'
 import DiscardSheet from '@/shared/components/DiscardSheet'
-import { IconCalendar, IconChevronLeft, IconTemplate} from '@/shared/components/Icons'
+import { IconCalendar, IconChevronLeft, IconTemplate } from '@/shared/components/Icons'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLeaveGuard } from '@/shared/hooks/useBackGuard'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
@@ -38,7 +38,7 @@ import type { Account, Category, Template, Transaction } from '@/types'
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 function localDateStr(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 export interface AddInflowProps {
@@ -70,26 +70,31 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
   const back = useBack()
   const { showToast } = useToast()
 
-  const [amountStr,     setAmountStr]     = useState('0')
-  const [description,   setDescription]   = useState('')
-  const [date,          setDate]          = useState(() => localDateStr(new Date()))
-  const [category,      setCategory]      = useState<Category | null>(null)
-  const [account,       setAccount]       = useState<Account | null>(null)
-  const [catError,      setCatError]      = useState(false)
-  const [acctError,     setAcctError]     = useState(false)
+  const [amountStr, setAmountStr] = useState('0')
+  const [description, setDescription] = useState('')
+  const [date, setDate] = useState(() => localDateStr(new Date()))
+  const [category, setCategory] = useState<Category | null>(null)
+  const [account, setAccount] = useState<Account | null>(null)
+  const [catError, setCatError] = useState(false)
+  const [acctError, setAcctError] = useState(false)
   const [showAcctSheet, setShowAcctSheet] = useState(false)
-  const [showConfirm,    setShowConfirm]    = useState(false)
-  const [showTemplates,  setShowTemplates]  = useState(false)
-  const [saving,         setSaving]         = useState(false)
-  const [dupWarning,     setDupWarning]     = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+  const [showTemplates, setShowTemplates] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [dupWarning, setDupWarning] = useState(false)
 
   // Not investments or loans: money reaches those by a transfer, not as income.
-  const accounts       = useLiveQuery(async () => (await db.accounts.toArray()).filter(isEverydayAccount), [], [])
+  const accounts = useLiveQuery(async () => (await db.accounts.toArray()).filter(isEverydayAccount), [], [])
   const creditAvailMap = useCreditAvailMap(accounts)
   const categories = useLiveQuery(
-    () => db.categories.where('type').equals('inflow').toArray()
-      .then(cs => cs.sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name))),
-    [], [],
+    () =>
+      db.categories
+        .where('type')
+        .equals('inflow')
+        .toArray()
+        .then(cs => cs.sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name))),
+    [],
+    [],
   )
 
   /* Filling the form from the row being edited. Waits for the lookups,
@@ -124,12 +129,12 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
 
   // Whether leaving would lose something - see AddExpense.
   const dirty = isEdit
-    ? !!account && (
-      parseMoney(amountStr) !== Math.abs(editTx!.amount ?? 0)
-      || description.trim() !== String(editTx!.description ?? '').trim()
-      || (!!category && category.name !== editTx!.category)
-      || account.name !== editTx!.account
-      || date !== isoToDateInput(editTx!.date))
+    ? !!account &&
+      (parseMoney(amountStr) !== Math.abs(editTx!.amount ?? 0) ||
+        description.trim() !== String(editTx!.description ?? '').trim() ||
+        (!!category && category.name !== editTx!.category) ||
+        account.name !== editTx!.account ||
+        date !== isoToDateInput(editTx!.date))
     : parseMoney(amountStr) > 0 || description.trim() !== '' || catChosen
   const leaveGuard = useLeaveGuard(dirty, onCancel ?? back)
   useEffect(() => {
@@ -154,7 +159,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
     /* REPLACES the form rather than merging into it - see AddExpense. A
        quick log is a new transaction, so anything the line does not name
        goes back to empty instead of inheriting the last one's answer. */
-    apply: (p) => {
+    apply: p => {
       setAmountStr(p.amount != null ? numToMoneyStr(p.amount) : '0')
       setDescription(p.description || '')
       setCategory(p.category ?? null)
@@ -181,31 +186,48 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
 
   async function onConfirmPress() {
     let err = false
-    if (!category) { setCatError(true);  err = true }
-    if (!account)  { setAcctError(true); err = true }
+    if (!category) {
+      setCatError(true)
+      err = true
+    }
+    if (!account) {
+      setAcctError(true)
+      err = true
+    }
     /* A date after today. The field's max stops the picker, not a date
        typed into it on a computer - and a future row moved the balance at
        once while the lists, which hide what has not happened yet, never
        showed it. A row being edited that was already ahead keeps its date. */
-    if (date > localDateStr(new Date()) && !(isEdit && String(editTx?.date ?? '').slice(0, 10) > localDateStr(new Date()))) {
+    if (
+      date > localDateStr(new Date()) &&
+      !(isEdit && String(editTx?.date ?? '').slice(0, 10) > localDateStr(new Date()))
+    ) {
       showToast('Pick today or an earlier date', 'error')
       err = true
     }
     if (err) return
     /* No duplicate check and no confirm on an edit: the row it would flag is
        itself, and the form IS the review of a change. */
-    if (isEdit) { handleSave(null); return }
+    if (isEdit) {
+      handleSave(null)
+      return
+    }
     const [y, m, d] = date.split('-').map(Number)
     const dayStart = new Date(y, m - 1, d, 0, 0, 0, 0)
-    const dayEnd   = new Date(y, m - 1, d, 23, 59, 59, 999)
+    const dayEnd = new Date(y, m - 1, d, 23, 59, 59, 999)
     const sameDayTxs = await db.transactions
-      .where('date').between(dayStart.toISOString(), dayEnd.toISOString(), true, true)
+      .where('date')
+      .between(dayStart.toISOString(), dayEnd.toISOString(), true, true)
       .toArray()
-    const isDup = sameDayTxs.some(tx =>
-      tx.type === 'inflow' && tx.amount === amount && tx.account === account!.name
-    )
-    if (isDup) { setDupWarning(true); return }
-    if (skipConfirm) { handleSave(null); return }
+    const isDup = sameDayTxs.some(tx => tx.type === 'inflow' && tx.amount === amount && tx.account === account!.name)
+    if (isDup) {
+      setDupWarning(true)
+      return
+    }
+    if (skipConfirm) {
+      handleSave(null)
+      return
+    }
     setShowConfirm(true)
   }
 
@@ -224,33 +246,39 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
           date: dateInputToIso(date, editTx!.date) as string,
         })
         showToast('Income updated')
-        leaveGuard.leave(() => { if (onSaved) onSaved(); else back() })
+        leaveGuard.leave(() => {
+          if (onSaved) onSaved()
+          else back()
+        })
         return
       }
 
-      const now     = new Date()
-      const [y,m,d] = date.split('-').map(Number)
-      const txDate  = new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds())
+      const now = new Date()
+      const [y, m, d] = date.split('-').map(Number)
+      const txDate = new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds())
       const dateISO = txDate.toISOString()
-      const updISO  = now.toISOString()
+      const updISO = now.toISOString()
       await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
         await db.transactions.add({
-          txId:        crypto.randomUUID(),
-          type:        'inflow',
+          txId: crypto.randomUUID(),
+          type: 'inflow',
           amount,
           description: description.trim(),
-          category:    category!.name,
-          account:     account!.name,
-          date:        dateISO,
-          synced:      UNSYNCED,
-          updatedAt:   updISO,
+          category: category!.name,
+          account: account!.name,
+          date: dateISO,
+          synced: UNSYNCED,
+          updatedAt: updISO,
         })
         await applyBalanceEffect({ type: 'inflow', amount, account: account!.name })
       })
       if (templateData) await saveTemplate(templateData)
       showToast('Income saved')
       // Home in place of the form, so back does not reopen it (AddExpense).
-      leaveGuard.leave(() => { if (onSaved) onSaved(); else homeAfterSave(navigate) })
+      leaveGuard.leave(() => {
+        if (onSaved) onSaved()
+        else homeAfterSave(navigate)
+      })
     } catch (e) {
       console.error('[AddInflow] save failed:', e)
       showToast('Failed to save income', 'error')
@@ -261,15 +289,21 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
   function applyTemplate(tpl: Template) {
     if (tpl.amount) setAmountStr(numToMoneyStr(tpl.amount))
     if (tpl.description) setDescription(tpl.description)
-    const cat  = (categories ?? []).find(c => c.name === tpl.category)
+    const cat = (categories ?? []).find(c => c.name === tpl.category)
     const acct = (accounts ?? []).find(a => a.name === tpl.account)
-    if (cat)  { setCategory(cat); setCatChosen(true); setCatError(false) }
-    if (acct) { setAccount(acct);  setAcctError(false) }
+    if (cat) {
+      setCategory(cat)
+      setCatChosen(true)
+      setCatError(false)
+    }
+    if (acct) {
+      setAccount(acct)
+      setAcctError(false)
+    }
   }
 
   return (
     <div className="flex flex-col bg-transparent pb-6">
-
       {/* ── Header ── */}
       {/* Three columns, the outer two the same width, so the title sits in
           the true centre whatever is either side of it - a 36px back button
@@ -316,16 +350,11 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
         {/* What that is in the ledger's currency, and the rate it used.
             Renders nothing at all unless this account is held in another
             currency, which is every account for most people. */}
-        <ConversionChip
-          amount={parseMoney(amountStr)}
-          currency={account?.currency}
-          className="mt-3"
-        />
+        <ConversionChip amount={parseMoney(amountStr)} currency={account?.currency} className="mt-3" />
       </div>
 
       {/* ── Form fields ── */}
       <div className="px-4 flex flex-col gap-4">
-
         {/* Description */}
         <div>
           <SectionLabel>Description</SectionLabel>
@@ -357,14 +386,16 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
             {catError && !category && (
               <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">Pick one</p>
             )}
-            {guessed && (
-              <p className="text-xs text-slate-400 dark:text-slate-500 mb-1.5">{guessLabel(guess)}</p>
-            )}
+            {guessed && <p className="text-xs text-slate-400 dark:text-slate-500 mb-1.5">{guessLabel(guess)}</p>}
           </div>
           <CategoryRail
             categories={categories ?? []}
             selected={category}
-            onSelect={(cat: Category) => { setCategory(cat); setCatChosen(true); setCatError(false) }}
+            onSelect={(cat: Category) => {
+              setCategory(cat)
+              setCatChosen(true)
+              setCatError(false)
+            }}
           />
         </div>
 
@@ -375,7 +406,10 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
             account={account}
             creditAvailable={account ? creditAvailMap?.[account.name] : null}
             error={acctError}
-            onClick={() => { setAcctError(false); setShowAcctSheet(true) }}
+            onClick={() => {
+              setAcctError(false)
+              setShowAcctSheet(true)
+            }}
           />
         </div>
 
@@ -383,7 +417,9 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
         <div>
           <SectionLabel>Date</SectionLabel>
           <div className={fieldFrame()}>
-            <span className="text-slate-400 dark:text-slate-500 shrink-0"><IconCalendar /></span>
+            <span className="text-slate-400 dark:text-slate-500 shrink-0">
+              <IconCalendar />
+            </span>
             <DateInput
               aria-label="Date"
               value={date}
@@ -393,7 +429,6 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
             />
           </div>
         </div>
-
       </div>
 
       <div className="px-4 pt-5">
@@ -408,8 +443,10 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
         onClose={() => setShowAcctSheet(false)}
         accounts={accounts ?? []}
         selected={account}
-        onSelect={(acct: Account) => { setAccount(acct); setAcctError(false) }}
-
+        onSelect={(acct: Account) => {
+          setAccount(acct)
+          setAcctError(false)
+        }}
       />
       <TxConfirmSheet
         open={showConfirm}
@@ -432,7 +469,13 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
       <DupWarningSheet
         open={dupWarning}
         onClose={() => setDupWarning(false)}
-        onSaveAnyway={() => { if (skipConfirm) { handleSave(null) } else { setShowConfirm(true) } }}
+        onSaveAnyway={() => {
+          if (skipConfirm) {
+            handleSave(null)
+          } else {
+            setShowConfirm(true)
+          }
+        }}
         amount={amount}
         account={account}
         type="inflow"

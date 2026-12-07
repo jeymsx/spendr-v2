@@ -7,8 +7,14 @@ import { resetFxContext, setFxContext } from '@/shared/lib/money/fxContext'
 import { toDexieRecord, toSupabaseRow } from '@/sync/sync'
 
 import {
-  crossesCurrency, estimateConversion, impliedRate, legFor, receivedAmount,
-  receivedCurrency, receivedLeg, rederiveReceived,
+  crossesCurrency,
+  estimateConversion,
+  impliedRate,
+  legFor,
+  receivedAmount,
+  receivedCurrency,
+  receivedLeg,
+  rederiveReceived,
 } from './transferLegs'
 import { amountDisplay } from './txMoney'
 
@@ -25,12 +31,15 @@ import type { KnownRemoteTransaction } from '@/sync/fromRemote'
  */
 
 // 1 PHP = 0.016 USD, so $100 is P6,250.
-const RATES = parseRates({
-  result: 'success',
-  base_code: 'PHP',
-  time_last_update_unix: 1789000000,
-  rates: { PHP: 1, USD: 0.016, JPY: 2.5 },
-}, '2026-09-16T00:00:00.000Z')
+const RATES = parseRates(
+  {
+    result: 'success',
+    base_code: 'PHP',
+    time_last_update_unix: 1789000000,
+    rates: { PHP: 1, USD: 0.016, JPY: 2.5 },
+  },
+  '2026-09-16T00:00:00.000Z',
+)
 
 beforeEach(() => {
   setFxContext({
@@ -48,12 +57,20 @@ beforeEach(() => {
 afterEach(() => resetFxContext())
 
 const CROSS = {
-  type: 'transfer', fromAccount: 'BDO Dollar', toAccount: 'BPI',
-  amount: 100, toAmount: 5750, toCurrency: 'PHP', currency: 'USD',
+  type: 'transfer',
+  fromAccount: 'BDO Dollar',
+  toAccount: 'BPI',
+  amount: 100,
+  toAmount: 5750,
+  toCurrency: 'PHP',
+  currency: 'USD',
   date: '2026-09-20T04:00:00.000Z',
 }
 const PLAIN = {
-  type: 'transfer', fromAccount: 'BPI', toAccount: 'Old', amount: 400,
+  type: 'transfer',
+  fromAccount: 'BPI',
+  toAccount: 'Old',
+  amount: 400,
   date: '2026-09-20T04:00:00.000Z',
 }
 
@@ -90,7 +107,7 @@ describe('reading a transfer', () => {
 })
 
 describe('writing one', () => {
-  it('estimates at today\'s rate, rounded to the target currency', () => {
+  it("estimates at today's rate, rounded to the target currency", () => {
     expect(estimateConversion(100, 'USD', 'PHP')).toBe(6250)
     expect(estimateConversion(1000, 'PHP', 'JPY')).toBe(2500)
     expect(estimateConversion(3, 'PHP', 'USD')).toBe(0.05)
@@ -101,26 +118,49 @@ describe('writing one', () => {
   })
 
   it('writes no leg for a same-currency transfer', () => {
-    expect(receivedLeg({ fromAccount: 'BPI', toAccount: 'Card', amount: 500 }))
-      .toEqual({ toAmount: null, toCurrency: null, ok: true, estimated: false })
+    expect(receivedLeg({ fromAccount: 'BPI', toAccount: 'Card', amount: 500 })).toEqual({
+      toAmount: null,
+      toCurrency: null,
+      ok: true,
+      estimated: false,
+    })
   })
 
   it('keeps a typed figure over the estimate', () => {
-    expect(receivedLeg({ fromAccount: 'BDO Dollar', toAccount: 'BPI', amount: 100, toAmount: 5750 }))
-      .toEqual({ toAmount: 5750, toCurrency: 'PHP', ok: true, estimated: false })
+    expect(receivedLeg({ fromAccount: 'BDO Dollar', toAccount: 'BPI', amount: 100, toAmount: 5750 })).toEqual({
+      toAmount: 5750,
+      toCurrency: 'PHP',
+      ok: true,
+      estimated: false,
+    })
   })
 
   it('falls back to the estimate when nothing was typed', () => {
-    expect(receivedLeg({ fromAccount: 'BDO Dollar', toAccount: 'BPI', amount: 100 }))
-      .toEqual({ toAmount: 6250, toCurrency: 'PHP', ok: true, estimated: true })
+    expect(receivedLeg({ fromAccount: 'BDO Dollar', toAccount: 'BPI', amount: 100 })).toEqual({
+      toAmount: 6250,
+      toCurrency: 'PHP',
+      ok: true,
+      estimated: true,
+    })
   })
 
   /* The one outcome it must not produce is the same number in the wrong
      currency - which is the bug. `ok: false` tells the caller to refuse. */
   it('reports that it cannot, rather than guessing, with no rate', () => {
-    setFxContext({ base: 'PHP', rates: null, accounts: [{ name: 'BDO Dollar', currency: 'USD' }, { name: 'BPI', currency: 'PHP' }] })
-    expect(receivedLeg({ fromAccount: 'BDO Dollar', toAccount: 'BPI', amount: 100 }))
-      .toEqual({ toAmount: null, toCurrency: null, ok: false, estimated: true })
+    setFxContext({
+      base: 'PHP',
+      rates: null,
+      accounts: [
+        { name: 'BDO Dollar', currency: 'USD' },
+        { name: 'BPI', currency: 'PHP' },
+      ],
+    })
+    expect(receivedLeg({ fromAccount: 'BDO Dollar', toAccount: 'BPI', amount: 100 })).toEqual({
+      toAmount: null,
+      toCurrency: null,
+      ok: false,
+      estimated: true,
+    })
   })
 })
 
@@ -128,8 +168,12 @@ describe('editing one', () => {
   /* The rate on a real transfer is the bank's. Changing only the amount
      keeps it, rather than swapping in today's mid-market figure. */
   it('scales the received leg at the rate it actually got', () => {
-    expect(rederiveReceived(CROSS, { ...CROSS, amount: 200 }))
-      .toEqual({ toAmount: 11500, toCurrency: 'PHP', ok: true, estimated: false })
+    expect(rederiveReceived(CROSS, { ...CROSS, amount: 200 })).toEqual({
+      toAmount: 11500,
+      toCurrency: 'PHP',
+      ok: true,
+      estimated: false,
+    })
   })
 
   it('leaves it alone when the amount did not change', () => {
@@ -137,18 +181,26 @@ describe('editing one', () => {
   })
 
   it('re-estimates when an end changes', () => {
-    expect(rederiveReceived(CROSS, { ...CROSS, toAccount: 'Yen' }))
-      .toEqual({ toAmount: 15625, toCurrency: 'JPY', ok: true, estimated: true })
+    expect(rederiveReceived(CROSS, { ...CROSS, toAccount: 'Yen' })).toEqual({
+      toAmount: 15625,
+      toCurrency: 'JPY',
+      ok: true,
+      estimated: true,
+    })
   })
 
   it('clears the leg when both ends now share a currency', () => {
-    expect(rederiveReceived(CROSS, { ...CROSS, fromAccount: 'Card', toAmount: 5750 }))
-      .toEqual({ toAmount: null, toCurrency: null, ok: true, estimated: false })
+    expect(rederiveReceived(CROSS, { ...CROSS, fromAccount: 'Card', toAmount: 5750 })).toEqual({
+      toAmount: null,
+      toCurrency: null,
+      ok: true,
+      estimated: false,
+    })
   })
 })
 
 describe('the places that read a destination', () => {
-  it('moves the destination\'s balance trend by what arrived', () => {
+  it("moves the destination's balance trend by what arrived", () => {
     expect(forwardDelta(CROSS, 'BPI', false)).toBe(5750)
     expect(forwardDelta(CROSS, 'BDO Dollar', false)).toBe(-100)
   })
@@ -161,8 +213,12 @@ describe('the places that read a destination', () => {
     const txs = [
       { type: 'expense', account: 'Card', amount: 3200, date: new Date(2026, 7, 20, 12).toISOString() },
       {
-        type: 'transfer', fromAccount: 'BDO Dollar', toAccount: 'Card',
-        amount: 55.65, toAmount: 3200, toCurrency: 'PHP',
+        type: 'transfer',
+        fromAccount: 'BDO Dollar',
+        toAccount: 'Card',
+        amount: 55.65,
+        toAmount: 3200,
+        toCurrency: 'PHP',
         date: new Date(2026, 8, 10, 12).toISOString(),
       },
     ]
@@ -172,11 +228,19 @@ describe('the places that read a destination', () => {
     expect(s.stmtPaid).toBe(true)
   })
 
-  it('shows the destination\'s ledger row in its own currency', () => {
-    expect(amountDisplay(CROSS, { account: 'BPI' }))
-      .toMatchObject({ sign: '+', magnitude: 5750, currency: 'PHP', tone: 'in' })
-    expect(amountDisplay(CROSS, { account: 'BDO Dollar' }))
-      .toMatchObject({ sign: '−', magnitude: 100, currency: 'USD', tone: 'out' })
+  it("shows the destination's ledger row in its own currency", () => {
+    expect(amountDisplay(CROSS, { account: 'BPI' })).toMatchObject({
+      sign: '+',
+      magnitude: 5750,
+      currency: 'PHP',
+      tone: 'in',
+    })
+    expect(amountDisplay(CROSS, { account: 'BDO Dollar' })).toMatchObject({
+      sign: '−',
+      magnitude: 100,
+      currency: 'USD',
+      tone: 'out',
+    })
   })
 })
 
@@ -189,7 +253,13 @@ describe('sync', () => {
   })
 
   it('pulls it back', () => {
-    const rec = toDexieRecord({ tx_id: 't1', type: 'transfer', amount: 100, to_amount: 5750, to_currency: 'PHP' } as KnownRemoteTransaction)
+    const rec = toDexieRecord({
+      tx_id: 't1',
+      type: 'transfer',
+      amount: 100,
+      to_amount: 5750,
+      to_currency: 'PHP',
+    } as KnownRemoteTransaction)
     expect(rec.toAmount).toBe(5750)
     expect(rec.toCurrency).toBe('PHP')
   })

@@ -15,19 +15,24 @@ import type { YearRecap } from '@/features/recap/lib/yearRecap'
  */
 export interface YearWrapped {
   recap: YearRecap
-  personality: { top: YearPersonality, runnerUp: YearPersonality | null }
+  personality: { top: YearPersonality; runnerUp: YearPersonality | null }
   plan: PlanMove[]
 }
 
-export function yearFrom(inputs: RecapInputs, { year, currency, now = new Date() }: { year: number, currency: string, now?: Date }): YearWrapped | null {
+export function yearFrom(
+  inputs: RecapInputs,
+  { year, currency, now = new Date() }: { year: number; currency: string; now?: Date },
+): YearWrapped | null {
   const debts = inputs.includeDebts ? (inputs.debts ?? []) : []
   const recap = buildYearRecap({
     year,
     transactions: inputs.transactions,
     categories: inputs.categories,
     badges: inputs.badges,
-    netWorthNow: netWorthNow(inputs.accounts, inputs.transactions, currency, inputs.rates,
-      { debts, includeDebts: !!inputs.includeDebts }),
+    netWorthNow: netWorthNow(inputs.accounts, inputs.transactions, currency, inputs.rates, {
+      debts,
+      includeDebts: !!inputs.includeDebts,
+    }),
     currency,
     globalRollover: inputs.rollover,
     now,

@@ -13,8 +13,7 @@ export type GlyphCategory = Partial<Category> & { name: string }
 /** The plan a list folds onto an installment purchase's lead row
  *  (features/transactions/lib/installments foldPlans). */
 export type PlanInfo =
-  | { lead: true, count: number, each: number, total: number, billed: number | null, name: string }
-  | { lead: false }
+  { lead: true; count: number; each: number; total: number; billed: number | null; name: string } | { lead: false }
 
 /*
  * What a transaction's row in a list shows: its tile, and its words. One
@@ -54,7 +53,10 @@ const WRITTEN: Record<string, string> = { 'Debt Payment': '#ec4899', 'Debt Colle
  *
  * @param catMap  categories by name
  */
-export function txGlyphCat(tx: ListTx | null | undefined, catMap: Record<string, GlyphCategory> = {}): GlyphCategory | null {
+export function txGlyphCat(
+  tx: ListTx | null | undefined,
+  catMap: Record<string, GlyphCategory> = {},
+): GlyphCategory | null {
   if (!tx) return null
   if (tx.type === 'transfer') {
     const transfer = catMap.Transfer ?? TRANSFER
@@ -102,11 +104,15 @@ export function txKindLabel(tx: ListTx | null | undefined, cat?: { name?: string
  * A loan payment is titled with the loan. Its note, "Loan payment · Car
  * Loan", over "BPI → Car Loan" named the loan twice.
  */
-export function txRowWords(tx: ListTx, cat?: { name?: string } | null): { title: string, where: string, kind: string } {
+export function txRowWords(tx: ListTx, cat?: { name?: string } | null): { title: string; where: string; kind: string } {
   const kind = txKindLabel(tx, cat)
   if (isLoanPayment(tx)) return { title: tx.toAccount, where: tx.fromAccount ?? '', kind }
   if (tx.type === 'transfer') {
-    return { title: tx.description || `Transfer to ${tx.toAccount ?? ''}`, where: `${tx.fromAccount ?? ''} → ${tx.toAccount ?? ''}`, kind }
+    return {
+      title: tx.description || `Transfer to ${tx.toAccount ?? ''}`,
+      where: `${tx.fromAccount ?? ''} → ${tx.toAccount ?? ''}`,
+      kind,
+    }
   }
   return { title: tx.description || tx.category || '—', where: tx.account ?? '', kind }
 }
@@ -118,8 +124,8 @@ export function txRowWords(tx: ListTx, cat?: { name?: string } | null): { title:
  * card's own page lists each payment, and those keep their "(2/12)".
  */
 export function planWords(
-  row: { plan?: PlanInfo | null, category?: string | null } | null | undefined,
-): { title: string, each: number, count: number, billed: number | null } | null {
+  row: { plan?: PlanInfo | null; category?: string | null } | null | undefined,
+): { title: string; each: number; count: number; billed: number | null } | null {
   const p = row?.plan
   if (!p?.lead) return null
   return { title: p.name || row?.category || '—', each: p.each, count: p.count, billed: p.billed ?? null }

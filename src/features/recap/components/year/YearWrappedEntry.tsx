@@ -30,11 +30,23 @@ export function YearWrappedCard({ year, className = '' }: YearWrappedCardProps) 
         className="press relative isolate overflow-hidden rounded-3xl block p-5 min-h-[168px] text-white"
         style={{ background: yearBackground(TONE) }}
       >
-        <img src={artUrl('gift', TONE.art, 0)} alt="" width={112} height={112} className="absolute right-2 top-2" draggable={false} />
+        <img
+          src={artUrl('gift', TONE.art, 0)}
+          alt=""
+          width={112}
+          height={112}
+          className="absolute right-2 top-2"
+          draggable={false}
+        />
         <span className="block text-13 font-semibold text-white/90">Your year in money</span>
         <span className="block text-56 font-bold leading-none tracking-[-0.05em] mt-1">{year}</span>
         <span className="block text-17 font-semibold mt-1.5">Your Wrapped is ready</span>
-        <span className="mt-3 inline-flex items-center h-9 px-4 rounded-full bg-white text-14 font-semibold" style={{ color: TONE.ink }}>Watch it</span>
+        <span
+          className="mt-3 inline-flex items-center h-9 px-4 rounded-full bg-white text-14 font-semibold"
+          style={{ color: TONE.ink }}
+        >
+          Watch it
+        </span>
       </Link>
     </div>
   )
@@ -58,7 +70,9 @@ export function YearWrappedLink({ year }: YearWrappedLinkProps) {
           <span className="text-15 font-semibold truncate">{year} Wrapped</span>
           <span className="text-12 truncate text-white/90">Your year, and your plan for {year + 1}</span>
         </span>
-        <span className="shrink-0" aria-hidden="true"><IconChevronRight size={16} strokeWidth="2.2" /></span>
+        <span className="shrink-0" aria-hidden="true">
+          <IconChevronRight size={16} strokeWidth="2.2" />
+        </span>
       </Link>
     </div>
   )

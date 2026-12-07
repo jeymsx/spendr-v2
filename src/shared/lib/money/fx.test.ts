@@ -1,10 +1,19 @@
 import { describe, it, expect, vi } from 'vitest'
 
 import {
-  PROVIDER_URL, STALE_AFTER_MS,
-  PROVIDERS, REFRESH_AFTER_MS,
-  convert, fetchRates, foreignCurrencies, isStale, needsRefresh, parseRates,
-  singleFlight, sumInBase, toBase,
+  PROVIDER_URL,
+  STALE_AFTER_MS,
+  PROVIDERS,
+  REFRESH_AFTER_MS,
+  convert,
+  fetchRates,
+  foreignCurrencies,
+  isStale,
+  needsRefresh,
+  parseRates,
+  singleFlight,
+  sumInBase,
+  toBase,
 } from './fx'
 
 /**
@@ -69,20 +78,31 @@ describe('fetchRates', () => {
   })
 
   it('throws rather than returning null, so a failure is not a rate table', async () => {
-    await expect(fetchRates('PHP', asFetch(async () => ({ ok: false, status: 503 }))))
-      .rejects.toThrow(/503/)
-    await expect(fetchRates('PHP', asFetch(async () => ok({ nonsense: true }))))
-      .rejects.toThrow(/usable rate table/)
-    await expect(fetchRates('nope', asFetch(vi.fn())))
-      .rejects.toThrow(/not a currency code/)
+    await expect(
+      fetchRates(
+        'PHP',
+        asFetch(async () => ({ ok: false, status: 503 })),
+      ),
+    ).rejects.toThrow(/503/)
+    await expect(
+      fetchRates(
+        'PHP',
+        asFetch(async () => ok({ nonsense: true })),
+      ),
+    ).rejects.toThrow(/usable rate table/)
+    await expect(fetchRates('nope', asFetch(vi.fn()))).rejects.toThrow(/not a currency code/)
   })
 
   it('refuses a table quoted against a currency it did not ask for', async () => {
     // Silently rebasing everything to USD would misprice every account in the
     // ledger by a factor of sixty.
     const wrong = { ...RESPONSE, base_code: 'USD' }
-    await expect(fetchRates('PHP', asFetch(async () => ok(wrong))))
-      .rejects.toThrow(/asked for PHP, got USD/)
+    await expect(
+      fetchRates(
+        'PHP',
+        asFetch(async () => ok(wrong)),
+      ),
+    ).rejects.toThrow(/asked for PHP, got USD/)
   })
 })
 
@@ -125,13 +145,15 @@ describe('reading either provider', () => {
 
   it('names the last failure when every provider is down', async () => {
     const f = async () => ({ ok: false, status: 500 })
-    await expect(fetchRates('PHP', asFetch(f)))
-      .rejects.toThrow(/no provider could supply PHP rates/)
+    await expect(fetchRates('PHP', asFetch(f))).rejects.toThrow(/no provider could supply PHP rates/)
   })
 
   it('tries every provider exactly once', async () => {
     let n = 0
-    const f = async () => { n++; return { ok: false, status: 500 } }
+    const f = async () => {
+      n++
+      return { ok: false, status: 500 }
+    }
     await expect(fetchRates('PHP', asFetch(f))).rejects.toThrow()
     expect(n).toBe(PROVIDERS.length)
   })
@@ -150,7 +172,7 @@ describe('convert', () => {
     expect(convert(1000, 'PHP', 'USD', TABLE)).toBeCloseTo(16, 10)
     expect(convert(16, 'USD', 'PHP', TABLE)).toBeCloseTo(1000, 10)
     // Neither side is the base: 100 EUR -> PHP -> USD
-    expect(convert(100, 'EUR', 'USD', TABLE)).toBeCloseTo(100 / 0.015 * 0.016, 10)
+    expect(convert(100, 'EUR', 'USD', TABLE)).toBeCloseTo((100 / 0.015) * 0.016, 10)
   })
 
   it('says null rather than guessing', () => {
@@ -191,8 +213,14 @@ describe('singleFlight', () => {
   it('gives every caller the same promise while one is in flight', async () => {
     let calls = 0
     let release: (v?: unknown) => void = () => {}
-    const gate = new Promise(r => { release = r })
-    const run = singleFlight(async () => { calls++; await gate; return 'done' })
+    const gate = new Promise(r => {
+      release = r
+    })
+    const run = singleFlight(async () => {
+      calls++
+      await gate
+      return 'done'
+    })
 
     const a = run('PHP')
     const b = run('PHP')
@@ -205,14 +233,20 @@ describe('singleFlight', () => {
 
   it('asks again once the first has settled', async () => {
     let calls = 0
-    const run = singleFlight(async () => { calls++; return calls })
+    const run = singleFlight(async () => {
+      calls++
+      return calls
+    })
     expect(await run('PHP')).toBe(1)
     expect(await run('PHP')).toBe(2)
   })
 
   it('treats a different argument as a different request', async () => {
     let calls = 0
-    const run = singleFlight(async (base: string) => { calls++; return base })
+    const run = singleFlight(async (base: string) => {
+      calls++
+      return base
+    })
     const a = run('PHP')
     const b = run('USD')
     expect(calls).toBe(2)
@@ -222,7 +256,10 @@ describe('singleFlight', () => {
 
   it('does not wedge when the call rejects', async () => {
     let calls = 0
-    const run = singleFlight(async () => { calls++; throw new Error('down') })
+    const run = singleFlight(async () => {
+      calls++
+      throw new Error('down')
+    })
     await expect(run('PHP')).rejects.toThrow('down')
     await expect(run('PHP')).rejects.toThrow('down')
     expect(calls).toBe(2)
@@ -262,7 +299,7 @@ describe('sumInBase', () => {
     const accts = [
       { currency: 'PHP', balance: 1000 },
       { currency: 'USD', balance: 500 },
-      { balance: 250 },            // no currency: the ledger's own
+      { balance: 250 }, // no currency: the ledger's own
     ]
     const { total, missing } = sumInBase(accts, 'PHP', TABLE)
     expect(total).toBeCloseTo(1000 + 500 / 0.016 + 250, 6)
@@ -270,14 +307,20 @@ describe('sumInBase', () => {
   })
 
   it('reports what it could not convert instead of dropping it silently', () => {
-    const accts = [{ currency: 'PHP', balance: 1000 }, { currency: 'NOK', balance: 500 }]
+    const accts = [
+      { currency: 'PHP', balance: 1000 },
+      { currency: 'NOK', balance: 500 },
+    ]
     const { total, missing } = sumInBase(accts, 'PHP', TABLE)
     expect(total).toBe(1000)
     expect(missing).toEqual(['NOK'])
   })
 
   it('sums whatever the caller names, not only the balance', () => {
-    const accts = [{ currency: 'PHP', creditLimit: 50_000 }, { currency: 'USD', creditLimit: 1000 }]
+    const accts = [
+      { currency: 'PHP', creditLimit: 50_000 },
+      { currency: 'USD', creditLimit: 1000 },
+    ]
     const { total } = sumInBase(accts, 'PHP', TABLE, a => a.creditLimit)
     expect(total).toBeCloseTo(50_000 + 1000 / 0.016, 6)
   })
@@ -286,13 +329,19 @@ describe('sumInBase', () => {
     // What every caller that predates currencies passes. Converting to the
     // empty string fails for every row and returns zero, which is how a
     // report of a card owing 3,200 briefly said it owed nothing.
-    const accts = [{ currency: 'PHP', balance: 1000 }, { currency: 'PHP', balance: 3200 }]
+    const accts = [
+      { currency: 'PHP', balance: 1000 },
+      { currency: 'PHP', balance: 3200 },
+    ]
     expect(sumInBase(accts, '', null).total).toBe(4200)
     expect(sumInBase(accts, '', null).missing).toEqual([])
   })
 
   it('is exact, not approximate, when every account already matches', () => {
-    const accts = [{ currency: 'PHP', balance: 0.1 }, { currency: 'PHP', balance: 0.2 }]
+    const accts = [
+      { currency: 'PHP', balance: 0.1 },
+      { currency: 'PHP', balance: 0.2 },
+    ]
     expect(sumInBase(accts, 'PHP', TABLE).total).toBe(0.1 + 0.2)
   })
 })

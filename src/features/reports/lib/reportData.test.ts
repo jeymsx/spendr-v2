@@ -15,19 +15,23 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 /** A stored row, as loosely as the stand-in needs it: the module reads the fields. */
 type Row = Record<string, unknown>
 
-let store: {transactions: Row[], accounts: Row[], categories: Row[], meta: Row[], debts: Row[]}
+let store: { transactions: Row[]; accounts: Row[]; categories: Row[]; meta: Row[]; debts: Row[] }
 
 const listTable = (rows: () => Row[]) => ({
-  async toArray() { return rows().slice() },
-  async get(key: string) { return store.meta.find(m => m.key === key) },
+  async toArray() {
+    return rows().slice()
+  },
+  async get(key: string) {
+    return store.meta.find(m => m.key === key)
+  },
 })
 
 const db = {
   transactions: listTable(() => store.transactions),
-  accounts:     listTable(() => store.accounts),
-  categories:   listTable(() => store.categories),
-  meta:         listTable(() => store.meta),
-  debts:        listTable(() => store.debts),
+  accounts: listTable(() => store.accounts),
+  categories: listTable(() => store.categories),
+  meta: listTable(() => store.meta),
+  debts: listTable(() => store.debts),
 }
 
 vi.mock('@/db/db', () => ({ default: db, UNSYNCED: 0, SYNCED: 1 }))
@@ -39,16 +43,24 @@ const { fetchReportData } = await import('./reportData')
 const NOW = new Date('2026-09-13T12:00:00+08:00')
 
 const card = {
-  id: 1, name: 'Test Card', type: 'credit',
-  creditLimit: 20000, cutoffDate: 25, dueDate: 10, minimumPayment: 500,
+  id: 1,
+  name: 'Test Card',
+  type: 'credit',
+  creditLimit: 20000,
+  cutoffDate: 25,
+  dueDate: 10,
+  minimumPayment: 500,
   balance: -3200,
 }
 const wallet = { id: 2, name: 'Wallet', type: 'savings', balance: 10000 }
 
 /** An expense on the card in June, never paid. */
 const juneCharge = {
-  type: 'expense', account: 'Test Card', amount: 3200,
-  category: 'Groceries', date: '2026-06-16T08:00:00+08:00',
+  type: 'expense',
+  account: 'Test Card',
+  amount: 3200,
+  category: 'Groceries',
+  date: '2026-06-16T08:00:00+08:00',
 }
 
 beforeEach(() => {
@@ -74,7 +86,7 @@ describe('a month with no transactions of its own', () => {
    * the sort of thing a well-meant "fix" introduces.
    */
   it('still reports what the card owes, because the debt did not go away', async () => {
-    const data = await fetchReportData(2026, 8)     // August: nothing happened
+    const data = await fetchReportData(2026, 8) // August: nothing happened
 
     expect(data.transactions).toHaveLength(0)
     expect(data.summary.totalExpenses).toBe(0)
@@ -96,8 +108,11 @@ describe('a month with no transactions of its own', () => {
    */
   it('reports the balance as at that month, not as of today', async () => {
     store.transactions.push({
-      type: 'expense', account: 'Test Card', amount: 5000,
-      category: 'Groceries', date: '2026-09-02T08:00:00+08:00',
+      type: 'expense',
+      account: 'Test Card',
+      amount: 5000,
+      category: 'Groceries',
+      date: '2026-09-02T08:00:00+08:00',
     })
 
     const august = await fetchReportData(2026, 8)
@@ -123,8 +138,11 @@ describe('ending balances', () => {
    */
   it('backs a later payment out of the funding account', async () => {
     store.transactions.push({
-      type: 'transfer', fromAccount: 'Wallet', toAccount: 'Test Card',
-      amount: 3200, date: '2026-09-05T08:00:00+08:00',
+      type: 'transfer',
+      fromAccount: 'Wallet',
+      toAccount: 'Test Card',
+      amount: 3200,
+      date: '2026-09-05T08:00:00+08:00',
     })
 
     const august = await fetchReportData(2026, 8)
@@ -141,8 +159,11 @@ describe('ending balances', () => {
    */
   it('reverses a card payment the same way any other destination is reversed', async () => {
     store.transactions.push({
-      type: 'transfer', fromAccount: 'Wallet', toAccount: 'Test Card',
-      amount: 3200, date: '2026-09-05T08:00:00+08:00',
+      type: 'transfer',
+      fromAccount: 'Wallet',
+      toAccount: 'Test Card',
+      amount: 3200,
+      date: '2026-09-05T08:00:00+08:00',
     })
 
     const august = await fetchReportData(2026, 8)
@@ -160,10 +181,8 @@ describe('the month in progress', () => {
    */
   it('leaves a charge dated later this month out of what was spent', async () => {
     store.transactions.push(
-      { type: 'expense', account: 'Wallet', amount: 100,
-        category: 'Groceries', date: '2026-09-10T08:00:00+08:00' },
-      { type: 'expense', account: 'Test Card', amount: 999,
-        category: 'Groceries', date: '2026-09-28T08:00:00+08:00' },
+      { type: 'expense', account: 'Wallet', amount: 100, category: 'Groceries', date: '2026-09-10T08:00:00+08:00' },
+      { type: 'expense', account: 'Test Card', amount: 999, category: 'Groceries', date: '2026-09-28T08:00:00+08:00' },
     )
 
     const data = await fetchReportData(2026, 9)
@@ -187,12 +206,20 @@ describe('loans, people and value updates', () => {
 
   it('adds what people owe you when debts are counted, as of the month', async () => {
     store.debts.push({
-      id: 1, name: 'Gelo', type: 'owed_to_me', amount: 1000, amountPaid: 0,
+      id: 1,
+      name: 'Gelo',
+      type: 'owed_to_me',
+      amount: 1000,
+      amountPaid: 0,
       createdAt: '2026-07-01T08:00:00+08:00',
     })
     // Lent in September: not yet owed at the end of August.
     store.debts.push({
-      id: 2, name: 'Ana', type: 'owed_to_me', amount: 500, amountPaid: 0,
+      id: 2,
+      name: 'Ana',
+      type: 'owed_to_me',
+      amount: 500,
+      amountPaid: 0,
       createdAt: '2026-09-03T08:00:00+08:00',
     })
 
@@ -204,7 +231,11 @@ describe('loans, people and value updates', () => {
   it('leaves debts out when Count debts is off', async () => {
     store.meta.push({ key: 'netWorthDebts', value: false })
     store.debts.push({
-      id: 1, name: 'Gelo', type: 'i_owe', amount: 1000, amountPaid: 0,
+      id: 1,
+      name: 'Gelo',
+      type: 'i_owe',
+      amount: 1000,
+      amountPaid: 0,
       createdAt: '2026-07-01T08:00:00+08:00',
     })
 
@@ -215,12 +246,23 @@ describe('loans, people and value updates', () => {
 
   it('does not count a correction or a value update as income or spending', async () => {
     store.transactions.push(
-      { type: 'inflow', account: 'Wallet', amount: 700, description: 'Balance adjustment',
-        category: 'Income', date: '2026-08-10T08:00:00+08:00' },
-      { type: 'expense', account: 'Wallet', amount: 300, adjust: 'value',
-        category: 'Investment', date: '2026-08-11T08:00:00+08:00' },
-      { type: 'inflow', account: 'Wallet', amount: 20000, category: 'Salary',
-        date: '2026-08-15T08:00:00+08:00' },
+      {
+        type: 'inflow',
+        account: 'Wallet',
+        amount: 700,
+        description: 'Balance adjustment',
+        category: 'Income',
+        date: '2026-08-10T08:00:00+08:00',
+      },
+      {
+        type: 'expense',
+        account: 'Wallet',
+        amount: 300,
+        adjust: 'value',
+        category: 'Investment',
+        date: '2026-08-11T08:00:00+08:00',
+      },
+      { type: 'inflow', account: 'Wallet', amount: 20000, category: 'Salary', date: '2026-08-15T08:00:00+08:00' },
     )
 
     const data = await fetchReportData(2026, 8)
@@ -233,12 +275,18 @@ describe('budgets in the category breakdown', () => {
   /* Only an expense category has a limit to print. An inflow category that
      still carries a stray budget, with the same name as an expense one, must
      not lend it (the breakdown looks categories up by name). */
-  it('prints an expense category\'s limit, and none from an inflow category', async () => {
+  it("prints an expense category's limit, and none from an inflow category", async () => {
     store.categories = [
       { name: 'Groceries', type: 'expense', budget: 5000 },
       { name: 'Gifts', type: 'inflow', budget: 9000 },
     ]
-    store.transactions.push({ type: 'expense', account: 'Wallet', amount: 400, category: 'Gifts', date: '2026-08-10T08:00:00+08:00' })
+    store.transactions.push({
+      type: 'expense',
+      account: 'Wallet',
+      amount: 400,
+      category: 'Gifts',
+      date: '2026-08-10T08:00:00+08:00',
+    })
 
     const data = await fetchReportData(2026, 6)
     expect(data.categoryBreakdown.find(c => c.name === 'Groceries')?.budget).toBe(5000)

@@ -14,8 +14,8 @@ import type { TrendSeriesKey, TrendSettings } from '@/features/insights/lib/tren
 /** What each series is of, for the line saying there is none of it. */
 export const TREND_EMPTY: Record<TrendSeriesKey, string> = {
   expenses: 'expenses',
-  income:   'income',
-  netflow:  'activity',
+  income: 'income',
+  netflow: 'activity',
 }
 
 export interface TrendEmptyProps {
@@ -55,10 +55,15 @@ export function TrendEmpty({ kind, height }: TrendEmptyProps) {
 
 /** What the chart is of, in the words over it. */
 export function trendTitle(period: Period) {
-  return period.range === '7d' ? 'Last 7 days'
-    : period.range === '1m' ? periodName(period)
-      : period.range === '3m' ? 'Last 3 months'
-        : period.range === '6m' ? 'Last 6 months' : 'All time'
+  return period.range === '7d'
+    ? 'Last 7 days'
+    : period.range === '1m'
+      ? periodName(period)
+      : period.range === '3m'
+        ? 'Last 3 months'
+        : period.range === '6m'
+          ? 'Last 6 months'
+          : 'All time'
 }
 
 export interface SpendingTrendProps {
@@ -112,14 +117,16 @@ export function SpendingTrend({ trend, series, onSeries, settings, title, animKe
               on ? 'seg-active' : 'text-slate-500 dark:text-slate-400',
             ].join(' ')}
             style={{
-              ...(on ? { '--seg-color': color } as React.CSSProperties : {}),
+              ...(on ? ({ '--seg-color': color } as React.CSSProperties) : {}),
               // color-mix rather than string-concatenating an alpha suffix: netflow's
               // colour is `var(--color-primary)`, and 'var(--color-primary)' + '22'
               // is not a colour.
               backgroundColor: on ? `color-mix(in srgb, ${color} 16%, transparent)` : 'transparent',
               borderColor: on ? `color-mix(in srgb, ${color} 40%, transparent)` : 'transparent',
             }}
-          >{TREND_NAMES[key]}</button>
+          >
+            {TREND_NAMES[key]}
+          </button>
         )
       })}
     </div>
@@ -127,10 +134,19 @@ export function SpendingTrend({ trend, series, onSeries, settings, title, animKe
 
   return (
     <div>
-      <SectionHeading align="center" action={typeFilter}>{title}</SectionHeading>
-      {hasData
-        ? <TrendChart trend={trend} series={series} settings={settings} animKey={`${animKey}|${series.join()}|${settings.chart}`} />
-        : <TrendEmpty kind={series.length === 1 ? series[0] : 'netflow'} height={TREND_HEIGHT} />}
+      <SectionHeading align="center" action={typeFilter}>
+        {title}
+      </SectionHeading>
+      {hasData ? (
+        <TrendChart
+          trend={trend}
+          series={series}
+          settings={settings}
+          animKey={`${animKey}|${series.join()}|${settings.chart}`}
+        />
+      ) : (
+        <TrendEmpty kind={series.length === 1 ? series[0] : 'netflow'} height={TREND_HEIGHT} />
+      )}
     </div>
   )
 }

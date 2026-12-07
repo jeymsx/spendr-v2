@@ -41,7 +41,7 @@ export function YearCardsSlide({ cards, picked, onPick }: YearCardsSlideProps) {
           data-interactive
           className="flex gap-4 overflow-x-auto snap-x snap-mandatory py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           style={{ touchAction: 'pan-x', paddingInline: 'calc(50% - min(25cqw, 15cqh))' }}
-          onScroll={(e) => {
+          onScroll={e => {
             const i = Math.round(e.currentTarget.scrollLeft / step())
             if (i !== picked && i >= 0 && i < cards.length) onPick(i)
           }}
@@ -54,7 +54,12 @@ export function YearCardsSlide({ cards, picked, onPick }: YearCardsSlideProps) {
               aria-label={c.name}
               aria-current={i === picked ? 'true' : undefined}
               className="snap-center shrink-0 rounded-[12px] overflow-hidden bg-white/[0.06] transition-[opacity,transform] duration-300"
-              style={{ width: 'min(50cqw, 30cqh)', aspectRatio: '9 / 16', opacity: i === picked ? 1 : 0.55, transform: `scale(${i === picked ? 1 : 0.94})` }}
+              style={{
+                width: 'min(50cqw, 30cqh)',
+                aspectRatio: '9 / 16',
+                opacity: i === picked ? 1 : 0.55,
+                transform: `scale(${i === picked ? 1 : 0.94})`,
+              }}
             >
               {urls[c.id] && <img src={urls[c.id]} alt="" className="w-full h-full object-cover" draggable={false} />}
             </button>

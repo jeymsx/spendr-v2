@@ -58,12 +58,13 @@ export const TOP_LIGHT = 0.07
 /** Returns h 0-360, s and l 0-1. */
 export function rgbToHsl([r, g, b]: number[]): [number, number, number] {
   const [R, G, B] = [r / 255, g / 255, b / 255]
-  const max = Math.max(R, G, B), min = Math.min(R, G, B)
+  const max = Math.max(R, G, B),
+    min = Math.min(R, G, B)
   const l = (max + min) / 2
   const d = max - min
   if (!d) return [0, 0, l]
   const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
-  const h = max === R ? ((G - B) / d + (G < B ? 6 : 0)) : max === G ? (B - R) / d + 2 : (R - G) / d + 4
+  const h = max === R ? (G - B) / d + (G < B ? 6 : 0) : max === G ? (B - R) / d + 2 : (R - G) / d + 4
   return [h * 60, s, l]
 }
 
@@ -183,10 +184,12 @@ export function recapPalette(accentHex: string, mode: 'light' | 'dark'): RecapPa
 
   const tones = TONE_STOPS.map(({ turn, top, bottom, angle }) => {
     // The clamp is per hue: at the same lightness a teal is brighter than a blue.
-    const topHue = hue(turn - SWEEP / 2), footHue = hue(turn + SWEEP / 2)
+    const topHue = hue(turn - SWEEP / 2),
+      footHue = hue(turn + SWEEP / 2)
     const lightL = Math.min(top, readableLightness(topHue, s, CARD_CONTRAST))
     const deepL = Math.min(bottom, lightL - 0.08, readableLightness(footHue, s, CARD_CONTRAST))
-    const light = toHex(hslToRgb(topHue, s, lightL)), deep = toHex(hslToRgb(footHue, s, deepL))
+    const light = toHex(hslToRgb(topHue, s, lightL)),
+      deep = toHex(hslToRgb(footHue, s, deepL))
     return { light, deep, background: `linear-gradient(${angle}deg, ${light} 0%, ${deep} 100%)` }
   })
 
@@ -197,8 +200,8 @@ export function recapPalette(accentHex: string, mode: 'light' | 'dark'): RecapPa
     mode,
     accent: toHex(rgb),
     backdrop: dark
-      ? `radial-gradient(130% 85% at 50% -12%, ${a(0.30)}, ${a(0.10)} 42%, transparent 74%),
-         radial-gradient(110% 80% at 85% 112%, ${a(0.20)}, transparent 70%), #0b0f14`
+      ? `radial-gradient(130% 85% at 50% -12%, ${a(0.3)}, ${a(0.1)} 42%, transparent 74%),
+         radial-gradient(110% 80% at 85% 112%, ${a(0.2)}, transparent 70%), #0b0f14`
       : `radial-gradient(130% 85% at 50% -12%, ${a(0.24)}, ${a(0.08)} 42%, transparent 74%),
          radial-gradient(110% 80% at 85% 112%, ${a(0.16)}, transparent 70%), #f8fafc`,
     chrome: dark ? '#FFFFFF' : '#0F172A',
@@ -234,6 +237,5 @@ const MIDDLE_TONES = [1, 2, 3, 5, 4]
  * once, the one you are reading and the two behind it, are never the same.
  */
 export function tonesFor(ids: string[]): number[] {
-
   return ids.map((_, i) => (i === 0 || i === ids.length - 1 ? 0 : MIDDLE_TONES[(i - 1) % MIDDLE_TONES.length]))
 }

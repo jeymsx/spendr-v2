@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 
-
 import AccountLine, { TransferLegs } from '@/features/accounts/components/AccountLine'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import SwipeConfirm from '@/shared/components/SwipeConfirm'
@@ -18,10 +17,10 @@ import type { Account, Category } from '@/types'
    amount directly under it was already red with a minus in front of it, and
    the title can carry the word without spending a row on it. What is left per
    type is the sign, the colour, and the noun the title uses. */
-const TYPE_CONFIG: Record<string, { noun: string, sign: string, color: string }> = {
-  expense:  { noun: 'expense',  sign: '−', color: '#ef4444' },
-  inflow:   { noun: 'income',   sign: '+', color: '#22c55e' },
-  transfer: { noun: 'transfer', sign: '',  color: 'var(--color-primary)' },
+const TYPE_CONFIG: Record<string, { noun: string; sign: string; color: string }> = {
+  expense: { noun: 'expense', sign: '−', color: '#ef4444' },
+  inflow: { noun: 'income', sign: '+', color: '#22c55e' },
+  transfer: { noun: 'transfer', sign: '', color: 'var(--color-primary)' },
 }
 
 /** The template a confirmed save asks for: only the fields that apply. */
@@ -49,12 +48,12 @@ export interface TxConfirmSheetProps {
   account?: Account | null
   fromAccount?: Account | null
   toAccount?: Account | null
-  received?: { amount: number, currency: string } | null
+  received?: { amount: number; currency: string } | null
   onSaveTemplate?: (() => void) | null
-  installment?: { months: number, monthly: number, total: number, firstLabel: string, lastLabel: string } | null
-  splitLegs?: Array<{ category: string, amount: number }> | null
+  installment?: { months: number; monthly: number; total: number; firstLabel: string; lastLabel: string } | null
+  splitLegs?: Array<{ category: string; amount: number }> | null
   catByName?: Record<string, Category> | null
-  people?: Array<{ name: string, amount: number }> | null
+  people?: Array<{ name: string; amount: number }> | null
   confirmLabel?: string | null
   savingLabel?: string
   swipeToConfirm?: boolean
@@ -64,10 +63,10 @@ export default function TxConfirmSheet({
   open,
   onClose,
   onConfirm,
-  saving        = false,
-  type          = 'expense',
-  amount        = 0,
-  fee           = 0,
+  saving = false,
+  type = 'expense',
+  amount = 0,
+  fee = 0,
   description,
   category,
   account,
@@ -75,21 +74,21 @@ export default function TxConfirmSheet({
   toAccount,
   /* { amount, currency } - what arrives, for a transfer between two
      currencies. Null otherwise, and then nothing is drawn for it. */
-  received       = null,
-  onSaveTemplate = null,  // if provided, shows save-as-template toggle
-  installment    = null,  // { months, monthly, total, firstLabel, lastLabel }
+  received = null,
+  onSaveTemplate = null, // if provided, shows save-as-template toggle
+  installment = null, // { months, monthly, total, firstLabel, lastLabel }
   /* A split purchase has no single category, so `category` alone would show
      the first leg and quietly hide the rest. [{ category, amount }]. */
-  splitLegs      = null,
+  splitLegs = null,
   /** name -> category, so a split chip can still show its glyph. */
-  catByName      = null,
+  catByName = null,
   /* [{ name, amount }] owed back on a shared expense. */
-  people         = null,
+  people = null,
   /* The confirm button's words. "Save transaction" is right when a form is
      being saved and wrong when a bill is being posted - the sheet is the
      same review either way, but the verb is the caller's. */
-  confirmLabel   = null,
-  savingLabel    = 'Saving…',
+  confirmLabel = null,
+  savingLabel = 'Saving…',
   /* Drag the last step instead of tapping it. Opt-in, not the default: the
      expense and inflow forms already made you open this sheet on purpose,
      and adding a gesture to every save would tax the common case to guard
@@ -106,8 +105,8 @@ export default function TxConfirmSheet({
      These props are account RECORDS rather than names - see the row further
      down, which draws the card - so the currency is read straight off them
      and there is no lookup to do. */
-  const cur    = (account ?? fromAccount ?? toAccount)?.currency
-  const cfg    = TYPE_CONFIG[type] ?? TYPE_CONFIG.expense
+  const cur = (account ?? fromAccount ?? toAccount)?.currency
+  const cfg = TYPE_CONFIG[type] ?? TYPE_CONFIG.expense
   const hasFee = type === 'transfer' && fee > 0
 
   useEffect(() => {
@@ -136,14 +135,11 @@ export default function TxConfirmSheet({
      record on its own - the two accounts for a transfer, the category for
      anything else. A transfer from Metrobank to Maya is called "Metrobank →
      Maya", because that is what it is. */
-  const templateName = (
-    description?.trim()
-    || (type === 'transfer'
-      ? [fromAccount?.name, toAccount?.name].filter(Boolean).join(' → ')
-      : '')
-    || category?.name
-    || cfg.noun.charAt(0).toUpperCase() + cfg.noun.slice(1)
-  )
+  const templateName =
+    description?.trim() ||
+    (type === 'transfer' ? [fromAccount?.name, toAccount?.name].filter(Boolean).join(' → ') : '') ||
+    category?.name ||
+    cfg.noun.charAt(0).toUpperCase() + cfg.noun.slice(1)
 
   /* Only the fields that apply. Spreading undefined ones wrote keys with no
      value into the row, and applyTemplate then had to test each one anyway. */
@@ -152,10 +148,10 @@ export default function TxConfirmSheet({
     type,
     amount,
     ...(description?.trim() ? { description: description.trim() } : {}),
-    ...(category    ? { category:    category.name    } : {}),
-    ...(account     ? { account:     account.name     } : {}),
+    ...(category ? { category: category.name } : {}),
+    ...(account ? { account: account.name } : {}),
     ...(fromAccount ? { fromAccount: fromAccount.name } : {}),
-    ...(toAccount   ? { toAccount:   toAccount.name   } : {}),
+    ...(toAccount ? { toAccount: toAccount.name } : {}),
   })
 
   /* The actions are Sheet's `footer`, which pins them under the scrolling
@@ -189,8 +185,9 @@ export default function TxConfirmSheet({
           onConfirm(saveTemplate && onSaveTemplate ? templatePayload() : null)
         }}
       >
-        {saving ? savingLabel
-          : confirmLabel ?? (installment ? `Schedule ${installment.months} payments` : 'Save transaction')}
+        {saving
+          ? savingLabel
+          : (confirmLabel ?? (installment ? `Schedule ${installment.months} payments` : 'Save transaction'))}
       </Button>
     </div>
   )
@@ -218,9 +215,7 @@ export default function TxConfirmSheet({
             about to be written, is what makes this a confirmation rather than
             a receipt for something already done. */}
         <div className="text-center">
-          <h3 className="text-17 font-semibold text-slate-900 dark:text-white">
-            Confirm {cfg.noun}
-          </h3>
+          <h3 className="text-17 font-semibold text-slate-900 dark:text-white">Confirm {cfg.noun}</h3>
           {/* The break is written, not negotiated.
 
               Greedy wrapping stranded "confirm." alone on the second line.
@@ -234,20 +229,23 @@ export default function TxConfirmSheet({
               body copy: the line it wants is knowable, and a <br> is how you
               say so. Both halves fit well inside the box at the narrowest
               phone this runs on, so nothing re-wraps underneath it. */}
-          <p className="mt-1 mx-auto max-w-[268px] text-13 leading-snug
-            text-slate-400 dark:text-slate-500">
-            Nothing is saved to your ledger<br />until you confirm.
+          <p
+            className="mt-1 mx-auto max-w-[268px] text-13 leading-snug
+            text-slate-400 dark:text-slate-500"
+          >
+            Nothing is saved to your ledger
+            <br />
+            until you confirm.
           </p>
         </div>
 
         <AmountHero
           color={cfg.color}
           className="mt-5 mb-6"
-          sub={installment
-            ? `per month · ${installment.months} months · ${fmt(installment.total, cur)} total`
-            : null}
+          sub={installment ? `per month · ${installment.months} months · ${fmt(installment.total, cur)} total` : null}
         >
-          {cfg.sign}{fmt(amount, cur)}
+          {cfg.sign}
+          {fmt(amount, cur)}
         </AmountHero>
 
         {/* One list, not a stack of cards.
@@ -271,7 +269,7 @@ export default function TxConfirmSheet({
           {splitLegs?.length ? (
             <DetailRow
               label={`${splitLegs.length} categories`}
-              value={(
+              value={
                 <span className="flex flex-wrap items-center justify-end gap-1.5">
                   {splitLegs.map(l => (
                     <span
@@ -282,18 +280,26 @@ export default function TxConfirmSheet({
                     >
                       <CategoryGlyph cat={catByName?.[l.category]} size={12} />
                       {l.category}
-                      <span className="tabular-nums text-slate-400 dark:text-slate-500">
-                        {fmt(l.amount, cur)}
-                      </span>
+                      <span className="tabular-nums text-slate-400 dark:text-slate-500">{fmt(l.amount, cur)}</span>
                     </span>
                   ))}
                 </span>
-              )}
+              }
               padded={false}
               isLast
             />
           ) : category ? (
-            <DetailRow label="Category" value={<><CategoryGlyph cat={category} size={14} className="inline-block mr-1.5 -mt-px" />{category.name}</>} padded={false} isLast />
+            <DetailRow
+              label="Category"
+              value={
+                <>
+                  <CategoryGlyph cat={category} size={14} className="inline-block mr-1.5 -mt-px" />
+                  {category.name}
+                </>
+              }
+              padded={false}
+              isLast
+            />
           ) : null}
 
           {/* Who is paying you back, and how much stays yours. Shown for the
@@ -301,7 +307,7 @@ export default function TxConfirmSheet({
           {people?.length ? (
             <DetailRow
               label={people.length === 1 ? 'Owes you' : `${people.length} owe you`}
-              value={(
+              value={
                 <span className="flex flex-wrap items-center justify-end gap-1.5">
                   {people.map(p => (
                     <span
@@ -315,20 +321,21 @@ export default function TxConfirmSheet({
                     </span>
                   ))}
                 </span>
-              )}
+              }
               padded={false}
               isLast
             />
           ) : null}
           {hasFee && (
-            <DetailRow label="Transfer fee" value={fmt(fee, cur)} tone="text-amber-600 dark:text-amber-400" padded={false} isLast />
-          )}
-          {account && (
-            <AccountLine
-              role={type === 'inflow' ? 'Received in' : 'Paid from'}
-              account={account}
+            <DetailRow
+              label="Transfer fee"
+              value={fmt(fee, cur)}
+              tone="text-amber-600 dark:text-amber-400"
+              padded={false}
+              isLast
             />
           )}
+          {account && <AccountLine role={type === 'inflow' ? 'Received in' : 'Paid from'} account={account} />}
 
           {/* The two legs, side by side, with the arrow between them.
 
@@ -351,19 +358,23 @@ export default function TxConfirmSheet({
               isLast
             />
           )}
-          {(fromAccount || toAccount) && (
-            <TransferLegs from={fromAccount} to={toAccount} />
-          )}
+          {(fromAccount || toAccount) && <TransferLegs from={fromAccount} to={toAccount} />}
 
           {/* Installment schedule */}
           {installment && (
             <>
               <div className="h-4" />
-              <DetailRow label="Per month"      value={fmt(installment.monthly, cur)} padded={false} isLast />
-              <DetailRow label="Months"         value={`${installment.months}`} padded={false} isLast />
-              <DetailRow label="Total"          value={fmt(installment.total, cur)} tone="text-amber-600 dark:text-amber-400" padded={false} isLast />
-              <DetailRow label="First payment"  value={installment.firstLabel} padded={false} isLast />
-              <DetailRow label="Last payment"   value={installment.lastLabel} padded={false} isLast />
+              <DetailRow label="Per month" value={fmt(installment.monthly, cur)} padded={false} isLast />
+              <DetailRow label="Months" value={`${installment.months}`} padded={false} isLast />
+              <DetailRow
+                label="Total"
+                value={fmt(installment.total, cur)}
+                tone="text-amber-600 dark:text-amber-400"
+                padded={false}
+                isLast
+              />
+              <DetailRow label="First payment" value={installment.firstLabel} padded={false} isLast />
+              <DetailRow label="Last payment" value={installment.lastLabel} padded={false} isLast />
             </>
           )}
         </div>
@@ -381,7 +392,17 @@ export default function TxConfirmSheet({
                 active:opacity-60 transition-opacity"
             >
               <div className="flex items-center gap-2">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-500 shrink-0">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="text-amber-500 shrink-0"
+                >
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                 </svg>
                 <span className="text-13 text-slate-500 dark:text-slate-400">Save as template</span>
@@ -390,7 +411,6 @@ export default function TxConfirmSheet({
             </button>
           </div>
         )}
-
       </div>
     </Sheet>
   )

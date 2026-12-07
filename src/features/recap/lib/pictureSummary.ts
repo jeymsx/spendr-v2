@@ -1,6 +1,24 @@
 import {
-  H, INNER, P, W, clip, cssLinear, drawArt, drawBrand, drawEmoji, drawPill, drawSign, drawSurface, drawTile,
-  drawWrappedMark, ellipseGlow, fit, font, glow, roundRect, shadowed,
+  H,
+  INNER,
+  P,
+  W,
+  clip,
+  cssLinear,
+  drawArt,
+  drawBrand,
+  drawEmoji,
+  drawPill,
+  drawSign,
+  drawSurface,
+  drawTile,
+  drawWrappedMark,
+  ellipseGlow,
+  fit,
+  font,
+  glow,
+  roundRect,
+  shadowed,
 } from './canvasKit'
 import { markOf } from './pictureFrame'
 import { appLook } from './pictureLooks'
@@ -14,7 +32,7 @@ export const SUMMARY_SLIDE = {
    * The month on one card. In colour it is the story's own last card, plain -
    * no confetti, nothing below the fold - so the figures are the picture. In
    * any other look it is Spendr's own screen (summaryInLook).
- */
+   */
   summary(g: CanvasRenderingContext2D, c: Picture) {
     if (c.look && c.look !== 'colour') {
       summaryInLook(g, c, appLook(c.look, c.pal))
@@ -50,7 +68,18 @@ export const SUMMARY_SLIDE = {
 
     // The tiles: the slide's own, two by three.
     const tileW = (INNER - 24) / 2
-    tiles.forEach((t, i) => drawTile(g, c.pal, t, P + (i % 2) * (tileW + 24), 1084 + Math.floor(i / 2) * 156, tileW, 136, markOf(c, t.emoji, t.art)))
+    tiles.forEach((t, i) =>
+      drawTile(
+        g,
+        c.pal,
+        t,
+        P + (i % 2) * (tileW + 24),
+        1084 + Math.floor(i / 2) * 156,
+        tileW,
+        136,
+        markOf(c, t.emoji, t.art),
+      ),
+    )
 
     drawSign(g, c.pal, c.logo)
   },
@@ -98,7 +127,18 @@ function summaryInLook(g: CanvasRenderingContext2D, c: Picture, L: Look) {
   // The tiles, as the app's cards.
   const tileW = (INNER - 24) / 2
   const step = LOOK_TILE.h + LOOK_TILE.gap
-  tiles.forEach((t, i) => lookTile(g, L, t, P + (i % 2) * (tileW + 24), foot + 24 + Math.floor(i / 2) * step, tileW, LOOK_TILE.h, markOf(c, t.emoji, t.art)))
+  tiles.forEach((t, i) =>
+    lookTile(
+      g,
+      L,
+      t,
+      P + (i % 2) * (tileW + 24),
+      foot + 24 + Math.floor(i / 2) * step,
+      tileW,
+      LOOK_TILE.h,
+      markOf(c, t.emoji, t.art),
+    ),
+  )
 
   drawSign(g, { ...c.pal, paper: '#FFFFFF', muted: L.muted }, c.logo, LOOK_Y.sign, L.logoRim ?? undefined)
 }
@@ -109,23 +149,43 @@ function summaryInLook(g: CanvasRenderingContext2D, c: Picture, L: Look) {
  * the saddle stitching inset from its edge - or, in Lights out, the plain
  * panel the flat look makes of it. Returns its foot.
  */
-function lookHero(g: CanvasRenderingContext2D, c: Picture, L: Look, hero: { label: string; value: string; line: string | null }, top: number) {
-  const x = P, w = INNER
+function lookHero(
+  g: CanvasRenderingContext2D,
+  c: Picture,
+  L: Look,
+  hero: { label: string; value: string; line: string | null },
+  top: number,
+) {
+  const x = P,
+    w = INNER
   const h = hero.line ? 361 : 281
   // The wallet's corners: tighter at the foot, a billfold rather than a card.
-  const outline = (inset: number) => roundRect(g, x + inset, top + inset, w - inset * 2, h - inset * 2, 72 - inset, 52 - inset)
+  const outline = (inset: number) =>
+    roundRect(g, x + inset, top + inset, w - inset * 2, h - inset * 2, 72 - inset, 52 - inset)
   if (L.wallet) {
-    shadowed(g, () => {
-      g.fillStyle = c.tone.deep
-      outline(0)
-      g.fill()
-    }, 48, 22, L.lift)
+    shadowed(
+      g,
+      () => {
+        g.fillStyle = c.tone.deep
+        outline(0)
+        g.fill()
+      },
+      48,
+      22,
+      L.lift,
+    )
     g.save()
     outline(0)
     g.clip()
-    g.fillStyle = cssLinear(g, 165, x, top, w, h, [[0, c.tone.light], [1, c.tone.deep]])
+    g.fillStyle = cssLinear(g, 165, x, top, w, h, [
+      [0, c.tone.light],
+      [1, c.tone.deep],
+    ])
     g.fillRect(x, top, w, h)
-    ellipseGlow(g, x + w / 2, top - h * 0.12, w * 1.25, h * 0.72, [[0, 'rgba(255, 255, 255, 0.2)'], [0.68, 'rgba(255, 255, 255, 0)']])
+    ellipseGlow(g, x + w / 2, top - h * 0.12, w * 1.25, h * 0.72, [
+      [0, 'rgba(255, 255, 255, 0.2)'],
+      [0.68, 'rgba(255, 255, 255, 0)'],
+    ])
     const settle = g.createLinearGradient(0, top, 0, top + h)
     settle.addColorStop(0.34, 'rgba(0, 0, 0, 0)')
     settle.addColorStop(1, 'rgba(0, 0, 0, 0.2)')
@@ -176,11 +236,17 @@ function lookHero(g: CanvasRenderingContext2D, c: Picture, L: Look, hero: { labe
  * Spendr's mark and name, and the year on a pill - drawBrand, in a look.
  */
 function lookBrand(g: CanvasRenderingContext2D, L: Look, logo: HTMLImageElement | null, pill: string) {
-  shadowed(g, () => {
-    g.fillStyle = '#FFFFFF'
-    roundRect(g, P, 262, 80, 80, 24)
-    g.fill()
-  }, 24, 8, L.lift)
+  shadowed(
+    g,
+    () => {
+      g.fillStyle = '#FFFFFF'
+      roundRect(g, P, 262, 80, 80, 24)
+      g.fill()
+    },
+    24,
+    8,
+    L.lift,
+  )
   if (logo) g.drawImage(logo, P + 8, 270, 64, 64)
   g.fillStyle = L.ink
   g.font = font(600, 46)
@@ -204,7 +270,16 @@ function lookBrand(g: CanvasRenderingContext2D, L: Look, logo: HTMLImageElement 
 /**
  * A figure on one of the app's cards - drawTile, in a look.
  */
-function lookTile(g: CanvasRenderingContext2D, L: Look, t: { emoji: string; label: string; value: string; tone?: 'good' | 'soft' }, x: number, y: number, w: number, h: number, img: CanvasImageSource | null) {
+function lookTile(
+  g: CanvasRenderingContext2D,
+  L: Look,
+  t: { emoji: string; label: string; value: string; tone?: 'good' | 'soft' },
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  img: CanvasImageSource | null,
+) {
   const R = 36
   g.save()
   if (L.card.shadow) {

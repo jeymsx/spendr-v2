@@ -13,10 +13,19 @@ const tables = new Map<string, FakeTable>()
 function fakeTable() {
   const hooks: Record<HookName, Set<Hook>> = { creating: new Set(), updating: new Set(), deleting: new Set() }
   const hook = (name: HookName, fn?: Hook) => {
-    if (fn) { hooks[name].add(fn); return undefined }
+    if (fn) {
+      hooks[name].add(fn)
+      return undefined
+    }
     return { unsubscribe: (f: Hook) => hooks[name].delete(f) }
   }
-  return { hook, hooks, fire: (name: HookName, ...args: unknown[]) => { for (const f of [...hooks[name]]) f(...args) } }
+  return {
+    hook,
+    hooks,
+    fire: (name: HookName, ...args: unknown[]) => {
+      for (const f of [...hooks[name]]) f(...args)
+    },
+  }
 }
 
 /**
@@ -26,8 +35,12 @@ function fakeTable() {
  */
 function fakeWrite() {
   const onComplete: Array<() => void> = []
-  const transaction = { on: (event: string, fn: () => void) => { if (event === 'complete') onComplete.push(fn) } }
-  const context: {onsuccess?: (key: unknown) => void} = {}
+  const transaction = {
+    on: (event: string, fn: () => void) => {
+      if (event === 'complete') onComplete.push(fn)
+    },
+  }
+  const context: { onsuccess?: (key: unknown) => void } = {}
   return {
     transaction,
     context,
@@ -38,16 +51,43 @@ function fakeWrite() {
     updated: (table: FakeTable, key: number, mods: object) => {
       for (const f of [...table.hooks.updating]) f.call(context, mods, key, {}, transaction)
     },
-    commit: () => { for (const fn of onComplete.splice(0)) fn() },
+    commit: () => {
+      for (const fn of onComplete.splice(0)) fn()
+    },
   }
 }
 
 vi.mock('@/db/db', () => {
-  const names = ['transactions', 'accounts', 'categories', 'debts', 'recurring', 'templates', 'goals', 'badges', 'challenges', 'trash', 'notes', 'note_folders', 'meta']
+  const names = [
+    'transactions',
+    'accounts',
+    'categories',
+    'debts',
+    'recurring',
+    'templates',
+    'goals',
+    'badges',
+    'challenges',
+    'trash',
+    'notes',
+    'note_folders',
+    'meta',
+  ]
   for (const n of names) tables.set(n, fakeTable())
   return {
     default: { table: (n: string) => tables.get(n), meta: tables.get('meta') },
-    SYNCED_TABLES: ['accounts', 'categories', 'debts', 'recurring', 'templates', 'goals', 'challenges', 'trash', 'notes', 'note_folders'],
+    SYNCED_TABLES: [
+      'accounts',
+      'categories',
+      'debts',
+      'recurring',
+      'templates',
+      'goals',
+      'challenges',
+      'trash',
+      'notes',
+      'note_folders',
+    ],
     BOOKKEEPING: new Set(['syncId', 'synced', 'pushed', 'syncedAt', 'balance', 'opening', 'balanceSent']),
   }
 })
@@ -55,7 +95,9 @@ vi.mock('@/db/db', () => {
 const { watchLocalChanges, SYNCED_META_KEYS } = await import('./localChanges')
 const { beginRemoteWrites, endRemoteWrites } = await import('./syncSignal')
 
-beforeEach(() => { for (const t of tables.values()) for (const set of Object.values(t.hooks)) set.clear() })
+beforeEach(() => {
+  for (const t of tables.values()) for (const set of Object.values(t.hooks)) set.clear()
+})
 
 describe('a transaction, once it is saved', () => {
   it('is told of when the write has been committed, with its key - not when it is made', () => {
@@ -149,7 +191,19 @@ describe('watchLocalChanges', () => {
   it('watches every table that syncs', () => {
     const onChange = vi.fn()
     watchLocalChanges(onChange)
-    for (const name of ['accounts', 'categories', 'debts', 'recurring', 'templates', 'goals', 'badges', 'challenges', 'trash', 'notes', 'note_folders']) {
+    for (const name of [
+      'accounts',
+      'categories',
+      'debts',
+      'recurring',
+      'templates',
+      'goals',
+      'badges',
+      'challenges',
+      'trash',
+      'notes',
+      'note_folders',
+    ]) {
       tables.get(name)!.fire('creating', 1, {})
     }
     expect(onChange).toHaveBeenCalledTimes(11)
@@ -171,7 +225,17 @@ describe('watchLocalChanges', () => {
   it('does not count a row being marked with the stamp the cloud last had of it', () => {
     const onChange = vi.fn()
     watchLocalChanges(onChange)
-    for (const name of ['accounts', 'categories', 'debts', 'recurring', 'templates', 'goals', 'badges', 'challenges', 'note_folders']) {
+    for (const name of [
+      'accounts',
+      'categories',
+      'debts',
+      'recurring',
+      'templates',
+      'goals',
+      'badges',
+      'challenges',
+      'note_folders',
+    ]) {
       tables.get(name)!.fire('updating', { syncedAt: '2026-10-08T04:00:00.000Z' }, 1)
     }
     expect(onChange).not.toHaveBeenCalled()
@@ -207,7 +271,16 @@ describe('watchLocalChanges', () => {
   })
 
   it('has the preferences the cloud keeps', () => {
-    for (const k of ['displayName', 'currency', 'skipConfirm', 'budgetRollover', 'dailyNudge', 'forecastSettings', 'forecastFloor', 'trendSettings']) {
+    for (const k of [
+      'displayName',
+      'currency',
+      'skipConfirm',
+      'budgetRollover',
+      'dailyNudge',
+      'forecastSettings',
+      'forecastFloor',
+      'trendSettings',
+    ]) {
       expect(SYNCED_META_KEYS.has(k), k).toBe(true)
     }
   })

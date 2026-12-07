@@ -47,7 +47,7 @@ export function readNote(doc: NoteDoc) {
  */
 export async function createNote(
   doc: NoteDoc = NEW_NOTE_DOC,
-  { folder = null, tags = [] }: { folder?: string | null, tags?: string[] } = {},
+  { folder = null, tags = [] }: { folder?: string | null; tags?: string[] } = {},
 ): Promise<number> {
   const now = new Date().toISOString()
   // A copy: the frozen starting document must not be the one the editor holds.

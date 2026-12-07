@@ -13,12 +13,7 @@ import { othersLike } from '@/features/transactions/lib/othersLike'
 import { announceRefile } from '@/features/transactions/lib/refileToast'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { searchEverything, txMatches } from '@/features/transactions/lib/search'
-import {
-  inDateRange,
-  groupByDate,
-  PAGE_SIZE,
-  DATE_OPTS,
-} from '@/features/transactions/lib/shared'
+import { inDateRange, groupByDate, PAGE_SIZE, DATE_OPTS } from '@/features/transactions/lib/shared'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
@@ -48,13 +43,17 @@ import type { Category, Transaction } from '@/types'
 function fmtGroupDate(dateKey: string) {
   if (!dateKey) return 'Unknown'
   const d = new Date(dateKey + 'T00:00:00')
-  const now = new Date(); now.setHours(0, 0, 0, 0)
-  const yest = new Date(now); yest.setDate(now.getDate() - 1)
-  if (d.getTime() === now.getTime())  return 'Today'
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+  const yest = new Date(now)
+  yest.setDate(now.getDate() - 1)
+  if (d.getTime() === now.getTime()) return 'Today'
   if (d.getTime() === yest.getTime()) return 'Yesterday'
   const isThisYear = d.getFullYear() === new Date().getFullYear()
   return d.toLocaleDateString('en-PH', {
-    weekday: 'short', month: 'short', day: 'numeric',
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
     ...(isThisYear ? {} : { year: 'numeric' }),
   })
 }
@@ -67,32 +66,32 @@ export default function Transactions() {
   /* undefined until read, not [], so the first frame can tell "still loading"
      from "no transactions". Categories wait too: a row drawn before them
      has no glyph to show and swaps it in a frame later. */
-  const txAll      = useLiveQuery(() => db.transactions.orderBy('date').reverse().toArray(), [], undefined)
-  const accounts   = useLiveQuery(() => db.accounts.toArray(),   [], [])
+  const txAll = useLiveQuery(() => db.transactions.orderBy('date').reverse().toArray(), [], undefined)
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
   const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
-  const loading    = txAll === undefined || categories === undefined
+  const loading = txAll === undefined || categories === undefined
 
-  const [search,         setSearch]         = useState('')
-  const [typeFilter,     setTypeFilter]     = useState('all')
+  const [search, setSearch] = useState('')
+  const [typeFilter, setTypeFilter] = useState('all')
   // A list, not a name. Filtering to one account at a time meant
   // "GCash or Maya" was two passes and a mental merge.
   const [accountFilters, setAccountFilters] = useState<string[]>([])
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
-  const [dateRange,      setDateRange]      = useState('all')
-  const [customFrom,     setCustomFrom]     = useState('')
-  const [customTo,       setCustomTo]       = useState('')
-  const [filterOpen,     setFilterOpen]     = useState(false)
-  const [selectedTx,     setSelectedTx]     = useState<Transaction | null>(null)
+  const [dateRange, setDateRange] = useState('all')
+  const [customFrom, setCustomFrom] = useState('')
+  const [customTo, setCustomTo] = useState('')
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [selectedTx, setSelectedTx] = useState<Transaction | null>(null)
   // Opened from a swipe on a plan's payment: straight to the delete confirmation.
-  const [detailIntent,   setDetailIntent]   = useState<'detail' | 'delete'>('detail')
-  const [quickCatTx,     setQuickCatTx]     = useState<Transaction | null>(null)
+  const [detailIntent, setDetailIntent] = useState<'detail' | 'delete'>('detail')
+  const [quickCatTx, setQuickCatTx] = useState<Transaction | null>(null)
   const trashCount = useLiveQuery(() => db.trash.count(), [], 0)
-  const [amountMin,      setAmountMin]      = useState<number | null>(null)
-  const [amountMax,      setAmountMax]      = useState<number | null>(null)
-  const [viewMode,       setViewMode]       = useState('list')
-  const [calYear,        setCalYear]        = useState(() => new Date().getFullYear())
-  const [calMonth,       setCalMonth]       = useState(() => new Date().getMonth())
-  const [calSelected,    setCalSelected]    = useState<string | null>(null)
+  const [amountMin, setAmountMin] = useState<number | null>(null)
+  const [amountMax, setAmountMax] = useState<number | null>(null)
+  const [viewMode, setViewMode] = useState('list')
+  const [calYear, setCalYear] = useState(() => new Date().getFullYear())
+  const [calMonth, setCalMonth] = useState(() => new Date().getMonth())
+  const [calSelected, setCalSelected] = useState<string | null>(null)
 
   /* Back to the first page whenever the filters change - ui/InfiniteList
      resets on this signature in the same render, so a new filter never
@@ -100,14 +99,18 @@ export default function Transactions() {
      than the arrays themselves: `accountFilters` is rebuilt with the same
      names in it often. */
   const filterSig = [
-    search, typeFilter, accountFilters.join('\u001f'), categoryFilter,
-    dateRange, customFrom, customTo, amountMin, amountMax,
+    search,
+    typeFilter,
+    accountFilters.join('\u001f'),
+    categoryFilter,
+    dateRange,
+    customFrom,
+    customTo,
+    amountMin,
+    amountMax,
   ].join('\u001e')
 
-  const catMap = useMemo(() =>
-    Object.fromEntries((categories ?? []).map(c => [c.name, c])),
-    [categories],
-  )
+  const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
 
   // The filter re-scans the whole history, so let React keep the input
   // responsive and apply results a tick behind rather than blocking every
@@ -116,22 +119,34 @@ export default function Transactions() {
      does not read four extra tables on every visit for a feature most visits
      never use. */
   const wantsWide = search.trim().length >= 2
-  const wideData = useLiveQuery(async () => (wantsWide ? {
-    recurring: await db.recurring.toArray(),
-    goals:     await db.goals.toArray(),
-    debts:     await db.debts.toArray(),
-  } : null), [wantsWide], null)
+  const wideData = useLiveQuery(
+    async () =>
+      wantsWide
+        ? {
+            recurring: await db.recurring.toArray(),
+            goals: await db.goals.toArray(),
+            debts: await db.debts.toArray(),
+          }
+        : null,
+    [wantsWide],
+    null,
+  )
 
   const deferredSearch = useDeferredValue(search)
 
   /* Everything that is not a transaction. The ledger below answers the same
      query on its own. */
-  const wideHits = useMemo(() => searchEverything(deferredSearch, {
-    accounts, categories,
-    recurring: wideData?.recurring,
-    goals:     wideData?.goals,
-    debts:     wideData?.debts,
-  }), [deferredSearch, accounts, categories, wideData])
+  const wideHits = useMemo(
+    () =>
+      searchEverything(deferredSearch, {
+        accounts,
+        categories,
+        recurring: wideData?.recurring,
+        goals: wideData?.goals,
+        debts: wideData?.debts,
+      }),
+    [deferredSearch, accounts, categories, wideData],
+  )
 
   /* An installment plan as its purchase, once, its whole price - and its
      later payments, the card's, not listed (features/transactions/lib/installments). */
@@ -165,16 +180,31 @@ export default function Transactions() {
       // can name one.
       // Widened only for the type: a side with no account is looked for, and not found.
       const picked: ReadonlyArray<string | null | undefined> = accountFilters
-      if (accountFilters.length && !picked.includes(tx.account) &&
-                                   !picked.includes(tx.fromAccount) &&
-                                   !picked.includes(tx.toAccount)) return false
+      if (
+        accountFilters.length &&
+        !picked.includes(tx.account) &&
+        !picked.includes(tx.fromAccount) &&
+        !picked.includes(tx.toAccount)
+      )
+        return false
       if (categoryFilter && tx.category !== categoryFilter) return false
       if (!inDateRange(tx, dateRange, customFrom, customTo)) return false
       if (amountMin != null && (tx.amount ?? 0) * planFactor(tx) < amountMin) return false
       if (amountMax != null && (tx.amount ?? 0) * planFactor(tx) > amountMax) return false
       return true
     })
-  }, [foldedTx, deferredSearch, typeFilter, accountFilters, categoryFilter, dateRange, customFrom, customTo, amountMin, amountMax])
+  }, [
+    foldedTx,
+    deferredSearch,
+    typeFilter,
+    accountFilters,
+    categoryFilter,
+    dateRange,
+    customFrom,
+    customTo,
+    amountMin,
+    amountMax,
+  ])
 
   /* Each loan payment as the one row it was, not its two halves - see
      features/accounts/lib/loans.ts foldLoanPayments. Only what the list draws: the calendar,
@@ -183,9 +213,9 @@ export default function Transactions() {
 
   /* A page at a time, the next one added before you reach the end - no
      "Load more" to tap. See shared/ui/InfiniteList. */
-  const list      = useInfiniteList(shownTx, { page: PAGE_SIZE, resetKey: filterSig })
+  const list = useInfiniteList(shownTx, { page: PAGE_SIZE, resetKey: filterSig })
   const visibleTx = list.visible
-  const groups    = useMemo(() => groupByDate(visibleTx), [visibleTx])
+  const groups = useMemo(() => groupByDate(visibleTx), [visibleTx])
 
   /* Rows that arrive and leave - see shared/ui/Presence.tsx. The view is
      everything filteredTx is computed from, with the DEFERRED search: the
@@ -194,16 +224,24 @@ export default function Transactions() {
   /* The whole filtered list, not the page on screen: scrolling another page
      in is not fifty rows arriving, and counted as that it redrew the list
      every time the end came near. */
-  const allIds     = useMemo(() => (txAll ?? []).map(t => t.id!), [txAll])
+  const allIds = useMemo(() => (txAll ?? []).map(t => t.id!), [txAll])
   const visibleIds = useMemo(() => filteredTx.map(t => t.id!), [filteredTx])
   const viewKey = [
-    deferredSearch, typeFilter, accountFilters.join('\u001f'), categoryFilter,
-    dateRange, customFrom, customTo, amountMin, amountMax,
+    deferredSearch,
+    typeFilter,
+    accountFilters.join('\u001f'),
+    categoryFilter,
+    dateRange,
+    customFrom,
+    customTo,
+    amountMin,
+    amountMax,
   ].join('\u001e')
   const rows = useRowMotion({ scope: 'ledger', ready: !loading, allIds, visibleIds, viewKey })
 
   // Type is now inline — only count date/account/category as "hidden" filter state
-  const activeFilterCount = (dateRange !== 'all' ? 1 : 0) +
+  const activeFilterCount =
+    (dateRange !== 'all' ? 1 : 0) +
     (accountFilters.length ? 1 : 0) +
     (categoryFilter ? 1 : 0) +
     (amountMin != null || amountMax != null ? 1 : 0)
@@ -213,14 +251,18 @@ export default function Transactions() {
   const narrowed = activeFilterCount > 0 || typeFilter !== 'all' || deferredSearch.trim() !== ''
 
   function handlePrevMonth() {
-    if (calMonth === 0) { setCalYear(y => y - 1); setCalMonth(11) }
-    else setCalMonth(m => m - 1)
+    if (calMonth === 0) {
+      setCalYear(y => y - 1)
+      setCalMonth(11)
+    } else setCalMonth(m => m - 1)
     setCalSelected(null)
   }
 
   function handleNextMonth() {
-    if (calMonth === 11) { setCalYear(y => y + 1); setCalMonth(0) }
-    else setCalMonth(m => m + 1)
+    if (calMonth === 11) {
+      setCalYear(y => y + 1)
+      setCalMonth(0)
+    } else setCalMonth(m => m + 1)
     setCalSelected(null)
   }
 
@@ -263,12 +305,20 @@ export default function Transactions() {
   async function refileTx(tx: Transaction, cat: Category) {
     if (!cat || cat.name === tx.category) return
     const rows = isInstallmentRow(tx) ? findInstallmentGroup(tx, txAll ?? []) : [tx]
-    const others = othersLike(tx, txAll ?? [], rows.map(r => r.id))
+    const others = othersLike(
+      tx,
+      txAll ?? [],
+      rows.map(r => r.id),
+    )
     try {
       const before = await recategorize(rows, cat.name)
       announceRefile(showToast, {
         message: rows.length > 1 ? `${rows.length} payments filed under ${cat.name}` : `Filed under ${cat.name}`,
-        before, category: cat.name, from: tx.category, others, tag: 'Transactions',
+        before,
+        category: cat.name,
+        from: tx.category,
+        others,
+        tag: 'Transactions',
       })
     } catch (e) {
       console.error('[Transactions] recategorize failed:', e)
@@ -289,12 +339,9 @@ export default function Transactions() {
 
   return (
     <div className="pb-4">
-
       {/* ── Header ── */}
       <div className="flex items-center justify-between px-5 pt-safe-header pb-4">
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-          Transactions
-        </h1>
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Transactions</h1>
         <div className="flex items-center gap-2">
           {/* Single view mode toggle — icon swaps between list and calendar.
 
@@ -308,7 +355,16 @@ export default function Transactions() {
           >
             {viewMode === 'list' ? (
               /* Calendar icon — shown in list mode to indicate "switch to calendar" */
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
                 <line x1="16" y1="2" x2="16" y2="6" />
                 <line x1="8" y1="2" x2="8" y2="6" />
@@ -316,7 +372,16 @@ export default function Transactions() {
               </svg>
             ) : (
               /* List icon — shown in calendar mode to indicate "switch to list" */
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <line x1="8" y1="6" x2="21" y2="6" />
                 <line x1="8" y1="12" x2="21" y2="12" />
                 <line x1="8" y1="18" x2="21" y2="18" />
@@ -326,7 +391,6 @@ export default function Transactions() {
               </svg>
             )}
           </IconButton>
-
         </div>
       </div>
 
@@ -358,39 +422,72 @@ export default function Transactions() {
       {activeFilterCount > 0 && (
         <Rail className="items-center gap-2 px-5 pb-3">
           {dateRange !== 'all' && (
-            <span className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
-              bg-primary/10 dark:bg-primary/20 text-primary">
+            <span
+              className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
+              bg-primary/10 dark:bg-primary/20 text-primary"
+            >
               {DATE_OPTS.find(o => o.value === dateRange)?.label}
               {dateRange === 'custom' && customFrom && ` ${customFrom}`}
               {dateRange === 'custom' && customTo && `–${customTo}`}
-              <button onClick={() => { setDateRange('all'); setCustomFrom(''); setCustomTo('') }} className="ml-0.5 opacity-60 hover:opacity-100 active:opacity-100">×</button>
+              <button
+                onClick={() => {
+                  setDateRange('all')
+                  setCustomFrom('')
+                  setCustomTo('')
+                }}
+                className="ml-0.5 opacity-60 hover:opacity-100 active:opacity-100"
+              >
+                ×
+              </button>
             </span>
           )}
           {accountFilters.map(name => (
-            <span key={name} className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
-              bg-primary/10 dark:bg-primary/20 text-primary">
+            <span
+              key={name}
+              className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
+              bg-primary/10 dark:bg-primary/20 text-primary"
+            >
               {name}
               <button
                 onClick={() => setAccountFilters(prev => prev.filter(n => n !== name))}
                 className="ml-0.5 opacity-60 hover:opacity-100 active:opacity-100"
                 aria-label={`Remove ${name} filter`}
-              >×</button>
+              >
+                ×
+              </button>
             </span>
           ))}
           {categoryFilter && (
-            <span className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
-              bg-primary/10 dark:bg-primary/20 text-primary">
+            <span
+              className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
+              bg-primary/10 dark:bg-primary/20 text-primary"
+            >
               {categoryFilter}
-              <button onClick={() => setCategoryFilter(null)} className="ml-0.5 opacity-60 hover:opacity-100 active:opacity-100">×</button>
+              <button
+                onClick={() => setCategoryFilter(null)}
+                className="ml-0.5 opacity-60 hover:opacity-100 active:opacity-100"
+              >
+                ×
+              </button>
             </span>
           )}
           {(amountMin != null || amountMax != null) && (
-            <span className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
-              bg-primary/10 dark:bg-primary/20 text-primary">
+            <span
+              className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
+              bg-primary/10 dark:bg-primary/20 text-primary"
+            >
               {amountMin != null ? `${baseSymbol()}${amountMin.toLocaleString()}` : `${baseSymbol()}0`}
               {' – '}
               {amountMax != null ? `${baseSymbol()}${amountMax.toLocaleString()}` : 'any'}
-              <button onClick={() => { setAmountMin(null); setAmountMax(null) }} className="ml-0.5 opacity-60 hover:opacity-100 active:opacity-100">×</button>
+              <button
+                onClick={() => {
+                  setAmountMin(null)
+                  setAmountMax(null)
+                }}
+                className="ml-0.5 opacity-60 hover:opacity-100 active:opacity-100"
+              >
+                ×
+              </button>
             </span>
           )}
         </Rail>
@@ -435,8 +532,7 @@ export default function Transactions() {
               /* A day that is new as a whole arrives as a whole - its heading
                  and card together - rather than as an empty card whose row
                  then opens inside it. */
-              const dayArrival = txs.every(t => rows.arrival(t.id!) !== 'none')
-                ? rows.arrival(txs[0].id!) : 'none'
+              const dayArrival = txs.every(t => rows.arrival(t.id!) !== 'none') ? rows.arrival(txs[0].id!) : 'none'
               return (
                 // pb-1, not mb-1: padding closes with the day when it leaves.
                 <PresenceItem key={date} appear={dayArrival} className="pb-1">
@@ -453,15 +549,20 @@ export default function Transactions() {
                   <Card clip className="mx-5">
                     <AnimatePresence initial={false}>
                       {txs.map((tx, i) => (
-                        <PresenceItem
-                          key={tx.id}
-                          appear={dayArrival === 'none' ? rows.arrival(tx.id!) : 'none'}
-                        >
+                        <PresenceItem key={tx.id} appear={dayArrival === 'none' ? rows.arrival(tx.id!) : 'none'}>
                           <SwipeRow
                             label={`Delete ${tx.description || tx.category || 'transaction'}`}
                             onDelete={() => swipeDelete(unfoldLoanPayment(tx))}
                           >
-                            <TxRow tx={tx} catMap={catMap} onClick={(t) => { setDetailIntent('detail'); setSelectedTx(t) }} onCategory={setQuickCatTx} />
+                            <TxRow
+                              tx={tx}
+                              catMap={catMap}
+                              onClick={t => {
+                                setDetailIntent('detail')
+                                setSelectedTx(t)
+                              }}
+                              onCategory={setQuickCatTx}
+                            />
                           </SwipeRow>
                           {/* Under the text, not under the tile: the row is led
                               by a 40px glyph, so the line starts where the row's
@@ -500,14 +601,21 @@ export default function Transactions() {
         title="Change category"
         categories={(categories ?? []).filter(c => c.type === quickCatTx?.type)}
         selected={quickCatTx ? catMap[String(quickCatTx.category)] : null}
-        onSelect={(cat) => { if (quickCatTx) refileTx(quickCatTx, cat) }}
-        intro={quickCatTx && (
-          <p className="mb-4 text-13 text-slate-500 dark:text-slate-400 truncate">
-            <span className="font-semibold text-slate-800 dark:text-white">{quickCatTx.description || quickCatTx.category}</span>
-            {' · '}{fmt(Math.abs(quickCatTx.amount ?? 0), currencyOfTx(quickCatTx))}
-            {isInstallmentRow(quickCatTx) ? ' · every payment in the plan' : ''}
-          </p>
-        )}
+        onSelect={cat => {
+          if (quickCatTx) refileTx(quickCatTx, cat)
+        }}
+        intro={
+          quickCatTx && (
+            <p className="mb-4 text-13 text-slate-500 dark:text-slate-400 truncate">
+              <span className="font-semibold text-slate-800 dark:text-white">
+                {quickCatTx.description || quickCatTx.category}
+              </span>
+              {' · '}
+              {fmt(Math.abs(quickCatTx.amount ?? 0), currencyOfTx(quickCatTx))}
+              {isInstallmentRow(quickCatTx) ? ' · every payment in the plan' : ''}
+            </p>
+          )
+        }
       />
 
       {/* ── Filter sheet ── */}
@@ -515,13 +623,20 @@ export default function Transactions() {
         open={filterOpen}
         onClose={() => setFilterOpen(false)}
         typeFilter={typeFilter}
-        dateRange={dateRange}         setDateRange={setDateRange}
-        customFrom={customFrom}       setCustomFrom={setCustomFrom}
-        customTo={customTo}           setCustomTo={setCustomTo}
-        accountFilters={accountFilters} setAccountFilters={setAccountFilters}
-        categoryFilter={categoryFilter} setCategoryFilter={setCategoryFilter}
-        amountMin={amountMin}         setAmountMin={setAmountMin}
-        amountMax={amountMax}         setAmountMax={setAmountMax}
+        dateRange={dateRange}
+        setDateRange={setDateRange}
+        customFrom={customFrom}
+        setCustomFrom={setCustomFrom}
+        customTo={customTo}
+        setCustomTo={setCustomTo}
+        accountFilters={accountFilters}
+        setAccountFilters={setAccountFilters}
+        categoryFilter={categoryFilter}
+        setCategoryFilter={setCategoryFilter}
+        amountMin={amountMin}
+        setAmountMin={setAmountMin}
+        amountMax={amountMax}
+        setAmountMax={setAmountMax}
         accounts={accounts ?? []}
         categories={categories ?? []}
         allTxs={txAll ?? []}

@@ -4,7 +4,12 @@ import { useNavigate } from 'react-router-dom'
 import { setNudge, useNudge } from '@/features/notifications/hooks/useNudge'
 import { DEFAULT_NUDGE, NUDGE_TIMES, nudgeLabel, parseNudge } from '@/features/notifications/lib/nudge'
 import {
-  disableReminders, enableReminders, pushSupport, remindersOn, sendTestReminder, serverKey,
+  disableReminders,
+  enableReminders,
+  pushSupport,
+  remindersOn,
+  sendTestReminder,
+  serverKey,
 } from '@/features/notifications/lib/push'
 import { REMINDER_HOUR } from '@/features/notifications/lib/reminders'
 import { RowChevron, RowIcon, SettingsRow } from '@/features/settings/components/Shared'
@@ -15,8 +20,6 @@ import Divider from '@/shared/ui/Divider'
 import PickSelect from '@/shared/ui/PickSelect'
 import Sheet from '@/shared/ui/Sheet'
 import Switch from '@/shared/ui/Switch'
-
-
 
 /**
  * Settings > Sync > Reminders: a row, and the sheet it opens.
@@ -37,7 +40,17 @@ import Switch from '@/shared/ui/Switch'
 
 function IconBell() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
       <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
     </svg>
@@ -52,14 +65,18 @@ export function useReminderSettings(user: { id?: string } | null | undefined) {
      test button each show their own wait, and neither should spin for the
      other's. */
   const [pending, setPending] = useState<'on' | 'off' | 'test' | null>(null)
-  const [note, setNote] = useState<{ tone: 'ok' | 'error', text: string } | null>(null)
+  const [note, setNote] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
   const [key, setKey] = useState<string | null>(null)
   const busy = pending !== null
 
   useEffect(() => {
     let live = true
-    remindersOn().then(v => { if (live) setOn(v) })
-    return () => { live = false }
+    remindersOn().then(v => {
+      if (live) setOn(v)
+    })
+    return () => {
+      live = false
+    }
   }, [user?.id])
 
   /* On the way in: permission may have changed in the phone's own Settings
@@ -109,16 +126,18 @@ export function useReminderSettings(user: { id?: string } | null | undefined) {
     setNote(null)
     const r = await sendTestReminder()
     setPending(null)
-    setNote(r.ok
-      ? { tone: 'ok', text: 'Test sent. Check your notifications.' }
-      : { tone: 'error', text: r.message || 'Couldn’t send a test.' })
+    setNote(
+      r.ok
+        ? { tone: 'ok', text: 'Test sent. Check your notifications.' }
+        : { tone: 'error', text: r.message || 'Couldn’t send a test.' },
+    )
   }
 
   /* The daily check-in (features/notifications/lib/nudge.ts). A choice for every device, where the
      switch above is this device's: turning the check-in on here also turns
      notifications on here, since a nudge nothing can show is no nudge. */
   const nudge = useNudge()
-  const checkIn = parseNudge(nudge) ? nudge as string : null
+  const checkIn = parseNudge(nudge) ? (nudge as string) : null
 
   async function setCheckIn(next: boolean) {
     if (!next) return setNudge(null)
@@ -147,7 +166,11 @@ export interface RemindersRowProps {
 export function RemindersRow({ r }: RemindersRowProps) {
   return (
     <SettingsRow
-      iconEl={<RowIcon color="amber"><IconBell /></RowIcon>}
+      iconEl={
+        <RowIcon color="amber">
+          <IconBell />
+        </RowIcon>
+      }
       label="Reminders"
       sublabel={sublabelFor(r)}
       right={<RowChevron />}
@@ -156,10 +179,11 @@ export function RemindersRow({ r }: RemindersRowProps) {
   )
 }
 
-
 /** "9:00 AM", from the one hour every reminder is sent at. */
-const REMINDER_TIME = new Date(2000, 0, 1, REMINDER_HOUR)
-  .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+const REMINDER_TIME = new Date(2000, 0, 1, REMINDER_HOUR).toLocaleTimeString('en-US', {
+  hour: 'numeric',
+  minute: '2-digit',
+})
 
 /** The bell at the top of the sheet: the row's glyph, grown into a badge. */
 function BellBadge() {
@@ -171,7 +195,17 @@ function BellBadge() {
         boxShadow: '0 10px 24px -10px rgba(245, 158, 11, 0.7)',
       }}
     >
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg
+        width="30"
+        height="30"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
       </svg>
@@ -231,9 +265,7 @@ export function RemindersSheet({ r }: RemindersSheetProps) {
       <div className="pt-3 pb-2">
         <div className="text-center">
           <BellBadge />
-          <h3 className="mt-4 text-18 font-semibold text-slate-900 dark:text-white">
-            Reminders
-          </h3>
+          <h3 className="mt-4 text-18 font-semibold text-slate-900 dark:text-white">Reminders</h3>
           <p className="mt-1 mx-auto max-w-[270px] text-13 leading-snug text-slate-500 dark:text-slate-400">
             A heads-up before bills and card payments are due, and a nudge to log your day.
           </p>
@@ -253,7 +285,8 @@ export function RemindersSheet({ r }: RemindersSheetProps) {
           <Divider inset="row" />
           <div className="flex items-center gap-3 px-4 py-3.5">
             <span className="flex-1 text-14 text-slate-600 dark:text-slate-300">Bills and cards</span>
-            <span className="text-13 font-semibold tabular-nums px-2.5 py-1 rounded-lg
+            <span
+              className="text-13 font-semibold tabular-nums px-2.5 py-1 rounded-lg
               bg-white dark:bg-white/[0.07] text-slate-700 dark:text-slate-200"
             >
               {REMINDER_TIME}
@@ -295,17 +328,17 @@ export function RemindersSheet({ r }: RemindersSheetProps) {
           )}
           <div className="px-4 pb-4 pt-1">
             {r.user ? (
-              <Button
-                block
-                variant="tint"
-                onClick={r.test}
-                disabled={!r.on}
-                loading={r.pending === 'test'}
-              >
+              <Button block variant="tint" onClick={r.test} disabled={!r.on} loading={r.pending === 'test'}>
                 Send a test
               </Button>
             ) : (
-              <Button block onClick={() => { r.setOpen(false); navigate('/login') }}>
+              <Button
+                block
+                onClick={() => {
+                  r.setOpen(false)
+                  navigate('/login')
+                }}
+              >
                 Sign in
               </Button>
             )}
@@ -317,23 +350,27 @@ export function RemindersSheet({ r }: RemindersSheetProps) {
             <p className="font-semibold">{block.text}</p>
             {block.steps && (
               <ol className="mt-1.5 list-decimal pl-5 space-y-0.5 font-normal">
-                {block.steps.map(s => <li key={s}>{s}</li>)}
+                {block.steps.map(s => (
+                  <li key={s}>{s}</li>
+                ))}
               </ol>
             )}
           </div>
         )}
 
         {r.note && (
-          <p className={`mt-3 text-center text-13 font-medium ${r.note.tone === 'ok'
-            ? 'text-emerald-600 dark:text-emerald-400'
-            : 'text-amber-700 dark:text-amber-400'}`}
+          <p
+            className={`mt-3 text-center text-13 font-medium ${
+              r.note.tone === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
+            }`}
           >
             {r.note.text}
           </p>
         )}
 
         <p className="mt-4 text-center text-12 leading-snug text-slate-500 dark:text-slate-400">
-          Cards and loans: 3 days before and on the day. Bills: on the day. The check-in skips days you’ve already logged.
+          Cards and loans: 3 days before and on the day. Bills: on the day. The check-in skips days you’ve already
+          logged.
         </p>
       </div>
     </Sheet>

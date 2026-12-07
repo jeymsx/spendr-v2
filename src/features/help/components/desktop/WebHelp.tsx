@@ -44,7 +44,10 @@ function HelpHub() {
   const navigate = useNavigate()
   // Still stuck: a message from the app when it can send one, an email when it cannot (features/feedback/lib/feedback.ts).
   const f = useFeedback()
-  const contact = () => { if (f.canSend) f.show('other'); else window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Spendr help')}` }
+  const contact = () => {
+    if (f.canSend) f.show('other')
+    else window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Spendr help')}`
+  }
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const results = useMemo(() => (q.trim().length >= 2 ? searchHelp(q) : null), [q])
@@ -60,22 +63,44 @@ function HelpHub() {
           value={q}
           autoFocus={!!q}
           onChange={v => setParams(v ? { q: v } : {}, { replace: true })}
-          onKeyDown={e => { if (e.key === 'Enter' && results?.[0]) open(results[0]) }}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && results?.[0]) open(results[0])
+          }}
           placeholder="Search, like “add a bill” or “recently deleted”"
         />
         {!results && (
           <p className="d-help-quick">
             <span>Quick help:</span>
-            {present(HELP_QUICK.map(helpArticle)).map(a => <Link key={a.id} to={`/help/${a.id}`}>{a.title}</Link>)}
+            {present(HELP_QUICK.map(helpArticle)).map(a => (
+              <Link key={a.id} to={`/help/${a.id}`}>
+                {a.title}
+              </Link>
+            ))}
           </p>
         )}
       </section>
 
       {results ? (
-        <Panel className="mt-8" title={results.length ? `${results.length === 1 ? 'One answer' : `${results.length} answers`} for “${q.trim()}”` : `No answers for “${q.trim()}”`} flush>
-          {results.length
-            ? <Rows articles={results} showTopic />
-            : <p className="px-6 pb-6 text-13 text-[var(--d-text-3)]">Try fewer words, or the name of the page you’re on, like Budget or Accounts. Or <button type="button" className="d-link" onClick={contact}>{f.canSend ? 'send us a message' : 'email us'}</button>.</p>}
+        <Panel
+          className="mt-8"
+          title={
+            results.length
+              ? `${results.length === 1 ? 'One answer' : `${results.length} answers`} for “${q.trim()}”`
+              : `No answers for “${q.trim()}”`
+          }
+          flush
+        >
+          {results.length ? (
+            <Rows articles={results} showTopic />
+          ) : (
+            <p className="px-6 pb-6 text-13 text-[var(--d-text-3)]">
+              Try fewer words, or the name of the page you’re on, like Budget or Accounts. Or{' '}
+              <button type="button" className="d-link" onClick={contact}>
+                {f.canSend ? 'send us a message' : 'email us'}
+              </button>
+              .
+            </p>
+          )}
         </Panel>
       ) : (
         <>
@@ -94,7 +119,10 @@ function HelpHub() {
               <Rows articles={present(HELP_POPULAR.map(helpArticle))} />
             </Panel>
             <Panel className="col-span-4 self-start" title="Still stuck?">
-              <p className="text-13 leading-relaxed text-[var(--d-text-2)]">{f.canSend ? 'Send a message to' : 'Email'} the person who makes Spendr. Answers usually come within a day.</p>
+              <p className="text-13 leading-relaxed text-[var(--d-text-2)]">
+                {f.canSend ? 'Send a message to' : 'Email'} the person who makes Spendr. Answers usually come within a
+                day.
+              </p>
               <Btn className="mt-4" icon={<HelpGlyph name="mail" size={15} />} onClick={contact}>
                 {f.canSend ? 'Send a message' : 'Email us'}
               </Btn>
@@ -117,7 +145,7 @@ interface HelpShelfProps {
 
 function HelpShelf({ topicId, articleId }: HelpShelfProps) {
   const navigate = useNavigate()
-  const search = useRef<HTMLInputElement|null>(null)
+  const search = useRef<HTMLInputElement | null>(null)
   const f = useFeedback()
   const article = articleId ? helpArticle(articleId) : null
   const topic = helpTopic(article?.topic ?? topicId ?? '')
@@ -129,7 +157,11 @@ function HelpShelf({ topicId, articleId }: HelpShelfProps) {
       <nav className="d-help-crumbs" aria-label="Breadcrumb">
         <Link to="/help">Help</Link>
         <IChevronRight size={12} />
-        {article ? <Link to={`/help/topic/${topic.id}`}>{topic.title}</Link> : <span aria-current="page">{topic.title}</span>}
+        {article ? (
+          <Link to={`/help/topic/${topic.id}`}>{topic.title}</Link>
+        ) : (
+          <span aria-current="page">{topic.title}</span>
+        )}
       </nav>
       <div className="d-help-shelf">
         <aside className="d-help-side">
@@ -137,21 +169,31 @@ function HelpShelf({ topicId, articleId }: HelpShelfProps) {
           <SearchInput
             ref={search}
             value=""
-            onChange={v => { if (v) navigate(`/help?q=${encodeURIComponent(v)}`) }}
+            onChange={v => {
+              if (v) navigate(`/help?q=${encodeURIComponent(v)}`)
+            }}
             placeholder="Search help"
             label="Search help"
           />
           <nav className="d-help-nav" aria-label="Help topics">
             {HELP_TOPICS.map(t => (
               <div key={t.id}>
-                <Link to={`/help/topic/${t.id}`} className={`d-help-nav-topic${t.id === topic.id ? ' is-open' : ''}`} aria-current={!article && t.id === topic.id ? 'page' : undefined}>
+                <Link
+                  to={`/help/topic/${t.id}`}
+                  className={`d-help-nav-topic${t.id === topic.id ? ' is-open' : ''}`}
+                  aria-current={!article && t.id === topic.id ? 'page' : undefined}
+                >
                   {t.title}
                 </Link>
                 {t.id === topic.id && (
                   <ul className="d-help-nav-list">
                     {articlesIn(t.id).map(a => (
                       <li key={a.id}>
-                        <Link to={`/help/${a.id}`} className={`d-help-nav-item${a.id === article?.id ? ' is-on' : ''}`} aria-current={a.id === article?.id ? 'page' : undefined}>
+                        <Link
+                          to={`/help/${a.id}`}
+                          className={`d-help-nav-item${a.id === article?.id ? ' is-on' : ''}`}
+                          aria-current={a.id === article?.id ? 'page' : undefined}
+                        >
                           {a.title}
                         </Link>
                       </li>
@@ -172,7 +214,11 @@ function HelpShelf({ topicId, articleId }: HelpShelfProps) {
                 <div className="d-help-article-body">
                   <HelpBody
                     article={article}
-                    renderGo={(to, label) => <Btn variant="primary" onClick={() => navigate(to)}>{label}</Btn>}
+                    renderGo={(to, label) => (
+                      <Btn variant="primary" onClick={() => navigate(to)}>
+                        {label}
+                      </Btn>
+                    )}
                   />
                 </div>
               </Panel>
@@ -195,9 +241,17 @@ function HelpShelf({ topicId, articleId }: HelpShelfProps) {
             </Panel>
           )}
           <p className="d-help-foot">
-            Still stuck? {f.canSend
-              ? <button type="button" className="d-link" onClick={() => f.show('other')}>Send a message to the person who makes Spendr</button>
-              : <a className="d-link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Spendr help')}`}>Email the person who makes Spendr</a>}.
+            Still stuck?{' '}
+            {f.canSend ? (
+              <button type="button" className="d-link" onClick={() => f.show('other')}>
+                Send a message to the person who makes Spendr
+              </button>
+            ) : (
+              <a className="d-link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Spendr help')}`}>
+                Email the person who makes Spendr
+              </a>
+            )}
+            .
           </p>
         </div>
       </div>

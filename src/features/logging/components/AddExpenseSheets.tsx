@@ -37,8 +37,8 @@ export interface AddExpenseSheetsProps {
   setShowConfirm: (open: boolean) => void
   showTemplates: boolean
   setShowTemplates: (open: boolean) => void
-  overdraw: { accountName: string, balance: number, amount: number } | null
-  setOverdraw: (v: { accountName: string, balance: number, amount: number } | null) => void
+  overdraw: { accountName: string; balance: number; amount: number } | null
+  setOverdraw: (v: { accountName: string; balance: number; amount: number } | null) => void
   dupWarning: boolean
   setDupWarning: (open: boolean) => void
   chooseAccount: (acct: Account | null) => void
@@ -50,11 +50,38 @@ export interface AddExpenseSheetsProps {
 
 /** Every sheet the expense form opens over itself. Part of ./AddExpense.tsx. */
 export default function AddExpenseSheets({
-  accounts, categories, account, category, amount, description, date, saving, skipConfirm,
-  isInstallment, installMonths, installTotal, installLast, dateBill, lastBill, splitLegs, people,
-  showAcctSheet, setShowAcctSheet, showConfirm, setShowConfirm, showTemplates, setShowTemplates,
-  overdraw, setOverdraw, dupWarning, setDupWarning,
-  chooseAccount, applyTemplate, handleSave, continueAfterBalanceCheck, leaveGuard,
+  accounts,
+  categories,
+  account,
+  category,
+  amount,
+  description,
+  date,
+  saving,
+  skipConfirm,
+  isInstallment,
+  installMonths,
+  installTotal,
+  installLast,
+  dateBill,
+  lastBill,
+  splitLegs,
+  people,
+  showAcctSheet,
+  setShowAcctSheet,
+  showConfirm,
+  setShowConfirm,
+  showTemplates,
+  setShowTemplates,
+  overdraw,
+  setOverdraw,
+  dupWarning,
+  setDupWarning,
+  chooseAccount,
+  applyTemplate,
+  handleSave,
+  continueAfterBalanceCheck,
+  leaveGuard,
 }: AddExpenseSheetsProps) {
   return (
     <>
@@ -80,14 +107,18 @@ export default function AddExpenseSheets({
         catByName={Object.fromEntries((categories ?? []).map(c => [c.name, c]))}
         account={account}
         onSaveTemplate={() => {}}
-        installment={isInstallment ? {
-          months:     installMonths,
-          monthly:    amount,
-          total:      installTotal,
-          // When each is due, as the form's line says; the billing dates if the card has no due day.
-          firstLabel: dateBill?.due ? fmtShortDate(dateBill.due) : fmtDateLabel(date),
-          lastLabel:  lastBill?.due ? fmtShortDate(lastBill.due) : fmtDateLabel(installLast!),
-        } : null}
+        installment={
+          isInstallment
+            ? {
+                months: installMonths,
+                monthly: amount,
+                total: installTotal,
+                // When each is due, as the form's line says; the billing dates if the card has no due day.
+                firstLabel: dateBill?.due ? fmtShortDate(dateBill.due) : fmtDateLabel(date),
+                lastLabel: lastBill?.due ? fmtShortDate(lastBill.due) : fmtDateLabel(installLast!),
+              }
+            : null
+        }
       />
       <TemplatePickerSheet
         open={showTemplates}
@@ -98,7 +129,10 @@ export default function AddExpenseSheets({
       <OverdrawWarningSheet
         open={!!overdraw}
         onClose={() => setOverdraw(null)}
-        onSaveAnyway={() => { setOverdraw(null); continueAfterBalanceCheck() }}
+        onSaveAnyway={() => {
+          setOverdraw(null)
+          continueAfterBalanceCheck()
+        }}
         accountName={overdraw?.accountName}
         balance={overdraw?.balance}
         amount={overdraw?.amount}
@@ -106,7 +140,13 @@ export default function AddExpenseSheets({
       <DupWarningSheet
         open={dupWarning}
         onClose={() => setDupWarning(false)}
-        onSaveAnyway={() => { if (skipConfirm) { handleSave(null) } else { setShowConfirm(true) } }}
+        onSaveAnyway={() => {
+          if (skipConfirm) {
+            handleSave(null)
+          } else {
+            setShowConfirm(true)
+          }
+        }}
         amount={amount}
         account={account}
         type="expense"

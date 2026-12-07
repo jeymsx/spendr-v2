@@ -17,8 +17,21 @@ import type { WishRow, WishStatus } from '@/types'
  * @returns its id
  */
 export async function addWish(
-  { name, price, link = null, note = null, coolDays, coolUntil = null }:
-    { name: string, price: number, link?: string | null, note?: string | null, coolDays?: number, coolUntil?: string | null },
+  {
+    name,
+    price,
+    link = null,
+    note = null,
+    coolDays,
+    coolUntil = null,
+  }: {
+    name: string
+    price: number
+    link?: string | null
+    note?: string | null
+    coolDays?: number
+    coolUntil?: string | null
+  },
   now = new Date(),
 ): Promise<number> {
   const currency = getBaseCurrency()
@@ -53,7 +66,7 @@ export async function updateWish(id: number, patch: Partial<WishRow>) {
 export async function decideWish(
   id: number,
   status: 'bought' | 'skipped' | 'saving',
-  extra: { txId?: string | null, goalName?: string | null } = {},
+  extra: { txId?: string | null; goalName?: string | null } = {},
   now = new Date(),
 ) {
   const before = await db.wishes.get(id)
@@ -65,13 +78,18 @@ export async function decideWish(
     goalName: extra.goalName ?? before.goalName ?? null,
     synced: UNSYNCED,
   })
-  return { status: before.status ?? 'waiting', decidedAt: before.decidedAt ?? null, txId: before.txId ?? null, goalName: before.goalName ?? null }
+  return {
+    status: before.status ?? 'waiting',
+    decidedAt: before.decidedAt ?? null,
+    txId: before.txId ?? null,
+    goalName: before.goalName ?? null,
+  }
 }
 
 /** Put a decision back as it was (Undo). */
 export async function undoDecision(
   id: number,
-  before: { status: WishStatus, decidedAt: string | null, txId: string | null, goalName: string | null },
+  before: { status: WishStatus; decidedAt: string | null; txId: string | null; goalName: string | null },
 ) {
   await db.wishes.update(id, { ...before, synced: UNSYNCED })
 }

@@ -25,8 +25,8 @@ export const CURRENCIES = OFFERED.map(code => ({
 export const CASH = { name: 'Cash', type: 'cash', color: '#10b981' }
 
 export const CUSTOM_TYPES = [
-  { value: 'cash',    label: 'Cash'     },
+  { value: 'cash', label: 'Cash' },
   { value: 'ewallet', label: 'E-Wallet' },
-  { value: 'bank',    label: 'Bank'     },
-  { value: 'credit',  label: 'Credit'   },
+  { value: 'bank', label: 'Bank' },
+  { value: 'credit', label: 'Credit' },
 ]

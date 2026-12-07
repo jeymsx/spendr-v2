@@ -21,7 +21,8 @@ let n = 0
 const tx = (r: Omit<Transaction, 'txId'>): Transaction => ({ txId: `t${n++}`, ...r })
 const spend = (m: number, d: number, amount: number, category = 'Food', more: Partial<Transaction> = {}) =>
   tx({ type: 'expense', amount, category, account: 'BPI', date: at(m, d), ...more })
-const earn = (m: number, d: number, amount: number) => tx({ type: 'inflow', amount, category: 'Salary', account: 'BPI', date: at(m, d) })
+const earn = (m: number, d: number, amount: number) =>
+  tx({ type: 'inflow', amount, category: 'Salary', account: 'BPI', date: at(m, d) })
 const valueOf = (t: Transaction) => t.amount ?? 0
 const fmt = (v: number) => `₱${Math.round(v).toLocaleString('en-US')}`
 const year = (transactions: Transaction[], more: Partial<Parameters<typeof buildYearRecap>[0]> = {}) =>
@@ -71,7 +72,10 @@ describe('the year, added up from its months', () => {
   })
 
   it('never calls rent the biggest buy', () => {
-    const y2 = year([spend(3, 1, 50000, 'Rent', { description: 'Rent' }), spend(3, 4, 900, 'Food', { description: 'Pizza' })])
+    const y2 = year([
+      spend(3, 1, 50000, 'Rent', { description: 'Rent' }),
+      spend(3, 4, 900, 'Food', { description: 'Pizza' }),
+    ])
     expect(y2?.biggest?.description).toBe('Pizza')
   })
 
@@ -98,7 +102,12 @@ describe('what the year leaves out', () => {
   })
 
   it('leaves out the month still running', () => {
-    const y = buildYearRecap({ year: 2026, transactions: [spend(11, 3, 100), spend(12, 3, 999)], now: new Date(2026, 11, 20), priceOf: valueOf })
+    const y = buildYearRecap({
+      year: 2026,
+      transactions: [spend(11, 3, 100), spend(12, 3, 999)],
+      now: new Date(2026, 11, 20),
+      priceOf: valueOf,
+    })
     expect(y?.spent).toBe(100)
   })
 

@@ -1,4 +1,3 @@
-
 import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { isBudgeted } from '@/features/budget/lib/budgetLevels'
 import { allocateGoals } from '@/features/goals/lib/goals'
@@ -131,9 +130,7 @@ function completedMonths(transactions: Transaction[], today: Date): string[] {
  * the badge is about showing up, not about volume.
  */
 export function longestDayStreak(transactions: Transaction[]): number {
-  const days = [...new Set(
-    (transactions ?? []).map(t => isoToDateInput(t.date)).filter(Boolean),
-  )].sort()
+  const days = [...new Set((transactions ?? []).map(t => isoToDateInput(t.date)).filter(Boolean))].sort()
   if (!days.length) return 0
 
   let best = 1
@@ -206,7 +203,10 @@ function hasRun(stats: Map<string, MonthStat>, n: number, passes: (m: MonthStat)
   for (const start of good) {
     let k = start
     let len = 1
-    while (len < n && good.has(nextMonth(k))) { k = nextMonth(k); len++ }
+    while (len < n && good.has(nextMonth(k))) {
+      k = nextMonth(k)
+      len++
+    }
     if (len >= n) return true
   }
   return false
@@ -299,8 +299,7 @@ export const BADGES: BadgeDef[] = [
     /* Two budgeted categories minimum, or this is earned by setting one limit
        on something never bought. And at least one expense in the month, so an
        empty month does not get counted as restraint. */
-    test: ({ months, limits }) =>
-      limits.length >= 2 && [...months.values()].some(withinLimits(limits)),
+    test: ({ months, limits }) => limits.length >= 2 && [...months.values()].some(withinLimits(limits)),
   },
   {
     key: 'green-month',
@@ -323,8 +322,7 @@ export const BADGES: BadgeDef[] = [
     glyph: 'flag',
     /* The same allocator the goals page draws from, so the badge and the page
        can never disagree about whether something is funded. */
-    test: ({ goals, accounts }) =>
-      allocateGoals({ goals, accounts }).active.some((g: AllocatedGoal) => g.complete),
+    test: ({ goals, accounts }) => allocateGoals({ goals, accounts }).active.some((g: AllocatedGoal) => g.complete),
   },
   {
     key: 'debt-cleared',
@@ -409,10 +407,12 @@ export const BADGES: BadgeDef[] = [
        transactions in a fortnight does not earn it and one a month for a year
        does. */
     test: ({ transactions }) => {
-      const days = transactions.map(t => isoToDateInput(t.date)).filter(Boolean).sort()
+      const days = transactions
+        .map(t => isoToDateInput(t.date))
+        .filter(Boolean)
+        .sort()
       if (days.length < 2) return false
-      const span = new Date(days[days.length - 1] + 'T00:00:00').getTime()
-        - new Date(days[0] + 'T00:00:00').getTime()
+      const span = new Date(days[days.length - 1] + 'T00:00:00').getTime() - new Date(days[0] + 'T00:00:00').getTime()
       return span >= 365 * 86400000
     },
   },
@@ -449,14 +449,17 @@ export const BADGES: BadgeDef[] = [
        BETWEEN two expense days is a week you were still recording and simply
        did not spend. */
     test: ({ transactions }) => {
-      const days = [...new Set(
-        transactions.filter(isSpend)
-          .map(t => isoToDateInput(t.date)).filter(Boolean),
-      )].sort()
+      const days = [
+        ...new Set(
+          transactions
+            .filter(isSpend)
+            .map(t => isoToDateInput(t.date))
+            .filter(Boolean),
+        ),
+      ].sort()
       for (let i = 1; i < days.length; i++) {
         const gap = Math.round(
-          (new Date(days[i] + 'T00:00:00').getTime()
-            - new Date(days[i - 1] + 'T00:00:00').getTime()) / 86400000,
+          (new Date(days[i] + 'T00:00:00').getTime() - new Date(days[i - 1] + 'T00:00:00').getTime()) / 86400000,
         )
         if (gap >= 8) return true
       }
@@ -478,9 +481,7 @@ export const BADGES: BadgeDef[] = [
       const spent = [...months.values()].map(m => m.expense).filter(v => v > 0)
       if (spent.length < 2) return false
       const avg = spent.reduce((a, b) => a + b, 0) / spent.length
-      const savings = (accounts ?? [])
-        .filter(a => a.type === 'savings')
-        .reduce((s, a) => s + (a.balance ?? 0), 0)
+      const savings = (accounts ?? []).filter(a => a.type === 'savings').reduce((s, a) => s + (a.balance ?? 0), 0)
       return savings >= avg * 3
     },
   },

@@ -1,9 +1,21 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 
 import {
-  advanceNextDate, toMonthlyAmount, parseDateLocal, daysUntil,
-  dueStatus, billingLine, FREQ_LABEL, FREQ_OPTIONS, FREQ_ORDER,
-  snapToCutoff, incomeLine, ordinal, dueDayOf, monthsAfter, stepsByMonth,
+  advanceNextDate,
+  toMonthlyAmount,
+  parseDateLocal,
+  daysUntil,
+  dueStatus,
+  billingLine,
+  FREQ_LABEL,
+  FREQ_OPTIONS,
+  FREQ_ORDER,
+  snapToCutoff,
+  incomeLine,
+  ordinal,
+  dueDayOf,
+  monthsAfter,
+  stepsByMonth,
 } from './recurring'
 
 describe('twice a month, on the payroll cut-offs', () => {
@@ -32,14 +44,27 @@ describe('twice a month, on the payroll cut-offs', () => {
   })
 
   it('writes days as ordinals', () => {
-    expect([1, 2, 3, 4, 11, 12, 13, 15, 21, 22, 23, 31].map(ordinal))
-      .toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '15th', '21st', '22nd', '23rd', '31st'])
+    expect([1, 2, 3, 4, 11, 12, 13, 15, 21, 22, 23, 31].map(ordinal)).toEqual([
+      '1st',
+      '2nd',
+      '3rd',
+      '4th',
+      '11th',
+      '12th',
+      '13th',
+      '15th',
+      '21st',
+      '22nd',
+      '23rd',
+      '31st',
+    ])
   })
 })
 
 describe('the income line', () => {
   it('says when pay arrives, and that a passed date is waiting to be marked', () => {
-    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-09-10T12:00:00'))
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-09-10T12:00:00'))
     expect(incomeLine('2026-09-10')).toMatch(/^Arrives today/)
     expect(incomeLine('2026-09-11')).toMatch(/^Arrives tomorrow/)
     expect(incomeLine('2026-09-05')).toMatch(/not marked yet$/)
@@ -60,7 +85,10 @@ describe('the income line', () => {
  */
 
 afterEach(() => vi.useRealTimers())
-const freeze = (iso: string) => { vi.useFakeTimers(); vi.setSystemTime(new Date(iso)) }
+const freeze = (iso: string) => {
+  vi.useFakeTimers()
+  vi.setSystemTime(new Date(iso))
+}
 
 describe('advanceNextDate', () => {
   it('steps a day, a week and a year', () => {
@@ -113,8 +141,8 @@ describe('parseDateLocal', () => {
   it('reads a YYYY-MM-DD string as a local date, not UTC', () => {
     const d = parseDateLocal('2026-09-10')!
     expect(d.getFullYear()).toBe(2026)
-    expect(d.getMonth()).toBe(8)      // zero-based
-    expect(d.getDate()).toBe(10)      // would slip to the 9th if parsed as UTC
+    expect(d.getMonth()).toBe(8) // zero-based
+    expect(d.getDate()).toBe(10) // would slip to the 9th if parsed as UTC
   })
 
   it('tolerates a full ISO timestamp', () => {
@@ -218,13 +246,13 @@ describe('the frequencies added later', () => {
   it('normalises each one to a monthly figure', () => {
     expect(toMonthlyAmount(300, 'quarterly')).toBeCloseTo(100, 6)
     expect(toMonthlyAmount(600, 'semiannual')).toBeCloseTo(100, 6)
-    expect(toMonthlyAmount(100, 'fortnightly')).toBeCloseTo(100 * 26 / 12, 6)
+    expect(toMonthlyAmount(100, 'fortnightly')).toBeCloseTo((100 * 26) / 12, 6)
   })
 
   it('leaves the four original frequencies exactly as they were', () => {
     expect(toMonthlyAmount(120, 'monthly')).toBe(120)
     expect(toMonthlyAmount(1200, 'yearly')).toBe(100)
-    expect(toMonthlyAmount(100, 'weekly')).toBeCloseTo(100 * 52 / 12, 6)
+    expect(toMonthlyAmount(100, 'weekly')).toBeCloseTo((100 * 52) / 12, 6)
     expect(toMonthlyAmount(10, 'daily')).toBeCloseTo(304.4, 6)
   })
 })
@@ -260,17 +288,30 @@ describe('the frequency table is the single source', () => {
  */
 describe('advanceNextDate - a due day that short months clamp', () => {
   /** Step `n` times, each from the last result. */
-  const walk = (from: string, freq: string, anchor: number|null, n: number) => {
+  const walk = (from: string, freq: string, anchor: number | null, n: number) => {
     const out = []
     let d = from
-    for (let i = 0; i < n; i++) { d = advanceNextDate(d, freq, anchor); out.push(d) }
+    for (let i = 0; i < n; i++) {
+      d = advanceNextDate(d, freq, anchor)
+      out.push(d)
+    }
     return out
   }
 
   it('runs a Jan 31 monthly bill through the year: Feb 28, Mar 31, Apr 30 and on', () => {
     expect(walk('2026-01-31', 'monthly', 31, 12)).toEqual([
-      '2026-02-28', '2026-03-31', '2026-04-30', '2026-05-31', '2026-06-30', '2026-07-31',
-      '2026-08-31', '2026-09-30', '2026-10-31', '2026-11-30', '2026-12-31', '2027-01-31',
+      '2026-02-28',
+      '2026-03-31',
+      '2026-04-30',
+      '2026-05-31',
+      '2026-06-30',
+      '2026-07-31',
+      '2026-08-31',
+      '2026-09-30',
+      '2026-10-31',
+      '2026-11-30',
+      '2026-12-31',
+      '2027-01-31',
     ])
   })
 
@@ -283,7 +324,12 @@ describe('advanceNextDate - a due day that short months clamp', () => {
 
   it('keeps a bill that starts on Mar 31 on the 31st or the last day of each month', () => {
     expect(walk('2026-03-31', 'monthly', 31, 6)).toEqual([
-      '2026-04-30', '2026-05-31', '2026-06-30', '2026-07-31', '2026-08-31', '2026-09-30',
+      '2026-04-30',
+      '2026-05-31',
+      '2026-06-30',
+      '2026-07-31',
+      '2026-08-31',
+      '2026-09-30',
     ])
   })
 
@@ -292,21 +338,15 @@ describe('advanceNextDate - a due day that short months clamp', () => {
   })
 
   it('steps a quarterly bill from Nov 30 without losing the 30th', () => {
-    expect(walk('2026-11-30', 'quarterly', 30, 4)).toEqual([
-      '2027-02-28', '2027-05-30', '2027-08-30', '2027-11-30',
-    ])
+    expect(walk('2026-11-30', 'quarterly', 30, 4)).toEqual(['2027-02-28', '2027-05-30', '2027-08-30', '2027-11-30'])
   })
 
   it('brings a quarterly bill on the 31st back to the 31st', () => {
-    expect(walk('2026-08-31', 'quarterly', 31, 4)).toEqual([
-      '2026-11-30', '2027-02-28', '2027-05-31', '2027-08-31',
-    ])
+    expect(walk('2026-08-31', 'quarterly', 31, 4)).toEqual(['2026-11-30', '2027-02-28', '2027-05-31', '2027-08-31'])
   })
 
   it('steps a Feb 29 yearly bill: Feb 28 in the three years between, Feb 29 again in the leap one', () => {
-    expect(walk('2028-02-29', 'yearly', 29, 4)).toEqual([
-      '2029-02-28', '2030-02-28', '2031-02-28', '2032-02-29',
-    ])
+    expect(walk('2028-02-29', 'yearly', 29, 4)).toEqual(['2029-02-28', '2030-02-28', '2031-02-28', '2032-02-29'])
   })
 
   it('does the same every six months', () => {

@@ -123,29 +123,23 @@ export default function SectionLabel({
   /* The label line. The inset moves out to this row when there is an action,
      so the control lands on the gutter rather than 20px inside it - the
      label keeps BASE for its type and drops the padding it would double. */
-  const line = action
-    ? (
-      <div className={cx('flex items-center justify-between gap-2', pad)}>
-        <Tag htmlFor={htmlFor ?? undefined} className={cx(BASE, 'min-w-0')}>
-          {children}
-        </Tag>
-        {action}
-      </div>
-    )
-    : (
-      <Tag htmlFor={htmlFor ?? undefined} className={cx(BASE, pad)}>
+  const line = action ? (
+    <div className={cx('flex items-center justify-between gap-2', pad)}>
+      <Tag htmlFor={htmlFor ?? undefined} className={cx(BASE, 'min-w-0')}>
         {children}
       </Tag>
-    )
+      {action}
+    </div>
+  ) : (
+    <Tag htmlFor={htmlFor ?? undefined} className={cx(BASE, pad)}>
+      {children}
+    </Tag>
+  )
 
   return (
     <div className={cx(below, className)}>
       {line}
-      {hint && (
-        <p className={cx('mt-1 text-11 leading-snug text-slate-400 dark:text-slate-500', pad)}>
-          {hint}
-        </p>
-      )}
+      {hint && <p className={cx('mt-1 text-11 leading-snug text-slate-400 dark:text-slate-500', pad)}>{hint}</p>}
     </div>
   )
 }

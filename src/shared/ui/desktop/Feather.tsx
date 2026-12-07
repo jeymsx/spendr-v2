@@ -30,7 +30,10 @@ export default function Feather({ children, className = '', size = 64 }: Feather
     el.addEventListener('scroll', read, { passive: true })
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read)
     ro?.observe(el)
-    return () => { el.removeEventListener('scroll', read); ro?.disconnect() }
+    return () => {
+      el.removeEventListener('scroll', read)
+      ro?.disconnect()
+    }
   }, [])
   return (
     <div

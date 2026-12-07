@@ -43,9 +43,11 @@ export interface RollingNumberProps {
 export default function RollingNumber({ value, format, id, className = '' }: RollingNumberProps) {
   const ref = useRef<HTMLSpanElement>(null)
   // What is on screen right now, mid-roll included - a new target starts there.
-  const onScreen = useRef<{ id: string, v: number } | null>(null)
+  const onScreen = useRef<{ id: string; v: number } | null>(null)
   const formatRef = useRef(format)
-  useLayoutEffect(() => { formatRef.current = format })
+  useLayoutEffect(() => {
+    formatRef.current = format
+  })
 
   useLayoutEffect(() => {
     const text = ref.current?.firstChild
@@ -61,9 +63,17 @@ export default function RollingNumber({ value, format, id, className = '' }: Rol
     let at = from
     text.nodeValue = formatRef.current(from)
     const stop = tween({
-      from, to: value, duration: 0.75,
-      onUpdate: (v) => { at = v; text.nodeValue = formatRef.current(v) },
-      onComplete: () => { at = value; text.nodeValue = final },
+      from,
+      to: value,
+      duration: 0.75,
+      onUpdate: v => {
+        at = v
+        text.nodeValue = formatRef.current(v)
+      },
+      onComplete: () => {
+        at = value
+        text.nodeValue = final
+      },
     })
     return () => {
       stop()
@@ -76,5 +86,9 @@ export default function RollingNumber({ value, format, id, className = '' }: Rol
     }
   }, [value, id])
 
-  return <span ref={ref} className={cx('tabular-nums', className)}>{format(value)}</span>
+  return (
+    <span ref={ref} className={cx('tabular-nums', className)}>
+      {format(value)}
+    </span>
+  )
 }

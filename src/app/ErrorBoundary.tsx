@@ -7,7 +7,6 @@ import Button from '@/shared/ui/Button'
 
 import { version as APP_VERSION } from '../../package.json'
 
-
 /**
  * Catches render-time errors so one failure doesn't blank the whole app.
  *
@@ -73,14 +72,23 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
     const developer = deviceIsDeveloper()
 
     return (
-      <div className="flex flex-col items-center justify-center px-8 text-center"
+      <div
+        className="flex flex-col items-center justify-center px-8 text-center"
         style={{ minHeight: this.props.compact ? '60dvh' : '100dvh' }}
       >
-        <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4
+        <div
+          className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4
           bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
             className="text-red-500 dark:text-red-400"
           >
             <circle cx="12" cy="12" r="10" />
@@ -89,15 +97,14 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
           </svg>
         </div>
 
-        <p className="text-base font-semibold text-slate-800 dark:text-white">
-          Something went wrong
-        </p>
+        <p className="text-base font-semibold text-slate-800 dark:text-white">Something went wrong</p>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-[280px]">
           Your data is safe. It's stored on this device and nothing was lost.
         </p>
 
         {developer && (
-          <p className="mt-3 max-w-[280px] px-3 py-2 rounded-xl text-11 font-mono break-words
+          <p
+            className="mt-3 max-w-[280px] px-3 py-2 rounded-xl text-11 font-mono break-words
             bg-slate-50 dark:bg-white/[0.04] text-slate-500 dark:text-slate-400"
           >
             {error?.message ?? String(error)}

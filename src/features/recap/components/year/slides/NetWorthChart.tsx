@@ -35,18 +35,35 @@ export function NetWorthChart({ path, end, label, color }: NetWorthChartProps) {
             <stop offset="0.85" stopColor={color} stopOpacity="0" />
           </linearGradient>
           <clipPath id={`${id}-in`}>
-            <motion.rect x="0" y="-10" height="120" initial={{ width: 0 }} animate={{ width: 100 }} transition={{ duration: 1.8, ease: EASE_COUNT, delay: 0.9 }} />
+            <motion.rect
+              x="0"
+              y="-10"
+              height="120"
+              initial={{ width: 0 }}
+              animate={{ width: 100 }}
+              transition={{ duration: 1.8, ease: EASE_COUNT, delay: 0.9 }}
+            />
           </clipPath>
         </defs>
         <g clipPath={`url(#${id}-in)`}>
           <path d={`${path} L100 100 L0 100 Z`} fill={`url(#${id}-fill)`} />
-          <path d={path} fill="none" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path
+            d={path}
+            fill="none"
+            stroke={color}
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
         </g>
       </svg>
       <motion.span
         className="absolute -translate-x-1/2 -translate-y-[170%] text-17 font-semibold whitespace-nowrap"
         style={{ left: `${Math.min(84, Math.max(16, end[0]))}%`, top: `${end[1]}%`, color: YEAR_TEXT }}
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.7 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2.7 }}
       >
         {label}
       </motion.span>

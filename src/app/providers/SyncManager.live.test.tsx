@@ -28,9 +28,22 @@ const h = vi.hoisted(() => ({
   showToast: vi.fn(),
   getSession: vi.fn(async () => ({ data: { session: {} }, error: null })),
   refreshSession: vi.fn(async () => ({ error: null })),
-  fullSync: vi.fn(async (_id: string, _o: object): Promise<{ added: TestTx[], first: boolean }> => ({ added: [], first: false })),
-  pullChanges: vi.fn(async (_id: string, _o: { onAdded: (added: TestTx[]) => void, only: Set<string> | null }): Promise<{ added: TestTx[] }> => ({ added: [] })),
-  applyRemoteTransaction: vi.fn(async (_row: unknown, _o: object): Promise<{ handled: boolean, added: TestTx | null }> => ({ handled: true, added: null })),
+  fullSync: vi.fn(async (_id: string, _o: object): Promise<{ added: TestTx[]; first: boolean }> => ({
+    added: [],
+    first: false,
+  })),
+  pullChanges: vi.fn(
+    async (
+      _id: string,
+      _o: { onAdded: (added: TestTx[]) => void; only: Set<string> | null },
+    ): Promise<{ added: TestTx[] }> => ({ added: [] }),
+  ),
+  applyRemoteTransaction: vi.fn(
+    async (_row: unknown, _o: object): Promise<{ handled: boolean; added: TestTx | null }> => ({
+      handled: true,
+      added: null,
+    }),
+  ),
   stream: null as StreamHandlers | null,
   local: null as ((table?: string) => void) | null,
   localTx: null as ((key: IndexableType) => void) | null,
@@ -46,17 +59,59 @@ const h = vi.hoisted(() => ({
 
 vi.mock('@/shared/providers/AuthContext', () => ({ useAuth: () => ({ user: h.user, signOut: async () => {} }) }))
 vi.mock('@/shared/providers/ToastContext', () => ({ useToast: () => ({ showToast: h.showToast }) }))
-vi.mock('@/sync/supabase', () => ({ supabase: { auth: { getSession: h.getSession, refreshSession: h.refreshSession } }, isSupabaseConfigured: true }))
+vi.mock('@/sync/supabase', () => ({
+  supabase: { auth: { getSession: h.getSession, refreshSession: h.refreshSession } },
+  isSupabaseConfigured: true,
+}))
 vi.mock('@/sync/sync', () => ({
-  fullSync: h.fullSync, pullChanges: h.pullChanges, applyRemoteTransaction: h.applyRemoteTransaction, settleBalances: async () => 0, balancesToSend: async () => false,
+  fullSync: h.fullSync,
+  pullChanges: h.pullChanges,
+  applyRemoteTransaction: h.applyRemoteTransaction,
+  settleBalances: async () => 0,
+  balancesToSend: async () => false,
   unsentTables: h.unsentTables,
   toShareRow: (tx: TestTx, userId: string) => ({ tx_id: tx.txId, user_id: userId, amount: tx.amount }),
-  FirstSyncChoiceNeeded: class extends Error { info: unknown; constructor(info: unknown) { super('first'); this.info = info } },
+  FirstSyncChoiceNeeded: class extends Error {
+    info: unknown
+    constructor(info: unknown) {
+      super('first')
+      this.info = info
+    }
+  },
 }))
-vi.mock('@/sync/realtime', () => ({ startRealtime: (_id: string, handlers: StreamHandlers) => { h.stream = handlers; return () => { h.stream = null } } }))
-vi.mock('@/sync/localChanges', () => ({ watchLocalChanges: (cb: (table?: string) => void, onTransaction: (key: IndexableType) => void) => { h.local = cb; h.localTx = onTransaction; return () => { h.local = null; h.localTx = null } } }))
-vi.mock('@/sync/liveShare', () => ({ startShare: (_id: string, handlers: { onTransaction: (row: Partial<RemoteTransaction>) => void }) => { h.toldOfTransaction = handlers.onTransaction; return { share: h.share, stop: () => { h.toldOfTransaction = null } } } }))
-vi.mock('@/db/db', () => ({ default: { meta: { put: async () => {} }, transactions: { get: async (key: string | number) => h.ledger[key] } }, getUnsyncedTxs: async () => h.unsynced }))
+vi.mock('@/sync/realtime', () => ({
+  startRealtime: (_id: string, handlers: StreamHandlers) => {
+    h.stream = handlers
+    return () => {
+      h.stream = null
+    }
+  },
+}))
+vi.mock('@/sync/localChanges', () => ({
+  watchLocalChanges: (cb: (table?: string) => void, onTransaction: (key: IndexableType) => void) => {
+    h.local = cb
+    h.localTx = onTransaction
+    return () => {
+      h.local = null
+      h.localTx = null
+    }
+  },
+}))
+vi.mock('@/sync/liveShare', () => ({
+  startShare: (_id: string, handlers: { onTransaction: (row: Partial<RemoteTransaction>) => void }) => {
+    h.toldOfTransaction = handlers.onTransaction
+    return {
+      share: h.share,
+      stop: () => {
+        h.toldOfTransaction = null
+      },
+    }
+  },
+}))
+vi.mock('@/db/db', () => ({
+  default: { meta: { put: async () => {} }, transactions: { get: async (key: string | number) => h.ledger[key] } },
+  getUnsyncedTxs: async () => h.unsynced,
+}))
 vi.mock('@/features/notifications/components/ReminderSync', () => ({ default: () => null }))
 vi.mock('@/features/notifications/components/NotificationSync', () => ({ default: () => null }))
 vi.mock('./FirstSyncSheet', () => ({ default: () => null }))
@@ -71,7 +126,11 @@ function Probe() {
 function mount() {
   return render(
     <MemoryRouter>
-      <Routes><Route element={<SyncManager />}><Route path="/" element={<Probe />} /></Route></Routes>
+      <Routes>
+        <Route element={<SyncManager />}>
+          <Route path="/" element={<Probe />} />
+        </Route>
+      </Routes>
     </MemoryRouter>,
   )
 }
@@ -79,12 +138,20 @@ function mount() {
 const tx = { type: 'expense', amount: 150, description: 'Lunch', currency: 'PHP' }
 
 /** Let the timers and the promises they start run for a while. */
-const tick = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+const tick = (ms: number) =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(ms)
+  })
 
 beforeEach(() => {
   vi.useFakeTimers()
   vi.clearAllMocks()
-  h.stream = null; h.local = null; h.localTx = null; h.toldOfTransaction = null; h.ledger = {}; h.unsynced = []
+  h.stream = null
+  h.local = null
+  h.localTx = null
+  h.toldOfTransaction = null
+  h.ledger = {}
+  h.unsynced = []
   h.unsent = new Set()
   h.unsentTables.mockImplementation(async () => new Set(h.unsent))
   h.fullSync.mockImplementation(async () => ({ added: [], first: false }))
@@ -93,7 +160,11 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks() })
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 /** A mounted manager whose first sync has finished. */
 async function ready() {
@@ -120,7 +191,10 @@ describe('what the other device does', () => {
     h.stream!.onChange('accounts', { eventType: 'UPDATE', new: {} })
     await tick(300)
     expect(h.pullChanges).toHaveBeenCalledTimes(1)
-    expect(h.pullChanges).toHaveBeenCalledWith('u1', { onAdded: expect.any(Function), only: new Set(['categories', 'accounts']) })
+    expect(h.pullChanges).toHaveBeenCalledWith('u1', {
+      onAdded: expect.any(Function),
+      only: new Set(['categories', 'accounts']),
+    })
   })
 
   it('reads everything when told to catch up - the stream was away, so any table may have changed', async () => {
@@ -138,7 +212,10 @@ describe('what the other device does', () => {
     await tick(300)
     h.stream!.onChange('categories')
     await tick(300)
-    expect(h.pullChanges).toHaveBeenLastCalledWith('u1', { onAdded: expect.any(Function), only: new Set(['goals', 'categories']) })
+    expect(h.pullChanges).toHaveBeenLastCalledWith('u1', {
+      onAdded: expect.any(Function),
+      only: new Set(['goals', 'categories']),
+    })
   })
 
   it('pulls and pushes nothing back: it asks no more of the auth server than a look at the session', async () => {
@@ -154,7 +231,10 @@ describe('what the other device does', () => {
   it('says what came, once, without covering a toast that has a button', async () => {
     await ready()
     // Said when the ledger is in, which is before the pull has finished: it is the pull that calls back.
-    h.pullChanges.mockImplementationOnce(async (_id, o) => { o.onAdded([tx]); return { added: [tx] } })
+    h.pullChanges.mockImplementationOnce(async (_id, o) => {
+      o.onAdded([tx])
+      return { added: [tx] }
+    })
     h.stream!.onChange('transactions')
     await tick(700)
     expect(h.showToast).toHaveBeenCalledTimes(1)
@@ -184,15 +264,24 @@ describe('what the other device does', () => {
   it('puts a transaction in even while a sync is running: the two cannot both add one, so neither waits', async () => {
     let finish = () => {}
     await ready()
-    h.fullSync.mockImplementationOnce(() => new Promise(res => { finish = () => res({ added: [], first: false }) }))
-    act(() => { h.local?.('goals') })
+    h.fullSync.mockImplementationOnce(
+      () =>
+        new Promise(res => {
+          finish = () => res({ added: [], first: false })
+        }),
+    )
+    act(() => {
+      h.local?.('goals')
+    })
     await tick(350)
     h.applyRemoteTransaction.mockResolvedValueOnce({ handled: true, added: tx })
     h.stream!.onChange('transactions', { eventType: 'INSERT', new: { tx_id: 't1' } })
     await tick(20)
     expect(h.applyRemoteTransaction).toHaveBeenCalledTimes(1)
     expect(h.showToast).toHaveBeenCalledTimes(1)
-    await act(async () => { finish() })
+    await act(async () => {
+      finish()
+    })
     await tick(2000)
     expect(h.pullChanges).not.toHaveBeenCalled()
   })
@@ -201,7 +290,12 @@ describe('what the other device does', () => {
     await ready()
     let release = () => {}
     h.applyRemoteTransaction
-      .mockImplementationOnce(() => new Promise(res => { release = () => res({ handled: true, added: tx }) }))
+      .mockImplementationOnce(
+        () =>
+          new Promise(res => {
+            release = () => res({ handled: true, added: tx })
+          }),
+      )
       .mockResolvedValueOnce({ handled: true, added: { ...tx, description: 'Dinner' } })
       .mockResolvedValueOnce({ handled: true, added: { ...tx, description: 'Coffee' } })
     h.stream!.onChange('transactions', { eventType: 'INSERT', new: { tx_id: 't1' } })
@@ -210,7 +304,9 @@ describe('what the other device does', () => {
     h.stream!.onChange('transactions', { eventType: 'INSERT', new: { tx_id: 't3' } })
     // The same one told twice - by the other device directly, then by the database - is one.
     h.stream!.onChange('transactions', { eventType: 'UPDATE', new: { tx_id: 't3' } })
-    await act(async () => { release() })
+    await act(async () => {
+      release()
+    })
     await tick(20)
     expect(h.applyRemoteTransaction).toHaveBeenCalledTimes(3)
     // The first on its own as it came, the other two together.
@@ -219,14 +315,21 @@ describe('what the other device does', () => {
 
   it('keeps what it hears before this session has had its first sync, and puts it in when that ends', async () => {
     let finish = () => {}
-    h.fullSync.mockImplementationOnce(() => new Promise(res => { finish = () => res({ added: [], first: false }) }))
+    h.fullSync.mockImplementationOnce(
+      () =>
+        new Promise(res => {
+          finish = () => res({ added: [], first: false })
+        }),
+    )
     mount()
     await tick(50)
     h.applyRemoteTransaction.mockResolvedValueOnce({ handled: true, added: tx })
     h.stream!.onChange('transactions', { eventType: 'INSERT', new: { tx_id: 't1' } })
     await tick(50)
     expect(h.applyRemoteTransaction).not.toHaveBeenCalled()
-    await act(async () => { finish() })
+    await act(async () => {
+      finish()
+    })
     await tick(20)
     expect(h.applyRemoteTransaction).toHaveBeenCalledTimes(1)
   })
@@ -254,27 +357,43 @@ describe('what the other device does', () => {
   it('does not pull while a sync is running, and does once it has finished', async () => {
     await ready()
     let finish = () => {}
-    h.fullSync.mockImplementationOnce(() => new Promise(res => { finish = () => res({ added: [], first: false }) }))
-    act(() => { h.local?.() })
+    h.fullSync.mockImplementationOnce(
+      () =>
+        new Promise(res => {
+          finish = () => res({ added: [], first: false })
+        }),
+    )
+    act(() => {
+      h.local?.()
+    })
     await tick(1600)
     expect(h.fullSync).toHaveBeenCalledTimes(2)
     h.stream!.onChange('transactions')
     await tick(700)
     expect(h.pullChanges).not.toHaveBeenCalled()
-    await act(async () => { finish() })
+    await act(async () => {
+      finish()
+    })
     await tick(1000)
     expect(h.pullChanges).toHaveBeenCalledTimes(1)
   })
 
   it('waits for the first sync of the session before pulling anything', async () => {
     let finish = () => {}
-    h.fullSync.mockImplementationOnce(() => new Promise(res => { finish = () => res({ added: [], first: false }) }))
+    h.fullSync.mockImplementationOnce(
+      () =>
+        new Promise(res => {
+          finish = () => res({ added: [], first: false })
+        }),
+    )
     mount()
     await tick(50)
     h.stream!.onChange('transactions')
     await tick(700)
     expect(h.pullChanges).not.toHaveBeenCalled()
-    await act(async () => { finish() })
+    await act(async () => {
+      finish()
+    })
     await tick(1000)
     expect(h.pullChanges).toHaveBeenCalledTimes(1)
   })
@@ -300,7 +419,12 @@ describe('what this device does', () => {
   it('goes up within a moment of a change, once for a burst', async () => {
     await ready()
     h.refreshSession.mockClear()
-    for (let i = 0; i < 5; i++) { act(() => { h.local?.() }); await tick(200) }
+    for (let i = 0; i < 5; i++) {
+      act(() => {
+        h.local?.()
+      })
+      await tick(200)
+    }
     expect(h.fullSync).toHaveBeenCalledTimes(1)
     await tick(150)
     expect(h.fullSync).toHaveBeenCalledTimes(2)
@@ -309,17 +433,29 @@ describe('what this device does', () => {
   it('sends the ledger first, and only the tables that were written to', async () => {
     await ready()
     // Adding a transaction also moves the account it came out of.
-    act(() => { h.local?.('transactions'); h.local?.('accounts'); h.local?.('transactions') })
+    act(() => {
+      h.local?.('transactions')
+      h.local?.('accounts')
+      h.local?.('transactions')
+    })
     await tick(1700)
     expect(h.fullSync).toHaveBeenCalledTimes(2)
-    expect(h.fullSync).toHaveBeenLastCalledWith('u1', { choice: null, quick: true, only: new Set(['transactions', 'accounts']) })
+    expect(h.fullSync).toHaveBeenLastCalledWith('u1', {
+      choice: null,
+      quick: true,
+      only: new Set(['transactions', 'accounts']),
+    })
   })
 
   it('does not send a table again that was sent and not written to since', async () => {
     await ready()
-    act(() => { h.local?.('accounts') })
+    act(() => {
+      h.local?.('accounts')
+    })
     await tick(1700)
-    act(() => { h.local?.('transactions') })
+    act(() => {
+      h.local?.('transactions')
+    })
     await tick(1700)
     expect(h.fullSync).toHaveBeenCalledTimes(3)
     expect(h.fullSync).toHaveBeenLastCalledWith('u1', { choice: null, quick: true, only: new Set(['transactions']) })
@@ -333,17 +469,27 @@ describe('what this device does', () => {
   it('hands the tables back when the push does not finish, so the next one sends them', async () => {
     await ready()
     h.fullSync.mockRejectedValueOnce(new Error('Failed to fetch'))
-    act(() => { h.local?.('goals') })
+    act(() => {
+      h.local?.('goals')
+    })
     await tick(1700)
-    act(() => { h.local?.('transactions') })
+    act(() => {
+      h.local?.('transactions')
+    })
     await tick(1700)
-    expect(h.fullSync).toHaveBeenLastCalledWith('u1', { choice: null, quick: true, only: new Set(['goals', 'transactions']) })
+    expect(h.fullSync).toHaveBeenLastCalledWith('u1', {
+      choice: null,
+      quick: true,
+      only: new Set(['goals', 'transactions']),
+    })
   })
 
   it('does not ask the auth server to refresh the session for each save', async () => {
     await ready()
     h.refreshSession.mockClear()
-    act(() => { h.local?.() })
+    act(() => {
+      h.local?.()
+    })
     await tick(1700)
     expect(h.fullSync).toHaveBeenCalledTimes(2)
     expect(h.refreshSession).not.toHaveBeenCalled()
@@ -352,19 +498,30 @@ describe('what this device does', () => {
 
   it('does not push before this session has had its first sync', async () => {
     let finish = () => {}
-    h.fullSync.mockImplementationOnce(() => new Promise(res => { finish = () => res({ added: [], first: false }) }))
+    h.fullSync.mockImplementationOnce(
+      () =>
+        new Promise(res => {
+          finish = () => res({ added: [], first: false })
+        }),
+    )
     mount()
     await tick(50)
-    act(() => { h.local?.() })
+    act(() => {
+      h.local?.()
+    })
     await tick(2000)
     expect(h.fullSync).toHaveBeenCalledTimes(1)
-    await act(async () => { finish() })
+    await act(async () => {
+      finish()
+    })
   })
 
   it('stays quiet when the push cannot go - offline, or the cloud having a moment', async () => {
     await ready()
     h.fullSync.mockRejectedValueOnce(new Error('Failed to fetch'))
-    act(() => { h.local?.() })
+    act(() => {
+      h.local?.()
+    })
     await tick(1700)
     expect(screen.queryByText('Sync failed')).toBeNull()
     expect(screen.queryByText('Syncing…')).toBeNull()
@@ -374,10 +531,18 @@ describe('what this device does', () => {
     await ready()
     await tick(500) // the first sync's own look for anything it left behind
     // Written after the push had looked, so still marked unsent when it ends.
-    h.fullSync.mockImplementationOnce(async () => { h.unsynced = [{ txId: 't9' }]; return { added: [], first: false } })
+    h.fullSync.mockImplementationOnce(async () => {
+      h.unsynced = [{ txId: 't9' }]
+      return { added: [], first: false }
+    })
     // ...and the go after it sends it.
-    h.fullSync.mockImplementation(async () => { h.unsynced = []; return { added: [], first: false } })
-    act(() => { h.local?.() })
+    h.fullSync.mockImplementation(async () => {
+      h.unsynced = []
+      return { added: [], first: false }
+    })
+    act(() => {
+      h.local?.()
+    })
     await tick(350)
     expect(h.fullSync).toHaveBeenCalledTimes(2)
     await tick(500)
@@ -389,7 +554,9 @@ describe('what this device does', () => {
   it('does not loop for ever on a row that cannot be sent', async () => {
     await ready()
     h.unsynced = [{ txId: 'stuck' }]
-    act(() => { h.local?.() })
+    act(() => {
+      h.local?.()
+    })
     await tick(30_000)
     // The first sync, the push, and no more than two goes at what it left behind.
     expect(h.fullSync.mock.calls.length).toBeLessThanOrEqual(4)
@@ -407,7 +574,10 @@ describe('a save made while the cloud was writing', () => {
     await ready()
     await tick(500) // the first sync's own look for anything it left behind
     // The push that follows clears what it sent.
-    h.fullSync.mockImplementation(async () => { h.unsent = new Set(); return { added: [], first: false } })
+    h.fullSync.mockImplementation(async () => {
+      h.unsent = new Set()
+      return { added: [], first: false }
+    })
     h.unsent = new Set(['accounts', 'goals'])
     h.stream!.onChange('categories')
     await tick(300)
@@ -416,7 +586,11 @@ describe('a save made while the cloud was writing', () => {
     await tick(500)
     expect(h.fullSync).toHaveBeenCalledTimes(2)
     // Only those tables, ledger first: the same push a change of their own would have made.
-    expect(h.fullSync).toHaveBeenLastCalledWith('u1', { choice: null, quick: true, only: new Set(['accounts', 'goals']) })
+    expect(h.fullSync).toHaveBeenLastCalledWith('u1', {
+      choice: null,
+      quick: true,
+      only: new Set(['accounts', 'goals']),
+    })
     await tick(5000)
     expect(h.fullSync).toHaveBeenCalledTimes(2)
   })
@@ -424,9 +598,17 @@ describe('a save made while the cloud was writing', () => {
   it('goes up when a sync ends and finds one that was written while it ran', async () => {
     await ready()
     await tick(500)
-    h.fullSync.mockImplementationOnce(async () => { h.unsent = new Set(['recurring']); return { added: [], first: false } })
-    h.fullSync.mockImplementation(async () => { h.unsent = new Set(); return { added: [], first: false } })
-    act(() => { h.local?.('goals') })
+    h.fullSync.mockImplementationOnce(async () => {
+      h.unsent = new Set(['recurring'])
+      return { added: [], first: false }
+    })
+    h.fullSync.mockImplementation(async () => {
+      h.unsent = new Set()
+      return { added: [], first: false }
+    })
+    act(() => {
+      h.local?.('goals')
+    })
     await tick(350)
     expect(h.fullSync).toHaveBeenCalledTimes(2)
     expect(h.fullSync).toHaveBeenLastCalledWith('u1', { choice: null, quick: true, only: new Set(['goals']) })
@@ -438,7 +620,10 @@ describe('a save made while the cloud was writing', () => {
   it('does not push when nothing is unsent, however many pulls there are', async () => {
     await ready()
     await tick(500)
-    for (let i = 0; i < 3; i++) { h.stream!.onChange('accounts'); await tick(800) }
+    for (let i = 0; i < 3; i++) {
+      h.stream!.onChange('accounts')
+      await tick(800)
+    }
     expect(h.pullChanges).toHaveBeenCalledTimes(3)
     expect(h.fullSync).toHaveBeenCalledTimes(1)
   })
@@ -480,7 +665,9 @@ describe('telling the other devices directly', () => {
   it('tells once for a transaction written several times in one save', async () => {
     await ready()
     h.ledger = { 7: { id: 7, txId: 't7', amount: 150 } }
-    h.localTx?.(7); h.localTx?.(7); h.localTx?.(7)
+    h.localTx?.(7)
+    h.localTx?.(7)
+    h.localTx?.(7)
     await tick(5)
     expect(h.share).toHaveBeenCalledTimes(1)
   })
@@ -488,7 +675,8 @@ describe('telling the other devices directly', () => {
   it('says nothing of a row that has no stable id yet, or has gone', async () => {
     await ready()
     h.ledger = { 8: { id: 8, amount: 5 } }
-    h.localTx?.(8); h.localTx?.(9)
+    h.localTx?.(8)
+    h.localTx?.(9)
     await tick(5)
     expect(h.share).not.toHaveBeenCalled()
   })
@@ -521,9 +709,13 @@ describe('the stream itself', () => {
   it('is reported, so Settings can say whether changes arrive live', async () => {
     await ready()
     expect(screen.getByTestId('live').textContent).toBe('off')
-    act(() => { h.stream!.onState('connecting') })
+    act(() => {
+      h.stream!.onState('connecting')
+    })
     expect(screen.getByTestId('live').textContent).toBe('connecting')
-    act(() => { h.stream!.onState('on') })
+    act(() => {
+      h.stream!.onState('on')
+    })
     expect(screen.getByTestId('live').textContent).toBe('on')
   })
 
@@ -531,7 +723,9 @@ describe('the stream itself', () => {
     await ready()
     await tick(46_000)
     expect(h.pullChanges).toHaveBeenCalledTimes(1)
-    act(() => { h.stream!.onState('on') })
+    act(() => {
+      h.stream!.onState('on')
+    })
     h.pullChanges.mockClear()
     await tick(100_000)
     expect(h.pullChanges).not.toHaveBeenCalled()

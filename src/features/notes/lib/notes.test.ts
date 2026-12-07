@@ -18,12 +18,24 @@ type Row = Record<string, unknown>
 const rows = new Map<number, Row>()
 let nextId = 1
 const table = {
-  add: async (row: Row) => { const id = nextId++; rows.set(id, { ...row, id }); return id },
+  add: async (row: Row) => {
+    const id = nextId++
+    rows.set(id, { ...row, id })
+    return id
+  },
   get: async (id: number) => (rows.has(id) ? { ...rows.get(id) } : undefined),
-  update: async (id: number, mods: Row) => { if (!rows.has(id)) return 0; rows.set(id, { ...rows.get(id), ...mods }); return 1 },
-  delete: async (id: number) => { rows.delete(id) },
+  update: async (id: number, mods: Row) => {
+    if (!rows.has(id)) return 0
+    rows.set(id, { ...rows.get(id), ...mods })
+    return 1
+  },
+  delete: async (id: number) => {
+    rows.delete(id)
+  },
   where: (key: string) => ({
-    below: (v: string) => ({ toArray: async () => [...rows.values()].filter(r => r[key] != null && (r[key] as string) < v) }),
+    below: (v: string) => ({
+      toArray: async () => [...rows.values()].filter(r => r[key] != null && (r[key] as string) < v),
+    }),
   }),
   filter: (fn: (r: Row) => boolean) => ({ toArray: async () => [...rows.values()].filter(fn) }),
 }
@@ -32,8 +44,16 @@ const queue = vi.fn()
 vi.mock('@/sync/sync', () => ({ queueRemoteDelete: (...a: unknown[]) => queue(...a) }))
 
 const {
-  createNote, saveNote, discardIfBlank, deleteNoteForever, purgeNotes, trashNote, restoreNote,
-  setPinned, emptyNotesTrash, daysLeft,
+  createNote,
+  saveNote,
+  discardIfBlank,
+  deleteNoteForever,
+  purgeNotes,
+  trashNote,
+  restoreNote,
+  setPinned,
+  emptyNotesTrash,
+  daysLeft,
 } = await import('./notes')
 const { NEW_NOTE_DOC } = await import('./noteText')
 
@@ -45,7 +65,11 @@ const docOf = (title: string, line = ''): NoteDoc => ({
   ],
 })
 
-beforeEach(() => { rows.clear(); nextId = 1; queue.mockClear() })
+beforeEach(() => {
+  rows.clear()
+  nextId = 1
+  queue.mockClear()
+})
 
 describe('createNote / saveNote', () => {
   it('starts a note as one empty title line, unsent', async () => {
@@ -61,7 +85,13 @@ describe('createNote / saveNote', () => {
   it('saves the document with its title and text read off it, and says when', async () => {
     const id = await createNote()
     const at = await saveNote(id, docOf('Payday', 'Rent first'))
-    expect(rows.get(id)).toMatchObject({ title: 'Payday', text: 'Payday\nRent first', editedAt: at, updatedAt: at, synced: 0 })
+    expect(rows.get(id)).toMatchObject({
+      title: 'Payday',
+      text: 'Payday\nRent first',
+      editedAt: at,
+      updatedAt: at,
+      synced: 0,
+    })
   })
 
   it('pins without calling it an edit', async () => {
@@ -126,8 +156,10 @@ describe('deleting', () => {
   })
 
   it('empties Recently deleted, and only it', async () => {
-    const a = await createNote(); await trashNote(a)
-    const b = await createNote(); await trashNote(b)
+    const a = await createNote()
+    await trashNote(a)
+    const b = await createNote()
+    await trashNote(b)
     const c = await createNote()
     expect(await emptyNotesTrash()).toBe(2)
     expect([...rows.keys()]).toEqual([c])

@@ -5,8 +5,17 @@ import { achievementArt, achievementDef, earnedLabel } from '@/features/achievem
 import { CONFETTI, artUrl } from '@/features/recap/lib/assets'
 import { monthName, parseMonth } from '@/features/recap/lib/recap'
 import {
-  budgetsCopy, dayLabel, daysCopy, heroAmount, heroFormatFor, keptCopy, netWorthCopy, percent,
-  personalityOf, spentCopy, weeksOf,
+  budgetsCopy,
+  dayLabel,
+  daysCopy,
+  heroAmount,
+  heroFormatFor,
+  keptCopy,
+  netWorthCopy,
+  percent,
+  personalityOf,
+  spentCopy,
+  weeksOf,
 } from '@/features/recap/lib/recapCopy'
 import { SPRING } from '@/features/recap/lib/theme'
 import { ConfettiBurst } from '@/shared/components/Confetti'
@@ -17,7 +26,20 @@ import AnimatedNumber from './AnimatedNumber'
 import { Art, Glow, Rays } from './Art'
 import { CATEGORY_GAP_PX, CATEGORY_ROW_PX, CalendarHeat, CategoryRows, NetWorthArea } from './Charts'
 import { PriceTag, Receipt, SavingsRing, StampCard } from './Objects'
-import { Eyebrow, FitBox, Line, Piece, Pill, Stack, Sticker, Tile, heroClass, useRowsThatFit, useSlide, Mark } from './Parts'
+import {
+  Eyebrow,
+  FitBox,
+  Line,
+  Piece,
+  Pill,
+  Stack,
+  Sticker,
+  Tile,
+  heroClass,
+  useRowsThatFit,
+  useSlide,
+  Mark,
+} from './Parts'
 
 import type { Recap } from '@/features/recap/lib/recap'
 import type { ReactNode } from 'react'
@@ -55,7 +77,10 @@ const FALLBACK_ICONS = ['💸', '🛍️', '🧾']
  * biggest, and everything after them added up as one last row. Never a lone
  * "Everything else" - with room for one row, that row is the top category.
  */
-function foldCategories(categories: Recap['categories'], room: number): Array<{ name: string; amount: number; share: number; icon?: string | null}> {
+function foldCategories(
+  categories: Recap['categories'],
+  room: number,
+): Array<{ name: string; amount: number; share: number; icon?: string | null }> {
   if (categories.length <= room) return categories
   if (room < 2) return categories.slice(0, 1)
   const rest = categories.slice(room - 1)
@@ -109,7 +134,10 @@ function HeroFigure({ value, color }: HeroFigureProps) {
   const format = useMemo(() => heroFormatFor(value, currency), [value, currency])
   return (
     <Piece className="mt-3">
-      <p className={`${heroClass(format(value))} font-semibold tracking-tight leading-tight`} style={{ color: color ?? pal.ink }}>
+      <p
+        className={`${heroClass(format(value))} font-semibold tracking-tight leading-tight`}
+        style={{ color: color ?? pal.ink }}
+      >
         <AnimatedNumber value={value} format={format} />
       </p>
     </Piece>
@@ -210,14 +238,32 @@ export function IntroSlide({ recap, name }: IntroSlideProps) {
 
       {/* The month alone - the header above already says which year. */}
       <Piece>
-        <h2 className={`${titleClass(month)} font-semibold tracking-tight leading-none whitespace-nowrap`} style={{ color: pal.ink }}>{month}</h2>
+        <h2
+          className={`${titleClass(month)} font-semibold tracking-tight leading-none whitespace-nowrap`}
+          style={{ color: pal.ink }}
+        >
+          {month}
+        </h2>
       </Piece>
       {/* Slapped on over the foot of the month's name, as the saved picture has it. */}
-      <Piece className="-mt-3 ml-4"><WrappedMark /></Piece>
+      <Piece className="-mt-3 ml-4">
+        <WrappedMark />
+      </Piece>
       <Piece className="mt-4">
         <p className="flex items-center gap-1 text-15 font-medium" style={{ color: pal.muted }}>
           Let&apos;s look back
-          <svg className="recap-nudge" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            className="recap-nudge"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="m9 6 6 6-6 6" />
           </svg>
         </p>
@@ -256,11 +302,17 @@ export function SpentSlide({ recap }: SpentSlideProps) {
   const count = `${recap.purchaseCount.toLocaleString('en-US')} ${recap.purchaseCount === 1 ? 'purchase' : 'purchases'}`
   const sub = `${count} · ${exact(recap.avgPerDay)} a day`
   const items = copy.refunds
-    ? [{ label: 'Bought', value: exact(recap.purchases) }, { label: 'Refunds', value: `−${exact(recap.refunded)}` }]
+    ? [
+        { label: 'Bought', value: exact(recap.purchases) },
+        { label: 'Refunds', value: `−${exact(recap.refunded)}` },
+      ]
     : weeksOf(recap).map(w => ({ label: w.label, value: w.amount < 0 ? `−${exact(-w.amount)}` : exact(w.amount) }))
   const fallback = copy.refunds
     ? items
-    : [{ label: 'Purchases', value: `×${recap.purchaseCount.toLocaleString('en-US')}` }, { label: 'A day, on average', value: exact(recap.avgPerDay) }]
+    : [
+        { label: 'Purchases', value: `×${recap.purchaseCount.toLocaleString('en-US')}` },
+        { label: 'A day, on average', value: exact(recap.avgPerDay) },
+      ]
   const total = { label: 'Total', value: recap.spent < 0 ? `−${exact(-recap.spent)}` : exact(recap.spent) }
 
   return (
@@ -276,7 +328,15 @@ export function SpentSlide({ recap }: SpentSlideProps) {
         </Piece>
       )}
       <Piece className="relative flex-1 min-h-0 mt-6 flex flex-col">
-        <Receipt items={items} fallback={fallback} total={total} title={title} sub={sub} seed={`receipt-${recap.month}`} stamp={copy.refunds ? 'Refunded' : null}>
+        <Receipt
+          items={items}
+          fallback={fallback}
+          total={total}
+          title={title}
+          sub={sub}
+          seed={`receipt-${recap.month}`}
+          stamp={copy.refunds ? 'Refunded' : null}
+        >
           <Art
             name={copy.refunds ? 'coin' : 'money-with-wings'}
             size="min(24cqw, 16cqh)"
@@ -334,7 +394,13 @@ export function KeptSlide({ recap }: KeptSlideProps) {
                 <Art name="pig-face" size="78%" className="left-[11%] bottom-[4%]" delay={0.3} shadow />
               </>
             ) : (
-              <Art name={recap.net < 0 ? 'face-exhaling' : 'coin'} size="80%" className="left-[10%] top-[10%]" delay={0.3} shadow />
+              <Art
+                name={recap.net < 0 ? 'face-exhaling' : 'coin'}
+                size="80%"
+                className="left-[10%] top-[10%]"
+                delay={0.3}
+                shadow
+              />
             )}
           </SavingsRing>
         </div>
@@ -343,12 +409,50 @@ export function KeptSlide({ recap }: KeptSlideProps) {
       <Piece>
         <ul className="grid grid-cols-2 gap-2">
           {/* Nothing spent to show when refunds took spending below nothing. */}
-          {recap.spent > 0
-            ? <Tile emoji="💸" art="cash" label="Spent" value={hero(recap.spent)} tone={recap.net < 0 ? 'soft' : undefined} height={TILE_PX} delay={0.9} tilt={-3} />
-            : <Tile emoji="💰" art="moneyBag" label="Came in" value={hero(recap.income)} height={TILE_PX} delay={0.9} tilt={-3} />}
-          {kept
-            ? <Tile emoji="🐷" art="piggy" label="Kept" value={hero(recap.net)} tone="good" height={TILE_PX} delay={0.98} tilt={3} />
-            : <Tile emoji="💰" art="moneyBag" label="Came in" value={hero(recap.income)} height={TILE_PX} delay={0.98} tilt={3} />}
+          {recap.spent > 0 ? (
+            <Tile
+              emoji="💸"
+              art="cash"
+              label="Spent"
+              value={hero(recap.spent)}
+              tone={recap.net < 0 ? 'soft' : undefined}
+              height={TILE_PX}
+              delay={0.9}
+              tilt={-3}
+            />
+          ) : (
+            <Tile
+              emoji="💰"
+              art="moneyBag"
+              label="Came in"
+              value={hero(recap.income)}
+              height={TILE_PX}
+              delay={0.9}
+              tilt={-3}
+            />
+          )}
+          {kept ? (
+            <Tile
+              emoji="🐷"
+              art="piggy"
+              label="Kept"
+              value={hero(recap.net)}
+              tone="good"
+              height={TILE_PX}
+              delay={0.98}
+              tilt={3}
+            />
+          ) : (
+            <Tile
+              emoji="💰"
+              art="moneyBag"
+              label="Came in"
+              value={hero(recap.income)}
+              height={TILE_PX}
+              delay={0.98}
+              tilt={3}
+            />
+          )}
         </ul>
       </Piece>
     </Stack>
@@ -373,10 +477,21 @@ export function CategoriesSlide({ recap }: CategoriesSlideProps) {
   return (
     <Stack className="relative h-full flex flex-col p-6">
       <AnimatePresence initial={false}>
-        <Sticker key={pick.name} emoji={pick.icon || '🏷️'} size={56} rotate={8} delay={0.2} className="right-5 top-5 z-10" />
+        <Sticker
+          key={pick.name}
+          emoji={pick.icon || '🏷️'}
+          size={56}
+          rotate={8}
+          delay={0.2}
+          className="right-5 top-5 z-10"
+        />
       </AnimatePresence>
       <Eyebrow emoji={selected === 0 ? '🏆' : '👉'}>{selected === 0 ? 'Most went to' : 'Then'}</Eyebrow>
-      <Piece className="pr-16"><SwapTitle id={pick.name} wrap={wrap}>{pick.name}</SwapTitle></Piece>
+      <Piece className="pr-16">
+        <SwapTitle id={pick.name} wrap={wrap}>
+          {pick.name}
+        </SwapTitle>
+      </Piece>
       <Piece>
         <p className="text-15 tabular-nums truncate" style={{ color: pal.muted }}>
           {exact(pick.amount)} · {percent(pick.share)} of your spending
@@ -405,17 +520,28 @@ export function DaysSlide({ recap }: DaysSlideProps) {
     <Stack className="relative h-full flex flex-col p-6">
       <Art name="spiral-calendar" size="min(19cqw, 13cqh)" className="right-5 top-5" rotate={8} delay={0.25} />
       <Eyebrow emoji={selected === busiest ? '🔥' : '📅'}>{selected === busiest ? 'Your busiest day' : 'On'}</Eyebrow>
-      <Piece className="pr-16"><SwapTitle id={String(day.day)}>{dayLabel(recap.month, day.day)}</SwapTitle></Piece>
+      <Piece className="pr-16">
+        <SwapTitle id={String(day.day)}>{dayLabel(recap.month, day.day)}</SwapTitle>
+      </Piece>
       <Piece>
         <p className="text-15 tabular-nums" style={{ color: pal.muted }}>
           {day.amount > 0 ? `${exact(day.amount)} spent` : 'Nothing spent'}
         </p>
       </Piece>
       <Piece className="relative flex-1 min-h-0 mt-4">
-        <CalendarHeat month={recap.month} days={recap.daily} selected={selected} busiest={busiest} onSelect={setSelected} />
+        <CalendarHeat
+          month={recap.month}
+          days={recap.daily}
+          selected={selected}
+          busiest={busiest}
+          onSelect={setSelected}
+        />
       </Piece>
       <Piece className="mt-3">
-        <Pill><Mark emoji="🌿" px={18} hue={pal.accent} />{daysCopy(recap).noSpend}</Pill>
+        <Pill>
+          <Mark emoji="🌿" px={18} hue={pal.accent} />
+          {daysCopy(recap).noSpend}
+        </Pill>
       </Piece>
     </Stack>
   )
@@ -433,7 +559,9 @@ export function BiggestSlide({ recap }: BiggestSlideProps) {
     <Stack className="relative h-full flex flex-col p-6">
       <Eyebrow emoji="🛍️">Biggest purchase</Eyebrow>
       <HeroFigure value={b.amount} />
-      <Line clamp>{b.description} · {date}</Line>
+      <Line clamp>
+        {b.description} · {date}
+      </Line>
       <div className="relative flex-1 min-h-0 mt-3 flex items-center justify-center">
         <div className="relative aspect-square h-full max-h-[76cqw]">
           <Glow color={pal.glow} size="90%" className="left-[0%] top-[8%] opacity-50" />
@@ -469,7 +597,9 @@ export function GoToSlide({ recap }: GoToSlideProps) {
           {g.label}
         </p>
       </Piece>
-      <Line>{g.count} times · {exact(g.amount)}</Line>
+      <Line>
+        {g.count} times · {exact(g.amount)}
+      </Line>
       <FitBox className="flex-1 min-h-0 mt-4">
         <div className="relative px-2 pt-4 pb-2">
           <div className="-rotate-3">
@@ -496,9 +626,19 @@ export function BudgetsSlide({ recap }: BudgetsSlideProps) {
   const rows = b.rows.slice(0, room)
   return (
     <Stack className="relative h-full flex flex-col p-6">
-      <Art name={b.under === 0 ? 'face-exhaling' : 'bullseye'} size="min(24cqw, 16cqh)" className="right-4 top-4" rotate={6} delay={0.25} />
+      <Art
+        name={b.under === 0 ? 'face-exhaling' : 'bullseye'}
+        size="min(24cqw, 16cqh)"
+        className="right-4 top-4"
+        rotate={6}
+        delay={0.25}
+      />
       <Eyebrow emoji="🎯">Budgets</Eyebrow>
-      <Piece className="mt-3 pr-20"><p className="text-44 font-semibold tracking-tight leading-tight" style={{ color: pal.ink }}>{copy.value}</p></Piece>
+      <Piece className="mt-3 pr-20">
+        <p className="text-44 font-semibold tracking-tight leading-tight" style={{ color: pal.ink }}>
+          {copy.value}
+        </p>
+      </Piece>
       <Line>{copy.line}</Line>
       <Piece className="mt-5 flex-1 min-h-0 overflow-hidden">
         <ul ref={listRef} className="h-full flex flex-col justify-center" style={{ gap: BUDGET_GAP_PX }}>
@@ -508,22 +648,43 @@ export function BudgetsSlide({ recap }: BudgetsSlideProps) {
                bar, so neither has to be cut to make room for the other. */
             return (
               <li key={r.name} className="shrink-0 flex items-center gap-3" style={{ height: BUDGET_ROW_PX }}>
-                <span className="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center text-20 leading-none" style={{ backgroundColor: pal.track }} aria-hidden="true">
+                <span
+                  className="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center text-20 leading-none"
+                  style={{ backgroundColor: pal.track }}
+                  aria-hidden="true"
+                >
                   {r.icon || '🏷️'}
                 </span>
                 <span className="flex-1 min-w-0">
                   <span className="flex items-center justify-between gap-2">
-                    <span className="text-14 leading-5 font-medium truncate" style={{ color: pal.ink }}>{r.name}</span>
-                    {r.over && <span className="text-11 font-semibold uppercase tracking-wider shrink-0" style={{ color: pal.soft }}>Over</span>}
+                    <span className="text-14 leading-5 font-medium truncate" style={{ color: pal.ink }}>
+                      {r.name}
+                    </span>
+                    {r.over && (
+                      <span
+                        className="text-11 font-semibold uppercase tracking-wider shrink-0"
+                        style={{ color: pal.soft }}
+                      >
+                        Over
+                      </span>
+                    )}
                   </span>
-                  <span className="mt-1.5 block h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: pal.track }}>
+                  <span
+                    className="mt-1.5 block h-1.5 rounded-full overflow-hidden"
+                    style={{ backgroundColor: pal.track }}
+                  >
                     <motion.span
                       className="block h-full rounded-full origin-left"
                       style={{ width: `${fill * 100}%`, backgroundColor: r.over ? pal.soft : pal.good }}
-                      initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ ...SPRING, delay: 0.2 + i * 0.06 }}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ ...SPRING, delay: 0.2 + i * 0.06 }}
                     />
                   </span>
-                  <span className="block mt-1 text-13 leading-5 tabular-nums truncate" style={{ color: r.over ? pal.soft : pal.muted }}>
+                  <span
+                    className="block mt-1 text-13 leading-5 tabular-nums truncate"
+                    style={{ color: r.over ? pal.soft : pal.muted }}
+                  >
                     {exact(r.spent)} of {exact(r.limit)}
                   </span>
                 </span>
@@ -553,7 +714,10 @@ export function NetWorthSlide({ recap }: NetWorthSlideProps) {
       <Eyebrow emoji={up ? '📈' : '📉'}>{copy.label}</Eyebrow>
       <HeroFigure value={nw.end} />
       <Piece className="mt-1">
-        <Pill tone={copy.tone}><span aria-hidden="true">{up ? '↑' : '↓'}</span>{copy.line}</Pill>
+        <Pill tone={copy.tone}>
+          <span aria-hidden="true">{up ? '↑' : '↓'}</span>
+          {copy.line}
+        </Pill>
       </Piece>
       <Piece className="relative flex-1 min-h-0 mt-6 flex flex-col justify-end">
         <div className="relative flex-1 min-h-0 max-h-[44cqh]">
@@ -568,7 +732,9 @@ export function NetWorthSlide({ recap }: NetWorthSlideProps) {
         </div>
         <div className="mt-3 flex justify-between gap-3 text-13 tabular-nums" style={{ color: pal.muted }}>
           <span>{dayLabel(recap.month, point.day)}</span>
-          <span className="font-semibold truncate" style={{ color: pal.ink }}>{exact(point.value)}</span>
+          <span className="font-semibold truncate" style={{ color: pal.ink }}>
+            {exact(point.value)}
+          </span>
         </div>
       </Piece>
     </Stack>
@@ -605,32 +771,53 @@ export function BadgesSlide({ recap }: BadgesSlideProps) {
     <Stack className="relative h-full flex flex-col p-6">
       <Eyebrow emoji="🏅">{earnedLabel(recap.badges.map(b => b.key))}</Eyebrow>
       <Piece className="mt-3">
-        <p className="text-32 font-semibold tracking-tight leading-tight line-clamp-2 break-words" style={{ color: pal.ink }}>
+        <p
+          className="text-32 font-semibold tracking-tight leading-tight line-clamp-2 break-words"
+          style={{ color: pal.ink }}
+        >
           {one ? one.name : 'Look at you go'}
         </p>
       </Piece>
-      <Line>{one ? (one.blurb as ReactNode) ?? `Earned in ${recap.label}` : `Earned in ${recap.label}`}</Line>
+      <Line>{one ? ((one.blurb as ReactNode) ?? `Earned in ${recap.label}`) : `Earned in ${recap.label}`}</Line>
 
       <div className="relative flex-1 min-h-0 mt-4 flex items-center justify-center">
         <Rays size="min(110cqw, 90cqh)" className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
         <Art name="glowing-star" size="min(14cqw, 10cqh)" className="left-[2%] top-[4%]" delay={0.9} float={false} />
         <Art name="sparkles" size="min(12cqw, 9cqh)" className="right-[4%] bottom-[6%]" delay={1.1} float={false} />
         <FitBox className="relative w-full h-full">
-          <ul className="grid gap-x-3 gap-y-4 mx-auto" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, maxWidth: cols === 1 ? '60%' : cols === 2 ? '80%' : '100%' }}>
+          <ul
+            className="grid gap-x-3 gap-y-4 mx-auto"
+            style={{
+              gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+              maxWidth: cols === 1 ? '60%' : cols === 2 ? '80%' : '100%',
+            }}
+          >
             {shown.map((b, i) => (
               <li key={b.key} className="flex flex-col items-center text-center min-w-0">
-                <span className="badge-flip block w-full aspect-square" style={{ animationDelay: `${0.25 + i * 0.14}s` }}>
+                <span
+                  className="badge-flip block w-full aspect-square"
+                  style={{ animationDelay: `${0.25 + i * 0.14}s` }}
+                >
                   <MedalOf achievementKey={b.key} />
                 </span>
-                {n > 1 && <span className="mt-1.5 max-w-full text-12 font-semibold line-clamp-2" style={{ color: pal.ink }}>{b.name}</span>}
+                {n > 1 && (
+                  <span className="mt-1.5 max-w-full text-12 font-semibold line-clamp-2" style={{ color: pal.ink }}>
+                    {b.name}
+                  </span>
+                )}
               </li>
             ))}
             {more > 0 && (
               <li className="flex flex-col items-center justify-center text-center">
-                <span className="w-full aspect-square rounded-full flex items-center justify-center text-20 font-semibold" style={{ backgroundColor: pal.track, color: pal.ink }}>
+                <span
+                  className="w-full aspect-square rounded-full flex items-center justify-center text-20 font-semibold"
+                  style={{ backgroundColor: pal.track, color: pal.ink }}
+                >
                   +{more}
                 </span>
-                <span className="mt-1.5 text-12 font-semibold" style={{ color: pal.muted }}>more</span>
+                <span className="mt-1.5 text-12 font-semibold" style={{ color: pal.muted }}>
+                  more
+                </span>
               </li>
             )}
           </ul>
@@ -670,10 +857,14 @@ export function PersonalitySlide({ recap }: PersonalitySlideProps) {
 
       <div className="flex flex-col items-center text-center">
         <Piece>
-          <h2 className="text-44 font-semibold tracking-tight leading-tight text-balance" style={{ color: pal.ink }}>{p.name}</h2>
+          <h2 className="text-44 font-semibold tracking-tight leading-tight text-balance" style={{ color: pal.ink }}>
+            {p.name}
+          </h2>
         </Piece>
         <Piece className="mt-1.5">
-          <p className="text-15 leading-snug line-clamp-2 break-words" style={{ color: pal.muted }}>{p.line}</p>
+          <p className="text-15 leading-snug line-clamp-2 break-words" style={{ color: pal.muted }}>
+            {p.line}
+          </p>
         </Piece>
         <Piece className="mt-4 w-full">
           <ul className="flex flex-wrap justify-center gap-2">

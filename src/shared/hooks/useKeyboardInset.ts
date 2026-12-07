@@ -47,7 +47,7 @@ export { KEYBOARD_MIN }
  * and none of this can be tested anywhere but a real phone.
  */
 
-function readViewport(): { top: number, height: number, inset: number, open: boolean } {
+function readViewport(): { top: number; height: number; inset: number; open: boolean } {
   if (typeof window === 'undefined') {
     return { top: 0, height: 0, inset: 0, open: false }
   }
@@ -72,17 +72,18 @@ export function useKeyboardInset() {
   useEffect(() => {
     const vv = window.visualViewport
 
-    const onChange = () => setVp(prev => {
-      const next = readViewport()
-      /* Same object back when nothing meaningful moved, so React bails out of
+    const onChange = () =>
+      setVp(prev => {
+        const next = readViewport()
+        /* Same object back when nothing meaningful moved, so React bails out of
          the render. `scroll` fires on every frame of an iOS scroll, and this
          hook sits in the navbar and in every open sheet - re-rendering both on
          each of those would be a real cost for a number that has not changed. */
-      if (next.open === prev.open && next.top === prev.top && next.inset === prev.inset) {
-        return prev
-      }
-      return next
-    })
+        if (next.open === prev.open && next.top === prev.top && next.inset === prev.inset) {
+          return prev
+        }
+        return next
+      })
 
     /* scroll as well as resize. The keyboard opening is a resize; iOS nudging
        the page to reveal the caret is a scroll, and that moves the visible

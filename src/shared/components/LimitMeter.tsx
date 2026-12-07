@@ -42,12 +42,12 @@ const TONES = {
      half the ink a 2px one did, so holding the old values would have faded
      the hatching as it got finer. */
   accent: { fill: 'var(--color-primary)', stripe: 'rgba(var(--color-primary-rgb), 0.62)' },
-  warn:   { fill: '#f59e0b',              stripe: 'rgba(245, 158, 11, 0.66)' },
-  bad:    { fill: '#ef4444',              stripe: 'rgba(239, 68, 68, 0.66)' },
+  warn: { fill: '#f59e0b', stripe: 'rgba(245, 158, 11, 0.66)' },
+  bad: { fill: '#ef4444', stripe: 'rgba(239, 68, 68, 0.66)' },
   /* Arriving, rather than running out. A funded goal, which the bar it
      replaced already drew in this green for the reason its own note gives:
      scanning, "done" has to be legible without reading the number. */
-  good:   { fill: '#10b981',              stripe: 'rgba(16, 185, 129, 0.66)' },
+  good: { fill: '#10b981', stripe: 'rgba(16, 185, 129, 0.66)' },
 }
 
 export type LimitTone = keyof typeof TONES
@@ -123,8 +123,7 @@ export default function LimitMeter({
           className="absolute inset-y-[5px] right-[4px] rounded-full"
           style={{
             left: `calc(${clamped}% + 4px)`,
-            backgroundImage:
-              `repeating-linear-gradient(-45deg, ${t.stripe} 0 1.25px, transparent 1.25px 3px)`,
+            backgroundImage: `repeating-linear-gradient(-45deg, ${t.stripe} 0 1.25px, transparent 1.25px 3px)`,
           }}
         />
 
@@ -155,15 +154,12 @@ export default function LimitMeter({
 
       {(label || total != null) && (
         <div className="flex items-baseline justify-between gap-3 mt-2">
-          {label && (
-            <span className="text-12 font-medium text-slate-500 dark:text-slate-400">
-              {label}
-            </span>
-          )}
+          {label && <span className="text-12 font-medium text-slate-500 dark:text-slate-400">{label}</span>}
           {total != null && (
             <span className="text-12 tabular-nums text-slate-400 dark:text-slate-500">
               <span className="font-semibold text-slate-800 dark:text-white">{used}</span>
-              {' / '}{total}
+              {' / '}
+              {total}
             </span>
           )}
         </div>

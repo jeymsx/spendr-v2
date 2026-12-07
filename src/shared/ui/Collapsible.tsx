@@ -41,7 +41,15 @@ export interface CollapsibleProps {
   className?: string
 }
 
-export default function Collapsible({ open, onToggle, header, top = null, children, label, className = '' }: CollapsibleProps) {
+export default function Collapsible({
+  open,
+  onToggle,
+  header,
+  top = null,
+  children,
+  label,
+  className = '',
+}: CollapsibleProps) {
   const id = useId()
   const bodyId = `${id}-body`
   const headId = `${id}-head`
@@ -65,7 +73,9 @@ export default function Collapsible({ open, onToggle, header, top = null, childr
         <span className="flex-1 min-w-0">{header}</span>
         <Chevron open={open} />
       </button>
-      <Reveal open={open} id={bodyId} labelledBy={headId}>{children}</Reveal>
+      <Reveal open={open} id={bodyId} labelledBy={headId}>
+        {children}
+      </Reveal>
     </Card>
   )
 }
@@ -74,8 +84,15 @@ export default function Collapsible({ open, onToggle, header, top = null, childr
 function Chevron({ open }: { open: boolean }) {
   return (
     <svg
-      width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
       className="shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
       style={{ transform: open ? 'rotate(180deg)' : 'none', transitionTimingFunction: EASE_MOVE }}
     >
@@ -85,7 +102,8 @@ function Chevron({ open }: { open: boolean }) {
 }
 
 /* `animate` is typed as always there, but jsdom has none. */
-const canAnimate = (el: Element) => typeof (el as Partial<Pick<Element, 'animate'>>).animate === 'function' && !prefersReducedMotion()
+const canAnimate = (el: Element) =>
+  typeof (el as Partial<Pick<Element, 'animate'>>).animate === 'function' && !prefersReducedMotion()
 
 /**
  * The body: mounted while open or on its way shut, gone once shut.
@@ -118,18 +136,35 @@ function Reveal({ open, id, labelledBy, children }: RevealProps) {
       return
     }
     const el = box.current
-    if (!el || !canAnimate(el)) { setPresent(false); return }
+    if (!el || !canAnimate(el)) {
+      setPresent(false)
+      return
+    }
     const from = el.getBoundingClientRect().height
     el.style.overflow = 'hidden'
     // Held shut once there, for the frame before React takes it away.
-    const shut = el.animate([{ height: `${from}px` }, { height: '0px' }], { duration: 240, easing: EASE_MOVE, fill: 'forwards' })
+    const shut = el.animate([{ height: `${from}px` }, { height: '0px' }], {
+      duration: 240,
+      easing: EASE_MOVE,
+      fill: 'forwards',
+    })
     const inner = el.firstElementChild
     const fade = inner?.animate(
-      [{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(3px)' }],
+      [
+        { opacity: 1, filter: 'blur(0px)' },
+        { opacity: 0, filter: 'blur(3px)' },
+      ],
       { duration: 180, easing: EASE_EXIT, fill: 'forwards' },
     )
     let live = true
-    shut.finished.then(() => { if (live) setPresent(false) }, () => { /* reopened on the way */ })
+    shut.finished.then(
+      () => {
+        if (live) setPresent(false)
+      },
+      () => {
+        /* reopened on the way */
+      },
+    )
     return () => {
       live = false
       shut.cancel()
@@ -149,10 +184,15 @@ function Reveal({ open, id, labelledBy, children }: RevealProps) {
     const grow = el.animate([{ height: '0px' }, { height: `${to}px` }], { duration: 300, easing: EASE_MOVE })
     const inner = el.firstElementChild
     inner?.animate(
-      [{ opacity: 0, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)' }],
+      [
+        { opacity: 0, filter: 'blur(4px)' },
+        { opacity: 1, filter: 'blur(0px)' },
+      ],
       { duration: 300, easing: EASE_OUT },
     )
-    const done = () => { el.style.overflow = '' }
+    const done = () => {
+      el.style.overflow = ''
+    }
     grow.finished.then(done, done)
   }, [entering])
 
@@ -187,7 +227,11 @@ export function useOpenState(key: string, fallback: boolean): [boolean, () => vo
   const open = state.key === key ? state.open : readOpen(key, fallback)
   const toggle = useCallback(() => {
     const next = !open
-    try { sessionStorage.setItem(OPEN_PREFIX + key, next ? '1' : '0') } catch { /* private mode: this visit only */ }
+    try {
+      sessionStorage.setItem(OPEN_PREFIX + key, next ? '1' : '0')
+    } catch {
+      /* private mode: this visit only */
+    }
     setState({ key, open: next })
   }, [key, open])
   return [open, toggle]

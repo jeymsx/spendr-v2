@@ -52,11 +52,7 @@ export default function Divider({ inset = 'none', className = '' }: DividerProps
   return (
     <div
       aria-hidden="true"
-      className={cx(
-        'h-px shrink-0 bg-slate-100 dark:bg-white/[0.07]',
-        INSET[inset] ?? INSET.none,
-        className,
-      )}
+      className={cx('h-px shrink-0 bg-slate-100 dark:bg-white/[0.07]', INSET[inset] ?? INSET.none, className)}
     />
   )
 }

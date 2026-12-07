@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest'
 
-import { budgetCrossings, collectNotifications, dayHeading, groupByDay, timeOf, freshBudgetToast } from './notifications'
+import {
+  budgetCrossings,
+  collectNotifications,
+  dayHeading,
+  groupByDay,
+  timeOf,
+  freshBudgetToast,
+} from './notifications'
 
 import type { FeedItem, NotificationInput } from './notifications'
 import type { ChallengeRow, Transaction, WishRow } from '@/types'
@@ -9,16 +16,32 @@ import type { ChallengeRow, Transaction, WishRow } from '@/types'
 type Forecast = NonNullable<NotificationInput['forecast']>
 
 describe('the bell, for a wish whose wait is over', () => {
-  const wish: WishRow = { syncId: 'w-1', name: 'Earbuds', price: 8990, currency: 'PHP', status: 'waiting', coolUntil: '2026-10-20', createdAt: new Date(2026, 9, 13, 10).toISOString() }
+  const wish: WishRow = {
+    syncId: 'w-1',
+    name: 'Earbuds',
+    price: 8990,
+    currency: 'PHP',
+    status: 'waiting',
+    coolUntil: '2026-10-20',
+    createdAt: new Date(2026, 9, 13, 10).toISOString(),
+  }
 
   it('asks "Still want it?" from 9 on its day', () => {
-    expect(collectNotifications({ wishes: [wish], now: new Date(2026, 9, 20, 8) }).some(n => n.kind === 'wish-ready')).toBe(false)
-    const n = collectNotifications({ wishes: [wish], now: new Date(2026, 9, 20, 10) }).find(x => x.kind === 'wish-ready')
+    expect(
+      collectNotifications({ wishes: [wish], now: new Date(2026, 9, 20, 8) }).some(n => n.kind === 'wish-ready'),
+    ).toBe(false)
+    const n = collectNotifications({ wishes: [wish], now: new Date(2026, 9, 20, 10) }).find(
+      x => x.kind === 'wish-ready',
+    )
     expect(n).toMatchObject({ id: 'wish:w-1:2026-10-20', title: 'Still want Earbuds?', url: '/wishlist' })
   })
 
   it('says nothing of one already decided', () => {
-    expect(collectNotifications({ wishes: [{ ...wish, status: 'bought' }], now: new Date(2026, 9, 21) }).some(n => n.kind === 'wish-ready')).toBe(false)
+    expect(
+      collectNotifications({ wishes: [{ ...wish, status: 'bought' }], now: new Date(2026, 9, 21) }).some(
+        n => n.kind === 'wish-ready',
+      ),
+    ).toBe(false)
   })
 })
 
@@ -34,7 +57,15 @@ const plain = (t: Transaction) => t.amount ?? 0
 /** The card events alone - an August charge also earns an August recap. */
 const cardsIn = (feed: FeedItem[]) => feed.filter(f => f.id.startsWith('card:'))
 
-const CARD = { name: 'BPI Credit', type: 'credit', syncId: 'card-1', cutoffDate: 5, dueDate: 25, creditLimit: 50000, currency: 'PHP' }
+const CARD = {
+  name: 'BPI Credit',
+  type: 'credit',
+  syncId: 'card-1',
+  cutoffDate: 5,
+  dueDate: 25,
+  creditLimit: 50000,
+  currency: 'PHP',
+}
 const CHARGE = { type: 'expense', account: 'BPI Credit', amount: 3000, date: at(8, 20) }
 
 describe('cards', () => {
@@ -48,14 +79,22 @@ describe('cards', () => {
   })
 
   it('says three days before, before the day comes', () => {
-    const ids = cardsIn(collectNotifications({ accounts: [CARD], transactions: [CHARGE], now: new Date(2026, 8, 23, 10) })).map(f => f.id)
+    const ids = cardsIn(
+      collectNotifications({ accounts: [CARD], transactions: [CHARGE], now: new Date(2026, 8, 23, 10) }),
+    ).map(f => f.id)
     expect(ids).toEqual(['card:card-1:2026-09-25:early'])
   })
 
   it('says it is overdue the day after, if it still is', () => {
-    const feed = cardsIn(collectNotifications({ accounts: [CARD], transactions: [CHARGE], now: new Date(2026, 8, 27, 10) }))
+    const feed = cardsIn(
+      collectNotifications({ accounts: [CARD], transactions: [CHARGE], now: new Date(2026, 8, 27, 10) }),
+    )
     expect(feed).toHaveLength(1)
-    expect(feed[0]).toMatchObject({ kind: 'card-overdue', title: 'BPI Credit is overdue', body: '₱3,000.00 left to pay' })
+    expect(feed[0]).toMatchObject({
+      kind: 'card-overdue',
+      title: 'BPI Credit is overdue',
+      body: '₱3,000.00 left to pay',
+    })
   })
 
   it('does not bring up a card that has been paid', () => {
@@ -66,12 +105,20 @@ describe('cards', () => {
   /* The push list is built from every row, scheduled ones included, so a
      payment set for later silences the lock screen. The list must agree. */
   it('counts a payment already scheduled, as the push reminders do', () => {
-    const scheduled = { type: 'transfer', fromAccount: 'BPI', toAccount: 'BPI Credit', amount: 3000, date: at(9, 25, 20) }
+    const scheduled = {
+      type: 'transfer',
+      fromAccount: 'BPI',
+      toAccount: 'BPI Credit',
+      amount: 3000,
+      date: at(9, 25, 20),
+    }
     expect(cardsIn(collectNotifications({ accounts: [CARD], transactions: [CHARGE, scheduled], now: NOW }))).toEqual([])
   })
 
   it('keeps an event to after its time has come', () => {
-    const ids = cardsIn(collectNotifications({ accounts: [CARD], transactions: [CHARGE], now: new Date(2026, 8, 25, 8) })).map(f => f.id)
+    const ids = cardsIn(
+      collectNotifications({ accounts: [CARD], transactions: [CHARGE], now: new Date(2026, 8, 25, 8) }),
+    ).map(f => f.id)
     expect(ids).toEqual(['card:card-1:2026-09-25:early'])
   })
 })
@@ -82,7 +129,12 @@ describe('bills', () => {
   it('says a bill is due on the day', () => {
     const feed = collectNotifications({ recurring: [{ ...BILL, nextDate: '2026-09-25' }], now: NOW })
     expect(feed).toHaveLength(1)
-    expect(feed[0]).toMatchObject({ kind: 'bill-due', title: 'Netflix due today', body: '₱549.00 from BPI', url: '/recurring' })
+    expect(feed[0]).toMatchObject({
+      kind: 'bill-due',
+      title: 'Netflix due today',
+      body: '₱549.00 from BPI',
+      url: '/recurring',
+    })
   })
 
   it('says it is overdue while it is still not posted - and only that', () => {
@@ -92,14 +144,20 @@ describe('bills', () => {
   })
 
   it('ignores a paused bill', () => {
-    expect(collectNotifications({ recurring: [{ ...BILL, nextDate: '2026-09-25', active: false }], now: NOW })).toEqual([])
+    expect(collectNotifications({ recurring: [{ ...BILL, nextDate: '2026-09-25', active: false }], now: NOW })).toEqual(
+      [],
+    )
   })
 })
 
 describe('budget alerts', () => {
   const FOOD = { name: 'Food', type: 'expense', syncId: 'cat-food', budget: 5000 }
-  const food = (d: number, amount: number, m: number = 9) =>
-    ({ type: 'expense', category: 'Food', amount, date: at(m, d) })
+  const food = (d: number, amount: number, m: number = 9) => ({
+    type: 'expense',
+    category: 'Food',
+    amount,
+    date: at(m, d),
+  })
   const crossings = (txs: Transaction[], more = {}) =>
     budgetCrossings({ categories: [FOOD], transactions: txs, months: ['2026-09'], priceOf: plain, ...more })
 
@@ -138,7 +196,9 @@ describe('budget alerts', () => {
   it('ignores an inflow category that holds a budget', () => {
     const salary = { name: 'Salary', type: 'inflow', syncId: 'cat-salary', budget: 50000 }
     const txs = [{ type: 'inflow', category: 'Salary', amount: 60000, date: at(9, 3) }, food(2, 100)]
-    expect(budgetCrossings({ categories: [salary], transactions: txs, months: ['2026-09'], priceOf: plain })).toEqual([])
+    expect(budgetCrossings({ categories: [salary], transactions: txs, months: ['2026-09'], priceOf: plain })).toEqual(
+      [],
+    )
   })
 
   it('lets a refund walk the total back before the line', () => {
@@ -149,7 +209,9 @@ describe('budget alerts', () => {
     const txs = [food(2, 4500), { type: 'expense', category: 'Fun', amount: 99999, date: at(9, 2) }]
     const cats = [FOOD, { name: 'Fun', type: 'expense', budget: 0 }]
     expect(budgetCrossings({ categories: cats, transactions: txs, months: ['2026-08'], priceOf: plain })).toEqual([])
-    expect(budgetCrossings({ categories: cats, transactions: txs, months: ['2026-08', '2026-09'], priceOf: plain })).toHaveLength(1)
+    expect(
+      budgetCrossings({ categories: cats, transactions: txs, months: ['2026-08', '2026-09'], priceOf: plain }),
+    ).toHaveLength(1)
   })
 
   /* Rollover can carry an overspend big enough to leave nothing: the Budget
@@ -158,7 +220,11 @@ describe('budget alerts', () => {
     const rolls = { ...FOOD, rollover: true, rolloverFrom: '2026-08' }
     const events = crossings([food(20, 11000, 8), food(3, 150)], { categories: [rolls] })
     expect(events).toHaveLength(1)
-    expect(events[0]).toMatchObject({ kind: 'budget-over', at: at(9, 3), body: "Nothing left after last month's overspend" })
+    expect(events[0]).toMatchObject({
+      kind: 'budget-over',
+      at: at(9, 3),
+      body: "Nothing left after last month's overspend",
+    })
   })
 })
 
@@ -172,7 +238,11 @@ describe('the toast for fresh budget alerts', () => {
   const WITHIN = 2 * 60 * 1000
   const alert = (kind: 'budget-warn' | 'budget-over', category: string, agoMs = 1000): FeedItem => ({
     id: `budget:${category}:2026-09:${kind === 'budget-over' ? 'over' : '80'}`,
-    kind, category, at: new Date(NOW_T.getTime() - agoMs).toISOString(), url: '/budget', body: '',
+    kind,
+    category,
+    at: new Date(NOW_T.getTime() - agoMs).toISOString(),
+    url: '/budget',
+    body: '',
     title: kind === 'budget-over' ? `Over your ${category} budget` : `${category} budget 80% used`,
   })
   const toast = (items: FeedItem[]) => freshBudgetToast(items, NOW_T, WITHIN)
@@ -183,7 +253,11 @@ describe('the toast for fresh budget alerts', () => {
   })
 
   it('leaves out entries that are not budget alerts', () => {
-    expect(toast([{ id: 'bill:x', kind: 'bill-due', at: NOW_T.toISOString(), title: 'Netflix due today', body: '', url: null }])).toBeNull()
+    expect(
+      toast([
+        { id: 'bill:x', kind: 'bill-due', at: NOW_T.toISOString(), title: 'Netflix due today', body: '', url: null },
+      ]),
+    ).toBeNull()
   })
 
   it("keeps the alert's own title for a single one", () => {
@@ -192,29 +266,35 @@ describe('the toast for fresh budget alerts', () => {
   })
 
   it('names two categories in one sentence', () => {
-    expect(toast([alert('budget-warn', 'Food'), alert('budget-warn', 'Transport')]))
-      .toBe('Food and Transport are near their limits')
-    expect(toast([alert('budget-over', 'Food'), alert('budget-over', 'Transport')]))
-      .toBe('Food and Transport are over budget')
-    expect(toast([alert('budget-warn', 'Food'), alert('budget-over', 'Transport')]))
-      .toBe('Food and Transport need a look')
+    expect(toast([alert('budget-warn', 'Food'), alert('budget-warn', 'Transport')])).toBe(
+      'Food and Transport are near their limits',
+    )
+    expect(toast([alert('budget-over', 'Food'), alert('budget-over', 'Transport')])).toBe(
+      'Food and Transport are over budget',
+    )
+    expect(toast([alert('budget-warn', 'Food'), alert('budget-over', 'Transport')])).toBe(
+      'Food and Transport need a look',
+    )
   })
 
   it('counts three or more', () => {
-    expect(toast([alert('budget-warn', 'Food'), alert('budget-warn', 'Transport'), alert('budget-over', 'Fun')]))
-      .toBe('3 budgets need a look')
+    expect(toast([alert('budget-warn', 'Food'), alert('budget-warn', 'Transport'), alert('budget-over', 'Fun')])).toBe(
+      '3 budgets need a look',
+    )
   })
 
   /** Only what is news counts: the old one is in the bell. */
   it('ignores an alert that is not fresh when counting', () => {
-    expect(toast([alert('budget-warn', 'Food'), alert('budget-warn', 'Transport', 10 * 60 * 1000)]))
-      .toBe('Food budget 80% used')
+    expect(toast([alert('budget-warn', 'Food'), alert('budget-warn', 'Transport', 10 * 60 * 1000)])).toBe(
+      'Food budget 80% used',
+    )
   })
 
   it('says a category once when it crossed both lines in the same pass', () => {
     expect(toast([alert('budget-warn', 'Food'), alert('budget-over', 'Food')])).toBe('Over your Food budget')
-    expect(toast([alert('budget-warn', 'Food'), alert('budget-over', 'Food'), alert('budget-warn', 'Transport')]))
-      .toBe('Food and Transport need a look')
+    expect(toast([alert('budget-warn', 'Food'), alert('budget-over', 'Food'), alert('budget-warn', 'Transport')])).toBe(
+      'Food and Transport need a look',
+    )
   })
 
   it('uses no em dash, as nothing the user reads does', () => {
@@ -242,9 +322,20 @@ describe('the toast for fresh budget alerts', () => {
 
 describe('badges, the recap and this release', () => {
   it('announces a badge when it was earned', () => {
-    const feed = collectNotifications({ badges: [{ key: 'debt-cleared', earnedAt: at(9, 22) }, { key: 'nope', earnedAt: at(9, 22) }], now: NOW })
+    const feed = collectNotifications({
+      badges: [
+        { key: 'debt-cleared', earnedAt: at(9, 22) },
+        { key: 'nope', earnedAt: at(9, 22) },
+      ],
+      now: NOW,
+    })
     expect(feed).toHaveLength(1)
-    expect(feed[0]).toMatchObject({ id: 'badge:debt-cleared', kind: 'badge', title: 'New badge: Debt Cleared', url: '/achievements?tab=badges' })
+    expect(feed[0]).toMatchObject({
+      id: 'badge:debt-cleared',
+      kind: 'badge',
+      title: 'New badge: Debt Cleared',
+      url: '/achievements?tab=badges',
+    })
     expect(feed[0].quiet).toBeUndefined()
   })
 
@@ -253,7 +344,12 @@ describe('badges, the recap and this release', () => {
      it again as news. */
   it('announces a milestone as one, under the id it always had', () => {
     const feed = collectNotifications({ badges: [{ key: 'seven-days', earnedAt: at(9, 22) }], now: NOW })
-    expect(feed[0]).toMatchObject({ id: 'badge:seven-days', kind: 'milestone', title: 'Milestone: 7-Day Streak', url: '/achievements?tab=milestones' })
+    expect(feed[0]).toMatchObject({
+      id: 'badge:seven-days',
+      kind: 'milestone',
+      title: 'Milestone: 7-Day Streak',
+      url: '/achievements?tab=milestones',
+    })
   })
 
   it('announces a challenge won, and not one missed', () => {
@@ -276,27 +372,38 @@ describe('badges, the recap and this release', () => {
   it('lists only the highest of the levels a track reached quietly', () => {
     const quiet = (key: string) => ({ key, earnedAt: at(9, 22), silent: true })
     const badges = [
-      quiet('logging-3'), quiet('seven-days'), quiet('logging-14'),
-      quiet('first-peso'), quiet('entries-50'),
+      quiet('logging-3'),
+      quiet('seven-days'),
+      quiet('logging-14'),
+      quiet('first-peso'),
+      quiet('entries-50'),
       quiet('limits-set'),
       { key: 'century', earnedAt: at(9, 24) },
     ]
-    const ids = collectNotifications({ badges, now: NOW }).map(f => f.id).sort()
+    const ids = collectNotifications({ badges, now: NOW })
+      .map(f => f.id)
+      .sort()
     expect(ids).toEqual(['badge:century', 'badge:entries-50', 'badge:limits-set', 'badge:logging-14'])
   })
 
-  it('offers last month\'s recap from 9 on the 1st', () => {
+  it("offers last month's recap from 9 on the 1st", () => {
     const txs = [{ type: 'expense', category: 'Food', amount: 100, date: at(9, 3) }]
     const oct1 = new Date(2026, 9, 1, 9, 30)
     const recap = collectNotifications({ transactions: txs, now: oct1 }).find(f => f.kind === 'recap')
-    expect(recap).toMatchObject({ id: 'recap:2026-09', title: 'Your September Wrapped is ready', url: '/recap/2026-09' })
+    expect(recap).toMatchObject({
+      id: 'recap:2026-09',
+      title: 'Your September Wrapped is ready',
+      url: '/recap/2026-09',
+    })
     const early = new Date(2026, 9, 1, 8)
     expect(collectNotifications({ transactions: txs, now: early }).find(f => f.kind === 'recap')).toBeUndefined()
   })
 
   it('makes December’s message the year’s on New Year’s Day, as the push does', () => {
     const txs = [{ type: 'expense', category: 'Food', amount: 100, date: new Date(2026, 11, 3).toISOString() }]
-    const recap = collectNotifications({ transactions: txs, now: new Date(2027, 0, 1, 10) }).find(f => f.kind === 'recap')
+    const recap = collectNotifications({ transactions: txs, now: new Date(2027, 0, 1, 10) }).find(
+      f => f.kind === 'recap',
+    )
     expect(recap?.title).toBe('Your 2026 Wrapped is ready')
     expect(recap?.url).toBe('/wrapped/2026')
     // The id stays the month's: stored ids must not change.
@@ -308,8 +415,17 @@ describe('badges, the recap and this release', () => {
   })
 
   it('announces a new version, dated when the device first had it', () => {
-    const feed = collectNotifications({ whatsNew: { version: '0.5.0', headline: 'Your month, in a recap', at: at(9, 20, 9) }, now: NOW })
-    expect(feed[0]).toMatchObject({ id: 'whats-new:0.5.0', kind: 'whats-new', at: at(9, 20, 9), title: "What's new in Spendr 0.5.0", url: null })
+    const feed = collectNotifications({
+      whatsNew: { version: '0.5.0', headline: 'Your month, in a recap', at: at(9, 20, 9) },
+      now: NOW,
+    })
+    expect(feed[0]).toMatchObject({
+      id: 'whats-new:0.5.0',
+      kind: 'whats-new',
+      at: at(9, 20, 9),
+      title: "What's new in Spendr 0.5.0",
+      url: null,
+    })
     expect(collectNotifications({ whatsNew: null, now: NOW })).toEqual([])
   })
 
@@ -321,12 +437,29 @@ describe('badges, the recap and this release', () => {
 
 describe('income, loans, investments and the forecast', () => {
   it('never says a salary is due or late', () => {
-    const pay = { name: 'Salary', syncId: 'pay-1', type: 'inflow', amount: 25000, account: 'BPI', frequency: 'semimonthly', active: true }
+    const pay = {
+      name: 'Salary',
+      syncId: 'pay-1',
+      type: 'inflow',
+      amount: 25000,
+      account: 'BPI',
+      frequency: 'semimonthly',
+      active: true,
+    }
     expect(collectNotifications({ recurring: [{ ...pay, nextDate: '2026-09-25' }], now: NOW })).toEqual([])
     expect(collectNotifications({ recurring: [{ ...pay, nextDate: '2026-09-15' }], now: NOW })).toEqual([])
   })
 
-  const LOAN = { id: 7, name: 'Car Loan', type: 'loan', syncId: 'loan-1', balance: -100000, minimumPayment: 5000, dueDate: 28, interestRate: 1 }
+  const LOAN = {
+    id: 7,
+    name: 'Car Loan',
+    type: 'loan',
+    syncId: 'loan-1',
+    balance: -100000,
+    minimumPayment: 5000,
+    dueDate: 28,
+    interestRate: 1,
+  }
   const loansIn = (feed: FeedItem[]) => feed.filter(f => f.kind === 'loan-due')
 
   it('says a loan payment is coming three days before, with what to pay', () => {
@@ -345,7 +478,9 @@ describe('income, loans, investments and the forecast', () => {
      a loan it has never seen a payment for is never opened as overdue. */
   it('says it is overdue the day after, while it still is', () => {
     const aug = { type: 'transfer', fromAccount: 'BPI', toAccount: 'Car Loan', amount: 4000, date: at(8, 27) }
-    const feed = loansIn(collectNotifications({ accounts: [LOAN], transactions: [aug], now: new Date(2026, 8, 29, 10) }))
+    const feed = loansIn(
+      collectNotifications({ accounts: [LOAN], transactions: [aug], now: new Date(2026, 8, 29, 10) }),
+    )
     expect(feed.map(f => [f.id, f.title, f.body])).toEqual([
       ['loan:loan-1:2026-09-28:overdue', 'Car Loan is overdue', '₱5,000.00 left to pay'],
     ])
@@ -366,8 +501,11 @@ describe('income, loans, investments and the forecast', () => {
     const feed = collectNotifications({ accounts: [{ ...MP2, valuedAt: at(8, 1) }], now: NOW })
     expect(feed).toHaveLength(1)
     expect(feed[0]).toMatchObject({
-      id: 'invest:inv-1:2026-08-01', kind: 'investment-stale',
-      title: 'Time to update MP2', body: 'Its value is from Aug 1.', url: '/accounts/5',
+      id: 'invest:inv-1:2026-08-01',
+      kind: 'investment-stale',
+      title: 'Time to update MP2',
+      body: 'Its value is from Aug 1.',
+      url: '/accounts/5',
     })
     // Aug 1 plus 46 days, at 9.
     expect(new Date(feed[0].at)).toEqual(new Date(2026, 8, 16, 9))
@@ -380,7 +518,14 @@ describe('income, loans, investments and the forecast', () => {
   /* A fresh value makes a fresh id, so the old nudge does not linger as
      unread and the next one, 46 days on, is news again. */
   it('keys the nudge on the latest value', () => {
-    const row = { type: 'inflow', account: 'MP2', amount: 500, adjust: 'value', description: 'Value update', date: at(9, 24) }
+    const row = {
+      type: 'inflow',
+      account: 'MP2',
+      amount: 500,
+      adjust: 'value',
+      description: 'Value update',
+      date: at(9, 24),
+    }
     const feed = collectNotifications({ accounts: [{ ...MP2, valuedAt: at(8, 1) }], transactions: [row], now: NOW })
     expect(feed.filter(f => f.kind === 'investment-stale')).toEqual([])
   })
@@ -388,7 +533,10 @@ describe('income, loans, investments and the forecast', () => {
   const day = (m: number, d: number) => ({ date: new Date(2026, m - 1, d), iso: '', balance: 0 })
 
   it('warns once a month that money runs short, and says when', () => {
-    const feed = collectNotifications({ forecast: { firstNegative: day(10, 3), firstBelowFloor: day(9, 30) } as unknown as Forecast, now: NOW })
+    const feed = collectNotifications({
+      forecast: { firstNegative: day(10, 3), firstBelowFloor: day(9, 30) } as unknown as Forecast,
+      now: NOW,
+    })
     expect(feed.map(f => [f.id, f.kind, f.title, f.url])).toEqual([
       ['forecast:short:2026-09', 'forecast-short', 'Money could run short on Oct 3', '/insights/forecast'],
     ])
@@ -396,17 +544,28 @@ describe('income, loans, investments and the forecast', () => {
   })
 
   it('warns about the floor when the money itself holds', () => {
-    const feed = collectNotifications({ forecast: { firstNegative: null, firstBelowFloor: day(10, 9) } as unknown as Forecast, now: NOW })
+    const feed = collectNotifications({
+      forecast: { firstNegative: null, firstBelowFloor: day(10, 9) } as unknown as Forecast,
+      now: NOW,
+    })
     expect(feed.map(f => [f.id, f.title])).toEqual([['forecast:floor:2026-09', 'Below your floor on Oct 9']])
   })
 
   it('says nothing when the next 30 days are fine', () => {
-    expect(collectNotifications({ forecast: { firstNegative: null, firstBelowFloor: null } as unknown as Forecast, now: NOW })).toEqual([])
+    expect(
+      collectNotifications({
+        forecast: { firstNegative: null, firstBelowFloor: null } as unknown as Forecast,
+        now: NOW,
+      }),
+    ).toEqual([])
   })
 
   it('dates a warning worked out before 9 to now, not to later today', () => {
     const early = new Date(2026, 8, 25, 7)
-    const feed = collectNotifications({ forecast: { firstNegative: day(10, 3), firstBelowFloor: null } as unknown as Forecast, now: early })
+    const feed = collectNotifications({
+      forecast: { firstNegative: day(10, 3), firstBelowFloor: null } as unknown as Forecast,
+      now: early,
+    })
     expect(new Date(feed[0].at)).toEqual(early)
   })
 })
@@ -423,19 +582,28 @@ describe('the list', () => {
   it('groups newest first', () => {
     const items = [{ at: at(9, 24, 9) }, { at: at(9, 25, 9) }, { at: at(9, 25, 13) }]
     const groups = groupByDay(items, NOW)
-    expect(groups.map(g => [g.heading, g.items.length])).toEqual([['Today', 2], ['Yesterday', 1]])
+    expect(groups.map(g => [g.heading, g.items.length])).toEqual([
+      ['Today', 2],
+      ['Yesterday', 1],
+    ])
     expect(groups[0].items[0].at).toBe(at(9, 25, 13))
     expect(timeOf(at(9, 25, 13))).toBe('1:00 PM')
   })
 })
 
 describe('backups', () => {
-  const entries = (n: number) => Array.from({ length: n }, (_, i) => ({
-    type: 'expense', category: 'Food', account: 'Cash', amount: 100,
-    date: new Date(2026, 7, 1 + i, 12).toISOString(),
-  }))
+  const entries = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      type: 'expense',
+      category: 'Food',
+      account: 'Cash',
+      amount: 100,
+      date: new Date(2026, 7, 1 + i, 12).toISOString(),
+    }))
   const backups = (lastBackup: string | null | undefined, over = {}) =>
-    collectNotifications({ transactions: entries(20), lastBackup, now: NOW, ...over }).filter(n => n.kind === 'backup-stale')
+    collectNotifications({ transactions: entries(20), lastBackup, now: NOW, ...over }).filter(
+      n => n.kind === 'backup-stale',
+    )
 
   it('asks for one when the last backup is two weeks old', () => {
     const [n] = backups(new Date(2026, 8, 5, 10).toISOString())
@@ -462,7 +630,13 @@ describe('backups', () => {
   })
 
   it('says nothing for a ledger too small to back up, or when the caller has no date to give', () => {
-    expect(collectNotifications({ transactions: entries(3), lastBackup: null, now: NOW }).some(n => n.kind === 'backup-stale')).toBe(false)
-    expect(collectNotifications({ transactions: entries(20), now: NOW }).some(n => n.kind === 'backup-stale')).toBe(false)
+    expect(
+      collectNotifications({ transactions: entries(3), lastBackup: null, now: NOW }).some(
+        n => n.kind === 'backup-stale',
+      ),
+    ).toBe(false)
+    expect(collectNotifications({ transactions: entries(20), now: NOW }).some(n => n.kind === 'backup-stale')).toBe(
+      false,
+    )
   })
 })

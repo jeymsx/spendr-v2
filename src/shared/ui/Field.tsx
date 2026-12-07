@@ -66,15 +66,14 @@ export function fieldSurface(invalid = false) {
     'bg-white dark:bg-primary/[0.07]',
     'shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(var(--color-primary-rgb),0.08)]',
     'border transition-colors duration-150',
-    invalid
-      ? 'border-red-300 dark:border-red-500/45'
-      : 'border-slate-200/80 dark:border-primary/[0.14]',
+    invalid ? 'border-red-300 dark:border-red-500/45' : 'border-slate-200/80 dark:border-primary/[0.14]',
     /* Where the caret is. The hairline turns primary while the field - or
        the input inside a frame - has focus, so a form says which line is
        being typed into. :focus-visible, not :focus, so a frame that is a
        button (a picker row) does not light up on a tap. An invalid field
        keeps its red. */
-    !invalid && 'focus-visible:border-primary/60 has-[:focus-visible]:border-primary/60 dark:focus-visible:border-primary/50 dark:has-[:focus-visible]:border-primary/50',
+    !invalid &&
+      'focus-visible:border-primary/60 has-[:focus-visible]:border-primary/60 dark:focus-visible:border-primary/50 dark:has-[:focus-visible]:border-primary/50',
   )
 }
 
@@ -145,11 +144,7 @@ export default function Field({
       {label && <SectionLabel htmlFor={children ? null : id}>{label}</SectionLabel>}
 
       <div className={cx(fieldFrame(invalid), disabled && 'opacity-60')}>
-        {left && (
-          <span className="shrink-0 flex items-center text-slate-400 dark:text-slate-500">
-            {left}
-          </span>
-        )}
+        {left && <span className="shrink-0 flex items-center text-slate-400 dark:text-slate-500">{left}</span>}
 
         {children ?? (
           <input
@@ -167,11 +162,7 @@ export default function Field({
           />
         )}
 
-        {right && (
-          <span className="shrink-0 flex items-center text-slate-400 dark:text-slate-500">
-            {right}
-          </span>
-        )}
+        {right && <span className="shrink-0 flex items-center text-slate-400 dark:text-slate-500">{right}</span>}
       </div>
 
       {(error || hint) && (
@@ -179,9 +170,7 @@ export default function Field({
           id={msgId}
           className={cx(
             'mt-1.5 px-1 text-11 leading-snug',
-            invalid
-              ? 'text-red-500 dark:text-red-400'
-              : 'text-slate-400 dark:text-slate-500',
+            invalid ? 'text-red-500 dark:text-red-400' : 'text-slate-400 dark:text-slate-500',
           )}
         >
           {error || hint}

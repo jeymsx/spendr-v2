@@ -20,7 +20,8 @@ describe('grouping a day, from the reader s side', () => {
     const evening = new Date(2026, 8, 14, 19, 30, 0).toISOString()
 
     const groups = groupByDate([
-      { id: 1, date: morning }, { id: 2, date: evening },
+      { id: 1, date: morning },
+      { id: 2, date: evening },
     ])
 
     // Same calendar day for a human, so one bucket.
@@ -60,7 +61,9 @@ describe('canRecategorize', () => {
     const { canRecategorize } = await import('./shared')
     expect(canRecategorize({ type: 'transfer' })).toBe(false)
     expect(canRecategorize({ type: 'expense', category: 'Food', refundOf: 'buy-1', amount: -50 })).toBe(false)
-    expect(canRecategorize({ type: 'inflow', category: 'Debt Collection', settles: [{ id: 1 }] as unknown as SettlePart[] })).toBe(false)
+    expect(
+      canRecategorize({ type: 'inflow', category: 'Debt Collection', settles: [{ id: 1 }] as unknown as SettlePart[] }),
+    ).toBe(false)
     expect(canRecategorize({ type: 'expense', category: 'Transfer Fee' })).toBe(false)
     expect(canRecategorize({ type: 'expense', category: 'Food', description: 'Balance adjustment' })).toBe(false)
   })
@@ -77,7 +80,9 @@ describe('canRecategorize', () => {
 describe('inDateRange, this week', () => {
   const at = (y: number, m: number, d: number, h = 12) => ({ date: new Date(y, m, d, h, 0, 0).toISOString() })
 
-  afterEach(() => { vi.useRealTimers() })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
   function today(y: number, m: number, d: number) {
     vi.useFakeTimers()

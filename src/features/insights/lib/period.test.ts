@@ -3,8 +3,16 @@ import { renderHook, act } from '@testing-library/react'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 
 import {
-  changeOf, monthOfPeriod, periodName, periodPhrase, periodWindow, previousWindow,
-  resetInsights, setInsights, useInsightsState, usePeriod,
+  changeOf,
+  monthOfPeriod,
+  periodName,
+  periodPhrase,
+  periodWindow,
+  previousWindow,
+  resetInsights,
+  setInsights,
+  useInsightsState,
+  usePeriod,
 } from './period'
 
 /**
@@ -18,7 +26,15 @@ const local = (y: number, m: number, d: number) => new Date(y, m, d).toISOString
 describe('periodWindow', () => {
   it('1M this month: to the end of it, 27 of 30 days lived', () => {
     const w = periodWindow({ range: '1m', month: null }, NOW)
-    expect(w).toMatchObject({ start: local(2026, 8, 1), end: local(2026, 9, 1), year: 2026, month: 8, days: 30, elapsed: 27, running: true })
+    expect(w).toMatchObject({
+      start: local(2026, 8, 1),
+      end: local(2026, 9, 1),
+      year: 2026,
+      month: 8,
+      days: 30,
+      elapsed: 27,
+      running: true,
+    })
   })
 
   it('1M on a past month: all of it', () => {
@@ -32,18 +48,32 @@ describe('periodWindow', () => {
   })
 
   it('7D: today and the six days before it', () => {
-    expect(periodWindow({ range: '7d', month: null }, NOW)).toMatchObject({ start: local(2026, 8, 21), end: local(2026, 8, 28), days: 7 })
+    expect(periodWindow({ range: '7d', month: null }, NOW)).toMatchObject({
+      start: local(2026, 8, 21),
+      end: local(2026, 8, 28),
+      days: 7,
+    })
   })
 
   it('3M and 6M: whole months, ending with this one', () => {
-    expect(periodWindow({ range: '3m', month: null }, NOW)).toMatchObject({ start: local(2026, 6, 1), end: local(2026, 9, 1) })
-    expect(periodWindow({ range: '6m', month: null }, NOW)).toMatchObject({ start: local(2026, 3, 1), end: local(2026, 9, 1) })
+    expect(periodWindow({ range: '3m', month: null }, NOW)).toMatchObject({
+      start: local(2026, 6, 1),
+      end: local(2026, 9, 1),
+    })
+    expect(periodWindow({ range: '6m', month: null }, NOW)).toMatchObject({
+      start: local(2026, 3, 1),
+      end: local(2026, 9, 1),
+    })
   })
 })
 
 describe('previousWindow', () => {
   it('a running month is measured against the same days of the one before', () => {
-    expect(previousWindow({ range: '1m', month: null }, NOW)).toEqual({ start: local(2026, 7, 1), end: local(2026, 7, 28), label: 'Aug 1–27' })
+    expect(previousWindow({ range: '1m', month: null }, NOW)).toEqual({
+      start: local(2026, 7, 1),
+      end: local(2026, 7, 28),
+      label: 'Aug 1–27',
+    })
   })
 
   it('on the 31st, against all of a 30-day month', () => {
@@ -56,11 +86,19 @@ describe('previousWindow', () => {
   })
 
   it('a past month against the whole month before it', () => {
-    expect(previousWindow({ range: '1m', month: '2026-08' }, NOW)).toEqual({ start: local(2026, 6, 1), end: local(2026, 7, 1), label: 'Jul' })
+    expect(previousWindow({ range: '1m', month: '2026-08' }, NOW)).toEqual({
+      start: local(2026, 6, 1),
+      end: local(2026, 7, 1),
+      label: 'Jul',
+    })
   })
 
   it('a week against the one before, briefly named', () => {
-    expect(previousWindow({ range: '7d', month: null }, NOW)).toEqual({ start: local(2026, 8, 14), end: local(2026, 8, 21), label: 'last week' })
+    expect(previousWindow({ range: '7d', month: null }, NOW)).toEqual({
+      start: local(2026, 8, 14),
+      end: local(2026, 8, 21),
+      label: 'last week',
+    })
   })
 
   it('the longer ranges have nothing to compare with', () => {
@@ -110,7 +148,9 @@ describe('the shared period', () => {
     vi.setSystemTime(NOW)
     resetInsights()
   })
-  afterEach(() => { vi.useRealTimers() })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
   it('starts on this month, at 1M', () => {
     const { result } = renderHook(() => usePeriod())
@@ -148,7 +188,10 @@ describe('the shared period', () => {
 
   it('a quiet write is kept without re-rendering anyone', () => {
     let renders = 0
-    renderHook(() => { renders++; return useInsightsState() })
+    renderHook(() => {
+      renders++
+      return useInsightsState()
+    })
     const before = renders
     act(() => setInsights({ scroll: 480 }, true))
     expect(renders).toBe(before)

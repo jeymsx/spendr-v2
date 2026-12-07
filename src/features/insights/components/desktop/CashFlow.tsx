@@ -16,7 +16,6 @@ import Popover from '@/shared/ui/desktop/Popover'
 import Sankey from '@/shared/ui/desktop/Sankey'
 import { pctOf } from '@/shared/ui/desktop/sankeyLayout'
 
-
 import type { useInsightsData } from '@/features/insights/hooks/useInsightsData'
 import type { FlowSource } from '@/features/insights/lib/cashFlowData'
 import type { Period } from '@/features/insights/lib/period'
@@ -47,14 +46,15 @@ export interface CashFlowProps {
 export default function CashFlow({ data, period, onPick }: CashFlowProps) {
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const [by, setBy] = useState<'category'|'account'>('category')
-  const [hover, setHover] = useState<PickedNode|null>(null)
+  const [by, setBy] = useState<'category' | 'account'>('category')
+  const [hover, setHover] = useState<PickedNode | null>(null)
   /** The node whose panel is open, and the point it opens from. */
-  const [open, setOpen] = useState<{ id: string, anchor: PopoverAnchor } | null>(null)
+  const [open, setOpen] = useState<{ id: string; anchor: PopoverAnchor } | null>(null)
   const [saving, setSaving] = useState(false)
 
   const flow = useMemo(
-    () => buildCashFlow({ inflows: data.inflows, expenses: data.expenses, catMap: data.catMap, acctMap: data.acctMap, by }),
+    () =>
+      buildCashFlow({ inflows: data.inflows, expenses: data.expenses, catMap: data.catMap, acctMap: data.acctMap, by }),
     [data.inflows, data.expenses, data.catMap, data.acctMap, by],
   )
 
@@ -73,17 +73,27 @@ export default function CashFlow({ data, period, onPick }: CashFlowProps) {
   const rows = Math.max(flow.sources.length, flow.targets.length)
   const height = Math.max(300, Math.min(480, rows * 46 + 60))
   const nodes = [...flow.sources, ...flow.targets]
-  const openNode = open ? nodes.find(n => n.id === open.id) ?? (open.id === 'mid' ? 'mid' as const : null) : null
+  const openNode = open ? (nodes.find(n => n.id === open.id) ?? (open.id === 'mid' ? ('mid' as const) : null)) : null
   const periodLabel = periodName(period).replace(/^./, c => c.toUpperCase())
 
   /** What the hover readout and the panel say about a node. */
-  const countOf = (n: { id: string, name: string, value: number, side?: string }) => (n.id === 'mid'
-    ? data.inflows.length + data.expenses.length
-    : nodes.find(x => x.id === n.id)?.txs.length ?? 0)
+  const countOf = (n: { id: string; name: string; value: number; side?: string }) =>
+    n.id === 'mid' ? data.inflows.length + data.expenses.length : (nodes.find(x => x.id === n.id)?.txs.length ?? 0)
 
   /** A point on the screen the panel can drop from. */
-  const anchorAt = (at: { x: number, y: number }): PopoverAnchor => ({
-    getBoundingClientRect: () => ({ left: at.x, right: at.x + 1, top: at.y, bottom: at.y + 1, width: 1, height: 1, x: at.x, y: at.y, toJSON() {} }) as DOMRect,
+  const anchorAt = (at: { x: number; y: number }): PopoverAnchor => ({
+    getBoundingClientRect: () =>
+      ({
+        left: at.x,
+        right: at.x + 1,
+        top: at.y,
+        bottom: at.y + 1,
+        width: 1,
+        height: 1,
+        x: at.x,
+        y: at.y,
+        toJSON() {},
+      }) as DOMRect,
     contains: () => false,
     focus: () => {},
   })
@@ -95,7 +105,10 @@ export default function CashFlow({ data, period, onPick }: CashFlowProps) {
       const blob = await cashFlowImage({
         title: 'Cash flow',
         subtitle: `${periodLabel}: where the money came from, and where it went`,
-        middle: 'Money in', sources: flow.sources, targets: flow.targets, height,
+        middle: 'Money in',
+        sources: flow.sources,
+        targets: flow.targets,
+        height,
       })
       const name = `spendr-cash-flow-${period.range === '1m' ? monthOfPeriod(period) : period.range}.png`
       const done = await saveFile(blob, name)
@@ -119,9 +132,25 @@ export default function CashFlow({ data, period, onPick }: CashFlowProps) {
       meta={`${periodLabel}: where the money came from, and where it went`}
       actions={
         <>
-          <Segmented label="Group spending by" value={by} onChange={(v) => { setOpen(null); setBy(v) }}
-            options={[{ value: 'category', label: 'Categories' }, { value: 'account', label: 'Accounts' }]} />
-          <Btn variant="ghost" icon={<ICamera size={16} />} label="Save as a picture" disabled={saving} onClick={snapshot} />
+          <Segmented
+            label="Group spending by"
+            value={by}
+            onChange={v => {
+              setOpen(null)
+              setBy(v)
+            }}
+            options={[
+              { value: 'category', label: 'Categories' },
+              { value: 'account', label: 'Accounts' },
+            ]}
+          />
+          <Btn
+            variant="ghost"
+            icon={<ICamera size={16} />}
+            label="Save as a picture"
+            disabled={saving}
+            onClick={snapshot}
+          />
         </>
       }
     >
@@ -132,8 +161,12 @@ export default function CashFlow({ data, period, onPick }: CashFlowProps) {
             <span className="font-semibold text-[var(--d-text)] truncate">{shown.name}</span>
             <span className="d-num text-[var(--d-text-2)] whitespace-nowrap">{fmt(shown.value)}</span>
             <span className="text-[var(--d-text-3)] whitespace-nowrap">
-              {shown.id === 'mid' ? 'all of it' : `${pctOf((shown.value / total) * 100)}% of money ${nodeSide(shown.id) === 'in' ? 'in' : 'out'}`}
-              {countOf(shown) > 0 ? ` · ${countOf(shown)} ${countOf(shown) === 1 ? 'transaction' : 'transactions'}` : ''}
+              {shown.id === 'mid'
+                ? 'all of it'
+                : `${pctOf((shown.value / total) * 100)}% of money ${nodeSide(shown.id) === 'in' ? 'in' : 'out'}`}
+              {countOf(shown) > 0
+                ? ` · ${countOf(shown)} ${countOf(shown) === 1 ? 'transaction' : 'transactions'}`
+                : ''}
             </span>
           </>
         ) : (
@@ -141,26 +174,51 @@ export default function CashFlow({ data, period, onPick }: CashFlowProps) {
         )}
       </div>
 
-      <Sankey sources={flow.sources} targets={flow.targets} middle="Money in" height={height}
-        selected={open?.id ?? null} onHover={setHover}
-        onSelect={(n, at) => setOpen({ id: n.id, anchor: anchorAt(at) })} />
+      <Sankey
+        sources={flow.sources}
+        targets={flow.targets}
+        middle="Money in"
+        height={height}
+        selected={open?.id ?? null}
+        onHover={setHover}
+        onSelect={(n, at) => setOpen({ id: n.id, anchor: anchorAt(at) })}
+      />
 
       <Popover
         open={!!open && !!openNode}
-        onOpenChange={(o) => { if (!o) setOpen(null) }}
+        onOpenChange={o => {
+          if (!o) setOpen(null)
+        }}
         anchor={open?.anchor ?? null}
         width={392}
         role="dialog"
         label={openNode && openNode !== 'mid' ? `${openNode.name}: transactions` : 'Cash flow summary'}
         className="d-flow-pop"
       >
-        {(close) => openNode && (
-          openNode === 'mid'
-            ? <Summary flow={flow} />
-            : <Detail node={openNode} total={total} catMap={data.catMap}
-                onPick={(tx) => { close(); onPick(tx) }}
-                onOpen={openNode.href ? () => { close(); navigate(openNode.href as string) } : null} />
-        )}
+        {close =>
+          openNode &&
+          (openNode === 'mid' ? (
+            <Summary flow={flow} />
+          ) : (
+            <Detail
+              node={openNode}
+              total={total}
+              catMap={data.catMap}
+              onPick={tx => {
+                close()
+                onPick(tx)
+              }}
+              onOpen={
+                openNode.href
+                  ? () => {
+                      close()
+                      navigate(openNode.href as string)
+                    }
+                  : null
+              }
+            />
+          ))
+        }
       </Popover>
     </Panel>
   )
@@ -199,7 +257,8 @@ function Detail({ node, total, catMap, onPick, onOpen }: DetailProps) {
         <div className="min-w-0 flex-1">
           <div className="text-15 font-semibold text-[var(--d-text)] truncate">{node.name}</div>
           <div className="text-13 text-[var(--d-text-3)]">
-            <span className="d-num">{fmt(node.value)}</span> · {pctOf((node.value / total) * 100)}% of money {side === 'in' ? 'in' : 'out'}
+            <span className="d-num">{fmt(node.value)}</span> · {pctOf((node.value / total) * 100)}% of money{' '}
+            {side === 'in' ? 'in' : 'out'}
             {txs.length > 0 && ` · ${txs.length} ${txs.length === 1 ? 'transaction' : 'transactions'}`}
           </div>
         </div>
@@ -208,9 +267,17 @@ function Detail({ node, total, catMap, onPick, onOpen }: DetailProps) {
       {txs.length > 0 && (
         <div className="d-flow-list" role="list">
           {txs.slice(0, LIMIT).map((t, i) => (
-            <button key={t.id ?? t.txId ?? i} type="button" role="listitem" className="d-flow-row" onClick={() => onPick(t)}>
+            <button
+              key={t.id ?? t.txId ?? i}
+              type="button"
+              role="listitem"
+              className="d-flow-row"
+              onClick={() => onPick(t)}
+            >
               <span className="d-flow-date d-num">{shortDate(t.date)}</span>
-              <span className="flex-1 min-w-0"><TxDescription tx={t} catMap={catMap} /></span>
+              <span className="flex-1 min-w-0">
+                <TxDescription tx={t} catMap={catMap} />
+              </span>
               <TxAmount tx={t} />
             </button>
           ))}
@@ -257,8 +324,11 @@ function Summary({ flow }: SummaryProps) {
       <div className="d-flow-sums">
         {line('Came in', flow.inTotal)}
         {line('Went out', flow.outTotal)}
-        {kept ? line(`Kept, ${pctOf((kept.value / (flow.inTotal || 1)) * 100)}% of what came in`, kept.value, 'd-pos')
-          : drawn ? line('Paid from what you had', drawn.value, 'd-neg') : null}
+        {kept
+          ? line(`Kept, ${pctOf((kept.value / (flow.inTotal || 1)) * 100)}% of what came in`, kept.value, 'd-pos')
+          : drawn
+            ? line('Paid from what you had', drawn.value, 'd-neg')
+            : null}
         {topIn && line(`Most came from ${topIn.name}`, topIn.value)}
         {topOut && line(`Most went to ${topOut.name}`, topOut.value)}
       </div>

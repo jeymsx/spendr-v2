@@ -25,8 +25,17 @@ vi.mock('@/shared/hooks/useLiveQuery', async () => {
   return {
     useLiveQuery: <T,>(q: () => Promise<T>, _deps: unknown, initial: T) => {
       const [v, setV] = useState(initial)
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      useEffect(() => { let on = true; q().then(r => { if (on) setV(r) }); return () => { on = false } }, [])
+      /* eslint-disable react-hooks/exhaustive-deps */
+      useEffect(() => {
+        let on = true
+        q().then(r => {
+          if (on) setV(r)
+        })
+        return () => {
+          on = false
+        }
+      }, [])
+      /* eslint-enable react-hooks/exhaustive-deps */
       return v
     },
   }
@@ -34,16 +43,39 @@ vi.mock('@/shared/hooks/useLiveQuery', async () => {
 
 const { StepConfirm } = await import('./StepConfirm')
 
-afterEach(() => { cleanup(); runImport.mockClear() })
+afterEach(() => {
+  cleanup()
+  runImport.mockClear()
+})
 
-const good = { txId: 'a', type: 'expense', date: '2026-09-10T04:00:00.000Z', description: 'Lunch', category: 'Food', account: 'BPI', amount: 120 }
+const good = {
+  txId: 'a',
+  type: 'expense',
+  date: '2026-09-10T04:00:00.000Z',
+  description: 'Lunch',
+  category: 'Food',
+  account: 'BPI',
+  amount: 120,
+}
 const good2 = { ...good, txId: 'b', description: 'Taxi' }
-const bad = { ...good, txId: 'c', description: 'Dinner', account: 'Ghost', category: 'Phantom', amount: 0, problem: '"abc" is not an amount' }
+const bad = {
+  ...good,
+  txId: 'c',
+  description: 'Dinner',
+  account: 'Ghost',
+  category: 'Phantom',
+  amount: 0,
+  problem: '"abc" is not an amount',
+}
 
 // The fixtures carry only the fields the step reads.
 async function open(rows: Array<Partial<ImportRow>>, onDone: (imported: number, skipped: number) => void = () => {}) {
-  render(<StepConfirm rows={rows as ImportRow[]} openingBalances={{}} creditLimits={{}} onBack={() => {}} onDone={onDone} />)
-  await act(async () => { await Promise.resolve() })
+  render(
+    <StepConfirm rows={rows as ImportRow[]} openingBalances={{}} creditLimits={{}} onBack={() => {}} onDone={onDone} />,
+  )
+  await act(async () => {
+    await Promise.resolve()
+  })
 }
 
 describe('Step 4, confirm', () => {
@@ -78,7 +110,10 @@ describe('Step 4, confirm', () => {
   })
 
   it('announces a new account once, however it is spelled', async () => {
-    await open([{ ...good, account: 'Maya' }, { ...good2, account: 'MAYA ' }])
+    await open([
+      { ...good, account: 'Maya' },
+      { ...good2, account: 'MAYA ' },
+    ])
     expect(screen.getByText('1 account will be created')).toBeTruthy()
     expect(screen.getByText(/^Maya · as Cash$/)).toBeTruthy()
   })
@@ -86,7 +121,9 @@ describe('Step 4, confirm', () => {
   it('writes the rows, and the import itself leaves out the ones with a problem', async () => {
     const onDone = vi.fn()
     await open([good, good2, bad], onDone)
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Import 2 transactions' })) })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Import 2 transactions' }))
+    })
     expect(runImport).toHaveBeenCalledTimes(1)
     expect(onDone).toHaveBeenCalledWith(2, 0)
   })

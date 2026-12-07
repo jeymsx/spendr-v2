@@ -44,24 +44,32 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
   const navigate = useNavigate()
   const { accentColor, theme } = useTheme()
   const wallet = useWalletState()
-  const [accountsHidden,   setAccountsHidden]   = useState(false)
-  const [quickTemplate,    setQuickTemplate]    = useState<Template | null>(null)
+  const [accountsHidden, setAccountsHidden] = useState(false)
+  const [quickTemplate, setQuickTemplate] = useState<Template | null>(null)
   const [quickConfirmOpen, setQuickConfirmOpen] = useState(false)
   // Where you stand, in a few sentences: found by tapping the greeting (components/standing).
   const [noteOpen, setNoteOpen] = useState(false)
 
   // ── Live queries ─────────────────────────────────────────────────────────────
   const {
-    accounts, categories, debts, recurring, txAll, userMeta, templates,
-    goalRows, wishRows, rolloverDefault, netWorthMode,
+    accounts,
+    categories,
+    debts,
+    recurring,
+    txAll,
+    userMeta,
+    templates,
+    goalRows,
+    wishRows,
+    rolloverDefault,
+    netWorthMode,
   } = useHomeLedger()
 
   const { wrappedDays, recapMonth, wrappedMonth, lastYear, yearReady } = useHomeWrapped()
 
   // ── Derived values ────────────────────────────────────────────────────────────
-  const {
-    baseCurrency, rates, viewOptions, shownCurrency, cycleCurrency, separated, inScope,
-  } = useWalletCurrency(netWorthMode)
+  const { baseCurrency, rates, viewOptions, shownCurrency, cycleCurrency, separated, inScope } =
+    useWalletCurrency(netWorthMode)
 
   const parentCombinedBal = useMemo(() => combinedParentBalances(accounts), [accounts])
 
@@ -69,35 +77,49 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
 
   const { budgetCategories, budgetTotals } = useHomeBudget(txAll, categories, rolloverDefault)
 
-  const upcomingRecurring = useMemo(() =>
-    (recurring || [])
-      .filter(r => r.active && r.nextDate && r.type !== 'inflow')
-      .sort((a, b) => (a.nextDate ?? '').localeCompare(b.nextDate ?? ''))
-      .slice(0, 3),
+  const upcomingRecurring = useMemo(
+    () =>
+      (recurring || [])
+        .filter(r => r.active && r.nextDate && r.type !== 'inflow')
+        .sort((a, b) => (a.nextDate ?? '').localeCompare(b.nextDate ?? ''))
+        .slice(0, 3),
     [recurring],
   )
 
-  const catMap = useMemo(() =>
-    Object.fromEntries((categories || []).map(c => [c.name, c])),
-    [categories],
-  )
+  const catMap = useMemo(() => Object.fromEntries((categories || []).map(c => [c.name, c])), [categories])
 
   const creditStmtMap = useMemo(() => {
     const map: Record<string, ReturnType<typeof getCreditStatus>> = {}
-    ;(accounts || []).filter(a => a.type === 'credit').forEach(acct => {
-      map[acct.name] = getCreditStatus(acct, txAll || [])
-    })
+    ;(accounts || [])
+      .filter(a => a.type === 'credit')
+      .forEach(acct => {
+        map[acct.name] = getCreditStatus(acct, txAll || [])
+      })
     return map
   }, [accounts, txAll])
 
   const { forecast, upcomingItems } = useHomeUpcoming(accounts, catMap)
 
   const actionCounts = useQuickActionCounts({
-    recurring, debts, goalRows, accounts, wishRows, baseCurrency, rates,
+    recurring,
+    debts,
+    goalRows,
+    accounts,
+    wishRows,
+    baseCurrency,
+    rates,
   })
 
   const { nwDebts, breakdown, otherTotals } = useHomeNetWorth({
-    accounts, txAll, shownCurrency, baseCurrency, rates, creditStmtMap, separated, inScope, viewOptions,
+    accounts,
+    txAll,
+    shownCurrency,
+    baseCurrency,
+    rates,
+    creditStmtMap,
+    separated,
+    inScope,
+    viewOptions,
   })
 
   const netWorth = breakdown.total
@@ -119,9 +141,14 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
      down under a reader's thumb. */
   /* The forecast and the counted debts wait with the rest: arriving a frame
      later they moved the net worth and pushed Recent down under a thumb. */
-  if (accounts === undefined || txAll === undefined || !nwDebts.ready || !forecast
-    || rolloverDefault === undefined
-    || (wrappedDays && recapMonth === undefined)) {
+  if (
+    accounts === undefined ||
+    txAll === undefined ||
+    !nwDebts.ready ||
+    !forecast ||
+    rolloverDefault === undefined ||
+    (wrappedDays && recapMonth === undefined)
+  ) {
     return <DashboardSkeleton />
   }
 
@@ -171,9 +198,11 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
   )
   const wrappedSection = (
     <>
-      {yearReady
-        ? <YearWrappedCard year={lastYear} className="px-5 mt-8" />
-        : wrappedMonth && <LazyWrappedCard month={wrappedMonth} className="px-5 mt-8" />}
+      {yearReady ? (
+        <YearWrappedCard year={lastYear} className="px-5 mt-8" />
+      ) : (
+        wrappedMonth && <LazyWrappedCard month={wrappedMonth} className="px-5 mt-8" />
+      )}
     </>
   )
   const budgetSection = (
@@ -183,7 +212,9 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
           was a grid of eight per-category chips, which is a lot of screen
           for a question you usually only want a yes-or-no answer to. ── */}
       <section className="px-5 mt-8">
-        <SectionHeading inset="none" gap="none" subtitle="This month">Budget</SectionHeading>
+        <SectionHeading inset="none" gap="none" subtitle="This month">
+          Budget
+        </SectionHeading>
         <div className="mt-3">
           <BudgetSummaryTile totals={budgetTotals} />
         </div>
@@ -194,7 +225,10 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
     <TemplatesRail
       templates={templates}
       categories={categories}
-      onPick={tpl => { setQuickTemplate(tpl); setTimeout(() => setQuickConfirmOpen(true), 0) }}
+      onPick={tpl => {
+        setQuickTemplate(tpl)
+        setTimeout(() => setQuickConfirmOpen(true), 0)
+      }}
     />
   )
   const upcomingSection = (
@@ -202,9 +236,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
       <UpcomingSection forecast={forecast} items={upcomingItems} />
     </>
   )
-  const recentSection = (
-    <RecentSection recentTx={recentTx} recentRows={recentRows} catMap={catMap} layout={layout} />
-  )
+  const recentSection = <RecentSection recentTx={recentTx} recentRows={recentRows} catMap={catMap} layout={layout} />
   const templateSheet = (
     <DashboardSheets
       quickConfirmOpen={quickConfirmOpen}
@@ -220,8 +252,17 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
       <div className="home-desktop">
         {header}
         <div className="home-columns">
-          <div className="home-column">{walletSection}{accountsSection}{recentSection}</div>
-          <div className="home-column">{wrappedSection}{upcomingSection}{budgetSection}{templatesSection}</div>
+          <div className="home-column">
+            {walletSection}
+            {accountsSection}
+            {recentSection}
+          </div>
+          <div className="home-column">
+            {wrappedSection}
+            {upcomingSection}
+            {budgetSection}
+            {templatesSection}
+          </div>
         </div>
         {templateSheet}
       </div>

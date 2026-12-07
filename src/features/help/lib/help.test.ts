@@ -28,8 +28,22 @@ const isRoute = (to: string) => {
 
 /** Every string an article shows. */
 const textOf = (a: HelpArticle) => [
-  a.title, a.summary, ...(a.keywords ?? []),
-  ...a.body.flatMap(b => ('p' in b ? [b.p] : 'tip' in b ? [b.tip] : 'steps' in b ? b.steps : 'label' in b ? [b.label] : 'caption' in b && b.caption ? [b.caption] : [])),
+  a.title,
+  a.summary,
+  ...(a.keywords ?? []),
+  ...a.body.flatMap(b =>
+    'p' in b
+      ? [b.p]
+      : 'tip' in b
+        ? [b.tip]
+        : 'steps' in b
+          ? b.steps
+          : 'label' in b
+            ? [b.label]
+            : 'caption' in b && b.caption
+              ? [b.caption]
+              : [],
+  ),
 ]
 
 describe('the help articles', () => {
@@ -82,7 +96,10 @@ describe('the help articles', () => {
     for (const a of HELP_ARTICLES) {
       for (const s of textOf(a)) {
         expect(s.includes('—') || s.includes('&mdash;'), `${a.id}: em dash in "${s.slice(0, 60)}"`).toBe(false)
-        expect(/\b[A-Z]{4,}\b/.test(s.replace(/\b(PDF|CSV|PHP|USD|QR|PIN|GCASH|BPI|BDO|iOS|ID|URL)\b/g, '')), `${a.id}: shouting in "${s.slice(0, 60)}"`).toBe(false)
+        expect(
+          /\b[A-Z]{4,}\b/.test(s.replace(/\b(PDF|CSV|PHP|USD|QR|PIN|GCASH|BPI|BDO|iOS|ID|URL)\b/g, '')),
+          `${a.id}: shouting in "${s.slice(0, 60)}"`,
+        ).toBe(false)
       }
       for (const b of a.body) if ('steps' in b) expect(b.steps.length, `${a.id}: steps`).toBeGreaterThan(1)
     }
@@ -120,10 +137,15 @@ describe('searchHelp', () => {
 
   /* The search is indexed by article id, so each of these has ids of its own. */
   const article = (id: string, title: string, over: Partial<HelpArticle> = {}): HelpArticle => ({
-    id, topic: 'start', title, summary: 'Something to read.', keywords: [], body: [{ p: 'Some words.' }], ...over,
+    id,
+    topic: 'start',
+    title,
+    summary: 'Something to read.',
+    keywords: [],
+    body: [{ p: 'Some words.' }],
+    ...over,
   })
-  const ids = (q: string, articles: HelpArticle[]) =>
-    searchHelp(q, { articles }).map(a => a.id)
+  const ids = (q: string, articles: HelpArticle[]) => searchHelp(q, { articles }).map(a => a.id)
 
   it('puts the word they typed ahead of a word that only means the same', () => {
     // The synonym is first in the list, so it is the score that puts it second.
@@ -163,7 +185,9 @@ describe('searchHelp', () => {
   })
 
   it('answers a credit card question with the card articles first', () => {
-    const top = searchHelp('credit card').slice(0, 3).map(a => a.id)
+    const top = searchHelp('credit card')
+      .slice(0, 3)
+      .map(a => a.id)
     expect(top).toContain('pay-credit-card')
     expect(top).toContain('credit-card-statements')
     expect(searchHelp('credit card', { limit: 50 }).length).toBeLessThan(10)
@@ -177,7 +201,11 @@ describe('searchHelp', () => {
 
   it('finds income by its old name, inflow', () => {
     expect(searchHelp('inflow')[0]?.id).toBe('add-income')
-    expect(searchHelp('add inflow').slice(0, 2).map(a => a.id)).toContain('add-income')
+    expect(
+      searchHelp('add inflow')
+        .slice(0, 2)
+        .map(a => a.id),
+    ).toContain('add-income')
     expect(searchHelp('inflow categories')[0]?.id).toBe('manage-categories')
   })
 })

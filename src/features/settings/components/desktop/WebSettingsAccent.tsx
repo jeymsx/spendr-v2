@@ -26,7 +26,7 @@ import { ICheck, IChevronLeft, IChevronRight } from '@/shared/ui/desktop/Icons'
  */
 export default function WebSettingsAccent() {
   const { accentColor, setAccentColor, theme } = useTheme()
-  const rail = useRef<HTMLDivElement|null>(null)
+  const rail = useRef<HTMLDivElement | null>(null)
   const [ends, setEnds] = useState({ start: true, end: false })
   const current = String(accentColor).toLowerCase()
   const at = ACCENT_COLORS.findIndex(c => c.hex.toLowerCase() === current)
@@ -55,7 +55,11 @@ export default function WebSettingsAccent() {
       el.scrollLeft += e.deltaY
     }
     el.addEventListener('wheel', wheel, { passive: false })
-    return () => { el.removeEventListener('scroll', read); el.removeEventListener('wheel', wheel); ro?.disconnect() }
+    return () => {
+      el.removeEventListener('scroll', read)
+      el.removeEventListener('wheel', wheel)
+      ro?.disconnect()
+    }
   }, [])
 
   /* The chosen one in view: at once on opening, smoothly after - and only
@@ -67,7 +71,8 @@ export default function WebSettingsAccent() {
     const card = el?.children[at] as HTMLElement | undefined
     if (!el || !card) return
     const room = 64
-    const left = card.offsetLeft, right = left + card.offsetWidth
+    const left = card.offsetLeft,
+      right = left + card.offsetWidth
     let to = null
     if (left < el.scrollLeft + room) to = left - room
     else if (right > el.scrollLeft + el.clientWidth - room) to = right - el.clientWidth + room
@@ -81,7 +86,8 @@ export default function WebSettingsAccent() {
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+    const step =
+      e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
     if (!step) return
     e.preventDefault()
     const next = ((at < 0 ? 0 : at) + step + ACCENT_COLORS.length) % ACCENT_COLORS.length
@@ -94,13 +100,31 @@ export default function WebSettingsAccent() {
     <div className="pb-2">
       <header className="d-pane-head flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <Link to="/settings/preferences" className="d-eyebrow inline-flex items-center gap-1 hover:underline underline-offset-2"><IChevronLeft size={13} />Preferences</Link>
+          <Link
+            to="/settings/preferences"
+            className="d-eyebrow inline-flex items-center gap-1 hover:underline underline-offset-2"
+          >
+            <IChevronLeft size={13} />
+            Preferences
+          </Link>
           <h2 className="d-pane-title">Accent colour</h2>
           <p className="d-pane-sub">The net worth card, buttons, links and charts take it, on every page.</p>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          <Btn size="sm" icon={<IChevronLeft size={15} />} label="Earlier colours" onClick={() => page(-1)} disabled={ends.start} />
-          <Btn size="sm" icon={<IChevronRight size={15} />} label="More colours" onClick={() => page(1)} disabled={ends.end} />
+          <Btn
+            size="sm"
+            icon={<IChevronLeft size={15} />}
+            label="Earlier colours"
+            onClick={() => page(-1)}
+            disabled={ends.start}
+          />
+          <Btn
+            size="sm"
+            icon={<IChevronRight size={15} />}
+            label="More colours"
+            onClick={() => page(1)}
+            disabled={ends.end}
+          />
         </div>
       </header>
       <div className="mx-5 d-panel overflow-hidden">

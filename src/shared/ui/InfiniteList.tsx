@@ -52,7 +52,10 @@ export interface InfiniteListOptions {
 }
 
 /** `items` is the whole list, in order. */
-export function useInfiniteList<T>(items: T[], { page = PAGE, resetKey = null }: InfiniteListOptions = {}): InfiniteList<T> {
+export function useInfiniteList<T>(
+  items: T[],
+  { page = PAGE, resetKey = null }: InfiniteListOptions = {},
+): InfiniteList<T> {
   // Compared as a string, so a filter array rebuilt each render is still the same list.
   const key = resetKey == null ? '' : typeof resetKey === 'object' ? JSON.stringify(resetKey) : String(resetKey)
   const [shown, setShown] = useState({ key, n: page })
@@ -93,7 +96,9 @@ export function ListEnd({ list, done, className = '' }: ListEndProps) {
        crosses the edge, and after a short page it may still be inside it -
        a fresh one reports that straight away, and the next page follows. */
     const io = new IntersectionObserver(
-      (entries) => { if (entries.some(e => e.isIntersecting)) more() },
+      entries => {
+        if (entries.some(e => e.isIntersecting)) more()
+      },
       { root: scrollParent(el), rootMargin: `0px 0px ${LOOKAHEAD}px 0px` },
     )
     io.observe(el)
@@ -104,7 +109,5 @@ export function ListEnd({ list, done, className = '' }: ListEndProps) {
 
   if (hasMore) return <div ref={ref} aria-hidden="true" className="h-px" />
   if (!done || list.total <= list.pageSize) return null
-  return (
-    <p className={`py-4 text-center text-11 text-slate-400 dark:text-slate-500 ${className}`}>{done}</p>
-  )
+  return <p className={`py-4 text-center text-11 text-slate-400 dark:text-slate-500 ${className}`}>{done}</p>
 }

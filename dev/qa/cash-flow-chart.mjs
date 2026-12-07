@@ -6,7 +6,10 @@ const THEME = process.env.THEME || 'light'
 const W = Number(process.env.W || 1440)
 const RANGES = (process.env.RANGES || '1m,3m,6m,all').split(',')
 let failures = 0
-const check = (name, ok, detail = '') => { if (!ok) failures++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  -- ' + detail : ''}`) }
+const check = (name, ok, detail = '') => {
+  if (!ok) failures++
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  -- ' + detail : ''}`)
+}
 const s = await session()
 const open = async (url, settle = 2200) => {
   await s.send('Page.navigate', { url })
@@ -18,11 +21,18 @@ try {
   let seeded = ''
   for (let i = 0; i < 4 && !seeded; i++) {
     await open(APP + '/', 3000)
-    const version = await s.evaluate(`(async () => (await import('/src/features/settings/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
-    try { seeded = await s.evaluate(seedIdb({ version })) } catch { /* the database is still opening: go round again */ }
+    const version = await s
+      .evaluate(`(async () => (await import('/src/features/settings/lib/release.ts')).APP_VERSION)()`)
+      .catch(() => '0.0.0')
+    try {
+      seeded = await s.evaluate(seedIdb({ version }))
+    } catch {
+      /* the database is still opening: go round again */
+    }
   }
   // A long tail: ten more categories, each with a little spent and a little earned this month.
-  if (process.env.TAIL) await s.evaluate(`(async () => {
+  if (process.env.TAIL)
+    await s.evaluate(`(async () => {
     const { default: db } = await import('/src/db/db.ts')
     const now = new Date()
     const names = ['Pets', 'Gifts', 'Health', 'Hobbies', 'Kids', 'Coffee', 'Books', 'Travel', 'Games', 'Donations']
@@ -32,12 +42,17 @@ try {
       await db.transactions.add({ txId: crypto.randomUUID(), type: 'income', category: 'Income', description: 'Side gig ' + (i + 1), account: 'Cash', amount: 40 + i * 25, date: new Date(now.getTime() - (i + 1) * 86400000).toISOString(), synced: 0, updatedAt: now.toISOString() })
     }
   })()`)
-  await s.evaluate(`localStorage.setItem('spendr-theme', ${JSON.stringify(THEME)}); localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-sidebar', 'open')`)
+  await s.evaluate(
+    `localStorage.setItem('spendr-theme', ${JSON.stringify(THEME)}); localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-sidebar', 'open')`,
+  )
   for (const range of RANGES) {
-    await s.evaluate(`sessionStorage.setItem('spendr-insights', JSON.stringify({ range: ${JSON.stringify(range)}, month: null, net: '6m', ahead: '1m', scroll: 0 }))`)
+    await s.evaluate(
+      `sessionStorage.setItem('spendr-insights', JSON.stringify({ range: ${JSON.stringify(range)}, month: null, net: '6m', ahead: '1m', scroll: 0 }))`,
+    )
     await open(APP + '/insights')
     await s.until(`document.querySelector('.d-sankey svg g[role=button]')`, 10000)
-    const r = JSON.parse(await s.evaluate(`(() => {
+    const r = JSON.parse(
+      await s.evaluate(`(() => {
       const svg = document.querySelector('.d-sankey svg')
       if (!svg) return JSON.stringify({ none: true })
       svg.scrollIntoView({ block: 'start' })
@@ -49,8 +64,12 @@ try {
         return { label: g.querySelector('text').textContent, side: rect.left < box.left + box.width / 2 ? 'L' : 'R', nodeTop: rect.top, nodeBottom: rect.bottom, textTop: name.top, textBottom: value.bottom }
       })
       return JSON.stringify({ height: box.height, bottom: box.bottom, top: box.top, groups })
-    })()`))
-    if (r.none) { check(`${range}: a cash flow`, false, 'no chart'); continue }
+    })()`),
+    )
+    if (r.none) {
+      check(`${range}: a cash flow`, false, 'no chart')
+      continue
+    }
     const bad = []
     for (const side of ['L', 'R']) {
       const g = r.groups.filter(x => x.side === side)
@@ -62,7 +81,11 @@ try {
         if (g[i].textTop < r.top - 0.5 || g[i].textBottom > r.bottom + 0.5) bad.push(`${g[i].label} cut off`)
       }
     }
-    check(`${range}: ${r.groups.length} nodes, every label beside its node (chart ${Math.round(r.height)}px)`, bad.length === 0, bad.slice(0, 4).join('; '))
+    check(
+      `${range}: ${r.groups.length} nodes, every label beside its node (chart ${Math.round(r.height)}px)`,
+      bad.length === 0,
+      bad.slice(0, 4).join('; '),
+    )
     await s.sleep(300)
     await s.shot(`sankey-${THEME}-${range}.png`)
   }

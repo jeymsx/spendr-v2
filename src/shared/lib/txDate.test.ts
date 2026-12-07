@@ -47,7 +47,7 @@ describe('isoToDateInput', () => {
 
 describe('dateInputToIso', () => {
   /** A fixed "now" so the clamp is deterministic. */
-  const now = new Date(2026, 8, 14, 10, 0, 0)   // 14 Sep 2026, 10:00 local
+  const now = new Date(2026, 8, 14, 10, 0, 0) // 14 Sep 2026, 10:00 local
 
   it('round-trips: what the field shows comes back as the same day', () => {
     const iso = '2026-09-13T23:55:16.000Z'

@@ -39,8 +39,16 @@ export interface SegTabsProps<V extends string = string> {
   color?: string
 }
 
-export default function SegTabs<V extends string = string>({ tabs, value, onChange, color = 'var(--color-primary)' }: SegTabsProps<V>) {
-  const idx = Math.max(0, tabs.findIndex(t => t.value === value))
+export default function SegTabs<V extends string = string>({
+  tabs,
+  value,
+  onChange,
+  color = 'var(--color-primary)',
+}: SegTabsProps<V>) {
+  const idx = Math.max(
+    0,
+    tabs.findIndex(t => t.value === value),
+  )
   return (
     <div className="relative flex items-center">
       <div
@@ -70,12 +78,10 @@ export default function SegTabs<V extends string = string>({ tabs, value, onChan
             'transition-[color,opacity] duration-200 active:opacity-60 active:duration-75',
             value === t.value ? 'seg-active' : 'text-slate-500 dark:text-slate-400',
           ].join(' ')}
-          style={value === t.value ? { '--seg-color': color } as React.CSSProperties : undefined}
+          style={value === t.value ? ({ '--seg-color': color } as React.CSSProperties) : undefined}
         >
           {t.label}
-          {(t.count ?? 0) > 0 && (
-            <span className="ml-1 tabular-nums opacity-60">{t.count}</span>
-          )}
+          {(t.count ?? 0) > 0 && <span className="ml-1 tabular-nums opacity-60">{t.count}</span>}
         </button>
       ))}
     </div>

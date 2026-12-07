@@ -7,7 +7,19 @@ import { queueRemoteDelete, resetLedgerWatermark } from '@/sync/sync'
 import { LAST_BACKUP_KEY } from './backupKey'
 
 import type {
-  Account, BadgeRow, Category, ChallengeRow, Debt, Goal, NoteFolderRow, NoteRow, Recurring, Template, Transaction, TrashRow, WishRow,
+  Account,
+  BadgeRow,
+  Category,
+  ChallengeRow,
+  Debt,
+  Goal,
+  NoteFolderRow,
+  NoteRow,
+  Recurring,
+  Template,
+  Transaction,
+  TrashRow,
+  WishRow,
 } from '@/types'
 
 /**
@@ -54,8 +66,19 @@ interface LocalPrefs {
 export const BACKUP_VERSION = 2
 
 const BACKUP_TABLES = [
-  'transactions', 'accounts', 'categories', 'templates', 'recurring', 'debts',
-  'goals', 'badges', 'challenges', 'trash', 'notes', 'note_folders', 'wishes',
+  'transactions',
+  'accounts',
+  'categories',
+  'templates',
+  'recurring',
+  'debts',
+  'goals',
+  'badges',
+  'challenges',
+  'trash',
+  'notes',
+  'note_folders',
+  'wishes',
 ]
 
 /* Badges are the one table a restore MERGES rather than replaces - look for
@@ -148,19 +171,36 @@ export async function restoreBackup(raw: string | object) {
    * different record types and its job is to preserve every field it did not
    * touch, which a concrete parameter type would erase.
    */
-  const stamp = <T extends object>(rows?: T[]): T[] => (rows ?? []).map(r => withoutSyncedAt({
-    ...r,
-    synced:    UNSYNCED,
-    updatedAt: nowISO,
-  }))
+  const stamp = <T extends object>(rows?: T[]): T[] =>
+    (rows ?? []).map(r =>
+      withoutSyncedAt({
+        ...r,
+        synced: UNSYNCED,
+        updatedAt: nowISO,
+      }),
+    )
 
   /* Badges carry `key` and `earnedAt` and nothing else - no updatedAt, because
      there is no last-write-wins for them. Stamping one would add a column the
      table does not have and the mapper does not send. */
-  const stampBadge = <T extends object>(rows?: T[]): T[] => (rows ?? []).map(r => withoutSyncedAt({ ...r, synced: UNSYNCED }))
+  const stampBadge = <T extends object>(rows?: T[]): T[] =>
+    (rows ?? []).map(r => withoutSyncedAt({ ...r, synced: UNSYNCED }))
 
   // Captured before the wipe so we know what the backup drops.
-  const [oldTxs, oldAccounts, oldCategories, oldTemplates, oldGoals, oldChallenges, oldTrash, oldNotes, oldFolders, oldRecurring, oldDebts, oldWishes] = await Promise.all([
+  const [
+    oldTxs,
+    oldAccounts,
+    oldCategories,
+    oldTemplates,
+    oldGoals,
+    oldChallenges,
+    oldTrash,
+    oldNotes,
+    oldFolders,
+    oldRecurring,
+    oldDebts,
+    oldWishes,
+  ] = await Promise.all([
     db.transactions.toArray(),
     db.accounts.toArray(),
     db.categories.toArray(),
@@ -180,16 +220,16 @@ export async function restoreBackup(raw: string | object) {
      infer - and naming them here is exactly the assertion the restore makes
      anyway: that a section called "accounts" holds accounts. */
   const categories = stamp(data.categories as Category[] | undefined)
-  const templates  = stamp(data.templates as Template[] | undefined)
-  const recurring  = stamp(data.recurring as Recurring[] | undefined)
-  const debts      = stamp(data.debts as Debt[] | undefined)
+  const templates = stamp(data.templates as Template[] | undefined)
+  const recurring = stamp(data.recurring as Recurring[] | undefined)
+  const debts = stamp(data.debts as Debt[] | undefined)
   const transactions = stamp(data.transactions as Transaction[] | undefined)
   /* Each account's opening, worked out from the balance it had in the file and
      the ledger it will sit beside - a file from before openings has none, and
      one from after has the same figure this gives. Balances are then worked
      out from it, so they must add up from the start (db/balances.ts). */
   const restoredMoves = ledgerMoves(Array.isArray(data.transactions) ? transactions : oldTxs)
-  const accounts   = stamp(data.accounts as Account[] | undefined).map(a => {
+  const accounts = stamp(data.accounts as Account[] | undefined).map(a => {
     const { opening } = settleAccount({ ...a, opening: null }, restoredMoves.get(a.name) ?? 0)
     /* A QR photo is a picture this app made (accounts/QrSheets.tsx), never an
        address: one pointing at another site would be fetched every time the
@@ -197,62 +237,114 @@ export async function restoreBackup(raw: string | object) {
     const qr = typeof a.qrImage === 'string' && a.qrImage.startsWith('data:image/') ? a.qrImage : null
     return { ...a, opening, qrImage: qr }
   })
-  const goals      = stamp(data.goals as Goal[] | undefined)
-  const badges     = stampBadge(data.badges as BadgeRow[] | undefined)
+  const goals = stamp(data.goals as Goal[] | undefined)
+  const badges = stampBadge(data.badges as BadgeRow[] | undefined)
   const challenges = stamp(data.challenges as ChallengeRow[] | undefined)
   // Recently deleted, as it was when the backup was made (db/trash.ts).
-  const trash      = stamp(data.trash as TrashRow[] | undefined)
+  const trash = stamp(data.trash as TrashRow[] | undefined)
   /* Notes (features/notes/lib/notes.ts). Marked as having been on the server when they have
      an id it could know them by: deleting one for good then deletes the
      server's copy too, and a delete aimed at a copy that is not there costs
      nothing. */
-  const notes      = stamp(data.notes as NoteRow[] | undefined).map(n => ({ ...n, pushed: !!n.syncId }))
+  const notes = stamp(data.notes as NoteRow[] | undefined).map(n => ({ ...n, pushed: !!n.syncId }))
   // The folders they are filed in, and the same reason to name them.
-  const folders    = stamp(data.note_folders as NoteFolderRow[] | undefined)
+  const folders = stamp(data.note_folders as NoteFolderRow[] | undefined)
   // The wishlist (features/wishlist/lib/wishes.ts), from a file made since it existed.
-  const wishes     = stamp(data.wishes as WishRow[] | undefined)
+  const wishes = stamp(data.wishes as WishRow[] | undefined)
 
-  const keptTxIds  = new Set(transactions.map(t => t.txId).filter(Boolean))
+  const keptTxIds = new Set(transactions.map(t => t.txId).filter(Boolean))
   const droppedTxIds = oldTxs.map(t => t.txId).filter(id => id && !keptTxIds.has(id))
 
-  const keptAccountNames  = new Set(accounts.map(a => a.name))
+  const keptAccountNames = new Set(accounts.map(a => a.name))
   const keptTemplateNames = new Set(templates.map(t => t.name))
-  const keptCategoryKeys  = new Set(categories.map(c => `${c.name}|${c.type}`))
-  const keptGoalNames     = new Set(goals.map(g => g.name))
-  const keptChallengeIds  = new Set(challenges.map(c => c.syncId).filter(Boolean))
-  const keptTrashIds      = new Set(trash.map(e => e.syncId).filter(Boolean))
-  const keptNoteIds       = new Set(notes.map(n => n.syncId).filter(Boolean))
-  const keptFolderIds     = new Set(folders.map(f => f.syncId).filter(Boolean))
-  const keptRecurringIds  = new Set(recurring.map(r => r.syncId).filter(Boolean))
-  const keptDebtIds       = new Set(debts.map(d => d.syncId).filter(Boolean))
-  const keptWishIds       = new Set(wishes.map(w => w.syncId).filter(Boolean))
+  const keptCategoryKeys = new Set(categories.map(c => `${c.name}|${c.type}`))
+  const keptGoalNames = new Set(goals.map(g => g.name))
+  const keptChallengeIds = new Set(challenges.map(c => c.syncId).filter(Boolean))
+  const keptTrashIds = new Set(trash.map(e => e.syncId).filter(Boolean))
+  const keptNoteIds = new Set(notes.map(n => n.syncId).filter(Boolean))
+  const keptFolderIds = new Set(folders.map(f => f.syncId).filter(Boolean))
+  const keptRecurringIds = new Set(recurring.map(r => r.syncId).filter(Boolean))
+  const keptDebtIds = new Set(debts.map(d => d.syncId).filter(Boolean))
+  const keptWishIds = new Set(wishes.map(w => w.syncId).filter(Boolean))
 
-  await db.transaction('rw', [
-    db.transactions, db.accounts, db.categories, db.templates,
-    db.recurring, db.debts, db.goals, db.badges, db.balances, db.meta, db.notifications,
-    db.challenges, db.trash, db.notes, db.note_folders, db.wishes,
-  ], async () => {
-    /* The notifications list is about the ledger it was worked out from. A
+  await db.transaction(
+    'rw',
+    [
+      db.transactions,
+      db.accounts,
+      db.categories,
+      db.templates,
+      db.recurring,
+      db.debts,
+      db.goals,
+      db.badges,
+      db.balances,
+      db.meta,
+      db.notifications,
+      db.challenges,
+      db.trash,
+      db.notes,
+      db.note_folders,
+      db.wishes,
+    ],
+    async () => {
+      /* The notifications list is about the ledger it was worked out from. A
        restored ledger gets its own, worked out afresh - and arriving all at
        once, it arrives read (db/notifications.ts), apart from the last day. */
-    await db.notifications.clear()
-    if (Array.isArray(data.transactions)) { await db.transactions.clear(); await db.transactions.bulkAdd(transactions) }
-    if (Array.isArray(data.accounts))     { await db.accounts.clear();     await db.accounts.bulkAdd(accounts) }
-    if (Array.isArray(data.categories))   { await db.categories.clear();   await db.categories.bulkAdd(categories) }
-    if (Array.isArray(data.templates))    { await db.templates.clear();    await db.templates.bulkAdd(templates) }
-    if (Array.isArray(data.recurring))    { await db.recurring.clear();    await db.recurring.bulkAdd(recurring) }
-    if (Array.isArray(data.debts))        { await db.debts.clear();        await db.debts.bulkAdd(debts) }
-    if (Array.isArray(data.goals))        { await db.goals.clear();        await db.goals.bulkAdd(goals) }
-    if (Array.isArray(data.challenges))   { await db.challenges.clear();   await db.challenges.bulkAdd(challenges) }
-    if (Array.isArray(data.trash))        { await db.trash.clear();        await db.trash.bulkAdd(trash) }
-    if (Array.isArray(data.notes))        { await db.notes.clear();        await db.notes.bulkAdd(notes) }
-    if (Array.isArray(data.note_folders)) { await db.note_folders.clear(); await db.note_folders.bulkAdd(folders) }
-    if (Array.isArray(data.wishes))       { await db.wishes.clear();       await db.wishes.bulkAdd(wishes) }
-    // Merged, not replaced - see the note by BACKUP_TABLES. bulkPut so a badge already held
-    // locally keeps its row rather than colliding on the `key` primary key.
-    if (Array.isArray(data.badges) && badges.length) await db.badges.bulkPut(badges)
+      await db.notifications.clear()
+      if (Array.isArray(data.transactions)) {
+        await db.transactions.clear()
+        await db.transactions.bulkAdd(transactions)
+      }
+      if (Array.isArray(data.accounts)) {
+        await db.accounts.clear()
+        await db.accounts.bulkAdd(accounts)
+      }
+      if (Array.isArray(data.categories)) {
+        await db.categories.clear()
+        await db.categories.bulkAdd(categories)
+      }
+      if (Array.isArray(data.templates)) {
+        await db.templates.clear()
+        await db.templates.bulkAdd(templates)
+      }
+      if (Array.isArray(data.recurring)) {
+        await db.recurring.clear()
+        await db.recurring.bulkAdd(recurring)
+      }
+      if (Array.isArray(data.debts)) {
+        await db.debts.clear()
+        await db.debts.bulkAdd(debts)
+      }
+      if (Array.isArray(data.goals)) {
+        await db.goals.clear()
+        await db.goals.bulkAdd(goals)
+      }
+      if (Array.isArray(data.challenges)) {
+        await db.challenges.clear()
+        await db.challenges.bulkAdd(challenges)
+      }
+      if (Array.isArray(data.trash)) {
+        await db.trash.clear()
+        await db.trash.bulkAdd(trash)
+      }
+      if (Array.isArray(data.notes)) {
+        await db.notes.clear()
+        await db.notes.bulkAdd(notes)
+      }
+      if (Array.isArray(data.note_folders)) {
+        await db.note_folders.clear()
+        await db.note_folders.bulkAdd(folders)
+      }
+      if (Array.isArray(data.wishes)) {
+        await db.wishes.clear()
+        await db.wishes.bulkAdd(wishes)
+      }
+      // Merged, not replaced - see the note by BACKUP_TABLES. bulkPut so a badge already held
+      // locally keeps its row rather than colliding on the `key` primary key.
+      if (Array.isArray(data.badges) && badges.length) await db.badges.bulkPut(badges)
 
-    /* The settings, from version 2 on. Written one key at a time rather than
+      /* The settings, from version 2 on. Written one key at a time rather than
        by clearing meta, because meta also holds this device's sync
        bookkeeping and a restore has no business touching that.
 
@@ -260,33 +352,34 @@ export async function restoreBackup(raw: string | object) {
        database with your accounts in it is not a first run, and landing on
        the setup wizard after a restore would offer to seed over the top of
        what was just restored. */
-    if (Array.isArray(data.meta)) {
-      // Rows of key and value, as buildBackupPayload writes them; anything else is skipped below.
-      for (const row of data.meta as Array<{ key?: string, value?: unknown } | null | undefined>) {
-        if (!row?.key || !BACKUP_META_KEYS.includes(row.key)) continue
-        await db.meta.put({ key: row.key, value: row.value, updatedAt: nowISO })
+      if (Array.isArray(data.meta)) {
+        // Rows of key and value, as buildBackupPayload writes them; anything else is skipped below.
+        for (const row of data.meta as Array<{ key?: string; value?: unknown } | null | undefined>) {
+          if (!row?.key || !BACKUP_META_KEYS.includes(row.key)) continue
+          await db.meta.put({ key: row.key, value: row.value, updatedAt: nowISO })
+        }
       }
-    }
-    if (accounts.length) await db.meta.put({ key: 'onboarded', value: true })
-    /* A restored ledger is history arriving: the next look at achievements
+      if (accounts.length) await db.meta.put({ key: 'onboarded', value: true })
+      /* A restored ledger is history arriving: the next look at achievements
        writes what it earns without celebrating each - see PRIMED_META. */
-    await db.meta.delete(PRIMED_META)
+      await db.meta.delete(PRIMED_META)
 
-    // balances mirrors accounts; rebuild rather than trust a stale copy.
-    await db.balances.clear()
-    if (accounts.length) {
-      await db.balances.bulkPut(accounts.map(a => ({ account: a.name, balance: a.balance ?? 0 })))
-    }
+      // balances mirrors accounts; rebuild rather than trust a stale copy.
+      await db.balances.clear()
+      if (accounts.length) {
+        await db.balances.bulkPut(accounts.map(a => ({ account: a.name, balance: a.balance ?? 0 })))
+      }
 
-    // Tombstone the transactions this backup drops, so the next sync removes
-    // them remotely instead of pulling them straight back.
-    if (droppedTxIds.length) {
-      const existing = await db.meta.get('deletedTxIds')
-      // meta holds every kind of value; this key only ever holds a list of ids.
-      const merged = [...new Set([...((existing?.value ?? []) as string[]), ...droppedTxIds])]
-      await db.meta.put({ key: 'deletedTxIds', value: merged })
-    }
-  })
+      // Tombstone the transactions this backup drops, so the next sync removes
+      // them remotely instead of pulling them straight back.
+      if (droppedTxIds.length) {
+        const existing = await db.meta.get('deletedTxIds')
+        // meta holds every kind of value; this key only ever holds a list of ids.
+        const merged = [...new Set([...((existing?.value ?? []) as string[]), ...droppedTxIds])]
+        await db.meta.put({ key: 'deletedTxIds', value: merged })
+      }
+    },
+  )
 
   // Queued outside the Dexie transaction: these write to meta through their own
   // helper, and a failure here must not roll the restore back.
@@ -323,7 +416,8 @@ export async function restoreBackup(raw: string | object) {
      that ever went up - the rest were never on the server to delete. */
   if (Array.isArray(data.trash)) {
     for (const e of oldTrash) {
-      if (e.syncId && e.synced === SYNCED && !keptTrashIds.has(e.syncId)) await queueRemoteDelete('trash', { sync_id: e.syncId })
+      if (e.syncId && e.synced === SYNCED && !keptTrashIds.has(e.syncId))
+        await queueRemoteDelete('trash', { sync_id: e.syncId })
     }
   }
 
@@ -378,11 +472,9 @@ export async function restoreBackup(raw: string | object) {
   return {
     counts,
     droppedTransactions: droppedTxIds.length,
-    removedAccounts:   oldAccounts.filter(a => a.name && !keptAccountNames.has(a.name)).length,
+    removedAccounts: oldAccounts.filter(a => a.name && !keptAccountNames.has(a.name)).length,
     removedCategories: oldCategories.filter(c => c.name && !keptCategoryKeys.has(`${c.name}|${c.type}`)).length,
-    removedGoals: Array.isArray(data.goals)
-      ? oldGoals.filter(g => g.name && !keptGoalNames.has(g.name)).length
-      : 0,
+    removedGoals: Array.isArray(data.goals) ? oldGoals.filter(g => g.name && !keptGoalNames.has(g.name)).length : 0,
   }
 }
 
@@ -403,8 +495,17 @@ export async function restoreBackup(raw: string | object) {
  * since a database full of your money is not a first run.
  */
 const BACKUP_META_KEYS = [
-  'displayName', 'userName', 'currency', 'skipConfirm', 'budgetRollover',
-  'netWorthMode', 'netWorthDebts', 'forecastFloor', 'forecastSettings', 'trendSettings', 'dismissedBills',
+  'displayName',
+  'userName',
+  'currency',
+  'skipConfirm',
+  'budgetRollover',
+  'netWorthMode',
+  'netWorthDebts',
+  'forecastFloor',
+  'forecastSettings',
+  'trendSettings',
+  'dismissedBills',
   'yearPlan',
 ]
 
@@ -427,38 +528,53 @@ function readLocalPrefs() {
       style: localStorage.getItem('spendr-style'),
     }
   } catch {
-    return {}   // private mode, blocked storage: a backup without them is fine
+    return {} // private mode, blocked storage: a backup without them is fine
   }
 }
 
 function writeLocalPrefs(prefs?: LocalPrefs | null) {
-
   if (!prefs) return
   try {
     if (prefs.theme === 'light' || prefs.theme === 'dark') localStorage.setItem('spendr-theme', prefs.theme)
     // A colour, and only a colour: it goes straight into a CSS variable, and a file can say anything.
-    if (typeof prefs.accentColor === 'string' && /^#[0-9a-f]{6}$/i.test(prefs.accentColor)) localStorage.setItem('accentColor', prefs.accentColor)
+    if (typeof prefs.accentColor === 'string' && /^#[0-9a-f]{6}$/i.test(prefs.accentColor))
+      localStorage.setItem('accentColor', prefs.accentColor)
     if (prefs.style === 'flat' || prefs.style === 'vivid') localStorage.setItem('spendr-style', prefs.style)
-  } catch { /* nothing to do about it, and not worth failing a restore over */ }
+  } catch {
+    /* nothing to do about it, and not worth failing a restore over */
+  }
 }
 
 export async function buildBackupPayload() {
-  const [transactions, accounts, categories, templates, recurring, debts, goals, badges, challenges, trash, notes, note_folders, wishes] =
-    await Promise.all([
-      db.transactions.toArray(),
-      db.accounts.toArray(),
-      db.categories.toArray(),
-      db.templates.toArray(),
-      db.recurring.toArray(),
-      db.debts.toArray(),
-      db.goals.toArray(),
-      db.badges.toArray(),
-      db.challenges.toArray(),
-      db.trash.toArray(),
-      db.notes.toArray(),
-      db.note_folders.toArray(),
-      db.wishes.toArray(),
-    ])
+  const [
+    transactions,
+    accounts,
+    categories,
+    templates,
+    recurring,
+    debts,
+    goals,
+    badges,
+    challenges,
+    trash,
+    notes,
+    note_folders,
+    wishes,
+  ] = await Promise.all([
+    db.transactions.toArray(),
+    db.accounts.toArray(),
+    db.categories.toArray(),
+    db.templates.toArray(),
+    db.recurring.toArray(),
+    db.debts.toArray(),
+    db.goals.toArray(),
+    db.badges.toArray(),
+    db.challenges.toArray(),
+    db.trash.toArray(),
+    db.notes.toArray(),
+    db.note_folders.toArray(),
+    db.wishes.toArray(),
+  ])
 
   const meta = (await db.meta.toArray())
     .filter(m => BACKUP_META_KEYS.includes(m.key))
@@ -467,7 +583,15 @@ export async function buildBackupPayload() {
   return {
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
-    transactions, accounts, categories, templates, recurring, debts, goals, badges, challenges,
+    transactions,
+    accounts,
+    categories,
+    templates,
+    recurring,
+    debts,
+    goals,
+    badges,
+    challenges,
     // Recently deleted, so a restore brings back what could still be put back.
     trash,
     notes,

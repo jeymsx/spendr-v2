@@ -32,7 +32,8 @@ export interface StandingNoteProps {
 }
 
 const EXIT_MS = 200
-const exitDelay = () => (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : EXIT_MS)
+const exitDelay = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : EXIT_MS
 
 export default function StandingNote({ onClose }: StandingNoteProps) {
   const { facts, lookups } = useStandingFacts()
@@ -49,16 +50,25 @@ export default function StandingNote({ onClose }: StandingNoteProps) {
   // Leaving takes 200ms and the component has to stay mounted for it (QuickLogOverlay says why).
   const [closing, setClosing] = useState(false)
   const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => () => { if (exitTimer.current) clearTimeout(exitTimer.current) }, [])
+  useEffect(
+    () => () => {
+      if (exitTimer.current) clearTimeout(exitTimer.current)
+    },
+    [],
+  )
   const dismiss = useCallback(() => {
     if (exitTimer.current) return
     quietTaps()
     setClosing(true)
     exitTimer.current = setTimeout(onClose, exitDelay())
   }, [onClose])
-  useBackGuard(true, () => { dismiss() })
+  useBackGuard(true, () => {
+    dismiss()
+  })
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') dismiss() }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dismiss()
+    }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [dismiss])
@@ -69,7 +79,9 @@ export default function StandingNote({ onClose }: StandingNoteProps) {
   const draw = useCallback(() => {
     if (!note) return null
     const made = import('@/features/home/lib/standing/noteImage').then(m => m.renderNoteImage(note, lookups))
-    made.catch(() => { /* reported when it is asked for */ })
+    made.catch(() => {
+      /* reported when it is asked for */
+    })
     picture.current = made
     return made
   }, [note, lookups])
@@ -81,7 +93,12 @@ export default function StandingNote({ onClose }: StandingNoteProps) {
 
   const [saved, setSaved] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle')
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => () => { if (settle.current) clearTimeout(settle.current) }, [])
+  useEffect(
+    () => () => {
+      if (settle.current) clearTimeout(settle.current)
+    },
+    [],
+  )
   const save = async () => {
     const made = picture.current ?? draw()
     if (!made || saved === 'busy') return
@@ -104,7 +121,9 @@ export default function StandingNote({ onClose }: StandingNoteProps) {
        (QuickLogOverlay.tsx); Sheet docks to the bottom and keeps the page
        beside it legible, which is the opposite of what this wants. */
     <div
-      role="dialog" aria-modal="true" aria-label="Where you stand"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Where you stand"
       className={`fixed inset-0 z-[200] transition-opacity duration-200 ease-out ${closing ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
     >
       <div className="sheet-overlay absolute inset-0 bg-white/88 dark:bg-black/[0.88] backdrop-blur-[10px]" />
@@ -120,13 +139,16 @@ export default function StandingNote({ onClose }: StandingNoteProps) {
             <div className="mt-7 -ml-2 flex items-center gap-2">
               <IconButton
                 label={saved === 'done' ? 'Saved' : 'Save as a picture'}
-                variant="plain" size="lg"
+                variant="plain"
+                size="lg"
                 disabled={saved === 'busy'}
                 onClick={save}
               >
-                {saved === 'done'
-                  ? <Check size={20} strokeWidth={2} aria-hidden="true" />
-                  : <Camera01 size={20} strokeWidth={1.8} aria-hidden="true" />}
+                {saved === 'done' ? (
+                  <Check size={20} strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <Camera01 size={20} strokeWidth={1.8} aria-hidden="true" />
+                )}
               </IconButton>
               <span aria-live="polite" className="text-12 text-slate-500 dark:text-white/50">
                 {saved === 'failed' ? "Couldn't save that" : ''}

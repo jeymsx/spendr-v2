@@ -32,7 +32,8 @@ export const SAFE_BOTTOM = 1640
 
 export const font = (weight: number | string, size: number) => `${weight} ${size}px Inter, sans-serif`
 /** Every platform's colour emoji, before any text font gets a chance to draw a black-and-white one. */
-export const emojiFont = (size: number) => `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
+export const emojiFont = (size: number) =>
+  `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
 
 /**
  * An emoji, centred on (x, y) - or starting at x - at full strength.
@@ -42,7 +43,14 @@ export const emojiFont = (size: number) => `${size}px "Apple Color Emoji", "Sego
  * every category's emoji came out as faint as the disc under it. So this
  * sets its own, whatever was painted last.
  */
-export function drawEmoji(g: CanvasRenderingContext2D, emoji: string, x: number, y: number, size: number, align: CanvasTextAlign = 'center') {
+export function drawEmoji(
+  g: CanvasRenderingContext2D,
+  emoji: string,
+  x: number,
+  y: number,
+  size: number,
+  align: CanvasTextAlign = 'center',
+) {
   g.save()
   g.font = emojiFont(size)
   g.fillStyle = '#000000'
@@ -96,7 +104,10 @@ export function loadImage(src: string | undefined | null): Promise<HTMLImageElem
       const img = new Image()
       img.decoding = 'async'
       img.onload = () => resolve(img)
-      img.onerror = () => { images.delete(src); resolve(null) }
+      img.onerror = () => {
+        images.delete(src)
+        resolve(null)
+      }
       img.src = src
     })
     images.set(src, p)
@@ -158,7 +169,14 @@ export function clip(g: CanvasRenderingContext2D, text: string, width: number) {
  * `width`, and returns what to draw: the text itself, or - when even `min`
  * is too wide - the text cut to fit at `min`.
  */
-export function fit(g: CanvasRenderingContext2D, text: string, weight: number | string, max: number, min: number, width: number) {
+export function fit(
+  g: CanvasRenderingContext2D,
+  text: string,
+  weight: number | string,
+  max: number,
+  min: number,
+  width: number,
+) {
   for (let size = max; size > min; size -= 4) {
     g.font = font(weight, size)
     if (g.measureText(text).width <= width) return text
@@ -196,7 +214,15 @@ export function wrap(g: CanvasRenderingContext2D, text: string, width: number, m
  * A rounded rectangle's path - with `rb`, a different radius for the two
  * corners at its foot.
  */
-export function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, rb: number = r) {
+export function roundRect(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  rb: number = r,
+) {
   const top = Math.min(r, w / 2, h / 2)
   const foot = Math.min(rb, w / 2, h / 2)
   g.beginPath()
@@ -213,10 +239,19 @@ export function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: 
  * line through the box's centre at that angle, long enough to put the first
  * and last stops exactly on the corners they fall on in the browser.
  */
-export function cssLinear(g: CanvasRenderingContext2D, deg: number, x: number, y: number, w: number, h: number, stops: Array<[number, string]>) {
+export function cssLinear(
+  g: CanvasRenderingContext2D,
+  deg: number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  stops: Array<[number, string]>,
+) {
   const a = (deg * Math.PI) / 180
   const half = (Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a))) / 2
-  const dx = Math.sin(a) * half, dy = -Math.cos(a) * half
+  const dx = Math.sin(a) * half,
+    dy = -Math.cos(a) * half
   const grad = g.createLinearGradient(x + w / 2 - dx, y + h / 2 - dy, x + w / 2 + dx, y + h / 2 + dy)
   for (const [at, color] of stops) grad.addColorStop(at, color)
   return grad
@@ -227,7 +262,14 @@ export function cssLinear(g: CanvasRenderingContext2D, deg: number, x: number, y
  * draw - its radial gradients are circles - so drawn as a circle in a
  * squashed space.
  */
-export function ellipseGlow(g: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, stops: Array<[number, string]>) {
+export function ellipseGlow(
+  g: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  stops: Array<[number, string]>,
+) {
   g.save()
   g.translate(cx, cy)
   g.scale(1, ry / rx)
@@ -257,7 +299,14 @@ export function shadowed(g: CanvasRenderingContext2D, paint: () => void, blur = 
 /**
  * An image centred on (cx, cy), turned by `deg`, with a soft drop shadow.
  */
-export function drawArt(g: CanvasRenderingContext2D, img: CanvasImageSource | null, cx: number, cy: number, size: number, deg = 0) {
+export function drawArt(
+  g: CanvasRenderingContext2D,
+  img: CanvasImageSource | null,
+  cx: number,
+  cy: number,
+  size: number,
+  deg = 0,
+) {
   if (!img) return
   g.save()
   g.translate(cx, cy)
@@ -286,7 +335,10 @@ export function glow(g: CanvasRenderingContext2D, x: number, y: number, r: numbe
  * encode, for a texture every app it is posted to smooths away.
  */
 export function drawSurface(g: CanvasRenderingContext2D, pal: RecapPalette, tone: CardTone) {
-  g.fillStyle = cssLinear(g, 165, 0, 0, W, H, [[0, tone.light], [1, tone.deep]])
+  g.fillStyle = cssLinear(g, 165, 0, 0, W, H, [
+    [0, tone.light],
+    [1, tone.deep],
+  ])
   g.fillRect(0, 0, W, H)
 
   glow(g, W * 0.86, 470, 640, pal.glow, 0.3)
@@ -310,13 +362,23 @@ export function drawSurface(g: CanvasRenderingContext2D, pal: RecapPalette, tone
  */
 export function drawConfetti(g: CanvasRenderingContext2D, rand: () => number, count = 34) {
   /** x, y, width, height of each area */
-  const areas: Array<[number, number, number, number]> = [[0, 20, W, 210], [0, 1670, W, 230], [0, 250, 60, 1400], [W - 60, 250, 60, 1400]]
+  const areas: Array<[number, number, number, number]> = [
+    [0, 20, W, 210],
+    [0, 1670, W, 230],
+    [0, 250, 60, 1400],
+    [W - 60, 250, 60, 1400],
+  ]
   const weights = [0.46, 0.38, 0.08, 0.08]
   for (let i = 0; i < count; i++) {
-    let pick = rand(), k = 0
-    while (k < weights.length - 1 && pick > weights[k]) { pick -= weights[k]; k++ }
+    let pick = rand(),
+      k = 0
+    while (k < weights.length - 1 && pick > weights[k]) {
+      pick -= weights[k]
+      k++
+    }
     const [ax, ay, aw, ah] = areas[k]
-    const x = ax + rand() * aw, y = ay + rand() * ah
+    const x = ax + rand() * aw,
+      y = ay + rand() * ah
     const color = CONFETTI[Math.floor(rand() * CONFETTI.length)]
     const kind = Math.floor(rand() * 4)
     const s = 9 + rand() * 9
@@ -331,11 +393,17 @@ export function drawConfetti(g: CanvasRenderingContext2D, rand: () => number, co
       roundRect(g, -s, -s * 0.4, s * 2, s * 0.8, 3)
       g.fill()
     } else if (kind === 1) {
-      g.beginPath(); g.arc(0, 0, s * 0.55, 0, Math.PI * 2); g.fill()
+      g.beginPath()
+      g.arc(0, 0, s * 0.55, 0, Math.PI * 2)
+      g.fill()
     } else if (kind === 2) {
-      g.beginPath(); g.arc(0, 0, s * 0.8, 0, Math.PI * 2); g.stroke()
+      g.beginPath()
+      g.arc(0, 0, s * 0.8, 0, Math.PI * 2)
+      g.stroke()
     } else {
-      g.beginPath(); g.arc(0, 0, s, Math.PI * 1.1, Math.PI * 1.9); g.stroke()
+      g.beginPath()
+      g.arc(0, 0, s, Math.PI * 1.1, Math.PI * 1.9)
+      g.stroke()
     }
     g.restore()
   }
@@ -381,11 +449,16 @@ export function drawRays(g: CanvasRenderingContext2D, cx: number, cy: number, r:
  * a pill on the right - the year, or the month.
  */
 export function drawBrand(g: CanvasRenderingContext2D, pal: RecapPalette, logo: HTMLImageElement | null, pill: string) {
-  shadowed(g, () => {
-    g.fillStyle = pal.paper
-    roundRect(g, P, 262, 80, 80, 24)
-    g.fill()
-  }, 24, 8)
+  shadowed(
+    g,
+    () => {
+      g.fillStyle = pal.paper
+      roundRect(g, P, 262, 80, 80, 24)
+      g.fill()
+    },
+    24,
+    8,
+  )
   if (logo) g.drawImage(logo, P + 8, 270, 64, 64)
   g.fillStyle = pal.ink
   g.font = font(600, 46)
@@ -408,7 +481,13 @@ export function drawBrand(g: CanvasRenderingContext2D, pal: RecapPalette, logo: 
  * @param y  the text's baseline
  * @param rim  a hairline around the mark's tile, where the ground is as pale as the tile
  */
-export function drawSign(g: CanvasRenderingContext2D, pal: RecapPalette, logo: HTMLImageElement | null, y = 1587, rim?: string) {
+export function drawSign(
+  g: CanvasRenderingContext2D,
+  pal: RecapPalette,
+  logo: HTMLImageElement | null,
+  y = 1587,
+  rim?: string,
+) {
   const madeWith = 'Made with Spendr'
   g.font = font(500, 32)
   const signW = g.measureText(madeWith).width
@@ -436,15 +515,29 @@ export function drawSign(g: CanvasRenderingContext2D, pal: RecapPalette, logo: H
  * @param y  the chip's top
  * @param img  a glass mark to draw instead of the emoji
  */
-export function drawChip(g: CanvasRenderingContext2D, pal: RecapPalette, emoji: string, label: string, x: number = P, y = 392, img: CanvasImageSource | null = null) {
+export function drawChip(
+  g: CanvasRenderingContext2D,
+  pal: RecapPalette,
+  emoji: string,
+  label: string,
+  x: number = P,
+  y = 392,
+  img: CanvasImageSource | null = null,
+) {
   g.font = font(600, 38)
   const text = clip(g, label, INNER - 140)
   const w = 104 + g.measureText(text).width + 36
-  shadowed(g, () => {
-    g.fillStyle = pal.paper
-    roundRect(g, x, y, w, 88, 44)
-    g.fill()
-  }, 24, 8, 0.14)
+  shadowed(
+    g,
+    () => {
+      g.fillStyle = pal.paper
+      roundRect(g, x, y, w, 88, 44)
+      g.fill()
+    },
+    24,
+    8,
+    0.14,
+  )
   if (img) g.drawImage(img, x + 18, y + 12, 64, 64)
   else drawEmoji(g, emoji, x + 30, y + 46, 42, 'left')
   g.fillStyle = pal.deepInk
@@ -503,12 +596,27 @@ export function drawWrappedMark(g: CanvasRenderingContext2D, pal: RecapPalette, 
  *
  * @param img  a glass mark to draw instead of the emoji
  */
-export function drawTile(g: CanvasRenderingContext2D, pal: RecapPalette, t: { emoji: string; label: string; value: string; tone?: 'good' | 'soft' }, x: number, y: number, w: number, h: number, img: CanvasImageSource | null = null) {
-  shadowed(g, () => {
-    g.fillStyle = pal.paper
-    roundRect(g, x, y, w, h, 36)
-    g.fill()
-  }, 30, 10, 0.16)
+export function drawTile(
+  g: CanvasRenderingContext2D,
+  pal: RecapPalette,
+  t: { emoji: string; label: string; value: string; tone?: 'good' | 'soft' },
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  img: CanvasImageSource | null = null,
+) {
+  shadowed(
+    g,
+    () => {
+      g.fillStyle = pal.paper
+      roundRect(g, x, y, w, h, 36)
+      g.fill()
+    },
+    30,
+    10,
+    0.16,
+  )
   if (img) g.drawImage(img, x + 16, y + h / 2 - 46, 92, 92)
   else drawEmoji(g, t.emoji, x + 28, y + h / 2 + 3, 60, 'left')
   const tx = x + 118
@@ -523,16 +631,30 @@ export function drawTile(g: CanvasRenderingContext2D, pal: RecapPalette, t: { em
 /**
  * An emoji on a paper disc, at an angle - the story's sticker.
  */
-export function drawSticker(g: CanvasRenderingContext2D, pal: RecapPalette, emoji: string, cx: number, cy: number, size: number, deg = 0) {
+export function drawSticker(
+  g: CanvasRenderingContext2D,
+  pal: RecapPalette,
+  emoji: string,
+  cx: number,
+  cy: number,
+  size: number,
+  deg = 0,
+) {
   g.save()
   g.translate(cx, cy)
   g.rotate((deg * Math.PI) / 180)
-  shadowed(g, () => {
-    g.fillStyle = pal.paper
-    g.beginPath()
-    g.arc(0, 0, size / 2, 0, Math.PI * 2)
-    g.fill()
-  }, 26, 10, 0.2)
+  shadowed(
+    g,
+    () => {
+      g.fillStyle = pal.paper
+      g.beginPath()
+      g.arc(0, 0, size / 2, 0, Math.PI * 2)
+      g.fill()
+    },
+    26,
+    10,
+    0.2,
+  )
   drawEmoji(g, emoji, 0, size * 0.03, Math.round(size * 0.52))
   g.restore()
 }

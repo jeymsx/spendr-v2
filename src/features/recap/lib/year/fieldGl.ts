@@ -203,7 +203,11 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
  * @param ground  the ground's hex
  * @param opts  keep the drawing after it is shown, to copy it into a picture
  */
-export function createFieldRenderer(canvas: HTMLCanvasElement, ground: string, opts: { keep?: boolean } = {}): FieldRenderer | null {
+export function createFieldRenderer(
+  canvas: HTMLCanvasElement,
+  ground: string,
+  opts: { keep?: boolean } = {},
+): FieldRenderer | null {
   const attrs = { antialias: false, alpha: false, preserveDrawingBuffer: !!opts.keep }
   const gl = (canvas.getContext('webgl2', attrs) ?? canvas.getContext('webgl', attrs)) as WebGLRenderingContext | null
   if (!gl) return null
@@ -285,7 +289,14 @@ export function grainTile() {
  * @param h  the size to draw at
  * @param t  the moment, in seconds
  */
-export function fieldStill(kind: keyof typeof FIELD_KINDS, ramp: string[], ground: string, w: number, h: number, t = 3.2): HTMLCanvasElement | null {
+export function fieldStill(
+  kind: keyof typeof FIELD_KINDS,
+  ramp: string[],
+  ground: string,
+  w: number,
+  h: number,
+  t = 3.2,
+): HTMLCanvasElement | null {
   const canvas = document.createElement('canvas')
   try {
     const r = createFieldRenderer(canvas, ground, { keep: true })

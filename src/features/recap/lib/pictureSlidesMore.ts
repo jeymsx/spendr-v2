@@ -2,8 +2,23 @@ import { achievementDef, earnedLabel } from '@/features/achievements/lib/achieve
 import { formatAmount } from '@/shared/lib/money/currency'
 
 import {
-  INNER, P, W, clip, drawArt, drawConfetti, drawEmoji, drawPill, drawRays, drawSticker, fit, font, glow,
-  rgba, roundRect, shadowed, wrap,
+  INNER,
+  P,
+  W,
+  clip,
+  drawArt,
+  drawConfetti,
+  drawEmoji,
+  drawPill,
+  drawRays,
+  drawSticker,
+  fit,
+  font,
+  glow,
+  rgba,
+  roundRect,
+  shadowed,
+  wrap,
 } from './canvasKit'
 import { ART_BOTTOM, ART_TOP, bar, frame, headline, markOf, nameHeadline, rowTile, subline } from './pictureFrame'
 import { priceTag, stampCard } from './pictureObjects'
@@ -19,7 +34,11 @@ export const DETAIL_SLIDES = {
     frame(g, c, '🔥', 'Your busiest day')
     drawArt(g, c.art['spiral-calendar'], W - P - 70, 560, 160, 8)
     headline(g, c, dayLabel(r.month, busiest.day))
-    subline(g, c, c.hide ? daysCopy(r).noSpend : `${formatAmount(busiest.amount, c.currency)} spent · ${daysCopy(r).noSpend}`)
+    subline(
+      g,
+      c,
+      c.hide ? daysCopy(r).noSpend : `${formatAmount(busiest.amount, c.currency)} spent · ${daysCopy(r).noSpend}`,
+    )
 
     const [y, m] = r.month.split('-').map(Number)
     const lead = new Date(y, m - 1, 1).getDay()
@@ -32,12 +51,18 @@ export const DETAIL_SLIDES = {
     g.font = font(600, 30)
     g.fillStyle = c.pal.muted
     g.textAlign = 'center'
-    ;['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach((d, i) => g.fillText(d, x0 + i * (cell + gap) + cell / 2, ART_TOP + 30))
-    const spent = r.daily.filter(d => d.amount > 0).map(d => d.amount).sort((a, b) => a - b)
+    ;['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach((d, i) =>
+      g.fillText(d, x0 + i * (cell + gap) + cell / 2, ART_TOP + 30),
+    )
+    const spent = r.daily
+      .filter(d => d.amount > 0)
+      .map(d => d.amount)
+      .sort((a, b) => a - b)
     const rank = new Map(spent.map((v, i) => [v, spent.length > 1 ? i / (spent.length - 1) : 1]))
     r.daily.forEach((d, i) => {
       const at = lead + i
-      const cx = x0 + (at % 7) * (cell + gap), cy = ART_TOP + head + Math.floor(at / 7) * (cell + gap)
+      const cx = x0 + (at % 7) * (cell + gap),
+        cy = ART_TOP + head + Math.floor(at / 7) * (cell + gap)
       const alpha = d.amount > 0 ? 0.22 + 0.74 * (rank.get(d.amount) ?? 0) : 0.07
       g.fillStyle = `rgba(255, 255, 255, ${alpha})`
       roundRect(g, cx, cy, cell, cell, cell * 0.28)
@@ -93,7 +118,8 @@ export const DETAIL_SLIDES = {
     b.rows.slice(0, 5).forEach((x, i) => {
       const y = ART_TOP + 10 + i * 142
       rowTile(g, c, x.icon || '🏷️', P + 46, y + 46)
-      const tx = P + 120, tw = INNER - 120
+      const tx = P + 120,
+        tw = INNER - 120
       g.font = font(600, 26)
       const over = x.over ? 'OVER' : ''
       const ow = over ? g.measureText(over).width : 0
@@ -108,7 +134,17 @@ export const DETAIL_SLIDES = {
       g.font = font(500, 30)
       g.fillStyle = x.over ? c.pal.soft : c.pal.muted
       const pct = x.limit > 0 ? Math.round((x.spent / x.limit) * 100) : 100
-      g.fillText(clip(g, c.hide ? `${pct}% of the budget` : `${formatAmount(x.spent, c.currency)} of ${formatAmount(x.limit, c.currency)}`, tw), tx, y + 112)
+      g.fillText(
+        clip(
+          g,
+          c.hide
+            ? `${pct}% of the budget`
+            : `${formatAmount(x.spent, c.currency)} of ${formatAmount(x.limit, c.currency)}`,
+          tw,
+        ),
+        tx,
+        y + 112,
+      )
     })
   },
 
@@ -120,12 +156,23 @@ export const DETAIL_SLIDES = {
     frame(g, c, up ? '📈' : '📉', copy.label)
     const pct = nw.start > 0 ? Math.round(Math.abs(nw.change / nw.start) * 100) : null
     headline(g, c, c.hide ? `${up ? 'Up' : 'Down'}${pct != null ? ` ${pct}%` : ''}` : heroAmount(nw.end, c.currency))
-    drawPill(g, c.hide ? `Since ${dayLabel(r.month, 1)}` : `${up ? '↑' : '↓'} ${copy.line}`, up ? c.pal.good : c.pal.soft, P, 676)
+    drawPill(
+      g,
+      c.hide ? `Since ${dayLabel(r.month, 1)}` : `${up ? '↑' : '↓'} ${copy.line}`,
+      up ? c.pal.good : c.pal.soft,
+      P,
+      676,
+    )
 
     const stroke = up ? c.pal.good : c.pal.soft
-    const top = 880, bottom = 1400, x0 = P, x1 = W - P
+    const top = 880,
+      bottom = 1400,
+      x0 = P,
+      x1 = W - P
     const vals = nw.series.map(s => s.value)
-    const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1
+    const lo = Math.min(...vals),
+      hi = Math.max(...vals),
+      span = hi - lo || 1
     const pts = nw.series.map((s, i) => [
       nw.series.length > 1 ? x0 + (i / (nw.series.length - 1)) * (x1 - x0) : (x0 + x1) / 2,
       top + (1 - (s.value - lo) / span) * (bottom - top),
@@ -156,7 +203,14 @@ export const DETAIL_SLIDES = {
     g.beginPath()
     g.arc(ex, ey, 14, 0, Math.PI * 2)
     g.fill()
-    drawArt(g, up ? c.art.rocket : c.art['chart-decreasing'], Math.min(ex, x1 - 90), Math.max(ey - 120, top - 60), 200, 0)
+    drawArt(
+      g,
+      up ? c.art.rocket : c.art['chart-decreasing'],
+      Math.min(ex, x1 - 90),
+      Math.max(ey - 120, top - 60),
+      200,
+      0,
+    )
     g.font = font(500, 32)
     g.fillStyle = c.pal.muted
     g.fillText(dayLabel(r.month, nw.series[0]?.day ?? 1), x0, bottom + 60)
@@ -177,10 +231,12 @@ export const DETAIL_SLIDES = {
     const cols = Math.min(3, shown.length)
     const size = cols === 1 ? 380 : cols === 2 ? 320 : 250
     const rows = Math.ceil(shown.length / cols)
-    const gapX = 50, rowH = size + 90
+    const gapX = 50,
+      rowH = size + 90
     const y0 = 1140 - (rows * rowH) / 2 + 20
     shown.forEach((b, i) => {
-      const row = Math.floor(i / cols), inRow = Math.min(cols, shown.length - row * cols)
+      const row = Math.floor(i / cols),
+        inRow = Math.min(cols, shown.length - row * cols)
       const rowW = inRow * size + (inRow - 1) * gapX
       const x = (W - rowW) / 2 + (i % cols) * (size + gapX)
       const y = y0 + row * rowH
@@ -206,9 +262,11 @@ export const DETAIL_SLIDES = {
     /* Laid out from the foot up, as the slide wraps it: the facts as paper
        pills in rows - every one of them, however many rows that takes - the
        line over them, the name over that, and the drawing in what is left. */
-    const PILL_H = 76, PILL_GAP = 16, ROW_GAP = 14
+    const PILL_H = 76,
+      PILL_GAP = 16,
+      ROW_GAP = 14
     g.font = font(600, 32)
-    const rows: Array<Array<{ emoji: string, art?: string, text: string, w: number }>> = []
+    const rows: Array<Array<{ emoji: string; art?: string; text: string; w: number }>> = []
     for (const t of p.traits) {
       const text = clip(g, t.text, INNER - 108)
       const pill = { emoji: t.emoji, text, w: 108 + g.measureText(text).width }
@@ -224,7 +282,8 @@ export const DETAIL_SLIDES = {
     const nameY = lineY - 70
 
     // The drawing: centred between the chip and the name, as large as fits.
-    const top = 520, bottom = nameY - 130
+    const top = 520,
+      bottom = nameY - 130
     const size = Math.min(460, bottom - top)
     const cy = (top + bottom) / 2
     drawRays(g, 540, cy, size * 1.08)
@@ -245,11 +304,17 @@ export const DETAIL_SLIDES = {
       let x = (W - rowW) / 2
       const y = pillsTop + ri * (PILL_H + ROW_GAP)
       for (const t of row) {
-        shadowed(g, () => {
-          g.fillStyle = c.pal.paper
-          roundRect(g, x, y, t.w, PILL_H, PILL_H / 2)
-          g.fill()
-        }, 18, 6, 0.16)
+        shadowed(
+          g,
+          () => {
+            g.fillStyle = c.pal.paper
+            roundRect(g, x, y, t.w, PILL_H, PILL_H / 2)
+            g.fill()
+          },
+          18,
+          6,
+          0.16,
+        )
         const mark = markOf(c, t.emoji, t.art)
         if (mark) g.drawImage(mark, x + 18, y + 12, 52, 52)
         else drawEmoji(g, t.emoji, x + 28, y + 40, 34, 'left')

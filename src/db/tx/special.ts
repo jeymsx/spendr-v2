@@ -22,7 +22,8 @@ import type { Template } from '@/types'
 export async function saveTemplate(row: Template) {
   if (!row?.name) return null
   const existing = await db.templates
-    .where('name').equals(row.name)
+    .where('name')
+    .equals(row.name)
     .filter(t => t.type === row.type)
     .first()
 
@@ -74,10 +75,19 @@ export async function saveTemplate(row: Template) {
  *
  * @returns the new row's id, for an undo
  */
-export async function postRefund(
-  { originalTxId, amount, toAccount, description, date }:
-    { originalTxId: string, amount: number, toAccount?: string, description?: string, date?: string },
-): Promise<number | null> {
+export async function postRefund({
+  originalTxId,
+  amount,
+  toAccount,
+  description,
+  date,
+}: {
+  originalTxId: string
+  amount: number
+  toAccount?: string
+  description?: string
+  date?: string
+}): Promise<number | null> {
   if (!originalTxId) throw new Error('A refund needs the purchase it came from.')
   if (!(amount > 0)) throw new Error('A refund needs an amount.')
 
@@ -93,17 +103,17 @@ export async function postRefund(
 
   await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
     addedId = await db.transactions.add({
-      txId:        crypto.randomUUID(),
-      type:        'expense',
+      txId: crypto.randomUUID(),
+      type: 'expense',
       // Negative: this is the whole mechanism. See features/transactions/lib/txMoney.ts.
-      amount:      -Math.abs(amount),
+      amount: -Math.abs(amount),
       description: description || `Refund · ${original.description || original.category || 'purchase'}`,
-      category:    original.category,
+      category: original.category,
       account,
-      date:        nowISO,
-      refundOf:    originalTxId,
-      synced:      UNSYNCED,
-      updatedAt:   nowISO,
+      date: nowISO,
+      refundOf: originalTxId,
+      synced: UNSYNCED,
+      updatedAt: nowISO,
     })
     /* An expense applies `-a`, and `a` is negative here, so the balance goes
        UP by the refund. No special case, which is the point. */
@@ -127,10 +137,19 @@ export async function postRefund(
  * The legs share a date and a description so they read as one thing in the
  * ledger, and the balance moves once for the total rather than once per leg.
  */
-export async function postSplitExpense(
-  { account, date, description, legs, allowOverdraw = false }:
-    { account: string, date?: string, description?: string, legs: Array<{ category: string, amount: number }>, allowOverdraw?: boolean },
-): Promise<{ splitId: string, ids: number[] }> {
+export async function postSplitExpense({
+  account,
+  date,
+  description,
+  legs,
+  allowOverdraw = false,
+}: {
+  account: string
+  date?: string
+  description?: string
+  legs: Array<{ category: string; amount: number }>
+  allowOverdraw?: boolean
+}): Promise<{ splitId: string; ids: number[] }> {
   if (!account) throw new Error('A purchase needs an account.')
   const clean = (legs ?? []).filter(l => l?.category && l.amount > 0)
   if (clean.length < 2) throw new Error('A split needs at least two categories.')
@@ -150,16 +169,16 @@ export async function postSplitExpense(
   await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
     for (const leg of clean) {
       const id = await db.transactions.add({
-        txId:        crypto.randomUUID(),
-        type:        'expense',
-        amount:      Math.round(leg.amount * 100) / 100,
+        txId: crypto.randomUUID(),
+        type: 'expense',
+        amount: Math.round(leg.amount * 100) / 100,
         description: description || leg.category,
-        category:    leg.category,
+        category: leg.category,
         account,
-        date:        nowISO,
+        date: nowISO,
         splitId,
-        synced:      UNSYNCED,
-        updatedAt:   nowISO,
+        synced: UNSYNCED,
+        updatedAt: nowISO,
       })
       ids.push(id)
     }

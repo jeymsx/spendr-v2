@@ -47,9 +47,17 @@ import './index.css'
 const RELOADED_KEY = 'spendr-chunk-reload'
 function recoverFromStaleChunk(event?: Event | null) {
   let alreadyTried = false
-  try { alreadyTried = sessionStorage.getItem(RELOADED_KEY) === '1' } catch { /* private mode */ }
+  try {
+    alreadyTried = sessionStorage.getItem(RELOADED_KEY) === '1'
+  } catch {
+    /* private mode */
+  }
   if (alreadyTried) return
-  try { sessionStorage.setItem(RELOADED_KEY, '1') } catch { /* ignore */ }
+  try {
+    sessionStorage.setItem(RELOADED_KEY, '1')
+  } catch {
+    /* ignore */
+  }
   event?.preventDefault?.()
   window.location.reload()
 }
@@ -61,9 +69,13 @@ window.addEventListener('vite:preloadError', recoverFromStaleChunk)
 dropStaleCaches()
 
 // A dynamic import that fails outright surfaces as an unhandled rejection.
-window.addEventListener('unhandledrejection', (e) => {
+window.addEventListener('unhandledrejection', e => {
   const msg = String(e?.reason?.message ?? e?.reason ?? '')
-  if (/Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/i.test(msg)) {
+  if (
+    /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/i.test(
+      msg,
+    )
+  ) {
     recoverFromStaleChunk(e)
     // A stale chunk after a deploy is expected and self-healing, not a crash.
     return
@@ -76,7 +88,7 @@ window.addEventListener('unhandledrejection', (e) => {
 })
 
 // And a synchronous throw outside React - an event handler, a timer.
-window.addEventListener('error', (e) => {
+window.addEventListener('error', e => {
   recordCrash(e?.error ?? e?.message, 'error', { version: APP_VERSION })
 })
 

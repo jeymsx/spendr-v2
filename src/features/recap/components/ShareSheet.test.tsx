@@ -24,7 +24,7 @@ let blobs: Record<string, Blob> = {}
 let inFlight = 0
 let mostAtOnce = 0
 
-vi.mock('@/features/recap/lib/pictures', async (importOriginal) => {
+vi.mock('@/features/recap/lib/pictures', async importOriginal => {
   const real = await importOriginal<typeof import('@/features/recap/lib/pictures')>()
   return {
     ...real,
@@ -64,10 +64,18 @@ beforeEach(() => {
   made.length = 0
   revoked.length = 0
   localStorage.clear()
-  URL.createObjectURL = vi.fn(() => { const u = `blob:test/${++urls}`; made.push(u); return u })
-  URL.revokeObjectURL = vi.fn((u: string) => { revoked.push(u) })
+  URL.createObjectURL = vi.fn(() => {
+    const u = `blob:test/${++urls}`
+    made.push(u)
+    return u
+  })
+  URL.revokeObjectURL = vi.fn((u: string) => {
+    revoked.push(u)
+  })
   // jsdom lays nothing out and scrolls nothing; the rail only needs to be told where to go.
-  window.HTMLElement.prototype.scrollTo = function scrollTo(this: HTMLElement, o?: ScrollToOptions) { this.scrollLeft = o?.left ?? 0 } as HTMLElement['scrollTo']
+  window.HTMLElement.prototype.scrollTo = function scrollTo(this: HTMLElement, o?: ScrollToOptions) {
+    this.scrollLeft = o?.left ?? 0
+  } as HTMLElement['scrollTo']
   vi.mocked(saveFile).mockClear()
 })
 afterEach(cleanup)
@@ -82,8 +90,11 @@ function sheet(props: Partial<ShareSheetProps> = {}) {
 }
 
 const radios = () => screen.getAllByRole('radio')
-const chosen = () => radios().find(r => r.getAttribute('aria-checked') === 'true')?.getAttribute('aria-label')
-const saveButton = () => (screen.getByRole('button', { name: 'Save image' }) as HTMLButtonElement)
+const chosen = () =>
+  radios()
+    .find(r => r.getAttribute('aria-checked') === 'true')
+    ?.getAttribute('aria-label')
+const saveButton = () => screen.getByRole('button', { name: 'Save image' }) as HTMLButtonElement
 
 describe('the summary, four ways', () => {
   it('is a radio group of the four looks, in order', () => {
@@ -157,7 +168,9 @@ describe('the summary, four ways', () => {
     await waitFor(() => expect(made.length).toBe(4))
     const before = [...made]
     fireEvent.click(screen.getByRole('switch', { name: 'Hide amounts' }))
-    await waitFor(() => expect(asked.slice(4)).toEqual(['dark-hidden', 'colour-hidden', 'light-hidden', 'lightsout-hidden']))
+    await waitFor(() =>
+      expect(asked.slice(4)).toEqual(['dark-hidden', 'colour-hidden', 'light-hidden', 'lightsout-hidden']),
+    )
     await waitFor(() => expect(revoked).toEqual(expect.arrayContaining(before)))
     expect(localStorage.getItem('wrappedHideAmounts')).toBe('1')
   })

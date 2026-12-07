@@ -19,11 +19,11 @@ export interface QrCropSheetProps {
 }
 
 export function QrCropSheet({ open, onClose, onConfirm, initialSrc = null }: QrCropSheetProps) {
-  const [imgSrc,        setImgSrc]        = useState<string | null>(null)
-  const [crop,          setCrop]          = useState<Crop | null>(null)
+  const [imgSrc, setImgSrc] = useState<string | null>(null)
+  const [crop, setCrop] = useState<Crop | null>(null)
   const [completedCrop, setCompletedCrop] = useState<PixelCrop | null>(null)
-  const imgRef    = useRef<HTMLImageElement>(null)
-  const fileRef   = useRef<HTMLInputElement>(null)
+  const imgRef = useRef<HTMLImageElement>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     // Hydrate-on-open. The sheet renders null when closed but stays
@@ -54,12 +54,17 @@ export function QrCropSheet({ open, onClose, onConfirm, initialSrc = null }: QrC
 
   function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
     const img = e.currentTarget
-    const dw = img.width   // display (CSS) pixels
+    const dw = img.width // display (CSS) pixels
     const dh = img.height
     const aspect = 5 / 7
     let w, h
-    if (dw / dh > aspect) { h = dh; w = h * aspect }
-    else { w = dw; h = w / aspect }
+    if (dw / dh > aspect) {
+      h = dh
+      w = h * aspect
+    } else {
+      w = dw
+      h = w / aspect
+    }
     const x = (dw - w) / 2
     const y = (dh - h) / 2
     const initial: PixelCrop = { unit: 'px', x, y, width: w, height: h }
@@ -70,17 +75,22 @@ export function QrCropSheet({ open, onClose, onConfirm, initialSrc = null }: QrC
   function handleConfirm() {
     if (!completedCrop || !imgRef.current) return
     const img = imgRef.current
-    const scaleX = img.naturalWidth  / img.width
+    const scaleX = img.naturalWidth / img.width
     const scaleY = img.naturalHeight / img.height
     const canvas = document.createElement('canvas')
-    canvas.width  = 500
+    canvas.width = 500
     canvas.height = 700
     const ctx = canvas.getContext('2d')
     ctx!.drawImage(
       img,
-      completedCrop.x * scaleX, completedCrop.y * scaleY,
-      completedCrop.width * scaleX, completedCrop.height * scaleY,
-      0, 0, 500, 700,
+      completedCrop.x * scaleX,
+      completedCrop.y * scaleY,
+      completedCrop.width * scaleX,
+      completedCrop.height * scaleY,
+      0,
+      0,
+      500,
+      700,
     )
     onConfirm(canvas.toDataURL('image/jpeg', 0.82))
     onClose()
@@ -100,11 +110,7 @@ export function QrCropSheet({ open, onClose, onConfirm, initialSrc = null }: QrC
       {/* Straight back to the picker. Clearing to the empty state
           meant picking the wrong screenshot cost two taps to fix -
           one to empty it, one to ask again. */}
-      <Button
-        variant="secondary"
-        className="flex-1"
-        onClick={() => fileRef.current?.click()}
-      >
+      <Button variant="secondary" className="flex-1" onClick={() => fileRef.current?.click()}>
         Change
       </Button>
       <Button className="flex-[2]" onClick={handleConfirm} disabled={!completedCrop}>
@@ -114,20 +120,8 @@ export function QrCropSheet({ open, onClose, onConfirm, initialSrc = null }: QrC
   )
 
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      z={150}
-      scrim={60}
-      title="Crop QR photo"
-      maxHeight="92dvh"
-      footer={actions}
-    >
-      {imgSrc && (
-        <p className="text-xs text-slate-400 dark:text-slate-500">
-          Drag the box over the code
-        </p>
-      )}
+    <Sheet open={open} onClose={onClose} z={150} scrim={60} title="Crop QR photo" maxHeight="92dvh" footer={actions}>
+      {imgSrc && <p className="text-xs text-slate-400 dark:text-slate-500">Drag the box over the code</p>}
 
       <div className="flex flex-col items-center justify-center py-6 gap-5">
         {!imgSrc ? (
@@ -138,8 +132,18 @@ export function QrCropSheet({ open, onClose, onConfirm, initialSrc = null }: QrC
               text-slate-400 dark:text-slate-500
               active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
           >
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
+            <svg
+              width="32"
+              height="32"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M3 9h18M9 21V9" />
             </svg>
             <p className="text-sm font-medium">Choose a photo</p>
             <p className="text-xs">Select a screenshot containing your QR code</p>
@@ -192,17 +196,25 @@ export function QrViewerModal({ open, onClose, qrImage, accountName }: QrViewerM
      to track a prop; the timer below ends the fade. */
   const [shown, setShown] = useState(open)
   const [leaving, setLeaving] = useState(false)
-  if (open && (!shown || leaving)) { setShown(true); setLeaving(false) }
+  if (open && (!shown || leaving)) {
+    setShown(true)
+    setLeaving(false)
+  }
   if (!open && shown && !leaving) setLeaving(true)
   useEffect(() => {
     if (!leaving) return
-    const t = setTimeout(() => { setShown(false); setLeaving(false) }, 150)
+    const t = setTimeout(() => {
+      setShown(false)
+      setLeaving(false)
+    }, 150)
     return () => clearTimeout(t)
   }, [leaving])
   // Escape closes it, as it does every other overlay.
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose?.() }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose?.()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
@@ -219,9 +231,7 @@ export function QrViewerModal({ open, onClose, qrImage, accountName }: QrViewerM
       aria-label={`${accountName} QR code`}
       onClick={onClose}
     >
-      <p className="text-white/60 text-xs font-semibold mb-5">
-        {accountName}
-      </p>
+      <p className="text-white/60 text-xs font-semibold mb-5">{accountName}</p>
       <img
         src={qrImage ?? undefined}
 

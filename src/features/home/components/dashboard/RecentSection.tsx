@@ -25,17 +25,27 @@ export default function RecentSection({ recentTx, recentRows, catMap, layout }: 
     <>
       {/* ── Recent Transactions ──────────────────────────────────────────────── */}
       <section className="px-5 mt-8 pb-page">
-        <SectionHeading inset="none" gap="none" actionLabel="See all" actionTo="/transactions">Recent</SectionHeading>
+        <SectionHeading inset="none" gap="none" actionLabel="See all" actionTo="/transactions">
+          Recent
+        </SectionHeading>
         <Card radius="3xl" clip className="mt-3">
           {recentTx.length === 0 ? (
             <EmptyState
               size="sm"
               art="ledger"
               title="No transactions yet"
-              body={layout === 'desktop'
-                // No + to tap on the desktop: its add button, or a key.
-                ? <>Use <span className="font-semibold">Add transaction</span>, or press E</>
-                : <>Tap <span className="font-semibold">+</span> to add your first entry</>}
+              body={
+                layout === 'desktop' ? (
+                  // No + to tap on the desktop: its add button, or a key.
+                  <>
+                    Use <span className="font-semibold">Add transaction</span>, or press E
+                  </>
+                ) : (
+                  <>
+                    Tap <span className="font-semibold">+</span> to add your first entry
+                  </>
+                )
+              }
             />
           ) : (
             <AnimatePresence key={recentRows.epoch} initial={false}>

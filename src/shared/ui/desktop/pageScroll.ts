@@ -35,9 +35,11 @@ export function usePageScroll(ref: React.RefObject<HTMLElement | null>, top: str
   const shown = useRef(location.key)
   // Not while a place is being put back: those steps are not where you were.
   const restoring = useRef(false)
-  const lastTop = useRef<string|null>(null)
+  const lastTop = useRef<string | null>(null)
   // Which entry the page's scroll belongs to, before anything below reads it.
-  useLayoutEffect(() => { shown.current = location.key }, [location.key])
+  useLayoutEffect(() => {
+    shown.current = location.key
+  }, [location.key])
 
   useEffect(() => {
     const el = ref.current
@@ -58,7 +60,10 @@ export function usePageScroll(ref: React.RefObject<HTMLElement | null>, top: str
       })
     }
     el.addEventListener('scroll', onScroll, { passive: true })
-    return () => { el.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame) }
+    return () => {
+      el.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
   }, [ref])
 
   useLayoutEffect(() => {
@@ -68,7 +73,10 @@ export function usePageScroll(ref: React.RefObject<HTMLElement | null>, top: str
     lastTop.current = top
     const saved = navType === 'POP' ? places.get(location.key) : undefined
     // A new entry at the same address (a note opened beside the list, ?tx=) stays where it is.
-    if (!saved) { if (moved) el.scrollTop = 0; return }
+    if (!saved) {
+      if (moved) el.scrollTop = 0
+      return
+    }
     restoring.current = true
     let raf = 0
     const deadline = performance.now() + 3000
@@ -86,7 +94,10 @@ export function usePageScroll(ref: React.RefObject<HTMLElement | null>, top: str
       const max = el.scrollHeight - el.clientHeight
       el.scrollTop = Math.min(saved, max)
       const arrived = max >= saved - 1 && !el.querySelector('.d-skel')
-      if (arrived || performance.now() > deadline) { finish(); return }
+      if (arrived || performance.now() > deadline) {
+        finish()
+        return
+      }
       raf = requestAnimationFrame(place)
     }
     place()

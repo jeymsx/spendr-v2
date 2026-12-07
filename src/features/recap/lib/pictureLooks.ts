@@ -15,15 +15,15 @@ export interface Look {
   good: string
   soft: string
   /** a tile */
-  card: { fill: string, stroke: string, shadow: string | null, rim: string | null }
+  card: { fill: string; stroke: string; shadow: string | null; rim: string | null }
   /** the hero on the wallet's leather, or on a plain panel */
   wallet: boolean
   /** the verdict under the hero's figure */
-  pill: { fill: string, text: string }
+  pill: { fill: string; text: string }
   /** the pill beside the name */
-  year: { fill: string, stroke: string, text: string }
+  year: { fill: string; stroke: string; text: string }
   /** the "Wrapped" label */
-  mark: { paper: string, ink: string }
+  mark: { paper: string; ink: string }
   /** how strongly the accent glows behind the gift: 0, not at all */
   giftGlow: number
   /** the shadow under the logo and the wallet */
@@ -50,8 +50,27 @@ export function appLook(id: string, pal: RecapPalette): Look {
     return {
       ground: '#F8FAFC',
       glows: [
-        [0.5, -0.12, 1.3, 0.85, [[0, a(0.24)], [0.42, a(0.08)], [0.74, a(0)]]],
-        [0.85, 1.12, 1.1, 0.8, [[0, a(0.16)], [0.7, a(0)]]],
+        [
+          0.5,
+          -0.12,
+          1.3,
+          0.85,
+          [
+            [0, a(0.24)],
+            [0.42, a(0.08)],
+            [0.74, a(0)],
+          ],
+        ],
+        [
+          0.85,
+          1.12,
+          1.1,
+          0.8,
+          [
+            [0, a(0.16)],
+            [0.7, a(0)],
+          ],
+        ],
       ],
       ink: '#0F172A',
       muted: '#475569',
@@ -92,8 +111,27 @@ export function appLook(id: string, pal: RecapPalette): Look {
   return {
     ground: '#0B0F14',
     glows: [
-      [0.5, -0.12, 1.3, 0.85, [[0, a(0.3)], [0.42, a(0.1)], [0.74, a(0)]]],
-      [0.85, 1.12, 1.1, 0.8, [[0, a(0.2)], [0.7, a(0)]]],
+      [
+        0.5,
+        -0.12,
+        1.3,
+        0.85,
+        [
+          [0, a(0.3)],
+          [0.42, a(0.1)],
+          [0.74, a(0)],
+        ],
+      ],
+      [
+        0.85,
+        1.12,
+        1.1,
+        0.8,
+        [
+          [0, a(0.2)],
+          [0.7, a(0)],
+        ],
+      ],
     ],
     ink: '#FFFFFF',
     muted: 'rgba(255, 255, 255, 0.66)',

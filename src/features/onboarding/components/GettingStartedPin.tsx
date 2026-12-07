@@ -40,7 +40,9 @@ export default function GettingStartedPin({ gs, className = '' }: GettingStarted
             <span className="block text-15 font-semibold text-slate-900 dark:text-white">You’re all set</span>
             <span className="block text-13 text-slate-500 dark:text-slate-400">Every first step is done.</span>
           </span>
-          <Button size="sm" variant="tint" className="px-4" onClick={gs.hide}>Done</Button>
+          <Button size="sm" variant="tint" className="px-4" onClick={gs.hide}>
+            Done
+          </Button>
         </Card>
       </section>
     )
@@ -48,9 +50,18 @@ export default function GettingStartedPin({ gs, className = '' }: GettingStarted
 
   return (
     <section className={className} aria-label="Getting started">
-      <Card as="button" type="button" radius="3xl" interactive onClick={() => setOpen(true)} className="flex items-center gap-3 px-4 py-3.5">
+      <Card
+        as="button"
+        type="button"
+        radius="3xl"
+        interactive
+        onClick={() => setOpen(true)}
+        className="flex items-center gap-3 px-4 py-3.5"
+      >
         <GoalRing pct={(gs.doneCount / gs.total) * 100} size={40} stroke={4}>
-          <span className="text-11 font-bold tabular-nums text-slate-900 dark:text-white">{gs.doneCount}/{gs.total}</span>
+          <span className="text-11 font-bold tabular-nums text-slate-900 dark:text-white">
+            {gs.doneCount}/{gs.total}
+          </span>
         </GoalRing>
         <span className="flex-1 min-w-0">
           <span className="block text-15 font-semibold text-slate-900 dark:text-white">Getting started</span>
@@ -58,7 +69,9 @@ export default function GettingStartedPin({ gs, className = '' }: GettingStarted
             {gs.next ? `Next: ${gs.next.title}` : `${gs.doneCount} of ${gs.total} done`}
           </span>
         </span>
-        <span className="text-slate-300 dark:text-slate-600 shrink-0"><IconChevronRight size={18} /></span>
+        <span className="text-slate-300 dark:text-slate-600 shrink-0">
+          <IconChevronRight size={18} />
+        </span>
       </Card>
       <GettingStartedSheet open={open} onClose={() => setOpen(false)} gs={gs} />
     </section>

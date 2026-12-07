@@ -6,7 +6,6 @@ import db, { UNSYNCED, SYNCED_TABLES } from '@/db/db'
 import { fetchAllRows } from './pull'
 import { supabase } from './supabase'
 
-
 import type { RemoteDeletion } from '@/types'
 
 /** How far each stream has been read, as the newest updated_at (or deleted_at) seen. */
@@ -83,7 +82,10 @@ export async function resetLedgerWatermark() {
 
 /** The newest timestamp in a batch, for the watermark. Exported for the test:
  *  it is what decides how far the stream advances, so it is worth pinning. */
-export function newest<K extends string>(rows: Array<Partial<Record<K, string | null>> | null | undefined>, column: K): string | null {
+export function newest<K extends string>(
+  rows: Array<Partial<Record<K, string | null>> | null | undefined>,
+  column: K,
+): string | null {
   let max: string | null = null
   for (const r of rows) {
     const v = r?.[column]
@@ -110,8 +112,12 @@ export function newest<K extends string>(rows: Array<Partial<Record<K, string | 
  */
 export async function pullDeletions(userId: string) {
   const marks = await getWatermarks()
-  const rows = await fetchAllRows<RemoteDeletion>('deletions', userId, supabase,
-    marks.deletions ? { column: 'deleted_at', after: marks.deletions } : null)
+  const rows = await fetchAllRows<RemoteDeletion>(
+    'deletions',
+    userId,
+    supabase,
+    marks.deletions ? { column: 'deleted_at', after: marks.deletions } : null,
+  )
   if (!rows.length) return
 
   let ledger = false

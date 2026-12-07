@@ -15,7 +15,10 @@ export function usePlanSteps(end: number) {
   const reduce = useReduceMotion()
   const [step, setStep] = useState(reduce ? end : 0)
   useEffect(() => {
-    if (reduce || step >= end) { wait?.(false); return }
+    if (reduce || step >= end) {
+      wait?.(false)
+      return
+    }
     wait?.(true)
     const t = setTimeout(() => setStep(s => s + 1), step === 0 ? 1800 : 2100)
     return () => clearTimeout(t)

@@ -27,11 +27,14 @@ describe('resolveSplitValue', () => {
   })
 
   it('drops anyone owing nothing, because a zero share is not a debt', () => {
-    const r = resolveSplitValue({
-      mode: 'exact',
-      you: { included: true, value: '1000' },
-      people: [person('Gelo', { value: '0' })],
-    }, 1000)
+    const r = resolveSplitValue(
+      {
+        mode: 'exact',
+        you: { included: true, value: '1000' },
+        people: [person('Gelo', { value: '0' })],
+      },
+      1000,
+    )
     expect(r!.owed).toEqual([])
   })
 
@@ -52,20 +55,24 @@ describe('resolveSplitValue', () => {
     })
 
     it('carries the category through when one is chosen', () => {
-      const r = resolveSplitValue({
-        ...EMPTY_SPLIT, people: [person('Gelo', { category: 'Groceries' })],
-      }, 1000)
+      const r = resolveSplitValue(
+        {
+          ...EMPTY_SPLIT,
+          people: [person('Gelo', { category: 'Groceries' })],
+        },
+        1000,
+      )
       expect(r!.owed[0].category).toBe('Groceries')
     })
 
     it('lets two people be on two different categories', () => {
-      const r = resolveSplitValue({
-        ...EMPTY_SPLIT,
-        people: [
-          person('Gelo', { category: 'Groceries' }),
-          person('Mika', { category: 'Household' }),
-        ],
-      }, 900)
+      const r = resolveSplitValue(
+        {
+          ...EMPTY_SPLIT,
+          people: [person('Gelo', { category: 'Groceries' }), person('Mika', { category: 'Household' })],
+        },
+        900,
+      )
       expect(r!.owed.map(p => [p.name, p.category, p.amount])).toEqual([
         ['Gelo', 'Groceries', 300],
         ['Mika', 'Household', 300],
@@ -74,18 +81,26 @@ describe('resolveSplitValue', () => {
 
     /** An empty string is the "whole purchase" option, not a category named "". */
     it('treats the empty choice as unpinned', () => {
-      const r = resolveSplitValue({
-        ...EMPTY_SPLIT, people: [person('Gelo', { category: '' })],
-      }, 1000)
+      const r = resolveSplitValue(
+        {
+          ...EMPTY_SPLIT,
+          people: [person('Gelo', { category: '' })],
+        },
+        1000,
+      )
       expect(r!.owed[0].category).toBeNull()
     })
 
     /** Pinning says nothing about the amount - the mode still owns that. */
     it('does not change what anybody owes', () => {
-      const plain  = resolveSplitValue({ ...EMPTY_SPLIT, people: [person('Gelo')] }, 1000)
-      const pinned = resolveSplitValue({
-        ...EMPTY_SPLIT, people: [person('Gelo', { category: 'Groceries' })],
-      }, 1000)
+      const plain = resolveSplitValue({ ...EMPTY_SPLIT, people: [person('Gelo')] }, 1000)
+      const pinned = resolveSplitValue(
+        {
+          ...EMPTY_SPLIT,
+          people: [person('Gelo', { category: 'Groceries' })],
+        },
+        1000,
+      )
       expect(pinned!.owed[0].amount).toBe(plain!.owed[0].amount)
     })
   })

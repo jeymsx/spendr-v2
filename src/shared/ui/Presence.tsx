@@ -50,7 +50,9 @@ const EMPTY: ReadonlySet<RowId> = new Set<RowId>()
 function clipDuring(el: HTMLElement, animations: Animation[]) {
   const before = el.style.overflow
   el.style.overflow = 'hidden'
-  const done = () => { el.style.overflow = before }
+  const done = () => {
+    el.style.overflow = before
+  }
   Promise.all(animations.map(a => a.finished)).then(done, done)
 }
 
@@ -100,11 +102,17 @@ export function PresenceItem({ appear = 'none', className = '', children }: Pres
     if (arrival === 'expand') {
       const open = el.animate([SHUT, openBox(el)], { duration: 340, easing: EASE_MOVE })
       const show = el.animate(
-        [{ opacity: 0, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)' }],
+        [
+          { opacity: 0, filter: 'blur(4px)' },
+          { opacity: 1, filter: 'blur(0px)' },
+        ],
         { duration: 260, delay: 60, easing: EASE_OUT, fill: 'backwards' },
       )
       clipDuring(el, [open, show])
-      return () => { open.cancel(); show.cancel() }
+      return () => {
+        open.cancel()
+        show.cancel()
+      }
     }
     /* A beat after the page itself has drawn, so the row is seen arriving
        rather than already there by the time the eye gets to it. */
@@ -122,19 +130,35 @@ export function PresenceItem({ appear = 'none', className = '', children }: Pres
   useEffect(() => {
     if (isPresent) return
     const el = ref.current
-    if (!el || !canAnimate(el)) { safeToRemove?.(); return }
+    if (!el || !canAnimate(el)) {
+      safeToRemove?.()
+      return
+    }
     const box = openBox(el)
     const fade = el.animate(
-      [{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(4px)' }],
+      [
+        { opacity: 1, filter: 'blur(0px)' },
+        { opacity: 0, filter: 'blur(4px)' },
+      ],
       { duration: 180, easing: EASE_EXIT, fill: 'forwards' },
     )
     const close = el.animate([box, SHUT], { duration: 320, easing: EASE_MOVE, fill: 'forwards' })
     clipDuring(el, [fade, close])
-    close.finished.then(() => safeToRemove?.(), () => {})
-    return () => { fade.cancel(); close.cancel() }
+    close.finished.then(
+      () => safeToRemove?.(),
+      () => {},
+    )
+    return () => {
+      fade.cancel()
+      close.cancel()
+    }
   }, [isPresent, safeToRemove])
 
-  return <div ref={ref} className={className}>{children}</div>
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
+  )
 }
 
 /**
@@ -152,10 +176,7 @@ export function RowDivider({ hidden, inset = 'glyph' }: RowDividerProps) {
   return (
     <div
       aria-hidden="true"
-      className={cx(
-        'overflow-hidden transition-[height,opacity] duration-300',
-        hidden ? 'h-0 opacity-0' : 'h-px',
-      )}
+      className={cx('overflow-hidden transition-[height,opacity] duration-300', hidden ? 'h-0 opacity-0' : 'h-px')}
     >
       <Divider inset={inset} />
     </div>
@@ -207,7 +228,14 @@ interface RowMotionState {
 export function useRowMotion({ scope, ready, allIds, visibleIds, viewKey }: RowMotionOptions): RowMotion {
   // Loading to loaded is a change of view too: the first rows never animate.
   const key = `${ready ? 1 : 0}\u001d${viewKey}`
-  const [s, setS] = useState<RowMotionState>({ ids: visibleIds, key, epoch: 0, added: EMPTY, fresh: EMPTY, freshEpoch: -1 })
+  const [s, setS] = useState<RowMotionState>({
+    ids: visibleIds,
+    key,
+    epoch: 0,
+    added: EMPTY,
+    fresh: EMPTY,
+    freshEpoch: -1,
+  })
   if (s.ids !== visibleIds || s.key !== key) {
     const before = new Set(s.ids)
     const now = new Set(visibleIds)
@@ -227,14 +255,14 @@ export function useRowMotion({ scope, ready, allIds, visibleIds, viewKey }: RowM
     })
   }
 
-  useEffect(() => { if (ready) markSeen(scope, allIds) }, [ready, scope, allIds])
+  useEffect(() => {
+    if (ready) markSeen(scope, allIds)
+  }, [ready, scope, allIds])
 
   return {
     epoch: s.epoch,
     // Added beats fresh: an undo that brings a new row back has to open room.
-    arrival: (id) => (s.added.has(id) ? 'expand'
-      : s.epoch === s.freshEpoch && s.fresh.has(id) ? 'rise'
-        : 'none'),
+    arrival: id => (s.added.has(id) ? 'expand' : s.epoch === s.freshEpoch && s.fresh.has(id) ? 'rise' : 'none'),
   }
 }
 

@@ -1,4 +1,3 @@
-
 import { investmentStatus, STALE_AFTER_DAYS } from '@/features/accounts/lib/investments'
 import { loanStatus } from '@/features/accounts/lib/loans'
 import { achievementDef } from '@/features/achievements/lib/achievements'
@@ -63,9 +62,24 @@ export const BACKUP_MIN_ENTRIES = 10
 
 const DAY_MS = 864e5
 
-export type NotificationKind = 'card-due' | 'card-overdue' | 'bill-due' | 'bill-overdue' | 'budget-warn' | 'budget-over'
-  | 'badge' | 'milestone' | 'challenge' | 'recap' | 'whats-new' | 'loan-due' | 'investment-stale' | 'forecast-floor'
-  | 'forecast-short' | 'backup-stale' | 'wish-ready'
+export type NotificationKind =
+  | 'card-due'
+  | 'card-overdue'
+  | 'bill-due'
+  | 'bill-overdue'
+  | 'budget-warn'
+  | 'budget-over'
+  | 'badge'
+  | 'milestone'
+  | 'challenge'
+  | 'recap'
+  | 'whats-new'
+  | 'loan-due'
+  | 'investment-stale'
+  | 'forecast-floor'
+  | 'forecast-short'
+  | 'backup-stale'
+  | 'wish-ready'
 
 export interface FeedItem {
   id: string
@@ -87,7 +101,8 @@ export interface FeedItem {
 
 const at9 = (d: Date, days = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, REMINDER_HOUR)
 
-const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const ymd = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /** "Sep 24". */
 const shortDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -110,7 +125,7 @@ export interface NotificationInput {
   transactions?: Transaction[]
   recurring?: Recurring[]
   categories?: Category[]
-  badges?: Array<{ key: string, earnedAt?: string | null, silent?: boolean }>
+  badges?: Array<{ key: string; earnedAt?: string | null; silent?: boolean }>
   /** stored challenge attempts */
   challenges?: ChallengeRow[]
   /** the wishlist, for the ones whose wait is over */
@@ -118,7 +133,7 @@ export interface NotificationInput {
   globalRollover?: boolean
   /** this release, dated when this device first had it - null when there is
    *  nothing to announce (see releaseSeenAt) */
-  whatsNew?: { version: string, headline: string, at: string } | null
+  whatsNew?: { version: string; headline: string; at: string } | null
   /** the next 30 days, when the caller has worked it out - for the warning
    *  that money runs short, or under the floor */
   forecast?: ReturnType<typeof buildForecast> | null
@@ -130,8 +145,18 @@ export interface NotificationInput {
 
 /** @returns  newest first */
 export function collectNotifications({
-  accounts = [], transactions = [], recurring = [], categories = [], badges = [], challenges = [],
-  wishes = [], globalRollover = false, whatsNew = null, forecast = null, lastBackup = undefined, now = new Date(),
+  accounts = [],
+  transactions = [],
+  recurring = [],
+  categories = [],
+  badges = [],
+  challenges = [],
+  wishes = [],
+  globalRollover = false,
+  whatsNew = null,
+  forecast = null,
+  lastBackup = undefined,
+  now = new Date(),
 }: NotificationInput = {}): FeedItem[] {
   const nowMs = now.getTime()
   const floor = nowMs - FEED_WINDOW_DAYS * DAY_MS
@@ -153,14 +178,42 @@ export function collectNotifications({
     for (const { due, amount } of cardStatements(acct, transactions, now)) {
       const body = amount != null ? `${fmt(amount, cur)} to pay` : 'Check your statement for the amount'
       const id = `card:${key}:${ymd(due)}`
-      offer(latest([
-        { id: `${id}:early`, kind: 'card-due', at: at9(due, -CARD_LEAD_DAYS).toISOString(), title: `${acct.name} due in ${CARD_LEAD_DAYS} days`, body, url },
-        { id: `${id}:due`, kind: 'card-due', at: at9(due).toISOString(), title: `${acct.name} due today`, body, url },
-        // Only a statement with a known figure can be late; the running one has not closed.
-        ...(amount != null
-          ? [{ id: `${id}:overdue`, kind: 'card-overdue' as const, at: at9(due, 1).toISOString(), title: `${acct.name} is overdue`, body: `${fmt(amount, cur)} left to pay`, url }]
-          : []),
-      ], nowMs))
+      offer(
+        latest(
+          [
+            {
+              id: `${id}:early`,
+              kind: 'card-due',
+              at: at9(due, -CARD_LEAD_DAYS).toISOString(),
+              title: `${acct.name} due in ${CARD_LEAD_DAYS} days`,
+              body,
+              url,
+            },
+            {
+              id: `${id}:due`,
+              kind: 'card-due',
+              at: at9(due).toISOString(),
+              title: `${acct.name} due today`,
+              body,
+              url,
+            },
+            // Only a statement with a known figure can be late; the running one has not closed.
+            ...(amount != null
+              ? [
+                  {
+                    id: `${id}:overdue`,
+                    kind: 'card-overdue' as const,
+                    at: at9(due, 1).toISOString(),
+                    title: `${acct.name} is overdue`,
+                    body: `${fmt(amount, cur)} left to pay`,
+                    url,
+                  },
+                ]
+              : []),
+          ],
+          nowMs,
+        ),
+      )
     }
   }
 
@@ -175,12 +228,33 @@ export function collectNotifications({
     const amountLine = [
       bill.amount > 0 ? fmt(bill.amount, currencyOfAccountName(bill.account)) : null,
       bill.account ? `from ${bill.account}` : null,
-    ].filter(Boolean).join(' ')
-    offer(latest([
-      { id: `bill:${key}:${date}:due`, kind: 'bill-due', at: at9(d).toISOString(), title: `${bill.name} due today`, body: amountLine, url: '/recurring' },
-      // Still not posted the day after: nextDate only moves once it is.
-      { id: `bill:${key}:${date}:overdue`, kind: 'bill-overdue', at: at9(d, 1).toISOString(), title: `${bill.name} is overdue`, body: `Due ${shortDate(d)}. Post it once it's paid.`, url: '/recurring' },
-    ], nowMs))
+    ]
+      .filter(Boolean)
+      .join(' ')
+    offer(
+      latest(
+        [
+          {
+            id: `bill:${key}:${date}:due`,
+            kind: 'bill-due',
+            at: at9(d).toISOString(),
+            title: `${bill.name} due today`,
+            body: amountLine,
+            url: '/recurring',
+          },
+          // Still not posted the day after: nextDate only moves once it is.
+          {
+            id: `bill:${key}:${date}:overdue`,
+            kind: 'bill-overdue',
+            at: at9(d, 1).toISOString(),
+            title: `${bill.name} is overdue`,
+            body: `Due ${shortDate(d)}. Post it once it's paid.`,
+            url: '/recurring',
+          },
+        ],
+        nowMs,
+      ),
+    )
   }
 
   // ── Loans: three days before, on the day, and the day after if still open ──
@@ -193,12 +267,38 @@ export function collectNotifications({
     const amount = fmt(s.next.amount, acct.currency || currencyOfAccountName(acct.name))
     const body = `${amount} to pay`
     const url = acct.id != null ? `/accounts/${acct.id}` : '/accounts'
-    offer(latest([
-      { id: `${id}:early`, kind: 'loan-due', at: at9(s.nextDue, -CARD_LEAD_DAYS).toISOString(), title: `${acct.name} due in ${CARD_LEAD_DAYS} days`, body, url },
-      { id: `${id}:due`, kind: 'loan-due', at: at9(s.nextDue).toISOString(), title: `${acct.name} due today`, body, url },
-      // Still open the day after: loanStatus keeps a missed installment as nextDue until it is paid.
-      { id: `${id}:overdue`, kind: 'loan-due', at: at9(s.nextDue, 1).toISOString(), title: `${acct.name} is overdue`, body: `${amount} left to pay`, url },
-    ], nowMs))
+    offer(
+      latest(
+        [
+          {
+            id: `${id}:early`,
+            kind: 'loan-due',
+            at: at9(s.nextDue, -CARD_LEAD_DAYS).toISOString(),
+            title: `${acct.name} due in ${CARD_LEAD_DAYS} days`,
+            body,
+            url,
+          },
+          {
+            id: `${id}:due`,
+            kind: 'loan-due',
+            at: at9(s.nextDue).toISOString(),
+            title: `${acct.name} due today`,
+            body,
+            url,
+          },
+          // Still open the day after: loanStatus keeps a missed installment as nextDue until it is paid.
+          {
+            id: `${id}:overdue`,
+            kind: 'loan-due',
+            at: at9(s.nextDue, 1).toISOString(),
+            title: `${acct.name} is overdue`,
+            body: `${amount} left to pay`,
+            url,
+          },
+        ],
+        nowMs,
+      ),
+    )
   }
 
   // ── Investments: once a value is old, say so - once per value ──
@@ -208,7 +308,8 @@ export function collectNotifications({
     if (!s.valuedAt) continue
     const staleAt = at9(s.valuedAt, STALE_AFTER_DAYS + 1)
     offer({
-      id: `invest:${stableKey(acct)}:${ymd(s.valuedAt)}`, kind: 'investment-stale',
+      id: `invest:${stableKey(acct)}:${ymd(s.valuedAt)}`,
+      kind: 'investment-stale',
       at: staleAt.toISOString(),
       title: `Time to update ${acct.name}`,
       body: `Its value is from ${shortDate(s.valuedAt)}.`,
@@ -226,14 +327,18 @@ export function collectNotifications({
     const at = new Date(Math.min(nowMs, at9(now).getTime())).toISOString()
     if (forecast.firstNegative) {
       offer({
-        id: `forecast:short:${month}`, kind: 'forecast-short', at,
+        id: `forecast:short:${month}`,
+        kind: 'forecast-short',
+        at,
         title: `Money could run short on ${shortDate(forecast.firstNegative.date)}`,
         body: 'See what is coming up.',
         url: '/insights/forecast',
       })
     } else if (forecast.firstBelowFloor) {
       offer({
-        id: `forecast:floor:${month}`, kind: 'forecast-floor', at,
+        id: `forecast:floor:${month}`,
+        kind: 'forecast-floor',
+        at,
         title: `Below your floor on ${shortDate(forecast.firstBelowFloor.date)}`,
         body: 'See what is coming up.',
         url: '/insights/forecast',
@@ -311,8 +416,12 @@ export function collectNotifications({
     const def = challengeDef(c?.key)
     if (!def || c.status !== 'won' || !c.finishedAt) continue
     offer({
-      id: `challenge:${c.syncId ?? c.id}`, kind: 'challenge', at: c.finishedAt,
-      title: `Challenge won: ${def.name}`, body: def.win, url: '/achievements?tab=challenges',
+      id: `challenge:${c.syncId ?? c.id}`,
+      kind: 'challenge',
+      at: c.finishedAt,
+      title: `Challenge won: ${def.name}`,
+      body: def.win,
+      url: '/achievements?tab=challenges',
     })
   }
 
@@ -322,7 +431,9 @@ export function collectNotifications({
     // wishes.ts asks for both dates, and reads each with ?. so either may be missing.
     const at = readyAt(w as Parameters<typeof readyAt>[0])
     offer({
-      id: `wish:${w.syncId ?? w.id}:${w.coolUntil ?? ''}`, kind: 'wish-ready', at: at.toISOString(),
+      id: `wish:${w.syncId ?? w.id}:${w.coolUntil ?? ''}`,
+      kind: 'wish-ready',
+      at: at.toISOString(),
       title: `Still want ${w.name}?`,
       body: wishBody(w, at),
       url: '/wishlist',
@@ -334,7 +445,8 @@ export function collectNotifications({
   const lastHadActivity = spendingRows(posted).some(t => isFlowRow(t) && txMonthKey(t.date) === lastMonth)
   if (lastHadActivity) {
     offer({
-      id: `recap:${lastMonth}`, kind: 'recap',
+      id: `recap:${lastMonth}`,
+      kind: 'recap',
       at: new Date(now.getFullYear(), now.getMonth(), 1, REMINDER_HOUR).toISOString(),
       // The month alone, as the push says it: the year is the one that just ended.
       // Wrapped, as every other screen calls it (the id and kind stay `recap`: stored ids must not change).
@@ -344,7 +456,14 @@ export function collectNotifications({
 
   // ── This release ──
   if (whatsNew?.version && whatsNew.at) {
-    offer({ id: `whats-new:${whatsNew.version}`, kind: 'whats-new', at: whatsNew.at, title: `What's new in Spendr ${whatsNew.version}`, body: whatsNew.headline ?? '', url: null })
+    offer({
+      id: `whats-new:${whatsNew.version}`,
+      kind: 'whats-new',
+      at: whatsNew.at,
+      title: `What's new in Spendr ${whatsNew.version}`,
+      body: whatsNew.headline ?? '',
+      url: null,
+    })
   }
 
   return out.sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id))
@@ -369,7 +488,13 @@ export function collectNotifications({
  *
  * @param input  `transactions`: posted rows
  */
-export function budgetCrossings({ categories, transactions, months, globalRollover = false, priceOf = txBase }: {
+export function budgetCrossings({
+  categories,
+  transactions,
+  months,
+  globalRollover = false,
+  priceOf = txBase,
+}: {
   categories: Category[] | null | undefined
   transactions: Transaction[]
   months: string[]
@@ -409,11 +534,13 @@ export function budgetCrossings({ categories, transactions, months, globalRollov
         const level = budgetLevel(running, limit)
         if (!over && level === 'over') {
           over = {
-            id: `budget:${key}:${month}:over`, kind: 'budget-over', at: t.date, category: cat.name,
+            id: `budget:${key}:${month}:over`,
+            kind: 'budget-over',
+            at: t.date,
+            category: cat.name,
             title: `Over your ${cat.name} budget`,
-            body: limit > 0
-              ? `${fmt(running - limit)} over ${fmt(limit)}`
-              : 'Nothing left after last month\'s overspend',
+            body:
+              limit > 0 ? `${fmt(running - limit)} over ${fmt(limit)}` : "Nothing left after last month's overspend",
             url: '/budget',
           }
           break
@@ -422,7 +549,10 @@ export function budgetCrossings({ categories, transactions, months, globalRollov
         if (!warn && !over && level === 'near') {
           warn = {
             // `:80` is part of the stored id, so it stays a literal whatever the threshold becomes.
-            id: `budget:${key}:${month}:80`, kind: 'budget-warn', at: t.date, category: cat.name,
+            id: `budget:${key}:${month}:80`,
+            kind: 'budget-warn',
+            at: t.date,
+            category: cat.name,
             title: `${cat.name} budget ${BUDGET_NEAR_PCT}% used`,
             body: `${fmt(Math.max(0, limit - running))} left of ${fmt(limit)}`,
             url: '/budget',
@@ -459,8 +589,9 @@ export function budgetCrossings({ categories, transactions, months, globalRollov
  * @returns  the message, or null when there is nothing to say
  */
 export function freshBudgetToast(fresh: FeedItem[] | null | undefined, now: Date, withinMs: number): string | null {
-  const news = (fresh ?? []).filter(n =>
-    (n.kind === 'budget-warn' || n.kind === 'budget-over') && now.getTime() - Date.parse(n.at) < withinMs)
+  const news = (fresh ?? []).filter(
+    n => (n.kind === 'budget-warn' || n.kind === 'budget-over') && now.getTime() - Date.parse(n.at) < withinMs,
+  )
   if (!news.length) return null
   if (news.length === 1) return news[0].title
 
@@ -493,13 +624,18 @@ export function dayHeading(d: Date, now = new Date()) {
   if (days === 1) return 'Yesterday'
   if (days < 7) return d.toLocaleDateString('en-US', { weekday: 'long' })
   return d.toLocaleDateString('en-US', {
-    month: 'short', day: 'numeric', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+    month: 'short',
+    day: 'numeric',
+    ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
   })
 }
 
 /** Notifications in day groups, newest first, for the list. */
-export function groupByDay<T extends { at: string }>(items: T[], now = new Date()): Array<{ heading: string, items: T[] }> {
-  const groups: Array<{ heading: string, items: T[] }> = []
+export function groupByDay<T extends { at: string }>(
+  items: T[],
+  now = new Date(),
+): Array<{ heading: string; items: T[] }> {
+  const groups: Array<{ heading: string; items: T[] }> = []
   const sorted = [...items].sort((a, b) => b.at.localeCompare(a.at))
   for (const item of sorted) {
     const heading = dayHeading(new Date(item.at), now)
@@ -511,5 +647,4 @@ export function groupByDay<T extends { at: string }>(items: T[], now = new Date(
 }
 
 /** "9:00 AM". */
-export const timeOf = (iso: string) =>
- new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+export const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })

@@ -6,7 +6,15 @@ import type { Transaction } from '@/types'
 
 // Only the fields othersLike reads, and some odd on purpose (a bare id for settles).
 const row = (id: number, over: Record<string, unknown> = {}) =>
-  ({ id, type: 'expense', category: 'Shopping', description: 'Jollibee', amount: 100, account: 'Cash', ...over }) as unknown as Transaction
+  ({
+    id,
+    type: 'expense',
+    category: 'Shopping',
+    description: 'Jollibee',
+    amount: 100,
+    account: 'Cash',
+    ...over,
+  }) as unknown as Transaction
 
 describe('othersLike', () => {
   const tapped = row(1)
@@ -26,11 +34,13 @@ describe('othersLike', () => {
   })
 
   it('leaves split legs, refunds, settlements and transfers', () => {
-    const all = [tapped,
+    const all = [
+      tapped,
       row(2, { splitId: 's1' }),
       row(3, { refundOf: 'x' }),
       row(4, { settles: 'p1' }),
-      row(5, { type: 'transfer' })]
+      row(5, { type: 'transfer' }),
+    ]
     expect(othersLike(tapped, all)).toEqual([])
   })
 

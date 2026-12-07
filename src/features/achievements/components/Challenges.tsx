@@ -15,7 +15,6 @@ import ProgressBar from '@/shared/ui/ProgressBar'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
 
-
 import type { ChallengeCtx, ChallengeDef, ChallengeParams } from '@/features/achievements/lib/challenges'
 import type { AchievementsState, CatalogueItem, ChallengeItem } from '@/features/achievements/lib/format'
 import type { Category } from '@/types'
@@ -46,7 +45,9 @@ export default function Challenges({ state, categories, onViewWon }: ChallengesP
     <div className="flex flex-col">
       {active.length > 0 && (
         <section>
-          <SectionLabel inset="gutter" gap="loose">Running</SectionLabel>
+          <SectionLabel inset="gutter" gap="loose">
+            Running
+          </SectionLabel>
           <div className="px-5 flex flex-col gap-2.5">
             {active.map(row => (
               <RunningCard key={row.id} row={row} onOpen={() => setOpen(row)} />
@@ -56,24 +57,25 @@ export default function Challenges({ state, categories, onViewWon }: ChallengesP
       )}
 
       <section className={active.length ? 'mt-6' : ''}>
-        <SectionLabel inset="gutter" gap="loose" hint={full ? `${max} at a time. Finish one to take on another.` : null}>
+        <SectionLabel
+          inset="gutter"
+          gap="loose"
+          hint={full ? `${max} at a time. Finish one to take on another.` : null}
+        >
           Take one on
         </SectionLabel>
         <div className="px-5 flex flex-col gap-2.5">
           {catalogue.map(entry => (
-            <OfferCard
-              key={entry.def.key}
-              entry={entry}
-              full={full}
-              onStart={() => setStarting(entry)}
-            />
+            <OfferCard key={entry.def.key} entry={entry} full={full} onStart={() => setStarting(entry)} />
           ))}
         </div>
       </section>
 
       {finished.length > 0 && (
         <section className="mt-6">
-          <SectionLabel inset="gutter" gap="loose">Finished</SectionLabel>
+          <SectionLabel inset="gutter" gap="loose">
+            Finished
+          </SectionLabel>
           <Card clip className="mx-5">
             {finished.slice(0, 12).map((row, i) => (
               <button
@@ -82,14 +84,28 @@ export default function Challenges({ state, categories, onViewWon }: ChallengesP
                 onClick={() => (row.status === 'won' ? onViewWon(row) : setOpen(row))}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 text-left active:bg-slate-50 dark:active:bg-white/[0.04] ${i ? 'border-t border-slate-100 dark:border-white/[0.07]' : ''}`}
               >
-                <GlassBadge glyph={row.def.glyph} hue={toneHue(row.def.tone)} shape="shield" locked={row.status !== 'won'} size={40} />
+                <GlassBadge
+                  glyph={row.def.glyph}
+                  hue={toneHue(row.def.tone)}
+                  shape="shield"
+                  locked={row.status !== 'won'}
+                  size={40}
+                />
                 <span className="flex-1 min-w-0">
-                  <span className="block text-13 font-semibold text-slate-800 dark:text-slate-100 truncate">{row.def.name}</span>
-                  <span className="block text-11 text-slate-500 dark:text-slate-400">{fmtWindow(row.startDay, row.endDay)}</span>
+                  <span className="block text-13 font-semibold text-slate-800 dark:text-slate-100 truncate">
+                    {row.def.name}
+                  </span>
+                  <span className="block text-11 text-slate-500 dark:text-slate-400">
+                    {fmtWindow(row.startDay, row.endDay)}
+                  </span>
                 </span>
-                <span className={`shrink-0 text-12 font-semibold ${
-                  row.status === 'won' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
-                }`}>
+                <span
+                  className={`shrink-0 text-12 font-semibold ${
+                    row.status === 'won'
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
                   {row.status === 'won' ? 'Won' : row.status === 'quit' ? 'Gave up' : 'Missed'}
                 </span>
               </button>
@@ -127,10 +143,11 @@ function RunningCard({ row, onOpen }: RunningCardProps) {
           <span className="shrink-0 text-11 font-semibold text-slate-500 dark:text-slate-400">{when}</span>
         </span>
         <span className="block mt-0.5 text-12 text-slate-600 dark:text-slate-300 tabular-nums truncate">
-          {j.progress}{subject ? ` · ${subject}` : ''}
+          {j.progress}
+          {subject ? ` · ${subject}` : ''}
         </span>
         <span className="block mt-2">
-          <ProgressBar value={upcoming ? 0 : (j.target ? (j.value / j.target) * 100 : 0)} color={hue} />
+          <ProgressBar value={upcoming ? 0 : j.target ? (j.value / j.target) * 100 : 0} color={hue} />
         </span>
       </span>
     </Card>
@@ -159,9 +176,15 @@ function OfferCard({ entry, full, onStart }: OfferCardProps) {
         {blocked && <p className="mt-1 text-12 text-slate-500 dark:text-slate-400">{availability.why}</p>}
         {!blocked && (
           <div className="mt-2.5">
-            {running
-              ? <span className="inline-flex h-8 items-center px-3 rounded-full text-12 font-semibold bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300">Running</span>
-              : <Button size="xs" variant="tint" className="px-4" disabled={full} onClick={onStart}>Take it on</Button>}
+            {running ? (
+              <span className="inline-flex h-8 items-center px-3 rounded-full text-12 font-semibold bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300">
+                Running
+              </span>
+            ) : (
+              <Button size="xs" variant="tint" className="px-4" disabled={full} onClick={onStart}>
+                Take it on
+              </Button>
+            )}
           </div>
         )}
       </div>
@@ -192,13 +215,28 @@ function StartSheet({ entry, categories, state, onClose }: StartSheetProps) {
   /* The settings are untyped (ChallengeParams); these two challenges' defaults
      are a category name, and a cap or an amount (features/achievements/lib/challenges.ts). */
   const cat = category ?? (defaults.category as string | undefined) ?? ''
-  const amt = amount ?? (key === 'category-cap' ? numToMoneyStr((defaults.cap as number | undefined) ?? 0) : key === 'keep-month' ? numToMoneyStr((defaults.amount as number | undefined) ?? 0) : '')
-  const params = key === 'category-cap' ? { category: cat, cap: parseMoney(amt) }
-    : key === 'keep-month' ? { amount: parseMoney(amt) } : {}
+  const amt =
+    amount ??
+    (key === 'category-cap'
+      ? numToMoneyStr((defaults.cap as number | undefined) ?? 0)
+      : key === 'keep-month'
+        ? numToMoneyStr((defaults.amount as number | undefined) ?? 0)
+        : '')
+  const params =
+    key === 'category-cap'
+      ? { category: cat, cap: parseMoney(amt) }
+      : key === 'keep-month'
+        ? { amount: parseMoney(amt) }
+        : {}
   const plan = def && state.ctx ? safePlan(def, state.ctx, { ...defaults, ...params }) : null
-  const valid = key === 'category-cap' ? !!cat && parseMoney(amt) > 0 : key === 'keep-month' ? parseMoney(amt) > 0 : true
+  const valid =
+    key === 'category-cap' ? !!cat && parseMoney(amt) > 0 : key === 'keep-month' ? parseMoney(amt) > 0 : true
 
-  const close = () => { setCategory(null); setAmount(null); onClose() }
+  const close = () => {
+    setCategory(null)
+    setAmount(null)
+    onClose()
+  }
 
   async function start() {
     if (!def || busy || !valid) return
@@ -222,8 +260,12 @@ function StartSheet({ entry, categories, state, onClose }: StartSheetProps) {
         title={def?.name ?? ''}
         footer={
           <div className="flex gap-3 sheet-foot-fill">
-            <Button variant="secondary" className="flex-1" onClick={close}>Not now</Button>
-            <Button className="flex-[1.6]" loading={busy} disabled={!valid} onClick={start}>Start challenge</Button>
+            <Button variant="secondary" className="flex-1" onClick={close}>
+              Not now
+            </Button>
+            <Button className="flex-[1.6]" loading={busy} disabled={!valid} onClick={start}>
+              Start challenge
+            </Button>
           </div>
         }
       >
@@ -232,14 +274,18 @@ function StartSheet({ entry, categories, state, onClose }: StartSheetProps) {
             <GlassBadge glyph={def.glyph} hue={toneHue(def.tone)} shape="shield" size={120} animate float />
             <p className="text-15 text-slate-700 dark:text-slate-200 leading-snug max-w-[300px]">{def.blurb}</p>
             {plan && (
-              <p className="text-13 font-semibold text-slate-900 dark:text-white">{fmtWindow(plan.startDay, plan.endDay)}</p>
+              <p className="text-13 font-semibold text-slate-900 dark:text-white">
+                {fmtWindow(plan.startDay, plan.endDay)}
+              </p>
             )}
 
             {key === 'category-cap' && (
               <div className="w-full text-left mt-2 flex flex-col gap-3">
                 <div>
                   <SectionLabel>Category</SectionLabel>
-                  <Button variant="outline" block onClick={() => setPicking(true)}>{cat || 'Choose a category'}</Button>
+                  <Button variant="outline" block onClick={() => setPicking(true)}>
+                    {cat || 'Choose a category'}
+                  </Button>
                 </div>
                 <div>
                   <SectionLabel>Keep it under, for the week</SectionLabel>
@@ -254,7 +300,9 @@ function StartSheet({ entry, categories, state, onClose }: StartSheetProps) {
               </div>
             )}
             {key === 'spend-less' && plan && (
-              <p className="text-13 text-slate-500 dark:text-slate-400">Last week came to {fmt(plan.params.target as number)}. Beat it.</p>
+              <p className="text-13 text-slate-500 dark:text-slate-400">
+                Last week came to {fmt(plan.params.target as number)}. Beat it.
+              </p>
             )}
           </div>
         )}
@@ -271,7 +319,11 @@ function StartSheet({ entry, categories, state, onClose }: StartSheetProps) {
 }
 
 function safePlan(def: ChallengeDef, ctx: ChallengeCtx, params: ChallengeParams) {
-  try { return def.plan(ctx, params) } catch { return null }
+  try {
+    return def.plan(ctx, params)
+  } catch {
+    return null
+  }
 }
 
 interface RunningSheetProps {
@@ -288,13 +340,19 @@ interface RunningSheetProps {
 function RunningSheet({ row, state, onClose }: RunningSheetProps) {
   const { showToast } = useToast()
   const [confirm, setConfirm] = useState(false)
-  const close = () => { setConfirm(false); onClose() }
+  const close = () => {
+    setConfirm(false)
+    onClose()
+  }
   const running = row?.status === 'active'
   const hue = row ? toneHue(row.def.tone) : undefined
 
   async function quit() {
     if (!row) return
-    if (!confirm) { setConfirm(true); return }
+    if (!confirm) {
+      setConfirm(true)
+      return
+    }
     await state.quitChallenge(row.id!)
     showToast(`${row.def.name} ended`)
     close()
@@ -305,20 +363,43 @@ function RunningSheet({ row, state, onClose }: RunningSheetProps) {
       open={!!row}
       onClose={close}
       title={row?.def.name ?? ''}
-      footer={running ? (
-        <div className="flex gap-3 sheet-foot-fill">
-          <Button variant="dangerTint" className="flex-1" onClick={quit}>{confirm ? 'Yes, give up' : 'Give up'}</Button>
-          <Button className="flex-[1.6]" onClick={close}>Keep going</Button>
-        </div>
-      ) : <Button variant="secondary" block onClick={close}>Done</Button>}
+      footer={
+        running ? (
+          <div className="flex gap-3 sheet-foot-fill">
+            <Button variant="dangerTint" className="flex-1" onClick={quit}>
+              {confirm ? 'Yes, give up' : 'Give up'}
+            </Button>
+            <Button className="flex-[1.6]" onClick={close}>
+              Keep going
+            </Button>
+          </div>
+        ) : (
+          <Button variant="secondary" block onClick={close}>
+            Done
+          </Button>
+        )
+      }
     >
       {row && (
         <div className="flex flex-col items-center text-center gap-2 pb-1">
-          <GlassBadge glyph={row.def.glyph} hue={hue ?? '#228BE6'} shape="shield" size={112} locked={!running && row.status !== 'won'} float={running} />
+          <GlassBadge
+            glyph={row.def.glyph}
+            hue={hue ?? '#228BE6'}
+            shape="shield"
+            size={112}
+            locked={!running && row.status !== 'won'}
+            float={running}
+          />
           {/* Running, where it stands is the news. Finished, the verdict is -
               and where it stood when it ended goes under it. */}
           <p className="mt-1 text-28 leading-tight font-bold text-slate-900 dark:text-white tabular-nums">
-            {running ? row.judged.progress : row.status === 'quit' ? 'Gave up' : row.status === 'won' ? 'Won' : 'Missed'}
+            {running
+              ? row.judged.progress
+              : row.status === 'quit'
+                ? 'Gave up'
+                : row.status === 'won'
+                  ? 'Won'
+                  : 'Missed'}
           </p>
           {challengeSubject(row) && (
             <p className="-mt-1 max-w-full truncate text-15 font-semibold text-slate-600 dark:text-slate-300">
@@ -336,7 +417,11 @@ function RunningSheet({ row, state, onClose }: RunningSheetProps) {
             </div>
           )}
           <p className="mt-3 text-15 text-slate-700 dark:text-slate-200 leading-snug max-w-[300px]">{row.def.blurb}</p>
-          {confirm && <p className="text-13 text-red-600 dark:text-red-400">It ends here and won&apos;t count as a win. You can take it on again anytime.</p>}
+          {confirm && (
+            <p className="text-13 text-red-600 dark:text-red-400">
+              It ends here and won&apos;t count as a win. You can take it on again anytime.
+            </p>
+          )}
         </div>
       )}
     </Sheet>

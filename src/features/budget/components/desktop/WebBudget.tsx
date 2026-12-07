@@ -6,7 +6,14 @@ import { postCardPayment } from '@/db/txHelpers'
 import SweepSheet from '@/features/budget/components/SweepSheet'
 import { budgetLevel, isBudgeted, levelOfPct } from '@/features/budget/lib/budgetLevels'
 import {
-  effectiveLimit, monthKey, prevMonth, sweepable, sweepOutcome, sweptKey, SWEPT_MOVED, SWEPT_DISMISSED,
+  effectiveLimit,
+  monthKey,
+  prevMonth,
+  sweepable,
+  sweepOutcome,
+  sweptKey,
+  SWEPT_MOVED,
+  SWEPT_DISMISSED,
 } from '@/features/budget/lib/rollover'
 import { isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
@@ -27,7 +34,20 @@ import { RowsSkeleton, StatsSkeleton } from '@/shared/ui/desktop/Skeletons'
 import type { SweepRequest } from '@/features/budget/components/SweepSheet'
 import type { BudgetLevel } from '@/features/budget/lib/budgetLevels'
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
 
 /**
  * A bar's colour for where a budget stands: red once over, amber from where
@@ -49,12 +69,10 @@ function barColor(level: BudgetLevel, fallback?: string) {
  *
  * @param limit  the limit in force this month, carry included
  */
-function usedOf(spent: number, limit: number): { pct: number, level: BudgetLevel, rank: number } {
+function usedOf(spent: number, limit: number): { pct: number; level: BudgetLevel; rank: number } {
   const level = budgetLevel(spent, limit)
   if (limit > 0) return { pct: (spent / limit) * 100, level, rank: (spent / limit) * 100 }
-  return level === 'over'
-    ? { pct: 100, level, rank: Number.MAX_SAFE_INTEGER }
-    : { pct: 0, level, rank: 0 }
+  return level === 'over' ? { pct: 100, level, rank: Number.MAX_SAFE_INTEGER } : { pct: 0, level, rank: 0 }
 }
 
 /** 'YYYY-MM' + n months. */
@@ -88,15 +106,25 @@ export default function WebBudget() {
   const thisMonth = monthKey(new Date())
   const [month, setMonth] = useState(thisMonth)
   const isNow = month === thisMonth
-  const globalRollover = useMemo(() => ((meta ?? []).find(m => m.key === 'budgetRollover')?.value ?? false) as boolean, [meta])
+  const globalRollover = useMemo(
+    () => ((meta ?? []).find(m => m.key === 'budgetRollover')?.value ?? false) as boolean,
+    [meta],
+  )
 
   const lastMonth = prevMonth(thisMonth)
   // What was done about last month's leftovers: null while the offer is open (features/budget/lib/rollover.ts sweepOutcome).
   const stampKey = sweptKey(lastMonth)
   const swept = sweepOutcome((meta ?? []).find(m => m.key === stampKey)?.value)
-  const leftovers = useMemo(() => sweepable({
-    categories: categories ?? [], txs: transactions ?? [], month: lastMonth, globalDefault: globalRollover,
-  }), [categories, transactions, lastMonth, globalRollover])
+  const leftovers = useMemo(
+    () =>
+      sweepable({
+        categories: categories ?? [],
+        txs: transactions ?? [],
+        month: lastMonth,
+        globalDefault: globalRollover,
+      }),
+    [categories, transactions, lastMonth, globalRollover],
+  )
   const [sweepOpen, setSweepOpen] = useState(false)
   const [sweeping, setSweeping] = useState(false)
 
@@ -111,14 +139,31 @@ export default function WebBudget() {
     return m
   }, [transactions, month])
 
-  const rows = useMemo(() => (categories ?? [])
-    .filter(isBudgeted)
-    .map(c => {
-      const { carry, effective } = effectiveLimit({ cat: c, txs: transactions ?? [], month, globalDefault: globalRollover })
-      const spent = spentByCat[c.name] ?? 0
-      return { ...c, limit: effective, baseBudget: c.budget, carry, spent, left: effective - spent, ...usedOf(spent, effective) }
-    })
-    .sort((a, b) => b.rank - a.rank || b.spent - a.spent), [categories, transactions, month, globalRollover, spentByCat])
+  const rows = useMemo(
+    () =>
+      (categories ?? [])
+        .filter(isBudgeted)
+        .map(c => {
+          const { carry, effective } = effectiveLimit({
+            cat: c,
+            txs: transactions ?? [],
+            month,
+            globalDefault: globalRollover,
+          })
+          const spent = spentByCat[c.name] ?? 0
+          return {
+            ...c,
+            limit: effective,
+            baseBudget: c.budget,
+            carry,
+            spent,
+            left: effective - spent,
+            ...usedOf(spent, effective),
+          }
+        })
+        .sort((a, b) => b.rank - a.rank || b.spent - a.spent),
+    [categories, transactions, month, globalRollover, spentByCat],
+  )
 
   const unbudgeted = useMemo(() => {
     const limited = new Set((categories ?? []).filter(isBudgeted).map(c => c.name))
@@ -152,7 +197,10 @@ export default function WebBudget() {
       const k = monthKey(t.date)
       by[k] = (by[k] ?? 0) + txBase(t)
     }
-    return Array.from({ length: 6 }, (_, i) => addMonths(thisMonth, i - 5)).map(k => ({ label: monthLabel(k, false).slice(0, 3), value: by[k] ?? 0 }))
+    return Array.from({ length: 6 }, (_, i) => addMonths(thisMonth, i - 5)).map(k => ({
+      label: monthLabel(k, false).slice(0, 3),
+      value: by[k] ?? 0,
+    }))
   }, [rows, transactions, thisMonth])
 
   async function handleSweep({ amount, from, to, goal }: SweepRequest) {
@@ -181,85 +229,207 @@ export default function WebBudget() {
       actions={
         <>
           <div className="flex items-center gap-1">
-            <Btn variant="ghost" icon={<IChevronLeft size={16} />} label="Previous month" onClick={() => setMonth(m => addMonths(m, -1))} />
-            <Btn variant="ghost" icon={<IChevronRight size={16} />} label="Next month" disabled={isNow} onClick={() => setMonth(m => addMonths(m, 1))} />
+            <Btn
+              variant="ghost"
+              icon={<IChevronLeft size={16} />}
+              label="Previous month"
+              onClick={() => setMonth(m => addMonths(m, -1))}
+            />
+            <Btn
+              variant="ghost"
+              icon={<IChevronRight size={16} />}
+              label="Next month"
+              disabled={isNow}
+              onClick={() => setMonth(m => addMonths(m, 1))}
+            />
           </div>
-          {!isNow && <Btn variant="secondary" onClick={() => setMonth(thisMonth)}>This month</Btn>}
-          <Btn variant="primary" icon={<IEdit size={14} />} onClick={() => navigate('/settings/budgets')}>Edit limits</Btn>
+          {!isNow && (
+            <Btn variant="secondary" onClick={() => setMonth(thisMonth)}>
+              This month
+            </Btn>
+          )}
+          <Btn variant="primary" icon={<IEdit size={14} />} onClick={() => navigate('/settings/budgets')}>
+            Edit limits
+          </Btn>
         </>
       }
     >
-      {loading ? <StatsSkeleton /> : (
+      {loading ? (
+        <StatsSkeleton />
+      ) : (
         <div className="d-stats grid grid-cols-4 gap-5 mb-8">
-          <Stat label="Spent" value={<Roll id="budget:spent" value={totals.spent} />} note={totals.limit ? `${Math.round(totals.pct)}% of ${fmt(totals.limit)}` : 'No limits set'}>
-            {totals.limit > 0 && <Progress className="mt-3" value={totals.pct} color={barColor(levelOfPct(totals.pct))} />}
+          <Stat
+            label="Spent"
+            value={<Roll id="budget:spent" value={totals.spent} />}
+            note={totals.limit ? `${Math.round(totals.pct)}% of ${fmt(totals.limit)}` : 'No limits set'}
+          >
+            {totals.limit > 0 && (
+              <Progress className="mt-3" value={totals.pct} color={barColor(levelOfPct(totals.pct))} />
+            )}
           </Stat>
-          <Stat label={totals.left < 0 ? 'Over' : 'Left'} value={<Roll id="budget:left" value={Math.abs(totals.left)} />} tone={totals.left < 0 ? 'neg' : null} note={over ? `${over} ${over === 1 ? 'category is' : 'categories are'} over` : 'Every category within its limit'} />
-          <Stat label={isNow ? 'Days left' : 'Days'} value={isNow ? String(daysLeft) : String(daysInMonth)} note={isNow ? `${fmt(perDay)} a day to stay within` : 'The month is over'} />
-          <Stat label="Without a limit" value={<Roll id="budget:other" value={totals.other} />} note={unbudgeted.length ? `${unbudgeted.length} ${unbudgeted.length === 1 ? 'category' : 'categories'} spent with no limit` : 'Nothing spent outside a limit'} />
+          <Stat
+            label={totals.left < 0 ? 'Over' : 'Left'}
+            value={<Roll id="budget:left" value={Math.abs(totals.left)} />}
+            tone={totals.left < 0 ? 'neg' : null}
+            note={
+              over ? `${over} ${over === 1 ? 'category is' : 'categories are'} over` : 'Every category within its limit'
+            }
+          />
+          <Stat
+            label={isNow ? 'Days left' : 'Days'}
+            value={isNow ? String(daysLeft) : String(daysInMonth)}
+            note={isNow ? `${fmt(perDay)} a day to stay within` : 'The month is over'}
+          />
+          <Stat
+            label="Without a limit"
+            value={<Roll id="budget:other" value={totals.other} />}
+            note={
+              unbudgeted.length
+                ? `${unbudgeted.length} ${unbudgeted.length === 1 ? 'category' : 'categories'} spent with no limit`
+                : 'Nothing spent outside a limit'
+            }
+          />
         </div>
       )}
 
       {/* Open offers only: a dismissed or moved month shows nothing here. The
           phone keeps one quiet line after a dismissal; this page never has. */}
       {isNow && leftovers.total > 0 && swept === null && (
-        <div className="d-panel mb-6 px-6 py-5 flex items-center gap-4" style={{ borderColor: 'rgba(var(--color-primary-rgb), 0.3)', background: 'rgba(var(--color-primary-rgb), 0.05)' }}>
-          <span className="d-tile" style={{ background: 'rgba(var(--color-primary-rgb), 0.14)', color: 'var(--d-accent)' }}><ISparkle size={18} /></span>
+        <div
+          className="d-panel mb-6 px-6 py-5 flex items-center gap-4"
+          style={{
+            borderColor: 'rgba(var(--color-primary-rgb), 0.3)',
+            background: 'rgba(var(--color-primary-rgb), 0.05)',
+          }}
+        >
+          <span
+            className="d-tile"
+            style={{ background: 'rgba(var(--color-primary-rgb), 0.14)', color: 'var(--d-accent)' }}
+          >
+            <ISparkle size={18} />
+          </span>
           <div className="flex-1 min-w-0">
-            <div className="text-15 font-semibold text-[var(--d-text)]">You did not spend {fmt(leftovers.total)} last month</div>
-            <div className="text-13 text-[var(--d-text-2)]">Move it into a goal and it stops being this month’s spending.</div>
+            <div className="text-15 font-semibold text-[var(--d-text)]">
+              You did not spend {fmt(leftovers.total)} last month
+            </div>
+            <div className="text-13 text-[var(--d-text-2)]">
+              Move it into a goal and it stops being this month’s spending.
+            </div>
           </div>
-          <Btn onClick={() => db.meta.put({ key: stampKey, value: SWEPT_DISMISSED, updatedAt: new Date().toISOString() })}>Dismiss</Btn>
-          <Btn variant="primary" onClick={() => setSweepOpen(true)}>Keep it</Btn>
+          <Btn
+            onClick={() => db.meta.put({ key: stampKey, value: SWEPT_DISMISSED, updatedAt: new Date().toISOString() })}
+          >
+            Dismiss
+          </Btn>
+          <Btn variant="primary" onClick={() => setSweepOpen(true)}>
+            Keep it
+          </Btn>
         </div>
       )}
 
       <div className="grid grid-cols-12 gap-5">
-        <Panel className="col-span-8 d-stack" title="By category" meta={rows.length ? `${rows.length} with a limit` : null} flush>
+        <Panel
+          className="col-span-8 d-stack"
+          title="By category"
+          meta={rows.length ? `${rows.length} with a limit` : null}
+          flush
+        >
           <DataTable
             label="Budget by category"
             rows={loading ? [] : rows}
-            rowKey={(c) => c.id ?? c.name}
-            onRowClick={(c) => navigate(`/categories/${encodeURIComponent(c.name)}`)}
-            empty={loading ? <RowsSkeleton /> : (
-              <Empty art="gauge" title="No limits yet" body="Give a category a monthly limit and track it here." action={<Btn variant="primary" onClick={() => navigate('/settings/budgets')}>Set limits</Btn>} />
-            )}
+            rowKey={c => c.id ?? c.name}
+            onRowClick={c => navigate(`/categories/${encodeURIComponent(c.name)}`)}
+            empty={
+              loading ? (
+                <RowsSkeleton />
+              ) : (
+                <Empty
+                  art="gauge"
+                  title="No limits yet"
+                  body="Give a category a monthly limit and track it here."
+                  action={
+                    <Btn variant="primary" onClick={() => navigate('/settings/budgets')}>
+                      Set limits
+                    </Btn>
+                  }
+                />
+              )
+            }
             columns={[
               {
-                key: 'name', header: 'Category',
-                render: (c) => (
+                key: 'name',
+                header: 'Category',
+                render: c => (
                   <span className="flex items-center gap-3 min-w-0">
                     <CategoryTile cat={c} size="sm" />
                     <span className="truncate font-medium">{c.name}</span>
-                    {c.carry ? <span className={`d-badge ${c.carry > 0 ? 'd-badge-accent' : 'd-badge-warn'}`}>{c.carry > 0 ? '+' : '−'}{fmt(Math.abs(c.carry))} carried</span> : null}
+                    {c.carry ? (
+                      <span className={`d-badge ${c.carry > 0 ? 'd-badge-accent' : 'd-badge-warn'}`}>
+                        {c.carry > 0 ? '+' : '−'}
+                        {fmt(Math.abs(c.carry))} carried
+                      </span>
+                    ) : null}
                   </span>
                 ),
               },
               {
-                key: 'progress', header: 'Used', width: '26%',
-                render: (c) => (
+                key: 'progress',
+                header: 'Used',
+                width: '26%',
+                render: c => (
                   <span className="flex items-center gap-3">
                     <Progress className="flex-1" value={c.pct} color={barColor(c.level, c.color)} />
-                    <span className={`w-11 text-right text-13 font-semibold d-num ${c.level === 'over' ? 'd-neg' : 'text-[var(--d-text-2)]'}`}>{Math.round(c.pct)}%</span>
+                    <span
+                      className={`w-11 text-right text-13 font-semibold d-num ${c.level === 'over' ? 'd-neg' : 'text-[var(--d-text-2)]'}`}
+                    >
+                      {Math.round(c.pct)}%
+                    </span>
                   </span>
                 ),
               },
-              { key: 'spent', header: 'Spent', width: 116, align: 'right', render: (c) => <span className="d-num font-medium">{fmt(c.spent)}</span> },
-              { key: 'limit', header: 'Limit', width: 116, align: 'right', render: (c) => <span className="d-num d-cell-muted">{fmt(c.limit)}</span> },
               {
-                key: 'left', header: 'Left', width: 116, align: 'right',
-                render: (c) => <span className={`d-num font-semibold ${c.left < 0 ? 'd-neg' : 'd-pos'}`}>{c.left < 0 ? '−' : ''}{fmt(Math.abs(c.left))}</span>,
+                key: 'spent',
+                header: 'Spent',
+                width: 116,
+                align: 'right',
+                render: c => <span className="d-num font-medium">{fmt(c.spent)}</span>,
+              },
+              {
+                key: 'limit',
+                header: 'Limit',
+                width: 116,
+                align: 'right',
+                render: c => <span className="d-num d-cell-muted">{fmt(c.limit)}</span>,
+              },
+              {
+                key: 'left',
+                header: 'Left',
+                width: 116,
+                align: 'right',
+                render: c => (
+                  <span className={`d-num font-semibold ${c.left < 0 ? 'd-neg' : 'd-pos'}`}>
+                    {c.left < 0 ? '−' : ''}
+                    {fmt(Math.abs(c.left))}
+                  </span>
+                ),
               },
             ]}
-            footer={rows.length ? (
-              <tr>
-                <td>Total</td>
-                <td><Progress value={totals.pct} color={totals.pct > 100 ? 'var(--d-neg)' : undefined} /></td>
-                <td className="is-num">{fmt(totals.spent)}</td>
-                <td className="is-num d-cell-muted">{fmt(totals.limit)}</td>
-                <td className={`is-num ${totals.left < 0 ? 'd-neg' : 'd-pos'}`}>{totals.left < 0 ? '−' : ''}{fmt(Math.abs(totals.left))}</td>
-              </tr>
-            ) : null}
+            footer={
+              rows.length ? (
+                <tr>
+                  <td>Total</td>
+                  <td>
+                    <Progress value={totals.pct} color={totals.pct > 100 ? 'var(--d-neg)' : undefined} />
+                  </td>
+                  <td className="is-num">{fmt(totals.spent)}</td>
+                  <td className="is-num d-cell-muted">{fmt(totals.limit)}</td>
+                  <td className={`is-num ${totals.left < 0 ? 'd-neg' : 'd-pos'}`}>
+                    {totals.left < 0 ? '−' : ''}
+                    {fmt(Math.abs(totals.left))}
+                  </td>
+                </tr>
+              ) : null
+            }
           />
         </Panel>
 
@@ -269,11 +439,21 @@ export default function WebBudget() {
           </Panel>
           <Panel title="Without a limit" meta={unbudgeted.length ? fmt(totals.other) : null} flush>
             {unbudgeted.length === 0 ? (
-              <Empty art="allClear" size="sm" title="Everything had a limit" body="Nothing was spent outside one this month." />
+              <Empty
+                art="allClear"
+                size="sm"
+                title="Everything had a limit"
+                body="Nothing was spent outside one this month."
+              />
             ) : (
               <div className="pb-2">
                 {unbudgeted.slice(0, 8).map(c => (
-                  <button key={c.name} type="button" onClick={() => navigate(`/categories/${encodeURIComponent(c.name)}`)} className="w-full flex items-center gap-3 h-12 px-6 hover:bg-[var(--d-hover)] text-left">
+                  <button
+                    key={c.name}
+                    type="button"
+                    onClick={() => navigate(`/categories/${encodeURIComponent(c.name)}`)}
+                    className="w-full flex items-center gap-3 h-12 px-6 hover:bg-[var(--d-hover)] text-left"
+                  >
                     <CategoryTile cat={c} size="sm" />
                     <span className="flex-1 truncate text-14">{c.name}</span>
                     <span className="d-num text-14 font-medium">{fmt(c.spent)}</span>

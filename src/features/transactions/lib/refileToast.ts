@@ -43,7 +43,10 @@ export interface AnnounceRefileArgs {
  * in the seconds between is left alone.
  *
  */
-export function announceRefile(showToast: RefileShowToast, { message, before, category, from, others = [], tag }: AnnounceRefileArgs) {
+export function announceRefile(
+  showToast: RefileShowToast,
+  { message, before, category, from, others = [], tag }: AnnounceRefileArgs,
+) {
   const undo = (rows: Filed[]) => () => {
     refile(rows).catch(e => console.error(`[${tag}] refile undo failed:`, e))
   }

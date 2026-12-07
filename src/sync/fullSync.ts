@@ -4,7 +4,6 @@ import { reconcileBalances } from '@/db/balances'
 import db, { SYNCED, UNSYNCED, dbReady } from '@/db/db'
 import { roundMoney } from '@/shared/lib/money/currency'
 
-
 import { PENDING_KEY, flushPendingDeletes } from './deletes'
 import { SYNCED_WITH_KEY, deviceStanding, accountHasData, localOnlyDeltas } from './firstSync'
 import { fetchAllRows, pullScope, syncFromSupabase } from './pull'
@@ -26,7 +25,10 @@ async function deduplicateLocalAccounts() {
   const seen: Record<string, Account> = {}
   for (const acct of accounts) {
     const prev = seen[acct.name]
-    if (!prev) { seen[acct.name] = acct; continue }
+    if (!prev) {
+      seen[acct.name] = acct
+      continue
+    }
     const prevTs = prev.updatedAt ? new Date(prev.updatedAt).getTime() : 0
     const currTs = acct.updatedAt ? new Date(acct.updatedAt).getTime() : 0
     if (currTs > prevTs || (currTs === prevTs && (acct.balance ?? 0) > (prev.balance ?? 0))) {
@@ -44,7 +46,7 @@ async function deduplicateLocalAccounts() {
 
 /** What each side holds, for the question a device's first sync asks. */
 export interface FirstSyncInfo {
-  remote: { transactions: number, accounts: number }
+  remote: { transactions: number; accounts: number }
   local: { transactions: number }
   previousUser?: boolean
 }
@@ -90,10 +92,7 @@ export async function checkFirstSync(userId: string): Promise<FirstSyncInfo | nu
      SyncManager writes it only once a whole sync has succeeded, while a
      watermark moves in the middle of one - including a first sync that then
      failed, which must ask again rather than pass for an old device. */
-  const [mark, last] = await Promise.all([
-    db.meta.get(SYNCED_WITH_KEY),
-    db.meta.get('lastSync'),
-  ])
+  const [mark, last] = await Promise.all([db.meta.get(SYNCED_WITH_KEY), db.meta.get('lastSync')])
   const standing = deviceStanding({
     userId,
     // meta holds every kind of value; this key only ever holds a user id.
@@ -122,7 +121,8 @@ export async function checkFirstSync(userId: string): Promise<FirstSyncInfo | nu
        and sent to its cloud. Asked, unless there is nothing of theirs here. A
        device that has never synced with anyone is somebody setting up, and
        carries on as before. */
-    const theirs = !!mark?.value && (local.transactions > 0 || (await db.notes.count()) > 0 || (await db.accounts.count()) > 1)
+    const theirs =
+      !!mark?.value && (local.transactions > 0 || (await db.notes.count()) > 0 || (await db.accounts.count()) > 1)
     if (!theirs) {
       await db.meta.put({ key: SYNCED_WITH_KEY, value: userId })
       return null
@@ -151,9 +151,21 @@ async function clearLocalLedger() {
      notes and their budget alerts on screen - and sent their unsent notes up
      into the new account. */
   const tables = [
-    db.transactions, db.balances, db.accounts, db.categories, db.debts,
-    db.recurring, db.templates, db.goals, db.challenges, db.badges, db.trash,
-    db.notes, db.note_folders, db.notifications, db.wishes,
+    db.transactions,
+    db.balances,
+    db.accounts,
+    db.categories,
+    db.debts,
+    db.recurring,
+    db.templates,
+    db.goals,
+    db.challenges,
+    db.badges,
+    db.trash,
+    db.notes,
+    db.note_folders,
+    db.notifications,
+    db.wishes,
   ]
   await db.transaction('rw', [...tables, db.meta], async () => {
     for (const t of tables) await t.clear()
@@ -169,8 +181,19 @@ async function clearLocalLedger() {
  * bookkeeping, the app lock - stay.
  */
 const PERSONAL_META_KEYS = [
-  'displayName', 'userName', 'currency', 'skipConfirm', 'budgetRollover', 'netWorthMode', 'netWorthDebts',
-  'forecastFloor', 'forecastSettings', 'trendSettings', 'dismissedBills', 'gettingStarted', 'deletedTxIds',
+  'displayName',
+  'userName',
+  'currency',
+  'skipConfirm',
+  'budgetRollover',
+  'netWorthMode',
+  'netWorthDebts',
+  'forecastFloor',
+  'forecastSettings',
+  'trendSettings',
+  'dismissedBills',
+  'gettingStarted',
+  'deletedTxIds',
   'yearPlan',
 ]
 
@@ -195,7 +218,7 @@ async function planKeepBoth(userId: string) {
   }
 }
 
-async function applyKeepBoth({ deltas, upload }: { deltas: Map<string, number>, upload: number[] }) {
+async function applyKeepBoth({ deltas, upload }: { deltas: Map<string, number>; upload: number[] }) {
   await db.transaction('rw', [db.accounts, db.balances, db.transactions], async () => {
     for (const [name, delta] of deltas) {
       const acct = await db.accounts.where('name').equals(name).first()
@@ -221,8 +244,12 @@ async function applyKeepBoth({ deltas, upload }: { deltas: Map<string, number>, 
  */
 export async function fullSync(
   userId: string,
-  { choice = null, quick = false, only = null }: { choice?: FirstSyncChoice | null, quick?: boolean, only?: Set<string> | null } = {},
-): Promise<{ added: Transaction[], first: boolean }> {
+  {
+    choice = null,
+    quick = false,
+    only = null,
+  }: { choice?: FirstSyncChoice | null; quick?: boolean; only?: Set<string> | null } = {},
+): Promise<{ added: Transaction[]; first: boolean }> {
   if (!userId) throw new Error('Not authenticated')
   // Wait for the initial seed to complete so the pull doesn't race with it
   // and create duplicate seeded records (e.g. two Cash accounts).
@@ -262,7 +289,9 @@ export async function fullSync(
   const keepBoth = first && choice === 'both' ? await planKeepBoth(userId) : null
 
   // Pull so a fresh device gets correct remote state before pushing.
-  const { added } = await asRemoteWrites(() => syncFromSupabase(userId, { first: !!first, only: quick && only ? pullScope(only) : null }))
+  const { added } = await asRemoteWrites(() =>
+    syncFromSupabase(userId, { first: !!first, only: quick && only ? pullScope(only) : null }),
+  )
   if (keepBoth) await applyKeepBoth(keepBoth)
   // The pull leaves this to the first sync, until the choice is carried out: see syncFromSupabase.
   if (first) await asRemoteWrites(() => reconcileBalances())

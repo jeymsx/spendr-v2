@@ -78,7 +78,6 @@ const DRAFT_DEFAULTS = {
   active: true,
 }
 
-
 export default function RecurringForm() {
   const navigate = useNavigate()
   const { id } = useParams()
@@ -92,7 +91,7 @@ export default function RecurringForm() {
   const creditAvailMap = useCreditAvailMap(accounts)
 
   const editRec = useMemo(
-    () => (isEdit && recs ? recs.find(r => String(r.id) === String(id)) ?? null : null),
+    () => (isEdit && recs ? (recs.find(r => String(r.id) === String(id)) ?? null) : null),
     [isEdit, recs, id],
   )
 
@@ -127,7 +126,9 @@ export default function RecurringForm() {
   const [category, setCategory] = useState<Category | null>(null)
   const [account, setAccount] = useState<Account | null>(null)
   const [frequency, setFrequency] = useState(askedIncome ? 'semimonthly' : (pre?.frequency ?? DRAFT_DEFAULTS.frequency))
-  const [nextDate, setNextDate] = useState(() => (askedIncome ? snapToCutoff(toDateInput()) : (pre?.next ?? toDateInput())))
+  const [nextDate, setNextDate] = useState(() =>
+    askedIncome ? snapToCutoff(toDateInput()) : (pre?.next ?? toDateInput()),
+  )
   const [active, setActive] = useState(DRAFT_DEFAULTS.active)
   const [split, setSplit] = useState<SplitValue | null>(null)
   const [dividing, setDividing] = useState(false)
@@ -137,8 +138,8 @@ export default function RecurringForm() {
   const amount = parseMoney(amountStr)
   const shared = useMemo(() => resolveSplitValue(split, amount), [split, amount])
   const shareSummary = shared?.owed.length
-    ? `${shared.owed.length} ${shared.owed.length === 1 ? 'person' : 'people'}`
-      + ` · ${fmt(shared.owed.reduce((s: number, p: { amount: number }) => s + p.amount, 0))} back`
+    ? `${shared.owed.length} ${shared.owed.length === 1 ? 'person' : 'people'}` +
+      ` · ${fmt(shared.owed.reduce((s: number, p: { amount: number }) => s + p.amount, 0))} back`
     : null
   const [deleting, setDeleting] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
@@ -188,9 +189,10 @@ export default function RecurringForm() {
   }, [isEdit, pre, categories, accounts])
 
   const kindCategories = useMemo(
-    () => (categories ?? [])
-      .filter(c => c.type === kind)
-      .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name)),
+    () =>
+      (categories ?? [])
+        .filter(c => c.type === kind)
+        .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name)),
     [categories, kind],
   )
 
@@ -226,9 +228,8 @@ export default function RecurringForm() {
     const r = rail.getBoundingClientRect()
     const c = chip.getBoundingClientRect()
     const gutter = 20
-    const delta = c.right > r.right - gutter ? c.right - r.right + gutter
-      : c.left < r.left + gutter ? c.left - r.left - gutter
-      : 0
+    const delta =
+      c.right > r.right - gutter ? c.right - r.right + gutter : c.left < r.left + gutter ? c.left - r.left - gutter : 0
     if (delta) rail.scrollBy({ left: delta, behavior: freqSeen.current ? 'smooth' : 'auto' })
     freqSeen.current = true
   }, [frequency, editRec])
@@ -238,23 +239,28 @@ export default function RecurringForm() {
      anything typed, including what a spotted bill filled in for you. One
      being edited: anything changed from it. */
   const dirty = isEdit
-    ? !!editRec && (
-      name.trim() !== String(editRec.name ?? '').trim()
-      || parseMoney(amountStr) !== (editRec.amount ?? 0)
-      || frequency !== (editRec.frequency ?? 'monthly')
-      || nextDate !== String(editRec.nextDate ?? '').slice(0, 10)
-      || active !== (editRec.active !== false)
-      || (!!category && category.name !== editRec.category)
-      || (!!account && account.name !== editRec.account))
+    ? !!editRec &&
+      (name.trim() !== String(editRec.name ?? '').trim() ||
+        parseMoney(amountStr) !== (editRec.amount ?? 0) ||
+        frequency !== (editRec.frequency ?? 'monthly') ||
+        nextDate !== String(editRec.nextDate ?? '').slice(0, 10) ||
+        active !== (editRec.active !== false) ||
+        (!!category && category.name !== editRec.category) ||
+        (!!account && account.name !== editRec.account))
     : name.trim() !== '' || parseMoney(amountStr) > 0
   const leaveGuard = useLeaveGuard(dirty && !saving && !deleting, back)
   // The people screen answers Back itself: back to the bill.
-  useBackGuard(dividing, () => { setDividing(false) })
+  useBackGuard(dividing, () => {
+    setDividing(false)
+  })
 
   async function handleSave() {
     const draft = { name, amountStr, category, account, frequency, nextDate, active, split, type: kind }
     const errs = validateRecurring(draft)
-    if (Object.keys(errs).length) { setErrors(errs); return }
+    if (Object.keys(errs).length) {
+      setErrors(errs)
+      return
+    }
 
     setSaving(true)
     try {
@@ -270,7 +276,10 @@ export default function RecurringForm() {
   }
 
   async function handleDelete() {
-    if (!confirmDel) { setConfirmDel(true); return }
+    if (!confirmDel) {
+      setConfirmDel(true)
+      return
+    }
     setDeleting(true)
     try {
       // Delete is only offered once the bill has loaded.
@@ -302,14 +311,9 @@ export default function RecurringForm() {
       <SubPage title="Shared with" onBack={() => setDividing(false)}>
         <div className="px-4">
           <p className="text-12 text-slate-400 dark:text-slate-500 mb-3">
-            Entered once. Every time this bill posts, their shares become debts
-            they owe you.
+            Entered once. Every time this bill posts, their shares become debts they owe you.
           </p>
-          <PeopleSplit
-            total={amount}
-            value={split ?? EMPTY_SPLIT}
-            onChange={setSplit}
-          />
+          <PeopleSplit total={amount} value={split ?? EMPTY_SPLIT} onChange={setSplit} />
         </div>
       </SubPage>
     )
@@ -329,30 +333,33 @@ export default function RecurringForm() {
       <PageHeader
         title={isEdit ? `Edit ${noun.toLowerCase()}` : `New ${noun.toLowerCase()}`}
         onBack={leaveGuard.tryLeave}
-        action={isEdit && editRec ? (
-          <Button
-            variant={confirmDel ? 'danger' : 'dangerTint'}
-            size="xs"
-            className="px-3 shrink-0"
-            onClick={handleDelete}
-            disabled={deleting}
-          >
-            {deleting ? 'Deleting…' : confirmDel ? 'Confirm delete' : 'Delete'}
-          </Button>
-        ) : null}
+        action={
+          isEdit && editRec ? (
+            <Button
+              variant={confirmDel ? 'danger' : 'dangerTint'}
+              size="xs"
+              className="px-3 shrink-0"
+              onClick={handleDelete}
+              disabled={deleting}
+            >
+              {deleting ? 'Deleting…' : confirmDel ? 'Confirm delete' : 'Delete'}
+            </Button>
+          ) : null
+        }
       />
 
       {waiting ? (
-        <p className="px-5 pt-12 text-center text-sm text-slate-400 dark:text-slate-500">
-          That no longer exists.
-        </p>
+        <p className="px-5 pt-12 text-center text-sm text-slate-400 dark:text-slate-500">That no longer exists.</p>
       ) : (
         <>
           {/* Which way it goes. The same segmented track the account form
               uses for "Counts as" - one question, one control. */}
           <div className="px-5 pt-3 shrink-0">
             <Segmented
-              options={[{ value: 'expense', label: 'Bill' }, { value: 'inflow', label: 'Income' }]}
+              options={[
+                { value: 'expense', label: 'Bill' },
+                { value: 'inflow', label: 'Income' },
+              ]}
               value={kind}
               onChange={switchKind}
             />
@@ -373,11 +380,11 @@ export default function RecurringForm() {
                 text-slate-900 dark:text-white outline-none
                 placeholder-slate-200 dark:placeholder-slate-800"
             />
-            <p className={`text-xs mt-2 tracking-wide ${
-              errors.amount
-                ? 'text-red-500 dark:text-red-400 font-medium'
-                : 'text-slate-400 dark:text-slate-500'
-            }`}>
+            <p
+              className={`text-xs mt-2 tracking-wide ${
+                errors.amount ? 'text-red-500 dark:text-red-400 font-medium' : 'text-slate-400 dark:text-slate-500'
+              }`}
+            >
               {errors.amount ?? 'Amount'}
             </p>
           </div>
@@ -388,9 +395,7 @@ export default function RecurringForm() {
               <div className="flex items-baseline gap-2">
                 <SectionLabel>Name</SectionLabel>
                 {errors.name && (
-                  <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">
-                    {errors.name}
-                  </p>
+                  <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">{errors.name}</p>
                 )}
               </div>
               <div className={fieldFrame(!!errors.name)}>
@@ -398,18 +403,14 @@ export default function RecurringForm() {
                     confirmation that the app recognised what you meant -
                     "netflix ph" is Netflix. Falls through to the category
                     tile, and to nothing at all before a category is picked. */}
-                {name.trim() && (
-                  <BillMark
-                    name={name}
-                    cat={category}
-                    size={17}
-                    boxClass="w-7 h-7 rounded-lg"
-                  />
-                )}
+                {name.trim() && <BillMark name={name} cat={category} size={17} boxClass="w-7 h-7 rounded-lg" />}
                 <input
                   type="text"
                   value={name}
-                  onChange={e => { setName(e.target.value); setErrors(p => ({ ...p, name: null })) }}
+                  onChange={e => {
+                    setName(e.target.value)
+                    setErrors(p => ({ ...p, name: null }))
+                  }}
                   placeholder={isIncome ? 'Salary, allowance' : 'Netflix, rent, gym'}
                   maxLength={60}
                   className="flex-1 min-w-0 bg-transparent outline-none
@@ -424,15 +425,16 @@ export default function RecurringForm() {
               <div className="flex items-baseline gap-2">
                 <SectionLabel>Category</SectionLabel>
                 {errors.category && !category && (
-                  <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">
-                    Pick one
-                  </p>
+                  <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">Pick one</p>
                 )}
               </div>
               <CategoryRail
                 categories={kindCategories}
                 selected={category}
-                onSelect={(cat: Category) => { setCategory(cat); setErrors(p => ({ ...p, category: null })) }}
+                onSelect={(cat: Category) => {
+                  setCategory(cat)
+                  setErrors(p => ({ ...p, category: null }))
+                }}
               />
             </div>
 
@@ -468,7 +470,10 @@ export default function RecurringForm() {
                 account={account}
                 creditAvailable={account ? creditAvailMap?.[account.name] : null}
                 error={!!errors.account && !account}
-                onClick={() => { setErrors(p => ({ ...p, account: null })); setShowAcctPick(true) }}
+                onClick={() => {
+                  setErrors(p => ({ ...p, account: null }))
+                  setShowAcctPick(true)
+                }}
               />
             </div>
 
@@ -497,14 +502,14 @@ export default function RecurringForm() {
                         'shrink-0 h-9 px-4 rounded-full text-13 font-semibold',
                         'border press press-chip',
                         on
-                          /* seg-active, not text-primary: the accent as text
+                          ? /* seg-active, not text-primary: the accent as text
                              on its own 8% tint measures 2.63:1. The class
                              mixes it 65% into black for light mode and leaves
                              it in dark, giving 5.53:1 and 5.59:1. */
-                          ? 'seg-active border-primary/40 bg-primary/[0.08] dark:bg-primary/[0.12]'
+                            'seg-active border-primary/40 bg-primary/[0.08] dark:bg-primary/[0.12]'
                           : 'border-slate-200/80 dark:border-primary/[0.14] text-slate-500 dark:text-slate-400 bg-white dark:bg-primary/[0.07]',
                       ].join(' ')}
-                      style={on ? { '--seg-color': 'var(--color-primary)' } as React.CSSProperties : undefined}
+                      style={on ? ({ '--seg-color': 'var(--color-primary)' } as React.CSSProperties) : undefined}
                     >
                       {opt.label}
                     </button>
@@ -518,9 +523,7 @@ export default function RecurringForm() {
               <div className="flex items-baseline gap-2">
                 <SectionLabel>{isIncome ? 'Next payday' : 'Next due date'}</SectionLabel>
                 {errors.nextDate && (
-                  <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">
-                    {errors.nextDate}
-                  </p>
+                  <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">{errors.nextDate}</p>
                 )}
               </div>
               {/* The value drawn, the real control invisible over the row -
@@ -528,23 +531,35 @@ export default function RecurringForm() {
                   use, including showPicker() for desktop Chrome, which opens
                   its calendar only from the indicator icon otherwise. */}
               <div className={`relative ${fieldFrame(!!errors.nextDate)}`}>
-                <span className={`flex-1 text-sm font-medium tabular-nums ${
-                  nextDate ? 'text-slate-800 dark:text-white' : 'text-slate-400 dark:text-slate-500'
-                }`}>
+                <span
+                  className={`flex-1 text-sm font-medium tabular-nums ${
+                    nextDate ? 'text-slate-800 dark:text-white' : 'text-slate-400 dark:text-slate-500'
+                  }`}
+                >
                   {nextDate
                     ? new Date(`${nextDate}T00:00:00`).toLocaleDateString('en-PH', {
-                      weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
-                    })
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })
                     : 'Pick a date'}
                 </span>
-                <DateInput overlay
+                <DateInput
+                  overlay
                   value={nextDate}
                   onChange={e => {
                     const v = e.target.value
                     setNextDate(frequency === 'semimonthly' && v ? snapToCutoff(v) : v)
                     setErrors(p => ({ ...p, nextDate: null }))
                   }}
-                  onClick={e => { try { e.currentTarget.showPicker?.() } catch { /* older engine */ } }}
+                  onClick={e => {
+                    try {
+                      e.currentTarget.showPicker?.()
+                    } catch {
+                      /* older engine */
+                    }
+                  }}
                   aria-label={isIncome ? 'Next payday' : 'Next due date'}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer
                     [color-scheme:light] dark:[color-scheme:dark]"
@@ -560,9 +575,7 @@ export default function RecurringForm() {
             {/* ── Active ── */}
             <Card padding="sm" className="flex items-center gap-3">
               <span className="flex-1 min-w-0">
-                <span className="block text-sm font-semibold text-slate-800 dark:text-white">
-                  Active
-                </span>
+                <span className="block text-sm font-semibold text-slate-800 dark:text-white">Active</span>
                 <span className="block text-12 text-slate-500 dark:text-slate-400">
                   Shows in upcoming, reminders and the forecast, and can be posted
                 </span>
@@ -582,7 +595,10 @@ export default function RecurringForm() {
         onClose={() => setShowAcctPick(false)}
         accounts={accounts ?? []}
         selected={account}
-        onSelect={(a: Account) => { setAccount(a); setShowAcctPick(false) }}
+        onSelect={(a: Account) => {
+          setAccount(a)
+          setShowAcctPick(false)
+        }}
       />
       {/* Before what you typed is thrown away (shared/hooks/useBackGuard.ts). */}
       <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />

@@ -32,15 +32,15 @@ export default defineConfig({
              re-export and the router itself lives in react-router. Naming only
              the -dom package would leave the real code to land in the entry
              chunk instead of this one. */
-          'vendor-react':    ['react', 'react-dom', 'react-router', 'react-router-dom'],
+          'vendor-react': ['react', 'react-dom', 'react-router', 'react-router-dom'],
           'vendor-supabase': ['@supabase/supabase-js'],
-          'vendor-dexie':    ['dexie'],
-          'vendor-dnd':      ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
+          'vendor-dexie': ['dexie'],
+          'vendor-dnd': ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
         },
         /* The help centre's screenshots (features/help/lib/helpShots.ts) are the
            website's captures. Filed apart, under assets/help/, so the precache
            below can leave them out by folder. */
-        assetFileNames: (info) => {
+        assetFileNames: info => {
           const from = [...(info.originalFileNames ?? [])].join(' ').replace(/\\/g, '/')
           return from.includes('site/src/assets/screens/')
             ? 'assets/help/[name]-[hash][extname]'
@@ -119,8 +119,12 @@ export default defineConfig({
         // .woff copies are a fallback for browsers that cannot read woff2,
         // which is none that can install this app.
         globIgnores: [
-          '**/react-pdf.browser-*.js', '**/flags/*.svg',
-          '**/inter-cyrillic*', '**/inter-greek*', '**/inter-vietnamese*', '**/*.woff',
+          '**/react-pdf.browser-*.js',
+          '**/flags/*.svg',
+          '**/inter-cyrillic*',
+          '**/inter-greek*',
+          '**/inter-vietnamese*',
+          '**/*.woff',
           // …and the help centre's screenshots: a few megabytes most people never open.
           '**/assets/help/**',
           // …and the iPhone launch images: iOS reads them when the app is

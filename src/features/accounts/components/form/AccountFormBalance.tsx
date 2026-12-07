@@ -23,8 +23,23 @@ export interface AccountFormBalanceProps {
 }
 
 /** The account form's balance, its correction, and what went into an investment. Part of ../AccountForm.tsx. */
-export default function AccountFormBalance({ isEdit, isInvestmentType, isCardType, isLoanType, owedField, startingBal, setOwedNow, currency, setStartingBal, owedChange, adjustDiff, setCurrencyOpen, saving, investedStart, setInvestedStart }: AccountFormBalanceProps) {
-
+export default function AccountFormBalance({
+  isEdit,
+  isInvestmentType,
+  isCardType,
+  isLoanType,
+  owedField,
+  startingBal,
+  setOwedNow,
+  currency,
+  setStartingBal,
+  owedChange,
+  adjustDiff,
+  setCurrencyOpen,
+  saving,
+  investedStart,
+  setInvestedStart,
+}: AccountFormBalanceProps) {
   return (
     <>
       {/* The balance, in both modes.
@@ -57,19 +72,30 @@ export default function AccountFormBalance({ isEdit, isInvestmentType, isCardTyp
 
       {(!isEdit || !isInvestmentType) && (
         <div>
-          <SectionLabel hint={isCardType && !isEdit ? 'What the card already owes. Leave it blank for a new card.' : undefined}>
-            {isCardType ? 'Amount owed now'
-              : isLoanType ? (isEdit ? 'Owed' : 'Amount owed')
-              : isInvestmentType ? 'Value now'
-              : isEdit ? 'Balance' : 'Starting balance'}
+          <SectionLabel
+            hint={isCardType && !isEdit ? 'What the card already owes. Leave it blank for a new card.' : undefined}
+          >
+            {isCardType
+              ? 'Amount owed now'
+              : isLoanType
+                ? isEdit
+                  ? 'Owed'
+                  : 'Amount owed'
+                : isInvestmentType
+                  ? 'Value now'
+                  : isEdit
+                    ? 'Balance'
+                    : 'Starting balance'}
           </SectionLabel>
           {/* A card's figure is what it owes - not stored, but worked out
               from its ledger - so it has a field of its own. */}
           <MoneyField
-            value={isCardType ? owedField : (startingBal === '0' ? '' : startingBal)}
-            onChange={isCardType
-              ? moneyChangeHandler(setOwedNow, baseDecimals(currency))
-              : moneyChangeHandler(setStartingBal, baseDecimals(currency))}
+            value={isCardType ? owedField : startingBal === '0' ? '' : startingBal}
+            onChange={
+              isCardType
+                ? moneyChangeHandler(setOwedNow, baseDecimals(currency))
+                : moneyChangeHandler(setStartingBal, baseDecimals(currency))
+            }
             currency={currency}
           />
           {isEdit && isCardType && owedChange !== 0 && (
@@ -93,23 +119,31 @@ export default function AccountFormBalance({ isEdit, isInvestmentType, isCardTyp
               for, and the row is quiet when there is nothing unusual to
               say: the ledger's own currency needs no explaining. */}
           {!(isEdit && isCardType) && (
-          <button
-            type="button"
-            onClick={() => setCurrencyOpen(true)}
-            disabled={saving}
-            className="mt-3 flex items-center gap-2 px-1 active:opacity-60"
-          >
-            <span className="text-12 text-slate-400 dark:text-slate-500">Currency</span>
-            <span className="text-12 font-semibold text-slate-700 dark:text-slate-200">
-              {symbolOf(currency)} {currency}
-            </span>
-            <span className="text-12 text-slate-400 dark:text-slate-500 truncate">
-              {currencyOf(currency).name}
-            </span>
-            <svg className="shrink-0 text-slate-300 dark:text-slate-600" width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="5,2 9,7 5,12" />
-            </svg>
-          </button>
+            <button
+              type="button"
+              onClick={() => setCurrencyOpen(true)}
+              disabled={saving}
+              className="mt-3 flex items-center gap-2 px-1 active:opacity-60"
+            >
+              <span className="text-12 text-slate-400 dark:text-slate-500">Currency</span>
+              <span className="text-12 font-semibold text-slate-700 dark:text-slate-200">
+                {symbolOf(currency)} {currency}
+              </span>
+              <span className="text-12 text-slate-400 dark:text-slate-500 truncate">{currencyOf(currency).name}</span>
+              <svg
+                className="shrink-0 text-slate-300 dark:text-slate-600"
+                width="12"
+                height="12"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="5,2 9,7 5,12" />
+              </svg>
+            </button>
           )}
         </div>
       )}
@@ -126,9 +160,7 @@ export default function AccountFormBalance({ isEdit, isInvestmentType, isCardTyp
             currency={currency}
           />
           <p className="mt-2 px-1 text-12 text-slate-500 dark:text-slate-400">
-            {isEdit
-              ? 'Money you move into it here is added on top.'
-              : 'Leave it blank if it is the same as the value.'}
+            {isEdit ? 'Money you move into it here is added on top.' : 'Leave it blank if it is the same as the value.'}
           </p>
         </div>
       )}

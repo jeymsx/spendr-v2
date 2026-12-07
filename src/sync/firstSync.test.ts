@@ -55,7 +55,7 @@ describe('accountHasData', () => {
 describe('localOnlyDeltas', () => {
   const remoteAccounts = new Set(['Cash', 'BPI'])
 
-  it('adds back what this device\'s own entries did to shared accounts', () => {
+  it("adds back what this device's own entries did to shared accounts", () => {
     const txs = [
       { txId: 'a', type: 'expense', account: 'Cash', amount: 100 },
       { txId: 'b', type: 'inflow', account: 'BPI', amount: 2500 },
@@ -85,14 +85,18 @@ describe('localOnlyDeltas', () => {
     expect(d.get('BPI')).toBe(-500)
     expect(d.get('Cash')).toBe(500)
 
-    const half = [{ txId: 't', type: 'transfer', fromAccount: 'GCash', toAccount: 'Cash', amount: 500 }] as Transaction[]
+    const half = [
+      { txId: 't', type: 'transfer', fromAccount: 'GCash', toAccount: 'Cash', amount: 500 },
+    ] as Transaction[]
     const h = localOnlyDeltas(half, new Set(), remoteAccounts)
     expect(h.get('Cash')).toBe(500)
     expect(h.has('GCash')).toBe(false)
   })
 
   it('adds what ARRIVED on a transfer across currencies', () => {
-    const txs = [{ txId: 't', type: 'transfer', fromAccount: 'BPI', toAccount: 'Cash', amount: 100, toAmount: 5600 }] as Transaction[]
+    const txs = [
+      { txId: 't', type: 'transfer', fromAccount: 'BPI', toAccount: 'Cash', amount: 100, toAmount: 5600 },
+    ] as Transaction[]
     const d = localOnlyDeltas(txs, new Set(), remoteAccounts)
     expect(d.get('BPI')).toBe(-100)
     expect(d.get('Cash')).toBe(5600)

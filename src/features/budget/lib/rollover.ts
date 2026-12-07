@@ -114,7 +114,12 @@ export function spendByMonth(txs: Transaction[] | null | undefined, categoryName
  * whole of its spend as "under" - a category you had not budgeted yet is not
  * a month you saved money.
  */
-export function carryInto({ limit, spend, from, month }: {
+export function carryInto({
+  limit,
+  spend,
+  from,
+  month,
+}: {
   /** The monthly limit. */
   limit: number
   /** From spendByMonth. */
@@ -144,19 +149,27 @@ export function carryInto({ limit, spend, from, month }: {
  * leaves you with nothing to spend, not with a negative allowance, and the
  * meter has no sensible way to draw below empty.
  */
-export function effectiveLimit({ cat, txs, month, globalDefault = false }: {
+export function effectiveLimit({
+  cat,
+  txs,
+  month,
+  globalDefault = false,
+}: {
   cat: Category
   txs: Transaction[] | null | undefined
   month: string
   globalDefault?: boolean
-}): { limit: number, carry: number, effective: number } {
+}): { limit: number; carry: number; effective: number } {
   const limit = cat?.budget ?? 0
   if (!(limit > 0) || !rollsOver(cat, globalDefault)) {
     return { limit, carry: 0, effective: limit }
   }
   const from = cat.rolloverFrom ?? month
   const carry = carryInto({
-    limit, spend: spendByMonth(txs, cat.name), from, month,
+    limit,
+    spend: spendByMonth(txs, cat.name),
+    from,
+    month,
   })
   return { limit, carry, effective: Math.max(0, Math.round((limit + carry) * 100) / 100) }
 }
@@ -171,7 +184,11 @@ export function effectiveLimit({ cat, txs, month, globalDefault = false }: {
  *
  * @param month  the month whose leftover is in question
  */
-export function keptLeftover(cat: (RolloverFlag & { rolloverFrom?: string | null }) | null | undefined, globalDefault: boolean, month: string): boolean {
+export function keptLeftover(
+  cat: (RolloverFlag & { rolloverFrom?: string | null }) | null | undefined,
+  globalDefault: boolean,
+  month: string,
+): boolean {
   return rollsOver(cat, globalDefault) && !!cat?.rolloverFrom && cat.rolloverFrom <= month
 }
 
@@ -190,13 +207,18 @@ export function keptLeftover(cat: (RolloverFlag & { rolloverFrom?: string | null
  * limit is "under" by all of itself, and the sweep would offer to keep the
  * whole budget as money saved that never was.
  */
-export function sweepable({ categories, txs, month, globalDefault = false }: {
+export function sweepable({
+  categories,
+  txs,
+  month,
+  globalDefault = false,
+}: {
   categories: Category[] | null | undefined
   txs: Transaction[] | null | undefined
   /** The month that just ended. */
   month: string
   globalDefault?: boolean
-}): { rows: SweepRow[], total: number } {
+}): { rows: SweepRow[]; total: number } {
   if (!spendingRows(txs ?? []).some(tx => isSpend(tx) && monthKey(tx.date) === month)) return { rows: [], total: 0 }
   const out: SweepRow[] = []
   for (const cat of categories ?? []) {
@@ -227,8 +249,11 @@ export function sweepable({ categories, txs, month, globalDefault = false }: {
  *
  * @param month  the current month, as a key
  */
-export function startsForGlobalOn(categories: Category[] | null | undefined, month: string): Array<{ id: number, rolloverFrom: string }> {
-  const out: Array<{ id: number, rolloverFrom: string }> = []
+export function startsForGlobalOn(
+  categories: Category[] | null | undefined,
+  month: string,
+): Array<{ id: number; rolloverFrom: string }> {
+  const out: Array<{ id: number; rolloverFrom: string }> = []
   for (const c of categories ?? []) {
     if (c?.id == null || !canHaveBudget(c) || c.rolloverFrom || c.rollover === false) continue
     out.push({ id: c.id, rolloverFrom: month })
@@ -250,7 +275,12 @@ export function startsForGlobalOn(categories: Category[] | null | undefined, mon
  * Left alone when a start already stands and the limit was already there: a
  * category switched off and on again keeps its old start, as it always has.
  */
-export function startForLimit({ cat, budget, rolls, month }: {
+export function startForLimit({
+  cat,
+  budget,
+  rolls,
+  month,
+}: {
   /** The category as saved; absent for a new one. */
   cat?: Pick<Category, 'budget' | 'rolloverFrom'> | null
   /** The limit it will have once this is written. */
@@ -282,7 +312,13 @@ export function startForLimit({ cat, budget, rolls, month }: {
  *
  * Returns only rows with something to write.
  */
-export function planLimitSave({ categories, budgets, carry, globalDefault, month }: {
+export function planLimitSave({
+  categories,
+  budgets,
+  carry,
+  globalDefault,
+  month,
+}: {
   /** As saved. */
   categories: Category[] | null | undefined
   /** New limits, parsed, by category id. */
@@ -292,12 +328,12 @@ export function planLimitSave({ categories, budgets, carry, globalDefault, month
   globalDefault: boolean
   /** The current month, as a key. */
   month: string
-}): Array<{ id: Category['id'], patch: Partial<Category> }> {
-  const out: Array<{ id: Category['id'], patch: Partial<Category> }> = []
+}): Array<{ id: Category['id']; patch: Partial<Category> }> {
+  const out: Array<{ id: Category['id']; patch: Partial<Category> }> = []
   for (const cat of categories ?? []) {
     const key = String(cat.id)
     const hasBudget = Object.prototype.hasOwnProperty.call(budgets, key)
-    const hasCarry  = Object.prototype.hasOwnProperty.call(carry, key)
+    const hasCarry = Object.prototype.hasOwnProperty.call(carry, key)
     if (!hasBudget && !hasCarry) continue
 
     const before = cat.budget ?? 0

@@ -38,7 +38,10 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 /**
  * fmt: money, in the ledger's currency
  */
-export function yearPersonality(y: YearRecap, fmt: (v: number) => string): { top: YearPersonality, runnerUp: YearPersonality | null } {
+export function yearPersonality(
+  y: YearRecap,
+  fmt: (v: number) => string,
+): { top: YearPersonality; runnerUp: YearPersonality | null } {
   const months = y.activeMonths
   const top = y.categories[0] ?? null
   const shareOf = (re: RegExp) => y.categories.filter(c => re.test(c.name)).reduce((s, c) => s + c.share, 0)
@@ -50,22 +53,36 @@ export function yearPersonality(y: YearRecap, fmt: (v: number) => string): { top
   const tracked = Math.max(1, y.trackedDays)
   const dec = y.months[11]
 
-  const rules: Array<{ when: boolean, score: number, p: YearPersonality }> = [
-
+  const rules: Array<{ when: boolean; score: number; p: YearPersonality }> = [
     {
       when: !!nw && months >= 4 && nw.monthsUp / months >= 0.8 && nw.change > 0,
       score: 60 + (nw ? nw.monthsUp / months : 0) * 30,
-      p: { key: 'builder', name: 'The Steady Builder', art: 'chartUp', line: `Your net worth went up in ${nw?.monthsUp} of ${months} months.` },
+      p: {
+        key: 'builder',
+        name: 'The Steady Builder',
+        art: 'chartUp',
+        line: `Your net worth went up in ${nw?.monthsUp} of ${months} months.`,
+      },
     },
     {
       when: (y.savingsRate ?? 0) >= 0.3 && y.income > 0,
       score: 45 + Math.min(y.savingsRate ?? 0, 0.6) * 60,
-      p: { key: 'saver', name: 'The Saver', art: 'piggy', line: `You kept ${fmt(y.net)}, ${percent(y.savingsRate ?? 0)} of what came in.` },
+      p: {
+        key: 'saver',
+        name: 'The Saver',
+        art: 'piggy',
+        line: `You kept ${fmt(y.net)}, ${percent(y.savingsRate ?? 0)} of what came in.`,
+      },
     },
     {
       when: !!y.budgets && y.budgets.tracked >= 4 && y.budgets.onBudget / y.budgets.tracked >= 0.75,
       score: 55 + (y.budgets ? y.budgets.onBudget / y.budgets.tracked : 0) * 30,
-      p: { key: 'planner', name: 'The Planner', art: 'target', line: `${plural(y.budgets?.onBudget ?? 0, 'month')} inside every limit.` },
+      p: {
+        key: 'planner',
+        name: 'The Planner',
+        art: 'target',
+        line: `${plural(y.budgets?.onBudget ?? 0, 'month')} inside every limit.`,
+      },
     },
     {
       when: !!y.goTo && y.goTo.count >= 50,
@@ -80,22 +97,42 @@ export function yearPersonality(y: YearRecap, fmt: (v: number) => string): { top
     {
       when: months >= 3 && y.purchaseCount >= 30 && y.noSpendDays / tracked >= 0.27,
       score: 42 + Math.min(y.noSpendDays / tracked, 0.5) * 40,
-      p: { key: 'minimalist', name: 'The Minimalist', art: 'seedling', line: `${plural(y.noSpendDays, 'day')} without spending a thing.` },
+      p: {
+        key: 'minimalist',
+        name: 'The Minimalist',
+        art: 'seedling',
+        line: `${plural(y.noSpendDays, 'day')} without spending a thing.`,
+      },
     },
     {
       when: bigShare >= 0.1 && y.purchaseCount >= 20,
       score: 40 + Math.min(bigShare, 0.3) * 80,
-      p: { key: 'bigticket', name: 'The Big Ticket', art: 'bag', line: `One buy was ${percent(bigShare)} of the year.` },
+      p: {
+        key: 'bigticket',
+        name: 'The Big Ticket',
+        art: 'bag',
+        line: `One buy was ${percent(bigShare)} of the year.`,
+      },
     },
     {
       when: months >= 3 && y.weekendShare >= 0.45,
       score: 38 + Math.min(y.weekendShare, 0.7) * 30,
-      p: { key: 'weekender', name: 'The Weekender', art: 'calendar', line: `${percent(y.weekendShare)} of your spending was on weekends.` },
+      p: {
+        key: 'weekender',
+        name: 'The Weekender',
+        art: 'calendar',
+        line: `${percent(y.weekendShare)} of your spending was on weekends.`,
+      },
     },
     {
       when: y.firstHalfAvg > 0 && y.secondHalfAvg > 0 && y.secondHalfAvg <= y.firstHalfAvg * 0.85,
       score: 52 + Math.min(1 - y.secondHalfAvg / y.firstHalfAvg, 0.5) * 50,
-      p: { key: 'comeback', name: 'The Comeback', art: 'rocket', line: `July to December cost ${percent(1 - y.secondHalfAvg / y.firstHalfAvg)} less a month.` },
+      p: {
+        key: 'comeback',
+        name: 'The Comeback',
+        art: 'rocket',
+        line: `July to December cost ${percent(1 - y.secondHalfAvg / y.firstHalfAvg)} less a month.`,
+      },
     },
     {
       when: months >= 3 && giving >= 0.1,
@@ -105,17 +142,32 @@ export function yearPersonality(y: YearRecap, fmt: (v: number) => string): { top
     {
       when: months >= 3 && debt >= 0.08,
       score: 46 + Math.min(debt, 0.3) * 60,
-      p: { key: 'debtslayer', name: 'The Debt Slayer', art: 'receipt', line: `${percent(debt)} of the year went to paying debts down.` },
+      p: {
+        key: 'debtslayer',
+        name: 'The Debt Slayer',
+        art: 'receipt',
+        line: `${percent(debt)} of the year went to paying debts down.`,
+      },
     },
     {
       when: dec.active && y.usualMonth > 0 && dec.spent >= y.usualMonth * 1.5,
       score: 40 + Math.min(dec.spent / Math.max(1, y.usualMonth), 3) * 8,
-      p: { key: 'holiday', name: 'The Holiday Spender', art: 'party', line: `December cost ${(dec.spent / Math.max(1, y.usualMonth)).toFixed(1)} times a usual month.` },
+      p: {
+        key: 'holiday',
+        name: 'The Holiday Spender',
+        art: 'party',
+        line: `December cost ${(dec.spent / Math.max(1, y.usualMonth)).toFixed(1)} times a usual month.`,
+      },
     },
     {
       when: y.trackedDays >= 60 && y.daysLogged / tracked >= 0.9,
       score: 50 + (y.daysLogged / tracked) * 20,
-      p: { key: 'consistent', name: 'The Consistent', art: 'flame', line: `${plural(y.daysLogged, 'day')} logged out of ${y.trackedDays}.` },
+      p: {
+        key: 'consistent',
+        name: 'The Consistent',
+        art: 'flame',
+        line: `${plural(y.daysLogged, 'day')} logged out of ${y.trackedDays}.`,
+      },
     },
     {
       when: true,
@@ -132,6 +184,18 @@ export function yearPersonality(y: YearRecap, fmt: (v: number) => string): { top
 
 /** Every personality, for the design system and the tests. */
 export const YEAR_PERSONALITY_KEYS = [
-  'builder', 'saver', 'planner', 'regular', 'foodie', 'minimalist', 'bigticket',
-  'weekender', 'comeback', 'giver', 'debtslayer', 'holiday', 'consistent', 'fresh',
+  'builder',
+  'saver',
+  'planner',
+  'regular',
+  'foodie',
+  'minimalist',
+  'bigticket',
+  'weekender',
+  'comeback',
+  'giver',
+  'debtslayer',
+  'holiday',
+  'consistent',
+  'fresh',
 ]

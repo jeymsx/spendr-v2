@@ -57,13 +57,12 @@ export function TrendDelta({ data, isCredit, currency }: TrendDeltaProps) {
   if (Math.abs(delta) < 0.005) {
     return <span className="text-11 text-slate-400 dark:text-slate-500">no change</span>
   }
-  const bad  = isCredit ? delta > 0 : delta < 0
-  const tone = bad
-    ? 'text-red-500 dark:text-red-400'
-    : 'text-emerald-600 dark:text-emerald-400'
+  const bad = isCredit ? delta > 0 : delta < 0
+  const tone = bad ? 'text-red-500 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'
   return (
     <span className={`text-11 font-semibold tabular-nums ${tone}`}>
-      {delta > 0 ? '+' : '−'}{fmtCompact(Math.abs(delta), currency)}
+      {delta > 0 ? '+' : '−'}
+      {fmtCompact(Math.abs(delta), currency)}
     </span>
   )
 }

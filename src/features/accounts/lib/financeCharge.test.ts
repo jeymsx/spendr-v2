@@ -3,8 +3,14 @@ import { describe, it, expect } from 'vitest'
 import { EXPENSE_PRESETS } from '@/features/categories/lib/phCategories'
 
 import {
-  estimateFinanceCharge, financeChargeRow, financeChargeLogged, isFinanceCharge, financeChargeCategory,
-  FINANCE_CHARGE_CATEGORY, LEGACY_FINANCE_CHARGE_CATEGORY, FINANCE_CHARGE_DESCRIPTION,
+  estimateFinanceCharge,
+  financeChargeRow,
+  financeChargeLogged,
+  isFinanceCharge,
+  financeChargeCategory,
+  FINANCE_CHARGE_CATEGORY,
+  LEGACY_FINANCE_CHARGE_CATEGORY,
+  FINANCE_CHARGE_DESCRIPTION,
 } from './financeCharge'
 
 import type { Transaction } from '@/types'
@@ -26,7 +32,7 @@ describe('estimateFinanceCharge', () => {
 
   it('applies the monthly rate to what is still owed', () => {
     const e = estimateFinanceCharge({ account: card(), outstanding: 10000, minimumDue: 500, daysLate: 5 })
-    expect(e.interest).toBe(300)   // 3% of 10,000
+    expect(e.interest).toBe(300) // 3% of 10,000
     expect(e.lateFee).toBe(500)
     expect(e.total).toBe(800)
   })
@@ -51,21 +57,41 @@ describe('estimateFinanceCharge', () => {
    * so is the point - a confident ₱0.00 would read as "no interest due".
    */
   it('reports that it cannot estimate when the card carries neither figure', () => {
-    const e = estimateFinanceCharge({ account: card({ interestRate: 0, lateFee: 0 }), outstanding: 10000, minimumDue: 500, daysLate: 5 })
+    const e = estimateFinanceCharge({
+      account: card({ interestRate: 0, lateFee: 0 }),
+      outstanding: 10000,
+      minimumDue: 500,
+      daysLate: 5,
+    })
     expect(e.canEstimate).toBe(false)
     expect(e.total).toBe(0)
-    expect(e.isLate).toBe(true)   // still late, just not quantifiable
+    expect(e.isLate).toBe(true) // still late, just not quantifiable
   })
 
   it('estimates from a rate alone, or a fee alone', () => {
-    const rateOnly = estimateFinanceCharge({ account: card({ lateFee: 0 }), outstanding: 10000, minimumDue: 500, daysLate: 5 })
+    const rateOnly = estimateFinanceCharge({
+      account: card({ lateFee: 0 }),
+      outstanding: 10000,
+      minimumDue: 500,
+      daysLate: 5,
+    })
     expect(rateOnly.total).toBe(300)
-    const feeOnly = estimateFinanceCharge({ account: card({ interestRate: 0 }), outstanding: 10000, minimumDue: 500, daysLate: 5 })
+    const feeOnly = estimateFinanceCharge({
+      account: card({ interestRate: 0 }),
+      outstanding: 10000,
+      minimumDue: 500,
+      daysLate: 5,
+    })
     expect(feeOnly.total).toBe(500)
   })
 
   it('rounds to centavos', () => {
-    const e = estimateFinanceCharge({ account: card({ interestRate: 3.5, lateFee: 0 }), outstanding: 1234.56, minimumDue: 100, daysLate: 1 })
+    const e = estimateFinanceCharge({
+      account: card({ interestRate: 3.5, lateFee: 0 }),
+      outstanding: 1234.56,
+      minimumDue: 100,
+      daysLate: 1,
+    })
     expect(e.interest).toBe(43.21)
   })
 
@@ -98,7 +124,9 @@ describe('financeChargeRow', () => {
 
   it('takes a description, and has a sensible default', () => {
     expect(financeChargeRow({ accountName: 'Card', amount: 1, now }).description).toBe('Finance charge')
-    expect(financeChargeRow({ accountName: 'Card', amount: 1, description: 'Late fee', now }).description).toBe('Late fee')
+    expect(financeChargeRow({ accountName: 'Card', amount: 1, description: 'Late fee', now }).description).toBe(
+      'Late fee',
+    )
   })
 
   it('rounds the amount it writes', () => {
@@ -125,15 +153,26 @@ describe('financeChargeRow', () => {
   it('builds the category it is filed under, from the preset, for a ledger without it', () => {
     const cat = financeChargeCategory()
     const preset = EXPENSE_PRESETS.find(p => p.name === FINANCE_CHARGE_CATEGORY)
-    expect(cat).toEqual({ name: 'Fees & Charges', icon: preset?.icon, color: preset?.color, type: 'expense', budget: 0 })
+    expect(cat).toEqual({
+      name: 'Fees & Charges',
+      icon: preset?.icon,
+      color: preset?.color,
+      type: 'expense',
+      budget: 0,
+    })
   })
 })
 
 describe('financeChargeLogged', () => {
   const due = new Date(2026, 8, 5)
   const chargeOn = (d: Date, over: Partial<Transaction> = {}) => ({
-    type: 'expense', account: 'Card', category: FINANCE_CHARGE_CATEGORY, financeCharge: true,
-    amount: 635, date: d.toISOString(), ...over,
+    type: 'expense',
+    account: 'Card',
+    category: FINANCE_CHARGE_CATEGORY,
+    financeCharge: true,
+    amount: 635,
+    date: d.toISOString(),
+    ...over,
   })
 
   /**
@@ -161,8 +200,16 @@ describe('financeChargeLogged', () => {
   })
 
   it('ignores an ordinary purchase, however recent', () => {
-    const txs = [{ type: 'expense', account: 'Card', category: 'Food', description: 'Jollibee',
-      amount: 635, date: new Date(2026, 8, 13).toISOString() }]
+    const txs = [
+      {
+        type: 'expense',
+        account: 'Card',
+        category: 'Food',
+        description: 'Jollibee',
+        amount: 635,
+        date: new Date(2026, 8, 13).toISOString(),
+      },
+    ]
     expect(financeChargeLogged({ transactions: txs, accountName: 'Card', since: due })).toBe(false)
   })
 
@@ -177,21 +224,38 @@ describe('financeChargeLogged', () => {
   })
 
   it('still counts one logged before the marker, which was filed under Bank charges', () => {
-    const old = { type: 'expense', account: 'Card', category: LEGACY_FINANCE_CHARGE_CATEGORY,
-      amount: 635, date: new Date(2026, 8, 13).toISOString() }
+    const old = {
+      type: 'expense',
+      account: 'Card',
+      category: LEGACY_FINANCE_CHARGE_CATEGORY,
+      amount: 635,
+      date: new Date(2026, 8, 13).toISOString(),
+    }
     expect(financeChargeLogged({ transactions: [old], accountName: 'Card', since: due })).toBe(true)
   })
 
   it('counts one the marker did not travel with - another device - by its description, even re-filed', () => {
-    const synced = { type: 'expense', account: 'Card', category: 'Bills', description: FINANCE_CHARGE_DESCRIPTION,
-      amount: 635, date: new Date(2026, 8, 13).toISOString() }
+    const synced = {
+      type: 'expense',
+      account: 'Card',
+      category: 'Bills',
+      description: FINANCE_CHARGE_DESCRIPTION,
+      amount: 635,
+      date: new Date(2026, 8, 13).toISOString(),
+    }
     expect(financeChargeLogged({ transactions: [synced], accountName: 'Card', since: due })).toBe(true)
   })
 
   /** Fees & Charges is where an annual fee goes too, so the category alone proves nothing. */
   it('does not take any row in Fees & Charges for the charge', () => {
-    const annual = { type: 'expense', account: 'Card', category: FINANCE_CHARGE_CATEGORY, description: 'Annual fee',
-      amount: 2500, date: new Date(2026, 8, 13).toISOString() }
+    const annual = {
+      type: 'expense',
+      account: 'Card',
+      category: FINANCE_CHARGE_CATEGORY,
+      description: 'Annual fee',
+      amount: 2500,
+      date: new Date(2026, 8, 13).toISOString(),
+    }
     expect(financeChargeLogged({ transactions: [annual], accountName: 'Card', since: due })).toBe(false)
   })
 

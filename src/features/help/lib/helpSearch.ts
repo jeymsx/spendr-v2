@@ -51,14 +51,21 @@ const SAME = [
 ]
 
 export function fold(s: string) {
-  return String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '')
+  return String(s ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[’']/g, '')
 }
 
 /**
  * One word of the query: what was typed (and its plural or singular, which is
  * the same word), and the words that mean the same.
  */
-interface Term { word: string[], same: RegExp[] }
+interface Term {
+  word: string[]
+  same: RegExp[]
+}
 
 /** Escapes a word for a pattern. */
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -77,7 +84,9 @@ function synonymRe(form: string) {
 
 /** The query's words, each with the words that mean the same. */
 function wordsOf(query: string): Term[] {
-  const words = fold(query).split(/[^a-z0-9₱%-]+/).filter(w => w.length > 1 || /\d/.test(w))
+  const words = fold(query)
+    .split(/[^a-z0-9₱%-]+/)
+    .filter(w => w.length > 1 || /\d/.test(w))
   return words.map(w => {
     const group = SAME.find(g => g.includes(w))
     // "bills" and "bill" are the same word, not a guess about what was meant.
@@ -113,7 +122,10 @@ function holds(text: string, term: Term) {
   for (const w of term.word) {
     for (let at = text.indexOf(w); at >= 0; at = text.indexOf(w, at + 1)) {
       if (isBrand(text, at, w)) continue
-      if (at > 0 && !/[^a-z0-9]/.test(text[at - 1])) { best = Math.max(best, INSIDE); continue }
+      if (at > 0 && !/[^a-z0-9]/.test(text[at - 1])) {
+        best = Math.max(best, INSIDE)
+        continue
+      }
       const next = text[at + w.length]
       if (next === undefined || /[^a-z0-9]/.test(next)) return WHOLE
       best = Math.max(best, START)
@@ -135,12 +147,26 @@ function holdsPhrase(text: string, phrase: string) {
 const FAR_BEHIND = 0.3
 
 /** The searchable text of an article, folded once. */
-const indexCache = new Map<string, { title: string, keys: string, summary: string, body: string }>()
+const indexCache = new Map<string, { title: string; keys: string; summary: string; body: string }>()
 
 function fieldsOf(a: HelpArticle) {
   let f = indexCache.get(a.id)
   if (f) return f
-  const body = a.body.map(b => ('p' in b ? b.p : 'tip' in b ? b.tip : 'steps' in b ? b.steps.join(' ') : 'label' in b ? b.label : 'caption' in b ? (b.caption ?? '') : '')).join(' ')
+  const body = a.body
+    .map(b =>
+      'p' in b
+        ? b.p
+        : 'tip' in b
+          ? b.tip
+          : 'steps' in b
+            ? b.steps.join(' ')
+            : 'label' in b
+              ? b.label
+              : 'caption' in b
+                ? (b.caption ?? '')
+                : '',
+    )
+    .join(' ')
   f = { title: fold(a.title), keys: fold((a.keywords ?? []).join(' · ')), summary: fold(a.summary), body: fold(body) }
   indexCache.set(a.id, f)
   return f
@@ -151,13 +177,13 @@ function fieldsOf(a: HelpArticle) {
  */
 export function searchHelp(
   query: string,
-  { limit = 20, articles = HELP_ARTICLES }: { limit?: number, articles?: HelpArticle[] } = {},
+  { limit = 20, articles = HELP_ARTICLES }: { limit?: number; articles?: HelpArticle[] } = {},
 ): HelpArticle[] {
   const words = wordsOf(query)
   if (!words.length) return []
   const phrase = fold(query).trim()
 
-  const scored: Array<{ a: HelpArticle, score: number }> = []
+  const scored: Array<{ a: HelpArticle; score: number }> = []
   for (const a of articles) {
     const f = fieldsOf(a)
     let score = 0
@@ -167,7 +193,10 @@ export function searchHelp(
       const k = holds(f.keys, term)
       const s = holds(f.summary, term)
       const b = holds(f.body, term)
-      if (!t && !k && !s && !b) { all = false; break }
+      if (!t && !k && !s && !b) {
+        all = false
+        break
+      }
       score += t * 6 + k * 4 + s * 2 + b
     }
     if (!all) continue
@@ -176,5 +205,8 @@ export function searchHelp(
   }
   scored.sort((x, y) => y.score - x.score)
   const floor = (scored[0]?.score ?? 0) * FAR_BEHIND
-  return scored.filter(x => x.score >= floor).slice(0, limit).map(x => x.a)
+  return scored
+    .filter(x => x.score >= floor)
+    .slice(0, limit)
+    .map(x => x.a)
 }

@@ -30,9 +30,12 @@ export default function TemplatesRail({ templates, categories, onPick }: Templat
               .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
               .map(tpl => {
                 const cat = (categories ?? []).find(c => c.name === tpl.category)
-                const icon = tpl.type === 'transfer'
-            ? <IconTransferUI size={15} />
-            : <CategoryGlyph cat={cat} size={15} emoji="⚡" />
+                const icon =
+                  tpl.type === 'transfer' ? (
+                    <IconTransferUI size={15} />
+                  ) : (
+                    <CategoryGlyph cat={cat} size={15} emoji="⚡" />
+                  )
                 // In the template's own currency, as TemplateConfirmSheet writes it.
                 const compact = shortAmount(tpl.amount ?? 0, currencyOfAccountName(tpl.account ?? tpl.fromAccount))
                 return (
@@ -47,8 +50,7 @@ export default function TemplatesRail({ templates, categories, onPick }: Templat
                     <span className="text-11 text-slate-400 dark:text-slate-500 tabular-nums">{compact}</span>
                   </button>
                 )
-              })
-            }
+              })}
             <div className="shrink-0 w-1" />
           </Rail>
         </section>

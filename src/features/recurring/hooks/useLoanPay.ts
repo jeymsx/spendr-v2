@@ -21,23 +21,28 @@ export function useLoanPay(loanDues: LoanDue[]) {
   const [loanPayOpen, setLoanPayOpen] = useState(false)
   const [loanSaving, setLoanSaving] = useState(false)
   const payingDue = loanDues.find(l => l.account.id === payingLoanId) ?? null
-  const handleLoanPay = useCallback(async ({ amount, from }: { amount: number, from: Account | null }) => {
-    const loan = payingDue?.account
-    if (!loan || !from || !(amount > 0)) return
-    setLoanSaving(true)
-    try {
-      const { interest } = await payLoan({ loan, from: from.name, amount, dateIso: new Date().toISOString() })
-      setLoanPayOpen(false)
-      showToast(interest > 0.005
-        ? `Paid ${fmt(amount, loan.currency)}, ${fmt(interest, loan.currency)} of it interest`
-        : `Paid ${fmt(amount, loan.currency)} to ${loan.name}`)
-    } catch (e) {
-      console.error('[Recurring] loan payment failed:', e)
-      showToast('Could not record the payment', 'error')
-    } finally {
-      setLoanSaving(false)
-    }
-  }, [payingDue, showToast])
+  const handleLoanPay = useCallback(
+    async ({ amount, from }: { amount: number; from: Account | null }) => {
+      const loan = payingDue?.account
+      if (!loan || !from || !(amount > 0)) return
+      setLoanSaving(true)
+      try {
+        const { interest } = await payLoan({ loan, from: from.name, amount, dateIso: new Date().toISOString() })
+        setLoanPayOpen(false)
+        showToast(
+          interest > 0.005
+            ? `Paid ${fmt(amount, loan.currency)}, ${fmt(interest, loan.currency)} of it interest`
+            : `Paid ${fmt(amount, loan.currency)} to ${loan.name}`,
+        )
+      } catch (e) {
+        console.error('[Recurring] loan payment failed:', e)
+        showToast('Could not record the payment', 'error')
+      } finally {
+        setLoanSaving(false)
+      }
+    },
+    [payingDue, showToast],
+  )
 
   return { setPayingLoanId, loanPayOpen, setLoanPayOpen, loanSaving, payingDue, handleLoanPay }
 }

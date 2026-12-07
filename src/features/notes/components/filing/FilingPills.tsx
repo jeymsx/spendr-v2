@@ -17,12 +17,21 @@ export function FilingPills({ folderName, tags, onFolder, onTags }: FilingPillsP
   return (
     <div className="px-5 mb-3 flex flex-wrap justify-center gap-1.5">
       {folderName && (
-        <button type="button" onClick={onFolder} className={`${pill} bg-primary/[0.08] text-primary dark:bg-primary/[0.14]`}>
+        <button
+          type="button"
+          onClick={onFolder}
+          className={`${pill} bg-primary/[0.08] text-primary dark:bg-primary/[0.14]`}
+        >
           <IconFolder size={13} /> {folderName}
         </button>
       )}
       {tags.map(t => (
-        <button key={t} type="button" onClick={onTags} className={`${pill} bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300`}>
+        <button
+          key={t}
+          type="button"
+          onClick={onTags}
+          className={`${pill} bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300`}
+        >
           #{t}
         </button>
       ))}

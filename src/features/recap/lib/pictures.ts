@@ -72,7 +72,6 @@ const NEEDS: Record<string, string[]> = {
 const ART_PX = 640
 const MARK_PX = 192
 
-
 export interface PictureInput {
   /** the slide: 'spent', 'kept', ... or 'summary' */
   id: string
@@ -87,16 +86,26 @@ export interface PictureInput {
   look?: string
 }
 
-export async function renderPicture({ id, recap, currency, pal, tone, name, hideAmounts = false, look = 'colour' }: PictureInput): Promise<Blob> {
+export async function renderPicture({
+  id,
+  recap,
+  currency,
+  pal,
+  tone,
+  name,
+  hideAmounts = false,
+  look = 'colour',
+}: PictureInput): Promise<Blob> {
   const kind = (id in DRAW ? id : 'summary') as keyof typeof DRAW
   const persona = kind === 'personality' ? personalityOf(recap) : null
   const artNames = persona ? [persona.art] : NEEDS[kind]
-  const badgeSvgs = kind === 'badges'
-    ? recap.badges.slice(0, 6).map((b, i) => {
-      const art = achievementArt(b.key)
-      return art ? glassBadgeSvg({ ...art, id: `pb${i}`, size: ART_PX }) : null
-    })
-    : []
+  const badgeSvgs =
+    kind === 'badges'
+      ? recap.badges.slice(0, 6).map((b, i) => {
+          const art = achievementArt(b.key)
+          return art ? glassBadgeSvg({ ...art, id: `pb${i}`, size: ART_PX }) : null
+        })
+      : []
   /* The glass marks on chips and tiles, all of them: a few small pictures,
      cached after the first, and simpler than working out which this slide's
      copy will ask for. */
@@ -110,7 +119,10 @@ export async function renderPicture({ id, recap, currency, pal, tone, name, hide
   ])
   const { year } = parseMonth(recap.month)
   const c: Picture = {
-    recap, currency, pal, name,
+    recap,
+    currency,
+    pal,
+    name,
     tone: kind === 'summary' || !tone ? pal.tones[0] : tone,
     hide: hideAmounts,
     logo,
@@ -135,10 +147,19 @@ export async function renderPicture({ id, recap, currency, pal, tone, name, hide
 function sampleText(r: Recap, name?: string) {
   const p = personalityOf(r)
   return [
-    name ?? '', monthName(r.month), 'Spendr Wrapped Made with Loyalty card Thank you for tracking Total',
-    '0123456789 ₱$€£¥•×↑↓≈–…%', ...r.categories.map(x => x.name), r.goTo?.label ?? '',
-    r.biggest?.description ?? '', r.biggest?.category ?? '', ...r.badges.map(b => b.name),
-    ...(r.budgets?.rows.map(x => x.name) ?? []), p.name, p.line, ...p.traits.map(t => t.text),
+    name ?? '',
+    monthName(r.month),
+    'Spendr Wrapped Made with Loyalty card Thank you for tracking Total',
+    '0123456789 ₱$€£¥•×↑↓≈–…%',
+    ...r.categories.map(x => x.name),
+    r.goTo?.label ?? '',
+    r.biggest?.description ?? '',
+    r.biggest?.category ?? '',
+    ...r.badges.map(b => b.name),
+    ...(r.budgets?.rows.map(x => x.name) ?? []),
+    p.name,
+    p.line,
+    ...p.traits.map(t => t.text),
   ].join(' ')
 }
 

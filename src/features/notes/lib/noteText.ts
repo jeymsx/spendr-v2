@@ -38,7 +38,10 @@ export function docLines(doc: NoteDoc | null | undefined): string[] {
   const out: string[] = []
   const walk = (node: NoteDoc | null | undefined) => {
     if (!node || typeof node !== 'object') return
-    if (TEXTBLOCKS.has(node.type)) { out.push(...inlineText(node).split('\n')); return }
+    if (TEXTBLOCKS.has(node.type)) {
+      out.push(...inlineText(node).split('\n'))
+      return
+    }
     for (const child of node.content ?? []) walk(child)
   }
   walk(doc)
@@ -72,7 +75,13 @@ export function notePreview(text: string) {
   const lines = String(text ?? '').split('\n')
   const at = lines.findIndex(l => l.trim())
   if (at < 0) return ''
-  return lines.slice(at + 1).map(l => l.trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(0, PREVIEW_MAX)
+  return lines
+    .slice(at + 1)
+    .map(l => l.trim())
+    .filter(Boolean)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .slice(0, PREVIEW_MAX)
 }
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
@@ -113,18 +122,24 @@ export function noteStamp(iso: string | null | undefined) {
  *
  * @param notes  newest first
  */
-export function noteGroups<T extends { editedAt?: string | null, pinned?: boolean }>(
+export function noteGroups<T extends { editedAt?: string | null; pinned?: boolean }>(
   notes: T[],
   now = new Date(),
-): Array<{ key: string, label: string, notes: T[] }> {
-  const out: Array<{ key: string, label: string, notes: T[] }> = []
+): Array<{ key: string; label: string; notes: T[] }> {
+  const out: Array<{ key: string; label: string; notes: T[] }> = []
   const put = (key: string, label: string, note: T) => {
     let g = out.find(x => x.key === key)
-    if (!g) { g = { key, label, notes: [] }; out.push(g) }
+    if (!g) {
+      g = { key, label, notes: [] }
+      out.push(g)
+    }
     g.notes.push(note)
   }
   for (const n of notes) {
-    if (n.pinned) { put('pinned', 'Pinned', n); continue }
+    if (n.pinned) {
+      put('pinned', 'Pinned', n)
+      continue
+    }
     const d = new Date(n.editedAt ?? 0)
     const days = daysBetween(d, now)
     if (days <= 0) put('today', 'Today', n)
@@ -145,7 +160,7 @@ export function noteGroups<T extends { editedAt?: string | null, pinned?: boolea
  * at the tags alone: "#pay" finds a note tagged #payday and not one that
  * merely says "pay".
  */
-export function noteMatches(note: { title?: string, text?: string, tags?: string[] }, query: string) {
+export function noteMatches(note: { title?: string; text?: string; tags?: string[] }, query: string) {
   const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   const raw = fold(String(query ?? '').trim())
   if (!raw) return true

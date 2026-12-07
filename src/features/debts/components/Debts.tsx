@@ -18,11 +18,7 @@ import StatTrio from '@/shared/ui/StatTrio'
 
 import { DebtFormSheet } from './DebtFormSheet'
 import PersonCard from './PersonCard'
-import {
-  daysToDue,
-  isSettled,
-  owedOn,
-} from './Shared'
+import { daysToDue, isSettled, owedOn } from './Shared'
 
 import type { EmptyStateTone } from '@/shared/ui/EmptyState'
 import type { Debt } from '@/types'
@@ -57,17 +53,17 @@ import type { Debt } from '@/types'
  * look busy. The All copy keeps its line, because that one says what the page
  * is for rather than repeating what it just said.
  */
-const EMPTY_COPY: Record<string, { title: string, body: string | null, art: string, tone: EmptyStateTone }> = {
-  all:        { title: 'No debts yet',    body: 'Track what you owe and what you are owed.', art: 'people', tone: 'calm' },
-  i_owe:      { title: 'You owe nothing', body: null, art: 'allClear', tone: 'good' },
+const EMPTY_COPY: Record<string, { title: string; body: string | null; art: string; tone: EmptyStateTone }> = {
+  all: { title: 'No debts yet', body: 'Track what you owe and what you are owed.', art: 'people', tone: 'calm' },
+  i_owe: { title: 'You owe nothing', body: null, art: 'allClear', tone: 'good' },
   owed_to_me: { title: 'Nobody owes you', body: null, art: 'people', tone: 'calm' },
 }
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
 
 const VIEWS = [
-  { value: 'all',        label: 'All'        },
-  { value: 'i_owe',      label: 'I owe'      },
+  { value: 'all', label: 'All' },
+  { value: 'i_owe', label: 'I owe' },
   { value: 'owed_to_me', label: 'Owed to me' },
 ]
 
@@ -93,8 +89,8 @@ export default function Debts() {
     return t === 'owed_to_me' || t === 'i_owe' ? t : 'all'
   })
 
-  const [showForm,    setShowForm]    = useState(false)
-  const [editDebt,    setEditDebt]    = useState<Debt | null>(null)
+  const [showForm, setShowForm] = useState(false)
+  const [editDebt, setEditDebt] = useState<Debt | null>(null)
 
   const allDebts = useLiveQuery(() => db.debts.orderBy('createdAt').reverse().toArray(), [], undefined)
 
@@ -103,29 +99,23 @@ export default function Debts() {
      sum over these rows, and a total that counts somebody the list does not
      show is a total nobody can reconcile. */
   const [showArchived, setShowArchived] = useState(false)
-  const archivedCount = useMemo(
-    () => (allDebts ?? []).filter(d => d.archivedAt).length, [allDebts])
+  const archivedCount = useMemo(() => (allDebts ?? []).filter(d => d.archivedAt).length, [allDebts])
 
   /* Memoised because `allDebts ?? []` produces a NEW array on every render
      while the query is still loading, which changed the identity of the
      useCallback below it every pass and defeated the useMemo below that. */
-  const rows = useMemo(
-    () => (allDebts ?? []).filter(d => showArchived || !d.archivedAt),
-    [allDebts, showArchived])
+  const rows = useMemo(() => (allDebts ?? []).filter(d => showArchived || !d.archivedAt), [allDebts, showArchived])
 
-  const forView = useCallback(
-    (v: string) => v === 'all' ? rows : rows.filter(d => d.type === v),
-    [rows],
-  )
+  const forView = useCallback((v: string) => (v === 'all' ? rows : rows.filter(d => d.type === v)), [rows])
 
   const visible = useMemo(() => forView(view), [forView, view])
-  const open    = useMemo(() => visible.filter(d => !isSettled(d)), [visible])
+  const open = useMemo(() => visible.filter(d => !isSettled(d)), [visible])
   const settled = useMemo(() => visible.filter(isSettled), [visible])
 
   // In All, the open debts split by direction so each card is unambiguous
   // without needing a marker of its own - the heading above it says which way
   // the money goes.
-  const openOwe  = useMemo(() => open.filter(d => d.type === 'i_owe'), [open])
+  const openOwe = useMemo(() => open.filter(d => d.type === 'i_owe'), [open])
   const openOwed = useMemo(() => open.filter(d => d.type !== 'i_owe'), [open])
 
   /* One running number per person, which is what makes the ORDER of events
@@ -147,53 +137,68 @@ export default function Debts() {
    * picture.
    */
   const totals = useMemo(() => {
-    let owe = 0, owed = 0, overdue = 0, dueWeek = 0
+    let owe = 0,
+      owed = 0,
+      overdue = 0,
+      dueWeek = 0
     for (const d of visible) {
       if (isSettled(d)) continue
       const left = owedOn(d)
       if (d.type === 'i_owe') owe += left
-      else                    owed += left
+      else owed += left
       const n = daysToDue(d.dueDate)
       if (n == null) continue
-      if (n < 0)       overdue += 1
+      if (n < 0) overdue += 1
       else if (n <= 7) dueWeek += 1
     }
     return { owe, owed, overdue, dueWeek, net: owed - owe }
   }, [visible])
 
-  const openAdd     = () => { setEditDebt(null); setShowForm(true) }
+  const openAdd = () => {
+    setEditDebt(null)
+    setShowForm(true)
+  }
 
-  const loading   = allDebts === undefined
+  const loading = allDebts === undefined
   const emptyCopy = EMPTY_COPY[view] ?? EMPTY_COPY.all
 
   /** The headline, which is a different question in each view. */
-  const headline = view === 'all'
-    ? {
-        label: 'Net position',
-        value: fmt(Math.abs(totals.net)),
-        // Signed, and the sign is the whole point: are you up or down across
-        // everyone. Zero gets the neutral colour rather than green, because
-        // "settled all round" is not a gain.
-        tone: totals.net > 0 ? 'text-emerald-600 dark:text-emerald-400'
-            : totals.net < 0 ? 'text-red-500 dark:text-red-400'
-            : 'text-slate-900 dark:text-white',
-        sub: totals.net > 0 ? 'In your favour'
-           : totals.net < 0 ? 'Against you'
-           : rows.length ? 'All square' : 'Nothing recorded',
-      }
-    : view === 'i_owe'
+  const headline =
+    view === 'all'
       ? {
-          label: 'Total I owe',
-          value: fmt(totals.owe),
-          tone: totals.owe > 0 ? 'text-red-500 dark:text-red-400' : 'text-slate-900 dark:text-white',
-          sub: `${openOwe.length} open ${openOwe.length === 1 ? 'debt' : 'debts'}`,
+          label: 'Net position',
+          value: fmt(Math.abs(totals.net)),
+          // Signed, and the sign is the whole point: are you up or down across
+          // everyone. Zero gets the neutral colour rather than green, because
+          // "settled all round" is not a gain.
+          tone:
+            totals.net > 0
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : totals.net < 0
+                ? 'text-red-500 dark:text-red-400'
+                : 'text-slate-900 dark:text-white',
+          sub:
+            totals.net > 0
+              ? 'In your favour'
+              : totals.net < 0
+                ? 'Against you'
+                : rows.length
+                  ? 'All square'
+                  : 'Nothing recorded',
         }
-      : {
-          label: 'Total owed to me',
-          value: fmt(totals.owed),
-          tone: totals.owed > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white',
-          sub: `${openOwed.length} open ${openOwed.length === 1 ? 'debt' : 'debts'}`,
-        }
+      : view === 'i_owe'
+        ? {
+            label: 'Total I owe',
+            value: fmt(totals.owe),
+            tone: totals.owe > 0 ? 'text-red-500 dark:text-red-400' : 'text-slate-900 dark:text-white',
+            sub: `${openOwe.length} open ${openOwe.length === 1 ? 'debt' : 'debts'}`,
+          }
+        : {
+            label: 'Total owed to me',
+            value: fmt(totals.owed),
+            tone: totals.owed > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white',
+            sub: `${openOwed.length} open ${openOwed.length === 1 ? 'debt' : 'debts'}`,
+          }
 
   return (
     <div className="pb-page">
@@ -208,11 +213,11 @@ export default function Debts() {
       <PageHeader
         title="Debts"
         onBack={back}
-        action={(
+        action={
           <IconButton label="New debt" variant="primary" onClick={openAdd}>
             <IconPlus />
           </IconButton>
-        )}
+        }
       />
 
       {/* The loading state is the page's own shape, not three grey
@@ -229,38 +234,59 @@ export default function Debts() {
           art={EMPTY_COPY.all.art}
           title={EMPTY_COPY.all.title}
           body={EMPTY_COPY.all.body}
-          action={<Button className="px-6" onClick={openAdd}>Add a debt</Button>}
+          action={
+            <Button className="px-6" onClick={openAdd}>
+              Add a debt
+            </Button>
+          }
         />
       ) : (
         <>
           {/* ── Where you stand ── */}
           <section className="px-5">
             <SectionLabel className="text-center">{headline.label}</SectionLabel>
-            <p className={`mt-2 text-center text-38 leading-none font-semibold tracking-tight tabular-nums ${headline.tone}`}>
+            <p
+              className={`mt-2 text-center text-38 leading-none font-semibold tracking-tight tabular-nums ${headline.tone}`}
+            >
               {/* The minus is drawn rather than formatted in, so the figure
                   reads as a magnitude with a direction and fmt() does not have
                   to carry a sign it would also apply to the tiles. */}
-              {view === 'all' && totals.net < 0 ? '−' : ''}{headline.value}
+              {view === 'all' && totals.net < 0 ? '−' : ''}
+              {headline.value}
             </p>
-            <p className="mt-2 text-center text-13 text-slate-500 dark:text-slate-400">
-              {headline.sub}
-            </p>
+            <p className="mt-2 text-center text-13 text-slate-500 dark:text-slate-400">{headline.sub}</p>
 
             <StatTrio
               className="mt-5"
-              items={view === 'all' ? [
-                { label: 'I owe', value: fmtCompact(totals.owe),
-                  tone: totals.owe > 0 ? 'text-red-500 dark:text-red-400' : '' },
-                { label: 'Owed to me', value: fmtCompact(totals.owed),
-                  tone: totals.owed > 0 ? 'text-emerald-600 dark:text-emerald-400' : '' },
-                { label: 'Overdue', value: totals.overdue,
-                  tone: totals.overdue > 0 ? 'text-red-500 dark:text-red-400' : '' },
-              ] : [
-                { label: 'Overdue', value: totals.overdue,
-                  tone: totals.overdue > 0 ? 'text-red-500 dark:text-red-400' : '' },
-                { label: 'This week', value: totals.dueWeek },
-                { label: 'Settled', value: settled.length },
-              ]}
+              items={
+                view === 'all'
+                  ? [
+                      {
+                        label: 'I owe',
+                        value: fmtCompact(totals.owe),
+                        tone: totals.owe > 0 ? 'text-red-500 dark:text-red-400' : '',
+                      },
+                      {
+                        label: 'Owed to me',
+                        value: fmtCompact(totals.owed),
+                        tone: totals.owed > 0 ? 'text-emerald-600 dark:text-emerald-400' : '',
+                      },
+                      {
+                        label: 'Overdue',
+                        value: totals.overdue,
+                        tone: totals.overdue > 0 ? 'text-red-500 dark:text-red-400' : '',
+                      },
+                    ]
+                  : [
+                      {
+                        label: 'Overdue',
+                        value: totals.overdue,
+                        tone: totals.overdue > 0 ? 'text-red-500 dark:text-red-400' : '',
+                      },
+                      { label: 'This week', value: totals.dueWeek },
+                      { label: 'Settled', value: settled.length },
+                    ]
+              }
             />
           </section>
 
@@ -272,9 +298,7 @@ export default function Debts() {
                 // The count is what is OPEN, not what exists. A tab reading 4
                 // that opens onto one live debt and three settled ones is
                 // worse than no count at all.
-                count: v.value === 'all'
-                  ? 0
-                  : forView(v.value).filter(d => !isSettled(d)).length,
+                count: v.value === 'all' ? 0 : forView(v.value).filter(d => !isSettled(d)).length,
               }))}
               value={view}
               onChange={setView}
@@ -288,7 +312,11 @@ export default function Debts() {
                 tone={emptyCopy.tone}
                 title={emptyCopy.title}
                 body={emptyCopy.body}
-                action={<Button className="px-6" onClick={openAdd}>Add a debt</Button>}
+                action={
+                  <Button className="px-6" onClick={openAdd}>
+                    Add a debt
+                  </Button>
+                }
               />
             </div>
           ) : (
@@ -298,7 +326,9 @@ export default function Debts() {
                   layout, and they could not show somebody who is on both
                   sides at once. One card per person, one signed figure. */}
               <section className="mt-5">
-                <SectionLabel inset="gutter" gap="loose">People</SectionLabel>
+                <SectionLabel inset="gutter" gap="loose">
+                  People
+                </SectionLabel>
                 <div className="px-5 flex flex-col gap-3">
                   {people.map(p => (
                     <PersonCard
@@ -316,9 +346,7 @@ export default function Debts() {
                     className="mt-3 w-full text-center text-12 text-slate-400 dark:text-slate-500
                       active:opacity-60 transition-opacity"
                   >
-                    {showArchived
-                      ? 'Hide archived'
-                      : `Show ${archivedCount} archived`}
+                    {showArchived ? 'Hide archived' : `Show ${archivedCount} archived`}
                   </button>
                 )}
               </section>

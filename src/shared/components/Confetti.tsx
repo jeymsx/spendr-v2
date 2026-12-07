@@ -48,8 +48,7 @@ export default function Confetti({ count = 70 }: ConfettiProps) {
   )
 
   const [reduced] = useState(
-    () => typeof window !== 'undefined'
-      && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   )
   if (reduced) return null
 
@@ -106,18 +105,24 @@ function shapeStyle(kind: string, color: string, size: number) {
       return { width: size, height: size, borderRadius: '50%', backgroundColor: color }
     case 'ring':
       return {
-        width: size * 1.5, height: size * 1.5, borderRadius: '50%',
+        width: size * 1.5,
+        height: size * 1.5,
+        borderRadius: '50%',
         border: `2px solid ${color}`,
       }
     case 'curl':
       return {
-        width: size * 1.9, height: size * 1.5, borderRadius: '50%',
+        width: size * 1.9,
+        height: size * 1.5,
+        borderRadius: '50%',
         borderTop: `2px solid ${color}`,
         borderRight: `2px solid ${color}`,
       }
     default:
       return {
-        width: size * 1.7, height: size * 0.75, borderRadius: 1.5,
+        width: size * 1.7,
+        height: size * 0.75,
+        borderRadius: 1.5,
         backgroundColor: color,
       }
   }
@@ -178,8 +183,7 @@ export function ConfettiBurst({ count = 46, colors = COLORS }: ConfettiBurstProp
   )
 
   const [reduced] = useState(
-    () => typeof window !== 'undefined'
-      && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   )
   if (reduced) return null
 
@@ -191,16 +195,18 @@ export function ConfettiBurst({ count = 46, colors = COLORS }: ConfettiBurstProp
           <span
             key={p.id}
             className="absolute left-1/2 top-1/2 confetti-burst"
-            style={{
-              ...shape,
-              marginLeft: -(parseFloat(String(shape.width)) || 0) / 2,
-              marginTop: -(parseFloat(String(shape.height)) || 0) / 2,
-              '--bx': `${p.bx}px`,
-              '--by': `${p.by}px`,
-              '--br': `${p.rot}deg`,
-              animationDuration: `${p.duration}s`,
-              animationDelay: `${p.delay}s`,
-            } as React.CSSProperties & Record<`--${string}`, string>}
+            style={
+              {
+                ...shape,
+                marginLeft: -(parseFloat(String(shape.width)) || 0) / 2,
+                marginTop: -(parseFloat(String(shape.height)) || 0) / 2,
+                '--bx': `${p.bx}px`,
+                '--by': `${p.by}px`,
+                '--br': `${p.rot}deg`,
+                animationDuration: `${p.duration}s`,
+                animationDelay: `${p.delay}s`,
+              } as React.CSSProperties & Record<`--${string}`, string>
+            }
           />
         )
       })}

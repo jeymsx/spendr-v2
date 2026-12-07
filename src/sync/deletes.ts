@@ -5,7 +5,6 @@ import db from '@/db/db'
 import { forgetSent } from './pushNotes'
 import { supabase } from './supabase'
 
-
 // ── Pending remote deletes ────────────────────────────────────────────────────
 // Deleting a row locally has to delete it remotely too, or the next pull re-adds
 // it — pullSimpleTable inserts any remote row it can't match locally. Doing that
@@ -44,9 +43,14 @@ export async function queueRemoteDelete(table: string, match: Record<string, unk
 export async function cancelRemoteDelete(table: string, row: Record<string, unknown>) {
   const meta = await db.meta.get(PENDING_KEY)
   const list = (meta?.value ?? []) as PendingDelete[]
-  const kept = list.filter(p => !(p.table === table
-    && Object.entries(p.match ?? {}).length > 0
-    && Object.entries(p.match ?? {}).every(([k, v]) => row[k] !== undefined && row[k] === v)))
+  const kept = list.filter(
+    p =>
+      !(
+        p.table === table &&
+        Object.entries(p.match ?? {}).length > 0 &&
+        Object.entries(p.match ?? {}).every(([k, v]) => row[k] !== undefined && row[k] === v)
+      ),
+  )
   if (kept.length !== list.length) await db.meta.put({ key: PENDING_KEY, value: kept })
 }
 
@@ -60,10 +64,11 @@ export async function getPendingDeletes() {
  * @param row  a row as Supabase returned it
  */
 export function isPendingDelete(pending: PendingDelete[], table: string, row: object) {
-  return pending.some(p =>
-    p.table === table &&
-    // Read by whatever columns the queued delete names, so any of the cloud's rows will do.
-    Object.entries(p.match ?? {}).every(([k, v]) => (row as Record<string, unknown>)[k] === v),
+  return pending.some(
+    p =>
+      p.table === table &&
+      // Read by whatever columns the queued delete names, so any of the cloud's rows will do.
+      Object.entries(p.match ?? {}).every(([k, v]) => (row as Record<string, unknown>)[k] === v),
   )
 }
 
@@ -111,7 +116,12 @@ export async function flushPendingDeletes(userId: string) {
  * @param _userId  unused; callers hand in whatever user they hold, often none
  * @param syncId  the row's stable id, when it has one
  */
-export async function deleteDebtRemote(_userId: string | null | undefined, debtId: number, syncId: string | null = null, queue: typeof queueRemoteDelete = queueRemoteDelete) {
+export async function deleteDebtRemote(
+  _userId: string | null | undefined,
+  debtId: number,
+  syncId: string | null = null,
+  queue: typeof queueRemoteDelete = queueRemoteDelete,
+) {
   await queue('debts', { local_id: debtId })
   /* And by the stable id when the row has one, for the reason spelled out
      under deleteRecurringRemote: a local_id shifts whenever the database is
@@ -155,7 +165,10 @@ export async function deleteRecurringRemote(
   syncId: string | null = null,
   queue: (table: string, match: Record<string, unknown>) => unknown = queueRemoteDelete,
 ) {
-  if (syncId) { await queue('recurring', { sync_id: syncId }); return }
+  if (syncId) {
+    await queue('recurring', { sync_id: syncId })
+    return
+  }
   if (localId != null) await queue('recurring', { local_id: localId })
 }
 
@@ -175,7 +188,10 @@ export async function deleteAccountRemote(name: string) {
  * is the fallback for a row from before stable ids.
  */
 export async function deleteCategoryRemote(name: string, type: string, syncId: string | null = null) {
-  if (syncId) { await queueRemoteDelete('categories', { sync_id: syncId }); return }
+  if (syncId) {
+    await queueRemoteDelete('categories', { sync_id: syncId })
+    return
+  }
   if (name) await queueRemoteDelete('categories', { name, type })
 }
 
@@ -193,7 +209,9 @@ export async function deleteTemplateRemote(
   syncId: string | null = null,
   queue: (table: string, match: Record<string, unknown>) => unknown = queueRemoteDelete,
 ) {
-
-  if (syncId) { await queue('templates', { sync_id: syncId }); return }
+  if (syncId) {
+    await queue('templates', { sync_id: syncId })
+    return
+  }
   if (localId != null) await queue('templates', { local_id: localId })
 }

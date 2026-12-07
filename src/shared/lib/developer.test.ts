@@ -7,22 +7,29 @@ function stubStorage() {
   const kept: Record<string, string> = {}
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => (k in kept ? kept[k] : null),
-    setItem: (k: string, v: string) => { kept[k] = String(v) },
-    removeItem: (k: string) => { delete kept[k] },
+    setItem: (k: string, v: string) => {
+      kept[k] = String(v)
+    },
+    removeItem: (k: string) => {
+      delete kept[k]
+    },
   })
   return kept
 }
 
 describe('who the developer-only screens are for', () => {
-  beforeEach(() => { vi.unstubAllGlobals(); stubStorage() })
+  beforeEach(() => {
+    vi.unstubAllGlobals()
+    stubStorage()
+  })
 
-  it('is the developer\'s own address, however it is cased', () => {
+  it("is the developer's own address, however it is cased", () => {
     expect(isDeveloper(DEVELOPER_EMAIL)).toBe(true)
     expect(isDeveloper(DEVELOPER_EMAIL.toUpperCase())).toBe(true)
     expect(isDeveloper(`  ${DEVELOPER_EMAIL} `)).toBe(true)
   })
 
-  it('is nobody else\'s, even on a device that has seen the developer', () => {
+  it("is nobody else's, even on a device that has seen the developer", () => {
     rememberDeveloper(DEVELOPER_EMAIL)
     expect(isDeveloper('brother@gmail.com')).toBe(false)
     expect(isDeveloper('sablayjames@gmail.com.au')).toBe(false)
@@ -36,14 +43,21 @@ describe('who the developer-only screens are for', () => {
     expect(isDeveloper(null)).toBe(true)
   })
 
-  it('remembers only the developer\'s address', () => {
+  it("remembers only the developer's address", () => {
     rememberDeveloper('someone@example.com')
     rememberDeveloper(null)
     expect(deviceIsDeveloper()).toBe(false)
   })
 
   it('keeps working with storage that throws', () => {
-    vi.stubGlobal('localStorage', { getItem: () => { throw new Error('off') }, setItem: () => { throw new Error('off') } })
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new Error('off')
+      },
+      setItem: () => {
+        throw new Error('off')
+      },
+    })
     expect(() => rememberDeveloper(DEVELOPER_EMAIL)).not.toThrow()
     expect(deviceIsDeveloper()).toBe(false)
     expect(isDeveloper(DEVELOPER_EMAIL)).toBe(true)

@@ -25,20 +25,47 @@ export interface HomeNetWorthInput {
  * @param input The ledger, the currency on display and how it is scoped.
  */
 export default function useHomeNetWorth({
-  accounts, txAll, shownCurrency, baseCurrency, rates, creditStmtMap, separated, inScope, viewOptions,
+  accounts,
+  txAll,
+  shownCurrency,
+  baseCurrency,
+  rates,
+  creditStmtMap,
+  separated,
+  inScope,
+  viewOptions,
 }: HomeNetWorthInput) {
   /* Net worth and its piles, from the one definition every screen uses -
      features/insights/lib/netWorth.ts. Investments, loans and (when Preferences says so) money
      between you and other people are in it; separated mode narrows it to the
      accounts held in the currency on display. */
   const nwDebts = useNetWorthDebts()
-  const breakdown = useMemo(() => netWorthBreakdown({
-    accounts: accounts || [], transactions: txAll || [],
-    view: shownCurrency, ledger: baseCurrency, rates,
-    creditStatus: creditStmtMap,
-    debts: nwDebts.debts, includeDebts: nwDebts.include,
-    scope: separated ? (accts: Account[]) => inScope(accts, shownCurrency) : undefined,
-  }), [accounts, txAll, shownCurrency, baseCurrency, rates, creditStmtMap, nwDebts.debts, nwDebts.include, separated, inScope])
+  const breakdown = useMemo(
+    () =>
+      netWorthBreakdown({
+        accounts: accounts || [],
+        transactions: txAll || [],
+        view: shownCurrency,
+        ledger: baseCurrency,
+        rates,
+        creditStatus: creditStmtMap,
+        debts: nwDebts.debts,
+        includeDebts: nwDebts.include,
+        scope: separated ? (accts: Account[]) => inScope(accts, shownCurrency) : undefined,
+      }),
+    [
+      accounts,
+      txAll,
+      shownCurrency,
+      baseCurrency,
+      rates,
+      creditStmtMap,
+      nwDebts.debts,
+      nwDebts.include,
+      separated,
+      inScope,
+    ],
+  )
 
   /* The OTHER currencies' net worth, at face value, for the lines under the
      headline. Only in separated mode, and only the ones not currently on
@@ -50,14 +77,29 @@ export default function useHomeNetWorth({
       .map(code => ({
         code,
         total: netWorthBreakdown({
-          accounts: accounts || [], transactions: txAll || [],
-          view: code, ledger: baseCurrency, rates,
+          accounts: accounts || [],
+          transactions: txAll || [],
+          view: code,
+          ledger: baseCurrency,
+          rates,
           creditStatus: creditStmtMap,
-          debts: nwDebts.debts, includeDebts: nwDebts.include,
+          debts: nwDebts.debts,
+          includeDebts: nwDebts.include,
           scope: (accts: Account[]) => accts.filter(a => (a.currency || baseCurrency) === code),
         }).total,
       }))
-  }, [separated, accounts, txAll, viewOptions, shownCurrency, baseCurrency, rates, creditStmtMap, nwDebts.debts, nwDebts.include])
+  }, [
+    separated,
+    accounts,
+    txAll,
+    viewOptions,
+    shownCurrency,
+    baseCurrency,
+    rates,
+    creditStmtMap,
+    nwDebts.debts,
+    nwDebts.include,
+  ])
 
   return { nwDebts, breakdown, otherTotals }
 }

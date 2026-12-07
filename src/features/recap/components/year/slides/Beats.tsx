@@ -30,7 +30,11 @@ interface BeatProps {
 
 /** One line, rising in its turn. */
 export function Beat({ children, className = '', style }: BeatProps) {
-  return <motion.div className={className} style={style} variants={RISE}>{children}</motion.div>
+  return (
+    <motion.div className={className} style={style} variants={RISE}>
+      {children}
+    </motion.div>
+  )
 }
 
 interface LaterProps {

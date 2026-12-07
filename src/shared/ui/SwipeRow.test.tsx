@@ -49,7 +49,9 @@ function row(props: { onDelete?: SwipeRowProps['onDelete'] } = {}) {
   const onTap = vi.fn()
   render(
     <SwipeRow label="Delete Lunch" onDelete={onDelete}>
-      <button type="button" onClick={onTap}>Lunch</button>
+      <button type="button" onClick={onTap}>
+        Lunch
+      </button>
     </SwipeRow>,
   )
   const face = screen.getByText('Lunch').parentElement as HTMLElement
@@ -61,10 +63,16 @@ function row(props: { onDelete?: SwipeRowProps['onDelete'] } = {}) {
  * browser, the click that follows its lifting, straight after.
  */
 function drag(el: HTMLElement, dx: number, dy = 0, clickOn?: HTMLElement) {
-  const x0 = 300, y0 = 20, steps = 6
+  const x0 = 300,
+    y0 = 20,
+    steps = 6
   fireEvent.pointerDown(el, { clientX: x0, clientY: y0, timeStamp: (clock += 16) })
   for (let i = 1; i <= steps; i++) {
-    fireEvent.pointerMove(el, { clientX: x0 + (dx * i) / steps, clientY: y0 + (dy * i) / steps, timeStamp: (clock += 16) })
+    fireEvent.pointerMove(el, {
+      clientX: x0 + (dx * i) / steps,
+      clientY: y0 + (dy * i) / steps,
+      timeStamp: (clock += 16),
+    })
   }
   fireEvent.pointerUp(el, { clientX: x0 + dx, clientY: y0 + dy, timeStamp: (clock += 16) })
   if (clickOn) fireEvent.click(clickOn)
@@ -87,7 +95,9 @@ describe('SwipeRow', () => {
     await act(async () => drag(face, -100))
     expect(shift(face)).toBe('-76px 0')
     expect(bin().tabIndex).toBe(0)
-    await act(async () => { fireEvent.click(bin()) })
+    await act(async () => {
+      fireEvent.click(bin())
+    })
     expect(onDelete).toHaveBeenCalledTimes(1)
   })
 
@@ -136,11 +146,15 @@ describe('SwipeRow', () => {
   })
   it('Delete on the focused row opens it for the keyboard, and Escape closes it', async () => {
     const { face, onDelete } = row()
-    await act(async () => { fireEvent.keyDown(screen.getByText('Lunch'), { key: 'Delete' }) })
+    await act(async () => {
+      fireEvent.keyDown(screen.getByText('Lunch'), { key: 'Delete' })
+    })
     expect(shift(face)).not.toBe('0')
     expect(bin().tabIndex).toBe(0)
     expect(onDelete).not.toHaveBeenCalled()
-    await act(async () => { fireEvent.keyDown(bin(), { key: 'Escape' }) })
+    await act(async () => {
+      fireEvent.keyDown(bin(), { key: 'Escape' })
+    })
     expect(shift(face)).toBe('0')
     expect(bin().tabIndex).toBe(-1)
   })

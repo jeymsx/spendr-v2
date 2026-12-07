@@ -15,7 +15,10 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 
 vi.mock('@/db/db', () => ({ default: {}, dbReady: Promise.resolve() }))
 /* An empty period draws a glass picture, in the accent. */
-vi.mock('@/shared/providers/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', accentColor: '#2D9DFF' }), useIsDark: () => false }))
+vi.mock('@/shared/providers/ThemeContext', () => ({
+  useTheme: () => ({ theme: 'light', accentColor: '#2D9DFF' }),
+  useIsDark: () => false,
+}))
 
 const { StatPair, CategoryLegend, DonutHero } = await import('./Summary')
 const { sparkPath } = await import('./Explore')
@@ -29,14 +32,15 @@ function Where() {
   return <p data-testid="where">{l.pathname + l.search}</p>
 }
 
-const inRouter = (ui: React.ReactNode) => render(
-  <MemoryRouter initialEntries={['/insights']}>
-    <Routes>
-      <Route path="/insights" element={ui} />
-      <Route path="*" element={<Where />} />
-    </Routes>
-  </MemoryRouter>,
-)
+const inRouter = (ui: React.ReactNode) =>
+  render(
+    <MemoryRouter initialEntries={['/insights']}>
+      <Routes>
+        <Route path="/insights" element={ui} />
+        <Route path="*" element={<Where />} />
+      </Routes>
+    </MemoryRouter>,
+  )
 
 describe('Income and Net', () => {
   it('reads a kept month: what came in, and how much of it stayed', () => {
@@ -84,30 +88,70 @@ describe('the legend', () => {
   })
 })
 
-describe('the donut\'s comparison', () => {
+describe("the donut's comparison", () => {
   const segments = [{ name: 'Food', value: 100, color: '#f00', icon: '🍔' }]
 
   it('says which way spending went, against what', () => {
-    inRouter(<DonutHero segments={segments} total={100} animKey="k" selected={null} onSelect={() => {}}
-      change={{ pct: 12, up: false, same: false }} compareLabel="Aug 1–27" emptyPhrase="this month" />)
+    inRouter(
+      <DonutHero
+        segments={segments}
+        total={100}
+        animKey="k"
+        selected={null}
+        onSelect={() => {}}
+        change={{ pct: 12, up: false, same: false }}
+        compareLabel="Aug 1–27"
+        emptyPhrase="this month"
+      />,
+    )
     expect(screen.getByText('↓ 12% vs Aug 1–27')).toBeTruthy()
   })
 
   it('says so when nothing moved', () => {
-    inRouter(<DonutHero segments={segments} total={100} animKey="k" selected={null} onSelect={() => {}}
-      change={{ pct: 0, up: false, same: true }} compareLabel="last week" emptyPhrase="this month" />)
+    inRouter(
+      <DonutHero
+        segments={segments}
+        total={100}
+        animKey="k"
+        selected={null}
+        onSelect={() => {}}
+        change={{ pct: 0, up: false, same: true }}
+        compareLabel="last week"
+        emptyPhrase="this month"
+      />,
+    )
     expect(screen.getByText('Same as last week')).toBeTruthy()
   })
 
   it('is left out when there is nothing to compare with', () => {
-    const { container } = inRouter(<DonutHero segments={segments} total={100} animKey="k" selected={null} onSelect={() => {}}
-      change={null} compareLabel={null} emptyPhrase="this month" />)
+    const { container } = inRouter(
+      <DonutHero
+        segments={segments}
+        total={100}
+        animKey="k"
+        selected={null}
+        onSelect={() => {}}
+        change={null}
+        compareLabel={null}
+        emptyPhrase="this month"
+      />,
+    )
     expect(container.textContent).not.toMatch(/vs /)
   })
 
   it('an empty period says so, in its own words', () => {
-    inRouter(<DonutHero segments={[]} total={0} animKey="k" selected={null} onSelect={() => {}}
-      change={null} compareLabel={null} emptyPhrase="in August" />)
+    inRouter(
+      <DonutHero
+        segments={[]}
+        total={0}
+        animKey="k"
+        selected={null}
+        onSelect={() => {}}
+        change={null}
+        compareLabel={null}
+        emptyPhrase="in August"
+      />,
+    )
     expect(screen.getByText('No expenses in August')).toBeTruthy()
   })
 })
@@ -117,7 +161,7 @@ describe('sparkPath', () => {
     expect(sparkPath([0, 10, 5])).toBe('M0.00,30.00L50.00,2.00L100.00,16.00')
   })
 
-  it('or across the values\' own range, for a figure nowhere near zero', () => {
+  it("or across the values' own range, for a figure nowhere near zero", () => {
     expect(sparkPath([100, 110], { zero: false })).toBe('M0.00,30.00L100.00,2.00')
   })
 
@@ -128,12 +172,27 @@ describe('sparkPath', () => {
 
 describe('highlights', () => {
   const base = {
-    expenses: [{ type: 'expense', amount: 500, date: new Date(2026, 8, 6, 12).toISOString(), category: 'Food', description: 'Lunch' }],
-    inflows: [], totalSpent: 500, totalEarned: 1000,
-    categorySegments: [{ name: 'Food', value: 500, icon: '🍔' }], topCategory: { name: 'Food', value: 500, icon: '🍔' },
-    dailyData: [{ day: 5, value: 0, label: 'Sep 5' }, { day: 6, value: 500, label: 'Sep 6' }],
+    expenses: [
+      {
+        type: 'expense',
+        amount: 500,
+        date: new Date(2026, 8, 6, 12).toISOString(),
+        category: 'Food',
+        description: 'Lunch',
+      },
+    ],
+    inflows: [],
+    totalSpent: 500,
+    totalEarned: 1000,
+    categorySegments: [{ name: 'Food', value: 500, icon: '🍔' }],
+    topCategory: { name: 'Food', value: 500, icon: '🍔' },
+    dailyData: [
+      { day: 5, value: 0, label: 'Sep 5' },
+      { day: 6, value: 500, label: 'Sep 6' },
+    ],
     topExpenses: [{ type: 'expense', amount: 500, category: 'Food', description: 'Lunch' }],
-    budgetData: [], monthName: 'September',
+    budgetData: [],
+    monthName: 'September',
   }
 
   it('each fact carries a key, and the biggest day is named by its label', () => {

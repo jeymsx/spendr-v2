@@ -25,7 +25,6 @@ import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import { RowsSkeleton, StatsSkeleton } from '@/shared/ui/desktop/Skeletons'
 
-
 import type { Transaction } from '@/types'
 
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -58,8 +57,12 @@ export default function WebCategory() {
   // The list: an installment plan as its purchase, once (features/transactions/lib/installments).
   const catTxs = useMemo(() => {
     const cutoff = scheduledCutoff()
-    return foldPlans((transactions ?? []).filter(t => t.category === name && (t.date ?? '') <= cutoff)
-      .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? ''))), transactions ?? [])
+    return foldPlans(
+      (transactions ?? [])
+        .filter(t => t.category === name && (t.date ?? '') <= cutoff)
+        .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? ''))),
+      transactions ?? [],
+    )
   }, [transactions, name])
   // The figures: a plan's whole price the month it was bought.
   const spendTxs = useMemo(() => {
@@ -67,7 +70,10 @@ export default function WebCategory() {
     return spendingRows(transactions ?? []).filter(t => t.category === name && (t.date ?? '') <= cutoff)
   }, [transactions, name])
 
-  const monthTotal = useMemo(() => spendTxs.filter(t => counts(t) && txMonthKey(t.date) === thisMonth).reduce((s, t) => s + txBase(t), 0), [spendTxs, counts, thisMonth])
+  const monthTotal = useMemo(
+    () => spendTxs.filter(t => counts(t) && txMonthKey(t.date) === thisMonth).reduce((s, t) => s + txBase(t), 0),
+    [spendTxs, counts, thisMonth],
+  )
   const limit = useMemo(() => {
     if (!cat || isInflow || !((cat.budget ?? 0) > 0)) return 0
     return effectiveLimit({ cat, txs: transactions ?? [], month: thisMonth, globalDefault: globalRollover }).effective
@@ -84,7 +90,10 @@ export default function WebCategory() {
     const now = new Date()
     return Array.from({ length: n }, (_, i) => {
       const d = new Date(now.getFullYear(), now.getMonth() - (n - 1 - i), 1)
-      return { label: `${SHORT[d.getMonth()]}${d.getMonth() === 0 ? ` ’${String(d.getFullYear()).slice(2)}` : ''}`, value: by[monthKey(d)] ?? 0 }
+      return {
+        label: `${SHORT[d.getMonth()]}${d.getMonth() === 0 ? ` ’${String(d.getFullYear()).slice(2)}` : ''}`,
+        value: by[monthKey(d)] ?? 0,
+      }
     })
   }, [spendTxs, counts, span])
   const past = months.slice(0, -1).filter(m => m.value > 0)
@@ -104,49 +113,126 @@ export default function WebCategory() {
   if (!loading && !cat && catTxs.length === 0) {
     return (
       <Page title={name}>
-        <Panel><Empty art="notFound" title="Nothing filed under this" body="It may have been renamed or deleted." action={<Btn onClick={() => navigate('/budget')}>Back to budget</Btn>} /></Panel>
+        <Panel>
+          <Empty
+            art="notFound"
+            title="Nothing filed under this"
+            body="It may have been renamed or deleted."
+            action={<Btn onClick={() => navigate('/budget')}>Back to budget</Btn>}
+          />
+        </Panel>
       </Page>
     )
   }
 
   return (
     <Page
-      eyebrow={<Link to="/budget" className="inline-flex items-center gap-1 hover:text-[var(--d-text)]"><IChevronLeft size={13} />Budget</Link>}
-      title={<span className="flex items-center gap-3"><CategoryTile cat={cat ?? { name, color: '#94a3b8' }} size="lg" /><span className="truncate">{name}</span></span>}
+      eyebrow={
+        <Link to="/budget" className="inline-flex items-center gap-1 hover:text-[var(--d-text)]">
+          <IChevronLeft size={13} />
+          Budget
+        </Link>
+      }
+      title={
+        <span className="flex items-center gap-3">
+          <CategoryTile cat={cat ?? { name, color: '#94a3b8' }} size="lg" />
+          <span className="truncate">{name}</span>
+        </span>
+      }
       subtitle={isInflow ? 'Money coming in' : limit ? `${fmt(limit)} a month` : 'No monthly limit'}
-      actions={!isInflow && <Btn variant="secondary" icon={<IEdit size={14} />} onClick={() => navigate('/settings/budgets')}>{limit ? 'Edit limit' : 'Set a limit'}</Btn>}
+      actions={
+        !isInflow && (
+          <Btn variant="secondary" icon={<IEdit size={14} />} onClick={() => navigate('/settings/budgets')}>
+            {limit ? 'Edit limit' : 'Set a limit'}
+          </Btn>
+        )
+      }
     >
-      {loading ? <StatsSkeleton /> : (
+      {loading ? (
+        <StatsSkeleton />
+      ) : (
         <div className="d-stats grid grid-cols-4 gap-5 mb-8">
-          <Stat label={`${verb} this month`} value={fmt(monthTotal)} note={limit ? `${Math.round(pct)}% of the limit` : ' '}>
-            {limit > 0 && <Progress className="mt-3" value={pct} color={level === 'over' ? 'var(--d-neg)' : level === 'near' ? 'var(--d-warn)' : cat?.color} />}
+          <Stat
+            label={`${verb} this month`}
+            value={fmt(monthTotal)}
+            note={limit ? `${Math.round(pct)}% of the limit` : ' '}
+          >
+            {limit > 0 && (
+              <Progress
+                className="mt-3"
+                value={pct}
+                color={level === 'over' ? 'var(--d-neg)' : level === 'near' ? 'var(--d-warn)' : cat?.color}
+              />
+            )}
           </Stat>
-          <Stat label={limit ? (left < 0 ? 'Over' : 'Left') : 'Limit'} value={limit ? fmt(Math.abs(left)) : '—'} tone={limit && left < 0 ? 'neg' : null} note={limit ? `Of ${fmt(limit)}` : 'Set one in Budget limits'} />
-          <Stat label="Usually" value={fmt(usual)} note={past.length ? `A month, over ${past.length} ${past.length === 1 ? 'month' : 'months'}` : 'Not enough history yet'} />
-          <Stat label="Transactions" value={catTxs.length.toLocaleString()} note={catTxs[0] ? `Last on ${shortDate(catTxs[0].date)}` : 'None yet'} />
+          <Stat
+            label={limit ? (left < 0 ? 'Over' : 'Left') : 'Limit'}
+            value={limit ? fmt(Math.abs(left)) : '—'}
+            tone={limit && left < 0 ? 'neg' : null}
+            note={limit ? `Of ${fmt(limit)}` : 'Set one in Budget limits'}
+          />
+          <Stat
+            label="Usually"
+            value={fmt(usual)}
+            note={
+              past.length
+                ? `A month, over ${past.length} ${past.length === 1 ? 'month' : 'months'}`
+                : 'Not enough history yet'
+            }
+          />
+          <Stat
+            label="Transactions"
+            value={catTxs.length.toLocaleString()}
+            note={catTxs[0] ? `Last on ${shortDate(catTxs[0].date)}` : 'None yet'}
+          />
         </div>
       )}
 
       <Panel
         className="mb-5"
         title={`${verb} by month`}
-        actions={<Segmented label="Span" value={span} onChange={setSpan} options={[{ value: '6', label: '6 months' }, { value: '12', label: '12 months' }]} />}
+        actions={
+          <Segmented
+            label="Span"
+            value={span}
+            onChange={setSpan}
+            options={[
+              { value: '6', label: '6 months' },
+              { value: '12', label: '12 months' },
+            ]}
+          />
+        }
       >
-        {loading ? <Skeleton className="h-[220px] rounded-[14px]" /> : <Bars data={months} height={220} color={cat?.color ?? 'var(--d-accent)'} valueLabel={verb} empty={{ title: isInflow ? 'Nothing received yet' : 'Nothing spent yet' }} />}
+        {loading ? (
+          <Skeleton className="h-[220px] rounded-[14px]" />
+        ) : (
+          <Bars
+            data={months}
+            height={220}
+            color={cat?.color ?? 'var(--d-accent)'}
+            valueLabel={verb}
+            empty={{ title: isInflow ? 'Nothing received yet' : 'Nothing spent yet' }}
+          />
+        )}
       </Panel>
 
       <Panel title="Transactions" meta={loading ? null : `${rows.length.toLocaleString()} rows`} flush>
         <DataTable
           label={`Transactions in ${name}`}
           rows={rows}
-          rowKey={(t) => t.id!}
-          onRowClick={(t) => setSelected(t)}
+          rowKey={t => t.id!}
+          onRowClick={t => setSelected(t)}
           empty={loading ? <RowsSkeleton /> : <Empty art="ledger" size="sm" title="Nothing filed under this yet" />}
           columns={[
-            { key: 'date', header: 'Date', width: 100, render: (t) => <span className="d-cell-muted d-num">{shortDate(t.date)}</span> },
-            { key: 'desc', header: 'Description', render: (t) => <TxDescription tx={t} catMap={catMap} /> },
-            { key: 'acct', header: 'Account', width: 220, render: (t) => <TxAccount tx={t} acctMap={acctMap} /> },
-            { key: 'amt', header: 'Amount', width: 140, align: 'right', render: (t) => <TxAmount tx={t} /> },
+            {
+              key: 'date',
+              header: 'Date',
+              width: 100,
+              render: t => <span className="d-cell-muted d-num">{shortDate(t.date)}</span>,
+            },
+            { key: 'desc', header: 'Description', render: t => <TxDescription tx={t} catMap={catMap} /> },
+            { key: 'acct', header: 'Account', width: 220, render: t => <TxAccount tx={t} acctMap={acctMap} /> },
+            { key: 'amt', header: 'Amount', width: 140, align: 'right', render: t => <TxAmount tx={t} /> },
           ]}
         />
       </Panel>
@@ -157,7 +243,7 @@ export default function WebCategory() {
         transaction={selected}
         accounts={accounts ?? []}
         categories={categories ?? []}
-        onEdit={(t) => editTransaction(navigate, t, () => setSelected(null))}
+        onEdit={t => editTransaction(navigate, t, () => setSelected(null))}
       />
     </Page>
   )

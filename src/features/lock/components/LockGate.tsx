@@ -1,9 +1,33 @@
-import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  createContext,
+  lazy,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 
 import {
-  LOCK_KEY, awayTooLong, cancelRecovery, clearAway, clearLock, clearTries, forgetFaceIdTest, locksOnLaunch, noteAway,
-  noteReload, readAway, readLock, recoveryOutcome, saveLock, spendReload,
+  LOCK_KEY,
+  awayTooLong,
+  cancelRecovery,
+  clearAway,
+  clearLock,
+  clearTries,
+  forgetFaceIdTest,
+  locksOnLaunch,
+  noteAway,
+  noteReload,
+  readAway,
+  readLock,
+  recoveryOutcome,
+  saveLock,
+  spendReload,
 } from '@/features/lock/lib/appLock'
 import { showPageTitle } from '@/shared/lib/pageTitle'
 import { useAuth } from '@/shared/providers/AuthContext'
@@ -46,7 +70,8 @@ const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: redu
 const RECOVERY_NOTE: Record<'wrong-account' | 'stale', string> = {
   /* Its sign-in had already taken the place of yours on this phone, so
      signing it out leaves the phone signed out. Said, so it is no surprise. */
-  'wrong-account': "That Google account isn't the one this lock belongs to. It's been signed out, so this phone is signed out now too.",
+  'wrong-account':
+    "That Google account isn't the one this lock belongs to. It's been signed out, so this phone is signed out now too.",
   stale: "Signing in didn't finish, so Spendr is still locked.",
 }
 
@@ -106,7 +131,9 @@ export default function LockGate({ children }: LockGateProps) {
      Set in the handler as well as after render, for a second event that
      lands before the render the first one asked for. */
   const live = useRef(s)
-  useLayoutEffect(() => { live.current = s })
+  useLayoutEffect(() => {
+    live.current = s
+  })
 
   /* Once, on the way up: a reload's grace is spent, a launch that locked
      spends the time away (so the same departure cannot be tried against the
@@ -136,7 +163,10 @@ export default function LockGate({ children }: LockGateProps) {
     const locked = !!s.config && s.locked
     root.classList.toggle('app-locked', locked)
     showPageTitle(locked)
-    return () => { root.classList.remove('app-locked'); showPageTitle(false) }
+    return () => {
+      root.classList.remove('app-locked')
+      showPageTitle(false)
+    }
   }, [s.config, s.locked])
 
   useEffect(() => {
@@ -168,8 +198,10 @@ export default function LockGate({ children }: LockGateProps) {
       const tick = leftTick
       leftAt = null
       leftTick = null
-      const longEnough = away !== null && (awayTooLong(cur.config.delay, away, Date.now())
-        || (tick !== null && performance.now() - tick >= cur.config.delay))
+      const longEnough =
+        away !== null &&
+        (awayTooLong(cur.config.delay, away, Date.now()) ||
+          (tick !== null && performance.now() - tick >= cur.config.delay))
       if (longEnough && !cur.locked) {
         root.classList.add('app-locked')
         showPageTitle(true)
@@ -186,7 +218,9 @@ export default function LockGate({ children }: LockGateProps) {
       if (cur.config && !cur.locked && document.visibilityState === 'visible') noteReload(Date.now())
     }
     // Back from the back-forward cache: nothing reloaded, so no grace is owed.
-    const onPageShow = (e: PageTransitionEvent) => { if (e.persisted) spendReload() }
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) spendReload()
+    }
     document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('pagehide', onPageHide)
     window.addEventListener('pageshow', onPageShow)
@@ -205,7 +239,9 @@ export default function LockGate({ children }: LockGateProps) {
     const onStorage = (e: StorageEvent) => {
       if (e.key !== null && e.key !== LOCK_KEY) return
       const config = readLock()
-      setS(prev => (config ? { ...prev, config } : { ...prev, config: null, locked: false, fading: false, opened: true }))
+      setS(prev =>
+        config ? { ...prev, config } : { ...prev, config: null, locked: false, fading: false, opened: true },
+      )
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
@@ -221,7 +257,8 @@ export default function LockGate({ children }: LockGateProps) {
     const next: GateState = { ...live.current, locked: false, opened: true, fading: fade, note: '' }
     live.current = next
     setS(next)
-    if (fade) setTimeout(() => setS(prev => (prev.fading && !prev.locked ? { ...prev, fading: false } : prev)), LEAVE_MS)
+    if (fade)
+      setTimeout(() => setS(prev => (prev.fading && !prev.locked ? { ...prev, fading: false } : prev)), LEAVE_MS)
   }, [])
 
   /* Back from "Forgot? Sign in again", once the session is known. Its own
@@ -240,39 +277,51 @@ export default function LockGate({ children }: LockGateProps) {
       supabase.auth.signOut({ scope: 'local' }).catch(() => {})
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the sign-in came back from Google, which is outside React
-    setS(prev => (outcome === 'reset'
-      ? { ...prev, config: null, locked: false, opened: true, fading: false, note: '' }
-      : { ...prev, note: RECOVERY_NOTE[outcome] }))
+    setS(prev =>
+      outcome === 'reset'
+        ? { ...prev, config: null, locked: false, opened: true, fading: false, note: '' }
+        : { ...prev, note: RECOVERY_NOTE[outcome] },
+    )
   }, [authLoading, session, s.config, s.locked, showToast])
 
-  const api = useMemo<AppLockApi>(() => ({
-    config: s.config,
-    locked: !!s.config && s.locked,
-    save(config) {
-      saveLock(config)
-      setS(prev => ({ ...prev, config }))
-    },
-    turnOff() {
-      clearLock()
-      document.documentElement.classList.remove('app-locked')
-      uncover()
-      setS(prev => ({ ...prev, config: null, locked: false, opened: true, fading: false }))
-    },
-  }), [s.config, s.locked])
+  const api = useMemo<AppLockApi>(
+    () => ({
+      config: s.config,
+      locked: !!s.config && s.locked,
+      save(config) {
+        saveLock(config)
+        setS(prev => ({ ...prev, config }))
+      },
+      turnOff() {
+        clearLock()
+        document.documentElement.classList.remove('app-locked')
+        uncover()
+        setS(prev => ({ ...prev, config: null, locked: false, opened: true, fading: false }))
+      },
+    }),
+    [s.config, s.locked],
+  )
 
   const showLock = !!s.config && (s.locked || s.fading)
 
   return (
     <LockContext.Provider value={api}>
       {s.opened && children}
-      {showLock && createPortal(
-        <div className={`app-lock-layer${s.fading && !s.locked ? ' app-lock-leaving' : ''}`}>
-          <Suspense fallback={null}>
-            <LockScreen key={s.lockId} config={s.config as LockConfig} onUnlock={unlock} note={s.note} active={s.locked} />
-          </Suspense>
-        </div>,
-        document.body,
-      )}
+      {showLock &&
+        createPortal(
+          <div className={`app-lock-layer${s.fading && !s.locked ? ' app-lock-leaving' : ''}`}>
+            <Suspense fallback={null}>
+              <LockScreen
+                key={s.lockId}
+                config={s.config as LockConfig}
+                onUnlock={unlock}
+                note={s.note}
+                active={s.locked}
+              />
+            </Suspense>
+          </div>,
+          document.body,
+        )}
     </LockContext.Provider>
   )
 }

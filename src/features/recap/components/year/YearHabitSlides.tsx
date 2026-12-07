@@ -30,10 +30,16 @@ export function YearDays({ y }: YearDaysProps) {
   return (
     <Beats className="justify-center gap-3">
       <Kicker>This year you logged on</Kicker>
-      <CountHero to={r.daysLogged} format={(v) => String(Math.round(v))} />
-      <Body after={AFTER_COUNT}>days out of <T>{r.trackedDays}</T>.</Body>
+      <CountHero to={r.daysLogged} format={v => String(Math.round(v))} />
+      <Body after={AFTER_COUNT}>
+        days out of <T>{r.trackedDays}</T>.
+      </Body>
       <Later after={AFTER_COUNT} className="w-full mt-2">
-        <div className="grid gap-[3px] w-full" style={{ gridTemplateColumns: 'repeat(26, minmax(0, 1fr))' }} aria-hidden="true">
+        <div
+          className="grid gap-[3px] w-full"
+          style={{ gridTemplateColumns: 'repeat(26, minmax(0, 1fr))' }}
+          aria-hidden="true"
+        >
           {Array.from({ length: dots }, (_, i) => (
             <motion.span
               key={i}
@@ -47,8 +53,22 @@ export function YearDays({ y }: YearDaysProps) {
         </div>
       </Later>
       <div className="w-full mt-4 flex flex-col gap-3">
-        {r.longestNoSpend && <Fact after={AFTER_COUNT + 0.9} value={`${r.longestNoSpend.days} days`} label="Longest run without spending" note={`${dayName(r.longestNoSpend.from)} to ${dayName(r.longestNoSpend.to)}`} />}
-        {r.busiestDay && <Fact after={AFTER_COUNT + 1.1} value={dayName(r.busiestDay.date)} label="Your busiest day" note={`${r.busiestDay.count} ${r.busiestDay.count === 1 ? 'buy' : 'buys'}`} />}
+        {r.longestNoSpend && (
+          <Fact
+            after={AFTER_COUNT + 0.9}
+            value={`${r.longestNoSpend.days} days`}
+            label="Longest run without spending"
+            note={`${dayName(r.longestNoSpend.from)} to ${dayName(r.longestNoSpend.to)}`}
+          />
+        )}
+        {r.busiestDay && (
+          <Fact
+            after={AFTER_COUNT + 1.1}
+            value={dayName(r.busiestDay.date)}
+            label="Your busiest day"
+            note={`${r.busiestDay.count} ${r.busiestDay.count === 1 ? 'buy' : 'buys'}`}
+          />
+        )}
       </div>
     </Beats>
   )
@@ -72,11 +92,13 @@ export function YearBudgets({ y }: YearBudgetsProps) {
           <span
             key={m.month}
             className="h-12 rounded-2xl flex items-center justify-center text-15 font-semibold"
-            style={m.onBudget === true
-              ? { background: key, color: ink }
-              : m.onBudget === false
-                ? { boxShadow: `inset 0 0 0 1.5px ${key}`, color: key }
-                : { color: key, opacity: 0.3 }}
+            style={
+              m.onBudget === true
+                ? { background: key, color: ink }
+                : m.onBudget === false
+                  ? { boxShadow: `inset 0 0 0 1.5px ${key}`, color: key }
+                  : { color: key, opacity: 0.3 }
+            }
             aria-label={`${m.label}: ${m.onBudget === true ? 'on track' : m.onBudget === false ? 'went over' : 'no budgets yet'}`}
           >
             {m.label.slice(0, 3)}
@@ -84,9 +106,13 @@ export function YearBudgets({ y }: YearBudgetsProps) {
         ))}
       </Beat>
       {over.length > 0 && (
-        <Caption after={1}>{over.length === 1 ? `${over[0]} went over`
-          : over.length <= 3 ? `${over.slice(0, -1).join(', ')} and ${over[over.length - 1]} went over`
-            : `${over.length} months went over`}</Caption>
+        <Caption after={1}>
+          {over.length === 1
+            ? `${over[0]} went over`
+            : over.length <= 3
+              ? `${over.slice(0, -1).join(', ')} and ${over[over.length - 1]} went over`
+              : `${over.length} months went over`}
+        </Caption>
       )}
     </Beats>
   )
@@ -101,8 +127,13 @@ export function YearNetWorth({ y }: YearNetWorthProps) {
   const nw = y.recap.netWorth
   if (!nw) return null
   const up = nw.change >= 0
-  const pts = [nw.start, ...y.recap.months.filter(m => m.active && m.netWorthEnd != null).map(m => (m.netWorthEnd as number))]
-  const lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1
+  const pts = [
+    nw.start,
+    ...y.recap.months.filter(m => m.active && m.netWorthEnd != null).map(m => m.netWorthEnd as number),
+  ]
+  const lo = Math.min(...pts),
+    hi = Math.max(...pts),
+    span = hi - lo || 1
   // The line keeps to the chart's top 10-55%; below it the fill runs to the screen's foot.
   const xy = pts.map((v, i) => [(i / Math.max(1, pts.length - 1)) * 100, 55 - ((v - lo) / span) * 45])
   const path = xy.map(([x, yy], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${yy.toFixed(2)}`).join(' ')
@@ -111,7 +142,10 @@ export function YearNetWorth({ y }: YearNetWorthProps) {
     <Beats className="justify-start gap-3 pt-[17cqh]">
       <Kicker>{`Your net worth ${up ? 'grew' : 'fell'}`}</Kicker>
       <Hero text={nw.pct != null ? `${up ? '+' : '−'}${Math.abs(nw.pct)}%` : money(Math.abs(nw.change), currency)} />
-      <Body after={0.9}>From <T>{money(nw.start, currency)}</T> to <T>{money(nw.end, currency)}</T>. Up in <T>{nw.monthsUp}</T> of {y.recap.activeMonths} months.</Body>
+      <Body after={0.9}>
+        From <T>{money(nw.start, currency)}</T> to <T>{money(nw.end, currency)}</T>. Up in <T>{nw.monthsUp}</T> of{' '}
+        {y.recap.activeMonths} months.
+      </Body>
       <NetWorthChart path={path} end={end} label={money(nw.end, currency)} color={key} />
     </Beats>
   )
@@ -126,7 +160,7 @@ export function YearBadges({ y }: YearBadgesProps) {
   const r = y.recap
   // A badge can be earned in more than one month: count each kind once, most earned first.
   const kinds = useMemo(() => {
-    const tally: Map<string, { key: string; name: string; n: number}> = new Map()
+    const tally: Map<string, { key: string; name: string; n: number }> = new Map()
     for (const b of r.badges) tally.set(b.key, { ...b, n: (tally.get(b.key)?.n ?? 0) + 1 })
     return [...tally.values()].sort((a, b) => b.n - a.n)
   }, [r.badges])
@@ -134,7 +168,12 @@ export function YearBadges({ y }: YearBadgesProps) {
   return (
     // Laid along the rows' slant: the line high on the left, the list low on the right.
     <Beats className="justify-start items-stretch gap-3 pt-[8cqh]">
-      <Beat><p className="text-34 font-semibold leading-[1.08] tracking-tighter text-left max-w-[90%]" style={{ color: key }}>{`You earned ${r.badges.length} ${r.badges.length === 1 ? 'badge' : 'badges'}.`}</p></Beat>
+      <Beat>
+        <p
+          className="text-34 font-semibold leading-[1.08] tracking-tighter text-left max-w-[90%]"
+          style={{ color: key }}
+        >{`You earned ${r.badges.length} ${r.badges.length === 1 ? 'badge' : 'badges'}.`}</p>
+      </Beat>
       {/* The rows take a band of their own, so the list below stays on the
           dark middle, above the field's heat at the foot. */}
       <div className="relative h-[30cqh] shrink-0 -mx-6">
@@ -144,8 +183,15 @@ export function YearBadges({ y }: YearBadgesProps) {
       <Later after={2.2} className="w-[78%] self-end">
         {top.map((b, i) => (
           <div key={b.key} className="flex items-baseline justify-between gap-4 py-3" style={i ? RULE(key) : {}}>
-            <span className="text-20 font-semibold tracking-tight text-left truncate" style={{ color: i === 0 ? YEAR_TEXT : key }}>{b.name}</span>
-            <span className="text-15 font-medium tabular-nums whitespace-nowrap" style={{ color: key, opacity: 0.8 }}>{b.n === 1 ? 'once' : `${b.n} times`}</span>
+            <span
+              className="text-20 font-semibold tracking-tight text-left truncate"
+              style={{ color: i === 0 ? YEAR_TEXT : key }}
+            >
+              {b.name}
+            </span>
+            <span className="text-15 font-medium tabular-nums whitespace-nowrap" style={{ color: key, opacity: 0.8 }}>
+              {b.n === 1 ? 'once' : `${b.n} times`}
+            </span>
           </div>
         ))}
       </Later>
@@ -171,15 +217,29 @@ export function YearPersonalitySlide({ y }: YearPersonalitySlideProps) {
     <Beats className="justify-center gap-4">
       <Kicker>Your money personality is</Kicker>
       <div className="relative w-full h-[32cqh]">
-        <Art name={p.top.art} size="min(56cqw, 30cqh)" className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" delay={0.7} shadow />
+        <Art
+          name={p.top.art}
+          size="min(56cqw, 30cqh)"
+          className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          delay={0.7}
+          shadow
+        />
       </div>
       <Later after={1.5} className="flex flex-col items-center gap-2">
-        <p className="text-44 font-semibold leading-[1] tracking-[-0.03em]" style={{ color: key }}>{p.top.name}</p>
-        <p className="text-17 leading-snug max-w-[320px] font-medium text-pretty" style={{ color: key }}>{p.top.line}</p>
-        {p.runnerUp && <p className="text-13 font-semibold text-pretty" style={{ color: key, opacity: 0.75 }}>{`A close second: ${p.runnerUp.name}`}</p>}
+        <p className="text-44 font-semibold leading-[1] tracking-[-0.03em]" style={{ color: key }}>
+          {p.top.name}
+        </p>
+        <p className="text-17 leading-snug max-w-[320px] font-medium text-pretty" style={{ color: key }}>
+          {p.top.line}
+        </p>
+        {p.runnerUp && (
+          <p
+            className="text-13 font-semibold text-pretty"
+            style={{ color: key, opacity: 0.75 }}
+          >{`A close second: ${p.runnerUp.name}`}</p>
+        )}
       </Later>
       <span className="sr-only">{`In ${r.year}`}</span>
     </Beats>
   )
 }
-

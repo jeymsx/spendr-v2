@@ -3,7 +3,6 @@ import db from './db'
 import type { FeedItem } from '@/features/notifications/lib/notifications'
 import type { MetaRow } from '@/types'
 
-
 /**
  * The notifications list, as stored.
  *
@@ -49,10 +48,12 @@ export async function recordNotifications(candidates: FeedItem[], now = new Date
     const fresh = candidates.filter(c => !known.has(c.id))
 
     if (fresh.length) {
-      await db.notifications.bulkPut(fresh.map(({ quiet, ...c }) => ({
-        ...c,
-        read: quiet || Date.parse(c.at) < newsFrom ? 1 : 0,
-      })))
+      await db.notifications.bulkPut(
+        fresh.map(({ quiet, ...c }) => ({
+          ...c,
+          read: quiet || Date.parse(c.at) < newsFrom ? 1 : 0,
+        })),
+      )
     }
     await db.meta.put({ key: LOOKED_KEY, value: now.toISOString() })
 
@@ -82,7 +83,7 @@ export async function markRead(ids: Iterable<string>) {
  */
 export async function releaseSeenAt(version: string, now = new Date()): Promise<string | null> {
   return db.transaction('rw', db.meta, async () => {
-    const since = ((await db.meta.get(SINCE_KEY)) as MetaRow<{ version: string, at: string }> | undefined)?.value
+    const since = ((await db.meta.get(SINCE_KEY)) as MetaRow<{ version: string; at: string }> | undefined)?.value
     if (since?.version === version) return since.at
     const seen = ((await db.meta.get('whatsNewSeen')) as MetaRow<string> | undefined)?.value
     if (!seen || seen === version) return null

@@ -4,9 +4,19 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { categoryIcon, type Glyph } from '@/features/categories/components/CategoryGlyph'
 import { TONE_COLOR, type Lookups } from '@/features/home/components/standing/NoteView'
-import { H, SAFE_BOTTOM, SAFE_TOP, W, drawEmoji, font, loadFonts, loadImage, roundRect, toPng } from '@/features/recap/lib/canvasKit'
+import {
+  H,
+  SAFE_BOTTOM,
+  SAFE_TOP,
+  W,
+  drawEmoji,
+  font,
+  loadFonts,
+  loadImage,
+  roundRect,
+  toPng,
+} from '@/features/recap/lib/canvasKit'
 import { svgUrl } from '@/shared/lib/glass'
-
 
 import type { Note } from './compose'
 import type { Token, Tone } from './tokens'
@@ -74,8 +84,24 @@ interface Palette {
 
 function paletteOf(dark: boolean, accent: string): Palette {
   return dark
-    ? { dark, bg: '#05070a', grey: 'rgba(255,255,255,0.55)', strong: '#ffffff', faint: 'rgba(255,255,255,0.2)', accent, accentInk: mix(accent, [255, 255, 255], 0.12) }
-    : { dark, bg: '#ffffff', grey: '#64748b', strong: '#0f172a', faint: 'rgba(15,23,42,0.13)', accent, accentInk: mix(accent, [0, 0, 0], 0.28) }
+    ? {
+        dark,
+        bg: '#05070a',
+        grey: 'rgba(255,255,255,0.55)',
+        strong: '#ffffff',
+        faint: 'rgba(255,255,255,0.2)',
+        accent,
+        accentInk: mix(accent, [255, 255, 255], 0.12),
+      }
+    : {
+        dark,
+        bg: '#ffffff',
+        grey: '#64748b',
+        strong: '#0f172a',
+        faint: 'rgba(15,23,42,0.13)',
+        accent,
+        accentInk: mix(accent, [0, 0, 0], 0.28),
+      }
 }
 
 /** The page's accent, as a hex the canvas can mix. */
@@ -83,7 +109,9 @@ function pageAccent() {
   try {
     const v = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim()
     return parseHex(v) ? v : '#2D9DFF'
-  } catch { return '#2D9DFF' }
+  } catch {
+    return '#2D9DFF'
+  }
 }
 
 /**
@@ -103,9 +131,19 @@ interface Atom {
 }
 
 /** `PX` is the size of the type, which every inline piece is measured against. */
-function atomsOf(tokens: Token[], g: CanvasRenderingContext2D, pal: Palette, lookups: Lookups, icons: Map<string, HTMLImageElement | null>, PX: number): Atom[] {
+function atomsOf(
+  tokens: Token[],
+  g: CanvasRenderingContext2D,
+  pal: Palette,
+  lookups: Lookups,
+  icons: Map<string, HTMLImageElement | null>,
+  PX: number,
+): Atom[] {
   const out: Atom[] = []
-  const measure = (s: string, weight: number | string, size = PX) => { g.font = font(weight, size); return g.measureText(s).width }
+  const measure = (s: string, weight: number | string, size = PX) => {
+    g.font = font(weight, size)
+    return g.measureText(s).width
+  }
   const toneInk = (tone: Tone | undefined) => (tone ? TONE_COLOR[tone] : pal.strong)
   const centre = (base: number) => base - PX * 0.33
 
@@ -113,19 +151,40 @@ function atomsOf(tokens: Token[], g: CanvasRenderingContext2D, pal: Palette, loo
   const words = (text: string, weight: number | string, color: string) => {
     for (const part of text.split(/( +)/)) {
       if (!part) continue
-      if (part.trim() === '') { out.push({ w: measure(' ', 500), space: true }); continue }
+      if (part.trim() === '') {
+        out.push({ w: measure(' ', 500), space: true })
+        continue
+      }
       const w = measure(part, weight)
-      out.push({ w, draw: (c, x, base) => { c.font = font(weight, PX); c.fillStyle = color; c.fillText(part, x, base) } })
+      out.push({
+        w,
+        draw: (c, x, base) => {
+          c.font = font(weight, PX)
+          c.fillStyle = color
+          c.fillText(part, x, base)
+        },
+      })
     }
   }
 
   for (const t of tokens) {
     switch (t.k) {
-      case 't': words(t.v, 500, pal.grey); break
-      case 'fig': words(t.v, 600, toneInk(t.tone)); break
+      case 't':
+        words(t.v, 500, pal.grey)
+        break
+      case 'fig':
+        words(t.v, 600, toneInk(t.tone))
+        break
       case 'arrow': {
         const s = t.dir === 'up' ? '↑' : '↓'
-        out.push({ w: measure(s, 600), draw: (c, x, base) => { c.font = font(600, PX); c.fillStyle = toneInk(t.tone); c.fillText(s, x, base) } })
+        out.push({
+          w: measure(s, 600),
+          draw: (c, x, base) => {
+            c.font = font(600, PX)
+            c.fillStyle = toneInk(t.tone)
+            c.fillText(s, x, base)
+          },
+        })
         break
       }
       case 'dotfig': {
@@ -135,8 +194,13 @@ function atomsOf(tokens: Token[], g: CanvasRenderingContext2D, pal: Palette, loo
         out.push({
           w: r * 2 + gap + w,
           draw: (c, x, base) => {
-            c.fillStyle = t.color; c.beginPath(); c.arc(x + r, centre(base), r, 0, Math.PI * 2); c.fill()
-            c.font = font(600, PX); c.fillStyle = pal.strong; c.fillText(t.v, x + r * 2 + gap, base)
+            c.fillStyle = t.color
+            c.beginPath()
+            c.arc(x + r, centre(base), r, 0, Math.PI * 2)
+            c.fill()
+            c.font = font(600, PX)
+            c.fillStyle = pal.strong
+            c.fillText(t.v, x + r * 2 + gap, base)
           },
         })
         break
@@ -153,12 +217,16 @@ function atomsOf(tokens: Token[], g: CanvasRenderingContext2D, pal: Palette, loo
             let at = x
             if (cat) {
               const cy = centre(base)
-              c.fillStyle = alpha(cat.color ?? '#64748b', 0.24); roundRect(c, x, cy - tile / 2, tile, tile, tile * 0.28); c.fill()
+              c.fillStyle = alpha(cat.color ?? '#64748b', 0.24)
+              roundRect(c, x, cy - tile / 2, tile, tile, tile * 0.28)
+              c.fill()
               if (img) c.drawImage(img, x + (tile - PX * 0.74) / 2, cy - PX * 0.37, PX * 0.74, PX * 0.74)
               else if (cat.icon) drawEmoji(c, cat.icon, x + tile / 2, cy, PX * 0.7)
               at += tile + gap
             }
-            c.font = font(600, PX); c.fillStyle = pal.strong; c.fillText(t.name, at, base)
+            c.font = font(600, PX)
+            c.fillStyle = pal.strong
+            c.fillText(t.name, at, base)
           },
         })
         break
@@ -174,9 +242,14 @@ function atomsOf(tokens: Token[], g: CanvasRenderingContext2D, pal: Palette, loo
           draw: (c, x, base) => {
             const cy = centre(base)
             const grad = c.createLinearGradient(x, cy - ch / 2, x + cw, cy + ch / 2)
-            grad.addColorStop(0, brand.from); grad.addColorStop(1, brand.to)
-            c.fillStyle = grad; roundRect(c, x, cy - ch / 2, cw, ch, ch * 0.22); c.fill()
-            c.font = font(600, PX); c.fillStyle = pal.strong; c.fillText(t.name, x + cw + gap, base)
+            grad.addColorStop(0, brand.from)
+            grad.addColorStop(1, brand.to)
+            c.fillStyle = grad
+            roundRect(c, x, cy - ch / 2, cw, ch, ch * 0.22)
+            c.fill()
+            c.font = font(600, PX)
+            c.fillStyle = pal.strong
+            c.fillText(t.name, x + cw + gap, base)
           },
         })
         break
@@ -193,14 +266,30 @@ function atomsOf(tokens: Token[], g: CanvasRenderingContext2D, pal: Palette, loo
           draw: (c, x, base) => {
             const cy = centre(base)
             const w = padX + ic + iconGap + textW + padX
-            c.fillStyle = alpha(pal.accent, 0.16); roundRect(c, x, cy - h / 2, w, h, h / 2); c.fill()
+            c.fillStyle = alpha(pal.accent, 0.16)
+            roundRect(c, x, cy - h / 2, w, h, h / 2)
+            c.fill()
             // A small calendar: an outlined page with a bar across the top.
             const ix = x + padX
-            c.strokeStyle = pal.accentInk; c.lineWidth = Math.max(2, ic * 0.12); c.lineJoin = 'round'; c.lineCap = 'round'
-            roundRect(c, ix, cy - ic / 2 + ic * 0.08, ic, ic * 0.9, ic * 0.2); c.stroke()
-            c.beginPath(); c.moveTo(ix, cy - ic * 0.1); c.lineTo(ix + ic, cy - ic * 0.1); c.stroke()
-            c.beginPath(); c.moveTo(ix + ic * 0.3, cy - ic * 0.5); c.lineTo(ix + ic * 0.3, cy - ic * 0.3); c.moveTo(ix + ic * 0.7, cy - ic * 0.5); c.lineTo(ix + ic * 0.7, cy - ic * 0.3); c.stroke()
-            c.font = font(600, size); c.fillStyle = pal.accentInk; c.fillText(t.label, ix + ic + iconGap, base - (PX - size) * 0.15)
+            c.strokeStyle = pal.accentInk
+            c.lineWidth = Math.max(2, ic * 0.12)
+            c.lineJoin = 'round'
+            c.lineCap = 'round'
+            roundRect(c, ix, cy - ic / 2 + ic * 0.08, ic, ic * 0.9, ic * 0.2)
+            c.stroke()
+            c.beginPath()
+            c.moveTo(ix, cy - ic * 0.1)
+            c.lineTo(ix + ic, cy - ic * 0.1)
+            c.stroke()
+            c.beginPath()
+            c.moveTo(ix + ic * 0.3, cy - ic * 0.5)
+            c.lineTo(ix + ic * 0.3, cy - ic * 0.3)
+            c.moveTo(ix + ic * 0.7, cy - ic * 0.5)
+            c.lineTo(ix + ic * 0.7, cy - ic * 0.3)
+            c.stroke()
+            c.font = font(600, size)
+            c.fillStyle = pal.accentInk
+            c.fillText(t.label, ix + ic + iconGap, base - (PX - size) * 0.15)
           },
         })
         break
@@ -214,11 +303,14 @@ function atomsOf(tokens: Token[], g: CanvasRenderingContext2D, pal: Palette, loo
             const bx = x + PX * 0.12
             const by = centre(base) - h / 2
             c.save()
-            roundRect(c, bx, by, w, h, h / 2); c.clip()
-            c.fillStyle = pal.faint; c.fillRect(bx, by, w, h)
-            c.fillStyle = t.tone ? TONE_COLOR[t.tone] : pal.accent; c.fillRect(bx, by, w * Math.max(0, Math.min(100, t.used)) / 100, h)
+            roundRect(c, bx, by, w, h, h / 2)
+            c.clip()
+            c.fillStyle = pal.faint
+            c.fillRect(bx, by, w, h)
+            c.fillStyle = t.tone ? TONE_COLOR[t.tone] : pal.accent
+            c.fillRect(bx, by, (w * Math.max(0, Math.min(100, t.used))) / 100, h)
             c.fillStyle = pal.strong
-            const tx = bx + w * Math.max(0, Math.min(100, t.elapsed)) / 100
+            const tx = bx + (w * Math.max(0, Math.min(100, t.elapsed))) / 100
             c.fillRect(tx - PX * 0.06, by, PX * 0.12, h)
             c.restore()
           },
@@ -235,11 +327,13 @@ function atomsOf(tokens: Token[], g: CanvasRenderingContext2D, pal: Palette, loo
             const bx = x + PX * 0.12
             const by = centre(base) - h / 2
             c.save()
-            roundRect(c, bx, by, w, h, h / 2); c.clip()
+            roundRect(c, bx, by, w, h, h / 2)
+            c.clip()
             let at = bx
             for (const p of t.parts) {
               const pw = (Math.max(0, p.v) / total) * w
-              c.fillStyle = p.color; c.fillRect(at, by, Math.max(0, pw - 1), h)
+              c.fillStyle = p.color
+              c.fillRect(at, by, Math.max(0, pw - 1), h)
               at += pw
             }
             c.restore()
@@ -256,16 +350,28 @@ function atomsOf(tokens: Token[], g: CanvasRenderingContext2D, pal: Palette, loo
             const bx = x + PX * 0.1
             const top = centre(base) - h / 2
             const max = Math.max(...t.values, 1)
-            const pts = t.values.map((v, i) => [bx + 2 + (i / Math.max(1, t.values.length - 1)) * (w - 4), top + h - 3 - (v / max) * (h - 6)])
-            c.strokeStyle = pal.dark ? 'rgba(255,255,255,0.4)' : '#94a3b8'; c.lineWidth = 3.4; c.lineJoin = 'round'; c.lineCap = 'round'
-            c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke()
+            const pts = t.values.map((v, i) => [
+              bx + 2 + (i / Math.max(1, t.values.length - 1)) * (w - 4),
+              top + h - 3 - (v / max) * (h - 6),
+            ])
+            c.strokeStyle = pal.dark ? 'rgba(255,255,255,0.4)' : '#94a3b8'
+            c.lineWidth = 3.4
+            c.lineJoin = 'round'
+            c.lineCap = 'round'
+            c.beginPath()
+            pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])))
+            c.stroke()
             const last = pts[pts.length - 1]
-            c.fillStyle = pal.strong; c.beginPath(); c.arc(last[0], last[1], 4.4, 0, Math.PI * 2); c.fill()
+            c.fillStyle = pal.strong
+            c.beginPath()
+            c.arc(last[0], last[1], 4.4, 0, Math.PI * 2)
+            c.fill()
           },
         })
         break
       }
-      default: break
+      default:
+        break
     }
   }
   return out
@@ -276,26 +382,40 @@ function atomsOf(tokens: Token[], g: CanvasRenderingContext2D, pal: Palette, loo
  * full stop, a chip and its comma - travel together; a line breaks only at a
  * space.
  */
-function breakLines(atoms: Atom[], width: number): Array<{ atoms: Atom[], w: number }> {
+function breakLines(atoms: Atom[], width: number): Array<{ atoms: Atom[]; w: number }> {
   const units: Atom[][] = []
   let cur: Atom[] = []
   for (const a of atoms) {
-    if (a.space) { if (cur.length) units.push(cur); cur = []; units.push([a]); continue }
+    if (a.space) {
+      if (cur.length) units.push(cur)
+      cur = []
+      units.push([a])
+      continue
+    }
     cur.push(a)
   }
   if (cur.length) units.push(cur)
 
-  const lines: Array<{ atoms: Atom[], w: number }> = []
-  let line: { atoms: Atom[], w: number } = { atoms: [], w: 0 }
+  const lines: Array<{ atoms: Atom[]; w: number }> = []
+  let line: { atoms: Atom[]; w: number } = { atoms: [], w: 0 }
   const flush = () => {
     // A line does not end in a space.
-    while (line.atoms.length && line.atoms[line.atoms.length - 1].space) { line.w -= line.atoms[line.atoms.length - 1].w; line.atoms.pop() }
+    while (line.atoms.length && line.atoms[line.atoms.length - 1].space) {
+      line.w -= line.atoms[line.atoms.length - 1].w
+      line.atoms.pop()
+    }
     if (line.atoms.length) lines.push(line)
     line = { atoms: [], w: 0 }
   }
   for (const u of units) {
     const w = u.reduce((s, a) => s + a.w, 0)
-    if (u[0].space) { if (line.atoms.length) { line.atoms.push(...u); line.w += w } continue }
+    if (u[0].space) {
+      if (line.atoms.length) {
+        line.atoms.push(...u)
+        line.w += w
+      }
+      continue
+    }
     if (line.atoms.length && line.w + w > width) flush()
     line.atoms.push(...u)
     line.w += w
@@ -313,15 +433,28 @@ export async function renderNoteImage(note: Note, lookups: Lookups, opts: { dark
   const pal = paletteOf(dark, pageAccent())
   const all = note.paragraphs.flatMap(p => p.tokens)
 
-  await loadFonts([note.title, note.eyebrow.date, note.eyebrow.day, note.level.label, 'Spendr ↑↓·✓✦!', ...all.map(t => ('v' in t ? t.v : 'name' in t ? t.name : 'label' in t ? t.label : ''))].join(' '))
+  await loadFonts(
+    [
+      note.title,
+      note.eyebrow.date,
+      note.eyebrow.day,
+      note.level.label,
+      'Spendr ↑↓·✓✦!',
+      ...all.map(t => ('v' in t ? t.v : 'name' in t ? t.name : 'label' in t ? t.label : '')),
+    ].join(' '),
+  )
 
   // Each category's glyph, as a picture.
   const icons = new Map<string, HTMLImageElement | null>()
-  await Promise.all(all.filter(t => t.k === 'cat').map(async t => {
-    const cat = lookups.cats[t.name]
-    const Icon = cat ? categoryIcon(cat) : null
-    icons.set(`cat:${t.name}`, Icon ? await loadImage(svgUrl(iconSvg(Icon, 96, cat.color ?? '#64748b'))) : null)
-  }))
+  await Promise.all(
+    all
+      .filter(t => t.k === 'cat')
+      .map(async t => {
+        const cat = lookups.cats[t.name]
+        const Icon = cat ? categoryIcon(cat) : null
+        icons.set(`cat:${t.name}`, Icon ? await loadImage(svgUrl(iconSvg(Icon, 96, cat.color ?? '#64748b'))) : null)
+      }),
+  )
 
   const probe = document.createElement('canvas').getContext('2d')
   if (!probe) throw new Error('Could not draw the image.')
@@ -330,7 +463,7 @@ export async function renderNoteImage(note: Note, lookups: Lookups, opts: { dark
      across a room and a long one still fits. */
   const room = SAFE_BOTTOM - SAFE_TOP
   let PX = SIZES[SIZES.length - 1]
-  let blocks: Array<{ atoms: Atom[], w: number }[]> = []
+  let blocks: Array<{ atoms: Atom[]; w: number }[]> = []
   let measured = { head: 0, body: 0, line: 0, gap: 0, title: 0 }
   for (const size of SIZES) {
     const line = size * 1.38
@@ -339,7 +472,9 @@ export async function renderNoteImage(note: Note, lookups: Lookups, opts: { dark
     const bs = note.paragraphs.map(p => breakLines(atomsOf(p.tokens, probe, pal, lookups, icons, size), INNER))
     const head = 36 + title * 0.95 + 34 + size * 0.95
     const body = bs.reduce((h, lines) => h + lines.length * line, 0) + gap * (bs.length - 1)
-    PX = size; blocks = bs; measured = { head, body, line, gap, title }
+    PX = size
+    blocks = bs
+    measured = { head, body, line, gap, title }
     if (head + body <= room) break
   }
   const { head, body, line: LINE, gap: GAP, title: TITLE } = measured
@@ -360,18 +495,34 @@ export async function renderNoteImage(note: Note, lookups: Lookups, opts: { dark
   const ink = note.level.tone ? TONE_COLOR[note.level.tone] : pal.accentInk
   const small = Math.max(26, PX * 0.56)
   const ring = small * 0.56
-  g.strokeStyle = ink; g.lineWidth = 3.2; g.beginPath(); g.arc(PAD + ring, y - small * 0.32, ring, 0, Math.PI * 2); g.stroke()
-  g.fillStyle = ink; g.font = font(600, small * 0.8); g.textAlign = 'center'
-  g.fillText(note.level.id === 'steady' || note.level.id === 'ahead' ? '✓' : note.level.id === 'fresh' ? '✦' : '!', PAD + ring, y - small * 0.05)
+  g.strokeStyle = ink
+  g.lineWidth = 3.2
+  g.beginPath()
+  g.arc(PAD + ring, y - small * 0.32, ring, 0, Math.PI * 2)
+  g.stroke()
+  g.fillStyle = ink
+  g.font = font(600, small * 0.8)
+  g.textAlign = 'center'
+  g.fillText(
+    note.level.id === 'steady' || note.level.id === 'ahead' ? '✓' : note.level.id === 'fresh' ? '✦' : '!',
+    PAD + ring,
+    y - small * 0.05,
+  )
   g.textAlign = 'left'
-  g.font = font(600, small); g.fillStyle = ink
+  g.font = font(600, small)
+  g.fillStyle = ink
   const labelX = PAD + ring * 2 + 14
   g.fillText(note.level.label, labelX, y)
   let x = labelX + g.measureText(note.level.label).width + 16
-  g.font = font(500, small); g.fillStyle = pal.grey
-  for (const part of [`· ${note.eyebrow.date}`, `· ${note.eyebrow.day}`]) { g.fillText(part, x, y); x += g.measureText(part).width + 14 }
+  g.font = font(500, small)
+  g.fillStyle = pal.grey
+  for (const part of [`· ${note.eyebrow.date}`, `· ${note.eyebrow.day}`]) {
+    g.fillText(part, x, y)
+    x += g.measureText(part).width + 14
+  }
   y += TITLE * 0.95 + 34
-  g.font = font(600, TITLE); g.fillStyle = pal.strong
+  g.font = font(600, TITLE)
+  g.fillStyle = pal.strong
   g.fillText(note.title, PAD, y)
   y += PX * 0.95
 
@@ -380,13 +531,18 @@ export async function renderNoteImage(note: Note, lookups: Lookups, opts: { dark
     for (const ln of lines) {
       y += LINE
       let lx = PAD
-      for (const a of ln.atoms) { a.draw?.(g, lx, y - PX * 0.26); lx += a.w }
+      for (const a of ln.atoms) {
+        a.draw?.(g, lx, y - PX * 0.26)
+        lx += a.w
+      }
     }
     if (bi < blocks.length - 1) y += GAP
   })
 
   // Whose it is, low in the frame where nothing else is.
-  g.font = font(600, 28); g.fillStyle = pal.grey; g.fillText('Spendr', PAD, H - 150)
+  g.font = font(600, 28)
+  g.fillStyle = pal.grey
+  g.fillText('Spendr', PAD, H - 150)
 
   return toPng(canvas)
 }

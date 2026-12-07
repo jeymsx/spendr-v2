@@ -43,8 +43,21 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
  */
 
 export const REALTIME_TABLES = [
-  'transactions', 'accounts', 'categories', 'debts', 'recurring', 'templates', 'goals',
-  'badges', 'challenges', 'trash', 'note_folders', 'notes', 'wishes', 'user_preferences', 'deletions',
+  'transactions',
+  'accounts',
+  'categories',
+  'debts',
+  'recurring',
+  'templates',
+  'goals',
+  'badges',
+  'challenges',
+  'trash',
+  'note_folders',
+  'notes',
+  'wishes',
+  'user_preferences',
+  'deletions',
 ]
 
 /** The one table whose being heard means the stream is live: the ledger. */
@@ -65,7 +78,10 @@ export interface ChangeEvent {
  */
 export function startRealtime(
   userId: string,
-  { onChange, onState }: { onChange: (table: string, event?: ChangeEvent) => void, onState?: (state: LiveState, why?: string) => void },
+  {
+    onChange,
+    onState,
+  }: { onChange: (table: string, event?: ChangeEvent) => void; onState?: (state: LiveState, why?: string) => void },
   client: typeof defaultClient = defaultClient,
 ): () => void {
   let stopped = false
@@ -74,14 +90,20 @@ export function startRealtime(
   for (const table of REALTIME_TABLES) {
     const channel = client
       .channel(`spendr:${table}:${userId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table, filter: `user_id=eq.${userId}` }, (event: ChangeEvent) => {
-        if (!stopped) onChange(table, event)
-      })
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table, filter: `user_id=eq.${userId}` },
+        (event: ChangeEvent) => {
+          if (!stopped) onChange(table, event)
+        },
+      )
       .subscribe((status: string, err?: Error) => {
-
         if (stopped) return
         if (status === 'SUBSCRIBED') {
-          if (table === LEDGER) { onState?.('on'); onChange('*') }
+          if (table === LEDGER) {
+            onState?.('on')
+            onChange('*')
+          }
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           if (table === LEDGER) onState?.('off', err?.message ?? status)
         }

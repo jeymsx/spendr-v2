@@ -7,10 +7,22 @@ import type { Account, Category, Template } from '@/types'
 
 /** What the expense form does when an account, a template or a division is picked. */
 export function useExpenseHandlers({
-  categories, accounts, splitLegs,
-  setAccount, setAcctError, setInstallMonths, setCustomTerm, setCatChosen,
-  setSplitLegs, setPeople, setPeopleSplit, setAmountStr, setDescription,
-  setCategory, setCatError, setDivideOpen,
+  categories,
+  accounts,
+  splitLegs,
+  setAccount,
+  setAcctError,
+  setInstallMonths,
+  setCustomTerm,
+  setCatChosen,
+  setSplitLegs,
+  setPeople,
+  setPeopleSplit,
+  setAmountStr,
+  setDescription,
+  setCategory,
+  setCatError,
+  setDivideOpen,
 }: {
   categories: Category[] | undefined
   accounts: Account[] | undefined
@@ -40,7 +52,10 @@ export function useExpenseHandlers({
   function chooseAccount(acct: Account | null) {
     setAccount(acct)
     setAcctError(false)
-    if (acct?.type !== 'credit') { setInstallMonths(0); setCustomTerm(false) }
+    if (acct?.type !== 'credit') {
+      setInstallMonths(0)
+      setCustomTerm(false)
+    }
   }
 
   /* Takes the division off, so a term can be picked. The category stays as
@@ -59,11 +74,23 @@ export function useExpenseHandlers({
     if (tpl.description) setDescription(tpl.description)
     const cat = (categories ?? []).find(c => c.name === tpl.category)
     const acct = (accounts ?? []).find(a => a.name === tpl.account)
-    if (cat)  { setCategory(cat); setCatChosen(true); setCatError(false) }
+    if (cat) {
+      setCategory(cat)
+      setCatChosen(true)
+      setCatError(false)
+    }
     if (acct) chooseAccount(acct)
   }
 
-  function applyDivision({ legs, people: shares, split }: { legs: SplitLeg[] | null, people: PersonShare[] | null, split: SplitValue | null }) {
+  function applyDivision({
+    legs,
+    people: shares,
+    split,
+  }: {
+    legs: SplitLeg[] | null
+    people: PersonShare[] | null
+    split: SplitValue | null
+  }) {
     setSplitLegs(legs)
     setPeople(shares)
     setPeopleSplit(split)
@@ -71,7 +98,10 @@ export function useExpenseHandlers({
        hidden once a term is picked, so the one term that can still be
        here is a custom one with nothing typed in yet: let it go, so
        the form is not left holding a plan next to a split. */
-    if (legs?.length || shares?.length) { setInstallMonths(0); setCustomTerm(false) }
+    if (legs?.length || shares?.length) {
+      setInstallMonths(0)
+      setCustomTerm(false)
+    }
     /* A split supplies its own categories; the rail's single pick no
        longer means anything, but the first leg is still what a
        non-split save would file under. */

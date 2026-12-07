@@ -86,7 +86,7 @@ function ymd(d: Date) {
  * when the record has one, else a hash of its name. Names are free text -
  * commas, quotes, brackets - and a tag goes into an `in (...)` list.
  */
-export function stableKey(rec: { syncId?: string | null, name?: string, id?: number }) {
+export function stableKey(rec: { syncId?: string | null; name?: string; id?: number }) {
   if (rec?.syncId && /^[0-9a-z-]+$/i.test(rec.syncId)) return rec.syncId.toLowerCase()
   let h = 0x811c9dc5
   for (const ch of String(rec?.name ?? rec?.id ?? '')) {
@@ -112,9 +112,13 @@ export const cardUrl = (acct: Pick<Account, 'name'>) => `/accounts?open=${encode
  *
  * @param acct   a credit account with a due day
  */
-export function cardStatements(acct: Account, transactions: Transaction[], now: Date): Array<{ due: Date, amount: number | null }> {
+export function cardStatements(
+  acct: Account,
+  transactions: Transaction[],
+  now: Date,
+): Array<{ due: Date; amount: number | null }> {
   const s = getCreditStatus(acct, transactions, now)
-  const out: Array<{ due: Date, amount: number | null }> = []
+  const out: Array<{ due: Date; amount: number | null }> = []
   if (s.stmtOutstanding > 0) {
     const due = statementDueDate(s.cycleEnd, acct.dueDate ?? undefined)
     if (due) out.push({ due, amount: s.stmtOutstanding })
@@ -146,7 +150,14 @@ const byTime = (a: Reminder, b: Reminder) => a.fireAt.localeCompare(b.fireAt) ||
  * @param input  `nudge`: the daily check-in's time, 'HH:MM', or off.
  *   `wishes`: the wishlist: each waiting one is asked about when its wait ends
  */
-export function buildReminders({ accounts = [], transactions = [], recurring = [], nudge = null, wishes = [], now = new Date() }: {
+export function buildReminders({
+  accounts = [],
+  transactions = [],
+  recurring = [],
+  nudge = null,
+  wishes = [],
+  now = new Date(),
+}: {
   accounts?: Account[]
   transactions?: Transaction[]
   recurring?: Recurring[]
@@ -170,9 +181,10 @@ export function buildReminders({ accounts = [], transactions = [], recurring = [
        labels it Spendr - so the title is the card and when, and the line
        under it is the one figure that matters. */
     for (const { due, amount } of cardStatements(acct, transactions, now)) {
-      const body = amount != null
-        ? `${fmt(amount, acct.currency || currencyOfAccountName(acct.name))} to pay`
-        : 'Check your statement for the amount'
+      const body =
+        amount != null
+          ? `${fmt(amount, acct.currency || currencyOfAccountName(acct.name))} to pay`
+          : 'Check your statement for the amount'
       push({
         tag: `card:${key}:${ymd(due)}:early`,
         fireAt: at9(due, -CARD_LEAD_DAYS).toISOString(),
@@ -199,8 +211,20 @@ export function buildReminders({ accounts = [], transactions = [], recurring = [
     const key = stableKey(acct)
     const body = `${fmt(s.next.amount, acct.currency || currencyOfAccountName(acct.name))} to pay`
     const url = acct.id != null ? `/accounts/${acct.id}` : '/accounts'
-    push({ tag: `loan:${key}:${ymd(s.nextDue)}:early`, fireAt: at9(s.nextDue, -CARD_LEAD_DAYS).toISOString(), title: `${acct.name} due in ${CARD_LEAD_DAYS} days`, body, url })
-    push({ tag: `loan:${key}:${ymd(s.nextDue)}:due`, fireAt: at9(s.nextDue).toISOString(), title: `${acct.name} due today`, body, url })
+    push({
+      tag: `loan:${key}:${ymd(s.nextDue)}:early`,
+      fireAt: at9(s.nextDue, -CARD_LEAD_DAYS).toISOString(),
+      title: `${acct.name} due in ${CARD_LEAD_DAYS} days`,
+      body,
+      url,
+    })
+    push({
+      tag: `loan:${key}:${ymd(s.nextDue)}:due`,
+      fireAt: at9(s.nextDue).toISOString(),
+      title: `${acct.name} due today`,
+      body,
+      url,
+    })
   }
 
   for (const bill of recurring) {
@@ -208,10 +232,9 @@ export function buildReminders({ accounts = [], transactions = [], recurring = [
     if (!bill || bill.active === false || !bill.nextDate || bill.type === 'inflow') continue
     const key = stableKey(bill)
     const cur = currencyOfAccountName(bill.account)
-    const body = [
-      bill.amount > 0 ? fmt(bill.amount, cur) : null,
-      bill.account ? `from ${bill.account}` : null,
-    ].filter(Boolean).join(' ')
+    const body = [bill.amount > 0 ? fmt(bill.amount, cur) : null, bill.account ? `from ${bill.account}` : null]
+      .filter(Boolean)
+      .join(' ')
 
     let date = String(bill.nextDate).slice(0, 10)
     // Bounded: a daily bill across the horizon is the most there can be.
@@ -240,8 +263,9 @@ export function buildReminders({ accounts = [], transactions = [], recurring = [
   const nowIso = now.toISOString()
   const recaps: Reminder[] = []
   for (const month of [addMonths(monthKeyOf(now), -1), monthKeyOf(now)]) {
-    const logged = spendingRows(transactions).some(t =>
-      isFlowRow(t) && (t.date ?? '') <= nowIso && txMonthKey(t.date) === month)
+    const logged = spendingRows(transactions).some(
+      t => isFlowRow(t) && (t.date ?? '') <= nowIso && txMonthKey(t.date) === month,
+    )
     if (!logged) continue
     const { year, month: m } = parseMonth(month)
     const fireAt = new Date(year, m + 1, 1, REMINDER_HOUR)
@@ -278,11 +302,7 @@ export function buildReminders({ accounts = [], transactions = [], recurring = [
      reminder a month that is not a bill, so the recaps are kept outside it -
      and the check-ins, which were asked for by name and must neither be
      crowded out by bills nor crowd a bill out. */
-  return [
-    ...out.sort(byTime).slice(0, MAX_REMINDERS - recaps.length),
-    ...recaps,
-    ...nudges,
-  ].sort(byTime)
+  return [...out.sort(byTime).slice(0, MAX_REMINDERS - recaps.length), ...recaps, ...nudges].sort(byTime)
 }
 
 /**
@@ -290,7 +310,6 @@ export function buildReminders({ accounts = [], transactions = [], recurring = [
  * again. Order-independent because buildReminders sorts.
  */
 export function reminderDigest(list: Reminder[]) {
-
   let h = 0x811c9dc5
   for (const ch of JSON.stringify(list)) {
     h ^= ch.charCodeAt(0)

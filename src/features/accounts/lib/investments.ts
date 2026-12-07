@@ -60,7 +60,11 @@ const isValueRow = (t: Transaction, name: string | undefined): boolean =>
   t?.account === name && (t.adjust === 'value' || (!t.adjust && t.description === VALUE_DESC))
 
 /** @param account  an investment account */
-export function investmentStatus(account: Partial<Account> | null | undefined, transactions: Array<Transaction | null | undefined> | null = [], now: Date = new Date()): InvestmentStatus {
+export function investmentStatus(
+  account: Partial<Account> | null | undefined,
+  transactions: Array<Transaction | null | undefined> | null = [],
+  now: Date = new Date(),
+): InvestmentStatus {
   const name = account?.name
   const value = round2(account?.balance ?? 0)
 
@@ -72,8 +76,10 @@ export function investmentStatus(account: Partial<Account> | null | undefined, t
   for (const t of transactions ?? []) {
     if (!t) continue
     if (t.type === 'transfer') {
-      if (t.toAccount === name) { paidIn += Math.abs(t.toAmount ?? t.amount ?? 0); contributions++ }
-      else if (t.fromAccount === name) paidIn -= Math.abs(t.amount ?? 0)
+      if (t.toAccount === name) {
+        paidIn += Math.abs(t.toAmount ?? t.amount ?? 0)
+        contributions++
+      } else if (t.fromAccount === name) paidIn -= Math.abs(t.amount ?? 0)
       continue
     }
     if (isValueRow(t, name)) {
@@ -83,9 +89,7 @@ export function investmentStatus(account: Partial<Account> | null | undefined, t
   }
   paidIn = round2(paidIn)
 
-  const ageDays = lastValued
-    ? Math.max(0, calendarDaysBetween(lastValued, now))
-    : null
+  const ageDays = lastValued ? Math.max(0, calendarDaysBetween(lastValued, now)) : null
   const gain = round2(value - paidIn)
   return {
     value,
@@ -131,7 +135,12 @@ export function valuedAgo(d: Date | null, now: Date = new Date()): string {
  * the caller still stamps `valuedAt`, because "I checked, it is the same" is
  * worth knowing.
  */
-export function valueRow({ account, current, value, dateIso }: {
+export function valueRow({
+  account,
+  current,
+  value,
+  dateIso,
+}: {
   account: string
   /** The balance now. */
   current: number

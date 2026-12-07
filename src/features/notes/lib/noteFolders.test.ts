@@ -12,10 +12,20 @@ type Row = Record<string, unknown>
 
 function fakeTable(rows: Map<number | undefined, Row>, seq: { n: number }) {
   return {
-    add: async (row: Row) => { const id = seq.n++; rows.set(id, { ...row, id, syncId: row.syncId ?? `sync-${id}` }); return id },
+    add: async (row: Row) => {
+      const id = seq.n++
+      rows.set(id, { ...row, id, syncId: row.syncId ?? `sync-${id}` })
+      return id
+    },
     get: async (id: number) => (rows.has(id) ? { ...rows.get(id) } : undefined),
-    update: async (id: number, mods: Row) => { if (!rows.has(id)) return 0; rows.set(id, { ...rows.get(id), ...mods }); return 1 },
-    delete: async (id: number) => { rows.delete(id) },
+    update: async (id: number, mods: Row) => {
+      if (!rows.has(id)) return 0
+      rows.set(id, { ...rows.get(id), ...mods })
+      return 1
+    },
+    delete: async (id: number) => {
+      rows.delete(id)
+    },
     toArray: async () => [...rows.values()].map(r => ({ ...r })),
     filter: (fn: (r: Row) => boolean) => ({ toArray: async () => [...rows.values()].filter(fn).map(r => ({ ...r })) }),
   }
@@ -37,7 +47,13 @@ vi.mock('@/sync/sync', () => ({ queueRemoteDelete: (...a: unknown[]) => queue(..
 
 const { createFolder, renameFolder, deleteFolder } = await import('./noteFolders')
 
-beforeEach(() => { folderRows.clear(); noteRows.clear(); folderSeq.n = 1; noteSeq.n = 1; queue.mockClear() })
+beforeEach(() => {
+  folderRows.clear()
+  noteRows.clear()
+  folderSeq.n = 1
+  noteSeq.n = 1
+  queue.mockClear()
+})
 
 describe('createFolder', () => {
   it('makes a folder with its name tidied, unsent', async () => {

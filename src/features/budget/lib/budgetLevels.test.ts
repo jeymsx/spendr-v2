@@ -3,8 +3,14 @@ import { describe, it, expect } from 'vitest'
 import { budgetTone } from '@/features/budget/components/BudgetMeter'
 
 import {
-  BUDGET_NEAR_AT, BUDGET_OVER_AT, BUDGET_NEAR_PCT, BUDGET_OVER_PCT,
-  levelOfPct, budgetLevel, canHaveBudget, isBudgeted,
+  BUDGET_NEAR_AT,
+  BUDGET_OVER_AT,
+  BUDGET_NEAR_PCT,
+  BUDGET_OVER_PCT,
+  levelOfPct,
+  budgetLevel,
+  canHaveBudget,
+  isBudgeted,
 } from './budgetLevels'
 
 describe('the two thresholds', () => {
@@ -56,7 +62,14 @@ describe('budgetLevel', () => {
   })
 
   it('agrees with the meter, which is what the phone draws', () => {
-    for (const [spent, limit] of [[0, 1000], [700, 1000], [800, 1000], [900, 1000], [1000, 1000], [1200, 1000]]) {
+    for (const [spent, limit] of [
+      [0, 1000],
+      [700, 1000],
+      [800, 1000],
+      [900, 1000],
+      [1000, 1000],
+      [1200, 1000],
+    ]) {
       const tone = budgetTone((spent / limit) * 100).key
       const want = { ok: 'ok', warn: 'near', over: 'over' }[tone]
       expect(budgetLevel(spent, limit), `${spent}/${limit}`).toBe(want)

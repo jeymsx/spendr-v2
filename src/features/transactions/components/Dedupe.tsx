@@ -12,7 +12,6 @@ import Sheet from '@/shared/ui/Sheet'
 
 import type { DedupePlan, DedupeRow, DedupeTable } from '@/features/transactions/lib/dedupe'
 
-
 const LABEL: Record<DedupeTable, string> = { debts: 'Debts', recurring: 'Recurring', templates: 'Templates' }
 
 export interface DedupeSheetProps {
@@ -48,17 +47,19 @@ export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPlan(null)
     setBusy(false)
-    surveyDuplicates().then(p => { if (alive) setPlan(p) })
-    return () => { alive = false }
+    surveyDuplicates().then(p => {
+      if (alive) setPlan(p)
+    })
+    return () => {
+      alive = false
+    }
   }, [open])
 
   async function run() {
     setBusy(true)
     try {
       const done = await applyDedupe()
-      showToast(done.removed
-        ? `${done.removed} duplicate${done.removed === 1 ? '' : 's'} merged`
-        : 'Nothing to merge')
+      showToast(done.removed ? `${done.removed} duplicate${done.removed === 1 ? '' : 's'} merged` : 'Nothing to merge')
       onClose()
     } catch (e) {
       console.error('[Dedupe] failed:', e)
@@ -78,37 +79,39 @@ export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
       dismissible={!busy}
       title="Merge duplicates"
       maxHeight="88dvh"
-      footer={total > 0 ? (
-        <div>
-          <SwipeConfirm
-            label={`Swipe to merge ${total}`}
-            confirmingLabel="Merging…"
-            busy={busy}
-            onConfirm={run}
-          />
-          {!busy && (
-            <Button block variant="quiet" size="sm" className="mt-2" onClick={onClose}>
-              Cancel
-            </Button>
-          )}
-        </div>
-      ) : (
-        <Button block variant="secondary" onClick={onClose}>Close</Button>
-      )}
+      footer={
+        total > 0 ? (
+          <div>
+            <SwipeConfirm label={`Swipe to merge ${total}`} confirmingLabel="Merging…" busy={busy} onConfirm={run} />
+            {!busy && (
+              <Button block variant="quiet" size="sm" className="mt-2" onClick={onClose}>
+                Cancel
+              </Button>
+            )}
+          </div>
+        ) : (
+          <Button block variant="secondary" onClick={onClose}>
+            Close
+          </Button>
+        )
+      }
     >
       <div className="pb-1">
         {!plan ? (
-          <p className="py-6 text-center text-13 text-slate-400 dark:text-slate-500">
-            Checking…
-          </p>
+          <p className="py-6 text-center text-13 text-slate-400 dark:text-slate-500">Checking…</p>
         ) : total === 0 ? (
-          <EmptyState size="sm" art="allClear" tone="good" title="Nothing is stored twice" body="There is nothing to merge." />
+          <EmptyState
+            size="sm"
+            art="allClear"
+            tone="good"
+            title="Nothing is stored twice"
+            body="There is nothing to merge."
+          />
         ) : (
           <>
             <p className="mb-4 text-13 leading-snug text-slate-500 dark:text-slate-400">
-              These rows are stored more than once, and every copy is identical.
-              Merging keeps one of each and removes the rest, here and on the
-              server. Nothing else is touched.
+              These rows are stored more than once, and every copy is identical. Merging keeps one of each and removes
+              the rest, here and on the server. Nothing else is touched.
             </p>
 
             {(Object.keys(LABEL) as DedupeTable[]).map(name => {
@@ -117,9 +120,7 @@ export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
               return (
                 <div key={name} className="mb-4">
                   <div className="flex items-baseline justify-between mb-1.5">
-                    <span className="text-13 font-semibold text-slate-800 dark:text-white">
-                      {LABEL[name]}
-                    </span>
+                    <span className="text-13 font-semibold text-slate-800 dark:text-white">{LABEL[name]}</span>
                     <span className="text-12 tabular-nums text-slate-400 dark:text-slate-500">
                       {t.rows} rows &rarr; {t.real}
                     </span>
@@ -137,7 +138,8 @@ export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
                               stored {g.drop.length + 1} times
                             </span>
                           </span>
-                          <span className="shrink-0 text-12 font-semibold tabular-nums
+                          <span
+                            className="shrink-0 text-12 font-semibold tabular-nums
                             text-red-500 dark:text-red-400"
                           >
                             &minus;{g.drop.length}
@@ -152,8 +154,7 @@ export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
 
             {/* The one thing that is NOT reversible by re-syncing. */}
             <p className="text-11 leading-snug text-slate-400 dark:text-slate-500">
-              Take a backup first if you would rather be careful. This cannot be
-              undone from inside the app.
+              Take a backup first if you would rather be careful. This cannot be undone from inside the app.
             </p>
           </>
         )}
@@ -163,7 +164,10 @@ export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
 }
 
 /** One line naming the thing, per table. */
-function describe(table: DedupeTable, row: DedupeRow & { contact?: string | null, amount?: number | null, notes?: string | null }) {
+function describe(
+  table: DedupeTable,
+  row: DedupeRow & { contact?: string | null; amount?: number | null; notes?: string | null },
+) {
   if (table === 'debts') {
     const who = row.contact || row.name || 'Someone'
     return `${who} · ${fmt(row.amount ?? 0)}${row.notes ? ` · ${row.notes}` : ''}`

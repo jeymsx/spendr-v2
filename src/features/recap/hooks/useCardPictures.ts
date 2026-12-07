@@ -13,13 +13,20 @@ export function useCardPictures(cards: Array<{ id: string; render: () => Promise
     let alive = true
     const made: string[] = []
     for (const c of cards) {
-      c.render().then((blob) => {
-        const url = URL.createObjectURL(blob)
-        made.push(url)
-        if (alive) setUrls(s => ({ ...s, [c.id]: url }))
-      }).catch(() => { /* the slot stays an empty card */ })
+      c.render()
+        .then(blob => {
+          const url = URL.createObjectURL(blob)
+          made.push(url)
+          if (alive) setUrls(s => ({ ...s, [c.id]: url }))
+        })
+        .catch(() => {
+          /* the slot stays an empty card */
+        })
     }
-    return () => { alive = false; made.forEach(u => URL.revokeObjectURL(u)) }
+    return () => {
+      alive = false
+      made.forEach(u => URL.revokeObjectURL(u))
+    }
   }, [cards])
   return urls
 }

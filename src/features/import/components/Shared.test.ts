@@ -8,9 +8,9 @@ import { LIMITS, cleanText, cleanName, nameKey, nameIndex, stripInvisible, canIm
  * refuse and the importer made.
  */
 
-const ZWSP = String.fromCodePoint(0x200B)
-const BOM = String.fromCodePoint(0xFEFF)
-const RLO = String.fromCodePoint(0x202E)
+const ZWSP = String.fromCodePoint(0x200b)
+const BOM = String.fromCodePoint(0xfeff)
+const RLO = String.fromCodePoint(0x202e)
 const LRI = String.fromCodePoint(0x2066)
 const PDI = String.fromCodePoint(0x2069)
 const WJ = String.fromCodePoint(0x2060)
@@ -29,8 +29,10 @@ describe('invisible characters', () => {
   })
 
   it('leave the visible characters beside them alone, emoji and accents included', () => {
-    const wallet = String.fromCodePoint(0x1F45B)
-    expect(stripInvisible(`Caf${String.fromCodePoint(0xE9)} ${wallet}${ZWSP}`)).toBe(`Caf${String.fromCodePoint(0xE9)} ${wallet}`)
+    const wallet = String.fromCodePoint(0x1f45b)
+    expect(stripInvisible(`Caf${String.fromCodePoint(0xe9)} ${wallet}${ZWSP}`)).toBe(
+      `Caf${String.fromCodePoint(0xe9)} ${wallet}`,
+    )
   })
 })
 
@@ -44,7 +46,7 @@ describe('text', () => {
   })
 
   it('is cut by what an input counts, without splitting a pair', () => {
-    const wallet = String.fromCodePoint(0x1F45B)
+    const wallet = String.fromCodePoint(0x1f45b)
     // 39 letters and a 2-unit emoji is 41 units: the emoji does not fit, so it goes whole.
     expect(cleanText('a'.repeat(39) + wallet, 40)).toBe('a'.repeat(39))
     expect(cleanText('a'.repeat(38) + wallet, 40)).toBe('a'.repeat(38) + wallet)
@@ -59,7 +61,7 @@ describe('text', () => {
 describe('names', () => {
   it('make every run of spaces one, and put an accent in one form', () => {
     expect(cleanName('  Eating \t  out\n', 30)).toBe('Eating out')
-    expect(cleanName(`Cafe${String.fromCodePoint(0x301)}`, 30)).toBe(`Caf${String.fromCodePoint(0xE9)}`)
+    expect(cleanName(`Cafe${String.fromCodePoint(0x301)}`, 30)).toBe(`Caf${String.fromCodePoint(0xe9)}`)
   })
 
   it('are cut to the limit and trimmed again after the cut', () => {
@@ -69,7 +71,7 @@ describe('names', () => {
 
   it('are the same name whatever the case, spacing or hidden characters', () => {
     const key = nameKey('Cash', 40)
-    for (const other of ['cash', 'CASH', ' Cash ', `C${ZWSP}ash`, `${RLO}cASH`, 'Cash' + String.fromCodePoint(0xA0)]) {
+    for (const other of ['cash', 'CASH', ' Cash ', `C${ZWSP}ash`, `${RLO}cASH`, 'Cash' + String.fromCodePoint(0xa0)]) {
       expect(nameKey(other, 40)).toBe(key)
     }
     expect(nameKey('Cash 2', 40)).not.toBe(key)

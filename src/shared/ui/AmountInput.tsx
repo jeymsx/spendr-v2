@@ -57,14 +57,17 @@ const SIZE = {
   /* amount-hero-input and amount-input, not Tailwind sizes: index.css forces
      every input to 16px !important so iOS does not zoom on focus, and a
      utility cannot outrank that. */
-  hero: 'amount-hero-input font-bold tracking-tight ' +
-    'placeholder:text-slate-300 dark:placeholder:text-slate-600',
-  page: 'amount-input font-semibold text-slate-900 dark:text-white ' +
+  hero: 'amount-hero-input font-bold tracking-tight ' + 'placeholder:text-slate-300 dark:placeholder:text-slate-600',
+  page:
+    'amount-input font-semibold text-slate-900 dark:text-white ' +
     'placeholder:text-slate-200 dark:placeholder:text-slate-800',
 }
 export type AmountInputSize = keyof typeof SIZE
 
-export interface AmountInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'value' | 'onChange' | 'color'> {
+export interface AmountInputProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  'size' | 'value' | 'onChange' | 'color'
+> {
   value: string
   onChange: React.ChangeEventHandler<HTMLInputElement>
   label?: string
@@ -76,36 +79,39 @@ export interface AmountInputProps extends Omit<React.InputHTMLAttributes<HTMLInp
   className?: string
 }
 
-const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(function AmountInput({
-  /** The digits only. The mark is added for display. */
-  value,
-  /** Must strip anything non-numeric - see above. */
-  onChange,
-  /** What the figure is for, since the mark is decoration to a screen reader. */
-  label,
-  /**
-   * The figure's colour, matching the AmountHero it usually sits in.
-   *
-   * An inline style, so it beats the variant's class - which is what lets
-   * `page` name a theme-aware default that a caller can still override with
-   * one flat colour.
-   */
-  color,
-  /** 'hero' inside an AmountHero, 'page' for a form's own figure. */
-  size = 'hero',
-  /** Shown before the mark: the + or − on a template's amount. It reaches
+const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(function AmountInput(
+  {
+    /** The digits only. The mark is added for display. */
+    value,
+    /** Must strip anything non-numeric - see above. */
+    onChange,
+    /** What the figure is for, since the mark is decoration to a screen reader. */
+    label,
+    /**
+     * The figure's colour, matching the AmountHero it usually sits in.
+     *
+     * An inline style, so it beats the variant's class - which is what lets
+     * `page` name a theme-aware default that a caller can still override with
+     * one flat colour.
+     */
+    color,
+    /** 'hero' inside an AmountHero, 'page' for a form's own figure. */
+    size = 'hero',
+    /** Shown before the mark: the + or − on a template's amount. It reaches
       onChange in the value, so the caller drops it before the figure is read:
       a leading − is a negative to typedMoneyDigits, which refuses it. */
-  sign = '',
-  /** The amount's currency. The base currency when not given, which is what
+    sign = '',
+    /** The amount's currency. The base currency when not given, which is what
       every form not tied to one particular account wants. */
-  currency,
-  /** Digits only, again - the mark is prepended for you. */
-  placeholder = '0',
-  /** Layout only. */
-  className = '',
-  ...rest
-}, ref) {
+    currency,
+    /** Digits only, again - the mark is prepended for you. */
+    placeholder = '0',
+    /** Layout only. */
+    className = '',
+    ...rest
+  },
+  ref,
+) {
   const mark = `${sign}${baseSymbol(currency)}`
 
   return (

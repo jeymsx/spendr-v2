@@ -80,16 +80,33 @@ export function Receipt({ items, fallback, total, title, sub, seed, stamp = null
 
   const rule = <div className="my-1.5 border-t-2 border-dashed" style={{ borderColor: 'rgba(15, 23, 42, 0.14)' }} />
   const line = (r: ReceiptRow, strong = false) => (
-    <div key={r.label} className="flex items-baseline justify-between gap-3" style={{ height: strong ? R_TOTAL : R_ROW }}>
-      <span className={`${strong ? 'text-13' : 'text-11'} font-semibold uppercase tracking-wider truncate`} style={{ color: strong ? pal.paperInk : pal.paperMuted }}>{r.label}</span>
-      <span className={`${strong ? 'text-15' : 'text-14'} font-semibold tabular-nums shrink-0`} style={{ color: pal.paperInk }}>{r.value}</span>
+    <div
+      key={r.label}
+      className="flex items-baseline justify-between gap-3"
+      style={{ height: strong ? R_TOTAL : R_ROW }}
+    >
+      <span
+        className={`${strong ? 'text-13' : 'text-11'} font-semibold uppercase tracking-wider truncate`}
+        style={{ color: strong ? pal.paperInk : pal.paperMuted }}
+      >
+        {r.label}
+      </span>
+      <span
+        className={`${strong ? 'text-15' : 'text-14'} font-semibold tabular-nums shrink-0`}
+        style={{ color: pal.paperInk }}
+      >
+        {r.value}
+      </span>
     </div>
   )
 
   return (
     <div ref={ref} className="relative flex-1 min-h-0">
       {/* The slot it prints from. */}
-      <div className="absolute left-2 right-2 top-0 h-2.5 rounded-full" style={{ backgroundColor: 'rgba(0, 0, 0, 0.28)' }} />
+      <div
+        className="absolute left-2 right-2 top-0 h-2.5 rounded-full"
+        style={{ backgroundColor: 'rgba(0, 0, 0, 0.28)' }}
+      />
       {box.h > 0 && (
         <div className="absolute left-5 right-5 top-1.5 bottom-0 overflow-hidden">
           <motion.div
@@ -98,7 +115,10 @@ export function Receipt({ items, fallback, total, title, sub, seed, stamp = null
             animate={{ y: 0 }}
             transition={{ duration: 1.2, ease: [0.25, 0.8, 0.3, 1], delay: 0.35 }}
           >
-            <div className="rounded-b-sm px-4 shadow-[0_10px_24px_rgba(0,0,0,0.22)]" style={{ backgroundColor: pal.paper, paddingTop: R_PAD, paddingBottom: R_PAD }}>
+            <div
+              className="rounded-b-sm px-4 shadow-[0_10px_24px_rgba(0,0,0,0.22)]"
+              style={{ backgroundColor: pal.paper, paddingTop: R_PAD, paddingBottom: R_PAD }}
+            >
               {head && (
                 <>
                   {/* Who printed it and when, stacked on the left the way a
@@ -107,11 +127,25 @@ export function Receipt({ items, fallback, total, title, sub, seed, stamp = null
                   <div className="flex items-center gap-2 min-w-0" style={{ height: R_HEAD }}>
                     <Logo size={22} />
                     <span className="min-w-0">
-                      <span className="block text-12 leading-4 font-semibold uppercase tracking-[0.18em]" style={{ color: pal.paperInk }}>Spendr</span>
-                      <span className="block text-10 leading-3 font-semibold uppercase tracking-wider truncate" style={{ color: pal.paperMuted }}>{title}</span>
+                      <span
+                        className="block text-12 leading-4 font-semibold uppercase tracking-[0.18em]"
+                        style={{ color: pal.paperInk }}
+                      >
+                        Spendr
+                      </span>
+                      <span
+                        className="block text-10 leading-3 font-semibold uppercase tracking-wider truncate"
+                        style={{ color: pal.paperMuted }}
+                      >
+                        {title}
+                      </span>
                     </span>
                   </div>
-                  {subline && <p className="text-12 truncate" style={{ height: R_SUB, color: pal.paperMuted }}>{sub}</p>}
+                  {subline && (
+                    <p className="text-12 truncate" style={{ height: R_SUB, color: pal.paperMuted }}>
+                      {sub}
+                    </p>
+                  )}
                   {rule}
                 </>
               )}
@@ -119,12 +153,24 @@ export function Receipt({ items, fallback, total, title, sub, seed, stamp = null
               {lines.length > 0 && rule}
               {line(total, true)}
               {code && (
-                <div className="flex items-stretch justify-center gap-[2px] pt-3" style={{ height: R_CODE }} aria-hidden="true">
-                  {bars.map((w, i) => <span key={i} style={{ width: w, backgroundColor: pal.paperInk, opacity: i % 5 === 2 ? 0 : 0.85 }} />)}
+                <div
+                  className="flex items-stretch justify-center gap-[2px] pt-3"
+                  style={{ height: R_CODE }}
+                  aria-hidden="true"
+                >
+                  {bars.map((w, i) => (
+                    <span
+                      key={i}
+                      style={{ width: w, backgroundColor: pal.paperInk, opacity: i % 5 === 2 ? 0 : 0.85 }}
+                    />
+                  ))}
                 </div>
               )}
               {thanks && (
-                <p className="text-center text-10 font-semibold uppercase tracking-[0.24em] pt-1.5" style={{ height: R_THANKS, color: pal.paperMuted }}>
+                <p
+                  className="text-center text-10 font-semibold uppercase tracking-[0.24em] pt-1.5"
+                  style={{ height: R_THANKS, color: pal.paperMuted }}
+                >
                   Thank you for tracking
                 </p>
               )}
@@ -179,9 +225,14 @@ export function StampCard({ count, emoji, seed }: StampCardProps) {
     return Array.from({ length: STAMPS }, () => Math.round(next() * 36 - 18))
   }, [seed])
   return (
-    <div className="relative rounded-[22px] p-4 shadow-[0_14px_30px_rgba(0,0,0,0.25)]" style={{ backgroundColor: pal.paper }}>
+    <div
+      className="relative rounded-[22px] p-4 shadow-[0_14px_30px_rgba(0,0,0,0.25)]"
+      style={{ backgroundColor: pal.paper }}
+    >
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-11 font-semibold uppercase tracking-[0.2em] truncate" style={{ color: pal.paperMuted }}>Loyalty card</span>
+        <span className="text-11 font-semibold uppercase tracking-[0.2em] truncate" style={{ color: pal.paperMuted }}>
+          Loyalty card
+        </span>
         <span className="text-13 font-semibold tabular-nums shrink-0" style={{ color: pal.deepInk }}>
           {count} {count === 1 ? 'visit' : 'visits'}
         </span>
@@ -192,7 +243,10 @@ export function StampCard({ count, emoji, seed }: StampCardProps) {
           const on = i < stamped
           return (
             <li key={i} className="relative aspect-square">
-              <span className="absolute inset-0 rounded-full border-2 border-dashed" style={{ borderColor: 'rgba(15, 23, 42, 0.16)' }} />
+              <span
+                className="absolute inset-0 rounded-full border-2 border-dashed"
+                style={{ borderColor: 'rgba(15, 23, 42, 0.16)' }}
+              />
               {on && (
                 <motion.span
                   className="absolute inset-0 rounded-full flex items-center justify-center border-2"
@@ -201,9 +255,13 @@ export function StampCard({ count, emoji, seed }: StampCardProps) {
                   animate={{ opacity: 1, scale: 1, rotate: isCount ? 0 : tilt[i] }}
                   transition={{ ...SPRING, visualDuration: 0.35, delay: 0.55 + i * 0.1 }}
                 >
-                  {isCount
-                    ? <span className="text-12 font-semibold tabular-nums">+{over}</span>
-                    : <span className="leading-none" style={{ fontSize: 'min(20px, 5.4cqw)' }}>{emoji}</span>}
+                  {isCount ? (
+                    <span className="text-12 font-semibold tabular-nums">+{over}</span>
+                  ) : (
+                    <span className="leading-none" style={{ fontSize: 'min(20px, 5.4cqw)' }}>
+                      {emoji}
+                    </span>
+                  )}
                 </motion.span>
               )}
             </li>
@@ -237,7 +295,13 @@ export function PriceTag({ emoji, label, sub }: PriceTagProps) {
     >
       <div className="recap-sway relative">
         <svg viewBox="0 0 112 150" className="block w-full drop-shadow-[0_10px_16px_rgba(0,0,0,0.28)]">
-          <path d="M56 0 C 52 12, 60 20, 56 30" fill="none" stroke="rgba(255, 255, 255, 0.85)" strokeWidth="2" strokeLinecap="round" />
+          <path
+            d="M56 0 C 52 12, 60 20, 56 30"
+            fill="none"
+            stroke="rgba(255, 255, 255, 0.85)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
           <path
             fillRule="evenodd"
             fill={pal.paper}
@@ -246,9 +310,21 @@ export function PriceTag({ emoji, label, sub }: PriceTagProps) {
           />
         </svg>
         <div className="absolute inset-x-[10%] top-[34%] bottom-[6%] flex flex-col items-center justify-center text-center">
-          <span className="leading-none" style={{ fontSize: '28cqw' }}>{emoji}</span>
-          <span className="mt-[6cqw] max-w-full font-semibold truncate" style={{ color: pal.paperInk, fontSize: 'max(11px, 11cqw)' }}>{label}</span>
-          <span className="font-semibold uppercase tracking-wider" style={{ color: pal.paperMuted, fontSize: 'max(10px, 9.5cqw)' }}>{sub}</span>
+          <span className="leading-none" style={{ fontSize: '28cqw' }}>
+            {emoji}
+          </span>
+          <span
+            className="mt-[6cqw] max-w-full font-semibold truncate"
+            style={{ color: pal.paperInk, fontSize: 'max(11px, 11cqw)' }}
+          >
+            {label}
+          </span>
+          <span
+            className="font-semibold uppercase tracking-wider"
+            style={{ color: pal.paperMuted, fontSize: 'max(10px, 9.5cqw)' }}
+          >
+            {sub}
+          </span>
         </div>
       </div>
     </motion.div>
@@ -294,16 +370,33 @@ export function SavingsRing({ share, tone = 'good', label, children }: SavingsRi
             <stop offset="100%" stopColor={to} />
           </linearGradient>
         </defs>
-        <circle cx="60" cy="60" r="57" fill="none" stroke={pal.track} strokeWidth="3" strokeDasharray={`0.8 ${tick - 0.8}`} />
+        <circle
+          cx="60"
+          cy="60"
+          r="57"
+          fill="none"
+          stroke={pal.track}
+          strokeWidth="3"
+          strokeDasharray={`0.8 ${tick - 0.8}`}
+        />
         <circle cx="60" cy="60" r="47" fill="none" stroke={pal.track} strokeWidth="10" />
         {fill > 0 && (
           <motion.circle
-            cx="60" cy="60" r="47" fill="none" stroke={`url(#${id})`} strokeWidth="10" strokeLinecap="round"
+            cx="60"
+            cy="60"
+            r="47"
+            fill="none"
+            stroke={`url(#${id})`}
+            strokeWidth="10"
+            strokeLinecap="round"
             transform="rotate(-90 60 60)"
             style={{ filter: `drop-shadow(0 0 4px ${to}88)` }}
             initial={reduce ? false : { pathLength: 0, opacity: 0 }}
             animate={{ pathLength: fill, opacity: 1 }}
-            transition={{ pathLength: { duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.35 }, opacity: { duration: 0.15, delay: 0.35 } }}
+            transition={{
+              pathLength: { duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.35 },
+              opacity: { duration: 0.15, delay: 0.35 },
+            }}
           />
         )}
       </svg>

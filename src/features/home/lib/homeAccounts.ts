@@ -9,12 +9,14 @@ import type { Account } from '@/types'
 export function combinedParentBalances(accounts: Account[] | undefined) {
   const allAccts = accounts || []
   const map: Record<string, number> = {}
-  allAccts.filter(a => a.parentName).forEach(child => {
-    map[child.parentName!] = (map[child.parentName!] ?? 0) + (child.balance ?? 0)
-  })
+  allAccts
+    .filter(a => a.parentName)
+    .forEach(child => {
+      map[child.parentName!] = (map[child.parentName!] ?? 0) + (child.balance ?? 0)
+    })
   // Add the parent's own balance to the children sum
   allAccts.forEach(a => {
-    if (map[a.name] !== undefined) map[a.name] += (a.balance ?? 0)
+    if (map[a.name] !== undefined) map[a.name] += a.balance ?? 0
   })
   return map
 }
@@ -25,12 +27,12 @@ export function combinedParentBalances(accounts: Account[] | undefined) {
  * @param layout Which Home is asking.
  */
 export function railAccounts(accounts: Account[], layout: 'phone' | 'desktop') {
-  const allAccts    = accounts
+  const allAccts = accounts
   const parentNames = new Set(allAccts.filter(a => a.parentName).map(a => a.parentName))
   // Show parent accounts (combined balance) + flat accounts; exclude child accounts.
   // Money you spend from only: investments and loans are not cards
   // (accounts/HoldingTile), and the wallet above already has their tiles.
-  const cardAccts   = allAccts
+  const cardAccts = allAccts
     .filter(a => (parentNames.has(a.name) || !a.parentName) && isEverydayAccount(a))
     .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999))
   /* The desktop's grid shows five, and its sixth place says how many

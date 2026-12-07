@@ -32,7 +32,9 @@ beforeEach(() => {
   Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true })
   URL.createObjectURL = vi.fn(() => 'blob:picture')
   URL.revokeObjectURL = vi.fn()
-  vi.spyOn(window.HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { clicked(this.download) })
+  vi.spyOn(window.HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    clicked(this.download)
+  })
 })
 
 afterEach(() => {

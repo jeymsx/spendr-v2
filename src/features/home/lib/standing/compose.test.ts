@@ -8,7 +8,21 @@ import type { Note } from './compose'
 import type { MonthFact, StandingFacts } from './facts'
 
 /** Anything a note must never say. */
-const BAD = [/NaN/, /undefined/, /Infinity/, /null/, /\[object/, /—/, /–/, / {2}/, / [.,;:!?]/, /\$\{/, /₱-/, /-₱/, /\bnan\b/i]
+const BAD = [
+  /NaN/,
+  /undefined/,
+  /Infinity/,
+  /null/,
+  /\[object/,
+  /—/,
+  /–/,
+  / {2}/,
+  / [.,;:!?]/,
+  /\$\{/,
+  /₱-/,
+  /-₱/,
+  /\bnan\b/i,
+]
 
 function allTokens(note: Note) {
   return note.paragraphs.flatMap(p => p.tokens)
@@ -27,8 +41,14 @@ function checkNote(note: Note, label = '') {
   for (const t of tokens) {
     expect(['t', 'fig', 'cat', 'acct', 'date', 'pace', 'split', 'dotfig', 'arrow', 'spark']).toContain(t.k)
     if (t.k === 't' || t.k === 'fig' || t.k === 'dotfig') expect(t.v.length, label).toBeGreaterThan(0)
-    if (t.k === 'pace') { expect(Number.isFinite(t.used)).toBe(true); expect(Number.isFinite(t.elapsed)).toBe(true) }
-    if (t.k === 'split') { expect(t.parts.length).toBeGreaterThan(0); for (const p of t.parts) expect(Number.isFinite(p.v) && p.v >= 0).toBe(true) }
+    if (t.k === 'pace') {
+      expect(Number.isFinite(t.used)).toBe(true)
+      expect(Number.isFinite(t.elapsed)).toBe(true)
+    }
+    if (t.k === 'split') {
+      expect(t.parts.length).toBeGreaterThan(0)
+      for (const p of t.parts) expect(Number.isFinite(p.v) && p.v >= 0).toBe(true)
+    }
     if (t.k === 'spark') for (const v of t.values) expect(Number.isFinite(v)).toBe(true)
   }
   // Sentence case, and every paragraph ends like a sentence.
@@ -98,7 +118,8 @@ describe('determinism', () => {
   })
 
   it('every day of wording is a clean note, in every scenario', () => {
-    for (const sc of SCENARIOS) for (let salt = 0; salt < 30; salt++) checkNote(composeNote(sc.facts, { salt }), `${sc.id}#${salt}`)
+    for (const sc of SCENARIOS)
+      for (let salt = 0; salt < 30; salt++) checkNote(composeNote(sc.facts, { salt }), `${sc.id}#${salt}`)
   }, 60_000)
 })
 
@@ -140,7 +161,9 @@ describe('the last line', () => {
     const late = SCENARIOS.find(s => s.id === 'late-log')!
     const seen = new Set()
     for (let salt = 0; salt < 60; salt++) seen.add(composeNote(late.facts, { salt }).paragraphs.at(-1)?.tokens.length)
-    expect(noteText(composeNote(late.facts, { hour: 21 }))).toMatch(/Nothing spent today, with|₱0 today, with|and nothing spent today/)
+    expect(noteText(composeNote(late.facts, { hour: 21 }))).toMatch(
+      /Nothing spent today, with|₱0 today, with|and nothing spent today/,
+    )
   })
 })
 
@@ -260,10 +283,36 @@ function rng(seed: number) {
 
 function randomFacts(r: () => number) {
   const pick = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)]
-  const money = () => pick([0, 0, 1, 12.5, 99.99, 340, 936.8, 1500, 12000, 45000, 250000, 3_000_000, -50, -12000, NaN, Infinity, null, undefined])
+  const money = () =>
+    pick([
+      0,
+      0,
+      1,
+      12.5,
+      99.99,
+      340,
+      936.8,
+      1500,
+      12000,
+      45000,
+      250000,
+      3_000_000,
+      -50,
+      -12000,
+      NaN,
+      Infinity,
+      null,
+      undefined,
+    ])
   const maybe = <T>(make: () => T, p = 0.7) => (r() < p ? make() : null)
   const day = 1 + Math.floor(r() * 31)
-  const now = new Date(2026, Math.floor(r() * 12), Math.min(day, 28) + (r() < 0.2 ? 3 : 0), Math.floor(r() * 24), Math.floor(r() * 60))
+  const now = new Date(
+    2026,
+    Math.floor(r() * 12),
+    Math.min(day, 28) + (r() < 0.2 ? 3 : 0),
+    Math.floor(r() * 24),
+    Math.floor(r() * 60),
+  )
   const cats = ['Rent', 'Food', 'Groceries', 'Transpo', 'Shopping', 'Bills', 'Fun', 'Health']
   const date = () => new Date(now.getFullYear(), now.getMonth(), now.getDate() + Math.floor(r() * 40) - 5)
   return {
@@ -273,23 +322,72 @@ function randomFacts(r: () => number) {
     txCount: pick([0, 1, 4, 5, 6, 200, NaN]),
     loggedToday: pick([0, 0, 1, 3]),
     month: {
-      spent: money(), earned: money(), spentToday: money(), spentYesterday: maybe(money), prevSpent: maybe(money), quietRun: pick([0, 1, 2, 3, 9, 400]),
+      spent: money(),
+      earned: money(),
+      spentToday: money(),
+      spentYesterday: maybe(money),
+      prevSpent: maybe(money),
+      quietRun: pick([0, 1, 2, 3, 9, 400]),
       biggestDay: maybe(() => ({ label: 'Oct 5', amount: money() })),
       byCategory: maybe(() => cats.slice(0, Math.floor(r() * 5)).map(name => ({ name, value: money() })), 0.8) ?? [],
       biggestBuy: maybe(() => ({ name: pick(['Decathlon', 'Sneakers', '']), amount: money(), category: null })),
       last7: pick([[], [1, 2, 3], [100, 0, 50, 0, 0, 3000, 12], [NaN, 1, 2, 3, 4, 5, 6]]),
       weekday: maybe(() => ({ name: 'Wednesdays', rank: pick(['quiet', 'busy', null]) }), 0.3),
     },
-    budget: maybe(() => ({ total: money(), rows: cats.slice(0, Math.floor(r() * 9)).map(name => ({ name, budget: money(), spent: money(), fixed: r() < 0.2 })) })),
-    plan: maybe(() => ({
-      safe: maybe(money), payDate: maybe(date), payName: maybe(() => pick(['Salary', 'Paycheck', 'GCash sale', ''])), payAmount: maybe(money),
-      bills: Array.from({ length: Math.floor(r() * 5) }, (_, i) => ({ name: `Bill ${i}`, amount: money(), date: date(), kind: pick(['bill', 'card', 'loan']), account: maybe(() => 'BPI Credit'), overdue: r() < 0.15 })),
-      shortOn: maybe(date, 0.2), belowFloorOn: maybe(date, 0.2), floor: money(), liquid: maybe(money),
+    budget: maybe(() => ({
+      total: money(),
+      rows: cats
+        .slice(0, Math.floor(r() * 9))
+        .map(name => ({ name, budget: money(), spent: money(), fixed: r() < 0.2 })),
     })),
-    worth: maybe(() => ({ total: money(), spending: money(), savings: money(), invested: money(), owed: money(), owedToYou: money(), changeMonth: maybe(money) })),
-    cards: Array.from({ length: Math.floor(r() * 3) }, () => ({ name: 'BPI Credit', owed: money(), limit: maybe(money), free: maybe(money) })),
-    goal: maybe(() => ({ name: 'Emergency fund', saved: money(), target: money(), pct: pick([0, 30, 99.5, 100, 140, NaN]), left: money() }), 0.4),
-    last: pick([{ spent: null, earned: null, label: null }, { spent: 41000, earned: 50000, label: 'September' }, { spent: NaN, earned: 1, label: 'September' }]),
+    plan: maybe(() => ({
+      safe: maybe(money),
+      payDate: maybe(date),
+      payName: maybe(() => pick(['Salary', 'Paycheck', 'GCash sale', ''])),
+      payAmount: maybe(money),
+      bills: Array.from({ length: Math.floor(r() * 5) }, (_, i) => ({
+        name: `Bill ${i}`,
+        amount: money(),
+        date: date(),
+        kind: pick(['bill', 'card', 'loan']),
+        account: maybe(() => 'BPI Credit'),
+        overdue: r() < 0.15,
+      })),
+      shortOn: maybe(date, 0.2),
+      belowFloorOn: maybe(date, 0.2),
+      floor: money(),
+      liquid: maybe(money),
+    })),
+    worth: maybe(() => ({
+      total: money(),
+      spending: money(),
+      savings: money(),
+      invested: money(),
+      owed: money(),
+      owedToYou: money(),
+      changeMonth: maybe(money),
+    })),
+    cards: Array.from({ length: Math.floor(r() * 3) }, () => ({
+      name: 'BPI Credit',
+      owed: money(),
+      limit: maybe(money),
+      free: maybe(money),
+    })),
+    goal: maybe(
+      () => ({
+        name: 'Emergency fund',
+        saved: money(),
+        target: money(),
+        pct: pick([0, 30, 99.5, 100, 140, NaN]),
+        left: money(),
+      }),
+      0.4,
+    ),
+    last: pick([
+      { spent: null, earned: null, label: null },
+      { spent: 41000, earned: 50000, label: 'September' },
+      { spent: NaN, earned: 1, label: 'September' },
+    ]),
   }
 }
 
@@ -299,7 +397,11 @@ describe('facts of every kind', () => {
       const facts = randomFacts(rng(i + 1))
       let note
       // Facts of every shape, the ones the type rules out included: that is the point of the test.
-      try { note = composeNote(facts as unknown as Partial<StandingFacts>, { salt: i % 9 }) } catch (e) { throw new Error(`seed ${i + 1} threw`, { cause: e }) }
+      try {
+        note = composeNote(facts as unknown as Partial<StandingFacts>, { salt: i % 9 })
+      } catch (e) {
+        throw new Error(`seed ${i + 1} threw`, { cause: e })
+      }
       checkNote(note, `seed ${i + 1}`)
     }
   }, 60_000)

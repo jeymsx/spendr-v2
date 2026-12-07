@@ -3,12 +3,8 @@
  *
  * Lifted out of Accounts.tsx unchanged.
  */
-import {
-  DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors,
-} from '@dnd-kit/core'
-import {
-  SortableContext, useSortable, verticalListSortingStrategy, arrayMove,
-} from '@dnd-kit/sortable'
+import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useState, useMemo, useEffect, useRef } from 'react'
 
@@ -53,7 +49,9 @@ export function SortableAccountItem({ acct, childCount, creditAvailMap }: Sortab
       style={style}
       className={[
         'flex items-center',
-        isDragging ? 'relative z-10 rounded-2xl bg-lifted shadow-2xl ring-1 ring-primary/30 opacity-95 scale-[1.02]' : '',
+        isDragging
+          ? 'relative z-10 rounded-2xl bg-lifted shadow-2xl ring-1 ring-primary/30 opacity-95 scale-[1.02]'
+          : '',
       ].join(' ')}
     >
       <button
@@ -64,9 +62,12 @@ export function SortableAccountItem({ acct, childCount, creditAvailMap }: Sortab
         aria-label="Drag to reorder"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <circle cx="9" cy="5" r="1.5"/><circle cx="15" cy="5" r="1.5"/>
-          <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
-          <circle cx="9" cy="19" r="1.5"/><circle cx="15" cy="19" r="1.5"/>
+          <circle cx="9" cy="5" r="1.5" />
+          <circle cx="15" cy="5" r="1.5" />
+          <circle cx="9" cy="12" r="1.5" />
+          <circle cx="15" cy="12" r="1.5" />
+          <circle cx="9" cy="19" r="1.5" />
+          <circle cx="15" cy="19" r="1.5" />
         </svg>
       </button>
       <div className="flex-1 flex items-center gap-3 pl-1 pr-4 py-3 min-w-0">
@@ -107,23 +108,23 @@ export function AccountSortSheet({ open, onClose, accounts }: AccountSortSheetPr
   const creditAvailMap = useCreditAvailMap(accounts)
   const isDraggingRef = useRef(false)
 
-  const parentNames = useMemo(() =>
-    new Set(accounts.filter(a => a.parentName).map(a => a.parentName)),
-    [accounts],
-  )
+  const parentNames = useMemo(() => new Set(accounts.filter(a => a.parentName).map(a => a.parentName)), [accounts])
 
-  const topLevel = useMemo(() =>
-    accounts
-      .filter(a => parentNames.has(a.name) || !a.parentName)
-      .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999)),
+  const topLevel = useMemo(
+    () =>
+      accounts
+        .filter(a => parentNames.has(a.name) || !a.parentName)
+        .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999)),
     [accounts, parentNames],
   )
 
   const childCountMap = useMemo(() => {
     const map: Record<string, number> = {}
-    accounts.filter(a => a.parentName).forEach(a => {
-      map[a.parentName!] = (map[a.parentName!] ?? 0) + 1
-    })
+    accounts
+      .filter(a => a.parentName)
+      .forEach(a => {
+        map[a.parentName!] = (map[a.parentName!] ?? 0) + 1
+      })
     return map
   }, [accounts])
 
@@ -133,7 +134,7 @@ export function AccountSortSheet({ open, onClose, accounts }: AccountSortSheetPr
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor,   { activationConstraint: { delay: 150, tolerance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 5 } }),
   )
 
   function handleDragStart() {
@@ -141,16 +142,20 @@ export function AccountSortSheet({ open, onClose, accounts }: AccountSortSheetPr
   }
 
   async function handleDragEnd({ active, over }: DragEndEvent) {
-    if (!over || active.id === over.id) { isDraggingRef.current = false; return }
+    if (!over || active.id === over.id) {
+      isDraggingRef.current = false
+      return
+    }
     const oldIdx = localList.findIndex(a => a.id === active.id)
     const newIdx = localList.findIndex(a => a.id === over.id)
-    if (oldIdx === -1 || newIdx === -1) { isDraggingRef.current = false; return }
+    if (oldIdx === -1 || newIdx === -1) {
+      isDraggingRef.current = false
+      return
+    }
     const reordered = arrayMove(localList, oldIdx, newIdx)
     setLocalList(reordered)
     const now = new Date().toISOString()
-    await Promise.all(reordered.map((acct, i) =>
-      db.accounts.update(acct.id!, { sort_order: i, updatedAt: now })
-    ))
+    await Promise.all(reordered.map((acct, i) => db.accounts.update(acct.id!, { sort_order: i, updatedAt: now })))
     isDraggingRef.current = false
   }
 
@@ -158,15 +163,8 @@ export function AccountSortSheet({ open, onClose, accounts }: AccountSortSheetPr
      chrome, and dnd-kit does not miss it: the grab handle carries `touch-none`
      itself, which is what makes the drag work on a phone. */
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title="Sort accounts"
-      maxHeight="80dvh"
-    >
-      <p className="text-xs text-slate-400 dark:text-slate-500">
-        Drag to reorder · affects picker order
-      </p>
+    <Sheet open={open} onClose={onClose} title="Sort accounts" maxHeight="80dvh">
+      <p className="text-xs text-slate-400 dark:text-slate-500">Drag to reorder · affects picker order</p>
 
       <div className="pt-4">
         {/* Recessed, not raised: this group sits inside a sheet, which is
@@ -179,7 +177,6 @@ export function AccountSortSheet({ open, onClose, accounts }: AccountSortSheetPr
             onDragEnd={handleDragEnd}
           >
             <SortableContext items={localList.map(a => a.id!)} strategy={verticalListSortingStrategy}>
-
               {localList.map((acct, i) => (
                 <div key={acct.id}>
                   <SortableAccountItem
@@ -187,9 +184,7 @@ export function AccountSortSheet({ open, onClose, accounts }: AccountSortSheetPr
                     childCount={childCountMap[acct.name] ?? 0}
                     creditAvailMap={creditAvailMap}
                   />
-                  {i < localList.length - 1 && (
-                    <Divider inset="glyph" />
-                  )}
+                  {i < localList.length - 1 && <Divider inset="glyph" />}
                 </div>
               ))}
             </SortableContext>

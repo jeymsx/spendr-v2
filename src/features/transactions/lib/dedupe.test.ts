@@ -13,9 +13,16 @@ import { rowKey, duplicateGroups, planDedupe, DEDUPE_KEYS } from './dedupe'
  */
 
 const debt = (over: Record<string, unknown> = {}) => ({
-  id: 1, contact: 'Robina', name: null, amount: 527, amountPaid: 527,
-  type: 'owed_to_me', notes: null, dueDate: null,
-  createdAt: '2026-06-08T06:54:46.368Z', ...over,
+  id: 1,
+  contact: 'Robina',
+  name: null,
+  amount: 527,
+  amountPaid: 527,
+  type: 'owed_to_me',
+  notes: null,
+  dueDate: null,
+  createdAt: '2026-06-08T06:54:46.368Z',
+  ...over,
 })
 
 describe('rowKey', () => {
@@ -29,8 +36,7 @@ describe('rowKey', () => {
 
   /* One client stores 527, another 527.0000001 after a round trip. */
   it('compares money at two decimals', () => {
-    expect(rowKey({ amount: 527 }, ['amount']))
-      .toBe(rowKey({ amount: 527.000000001 }, ['amount']))
+    expect(rowKey({ amount: 527 }, ['amount'])).toBe(rowKey({ amount: 527.000000001 }, ['amount']))
   })
 
   it('does not confuse a number with the string of it', () => {
@@ -108,7 +114,13 @@ describe('duplicateGroups', () => {
   it('does collapse a bill that is the same in every respect', () => {
     const bill = { name: 'Spotify', amount: 229, frequency: 'monthly', nextDate: '2026-10-01', active: true }
     const [g] = duplicateGroups(
-      [{ id: 2, ...bill }, { id: 5, ...bill }, { id: 9, ...bill }], DEDUPE_KEYS.recurring)
+      [
+        { id: 2, ...bill },
+        { id: 5, ...bill },
+        { id: 9, ...bill },
+      ],
+      DEDUPE_KEYS.recurring,
+    )
     expect(g.drop).toHaveLength(2)
   })
 })
@@ -120,7 +132,10 @@ describe('planDedupe', () => {
     const bill = { name: 'Spotify', amount: 229, frequency: 'monthly', nextDate: '2026-10-01', active: true }
     const plan = planDedupe({
       debts: [debt({ id: 5 }), debt({ id: 6 }), debt({ id: 21 })],
-      recurring: [{ id: 2, ...bill }, { id: 5, ...bill }],
+      recurring: [
+        { id: 2, ...bill },
+        { id: 5, ...bill },
+      ],
       templates: [{ id: 1, name: 'Grab', type: 'expense', amount: 180 }],
     })
     expect(plan.debts).toMatchObject({ rows: 3, real: 1, removes: 2 })

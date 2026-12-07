@@ -41,17 +41,31 @@ export interface PickSelectProps {
 }
 
 export default function PickSelect({
-  value, onChange, options, className = '', style, 'aria-label': ariaLabel, placeholder, overlay = false,
-  menuWidth = 220, align = 'start',
+  value,
+  onChange,
+  options,
+  className = '',
+  style,
+  'aria-label': ariaLabel,
+  placeholder,
+  overlay = false,
+  menuWidth = 220,
+  align = 'start',
 }: PickSelectProps) {
-  const [desktop] = useState(() => typeof document !== 'undefined' && document.documentElement.classList.contains('web'))
+  const [desktop] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.classList.contains('web'),
+  )
   const current = options.find(o => String(o.value) === String(value))
 
   if (!desktop) {
     return (
       <select value={value} onChange={e => onChange(e)} aria-label={ariaLabel} className={className} style={style}>
         {placeholder && !current && <option value="">{placeholder}</option>}
-        {options.map(o => <option key={o.value} value={o.value} className={o.className}>{o.label}</option>)}
+        {options.map(o => (
+          <option key={o.value} value={o.value} className={o.className}>
+            {o.label}
+          </option>
+        ))}
       </select>
     )
   }
@@ -62,7 +76,7 @@ export default function PickSelect({
       width={menuWidth}
       align={align}
       label={ariaLabel}
-      trigger={(
+      trigger={
         <button
           type="button"
           aria-label={ariaLabel ? `${ariaLabel}: ${current?.label ?? placeholder ?? ''}` : undefined}
@@ -71,14 +85,16 @@ export default function PickSelect({
         >
           {!overlay && (current?.label ?? placeholder ?? '')}
         </button>
-      )}
+      }
     >
       <div className="max-h-[320px] overflow-y-auto">
         {options.map(o => (
           <MenuItem
             key={o.value}
             checked={String(o.value) === String(value)}
-            onSelect={() => { if (String(o.value) !== String(value)) onChange({ target: { value: String(o.value) } }) }}
+            onSelect={() => {
+              if (String(o.value) !== String(value)) onChange({ target: { value: String(o.value) } })
+            }}
           >
             {o.label}
           </MenuItem>

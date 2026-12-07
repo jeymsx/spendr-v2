@@ -34,21 +34,33 @@ describe('Button', () => {
 
   it('is type="button" by default, so it cannot submit a form it sits in', () => {
     const onSubmit = vi.fn(e => e.preventDefault())
-    render(<form onSubmit={onSubmit}><Button>Review</Button></form>)
+    render(
+      <form onSubmit={onSubmit}>
+        <Button>Review</Button>
+      </form>,
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Review' }))
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
   it('still submits when explicitly asked to', () => {
     const onSubmit = vi.fn(e => e.preventDefault())
-    render(<form onSubmit={onSubmit}><Button type="submit">Go</Button></form>)
+    render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit">Go</Button>
+      </form>,
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Go' }))
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })
 
   it('disabled blocks the handler', () => {
     const onClick = vi.fn()
-    render(<Button disabled onClick={onClick}>Save</Button>)
+    render(
+      <Button disabled onClick={onClick}>
+        Save
+      </Button>,
+    )
     const btn = screen.getByRole<HTMLButtonElement>('button', { name: 'Save' })
     expect(btn.disabled).toBe(true)
     fireEvent.click(btn)
@@ -57,7 +69,11 @@ describe('Button', () => {
 
   it('loading disables, announces itself, and shows one spinner', () => {
     const onClick = vi.fn()
-    const { container } = render(<Button loading onClick={onClick}>Saving…</Button>)
+    const { container } = render(
+      <Button loading onClick={onClick}>
+        Saving…
+      </Button>,
+    )
     const btn = screen.getByRole<HTMLButtonElement>('button', { name: 'Saving…' })
     // The whole point: a second tap while the first save is in flight must
     // not write the transaction twice.
@@ -77,7 +93,11 @@ describe('Button', () => {
     for (const variant of ['primary', 'secondary', 'danger', 'tint', 'quiet'] as const) {
       for (const size of ['sm', 'md', 'lg'] as const) {
         cleanup()
-        render(<Button variant={variant} size={size}>x</Button>)
+        render(
+          <Button variant={variant} size={size}>
+            x
+          </Button>,
+        )
         expect(screen.getByRole('button').className).toContain('rounded-full')
       }
     }
@@ -90,7 +110,11 @@ describe('Button', () => {
   })
 
   it('block is full width, and className is appended for layout', () => {
-    render(<Button block className="mt-6 flex-[2]">Wide</Button>)
+    render(
+      <Button block className="mt-6 flex-[2]">
+        Wide
+      </Button>,
+    )
     const cls = screen.getByRole('button').className
     expect(cls).toContain('w-full')
     expect(cls).toContain('mt-6')
@@ -98,20 +122,30 @@ describe('Button', () => {
   })
 
   it('passes through the props a caller still needs', () => {
-    render(<Button aria-label="Post bill" data-testid="post">Post</Button>)
+    render(
+      <Button aria-label="Post bill" data-testid="post">
+        Post
+      </Button>,
+    )
     expect(screen.getByTestId('post').getAttribute('aria-label')).toBe('Post bill')
   })
 })
 
 describe('IconButton', () => {
   it('gets its accessible name from label', () => {
-    render(<IconButton label="Back"><svg /></IconButton>)
+    render(
+      <IconButton label="Back">
+        <svg />
+      </IconButton>,
+    )
     expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy()
   })
 
   it('renders the glyph it was given', () => {
     const { container } = render(
-      <IconButton label="Sort accounts"><svg data-testid="glyph" /></IconButton>,
+      <IconButton label="Sort accounts">
+        <svg data-testid="glyph" />
+      </IconButton>,
     )
     expect(container.querySelector('[data-testid="glyph"]')).toBeTruthy()
   })
@@ -119,14 +153,22 @@ describe('IconButton', () => {
   it('is round at every size', () => {
     for (const size of ['sm', 'md', 'lg', 'xl'] as const) {
       cleanup()
-      render(<IconButton label="x" size={size}><svg /></IconButton>)
+      render(
+        <IconButton label="x" size={size}>
+          <svg />
+        </IconButton>,
+      )
       expect(screen.getByRole('button').className).toContain('rounded-full')
     }
   })
 
   it('disabled blocks the handler', () => {
     const onClick = vi.fn()
-    render(<IconButton label="Close" disabled onClick={onClick}><svg /></IconButton>)
+    render(
+      <IconButton label="Close" disabled onClick={onClick}>
+        <svg />
+      </IconButton>,
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(onClick).not.toHaveBeenCalled()
   })

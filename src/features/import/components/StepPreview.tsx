@@ -52,7 +52,7 @@ export interface StepPreviewProps {
 export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }: StepPreviewProps) {
   /* Undefined until loaded - an empty default read every account as missing
      for the moment before they were. */
-  const existingAccounts  = useLiveQuery(() => db.accounts.toArray(),  [])
+  const existingAccounts = useLiveQuery(() => db.accounts.toArray(), [])
   const existingCategories = useLiveQuery(() => db.categories.toArray(), [])
 
   const analysis = useMemo(() => {
@@ -63,25 +63,28 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
     const good = rows.filter(canImport)
     const left = rows.flatMap((row, i) => (canImport(row) ? [] : [{ n: i + 1, row }]))
 
-    const dates = good.map(r => r.date).filter(Boolean).sort()
+    const dates = good
+      .map(r => r.date)
+      .filter(Boolean)
+      .sort()
     const earliest = dates[0]
-    const latest   = dates[dates.length - 1]
+    const latest = dates[dates.length - 1]
 
     const byType = { expense: 0, inflow: 0, transfer: 0, other: 0 }
     good.forEach(r => {
-      if (r.type === 'expense')  byType.expense++
-      else if (r.type === 'inflow')   byType.inflow++
+      if (r.type === 'expense') byType.expense++
+      else if (r.type === 'inflow') byType.inflow++
       else if (r.type === 'transfer') byType.transfer++
       else byType.other++
     })
 
-    const accountSet  = new Set<string>()
+    const accountSet = new Set<string>()
     const categorySet = new Set<string>()
     good.forEach(r => {
-      if (r.account)     accountSet.add(r.account)
+      if (r.account) accountSet.add(r.account)
       if (r.fromAccount) accountSet.add(r.fromAccount)
-      if (r.toAccount)   accountSet.add(r.toAccount)
-      if (r.category)    categorySet.add(r.category)
+      if (r.toAccount) accountSet.add(r.toAccount)
+      if (r.category) categorySet.add(r.category)
     })
     accountSet.delete('')
     categorySet.delete('')
@@ -93,14 +96,20 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
      account, so it is shown as Cash and is not one of the ones to be created. */
   const accountNames = useMemo(() => {
     if (!analysis) return { names: [] as string[], missing: new Set<string>() }
-    const index = nameIndex((existingAccounts ?? []).map(a => a.name), LIMITS.account)
+    const index = nameIndex(
+      (existingAccounts ?? []).map(a => a.name),
+      LIMITS.account,
+    )
     const names = [...new Set([...analysis.accountSet].map(n => index.pick(n)).filter(Boolean))]
     return { names, missing: new Set(existingAccounts ? names.filter(n => !index.known(n)) : []) }
   }, [analysis, existingAccounts])
 
   const categoryNames = useMemo(() => {
     if (!analysis) return { names: [] as string[], missing: new Set<string>() }
-    const index = nameIndex((existingCategories ?? []).map(c => c.name), LIMITS.category)
+    const index = nameIndex(
+      (existingCategories ?? []).map(c => c.name),
+      LIMITS.category,
+    )
     const names = [...new Set([...analysis.categorySet].map(n => index.pick(n)).filter(Boolean))]
     return { names, missing: new Set(existingCategories ? names.filter(n => !index.known(n)) : []) }
   }, [analysis, existingCategories])
@@ -125,17 +134,23 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
     <div className="pb-6">
       {/* File badge */}
       <div className="px-5 pt-4 mb-5">
-        <div className="flex items-center gap-3 px-4 py-3 rounded-2xl
+        <div
+          className="flex items-center gap-3 px-4 py-3 rounded-2xl
           bg-emerald-50 dark:bg-emerald-500/[0.08]
-          border border-emerald-100 dark:border-emerald-500/20">
-          <span className="text-emerald-600 dark:text-emerald-400 shrink-0"><IconFile /></span>
+          border border-emerald-100 dark:border-emerald-500/20"
+        >
+          <span className="text-emerald-600 dark:text-emerald-400 shrink-0">
+            <IconFile />
+          </span>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300 truncate">{fileName}</p>
             <p className="text-xs text-emerald-600/70 dark:text-emerald-500 mt-0.5">
               {fmtBytes(fileSize)} · {rows.length} rows found
             </p>
           </div>
-          <span className="text-emerald-500 dark:text-emerald-400 shrink-0"><IconCheck /></span>
+          <span className="text-emerald-500 dark:text-emerald-400 shrink-0">
+            <IconCheck />
+          </span>
         </div>
       </div>
 
@@ -144,14 +159,18 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
           is what it used to be called by mistake. */}
       {format === 'spendr' && (
         <div className="px-5 mb-5">
-          <div className="flex items-start gap-3 px-4 py-3.5 rounded-2xl
-            bg-blue-50 dark:bg-primary/[0.08] border border-blue-100 dark:border-primary/20">
-            <span className="text-slate-500 dark:text-slate-400 shrink-0 mt-0.5"><IconInfo size={16} /></span>
+          <div
+            className="flex items-start gap-3 px-4 py-3.5 rounded-2xl
+            bg-blue-50 dark:bg-primary/[0.08] border border-blue-100 dark:border-primary/20"
+          >
+            <span className="text-slate-500 dark:text-slate-400 shrink-0 mt-0.5">
+              <IconInfo size={16} />
+            </span>
             <div>
               <p className="text-sm font-semibold text-blue-800 dark:text-blue-300">A Spendr export</p>
               <p className="text-xs text-blue-600/70 dark:text-blue-400/70 mt-0.5">
-                This file is laid out the way Spendr exports it, so it imports as
-                it is. There is nothing you need to change.
+                This file is laid out the way Spendr exports it, so it imports as it is. There is nothing you need to
+                change.
               </p>
             </div>
           </div>
@@ -180,12 +199,7 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
             />
           )}
           {left.length > 0 && (
-            <DetailRow
-              label="Left out"
-              value={String(left.length)}
-              tone="text-red-600 dark:text-red-400"
-              isLast
-            />
+            <DetailRow label="Left out" value={String(left.length)} tone="text-red-600 dark:text-red-400" isLast />
           )}
         </Card>
       </div>
@@ -197,13 +211,11 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
           <SectionLabel>Rows left out</SectionLabel>
           <Card clip>
             {left.slice(0, LEFT_SHOWN).map(({ n, row }, i) => (
-              <div
-                key={n}
-                className={`px-4 py-3 ${i > 0 ? 'border-t border-slate-50 dark:border-white/[0.05]' : ''}`}
-              >
+              <div key={n} className={`px-4 py-3 ${i > 0 ? 'border-t border-slate-50 dark:border-white/[0.05]' : ''}`}>
                 <p className="text-13 font-medium text-red-600 dark:text-red-400 break-words">{row.problem}</p>
                 <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5 truncate">
-                  Row {n}{row.description ? ` · ${row.description}` : ''}
+                  Row {n}
+                  {row.description ? ` · ${row.description}` : ''}
                 </p>
               </div>
             ))}
@@ -217,8 +229,7 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
             )}
           </Card>
           <p className="text-11 text-slate-400 dark:text-slate-500 mt-2 px-1">
-            These are not imported. Fix them in the file and import it again,
-            and the rows already in will be skipped.
+            These are not imported. Fix them in the file and import it again, and the rows already in will be skipped.
           </p>
         </div>
       )}
@@ -237,7 +248,8 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
                   : 'bg-slate-100 dark:bg-white/[0.07] text-slate-600 dark:text-slate-300',
               ].join(' ')}
             >
-              {a}{missingAccounts.has(a) ? ' *' : ''}
+              {a}
+              {missingAccounts.has(a) ? ' *' : ''}
             </span>
           ))}
         </div>
@@ -257,7 +269,8 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
                   : 'bg-slate-100 dark:bg-white/[0.07] text-slate-600 dark:text-slate-300',
               ].join(' ')}
             >
-              {c}{missingCategories.has(c) ? ' *' : ''}
+              {c}
+              {missingCategories.has(c) ? ' *' : ''}
             </span>
           ))}
         </div>
@@ -296,7 +309,10 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
               <thead>
                 <tr className="border-b border-slate-50 dark:border-white/[0.05]">
                   {previewCols.map(col => (
-                    <th key={col} className="text-left px-3 py-2.5 font-semibold text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                    <th
+                      key={col}
+                      className="text-left px-3 py-2.5 font-semibold text-slate-400 dark:text-slate-500 whitespace-nowrap"
+                    >
                       {col}
                     </th>
                   ))}
@@ -310,13 +326,21 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
                       !VALID_TYPES.has(row.type) ? 'bg-red-50/50 dark:bg-red-500/[0.05]' : ''
                     }`}
                   >
-                    <td className="px-3 py-2 text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">{readableDate(row.date)}</td>
+                    <td className="px-3 py-2 text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                      {readableDate(row.date)}
+                    </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <TypeBadge type={row.type} />
                     </td>
-                    <td className="px-3 py-2 text-slate-700 dark:text-slate-300 max-w-[120px] truncate">{row.description || '—'}</td>
-                    <td className="px-3 py-2 text-slate-500 dark:text-slate-400 whitespace-nowrap">{row.account || row.fromAccount || '—'}</td>
-                    <td className="px-3 py-2 tabular-nums whitespace-nowrap font-medium text-slate-800 dark:text-white">{fmt(row.amount)}</td>
+                    <td className="px-3 py-2 text-slate-700 dark:text-slate-300 max-w-[120px] truncate">
+                      {row.description || '—'}
+                    </td>
+                    <td className="px-3 py-2 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {row.account || row.fromAccount || '—'}
+                    </td>
+                    <td className="px-3 py-2 tabular-nums whitespace-nowrap font-medium text-slate-800 dark:text-white">
+                      {fmt(row.amount)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -424,7 +448,10 @@ export function StepOpeningBalances({ rows, onBack, onNext }: StepOpeningBalance
   // The accounts the rows that will be written name, spelled the way the wallet
   // spells them (a "cash" in the file is its Cash) and once each.
   const csvAccounts = useMemo(() => {
-    const index = nameIndex((existingAccounts ?? []).map(a => a.name), LIMITS.account)
+    const index = nameIndex(
+      (existingAccounts ?? []).map(a => a.name),
+      LIMITS.account,
+    )
     const set = new Set<string>()
     rows.filter(canImport).forEach(r => {
       for (const n of [r.account, r.fromAccount, r.toAccount]) {
@@ -445,8 +472,8 @@ export function StepOpeningBalances({ rows, onBack, onNext }: StepOpeningBalance
     }
   }, [csvAccounts, existingAccounts])
 
-  const [balances,      setBalances]      = useState<Record<string, string>>({})
-  const [creditLimits,  setCreditLimits]  = useState<Record<string, string>>({})
+  const [balances, setBalances] = useState<Record<string, string>>({})
+  const [creditLimits, setCreditLimits] = useState<Record<string, string>>({})
 
   // Pre-fill each card's limit from the one it has, once the accounts load.
   useEffect(() => {
@@ -461,10 +488,15 @@ export function StepOpeningBalances({ rows, onBack, onNext }: StepOpeningBalance
   }, [existingAccounts, csvAccounts])
 
   function handleContinue() {
-    const numericBal: Record<string, number> = {}, numericLim: Record<string, number> = {}
+    const numericBal: Record<string, number> = {},
+      numericLim: Record<string, number> = {}
     // String(): what parseFloat does to the 0 on its own.
-    created.forEach(name => { numericBal[name] = parseFloat(String(balances[name] ?? 0)) || 0 })
-    cards.forEach(name => { numericLim[name] = parseFloat(String(creditLimits[name] ?? 0)) || 0 })
+    created.forEach(name => {
+      numericBal[name] = parseFloat(String(balances[name] ?? 0)) || 0
+    })
+    cards.forEach(name => {
+      numericLim[name] = parseFloat(String(creditLimits[name] ?? 0)) || 0
+    })
     onNext({ balances: numericBal, creditLimits: numericLim })
   }
 
@@ -477,7 +509,9 @@ export function StepOpeningBalances({ rows, onBack, onNext }: StepOpeningBalance
       {created.length > 0 ? (
         <>
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">
-            How much was in each new account <span className="font-semibold text-slate-700 dark:text-slate-200">before your first transaction</span> in this file? Leave at 0 if you started from nothing.
+            How much was in each new account{' '}
+            <span className="font-semibold text-slate-700 dark:text-slate-200">before your first transaction</span> in
+            this file? Leave at 0 if you started from nothing.
           </p>
           <p className="text-xs text-slate-400 dark:text-slate-500 mb-5">
             Accounts you already have keep their balances. Only the transactions in this file are added to them.
@@ -485,8 +519,8 @@ export function StepOpeningBalances({ rows, onBack, onNext }: StepOpeningBalance
         </>
       ) : (
         <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">
-          Every account in this file is already in your wallet, so their balances stay as they are.
-          Only the transactions in this file are added to them.
+          Every account in this file is already in your wallet, so their balances stay as they are. Only the
+          transactions in this file are added to them.
         </p>
       )}
 

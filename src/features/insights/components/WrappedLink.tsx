@@ -38,12 +38,25 @@ export default function WrappedLink({ month }: WrappedLinkProps) {
         style={{ background: pal.tones[0].background }}
       >
         <span className="recap-texture" aria-hidden="true" />
-        <img src={artUrl('wrapped-gift', pal.accent)} alt="" width={48} height={48} className="relative shrink-0 -rotate-6" draggable={false} />
+        <img
+          src={artUrl('wrapped-gift', pal.accent)}
+          alt=""
+          width={48}
+          height={48}
+          className="relative shrink-0 -rotate-6"
+          draggable={false}
+        />
         <span className="relative min-w-0 flex-1 flex flex-col">
-          <span className="text-15 font-semibold truncate" style={{ color: pal.ink }}>{title}</span>
-          <span className="text-12 truncate" style={{ color: pal.muted }}>Watch your month as a story</span>
+          <span className="text-15 font-semibold truncate" style={{ color: pal.ink }}>
+            {title}
+          </span>
+          <span className="text-12 truncate" style={{ color: pal.muted }}>
+            Watch your month as a story
+          </span>
         </span>
-        <span className="relative shrink-0" style={{ color: pal.ink }} aria-hidden="true"><IconChevronRight size={16} strokeWidth="2.2" /></span>
+        <span className="relative shrink-0" style={{ color: pal.ink }} aria-hidden="true">
+          <IconChevronRight size={16} strokeWidth="2.2" />
+        </span>
       </Link>
     </div>
   )

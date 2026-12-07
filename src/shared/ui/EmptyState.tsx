@@ -111,16 +111,18 @@ export default function EmptyState({
         <div className="flex justify-center">
           <EmptyArt name={art} hue={hue ?? (tone === 'good' ? GOOD_HUE : null)} size={sm ? 64 : 88} />
         </div>
-      ) : icon && (
-        <div
-          className={cx(
-            'mx-auto rounded-full flex items-center justify-center',
-            sm ? 'w-11 h-11' : 'w-14 h-14',
-            TONE[tone] ?? TONE.calm,
-          )}
-        >
-          {icon}
-        </div>
+      ) : (
+        icon && (
+          <div
+            className={cx(
+              'mx-auto rounded-full flex items-center justify-center',
+              sm ? 'w-11 h-11' : 'w-14 h-14',
+              TONE[tone] ?? TONE.calm,
+            )}
+          >
+            {icon}
+          </div>
+        )
       )}
 
       <p
@@ -137,9 +139,7 @@ export default function EmptyState({
         /* Balanced, for the same reason the confirm sheet's subtitle is: this
            is one centred sentence, and greedy wrapping strands its last word
            on a line of its own often enough to be worth asking for. */
-        <p className="mt-1.5 text-13 leading-relaxed text-balance text-slate-500 dark:text-slate-400">
-          {body}
-        </p>
+        <p className="mt-1.5 text-13 leading-relaxed text-balance text-slate-500 dark:text-slate-400">{body}</p>
       )}
 
       {action && <div className="mt-5 flex justify-center">{action}</div>}

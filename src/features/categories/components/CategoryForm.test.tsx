@@ -20,7 +20,10 @@ const del = vi.fn(async (..._a: unknown[]) => {})
 const deleteCategoryRemote = vi.fn(async (..._a: unknown[]) => {})
 const metaGet = vi.fn(async (..._a: unknown[]): Promise<unknown> => undefined)
 vi.mock('@/db/db', () => ({
-  default: { categories: { add: (...a: Parameters<typeof add>) => add(...a), delete: (...a: unknown[]) => del(...a) }, meta: { get: (...a: unknown[]) => metaGet(...a) } },
+  default: {
+    categories: { add: (...a: Parameters<typeof add>) => add(...a), delete: (...a: unknown[]) => del(...a) },
+    meta: { get: (...a: unknown[]) => metaGet(...a) },
+  },
   UNSYNCED: 0,
   SYNCED: 1,
   SYNCED_TABLES: [],
@@ -37,7 +40,7 @@ vi.mock('@/sync/sync', () => ({ deleteCategoryRemote: (...a: unknown[]) => delet
 const saveCategoryEdit = vi.fn(async (..._a: unknown[]) => {})
 const reassignAndDeleteCategory = vi.fn(async (..._a: unknown[]) => {})
 const usage: { current: CategoryUsage } = { current: { transactions: 0, bills: 0, templates: 0, debts: 0, total: 0 } }
-vi.mock('@/features/categories/lib/categoryRefs', async (importOriginal) => ({
+vi.mock('@/features/categories/lib/categoryRefs', async importOriginal => ({
   ...(await importOriginal()),
   categoryUsage: async () => usage.current,
   saveCategoryEdit: (...a: unknown[]) => saveCategoryEdit(...a),
@@ -55,8 +58,11 @@ const form = (props: Partial<CategoryFormSheetProps> = {}) => (
 )
 
 beforeEach(() => {
-  add.mockClear(); saveCategoryEdit.mockClear(); reassignAndDeleteCategory.mockClear()
-  del.mockClear(); deleteCategoryRemote.mockClear()
+  add.mockClear()
+  saveCategoryEdit.mockClear()
+  reassignAndDeleteCategory.mockClear()
+  del.mockClear()
+  deleteCategoryRemote.mockClear()
   // mockClear leaves an implementation set by an earlier test in place.
   metaGet.mockReset()
   metaGet.mockResolvedValue(undefined)
@@ -102,7 +108,11 @@ describe('saving', () => {
     render(form({ category: SALARY }))
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(saveCategoryEdit).toHaveBeenCalled())
-    expect(saveCategoryEdit.mock.calls[0]).toEqual([2, 'Salary', expect.objectContaining({ type: 'inflow', budget: 0 })])
+    expect(saveCategoryEdit.mock.calls[0]).toEqual([
+      2,
+      'Salary',
+      expect.objectContaining({ type: 'inflow', budget: 0 }),
+    ])
   })
 
   it('saves the limit of an expense category, and starts a rolling one carrying from this month', async () => {
@@ -131,7 +141,11 @@ describe('saving', () => {
     fireEvent.change(screen.getByLabelText('Category name'), { target: { value: 'Eating out' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(saveCategoryEdit).toHaveBeenCalled())
-    expect(saveCategoryEdit.mock.calls[0]).toEqual([1, 'Food', expect.objectContaining({ name: 'Eating out', budget: 8000 })])
+    expect(saveCategoryEdit.mock.calls[0]).toEqual([
+      1,
+      'Food',
+      expect.objectContaining({ name: 'Eating out', budget: 8000 }),
+    ])
   })
 })
 

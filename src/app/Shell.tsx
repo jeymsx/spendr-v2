@@ -31,7 +31,11 @@ export default function Shell() {
   const mode = useViewMode()
   // A browser that will not keep data gets told so, not a spinner for good (db/db.ts storageProblem).
   const [blocked, setBlocked] = useState(false)
-  useEffect(() => { dbReady.then(() => { if (storageProblem) setBlocked(true) }) }, [])
+  useEffect(() => {
+    dbReady.then(() => {
+      if (storageProblem) setBlocked(true)
+    })
+  }, [])
 
   // Marks the document so index.css can restyle the shared sheets as centred
   // modals on desktop. Doing it in CSS rather than in each component keeps one

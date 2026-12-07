@@ -46,15 +46,18 @@ export interface FadeScrollerProps extends React.ComponentPropsWithoutRef<'div'>
   axis?: 'x' | 'y'
 }
 
-const FadeScroller = forwardRef<HTMLDivElement, FadeScrollerProps>(function FadeScroller({
-  children,
-  className = '',
-  fade = 28,
-  /** 'y' for a list, 'x' for a rail. */
-  axis = 'y',
-  style,
-  ...rest
-}, forwardedRef) {
+const FadeScroller = forwardRef<HTMLDivElement, FadeScrollerProps>(function FadeScroller(
+  {
+    children,
+    className = '',
+    fade = 28,
+    /** 'y' for a list, 'x' for a rail. */
+    axis = 'y',
+    style,
+    ...rest
+  },
+  forwardedRef,
+) {
   const ref = useRef<HTMLDivElement>(null)
   const frame = useRef(0)
   // `start`/`end` rather than top/bottom: the same two numbers serve both axes.
@@ -64,9 +67,7 @@ const FadeScroller = forwardRef<HTMLDivElement, FadeScrollerProps>(function Fade
   const measure = useCallback(() => {
     const el = ref.current
     if (!el) return
-    const max = horizontal
-      ? el.scrollWidth - el.clientWidth
-      : el.scrollHeight - el.clientHeight
+    const max = horizontal ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight
     const pos = horizontal ? el.scrollLeft : el.scrollTop
     // 1px rather than 0: sub-pixel layout leaves a scroll size a hair over the
     // client size on lists that visibly do not scroll.
@@ -83,7 +84,10 @@ const FadeScroller = forwardRef<HTMLDivElement, FadeScrollerProps>(function Fade
 
   const onScroll = useCallback(() => {
     if (frame.current) return
-    frame.current = requestAnimationFrame(() => { frame.current = 0; measure() })
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0
+      measure()
+    })
   }, [measure])
 
   /* The scrolling node itself is the forwarded handle, for a caller that has
@@ -95,9 +99,10 @@ const FadeScroller = forwardRef<HTMLDivElement, FadeScrollerProps>(function Fade
   useEffect(() => {
     measure()
     const el = ref.current
-    if (!el || typeof ResizeObserver === 'undefined') return () => {
-      if (frame.current) cancelAnimationFrame(frame.current)
-    }
+    if (!el || typeof ResizeObserver === 'undefined')
+      return () => {
+        if (frame.current) cancelAnimationFrame(frame.current)
+      }
     // The list can change height without a scroll - a sheet opening, an
     // account being added - and the fade has to re-decide whether it is
     // needed at all. Watching the scroller and its content covers both.
@@ -110,9 +115,10 @@ const FadeScroller = forwardRef<HTMLDivElement, FadeScrollerProps>(function Fade
     }
   }, [measure, children])
 
-  const mask = `linear-gradient(to ${horizontal ? 'right' : 'bottom'}, `
-    + `transparent 0px, #000 ${edge.start}px, `
-    + `#000 calc(100% - ${edge.end}px), transparent 100%)`
+  const mask =
+    `linear-gradient(to ${horizontal ? 'right' : 'bottom'}, ` +
+    `transparent 0px, #000 ${edge.start}px, ` +
+    `#000 calc(100% - ${edge.end}px), transparent 100%)`
 
   return (
     <div

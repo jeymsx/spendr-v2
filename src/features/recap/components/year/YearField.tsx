@@ -65,14 +65,20 @@ export default function YearField({ tone }: YearFieldProps) {
     const canvas = canvasRef.current
     if (!canvas) return
     const r = createFieldRenderer(canvas, YEAR_GROUND)
-    if (!r) { setFailed(true); return }
+    if (!r) {
+      setFailed(true)
+      return
+    }
 
     const size = () => {
       const box = canvas.getBoundingClientRect()
       r.size(DRAW_W, DRAW_W * (box.height / Math.max(1, box.width)))
     }
     size()
-    const resize = new ResizeObserver(() => { size(); wake.current() })
+    const resize = new ResizeObserver(() => {
+      size()
+      wake.current()
+    })
     resize.observe(canvas)
 
     let frame = 0
@@ -89,10 +95,15 @@ export default function YearField({ tone }: YearFieldProps) {
       // Still and settled: nothing changes, so stop drawing until woken.
       if (!(still && k >= 1)) frame = requestAnimationFrame(draw)
     }
-    wake.current = () => { if (!frame) frame = requestAnimationFrame(draw) }
+    wake.current = () => {
+      if (!frame) frame = requestAnimationFrame(draw)
+    }
     wake.current()
 
-    const lost = (e: Event) => { e.preventDefault(); setFailed(true) }
+    const lost = (e: Event) => {
+      e.preventDefault()
+      setFailed(true)
+    }
     canvas.addEventListener('webglcontextlost', lost)
     return () => {
       cancelAnimationFrame(frame)
@@ -120,7 +131,11 @@ export default function YearField({ tone }: YearFieldProps) {
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: tone.base }} aria-hidden="true">
       {/* Larger than the frame, so the blur's soft edge falls outside it. */}
-      <canvas ref={canvasRef} className="absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)]" style={{ filter: 'blur(6px)' }} />
+      <canvas
+        ref={canvasRef}
+        className="absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)]"
+        style={{ filter: 'blur(6px)' }}
+      />
       <div
         ref={grainRef}
         className="absolute inset-0 mix-blend-overlay"

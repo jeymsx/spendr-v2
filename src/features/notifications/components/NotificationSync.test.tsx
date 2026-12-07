@@ -16,7 +16,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 const NOW = new Date(2026, 8, 20, 12, 0, 0)
 
 const alert = (category: string, kind: 'budget-warn' | 'budget-over') => ({
-  id: `budget:${category}:2026-09:${kind}`, kind, category, url: '/budget', body: '',
+  id: `budget:${category}:2026-09:${kind}`,
+  kind,
+  category,
+  url: '/budget',
+  body: '',
   at: new Date(NOW.getTime() - 1000).toISOString(),
   title: kind === 'budget-over' ? `Over your ${category} budget` : `${category} budget 80% used`,
 })
@@ -25,9 +29,13 @@ const found: { fresh: Array<Record<string, unknown>> } = { fresh: [] }
 const showToast = vi.fn()
 
 vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
-vi.mock('@/shared/providers/ToastContext', () => ({ useToast: () => ({ showToast: (...a: unknown[]) => showToast(...a) }) }))
+vi.mock('@/shared/providers/ToastContext', () => ({
+  useToast: () => ({ showToast: (...a: unknown[]) => showToast(...a) }),
+}))
 // Every read is already there: an empty ledger, which is all the pass needs to run.
-vi.mock('@/shared/hooks/useLiveQuery', () => ({ useLiveQuery: (_q: unknown, _d: unknown, initial: unknown) => (initial === undefined ? [] : initial) }))
+vi.mock('@/shared/hooks/useLiveQuery', () => ({
+  useLiveQuery: (_q: unknown, _d: unknown, initial: unknown) => (initial === undefined ? [] : initial),
+}))
 vi.mock('@/features/insights/hooks/useForecast', () => ({ default: () => ({ forecast: { events: [] } }) }))
 vi.mock('@/features/settings/components/WhatsNewModal', () => ({ CURRENT_VERSION: '0.0.0', WHATS_NEW_HEADLINE: '' }))
 vi.mock('@/features/backup/lib/backup', () => ({ LAST_BACKUP_KEY: 'lastBackup' }))
@@ -36,7 +44,7 @@ vi.mock('@/db/notifications', () => ({
   recordNotifications: async () => found.fresh,
 }))
 // The pass's candidates are beside the point; what it recorded is what matters.
-vi.mock('@/features/notifications/lib/notifications', async (importOriginal) => ({
+vi.mock('@/features/notifications/lib/notifications', async importOriginal => ({
   ...(await importOriginal()),
   collectNotifications: () => [],
 }))
@@ -46,14 +54,19 @@ const { default: NotificationSync } = await import('./NotificationSync')
 /** Mount, let the settle timer fire, and let the async pass finish. */
 async function runPass() {
   render(<NotificationSync />)
-  await act(async () => { await vi.advanceTimersByTimeAsync(1000) })
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1000)
+  })
 }
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
   showToast.mockClear()
 })
-afterEach(() => { cleanup(); vi.useRealTimers() })
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 describe('the toast for fresh budget alerts', () => {
   it('shows one alert under its own title', async () => {
@@ -79,7 +92,9 @@ describe('the toast for fresh budget alerts', () => {
   })
 
   it('is silent when nothing budget-related is fresh', async () => {
-    found.fresh = [{ id: 'bill:x', kind: 'bill-due', title: 'Rent due today', body: '', url: null, at: NOW.toISOString() }]
+    found.fresh = [
+      { id: 'bill:x', kind: 'bill-due', title: 'Rent due today', body: '', url: null, at: NOW.toISOString() },
+    ]
     await runPass()
     expect(showToast).not.toHaveBeenCalled()
   })

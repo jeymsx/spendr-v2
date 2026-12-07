@@ -15,17 +15,27 @@ export const fmt = (v?: number | null, code?: string | null) => {
 }
 
 export const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ]
-export const MONTH_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+export const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /**
  * Which week of the month a day falls in, for the transaction list's groups.
  * @param {number} day
  */
 export function getWeekGroup(day: number) {
-  if (day <= 7)  return 0
+  if (day <= 7) return 0
   if (day <= 14) return 1
   if (day <= 21) return 2
   return 3

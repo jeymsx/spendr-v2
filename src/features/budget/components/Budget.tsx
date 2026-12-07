@@ -7,8 +7,14 @@ import db from '@/db/db'
 import { postCardPayment } from '@/db/txHelpers'
 import { budgetLevel, isBudgeted } from '@/features/budget/lib/budgetLevels'
 import {
-  effectiveLimit, monthKey, prevMonth, sweepable, sweepOutcome, sweptKey,
-  SWEPT_MOVED, SWEPT_DISMISSED,
+  effectiveLimit,
+  monthKey,
+  prevMonth,
+  sweepable,
+  sweepOutcome,
+  sweptKey,
+  SWEPT_MOVED,
+  SWEPT_DISMISSED,
 } from '@/features/budget/lib/rollover'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { isSpend } from '@/features/transactions/lib/flows'
@@ -74,10 +80,23 @@ interface UnbudgetedRow {
    the line the least informative part of it. `fmt` stays for everything
    actually measured, where the centavos are real. */
 const _whole = new Intl.NumberFormat('en-PH', { maximumFractionDigits: 0 })
-const fmtWhole = (v: number | null | undefined) => ((v ?? 0) < 0 ? '−' : '') + baseSymbol() + _whole.format(Math.abs(Math.round(v ?? 0)))
+const fmtWhole = (v: number | null | undefined) =>
+  ((v ?? 0) < 0 ? '−' : '') + baseSymbol() + _whole.format(Math.abs(Math.round(v ?? 0)))
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December']
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
 
 function monthPrefix(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
@@ -102,9 +121,7 @@ function CategoryRow({ cat }: CategoryRowProps) {
   /* A carried overspend can wipe the limit out entirely, and then the old
      `budget > 0 ? … : 0` reported 0% for a category flagged as over. Nothing
      left and money still spent is 100% used and then some. */
-  const pct = cat.budget > 0 ? (cat.spent / cat.budget) * 100
-            : cat.spent > 0 ? 100
-            : 0
+  const pct = cat.budget > 0 ? (cat.spent / cat.budget) * 100 : cat.spent > 0 ? 100 : 0
   const { color, textClass } = budgetTone(pct)
   const left = cat.budget - cat.spent
 
@@ -144,9 +161,7 @@ function CategoryRow({ cat }: CategoryRowProps) {
             <span
               className={`absolute -top-1 -right-1 w-[17px] h-[17px] rounded-full
                 flex items-center justify-center text-11 font-bold leading-none
-                text-white ring-2 ring-panel ${
-                  over ? 'bg-red-500' : 'bg-amber-500'
-                }`}
+                text-white ring-2 ring-panel ${over ? 'bg-red-500' : 'bg-amber-500'}`}
               title={over ? 'Over budget' : 'Close to the limit'}
             >
               <span className="sr-only">{over ? 'Over budget' : 'Close to the limit'}</span>
@@ -155,28 +170,27 @@ function CategoryRow({ cat }: CategoryRowProps) {
           )}
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-14 font-semibold text-slate-800 dark:text-slate-100 truncate">
-            {cat.name}
-          </p>
+          <p className="text-14 font-semibold text-slate-800 dark:text-slate-100 truncate">{cat.name}</p>
           <p className="text-11 text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
             {fmt(cat.spent)} of {fmt(cat.budget)}
             {/* Where the extra came from, or went. A limit that silently
                 differs from the number you typed is the fastest way to make
                 a budget feel broken. */}
             {!!cat.carry && (
-              <span className={cat.carry > 0
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-amber-600 dark:text-amber-400'}
+              <span
+                className={
+                  cat.carry > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                }
               >
-                {' · '}{cat.carry > 0 ? '+' : '−'}{fmtCompact(Math.abs(cat.carry))} carried
+                {' · '}
+                {cat.carry > 0 ? '+' : '−'}
+                {fmtCompact(Math.abs(cat.carry))} carried
               </span>
             )}
           </p>
         </div>
         <div className="text-right shrink-0">
-          <p className={`text-14 font-bold tabular-nums ${textClass}`}>
-            {Math.round(pct)}%
-          </p>
+          <p className={`text-14 font-bold tabular-nums ${textClass}`}>{Math.round(pct)}%</p>
           <p className="text-10 tabular-nums mt-0.5 text-slate-500 dark:text-slate-400">
             {left >= 0 ? `${fmtCompact(left)} left` : `${fmtCompact(-left)} over`}
           </p>
@@ -218,9 +232,7 @@ function AllocationRow({ cat, maxLimit }: AllocationRowProps) {
   /* A carried overspend can wipe the limit out entirely, and then the old
      `budget > 0 ? … : 0` reported 0% for a category flagged as over. Nothing
      left and money still spent is 100% used and then some. */
-  const pct = cat.budget > 0 ? (cat.spent / cat.budget) * 100
-            : cat.spent > 0 ? 100
-            : 0
+  const pct = cat.budget > 0 ? (cat.spent / cat.budget) * 100 : cat.spent > 0 ? 100 : 0
   const { color, textClass } = budgetTone(pct)
   const over = cat.spent > cat.budget
 
@@ -234,14 +246,15 @@ function AllocationRow({ cat, maxLimit }: AllocationRowProps) {
     <div>
       <div className="flex items-baseline justify-between gap-3 mb-1.5">
         <span className="flex items-center gap-1.5 min-w-0">
-          <span className="leading-none shrink-0"><CategoryGlyph cat={cat} size={14} emoji="💸" /></span>
-          <span className="text-12 font-semibold text-slate-700 dark:text-slate-200 truncate">
-            {cat.name}
+          <span className="leading-none shrink-0">
+            <CategoryGlyph cat={cat} size={14} emoji="💸" />
           </span>
+          <span className="text-12 font-semibold text-slate-700 dark:text-slate-200 truncate">{cat.name}</span>
         </span>
         <span className="text-11 tabular-nums shrink-0 text-slate-500 dark:text-slate-400">
           <span className={`font-semibold ${textClass}`}>{fmtCompact(cat.spent)}</span>
-          {' of '}{fmtCompact(cat.budget)}
+          {' of '}
+          {fmtCompact(cat.budget)}
         </span>
       </div>
 
@@ -258,7 +271,7 @@ export default function Budget() {
   const navigate = useNavigate()
   const back = useBack('/')
   const { accentColor } = useTheme()
-  const categories   = useLiveQuery(() => db.categories.toArray(), [])
+  const categories = useLiveQuery(() => db.categories.toArray(), [])
   const transactions = useLiveQuery(() => db.transactions.toArray(), [])
 
   /* One clock reading for the whole render.
@@ -280,21 +293,28 @@ export default function Budget() {
   })()
   const meta = useLiveQuery(() => db.meta.toArray(), [], [])
   const globalRollover = useMemo(
-    () => ((meta ?? []).find(m => m.key === 'budgetRollover')?.value ?? false) as boolean, [meta])
+    () => ((meta ?? []).find(m => m.key === 'budgetRollover')?.value ?? false) as boolean,
+    [meta],
+  )
 
   /* Last month's leftovers, and what has been done about them: null while the
      offer is open, 'dismissed' once turned down, 'moved' once the money has
      gone into a goal. The stamp is per month, so dismissing September does not
      silence October. */
   const stampKey = sweptKey(lastMonth)
-  const swept = useMemo(
-    () => sweepOutcome((meta ?? []).find(m => m.key === stampKey)?.value), [meta, stampKey])
+  const swept = useMemo(() => sweepOutcome((meta ?? []).find(m => m.key === stampKey)?.value), [meta, stampKey])
   const goals = useLiveQuery(() => db.goals.toArray(), [], [])
   const accountRows = useLiveQuery(() => db.accounts.toArray(), [], [])
-  const leftovers = useMemo(() => sweepable({
-    categories: categories ?? [], txs: transactions ?? [],
-    month: lastMonth, globalDefault: globalRollover,
-  }), [categories, transactions, lastMonth, globalRollover])
+  const leftovers = useMemo(
+    () =>
+      sweepable({
+        categories: categories ?? [],
+        txs: transactions ?? [],
+        month: lastMonth,
+        globalDefault: globalRollover,
+      }),
+    [categories, transactions, lastMonth, globalRollover],
+  )
   const [sweepOpen, setSweepOpen] = useState(false)
   const [sweeping, setSweeping] = useState(false)
 
@@ -323,8 +343,9 @@ export default function Budget() {
     const pfx = monthPrefix(now)
     const cutoff = scheduledCutoff()
     // An installment plan is spent in full the month it was bought (features/transactions/lib/installments).
-    return spendingRows(transactions ?? []).filter(t =>
-      isSpend(t) && txMonthKey(t.date) === pfx && (t.date ?? '') <= cutoff)
+    return spendingRows(transactions ?? []).filter(
+      t => isSpend(t) && txMonthKey(t.date) === pfx && (t.date ?? '') <= cutoff,
+    )
   }, [transactions, now])
 
   const spentByCat = useMemo(() => {
@@ -341,16 +362,20 @@ export default function Budget() {
      both row components read `budget` and know nothing about rollover, which
      is the point: a carried limit is still just a limit. `carry` rides along
      for the one line that explains where it came from. */
-  const budgeted = useMemo((): BudgetRow[] =>
-    (categories ?? [])
-      .filter(isBudgeted)
-      .map(c => {
-        const { carry, effective } = effectiveLimit({
-          cat: c, txs: transactions ?? [], month: thisMonth, globalDefault: globalRollover,
+  const budgeted = useMemo(
+    (): BudgetRow[] =>
+      (categories ?? [])
+        .filter(isBudgeted)
+        .map(c => {
+          const { carry, effective } = effectiveLimit({
+            cat: c,
+            txs: transactions ?? [],
+            month: thisMonth,
+            globalDefault: globalRollover,
+          })
+          return { ...c, budget: effective, baseBudget: c.budget, carry, spent: spentByCat[c.name] ?? 0 }
         })
-        return { ...c, budget: effective, baseBudget: c.budget, carry, spent: spentByCat[c.name] ?? 0 }
-      })
-      .sort((a, b) => (b.spent / (b.budget || 1)) - (a.spent / (a.budget || 1))),
+        .sort((a, b) => b.spent / (b.budget || 1) - a.spent / (a.budget || 1)),
     [categories, spentByCat, transactions, thisMonth, globalRollover],
   )
 
@@ -367,8 +392,8 @@ export default function Budget() {
 
   const totals = useMemo(() => {
     const budget = budgeted.reduce((s, c) => s + c.budget, 0)
-    const spent  = budgeted.reduce((s, c) => s + c.spent, 0)
-    const other  = unbudgeted.reduce((s, c) => s + c.spent, 0)
+    const spent = budgeted.reduce((s, c) => s + c.spent, 0)
+    const other = unbudgeted.reduce((s, c) => s + c.spent, 0)
     return { budget, spent, other, pct: budget > 0 ? (spent / budget) * 100 : 0 }
   }, [budgeted, unbudgeted])
 
@@ -385,10 +410,7 @@ export default function Budget() {
   // The scale for every row: the largest limit OR spend, whichever is bigger.
   // Limits alone would clip the overshoot of whichever category set the
   // scale, which is exactly the category most worth seeing it on.
-  const maxLimit = useMemo(
-    () => budgeted.reduce((m, c) => Math.max(m, c.budget ?? 0, c.spent ?? 0), 0),
-    [budgeted],
-  )
+  const maxLimit = useMemo(() => budgeted.reduce((m, c) => Math.max(m, c.budget ?? 0, c.spent ?? 0), 0), [budgeted])
 
   const loading = !categories || !transactions
 
@@ -405,16 +427,11 @@ export default function Budget() {
       <PageHeader
         title={monthName}
         onBack={back}
-        action={(
-          <Button
-            variant="tint"
-            size="xs"
-            className="shrink-0 px-4"
-            onClick={() => navigate('/settings/budgets')}
-          >
+        action={
+          <Button variant="tint" size="xs" className="shrink-0 px-4" onClick={() => navigate('/settings/budgets')}>
             Edit limits
           </Button>
-        )}
+        }
       />
 
       {loading ? (
@@ -431,7 +448,7 @@ export default function Budget() {
             art="gauge"
             title="No budgets set"
             body="Give a category a monthly limit and this page starts tracking it against what you actually spend."
-            action={(
+            action={
               <Link
                 to="/settings/budgets"
                 className="inline-block px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-primary
@@ -439,14 +456,14 @@ export default function Budget() {
               >
                 Set a budget
               </Link>
-            )}
+            }
           />
           {/* Kept: it is the only place the month's unbudgeted spend is
               reported while there are no limits to report against. */}
           {unbudgeted.length > 0 && (
             <p className="-mt-6 px-8 text-center text-12 text-slate-500 dark:text-slate-400">
-              You have spent {fmt(totals.other)} this month across{' '}
-              {unbudgeted.length} categor{unbudgeted.length === 1 ? 'y' : 'ies'}.
+              You have spent {fmt(totals.other)} this month across {unbudgeted.length} categor
+              {unbudgeted.length === 1 ? 'y' : 'ies'}.
             </p>
           )}
         </div>
@@ -538,9 +555,7 @@ export default function Budget() {
                 <span className="text-12 text-slate-400 dark:text-slate-500">
                   {fmt(leftovers.total)} unspent last month
                 </span>
-                <span className="text-12 font-semibold text-primary shrink-0">
-                  Keep it
-                </span>
+                <span className="text-12 font-semibold text-primary shrink-0">Keep it</span>
               </button>
             </div>
           )}
@@ -559,9 +574,13 @@ export default function Budget() {
                     variant="secondary"
                     size="sm"
                     className="flex-1"
-                    onClick={() => db.meta.put({
-                      key: stampKey, value: SWEPT_DISMISSED, updatedAt: new Date().toISOString(),
-                    })}
+                    onClick={() =>
+                      db.meta.put({
+                        key: stampKey,
+                        value: SWEPT_DISMISSED,
+                        updatedAt: new Date().toISOString(),
+                      })
+                    }
                   >
                     Dismiss
                   </Button>
@@ -575,7 +594,9 @@ export default function Budget() {
 
           {/* ── Spent against each limit ── */}
           <section className="mt-7">
-            <SectionLabel inset="gutter" gap="loose">By category</SectionLabel>
+            <SectionLabel inset="gutter" gap="loose">
+              By category
+            </SectionLabel>
             <div className="px-5">
               <Card clip>
                 {budgeted.map((cat, i) => (
@@ -591,7 +612,9 @@ export default function Budget() {
           {/* ── Every limit on one scale ── */}
           {budgeted.length > 1 && (
             <section className="mt-7">
-              <SectionLabel inset="gutter" gap="loose">Where the budget goes</SectionLabel>
+              <SectionLabel inset="gutter" gap="loose">
+                Where the budget goes
+              </SectionLabel>
               <div className="px-5">
                 <Card clip padding="md">
                   <div className="flex flex-col gap-4">

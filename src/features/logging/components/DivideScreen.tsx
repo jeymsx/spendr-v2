@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 
-
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { IconChevronLeft } from '@/shared/components/Icons'
 import { useBackGuard } from '@/shared/hooks/useBackGuard'
@@ -99,7 +98,6 @@ function CategorySelect({ categories, value, onChange, label }: CategorySelectPr
   )
 }
 
-
 /** A row after the first: its category, and what was typed for it. */
 export interface DivideLeg {
   cat: Category | null | undefined
@@ -108,7 +106,7 @@ export interface DivideLeg {
 
 /** What Done hands back: the rows, the people, and the split as typed. */
 export interface DivideResult {
-  legs: Array<{ category: string, amount: number }> | null
+  legs: Array<{ category: string; amount: number }> | null
   people: ResolvedSplit['owed'] | null
   split: SplitValue | null
 }
@@ -126,13 +124,21 @@ export interface DivideScreenProps {
 }
 
 export default function DivideScreen({
-  open = true, onClose, total = 0, categories = [], initialCategory = null,
-  initialLegs = null, initialSplit = null, onApply,
+  open = true,
+  onClose,
+  total = 0,
+  categories = [],
+  initialCategory = null,
+  initialLegs = null,
+  initialSplit = null,
+  onApply,
   /* The expense being divided, so every slice of it carries the same mark. */
   currency,
 }: DivideScreenProps) {
   // System Back closes this screen, back to the expense, as its own Back does.
-  useBackGuard(open, () => { onClose?.() })
+  useBackGuard(open, () => {
+    onClose?.()
+  })
   const [tab, setTab] = useState('categories')
   const [head, setHead] = useState<Category | null | undefined>(null)
   const [rest, setRest] = useState<DivideLeg[]>([])
@@ -152,15 +158,15 @@ export default function DivideScreen({
   }, [open, initialCategory, categories, initialLegs, initialSplit])
 
   // ── By category ──────────────────────────────────────────────────────────
-  const allocated = useMemo(
-    () => rest.reduce((s, l) => s + parseMoney(l.amountStr), 0), [rest])
+  const allocated = useMemo(() => rest.reduce((s, l) => s + parseMoney(l.amountStr), 0), [rest])
   const headAmount = Math.round((total - allocated) * 100) / 100
   const overCat = headAmount < -0.005
 
   const usedCats = new Set([head?.name, ...rest.map(l => l.cat?.name)].filter(Boolean))
   const freeCats = categories.filter(c => !usedCats.has(c.name))
 
-  const setLeg = (i: number, patch: Partial<DivideLeg>) => setRest(r => r.map((l, n) => (n === i ? { ...l, ...patch } : l)))
+  const setLeg = (i: number, patch: Partial<DivideLeg>) =>
+    setRest(r => r.map((l, n) => (n === i ? { ...l, ...patch } : l)))
   const addLeg = () => {
     const next = freeCats[0]
     if (next) setRest(r => [...r, { cat: next, amountStr: '' }])
@@ -170,36 +176,39 @@ export default function DivideScreen({
      person's share to one of them. Empty until there is more than one, so
      the people tab stays a name and an amount for an ordinary split. */
   const legCategories = useMemo(
-    () => (rest.length > 0
-      ? [head, ...rest.map(l => l.cat)].filter((c): c is Category => !!c)
-      : []),
-    [head, rest])
+    () => (rest.length > 0 ? [head, ...rest.map(l => l.cat)].filter((c): c is Category => !!c) : []),
+    [head, rest],
+  )
 
   const resolved = useMemo(() => resolveSplitValue(split, total), [split, total])
 
-  const legsValid = rest.length === 0
-    || (headAmount > 0.005 && rest.every(l => l.cat && parseMoney(l.amountStr) > 0))
+  const legsValid = rest.length === 0 || (headAmount > 0.005 && rest.every(l => l.cat && parseMoney(l.amountStr) > 0))
   const peopleValid = !resolved || resolved.valid
   const ready = legsValid && peopleValid && (rest.length > 0 || !!resolved?.owed.length)
 
-  const apply = () => onApply({
-    legs: rest.length > 0
-      ? [{ category: head!.name, amount: headAmount },
-         ...rest.map(l => ({ category: l.cat!.name, amount: parseMoney(l.amountStr) }))]
-      : null,
-    /* Resolved to exact pesos here, so nothing downstream has to know a
+  const apply = () =>
+    onApply({
+      legs:
+        rest.length > 0
+          ? [
+              { category: head!.name, amount: headAmount },
+              ...rest.map(l => ({ category: l.cat!.name, amount: parseMoney(l.amountStr) })),
+            ]
+          : null,
+      /* Resolved to exact pesos here, so nothing downstream has to know a
        mode existed. A person owing nothing is not a debt. */
-    people: resolved?.owed.length ? resolved.owed : null,
-    split: resolved?.owed.length ? split : null,
-  })
+      people: resolved?.owed.length ? resolved.owed : null,
+      split: resolved?.owed.length ? split : null,
+    })
 
   /* Sized in `ch` from its own contents, the way the budget editor does it.
      A fixed width right-aligns the digits but strands the peso sign at the
      far end of an empty box - "P      50" rather than "P50". `ch` is exact
      here because the figures are tabular. */
-  const amountInput = 'shrink-0 text-right text-14 font-semibold tabular-nums '
-    + 'bg-transparent outline-none text-slate-800 dark:text-white '
-    + 'placeholder-slate-300 dark:placeholder-slate-600'
+  const amountInput =
+    'shrink-0 text-right text-14 font-semibold tabular-nums ' +
+    'bg-transparent outline-none text-slate-800 dark:text-white ' +
+    'placeholder-slate-300 dark:placeholder-slate-600'
   /** @param {string} text */
   const amountWidth = (text: string) => ({ width: text ? `${text.length + 0.5}ch` : '4.5ch' })
 
@@ -221,12 +230,8 @@ export default function DivideScreen({
           <IconChevronLeft />
         </IconButton>
         <div className="flex-1 min-w-0">
-          <h1 className="text-17 font-semibold text-slate-900 dark:text-white truncate">
-            Divide this expense
-          </h1>
-          <p className="text-11 text-slate-400 dark:text-slate-500 tabular-nums">
-            {fmt(total, currency)} total
-          </p>
+          <h1 className="text-17 font-semibold text-slate-900 dark:text-white truncate">Divide this expense</h1>
+          <p className="text-11 text-slate-400 dark:text-slate-500 tabular-nums">{fmt(total, currency)} total</p>
         </div>
       </header>
 
@@ -244,9 +249,7 @@ export default function DivideScreen({
       <div className="px-4 pb-6">
         {tab === 'categories' ? (
           <>
-            <p className="text-12 text-slate-400 dark:text-slate-500 mb-3">
-              The first row takes whatever is left.
-            </p>
+            <p className="text-12 text-slate-400 dark:text-slate-500 mb-3">The first row takes whatever is left.</p>
 
             <div className="flex items-center gap-3 py-3">
               <span
@@ -262,9 +265,11 @@ export default function DivideScreen({
                 onChange={setHead}
                 label="Category for the first row"
               />
-              <span className={`text-14 font-semibold tabular-nums shrink-0 ${
-                overCat ? 'text-red-500 dark:text-red-400' : 'text-slate-800 dark:text-white'
-              }`}>
+              <span
+                className={`text-14 font-semibold tabular-nums shrink-0 ${
+                  overCat ? 'text-red-500 dark:text-red-400' : 'text-slate-800 dark:text-white'
+                }`}
+              >
                 {fmt(headAmount, currency)}
               </span>
             </div>
@@ -290,7 +295,9 @@ export default function DivideScreen({
                       a rendered one - without it the typed rows read as bare
                       numbers next to the formatted first row. */}
                   <span className="flex items-baseline gap-0.5 shrink-0">
-                    <span className="text-14 font-medium text-slate-400 dark:text-slate-500">{baseSymbol(currency)}</span>
+                    <span className="text-14 font-medium text-slate-400 dark:text-slate-500">
+                      {baseSymbol(currency)}
+                    </span>
                     <input
                       value={leg.amountStr}
                       onChange={moneyChangeHandler(v => setLeg(i, { amountStr: v }), baseDecimals(currency))}
@@ -309,9 +316,18 @@ export default function DivideScreen({
                       text-slate-400 dark:text-slate-500
                       active:bg-slate-100 dark:active:bg-white/[0.06]"
                   >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                      strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-                      <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
                     </svg>
                   </button>
                 </div>
@@ -333,9 +349,11 @@ export default function DivideScreen({
               <span className="text-12 text-slate-400 dark:text-slate-500">
                 {overCat ? 'Over by' : 'Left for the first row'}
               </span>
-              <span className={`text-13 font-semibold tabular-nums ${
-                overCat ? 'text-red-500 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'
-              }`}>
+              <span
+                className={`text-13 font-semibold tabular-nums ${
+                  overCat ? 'text-red-500 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
                 {fmt(Math.abs(headAmount))} of {fmt(total)}
               </span>
             </div>

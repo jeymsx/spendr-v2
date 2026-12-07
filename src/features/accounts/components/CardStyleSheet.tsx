@@ -45,14 +45,7 @@ export function CardStyleSheet({ open, onClose, draft, set }: CardStyleSheetProp
      sheet, and this one commits every tap as it happens - there was nothing
      for Done to confirm. */
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      z={150}
-      scrim={55}
-      title="Customise card"
-      maxHeight="94dvh"
-    >
+    <Sheet open={open} onClose={onClose} z={150} scrim={55} title="Customise card" maxHeight="94dvh">
       {/* The card stands up here, exactly as it does on the create flow's
           style step - that upright card is the thing being chosen, and it
           is what makes this read as the same screen rather than a

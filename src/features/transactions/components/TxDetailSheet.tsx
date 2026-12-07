@@ -30,10 +30,25 @@ import TxDetailView from './txDetail/TxDetailView'
 
 import type { Account, Category, Transaction } from '@/types'
 
-const TYPE_CFG: Record<string, { label: string, color: string, badge: string, sign: string }> = {
-  expense:  { label: 'Expense',  color: '#ef4444', badge: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400',      sign: '−' },
-  inflow:   { label: 'Income',   color: '#22c55e', badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400', sign: '+' },
-  transfer: { label: 'Transfer', color: 'var(--color-primary)', badge: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',   sign: '' },
+const TYPE_CFG: Record<string, { label: string; color: string; badge: string; sign: string }> = {
+  expense: {
+    label: 'Expense',
+    color: '#ef4444',
+    badge: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400',
+    sign: '−',
+  },
+  inflow: {
+    label: 'Income',
+    color: '#22c55e',
+    badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400',
+    sign: '+',
+  },
+  transfer: {
+    label: 'Transfer',
+    color: 'var(--color-primary)',
+    badge: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',
+    sign: '',
+  },
 }
 
 /* Was `isoStr.slice(0, 10)`, which is the UTC date. The row two lines down
@@ -74,7 +89,12 @@ export interface TxDetailSheetProps {
 }
 
 export default function TxDetailSheet({
-  open, onClose, transaction: txGiven, accounts = [], categories = [], zIndex = 100,
+  open,
+  onClose,
+  transaction: txGiven,
+  accounts = [],
+  categories = [],
+  zIndex = 100,
   /**
    * Hand the whole edit off instead of opening the rows below.
    *
@@ -104,12 +124,16 @@ export default function TxDetailSheet({
 
   // The sheet is handed a single transaction, so the plan's other months are
   // looked up here rather than threaded in from both call sites.
-  const planRows = useLiveQuery(async (): Promise<Transaction[] | null> => {
-    if (!tx || !isInstallmentRow(tx)) return null
-    const all = await db.transactions.toArray()
-    const group = findInstallmentGroup(tx, all)
-    return group.length > 1 ? group : null
-  }, [tx?.id, tx?.installmentId, tx?.description], null)
+  const planRows = useLiveQuery(
+    async (): Promise<Transaction[] | null> => {
+      if (!tx || !isInstallmentRow(tx)) return null
+      const all = await db.transactions.toArray()
+      const group = findInstallmentGroup(tx, all)
+      return group.length > 1 ? group : null
+    },
+    [tx?.id, tx?.installmentId, tx?.description],
+    null,
+  )
 
   const planCount = planRows?.length ?? 0
   const planTotal = (planRows ?? []).reduce((s, t) => s + (t.amount ?? 0), 0)
@@ -129,7 +153,9 @@ export default function TxDetailSheet({
   const needsAll = canRefund || !!tx?.splitId || tx?.type === 'transfer'
   const allTxs = useLiveQuery(
     async (): Promise<Transaction[]> => (needsAll ? db.transactions.toArray() : []),
-    [needsAll, tx?.txId, tx?.splitId], [])!
+    [needsAll, tx?.txId, tx?.splitId],
+    [],
+  )!
 
   /* A loan payment is two rows - what went to the loan, and its interest
      (features/accounts/lib/loans.ts) - and the lists show them as one. Opened on either half,
@@ -141,7 +167,9 @@ export default function TxDetailSheet({
   const loanHalf = isLoanPayment(shown) || interestLoanOf(shown) != null
   const loanPair = useLiveQuery(
     async () => (loanHalf ? loanPairOf(shown!, await db.transactions.toArray()) : null),
-    [loanHalf, shown?.id, shown?.date], null)
+    [loanHalf, shown?.id, shown?.date],
+    null,
+  )
 
   const legs = tx?.splitId ? splitGroup(tx, allTxs) : []
   const wholePurchase = tx?.splitId ? splitTotal(tx, allTxs) : 0
@@ -163,23 +191,25 @@ export default function TxDetailSheet({
      Filtered in JS: sourceTxId is a plain property with no Dexie index, and
      where() on an unindexed key throws - the same trap deleteTxGroup fell
      into. */
-  const groupTxIds = (legs.length ? legs : tx ? [tx] : [])
-    .map(t => t.txId).filter((id): id is string => Boolean(id))
+  const groupTxIds = (legs.length ? legs : tx ? [tx] : []).map(t => t.txId).filter((id): id is string => Boolean(id))
   const shares = useLiveQuery(
-    async () => (groupTxIds.length
-      ? (await db.debts.toArray()).filter(d => d.sourceTxId && groupTxIds.includes(d.sourceTxId))
-      : []),
-    [groupTxIds.join(',')], [])!
+    async () =>
+      groupTxIds.length
+        ? (await db.debts.toArray()).filter(d => d.sourceTxId && groupTxIds.includes(d.sourceTxId))
+        : [],
+    [groupTxIds.join(',')],
+    [],
+  )!
 
   const sharedTotal = shares.reduce((s, d) => s + (d.amount ?? 0), 0)
-  const sharedLeft  = shares.reduce((s, d) => s + outstanding(d), 0)
+  const sharedLeft = shares.reduce((s, d) => s + outstanding(d), 0)
 
   const backAlready = refundedAmount(tx, allTxs)
-  const stillOut    = refundableAmount(tx, allTxs)
+  const stillOut = refundableAmount(tx, allTxs)
   const [refundOpen, setRefundOpen] = useState(false)
-  const [refunding,  setRefunding]  = useState(false)
+  const [refunding, setRefunding] = useState(false)
 
-  async function handleRefund({ amount, toAccount }: { amount: number, toAccount: string | undefined }) {
+  async function handleRefund({ amount, toAccount }: { amount: number; toAccount: string | undefined }) {
     setRefunding(true)
     try {
       await postRefund({ originalTxId: tx!.txId!, amount, toAccount })
@@ -196,26 +226,32 @@ export default function TxDetailSheet({
   /* No `closing` flag and no scroll lock here: Sheet owns the overlay, the
      panel, the grab handle, the scroll lock, Escape, the focus trap and the
      exit animation, and `open` is the only thing that decides any of it. */
-  const [mode,            setMode]            = useState<TxDetailMode>('detail')
-  const [saving,          setSaving]          = useState(false)
+  const [mode, setMode] = useState<TxDetailMode>('detail')
+  const [saving, setSaving] = useState(false)
 
   // edit state
-  const [editAmount,      setEditAmount]      = useState('')
+  const [editAmount, setEditAmount] = useState('')
   const [editDescription, setEditDescription] = useState('')
-  const [editDate,        setEditDate]        = useState('')
-  const [editCategory,    setEditCategory]    = useState<Category | null>(null)
-  const [editAccount,     setEditAccount]     = useState<Account | null>(null)
-  const [editFrom,        setEditFrom]        = useState<Account | null>(null)
-  const [editTo,          setEditTo]          = useState<Account | null>(null)
+  const [editDate, setEditDate] = useState('')
+  const [editCategory, setEditCategory] = useState<Category | null>(null)
+  const [editAccount, setEditAccount] = useState<Account | null>(null)
+  const [editFrom, setEditFrom] = useState<Account | null>(null)
+  const [editTo, setEditTo] = useState<Account | null>(null)
 
   // nested pickers
-  const [showCatPicker,  setShowCatPicker]  = useState(false)
+  const [showCatPicker, setShowCatPicker] = useState(false)
   const [showAcctPicker, setShowAcctPicker] = useState(false)
   const [showFromPicker, setShowFromPicker] = useState(false)
-  const [showToPicker,   setShowToPicker]   = useState(false)
+  const [showToPicker, setShowToPicker] = useState(false)
 
-  const acctMap: Partial<Record<string, Account>> = useMemo(() => Object.fromEntries(accounts.map(a => [a.name, a])), [accounts])
-  const catMap: Partial<Record<string, Category>>  = useMemo(() => Object.fromEntries(categories.map(c => [c.name, c])), [categories])
+  const acctMap: Partial<Record<string, Account>> = useMemo(
+    () => Object.fromEntries(accounts.map(a => [a.name, a])),
+    [accounts],
+  )
+  const catMap: Partial<Record<string, Category>> = useMemo(
+    () => Object.fromEntries(categories.map(c => [c.name, c])),
+    [categories],
+  )
 
   // reset mode when a different transaction is opened
   useEffect(() => {
@@ -239,7 +275,10 @@ export default function TxDetailSheet({
 
   function enterEdit() {
     if (!tx) return
-    if (onEdit) { onEdit(tx); return }
+    if (onEdit) {
+      onEdit(tx)
+      return
+    }
     setEditAmount(String(tx.amount ?? ''))
     setEditDescription(tx.description ?? '')
     setEditDate(toLocalDateStr(tx.date))
@@ -261,20 +300,26 @@ export default function TxDetailSheet({
       // Null only without an original date, and a stored row always has one.
       const newDateISO = editDate ? dateInputToIso(editDate, tx!.date, undefined, isInstallmentRow(tx!))! : tx!.date
 
-      const patch: Partial<Transaction> = { amount: newAmount, description: editDescription.trim(), date: newDateISO, updatedAt: now, synced: UNSYNCED }
+      const patch: Partial<Transaction> = {
+        amount: newAmount,
+        description: editDescription.trim(),
+        date: newDateISO,
+        updatedAt: now,
+        synced: UNSYNCED,
+      }
 
       if (tx!.type !== 'transfer') {
         patch.category = editCategory?.name ?? tx!.category
-        patch.account  = editAccount?.name  ?? tx!.account
+        patch.account = editAccount?.name ?? tx!.account
       } else {
         patch.fromAccount = editFrom?.name ?? tx!.fromAccount
-        patch.toAccount   = editTo?.name   ?? tx!.toAccount
+        patch.toAccount = editTo?.name ?? tx!.toAccount
         /* The received leg follows the edit: scaled at the rate the transfer
            actually got when only the amount moved, re-estimated when an end
            changed, cleared when both ends now share a currency. See
            features/transactions/lib/transferLegs.ts. */
         const leg = rederiveReceived(tx!, { ...tx!, ...patch })
-        patch.toAmount   = leg.toAmount
+        patch.toAmount = leg.toAmount
         patch.toCurrency = leg.toCurrency
       }
       // The totals read baseAmount first, so it has to follow the new amount.
@@ -306,14 +351,17 @@ export default function TxDetailSheet({
       const moved = await moveToTrash(group)
       onClose()
       if (!moved) return
-      const what = planCount > 1 ? `${moved.count} payments` : moved.count > 1 ? `${moved.count} transactions` : 'Transaction'
+      const what =
+        planCount > 1 ? `${moved.count} payments` : moved.count > 1 ? `${moved.count} transactions` : 'Transaction'
       showToast(`${what} moved to Recently deleted`, 'success', {
         actionLabel: 'Undo',
         onAction: async () => {
           try {
             const n = await restoreFromTrash(moved.id)
-            showToast(n ? (n > 1 ? `${n} transactions restored` : 'Transaction restored') : 'Already restored',
-                      n ? 'success' : 'warning')
+            showToast(
+              n ? (n > 1 ? `${n} transactions restored` : 'Transaction restored') : 'Already restored',
+              n ? 'success' : 'warning',
+            )
           } catch (err) {
             console.error('[TxDetailSheet] undo failed:', err)
             showToast('Undo failed', 'error')
@@ -346,21 +394,24 @@ export default function TxDetailSheet({
      installment plan. So they are all in ITS currency, not the ledger's: a
      $40 charge showed as -P40.00 here, which is wrong by a factor of sixty
      and looks entirely plausible. */
-  const txCur       = currencyOfTx(rec)
+  const txCur = currencyOfTx(rec)
   /** The loan payment this row is half of, as its two parts; null for any other row. */
-  const payment     = loanPair
-    ? (isLoanPayment(rec) ? { principal: rec, interest: loanPair } : { principal: loanPair, interest: rec })
+  const payment = loanPair
+    ? isLoanPayment(rec)
+      ? { principal: rec, interest: loanPair }
+      : { principal: loanPair, interest: rec }
     : null
   // A payment reads as what it mostly is, money moved to the loan.
-  const cfg         = payment ? TYPE_CFG.transfer : (TYPE_CFG[rec.type] ?? TYPE_CFG.expense)
-  const heroAmount  = payment
+  const cfg = payment ? TYPE_CFG.transfer : (TYPE_CFG[rec.type] ?? TYPE_CFG.expense)
+  const heroAmount = payment
     ? fmt((payment.principal.amount ?? 0) + (payment.interest.amount ?? 0), txCur)
     : `${cfg.sign}${fmt(rec.amount, txCur)}`
-  const cat         = catMap[rec.category ?? '']
-  const acct        = acctMap[rec.account ?? '']
-  const fromAcct    = acctMap[rec.fromAccount ?? '']
-  const toAcct      = acctMap[rec.toAccount ?? '']
-  const editCatList = categories.filter(c => c.type === rec.type)
+  const cat = catMap[rec.category ?? '']
+  const acct = acctMap[rec.account ?? '']
+  const fromAcct = acctMap[rec.fromAccount ?? '']
+  const toAcct = acctMap[rec.toAccount ?? '']
+  const editCatList = categories
+    .filter(c => c.type === rec.type)
     .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name))
 
   /* One action row per mode, pinned by Sheet under the scrolling body.
@@ -371,11 +422,7 @@ export default function TxDetailSheet({
   const footer = {
     detail: (
       <div className="flex gap-3">
-        <Button
-          variant="dangerTint"
-          className="flex-1"
-          onClick={() => setMode('confirm-delete')}
-        >
+        <Button variant="dangerTint" className="flex-1" onClick={() => setMode('confirm-delete')}>
           Delete
         </Button>
         {canRefund && stillOut > 0 && (
@@ -397,17 +444,10 @@ export default function TxDetailSheet({
     ),
     edit: (
       <div className="flex gap-2.5">
-        <Button
-          variant="secondary"
-          className="flex-1"
-          onClick={() => setMode('detail')} disabled={saving}
-        >
+        <Button variant="secondary" className="flex-1" onClick={() => setMode('detail')} disabled={saving}>
           Cancel
         </Button>
-        <Button
-          className="flex-[1.6]"
-          onClick={handleSave} disabled={saving || !parseFloat(editAmount)}
-        >
+        <Button className="flex-[1.6]" onClick={handleSave} disabled={saving || !parseFloat(editAmount)}>
           {saving ? 'Saving…' : 'Save'}
         </Button>
       </div>
@@ -441,7 +481,8 @@ export default function TxDetailSheet({
   // Sentence case, as every page and sheet title is: "Edit expense".
   const title = mode === 'edit' ? `Edit ${cfg.label.toLowerCase()}` : null
 
-  const deleteHeading = planCount > 1 ? 'Delete whole plan?' : payment ? 'Delete this loan payment?' : 'Delete this transaction?'
+  const deleteHeading =
+    planCount > 1 ? 'Delete whole plan?' : payment ? 'Delete this loan payment?' : 'Delete this transaction?'
 
   return (
     <>
@@ -485,21 +526,27 @@ export default function TxDetailSheet({
         title={title}
         /* Used whenever there is no title - detail and delete. */
         ariaLabel={mode === 'confirm-delete' ? deleteHeading : `${cfg.label} details`}
-        titleAction={mode === 'edit' ? (
-          <IconButton
-            label="Back to details"
-            size="sm"
-            onClick={() => setMode('detail')}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </IconButton>
-        ) : null}
+        titleAction={
+          mode === 'edit' ? (
+            <IconButton label="Back to details" size="sm" onClick={() => setMode('detail')}>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </IconButton>
+          ) : null
+        }
         footer={footer}
       >
         <div>
-
           <TxDetailView
             mode={mode}
             cfg={cfg}
@@ -583,21 +630,30 @@ export default function TxDetailSheet({
           onClose={() => setShowCatPicker(false)}
           categories={editCatList}
           selected={editCategory}
-          onSelect={c => { setEditCategory(c); setShowCatPicker(false) }}
+          onSelect={c => {
+            setEditCategory(c)
+            setShowCatPicker(false)
+          }}
         />
         <AccountPickerSheet
           open={showAcctPicker}
           onClose={() => setShowAcctPicker(false)}
           accounts={accounts}
           selected={editAccount}
-          onSelect={a => { setEditAccount(a); setShowAcctPicker(false) }}
+          onSelect={a => {
+            setEditAccount(a)
+            setShowAcctPicker(false)
+          }}
         />
         <AccountPickerSheet
           open={showFromPicker}
           onClose={() => setShowFromPicker(false)}
           accounts={accounts}
           selected={editFrom}
-          onSelect={a => { setEditFrom(a); setShowFromPicker(false) }}
+          onSelect={a => {
+            setEditFrom(a)
+            setShowFromPicker(false)
+          }}
           exclude={editTo ? [editTo.id] : []}
         />
         <AccountPickerSheet
@@ -605,7 +661,10 @@ export default function TxDetailSheet({
           onClose={() => setShowToPicker(false)}
           accounts={accounts}
           selected={editTo}
-          onSelect={a => { setEditTo(a); setShowToPicker(false) }}
+          onSelect={a => {
+            setEditTo(a)
+            setShowToPicker(false)
+          }}
           exclude={editFrom ? [editFrom.id] : []}
         />
       </div>

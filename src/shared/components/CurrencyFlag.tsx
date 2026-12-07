@@ -57,7 +57,9 @@ export default function CurrencyFlag({ code, size = 28, className = '' }: Curren
         'ring-1 ring-black/[0.08] dark:ring-white/[0.14]',
         show ? '' : 'bg-slate-100 dark:bg-white/[0.08]',
         className,
-      ].filter(Boolean).join(' ')}
+      ]
+        .filter(Boolean)
+        .join(' ')}
       style={{ width: size, height: size }}
       aria-hidden="true"
     >

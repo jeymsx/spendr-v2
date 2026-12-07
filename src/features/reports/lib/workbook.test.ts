@@ -21,18 +21,63 @@ const at = (m: number, d: number) => new Date(2026, m - 1, d, 12).toISOString()
 const accounts = [
   { id: 1, name: 'Cash', type: 'cash', balance: 1000, currency: 'PHP', sort_order: 0 },
   { id: 2, name: 'BPI', type: 'bank', role: 'savings', balance: 20000, currency: 'PHP', sort_order: 1 },
-  { id: 3, name: 'BPI Credit', type: 'credit', balance: 0, currency: 'PHP', creditLimit: 20000, statementDate: 25, dueDate: 15, cutoffDate: 25, sort_order: 2 },
+  {
+    id: 3,
+    name: 'BPI Credit',
+    type: 'credit',
+    balance: 0,
+    currency: 'PHP',
+    creditLimit: 20000,
+    statementDate: 25,
+    dueDate: 15,
+    cutoffDate: 25,
+    sort_order: 2,
+  },
   { id: 4, name: 'Car loan', type: 'loan', role: 'loan', balance: -5000, currency: 'PHP', sort_order: 3 },
 ]
 const transactions = [
   { id: 1, type: 'inflow', category: 'Income', description: 'Salary', account: 'BPI', amount: 30000, date: at(9, 15) },
   { id: 2, type: 'expense', category: 'Bills', description: 'Rent', account: 'BPI', amount: 12000, date: at(9, 5) },
   { id: 3, type: 'expense', category: 'Food', description: 'Lunch', account: 'Cash', amount: 200, date: at(10, 6) },
-  { id: 4, type: 'expense', category: 'Food', description: 'Lunch refund', account: 'Cash', amount: -50, refundOf: 3, date: at(10, 7) },
-  { id: 5, type: 'transfer', category: 'Transfer', description: 'To savings', fromAccount: 'Cash', toAccount: 'BPI', amount: 500, date: at(9, 20) },
-  { id: 6, type: 'expense', category: 'Shopping', description: 'Shoes', account: 'BPI Credit', amount: 3000, date: at(9, 10) },
+  {
+    id: 4,
+    type: 'expense',
+    category: 'Food',
+    description: 'Lunch refund',
+    account: 'Cash',
+    amount: -50,
+    refundOf: 3,
+    date: at(10, 7),
+  },
+  {
+    id: 5,
+    type: 'transfer',
+    category: 'Transfer',
+    description: 'To savings',
+    fromAccount: 'Cash',
+    toAccount: 'BPI',
+    amount: 500,
+    date: at(9, 20),
+  },
+  {
+    id: 6,
+    type: 'expense',
+    category: 'Shopping',
+    description: 'Shoes',
+    account: 'BPI Credit',
+    amount: 3000,
+    date: at(9, 10),
+  },
   // After today: not spent yet.
-  { id: 7, type: 'expense', category: 'Bills', description: 'Next rent', account: 'BPI', amount: 12000, date: at(11, 5) },
+  {
+    id: 7,
+    type: 'expense',
+    category: 'Bills',
+    description: 'Next rent',
+    account: 'BPI',
+    amount: 12000,
+    date: at(11, 5),
+  },
   // The refund names its expense by local id here; the sheet only asks whether it names one.
 ] as unknown as Transaction[]
 const categories = [
@@ -42,9 +87,9 @@ const categories = [
 const input = { accounts, transactions, categories, base: 'PHP', now: NOW }
 
 /** A cell as these tests read it. A blank cell is null, which the assertions say outright. */
-type Cell = { value?: unknown, format?: string, type?: string }
+type Cell = { value?: unknown; format?: string; type?: string }
 /** A sheet's rows. A row a test looks for is there, or the test fails reading it. */
-type Grid = { find(pred: (r: Cell[]) => boolean): Cell[], at(i: number): Cell[] } & Cell[][]
+type Grid = { find(pred: (r: Cell[]) => boolean): Cell[]; at(i: number): Cell[] } & Cell[][]
 
 const sheet = (sheets: ReturnType<typeof workbookSheets>, name: string) =>
   sheets.find(s => s.sheet === name) as unknown as { data: Grid }
@@ -55,9 +100,21 @@ describe('workbookSheets', () => {
   const sheets = workbookSheets(input)
 
   it('has the sheets there is something for, Overview first', () => {
-    expect(sheets.map(s => s.sheet)).toEqual(['Overview', 'Accounts', 'Transactions', 'Monthly', 'By category', 'Budgets'])
+    expect(sheets.map(s => s.sheet)).toEqual([
+      'Overview',
+      'Accounts',
+      'Transactions',
+      'Monthly',
+      'By category',
+      'Budgets',
+    ])
     // No bills, no debts, no goals: no empty tabs for them.
-    expect(workbookSheets({ ...input, recurring: [{ name: 'Rent', amount: 12000, frequency: 'monthly', nextDate: '2026-11-05' }] }).map(s => s.sheet)).toContain('Recurring')
+    expect(
+      workbookSheets({
+        ...input,
+        recurring: [{ name: 'Rent', amount: 12000, frequency: 'monthly', nextDate: '2026-11-05' }],
+      }).map(s => s.sheet),
+    ).toContain('Recurring')
   })
 
   it('freezes the header row of every table', () => {
@@ -142,7 +199,7 @@ describe('workbookSheets', () => {
     expect(bills[1]).toBeNull()
   })
 
-  it('opens with the net worth as a sum of the piles, in the ledger\'s currency', () => {
+  it("opens with the net worth as a sum of the piles, in the ledger's currency", () => {
     const o = sheet(sheets, 'Overview').data
     const labels = o.map((r: Cell[]) => val(r[0]))
     expect(labels).toContain('Net worth')
@@ -159,7 +216,9 @@ describe('workbookSheets', () => {
   })
 
   it('adds the people row to the net worth when debts count, and the sum covers it', () => {
-    const debts = [{ name: 'Ana', contact: 'Ana', type: 'owed_to_me', amount: 1500, amountPaid: 500, createdAt: at(9, 1) }]
+    const debts = [
+      { name: 'Ana', contact: 'Ana', type: 'owed_to_me', amount: 1500, amountPaid: 500, createdAt: at(9, 1) },
+    ]
     const withPeople = workbookSheets({ ...input, debts, includeDebts: true })
     const o = sheet(withPeople, 'Overview').data
     const labels = o.map((r: Cell[]) => val(r[0]))
@@ -173,8 +232,14 @@ describe('workbookSheets', () => {
     expect(without.map((r: Cell[]) => val(r[0]))).not.toContain('People owe you, less what you owe')
   })
 
-  it('works out a goal\'s progress from the balances, with progress and what is left as formulas', () => {
-    const g = sheet(workbookSheets({ ...input, goals: [{ id: 1, name: 'Japan trip', target: 40000, accounts: ['BPI'], targetDate: '2027-04-01', priority: 1 }] }), 'Goals').data
+  it("works out a goal's progress from the balances, with progress and what is left as formulas", () => {
+    const g = sheet(
+      workbookSheets({
+        ...input,
+        goals: [{ id: 1, name: 'Japan trip', target: 40000, accounts: ['BPI'], targetDate: '2027-04-01', priority: 1 }],
+      }),
+      'Goals',
+    ).data
     expect(val(g[1][0])).toBe('Japan trip')
     expect(val(g[1][2])).toBe(20000)
     expect(g[1][4].value).toBe('IF(B2=0,"",MIN(C2/B2,1))')
@@ -184,7 +249,17 @@ describe('workbookSheets', () => {
   it('is a file a spreadsheet opens: every sheet written, every cell valid', async () => {
     const full = workbookSheets({
       ...input,
-      recurring: [{ name: 'Rent', type: 'expense', amount: 12000, frequency: 'monthly', nextDate: '2026-11-05', account: 'BPI', category: 'Bills' }],
+      recurring: [
+        {
+          name: 'Rent',
+          type: 'expense',
+          amount: 12000,
+          frequency: 'monthly',
+          nextDate: '2026-11-05',
+          account: 'BPI',
+          category: 'Bills',
+        },
+      ],
       debts: [{ name: 'Ben', type: 'i_owe', amount: 2000, amountPaid: 0, dueDate: '2026-10-28', createdAt: at(9, 1) }],
       goals: [{ id: 1, name: 'Japan trip', target: 40000, accounts: ['BPI'] }],
     })

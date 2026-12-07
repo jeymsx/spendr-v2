@@ -15,7 +15,6 @@ import { ICheck, IChevronRight } from '@/shared/ui/desktop/Icons'
 import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 
-
 import type { NotificationRow } from '@/types'
 
 /** How long the page is open before what was new on arrival is marked read. */
@@ -42,20 +41,34 @@ export default function WebNotifications() {
     let live = true
     let timer = 0
     let seen: string[] = []
-    const mark = () => { clearTimeout(timer); if (seen.length) markRead(seen).catch(() => {}); seen = [] }
-    db.notifications.where('read').equals(0).primaryKeys().then(keys => {
-      if (!live) return
-      seen = keys as string[]
-      setNewIds(new Set(seen))
-      timer = window.setTimeout(mark, MARK_READ_AFTER_MS)
-    })
-    return () => { live = false; mark() }
+    const mark = () => {
+      clearTimeout(timer)
+      if (seen.length) markRead(seen).catch(() => {})
+      seen = []
+    }
+    db.notifications
+      .where('read')
+      .equals(0)
+      .primaryKeys()
+      .then(keys => {
+        if (!live) return
+        seen = keys as string[]
+        setNewIds(new Set(seen))
+        timer = window.setTimeout(mark, MARK_READ_AFTER_MS)
+      })
+    return () => {
+      live = false
+      mark()
+    }
   }, [])
   const groups = useMemo(() => groupByDay(rows ?? [], new Date()), [rows])
   const unread = (rows ?? []).filter(n => !n.read).length
 
   const open = (n: NotificationRow) => {
-    if (n.kind === 'whats-new') { setWhatsNewOpen(true); return }
+    if (n.kind === 'whats-new') {
+      setWhatsNewOpen(true)
+      return
+    }
     if (n.url) navigate(n.url)
   }
   const markAll = () => {
@@ -69,14 +82,24 @@ export default function WebNotifications() {
       title="Notifications"
       subtitle={rows === undefined ? ' ' : newIds.size ? `${newIds.size} new` : `${(rows ?? []).length} in all`}
       width={980}
-      actions={unread > 0 ? <Btn icon={<ICheck size={14} />} onClick={markAll}>Mark all read</Btn> : null}
+      actions={
+        unread > 0 ? (
+          <Btn icon={<ICheck size={14} />} onClick={markAll}>
+            Mark all read
+          </Btn>
+        ) : null
+      }
     >
       {/* The Getting started list lives here, pinned above the news (features/onboarding/lib/gettingStarted.ts);
           done, it says so until it is put away. */}
       {gettingStarted.ready && <GettingStartedPanel gs={gettingStarted} className="mb-5" />}
       {rows && rows.length === 0 ? (
         <Panel>
-          <Empty art="bell" title="You’re all caught up" body="Due dates, bills, budget alerts, badges and your monthly Wrapped show up here." />
+          <Empty
+            art="bell"
+            title="You’re all caught up"
+            body="Due dates, bills, budget alerts, badges and your monthly Wrapped show up here."
+          />
         </Panel>
       ) : (
         <Panel flush>
@@ -97,7 +120,11 @@ export default function WebNotifications() {
                         <button type="button" onClick={() => open(n)} className="d-notif-row" disabled={!goes}>
                           <NotificationIcon kind={n.kind} />
                           <span className="flex-1 min-w-0">
-                            <span className={`block text-14 text-[var(--d-text)] ${isNew ? 'font-semibold' : 'font-medium'}`}>{n.title}</span>
+                            <span
+                              className={`block text-14 text-[var(--d-text)] ${isNew ? 'font-semibold' : 'font-medium'}`}
+                            >
+                              {n.title}
+                            </span>
                             {n.body && <span className="block mt-0.5 text-13 text-[var(--d-text-2)]">{n.body}</span>}
                           </span>
                           <span className="shrink-0 flex items-center gap-2 text-12 d-num text-[var(--d-text-3)]">

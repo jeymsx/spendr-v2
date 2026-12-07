@@ -44,17 +44,27 @@ export default function SummarySlide({ recap, name }: SummarySlideProps) {
 
   return (
     <Stack className="relative h-full flex flex-col p-6">
-      {burst && <span className="absolute inset-x-0 top-[34%] h-0"><ConfettiBurst count={42} colors={CONFETTI} /></span>}
+      {burst && (
+        <span className="absolute inset-x-0 top-[34%] h-0">
+          <ConfettiBurst count={42} colors={CONFETTI} />
+        </span>
+      )}
       <Art name="party-popper" size="min(17cqw, 11cqh)" className="right-4 top-4" rotate={-8} delay={0.3} />
 
       <Piece className="flex items-center gap-2 min-w-0 pr-16">
         <LogoChip size={30} />
-        <span className="text-15 font-semibold" style={{ color: pal.ink }}>Spendr</span>
-        <span className="text-15" style={{ color: pal.muted }}>· {year}</span>
+        <span className="text-15 font-semibold" style={{ color: pal.ink }}>
+          Spendr
+        </span>
+        <span className="text-15" style={{ color: pal.muted }}>
+          · {year}
+        </span>
       </Piece>
 
       <Piece className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-        <h2 className="text-34 font-semibold tracking-tight leading-tight" style={{ color: pal.ink }}>{monthName(recap.month)}</h2>
+        <h2 className="text-34 font-semibold tracking-tight leading-tight" style={{ color: pal.ink }}>
+          {monthName(recap.month)}
+        </h2>
         <WrappedMark delay={0.3} small />
       </Piece>
       <Piece className="mt-2 flex">
@@ -62,16 +72,25 @@ export default function SummarySlide({ recap, name }: SummarySlideProps) {
           className="inline-flex max-w-full items-center gap-1.5 h-8 px-3 rounded-full text-13 font-semibold shadow-[0_4px_12px_rgba(0,0,0,0.12)]"
           style={{ backgroundColor: pal.paper, color: pal.deepInk }}
         >
-          <span className="text-15 leading-none shrink-0" aria-hidden="true">{persona.emoji}</span>
+          <span className="text-15 leading-none shrink-0" aria-hidden="true">
+            {persona.emoji}
+          </span>
           {/* A long name gives way, not the personality: that is the news. */}
-          {name && <span className="truncate">{name}:{' '}</span>}
+          {name && <span className="truncate">{name}: </span>}
           <span className="shrink-0">{persona.name}</span>
         </span>
       </Piece>
 
       <Piece className="mt-4">
-        <p className="text-13" style={{ color: pal.muted }}>{hero.label}</p>
-        <p className="text-38 font-semibold tracking-tight leading-tight tabular-nums truncate" style={{ color: pal.ink }}>{hero.value}</p>
+        <p className="text-13" style={{ color: pal.muted }}>
+          {hero.label}
+        </p>
+        <p
+          className="text-38 font-semibold tracking-tight leading-tight tabular-nums truncate"
+          style={{ color: pal.ink }}
+        >
+          {hero.value}
+        </p>
         {hero.line && <Pill className="mt-1">{hero.line}</Pill>}
       </Piece>
 

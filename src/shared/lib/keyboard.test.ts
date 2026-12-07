@@ -11,7 +11,7 @@ import { expectedRoom, forgetKeyboard, keyboardIsUp, keyboardKind, rememberKeybo
 const WIN_H = 844
 const WIN_W = 390
 
-function install(v: Partial<{ height: number, offsetTop: number, pageTop: number, scale: number }>) {
+function install(v: Partial<{ height: number; offsetTop: number; pageTop: number; scale: number }>) {
   const vv = { height: WIN_H, offsetTop: 0, pageTop: 0, scale: 1, ...v }
   Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true, writable: true })
   return vv
@@ -83,7 +83,9 @@ describe('keyboard', () => {
         document.body.appendChild(field)
         field.focus()
       })
-      afterEach(() => { field.remove() })
+      afterEach(() => {
+        field.remove()
+      })
 
       /* An installed app on iOS 26 can shrink the page itself: innerHeight
          falls with the visible part, and nothing is covered. */

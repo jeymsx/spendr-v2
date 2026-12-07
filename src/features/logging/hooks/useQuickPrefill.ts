@@ -49,14 +49,21 @@ export interface QuickPrefill {
  * which is exactly the distinction needed: the same parse must not be
  * reapplied over a correction you have since typed, a new one always must.
  */
-export function useQuickPrefill(
-  { categories, accounts, apply }:
-    { categories?: Category[], accounts?: Account[], apply: (patch: QuickPrefill) => void },
-) {
+export function useQuickPrefill({
+  categories,
+  accounts,
+  apply,
+}: {
+  categories?: Category[]
+  accounts?: Account[]
+  apply: (patch: QuickPrefill) => void
+}) {
   const location = useLocation()
   const appliedKey = useRef<string | null>(null)
   const applyRef = useRef(apply)
-  useEffect(() => { applyRef.current = apply }, [apply])
+  useEffect(() => {
+    applyRef.current = apply
+  }, [apply])
 
   const prefill: QuickParsed | undefined = location.state?.prefill
 
@@ -70,7 +77,7 @@ export function useQuickPrefill(
 
     appliedKey.current = location.key
     const byName = <T extends { name: string }>(list?: T[], name?: string | null) =>
-      name ? (list ?? []).find(x => x.name === name) ?? null : null
+      name ? ((list ?? []).find(x => x.name === name) ?? null) : null
 
     applyRef.current({
       amount: prefill.amount,

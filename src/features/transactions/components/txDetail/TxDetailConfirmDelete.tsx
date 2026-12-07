@@ -25,7 +25,23 @@ export interface TxDetailConfirmDeleteProps {
 }
 
 /** A transaction sheet's delete confirmation, and what else goes with it. Part of ../TxDetailSheet.tsx. */
-export default function TxDetailConfirmDelete({ mode, deleteHeading, cfg, planCount, planTotal, txCur, splitParts, wholePurchase, heroAmount, payment, rec, acct, fromAcct, toAcct, transferFee }: TxDetailConfirmDeleteProps) {
+export default function TxDetailConfirmDelete({
+  mode,
+  deleteHeading,
+  cfg,
+  planCount,
+  planTotal,
+  txCur,
+  splitParts,
+  wholePurchase,
+  heroAmount,
+  payment,
+  rec,
+  acct,
+  fromAcct,
+  toAcct,
+  transferFee,
+}: TxDetailConfirmDeleteProps) {
   return (
     <>
       {/* ── CONFIRM DELETE MODE ── */}
@@ -43,10 +59,21 @@ export default function TxDetailConfirmDelete({ mode, deleteHeading, cfg, planCo
               about to happen to it. This is the disc the sign-out and
               reset confirmations already use. */}
           <div className="flex justify-center">
-            <span className="w-14 h-14 rounded-2xl flex items-center justify-center
-              bg-red-100 dark:bg-red-500/15 text-red-500 dark:text-red-400">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <span
+              className="w-14 h-14 rounded-2xl flex items-center justify-center
+              bg-red-100 dark:bg-red-500/15 text-red-500 dark:text-red-400"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
                 <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
                 <path d="M10 11v6M14 11v6" />
@@ -55,17 +82,21 @@ export default function TxDetailConfirmDelete({ mode, deleteHeading, cfg, planCo
           </div>
 
           <div className="text-center mt-4">
-            <h3 className="text-17 font-semibold text-slate-900 dark:text-white">
-              {deleteHeading}
-            </h3>
-            <p className="mt-1 mx-auto max-w-[268px] text-13 leading-snug text-balance
-              text-slate-400 dark:text-slate-500">
+            <h3 className="text-17 font-semibold text-slate-900 dark:text-white">{deleteHeading}</h3>
+            <p
+              className="mt-1 mx-auto max-w-[268px] text-13 leading-snug text-balance
+              text-slate-400 dark:text-slate-500"
+            >
               It goes to Recently deleted, where you can put it back for 30 days.
             </p>
           </div>
 
           <AmountHero color={cfg.color} className="mt-5 mb-6">
-            {planCount > 1 ? fmt(planTotal, txCur) : splitParts ? `${cfg.sign}${fmt(wholePurchase, txCur)}` : heroAmount}
+            {planCount > 1
+              ? fmt(planTotal, txCur)
+              : splitParts
+                ? `${cfg.sign}${fmt(wholePurchase, txCur)}`
+                : heroAmount}
           </AmountHero>
 
           {/* The same flat list the detail sheet uses, including the
@@ -73,41 +104,37 @@ export default function TxDetailConfirmDelete({ mode, deleteHeading, cfg, planCo
               transaction, so it should look like the one you were just
               looking at. */}
           <div className="flex flex-col">
-            {planCount > 1 && (
-              <DetailRow label="Payments" value={`${planCount}`} padded={false} isLast />
-            )}
+            {planCount > 1 && <DetailRow label="Payments" value={`${planCount}`} padded={false} isLast />}
             {/* Both go: one payment, two rows (db/txHelpers.ts expandDeletion). */}
             {payment && (
               <>
-                <DetailRow label={`To ${payment.principal.toAccount}`} value={fmt(payment.principal.amount, txCur)} padded={false} isLast />
+                <DetailRow
+                  label={`To ${payment.principal.toAccount}`}
+                  value={fmt(payment.principal.amount, txCur)}
+                  padded={false}
+                  isLast
+                />
                 <DetailRow label="Interest" value={fmt(payment.interest.amount, txCur)} padded={false} isLast />
               </>
             )}
             {!payment && rec.description && rec.description.trim() && (
               <DetailRow label="Description" value={rec.description} wrap padded={false} isLast />
             )}
-            <DetailRow
-              label="Balance"
-              value="Reversed automatically"
-              padded={false}
-              isLast
-            />
+            <DetailRow label="Balance" value="Reversed automatically" padded={false} isLast />
             {acct && (
               <DetailRow
                 label="Account"
-                value={(
+                value={
                   <span className="inline-flex items-center gap-2 align-middle">
                     <CardThumb account={acct} sm />
                     {acct.name}
                   </span>
-                )}
+                }
                 padded={false}
                 isLast
               />
             )}
-            {(fromAcct || toAcct) && (
-              <TransferLegs from={fromAcct} to={toAcct} />
-            )}
+            {(fromAcct || toAcct) && <TransferLegs from={fromAcct} to={toAcct} />}
           </div>
 
           {/* Deleting one month would strand the rest, so the whole plan

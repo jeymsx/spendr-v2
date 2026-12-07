@@ -59,7 +59,10 @@ export async function readRecapInputs(): Promise<RecapInputs> {
     db.meta.get(YEAR_PLAN_KEY),
   ])
   return {
-    transactions, categories, accounts, badges,
+    transactions,
+    categories,
+    accounts,
+    badges,
     rollover: !!rollover?.value,
     name: String(name?.value ?? '').trim(),
     rates: rates?.value ?? null,
@@ -73,15 +76,20 @@ export async function readRecapInputs(): Promise<RecapInputs> {
 /**
  * The recap for `month`, from what readRecapInputs read.
  */
-export function recapFrom(inputs: RecapInputs, { month, currency, now = new Date() }: { month: string, currency: string, now?: Date }) {
+export function recapFrom(
+  inputs: RecapInputs,
+  { month, currency, now = new Date() }: { month: string; currency: string; now?: Date },
+) {
   const debts = inputs.includeDebts ? (inputs.debts ?? []) : []
   return buildRecap({
     month,
     transactions: inputs.transactions,
     categories: inputs.categories,
     badges: inputs.badges,
-    netWorthNow: netWorthNow(inputs.accounts, inputs.transactions, currency, inputs.rates,
-      { debts, includeDebts: !!inputs.includeDebts }),
+    netWorthNow: netWorthNow(inputs.accounts, inputs.transactions, currency, inputs.rates, {
+      debts,
+      includeDebts: !!inputs.includeDebts,
+    }),
     currency,
     globalRollover: inputs.rollover,
     now,
@@ -96,21 +104,31 @@ export function recapFrom(inputs: RecapInputs, { month, currency, now = new Date
  * where balances may be hidden. `undefined` while it is being read.
  */
 export function useMonthIcons(month: string | null | undefined, count = 3): string[] | undefined {
-  return useLiveQuery(async (): Promise<string[]> => {
-    if (!month) return []
-    const { year, month: m } = parseMonth(month)
-    const [rows, categories] = await Promise.all([
-      db.transactions.where('date')
-        .between(localMonthStartIso(year, m), localMonthStartIso(year, m + 1), true, false)
-        .filter(isSpend).toArray(),
-      db.categories.toArray(),
-    ])
-    const icon = new Map<string | null | undefined, string | undefined>(categories.map(c => [c.name, c.icon]))
-    const spent = new Map<string | null | undefined, number>()
-    // A month's window: an installment plan read by its labels (features/transactions/lib/installments).
-    for (const t of spendingRows(rows, { complete: false })) spent.set(t.category, (spent.get(t.category) ?? 0) + txBase(t))
-    return [...spent].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])
-      .map(([n]) => icon.get(n)).filter((x): x is string => Boolean(x)).slice(0, count)
-
-  }, [month, count], undefined)
+  return useLiveQuery(
+    async (): Promise<string[]> => {
+      if (!month) return []
+      const { year, month: m } = parseMonth(month)
+      const [rows, categories] = await Promise.all([
+        db.transactions
+          .where('date')
+          .between(localMonthStartIso(year, m), localMonthStartIso(year, m + 1), true, false)
+          .filter(isSpend)
+          .toArray(),
+        db.categories.toArray(),
+      ])
+      const icon = new Map<string | null | undefined, string | undefined>(categories.map(c => [c.name, c.icon]))
+      const spent = new Map<string | null | undefined, number>()
+      // A month's window: an installment plan read by its labels (features/transactions/lib/installments).
+      for (const t of spendingRows(rows, { complete: false }))
+        spent.set(t.category, (spent.get(t.category) ?? 0) + txBase(t))
+      return [...spent]
+        .filter(([, v]) => v > 0)
+        .sort((a, b) => b[1] - a[1])
+        .map(([n]) => icon.get(n))
+        .filter((x): x is string => Boolean(x))
+        .slice(0, count)
+    },
+    [month, count],
+    undefined,
+  )
 }

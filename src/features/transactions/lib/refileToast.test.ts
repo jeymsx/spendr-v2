@@ -18,15 +18,19 @@ vi.mock('@/db/txHelpers', () => ({ recategorize: h.recategorize, refile: h.refil
 const { announceRefile } = await import('./refileToast')
 
 const toasts = () => {
-  const said: Array<{ message: string, type?: string, options?: RefileToastOptions }> = []
-  const show = vi.fn((message: string, type?: string, options?: RefileToastOptions) => { said.push({ message, type, options }) })
+  const said: Array<{ message: string; type?: string; options?: RefileToastOptions }> = []
+  const show = vi.fn((message: string, type?: string, options?: RefileToastOptions) => {
+    said.push({ message, type, options })
+  })
   return { said, show }
 }
 
 beforeEach(() => {
   h.rows.clear()
   h.recategorize.mockReset()
-  h.recategorize.mockImplementation(async (txs: Array<{ id?: number, category?: string | null }>) => txs.map(t => ({ id: t.id, category: t.category })))
+  h.recategorize.mockImplementation(async (txs: Array<{ id?: number; category?: string | null }>) =>
+    txs.map(t => ({ id: t.id, category: t.category })),
+  )
   h.refile.mockClear()
 })
 
@@ -43,7 +47,10 @@ describe('announceRefile', () => {
   })
 
   it('offers to move the others, and its Undo puts all of them back', async () => {
-    const others = [{ id: 2, category: 'Shopping' }, { id: 3, category: 'Shopping' }] as Transaction[]
+    const others = [
+      { id: 2, category: 'Shopping' },
+      { id: 3, category: 'Shopping' },
+    ] as Transaction[]
     for (const o of others) h.rows.set(o.id!, { ...o })
     const { said, show } = toasts()
     announceRefile(show, { message: 'Filed under Food', before, category: 'Food', from: 'Shopping', others, tag: 't' })
@@ -51,16 +58,26 @@ describe('announceRefile', () => {
     expect(said[0].options?.actionLabel).toBe('Move 2 more')
 
     await said[0].options?.onAction?.()
-    expect(h.recategorize).toHaveBeenCalledWith([{ id: 2, category: 'Shopping' }, { id: 3, category: 'Shopping' }], 'Food')
+    expect(h.recategorize).toHaveBeenCalledWith(
+      [
+        { id: 2, category: 'Shopping' },
+        { id: 3, category: 'Shopping' },
+      ],
+      'Food',
+    )
     expect(said[1].message).toBe('3 filed under Food')
     said[1].options?.onAction?.()
     expect(h.refile).toHaveBeenCalledWith([...before, { id: 2, category: 'Shopping' }, { id: 3, category: 'Shopping' }])
   })
 
   it('leaves a row that was refiled or deleted before the offer was taken', async () => {
-    const others = [{ id: 2, category: 'Shopping' }, { id: 3, category: 'Shopping' }, { id: 4, category: 'Shopping' }] as Transaction[]
+    const others = [
+      { id: 2, category: 'Shopping' },
+      { id: 3, category: 'Shopping' },
+      { id: 4, category: 'Shopping' },
+    ] as Transaction[]
     h.rows.set(2, { id: 2, category: 'Shopping' })
-    h.rows.set(3, { id: 3, category: 'Bills' })  // moved by hand meanwhile; 4 was deleted
+    h.rows.set(3, { id: 3, category: 'Bills' }) // moved by hand meanwhile; 4 was deleted
     const { said, show } = toasts()
     announceRefile(show, { message: 'Filed under Food', before, category: 'Food', from: 'Shopping', others, tag: 't' })
     await said[0].options?.onAction?.()
@@ -73,7 +90,14 @@ describe('announceRefile', () => {
     h.recategorize.mockRejectedValueOnce(new Error('quota'))
     const err = vi.spyOn(console, 'error').mockImplementation(() => {})
     const { said, show } = toasts()
-    announceRefile(show, { message: 'Filed under Food', before, category: 'Food', from: 'Shopping', others: [{ id: 2 } as Transaction], tag: 't' })
+    announceRefile(show, {
+      message: 'Filed under Food',
+      before,
+      category: 'Food',
+      from: 'Shopping',
+      others: [{ id: 2 } as Transaction],
+      tag: 't',
+    })
     await said[0].options?.onAction?.()
     expect(said[1]).toMatchObject({ message: 'Could not move the others', type: 'error' })
     err.mockRestore()

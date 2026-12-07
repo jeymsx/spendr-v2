@@ -28,13 +28,19 @@ const jobsAt = args.indexOf('--jobs')
 const JOBS = jobsAt >= 0 ? Math.max(1, Number(args[jobsAt + 1]) || 1) : 1
 const picked = args.filter((a, i) => a !== '--jobs' && !(jobsAt >= 0 && i === jobsAt + 1))
 
-const all = readdirSync(HERE).filter(f => f.endsWith('.mjs')).map(f => f.replace(/\.mjs$/, ''))
+const all = readdirSync(HERE)
+  .filter(f => f.endsWith('.mjs'))
+  .map(f => f.replace(/\.mjs$/, ''))
 const names = picked.length ? picked : all.filter(n => !NOT_BY_DEFAULT.has(n))
 const unknown = names.filter(n => !all.includes(n))
-if (unknown.length) { console.error(`No such check: ${unknown.join(', ')}`); process.exit(2) }
+if (unknown.length) {
+  console.error(`No such check: ${unknown.join(', ')}`)
+  process.exit(2)
+}
 
 /** A check that signs in syncs to the stand-in. */
-const usesCloud = (/** @type {string} */ name) => readFileSync(join(HERE, `${name}.mjs`), 'utf8').includes('sb-localhost-auth-token')
+const usesCloud = (/** @type {string} */ name) =>
+  readFileSync(join(HERE, `${name}.mjs`), 'utf8').includes('sb-localhost-auth-token')
 
 /** @type {Array<{name: string, passed: number, total: number, code: number|null, ms: number}>} */
 const rows = []
@@ -44,8 +50,12 @@ async function runOne(/** @type {string} */ name) {
   const started = Date.now()
   const child = spawn(process.execPath, [join(HERE, `${name}.mjs`)], { env: process.env })
   let out = ''
-  child.stdout.on('data', c => { out += c })
-  child.stderr.on('data', c => { out += c })
+  child.stdout.on('data', c => {
+    out += c
+  })
+  child.stderr.on('data', c => {
+    out += c
+  })
   // desktop-sweep alone takes seven minutes, more on a busy machine.
   const killer = setTimeout(() => child.kill(), 15 * 60 * 1000)
   const code = await new Promise(r => child.on('close', r))
@@ -53,8 +63,12 @@ async function runOne(/** @type {string} */ name) {
   // Counted from the PASS and FAIL lines, which every check prints, rather
   // than from the summaries, which not all of them do. A check that stops
   // early prints SCRIPT ERROR, which counts as a failure too.
-  let passed = 0, total = 0
-  for (const m of out.matchAll(/^(PASS|FAIL|SCRIPT ERROR)\b/gm)) { total++; if (m[1] === 'PASS') passed++ }
+  let passed = 0,
+    total = 0
+  for (const m of out.matchAll(/^(PASS|FAIL|SCRIPT ERROR)\b/gm)) {
+    total++
+    if (m[1] === 'PASS') passed++
+  }
   console.log(`\n── ${name} ──\n${out.trimEnd()}`)
   rows.push({ name, passed, total, code, ms: Date.now() - started })
 }
@@ -68,15 +82,23 @@ const runCloud = async () => {
   }
 }
 const queue = [...local]
-const runLocal = () => Promise.all(Array.from({ length: JOBS }, async () => {
-  while (queue.length) await runOne(/** @type {string} */ (queue.shift()))
-}))
+const runLocal = () =>
+  Promise.all(
+    Array.from({ length: JOBS }, async () => {
+      while (queue.length) await runOne(/** @type {string} */ (queue.shift()))
+    }),
+  )
 // One at a time means one at a time: without --jobs the lanes take turns.
-if (JOBS === 1) { await runCloud(); await runLocal() } else await Promise.all([runCloud(), runLocal()])
+if (JOBS === 1) {
+  await runCloud()
+  await runLocal()
+} else await Promise.all([runCloud(), runLocal()])
 
 console.log('\n── Summary ──')
 const good = (/** @type {typeof rows[number]} */ r) => r.code === 0 && r.total > 0 && r.passed === r.total
 for (const r of [...rows].sort((a, b) => a.name.localeCompare(b.name))) {
-  console.log(`${good(r) ? 'ok  ' : 'FAIL'}  ${r.name.padEnd(26)} ${String(r.passed).padStart(3)}/${String(r.total).padEnd(4)} ${Math.round(r.ms / 1000)}s`)
+  console.log(
+    `${good(r) ? 'ok  ' : 'FAIL'}  ${r.name.padEnd(26)} ${String(r.passed).padStart(3)}/${String(r.total).padEnd(4)} ${Math.round(r.ms / 1000)}s`,
+  )
 }
 process.exitCode = rows.every(good) ? 0 : 1

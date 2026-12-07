@@ -17,7 +17,7 @@ import type { EditorView } from '@tiptap/pm/view'
 const WIN_H = 844
 const WIN_W = 390
 
-function install(v: Partial<{ height: number, offsetTop: number, pageTop: number, scale: number }>) {
+function install(v: Partial<{ height: number; offsetTop: number; pageTop: number; scale: number }>) {
   const vv = { height: WIN_H, offsetTop: 0, pageTop: 0, scale: 1, ...v }
   Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true, writable: true })
   return vv
@@ -32,19 +32,28 @@ function docTop(top: number) {
 
 function touchScreen(on: boolean) {
   Object.defineProperty(window, 'matchMedia', {
-    value: () => ({ matches: on }), configurable: true, writable: true,
+    value: () => ({ matches: on }),
+    configurable: true,
+    writable: true,
   })
 }
 
 /**
  * A note's view and its scroller, the caret at `caret` in client coordinates.
  */
-function note({ caret, headerBottom = 103, atTap = null }: { caret: { top: number, bottom: number }, headerBottom?: number, atTap?: number | null }) {
+function note({
+  caret,
+  headerBottom = 103,
+  atTap = null,
+}: {
+  caret: { top: number; bottom: number }
+  headerBottom?: number
+  atTap?: number | null
+}) {
   const scroller = {
     scrollTop: 500,
-    querySelector: (sel: string) => (sel === '.pinned-top'
-      ? { getBoundingClientRect: () => ({ bottom: headerBottom }) }
-      : null),
+    querySelector: (sel: string) =>
+      sel === '.pinned-top' ? { getBoundingClientRect: () => ({ bottom: headerBottom }) } : null,
   }
   const coordsAtPos = vi.fn(() => caret)
   // The parts of a ProseMirror view keepCaretClear touches.

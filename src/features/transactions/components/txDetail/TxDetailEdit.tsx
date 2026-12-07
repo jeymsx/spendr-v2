@@ -7,7 +7,6 @@ import { baseSymbol, baseDecimals, zeroAmount } from '@/shared/lib/money/money'
 import { typedAmount } from '@/shared/lib/money/moneyInput'
 import Card from '@/shared/ui/Card'
 
-
 import type { Account, Category, Transaction } from '@/types'
 
 export interface TxDetailEditProps {
@@ -31,7 +30,25 @@ export interface TxDetailEditProps {
 }
 
 /** A transaction sheet's inline edit. Part of ../TxDetailSheet.tsx. */
-export default function TxDetailEdit({ mode, editAmount, txCur, setEditAmount, editDescription, setEditDescription, editDate, setEditDate, rec, editCategory, setShowCatPicker, editAccount, setShowAcctPicker, editFrom, setShowFromPicker, editTo, setShowToPicker }: TxDetailEditProps) {
+export default function TxDetailEdit({
+  mode,
+  editAmount,
+  txCur,
+  setEditAmount,
+  editDescription,
+  setEditDescription,
+  editDate,
+  setEditDate,
+  rec,
+  editCategory,
+  setShowCatPicker,
+  editAccount,
+  setShowAcctPicker,
+  editFrom,
+  setShowFromPicker,
+  editTo,
+  setShowToPicker,
+}: TxDetailEditProps) {
   return (
     <>
       {/* ── EDIT MODE ── */}
@@ -73,48 +90,51 @@ export default function TxDetailEdit({ mode, editAmount, txCur, setEditAmount, e
                   display={editDate ? fmtDisplayDate(`${editDate}T00:00:00`) : ''}
                 />
               </EditRow>,
-              ...(rec.type !== 'transfer' ? [
-                <EditRow key="cat" label="Category">
-                  <RowPicker
-                    label={editCategory?.name}
-                    icon={<CategoryGlyph cat={editCategory} size={17} emoji="🏷️" />}
-                    placeholder="Choose"
-                    onClick={() => setShowCatPicker(true)}
-                  />
-                </EditRow>,
-                <EditRow key="acct" label="Account">
-                  <RowPicker
-                    label={editAccount?.name}
-                    dot={editAccount?.color}
-                    placeholder="Choose"
-                    onClick={() => setShowAcctPicker(true)}
-                  />
-                </EditRow>,
-              ] : [
-                <EditRow key="from" label="From">
-                  <RowPicker
-                    label={editFrom?.name}
-                    dot={editFrom?.color}
-                    placeholder="Choose"
-                    onClick={() => setShowFromPicker(true)}
-                  />
-                </EditRow>,
-                <EditRow key="to" label="To">
-                  <RowPicker
-                    label={editTo?.name}
-                    dot={editTo?.color}
-                    placeholder="Choose"
-                    onClick={() => setShowToPicker(true)}
-                  />
-                </EditRow>,
-              ]),
+              ...(rec.type !== 'transfer'
+                ? [
+                    <EditRow key="cat" label="Category">
+                      <RowPicker
+                        label={editCategory?.name}
+                        icon={<CategoryGlyph cat={editCategory} size={17} emoji="🏷️" />}
+                        placeholder="Choose"
+                        onClick={() => setShowCatPicker(true)}
+                      />
+                    </EditRow>,
+                    <EditRow key="acct" label="Account">
+                      <RowPicker
+                        label={editAccount?.name}
+                        dot={editAccount?.color}
+                        placeholder="Choose"
+                        onClick={() => setShowAcctPicker(true)}
+                      />
+                    </EditRow>,
+                  ]
+                : [
+                    <EditRow key="from" label="From">
+                      <RowPicker
+                        label={editFrom?.name}
+                        dot={editFrom?.color}
+                        placeholder="Choose"
+                        onClick={() => setShowFromPicker(true)}
+                      />
+                    </EditRow>,
+                    <EditRow key="to" label="To">
+                      <RowPicker
+                        label={editTo?.name}
+                        dot={editTo?.color}
+                        placeholder="Choose"
+                        onClick={() => setShowToPicker(true)}
+                      />
+                    </EditRow>,
+                  ]),
             ]
             return (
               <Card surface="recessed" clip>
                 {rows.map((row, i) =>
                   // isLast is injected here so each row does not have to
                   // be told the length of a list it cannot see.
-                  cloneElement(row, { isLast: i === rows.length - 1 }))}
+                  cloneElement(row, { isLast: i === rows.length - 1 }),
+                )}
               </Card>
             )
           })()}

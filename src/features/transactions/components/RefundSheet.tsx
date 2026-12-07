@@ -52,12 +52,18 @@ export interface RefundSheetProps {
   tx: Transaction | null | undefined
   allTxs?: Transaction[]
   accounts?: Account[]
-  onRefund: (refund: { amount: number, toAccount: string | undefined }) => void
+  onRefund: (refund: { amount: number; toAccount: string | undefined }) => void
   saving?: boolean
 }
 
 export default function RefundSheet({
-  open, onClose, tx, allTxs = [], accounts = [], onRefund, saving = false,
+  open,
+  onClose,
+  tx,
+  allTxs = [],
+  accounts = [],
+  onRefund,
+  saving = false,
 }: RefundSheetProps) {
   const [amount, setAmount] = useState('')
   const [to, setTo] = useState<Account | null>(null)
@@ -87,7 +93,7 @@ export default function RefundSheet({
   const ready = value > 0 && !!to && !saving
 
   const presets = useMemo(() => {
-    const out: Array<{ label: string, value: number }> = []
+    const out: Array<{ label: string; value: number }> = []
     const add = (label: string, v: number) => {
       const r = Math.round(v * 100) / 100
       if (r > 0 && !out.some(p => Math.abs(p.value - r) < 0.005)) out.push({ label, value: r })
@@ -108,42 +114,26 @@ export default function RefundSheet({
 
   return (
     <>
-      <Sheet
-        open={open}
-        onClose={onClose}
-        z={130}
-        scrim={55}
-        dismissible={!saving}
-        ariaLabel="Log a refund"
-      >
+      <Sheet open={open} onClose={onClose} z={130} scrim={55} dismissible={!saving} ariaLabel="Log a refund">
         <div className="pb-1">
           <div className="text-center">
-            <h3 className="text-17 font-semibold text-slate-900 dark:text-white">
-              Log a refund
-            </h3>
-            <p className="mt-1 mx-auto max-w-[280px] text-13 leading-snug
+            <h3 className="text-17 font-semibold text-slate-900 dark:text-white">Log a refund</h3>
+            <p
+              className="mt-1 mx-auto max-w-[280px] text-13 leading-snug
               text-slate-400 dark:text-slate-500"
             >
-              The original purchase stays as it is.<br />This records what came back.
+              The original purchase stays as it is.
+              <br />
+              This records what came back.
             </p>
           </div>
 
           <AmountHero color={BACK_COLOR} className="mt-5 mb-6">
-            <AmountInput
-              value={amount}
-              onChange={onAmount}
-              label="Refund amount"
-              color={BACK_COLOR}
-              currency={cur}
-            />
+            <AmountInput value={amount} onChange={onAmount} label="Refund amount" color={BACK_COLOR} currency={cur} />
           </AmountHero>
 
           {presets.length > 1 && (
-            <FadeScroller
-              axis="x"
-              style={RAIL_TOUCH}
-              className="flex items-center gap-2 mb-5 -mx-5 px-5 pb-0.5"
-            >
+            <FadeScroller axis="x" style={RAIL_TOUCH} className="flex items-center gap-2 mb-5 -mx-5 px-5 pb-0.5">
               {presets.map(p => (
                 <button
                   key={p.label}
@@ -160,9 +150,7 @@ export default function RefundSheet({
           <div className="flex flex-col mb-2">
             <DetailRow label="Purchase" value={tx?.description || tx?.category || 'Purchase'} padded={false} isLast />
             <DetailRow label="Paid" value={fmt(tx?.amount ?? 0, cur)} padded={false} isLast />
-            {already > 0 && (
-              <DetailRow label="Already back" value={fmt(already, cur)} padded={false} isLast />
-            )}
+            {already > 0 && <DetailRow label="Already back" value={fmt(already, cur)} padded={false} isLast />}
           </div>
 
           <button
@@ -173,9 +161,7 @@ export default function RefundSheet({
           >
             {to ? <AccountChip acct={to} size="sm" /> : null}
             <span className="flex-1 min-w-0 text-left">
-              <span className="block text-11 text-slate-400 dark:text-slate-500">
-                Coming back to
-              </span>
+              <span className="block text-11 text-slate-400 dark:text-slate-500">Coming back to</span>
               <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">
                 {to?.name ?? 'Choose an account'}
               </span>

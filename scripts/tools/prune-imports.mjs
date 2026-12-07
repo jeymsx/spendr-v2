@@ -34,10 +34,14 @@ import _traverse from '@babel/traverse'
 
 const traverse = _traverse.default ?? _traverse
 const file = process.argv[2]
-if (!file) { console.error('usage: prune-imports.mjs <file>'); process.exit(1) }
+if (!file) {
+  console.error('usage: prune-imports.mjs <file>')
+  process.exit(1)
+}
 
 const eslint = spawnSync('npx', ['eslint', '--format', 'json', file], {
-  encoding: 'utf8', shell: true,
+  encoding: 'utf8',
+  shell: true,
 })
 let report
 try {
@@ -53,7 +57,10 @@ const unused = new Set(
     .map(m => /'([^']+)' is defined but never used/.exec(m.message)?.[1])
     .filter(Boolean),
 )
-if (!unused.size) { console.log(`${file}: nothing to prune`); process.exit(0) }
+if (!unused.size) {
+  console.log(`${file}: nothing to prune`)
+  process.exit(0)
+}
 
 const raw = readFileSync(file, 'utf8')
 const bom = raw.charCodeAt(0) === 0xfeff
@@ -91,9 +98,8 @@ traverse(ast, {
     const ns = live.find(s => s.type === 'ImportNamespaceSpecifier')
     const named = live.filter(s => s.type === 'ImportSpecifier')
 
-    const label = s => (s.imported && s.imported.name !== s.local.name)
-      ? `${s.imported.name} as ${s.local.name}`
-      : s.local.name
+    const label = s =>
+      s.imported && s.imported.name !== s.local.name ? `${s.imported.name} as ${s.local.name}` : s.local.name
 
     const source = code.slice(path.node.start, path.node.end)
     const multiline = source.includes(LF)
@@ -103,14 +109,19 @@ traverse(ast, {
     if (dflt) parts.push(dflt.local.name)
     if (ns) parts.push(`* as ${ns.local.name}`)
     if (named.length) {
-      parts.push(multiline
-        ? '{' + LF + indent + named.map(label).join(',' + LF + indent) + ',' + LF + '}'
-        : `{ ${named.map(label).join(', ')} }`)
+      parts.push(
+        multiline
+          ? '{' + LF + indent + named.map(label).join(',' + LF + indent) + ',' + LF + '}'
+          : `{ ${named.map(label).join(', ')} }`,
+      )
     }
 
     const quote = code[path.node.source.start]
-    edits.push([path.node.start, path.node.end,
-      `import ${parts.join(', ')} from ${quote}${path.node.source.value}${quote}`])
+    edits.push([
+      path.node.start,
+      path.node.end,
+      `import ${parts.join(', ')} from ${quote}${path.node.source.value}${quote}`,
+    ])
   },
 })
 

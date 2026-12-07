@@ -1,7 +1,15 @@
 import Papa from 'papaparse'
 
 import { UNSYNCED } from '@/db/db'
-import { SPENDR_REQUIRED_COLS, TABLE_REQUIRED_COLS, TRANSFER_RE, LIMITS, cleanText, cleanName, stripInvisible } from '@/features/import/components/Shared'
+import {
+  SPENDR_REQUIRED_COLS,
+  TABLE_REQUIRED_COLS,
+  TRANSFER_RE,
+  LIMITS,
+  cleanText,
+  cleanName,
+  stripInvisible,
+} from '@/features/import/components/Shared'
 
 /**
  * ── A row the importer cannot trust is not written ──
@@ -14,7 +22,7 @@ import { SPENDR_REQUIRED_COLS, TABLE_REQUIRED_COLS, TRANSFER_RE, LIMITS, cleanTe
  * rest so the preview can list it. runImport leaves those rows out and writes
  * the others; nothing is guessed to keep a row alive.
  */
-export type Reading<T = unknown> = { value: T, guessed?: boolean } | { problem: string }
+export type Reading<T = unknown> = { value: T; guessed?: boolean } | { problem: string }
 
 /** A row of the file as Papa reads it with a header: each column's text. */
 export type CsvRecord = Record<string, string | undefined>
@@ -50,7 +58,20 @@ function quote(s: string) {
 /** The longest a date or an amount can be and still be one: past it, it is not read. */
 const MAX_WRITTEN = 64
 
-const MONTH_NAMES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+const MONTH_NAMES = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+]
 
 /** 1-12 for "Oct", "october" or "Sept", else 0. */
 function monthOf(word: string) {
@@ -87,7 +108,7 @@ const CLOCK = /[\sT]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*([AaPp][Mm])?$/
  * always was: far enough from midnight that no timezone moves it to another day.
  * Null when the time is not a time.
  */
-function splitClock(s: string): { day: string, clock: [number, number, number] } | null {
+function splitClock(s: string): { day: string; clock: [number, number, number] } | null {
   const m = CLOCK.exec(s)
   if (!m) return { day: s, clock: [12, 0, 0] }
   let h = Number(m[1])
@@ -123,12 +144,12 @@ export function dateOrderOf(raws: Iterable<unknown>): DateOrder {
   let monthFirst = false
   for (const raw of raws) {
     const written = stripInvisible(String(raw ?? '')).trim()
-    const day = written.length > MAX_WRITTEN ? '' : splitClock(written)?.day ?? ''
+    const day = written.length > MAX_WRITTEN ? '' : (splitClock(written)?.day ?? '')
     const m = NUMERIC_DAY.exec(day)
     if (!m) continue
     const a = Number(m[1])
     const b = Number(m[2])
-    if (a > 12 && b > 12) continue   // no order makes this a date; it is rejected on its own
+    if (a > 12 && b > 12) continue // no order makes this a date; it is rejected on its own
     if (a > 12) dayFirst = true
     if (b > 12) monthFirst = true
   }
@@ -176,7 +197,9 @@ export function readDate(raw: unknown, order: DateOrder = 'unknown'): Reading<st
   let guessed = false
   let m
   if ((m = YEAR_FIRST.exec(day))) {
-    y = Number(m[1]); month = Number(m[2]); d = Number(m[3])
+    y = Number(m[1])
+    month = Number(m[2])
+    d = Number(m[3])
   } else if ((m = NUMERIC_DAY.exec(day))) {
     const a = Number(m[1])
     const b = Number(m[2])
@@ -184,7 +207,8 @@ export function readDate(raw: unknown, order: DateOrder = 'unknown'): Reading<st
     let dayFirst: boolean
     if (a > 12) dayFirst = true
     else if (b > 12) dayFirst = false
-    else if (a === b) dayFirst = true   // 5/5 is the same day either way
+    else if (a === b)
+      dayFirst = true // 5/5 is the same day either way
     else if (order === 'mixed') return { problem: `Can't tell the day from the month in ${quote(s)}` }
     else {
       dayFirst = order !== 'mdy'
@@ -193,10 +217,14 @@ export function readDate(raw: unknown, order: DateOrder = 'unknown'): Reading<st
     month = dayFirst ? b : a
     d = dayFirst ? a : b
   } else if ((m = DAY_MONTH_WORD.exec(day))) {
-    d = Number(m[1]); month = monthOf(m[2]); y = Number(m[3])
+    d = Number(m[1])
+    month = monthOf(m[2])
+    y = Number(m[3])
     if (!month) return unreadable
   } else if ((m = MONTH_WORD_DAY.exec(day))) {
-    month = monthOf(m[1]); d = Number(m[2]); y = Number(m[3])
+    month = monthOf(m[1])
+    d = Number(m[2])
+    y = Number(m[3])
     if (!month) return unreadable
   } else {
     return unreadable
@@ -231,7 +259,8 @@ const CURRENCY_CHARS = '[^\\d\\s.,()+\\-\\u2212]{1,4}'
 const SIGN = '[-+\\u2212]'
 /** [sign] [currency] [sign] number [currency], once parentheses are off. */
 const AMOUNT_SHAPE = new RegExp(
-  `^(${SIGN})?\\s*(${CURRENCY_CHARS})?\\s*(${SIGN})?\\s*([\\d.,\\s]+?)\\s*(${CURRENCY_CHARS})?$`, 'u',
+  `^(${SIGN})?\\s*(${CURRENCY_CHARS})?\\s*(${SIGN})?\\s*([\\d.,\\s]+?)\\s*(${CURRENCY_CHARS})?$`,
+  'u',
 )
 /** 1,234.50  1234.5  .5  (commas group, the period is the decimal point) */
 const POINT_DECIMAL = /^(?:([1-9]\d{0,2}(?:,\d{3})+)|(\d*))(?:\.(\d*))?$/
@@ -263,7 +292,10 @@ export function readAmount(raw: unknown): Reading<number> {
   let body = s
   let negative = false
   const parens = /^\(([^()]*)\)$/.exec(body)
-  if (parens) { negative = true; body = parens[1].trim() }
+  if (parens) {
+    negative = true
+    body = parens[1].trim()
+  }
 
   const m = AMOUNT_SHAPE.exec(body)
   if (!m) return notAmount
@@ -299,7 +331,7 @@ export function readAmount(raw: unknown): Reading<number> {
   if (whole.replace(/^0+/, '').length > 12) return { problem: `${quote(s)} is too large` }
 
   let cents = Number(whole || '0') * 100 + Number(`${fraction}00`.slice(0, 2))
-  if (fraction.length > 2 && fraction.charCodeAt(2) >= 53) cents += 1   // the third digit is 5 or more
+  if (fraction.length > 2 && fraction.charCodeAt(2) >= 53) cents += 1 // the third digit is 5 or more
   return { value: negative && cents ? -cents / 100 : cents / 100 }
 }
 
@@ -311,8 +343,13 @@ export function readAmount(raw: unknown): Reading<number> {
  * said inflow (the type's stored name) before income was the word on screen.
  */
 const TYPE_WORDS = new Map([
-  ['expense', 'expense'], ['debit', 'expense'], ['withdrawal', 'expense'],
-  ['inflow', 'inflow'], ['income', 'inflow'], ['credit', 'inflow'], ['deposit', 'inflow'],
+  ['expense', 'expense'],
+  ['debit', 'expense'],
+  ['withdrawal', 'expense'],
+  ['inflow', 'inflow'],
+  ['income', 'inflow'],
+  ['credit', 'inflow'],
+  ['deposit', 'inflow'],
   ['transfer', 'transfer'],
 ])
 
@@ -363,13 +400,20 @@ export const SPREADSHEET_EXPORT_MESSAGE =
  * "Missing columns" answer.
  */
 export function isSpreadsheetExport(cols: Set<string>) {
-  return cols.has('Date') && cols.has('Type') && cols.has('Amount')
-    && (cols.has('Time') || cols.has('Amount (base)'))
+  return cols.has('Date') && cols.has('Type') && cols.has('Amount') && (cols.has('Time') || cols.has('Amount (base)'))
 }
 
 /** The fields a row Spendr exported can carry beyond the core columns. */
-type CarriedKey = 'refundOf' | 'splitId' | 'installmentId' | 'toAmount' | 'toCurrency'
-  | 'currency' | 'baseAmount' | 'baseCurrency' | 'adjust'
+type CarriedKey =
+  | 'refundOf'
+  | 'splitId'
+  | 'installmentId'
+  | 'toAmount'
+  | 'toCurrency'
+  | 'currency'
+  | 'baseAmount'
+  | 'baseCurrency'
+  | 'adjust'
 
 export interface CarriedFields {
   refundOf?: string
@@ -385,15 +429,27 @@ export interface CarriedFields {
 
 /** The column each carried field is under, in Spendr's own layout. */
 const SPENDR_NAMES: Record<CarriedKey, string> = {
-  refundOf: 'refundOf', splitId: 'splitId', installmentId: 'installmentId',
-  toAmount: 'toAmount', toCurrency: 'toCurrency',
-  currency: 'currency', baseAmount: 'baseAmount', baseCurrency: 'baseCurrency', adjust: 'adjust',
+  refundOf: 'refundOf',
+  splitId: 'splitId',
+  installmentId: 'installmentId',
+  toAmount: 'toAmount',
+  toCurrency: 'toCurrency',
+  currency: 'currency',
+  baseAmount: 'baseAmount',
+  baseCurrency: 'baseCurrency',
+  adjust: 'adjust',
 }
 /** ... and in the table layout. */
 const TABLE_NAMES: Record<CarriedKey, string> = {
-  refundOf: 'refund_of', splitId: 'split_id', installmentId: 'installment_id',
-  toAmount: 'to_amount', toCurrency: 'to_currency',
-  currency: 'currency', baseAmount: 'base_amount', baseCurrency: 'base_currency', adjust: 'adjust',
+  refundOf: 'refund_of',
+  splitId: 'split_id',
+  installmentId: 'installment_id',
+  toAmount: 'to_amount',
+  toCurrency: 'to_currency',
+  currency: 'currency',
+  baseAmount: 'base_amount',
+  baseCurrency: 'base_currency',
+  adjust: 'adjust',
 }
 
 /**
@@ -448,9 +504,9 @@ function carriedFields(row: CsvRecord, names: Record<CarriedKey, string>): Carri
  */
 export type CsvFormat = 'spendr' | 'table'
 
-export function parseCSV(rawText: string): { rows: ImportRow[], format: CsvFormat } {
+export function parseCSV(rawText: string): { rows: ImportRow[]; format: CsvFormat } {
   // Strip UTF-8 BOM (U+FEFF) if present
-  const text = rawText.charCodeAt(0) === 0xFEFF ? rawText.slice(1) : rawText
+  const text = rawText.charCodeAt(0) === 0xfeff ? rawText.slice(1) : rawText
 
   const result = Papa.parse<CsvRecord>(text.trim(), { header: true, skipEmptyLines: true, dynamicTyping: false })
   if (result.errors?.length > 0 && !result.data?.length) {
@@ -495,15 +551,17 @@ const valueOr = <T>(r: Reading<T>, fallback: T): T => ('value' in r ? r.value : 
 export function mapTableRows(data: CsvRecord[]): ImportRow[] {
   const order = dateOrderOf(data.map(row => row.transaction_date))
   return data.map(row => {
-    const typeRead    = readType(row.type)
-    const dateRead    = readDate(row.transaction_date, order)
-    const amountRead  = readAmount(row.amount)
-    const type        = valueOr(typeRead, cleanText(row.type, 40).toLowerCase())
-    const fromAcc     = nameText(row.from_account, LIMITS.account)
-    const toAcc       = nameText(row.to_account, LIMITS.account)
+    const typeRead = readType(row.type)
+    const dateRead = readDate(row.transaction_date, order)
+    const amountRead = readAmount(row.amount)
+    const type = valueOr(typeRead, cleanText(row.type, 40).toLowerCase())
+    const fromAcc = nameText(row.from_account, LIMITS.account)
+    const toAcc = nameText(row.to_account, LIMITS.account)
     const description = freeText(row.description, LIMITS.description)
 
-    let account: string | null = null, fromAccount: string | null = null, toAccount: string | null = null
+    let account: string | null = null,
+      fromAccount: string | null = null,
+      toAccount: string | null = null
 
     if (type === 'expense') {
       account = fromAcc || null
@@ -511,30 +569,30 @@ export function mapTableRows(data: CsvRecord[]): ImportRow[] {
       account = toAcc || null
     } else if (type === 'transfer') {
       fromAccount = fromAcc || null
-      toAccount   = toAcc   || null
+      toAccount = toAcc || null
       // Fall back to description parsing when accounts are absent
       if (!fromAccount || !toAccount) {
         const m = TRANSFER_RE.exec(description)
         if (m) {
           fromAccount = fromAccount ?? (nameText(m[1], LIMITS.account) || null)
-          toAccount   = toAccount   ?? (nameText(m[2], LIMITS.account) || null)
+          toAccount = toAccount ?? (nameText(m[2], LIMITS.account) || null)
         }
       }
     }
 
     return {
-      txId:        stripInvisible(String(row.tx_id ?? '')).trim() || null,
+      txId: stripInvisible(String(row.tx_id ?? '')).trim() || null,
       type,
-      date:        valueOr(dateRead, String(row.transaction_date ?? '').trim()),
+      date: valueOr(dateRead, String(row.transaction_date ?? '').trim()),
       description,
-      category:    nameText(row.category, LIMITS.category),
+      category: nameText(row.category, LIMITS.category),
       account,
       fromAccount,
       toAccount,
-      amount:      valueOr(amountRead, 0),
+      amount: valueOr(amountRead, 0),
       ...carriedFields(row, TABLE_NAMES),
       ...verdictOf(typeRead, dateRead, amountRead),
-      synced:      UNSYNCED,
+      synced: UNSYNCED,
     }
   })
 }
@@ -542,23 +600,23 @@ export function mapTableRows(data: CsvRecord[]): ImportRow[] {
 export function mapSpendrRows(data: CsvRecord[]): ImportRow[] {
   const order = dateOrderOf(data.map(row => row.date))
   return data.map(row => {
-    const typeRead   = readType(row.type)
-    const dateRead   = readDate(row.date, order)
+    const typeRead = readType(row.type)
+    const dateRead = readDate(row.date, order)
     const amountRead = readAmount(row.amount)
     return {
-      txId:        stripInvisible(String(row.txId ?? '')).trim() || null,
-      type:        valueOr(typeRead, cleanText(row.type, 40).toLowerCase()),
-      date:        valueOr(dateRead, String(row.date ?? '').trim()),
+      txId: stripInvisible(String(row.txId ?? '')).trim() || null,
+      type: valueOr(typeRead, cleanText(row.type, 40).toLowerCase()),
+      date: valueOr(dateRead, String(row.date ?? '').trim()),
       description: freeText(row.description, LIMITS.description),
-      category:    nameText(row.category, LIMITS.category),
-      payment:     nameText(row.payment, LIMITS.account) || null,
-      account:     nameText(row.account, LIMITS.account) || null,
+      category: nameText(row.category, LIMITS.category),
+      payment: nameText(row.payment, LIMITS.account) || null,
+      account: nameText(row.account, LIMITS.account) || null,
       fromAccount: nameText(row.fromAccount, LIMITS.account) || null,
-      toAccount:   nameText(row.toAccount, LIMITS.account) || null,
-      amount:      valueOr(amountRead, 0),
+      toAccount: nameText(row.toAccount, LIMITS.account) || null,
+      amount: valueOr(amountRead, 0),
       ...carriedFields(row, SPENDR_NAMES),
       ...verdictOf(typeRead, dateRead, amountRead),
-      synced:      UNSYNCED,
+      synced: UNSYNCED,
     }
   })
 }

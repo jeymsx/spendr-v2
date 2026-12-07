@@ -2,9 +2,27 @@ import db from '@/db/db'
 import { markRead } from '@/db/notifications'
 import { APP_VERSION, RELEASE_NOTES } from '@/features/settings/lib/release'
 import {
-  IconSparkle, IconBarChart, IconBell, IconTarget, IconTransferUI, IconTrophy, IconContrast, IconSettings, IconLock,
-  IconTrash, IconCategories, IconMotion, IconWalletUI, IconBankUI, IconDesktop, IconNotes, IconCardUI, IconReceipt,
-  IconCompose, IconPhoneUI, IconGiftUI,
+  IconSparkle,
+  IconBarChart,
+  IconBell,
+  IconTarget,
+  IconTransferUI,
+  IconTrophy,
+  IconContrast,
+  IconSettings,
+  IconLock,
+  IconTrash,
+  IconCategories,
+  IconMotion,
+  IconWalletUI,
+  IconBankUI,
+  IconDesktop,
+  IconNotes,
+  IconCardUI,
+  IconReceipt,
+  IconCompose,
+  IconPhoneUI,
+  IconGiftUI,
 } from '@/shared/components/Icons'
 import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
@@ -23,11 +41,27 @@ const CURRENT_VERSION = APP_VERSION
    them. They are why the figures are right, and none of them is something
    the person using the app wants to read. */
 const ICONS: Partial<Record<string, React.ComponentType<{ size?: number }>>> = {
-  trophy: IconTrophy, sparkle: IconSparkle, contrast: IconContrast, chart: IconBarChart,
-  settings: IconSettings, bell: IconBell, target: IconTarget, transfer: IconTransferUI, lock: IconLock,
-  trash: IconTrash, categories: IconCategories, motion: IconMotion, wallet: IconWalletUI, bank: IconBankUI,
-  desktop: IconDesktop, notes: IconNotes, card: IconCardUI, receipt: IconReceipt,
-  compose: IconCompose, phone: IconPhoneUI, gift: IconGiftUI,
+  trophy: IconTrophy,
+  sparkle: IconSparkle,
+  contrast: IconContrast,
+  chart: IconBarChart,
+  settings: IconSettings,
+  bell: IconBell,
+  target: IconTarget,
+  transfer: IconTransferUI,
+  lock: IconLock,
+  trash: IconTrash,
+  categories: IconCategories,
+  motion: IconMotion,
+  wallet: IconWalletUI,
+  bank: IconBankUI,
+  desktop: IconDesktop,
+  notes: IconNotes,
+  card: IconCardUI,
+  receipt: IconReceipt,
+  compose: IconCompose,
+  phone: IconPhoneUI,
+  gift: IconGiftUI,
 }
 const WHATS_NEW = RELEASE_NOTES.map(n => ({ Icon: ICONS[n.icon] ?? IconSparkle, title: n.title, desc: n.desc }))
 
@@ -72,7 +106,9 @@ export default function WhatsNewModal({ onClose }: WhatsNewModalProps) {
       await db.meta.put({ key: 'whatsNewSeen', value: CURRENT_VERSION })
       // Read here is read in the bell too: the same news, not twice.
       await markRead([`whats-new:${CURRENT_VERSION}`])
-    } catch (e) { console.warn('[whatsnew] could not record', e) }
+    } catch (e) {
+      console.warn('[whatsnew] could not record', e)
+    }
     onClose()
   }
 
@@ -82,12 +118,18 @@ export default function WhatsNewModal({ onClose }: WhatsNewModalProps) {
       onClose={onClose}
       ariaLabel={`What's new in version ${CURRENT_VERSION}`}
       z={400}
-      footer={<Button size="sm" block onClick={acknowledge}>Got it</Button>}
+      footer={
+        <Button size="sm" block onClick={acknowledge}>
+          Got it
+        </Button>
+      }
     >
       {/* Header. Not Sheet's `title`, which is text only - see the note. */}
       <div className="flex items-center gap-3 pb-4">
         <div className="w-10 h-10 rounded-2xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center shrink-0">
-          <span className="accent-ink"><IconSparkle size={20} /></span>
+          <span className="accent-ink">
+            <IconSparkle size={20} />
+          </span>
         </div>
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white leading-tight">What&apos;s new</h2>
@@ -110,8 +152,10 @@ export default function WhatsNewModal({ onClose }: WhatsNewModalProps) {
                 Honey. The disc is primary at 10% over white, so the glyph is
                 effectively accent-on-white and needs the shifted ink to clear
                 3:1. */}
-            <span className="w-8 h-8 rounded-xl bg-primary/10 dark:bg-primary/20
-              accent-ink flex items-center justify-center shrink-0 mt-0.5">
+            <span
+              className="w-8 h-8 rounded-xl bg-primary/10 dark:bg-primary/20
+              accent-ink flex items-center justify-center shrink-0 mt-0.5"
+            >
               <Icon size={17} />
             </span>
             <div className="min-w-0">

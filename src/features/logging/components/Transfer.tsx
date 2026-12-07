@@ -41,7 +41,7 @@ import type { Account, Template, Transaction } from '@/types'
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 function localDateStr(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 /** "57.5", "0.01724" - four significant figures, no trailing zeros. */
@@ -51,8 +51,6 @@ function fmtRate(r: number) {
 }
 
 // ── Icons ──────────────────────────────────────────────────────────────────────
-
-
 
 export interface TransferProps {
   onCancel?: () => void
@@ -83,30 +81,30 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
   const back = useBack()
   const { showToast } = useToast()
 
-  const [amountStr,      setAmountStr]      = useState('0')
-  const [feeStr,         setFeeStr]         = useState('0')
-  const [date,           setDate]           = useState(() => {
+  const [amountStr, setAmountStr] = useState('0')
+  const [feeStr, setFeeStr] = useState('0')
+  const [date, setDate] = useState(() => {
     const n = new Date()
-    return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`
+    return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
   })
-  const [fromAccount,    setFromAccount]    = useState<Account | null>(null)
-  const [toAccount,      setToAccount]      = useState<Account | null>(null)
-  const [fromError,      setFromError]      = useState(false)
-  const [toError,        setToError]        = useState(false)
-  const [showFromSheet,  setShowFromSheet]  = useState(false)
-  const [showToSheet,    setShowToSheet]    = useState(false)
-  const [showConfirm,    setShowConfirm]    = useState(false)
-  const [showTemplates,  setShowTemplates]  = useState(false)
-  const [saving,         setSaving]         = useState(false)
-  const [dupWarning,     setDupWarning]     = useState(false)
-  const [overdraw,       setOverdraw]       = useState<{ accountName: string, balance: number, amount: number } | null>(null)
+  const [fromAccount, setFromAccount] = useState<Account | null>(null)
+  const [toAccount, setToAccount] = useState<Account | null>(null)
+  const [fromError, setFromError] = useState(false)
+  const [toError, setToError] = useState(false)
+  const [showFromSheet, setShowFromSheet] = useState(false)
+  const [showToSheet, setShowToSheet] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+  const [showTemplates, setShowTemplates] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [dupWarning, setDupWarning] = useState(false)
+  const [overdraw, setOverdraw] = useState<{ accountName: string; balance: number; amount: number } | null>(null)
   /* What arrived, when the two accounts hold different currencies. Follows
      today's estimate until it is typed into, and from then on is whatever
      was typed - see features/transactions/lib/transferLegs.ts for why the typed figure wins. */
-  const [receivedStr,     setReceivedStr]     = useState('')
+  const [receivedStr, setReceivedStr] = useState('')
   const [receivedTouched, setReceivedTouched] = useState(false)
 
-  const accounts     = useLiveQuery(() => db.accounts.toArray(),     [], [])
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
   const transactions = useLiveQuery(() => db.transactions.toArray(), [], [])
   /* Quick log hands its parse over as router state; this fills the form once
      the accounts have loaded, so the names it matched can be resolved. */
@@ -116,7 +114,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
     /* REPLACES the form rather than merging into it - see AddExpense. It
        matters most here: a stale `from` account inherited from the previous
        transfer moves real money out of the wrong place. */
-    apply: (p) => {
+    apply: p => {
       setAmountStr(p.amount != null ? numToMoneyStr(p.amount) : '0')
       setFromAccount(p.fromAccount ?? null)
       setToAccount(p.toAccount ?? null)
@@ -136,26 +134,28 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
 
   const amountInputRef = useRef<HTMLInputElement>(null)
   const amount = parseMoney(amountStr)
-  const fee    = parseMoney(feeStr)
+  const fee = parseMoney(feeStr)
 
   /* Two currencies, two figures. What LEAVES is `amount`, in the source's
      currency, as it always was; what ARRIVES is asked for separately, because
      it is the bank's rate and not ours. Offered as today's estimate so the
      common case is still one number to type. */
-  const base     = useBaseCurrency()
+  const base = useBaseCurrency()
   const { table: rates } = useRates()
-  const fromCur  = String(fromAccount?.currency || base).toUpperCase()
-  const toCur    = String(toAccount?.currency || base).toUpperCase()
-  const crosses  = !!fromAccount && !!toAccount && fromCur !== toCur
+  const fromCur = String(fromAccount?.currency || base).toUpperCase()
+  const toCur = String(toAccount?.currency || base).toUpperCase()
+  const crosses = !!fromAccount && !!toAccount && fromCur !== toCur
   const estimate = crosses ? estimateConversion(amount, fromCur, toCur, rates) : null
-  const receivedShown = !crosses ? ''
-    : receivedTouched ? receivedStr
-    : estimate != null && estimate > 0 ? numToMoneyStr(estimate) : ''
+  const receivedShown = !crosses
+    ? ''
+    : receivedTouched
+      ? receivedStr
+      : estimate != null && estimate > 0
+        ? numToMoneyStr(estimate)
+        : ''
   const received = crosses ? parseMoney(receivedShown) : amount
   /** Fields for the row: the received leg, or explicitly none. */
-  const receivedFields = crosses
-    ? { toAmount: received, toCurrency: toCur }
-    : { toAmount: null, toCurrency: null }
+  const receivedFields = crosses ? { toAmount: received, toCurrency: toCur } : { toAmount: null, toCurrency: null }
 
   // Net outstanding on the destination credit card, matching what Accounts and
   // Dashboard show. This previously subtracted every payment ever made to the
@@ -168,10 +168,8 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
 
   // What reaches the card, in the card's currency - which is `amount` unless
   // the money is coming from an account in another one.
-  const overpayWarning = toAccount?.type === 'credit'
-    && creditOutstanding !== null
-    && received > 0
-    && received > creditOutstanding
+  const overpayWarning =
+    toAccount?.type === 'credit' && creditOutstanding !== null && received > 0 && received > creditOutstanding
 
   useEffect(() => {
     const t = setTimeout(() => amountInputRef.current?.focus(), 80)
@@ -179,9 +177,11 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
   }, [])
 
   const handleAmountChange = moneyChangeHandler(setAmountStr, baseDecimals(fromCur))
-  const handleFeeChange    = moneyChangeHandler(setFeeStr, baseDecimals(fromCur))
-  const handleReceivedChange = moneyChangeHandler((v: string) => { setReceivedStr(v); setReceivedTouched(true) }, baseDecimals(toCur))
-
+  const handleFeeChange = moneyChangeHandler(setFeeStr, baseDecimals(fromCur))
+  const handleReceivedChange = moneyChangeHandler((v: string) => {
+    setReceivedStr(v)
+    setReceivedTouched(true)
+  }, baseDecimals(toCur))
 
   /* Filling the form from the transfer being edited. Waits for the accounts,
      guarded by a ref - see AddExpense for why both. */
@@ -218,28 +218,42 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
 
   // Whether leaving would lose something - see AddExpense.
   const dirty = isEdit
-    ? !!fromAccount && !!toAccount && (
-      amount !== Math.abs(editTx!.amount ?? 0)
-      || fee !== (editFee?.amount ?? 0)
-      || fromAccount.name !== editTx!.fromAccount
-      || toAccount.name !== editTx!.toAccount
-      || date !== isoToDateInput(editTx!.date))
+    ? !!fromAccount &&
+      !!toAccount &&
+      (amount !== Math.abs(editTx!.amount ?? 0) ||
+        fee !== (editFee?.amount ?? 0) ||
+        fromAccount.name !== editTx!.fromAccount ||
+        toAccount.name !== editTx!.toAccount ||
+        date !== isoToDateInput(editTx!.date))
     : amount > 0 || fee > 0
   const leaveGuard = useLeaveGuard(dirty, onCancel ?? back)
 
   /** A transfer between currencies saved before the received leg existed. */
-  const legacyCross = isEdit && crosses && editTx?.toAmount == null
-    && fromAccount?.name === editTx?.fromAccount && toAccount?.name === editTx?.toAccount
+  const legacyCross =
+    isEdit &&
+    crosses &&
+    editTx?.toAmount == null &&
+    fromAccount?.name === editTx?.fromAccount &&
+    toAccount?.name === editTx?.toAccount
 
   async function onConfirmPress() {
     let err = false
-    if (!fromAccount) { setFromError(true); err = true }
-    if (!toAccount)   { setToError(true);   err = true }
+    if (!fromAccount) {
+      setFromError(true)
+      err = true
+    }
+    if (!toAccount) {
+      setToError(true)
+      err = true
+    }
     /* A date after today. The field's max stops the picker, not a date
        typed into it on a computer - and a future row moved the balance at
        once while the lists, which hide what has not happened yet, never
        showed it. A row being edited that was already ahead keeps its date. */
-    if (date > localDateStr(new Date()) && !(isEdit && String(editTx?.date ?? '').slice(0, 10) > localDateStr(new Date()))) {
+    if (
+      date > localDateStr(new Date()) &&
+      !(isEdit && String(editTx?.date ?? '').slice(0, 10) > localDateStr(new Date()))
+    ) {
       showToast('Pick today or an earlier date', 'error')
       err = true
     }
@@ -248,8 +262,11 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
        DIFFERENCE is being taken out - unless the money is now leaving a
        different account, which is charged the whole thing. */
     const oldFee = editFee?.amount ?? 0
-    const draw = !isEdit ? amount + fee
-      : (fromAccount!.name === editTx!.fromAccount ? amount - (editTx!.amount ?? 0) + fee - oldFee : amount + fee)
+    const draw = !isEdit
+      ? amount + fee
+      : fromAccount!.name === editTx!.fromAccount
+        ? amount - (editTx!.amount ?? 0) + fee - oldFee
+        : amount + fee
     // The fee leaves the same account, so it counts toward the overdraw.
     const over = draw > 0 ? await checkOverdraw(fromAccount!.name, draw) : null
     if (over) {
@@ -262,21 +279,32 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
   async function continueAfterBalanceCheck() {
     /* No duplicate check and no confirm on an edit - the row it would flag is
        itself, and the form IS the review. */
-    if (isEdit) { handleSave(); return }
+    if (isEdit) {
+      handleSave()
+      return
+    }
     const [y, m, d] = date.split('-').map(Number)
     const dayStart = new Date(y, m - 1, d, 0, 0, 0, 0)
-    const dayEnd   = new Date(y, m - 1, d, 23, 59, 59, 999)
+    const dayEnd = new Date(y, m - 1, d, 23, 59, 59, 999)
     const sameDayTxs = await db.transactions
-      .where('date').between(dayStart.toISOString(), dayEnd.toISOString(), true, true)
+      .where('date')
+      .between(dayStart.toISOString(), dayEnd.toISOString(), true, true)
       .toArray()
-    const isDup = sameDayTxs.some(tx =>
-      tx.type === 'transfer' &&
-      tx.amount === amount &&
-      tx.fromAccount === fromAccount!.name &&
-      tx.toAccount === toAccount!.name
+    const isDup = sameDayTxs.some(
+      tx =>
+        tx.type === 'transfer' &&
+        tx.amount === amount &&
+        tx.fromAccount === fromAccount!.name &&
+        tx.toAccount === toAccount!.name,
     )
-    if (isDup) { setDupWarning(true); return }
-    if (skipConfirm) { handleSave(); return }
+    if (isDup) {
+      setDupWarning(true)
+      return
+    }
+    if (skipConfirm) {
+      handleSave()
+      return
+    }
     setShowConfirm(true)
   }
 
@@ -302,15 +330,18 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
         await updateTransaction(editTx!, patch)
         await syncTransferFee(editFee, { ...editTx!, ...patch }, fee)
         showToast('Transfer updated')
-        leaveGuard.leave(() => { if (onSaved) onSaved(); else back() })
+        leaveGuard.leave(() => {
+          if (onSaved) onSaved()
+          else back()
+        })
         return
       }
 
-      const now     = new Date()
-      const [y,m,d] = date.split('-').map(Number)
-      const txDate  = new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds())
+      const now = new Date()
+      const [y, m, d] = date.split('-').map(Number)
+      const txDate = new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds())
       const dateISO = txDate.toISOString()
-      const updISO  = now.toISOString()
+      const updISO = now.toISOString()
 
       await db.transaction('rw', [db.transactions, db.accounts, db.balances, db.categories], async () => {
         // Ensure 'Transfer Fee' category exists atomically with the transfer
@@ -322,29 +353,35 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
         }
         const leg = crosses ? { toAmount: received, toCurrency: toCur } : {}
         await db.transactions.add({
-          txId:        crypto.randomUUID(),
-          type:        'transfer',
+          txId: crypto.randomUUID(),
+          type: 'transfer',
           amount,
           ...leg,
           fromAccount: fromAccount!.name,
-          toAccount:   toAccount!.name,
-          date:        dateISO,
-          synced:      UNSYNCED,
-          updatedAt:   updISO,
+          toAccount: toAccount!.name,
+          date: dateISO,
+          synced: UNSYNCED,
+          updatedAt: updISO,
         })
-        await applyBalanceEffect({ type: 'transfer', amount, ...leg, fromAccount: fromAccount!.name, toAccount: toAccount!.name })
+        await applyBalanceEffect({
+          type: 'transfer',
+          amount,
+          ...leg,
+          fromAccount: fromAccount!.name,
+          toAccount: toAccount!.name,
+        })
 
         if (fee > 0) {
           await db.transactions.add({
-            txId:        crypto.randomUUID(),
-            type:        'expense',
-            amount:      fee,
+            txId: crypto.randomUUID(),
+            type: 'expense',
+            amount: fee,
             description: `Transfer fee · ${fromAccount!.name} → ${toAccount!.name}`,
-            category:    'Transfer Fee',
-            account:     fromAccount!.name,
-            date:        dateISO,
-            synced:      UNSYNCED,
-            updatedAt:   updISO,
+            category: 'Transfer Fee',
+            account: fromAccount!.name,
+            date: dateISO,
+            synced: UNSYNCED,
+            updatedAt: updISO,
           })
           await applyBalanceEffect({ type: 'expense', amount: fee, account: fromAccount!.name })
         }
@@ -352,7 +389,10 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
       if (templateData) await saveTemplate(templateData)
       showToast('Transfer saved')
       // Home in place of the form, so back does not reopen it (AddExpense).
-      leaveGuard.leave(() => { if (onSaved) onSaved(); else homeAfterSave(navigate) })
+      leaveGuard.leave(() => {
+        if (onSaved) onSaved()
+        else homeAfterSave(navigate)
+      })
     } catch (e) {
       console.error('[Transfer] save failed:', e)
       showToast('Failed to save transfer', 'error')
@@ -363,14 +403,19 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
   function applyTemplate(tpl: Template) {
     if (tpl.amount) setAmountStr(numToMoneyStr(tpl.amount))
     const from = (accounts ?? []).find(a => a.name === tpl.fromAccount)
-    const to   = (accounts ?? []).find(a => a.name === tpl.toAccount)
-    if (from) { setFromAccount(from); setFromError(false) }
-    if (to)   { setToAccount(to);     setToError(false) }
+    const to = (accounts ?? []).find(a => a.name === tpl.toAccount)
+    if (from) {
+      setFromAccount(from)
+      setFromError(false)
+    }
+    if (to) {
+      setToAccount(to)
+      setToError(false)
+    }
   }
 
   return (
     <div className="flex flex-col bg-transparent pb-6">
-
       {/* ── Header ── */}
       {/* Three columns, the outer two the same width, so the title sits in
           the true centre whatever is either side of it - a 36px back button
@@ -415,16 +460,11 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
         {/* What that is in the ledger's currency, and the rate it used.
             Renders nothing at all unless this account is held in another
             currency, which is every account for most people. */}
-        <ConversionChip
-          amount={parseMoney(amountStr)}
-          currency={fromAccount?.currency}
-          className="mt-3"
-        />
+        <ConversionChip amount={parseMoney(amountStr)} currency={fromAccount?.currency} className="mt-3" />
       </div>
 
       {/* ── Form fields ── */}
       <div className="px-4 flex flex-col gap-4">
-
         {/* No From and To headings.
 
             The rows say "Select source" and "Select destination" until they
@@ -441,7 +481,10 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
           error={fromError}
           emptyText="Select source"
           ariaLabel="Transfer from"
-          onClick={() => { setFromError(false); setShowFromSheet(true) }}
+          onClick={() => {
+            setFromError(false)
+            setShowFromSheet(true)
+          }}
         />
 
         {/* Arrow connector. No negative margin now - the parent's gap-4 is
@@ -459,7 +502,10 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
           error={toError}
           emptyText="Select destination"
           ariaLabel="Transfer to"
-          onClick={() => { setToError(false); setShowToSheet(true) }}
+          onClick={() => {
+            setToError(false)
+            setShowToSheet(true)
+          }}
         />
 
         {/* same-account warning */}
@@ -500,9 +546,8 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
             </p>
             {legacyCross && (
               <p className="text-11 text-amber-600 dark:text-amber-400 mt-1.5 px-1 leading-snug">
-                This transfer was saved before Spendr asked what arrived, so {toAccount!.name} was
-                credited {fmt(editTx!.amount ?? 0, toCur)}. Check the figure above and save to put
-                its balance right.
+                This transfer was saved before Spendr asked what arrived, so {toAccount!.name} was credited{' '}
+                {fmt(editTx!.amount ?? 0, toCur)}. Check the figure above and save to put its balance right.
               </p>
             )}
           </div>
@@ -515,8 +560,9 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
               <IconWarning size={13} className="inline-block mr-1 -mt-px" /> Payment exceeds outstanding balance
             </p>
             <p className="text-xs text-amber-600 dark:text-amber-500 mt-0.5">
-              {fmt(creditOutstanding, toCur)} is currently owed on {toAccount!.name}.
-              {' '}Paying {fmt(received, toCur)} will overpay by {fmt(received - creditOutstanding!, toCur)}. The excess won't increase available credit beyond the card limit.
+              {fmt(creditOutstanding, toCur)} is currently owed on {toAccount!.name}. Paying {fmt(received, toCur)} will
+              overpay by {fmt(received - creditOutstanding!, toCur)}. The excess won't increase available credit beyond
+              the card limit.
             </p>
           </div>
         )}
@@ -529,7 +575,9 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
             Transfer fee <span className="font-normal text-slate-400 dark:text-slate-600">(optional)</span>
           </SectionLabel>
           <div className={fieldFrame()}>
-            <span className="text-slate-400 dark:text-slate-500 text-sm shrink-0">{baseSymbol(fromAccount?.currency)}</span>
+            <span className="text-slate-400 dark:text-slate-500 text-sm shrink-0">
+              {baseSymbol(fromAccount?.currency)}
+            </span>
             <input
               type="text"
               inputMode="decimal"
@@ -551,7 +599,9 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
         <div>
           <SectionLabel>Date</SectionLabel>
           <div className={fieldFrame()}>
-            <span className="text-slate-400 dark:text-slate-500 shrink-0"><IconCalendar /></span>
+            <span className="text-slate-400 dark:text-slate-500 shrink-0">
+              <IconCalendar />
+            </span>
             <DateInput
               aria-label="Date"
               value={date}
@@ -561,14 +611,21 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
             />
           </div>
         </div>
-
       </div>
 
       <div className="px-4 pt-5">
         <Button
           size="lg"
           block
-          onClick={onConfirmPress} disabled={saving || amount <= 0 || !fromAccount || !toAccount || fromAccount?.id === toAccount?.id || (crosses && !(received > 0))}
+          onClick={onConfirmPress}
+          disabled={
+            saving ||
+            amount <= 0 ||
+            !fromAccount ||
+            !toAccount ||
+            fromAccount?.id === toAccount?.id ||
+            (crosses && !(received > 0))
+          }
         >
           {isEdit ? (saving ? 'Saving…' : 'Save changes') : 'Review transfer'}
         </Button>
@@ -580,7 +637,11 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
         onClose={() => setShowFromSheet(false)}
         accounts={accounts ?? []}
         selected={fromAccount}
-        onSelect={(acct: Account) => { setFromAccount(acct); setFromError(false); setReceivedTouched(false) }}
+        onSelect={(acct: Account) => {
+          setFromAccount(acct)
+          setFromError(false)
+          setReceivedTouched(false)
+        }}
         exclude={toAccount ? [toAccount.id] : []}
       />
       <AccountPickerSheet
@@ -588,7 +649,11 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
         onClose={() => setShowToSheet(false)}
         accounts={accounts ?? []}
         selected={toAccount}
-        onSelect={(acct: Account) => { setToAccount(acct); setToError(false); setReceivedTouched(false) }}
+        onSelect={(acct: Account) => {
+          setToAccount(acct)
+          setToError(false)
+          setReceivedTouched(false)
+        }}
         exclude={fromAccount ? [fromAccount.id] : []}
       />
       <TxConfirmSheet
@@ -613,7 +678,10 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
       <OverdrawWarningSheet
         open={!!overdraw}
         onClose={() => setOverdraw(null)}
-        onSaveAnyway={() => { setOverdraw(null); continueAfterBalanceCheck() }}
+        onSaveAnyway={() => {
+          setOverdraw(null)
+          continueAfterBalanceCheck()
+        }}
         accountName={overdraw?.accountName}
         balance={overdraw?.balance}
         amount={overdraw?.amount}
@@ -621,7 +689,13 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
       <DupWarningSheet
         open={dupWarning}
         onClose={() => setDupWarning(false)}
-        onSaveAnyway={() => { if (skipConfirm) { handleSave() } else { setShowConfirm(true) } }}
+        onSaveAnyway={() => {
+          if (skipConfirm) {
+            handleSave()
+          } else {
+            setShowConfirm(true)
+          }
+        }}
         amount={amount}
         account={fromAccount}
         type="transfer"

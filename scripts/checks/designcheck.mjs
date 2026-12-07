@@ -72,17 +72,16 @@ function collect(dir, out = []) {
 }
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const files = process.argv.length > 2
-  ? process.argv.slice(2)
-  : collect(join(HERE, '..', '..', 'src'))
+const files = process.argv.length > 2 ? process.argv.slice(2) : collect(join(HERE, '..', '..', 'src'))
 let problems = 0
 
 /** The primitives themselves are allowed to spell things out - they are where
  *  the spelling lives. Same for the desktop layer, which has its own idiom,
  *  and for tests, which assert on raw markup on purpose. */
-const EXEMPT_PATH = /[\\/]shared[\\/]ui[\\/]|(?:^|[\\/])src[\\/]app[\\/]desktop[\\/]|[\\/]features[\\/][^\\/]+[\\/]components[\\/]desktop[\\/]|\.test\.(tsx?|jsx?)$/
+const EXEMPT_PATH =
+  /[\\/]shared[\\/]ui[\\/]|(?:^|[\\/])src[\\/]app[\\/]desktop[\\/]|[\\/]features[\\/][^\\/]+[\\/]components[\\/]desktop[\\/]|\.test\.(tsx?|jsx?)$/
 
-const norm = (p) => p.replace(/\\/g, '/')
+const norm = p => p.replace(/\\/g, '/')
 
 function report(file, line, rule, msg) {
   problems++
@@ -108,7 +107,10 @@ function classNamesOf(node) {
 
 function walkStrings(node, out) {
   if (!node || typeof node !== 'object') return
-  if (node.type === 'StringLiteral') { out.push(node.value); return }
+  if (node.type === 'StringLiteral') {
+    out.push(node.value)
+    return
+  }
   if (node.type === 'TemplateLiteral') {
     for (const q of node.quasis) out.push(q.value.cooked ?? '')
   }
@@ -121,9 +123,7 @@ function walkStrings(node, out) {
 }
 
 function hasAttr(node, name) {
-  return (node.attributes ?? []).some(
-    a => a.type === 'JSXAttribute' && a.name?.name === name,
-  )
+  return (node.attributes ?? []).some(a => a.type === 'JSXAttribute' && a.name?.name === name)
 }
 
 /** Any descendant that could render words: literal text, or an expression
@@ -137,9 +137,7 @@ function hasTextInside(el) {
       const e = c.expression
       if (e.type === 'JSXEmptyExpression') continue
       // `{icon}` / `{o.icon}` / `{<IconX />}` are glyphs, not words.
-      const named = e.type === 'Identifier' ? e.name
-        : e.type === 'MemberExpression' ? (e.property?.name ?? '')
-        : ''
+      const named = e.type === 'Identifier' ? e.name : e.type === 'MemberExpression' ? (e.property?.name ?? '') : ''
       if (/^(icon|glyph|mark)$/i.test(named)) continue
       if (e.type === 'JSXElement') continue
       return true
@@ -189,7 +187,7 @@ for (const file of files) {
    * anything, which is the worst of both - the note is there and the rule
    * still fires.
    */
-  const waived = (line) => {
+  const waived = line => {
     // Eight lines, not one. A waiver worth writing is a sentence or two, and
     // the marker reads best at the start of it - so a three-line explanation
     // put `design-ok:` three lines above the code it waives. Matching only
@@ -225,8 +223,7 @@ for (const file of files) {
       // 28 of these were migrated onto <Sheet>. A fresh `fixed inset-0` with
       // a z-index is the twenty-ninth starting.
       if (/\bfixed\b/.test(classes) && /\binset-0\b/.test(classes) && /\bz-\[?\d/.test(classes)) {
-        report(file, line, 'overlay',
-          'hand-rolled full-screen overlay - use <Sheet>, or waive with a reason')
+        report(file, line, 'overlay', 'hand-rolled full-screen overlay - use <Sheet>, or waive with a reason')
       }
 
       // ── 2. A hairline, written by hand ──────────────────────────────────
@@ -240,22 +237,30 @@ for (const file of files) {
       // design decision, and is left alone.
       const hex = classes.match(/\b(?:bg|text|border|from|to|via|ring|shadow|fill|stroke)-\[#[0-9a-fA-F]{3,8}\]/g)
       if (hex) {
-        report(file, line, 'raw-colour',
-          `${hex[0]} - a literal colour cannot follow the accent preset or the theme`)
+        report(file, line, 'raw-colour', `${hex[0]} - a literal colour cannot follow the accent preset or the theme`)
       }
 
       // ── 4. An icon-only control with no name ────────────────────────────
       // Ten of 43 icon buttons announced themselves as "button" and stopped.
       // <IconButton> made the name required; this catches the raw ones.
-      if (tag === 'button' && !hasAttr(node, 'aria-label') && !hasAttr(node, 'aria-labelledby') && !hasAttr(node, 'title')) {
+      if (
+        tag === 'button' &&
+        !hasAttr(node, 'aria-label') &&
+        !hasAttr(node, 'aria-labelledby') &&
+        !hasAttr(node, 'title')
+      ) {
         // Descendants, not just direct children. The first version of this
         // rule looked one level down and so read `<button><svg/><span>Add a
         // photo</span></button>` as icon-only - four false positives out of
         // eight, which is how a rule gets deleted. A button is icon-only when
         // NOTHING inside it can produce text.
         if (hasGlyphInside(path.parent) && !hasTextInside(path.parent)) {
-          report(file, line, 'unlabelled',
-            'icon-only <button> with no accessible name - use <IconButton>, whose label is required')
+          report(
+            file,
+            line,
+            'unlabelled',
+            'icon-only <button> with no accessible name - use <IconButton>, whose label is required',
+          )
         }
       }
 
@@ -273,8 +278,12 @@ for (const file of files) {
       // sub-10px sizes into the scale.
       const px = classes.match(/\btext-\[[0-9.]+px\]/)
       if (px && !hasAttr(node, 'aria-hidden') && !/SettingsAccent/.test(file)) {
-        report(file, line, 'type-scale',
-          `${px[0]} - the scale is closed; use a named step (text-10 … text-38) or aria-hidden it if it sizes a glyph`)
+        report(
+          file,
+          line,
+          'type-scale',
+          `${px[0]} - the scale is closed; use a named step (text-10 … text-38) or aria-hidden it if it sizes a glyph`,
+        )
       }
 
       // ── 6. Inline geometry on a Sheet ───────────────────────────────────
@@ -282,8 +291,12 @@ for (const file of files) {
       // specificity (0,2,1); an inline style beats any stylesheet. This broke
       // the entire desktop UI once.
       if (tag === 'Sheet' && hasAttr(node, 'style')) {
-        report(file, line, 'sheet-style',
-          'inline style on <Sheet> - it beats the desktop stylesheet; use the maxHeight prop or a class')
+        report(
+          file,
+          line,
+          'sheet-style',
+          'inline style on <Sheet> - it beats the desktop stylesheet; use the maxHeight prop or a class',
+        )
       }
     },
   })

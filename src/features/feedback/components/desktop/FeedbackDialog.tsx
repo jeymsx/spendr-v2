@@ -23,14 +23,16 @@ export default function FeedbackDialog({ f }: FeedbackDialogProps) {
       onClose={f.close}
       title={feedbackTitle(f.kind)}
       width={500}
-      actions={(
+      actions={
         <>
-          <Btn onClick={f.close} disabled={f.sending}>Cancel</Btn>
+          <Btn onClick={f.close} disabled={f.sending}>
+            Cancel
+          </Btn>
           <Btn variant="primary" onClick={f.send} disabled={f.sending || !f.message.trim()}>
             {f.sending ? 'Sending…' : f.canSend ? 'Send' : 'Email it'}
           </Btn>
         </>
-      )}
+      }
     >
       <div className="flex flex-col gap-3 pt-1">
         <Segmented
@@ -53,12 +55,19 @@ export default function FeedbackDialog({ f }: FeedbackDialogProps) {
           <label className="flex items-center gap-3 text-13 text-[var(--d-text)]">
             <span className="flex-1 min-w-0">
               Include the error log
-              <span className="text-[var(--d-text-3)]"> · {errors} error{errors === 1 ? '' : 's'} this device noticed</span>
+              <span className="text-[var(--d-text-3)]">
+                {' '}
+                · {errors} error{errors === 1 ? '' : 's'} this device noticed
+              </span>
             </span>
             <Switch on={f.attachLog} onChange={f.setAttachLog} label="Include the error log" />
           </label>
         )}
-        {f.error && <p role="alert" className="font-medium d-neg">{f.error}</p>}
+        {f.error && (
+          <p role="alert" className="font-medium d-neg">
+            {f.error}
+          </p>
+        )}
         <p className="text-12 text-[var(--d-text-3)]">
           {f.canSend
             ? 'Goes to the person who makes Spendr, with your name, the app version and your device. None of your money is included.'

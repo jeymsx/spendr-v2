@@ -21,7 +21,9 @@ import type { Transaction } from '@/types'
 
 vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
 vi.mock('@/db/txHelpers', () => ({
-  postRefund: vi.fn(), reverseBalanceEffect: vi.fn(), applyBalanceEffect: vi.fn(),
+  postRefund: vi.fn(),
+  reverseBalanceEffect: vi.fn(),
+  applyBalanceEffect: vi.fn(),
 }))
 vi.mock('@/db/trash', () => ({ moveToTrash: vi.fn(), restoreFromTrash: vi.fn() }))
 vi.mock('@/shared/hooks/useLiveQuery', () => ({
@@ -51,8 +53,17 @@ function enter(el: HTMLElement, value: string) {
 describe('RefundSheet', () => {
   const cash = { id: 1, name: 'Cash', type: 'cash', balance: 0 }
   // The fixtures carry only what a refund reads, so no date.
-  const open = (tx: Omit<Transaction, 'date'>) => render(
-    <RefundSheet open onClose={() => {}} tx={tx as Transaction} allTxs={[tx as Transaction]} accounts={[cash]} onRefund={() => {}} />)
+  const open = (tx: Omit<Transaction, 'date'>) =>
+    render(
+      <RefundSheet
+        open
+        onClose={() => {}}
+        tx={tx as Transaction}
+        allTxs={[tx as Transaction]}
+        accounts={[cash]}
+        onRefund={() => {}}
+      />,
+    )
   const field = () => screen.getByLabelText<HTMLInputElement>('Refund amount')
 
   it('opens on what is left, ungrouped once you type', () => {
@@ -79,9 +90,11 @@ describe('RefundSheet', () => {
 
 describe('PeopleSplit', () => {
   /** The editor is controlled; this holds its value the way a form does. */
-  function Harness({ mode, currency }: { mode: string, currency?: string }) {
+  function Harness({ mode, currency }: { mode: string; currency?: string }) {
     const [split, setSplit] = useState<SplitValue>({
-      mode, you: { included: true, value: '' }, people: [{ name: 'Gelo', value: '', included: true }],
+      mode,
+      you: { included: true, value: '' },
+      people: [{ name: 'Gelo', value: '', included: true }],
     })
     return <PeopleSplit total={1000} value={split} onChange={setSplit} currency={currency} />
   }
@@ -144,7 +157,14 @@ describe('TxDetailSheet, editing the amount in place', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
   }
-  const expense = { id: 1, type: 'expense', amount: 1200, account: 'Cash', category: 'Food', date: '2026-10-01T04:00:00.000Z' }
+  const expense = {
+    id: 1,
+    type: 'expense',
+    amount: 1200,
+    account: 'Cash',
+    category: 'Food',
+    date: '2026-10-01T04:00:00.000Z',
+  }
 
   it('keeps the mark and the raw figure as you type', () => {
     edit(expense)

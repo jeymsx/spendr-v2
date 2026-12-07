@@ -13,7 +13,13 @@ import { Badges, Milestones } from './Collection'
 import Guide from './Guide'
 import Streaks from './Streaks'
 
-import type { AchievementItem, AchievementsState, ChallengeItem, TrackItem, Viewing } from '@/features/achievements/lib/format'
+import type {
+  AchievementItem,
+  AchievementsState,
+  ChallengeItem,
+  TrackItem,
+  Viewing,
+} from '@/features/achievements/lib/format'
 
 const Celebration = lazy(() => import('./Celebration'))
 
@@ -23,7 +29,7 @@ const TABS = [
   { value: 'badges', label: 'Badges' },
 ]
 
-const tabOf = (v: string | null) => (TABS.some(t => t.value === v) ? v as string : 'challenges')
+const tabOf = (v: string | null) => (TABS.some(t => t.value === v) ? (v as string) : 'challenges')
 
 /**
  * Achievements: challenges, milestones and badges, under one roof.
@@ -73,7 +79,9 @@ export default function Achievements() {
       const url = new URL(window.location.href)
       url.searchParams.set('tab', v)
       window.history.replaceState(window.history.state, '', url)
-    } catch { /* the tab still changes; the address just does not follow */ }
+    } catch {
+      /* the tab still changes; the address just does not follow */
+    }
   }
 
   const openDef = (def: AchievementItem, track?: TrackItem) => setViewing(viewerFor(def, track))
@@ -89,19 +97,20 @@ export default function Achievements() {
   }
 
   return (
-    <SubPage
-      title="Achievements"
-      action={<InfoButton title="How achievements work" onOpen={() => setGuide(true)} />}
-    >
+    <SubPage title="Achievements" action={<InfoButton title="How achievements work" onOpen={() => setGuide(true)} />}>
       {state.loading ? (
         <div className="px-5 pt-2 grid grid-cols-3 gap-2">
-          {Array.from({ length: 6 }, (_, i) => <SkeletonBadge key={i} />)}
+          {Array.from({ length: 6 }, (_, i) => (
+            <SkeletonBadge key={i} />
+          ))}
         </div>
       ) : (
         <>
           <p className="px-5 -mt-1 mb-3 text-13 text-slate-500 dark:text-slate-400 text-center tabular-nums">
             {state.earnedCount} of {state.total} earned
-            {state.challenges.won > 0 ? ` · ${state.challenges.won} ${state.challenges.won === 1 ? 'challenge' : 'challenges'} won` : ''}
+            {state.challenges.won > 0
+              ? ` · ${state.challenges.won} ${state.challenges.won === 1 ? 'challenge' : 'challenges'} won`
+              : ''}
           </p>
 
           <Streaks tracks={state.tracks} onOpen={openTrack} />

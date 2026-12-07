@@ -22,14 +22,18 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 import type { Account, BalanceRow, Transaction } from '@/types'
 
-let store: { accounts: Account[], balances: BalanceRow[] }
+let store: { accounts: Account[]; balances: BalanceRow[] }
 
 const db = {
   accounts: {
     where(field: keyof Account) {
       return {
         equals(value: unknown) {
-          return { async first() { return store.accounts.find(r => r[field] === value) } }
+          return {
+            async first() {
+              return store.accounts.find(r => r[field] === value)
+            },
+          }
         },
       }
     },
@@ -49,13 +53,14 @@ const db = {
 
 vi.mock('./db', () => ({ default: db }))
 
-const { applyBalanceEffect, reverseBalanceEffect, applyBalanceEffects, balanceMoves, ledgerMoves, settleAccount } = await import('./balances')
+const { applyBalanceEffect, reverseBalanceEffect, applyBalanceEffects, balanceMoves, ledgerMoves, settleAccount } =
+  await import('./balances')
 
 /**
  * A transaction literal. The type requires a date, which none of this
  * arithmetic reads - it moves balances by type, account and amount only.
  */
-const tx = (r: Partial<Transaction>): Transaction => ({ date: '2026-09-25T00:00:00.000Z', ...r } as Transaction)
+const tx = (r: Partial<Transaction>): Transaction => ({ date: '2026-09-25T00:00:00.000Z', ...r }) as Transaction
 
 const bal = (name: string) => store.accounts.find(a => a.name === name)?.balance
 const mirror = (name: string) => store.balances.find(b => b.account === name)?.balance
@@ -64,11 +69,11 @@ const mirror = (name: string) => store.balances.find(b => b.account === name)?.b
 function resetStore() {
   store = {
     accounts: [
-      { id: 1, name: 'Cash',   type: 'cash',   currency: 'PHP', balance: 1000 },
-      { id: 2, name: 'BPI',    type: 'bank',   currency: 'PHP', balance: 5000 },
+      { id: 1, name: 'Cash', type: 'cash', currency: 'PHP', balance: 1000 },
+      { id: 2, name: 'BPI', type: 'bank', currency: 'PHP', balance: 5000 },
       // Owing 3,200: a card's debt is stored NEGATIVE.
-      { id: 3, name: 'Card',   type: 'credit', currency: 'PHP', balance: -3200 },
-      { id: 4, name: 'Yen',    type: 'bank',   currency: 'JPY', balance: 10000 },
+      { id: 3, name: 'Card', type: 'credit', currency: 'PHP', balance: -3200 },
+      { id: 4, name: 'Yen', type: 'bank', currency: 'JPY', balance: 10000 },
       { id: 5, name: 'BDO Dollar', type: 'bank', currency: 'USD', balance: 500 },
     ],
     balances: [],
@@ -122,13 +127,13 @@ describe('credit cards, which is where this broke before', () => {
 describe('reverse is exactly the inverse of apply', () => {
   /* Deleting or editing a transaction reverses it. Any asymmetry here is a
      balance that drifts every time somebody corrects a typo. */
-  const rows = ([
-    { type: 'expense',  account: 'Cash', amount: 199.99 },
-    { type: 'inflow',   account: 'BPI',  amount: 14000 },
+  const rows = [
+    { type: 'expense', account: 'Cash', amount: 199.99 },
+    { type: 'inflow', account: 'BPI', amount: 14000 },
     { type: 'transfer', fromAccount: 'BPI', toAccount: 'Card', amount: 1234.56 },
-    { type: 'expense',  account: 'Card', amount: 800 },
-    { type: 'expense',  account: 'Cash', amount: -45.5 },
-  ].map(tx) as Transaction[])
+    { type: 'expense', account: 'Card', amount: 800 },
+    { type: 'expense', account: 'Cash', amount: -45.5 },
+  ].map(tx) as Transaction[]
 
   for (const tx of rows) {
     it(`restores the balances after a ${tx.type} of ${tx.amount}`, async () => {
@@ -171,27 +176,43 @@ describe('transfers between two currencies', () => {
   /* The bug this pins: $100 out of a dollar account put P100 into the peso
      one. The destination moves by what ARRIVED. */
   it('credits the destination with what arrived, not with what left', async () => {
-    await applyBalanceEffect(tx({
-      type: 'transfer', fromAccount: 'BDO Dollar', toAccount: 'BPI',
-      amount: 100, toAmount: 5750, toCurrency: 'PHP',
-    }))
+    await applyBalanceEffect(
+      tx({
+        type: 'transfer',
+        fromAccount: 'BDO Dollar',
+        toAccount: 'BPI',
+        amount: 100,
+        toAmount: 5750,
+        toCurrency: 'PHP',
+      }),
+    )
     expect(bal('BDO Dollar')).toBe(400)
     expect(bal('BPI')).toBe(10750)
   })
 
   it('pays a peso card from a dollar account at the peso figure', async () => {
-    await applyBalanceEffect(tx({
-      type: 'transfer', fromAccount: 'BDO Dollar', toAccount: 'Card',
-      amount: 55.65, toAmount: 3200, toCurrency: 'PHP',
-    }))
+    await applyBalanceEffect(
+      tx({
+        type: 'transfer',
+        fromAccount: 'BDO Dollar',
+        toAccount: 'Card',
+        amount: 55.65,
+        toAmount: 3200,
+        toCurrency: 'PHP',
+      }),
+    )
     expect(bal('Card')).toBe(0)
     expect(bal('BDO Dollar')).toBe(444.35)
   })
 
   it('reverses both legs exactly', async () => {
     const row = tx({
-      type: 'transfer', fromAccount: 'BDO Dollar', toAccount: 'BPI',
-      amount: 100, toAmount: 5750, toCurrency: 'PHP',
+      type: 'transfer',
+      fromAccount: 'BDO Dollar',
+      toAccount: 'BPI',
+      amount: 100,
+      toAmount: 5750,
+      toCurrency: 'PHP',
     })
     await applyBalanceEffect(row)
     await reverseBalanceEffect(row)
@@ -233,8 +254,7 @@ describe('the balances mirror', () => {
 
 describe('what it declines to do', () => {
   it('does nothing for an account it cannot find', async () => {
-    await expect(applyBalanceEffect(tx({ type: 'expense', account: 'Nowhere', amount: 50 })))
-      .resolves.toBeUndefined()
+    await expect(applyBalanceEffect(tx({ type: 'expense', account: 'Nowhere', amount: 50 }))).resolves.toBeUndefined()
     expect(store.balances).toEqual([])
   })
 
@@ -253,15 +273,15 @@ describe('what it declines to do', () => {
 /* A whole file of transactions, as the importer posts it: summed per account,
    one write each, onto exactly the figure applying them one by one reaches. */
 describe('applyBalanceEffects, for an import', () => {
-  const batch = ([
-    { type: 'expense',  account: 'Cash', amount: 199.99 },
-    { type: 'inflow',   account: 'BPI',  amount: 14000 },
+  const batch = [
+    { type: 'expense', account: 'Cash', amount: 199.99 },
+    { type: 'inflow', account: 'BPI', amount: 14000 },
     { type: 'transfer', fromAccount: 'BPI', toAccount: 'Card', amount: 1234.56 },
-    { type: 'expense',  account: 'Card', amount: 800 },
-    { type: 'expense',  account: 'Cash', amount: -45.5 },
+    { type: 'expense', account: 'Card', amount: 800 },
+    { type: 'expense', account: 'Cash', amount: -45.5 },
     { type: 'transfer', fromAccount: 'BDO Dollar', toAccount: 'BPI', amount: 100, toAmount: 5800, toCurrency: 'PHP' },
-    { type: 'expense',  account: 'Nowhere', amount: 10 },
-  ].map(tx) as Transaction[])
+    { type: 'expense', account: 'Nowhere', amount: 10 },
+  ].map(tx) as Transaction[]
 
   it('lands on the same balances as applying each one in turn', async () => {
     await applyBalanceEffects(batch)
@@ -315,8 +335,10 @@ describe('balanceMoves, the one definition', () => {
   it('names the accounts a transaction moves and by how much', () => {
     expect(balanceMoves(tx({ type: 'expense', account: 'Cash', amount: 5 }))).toEqual([{ account: 'Cash', delta: -5 }])
     expect(balanceMoves(tx({ type: 'inflow', account: 'Cash', amount: 5 }))).toEqual([{ account: 'Cash', delta: 5 }])
-    expect(balanceMoves(tx({ type: 'transfer', fromAccount: 'BPI', toAccount: 'Card', amount: 5 })))
-      .toEqual([{ account: 'BPI', delta: -5 }, { account: 'Card', delta: 5 }])
+    expect(balanceMoves(tx({ type: 'transfer', fromAccount: 'BPI', toAccount: 'Card', amount: 5 }))).toEqual([
+      { account: 'BPI', delta: -5 },
+      { account: 'Card', delta: 5 },
+    ])
     expect(balanceMoves(tx({ type: 'mystery', amount: 5 }))).toEqual([])
   })
 })
@@ -333,15 +355,23 @@ describe('a balance worked out from the ledger', () => {
   })
 
   it('gives an account with no opening the one its balance and its ledger imply, and leaves the balance where it is', () => {
-    expect(settleAccount({ balance: 700, currency: 'PHP' }, -300)).toEqual({ opening: 1000, balance: 700, openingIsNew: true })
+    expect(settleAccount({ balance: 700, currency: 'PHP' }, -300)).toEqual({
+      opening: 1000,
+      balance: 700,
+      openingIsNew: true,
+    })
     expect(settleAccount({ balance: 700, opening: null }, -300).opening).toBe(1000)
   })
 
   it('works the balance out from the opening once there is one, whatever the balance said', () => {
-    expect(settleAccount({ balance: 2855, opening: 1000, currency: 'PHP' }, -300)).toEqual({ opening: 1000, balance: 700, openingIsNew: false })
+    expect(settleAccount({ balance: 2855, opening: 1000, currency: 'PHP' }, -300)).toEqual({
+      opening: 1000,
+      balance: 700,
+      openingIsNew: false,
+    })
   })
 
-  it('rounds to the account\'s own currency, as a move does', () => {
+  it("rounds to the account's own currency, as a move does", () => {
     expect(settleAccount({ opening: 0.1, currency: 'PHP' }, 0.2).balance).toBe(0.3)
     expect(settleAccount({ opening: 10000, currency: 'JPY' }, -0.4).balance).toBe(10000)
   })

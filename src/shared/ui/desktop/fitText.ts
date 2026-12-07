@@ -36,8 +36,16 @@ export function useFitText<T extends HTMLElement = HTMLElement>(min = 16): React
     const mo = typeof MutationObserver === 'undefined' ? null : new MutationObserver(fit)
     mo?.observe(el, { childList: true, characterData: true, subtree: true })
     // Inter arriving after the first measure changes every width.
-    document.fonts?.ready.then(() => { width = -1; fit() }).catch(() => {})
-    return () => { ro?.disconnect(); mo?.disconnect() }
+    document.fonts?.ready
+      .then(() => {
+        width = -1
+        fit()
+      })
+      .catch(() => {})
+    return () => {
+      ro?.disconnect()
+      mo?.disconnect()
+    }
   }, [min])
   return ref
 }

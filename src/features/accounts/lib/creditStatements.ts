@@ -3,7 +3,6 @@ import { receivedAmount } from '@/features/transactions/lib/transferLegs'
 import { statementDueDate } from './creditBills'
 import { getCycleRange, cutoffDayOf } from './creditCycle'
 
-
 import type { Account, Transaction } from '@/types'
 
 /**
@@ -90,15 +89,15 @@ export function creditStatements(
   const charges: Entry[] = []
   const payments: Entry[] = []
   for (const tx of txs ?? []) {
-    const isCharge = (tx.type === 'expense' && tx.account === name)
-      || (tx.type === 'transfer' && tx.fromAccount === name)
-    const isPayment = (tx.type === 'inflow' && tx.account === name)
-      || (tx.type === 'transfer' && tx.toAccount === name)
+    const isCharge =
+      (tx.type === 'expense' && tx.account === name) || (tx.type === 'transfer' && tx.fromAccount === name)
+    const isPayment = (tx.type === 'inflow' && tx.account === name) || (tx.type === 'transfer' && tx.toAccount === name)
     const at = new Date(tx.date).getTime()
     if (!Number.isFinite(at)) continue
     // What reached the card, for a transfer from another currency (features/transactions/lib/transferLegs.ts).
     if (isCharge) charges.push({ tx, at, amount: tx.amount ?? 0 })
-    else if (isPayment) payments.push({ tx, at, amount: tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0) })
+    else if (isPayment)
+      payments.push({ tx, at, amount: tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0) })
   }
   if (!charges.length && !payments.length) return []
 
@@ -107,7 +106,7 @@ export function creditStatements(
   /* The closed cycles, newest first, back to the one the card's first entry
      falls in. getCycleRange asked as of a cycle's first day answers with the
      cycle before it. Bounded, so a nonsense date cannot spin this. */
-  const cycles: Array<{ cycleStart: Date, cycleEnd: Date }> = []
+  const cycles: Array<{ cycleStart: Date; cycleEnd: Date }> = []
   let range = getCycleRange(cutoff, today)
   while (cycles.length < 600 && range.cycleEnd.getTime() >= earliest) {
     cycles.push(range)
@@ -164,14 +163,19 @@ export function creditStatements(
         let run = 0
         for (const p of settling) {
           run += p.amount
-          if (run >= balance - EPS) { paidOn = new Date(p.at); break }
+          if (run >= balance - EPS) {
+            paidOn = new Date(p.at)
+            break
+          }
         }
       } else if (latest) status = due && todayMs > due.getTime() ? 'overdue' : 'due'
       else status = 'carried'
 
       out.push({
         key: cycleEnd.toISOString(),
-        cycleStart, cycleEnd, due,
+        cycleStart,
+        cycleEnd,
+        due,
         charges: newestFirst(own),
         total,
         carriedIn: carried,

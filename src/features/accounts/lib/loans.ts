@@ -64,13 +64,19 @@ export function loanPairOf<T extends LoanTx>(tx: T, all: readonly T[]): T | null
   // A copy of the row counts as the row: a sheet is handed one.
   const other = (r: T) => r !== tx && (tx.id == null || r.id !== tx.id)
   if (isLoanPayment(tx)) {
-    return all.find(r => other(r) && interestLoanOf(r) === tx.toAccount
-      && r.date === tx.date && r.account === tx.fromAccount) ?? null
+    return (
+      all.find(
+        r => other(r) && interestLoanOf(r) === tx.toAccount && r.date === tx.date && r.account === tx.fromAccount,
+      ) ?? null
+    )
   }
   const loan = interestLoanOf(tx)
   if (loan) {
-    return all.find(r => other(r) && isLoanPayment(r) && r.toAccount === loan
-      && r.date === tx.date && r.fromAccount === tx.account) ?? null
+    return (
+      all.find(
+        r => other(r) && isLoanPayment(r) && r.toAccount === loan && r.date === tx.date && r.fromAccount === tx.account,
+      ) ?? null
+    )
   }
   return null
 }
@@ -144,7 +150,7 @@ export function interestCarried(row: { loanInterest?: { amount?: unknown } | nul
  * spendingRows): the stored payment it stands for, without the `plan` it
  * was drawn with, so nothing drawn is ever written back.
  */
-export function unfoldLoanPayment<T extends object>(row: T & { loanInterest?: unknown, planOf?: unknown }): T {
+export function unfoldLoanPayment<T extends object>(row: T & { loanInterest?: unknown; planOf?: unknown }): T {
   if (row?.planOf || (row && 'plan' in row)) return storedRow(row)
   if (!row?.loanInterest) return row
   const tx = { ...row }
@@ -163,7 +169,7 @@ export function unfoldLoanPayment<T extends object>(row: T & { loanInterest?: un
 export function solveMonthlyRate(owed: number, payment: number, months: number): number {
   if (!(owed > 0) || !(payment > 0) || !(months > 0)) return 0
   if (payment * months <= owed + 0.005) return 0
-  const pv = (r: number) => payment * (1 - Math.pow(1 + r, -months)) / r
+  const pv = (r: number) => (payment * (1 - Math.pow(1 + r, -months))) / r
   let lo = 1e-9
   let hi = 1
   for (let i = 0; i < 200; i++) {
@@ -207,7 +213,11 @@ export function rateLabel(pct: number | string | null | undefined) {
  *
  * @param ratePct  monthly %, as stored on the account
  */
-export function splitPayment(owed: number, amount: number, ratePct: number | null | undefined): { interest: number, principal: number } {
+export function splitPayment(
+  owed: number,
+  amount: number,
+  ratePct: number | null | undefined,
+): { interest: number; principal: number } {
   const r = (Number(ratePct) || 0) / 100
   const interest = round2(Math.max(0, owed) * r)
   const principal = round2(Math.max(0, Math.min(amount - interest, Math.max(0, owed))))
@@ -231,7 +241,7 @@ export function splitLoanPayment(
   amount: number,
   ratePct: number | null | undefined,
   interestDue = true,
-): { interest: number, principal: number } {
+): { interest: number; principal: number } {
   const month = interestDue ? splitPayment(owed, amount, ratePct).interest : 0
   const interest = amount >= owed - 0.005 ? round2(Math.min(month, Math.max(0, amount - owed))) : month
   return { interest, principal: round2(Math.max(0, Math.min(amount - interest, Math.max(0, owed)))) }
@@ -289,7 +299,7 @@ export function matchInstallments(
   day: number,
   payments: Date[],
   now: Date,
-): { nextDue: Date, overdue: boolean, paidThisCycle: boolean, interestDue: boolean } {
+): { nextDue: Date; overdue: boolean; paidThisCycle: boolean; interestDue: boolean } {
   const today = dayOf(now)
   const upcoming = dueAfter(day, new Date(today.getTime() - 1))
   const sorted = payments.map(dayOf).sort((a, b) => a.getTime() - b.getTime())
@@ -356,12 +366,17 @@ export function loanStatus(
   }
 
   const months = owed > 0.005 ? monthsToClear(owed, payment, r) : 0
-  const paidOffBy = nextDue && Number.isFinite(months) && months > 0
-    ? dueOn(nextDue.getFullYear(), nextDue.getMonth() + months - 1, day)
-    : null
-  const next = owed > 0.005 && payment > 0
-    ? { amount: round2(Math.min(payment, owed * (1 + r))), ...splitPayment(owed, Math.min(payment, owed * (1 + r)), ratePct) }
-    : null
+  const paidOffBy =
+    nextDue && Number.isFinite(months) && months > 0
+      ? dueOn(nextDue.getFullYear(), nextDue.getMonth() + months - 1, day)
+      : null
+  const next =
+    owed > 0.005 && payment > 0
+      ? {
+          amount: round2(Math.min(payment, owed * (1 + r))),
+          ...splitPayment(owed, Math.min(payment, owed * (1 + r)), ratePct),
+        }
+      : null
 
   return {
     owed,
@@ -395,12 +410,12 @@ export function upcomingLoanPayments(
   transactions: ReadonlyArray<Transaction | null | undefined> | null,
   now: Date,
   until: Date,
-): Array<{ date: Date, amount: number, overdue: boolean }> {
+): Array<{ date: Date; amount: number; overdue: boolean }> {
   const s = loanStatus(account, transactions, now)
   if (!s.nextDue || !(s.payment > 0) || !(s.owed > 0.005)) return []
   const r = s.ratePct / 100
   const day = Number(account.dueDate)
-  const out: Array<{ date: Date, amount: number, overdue: boolean }> = []
+  const out: Array<{ date: Date; amount: number; overdue: boolean }> = []
   let owed = s.owed
   let d = s.nextDue
   const pay = () => {

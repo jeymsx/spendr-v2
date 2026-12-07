@@ -12,7 +12,6 @@ import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
 
-
 /**
  * Editing a transaction in the form that created it.
  *
@@ -73,11 +72,7 @@ export default function EditTransaction({ id: idProp, onDone }: EditTransactionP
      also what this starts as while the read is in flight. Without it a
      deleted row and a row still loading are the same value, so the page sits
      blank for ever instead of saying it is gone. */
-  const tx = useLiveQuery(
-    async () => (id ? (await db.transactions.get(Number(id))) ?? null : null),
-    [id],
-    undefined,
-  )
+  const tx = useLiveQuery(async () => (id ? ((await db.transactions.get(Number(id))) ?? null) : null), [id], undefined)
 
   // Still reading. A flash of "not found" over a row that exists is worse
   // than a blank moment.
@@ -98,10 +93,16 @@ export default function EditTransaction({ id: idProp, onDone }: EditTransactionP
           className="mt-8"
           art={gone ? 'notFound' : 'receipt'}
           title={gone ? 'Transaction not found' : 'This one cannot be edited'}
-          body={gone
-            ? 'It may have been deleted.'
-            : 'A refund is money coming back, and the form only knows how to record money going out. Delete it and record it again.'}
-          action={<Button className="px-6" onClick={back}>Go back</Button>}
+          body={
+            gone
+              ? 'It may have been deleted.'
+              : 'A refund is money coming back, and the form only knows how to record money going out. Delete it and record it again.'
+          }
+          action={
+            <Button className="px-6" onClick={back}>
+              Go back
+            </Button>
+          }
         />
       </div>
     )
@@ -111,7 +112,7 @@ export default function EditTransaction({ id: idProp, onDone }: EditTransactionP
      here from a row, and that row is where you expect to land. */
   const done = back
 
-  if (tx.type === 'inflow')   return <AddInflow  editTx={tx} onSaved={done} onCancel={done} />
-  if (tx.type === 'transfer') return <Transfer   editTx={tx} onSaved={done} onCancel={done} />
+  if (tx.type === 'inflow') return <AddInflow editTx={tx} onSaved={done} onCancel={done} />
+  if (tx.type === 'transfer') return <Transfer editTx={tx} onSaved={done} onCancel={done} />
   return <AddExpense editTx={tx} onSaved={done} onCancel={done} />
 }

@@ -28,8 +28,11 @@ export default function WebDesignSystem() {
             <div key={g.label} className="pb-1">
               <div className="d-menu-label">{g.label}</div>
               {g.pages.map(p => (
-                <NavLink key={p.slug} to={`/design-system/${p.slug}`}
-                  className={({ isActive }) => `d-nav-item${isActive ? ' is-active' : ''}`}>
+                <NavLink
+                  key={p.slug}
+                  to={`/design-system/${p.slug}`}
+                  className={({ isActive }) => `d-nav-item${isActive ? ' is-active' : ''}`}
+                >
                   <span className="truncate">{p.title}</span>
                 </NavLink>
               ))}

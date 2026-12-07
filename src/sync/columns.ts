@@ -31,7 +31,17 @@ const OPTIONAL_COLS: Record<string, string[]> = {
   /* 033's opening_balance too. Until it runs, each device keeps the opening
      it worked out for itself (db/balances.ts), and the first push after it
      runs sends it (pullSimpleTable). */
-  accounts: ['design', 'custom_color', 'interest_rate', 'late_fee', 'sync_id', 'kind', 'invested_start', 'valued_at', 'opening_balance'],
+  accounts: [
+    'design',
+    'custom_color',
+    'interest_rate',
+    'late_fee',
+    'sync_id',
+    'kind',
+    'invested_start',
+    'valued_at',
+    'opening_balance',
+  ],
   /* 032's two. Until it runs, a category's carry-over setting stays on the
      device that made it: the budget page there still works, the others fall
      back to the setting for all categories. */
@@ -55,12 +65,30 @@ const OPTIONAL_COLS: Record<string, string[]> = {
      accounts - but another device reading the row sees one number for both
      ends, which is how every transfer read before 019. */
   transactions: [
-    'refund_of', 'split_id', 'settles', 'credit_sync_id', 'recurring_sync_id', 'recurring_prev_date',
-    'currency', 'base_amount', 'base_currency', 'to_amount', 'to_currency', 'adjust',
+    'refund_of',
+    'split_id',
+    'settles',
+    'credit_sync_id',
+    'recurring_sync_id',
+    'recurring_prev_date',
+    'currency',
+    'base_amount',
+    'base_currency',
+    'to_amount',
+    'to_currency',
+    'adjust',
   ],
   /* 024's daily_nudge too. Until it runs, the check-in's time stays on the
      device it was set on. */
-  user_preferences: ['theme', 'budget_rollover', 'daily_nudge', 'forecast_settings', 'forecast_floor', 'trend_settings', 'year_plan'],
+  user_preferences: [
+    'theme',
+    'budget_rollover',
+    'daily_nudge',
+    'forecast_settings',
+    'forecast_floor',
+    'trend_settings',
+    'year_plan',
+  ],
   debts: ['source_tx_id', 'source_category', 'sync_id', 'archived_at'],
   /* 010. Until it runs, a shared bill still posts and still charges the
      right amount - it just stops opening the receivables on another
@@ -84,7 +112,6 @@ export interface CloudError {
   message?: string
 }
 
-
 /**
  * The column a push was refused for, when the refusal names one.
  *
@@ -94,9 +121,10 @@ export interface CloudError {
  */
 export function unknownColumnOf(message: string | undefined | null): string | null {
   const m = String(message ?? '')
-  const hit = /could not find the '([^']+)' column/i.exec(m)
-    ?? /column "([^"]+)"/i.exec(m)
-    ?? /column (?:\w+\.)?(\w+) does not exist/i.exec(m)
+  const hit =
+    /could not find the '([^']+)' column/i.exec(m) ??
+    /column "([^"]+)"/i.exec(m) ??
+    /column (?:\w+\.)?(\w+) does not exist/i.exec(m)
   return hit ? hit[1] : null
 }
 
@@ -121,7 +149,12 @@ export function unknownColumnOf(message: string | undefined | null): string | nu
  * @param dropped      already left out on an earlier attempt
  * @param keep         the conflict target
  */
-export function columnsToDrop(message: string, optional: string[], dropped: string[] = [], keep: string[] = []): string[] {
+export function columnsToDrop(
+  message: string,
+  optional: string[],
+  dropped: string[] = [],
+  keep: string[] = [],
+): string[] {
   const candidates = optional.filter(c => !dropped.includes(c) && !keep.includes(c))
   const named = unknownColumnOf(message)
   if (named) return candidates.includes(named) ? [named] : []
@@ -138,11 +171,13 @@ export function columnsToDrop(message: string, optional: string[], dropped: stri
 export async function upsertWithoutUnknown<R extends object>(
   table: string,
   rows: R[],
-  opts: { onConflict: string, ignoreDuplicates?: boolean },
+  opts: { onConflict: string; ignoreDuplicates?: boolean },
   firstError: CloudError,
-): Promise<{ error: CloudError | null, dropped: string[], rows: R[] }> {
+): Promise<{ error: CloudError | null; dropped: string[]; rows: R[] }> {
   const optional = OPTIONAL_COLS[table] ?? []
-  const keep = String(opts.onConflict ?? '').split(',').map(s => s.trim())
+  const keep = String(opts.onConflict ?? '')
+    .split(',')
+    .map(s => s.trim())
   let error: CloudError | null = firstError
   let current = rows
   const dropped: string[] = []
@@ -220,5 +255,5 @@ export function isSyncIdConflict(message?: string | null) {
  * one that was sent": a row's own stamp, or for a badge, which has none, the
  * day it was earned.
  */
-export const versionOf = (row: { updatedAt?: string | null, earnedAt?: string | null } | null | undefined) =>
+export const versionOf = (row: { updatedAt?: string | null; earnedAt?: string | null } | null | undefined) =>
   row?.updatedAt ?? row?.earnedAt ?? null

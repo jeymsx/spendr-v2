@@ -67,7 +67,11 @@ export function advanceNextDate(dateStr: string, frequency: string, anchorDay?: 
     const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
     if (d.getDate() < 15) d.setDate(15)
     else if (d.getDate() < last) d.setDate(last)
-    else { d.setDate(1); d.setMonth(d.getMonth() + 1); d.setDate(15) }
+    else {
+      d.setDate(1)
+      d.setMonth(d.getMonth() + 1)
+      d.setDate(15)
+    }
   } else if (step.unit === 'day') {
     d.setDate(d.getDate() + step.n)
   } else {
@@ -138,23 +142,58 @@ export function toMonthlyAmount(amount: number | null | undefined, frequency: st
  * divide exactly, and only the day-stepped ones need the average.
  */
 export const FREQ_OPTIONS = [
-  { value: 'daily',       label: 'Daily',          short: 'day', every: 'day',      step: { unit: 'day',   n: 1  }, perMonth: 30.44   },
-  { value: 'weekly',      label: 'Weekly',         short: 'wk',  every: 'week',     step: { unit: 'day',   n: 7  }, perMonth: 52 / 12 },
-  { value: 'fortnightly', label: 'Every 2 weeks',  short: '2wk', every: '2 weeks',  step: { unit: 'day',   n: 14 }, perMonth: 26 / 12 },
+  { value: 'daily', label: 'Daily', short: 'day', every: 'day', step: { unit: 'day', n: 1 }, perMonth: 30.44 },
+  { value: 'weekly', label: 'Weekly', short: 'wk', every: 'week', step: { unit: 'day', n: 7 }, perMonth: 52 / 12 },
+  {
+    value: 'fortnightly',
+    label: 'Every 2 weeks',
+    short: '2wk',
+    every: '2 weeks',
+    step: { unit: 'day', n: 14 },
+    perMonth: 26 / 12,
+  },
   /* The 15th and the last day - how pay lands in the Philippines. See
      advanceNextDate, and snapToCutoff for where a new one starts. */
-  { value: 'semimonthly', label: 'Twice a month',  short: '½mo', every: 'half month', step: { unit: 'semimonth', n: 1 }, perMonth: 2 },
-  { value: 'monthly',     label: 'Monthly',        short: 'mo',  every: 'month',    step: { unit: 'month', n: 1  }, perMonth: 1       },
-  { value: 'quarterly',   label: 'Quarterly',      short: 'qtr', every: 'quarter',  step: { unit: 'month', n: 3  }, perMonth: 1 / 3   },
-  { value: 'semiannual',  label: 'Every 6 months', short: '6mo', every: '6 months', step: { unit: 'month', n: 6  }, perMonth: 1 / 6   },
-  { value: 'yearly',      label: 'Yearly',         short: 'yr',  every: 'year',     step: { unit: 'month', n: 12 }, perMonth: 1 / 12  },
+  {
+    value: 'semimonthly',
+    label: 'Twice a month',
+    short: '½mo',
+    every: 'half month',
+    step: { unit: 'semimonth', n: 1 },
+    perMonth: 2,
+  },
+  { value: 'monthly', label: 'Monthly', short: 'mo', every: 'month', step: { unit: 'month', n: 1 }, perMonth: 1 },
+  {
+    value: 'quarterly',
+    label: 'Quarterly',
+    short: 'qtr',
+    every: 'quarter',
+    step: { unit: 'month', n: 3 },
+    perMonth: 1 / 3,
+  },
+  {
+    value: 'semiannual',
+    label: 'Every 6 months',
+    short: '6mo',
+    every: '6 months',
+    step: { unit: 'month', n: 6 },
+    perMonth: 1 / 6,
+  },
+  { value: 'yearly', label: 'Yearly', short: 'yr', every: 'year', step: { unit: 'month', n: 12 }, perMonth: 1 / 12 },
 ]
 
 const FREQ_BY_VALUE = Object.fromEntries(FREQ_OPTIONS.map(f => [f.value, f]))
 
 /** Commonest first: how the All tab groups, and how a picker should order. */
 export const FREQ_ORDER = [
-  'monthly', 'semimonthly', 'weekly', 'fortnightly', 'quarterly', 'semiannual', 'yearly', 'daily',
+  'monthly',
+  'semimonthly',
+  'weekly',
+  'fortnightly',
+  'quarterly',
+  'semiannual',
+  'yearly',
+  'daily',
 ]
 
 /**
@@ -194,7 +233,8 @@ export function parseDateLocal(str?: string | null): Date | null {
 export function daysUntil(dateStr?: string | null): number | null {
   const due = parseDateLocal(dateStr)
   if (!due) return null
-  const now = new Date(); now.setHours(0, 0, 0, 0)
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
   return Math.round((due.getTime() - now.getTime()) / 86400000)
 }
 
@@ -208,13 +248,13 @@ export function daysUntil(dateStr?: string | null): number | null {
 export function dueStatus(dateStr?: string | null) {
   const n = daysUntil(dateStr)
   if (n == null) return null
-  if (n < 0)   return { days: n, label: `${Math.abs(n)}d overdue`, tone: 'late' }
-  if (n === 0) return { days: n, label: 'Today',                   tone: 'late' }
-  if (n === 1) return { days: n, label: 'Tomorrow',                tone: 'soon' }
-  if (n <= 7)  return { days: n, label: `${n} days`,               tone: 'soon' }
-  if (n <= 14) return { days: n, label: '1 week',                  tone: 'calm' }
+  if (n < 0) return { days: n, label: `${Math.abs(n)}d overdue`, tone: 'late' }
+  if (n === 0) return { days: n, label: 'Today', tone: 'late' }
+  if (n === 1) return { days: n, label: 'Tomorrow', tone: 'soon' }
+  if (n <= 7) return { days: n, label: `${n} days`, tone: 'soon' }
+  if (n <= 14) return { days: n, label: '1 week', tone: 'calm' }
   // "3 weeks", not "3w", in a list that already says "6 days" and "1 week".
-  return       { days: n, label: `${Math.round(n / 7)} weeks`,     tone: 'calm' }
+  return { days: n, label: `${Math.round(n / 7)} weeks`, tone: 'calm' }
 }
 
 /** Class list for a `dueStatus` tone. */
@@ -244,10 +284,10 @@ export function billingLine(dateStr?: string | null, income = false) {
   // A date that parses is a number of days away.
   const n = daysUntil(dateStr)!
   const when = fmtDateFull(dateStr)
-  if (n < 0)   return `Overdue since ${when}`
+  if (n < 0) return `Overdue since ${when}`
   if (n === 0) return `Billing today · ${when}`
   if (n === 1) return `Next billing tomorrow · ${when}`
-  if (n <= 7)  return `Next billing in ${n} days · ${when}`
+  if (n <= 7) return `Next billing in ${n} days · ${when}`
   return `Next billing ${when}`
 }
 
@@ -261,9 +301,9 @@ export function incomeLine(dateStr?: string | null) {
   // A date that parses is a number of days away.
   const n = daysUntil(dateStr)!
   const when = fmtDateFull(dateStr)
-  if (n < 0)   return `Expected ${when} · not marked yet`
+  if (n < 0) return `Expected ${when} · not marked yet`
   if (n === 0) return `Arrives today · ${when}`
   if (n === 1) return `Arrives tomorrow · ${when}`
-  if (n <= 7)  return `Arrives in ${n} days · ${when}`
+  if (n <= 7) return `Arrives in ${n} days · ${when}`
   return `Next on ${when}`
 }

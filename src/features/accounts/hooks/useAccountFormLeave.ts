@@ -14,9 +14,31 @@ import type { AccountFormState } from '@/features/accounts/hooks/useAccountFormS
  */
 export function useAccountFormLeave(open: boolean, isPage: boolean, f: AccountFormState, close: () => void) {
   const {
-    name, type, role, color, startingBal, currency, creditLimit, statementDay, dueDay, cutoffDay,
-    minPayment, interestRate, lateFee, owedNow, kind, investedStart, loanMonths, parentName, scheme, design,
-    customColor, qrImage, filledFor, setFilledFor, saving,
+    name,
+    type,
+    role,
+    color,
+    startingBal,
+    currency,
+    creditLimit,
+    statementDay,
+    dueDay,
+    cutoffDay,
+    minPayment,
+    interestRate,
+    lateFee,
+    owedNow,
+    kind,
+    investedStart,
+    loanMonths,
+    parentName,
+    scheme,
+    design,
+    customColor,
+    qrImage,
+    filledFor,
+    setFilledFor,
+    saving,
   } = f
 
   /* Whether leaving would lose something (shared/hooks/useBackGuard.ts): any field
@@ -26,11 +48,33 @@ export function useAccountFormLeave(open: boolean, isPage: boolean, f: AccountFo
   useEffect(() => {
     if (!open) setFilledFor(null)
   }, [open, setFilledFor])
-  const changed = useChangedSince([
-    name, type, role, color, startingBal, currency, creditLimit, statementDay, dueDay, cutoffDay,
-    minPayment, interestRate, lateFee, owedNow, kind, investedStart, loanMonths, parentName, scheme, design,
-    customColor, qrImage ? `${String(qrImage).length}:${String(qrImage).slice(0, 48)}` : null,
-  ], open && filledFor != null)
+  const changed = useChangedSince(
+    [
+      name,
+      type,
+      role,
+      color,
+      startingBal,
+      currency,
+      creditLimit,
+      statementDay,
+      dueDay,
+      cutoffDay,
+      minPayment,
+      interestRate,
+      lateFee,
+      owedNow,
+      kind,
+      investedStart,
+      loanMonths,
+      parentName,
+      scheme,
+      design,
+      customColor,
+      qrImage ? `${String(qrImage).length}:${String(qrImage).slice(0, 48)}` : null,
+    ],
+    open && filledFor != null,
+  )
   const dirty = changed && !saving
   const leaveGuard = useLeaveGuard(isPage && dirty, close)
   return { dirty, leaveGuard }

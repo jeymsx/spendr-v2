@@ -2,17 +2,31 @@ import { describe, it, expect } from 'vitest'
 
 import { quickParse, learnMerchants, learnLedger } from './quickParse'
 import {
-  LEDGER, FIXTURE_NOW, ACCOUNTS as FX_ACCOUNTS, CATEGORIES as FX_CATEGORIES,
-  RECURRING, TEMPLATES, countOf,
+  LEDGER,
+  FIXTURE_NOW,
+  ACCOUNTS as FX_ACCOUNTS,
+  CATEGORIES as FX_CATEGORIES,
+  RECURRING,
+  TEMPLATES,
+  countOf,
 } from './quickParse.fixture'
 
 const ACCOUNTS = [
-  { name: 'Cash' }, { name: 'GCash' }, { name: 'Maya' },
-  { name: 'Maya Savings' }, { name: 'BPI' }, { name: 'Maya Black' },
+  { name: 'Cash' },
+  { name: 'GCash' },
+  { name: 'Maya' },
+  { name: 'Maya Savings' },
+  { name: 'BPI' },
+  { name: 'Maya Black' },
 ]
 const CATEGORIES = [
-  { name: 'Food' }, { name: 'Groceries' }, { name: 'Transpo' },
-  { name: 'Bills' }, { name: 'Shopping' }, { name: 'Salary' }, { name: 'Others' },
+  { name: 'Food' },
+  { name: 'Groceries' },
+  { name: 'Transpo' },
+  { name: 'Bills' },
+  { name: 'Shopping' },
+  { name: 'Salary' },
+  { name: 'Others' },
 ]
 const TODAY = new Date('2026-09-11T10:00:00')
 const ctx = (extra = {}) => ({ accounts: ACCOUNTS, categories: CATEGORIES, today: TODAY, ...extra })
@@ -237,7 +251,7 @@ describe('learnMerchants', () => {
     const m = learnMerchants([{ description: 'at 7 11 sm', category: 'Food' }])
     expect(m['7']).toBeUndefined()
     expect(m.at).toBeUndefined()
-    expect(m.sm).toBeUndefined()      // under 3 chars
+    expect(m.sm).toBeUndefined() // under 3 chars
   })
 
   it('survives rows with no description or category', () => {
@@ -249,16 +263,21 @@ describe('the examples from the brief', () => {
   it('"150 jollibee" -> expense, Food, today', () => {
     const r = quickParse('150 jollibee', ctx())
     expect(r).toMatchObject({
-      type: 'expense', amount: 150, category: 'Food',
-      description: 'Jollibee', date: '2026-09-11',
+      type: 'expense',
+      amount: 150,
+      category: 'Food',
+      description: 'Jollibee',
+      date: '2026-09-11',
     })
   })
 
   it('"200 from maya savings to maya" -> transfer', () => {
     const r = quickParse('200 from maya savings to maya', ctx())
     expect(r).toMatchObject({
-      type: 'transfer', amount: 200,
-      fromAccount: 'Maya Savings', toAccount: 'Maya',
+      type: 'transfer',
+      amount: 200,
+      fromAccount: 'Maya Savings',
+      toAccount: 'Maya',
     })
   })
 })
@@ -369,12 +388,12 @@ describe('learnLedger, against a real-shaped ledger', () => {
 
   it('records a typical amount only once there are enough samples', () => {
     expect(KNOW.amount.grab).toMatchObject({ median: 165, n: 12 })
-    expect(KNOW.amount.haircut).toBeUndefined()   // one sample is not a habit
+    expect(KNOW.amount.haircut).toBeUndefined() // one sample is not a habit
   })
 
   it('survives rows with no description, no category or a broken date', () => {
     expect(() => learnLedger(LEDGER, { now: FIXTURE_NOW })).not.toThrow()
-    expect(KNOW.category.grab).toBe('Transpo')    // and does not corrupt the rest
+    expect(KNOW.category.grab).toBe('Transpo') // and does not corrupt the rest
   })
 
   it('is deterministic', () => {
@@ -384,9 +403,13 @@ describe('learnLedger, against a real-shaped ledger', () => {
 
 describe('quickParse with a learned ledger', () => {
   const ctx = (extra = {}) => ({
-    accounts: FX_ACCOUNTS, categories: FX_CATEGORIES,
-    recurring: RECURRING, templates: TEMPLATES,
-    knowledge: KNOW, today: new Date(FIXTURE_NOW), ...extra,
+    accounts: FX_ACCOUNTS,
+    categories: FX_CATEGORIES,
+    recurring: RECURRING,
+    templates: TEMPLATES,
+    knowledge: KNOW,
+    today: new Date(FIXTURE_NOW),
+    ...extra,
   })
 
   it('fills in the account you always use for that merchant', () => {
@@ -439,7 +462,7 @@ describe('quickParse with a learned ledger', () => {
     const r = quickParse('420 jolibee', ctx())
     expect(r.category).toBe('Food')
     expect(r.matched.category).toMatchObject({ via: 'typo', typed: 'jolibee' })
-    expect(r.account).toBe('Cash')      // and still fills the account in
+    expect(r.account).toBe('Cash') // and still fills the account in
   })
 
   it('reaches a phrase through one of its words', () => {
@@ -474,7 +497,7 @@ describe('quickParse with a learned ledger', () => {
   it('refuses a category you no longer have', () => {
     const r = quickParse('180 grab', ctx({ categories: [{ name: 'Food' }] }))
     expect(r.category).toBeNull()
-    expect(r.account).toBe('GCash')     // the account is still a fact
+    expect(r.account).toBe('GCash') // the account is still a fact
   })
 
   it('refuses an account you no longer have', () => {
@@ -543,8 +566,10 @@ describe('quickParse with a learned ledger', () => {
 
 describe('transfer fees, typed the way people say them', () => {
   const ctx = () => ({
-    accounts: FX_ACCOUNTS, categories: FX_CATEGORIES,
-    knowledge: KNOW, today: new Date(FIXTURE_NOW),
+    accounts: FX_ACCOUNTS,
+    categories: FX_CATEGORIES,
+    knowledge: KNOW,
+    today: new Date(FIXTURE_NOW),
   })
 
   const FEES = [
@@ -555,13 +580,13 @@ describe('transfer fees, typed the way people say them', () => {
     'transfer 500 from gcash to maya savings, tf 18',
   ]
 
-  it.each(FEES)('reads the fee from: %s', (input) => {
+  it.each(FEES)('reads the fee from: %s', input => {
     const r = quickParse(input, ctx())
     expect(r.type).toBe('transfer')
-    expect(r.amount).toBe(500)          // the fee must not become the amount
+    expect(r.amount).toBe(500) // the fee must not become the amount
     expect(r.fee).toBe(18)
     expect(r.fromAccount).toBe('GCash')
-    expect(r.toAccount).toBe('Maya Savings')   // nor pollute the "to" capture
+    expect(r.toAccount).toBe('Maya Savings') // nor pollute the "to" capture
   })
 
   // "fee" is an ordinary English word inside real merchant names. Every one of
@@ -593,8 +618,11 @@ describe('transfer fees, typed the way people say them', () => {
 
 describe('a transfer that almost parsed', () => {
   const ctx = (extra = {}) => ({
-    accounts: FX_ACCOUNTS, categories: FX_CATEGORIES,
-    knowledge: KNOW, today: new Date(FIXTURE_NOW), ...extra,
+    accounts: FX_ACCOUNTS,
+    categories: FX_CATEGORIES,
+    knowledge: KNOW,
+    today: new Date(FIXTURE_NOW),
+    ...extra,
   })
 
   it('says when both sides resolved to the same account', () => {
@@ -622,9 +650,12 @@ describe('a transfer that almost parsed', () => {
   })
 
   it('stays quiet on a transfer that worked', () => {
-    const r = quickParse('500 from gcash to bpi', ctx({
-      accounts: [{ name: 'GCash' }, { name: 'BPI' }],
-    }))
+    const r = quickParse(
+      '500 from gcash to bpi',
+      ctx({
+        accounts: [{ name: 'GCash' }, { name: 'BPI' }],
+      }),
+    )
     expect(r.type).toBe('transfer')
     expect(r.transferIssue).toBeUndefined()
   })
@@ -636,40 +667,47 @@ describe('a transfer that almost parsed', () => {
 
 describe('the corpus - what must and must not be understood', () => {
   const ctx = {
-    accounts: FX_ACCOUNTS, categories: FX_CATEGORIES,
-    recurring: RECURRING, templates: TEMPLATES,
-    knowledge: KNOW, today: new Date(FIXTURE_NOW),
+    accounts: FX_ACCOUNTS,
+    categories: FX_CATEGORIES,
+    recurring: RECURRING,
+    templates: TEMPLATES,
+    knowledge: KNOW,
+    today: new Date(FIXTURE_NOW),
   }
 
   // A flat table, because the value here is breadth. Each row is one thing a
   // person might actually type. `null` means "must not decide".
   const CASES: Array<[string, string, number, string | null, string | null]> = [
     // typed                       type        amount   category      account
-    ['180 grab',                   'expense',     180, 'Transpo',    'GCash'],
-    ['lrt fare transpo 11 gcash',  'expense',      11, 'Transpo',    'GCash'],
-    ['grab 180',                   'expense',     180, 'Transpo',    'GCash'],
-    ['1.2k grab',                  'expense',    1200, 'Transpo',    'GCash'],
-    ['260 jollibee',               'expense',     260, 'Food',       'Cash'],
-    ['260 jollibee gcash',         'expense',     260, 'Food',       'GCash'],
-    ['2100 sm supermarket',        'expense',    2100, 'Groceries',  'BPI'],
-    ['1300 shopee order',          'expense',    1300, 'Shopping',   'Maya'],
-    ['100 load',                   'expense',     100, 'Transpo',    'GCash'],
-    ['42000 salary',               'inflow',    42000, 'Salary',     null],
-    ['40000 payroll',              'inflow',    40000, 'Salary',     'BPI'],
-    ['340 interest',               'expense',     340, 'Bills',      'Maya Black'],
+    ['180 grab', 'expense', 180, 'Transpo', 'GCash'],
+    ['lrt fare transpo 11 gcash', 'expense', 11, 'Transpo', 'GCash'],
+    ['grab 180', 'expense', 180, 'Transpo', 'GCash'],
+    ['1.2k grab', 'expense', 1200, 'Transpo', 'GCash'],
+    ['260 jollibee', 'expense', 260, 'Food', 'Cash'],
+    ['260 jollibee gcash', 'expense', 260, 'Food', 'GCash'],
+    ['2100 sm supermarket', 'expense', 2100, 'Groceries', 'BPI'],
+    ['1300 shopee order', 'expense', 1300, 'Shopping', 'Maya'],
+    ['100 load', 'expense', 100, 'Transpo', 'GCash'],
+    ['42000 salary', 'inflow', 42000, 'Salary', null],
+    ['40000 payroll', 'inflow', 40000, 'Salary', 'BPI'],
+    ['340 interest', 'expense', 340, 'Bills', 'Maya Black'],
     // must NOT decide
-    ['800 with mom',               'expense',     800, null,         null],
-    ['450 fun run',                'expense',     450, null,         null],
-    ['160 milk tea',               'expense',     160, null,         'GCash'],
-    ['300 grap',                   'expense',     300, null,         null],
-    ['500 zzqq',                   'expense',     500, null,         null],
-    ['1500 gym',                   'expense',    1500, null,         null],
+    ['800 with mom', 'expense', 800, null, null],
+    ['450 fun run', 'expense', 450, null, null],
+    ['160 milk tea', 'expense', 160, null, 'GCash'],
+    ['300 grap', 'expense', 300, null, null],
+    ['500 zzqq', 'expense', 500, null, null],
+    ['1500 gym', 'expense', 1500, null, null],
   ]
 
   it.each(CASES)('%s', (input, type, amount, category, account) => {
     const r = quickParse(input, ctx)
-    expect({ type: r.type, amount: r.amount, category: r.category, account: r.account })
-      .toEqual({ type, amount, category, account })
+    expect({ type: r.type, amount: r.amount, category: r.category, account: r.account }).toEqual({
+      type,
+      amount,
+      category,
+      account,
+    })
   })
 
   // Two distinct real accounts either side of "to" is the ONLY thing that
@@ -677,25 +715,25 @@ describe('the corpus - what must and must not be understood', () => {
   // still fail are the ones that carry the shape without the accounts - and
   // ordinary English is full of them.
   const NOT_TRANSFERS = [
-    '150 from jollibee to go',       // "to go" is not an account; this is lunch
-    '200 from maya to maya',         // the same account on both sides
-    '300 from cash to nowhere',      // one side does not resolve
-    '150 lunch to go',               // no keyword, and neither side resolves
+    '150 from jollibee to go', // "to go" is not an account; this is lunch
+    '200 from maya to maya', // the same account on both sides
+    '300 from cash to nowhere', // one side does not resolve
+    '150 lunch to go', // no keyword, and neither side resolves
     '500 gift to mom',
     '200 back to school',
     '900 top to bottom',
-    '260 jollibee to cash',          // one real account is not enough
+    '260 jollibee to cash', // one real account is not enough
   ]
 
-  it.each(NOT_TRANSFERS)('is not a transfer: %s', (input) => {
+  it.each(NOT_TRANSFERS)('is not a transfer: %s', input => {
     expect(quickParse(input, ctx).type).not.toBe('transfer')
   })
 
   const TRANSFERS = [
-    ['500 from gcash to bpi',         'GCash', 'BPI'],
-    ['transfer 500 from bpi to maya', 'BPI',   'Maya'],
+    ['500 from gcash to bpi', 'GCash', 'BPI'],
+    ['transfer 500 from bpi to maya', 'BPI', 'Maya'],
     ['200 from maya savings to maya', 'Maya Savings', 'Maya'],
-    ['1000 gcash to cash',            'GCash', 'Cash'],
+    ['1000 gcash to cash', 'GCash', 'Cash'],
   ]
 
   it.each(TRANSFERS)('is a transfer: %s', (input, from, to) => {

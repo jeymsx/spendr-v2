@@ -38,41 +38,68 @@ export default function NotificationSync() {
   const { showToast } = useToast()
   // A ref, so a provider re-render handing out a new function is not a reason to recompute.
   const toastRef = useRef(showToast)
-  useEffect(() => { toastRef.current = showToast }, [showToast])
+  useEffect(() => {
+    toastRef.current = showToast
+  }, [showToast])
   const mounted = useRef(true)
   // Set in the effect, not only cleared: React mounts twice in development.
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
-  const accounts     = useLiveQuery(() => db.accounts.toArray(), [], undefined)
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
   const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
-  const recurring    = useLiveQuery(() => db.recurring.toArray(), [], undefined)
-  const categories   = useLiveQuery(() => db.categories.toArray(), [], undefined)
-  const badges       = useLiveQuery(() => db.badges.toArray(), [], undefined)
-  const challenges   = useLiveQuery(() => db.challenges.toArray(), [], undefined)
-  const wishes       = useLiveQuery(() => db.wishes.toArray(), [], undefined)
-  const rollover     = useLiveQuery(async () => (await db.meta.get('budgetRollover'))?.value ?? false, [], undefined)
+  const recurring = useLiveQuery(() => db.recurring.toArray(), [], undefined)
+  const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
+  const badges = useLiveQuery(() => db.badges.toArray(), [], undefined)
+  const challenges = useLiveQuery(() => db.challenges.toArray(), [], undefined)
+  const wishes = useLiveQuery(() => db.wishes.toArray(), [], undefined)
+  const rollover = useLiveQuery(async () => (await db.meta.get('budgetRollover'))?.value ?? false, [], undefined)
   // When a backup file was last saved here, for the reminder when it is old; null for never.
-  const lastBackup   = useLiveQuery(async () => ((await db.meta.get(LAST_BACKUP_KEY)) as MetaRow<string> | undefined)?.value ?? null, [], undefined)
+  const lastBackup = useLiveQuery(
+    async () => ((await db.meta.get(LAST_BACKUP_KEY)) as MetaRow<string> | undefined)?.value ?? null,
+    [],
+    undefined,
+  )
   // The next 30 days, for the warning that money runs short or under the floor.
   const { forecast } = useForecast(30)
   const [tick, setTick] = useState(0)
 
   useEffect(() => {
-    const bump = () => { if (document.visibilityState === 'visible') setTick(n => n + 1) }
+    const bump = () => {
+      if (document.visibilityState === 'visible') setTick(n => n + 1)
+    }
     const id = setInterval(bump, TICK_MS)
     document.addEventListener('visibilitychange', bump)
-    return () => { clearInterval(id); document.removeEventListener('visibilitychange', bump) }
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', bump)
+    }
   }, [])
 
   useEffect(() => {
-    if ([accounts, transactions, recurring, categories, badges, challenges, wishes, rollover, lastBackup].some(v => v === undefined)) return
+    if (
+      [accounts, transactions, recurring, categories, badges, challenges, wishes, rollover, lastBackup].some(
+        v => v === undefined,
+      )
+    )
+      return
     if (!forecast) return
     const t = setTimeout(async () => {
       const now = new Date()
       try {
         const seenAt = await releaseSeenAt(CURRENT_VERSION, now)
         const candidates = collectNotifications({
-          accounts, transactions, recurring, categories, badges, challenges, wishes,
+          accounts,
+          transactions,
+          recurring,
+          categories,
+          badges,
+          challenges,
+          wishes,
           globalRollover: !!rollover,
           whatsNew: seenAt ? { version: CURRENT_VERSION, headline: WHATS_NEW_HEADLINE, at: seenAt } : null,
           forecast,

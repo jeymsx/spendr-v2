@@ -51,25 +51,45 @@ const categories = [
   { name: 'Tech', icon: '💻', type: 'expense', budget: 0 },
 ]
 const everything = [
-  spend(8, 3, 900), earn(8, 15, 30000),
-  earn(9, 15, 38500), earn(9, 30, 38500),
+  spend(8, 3, 900),
+  earn(8, 15, 30000),
+  earn(9, 15, 38500),
+  earn(9, 30, 38500),
   spend(9, 12, 18990, 'Tech', 'Sony WH-1000XM5 headphones'),
   ...[2, 4, 6, 9, 13, 17, 21].map(d => spend(9, d, 240, 'Coffee', 'Starbucks BGC')),
   ...[1, 5, 8, 14, 19, 25].map(d => spend(9, d, 3200)),
 ]
 const full = buildRecap({
-  month: '2026-09', transactions: everything, categories, now: NOW, priceOf: t => t.amount,
-  badges: [{ key: 'seven-days', earnedAt: at(9, 20) }], netWorthNow: 214000,
+  month: '2026-09',
+  transactions: everything,
+  categories,
+  now: NOW,
+  priceOf: t => t.amount,
+  badges: [{ key: 'seven-days', earnedAt: at(9, 20) }],
+  netWorthNow: 214000,
 })
 // A first month with one purchase and no pay: the fewest slides a recap has.
 const sparse = buildRecap({
-  month: '2026-09', transactions: [spend(9, 20, 450)], categories, now: NOW, priceOf: t => t.amount, netWorthNow: 0,
+  month: '2026-09',
+  transactions: [spend(9, 20, 450)],
+  categories,
+  now: NOW,
+  priceOf: t => t.amount,
+  netWorthNow: 0,
 })
 
 const SLIDE_OF = {
-  intro: slides.IntroSlide, spent: slides.SpentSlide, kept: slides.KeptSlide, categories: slides.CategoriesSlide,
-  days: slides.DaysSlide, biggest: slides.BiggestSlide, goto: slides.GoToSlide, budgets: slides.BudgetsSlide,
-  networth: slides.NetWorthSlide, badges: slides.BadgesSlide, personality: slides.PersonalitySlide,
+  intro: slides.IntroSlide,
+  spent: slides.SpentSlide,
+  kept: slides.KeptSlide,
+  categories: slides.CategoriesSlide,
+  days: slides.DaysSlide,
+  biggest: slides.BiggestSlide,
+  goto: slides.GoToSlide,
+  budgets: slides.BudgetsSlide,
+  networth: slides.NetWorthSlide,
+  badges: slides.BadgesSlide,
+  personality: slides.PersonalitySlide,
 }
 
 function renderSlide(recap: Recap, id: string) {
@@ -86,9 +106,18 @@ function renderSlide(recap: Recap, id: string) {
 
 /** What each slide must say, whatever it draws. */
 const SAYS = {
-  intro: /Ana's month in money/, spent: /You spent/, kept: /You kept/, categories: /Most went to/,
-  days: /Your busiest day/, biggest: /Biggest purchase/, goto: /Your go-to/, budgets: /Budgets/,
-  networth: /Net worth on/, badges: /A new (badge|milestone)|new (badges|milestones)|achievements/, personality: /Your money personality/, summary: /Spendr/,
+  intro: /Ana's month in money/,
+  spent: /You spent/,
+  kept: /You kept/,
+  categories: /Most went to/,
+  days: /Your busiest day/,
+  biggest: /Biggest purchase/,
+  goto: /Your go-to/,
+  budgets: /Budgets/,
+  networth: /Net worth on/,
+  badges: /A new (badge|milestone)|new (badges|milestones)|achievements/,
+  personality: /Your money personality/,
+  summary: /Spendr/,
 }
 
 describe('every slide renders', () => {
@@ -116,13 +145,17 @@ describe('every slide renders', () => {
 })
 
 describe('the story', () => {
-  const open = (name?: string) => render(
-    <MemoryRouter>
-      <RecapStory recap={full} currency="PHP" accent="#2D9DFF" theme="dark" name={name} onClose={() => {}} />
-    </MemoryRouter>,
-  )
+  const open = (name?: string) =>
+    render(
+      <MemoryRouter>
+        <RecapStory recap={full} currency="PHP" accent="#2D9DFF" theme="dark" name={name} onClose={() => {}} />
+      </MemoryRouter>,
+    )
   const live = () => document.querySelector('[role="dialog"] .sr-only[aria-live]')?.textContent
-  const press = (key: string) => act(() => { fireEvent.keyDown(window, { key }) })
+  const press = (key: string) =>
+    act(() => {
+      fireEvent.keyDown(window, { key })
+    })
 
   it('opens on the first slide, names itself, and moves with the keyboard', () => {
     open('Ana')
@@ -146,7 +179,9 @@ describe('the story', () => {
 
   it('shares from a sheet with a switch that hides the amounts', () => {
     open()
-    act(() => { fireEvent.click(screen.getByRole('button', { name: 'Share this slide' })) })
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Share this slide' }))
+    })
     expect(screen.getByRole('dialog', { name: 'Share this slide' })).toBeTruthy()
     expect(screen.getByRole('switch', { name: 'Hide amounts' })).toBeTruthy()
     // The story holds still, and leaves the keys to the sheet, while it is open.

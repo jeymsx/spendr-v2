@@ -1,6 +1,15 @@
 import { describe, it, expect } from 'vitest'
 
-import { cleanTags, folderCounts, inView, normalizeFolderName, normalizeTag, tagCounts, MAX_TAGS, TAG_MAX } from './noteFiling'
+import {
+  cleanTags,
+  folderCounts,
+  inView,
+  normalizeFolderName,
+  normalizeTag,
+  tagCounts,
+  MAX_TAGS,
+  TAG_MAX,
+} from './noteFiling'
 
 describe('normalizeTag', () => {
   it('keeps one word whatever way it was typed', () => {
@@ -65,11 +74,17 @@ describe('counting', () => {
   ]
 
   it('counts tags by the notes that carry them, the most used first', () => {
-    expect(tagCounts(notes)).toEqual([{ tag: 'ideas', count: 2 }, { tag: 'work', count: 2 }])
+    expect(tagCounts(notes)).toEqual([
+      { tag: 'ideas', count: 2 },
+      { tag: 'work', count: 2 },
+    ])
   })
 
   it('counts notes by folder, leaving out the unfiled', () => {
-    expect([...folderCounts(notes)]).toEqual([['a', 2], ['b', 1]])
+    expect([...folderCounts(notes)]).toEqual([
+      ['a', 2],
+      ['b', 1],
+    ])
   })
 })
 

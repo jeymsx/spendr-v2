@@ -51,10 +51,7 @@ export default function WishForm() {
   const base = useBaseCurrency()
 
   /* The wish being edited; undefined while it loads, null when there is none. */
-  const wish = useLiveQuery(
-    async () => (isEdit ? (await db.wishes.get(Number(id))) ?? null : null),
-    [id], undefined,
-  )
+  const wish = useLiveQuery(async () => (isEdit ? ((await db.wishes.get(Number(id))) ?? null) : null), [id], undefined)
 
   const [price, setPrice] = useState('0')
   const [name, setName] = useState('')
@@ -100,15 +97,21 @@ export default function WishForm() {
   function onLink(value: string) {
     setLink(value)
     const got = readShared(value)
-    if (got.name && (!name.trim() || name === linkName)) { setName(got.name); setLinkName(got.name) }
+    if (got.name && (!name.trim() || name === linkName)) {
+      setName(got.name)
+      setLinkName(got.name)
+    }
     if (got.price && priceNum <= 0) takePrice(numToMoneyStr(got.price))
     // Share text in the box is tidied to the address it carries.
     if (got.link && got.link !== value.trim() && /\s/.test(value.trim())) setLink(got.link)
   }
 
   const dirty = isEdit
-    ? !!wish && (priceNum !== (wish.price ?? 0) || name.trim() !== (wish.name ?? '')
-      || (cleanLink(link) ?? '') !== (wish.link ?? '') || until !== (wish.coolUntil ?? ''))
+    ? !!wish &&
+      (priceNum !== (wish.price ?? 0) ||
+        name.trim() !== (wish.name ?? '') ||
+        (cleanLink(link) ?? '') !== (wish.link ?? '') ||
+        until !== (wish.coolUntil ?? ''))
     : priceNum > 0 || name.trim() !== '' || link.trim() !== ''
   const leaveGuard = useLeaveGuard(dirty && !saving, back)
 
@@ -136,12 +139,17 @@ export default function WishForm() {
 
   // Put back and delete: each does its work, then leaves the page.
   const actions = useWishActions({ base })
-  const thenBack = (act: (w: WishRow) => Promise<void>) => async (w: WishRow) => { await act(w); leaveGuard.leave(back) }
+  const thenBack = (act: (w: WishRow) => Promise<void>) => async (w: WishRow) => {
+    await act(w)
+    leaveGuard.leave(back)
+  }
 
   if (isEdit && wish === null) {
     return (
       <div className="px-5 pt-safe-header">
-        <IconButton label="Back" onClick={back}><IconChevronLeft /></IconButton>
+        <IconButton label="Back" onClick={back}>
+          <IconChevronLeft />
+        </IconButton>
         <p className="mt-10 text-center text-sm text-slate-500 dark:text-slate-400">This wish is not here any more.</p>
       </div>
     )
@@ -206,7 +214,9 @@ export default function WishForm() {
             {!linkOk && <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">Not a web address</p>}
           </div>
           <div className={fieldFrame(!linkOk)}>
-            <span className="text-slate-400 dark:text-slate-500 shrink-0"><IconLink /></span>
+            <span className="text-slate-400 dark:text-slate-500 shrink-0">
+              <IconLink />
+            </span>
             <input
               id="wish-link"
               type="url"
@@ -239,17 +249,26 @@ export default function WishForm() {
           <div>
             <SectionLabel htmlFor="wish-until">Ask me again on</SectionLabel>
             <div className={fieldFrame()}>
-              <span className="text-slate-400 dark:text-slate-500 shrink-0"><IconCalendar /></span>
+              <span className="text-slate-400 dark:text-slate-500 shrink-0">
+                <IconCalendar />
+              </span>
               <DateInput
                 id="wish-until"
                 value={until}
                 min={dayKey(new Date())}
-                onChange={e => { if (e.target.value) { setUntil(e.target.value); setChosen(true) } }}
+                onChange={e => {
+                  if (e.target.value) {
+                    setUntil(e.target.value)
+                    setChosen(true)
+                  }
+                }}
                 className="flex-1 min-w-0 bg-transparent text-sm font-medium text-slate-800 dark:text-white outline-none"
               />
             </div>
             <p className="mt-1.5 px-1 text-12 text-slate-500 dark:text-slate-400">
-              {!chosen && !isEdit ? 'Set by the price. Pick another day if you like.' : 'Spendr asks you at 9 that morning.'}
+              {!chosen && !isEdit
+                ? 'Set by the price. Pick another day if you like.'
+                : 'Spendr asks you at 9 that morning.'}
             </p>
           </div>
         )}
@@ -275,8 +294,17 @@ export default function WishForm() {
 /** A chain link, for the link field. */
 function IconLink() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
       <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
     </svg>

@@ -98,8 +98,14 @@ describe('StepBalances', () => {
     { name: 'BPI Credit', type: 'credit', color: '#7f1d1d' },
   ]
   const props = {
-    accounts, balances: {}, limits: {}, currency: 'PHP',
-    onBalance: vi.fn(), onLimit: vi.fn(), onNext: vi.fn(), onSkip: vi.fn(),
+    accounts,
+    balances: {},
+    limits: {},
+    currency: 'PHP',
+    onBalance: vi.fn(),
+    onLimit: vi.fn(),
+    onNext: vi.fn(),
+    onSkip: vi.fn(),
   }
 
   it('asks for a balance per account, and owed plus limit for a card', () => {
@@ -127,8 +133,14 @@ describe('StepBalances', () => {
 
 describe('StepStayOnTrack', () => {
   const base = {
-    signedIn: false, onSignIn: vi.fn(), signingIn: false, push: 'ok', time: '20:00',
-    onTime: vi.fn(), onEnable: vi.fn(async () => ({ ok: true })), onNext: vi.fn(),
+    signedIn: false,
+    onSignIn: vi.fn(),
+    signingIn: false,
+    push: 'ok',
+    time: '20:00',
+    onTime: vi.fn(),
+    onEnable: vi.fn(async () => ({ ok: true })),
+    onNext: vi.fn(),
   }
 
   it('offers the Google backup first, or not now', () => {
@@ -155,7 +167,9 @@ describe('StepStayOnTrack', () => {
 
   it('says why, and stays, when notifications are refused', async () => {
     const onNext = vi.fn()
-    render(<StepStayOnTrack {...base} signedIn onEnable={async () => ({ ok: false, reason: 'blocked' })} onNext={onNext} />)
+    render(
+      <StepStayOnTrack {...base} signedIn onEnable={async () => ({ ok: false, reason: 'blocked' })} onNext={onNext} />,
+    )
     fireEvent.click(buttonNamed(/remind me/i)!)
     expect(await screen.findByRole('status')).toBeTruthy()
     expect(onNext).not.toHaveBeenCalled()
@@ -171,7 +185,17 @@ describe('StepStayOnTrack', () => {
 describe('StepDone', () => {
   it('says what was made, and finishes', () => {
     const onFinish = vi.fn()
-    render(<StepDone name="James Sablay" accounts={3} total={12500} currency="PHP" nudge="20:00" onFinish={onFinish} saving={false} />)
+    render(
+      <StepDone
+        name="James Sablay"
+        accounts={3}
+        total={12500}
+        currency="PHP"
+        nudge="20:00"
+        onFinish={onFinish}
+        saving={false}
+      />,
+    )
     expect(screen.getByText(/all set, James$/)).toBeTruthy()
     expect(screen.getByText(/3 accounts · ₱12,500.00 · nudge at 8:00 PM/)).toBeTruthy()
     fireEvent.click(buttonNamed(/start tracking/i)!)
@@ -185,7 +209,7 @@ describe('StepDone', () => {
 })
 
 describe('InstallGuide', () => {
-  it("is one button where the browser has handed over its prompt", () => {
+  it('is one button where the browser has handed over its prompt', () => {
     render(<InstallGuide context="prompt" />)
     expect(buttonNamed(/install spendr/i)).toBeTruthy()
   })

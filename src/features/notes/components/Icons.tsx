@@ -29,7 +29,7 @@ import {
  */
 
 /** An Untitled UI icon: an SVG's props, and a size. */
-type PackIcon = React.FC<React.SVGProps<SVGSVGElement> & { color?: string, size?: number }>
+type PackIcon = React.FC<React.SVGProps<SVGSVGElement> & { color?: string; size?: number }>
 
 export interface NoteIconProps extends React.SVGProps<SVGSVGElement> {
   size?: number
@@ -48,8 +48,17 @@ interface DrawnProps {
 
 function Drawn({ size = 20, children }: DrawnProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       {children}
     </svg>
   )
@@ -85,7 +94,10 @@ export function IconNumbered({ size }: DrawnIconProps) {
       <path d="M10 6h11M10 12h11M10 18h11" />
       <path d="M4.3 4.1 5.6 3.3v5" strokeWidth={1.5} />
       <path d="M3.6 10.6a1.35 1.35 0 0 1 2.6.5c0 1-2.6 2-2.6 3.1h2.7" strokeWidth={1.5} />
-      <path d="M3.7 16.5a1.3 1.3 0 0 1 2.4.6 1.1 1.1 0 0 1-1.1 1 1.1 1.1 0 0 1 1.1 1 1.3 1.3 0 0 1-2.4.6" strokeWidth={1.5} />
+      <path
+        d="M3.7 16.5a1.3 1.3 0 0 1 2.4.6 1.1 1.1 0 0 1-1.1 1 1.1 1.1 0 0 1 1.1 1 1.3 1.3 0 0 1-2.4.6"
+        strokeWidth={1.5}
+      />
     </Drawn>
   )
 }

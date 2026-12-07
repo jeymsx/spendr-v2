@@ -5,7 +5,6 @@ import Card from '@/shared/ui/Card'
 import ProgressBar from '@/shared/ui/ProgressBar'
 import Rail from '@/shared/ui/Rail'
 
-
 import type { AchievementItem, TrackItem } from '@/features/achievements/lib/format'
 
 export interface MilestonesProps {
@@ -47,7 +46,14 @@ export function Milestones({ tracks, achievements, onOpen }: MilestonesProps) {
                 aria-label={`${topDef?.name ?? track.name}${top.earned ? '' : ', not yet reached'}`}
                 className="shrink-0 -m-1 rounded-full press press-chip"
               >
-                <GlassBadge glyph={track.glyph} hue={track.hue} shape="circle" level={top.label} locked={!top.earned} size={68} />
+                <GlassBadge
+                  glyph={track.glyph}
+                  hue={track.hue}
+                  shape="circle"
+                  level={top.label}
+                  locked={!top.earned}
+                  size={68}
+                />
               </button>
               <div className="flex-1 min-w-0">
                 <p className="text-15 font-semibold text-slate-900 dark:text-white leading-snug">{track.name}</p>
@@ -55,7 +61,10 @@ export function Milestones({ tracks, achievements, onOpen }: MilestonesProps) {
                 <p className="mt-1 text-13 font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
                   {trackAmount(track, shown)}
                   {track.streak && track.progress.value > shown && (
-                    <span className="font-normal text-slate-500 dark:text-slate-400"> · best {track.progress.value}</span>
+                    <span className="font-normal text-slate-500 dark:text-slate-400">
+                      {' '}
+                      · best {track.progress.value}
+                    </span>
                   )}
                 </p>
               </div>
@@ -122,7 +131,9 @@ export function Badges({ badges, onOpen }: BadgesProps) {
           aria-label={`${b.name}${b.earned ? '' : ', not yet earned'}`}
         >
           <GlassBadge glyph={b.glyph} hue={b.hue} shape="hex" locked={!b.earned} size={76} />
-          <span className={`text-11 font-semibold leading-[1.25] text-center ${b.earned ? 'text-slate-700 dark:text-slate-200' : 'text-slate-500 dark:text-slate-400'}`}>
+          <span
+            className={`text-11 font-semibold leading-[1.25] text-center ${b.earned ? 'text-slate-700 dark:text-slate-200' : 'text-slate-500 dark:text-slate-400'}`}
+          >
             {b.name}
           </span>
         </Card>

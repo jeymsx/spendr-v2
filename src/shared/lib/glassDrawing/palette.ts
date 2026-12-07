@@ -5,8 +5,11 @@ const HEX = /^#[0-9a-f]{6}$/i
 /** h 0-360, s and l 0-1. */
 export function hexToHsl(hex: string): [number, number, number] {
   const n = parseInt((HEX.test(hex) ? hex : '#2F6BFF').slice(1), 16)
-  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255
-  const max = Math.max(r, g, b), min = Math.min(r, g, b)
+  const r = ((n >> 16) & 255) / 255,
+    g = ((n >> 8) & 255) / 255,
+    b = (n & 255) / 255
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b)
   const l = (max + min) / 2
   if (max === min) return [0, 0, l]
   const d = max - min

@@ -15,10 +15,5 @@ import 'react-image-crop/dist/ReactCrop.css'
  *   AccountFormQr        the payment QR
  */
 
-export {
-  buildAccountRow,
-  createAccount,
-} from '@/features/accounts/lib/accountRow'
-export {
-  AccountFormSheet,
-} from './form/AccountFormSheet'
+export { buildAccountRow, createAccount } from '@/features/accounts/lib/accountRow'
+export { AccountFormSheet } from './form/AccountFormSheet'

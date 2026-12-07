@@ -11,9 +11,20 @@ import type { MonthlyReportProps } from '@/features/reports/lib/reportTypes'
 
 // ── Page 1: Cover & Summary ────────────────────────────────────────────────────
 
-type CoverPageProps = Pick<MonthlyReportProps,
-  'year' | 'month' | 'userName' | 'summary' | 'accounts' | 'endingBalances' | 'creditDetailMap'
-  | 'totalAssets' | 'totalCreditUsed' | 'totalCreditLimit' | 'totalOwed' | 'netWorth'
+type CoverPageProps = Pick<
+  MonthlyReportProps,
+  | 'year'
+  | 'month'
+  | 'userName'
+  | 'summary'
+  | 'accounts'
+  | 'endingBalances'
+  | 'creditDetailMap'
+  | 'totalAssets'
+  | 'totalCreditUsed'
+  | 'totalCreditLimit'
+  | 'totalOwed'
+  | 'netWorth'
 > & {
   totalLoans?: number
   generatedAt: string
@@ -21,7 +32,24 @@ type CoverPageProps = Pick<MonthlyReportProps,
   colors: PdfColors
 }
 
-export function CoverPage({ year, month, userName, summary, accounts, endingBalances, creditDetailMap, totalAssets, totalCreditUsed, totalCreditLimit, totalLoans = 0, totalOwed, netWorth, generatedAt, asOfLabel, colors }: CoverPageProps) {
+export function CoverPage({
+  year,
+  month,
+  userName,
+  summary,
+  accounts,
+  endingBalances,
+  creditDetailMap,
+  totalAssets,
+  totalCreditUsed,
+  totalCreditLimit,
+  totalLoans = 0,
+  totalOwed,
+  netWorth,
+  generatedAt,
+  asOfLabel,
+  colors,
+}: CoverPageProps) {
   /* Cards were the only thing you could owe on, so this card said "Credit
      Used". With a loan or a debt to a person in the picture, the figure that
      balances Total Assets is everything owed, and it is labelled so. */
@@ -32,7 +60,7 @@ export function CoverPage({ year, month, userName, summary, accounts, endingBala
 
   const savingsPositive = netSavings >= 0
 
-  const creditAccounts    = accounts.filter(a => a.type === 'credit')
+  const creditAccounts = accounts.filter(a => a.type === 'credit')
   const nonCreditAccounts = accounts.filter(a => a.type !== 'credit')
 
   return (
@@ -45,7 +73,9 @@ export function CoverPage({ year, month, userName, summary, accounts, endingBala
       ) : null}
 
       {/* Month + username */}
-      <Text style={styles.pageTitle}>{monthName} {year}</Text>
+      <Text style={styles.pageTitle}>
+        {monthName} {year}
+      </Text>
       <Text style={styles.pageTitleSub}>{userName}</Text>
 
       {/* 4 Summary cards */}
@@ -58,11 +88,25 @@ export function CoverPage({ year, month, userName, summary, accounts, endingBala
           <Text style={styles.summaryLabel}>Total Expenses</Text>
           <Text style={[styles.summaryValue, { color: RED }]}>{fmt(totalExpenses)}</Text>
         </View>
-        <View style={[styles.summaryCard, { borderColor: savingsPositive ? '#bbf7d0' : '#fecaca', backgroundColor: savingsPositive ? '#f0fdf4' : '#fef2f2' }]}>
+        <View
+          style={[
+            styles.summaryCard,
+            {
+              borderColor: savingsPositive ? '#bbf7d0' : '#fecaca',
+              backgroundColor: savingsPositive ? '#f0fdf4' : '#fef2f2',
+            },
+          ]}
+        >
           <Text style={styles.summaryLabel}>Net Savings</Text>
           <Text style={[styles.summaryValue, { color: savingsPositive ? GREEN : RED }]}>{fmt(netSavings)}</Text>
         </View>
-        <View style={[styles.summaryCard, styles.summaryCardLast, { borderColor: colors.borderTint, backgroundColor: colors.bgTint }]}>
+        <View
+          style={[
+            styles.summaryCard,
+            styles.summaryCardLast,
+            { borderColor: colors.borderTint, backgroundColor: colors.bgTint },
+          ]}
+        >
           <Text style={styles.summaryLabel}>Savings Rate</Text>
           <Text style={[styles.summaryValue, { color: colors.primary }]}>{savingsRate.toFixed(1)}%</Text>
         </View>
@@ -86,8 +130,19 @@ export function CoverPage({ year, month, userName, summary, accounts, endingBala
       {nonCreditAccounts.map((acct, i) => (
         <View key={acct.id ?? i} style={[styles.tableRow, { backgroundColor: i % 2 === 0 ? WHITE : '#fafafa' }]}>
           <Text style={[styles.tableCell, { flex: 2, fontFamily: 'Helvetica-Bold' }]}>{acct.name}</Text>
-          <Text style={[styles.tableCell, { flex: 1, color: GRAY_TEXT, textTransform: 'capitalize' }]}>{acct.type}</Text>
-          <Text style={[styles.tableCell, { flex: 1.5, textAlign: 'right', color: (endingBalances?.[acct.name] ?? acct.balance ?? 0) >= 0 ? DARK_TEXT : RED }]}>
+          <Text style={[styles.tableCell, { flex: 1, color: GRAY_TEXT, textTransform: 'capitalize' }]}>
+            {acct.type}
+          </Text>
+          <Text
+            style={[
+              styles.tableCell,
+              {
+                flex: 1.5,
+                textAlign: 'right',
+                color: (endingBalances?.[acct.name] ?? acct.balance ?? 0) >= 0 ? DARK_TEXT : RED,
+              },
+            ]}
+          >
             {fmt(endingBalances?.[acct.name] ?? acct.balance ?? 0, acct.currency)}
           </Text>
         </View>
@@ -122,13 +177,22 @@ export function CoverPage({ year, month, userName, summary, accounts, endingBala
           <Text style={[styles.netWorthValue, { color: RED }]}>{fmt(owesMore ? owed : totalCreditUsed)}</Text>
           {owesMore ? (
             <Text style={[{ fontSize: 7, color: MUTED, marginTop: 2 }]}>
-              Cards {fmt(totalCreditUsed)}{totalLoans > 0.005 ? `  ·  Loans ${fmt(totalLoans)}` : ''}
+              Cards {fmt(totalCreditUsed)}
+              {totalLoans > 0.005 ? `  ·  Loans ${fmt(totalLoans)}` : ''}
             </Text>
-          ) : totalCreditLimit > 0 && (
-            <Text style={[{ fontSize: 7, color: MUTED, marginTop: 2 }]}>of {fmt(totalCreditLimit)} limit</Text>
+          ) : (
+            totalCreditLimit > 0 && (
+              <Text style={[{ fontSize: 7, color: MUTED, marginTop: 2 }]}>of {fmt(totalCreditLimit)} limit</Text>
+            )
           )}
         </View>
-        <View style={[styles.netWorthCard, styles.netWorthCardLast, { backgroundColor: colors.bgTint, borderWidth: 1, borderColor: colors.borderTint }]}>
+        <View
+          style={[
+            styles.netWorthCard,
+            styles.netWorthCardLast,
+            { backgroundColor: colors.bgTint, borderWidth: 1, borderColor: colors.borderTint },
+          ]}
+        >
           <Text style={[styles.netWorthLabel, { color: colors.primary }]}>Net Worth</Text>
           <Text style={[styles.netWorthValue, { color: netWorth >= 0 ? colors.primary : RED }]}>{fmt(netWorth)}</Text>
         </View>

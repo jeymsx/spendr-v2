@@ -44,23 +44,24 @@ const VARIANT = {
   /** The one thing this screen is for. */
   primary: 'bg-primary text-on-primary active:bg-primary/90',
   /** Its companion: Cancel, Not now, Back. */
-  secondary: 'bg-slate-100 text-slate-600 active:bg-slate-200 ' +
+  secondary:
+    'bg-slate-100 text-slate-600 active:bg-slate-200 ' +
     'dark:bg-white/[0.06] dark:text-slate-300 dark:active:bg-white/[0.10]',
   /** Deletes, removes, wipes. */
   danger: 'bg-red-500 text-white active:bg-red-600',
   /** An accent action that is not the page's main one. */
-  tint: 'bg-primary/[0.08] text-primary active:bg-primary/[0.14] ' +
-    'dark:bg-primary/[0.14] dark:active:bg-primary/[0.20]',
+  tint:
+    'bg-primary/[0.08] text-primary active:bg-primary/[0.14] ' + 'dark:bg-primary/[0.14] dark:active:bg-primary/[0.20]',
   /** Destructive, but not the loudest thing on the screen: a washed red for
    *  a Delete that sits next to something more important. */
-  dangerTint: 'bg-red-50 text-red-600 active:bg-red-100 ' +
-    'dark:bg-red-500/[0.10] dark:text-red-400 dark:active:bg-red-500/20',
+  dangerTint:
+    'bg-red-50 text-red-600 active:bg-red-100 ' + 'dark:bg-red-500/[0.10] dark:text-red-400 dark:active:bg-red-500/20',
   /** A hairline and no fill: the quieter half of a pair on a busy surface. */
-  outline: 'border border-slate-200 text-slate-700 active:bg-slate-100 ' +
+  outline:
+    'border border-slate-200 text-slate-700 active:bg-slate-100 ' +
     'dark:border-white/[0.10] dark:text-slate-300 dark:active:bg-white/[0.06]',
   /** No fill at all - a dismissal under something more prominent. */
-  quiet: 'text-slate-500 active:bg-slate-100 ' +
-    'dark:text-slate-400 dark:active:bg-white/[0.06]',
+  quiet: 'text-slate-500 active:bg-slate-100 ' + 'dark:text-slate-400 dark:active:bg-white/[0.06]',
 }
 
 /* 36 / 40 / 44 / 48px tall, and those are exact rather than approximate: every

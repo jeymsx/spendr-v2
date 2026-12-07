@@ -32,7 +32,9 @@ export async function eraseThisDevice() {
     localStorage.removeItem('accentColor')
     localStorage.removeItem('spendr-style')
     localStorage.removeItem('spendr-crash-log')
-  } catch { /* storage blocked: nothing to reset */ }
+  } catch {
+    /* storage blocked: nothing to reset */
+  }
 }
 
 /**

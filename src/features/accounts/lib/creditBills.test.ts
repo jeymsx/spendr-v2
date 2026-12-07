@@ -1,19 +1,40 @@
 import { describe, it, expect } from 'vitest'
 
-import { creditCardBills, statementDueDate, statementFor, daysToDue, upcomingDueDate, paidAhead, nextBillLeft } from './creditBills'
+import {
+  creditCardBills,
+  statementDueDate,
+  statementFor,
+  daysToDue,
+  upcomingDueDate,
+  paidAhead,
+  nextBillLeft,
+} from './creditBills'
 import { getCreditStatus } from './creditCycle'
-
 
 import type { Account } from '@/types'
 
 const card = (over: Partial<Account> = {}): Account => ({
-  name: 'Card', type: 'credit', creditLimit: 50000,
-  cutoffDate: 15, dueDate: 5, minimumPayment: 500, ...over,
+  name: 'Card',
+  type: 'credit',
+  creditLimit: 50000,
+  cutoffDate: 15,
+  dueDate: 5,
+  minimumPayment: 500,
+  ...over,
 })
-const charge = (m: number, d: number, amount: number) =>
-  ({ type: 'expense', account: 'Card', amount, date: new Date(2026, m - 1, d, 12).toISOString() })
-const pay = (m: number, d: number, amount: number) =>
-  ({ type: 'transfer', fromAccount: 'BPI', toAccount: 'Card', amount, date: new Date(2026, m - 1, d, 12).toISOString() })
+const charge = (m: number, d: number, amount: number) => ({
+  type: 'expense',
+  account: 'Card',
+  amount,
+  date: new Date(2026, m - 1, d, 12).toISOString(),
+})
+const pay = (m: number, d: number, amount: number) => ({
+  type: 'transfer',
+  fromAccount: 'BPI',
+  toAccount: 'Card',
+  amount,
+  date: new Date(2026, m - 1, d, 12).toISOString(),
+})
 const at = (m: number, d: number) => new Date(2026, m - 1, d, 10)
 
 describe('statementFor', () => {
@@ -278,12 +299,16 @@ describe('creditCardBills', () => {
        due 28 Sep, before the 2nd card's 2 Oct; the test was pinning the bug.
        These dates are the real order: 25 Sep, then 5 Oct. */
     const accounts = [
-      card({ name: 'Later',  dueDate: 5 }),
+      card({ name: 'Later', dueDate: 5 }),
       card({ name: 'Undated', dueDate: null }),
       card({ name: 'Sooner', dueDate: 25 }),
     ]
-    const txs = ['Later', 'Undated', 'Sooner'].map(n =>
-      ({ type: 'expense', account: n, amount: 1000, date: new Date(2026, 7, 20, 12).toISOString() }))
+    const txs = ['Later', 'Undated', 'Sooner'].map(n => ({
+      type: 'expense',
+      account: n,
+      amount: 1000,
+      date: new Date(2026, 7, 20, 12).toISOString(),
+    }))
     const names = creditCardBills({ accounts, transactions: txs, today: at(9, 20) }).map(b => b.name)
     expect(names).toEqual(['Sooner', 'Later', 'Undated'])
   })

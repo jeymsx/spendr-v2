@@ -28,21 +28,28 @@ interface LoanDueRowProps {
 
 export default function LoanDueRow({ due, onPay, onOpen, isLast }: LoanDueRowProps) {
   const { account, status } = due
-  const today = new Date(); today.setHours(0, 0, 0, 0)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
   const days = Math.round((new Date(status.nextDue!).setHours(0, 0, 0, 0) - today.getTime()) / 864e5)
   const cur = account.currency || currencyOfAccountName(account.name)
   const next = status.nextDue!.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
-  const tone = status.overdue ? 'text-red-500 dark:text-red-400 font-semibold'
-    : status.paidThisCycle ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
-    : 'text-slate-500 dark:text-slate-400'
-  const label = status.overdue ? `${Math.abs(days)}d overdue`
-    /* One word, because the column is narrow: "Paid · next Nov 20" truncated
+  const tone = status.overdue
+    ? 'text-red-500 dark:text-red-400 font-semibold'
+    : status.paidThisCycle
+      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+      : 'text-slate-500 dark:text-slate-400'
+  const label = status.overdue
+    ? `${Math.abs(days)}d overdue`
+    : /* One word, because the column is narrow: "Paid · next Nov 20" truncated
        at 390px and "Paid · Nov 20" at 360. The next date is a tap away, and
        in the row's label for a screen reader. */
-    : status.paidThisCycle ? 'Paid'
-    : days === 0 ? 'Due today'
-    : days === 1 ? 'Due tomorrow'
-    : `Due in ${days} days`
+      status.paidThisCycle
+      ? 'Paid'
+      : days === 0
+        ? 'Due today'
+        : days === 1
+          ? 'Due tomorrow'
+          : `Due in ${days} days`
 
   return (
     <>
@@ -57,9 +64,7 @@ export default function LoanDueRow({ due, onPay, onOpen, isLast }: LoanDueRowPro
           <BrandSquare acct={account} size={40} className="rounded-2xl" />
 
           <span className="flex-1 min-w-0">
-            <span className="block text-14 font-semibold truncate text-slate-800 dark:text-white">
-              {account.name}
-            </span>
+            <span className="block text-14 font-semibold truncate text-slate-800 dark:text-white">{account.name}</span>
             <span className={`block text-11 truncate ${tone}`}>{label}</span>
           </span>
 
@@ -79,7 +84,10 @@ export default function LoanDueRow({ due, onPay, onOpen, isLast }: LoanDueRowPro
           size="xs"
           variant="tint"
           className="shrink-0 px-3"
-          onClick={(e: React.MouseEvent<HTMLButtonElement>) => { e.stopPropagation(); onPay(due) }}
+          onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
+            e.stopPropagation()
+            onPay(due)
+          }}
         >
           Pay
         </Button>

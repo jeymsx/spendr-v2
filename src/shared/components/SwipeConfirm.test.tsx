@@ -13,10 +13,26 @@ beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 345 })
   restoreWidth = () => w && Object.defineProperty(HTMLElement.prototype, 'clientWidth', w)
   const r = HTMLElement.prototype.getBoundingClientRect
-  HTMLElement.prototype.getBoundingClientRect = () => ({ left: 0, top: 0, right: 345, bottom: 52, width: 345, height: 52, x: 0, y: 0, toJSON() {} })
-  restoreRect = () => { HTMLElement.prototype.getBoundingClientRect = r }
+  HTMLElement.prototype.getBoundingClientRect = () => ({
+    left: 0,
+    top: 0,
+    right: 345,
+    bottom: 52,
+    width: 345,
+    height: 52,
+    x: 0,
+    y: 0,
+    toJSON() {},
+  })
+  restoreRect = () => {
+    HTMLElement.prototype.getBoundingClientRect = r
+  }
 })
-afterEach(() => { cleanup(); restoreWidth?.(); restoreRect?.() })
+afterEach(() => {
+  cleanup()
+  restoreWidth?.()
+  restoreRect?.()
+})
 
 function track(onConfirm: () => void) {
   const { getByRole } = render(<SwipeConfirm onConfirm={onConfirm} label="Swipe to delete" />)

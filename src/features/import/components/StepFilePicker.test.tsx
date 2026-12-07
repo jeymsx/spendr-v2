@@ -28,7 +28,7 @@ function pick(name: string, body = CSV) {
 }
 
 describe('the file picker', () => {
-  it.each(['statement.csv', 'STATEMENT.CSV', 'Statement.Csv', 'my bank.cSv'])('accepts %s', async (name) => {
+  it.each(['statement.csv', 'STATEMENT.CSV', 'Statement.Csv', 'my bank.cSv'])('accepts %s', async name => {
     const onParsed = pick(name)
     await waitFor(() => expect(onParsed).toHaveBeenCalledTimes(1))
     const [rows, format, fileName] = onParsed.mock.calls[0]

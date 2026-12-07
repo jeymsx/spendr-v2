@@ -7,7 +7,6 @@ import { fmt } from '@/shared/lib/money/money'
 import AmountHero from '@/shared/ui/AmountHero'
 import DetailRow from '@/shared/ui/DetailRow'
 
-
 import type { Account, Category, Debt, Transaction } from '@/types'
 
 /** How the sheet draws a kind of transaction: its name, colour, pill and sign. */
@@ -47,7 +46,27 @@ export interface TxDetailViewProps {
 }
 
 /** A transaction sheet's detail: what it was, where from, and what you can do with it. Part of ../TxDetailSheet.tsx. */
-export default function TxDetailView({ mode, cfg, payment, heroAmount, backAlready, txCur, stillOut, sharedTotal, sharedLeft, legs, wholePurchase, rec, cat, acct, shares, transferFee, acctMap, fromAcct, toAcct }: TxDetailViewProps) {
+export default function TxDetailView({
+  mode,
+  cfg,
+  payment,
+  heroAmount,
+  backAlready,
+  txCur,
+  stillOut,
+  sharedTotal,
+  sharedLeft,
+  legs,
+  wholePurchase,
+  rec,
+  cat,
+  acct,
+  shares,
+  transferFee,
+  acctMap,
+  fromAcct,
+  toAcct,
+}: TxDetailViewProps) {
   return (
     <>
       {/* ── DETAIL MODE ── */}
@@ -77,7 +96,8 @@ export default function TxDetailView({ mode, cfg, payment, heroAmount, backAlrea
             <p className="-mt-4 mb-6 text-center text-13 text-emerald-600 dark:text-emerald-400">
               Refunded {fmt(backAlready, txCur)}
               <span className="text-slate-400 dark:text-slate-500">
-                {' · '}{fmt(Math.max(0, stillOut), txCur)} net
+                {' · '}
+                {fmt(Math.max(0, stillOut), txCur)} net
               </span>
             </p>
           )}
@@ -89,13 +109,9 @@ export default function TxDetailView({ mode, cfg, payment, heroAmount, backAlrea
               anywhere on the sheet that a purchase was shared at all. */}
           {sharedTotal > 0 && (
             <p className="-mt-4 mb-6 text-center text-13">
-              <span className="text-emerald-600 dark:text-emerald-400">
-                {fmt(sharedTotal, txCur)} shared
-              </span>
+              <span className="text-emerald-600 dark:text-emerald-400">{fmt(sharedTotal, txCur)} shared</span>
               <span className="text-slate-400 dark:text-slate-500">
-                {sharedLeft > 0.005
-                  ? ` · ${fmt(sharedLeft, txCur)} still owed to you`
-                  : ' · all settled'}
+                {sharedLeft > 0.005 ? ` · ${fmt(sharedLeft, txCur)} still owed to you` : ' · all settled'}
               </span>
             </p>
           )}
@@ -126,7 +142,12 @@ export default function TxDetailView({ mode, cfg, payment, heroAmount, backAlrea
           <div className="flex flex-col">
             {payment && (
               <>
-                <DetailRow label={`To ${payment.principal.toAccount}`} value={fmt(payment.principal.amount, txCur)} padded={false} isLast />
+                <DetailRow
+                  label={`To ${payment.principal.toAccount}`}
+                  value={fmt(payment.principal.amount, txCur)}
+                  padded={false}
+                  isLast
+                />
                 <DetailRow label="Interest" value={fmt(payment.interest.amount, txCur)} padded={false} isLast />
               </>
             )}
@@ -138,7 +159,12 @@ export default function TxDetailView({ mode, cfg, payment, heroAmount, backAlrea
             {cat && !payment && (
               <DetailRow
                 label="Category"
-                value={<><CategoryGlyph cat={cat} size={14} className="inline-block mr-1.5 -mt-px" />{cat.name}</>}
+                value={
+                  <>
+                    <CategoryGlyph cat={cat} size={14} className="inline-block mr-1.5 -mt-px" />
+                    {cat.name}
+                  </>
+                }
                 padded={false}
                 isLast
               />
@@ -151,12 +177,12 @@ export default function TxDetailView({ mode, cfg, payment, heroAmount, backAlrea
             {acct && !payment && (
               <DetailRow
                 label="Account"
-                value={(
+                value={
                   <span className="inline-flex items-center gap-2 align-middle">
                     <CardThumb account={acct} sm />
                     {acct.name}
                   </span>
-                )}
+                }
                 padded={false}
                 isLast
               />
@@ -164,7 +190,10 @@ export default function TxDetailView({ mode, cfg, payment, heroAmount, backAlrea
             {legs.length > 1 && (
               <DetailRow
                 label="Split"
-                value={legs.map(l => l.category).filter(Boolean).join(', ')}
+                value={legs
+                  .map(l => l.category)
+                  .filter(Boolean)
+                  .join(', ')}
                 sub={`${fmt(wholePurchase, txCur)} in total`}
                 padded={false}
                 isLast
@@ -173,35 +202,36 @@ export default function TxDetailView({ mode, cfg, payment, heroAmount, backAlrea
             {shares.length > 0 && (
               <DetailRow
                 label={shares.length === 1 ? 'Shared with' : `Shared with ${shares.length}`}
-                value={shares.map(d => d.contact || d.name).filter(Boolean).join(', ')}
-                sub={shares.every(isSettled)
-                  ? 'Settled up'
-                  : shares.map(d => `${d.contact || d.name} ${fmt(outstanding(d), txCur)}`).join(' · ')}
+                value={shares
+                  .map(d => d.contact || d.name)
+                  .filter(Boolean)
+                  .join(', ')}
+                sub={
+                  shares.every(isSettled)
+                    ? 'Settled up'
+                    : shares.map(d => `${d.contact || d.name} ${fmt(outstanding(d), txCur)}`).join(' · ')
+                }
                 padded={false}
                 isLast
               />
             )}
-            <DetailRow
-              label="Date"
-              value={fmtDisplayDate(rec.date)}
-              sub={fmtTime(rec.date)}
-              padded={false}
-              isLast
-            />
+            <DetailRow label="Date" value={fmtDisplayDate(rec.date)} sub={fmtTime(rec.date)} padded={false} isLast />
             {/* What arrived, when it was a different currency from what
                 left - the hero above is the sent figure. */}
-            {rec.type === 'transfer' && rec.toAmount != null && (() => {
-              const r = impliedRate(rec)
-              return (
-                <DetailRow
-                  label={`${rec.toAccount ?? 'Destination'} received`}
-                  value={fmt(rec.toAmount, rec.toCurrency)}
-                  sub={r ? `1 ${r.from} = ${Number(r.rate.toPrecision(4))} ${r.to}` : null}
-                  padded={false}
-                  isLast
-                />
-              )
-            })()}
+            {rec.type === 'transfer' &&
+              rec.toAmount != null &&
+              (() => {
+                const r = impliedRate(rec)
+                return (
+                  <DetailRow
+                    label={`${rec.toAccount ?? 'Destination'} received`}
+                    value={fmt(rec.toAmount, rec.toCurrency)}
+                    sub={r ? `1 ${r.from} = ${Number(r.rate.toPrecision(4))} ${r.to}` : null}
+                    padded={false}
+                    isLast
+                  />
+                )
+              })()}
             {transferFee && (
               <DetailRow
                 label="Fee"
@@ -212,9 +242,12 @@ export default function TxDetailView({ mode, cfg, payment, heroAmount, backAlrea
               />
             )}
             {payment ? (
-              <TransferLegs from={acctMap[payment.principal.fromAccount as string]} to={acctMap[payment.principal.toAccount as string]} />
-            ) : (fromAcct || toAcct) && (
-              <TransferLegs from={fromAcct} to={toAcct} />
+              <TransferLegs
+                from={acctMap[payment.principal.fromAccount as string]}
+                to={acctMap[payment.principal.toAccount as string]}
+              />
+            ) : (
+              (fromAcct || toAcct) && <TransferLegs from={fromAcct} to={toAcct} />
             )}
           </div>
         </>

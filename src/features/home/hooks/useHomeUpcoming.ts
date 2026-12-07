@@ -22,8 +22,7 @@ import type { Account, Category } from '@/types'
  */
 export default function useHomeUpcoming(accounts: Account[] | undefined, catMap: Record<string, Category>) {
   const { forecast } = useForecast(30)
-  const acctByName = useMemo(
-    () => Object.fromEntries((accounts || []).map(a => [a.name, a])), [accounts])
+  const acctByName = useMemo(() => Object.fromEntries((accounts || []).map(a => [a.name, a])), [accounts])
   const upcomingItems = useMemo(
     () => (forecast ? forecast.events.slice(0, 3).map(e => toUpcomingItem(e, catMap, acctByName)) : []),
     [forecast, catMap, acctByName],

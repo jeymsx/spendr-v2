@@ -56,23 +56,25 @@ export function BrandTile({ preset, selected, onPick }: BrandTileProps) {
       <span
         className={`relative w-full aspect-square rounded-xl flex items-center justify-center
           overflow-hidden ${
-            selected
-              ? 'ring-2 ring-primary ring-offset-1 ring-offset-white dark:ring-offset-[#0b0f14]'
-              : ''
+            selected ? 'ring-2 ring-primary ring-offset-1 ring-offset-white dark:ring-offset-[#0b0f14]' : ''
           }`}
         style={{ background: `linear-gradient(135deg, ${brand.from}, ${brand.to})` }}
       >
         <BrandWatermark brand={brand} className="brand-glyph" />
         {selected && (
-          <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-white text-primary
-            flex items-center justify-center shadow">
+          <span
+            className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-white text-primary
+            flex items-center justify-center shadow"
+          >
             <IconCheck />
           </span>
         )}
       </span>
-      <span className={`text-10 leading-[1.15] text-center line-clamp-2 ${
-        selected ? 'font-semibold text-primary' : 'text-slate-600 dark:text-slate-300'
-      }`}>
+      <span
+        className={`text-10 leading-[1.15] text-center line-clamp-2 ${
+          selected ? 'font-semibold text-primary' : 'text-slate-600 dark:text-slate-300'
+        }`}
+      >
         {preset.name}
       </span>
     </button>

@@ -36,7 +36,9 @@ export interface StatsSkeletonProps {
 export function StatsSkeleton({ count = 4 }: StatsSkeletonProps) {
   return (
     <div className={`${count === 3 ? 'grid-cols-3' : 'd-stats grid-cols-4'} grid gap-5 mb-8`} aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => <StatCardSkeleton key={i} />)}
+      {Array.from({ length: count }, (_, i) => (
+        <StatCardSkeleton key={i} />
+      ))}
     </div>
   )
 }
@@ -53,7 +55,10 @@ export function RowsSkeleton({ rows = 6 }: RowsSkeletonProps) {
   return (
     <div aria-hidden="true">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-4 h-[52px] px-6 border-b border-[var(--d-border)] last:border-b-0">
+        <div
+          key={i}
+          className="flex items-center gap-4 h-[52px] px-6 border-b border-[var(--d-border)] last:border-b-0"
+        >
           <Skeleton className="h-8 w-8 rounded-[10px] shrink-0" />
           <Skeleton className="h-3.5" style={{ width: `${28 + ((i * 37) % 30)}%` }} />
           <span className="flex-1" />
@@ -79,9 +84,14 @@ export interface CardsSkeletonProps {
 export function CardsSkeleton({ cards = 4 }: CardsSkeletonProps) {
   return (
     <section className="mb-8" aria-hidden="true">
-      <div className="d-section-head"><Skeleton className="h-5 w-28" /><Skeleton className="h-4 w-20" /></div>
+      <div className="d-section-head">
+        <Skeleton className="h-5 w-28" />
+        <Skeleton className="h-4 w-20" />
+      </div>
       <div className="d-card-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
-        {Array.from({ length: cards }, (_, i) => <CardSkeleton key={i} />)}
+        {Array.from({ length: cards }, (_, i) => (
+          <CardSkeleton key={i} />
+        ))}
       </div>
     </section>
   )
@@ -96,7 +106,9 @@ export interface PanelSkeletonProps {
 export function PanelSkeleton({ rows = 5, className = '' }: PanelSkeletonProps) {
   return (
     <div className={`d-panel ${className}`} aria-hidden="true">
-      <div className="d-panel-head"><Skeleton className="h-4 w-32" /></div>
+      <div className="d-panel-head">
+        <Skeleton className="h-4 w-32" />
+      </div>
       <RowsSkeleton rows={rows} />
     </div>
   )
@@ -111,8 +123,12 @@ export interface ChartPanelSkeletonProps {
 export function ChartPanelSkeleton({ height = 260, className = '' }: ChartPanelSkeletonProps) {
   return (
     <div className={`d-panel ${className}`} aria-hidden="true">
-      <div className="d-panel-head"><Skeleton className="h-4 w-40" /></div>
-      <div className="d-panel-body"><Skeleton className="rounded-[14px]" style={{ height }} /></div>
+      <div className="d-panel-head">
+        <Skeleton className="h-4 w-40" />
+      </div>
+      <div className="d-panel-body">
+        <Skeleton className="rounded-[14px]" style={{ height }} />
+      </div>
     </div>
   )
 }
@@ -130,10 +146,20 @@ export interface TableSkeletonProps {
   className?: string
 }
 
-export function TableSkeleton({ rows = 6, toolbar = false, groups = false, title = false, className = '' }: TableSkeletonProps) {
+export function TableSkeleton({
+  rows = 6,
+  toolbar = false,
+  groups = false,
+  title = false,
+  className = '',
+}: TableSkeletonProps) {
   return (
     <div className={`d-panel overflow-hidden ${className}`} aria-hidden="true">
-      {title && <div className="d-panel-head"><Skeleton className="h-4 w-32" /></div>}
+      {title && (
+        <div className="d-panel-head">
+          <Skeleton className="h-4 w-32" />
+        </div>
+      )}
       {toolbar && (
         <div className="flex items-center gap-3 h-[72px] px-5 border-b border-[var(--d-border)]">
           <Skeleton className="h-10 w-[300px] rounded-full" />
@@ -144,11 +170,19 @@ export function TableSkeleton({ rows = 6, toolbar = false, groups = false, title
         </div>
       )}
       <div className="flex items-center gap-10 h-11 px-6 border-b border-[var(--d-border)]">
-        <Skeleton className="h-3 w-12" /><Skeleton className="h-3 w-20" /><span className="flex-1" /><Skeleton className="h-3 w-16" /><Skeleton className="h-3 w-14" />
+        <Skeleton className="h-3 w-12" />
+        <Skeleton className="h-3 w-20" />
+        <span className="flex-1" />
+        <Skeleton className="h-3 w-16" />
+        <Skeleton className="h-3 w-14" />
       </div>
       {Array.from({ length: groups ? Math.ceil(rows / 2) : 1 }, (_, g) => (
         <div key={g}>
-          {groups && <div className="flex items-center h-10 px-6 bg-[var(--d-subtle)] border-b border-[var(--d-border)]"><Skeleton className="h-3 w-28" /></div>}
+          {groups && (
+            <div className="flex items-center h-10 px-6 bg-[var(--d-subtle)] border-b border-[var(--d-border)]">
+              <Skeleton className="h-3 w-28" />
+            </div>
+          )}
           <RowsSkeleton rows={groups ? 2 : rows} />
         </div>
       ))}
@@ -179,7 +213,9 @@ function HeadSkeleton({ eyebrow = false, sub = true, actions = 1, media = null }
       </div>
       {actions > 0 && (
         <div className="flex items-center gap-2">
-          {Array.from({ length: actions }, (_, i) => <Skeleton key={i} className="h-10 w-28 rounded-full" />)}
+          {Array.from({ length: actions }, (_, i) => (
+            <Skeleton key={i} className="h-10 w-28 rounded-full" />
+          ))}
         </div>
       )}
     </div>
@@ -194,7 +230,9 @@ interface TabsSkeletonProps {
 function TabsSkeleton({ tabs = 4 }: TabsSkeletonProps) {
   return (
     <div className="flex items-center gap-2 mb-6" aria-hidden="true">
-      {Array.from({ length: tabs }, (_, i) => <Skeleton key={i} className="h-10 w-24 rounded-full" />)}
+      {Array.from({ length: tabs }, (_, i) => (
+        <Skeleton key={i} className="h-10 w-24 rounded-full" />
+      ))}
     </div>
   )
 }
@@ -255,7 +293,10 @@ function DetailHead({ round = false }: DetailHeadProps) {
       <Skeleton className={`h-16 w-16 shrink-0 ${round ? 'rounded-full' : 'rounded-[20px]'}`} />
       <div className="flex-1 min-w-0">
         <Skeleton className="h-8 w-56" />
-        <div className="mt-3 flex gap-2"><Skeleton className="h-7 w-24 rounded-full" /><Skeleton className="h-7 w-32 rounded-full" /></div>
+        <div className="mt-3 flex gap-2">
+          <Skeleton className="h-7 w-24 rounded-full" />
+          <Skeleton className="h-7 w-32 rounded-full" />
+        </div>
       </div>
     </div>
   )
@@ -269,10 +310,15 @@ interface FactsSkeletonProps {
 function FactsSkeleton({ rows = 4 }: FactsSkeletonProps) {
   return (
     <div className="d-panel col-span-5 d-side self-start">
-      <div className="d-panel-head"><Skeleton className="h-4 w-24" /></div>
+      <div className="d-panel-head">
+        <Skeleton className="h-4 w-24" />
+      </div>
       <div className="d-panel-body flex flex-col gap-5 pt-2">
         {Array.from({ length: rows }, (_, i) => (
-          <div key={i} className="flex items-center gap-10"><Skeleton className="h-3.5 w-20" /><Skeleton className="h-3.5 w-28" /></div>
+          <div key={i} className="flex items-center gap-10">
+            <Skeleton className="h-3.5 w-20" />
+            <Skeleton className="h-3.5 w-28" />
+          </div>
         ))}
       </div>
     </div>
@@ -302,7 +348,9 @@ export function DetailSkeleton({ kind = 'account' }: DetailSkeletonProps) {
       {kind === 'goal' && (
         <div className="grid grid-cols-12 gap-5">
           <div className="d-panel col-span-5 d-side">
-            <div className="d-panel-head"><Skeleton className="h-4 w-24" /></div>
+            <div className="d-panel-head">
+              <Skeleton className="h-4 w-24" />
+            </div>
             <div className="d-panel-body flex flex-col items-center pb-8">
               <Skeleton className="h-[200px] w-[200px] rounded-full" />
               <Skeleton className="mt-8 h-7 w-40" />
@@ -354,7 +402,9 @@ export function NoteEditorSkeleton() {
       <Skeleton className="h-[42px] rounded-[16px]" />
       <Skeleton className="mt-5 mx-auto h-3 w-40" />
       <Skeleton className="mt-7 h-8 w-56" />
-      {[88, 94, 72, 81, 40].map((w, i) => <Skeleton key={i} className="mt-4 h-3.5" style={{ width: `${w}%` }} />)}
+      {[88, 94, 72, 81, 40].map((w, i) => (
+        <Skeleton key={i} className="mt-4 h-3.5" style={{ width: `${w}%` }} />
+      ))}
     </div>
   )
 }
@@ -368,7 +418,8 @@ function SettingsNavSkeleton() {
           <Skeleton className="mx-3 mt-3 mb-2.5 h-3 w-16" />
           {Array.from({ length: n }, (_, i) => (
             <div key={i} className="flex items-center gap-3 h-10 px-3">
-              <Skeleton className="h-4 w-4 rounded-md" /><Skeleton className="h-3.5" style={{ width: `${44 + ((g * 3 + i) * 17) % 34}%` }} />
+              <Skeleton className="h-4 w-4 rounded-md" />
+              <Skeleton className="h-3.5" style={{ width: `${44 + (((g * 3 + i) * 17) % 34)}%` }} />
             </div>
           ))}
         </div>
@@ -411,7 +462,8 @@ export function AchCardSkeleton() {
   return (
     <div className="d-panel d-ach-card" aria-hidden="true">
       <span className="flex items-start justify-between gap-2 w-full">
-        <Skeleton className="h-3.5 w-24" /><Skeleton className="h-8 w-8 rounded-full -mt-1" />
+        <Skeleton className="h-3.5 w-24" />
+        <Skeleton className="h-8 w-8 rounded-full -mt-1" />
       </span>
       <Skeleton className="mt-4 h-7 w-24" />
       <Skeleton className="mt-3 h-3 w-36 mb-4" />
@@ -448,14 +500,28 @@ export function ChallengeCardsSkeleton() {
 function HomeSkeleton() {
   return (
     <>
-      <div className="d-page-head"><div><Skeleton className="h-3.5 w-36 mb-3" /><Skeleton className="h-9 w-80" /></div></div>
+      <div className="d-page-head">
+        <div>
+          <Skeleton className="h-3.5 w-36 mb-3" />
+          <Skeleton className="h-9 w-80" />
+        </div>
+      </div>
       <div className="grid grid-cols-12 gap-5 mb-8">
         <Skeleton className="col-span-5 h-[268px] rounded-[30px]" />
-        <div className="col-span-7 grid grid-cols-2 gap-5">{[0, 1, 2, 3].map(i => <StatCardSkeleton key={i} />)}</div>
+        <div className="col-span-7 grid grid-cols-2 gap-5">
+          {[0, 1, 2, 3].map(i => (
+            <StatCardSkeleton key={i} />
+          ))}
+        </div>
       </div>
-      <div className="d-section-head"><Skeleton className="h-5 w-24" /><Skeleton className="h-4 w-14" /></div>
+      <div className="d-section-head">
+        <Skeleton className="h-5 w-24" />
+        <Skeleton className="h-4 w-14" />
+      </div>
       <div className="d-card-grid mb-8" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>
-        {[0, 1, 2, 3, 4].map(i => <CardSkeleton key={i} />)}
+        {[0, 1, 2, 3, 4].map(i => (
+          <CardSkeleton key={i} />
+        ))}
       </div>
       <div className="grid grid-cols-12 gap-5">
         <ChartPanelSkeleton className="col-span-8 d-main" />
@@ -476,23 +542,70 @@ export function RouteSkeleton() {
   let width = 1400
   let body: React.ReactNode
   if (!section) body = <HomeSkeleton />
-  else if (section === 'transactions') body = <><HeadSkeleton actions={2} /><StatsSkeleton /><TableSkeleton rows={8} toolbar groups /></>
-  else if (section === 'accounts' && sub && sub !== 'new') body = <><Skeleton className="h-3.5 w-20 mb-4" /><DetailSkeleton kind="account" /></>
-  else if (section === 'accounts') body = <><HeadSkeleton actions={2} /><StatsSkeleton /><CardsSkeleton cards={4} /><CardsSkeleton cards={2} /></>
-  else if (section === 'insights') body = <><HeadSkeleton eyebrow sub={false} actions={1} /><TabsSkeleton tabs={5} /><InsightsSkeleton /></>
-  else if (section === 'budget') body = <><HeadSkeleton eyebrow sub={false} /><BoardSkeleton /></>
-  else if (section === 'goals' && sub) body = <><Skeleton className="h-3.5 w-16 mb-4" /><DetailSkeleton kind="goal" /></>
+  else if (section === 'transactions')
+    body = (
+      <>
+        <HeadSkeleton actions={2} />
+        <StatsSkeleton />
+        <TableSkeleton rows={8} toolbar groups />
+      </>
+    )
+  else if (section === 'accounts' && sub && sub !== 'new')
+    body = (
+      <>
+        <Skeleton className="h-3.5 w-20 mb-4" />
+        <DetailSkeleton kind="account" />
+      </>
+    )
+  else if (section === 'accounts')
+    body = (
+      <>
+        <HeadSkeleton actions={2} />
+        <StatsSkeleton />
+        <CardsSkeleton cards={4} />
+        <CardsSkeleton cards={2} />
+      </>
+    )
+  else if (section === 'insights')
+    body = (
+      <>
+        <HeadSkeleton eyebrow sub={false} actions={1} />
+        <TabsSkeleton tabs={5} />
+        <InsightsSkeleton />
+      </>
+    )
+  else if (section === 'budget')
+    body = (
+      <>
+        <HeadSkeleton eyebrow sub={false} />
+        <BoardSkeleton />
+      </>
+    )
+  else if (section === 'goals' && sub)
+    body = (
+      <>
+        <Skeleton className="h-3.5 w-16 mb-4" />
+        <DetailSkeleton kind="goal" />
+      </>
+    )
   else if (section === 'goals') {
     body = (
       <>
         <HeadSkeleton />
         <StatsSkeleton />
         <div className="grid grid-cols-12 gap-5">
-          <div className="col-span-8 d-main grid gap-5 self-start" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
+          <div
+            className="col-span-8 d-main grid gap-5 self-start"
+            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}
+          >
             {[0, 1].map(i => (
               <div key={i} className="d-panel flex items-center gap-5 p-6">
                 <Skeleton className="h-[84px] w-[84px] rounded-full shrink-0" />
-                <div className="flex-1"><Skeleton className="h-4 w-28" /><Skeleton className="mt-3 h-4 w-44" /><Skeleton className="mt-3 h-3 w-36" /></div>
+                <div className="flex-1">
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="mt-3 h-4 w-44" />
+                  <Skeleton className="mt-3 h-3 w-36" />
+                </div>
               </div>
             ))}
           </div>
@@ -500,18 +613,41 @@ export function RouteSkeleton() {
         </div>
       </>
     )
-  } else if (section === 'recurring' && sub && sub !== 'new') body = <><Skeleton className="h-3.5 w-24 mb-4" /><DetailSkeleton kind="bill" /></>
+  } else if (section === 'recurring' && sub && sub !== 'new')
+    body = (
+      <>
+        <Skeleton className="h-3.5 w-24 mb-4" />
+        <DetailSkeleton kind="bill" />
+      </>
+    )
   else if (section === 'recurring') {
     body = (
       <>
         <HeadSkeleton />
         <StatsSkeleton />
         <TabsSkeleton />
-        <div className="grid grid-cols-12 gap-5"><TableSkeleton rows={5} className="col-span-8 d-main self-start" /><PanelSkeleton rows={2} className="col-span-4 d-side self-start" /></div>
+        <div className="grid grid-cols-12 gap-5">
+          <TableSkeleton rows={5} className="col-span-8 d-main self-start" />
+          <PanelSkeleton rows={2} className="col-span-4 d-side self-start" />
+        </div>
       </>
     )
-  } else if (section === 'debts' && sub === 'person') body = <><Skeleton className="h-3.5 w-16 mb-4" /><DetailSkeleton kind="person" /></>
-  else if (section === 'debts') body = <><HeadSkeleton /><StatsSkeleton /><TabsSkeleton tabs={3} /><TableSkeleton rows={4} /></>
+  } else if (section === 'debts' && sub === 'person')
+    body = (
+      <>
+        <Skeleton className="h-3.5 w-16 mb-4" />
+        <DetailSkeleton kind="person" />
+      </>
+    )
+  else if (section === 'debts')
+    body = (
+      <>
+        <HeadSkeleton />
+        <StatsSkeleton />
+        <TabsSkeleton tabs={3} />
+        <TableSkeleton rows={4} />
+      </>
+    )
   else if (section === 'categories') {
     body = (
       <>
@@ -526,8 +662,12 @@ export function RouteSkeleton() {
       <>
         <HeadSkeleton sub={false} />
         <div className="d-twopane d-notes" style={{ '--side': '300px' } as React.CSSProperties}>
-          <div className="d-twopane-side d-twopane-list min-w-0"><NoteListSkeleton /></div>
-          <div className="d-twopane-main d-panel d-note-card min-w-0"><NoteEditorSkeleton /></div>
+          <div className="d-twopane-side d-twopane-list min-w-0">
+            <NoteListSkeleton />
+          </div>
+          <div className="d-twopane-main d-panel d-note-card min-w-0">
+            <NoteEditorSkeleton />
+          </div>
         </div>
       </>
     )
@@ -536,28 +676,48 @@ export function RouteSkeleton() {
       <>
         <HeadSkeleton actions={0} />
         <div className="d-twopane" style={{ '--side': '264px' } as React.CSSProperties}>
-          <div className="d-twopane-side"><SettingsNavSkeleton /></div>
-          <div className="d-twopane-main min-w-0"><PaneSkeleton /></div>
+          <div className="d-twopane-side">
+            <SettingsNavSkeleton />
+          </div>
+          <div className="d-twopane-main min-w-0">
+            <PaneSkeleton />
+          </div>
         </div>
       </>
     )
   } else if (section === 'notifications') {
     width = 980
-    body = <><HeadSkeleton actions={0} /><NotificationsSkeleton /></>
+    body = (
+      <>
+        <HeadSkeleton actions={0} />
+        <NotificationsSkeleton />
+      </>
+    )
   } else if (section === 'achievements' || section === 'badges') {
     body = (
       <>
         <HeadSkeleton actions={0} />
-        <div className="d-stats grid grid-cols-4 gap-5 mb-8">{[0, 1, 2, 3].map(i => <AchCardSkeleton key={i} />)}</div>
+        <div className="d-stats grid grid-cols-4 gap-5 mb-8">
+          {[0, 1, 2, 3].map(i => (
+            <AchCardSkeleton key={i} />
+          ))}
+        </div>
         <TabsSkeleton tabs={3} />
         <ChallengeCardsSkeleton />
       </>
     )
-  } else body = <><HeadSkeleton /><BoardSkeleton /></>
+  } else
+    body = (
+      <>
+        <HeadSkeleton />
+        <BoardSkeleton />
+      </>
+    )
   return (
     <div className="d-page" aria-hidden="true">
-      <div className="d-page-inner" style={{ maxWidth: width }}>{body}</div>
+      <div className="d-page-inner" style={{ maxWidth: width }}>
+        {body}
+      </div>
     </div>
   )
 }
-

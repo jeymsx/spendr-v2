@@ -230,10 +230,12 @@ describe('pasting an amount', () => {
    and shown back as ¥1,501 - the field took a figure the currency does not
    have. */
 describe('a currency quoted whole', () => {
-  afterEach(() => { setBaseCurrency('PHP') })
+  afterEach(() => {
+    setBaseCurrency('PHP')
+  })
 
   /** Types `text` one key at a time, as a field sees it; returns what it shows. */
-  const keyed = (text: string, decimals: number|undefined) => {
+  const keyed = (text: string, decimals: number | undefined) => {
     let shown = ''
     for (const ch of text) {
       const set = vi.fn()
@@ -281,7 +283,9 @@ describe('a currency quoted whole', () => {
  * of those stripped to [0-9.] by hand, which is the bug list below.
  */
 describe('typedAmount', () => {
-  afterEach(() => { setBaseCurrency('PHP') })
+  afterEach(() => {
+    setBaseCurrency('PHP')
+  })
 
   it('keeps the figure as typed, with no grouping', () => {
     expect(typedAmount('1234567.5', 2)).toBe('1234567.5')

@@ -26,7 +26,10 @@ beforeEach(() => {
   now = 0
   frames = []
   vi.spyOn(performance, 'now').mockImplementation(() => now)
-  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { frames.push(cb); return frames.length })
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+    frames.push(cb)
+    return frames.length
+  })
   vi.stubGlobal('cancelAnimationFrame', () => {})
 })
 afterEach(() => {
@@ -45,20 +48,27 @@ function drag(target: HTMLElement, ys: number[], { step = 16 } = {}) {
     return e
   }
   const panel = target.closest('[role="dialog"]')!
-  act(() => { target.dispatchEvent(at('pointerdown', ys[0])) })
+  act(() => {
+    target.dispatchEvent(at('pointerdown', ys[0]))
+  })
   for (const y of ys.slice(1)) {
     now += step
-    act(() => { panel.dispatchEvent(at('pointermove', y)) })
+    act(() => {
+      panel.dispatchEvent(at('pointermove', y))
+    })
   }
-  act(() => { panel.dispatchEvent(at('pointerup', ys.at(-1)!)) })
+  act(() => {
+    panel.dispatchEvent(at('pointerup', ys.at(-1)!))
+  })
 }
 
-const sheet = (props: Partial<SheetProps> = {}) => render(
-  <Sheet open onClose={props.onClose ?? (() => {})} title="Transaction" {...props}>
-    <p>body</p>
-    <button type="button">Edit</button>
-  </Sheet>,
-)
+const sheet = (props: Partial<SheetProps> = {}) =>
+  render(
+    <Sheet open onClose={props.onClose ?? (() => {})} title="Transaction" {...props}>
+      <p>body</p>
+      <button type="button">Edit</button>
+    </Sheet>,
+  )
 const grab = (c: HTMLElement) => c.querySelector<HTMLElement>('[data-sheet-grab]')!
 const panelOf = (c: HTMLElement) => c.querySelector<HTMLElement>('[role="dialog"]')!
 
@@ -71,9 +81,15 @@ describe('drag to dismiss', () => {
       Object.defineProperty(ev, 'pointerType', { value: 'touch' })
       return ev
     }
-    act(() => { g.dispatchEvent(e('pointerdown', 10)) })
-    act(() => { panelOf(container).dispatchEvent(e('pointermove', 20)) }) // past the slop
-    act(() => { panelOf(container).dispatchEvent(e('pointermove', 100)) })
+    act(() => {
+      g.dispatchEvent(e('pointerdown', 10))
+    })
+    act(() => {
+      panelOf(container).dispatchEvent(e('pointermove', 20))
+    }) // past the slop
+    act(() => {
+      panelOf(container).dispatchEvent(e('pointermove', 100))
+    })
     // 90px of travel less the 10px it took to become a drag. (jsdom keeps
     // `0 80px` as written; a browser normalises it to `0px 80px`.)
     expect(panelOf(container).style.translate).toMatch(/^0(px)? 80px$/)
@@ -98,7 +114,9 @@ describe('drag to dismiss', () => {
     drag(grab(container), [10, 20, 120, 115, 100, 80, 60, 40], { step: 16 })
     const ys = []
     for (let i = 0; i < 200 && frames.length; i++) {
-      const cb = frames.shift(); now += 16; cb?.(now)
+      const cb = frames.shift()
+      now += 16
+      cb?.(now)
       const m = /(-?[\d.]+)px$/.exec(panel.style.translate)
       ys.push(m ? Number(m[1]) : 0)
     }
@@ -154,11 +172,15 @@ describe('drag to dismiss', () => {
     const onEdit = vi.fn()
     const { container, getByText } = render(
       <Sheet open onClose={() => {}} title="Transaction">
-        <button type="button" onClick={onEdit}>Edit</button>
+        <button type="button" onClick={onEdit}>
+          Edit
+        </button>
       </Sheet>,
     )
     drag(getByText('Edit'), [10, 20, 40, 60], { step: 60 })
-    act(() => { getByText('Edit').click() })
+    act(() => {
+      getByText('Edit').click()
+    })
     expect(onEdit).not.toHaveBeenCalled()
     flush()
     expect(panelOf(container)).toBeTruthy()
@@ -168,7 +190,9 @@ describe('drag to dismiss', () => {
     const onClose = vi.fn()
     const { container, getByText } = render(
       <Sheet open onClose={onClose} title="Delete?">
-        <div style={{ touchAction: 'none' }}><span>Swipe to delete</span></div>
+        <div style={{ touchAction: 'none' }}>
+          <span>Swipe to delete</span>
+        </div>
       </Sheet>,
     )
     // Starts downward before it goes sideways: still the swipe's, not ours.
@@ -182,10 +206,14 @@ describe('drag to dismiss', () => {
     const onEdit = vi.fn()
     const { getByText } = render(
       <Sheet open onClose={() => {}} title="Transaction">
-        <button type="button" onClick={onEdit}>Edit</button>
+        <button type="button" onClick={onEdit}>
+          Edit
+        </button>
       </Sheet>,
     )
-    act(() => { getByText('Edit').click() })
+    act(() => {
+      getByText('Edit').click()
+    })
     expect(onEdit).toHaveBeenCalledTimes(1)
   })
 

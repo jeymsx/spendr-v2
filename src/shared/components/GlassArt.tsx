@@ -3,7 +3,6 @@ import { useId, useMemo } from 'react'
 import { glassBadgeSvg, glassSvg, svgUrl } from '@/shared/lib/glass'
 import { useIsDark } from '@/shared/providers/ThemeContext'
 
-
 /**
  * A glass picture on the page.
  *
@@ -32,7 +31,16 @@ export interface GlassArtProps {
   style?: React.CSSProperties
 }
 
-export function GlassArt({ name, hue, size = 96, animate = false, float = false, locked = false, className = '', style }: GlassArtProps) {
+export function GlassArt({
+  name,
+  hue,
+  size = 96,
+  animate = false,
+  float = false,
+  locked = false,
+  className = '',
+  style,
+}: GlassArtProps) {
   const rid = useId().replace(/[^a-z0-9]/gi, '')
   const live = animate || float
   const shadow = useIsDark()
@@ -40,7 +48,9 @@ export function GlassArt({ name, hue, size = 96, animate = false, float = false,
     () => glassSvg(name, { hue, locked, shadow, id: live ? `ga${rid}` : 'ga' }),
     [name, hue, locked, shadow, live, rid],
   )
-  return <Picture svg={svg} size={size} live={live} animate={animate} float={float} className={className} style={style} />
+  return (
+    <Picture svg={svg} size={size} live={live} animate={animate} float={float} className={className} style={style} />
+  )
 }
 
 /**
@@ -60,7 +70,18 @@ export interface GlassBadgeProps {
   style?: React.CSSProperties
 }
 
-export function GlassBadge({ glyph, hue, shape = 'hex', level, size = 72, locked = false, animate = false, float = false, className = '', style }: GlassBadgeProps) {
+export function GlassBadge({
+  glyph,
+  hue,
+  shape = 'hex',
+  level,
+  size = 72,
+  locked = false,
+  animate = false,
+  float = false,
+  className = '',
+  style,
+}: GlassBadgeProps) {
   const rid = useId().replace(/[^a-z0-9]/gi, '')
   const live = animate || float
   const shadow = useIsDark()
@@ -68,7 +89,9 @@ export function GlassBadge({ glyph, hue, shape = 'hex', level, size = 72, locked
     () => glassBadgeSvg({ glyph, hue, shape, level, locked, shadow, id: live ? `gb${rid}` : 'gb' }),
     [glyph, hue, shape, level, locked, shadow, live, rid],
   )
-  return <Picture svg={svg} size={size} live={live} animate={animate} float={float} className={className} style={style} />
+  return (
+    <Picture svg={svg} size={size} live={live} animate={animate} float={float} className={className} style={style} />
+  )
 }
 
 interface PictureProps {

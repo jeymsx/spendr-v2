@@ -50,7 +50,18 @@ export const KEYBOARD_MIN = 80
 const SHRUNK_MIN = 120
 
 /** Inputs that never bring up a keyboard. */
-const NO_KEYBOARD = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'])
+const NO_KEYBOARD = new Set([
+  'button',
+  'checkbox',
+  'color',
+  'file',
+  'hidden',
+  'image',
+  'radio',
+  'range',
+  'reset',
+  'submit',
+])
 
 /**
  * Whether the element has the keyboard, or a picker in its place.
@@ -76,7 +87,10 @@ export function tallestSeen() {
   return tallest.h
 }
 
-export interface Slice { top: number, bottom: number }
+export interface Slice {
+  top: number
+  bottom: number
+}
 export type KeyboardKind = 'text' | 'pad'
 
 /**
@@ -121,7 +135,11 @@ const STORE = 'spendr-keyboard-rooms'
  */
 const LEGACY = 'spendr-keyboard-room'
 
-interface KnownRooms { w: number, text?: number, pad?: number }
+interface KnownRooms {
+  w: number
+  text?: number
+  pad?: number
+}
 
 let known: KnownRooms | null = null
 
@@ -129,14 +147,16 @@ function load() {
   if (known) return known
   try {
     // Parsed from storage, so any shape at all: each field is checked before it is trusted.
-    const saved: { w?: unknown, text?: number, pad?: number } | null = JSON.parse(localStorage.getItem(STORE) ?? 'null')
+    const saved: { w?: unknown; text?: number; pad?: number } | null = JSON.parse(localStorage.getItem(STORE) ?? 'null')
     if (saved && typeof saved.w === 'number') {
       known = { w: saved.w, text: saved.text, pad: saved.pad }
     } else {
-      const old: { w?: unknown, h?: unknown } | null = JSON.parse(localStorage.getItem(LEGACY) ?? 'null')
+      const old: { w?: unknown; h?: unknown } | null = JSON.parse(localStorage.getItem(LEGACY) ?? 'null')
       if (old && typeof old.w === 'number' && typeof old.h === 'number') known = { w: old.w, text: old.h }
     }
-  } catch { /* nothing kept, or storage off */ }
+  } catch {
+    /* nothing kept, or storage off */
+  }
   return known
 }
 
@@ -154,7 +174,11 @@ export function rememberKeyboard(kind: KeyboardKind = 'text') {
   const next: KnownRooms = was && was.w === w ? { ...was } : { w }
   next[kind] = h
   known = next
-  try { localStorage.setItem(STORE, JSON.stringify(next)) } catch { /* private mode: this launch only */ }
+  try {
+    localStorage.setItem(STORE, JSON.stringify(next))
+  } catch {
+    /* private mode: this launch only */
+  }
 }
 
 /**

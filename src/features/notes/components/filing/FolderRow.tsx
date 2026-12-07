@@ -9,7 +9,14 @@ interface FolderRowProps {
   children: React.ReactNode
 }
 
-export default function FolderRow({ label, on = false, accent = false, danger = false, onPress, children }: FolderRowProps) {
+export default function FolderRow({
+  label,
+  on = false,
+  accent = false,
+  danger = false,
+  onPress,
+  children,
+}: FolderRowProps) {
   return (
     <button
       type="button"
@@ -19,7 +26,11 @@ export default function FolderRow({ label, on = false, accent = false, danger = 
     >
       <span className={accent || danger ? '' : 'text-slate-500 dark:text-slate-400'}>{children}</span>
       <span className="flex-1 min-w-0 truncate">{label}</span>
-      {on && <span className="text-primary"><IconTick size={18} /></span>}
+      {on && (
+        <span className="text-primary">
+          <IconTick size={18} />
+        </span>
+      )}
     </button>
   )
 }

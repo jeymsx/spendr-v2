@@ -10,7 +10,7 @@ import { beginReturn, closeInto, openFrom } from './zoom'
  * until the promise it returns settles - and records what was named when.
  */
 
-let started: { update: () => Promise<void> | void, settled: Promise<void> }[] = []
+let started: { update: () => Promise<void> | void; settled: Promise<void> }[] = []
 const names = () => ({
   main: document.getElementById('app-main')?.style.viewTransitionName ?? '',
 })
@@ -26,7 +26,8 @@ beforeEach(() => {
   }) as unknown as Document['startViewTransition']
   window.history.replaceState({ key: 'overview' }, '')
   // On screen, for Back to close into.
-  card().getBoundingClientRect = () => ({ top: 100, bottom: 232, left: 20, right: 190, width: 170, height: 132 }) as DOMRect
+  card().getBoundingClientRect = () =>
+    ({ top: 100, bottom: 232, left: 20, right: 190, width: 170, height: 132 }) as DOMRect
   vi.useFakeTimers()
 })
 
@@ -41,10 +42,14 @@ const card = () => document.getElementById('card') as HTMLElement
 describe('the card zoom', () => {
   it('opens through a transition, naming the card first and the page after', async () => {
     let namedAtGo = null
-    openFrom(card(), () => {
-      namedAtGo = { card: card().style.viewTransitionName, ...names() }
-      window.history.pushState({ key: 'trend-page' }, '')
-    }, 'trend')
+    openFrom(
+      card(),
+      () => {
+        namedAtGo = { card: card().style.viewTransitionName, ...names() }
+        window.history.pushState({ key: 'trend-page' }, '')
+      },
+      'trend',
+    )
     expect(started).toHaveLength(1)
     expect(card().style.viewTransitionName).toBe('insight-zoom')
     // No page says it is ready here: the hold lets go by itself.

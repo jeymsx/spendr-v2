@@ -20,23 +20,34 @@ export default function useRecentTransactions(txAll: Transaction[] | undefined, 
     const cutoff = scheduledCutoff()
     // A loan payment is one of the five, not two (features/accounts/lib/loans.ts).
     // An installment plan as its purchase, once (features/transactions/lib/installments).
-    return foldLoanPayments(foldPlans((txAll || [])
-      .filter(t => (t.date ?? '') <= cutoff)
-      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')), txAll || []))
-      // Five. Ten was half a screen of scrolling for a list whose whole job
-      // is "does anything here look wrong", and "See all" is right there. A
-      // desktop column has the height for eight.
-      .slice(0, layout === 'desktop' ? 8 : 5)
+    return (
+      foldLoanPayments(
+        foldPlans(
+          (txAll || [])
+            .filter(t => (t.date ?? '') <= cutoff)
+            .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')),
+          txAll || [],
+        ),
+      )
+        // Five. Ten was half a screen of scrolling for a list whose whole job
+        // is "does anything here look wrong", and "See all" is right there. A
+        // desktop column has the height for eight.
+        .slice(0, layout === 'desktop' ? 8 : 5)
+    )
   }, [txAll, layout])
 
   /* Rows that arrive and leave - see shared/ui/Presence.tsx. The scope is
      shared with Transactions: a row seen arriving here has been seen, and
      does not arrive again there. Above the skeleton's early return, as hooks
      have to be. */
-  const allTxIds  = useMemo(() => (txAll ?? []).map(t => t.id!), [txAll])
+  const allTxIds = useMemo(() => (txAll ?? []).map(t => t.id!), [txAll])
   const recentIds = useMemo(() => recentTx.map(t => t.id!), [recentTx])
   const recentRows = useRowMotion({
-    scope: 'ledger', ready: txAll !== undefined, allIds: allTxIds, visibleIds: recentIds, viewKey: '',
+    scope: 'ledger',
+    ready: txAll !== undefined,
+    allIds: allTxIds,
+    visibleIds: recentIds,
+    viewKey: '',
   })
 
   return { recentTx, recentRows }

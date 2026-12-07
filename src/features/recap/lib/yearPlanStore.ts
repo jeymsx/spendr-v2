@@ -22,7 +22,7 @@ export { YEAR_PLAN_KEY, readYearPlan }
  * budget, a goal. The plan only remembers which moves were taken.
  */
 
-export type StoredMove = PlanMove & { on: boolean, goalId?: number | null }
+export type StoredMove = PlanMove & { on: boolean; goalId?: number | null }
 
 export interface YearPlan {
   /** the year the plan is for (2027) */
@@ -36,7 +36,12 @@ export interface YearPlan {
  *
  * year: the year the plan is for
  */
-export async function takeYearPlan({ year, moves, globalRollover = false, now = new Date() }: {
+export async function takeYearPlan({
+  year,
+  moves,
+  globalRollover = false,
+  now = new Date(),
+}: {
   year: number
   moves: Array<PlanMove & { on: boolean }>
   globalRollover?: boolean
@@ -48,12 +53,21 @@ export async function takeYearPlan({ year, moves, globalRollover = false, now = 
 
   await db.transaction('rw', db.categories, db.goals, async () => {
     for (const m of moves) {
-      if (!m.on) { stored.push({ ...m, on: false }); continue }
+      if (!m.on) {
+        stored.push({ ...m, on: false })
+        continue
+      }
       if (m.kind === 'cap' && m.category && m.limit) {
         const cat = categories.find(c => c.name === m.category)
         if (cat) {
           // The same write the Budget page makes, so rollover and its start month stay right.
-          const plan = planLimitSave({ categories: [cat], budgets: { [String(cat.id)]: m.limit }, carry: {}, globalDefault: globalRollover, month: monthKeyOf(now) })
+          const plan = planLimitSave({
+            categories: [cat],
+            budgets: { [String(cat.id)]: m.limit },
+            carry: {},
+            globalDefault: globalRollover,
+            month: monthKeyOf(now),
+          })
           for (const { id, patch } of plan) await db.categories.update(id!, { ...patch, updatedAt: at })
         }
         stored.push({ ...m, on: true })

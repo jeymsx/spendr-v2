@@ -23,7 +23,7 @@ const NONE: Debt[] = []
  * page; it does not forgive what they owe, and leaving their rows out here
  * would also strand their settlements in the net-worth history.
  */
-export default function useNetWorthDebts(): { include: boolean, debts: Debt[], ready: boolean } {
+export default function useNetWorthDebts(): { include: boolean; debts: Debt[]; ready: boolean } {
   const pref = useLiveQuery(async () => (await db.meta.get('netWorthDebts')) ?? null, [], undefined)
   const debts = useLiveQuery(() => db.debts.toArray(), [], undefined)
   const include = debtsCountFrom(pref)

@@ -2,7 +2,6 @@
 
 import db, { getUnsyncedTxs, SYNCED, UNSYNCED, dbReady } from '@/db/db'
 
-
 import { upsertWithoutUnknown } from './columns'
 import { pushPreferences } from './preferences'
 import { pushNotes, pushTrash } from './pushNotes'
@@ -213,8 +212,8 @@ export interface SmallTable extends ToCloudRow {
 }
 
 export const SMALL_TABLES: Record<string, SmallTable> = {
-  accounts:     { table: () => db.accounts,     toRow: accountToRow,   on: 'user_id,name',      label: null },
-  categories:   { table: () => db.categories,   toRow: categoryToRow,  on: 'user_id,name,type', label: null },
+  accounts: { table: () => db.accounts, toRow: accountToRow, on: 'user_id,name', label: null },
+  categories: { table: () => db.categories, toRow: categoryToRow, on: 'user_id,name,type', label: null },
   /* Resolved on the STABLE id, not on local_id. See 011 - and the failure
      that finally forced it, which was not the slow duplication the migration
      was written for but a hard stop:
@@ -227,14 +226,14 @@ export const SMALL_TABLES: Record<string, SmallTable> = {
      and the push throws, taking every table after it down with it. Once the
      ids on the two sides stop lining up, local_id is not merely a weak key,
      it is one that cannot succeed. */
-  debts:        { table: () => db.debts,        toRow: debtToRow,      on: 'user_id,sync_id',   label: null },
-  recurring:    { table: () => db.recurring,    toRow: recurringToRow, on: 'user_id,sync_id',   label: null },
-  templates:    { table: () => db.templates,    toRow: templateToRow,  on: 'user_id,sync_id',   label: null },
-  goals:        { table: () => db.goals,        toRow: goalToRow,      on: 'user_id,name',      label: 'goals push' },
-  badges:       { table: () => db.badges,       toRow: badgeToRow,     on: 'user_id,key',       label: 'badges push' },
-  challenges:   { table: () => db.challenges,   toRow: challengeToRow, on: 'user_id,sync_id',   label: 'challenges push' },
-  note_folders: { table: () => db.note_folders, toRow: folderToRow,    on: 'user_id,sync_id',   label: 'note folders push' },
-  wishes:       { table: () => db.wishes,       toRow: wishToRow,      on: 'user_id,sync_id',   label: 'wishes push' },
+  debts: { table: () => db.debts, toRow: debtToRow, on: 'user_id,sync_id', label: null },
+  recurring: { table: () => db.recurring, toRow: recurringToRow, on: 'user_id,sync_id', label: null },
+  templates: { table: () => db.templates, toRow: templateToRow, on: 'user_id,sync_id', label: null },
+  goals: { table: () => db.goals, toRow: goalToRow, on: 'user_id,name', label: 'goals push' },
+  badges: { table: () => db.badges, toRow: badgeToRow, on: 'user_id,key', label: 'badges push' },
+  challenges: { table: () => db.challenges, toRow: challengeToRow, on: 'user_id,sync_id', label: 'challenges push' },
+  note_folders: { table: () => db.note_folders, toRow: folderToRow, on: 'user_id,sync_id', label: 'note folders push' },
+  wishes: { table: () => db.wishes, toRow: wishToRow, on: 'user_id,sync_id', label: 'wishes push' },
 }
 
 /** The steps for the two tables that keep their own marks, by their optionalSync names. */
@@ -274,20 +273,20 @@ export async function syncToSupabase(userId: string, { only = null }: { only?: S
      they last went (see isUnsent) - and only the tables in `only` when it is
      given. Trash and notes keep their own marks, so they always run and send
      what is unsent. */
-  if (wants('accounts'))   await pushSmall('accounts',   userId)
+  if (wants('accounts')) await pushSmall('accounts', userId)
   // Every push: a balance moves with the ledger, not with an edit to the account (see pushBalances).
   await pushBalances(userId)
   if (wants('categories')) await pushSmall('categories', userId)
-  if (wants('debts'))      await pushSmall('debts',      userId)
-  if (wants('recurring'))  await pushSmall('recurring',  userId)
-  if (wants('templates'))  await pushSmall('templates',  userId)
+  if (wants('debts')) await pushSmall('debts', userId)
+  if (wants('recurring')) await pushSmall('recurring', userId)
+  if (wants('templates')) await pushSmall('templates', userId)
   // Last, and fault-isolated: see optionalSync above.
-  if (wants('goals'))      await pushOptional('goals',      userId)
-  if (wants('badges'))     await pushOptional('badges',     userId)
+  if (wants('goals')) await pushOptional('goals', userId)
+  if (wants('badges')) await pushOptional('badges', userId)
   if (wants('challenges')) await pushOptional('challenges', userId)
   await optionalSync(TRASH_STEP, () => pushTrash(userId))
   if (wants('note_folders')) await pushOptional('note_folders', userId)
-  if (wants('wishes'))       await pushOptional('wishes', userId)
+  if (wants('wishes')) await pushOptional('wishes', userId)
   await optionalSync(NOTES_STEP, () => pushNotes(userId))
   if (wants('meta')) await pushPreferences(userId)
 }
@@ -319,13 +318,15 @@ export const trashIsUnsent = (r: Pick<TrashRow, 'syncId' | 'synced'>) => !!(r.sy
  */
 export async function unsentTables(userId: string): Promise<Set<string>> {
   const out = new Set<string>()
-  await Promise.all(Object.entries(SMALL_TABLES).map(async ([name, spec]) => {
-    if (spec.label && absentRemotely.has(spec.label)) return
-    const { pending } = await unsentRows(name, spec.table(), spec.toRow, userId, spec.on)
-    if (pending.length) out.add(name)
-  }))
-  if (!absentRemotely.has(TRASH_STEP) && await db.trash.filter(trashIsUnsent).first()) out.add('trash')
-  if (!absentRemotely.has(NOTES_STEP) && await db.notes.filter(noteIsUnsent).first()) out.add('notes')
+  await Promise.all(
+    Object.entries(SMALL_TABLES).map(async ([name, spec]) => {
+      if (spec.label && absentRemotely.has(spec.label)) return
+      const { pending } = await unsentRows(name, spec.table(), spec.toRow, userId, spec.on)
+      if (pending.length) out.add(name)
+    }),
+  )
+  if (!absentRemotely.has(TRASH_STEP) && (await db.trash.filter(trashIsUnsent).first())) out.add('trash')
+  if (!absentRemotely.has(NOTES_STEP) && (await db.notes.filter(noteIsUnsent).first())) out.add('notes')
   // A balance worked out again by a pull, and not yet sent (pushBalances).
   if (await db.accounts.filter(balanceIsUnsent).first()) out.add('accounts')
   return out
@@ -358,13 +359,16 @@ export async function balancesToSend() {
 async function pushBalances(userId: string) {
   const due = await db.accounts.filter(balanceIsUnsent).toArray()
   for (const a of due) {
-    const { error } = await supabase.from('accounts').update({ balance: a.balance }).eq('user_id', userId).eq('sync_id', a.syncId)
+    const { error } = await supabase
+      .from('accounts')
+      .update({ balance: a.balance })
+      .eq('user_id', userId)
+      .eq('sync_id', a.syncId)
     if (error) throw new Error(`accounts balance push: ${error.message}`)
     await db.transaction('rw', db.accounts, async () => {
       const now = await db.accounts.get(a.id!)
       // Only if it is still the figure that went: one that moved again goes next time.
       if (now && now.balance === a.balance) await db.accounts.update(a.id!, { balanceSent: a.balance })
-
     })
   }
 }

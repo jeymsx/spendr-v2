@@ -16,7 +16,7 @@ const sum = (shares: Record<string, number>) => Math.round(Object.values(shares)
 
 describe('distribute', () => {
   it('loses nothing to rounding', () => {
-    const got = distribute(10000, [1, 1, 1])       // 100.00 three ways
+    const got = distribute(10000, [1, 1, 1]) // 100.00 three ways
     expect(got).toEqual([3334, 3333, 3333])
     expect(got.reduce((s, n) => s + n, 0)).toBe(10000)
   })
@@ -46,7 +46,8 @@ describe('equal', () => {
   /** Excluding somebody is how "I did not eat" gets said. */
   it('leaves excluded people out and re-splits', () => {
     const r = resolveSplit({
-      mode: 'equal', total: 100,
+      mode: 'equal',
+      total: 100,
       participants: [P('you'), P('a'), P('b', 0, false)],
     })
     expect(r.shares).toEqual({ you: 50, a: 50 })
@@ -57,7 +58,9 @@ describe('equal', () => {
 describe('exact', () => {
   it('accepts amounts that add up', () => {
     const r = resolveSplit({
-      mode: 'exact', total: 1000, participants: [P('you', 400), P('a', 600)],
+      mode: 'exact',
+      total: 1000,
+      participants: [P('you', 400), P('a', 600)],
     })
     expect(r.valid).toBe(true)
     expect(sum(r.shares)).toBe(1000)
@@ -65,7 +68,9 @@ describe('exact', () => {
 
   it('says how much is still unassigned, and does not accept it', () => {
     const r = resolveSplit({
-      mode: 'exact', total: 1000, participants: [P('you', 400), P('a', 300)],
+      mode: 'exact',
+      total: 1000,
+      participants: [P('you', 400), P('a', 300)],
     })
     expect(r.valid).toBe(false)
     expect(r.remaining).toBe(300)
@@ -74,7 +79,9 @@ describe('exact', () => {
 
   it('says when it is over', () => {
     const r = resolveSplit({
-      mode: 'exact', total: 1000, participants: [P('you', 800), P('a', 400)],
+      mode: 'exact',
+      total: 1000,
+      participants: [P('you', 800), P('a', 400)],
     })
     expect(r.valid).toBe(false)
     expect(r.message).toMatch(/200\.00 over/)
@@ -84,7 +91,9 @@ describe('exact', () => {
 describe('percent', () => {
   it('accepts percentages that total 100', () => {
     const r = resolveSplit({
-      mode: 'percent', total: 1000, participants: [P('you', 70), P('a', 30)],
+      mode: 'percent',
+      total: 1000,
+      participants: [P('you', 70), P('a', 30)],
     })
     expect(r.valid).toBe(true)
     expect(r.shares).toEqual({ you: 700, a: 300 })
@@ -96,7 +105,8 @@ describe('percent', () => {
    */
   it('loses no cents on thirds', () => {
     const r = resolveSplit({
-      mode: 'percent', total: 100,
+      mode: 'percent',
+      total: 100,
       participants: [P('you', 33.34), P('a', 33.33), P('b', 33.33)],
     })
     expect(r.valid).toBe(true)
@@ -117,7 +127,9 @@ describe('shares', () => {
   /** "Two of us ate, you had one" without anybody doing division. */
   it('divides proportionally by portions', () => {
     const r = resolveSplit({
-      mode: 'shares', total: 900, participants: [P('you', 2), P('a', 1)],
+      mode: 'shares',
+      total: 900,
+      participants: [P('you', 2), P('a', 1)],
     })
     expect(r.valid).toBe(true)
     expect(r.shares).toEqual({ you: 600, a: 300 })
@@ -125,7 +137,9 @@ describe('shares', () => {
 
   it('gives a zero-share participant nothing, without breaking the rest', () => {
     const r = resolveSplit({
-      mode: 'shares', total: 900, participants: [P('you', 2), P('a', 1), P('b', 0)],
+      mode: 'shares',
+      total: 900,
+      participants: [P('you', 2), P('a', 1), P('b', 0)],
     })
     expect(r.shares.b).toBe(0)
     expect(sum(r.shares)).toBe(900)
@@ -145,7 +159,9 @@ describe('adjust', () => {
    */
   it('splits the rest evenly and adds the extras back', () => {
     const r = resolveSplit({
-      mode: 'adjust', total: 1000, participants: [P('you', 200), P('a', 0)],
+      mode: 'adjust',
+      total: 1000,
+      participants: [P('you', 200), P('a', 0)],
     })
     expect(r.valid).toBe(true)
     // 1000 - 200 = 800 split two ways, then you get your 200 back.
@@ -155,7 +171,9 @@ describe('adjust', () => {
 
   it('handles a negative adjustment, which is a discount for one person', () => {
     const r = resolveSplit({
-      mode: 'adjust', total: 1000, participants: [P('you', -100), P('a', 0)],
+      mode: 'adjust',
+      total: 1000,
+      participants: [P('you', -100), P('a', 0)],
     })
     expect(sum(r.shares)).toBe(1000)
     expect(r.shares.you).toBe(450)
@@ -164,7 +182,9 @@ describe('adjust', () => {
 
   it('refuses extras that exceed the bill', () => {
     const r = resolveSplit({
-      mode: 'adjust', total: 100, participants: [P('you', 90), P('a', 90)],
+      mode: 'adjust',
+      total: 100,
+      participants: [P('you', 90), P('a', 90)],
     })
     expect(r.valid).toBe(false)
     expect(r.message).toMatch(/more than ₱100/)
@@ -180,7 +200,9 @@ describe('the guards every mode shares', () => {
 
   it('refuses a bill nobody is sharing', () => {
     const r = resolveSplit({
-      mode: 'equal', total: 100, participants: [P('you', 0, false)],
+      mode: 'equal',
+      total: 100,
+      participants: [P('you', 0, false)],
     })
     expect(r.valid).toBe(false)
     expect(r.message).toMatch(/nobody/i)
@@ -202,17 +224,25 @@ describe('resolveBillShares', () => {
    * Stored as what was typed, so it divides THIS month's amount.
    */
   const bill = {
-    name: 'iCloud', amount: 699, category: 'Bills',
+    name: 'iCloud',
+    amount: 699,
+    category: 'Bills',
     split: {
       mode: 'shares',
       you: { included: true, value: '2' },
-      people: [{ name: 'Gelo', value: '1' }, { name: 'Mika', value: '1' }],
+      people: [
+        { name: 'Gelo', value: '1' },
+        { name: 'Mika', value: '1' },
+      ],
     },
   }
 
   it('divides the amount it is charging now, not the one it was set up with', () => {
     const at699 = resolveBillShares(bill, 699)
-    expect(at699).toEqual([{ name: 'Gelo', amount: 174.75 }, { name: 'Mika', amount: 174.75 }])
+    expect(at699).toEqual([
+      { name: 'Gelo', amount: 174.75 },
+      { name: 'Mika', amount: 174.75 },
+    ])
 
     // Apple raises the price; nothing about the bill is re-entered.
     const at799 = resolveBillShares(bill, 799)
@@ -225,19 +255,29 @@ describe('resolveBillShares', () => {
   })
 
   it('leaves out anyone who ends up owing nothing', () => {
-    const r = resolveBillShares({
-      split: {
-        mode: 'shares', you: { included: true, value: '1' },
-        people: [{ name: 'Gelo', value: '1' }, { name: 'Nobody', value: '0' }],
+    const r = resolveBillShares(
+      {
+        split: {
+          mode: 'shares',
+          you: { included: true, value: '1' },
+          people: [
+            { name: 'Gelo', value: '1' },
+            { name: 'Nobody', value: '0' },
+          ],
+        },
       },
-    }, 600)
+      600,
+    )
     expect(r.map(p => p.name)).toEqual(['Gelo'])
   })
 
   it('leaves out a person with no name, rather than opening a nameless debt', () => {
-    const r = resolveBillShares({
-      split: { mode: 'equal', you: { included: true }, people: [{ name: '  ' }] },
-    }, 600)
+    const r = resolveBillShares(
+      {
+        split: { mode: 'equal', you: { included: true }, people: [{ name: '  ' }] },
+      },
+      600,
+    )
     expect(r).toEqual([])
   })
 

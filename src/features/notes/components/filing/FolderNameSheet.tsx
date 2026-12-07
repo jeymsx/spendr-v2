@@ -26,25 +26,44 @@ export function FolderNameSheet({ open, onClose, title, initial = '', confirmLab
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
     setWasOpen(open)
-    if (open) { setName(initial); setError(null); setBusy(false) }
+    if (open) {
+      setName(initial)
+      setError(null)
+      setBusy(false)
+    }
   }
 
   async function submit() {
     if (busy) return
-    if (!name.trim()) { setError('Give it a name'); return }
+    if (!name.trim()) {
+      setError('Give it a name')
+      return
+    }
     setBusy(true)
     try {
       const problem = await onSubmit(name)
-      if (problem) { setError(problem); setBusy(false) }
+      if (problem) {
+        setError(problem)
+        setBusy(false)
+      }
     } catch (e) {
       console.error('[Notes] folder failed:', e)
-      setError('Could not save it'); setBusy(false)
+      setError('Could not save it')
+      setBusy(false)
     }
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={title}
-      footer={<Button block disabled={busy || !name.trim()} onClick={submit}>{confirmLabel}</Button>}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={title}
+      footer={
+        <Button block disabled={busy || !name.trim()} onClick={submit}>
+          {confirmLabel}
+        </Button>
+      }
+    >
       <Field
         label="Name"
         value={name}
@@ -52,8 +71,16 @@ export function FolderNameSheet({ open, onClose, title, initial = '', confirmLab
         placeholder="Work, Ideas, Shopping"
         error={error}
         autoFocus
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setName(e.target.value); setError(null) }}
-        onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); submit() } }}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+          setName(e.target.value)
+          setError(null)
+        }}
+        onKeyDown={(e: React.KeyboardEvent) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            submit()
+          }
+        }}
       />
     </Sheet>
   )

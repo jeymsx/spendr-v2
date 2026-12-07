@@ -31,16 +31,29 @@ import { localMonthStartIso } from '@/shared/lib/txDate'
  */
 
 export const RANGES = [
-  { key: '7d',  label: '7D'  },
-  { key: '1m',  label: '1M'  },
-  { key: '3m',  label: '3M'  },
-  { key: '6m',  label: '6M'  },
+  { key: '7d', label: '7D' },
+  { key: '1m', label: '1M' },
+  { key: '3m', label: '3M' },
+  { key: '6m', label: '6M' },
   { key: 'all', label: 'All' },
 ]
 const RANGE_KEYS: string[] = RANGES.map(r => r.key)
 
 export const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+export const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
 
 export interface Period {
   range: string
@@ -75,11 +88,18 @@ export function monthOfPeriod(period: Period, now = new Date()) {
  * index is compared against them (shared/lib/txDate.ts says why not dates).
  */
 export function periodWindow(period: Period, now = new Date()): Window {
-  const y = now.getFullYear(), m = now.getMonth(), d = now.getDate()
+  const y = now.getFullYear(),
+    m = now.getMonth(),
+    d = now.getDate()
   if (period.range === '7d') {
     return {
-      start: new Date(y, m, d - 6).toISOString(), end: new Date(y, m, d + 1).toISOString(),
-      year: null, month: null, days: 7, elapsed: 7, running: true,
+      start: new Date(y, m, d - 6).toISOString(),
+      end: new Date(y, m, d + 1).toISOString(),
+      year: null,
+      month: null,
+      days: 7,
+      elapsed: 7,
+      running: true,
     }
   }
   if (period.range === '1m') {
@@ -88,8 +108,13 @@ export function periodWindow(period: Period, now = new Date()): Window {
     const days = new Date(year, month + 1, 0).getDate()
     const running = key === monthKeyOf(now)
     return {
-      start: localMonthStartIso(year, month), end: localMonthStartIso(year, month + 1),
-      year, month, days, elapsed: running ? d : days, running,
+      start: localMonthStartIso(year, month),
+      end: localMonthStartIso(year, month + 1),
+      year,
+      month,
+      days,
+      elapsed: running ? d : days,
+      running,
     }
   }
   if (period.range === 'all') {
@@ -97,8 +122,13 @@ export function periodWindow(period: Period, now = new Date()): Window {
   }
   const n = period.range === '3m' ? 3 : 6
   return {
-    start: localMonthStartIso(y, m - (n - 1)), end: localMonthStartIso(y, m + 1),
-    year: null, month: null, days: 0, elapsed: 0, running: true,
+    start: localMonthStartIso(y, m - (n - 1)),
+    end: localMonthStartIso(y, m + 1),
+    year: null,
+    month: null,
+    days: 0,
+    elapsed: 0,
+    running: true,
   }
 }
 
@@ -114,8 +144,10 @@ export function periodWindow(period: Period, now = new Date()): Window {
  * The longer ranges have none. Three months against the three before are
  * two different seasons, and the Trend page draws them month by month anyway.
  */
-export function previousWindow(period: Period, now = new Date()): { start: string, end: string, label: string } | null {
-  const y = now.getFullYear(), m = now.getMonth(), d = now.getDate()
+export function previousWindow(period: Period, now = new Date()): { start: string; end: string; label: string } | null {
+  const y = now.getFullYear(),
+    m = now.getMonth(),
+    d = now.getDate()
   if (period.range === '7d') {
     return { start: new Date(y, m, d - 13).toISOString(), end: new Date(y, m, d - 6).toISOString(), label: 'last week' }
   }
@@ -136,7 +168,7 @@ export function previousWindow(period: Period, now = new Date()): { start: strin
  * to measure it against. `pct` is whole and never negative; `up` says which
  * way. Under half a percent either way is the same.
  */
-export function changeOf(now: number, before: number): { pct: number, up: boolean, same: boolean } | null {
+export function changeOf(now: number, before: number): { pct: number; up: boolean; same: boolean } | null {
   if (!(before > 0) || !Number.isFinite(now)) return null
   const pct = ((now - before) / before) * 100
   return { pct: Math.min(999, Math.round(Math.abs(pct))), up: pct > 0, same: Math.abs(pct) < 0.5 }
@@ -200,7 +232,9 @@ function load(): InsightsState {
         scroll: Number.isFinite(raw.scroll) ? raw.scroll : 0,
       }
     }
-  } catch { /* nothing kept yet, or storage refused: start fresh */ }
+  } catch {
+    /* nothing kept yet, or storage refused: start fresh */
+  }
   return DEFAULTS
 }
 
@@ -214,13 +248,19 @@ const listeners = new Set<() => void>()
  */
 export function setInsights(patch: Partial<InsightsState>, quiet = false) {
   state = { ...state, ...patch }
-  try { sessionStorage.setItem(KEY, JSON.stringify(state)) } catch { /* a private window: fine, just not kept */ }
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(state))
+  } catch {
+    /* a private window: fine, just not kept */
+  }
   if (!quiet) for (const l of listeners) l()
 }
 
 function subscribe(l: () => void) {
   listeners.add(l)
-  return () => { listeners.delete(l) }
+  return () => {
+    listeners.delete(l)
+  }
 }
 const snapshot = () => state
 
@@ -235,7 +275,10 @@ export function useInsightsState() {
  */
 export function usePeriod() {
   const s = useInsightsState()
-  const period = useMemo((): Period => ({ range: s.range, month: s.range === '1m' ? s.month : null }), [s.range, s.month])
+  const period = useMemo(
+    (): Period => ({ range: s.range, month: s.range === '1m' ? s.month : null }),
+    [s.range, s.month],
+  )
   return {
     period,
     setRange: (range: string) => setInsights({ range, month: range === '1m' ? state.month : null }),
@@ -247,6 +290,10 @@ export function usePeriod() {
 /** For tests: the store as it started. */
 export function resetInsights() {
   state = DEFAULTS
-  try { sessionStorage.removeItem(KEY) } catch { /* as above */ }
+  try {
+    sessionStorage.removeItem(KEY)
+  } catch {
+    /* as above */
+  }
   for (const l of listeners) l()
 }

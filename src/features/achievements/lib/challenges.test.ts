@@ -20,7 +20,12 @@ const at = (day: string) => {
   const [y, m, d] = day.split('-').map(Number)
   return new Date(y, m - 1, d, 12).toISOString()
 }
-const spend = (day: string, amount: number, category = 'Food', type = 'expense') => ({ date: at(day), type, amount, category })
+const spend = (day: string, amount: number, category = 'Food', type = 'expense') => ({
+  date: at(day),
+  type,
+  amount,
+  category,
+})
 /** 9am on a day of September 2026. */
 const sep = (d: number, h = 9) => new Date(2026, 8, d, h)
 
@@ -42,7 +47,7 @@ function run(
   today: Date,
   later: Date,
   params: Record<string, unknown> = {},
-  opts: { activeDays?: string[], categories?: Category[], judgeCategories?: Category[] } = {},
+  opts: { activeDays?: string[]; categories?: Category[]; judgeCategories?: Category[] } = {},
 ) {
   const d = def(key)
   const activeDays = opts.activeDays ?? OPEN
@@ -51,7 +56,12 @@ function run(
   const row = { key, status: 'active' as const, ...plan }
   return {
     plan,
-    judged: judgeChallenge(row, { transactions: txs, today: later, activeDays, categories: opts.judgeCategories ?? opts.categories }),
+    judged: judgeChallenge(row, {
+      transactions: txs,
+      today: later,
+      activeDays,
+      categories: opts.judgeCategories ?? opts.categories,
+    }),
   }
 }
 
@@ -62,7 +72,9 @@ describe('the catalogue', () => {
     for (const c of CHALLENGES) {
       const plan = c.plan({ transactions: [], today: WED }, c.defaults({ transactions: [], today: WED }))
       expect(plan.startDay <= plan.endDay).toBe(true)
-      expect(c.judge({ transactions: [], categories: [], today: WED }, { key: c.key, status: 'active', ...plan })).toBeTruthy()
+      expect(
+        c.judge({ transactions: [], categories: [], today: WED }, { key: c.key, status: 'active', ...plan }),
+      ).toBeTruthy()
     }
   })
 })
@@ -81,7 +93,9 @@ describe('no-spend-day', () => {
   it('is missed by lunch logged the next morning for the day before', () => {
     expect(run('no-spend-day', [spend('2026-09-16', 180)], WED, sep(17)).judged?.status).toBe('active')
     const row = { key: 'no-spend-day', status: 'active' as const, startDay: '2026-09-16', endDay: '2026-09-16' }
-    expect(judgeChallenge(row, { transactions: [spend('2026-09-16', 180)], today: sep(17), activeDays: OPEN })).toMatchObject({ status: 'lost', progress: 'Spent that day' })
+    expect(
+      judgeChallenge(row, { transactions: [spend('2026-09-16', 180)], today: sep(17), activeDays: OPEN }),
+    ).toMatchObject({ status: 'lost', progress: 'Spent that day' })
   })
 
   it('moves past today, and past any day with spending already scheduled', () => {
@@ -92,7 +106,10 @@ describe('no-spend-day', () => {
   })
 
   it('is not won by a day nobody kept track of', () => {
-    expect(run('no-spend-day', [], WED, sep(19), {}, { activeDays: [] }).judged).toMatchObject({ status: 'lost', progress: 'Went untracked' })
+    expect(run('no-spend-day', [], WED, sep(19), {}, { activeDays: [] }).judged).toMatchObject({
+      status: 'lost',
+      progress: 'Went untracked',
+    })
     // Opened the next day is enough: that is when yesterday gets logged.
     expect(run('no-spend-day', [], WED, sep(19), {}, { activeDays: ['2026-09-17'] }).judged?.status).toBe('won')
   })
@@ -114,7 +131,11 @@ describe('no-spend-weekend', () => {
   })
 
   it('is won once Monday is over, and missed by a Sunday coffee at once', () => {
-    expect(run('no-spend-weekend', [spend('2026-09-18', 400)], WED, sep(21, 8)).judged).toMatchObject({ status: 'active', settling: true, progress: '2 of 2 days' })
+    expect(run('no-spend-weekend', [spend('2026-09-18', 400)], WED, sep(21, 8)).judged).toMatchObject({
+      status: 'active',
+      settling: true,
+      progress: '2 of 2 days',
+    })
     expect(run('no-spend-weekend', [spend('2026-09-18', 400)], WED, sep(22, 8)).judged?.status).toBe('won')
     const weekend = { key: 'no-spend-weekend', status: 'active' as const, startDay: '2026-09-19', endDay: '2026-09-20' }
     const coffee = [spend('2026-09-20', 150, 'Coffee')]
@@ -127,7 +148,11 @@ describe('quiet-five', () => {
     const txs = [spend('2026-09-17', 10), spend('2026-09-19', 10)]
     // 16, 18, 20, 21, 22 are quiet: the fifth settles once the 23rd is over.
     expect(run('quiet-five', txs, WED, sep(22, 20)).judged).toMatchObject({ status: 'active', progress: '4 of 5 days' })
-    expect(run('quiet-five', txs, WED, sep(23, 8)).judged).toMatchObject({ status: 'active', settling: true, progress: '5 of 5 days' })
+    expect(run('quiet-five', txs, WED, sep(23, 8)).judged).toMatchObject({
+      status: 'active',
+      settling: true,
+      progress: '5 of 5 days',
+    })
     expect(run('quiet-five', txs, WED, sep(24, 8)).judged?.status).toBe('won')
   })
 
@@ -174,7 +199,10 @@ describe('category-cap', () => {
     const over = [...history, spend('2026-09-17', 900, 'Coffee'), spend('2026-09-18', 400, 'Coffee')]
     expect(run('category-cap', over, WED, sep(18, 20), { category: 'Coffee', cap: 1000 }).judged?.status).toBe('lost')
     const under = [...history, spend('2026-09-17', 300, 'Coffee'), spend('2026-09-18', 5000, 'Rent')]
-    expect(run('category-cap', under, WED, sep(23), { category: 'Coffee', cap: 1000 }).judged).toMatchObject({ status: 'active', settling: true })
+    expect(run('category-cap', under, WED, sep(23), { category: 'Coffee', cap: 1000 }).judged).toMatchObject({
+      status: 'active',
+      settling: true,
+    })
     expect(run('category-cap', under, WED, sep(24), { category: 'Coffee', cap: 1000 }).judged?.status).toBe('won')
   })
 
@@ -187,16 +215,31 @@ describe('category-cap', () => {
      name would find nothing spent and call the week won. */
   it('follows its category through a rename', () => {
     const renamed = [...history, spend('2026-09-17', 3400, 'Cafe')]
-    const { plan, judged } = run('category-cap', renamed, WED, sep(18), { category: 'Coffee', cap: 1000 }, {
-      categories: [coffee], judgeCategories: [{ ...coffee, name: 'Cafe' }],
-    })
+    const { plan, judged } = run(
+      'category-cap',
+      renamed,
+      WED,
+      sep(18),
+      { category: 'Coffee', cap: 1000 },
+      {
+        categories: [coffee],
+        judgeCategories: [{ ...coffee, name: 'Cafe' }],
+      },
+    )
     expect(plan.params.categoryId).toBe('cat-coffee')
     expect(judged).toMatchObject({ status: 'lost', subject: 'Cafe' })
   })
 
   it('is missed when a day of the week went untracked', () => {
     // Opened on the first three days only, nothing logged after: the 20th and 21st went unseen.
-    const judged = run('category-cap', history, WED, sep(24), { category: 'Coffee', cap: 1000 }, { activeDays: ['2026-09-16', '2026-09-17', '2026-09-18'] }).judged
+    const judged = run(
+      'category-cap',
+      history,
+      WED,
+      sep(24),
+      { category: 'Coffee', cap: 1000 },
+      { activeDays: ['2026-09-16', '2026-09-17', '2026-09-18'] },
+    ).judged
     expect(judged).toMatchObject({ status: 'lost', progress: 'Went untracked' })
   })
 
@@ -228,8 +271,12 @@ describe('spend-less', () => {
 
   it('is not offered when this week has already spent more than all of the last', () => {
     const d = def('spend-less')
-    expect(d.available({ transactions: [spend('2026-09-12', 500), spend('2026-09-16', 600)], today: WED }).ok).toBe(false)
-    expect(d.available({ transactions: [spend('2026-09-12', 500), spend('2026-09-16', 200)], today: WED }).ok).toBe(true)
+    expect(d.available({ transactions: [spend('2026-09-12', 500), spend('2026-09-16', 600)], today: WED }).ok).toBe(
+      false,
+    )
+    expect(d.available({ transactions: [spend('2026-09-12', 500), spend('2026-09-16', 200)], today: WED }).ok).toBe(
+      true,
+    )
   })
 })
 
@@ -239,23 +286,36 @@ describe('keep-month', () => {
     const { plan } = run('keep-month', txs, WED, WED, { amount: 5000 })
     expect(plan).toMatchObject({ startDay: '2026-09-16', endDay: '2026-09-30' })
     expect(run('keep-month', txs, WED, sep(25), { amount: 5000 }).judged?.status).toBe('active')
-    expect(run('keep-month', txs, WED, new Date(2026, 9, 1, 9), { amount: 5000 }).judged).toMatchObject({ status: 'active', settling: true })
+    expect(run('keep-month', txs, WED, new Date(2026, 9, 1, 9), { amount: 5000 }).judged).toMatchObject({
+      status: 'active',
+      settling: true,
+    })
     expect(run('keep-month', txs, WED, new Date(2026, 9, 2, 9), { amount: 5000 }).judged?.status).toBe('won')
     expect(run('keep-month', txs, WED, new Date(2026, 9, 2, 9), { amount: 15000 }).judged?.status).toBe('lost')
   })
 
   it('waits for next month when there is less than a week of this one left', () => {
     const late = sep(27)
-    expect(run('keep-month', [], late, late, { amount: 100 }).plan).toMatchObject({ startDay: '2026-10-01', endDay: '2026-10-31' })
+    expect(run('keep-month', [], late, late, { amount: 100 }).plan).toMatchObject({
+      startDay: '2026-10-01',
+      endDay: '2026-10-31',
+    })
   })
 })
 
 describe('budget-month', () => {
-  const categories = [{ name: 'Food', type: 'expense', budget: 3000 }, { name: 'Coffee', type: 'expense', budget: 800 }]
+  const categories = [
+    { name: 'Food', type: 'expense', budget: 3000 },
+    { name: 'Coffee', type: 'expense', budget: 800 },
+  ]
 
   it('needs two limits, and none already passed', () => {
-    expect(def('budget-month').available({ transactions: [], categories: categories.slice(0, 1), today: WED }).ok).toBe(false)
-    expect(def('budget-month').available({ transactions: [spend('2026-09-02', 900, 'Coffee')], categories, today: WED }).ok).toBe(false)
+    expect(def('budget-month').available({ transactions: [], categories: categories.slice(0, 1), today: WED }).ok).toBe(
+      false,
+    )
+    expect(
+      def('budget-month').available({ transactions: [spend('2026-09-02', 900, 'Coffee')], categories, today: WED }).ok,
+    ).toBe(false)
     expect(def('budget-month').available({ transactions: [], categories, today: WED }).ok).toBe(true)
   })
 
@@ -263,7 +323,9 @@ describe('budget-month', () => {
     const row = { key: 'budget-month', status: 'active' as const, startDay: '2026-09-16', endDay: '2026-09-30' }
     const ctx = (txs: Transaction[], today: Date) => ({ transactions: txs, categories, today, activeDays: OPEN })
     expect(judgeChallenge(row, ctx([spend('2026-09-20', 900, 'Coffee')], sep(20, 20)))?.status).toBe('lost')
-    expect(judgeChallenge(row, ctx([spend('2026-09-20', 500, 'Coffee')], new Date(2026, 9, 1, 9)))?.status).toBe('active')
+    expect(judgeChallenge(row, ctx([spend('2026-09-20', 500, 'Coffee')], new Date(2026, 9, 1, 9)))?.status).toBe(
+      'active',
+    )
     expect(judgeChallenge(row, ctx([spend('2026-09-20', 500, 'Coffee')], new Date(2026, 9, 2, 9)))?.status).toBe('won')
   })
 })
@@ -279,10 +341,17 @@ describe('judgeChallenge', () => {
   it('judges a finished attempt as it stood the day it finished', () => {
     const logs = Array.from({ length: 7 }, (_, i) => spend(addDays('2026-09-16', i), 5))
     const row = {
-      key: 'log-seven', status: 'quit' as const, startDay: '2026-09-16', endDay: '2026-09-22',
+      key: 'log-seven',
+      status: 'quit' as const,
+      startDay: '2026-09-16',
+      endDay: '2026-09-22',
       finishedAt: sep(18, 20).toISOString(),
     }
-    expect(judgeChallenge(row, { transactions: logs, today: sep(27), activeDays: OPEN })).toMatchObject({ status: 'lost', progress: '3 of 7 days', settling: false })
+    expect(judgeChallenge(row, { transactions: logs, today: sep(27), activeDays: OPEN })).toMatchObject({
+      status: 'lost',
+      progress: '3 of 7 days',
+      settling: false,
+    })
   })
 
   it('returns null for a challenge this version does not know', () => {

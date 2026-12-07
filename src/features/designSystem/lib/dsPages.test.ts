@@ -18,7 +18,9 @@ describe('design system pages', () => {
 
   // The type page draws TYPE_STEPS; the config is what the app can use.
   it('shows exactly the text sizes tailwind.config.js names', () => {
-    const named = Object.keys(config.theme!.extend!.fontSize!).map(Number).sort((a, b) => a - b)
+    const named = Object.keys(config.theme!.extend!.fontSize!)
+      .map(Number)
+      .sort((a, b) => a - b)
     expect(TYPE_STEPS).toEqual(named)
   })
 })

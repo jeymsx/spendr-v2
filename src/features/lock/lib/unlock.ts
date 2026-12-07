@@ -57,8 +57,10 @@ export async function pinMatches(pin: string, kept: PinHash | null | undefined) 
  * a row, and how long the pause now is.
  */
 export async function tryLockPin(
-  pin: string, config: LockConfig | null, store?: Store | null,
-): Promise<{ ok: true } | { ok: false, fails: number, wait: number }> {
+  pin: string,
+  config: LockConfig | null,
+  store?: Store | null,
+): Promise<{ ok: true } | { ok: false; fails: number; wait: number }> {
   const waiting = pinWait(Date.now(), store)
   if (waiting > 0) return { ok: false, fails: readTries(store).fails, wait: waiting }
   if (await pinMatches(pin, config?.pin)) {
@@ -72,8 +74,15 @@ export async function tryLockPin(
 /** The device, for the passkey's name in Passwords: "Spendr app lock on this iPhone". */
 function deviceWord() {
   const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent || ''
-  return /iPad/.test(ua) ? 'iPad' : /iPhone|iPod/.test(ua) ? 'iPhone' : /Macintosh/.test(ua) ? 'Mac'
-    : /Android/.test(ua) ? 'phone' : 'device'
+  return /iPad/.test(ua)
+    ? 'iPad'
+    : /iPhone|iPod/.test(ua)
+      ? 'iPhone'
+      : /Macintosh/.test(ua)
+        ? 'Mac'
+        : /Android/.test(ua)
+          ? 'phone'
+          : 'device'
 }
 
 /** A new passkey that failed a check, with PASSKEY_PROBLEMS' key as its reason. */
@@ -96,14 +105,16 @@ export class PasskeyCheckError extends Error {
  * The same user handle every time on this device, so turning the lock on
  * again replaces its passkey in Passwords rather than adding another.
  */
-export async function makeLockPasskey(store?: Store | null): Promise<{ credentialId: string, publicKey: string }> {
+export async function makeLockPasskey(store?: Store | null): Promise<{ credentialId: string; publicKey: string }> {
   let user = readLockUser(store)
   if (!user) {
     user = toB64url(crypto.getRandomValues(new Uint8Array(16)))
     saveLockUser(user, store)
   }
   const made = await createPasskey({
-    userId: fromB64url(user), name: 'Spendr app lock', displayName: `Spendr app lock on this ${deviceWord()}`,
+    userId: fromB64url(user),
+    name: 'Spendr app lock',
+    displayName: `Spendr app lock on this ${deviceWord()}`,
   })
   const reg = await readRegistration(made)
   if (!reg.ok || !reg.publicKey) throw new PasskeyCheckError(reg.reason ?? 'key')
@@ -120,7 +131,6 @@ export async function makeLockPasskey(store?: Store | null): Promise<{ credentia
  * The browser is asked before anything is awaited, so a tap can call this.
  */
 export async function unlockWithPasskey(config: LockConfig, signal?: AbortSignal) {
-
   const answer = await getAssertion({ credentialId: config.credentialId, signal })
   const check = await verifyAssertion(answer, { credentialId: config.credentialId, publicKey: config.publicKey })
   return check.ok

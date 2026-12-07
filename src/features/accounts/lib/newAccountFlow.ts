@@ -15,12 +15,12 @@ import type { NewAccountDraft } from '@/features/accounts/components/NewCardStyl
 // Values are the real group strings from phAccounts, so renaming a group
 // cannot silently stop the filter matching.
 export const FILTERS = [
-  { value: 'all',               label: 'All' },
-  { value: 'E-Wallets',         label: 'Wallets' },
+  { value: 'all', label: 'All' },
+  { value: 'E-Wallets', label: 'Wallets' },
   { value: 'Traditional Banks', label: 'Banks' },
-  { value: 'Digital Banks',     label: 'Digital' },
-  { value: 'Investments',       label: 'Investments' },
-  { value: 'Loans',             label: 'Loans' },
+  { value: 'Digital Banks', label: 'Digital' },
+  { value: 'Investments', label: 'Investments' },
+  { value: 'Loans', label: 'Loans' },
 ]
 
 /* Every tile the grid can offer. The investments and loans come last, and
@@ -90,8 +90,8 @@ export function initialDraft(): NewAccountDraft {
 export function loanTerms(draft: NewAccountDraft, isLoan: boolean) {
   /* A loan's monthly rate: typed, or worked out from the months left - the
      way a lender quotes it. See features/accounts/lib/loans.ts. */
-  const loanOwed = isLoan ? (parseMoney(draft.startingBal) || 0) : 0
-  const loanPayment = isLoan ? (parseMoney(draft.minPayment) || 0) : 0
+  const loanOwed = isLoan ? parseMoney(draft.startingBal) || 0 : 0
+  const loanPayment = isLoan ? parseMoney(draft.minPayment) || 0 : 0
   const loanRate = (() => {
     if (!isLoan) return ''
     if (String(draft.interestRate).trim()) return draft.interestRate
@@ -100,8 +100,9 @@ export function loanTerms(draft: NewAccountDraft, isLoan: boolean) {
     const r = solveMonthlyRate(loanOwed, loanPayment, n)
     return r > 0 ? String(Math.round(r * 100 * 10000) / 10000) : ''
   })()
-  const loanMonthsLeft = isLoan && loanPayment > 0 && loanOwed > 0
-    ? monthsToClear(loanOwed, loanPayment, (parseFloat(loanRate) || 0) / 100)
-    : null
+  const loanMonthsLeft =
+    isLoan && loanPayment > 0 && loanOwed > 0
+      ? monthsToClear(loanOwed, loanPayment, (parseFloat(loanRate) || 0) / 100)
+      : null
   return { loanRate, loanMonthsLeft }
 }

@@ -65,7 +65,13 @@ export function useAccountNew() {
      the one that adds it. */
   const isHolding = isInvestment || isLoan
   const steps = useMemo(
-    () => ['institution', 'details', ...(isCredit ? ['credit'] : []), ...(isLoan ? ['loan'] : []), ...(isHolding ? [] : ['style'])],
+    () => [
+      'institution',
+      'details',
+      ...(isCredit ? ['credit'] : []),
+      ...(isLoan ? ['loan'] : []),
+      ...(isHolding ? [] : ['style']),
+    ],
     [isCredit, isLoan, isHolding],
   )
   // Changing type away from credit can strand the index past the end.
@@ -73,17 +79,16 @@ export function useAccountNew() {
 
   /* Compared as the name reads (shared/lib/nameKey.ts): case, spaces and characters
      nobody can see do not make a name with a zero-width space in it a different account from Cash. */
-  const taken = useMemo(
-    () => new Set((accounts ?? []).map(a => nameKey(a.name ?? ''))),
-    [accounts],
-  )
+  const taken = useMemo(() => new Set((accounts ?? []).map(a => nameKey(a.name ?? ''))), [accounts])
   const trimmed = stripInvisible(draft.name)
   const duplicate = !!trimmed && taken.has(nameKey(trimmed))
   // A duplicate name is not cosmetic: sync upserts accounts on (user, name),
   // so two accounts sharing one would silently merge in the cloud.
   const nameProblem = !trimmed
     ? 'Give the account a name'
-    : duplicate ? 'You already have an account with this name' : null
+    : duplicate
+      ? 'You already have an account with this name'
+      : null
 
   const canAdvance = current === 'institution' ? !nameProblem : true
 
@@ -184,7 +189,11 @@ export function useAccountNew() {
   }
 
   async function save() {
-    if (nameProblem) { setStep(0); setTouchedName(true); return }
+    if (nameProblem) {
+      setStep(0)
+      setTouchedName(true)
+      return
+    }
     setSaving(true)
     try {
       const row = buildAccountRow({
@@ -226,10 +235,35 @@ export function useAccountNew() {
   }
 
   return {
-    navigate, step, saving, created, touchedName, setTouchedName, filter, setFilter,
-    currencyOpen, setCurrencyOpen, draft, set, leaveGuard,
-    isCredit, isLoan, isInvestment, isHolding, loanRate, loanMonthsLeft,
-    steps, current, trimmed, nameProblem, canAdvance, visiblePresets,
-    pickPreset, nameRef, next, back, save,
+    navigate,
+    step,
+    saving,
+    created,
+    touchedName,
+    setTouchedName,
+    filter,
+    setFilter,
+    currencyOpen,
+    setCurrencyOpen,
+    draft,
+    set,
+    leaveGuard,
+    isCredit,
+    isLoan,
+    isInvestment,
+    isHolding,
+    loanRate,
+    loanMonthsLeft,
+    steps,
+    current,
+    trimmed,
+    nameProblem,
+    canAdvance,
+    visiblePresets,
+    pickPreset,
+    nameRef,
+    next,
+    back,
+    save,
   }
 }

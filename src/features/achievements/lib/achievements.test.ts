@@ -8,15 +8,25 @@
 import { describe, it, expect } from 'vitest'
 
 import {
-  ACHIEVEMENTS, TRACKS, achievementDef, addDays, dayKey, daysBetween, evaluateAchievements,
-  loggingStreak, noSpendStreak, trackProgress, trackView, tierKey,
+  ACHIEVEMENTS,
+  TRACKS,
+  achievementDef,
+  addDays,
+  dayKey,
+  daysBetween,
+  evaluateAchievements,
+  loggingStreak,
+  noSpendStreak,
+  trackProgress,
+  trackView,
+  tierKey,
 } from './achievements'
 import { BADGES } from './badges'
 
 import type { AchievementCtx } from './achievements'
 import type { Account, ChallengeRow } from '@/types'
 
-const TODAY = new Date(2026, 8, 20, 10)           // Sun 20 Sep 2026, 10:00 local
+const TODAY = new Date(2026, 8, 20, 10) // Sun 20 Sep 2026, 10:00 local
 /** Noon on the day `n` days before TODAY, as a stored timestamp. */
 const ago = (n: number) => new Date(2026, 8, 20 - n, 12).toISOString()
 const tx = (n: number, type: string, amount = 100, category = 'Food') => ({ date: ago(n), type, amount, category })
@@ -65,7 +75,7 @@ describe('noSpendStreak', () => {
   it('does not count days nobody was keeping track', () => {
     // An expense 20 days ago and nothing since, app opened only today.
     const s = noSpendStreak({ transactions: [tx(20, 'expense')], activeDays: [key(0)], today: TODAY })
-    expect(s.current).toBe(1)   // yesterday, vouched for by opening the app today
+    expect(s.current).toBe(1) // yesterday, vouched for by opening the app today
     expect(s.best).toBe(1)
   })
 
@@ -85,7 +95,9 @@ describe('noSpendStreak', () => {
   it('treats a refund as not spending', () => {
     const active = [key(0), key(1), key(2)]
     const refund = { date: ago(1), type: 'expense', amount: -250, category: 'Food' }
-    expect(noSpendStreak({ transactions: [tx(3, 'expense'), refund], activeDays: active, today: TODAY }).current).toBe(2)
+    expect(noSpendStreak({ transactions: [tx(3, 'expense'), refund], activeDays: active, today: TODAY }).current).toBe(
+      2,
+    )
   })
 
   /* Yesterday's lunch is often logged this morning. The run shows it; a level
@@ -95,9 +107,17 @@ describe('noSpendStreak', () => {
     const s = noSpendStreak({ transactions: [tx(8, 'expense')], activeDays: open, today: TODAY })
     expect(s.current).toBe(7)
     expect(s.settled).toBe(6)
-    expect(evaluateAchievements({ transactions: [tx(8, 'expense')], activeDays: open, today: TODAY }).has('no-spend-week')).toBe(false)
+    expect(
+      evaluateAchievements({ transactions: [tx(8, 'expense')], activeDays: open, today: TODAY }).has('no-spend-week'),
+    ).toBe(false)
     const tomorrow = new Date(2026, 8, 21, 10)
-    expect(evaluateAchievements({ transactions: [tx(8, 'expense')], activeDays: [...open, '2026-09-21'], today: tomorrow }).has('no-spend-week')).toBe(true)
+    expect(
+      evaluateAchievements({
+        transactions: [tx(8, 'expense')],
+        activeDays: [...open, '2026-09-21'],
+        today: tomorrow,
+      }).has('no-spend-week'),
+    ).toBe(true)
   })
 
   it('takes today as a day the app was open before the write that records it lands', () => {
@@ -110,9 +130,22 @@ describe('noSpendStreak', () => {
 describe('the tracks', () => {
   it('keep the original badges as levels, under the same keys', () => {
     const levels = new Set(TRACKS.flatMap(t => t.tiers.map(tier => tierKey(t, tier))))
-    for (const k of ['seven-days', 'thirty-days', 'first-peso', 'century', 'five-hundred', 'green-month',
-      'steady-three', 'under-budget', 'budget-master', 'six-figures', 'seven-figures', 'goal-funded',
-      'three-goals', 'no-spend-week']) {
+    for (const k of [
+      'seven-days',
+      'thirty-days',
+      'first-peso',
+      'century',
+      'five-hundred',
+      'green-month',
+      'steady-three',
+      'under-budget',
+      'budget-master',
+      'six-figures',
+      'seven-figures',
+      'goal-funded',
+      'three-goals',
+      'no-spend-week',
+    ]) {
       expect(levels.has(k)).toBe(true)
     }
   })
@@ -162,9 +195,10 @@ describe('evaluateAchievements', () => {
     expect(earned.has('first-goal')).toBe(true)
   })
 
-  it('does not take an inflow category\'s stray budget as one of the three limits', () => {
+  it("does not take an inflow category's stray budget as one of the three limits", () => {
     const categories = [
-      { name: 'Food', type: 'expense', budget: 1000 }, { name: 'Transpo', type: 'expense', budget: 1000 },
+      { name: 'Food', type: 'expense', budget: 1000 },
+      { name: 'Transpo', type: 'expense', budget: 1000 },
       { name: 'Salary', type: 'inflow', budget: 1000 },
     ]
     expect(evaluateAchievements({ categories, today: TODAY }).has('limits-set')).toBe(false)
@@ -180,10 +214,15 @@ describe('evaluateAchievements', () => {
     /** Noon on a day of a month in 2026, stored. */
     const on = (m: number, d: number) => new Date(2026, m - 1, d, 12).toISOString()
     // The fixtures are partial rows: only the fields each badge reads.
-    const has = (input: Record<string, unknown>, k: string) => evaluateAchievements({ today: TODAY, ...input } as AchievementCtx).has(k)
+    const has = (input: Record<string, unknown>, k: string) =>
+      evaluateAchievements({ today: TODAY, ...input } as AchievementCtx).has(k)
 
     it('Pay Yourself First: into savings, from somewhere that is not', () => {
-      const accounts = [{ name: 'BPI', type: 'bank' }, { name: 'Savings', type: 'savings' }, { name: 'MP2', type: 'savings' }]
+      const accounts = [
+        { name: 'BPI', type: 'bank' },
+        { name: 'Savings', type: 'savings' },
+        { name: 'MP2', type: 'savings' },
+      ]
       const moved = { date: ago(3), type: 'transfer', amount: 2000, fromAccount: 'BPI', toAccount: 'Savings' }
       const shuffled = { ...moved, fromAccount: 'MP2' }
       expect(has({ accounts, transactions: [moved] }, 'pay-yourself-first')).toBe(true)
@@ -198,17 +237,30 @@ describe('evaluateAchievements', () => {
       expect(has({ transactions: august(15000) }, 'half-kept')).toBe(true)
       expect(has({ transactions: august(16000) }, 'half-kept')).toBe(false)
       // This month is not over, however well it is going.
-      const september = [{ date: ago(5), type: 'inflow', amount: 30000 }, { date: ago(4), type: 'expense', amount: 100 }]
+      const september = [
+        { date: ago(5), type: 'inflow', amount: 30000 },
+        { date: ago(4), type: 'expense', amount: 100 },
+      ]
       expect(has({ transactions: september }, 'half-kept')).toBe(false)
     })
 
     it('A Lighter Month: a tenth less than the month before, on a month still being logged', () => {
       const july = [{ date: on(7, 10), type: 'expense', amount: 20000, category: 'Food' }]
-      const august = (days: number) => Array.from({ length: days }, (_, i) =>
-        ({ date: on(8, i + 1), type: 'expense', amount: Math.round(17000 / days), category: 'Food' }))
+      const august = (days: number) =>
+        Array.from({ length: days }, (_, i) => ({
+          date: on(8, i + 1),
+          type: 'expense',
+          amount: Math.round(17000 / days),
+          category: 'Food',
+        }))
       expect(has({ transactions: [...july, ...august(15)] }, 'lighter-month')).toBe(true)
       expect(has({ transactions: [...july, ...august(10)] }, 'lighter-month')).toBe(false)
-      const barelyLess = Array.from({ length: 20 }, (_, i) => ({ date: on(8, i + 1), type: 'expense', amount: 950, category: 'Food' }))
+      const barelyLess = Array.from({ length: 20 }, (_, i) => ({
+        date: on(8, i + 1),
+        type: 'expense',
+        amount: 950,
+        category: 'Food',
+      }))
       expect(has({ transactions: [...july, ...barelyLess] }, 'lighter-month')).toBe(false)
     })
 
@@ -231,8 +283,12 @@ describe('evaluateAchievements', () => {
 
     it('Worldly: money held in two currencies, not an account opened and left empty', () => {
       const peso = { name: 'BPI', type: 'bank', balance: 1000, currency: 'PHP' }
-      expect(has({ accounts: [peso, { name: 'USD', type: 'bank', balance: 50, currency: 'USD' }] }, 'two-currencies')).toBe(true)
-      expect(has({ accounts: [peso, { name: 'USD', type: 'bank', balance: 0, currency: 'USD' }] }, 'two-currencies')).toBe(false)
+      expect(
+        has({ accounts: [peso, { name: 'USD', type: 'bank', balance: 50, currency: 'USD' }] }, 'two-currencies'),
+      ).toBe(true)
+      expect(
+        has({ accounts: [peso, { name: 'USD', type: 'bank', balance: 0, currency: 'USD' }] }, 'two-currencies'),
+      ).toBe(false)
     })
   })
 
@@ -244,14 +300,27 @@ describe('evaluateAchievements', () => {
      tests read every row, ahead-dated installments too, by older rules. */
   it('leaves the levels to their tracks, and the one-offs to posted rows', () => {
     const daily = Array.from({ length: 30 }, (_, i) => tx(i, 'expense'))
-    const installment = { date: new Date(2026, 9, 20, 12).toISOString(), type: 'expense', amount: 999, category: 'Tech' }
+    const installment = {
+      date: new Date(2026, 9, 20, 12).toISOString(),
+      type: 'expense',
+      amount: 999,
+      category: 'Tech',
+    }
     const withAhead = evaluateAchievements({ transactions: [...daily, installment], today: TODAY })
-    expect(withAhead.has('no-spend-week')).toBe(false)     // spent every day; the next payment is a month out
+    expect(withAhead.has('no-spend-week')).toBe(false) // spent every day; the next payment is a month out
     const ninetyOne = Array.from({ length: 91 }, (_, i) => tx(i % 20, 'expense'))
-    const ahead = Array.from({ length: 11 }, (_, i) => ({ ...installment, date: new Date(2026, 9 + i, 20, 12).toISOString() }))
+    const ahead = Array.from({ length: 11 }, (_, i) => ({
+      ...installment,
+      date: new Date(2026, 9 + i, 20, 12).toISOString(),
+    }))
     expect(evaluateAchievements({ transactions: [...ninetyOne, ...ahead], today: TODAY }).has('century')).toBe(false)
-    const plan = Array.from({ length: 24 }, (_, i) => ({ ...installment, date: new Date(2026, 9 + i, 20, 12).toISOString() }))
-    expect(evaluateAchievements({ transactions: [tx(0, 'expense'), ...plan], today: TODAY }).has('year-one')).toBe(false)
+    const plan = Array.from({ length: 24 }, (_, i) => ({
+      ...installment,
+      date: new Date(2026, 9 + i, 20, 12).toISOString(),
+    }))
+    expect(evaluateAchievements({ transactions: [tx(0, 'expense'), ...plan], today: TODAY }).has('year-one')).toBe(
+      false,
+    )
   })
 })
 
@@ -284,29 +353,54 @@ describe('trackProgress', () => {
   /* August's last day is logged on September 1st: August is judged once the
      1st is over. */
   it('judges a month once the 1st after it is over', () => {
-    const at = (m: number, d: number, type: string, amount: number) =>
-      ({ date: new Date(2026, m, d, 12).toISOString(), type, amount, category: type === 'inflow' ? 'Salary' : 'Food' })
+    const at = (m: number, d: number, type: string, amount: number) => ({
+      date: new Date(2026, m, d, 12).toISOString(),
+      type,
+      amount,
+      category: type === 'inflow' ? 'Salary' : 'Food',
+    })
     const august = [at(7, 1, 'inflow', 30000), at(7, 20, 'expense', 12000)]
     expect(trackProgress({ transactions: august, today: new Date(2026, 8, 1, 10) }).green.value).toBe(0)
     expect(trackProgress({ transactions: august, today: new Date(2026, 8, 2, 10) }).green.value).toBe(1)
   })
 
   it('counts months on budget only from when there were limits', () => {
-    const categories = [{ name: 'Food', type: 'expense', budget: 5000 }, { name: 'Coffee', type: 'expense', budget: 900 }]
-    const months = [5, 6, 7].map(m => ({ date: new Date(2026, m, 10, 12).toISOString(), type: 'expense', amount: 100, category: 'Food' }))
+    const categories = [
+      { name: 'Food', type: 'expense', budget: 5000 },
+      { name: 'Coffee', type: 'expense', budget: 900 },
+    ]
+    const months = [5, 6, 7].map(m => ({
+      date: new Date(2026, m, 10, 12).toISOString(),
+      type: 'expense',
+      amount: 100,
+      category: 'Food',
+    }))
     expect(trackProgress({ transactions: months, categories, today: TODAY }).budget.value).toBe(3)
-    expect(trackProgress({ transactions: months, categories, today: TODAY, budgetFrom: '2026-08' }).budget.value).toBe(1)
+    expect(trackProgress({ transactions: months, categories, today: TODAY, budgetFrom: '2026-08' }).budget.value).toBe(
+      1,
+    )
   })
 
-  it('does not count an inflow category\'s stray budget as a limit to stay inside', () => {
+  it("does not count an inflow category's stray budget as a limit to stay inside", () => {
     // One real limit and one left on Salary: not the two limits the track needs.
-    const categories = [{ name: 'Food', type: 'expense', budget: 5000 }, { name: 'Salary', type: 'inflow', budget: 90000 }]
-    const months = [5, 6, 7].map(m => ({ date: new Date(2026, m, 10, 12).toISOString(), type: 'expense', amount: 100, category: 'Food' }))
+    const categories = [
+      { name: 'Food', type: 'expense', budget: 5000 },
+      { name: 'Salary', type: 'inflow', budget: 90000 },
+    ]
+    const months = [5, 6, 7].map(m => ({
+      date: new Date(2026, m, 10, 12).toISOString(),
+      type: 'expense',
+      amount: 100,
+      category: 'Food',
+    }))
     expect(trackProgress({ transactions: months, categories, today: TODAY }).budget.value).toBe(0)
   })
 
   it('does not count a balance in a currency it cannot price', () => {
-    const accounts = [{ name: 'BPI', type: 'bank', balance: 150000 }, { name: 'Yen', type: 'bank', balance: 1000000, currency: 'JPY' }]
+    const accounts = [
+      { name: 'BPI', type: 'bank', balance: 150000 },
+      { name: 'Yen', type: 'bank', balance: 1000000, currency: 'JPY' },
+    ]
     expect(trackProgress({ accounts, today: TODAY }).held.value).toBe(150000)
   })
 })

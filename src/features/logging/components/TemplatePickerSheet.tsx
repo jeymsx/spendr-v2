@@ -18,10 +18,10 @@ import type { Template } from '@/types'
 /** A template with its whole category attached, for the glyph. */
 export type PickedTemplate = Template & { category_: GlyphCat }
 
-const TYPE_COLOR: Record<string, { bg: string, text: string }> = {
-  expense:  { bg: 'bg-red-50 dark:bg-red-500/10',     text: 'text-red-500 dark:text-red-400'     },
-  inflow:   { bg: 'bg-emerald-50 dark:bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400' },
-  transfer: { bg: 'bg-blue-50 dark:bg-blue-500/10',   text: 'text-blue-600 dark:text-blue-400'   },
+const TYPE_COLOR: Record<string, { bg: string; text: string }> = {
+  expense: { bg: 'bg-red-50 dark:bg-red-500/10', text: 'text-red-500 dark:text-red-400' },
+  inflow: { bg: 'bg-emerald-50 dark:bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400' },
+  transfer: { bg: 'bg-blue-50 dark:bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400' },
 }
 
 interface TemplateRowProps {
@@ -31,8 +31,8 @@ interface TemplateRowProps {
 }
 
 function TemplateRow({ tpl, onTap, onLongPressDelete }: TemplateRowProps) {
-  const timerRef     = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const firedRef     = useRef(false)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const firedRef = useRef(false)
   const [pressed, setPressed] = useState(false)
 
   const start = useCallback(() => {
@@ -73,19 +73,21 @@ function TemplateRow({ tpl, onTap, onLongPressDelete }: TemplateRowProps) {
         {/* The glyph, like every other category chip in the app. This row
             printed the raw emoji, so a template on Food showed a burger
             where the transaction list shows a fork and knife. */}
-        {tpl.type === 'transfer'
-          ? <IconTransferUI size={18} />
-          : <CategoryGlyph cat={tpl.category_} size={18} emoji="⚡" />}
+        {tpl.type === 'transfer' ? (
+          <IconTransferUI size={18} />
+        ) : (
+          <CategoryGlyph cat={tpl.category_} size={18} emoji="⚡" />
+        )}
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{tpl.name}</p>
         <p className="text-11 text-slate-400 dark:text-slate-500 truncate mt-0.5">
-          {tpl.type === 'transfer'
-            ? `${tpl.fromAccount} → ${tpl.toAccount}`
-            : (tpl.account ?? '')}
+          {tpl.type === 'transfer' ? `${tpl.fromAccount} → ${tpl.toAccount}` : (tpl.account ?? '')}
         </p>
       </div>
-      <p className={`text-sm font-bold tabular-nums shrink-0 ${tc.text}`}>{fmt(tpl.amount, currencyOfAccountName(tpl.account))}</p>
+      <p className={`text-sm font-bold tabular-nums shrink-0 ${tc.text}`}>
+        {fmt(tpl.amount, currencyOfAccountName(tpl.account))}
+      </p>
     </div>
   )
 }
@@ -102,7 +104,7 @@ export default function TemplatePickerSheet({ open, onClose, type, onSelect }: T
   const [deleting, setDeleting] = useState<number | null>(null)
 
   const rawTemplates = useLiveQuery(() => db.templates.toArray(), [])
-  const categories   = useLiveQuery(() => db.categories.toArray(), [], [])
+  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
 
   const templates = (rawTemplates ?? [])
     .filter(t => !type || t.type === type)
@@ -113,7 +115,6 @@ export default function TemplatePickerSheet({ open, onClose, type, onSelect }: T
       return { ...t, category_: cat ?? { name: t.category, icon: '⚡' } }
     })
     .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
-
 
   async function confirmDelete(tpl: PickedTemplate) {
     setDeleting(tpl.id!)
@@ -126,46 +127,37 @@ export default function TemplatePickerSheet({ open, onClose, type, onSelect }: T
     /* 80vh, because a template list is long and browsing it is the task. The
        "Close" text button in the old header is gone: the scrim, Escape and
        the handle all close a sheet, and Sheet provides all three. */
-    <Sheet
-      open={open}
-      onClose={onClose}
-      z={130}
-      maxHeight="80dvh"
-      title="Quick templates"
-    >
+    <Sheet open={open} onClose={onClose} z={130} maxHeight="80dvh" title="Quick templates">
       <div className="-mx-5">
-          {rawTemplates === undefined ? null : templates.length === 0 ? (
-            <EmptyState
-              art="template"
-              title="No templates yet"
-              body="Save a transaction as a template to use it here."
-            />
-          ) : (
-            <Card surface="recessed" clip className="mx-5 mt-4">
-              {templates.map((tpl, i) => (
-                <div key={tpl.id}>
-                  {deleting === tpl.id ? (
-                    <div className="flex items-center justify-center px-4 py-3.5">
-                      <span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                    </div>
-                  ) : (
-                    <TemplateRow
-                      tpl={tpl}
-                      /* Close, then hand over - the 260ms clears Sheet's
+        {rawTemplates === undefined ? null : templates.length === 0 ? (
+          <EmptyState art="template" title="No templates yet" body="Save a transaction as a template to use it here." />
+        ) : (
+          <Card surface="recessed" clip className="mx-5 mt-4">
+            {templates.map((tpl, i) => (
+              <div key={tpl.id}>
+                {deleting === tpl.id ? (
+                  <div className="flex items-center justify-center px-4 py-3.5">
+                    <span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                  </div>
+                ) : (
+                  <TemplateRow
+                    tpl={tpl}
+                    /* Close, then hand over - the 260ms clears Sheet's
                          240ms exit, so the confirmation does not cross this
                          panel on its way up. */
-                      onTap={t => { onClose(); setTimeout(() => onSelect(t), 260) }}
-                      onLongPressDelete={confirmDelete}
-                    />
-                  )}
-                  {i < templates.length - 1 && <Divider inset="row" />}
-                </div>
-              ))}
-            </Card>
-          )}
-        <p className="text-11 text-slate-400 dark:text-slate-500 text-center mt-3">
-          Hold a template to delete it
-        </p>
+                    onTap={t => {
+                      onClose()
+                      setTimeout(() => onSelect(t), 260)
+                    }}
+                    onLongPressDelete={confirmDelete}
+                  />
+                )}
+                {i < templates.length - 1 && <Divider inset="row" />}
+              </div>
+            ))}
+          </Card>
+        )}
+        <p className="text-11 text-slate-400 dark:text-slate-500 text-center mt-3">Hold a template to delete it</p>
       </div>
     </Sheet>
   )

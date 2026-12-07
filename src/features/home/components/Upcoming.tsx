@@ -46,11 +46,21 @@ export interface UpcomingItem {
  * @param catMap       categories by name
  * @param acctByName   accounts by name
  */
-export function toUpcomingItem(e: ForecastEvent, catMap: Record<string, Category>, acctByName: Record<string, Account>): UpcomingItem {
+export function toUpcomingItem(
+  e: ForecastEvent,
+  catMap: Record<string, Category>,
+  acctByName: Record<string, Account>,
+): UpcomingItem {
   const common = {
-    key: e.key, date: e.date, name: e.name, amount: e.amount, sign: e.sign,
+    key: e.key,
+    date: e.date,
+    name: e.name,
+    amount: e.amount,
+    sign: e.sign,
     // Found pay repeats too, but it is not on Recurring: its own badge says so.
-    to: e.to, kind: e.learned ? 'learned' : e.repeats ? 'recurring' : 'statement', counted: e.counted,
+    to: e.to,
+    kind: e.learned ? 'learned' : e.repeats ? 'recurring' : 'statement',
+    counted: e.counted,
   } as const
   if (e.kind === 'bill' || e.kind === 'income') {
     const cat = e.category ? catMap[e.category] : null
@@ -65,13 +75,17 @@ export function toUpcomingItem(e: ForecastEvent, catMap: Record<string, Category
       mark: <BillMark name={e.name} cat={cat} size={20} boxClass="w-10 h-10 rounded-2xl" />,
       color: cat?.color ?? null,
       ...(e.overdue
-        ? (e.kind === 'income' ? { status: e.learned ? 'Not in yet' : 'Not marked yet', late: false } : { status: 'Overdue', late: true })
+        ? e.kind === 'income'
+          ? { status: e.learned ? 'Not in yet' : 'Not marked yet', late: false }
+          : { status: 'Overdue', late: true }
         : {}),
     }
   }
   if (e.kind === 'card') {
     return {
-      ...common, meta: 'Already counted', icon: <IconCardUI size={17} />,
+      ...common,
+      meta: 'Already counted',
+      icon: <IconCardUI size={17} />,
       color: acctByName[e.name]?.color ?? null,
       ...(e.overdue ? { status: 'Overdue', late: true } : {}),
     }
@@ -79,7 +93,8 @@ export function toUpcomingItem(e: ForecastEvent, catMap: Record<string, Category
   if (e.kind === 'loan') {
     const acct = acctByName[e.name]
     return {
-      ...common, meta: 'Loan payment',
+      ...common,
+      meta: 'Loan payment',
       icon: <CategoryGlyph cat={{ name: 'Loan payment', color: acct?.color }} size={17} />,
       /* The lender's mark, as the loan's row on the Recurring page has it. */
       mark: acct ? <BrandSquare acct={acct} size={40} className="rounded-2xl" /> : undefined,
@@ -88,7 +103,10 @@ export function toUpcomingItem(e: ForecastEvent, catMap: Record<string, Category
     }
   }
   return {
-    ...common, meta: 'You owe', icon: <CategoryGlyph cat={{ name: 'Debt Payment' }} size={17} />, color: null,
+    ...common,
+    meta: 'You owe',
+    icon: <CategoryGlyph cat={{ name: 'Debt Payment' }} size={17} />,
+    color: null,
     ...(e.overdue ? { status: 'Overdue', late: true } : {}),
   }
 }
@@ -101,21 +119,32 @@ export function toUpcomingItem(e: ForecastEvent, catMap: Record<string, Category
  * arithmetic than "Sep 15".
  */
 export function fmtUpcoming(date: Date) {
-  const today = new Date(); today.setHours(0, 0, 0, 0)
-  const d = new Date(date); d.setHours(0, 0, 0, 0)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const d = new Date(date)
+  d.setHours(0, 0, 0, 0)
   const days = Math.round((d.getTime() - today.getTime()) / 864e5)
-  if (days < 0)  return 'Overdue'
+  if (days < 0) return 'Overdue'
   if (days === 0) return 'Today'
   if (days === 1) return 'Tomorrow'
-  if (days <= 6)  return d.toLocaleDateString('en-PH', { weekday: 'long' })
+  if (days <= 6) return d.toLocaleDateString('en-PH', { weekday: 'long' })
   return d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
 }
 
 /** Circular arrows: this charge comes back every month. */
 export function IconRepeatBadge() {
   return (
-    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="9"
+      height="9"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M3 11a9 9 0 0 1 15-5l3 3M21 13a9 9 0 0 1-15 5l-3-3" />
       <path d="M21 3v6h-6M3 21v-6h6" />
     </svg>
@@ -125,8 +154,17 @@ export function IconRepeatBadge() {
 /** A clock: pay read off your history, not set up on Recurring. */
 export function IconHistoryBadge() {
   return (
-    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="9"
+      height="9"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l3 2" />
     </svg>
@@ -136,8 +174,17 @@ export function IconHistoryBadge() {
 /** A calendar leaf: this one falls due on a date rather than repeating. */
 export function IconDueBadge() {
   return (
-    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="9"
+      height="9"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <rect x="3" y="5" width="18" height="16" rx="3" />
       <path d="M3 10h18M8 3v4M16 3v4" />
     </svg>
@@ -173,55 +220,62 @@ export function UpcomingRow({ item, isLast }: UpcomingRowProps) {
   const late = item.status ? item.late : status === 'Overdue'
   return (
     <>
-    <button
-      onClick={() => item.to && navigate(item.to)}
-      className={`w-full text-left flex items-center gap-3 px-4 py-3.5${isLast ? ' rounded-b-2xl' : ''}
+      <button
+        onClick={() => item.to && navigate(item.to)}
+        className={`w-full text-left flex items-center gap-3 px-4 py-3.5${isLast ? ' rounded-b-2xl' : ''}
         active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors`}
-    >
-      <span className="relative shrink-0">
-        {/* The brand's mark where the item carries one, the tinted tile
+      >
+        <span className="relative shrink-0">
+          {/* The brand's mark where the item carries one, the tinted tile
             otherwise - both 40px, so the row does not reflow between a
             Spotify and a "Gym". The fade lives out here rather than on
             either one, because BillMark sets its own inline opacity and a
             utility class underneath it would never apply. */}
-        {item.mark ? (
-          <span className="block opacity-70" aria-hidden="true">{item.mark}</span>
-        ) : (
-          <span
-            className="w-10 h-10 rounded-2xl flex items-center justify-center text-base opacity-70"
-            style={{ backgroundColor: (item.color ?? '#2D9DFF') + '18' }}
-            aria-hidden="true"
-          >
-            {item.icon}
-          </span>
-        )}
-        {/* Bottom-right, overlapping the corner, ringed in the row's own
+          {item.mark ? (
+            <span className="block opacity-70" aria-hidden="true">
+              {item.mark}
+            </span>
+          ) : (
+            <span
+              className="w-10 h-10 rounded-2xl flex items-center justify-center text-base opacity-70"
+              style={{ backgroundColor: (item.color ?? '#2D9DFF') + '18' }}
+              aria-hidden="true"
+            >
+              {item.icon}
+            </span>
+          )}
+          {/* Bottom-right, overlapping the corner, ringed in the row's own
             background so it reads as punched out rather than stuck on. The
             ring colour lives in index.css next to the .card rules it is
             derived from - see .upcoming-badge. */}
-        <span className="upcoming-badge absolute -bottom-0.5 -right-0.5 w-[15px] h-[15px]
-          rounded-full flex items-center justify-center">
-          {item.kind === 'recurring' ? <IconRepeatBadge /> : item.kind === 'learned' ? <IconHistoryBadge /> : <IconDueBadge />}
-        </span>
-      </span>
-
-      <span className="flex-1 min-w-0">
-        <span className="block text-sm font-medium text-slate-600 dark:text-slate-300 truncate">
-          {item.name}
-        </span>
-        <span className="block text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-          <span className={late ? 'text-red-500 dark:text-red-400 font-semibold' : ''}>
-            {status}
+          <span
+            className="upcoming-badge absolute -bottom-0.5 -right-0.5 w-[15px] h-[15px]
+          rounded-full flex items-center justify-center"
+          >
+            {item.kind === 'recurring' ? (
+              <IconRepeatBadge />
+            ) : item.kind === 'learned' ? (
+              <IconHistoryBadge />
+            ) : (
+              <IconDueBadge />
+            )}
           </span>
-          {item.meta ? ` · ${item.meta}` : ''}
         </span>
-      </span>
 
-      <span className="text-sm font-semibold tabular-nums shrink-0 text-slate-500 dark:text-slate-400">
-        {item.sign > 0 ? '+' : '−'}{fmt(item.amount)}
-      </span>
-    </button>
-    {!isLast && <Divider inset="glyph" />}
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-medium text-slate-600 dark:text-slate-300 truncate">{item.name}</span>
+          <span className="block text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+            <span className={late ? 'text-red-500 dark:text-red-400 font-semibold' : ''}>{status}</span>
+            {item.meta ? ` · ${item.meta}` : ''}
+          </span>
+        </span>
+
+        <span className="text-sm font-semibold tabular-nums shrink-0 text-slate-500 dark:text-slate-400">
+          {item.sign > 0 ? '+' : '−'}
+          {fmt(item.amount)}
+        </span>
+      </button>
+      {!isLast && <Divider inset="glyph" />}
     </>
   )
 }
@@ -262,10 +316,16 @@ export default function UpcomingSection({ forecast, items }: UpcomingSectionProp
      line under it said "above your floor" - the opposite of what had
      happened, with ₱38,845 left against a ₱50,000 floor. */
   const day0 = forecast.days[0]?.date
-  const windowEnd = forecast.safeUntil
-    ?? (day0 ? new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() + SAFE_WINDOW_DAYS) : null)
-  const under = !short && forecast.floor > 0 && forecast.firstBelowFloor
-    && (!windowEnd || forecast.firstBelowFloor.date < windowEnd) ? forecast.firstBelowFloor : null
+  const windowEnd =
+    forecast.safeUntil ??
+    (day0 ? new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() + SAFE_WINDOW_DAYS) : null)
+  const under =
+    !short &&
+    forecast.floor > 0 &&
+    forecast.firstBelowFloor &&
+    (!windowEnd || forecast.firstBelowFloor.date < windowEnd)
+      ? forecast.firstBelowFloor
+      : null
   const payday = forecast.safeUntil ? dayName(forecast.safeUntil) : null
   const until = payday
     ? `Until payday, ${payday === 'Tomorrow' || payday === 'Today' ? payday.toLowerCase() : payday}`
@@ -273,12 +333,9 @@ export default function UpcomingSection({ forecast, items }: UpcomingSectionProp
 
   return (
     <section className="px-5 mt-8">
-      <SectionHeading
-        inset="none"
-        gap="none"
-        actionLabel="Forecast"
-        actionTo="/insights/forecast"
-      >Next 30 days</SectionHeading>
+      <SectionHeading inset="none" gap="none" actionLabel="Forecast" actionTo="/insights/forecast">
+        Next 30 days
+      </SectionHeading>
       {/* Not `clip`: the coins below stand up out of the card's top edge.
           The band and the last row round their own corners instead, so a
           pressed tint still keeps to the card's shape. */}
@@ -305,20 +362,30 @@ export default function UpcomingSection({ forecast, items }: UpcomingSectionProp
               className="absolute left-0 top-0"
             />
           </span>
-          <span className="relative block pr-28 text-11 font-semibold text-slate-500 dark:text-slate-400">Safe to spend</span>
+          <span className="relative block pr-28 text-11 font-semibold text-slate-500 dark:text-slate-400">
+            Safe to spend
+          </span>
           <span className="relative block pr-28 mt-1 text-22 leading-none font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
             <RollingNumber id="home:safe" value={forecast.safeToSpend} format={(v: number) => fmt(v)} />
           </span>
-          <span className={`relative block pr-28 mt-1.5 text-12 ${short ? 'text-red-500 dark:text-red-400 font-medium'
-            : under ? 'text-amber-600 dark:text-amber-400 font-medium'
-            : 'text-slate-500 dark:text-slate-400'}`}>
+          <span
+            className={`relative block pr-28 mt-1.5 text-12 ${
+              short
+                ? 'text-red-500 dark:text-red-400 font-medium'
+                : under
+                  ? 'text-amber-600 dark:text-amber-400 font-medium'
+                  : 'text-slate-500 dark:text-slate-400'
+            }`}
+          >
             {short
               ? `Runs short ${onDay(short.date)}`
               : under
-                ? (under.iso === forecast.days[0]?.iso
+                ? under.iso === forecast.days[0]?.iso
                   ? `Below your ${fmtCompact(forecast.floor)} floor`
-                  : `Dips below your ${fmtCompact(forecast.floor)} floor ${onDay(under.date)}`)
-                : forecast.floor > 0 ? `${until}, above your ${fmtCompact(forecast.floor)} floor` : until}
+                  : `Dips below your ${fmtCompact(forecast.floor)} floor ${onDay(under.date)}`
+                : forecast.floor > 0
+                  ? `${until}, above your ${fmtCompact(forecast.floor)} floor`
+                  : until}
           </span>
         </Link>
         {noIncome && (

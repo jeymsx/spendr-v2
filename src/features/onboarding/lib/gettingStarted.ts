@@ -38,18 +38,78 @@
 export const GETTING_STARTED_KEY = 'gettingStarted'
 
 export type StepId = 'account' | 'expense' | 'income' | 'transfer' | 'budget' | 'bill'
-export interface StepSpec { id: StepId, title: string, hint: string, to: string, help: string, glyph: string }
-export type Step = StepSpec & { done: boolean, blocked: string | null }
-export interface Facts { accounts: number, spent: boolean, earned: boolean, moved: boolean, budgeted: boolean, bills: boolean }
-export interface GettingStartedState { since: string, hidden?: boolean, updatedAt?: string }
+export interface StepSpec {
+  id: StepId
+  title: string
+  hint: string
+  to: string
+  help: string
+  glyph: string
+}
+export type Step = StepSpec & { done: boolean; blocked: string | null }
+export interface Facts {
+  accounts: number
+  spent: boolean
+  earned: boolean
+  moved: boolean
+  budgeted: boolean
+  bills: boolean
+}
+export interface GettingStartedState {
+  since: string
+  hidden?: boolean
+  updatedAt?: string
+}
 
 export const STEPS: StepSpec[] = [
-  { id: 'account',  title: 'Add your accounts',          hint: 'Your bank, e-wallet or card, beside Cash.', to: '/accounts/new',      help: 'add-account',    glyph: 'wallet' },
-  { id: 'expense',  title: 'Log an expense',             hint: 'Something you paid for today.',             to: '/expense',           help: 'add-expense',    glyph: 'expense' },
-  { id: 'income',   title: 'Log income',                 hint: 'Your pay, or any money that came in.',      to: '/inflow',            help: 'add-income',     glyph: 'income' },
-  { id: 'transfer', title: 'Move money between accounts', hint: 'Like cashing out from GCash to your bank.', to: '/transfer',          help: 'transfer-money', glyph: 'transfer' },
-  { id: 'budget',   title: 'Set a budget',               hint: 'A monthly limit for a category.',           to: '/settings/budgets',  help: 'set-budget',     glyph: 'budget' },
-  { id: 'bill',     title: 'Add a recurring bill',       hint: 'Rent, a subscription, anything that repeats.', to: '/recurring/new',   help: 'add-bill',       glyph: 'bill' },
+  {
+    id: 'account',
+    title: 'Add your accounts',
+    hint: 'Your bank, e-wallet or card, beside Cash.',
+    to: '/accounts/new',
+    help: 'add-account',
+    glyph: 'wallet',
+  },
+  {
+    id: 'expense',
+    title: 'Log an expense',
+    hint: 'Something you paid for today.',
+    to: '/expense',
+    help: 'add-expense',
+    glyph: 'expense',
+  },
+  {
+    id: 'income',
+    title: 'Log income',
+    hint: 'Your pay, or any money that came in.',
+    to: '/inflow',
+    help: 'add-income',
+    glyph: 'income',
+  },
+  {
+    id: 'transfer',
+    title: 'Move money between accounts',
+    hint: 'Like cashing out from GCash to your bank.',
+    to: '/transfer',
+    help: 'transfer-money',
+    glyph: 'transfer',
+  },
+  {
+    id: 'budget',
+    title: 'Set a budget',
+    hint: 'A monthly limit for a category.',
+    to: '/settings/budgets',
+    help: 'set-budget',
+    glyph: 'budget',
+  },
+  {
+    id: 'bill',
+    title: 'Add a recurring bill',
+    hint: 'Rent, a subscription, anything that repeats.',
+    to: '/recurring/new',
+    help: 'add-bill',
+    glyph: 'bill',
+  },
 ]
 
 /**
@@ -68,9 +128,7 @@ export function stepsFrom(facts: Facts): Step[] {
     bill: facts.bills,
   }
   return STEPS.map(s => {
-    const blocked = s.id === 'transfer' && !done.transfer && facts.accounts < 2
-      ? 'Add a second account first.'
-      : null
+    const blocked = s.id === 'transfer' && !done.transfer && facts.accounts < 2 ? 'Add a second account first.' : null
     return { ...s, done: done[s.id], blocked, to: blocked ? '/accounts/new' : s.to }
   })
 }

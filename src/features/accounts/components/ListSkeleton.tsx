@@ -42,15 +42,26 @@ const STRIP_GAP = 3
 
 /** @param {number[]} counts  cards per section, in the order drawn */
 export function rememberStacks(counts: number[]) {
-  try { localStorage.setItem(STACKS_KEY, JSON.stringify(counts)) } catch { /* private mode */ }
+  try {
+    localStorage.setItem(STACKS_KEY, JSON.stringify(counts))
+  } catch {
+    /* private mode */
+  }
 }
 
 function rememberedStacks(): number[] {
   try {
     const v = JSON.parse(localStorage.getItem(STACKS_KEY) ?? 'null')
-    if (Array.isArray(v) && v.length > 0 && v.length <= 20 &&
-        v.every(n => Number.isInteger(n) && n !== 0 && Math.abs(n) <= 50)) return v
-  } catch { /* private mode, or not JSON */ }
+    if (
+      Array.isArray(v) &&
+      v.length > 0 &&
+      v.length <= 20 &&
+      v.every(n => Number.isInteger(n) && n !== 0 && Math.abs(n) <= 50)
+    )
+      return v
+  } catch {
+    /* private mode, or not JSON */
+  }
   return FALLBACK
 }
 
@@ -97,7 +108,6 @@ function StackSkeleton({ count }: SkeletonCountProps) {
 
 /** Investments and loans: tiles two to a row (accounts/HoldingTile), remembered as a negative count. */
 function GridSkeleton({ count }: SkeletonCountProps) {
-
   return (
     <div className="mx-5 grid grid-cols-2 gap-3">
       {Array.from({ length: count }, (_, i) => (
@@ -113,7 +123,9 @@ export default function AccountsSkeleton() {
     <div>
       {/* The shapes are hidden from a screen reader; what they mean is not.
           sr-only is absolutely placed, so it moves nothing. */}
-      <p className="sr-only" role="status">Loading accounts</p>
+      <p className="sr-only" role="status">
+        Loading accounts
+      </p>
       <div aria-hidden="true">
         <SummarySkeleton />
         {stacks.map((count, s) => (

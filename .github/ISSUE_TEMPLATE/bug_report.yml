@@ -1,6 +1,6 @@
 name: Bug report
 description: Something in Spendr does the wrong thing
-title: "Bug: "
+title: 'Bug: '
 labels: [bug]
 body:
   - type: textarea
@@ -46,8 +46,8 @@ body:
     attributes:
       label: Signed in and syncing?
       options:
-        - "Yes"
-        - "No, on this device only"
+        - 'Yes'
+        - 'No, on this device only'
         - Not sure
   - type: textarea
     id: screenshots

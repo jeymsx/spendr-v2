@@ -56,7 +56,9 @@ describe('trendSeries', () => {
   })
 
   it('gives the longer ranges the same three, month by month', () => {
-    const t = trendSeries(trendRows({ range: '3m', grain: 'auto', daily: [], lived: [], multiBarData: MONTHS, ...none }))
+    const t = trendSeries(
+      trendRows({ range: '3m', grain: 'auto', daily: [], lived: [], multiBarData: MONTHS, ...none }),
+    )
     expect(t.expenses.map(p => p.value)).toEqual([400, 700])
     expect(t.income.map(p => p.value)).toEqual([900, 300])
     expect(t.netflow.map(p => p.value)).toEqual([500, -400])
@@ -64,13 +66,26 @@ describe('trendSeries', () => {
   })
 
   it('leaves the days of a running month that have not happened empty, not at nought', () => {
-    const rows = trendRows({ range: '1m', grain: 'auto', daily: DAYS, lived: DAYS.slice(0, 2), multiBarData: [], ...none })
-    for (const s of Object.values(trendSeries(rows)) as TrendPoint[][]) expect(s.map(p => p.value == null)).toEqual([false, false, true, true])
+    const rows = trendRows({
+      range: '1m',
+      grain: 'auto',
+      daily: DAYS,
+      lived: DAYS.slice(0, 2),
+      multiBarData: [],
+      ...none,
+    })
+    for (const s of Object.values(trendSeries(rows)) as TrendPoint[][])
+      expect(s.map(p => p.value == null)).toEqual([false, false, true, true])
   })
 })
 
 describe('trendRows by week', () => {
-  const month = Array.from({ length: 31 }, (_, i) => ({ day: i + 1, label: `Oct ${i + 1}`, expense: 10, income: i === 0 ? 1000 : 0 }))
+  const month = Array.from({ length: 31 }, (_, i) => ({
+    day: i + 1,
+    label: `Oct ${i + 1}`,
+    expense: 10,
+    income: i === 0 ? 1000 : 0,
+  }))
 
   it('cuts a month into weeks of seven from the 1st, the last one short', () => {
     const rows = trendRows({ range: '1m', grain: 'week', daily: month, lived: month, multiBarData: [], ...none })
@@ -82,28 +97,51 @@ describe('trendRows by week', () => {
   })
 
   it('leaves a week with no day lived yet empty, and counts one with some', () => {
-    const rows = trendRows({ range: '1m', grain: 'week', daily: month, lived: month.slice(0, 9), multiBarData: [], ...none })
+    const rows = trendRows({
+      range: '1m',
+      grain: 'week',
+      daily: month,
+      lived: month.slice(0, 9),
+      multiBarData: [],
+      ...none,
+    })
     expect(rows.map(r => r.happened)).toEqual([true, true, false, false, false])
   })
 
   it('does not cut a week of days any coarser than a day', () => {
     const week = month.slice(0, 7)
-    expect(trendRows({ range: '7d', grain: 'week', daily: week, lived: week, multiBarData: [], ...none })).toHaveLength(7)
+    expect(trendRows({ range: '7d', grain: 'week', daily: week, lived: week, multiBarData: [], ...none })).toHaveLength(
+      7,
+    )
   })
 })
 
 describe('trendRows over the longer ranges, by day or week', () => {
-  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 7, 15, 0, 0)) })
-  afterEach(() => { vi.useRealTimers() })
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 9, 7, 15, 0, 0))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
   const at = (y: number, m: number, d: number) => new Date(y, m, d, 12).toISOString()
   // Only a row's date and amount count here.
   const expenses = [
-    { date: at(2026, 7, 1), amount: 100 }, { date: at(2026, 7, 1), amount: 50 },
+    { date: at(2026, 7, 1), amount: 100 },
+    { date: at(2026, 7, 1), amount: 50 },
     { date: at(2026, 9, 7), amount: 25 },
   ] as Transaction[]
   const inflows = [{ date: at(2026, 7, 3), amount: 900 }] as Transaction[]
-  const base = { range: '3m', daily: [], lived: [], multiBarData: MONTHS, expenses, inflows, start: new Date(2026, 7, 1).toISOString() }
+  const base = {
+    range: '3m',
+    daily: [],
+    lived: [],
+    multiBarData: MONTHS,
+    expenses,
+    inflows,
+    start: new Date(2026, 7, 1).toISOString(),
+  }
 
   it('has a point for every day from the start of the period to today, summing each', () => {
     const rows = trendRows({ ...base, grain: 'day' })
@@ -135,7 +173,9 @@ describe('trendRows over the longer ranges, by day or week', () => {
   })
 
   it('has nothing to draw for All when there is nothing in it', () => {
-    expect(trendRows({ ...base, range: 'all', grain: 'week', expenses: [], inflows: [], start: '2000-01-01' })).toEqual([])
+    expect(trendRows({ ...base, range: 'all', grain: 'week', expenses: [], inflows: [], start: '2000-01-01' })).toEqual(
+      [],
+    )
   })
 })
 

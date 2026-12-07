@@ -38,26 +38,50 @@ export interface DonutHeroProps {
   animKey: string
   selected: number | null
   onSelect: (i: number | null) => void
-  change: { pct: number, up: boolean, same: boolean } | null
+  change: { pct: number; up: boolean; same: boolean } | null
   compareLabel: string | null
   emptyPhrase: string
 }
 
-export function DonutHero({ segments, total, animKey, selected, onSelect, change, compareLabel, emptyPhrase }: DonutHeroProps) {
+export function DonutHero({
+  segments,
+  total,
+  animKey,
+  selected,
+  onSelect,
+  change,
+  compareLabel,
+  emptyPhrase,
+}: DonutHeroProps) {
   if (!segments.length) {
     return <EmptyState art="receipt" title={`No expenses ${emptyPhrase}`} className="py-16" />
   }
   /* Spending less is the good direction, so down is green and up is amber:
      the app's warm "worth a look", never alarming red. */
-  const caption = change && compareLabel ? (
-    <span className={`mt-1.5 text-12 font-semibold tabular-nums ${
-      change.same ? 'text-slate-400 dark:text-slate-500'
-        : change.up ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'
-    }`}>
-      {change.same ? `Same as ${compareLabel}` : `${change.up ? '↑' : '↓'} ${change.pct}% vs ${compareLabel}`}
-    </span>
-  ) : null
-  return <DonutChart segments={segments} total={total} animKey={animKey} selected={selected} onSelect={onSelect} caption={caption} />
+  const caption =
+    change && compareLabel ? (
+      <span
+        className={`mt-1.5 text-12 font-semibold tabular-nums ${
+          change.same
+            ? 'text-slate-400 dark:text-slate-500'
+            : change.up
+              ? 'text-amber-600 dark:text-amber-400'
+              : 'text-emerald-600 dark:text-emerald-400'
+        }`}
+      >
+        {change.same ? `Same as ${compareLabel}` : `${change.up ? '↑' : '↓'} ${change.pct}% vs ${compareLabel}`}
+      </span>
+    ) : null
+  return (
+    <DonutChart
+      segments={segments}
+      total={total}
+      animKey={animKey}
+      selected={selected}
+      onSelect={onSelect}
+      caption={caption}
+    />
+  )
 }
 
 const TILE: Record<'good' | 'soft', string> = {
@@ -143,7 +167,7 @@ export function StatPair({ income, spent }: StatPairProps) {
 }
 
 export interface CategoryLegendProps {
-  segments: Array<{ name: string, value: number, color: string }>
+  segments: Array<{ name: string; value: number; color: string }>
   selected: number | null
 }
 
@@ -153,7 +177,9 @@ export function CategoryLegend({ segments, selected }: CategoryLegendProps) {
   return (
     /* One column on the narrowest phones: at 320px two columns left a
        category four letters before the ellipsis. */
-    <div className={`px-5 grid gap-x-4 ${segments.length === 1 ? 'grid-cols-1' : 'grid-cols-2 max-[359px]:grid-cols-1'}`}>
+    <div
+      className={`px-5 grid gap-x-4 ${segments.length === 1 ? 'grid-cols-1' : 'grid-cols-2 max-[359px]:grid-cols-1'}`}
+    >
       {segments.map((seg, i) => (
         <Link
           key={seg.name}
@@ -162,9 +188,15 @@ export function CategoryLegend({ segments, selected }: CategoryLegendProps) {
             selected != null && selected !== i ? 'opacity-30' : 'active:opacity-60'
           }`}
         >
-          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: seg.color }} aria-hidden="true" />
+          <span
+            className="w-2.5 h-2.5 rounded-full shrink-0"
+            style={{ backgroundColor: seg.color }}
+            aria-hidden="true"
+          />
           <span className="text-xs font-medium text-slate-600 dark:text-slate-400 truncate">{seg.name}</span>
-          <span className="text-xs font-semibold text-slate-800 dark:text-white tabular-nums shrink-0 ml-auto">{fmt(seg.value)}</span>
+          <span className="text-xs font-semibold text-slate-800 dark:text-white tabular-nums shrink-0 ml-auto">
+            {fmt(seg.value)}
+          </span>
         </Link>
       ))}
     </div>

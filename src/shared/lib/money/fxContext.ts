@@ -51,9 +51,9 @@ let ctx: FxContext = { base: DEFAULT_CURRENCY, rates: null, byAccount: new Map()
 
 /** Only FxContextSync calls this. */
 export function setFxContext(next: {
-  base?: string | null,
-  rates?: RateTable | null,
-  accounts?: ReadonlyArray<{ name?: string, currency?: string | null } | null | undefined> | null,
+  base?: string | null
+  rates?: RateTable | null
+  accounts?: ReadonlyArray<{ name?: string; currency?: string | null } | null | undefined> | null
 }) {
   const base = next.base || DEFAULT_CURRENCY
   const byAccount = new Map<string, string>()
@@ -178,7 +178,7 @@ export function repriceForEdit(
   tx: TxMoneyRow | null | undefined,
   patch: TxMoneyRow | null | undefined,
   context: FxContext = ctx,
-): { currency?: string | null, baseAmount?: number | null, baseCurrency?: string | null } {
+): { currency?: string | null; baseAmount?: number | null; baseCurrency?: string | null } {
   if (!tx || !patch) return {}
   const moved = (['account', 'fromAccount'] as const).some(k => k in patch && patch[k] !== tx[k])
   const amountChanged = 'amount' in patch && patch.amount !== tx.amount
@@ -281,12 +281,15 @@ export function sumTxIn(
   target: string | null | undefined,
   rates: RateTable | null = ctx.rates,
   context: FxContext = ctx,
-): { total: number, missing: string[] } {
+): { total: number; missing: string[] } {
   let total = 0
   const missing = new Set<string>()
   for (const tx of txs ?? []) {
     const v = txAmountIn(tx, target, rates, context)
-    if (v == null) { missing.add(currencyOfTx(tx, context)); continue }
+    if (v == null) {
+      missing.add(currencyOfTx(tx, context))
+      continue
+    }
     total += v
   }
   return { total, missing: [...missing].sort() }

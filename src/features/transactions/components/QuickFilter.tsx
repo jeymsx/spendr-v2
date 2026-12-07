@@ -3,7 +3,6 @@ import FadeScroller from '@/shared/components/FadeScroller'
 import DateInput from '@/shared/ui/DateInput'
 import Divider from '@/shared/ui/Divider'
 
-
 // ── Quick type filter (always visible) ────────────────────────────────────────
 
 /**
@@ -26,16 +25,19 @@ import Divider from '@/shared/ui/Divider'
 /* Drawn 32px tall, touched at 44: the hit area reaches 6px above and below,
    into padding the row keeps for it, and 4px to each side, so neighbours 8px
    apart meet rather than overlap. */
-export const CHIP = 'relative hit-slop [--hit-y:-6px] [--hit-x:-4px] ' +
+export const CHIP =
+  'relative hit-slop [--hit-y:-6px] [--hit-x:-4px] ' +
   'shrink-0 flex items-center gap-1.5 h-8 px-3.5 rounded-full ' +
   'text-xs font-semibold border press press-chip'
 
 /* seg-active rather than text-primary: the accent on its own 10% tint is
    about 2.6:1, under what small bold text needs (see .seg-active). */
-export const CHIP_ON = 'bg-primary/[0.10] dark:bg-primary/[0.12] ' +
+export const CHIP_ON =
+  'bg-primary/[0.10] dark:bg-primary/[0.12] ' +
   'border-primary/30 dark:border-primary/[0.25] seg-active [--seg-color:var(--color-primary)]'
 
-export const CHIP_OFF = 'bg-white dark:bg-primary/[0.07] ' +
+export const CHIP_OFF =
+  'bg-white dark:bg-primary/[0.07] ' +
   'border-slate-200/80 dark:border-primary/[0.14] ' +
   'text-slate-500 dark:text-slate-400 ' +
   'shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(var(--color-primary-rgb),0.08)]'
@@ -50,20 +52,27 @@ export interface QuickTypeFilterProps {
 export function QuickTypeFilter({ typeFilter, setTypeFilter, onOpenFilters, activeFilterCount }: QuickTypeFilterProps) {
   return (
     <FadeScroller axis="x" className="flex items-center gap-2 px-5 -mt-1.5 mb-1.5 pt-1.5 pb-2">
-      <button
-        onClick={onOpenFilters}
-        className={`${CHIP} ${activeFilterCount > 0 ? CHIP_ON : CHIP_OFF}`}
-      >
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <button onClick={onOpenFilters} className={`${CHIP} ${activeFilterCount > 0 ? CHIP_ON : CHIP_OFF}`}>
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
           <line x1="4" y1="6" x2="20" y2="6" />
           <line x1="8" y1="12" x2="16" y2="12" />
           <line x1="11" y1="18" x2="13" y2="18" />
         </svg>
         Filter
         {activeFilterCount > 0 && (
-          <span className="min-w-[16px] h-4 px-1 rounded-full bg-primary text-on-primary
-            text-10 font-bold flex items-center justify-center tabular-nums">
+          <span
+            className="min-w-[16px] h-4 px-1 rounded-full bg-primary text-on-primary
+            text-10 font-bold flex items-center justify-center tabular-nums"
+          >
             {activeFilterCount}
           </span>
         )}
@@ -117,7 +126,11 @@ export function QuickTypeFilter({ typeFilter, setTypeFilter, onOpenFilters, acti
  * the wheel comes up white on a dark sheet.
  */
 const openPicker = (e: React.MouseEvent<HTMLInputElement>) => {
-  try { e.currentTarget.showPicker?.() } catch { /* older engine: let the default stand */ }
+  try {
+    e.currentTarget.showPicker?.()
+  } catch {
+    /* older engine: let the default stand */
+  }
 }
 
 export interface DateRowProps {
@@ -148,14 +161,25 @@ export function DateRow({ label, value, onChange, isLast = false }: DateRowProps
       <div className="relative flex items-center justify-between gap-4 px-4 h-[52px]">
         <span className="text-13 text-slate-500 dark:text-slate-400">{label}</span>
         <span className="flex items-center gap-2 shrink-0">
-          <span className={`text-14 font-medium tabular-nums ${
-            value ? 'text-slate-800 dark:text-white' : 'text-slate-400 dark:text-slate-500'
-          }`}>
+          <span
+            className={`text-14 font-medium tabular-nums ${
+              value ? 'text-slate-800 dark:text-white' : 'text-slate-400 dark:text-slate-500'
+            }`}
+          >
             {display}
           </span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-            className="text-slate-300 dark:text-slate-600 shrink-0" aria-hidden="true">
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="text-slate-300 dark:text-slate-600 shrink-0"
+            aria-hidden="true"
+          >
             <path d="M9 18l6-6-6-6" />
           </svg>
         </span>
@@ -169,7 +193,9 @@ export function DateRow({ label, value, onChange, isLast = false }: DateRowProps
             picker is already up (iOS) is a no-op. Chrome 99+, Safari 16+,
             Firefox 101+; older engines throw, and on those versions the
             native tap-to-open is what you already had. */}
-        <DateInput overlay align="end"
+        <DateInput
+          overlay
+          align="end"
           value={value}
           onChange={onChange}
           onClick={openPicker}

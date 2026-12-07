@@ -34,11 +34,17 @@ export interface BillRef {
  *
  * @param dueDate  the bill's next date by default
  */
-export async function chargeFor(rec: BillRef, dueDate: string | undefined = rec?.nextDate): Promise<Transaction | undefined> {
+export async function chargeFor(
+  rec: BillRef,
+  dueDate: string | undefined = rec?.nextDate,
+): Promise<Transaction | undefined> {
   if (!rec || !dueDate) return undefined
   return db.transactions
-    .filter(t => t.recurringPrevDate === dueDate
-      && ((rec.id != null && t.recurringId === rec.id) || (!!rec.syncId && t.recurringSyncId === rec.syncId)))
+    .filter(
+      t =>
+        t.recurringPrevDate === dueDate &&
+        ((rec.id != null && t.recurringId === rec.id) || (!!rec.syncId && t.recurringSyncId === rec.syncId)),
+    )
     .first()
 }
 
@@ -56,8 +62,12 @@ export async function settlePaidBills(): Promise<number> {
   let moved = 0
   for (const rec of bills) {
     if (rec.active === false || !rec.nextDate) continue
-    const paid = (date: string) => charges.some(t => t.recurringPrevDate === date
-      && ((rec.id != null && t.recurringId === rec.id) || (!!rec.syncId && t.recurringSyncId === rec.syncId)))
+    const paid = (date: string) =>
+      charges.some(
+        t =>
+          t.recurringPrevDate === date &&
+          ((rec.id != null && t.recurringId === rec.id) || (!!rec.syncId && t.recurringSyncId === rec.syncId)),
+      )
     let next = rec.nextDate
     // At most a couple of years of periods: a bill is never that far behind its own charges.
     for (let i = 0; i < 60 && paid(next); i++) next = advanceNextDate(next, rec.frequency, rec.dueDay)

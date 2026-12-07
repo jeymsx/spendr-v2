@@ -16,22 +16,26 @@ export interface CategoryPickerSheetProps {
   intro?: React.ReactNode
 }
 
-export default function CategoryPickerSheet({ open, onClose, categories, selected, onSelect, title = 'Select a category', intro = null }: CategoryPickerSheetProps) {
-  const pick = (cat: Category) => { onSelect(cat); onClose() }
+export default function CategoryPickerSheet({
+  open,
+  onClose,
+  categories,
+  selected,
+  onSelect,
+  title = 'Select a category',
+  intro = null,
+}: CategoryPickerSheetProps) {
+  const pick = (cat: Category) => {
+    onSelect(cat)
+    onClose()
+  }
 
   return (
     /* 78dvh: a four-column grid of every expense category is the longest
        list in the app, so this is where a short sheet forced the most
        scrolling. Sheet's feathered, scrolling body and the grab handle are
        its own now - this file used to build both. */
-    <Sheet
-      open={open}
-      onClose={onClose}
-      z={130}
-      scrim={40}
-      maxHeight="78dvh"
-      title={title}
-    >
+    <Sheet open={open} onClose={onClose} z={130} scrim={40} maxHeight="78dvh" title={title}>
       <div>
         {intro}
         {/* The tile the add form uses, not a second answer to the same
@@ -55,20 +59,20 @@ export default function CategoryPickerSheet({ open, onClose, categories, selecte
             puts the same 50px tiles the same 6px apart; the extra width each
             cell has over the tile is what centres them. */}
         <div className="grid grid-cols-5 gap-1.5 gap-y-4">
-            {categories.map(cat => {
-              const isSelected = selected?.id === cat.id
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => pick(cat)}
-                  aria-pressed={isSelected}
-                  className="flex flex-col items-center gap-1.5
+          {categories.map(cat => {
+            const isSelected = selected?.id === cat.id
+            return (
+              <button
+                key={cat.id}
+                onClick={() => pick(cat)}
+                aria-pressed={isSelected}
+                className="flex flex-col items-center gap-1.5
                     press press-chip"
-                >
-                  <CategoryTile cat={cat} on={isSelected} />
-                </button>
-              )
-            })}
+              >
+                <CategoryTile cat={cat} on={isSelected} />
+              </button>
+            )
+          })}
         </div>
       </div>
     </Sheet>

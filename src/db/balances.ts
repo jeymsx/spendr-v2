@@ -38,7 +38,10 @@ async function adjustBalance(accountName: string | null | undefined, delta: numb
 }
 
 /** One account's share of a transaction: how far its stored balance moves. */
-export interface BalanceMove { account: string | null | undefined, delta: number }
+export interface BalanceMove {
+  account: string | null | undefined
+  delta: number
+}
 
 /**
  * What a transaction does to account balances, as the moves it makes - the ONE
@@ -138,9 +141,9 @@ export function ledgerMoves(txs: Iterable<Transaction>): Map<string, number> {
  * @param moved  ledgerMoves for it; 0 for none
  */
 export function settleAccount(
-  account: { balance?: number, opening?: number | null, currency?: string },
+  account: { balance?: number; opening?: number | null; currency?: string },
   moved = 0,
-): { opening: number, balance: number, openingIsNew: boolean } {
+): { opening: number; balance: number; openingIsNew: boolean } {
   const opening = account.opening
   const known = typeof opening === 'number' && Number.isFinite(opening)
   if (!known) {
@@ -232,7 +235,7 @@ async function movedOn(accountName: string) {
  * the transaction that adds the account, with db.transactions in it.
  */
 export async function openingFor(accountName: string, balance: number, currency?: string) {
-  return roundMoney((Number(balance) || 0) - await movedOn(accountName), currency)
+  return roundMoney((Number(balance) || 0) - (await movedOn(accountName)), currency)
 }
 
 /**

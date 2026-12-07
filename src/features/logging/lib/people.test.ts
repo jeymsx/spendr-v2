@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import {
-  outstanding, isSettled, personKey, byPerson, totals, applyPayment,
-} from './people'
+import { outstanding, isSettled, personKey, byPerson, totals, applyPayment } from './people'
 
 import type { Debt } from '@/types'
 
@@ -13,12 +11,22 @@ import type { Debt } from '@/types'
  */
 
 const owes = (over: Partial<Debt> = {}) => ({
-  id: 1, contact: 'Gelo', type: 'owed_to_me', amount: 100, amountPaid: 0,
-  createdAt: '2026-09-01', ...over,
+  id: 1,
+  contact: 'Gelo',
+  type: 'owed_to_me',
+  amount: 100,
+  amountPaid: 0,
+  createdAt: '2026-09-01',
+  ...over,
 })
 const youOwe = (over: Partial<Debt> = {}) => ({
-  id: 2, contact: 'Gelo', type: 'i_owe', amount: 100, amountPaid: 0,
-  createdAt: '2026-09-01', ...over,
+  id: 2,
+  contact: 'Gelo',
+  type: 'i_owe',
+  amount: 100,
+  amountPaid: 0,
+  createdAt: '2026-09-01',
+  ...over,
 })
 
 describe('outstanding', () => {
@@ -123,10 +131,12 @@ describe('the order stops mattering', () => {
 
 describe('totals', () => {
   it('reports the two directions separately, and the net', () => {
-    const t = totals(byPerson([
-      { id: 1, contact: 'Gelo', type: 'owed_to_me', amount: 300 },
-      { id: 2, contact: 'Mika', type: 'i_owe', amount: 100 },
-    ]))
+    const t = totals(
+      byPerson([
+        { id: 1, contact: 'Gelo', type: 'owed_to_me', amount: 300 },
+        { id: 2, contact: 'Mika', type: 'i_owe', amount: 100 },
+      ]),
+    )
     expect(t).toEqual({ owedToYou: 300, youOwe: 100, net: 200 })
   })
 })
@@ -145,7 +155,10 @@ describe('applyPayment', () => {
 
   it('spills into the next row when it more than covers the first', () => {
     const { updates } = applyPayment(rows, 250)
-    expect(updates).toEqual([{ id: 1, amountPaid: 100 }, { id: 2, amountPaid: 150 }])
+    expect(updates).toEqual([
+      { id: 1, amountPaid: 100 },
+      { id: 2, amountPaid: 150 },
+    ])
   })
 
   /**

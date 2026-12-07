@@ -6,30 +6,47 @@
 // year so far (?preview, dev servers only). The plan is then for next year, so the monthly check is read
 // with the plan's year set to this year by hand.
 import { session, APP } from './harness.mjs'
-const sleep = (ms) => new Promise(r => setTimeout(r, ms))
+const sleep = ms => new Promise(r => setTimeout(r, ms))
 const API = process.env.STANDIN ?? 'http://localhost:54321'
 const YEAR = new Date().getFullYear()
 
 const S = await session()
 const all = []
-const check = (name, ok, detail = '') => { S.check(name, ok, detail); all.push(ok) }
-const setUp = (mode, theme) => S.evaluate(`localStorage.setItem('spendr-view-mode', '${mode}'); localStorage.setItem('spendr-theme', '${theme}')`)
+const check = (name, ok, detail = '') => {
+  S.check(name, ok, detail)
+  all.push(ok)
+}
+const setUp = (mode, theme) =>
+  S.evaluate(`localStorage.setItem('spendr-view-mode', '${mode}'); localStorage.setItem('spendr-theme', '${theme}')`)
 const text = () => S.evaluate(`document.body.innerText`)
 const overflow = () => S.evaluate(`document.documentElement.scrollWidth - document.documentElement.clientWidth`)
-const key = (k) => S.evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(k)}, bubbles: true }))`)
-const slideName = () => S.evaluate(`document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? ''`)
+const key = k =>
+  S.evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(k)}, bubbles: true }))`)
+const slideName = () =>
+  S.evaluate(`document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? ''`)
 
 try {
   await fetch(`${API}/__reset`).catch(() => {})
   await S.send('Page.navigate', { url: APP + '/dev/seed-sample-data.html' })
   await S.until(`document.getElementById('status').textContent.startsWith('Sample data loaded')`, 90000)
 
-  for (const [mode, width] of [['phone', 393], ['desktop', 1440]]) {
-    await S.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: mode === 'phone' })
+  for (const [mode, width] of [
+    ['phone', 393],
+    ['desktop', 1440],
+  ]) {
+    await S.send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: mode === 'phone',
+    })
     for (const theme of ['dark', 'light']) {
       await setUp(mode, theme)
       await S.goto(APP + `/wrapped/${YEAR}?preview`, 2500)
-      const opened = await S.until(`/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`, 30000)
+      const opened = await S.until(
+        `/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`,
+        30000,
+      )
       check(`${mode} ${theme}: the year opens as a story`, !!opened)
       await key(' ')
       const total = Number((await slideName()).match(/of (\d+)/)?.[1] ?? 0)
@@ -41,11 +58,20 @@ try {
         if (theme === 'dark' || i === 1) await S.shot(`yw-${mode}-${theme}-${String(i).padStart(2, '0')}.png`)
         if (i < total) await key('ArrowRight')
       }
-      check(`${mode} ${theme}: the last slide is the cards to share, with Done`, /Done/.test(await text()) && /Share your year/.test(await text()))
-      const drawn = await S.until(`document.querySelectorAll('[data-current-slide] [aria-current], [data-current-slide] button img').length >= 2`, 20000)
+      check(
+        `${mode} ${theme}: the last slide is the cards to share, with Done`,
+        /Done/.test(await text()) && /Share your year/.test(await text()),
+      )
+      const drawn = await S.until(
+        `document.querySelectorAll('[data-current-slide] [aria-current], [data-current-slide] button img').length >= 2`,
+        20000,
+      )
       check(`${mode} ${theme}: the cards are drawn`, !!drawn)
       if (mode === 'desktop') {
-        check('desktop: next and back sit beside the story', await S.evaluate(`!!document.querySelector('button[aria-label="Next slide"][tabindex="-1"]')?.offsetWidth`))
+        check(
+          'desktop: next and back sit beside the story',
+          await S.evaluate(`!!document.querySelector('button[aria-label="Next slide"][tabindex="-1"]')?.offsetWidth`),
+        )
       }
     }
   }
@@ -55,8 +81,14 @@ try {
   await setUp('phone', 'dark')
   await S.evaluate(`localStorage.removeItem('spendr-year-wrapped-hint')`)
   await S.goto(APP + `/wrapped/${YEAR}?preview`, 2500)
-  await S.until(`/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`, 30000)
-  check('the first-time hint shows on the first slide', !!(await S.until(`/Tap to go on/.test(document.body.innerText)`, 6000)))
+  await S.until(
+    `/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`,
+    30000,
+  )
+  check(
+    'the first-time hint shows on the first slide',
+    !!(await S.until(`/Tap to go on/.test(document.body.innerText)`, 6000)),
+  )
   await key('ArrowRight')
   await sleep(600)
   check('a chapter opens with its own line', /follow the money/.test(await text()))
@@ -65,12 +97,18 @@ try {
   check('the hint is gone once you have moved on', !/Tap to go on/.test(await text()))
   {
     // The story is playing here; on the spent slide its count holds the clock until it ends.
-    const goTo = async (re) => {
+    const goTo = async re => {
       const total = Number((await slideName()).match(/of (\d+)/)?.[1] ?? 0)
-      for (let i = 1; i <= total && !re.test(await slideName()); i++) { await key('ArrowRight'); await sleep(150) }
+      for (let i = 1; i <= total && !re.test(await slideName()); i++) {
+        await key('ArrowRight')
+        await sleep(150)
+      }
     }
     await goTo(/What you spent/)
-    const bar = () => S.evaluate(`(() => { const bars = [...document.querySelectorAll('[role=dialog] header .flex-1 > span')]; const i = Number((document.querySelector('[role=dialog][aria-modal] [aria-live=polite]').textContent.match(/Slide (\\d+)/) || [])[1]) - 1; return bars[i]?.style.transform ?? '' })()`)
+    const bar = () =>
+      S.evaluate(
+        `(() => { const bars = [...document.querySelectorAll('[role=dialog] header .flex-1 > span')]; const i = Number((document.querySelector('[role=dialog][aria-modal] [aria-live=polite]').textContent.match(/Slide (\\d+)/) || [])[1]) - 1; return bars[i]?.style.transform ?? '' })()`,
+      )
     const scale = async () => Math.abs(Number((await bar()).match(/scaleX\(([-\d.e]+)\)/)?.[1] ?? 1))
     await sleep(1200)
     check('a counting number holds the clock while it counts', (await scale()) < 0.01, await bar())
@@ -79,7 +117,13 @@ try {
     await key(' ')
     await goTo(/money personality/)
     await sleep(2600)
-    check('the personality shows its glass art and name, no card', /A close second|The /.test(await text()) && !(await S.evaluate(`!!document.querySelector('[data-current-slide] button[aria-label="Turn over your card"]')`)))
+    check(
+      'the personality shows its glass art and name, no card',
+      /A close second|The /.test(await text()) &&
+        !(await S.evaluate(
+          `!!document.querySelector('[data-current-slide] button[aria-label="Turn over your card"]')`,
+        )),
+    )
     await S.shot('yw-personality.png')
   }
 
@@ -87,40 +131,75 @@ try {
   await S.send('Emulation.setDeviceMetricsOverride', { width: 393, height: 852, deviceScaleFactor: 1, mobile: true })
   await setUp('phone', 'dark')
   await S.goto(APP + `/wrapped/${YEAR}?preview`, 2500)
-  await S.until(`/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`, 30000)
+  await S.until(
+    `/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`,
+    30000,
+  )
   await key(' ')
   const total = Number((await slideName()).match(/of (\d+)/)?.[1] ?? 0)
-  for (let i = 1; i < total - 2; i++) { await key('ArrowRight'); await sleep(150) }
+  for (let i = 1; i < total - 2; i++) {
+    await key('ArrowRight')
+    await sleep(150)
+  }
   await sleep(600)
   const onPlan = /Your game plan for/.test(await text())
   check('the game plan comes before the closing line and the cards', onPlan)
   if (onPlan) {
     // The plan plays in steps (the year, each move) before its list and button.
-    check('the plan shows its first move on its own', !!(await S.until(`/Move 1 of/.test(document.body.innerText)`, 6000)))
-    check('then the whole plan with its button', !!(await S.until(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Use this plan')`, 15000)))
+    check(
+      'the plan shows its first move on its own',
+      !!(await S.until(`/Move 1 of/.test(document.body.innerText)`, 6000)),
+    )
+    check(
+      'then the whole plan with its button',
+      !!(await S.until(
+        `[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Use this plan')`,
+        15000,
+      )),
+    )
     await S.shot('yw-plan.png')
-    await S.evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Use this plan').click()`)
+    await S.evaluate(
+      `[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Use this plan').click()`,
+    )
     await sleep(900)
     check('Use this plan opens the sheet, and the story holds still', /Use this plan\?/.test(await text()))
     await S.shot('yw-plan-sheet.png')
-    await S.evaluate(`[...document.querySelectorAll('[role=dialog] button')].find(b => /^Use \\d move/.test(b.textContent.trim())).click()`)
+    await S.evaluate(
+      `[...document.querySelectorAll('[role=dialog] button')].find(b => /^Use \\d move/.test(b.textContent.trim())).click()`,
+    )
     await sleep(1500)
-    const plan = await S.evaluate(`new Promise(r => { const q = indexedDB.open('SpendrDB'); q.onsuccess = () => { const t = q.result.transaction('meta').objectStore('meta').get('yearPlan'); t.onsuccess = () => r(t.result?.value ?? null) } })`)
+    const plan = await S.evaluate(
+      `new Promise(r => { const q = indexedDB.open('SpendrDB'); q.onsuccess = () => { const t = q.result.transaction('meta').objectStore('meta').get('yearPlan'); t.onsuccess = () => r(t.result?.value ?? null) } })`,
+    )
     check('a preview takes nothing: no plan is kept', plan === null, JSON.stringify(plan ?? {}).slice(0, 200))
 
     // A monthly Wrapped of the plan's year ends on it: keep a plan for this year by hand to read last month's.
-    await S.evaluate(`new Promise(r => { const q = indexedDB.open('SpendrDB'); q.onsuccess = () => { const s = q.result.transaction('meta', 'readwrite').objectStore('meta'); s.put({ key: 'yearPlan', value: { year: ${YEAR}, acceptedAt: new Date().toISOString(), moves: [{ kind: 'repeats', title: 'Look again at 3 repeat charges', why: '', worth: 1, worthLabel: '', art: 'repeat', on: true }] }, updatedAt: new Date().toISOString() }).onsuccess = () => r(true) } })`)
+    await S.evaluate(
+      `new Promise(r => { const q = indexedDB.open('SpendrDB'); q.onsuccess = () => { const s = q.result.transaction('meta', 'readwrite').objectStore('meta'); s.put({ key: 'yearPlan', value: { year: ${YEAR}, acceptedAt: new Date().toISOString(), moves: [{ kind: 'repeats', title: 'Look again at 3 repeat charges', why: '', worth: 1, worthLabel: '', art: 'repeat', on: true }] }, updatedAt: new Date().toISOString() }).onsuccess = () => r(true) } })`,
+    )
     await S.goto(APP + '/recap', 3000)
-    await S.until(`/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`, 30000)
+    await S.until(
+      `/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`,
+      30000,
+    )
     await key(' ')
     const n = Number((await slideName()).match(/of (\d+)/)?.[1] ?? 0)
-    for (let i = 1; i < n - 1; i++) { await key('ArrowRight'); await sleep(150) }
+    for (let i = 1; i < n - 1; i++) {
+      await key('ArrowRight')
+      await sleep(150)
+    }
     await sleep(700)
-    check('the monthly Wrapped ends on the plan, before its summary', new RegExp(`Your ${YEAR} plan`).test(await text()), (await slideName()))
+    check(
+      'the monthly Wrapped ends on the plan, before its summary',
+      new RegExp(`Your ${YEAR} plan`).test(await text()),
+      await slideName(),
+    )
     await S.shot('yw-monthly-plan-check.png')
   }
 
-  const errs = S.consoleLog.filter(l => ['error', 'exception'].includes(l.type) && !/favicon|Failed to load resource|ERR_|net::/.test(l.text))
+  const errs = S.consoleLog.filter(
+    l => ['error', 'exception'].includes(l.type) && !/favicon|Failed to load resource|ERR_|net::/.test(l.text),
+  )
   check('nothing logged as an error', errs.length === 0, JSON.stringify(errs.slice(0, 3)).slice(0, 500))
 } catch (e) {
   console.log('SCRIPT ERROR', e.message)

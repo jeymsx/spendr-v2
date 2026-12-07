@@ -22,14 +22,16 @@ export function TransactionsPage({ year, month, transactions, colors }: Transact
   // Group by week
   const groups: Record<number, Transaction[]> = {}
   for (const tx of transactions) {
-    const d   = new Date(tx.date)
+    const d = new Date(tx.date)
     const day = d.getDate()
-    const wg  = getWeekGroup(day)
+    const wg = getWeekGroup(day)
     if (!groups[wg]) groups[wg] = []
     groups[wg].push(tx)
   }
 
-  const weekKeys = Object.keys(groups).map(Number).sort((a, b) => a - b)
+  const weekKeys = Object.keys(groups)
+    .map(Number)
+    .sort((a, b) => a - b)
 
   let globalRowIdx = 0
 
@@ -38,7 +40,9 @@ export function TransactionsPage({ year, month, transactions, colors }: Transact
       <HeaderBar subtitle="TRANSACTION LIST" colors={colors} />
 
       <View style={[styles.sectionHeader, { backgroundColor: colors.lightBg }]}>
-        <Text style={[styles.sectionHeaderText, { color: colors.primaryDark }]}>All Transactions · {monthName} {year}</Text>
+        <Text style={[styles.sectionHeaderText, { color: colors.primaryDark }]}>
+          All Transactions · {monthName} {year}
+        </Text>
       </View>
 
       {transactions.length === 0 ? (
@@ -68,17 +72,23 @@ export function TransactionsPage({ year, month, transactions, colors }: Transact
                 </View>
 
                 {txs.map((tx, i) => {
-                  const rowIdx  = globalRowIdx++
-                  const d       = new Date(tx.date)
+                  const rowIdx = globalRowIdx++
+                  const d = new Date(tx.date)
                   const dateStr = MONTH_SHORT[d.getMonth()] + ' ' + d.getDate()
-                  const desc    = (tx.description || tx.category || '').slice(0, 30)
+                  const desc = (tx.description || tx.category || '').slice(0, 30)
                   const catName = tx.type === 'transfer' ? 'Transfer' : (tx.category || '—').slice(0, 20)
                   const acctName = (tx.account || tx.fromAccount || '—').slice(0, 18)
 
                   let amountColor = GRAY_TEXT
                   let amountPrefix = ''
-                  if (tx.type === 'inflow')    { amountColor = GREEN; amountPrefix = '+' }
-                  if (tx.type === 'expense')   { amountColor = RED;   amountPrefix = '-' }
+                  if (tx.type === 'inflow') {
+                    amountColor = GREEN
+                    amountPrefix = '+'
+                  }
+                  if (tx.type === 'expense') {
+                    amountColor = RED
+                    amountPrefix = '-'
+                  }
 
                   const rowBg = rowIdx % 2 === 0 ? WHITE : '#fafafa'
 
@@ -88,8 +98,14 @@ export function TransactionsPage({ year, month, transactions, colors }: Transact
                       <Text style={[styles.tableCell, { flex: 2 }]}>{desc || '—'}</Text>
                       <Text style={[styles.tableCell, { flex: 1.2, color: GRAY_TEXT }]}>{catName}</Text>
                       <Text style={[styles.tableCell, { flex: 1, color: GRAY_TEXT }]}>{acctName}</Text>
-                      <Text style={[styles.tableCell, { width: 70, textAlign: 'right', fontFamily: 'Helvetica-Bold', color: amountColor }]}>
-                        {amountPrefix}{fmt(tx.amount ?? 0, currencyOfTx(tx))}
+                      <Text
+                        style={[
+                          styles.tableCell,
+                          { width: 70, textAlign: 'right', fontFamily: 'Helvetica-Bold', color: amountColor },
+                        ]}
+                      >
+                        {amountPrefix}
+                        {fmt(tx.amount ?? 0, currencyOfTx(tx))}
                       </Text>
                     </View>
                   )

@@ -30,7 +30,9 @@ export function savedFilters(): Filters {
   try {
     const raw = sessionStorage.getItem(FILTER_KEY)
     if (raw) return { ...NO_FILTERS, ...JSON.parse(raw) }
-  } catch { /* storage off */ }
+  } catch {
+    /* storage off */
+  }
   return NO_FILTERS
 }
 
@@ -38,10 +40,15 @@ export function savedFilters(): Filters {
 export function dayLabel(key: string) {
   if (!key) return 'Unknown'
   const d = new Date(`${key}T00:00:00`)
-  const now = new Date(); now.setHours(0, 0, 0, 0)
-  const yest = new Date(now); yest.setDate(now.getDate() - 1)
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+  const yest = new Date(now)
+  yest.setDate(now.getDate() - 1)
   const date = d.toLocaleDateString(undefined, {
-    weekday: 'short', month: 'short', day: 'numeric', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
   })
   if (d.getTime() === now.getTime()) return `Today · ${date}`
   if (d.getTime() === yest.getTime()) return `Yesterday · ${date}`
@@ -61,7 +68,10 @@ export function canRefundTx(tx: Transaction, all: Transaction[]) {
 /** Spending per day across the span the rows cover. */
 export function avgPerDay(rows: Transaction[], spent: number) {
   if (!rows.length || !spent) return 0
-  const dates = rows.map(t => t.date).filter((d): d is string => Boolean(d)).sort()
+  const dates = rows
+    .map(t => t.date)
+    .filter((d): d is string => Boolean(d))
+    .sort()
   const first = new Date(dates[0])
   const last = new Date(Math.min(Date.now(), new Date(dates[dates.length - 1]).getTime()))
   const days = Math.max(1, Math.round((last.getTime() - first.getTime()) / 86400000) + 1)

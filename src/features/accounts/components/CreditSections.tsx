@@ -71,7 +71,15 @@ export interface CreditSectionsProps {
   catMap: Record<string, GlyphCategory>
 }
 
-export default function CreditSections({ account, credit, statements, money, onPay, onSelect, catMap }: CreditSectionsProps) {
+export default function CreditSections({
+  account,
+  credit,
+  statements,
+  money,
+  onPay,
+  onSelect,
+  catMap,
+}: CreditSectionsProps) {
   const navigate = useNavigate()
   const owing = credit.stmtOutstanding > EPS
   const newest = statements[0]?.latest ? statements[0] : null
@@ -126,7 +134,9 @@ export default function CreditSections({ account, credit, statements, money, onP
   const lastTop = (
     <div className="px-4 pt-4 pb-4">
       <div className="flex items-baseline justify-between gap-3">
-        <SectionLabel inset="none" gap="none">Last statement</SectionLabel>
+        <SectionLabel inset="none" gap="none">
+          Last statement
+        </SectionLabel>
         <span className="text-11 tabular-nums text-slate-400 dark:text-slate-500">{lastRange}</span>
       </div>
       <div className="mt-2.5 flex items-baseline justify-between gap-3">
@@ -164,9 +174,10 @@ export default function CreditSections({ account, credit, statements, money, onP
         ) : (
           <>
             Payment due{' '}
-            <span className={`font-semibold ${credit.stmtDays <= 7
-              ? 'text-amber-600 dark:text-amber-400'
-              : 'text-slate-700 dark:text-slate-200'}`}
+            <span
+              className={`font-semibold ${
+                credit.stmtDays <= 7 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-700 dark:text-slate-200'
+              }`}
             >
               {credit.stmtDays === 0 ? 'today' : `in ${count(credit.stmtDays, 'day', 'days')}`}
             </span>
@@ -174,27 +185,34 @@ export default function CreditSections({ account, credit, statements, money, onP
           </>
         )}
       </p>
-      <Button block className="mt-3" onClick={onPay}>Make a payment</Button>
+      <Button block className="mt-3" onClick={onPay}>
+        Make a payment
+      </Button>
     </div>
   )
   /* With nothing in it to list, the card is only its figure: a row to open
      onto "Nothing charged yet" would be a door to an empty room. */
-  const lastLeading = credit.thisCharges.length || credit.payments.length ? (
-    <Collapsible
-      open={lastOpen}
-      onToggle={toggleLast}
-      label={`${lastOpen ? 'Hide' : 'Show'} the last statement's charges`}
-      top={lastTop}
-      header={listRow(credit.thisCharges.length, credit.thisTotal)}
-    >
-      {lastBody}
-    </Collapsible>
-  ) : <Card clip>{lastTop}</Card>
+  const lastLeading =
+    credit.thisCharges.length || credit.payments.length ? (
+      <Collapsible
+        open={lastOpen}
+        onToggle={toggleLast}
+        label={`${lastOpen ? 'Hide' : 'Show'} the last statement's charges`}
+        top={lastTop}
+        header={listRow(credit.thisCharges.length, credit.thisTotal)}
+      >
+        {lastBody}
+      </Collapsible>
+    ) : (
+      <Card clip>{lastTop}</Card>
+    )
 
   const currentTop = (
     <div className="px-4 pt-4 pb-4">
       <div className="flex items-baseline justify-between gap-3">
-        <SectionLabel inset="none" gap="none">Current cycle</SectionLabel>
+        <SectionLabel inset="none" gap="none">
+          Current cycle
+        </SectionLabel>
         <span className="text-11 tabular-nums text-slate-400 dark:text-slate-500">{currentRange}</span>
       </div>
       <div className="mt-2.5 flex items-baseline justify-between gap-3">
@@ -213,13 +231,25 @@ export default function CreditSections({ account, credit, statements, money, onP
         <p className="mt-1.5 text-12 text-slate-500 dark:text-slate-400">
           <span className="font-semibold text-emerald-600 dark:text-emerald-400">{money(ahead)} paid ahead</span>
           {credit.nextStatementTotal > EPS
-            ? (aheadLeft > 0 ? `, ${money(aheadLeft)} left for this bill` : ', covers this bill')
+            ? aheadLeft > 0
+              ? `, ${money(aheadLeft)} left for this bill`
+              : ', covers this bill'
             : ''}
         </p>
       )}
       {credit.stmtPaid && (
         <p className="mt-3 flex items-center gap-1.5 text-12 font-semibold text-emerald-600 dark:text-emerald-400">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
           Last statement paid{newest?.paidOn ? ` on ${fmtShort(newest.paidOn)}` : ''}
@@ -229,7 +259,9 @@ export default function CreditSections({ account, credit, statements, money, onP
           cycle settled ahead of its due date. It only showed while a closed
           statement was owed, which left Transfer as the only way. */}
       {credit.currentBalance > EPS && (
-        <Button block variant="tint" className="mt-3" onClick={onPay}>Pay early</Button>
+        <Button block variant="tint" className="mt-3" onClick={onPay}>
+          Pay early
+        </Button>
       )}
     </div>
   )
@@ -243,11 +275,13 @@ export default function CreditSections({ account, credit, statements, money, onP
     >
       {currentBody}
     </Collapsible>
-  ) : <Card clip>{currentTop}</Card>
+  ) : (
+    <Card clip>{currentTop}</Card>
+  )
 
   // ── The folded cards ──
 
-  const heading = ({ title, sub, aside }: { title: string, sub: string, aside: React.ReactNode }) => (
+  const heading = ({ title, sub, aside }: { title: string; sub: string; aside: React.ReactNode }) => (
     <span className="flex items-center justify-between gap-3">
       <span className="min-w-0">
         <span className="block text-13 font-semibold text-slate-800 dark:text-slate-100 truncate">{title}</span>
@@ -267,7 +301,9 @@ export default function CreditSections({ account, credit, statements, money, onP
         aside: (
           <>
             {credit.stmtPaid && <StatusPill status="paid" />}
-            <span className="text-13 font-bold tabular-nums text-slate-700 dark:text-slate-200">{money(credit.thisTotal)}</span>
+            <span className="text-13 font-bold tabular-nums text-slate-700 dark:text-slate-200">
+              {money(credit.thisTotal)}
+            </span>
           </>
         ),
       })}
@@ -283,7 +319,11 @@ export default function CreditSections({ account, credit, statements, money, onP
       header={heading({
         title: 'Current cycle',
         sub: currentRange,
-        aside: <span className="text-13 font-bold tabular-nums text-slate-700 dark:text-slate-200">{money(credit.nextStatementTotal)}</span>,
+        aside: (
+          <span className="text-13 font-bold tabular-nums text-slate-700 dark:text-slate-200">
+            {money(credit.nextStatementTotal)}
+          </span>
+        ),
       })}
     >
       {currentBody}
@@ -292,26 +332,31 @@ export default function CreditSections({ account, credit, statements, money, onP
 
   /* Installment plans write every month up front, so these are already
      against the limit while being nowhere near due. */
-  const later = credit.laterCharges.length > 0 ? (
-    <Collapsible
-      open={laterOpen}
-      onToggle={toggleLater}
-      header={heading({
-        title: 'Scheduled later',
-        sub: `After ${fmtCycleDate(credit.nextCycleEnd)}`,
-        aside: <span className="text-13 font-bold tabular-nums text-slate-500 dark:text-slate-400">{money(credit.laterTotal)}</span>,
-      })}
-    >
-      <StatementBody
-        charges={credit.laterCharges}
-        accountName={account.name}
-        onSelect={onSelect}
-        catMap={catMap}
-        money={money}
-        empty=""
-      />
-    </Collapsible>
-  ) : null
+  const later =
+    credit.laterCharges.length > 0 ? (
+      <Collapsible
+        open={laterOpen}
+        onToggle={toggleLater}
+        header={heading({
+          title: 'Scheduled later',
+          sub: `After ${fmtCycleDate(credit.nextCycleEnd)}`,
+          aside: (
+            <span className="text-13 font-bold tabular-nums text-slate-500 dark:text-slate-400">
+              {money(credit.laterTotal)}
+            </span>
+          ),
+        })}
+      >
+        <StatementBody
+          charges={credit.laterCharges}
+          accountName={account.name}
+          onSelect={onSelect}
+          catMap={catMap}
+          money={money}
+          empty=""
+        />
+      </Collapsible>
+    ) : null
 
   return (
     <div className="flex flex-col gap-3">
@@ -328,7 +373,11 @@ export default function CreditSections({ account, credit, statements, money, onP
             className="press press-fade w-full flex items-center gap-3 px-4 py-3.5 text-left
               active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
           >
-            <span className="cat-tile w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style={{ '--cat-color': '#64748b' } as React.CSSProperties} aria-hidden="true">
+            <span
+              className="cat-tile w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+              style={{ '--cat-color': '#64748b' } as React.CSSProperties}
+              aria-hidden="true"
+            >
               <IconReceipt size={18} className="cat-glyph" />
             </span>
             <span className="flex-1 min-w-0">
@@ -337,7 +386,9 @@ export default function CreditSections({ account, credit, statements, money, onP
                 {count(statements.length, 'statement', 'statements')}, and what paid each
               </span>
             </span>
-            <span className="text-slate-300 dark:text-slate-600 shrink-0"><IconChevronRight /></span>
+            <span className="text-slate-300 dark:text-slate-600 shrink-0">
+              <IconChevronRight />
+            </span>
           </button>
         </Card>
       )}
@@ -359,15 +410,17 @@ export function StatusPill({ status, partly = false }: StatusPillProps) {
   const amber = 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
   const red = 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300'
   const looks: Partial<Record<Statement['status'], [string, string]>> = {
-    paid:    ['Paid', 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'],
-    due:     ['Due', amber],
+    paid: ['Paid', 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'],
+    due: ['Due', amber],
     overdue: ['Overdue', red],
     carried: partly ? ['Part paid', amber] : ['Unpaid', red],
   }
   const look = looks[status]
   if (!look) return null
   return (
-    <span className={`shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-10 font-semibold tracking-wide ${look[1]}`}>
+    <span
+      className={`shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-10 font-semibold tracking-wide ${look[1]}`}
+    >
       {look[0]}
     </span>
   )
@@ -386,21 +439,32 @@ export interface StatementBodyProps {
 /**
  * A statement's charges, and under them what paid it.
  */
-export function StatementBody({ charges, payments = [], accountName, onSelect, catMap, money, empty }: StatementBodyProps) {
-
+export function StatementBody({
+  charges,
+  payments = [],
+  accountName,
+  onSelect,
+  catMap,
+  money,
+  empty,
+}: StatementBodyProps) {
   // What reached the card: a transfer's received leg (features/transactions/lib/transferLegs.ts).
   const paid = payments.reduce((s, tx) => s + (tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0)), 0)
   return (
     <>
       <Divider inset="row" />
       {charges.length === 0 ? (
-        empty ? <p className="px-4 py-3.5 text-13 text-slate-500 dark:text-slate-400">{empty}</p> : null
-      ) : charges.map((tx, i) => (
-        <div key={tx.id ?? `${tx.date}-${i}`}>
-          {i > 0 && <Divider inset="glyph" />}
-          <DetailTxRow tx={tx} accountName={accountName} onSelect={onSelect} catMap={catMap} />
-        </div>
-      ))}
+        empty ? (
+          <p className="px-4 py-3.5 text-13 text-slate-500 dark:text-slate-400">{empty}</p>
+        ) : null
+      ) : (
+        charges.map((tx, i) => (
+          <div key={tx.id ?? `${tx.date}-${i}`}>
+            {i > 0 && <Divider inset="glyph" />}
+            <DetailTxRow tx={tx} accountName={accountName} onSelect={onSelect} catMap={catMap} />
+          </div>
+        ))
+      )}
       {payments.length > 0 && (
         <>
           <Divider inset="row" />
@@ -408,7 +472,9 @@ export function StatementBody({ charges, payments = [], accountName, onSelect, c
             <span className="text-11 font-semibold text-slate-500 dark:text-slate-400">
               {count(payments.length, 'payment', 'payments')}
             </span>
-            <span className="text-11 font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">+{money(paid)}</span>
+            <span className="text-11 font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+              +{money(paid)}
+            </span>
           </div>
           {payments.map((tx, i) => (
             <div key={tx.id ?? `${tx.date}-p${i}`}>

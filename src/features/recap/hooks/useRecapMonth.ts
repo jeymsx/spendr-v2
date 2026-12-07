@@ -31,25 +31,33 @@ const isFlow = (t: Transaction) => isFlowRow(t)
  */
 export function useRecapMonth(preferMonth: string | null = null): string | null | undefined {
   const key = preferMonth ?? ''
-  return useLiveQuery(async () => {
-    const answer = await lookUp(preferMonth)
-    lastAnswer.set(key, answer)
-    return answer
-  }, [preferMonth], lastAnswer.get(key))
+  return useLiveQuery(
+    async () => {
+      const answer = await lookUp(preferMonth)
+      lastAnswer.set(key, answer)
+      return answer
+    },
+    [preferMonth],
+    lastAnswer.get(key),
+  )
 }
 
 async function lookUp(preferMonth: string | null): Promise<string | null> {
-
   const now = new Date()
   if (preferMonth && preferMonth < monthKeyOf(now)) {
     const { year, month } = parseMonth(preferMonth)
-    const any = await db.transactions.where('date')
+    const any = await db.transactions
+      .where('date')
       .between(localMonthStartIso(year, month), localMonthStartIso(year, month + 1), true, false)
-      .filter(isFlow).first()
+      .filter(isFlow)
+      .first()
     if (any) return preferMonth
   }
-  const last = await db.transactions.where('date')
+  const last = await db.transactions
+    .where('date')
     .below(localMonthStartIso(now.getFullYear(), now.getMonth()))
-    .reverse().filter(isFlow).first()
+    .reverse()
+    .filter(isFlow)
+    .first()
   return last ? txMonthKey(last.date) || null : null
 }

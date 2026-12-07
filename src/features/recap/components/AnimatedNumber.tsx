@@ -27,7 +27,9 @@ export interface AnimatedNumberProps {
 export default function AnimatedNumber({ value, format, className = '', delay = 0.15 }: AnimatedNumberProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const formatRef = useRef(format)
-  useLayoutEffect(() => { formatRef.current = format }, [format])
+  useLayoutEffect(() => {
+    formatRef.current = format
+  }, [format])
   const reduce = useReduceMotion()
 
   useLayoutEffect(() => {
@@ -40,12 +42,22 @@ export default function AnimatedNumber({ value, format, className = '', delay = 
        the month was ₱1,019,014. An ease-out that ends on the dot looks the
        same and lands exactly. */
     const controls = animate(0, value, {
-      duration: 1.1, ease: [0.16, 1, 0.3, 1], delay,
-      onUpdate: v => { node.textContent = formatRef.current(v) },
-      onComplete: () => { node.textContent = formatRef.current(value) },
+      duration: 1.1,
+      ease: [0.16, 1, 0.3, 1],
+      delay,
+      onUpdate: v => {
+        node.textContent = formatRef.current(v)
+      },
+      onComplete: () => {
+        node.textContent = formatRef.current(value)
+      },
     })
     return () => controls.stop()
   }, [value, reduce, delay])
 
-  return <span ref={ref} className={`tabular-nums ${className}`}>{format(value)}</span>
+  return (
+    <span ref={ref} className={`tabular-nums ${className}`}>
+      {format(value)}
+    </span>
+  )
 }

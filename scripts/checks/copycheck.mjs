@@ -68,10 +68,10 @@ const EM = '—'
  * nowhere to be seen.
  */
 const FORMS = [
-  { find: EM,          label: 'em dash' },
-  { find: '&mdash;',   label: '&mdash;' },
-  { find: '&#8212;',   label: '&#8212;' },
-  { find: '&#x2014;',  label: '&#x2014;' },
+  { find: EM, label: 'em dash' },
+  { find: '&mdash;', label: '&mdash;' },
+  { find: '&#8212;', label: '&#8212;' },
+  { find: '&#x2014;', label: '&#x2014;' },
 ]
 
 /* Tests name themselves after the thing they test, and a couple quote a
@@ -88,11 +88,9 @@ function collect(dir, out = []) {
 }
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const files = process.argv.length > 2
-  ? process.argv.slice(2)
-  : collect(join(HERE, '..', '..', 'src'))
+const files = process.argv.length > 2 ? process.argv.slice(2) : collect(join(HERE, '..', '..', 'src'))
 
-const norm = (p) => p.replace(/\\/g, '/')
+const norm = p => p.replace(/\\/g, '/')
 let problems = 0
 
 for (const file of files) {
@@ -114,7 +112,7 @@ for (const file of files) {
     continue
   }
 
-  const waived = (line) => {
+  const waived = line => {
     for (let i = line - 1; i >= 0 && i > line - 9; i--) {
       if (/copy-ok:/.test(lines[i] ?? '')) return true
     }
@@ -133,13 +131,21 @@ for (const file of files) {
     if (waived(line)) return
     problems++
     const shown = text.replace(/\s+/g, ' ').trim().slice(0, 90)
-    console.log(`COPY   ${norm(file)}:${line}  ${found.label} in copy - use a full stop, comma, colon or "·"\n         ${shown}`)
+    console.log(
+      `COPY   ${norm(file)}:${line}  ${found.label} in copy - use a full stop, comma, colon or "·"\n         ${shown}`,
+    )
   }
 
   traverse(ast, {
-    JSXText(path)         { report(path.node, path.node.value) },
-    StringLiteral(path)   { report(path.node, path.node.value) },
-    TemplateElement(path) { report(path.node, path.node.value.cooked ?? '') },
+    JSXText(path) {
+      report(path.node, path.node.value)
+    },
+    StringLiteral(path) {
+      report(path.node, path.node.value)
+    },
+    TemplateElement(path) {
+      report(path.node, path.node.value.cooked ?? '')
+    },
   })
 }
 

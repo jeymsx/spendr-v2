@@ -58,16 +58,24 @@ export default function WebTransactions() {
   const trashCount = useLiveQuery(() => db.trash.count(), [], 0)
 
   const { search, setSearch, setSeenQ, q, filters, setFilters } = useTxFilterState(params)
-  const [sort, setSort] = useState<{key: string, dir: 'asc'|'desc'}>({ key: 'date', dir: 'desc' })
-  const [selected, setSelected] = useState<Set<string|number>>(new Set())
+  const [sort, setSort] = useState<{ key: string; dir: 'asc' | 'desc' }>({ key: 'date', dir: 'desc' })
+  const [selected, setSelected] = useState<Set<string | number>>(new Set())
   const [confirmDelete, setConfirmDelete] = useState<Row[] | null>(null)
-  const [sheet, setSheet] = useState<{ tx: Row, startWith: 'detail' | 'delete' } | null>(null)
+  const [sheet, setSheet] = useState<{ tx: Row; startWith: 'detail' | 'delete' } | null>(null)
   const [refundTx, setRefundTx] = useState<Row | null>(null)
   const [refunding, setRefunding] = useState(false)
 
-  const { catMap, acctMap, folded, filtered, shown, totals, rows } = useTxTableRows({ txAll, categories, accounts, q, filters, sort })
+  const { catMap, acctMap, folded, filtered, shown, totals, rows } = useTxTableRows({
+    txAll,
+    categories,
+    accounts,
+    q,
+    filters,
+    sort,
+  })
 
-  const narrowed = q !== '' || filters.type !== 'all' || filters.range !== 'all' || filters.accounts.length > 0 || !!filters.category
+  const narrowed =
+    q !== '' || filters.type !== 'all' || filters.range !== 'all' || filters.accounts.length > 0 || !!filters.category
   const filterKey = JSON.stringify([q, filters, sort])
 
   // The selection counts only rows still listed: a filter that hides a selected row unselects it.
@@ -80,7 +88,13 @@ export default function WebTransactions() {
   // ?tx= opens that row beside the list.
   const { openId, openTx, openRow, closeRow } = useOpenTxRow(params, setParams, folded, txAll)
 
-  const { trash, askDelete, refileRows } = useTxRowActions({ txAll, showToast, setSelected, setSheet, setConfirmDelete })
+  const { trash, askDelete, refileRows } = useTxRowActions({
+    txAll,
+    showToast,
+    setSelected,
+    setSheet,
+    setConfirmDelete,
+  })
 
   const columns = useTxTableColumns(sort.key, catMap, acctMap, categories, refileRows)
 
@@ -89,7 +103,11 @@ export default function WebTransactions() {
   return (
     <Page
       title="Transactions"
-      subtitle={loading ? ' ' : `${filtered.length.toLocaleString()} ${filtered.length === 1 ? 'transaction' : 'transactions'}${narrowed ? ' match' : ''}`}
+      subtitle={
+        loading
+          ? ' '
+          : `${filtered.length.toLocaleString()} ${filtered.length === 1 ? 'transaction' : 'transactions'}${narrowed ? ' match' : ''}`
+      }
       actions={
         <>
           {(trashCount ?? 0) > 0 && (
@@ -97,17 +115,37 @@ export default function WebTransactions() {
               Recently deleted <span className="d-cell-faint d-num">{trashCount}</span>
             </Btn>
           )}
-          <Btn variant="secondary" icon={<IUpload size={15} />} onClick={() => navigate('/import')}>Import</Btn>
-          <Btn variant="secondary" icon={<IDownload size={15} />} disabled={!filtered.length} onClick={() => exportCsv(shown, catMap)}>Export CSV</Btn>
+          <Btn variant="secondary" icon={<IUpload size={15} />} onClick={() => navigate('/import')}>
+            Import
+          </Btn>
+          <Btn
+            variant="secondary"
+            icon={<IDownload size={15} />}
+            disabled={!filtered.length}
+            onClick={() => exportCsv(shown, catMap)}
+          >
+            Export CSV
+          </Btn>
         </>
       }
     >
-      {loading ? <StatsSkeleton /> : (
+      {loading ? (
+        <StatsSkeleton />
+      ) : (
         <div className="d-stats grid grid-cols-4 gap-5 mb-8">
           <Stat label="Spent" value={fmt(totals.spent)} note={narrowed ? 'In the filtered rows' : 'All time'} />
           <Stat label="Came in" value={fmt(totals.earned)} note={narrowed ? 'In the filtered rows' : 'All time'} />
-          <Stat label="Net" value={`${totals.net < 0 ? '−' : totals.net > 0 ? '+' : ''}${fmt(Math.abs(totals.net))}`} tone={totals.net < 0 ? 'neg' : totals.net > 0 ? 'pos' : null} note="Came in less spent" />
-          <Stat label="Average spend" value={fmt(avgPerDay(filtered, totals.spent))} note="Per day over the rows shown" />
+          <Stat
+            label="Net"
+            value={`${totals.net < 0 ? '−' : totals.net > 0 ? '+' : ''}${fmt(Math.abs(totals.net))}`}
+            tone={totals.net < 0 ? 'neg' : totals.net > 0 ? 'pos' : null}
+            note="Came in less spent"
+          />
+          <Stat
+            label="Average spend"
+            value={fmt(avgPerDay(filtered, totals.spent))}
+            note="Per day over the rows shown"
+          />
         </div>
       )}
 
@@ -117,58 +155,98 @@ export default function WebTransactions() {
             rows={selectedRows}
             categories={categories ?? []}
             onClear={() => setSelected(new Set())}
-            onRefile={(c) => refileRows(selectedRows, c)}
+            onRefile={c => refileRows(selectedRows, c)}
             onDelete={() => askDelete(selectedRows)}
           />
         ) : (
           <TxFilterBar
             search={search}
-            onSearch={(v) => {
+            onSearch={v => {
               setSearch(v)
-              if (params.get('q')) { const next = new URLSearchParams(params); next.delete('q'); setParams(next, { replace: true }); setSeenQ(null) }
+              if (params.get('q')) {
+                const next = new URLSearchParams(params)
+                next.delete('q')
+                setParams(next, { replace: true })
+                setSeenQ(null)
+              }
             }}
             filters={filters}
             setFilters={setFilters}
             accounts={accounts ?? []}
             categories={categories ?? []}
             narrowed={narrowed}
-            onClear={() => { setSearch(''); setFilters(NO_FILTERS) }}
+            onClear={() => {
+              setSearch('')
+              setFilters(NO_FILTERS)
+            }}
           />
         )}
         <div
-          onKeyDown={(e) => {
-            if ((e.key === 'Delete' || e.key === 'Backspace') && selectedRows.length) { e.preventDefault(); askDelete(selectedRows) }
+          onKeyDown={e => {
+            if ((e.key === 'Delete' || e.key === 'Backspace') && selectedRows.length) {
+              e.preventDefault()
+              askDelete(selectedRows)
+            }
           }}
         >
           <DataTable
             label="Transactions"
             columns={columns}
             rows={loading ? [] : rows}
-            rowKey={(t) => t.id!}
+            rowKey={t => t.id!}
             sort={sort}
-            onSort={(key) => setSort(s => nextSort(s, key, key === 'description' || key === 'category' || key === 'account' ? 'asc' : 'desc'))}
+            onSort={key =>
+              setSort(s =>
+                nextSort(s, key, key === 'description' || key === 'category' || key === 'account' ? 'asc' : 'desc'),
+              )
+            }
             selected={liveSelected}
             onSelectedChange={setSelected}
             onRowClick={openRow}
             activeKey={openId}
             resetKey={filterKey}
-            empty={loading ? <RowsSkeleton /> : narrowed ? (
-              <Empty art="notFound" title="Nothing matches" body="Try another search, or clear the filters." action={<Btn size="sm" onClick={() => { setSearch(''); setFilters(NO_FILTERS) }}>Clear filters</Btn>} />
-            ) : (
-              <Empty art="ledger" title="No transactions yet" body="Add one from the Add button, or import a CSV." />
-            )}
-            footer={!loading && shown.length > 0 ? (
-              <tr>
-                <td colSpan={columns.length}>
-                  <span className="d-cell-muted font-medium">
-                    {shown.length.toLocaleString()} rows · <span className="d-neg">{fmt(totals.spent)}</span> spent · <span className="d-pos">{fmt(totals.earned)}</span> in
-                  </span>
-                </td>
-                <td className="is-num">
-                  <span className={totals.net < 0 ? 'd-neg' : totals.net > 0 ? 'd-pos' : ''}>{totals.net < 0 ? '−' : totals.net > 0 ? '+' : ''}{fmt(Math.abs(totals.net))}</span>
-                </td>
-              </tr>
-            ) : null}
+            empty={
+              loading ? (
+                <RowsSkeleton />
+              ) : narrowed ? (
+                <Empty
+                  art="notFound"
+                  title="Nothing matches"
+                  body="Try another search, or clear the filters."
+                  action={
+                    <Btn
+                      size="sm"
+                      onClick={() => {
+                        setSearch('')
+                        setFilters(NO_FILTERS)
+                      }}
+                    >
+                      Clear filters
+                    </Btn>
+                  }
+                />
+              ) : (
+                <Empty art="ledger" title="No transactions yet" body="Add one from the Add button, or import a CSV." />
+              )
+            }
+            footer={
+              !loading && shown.length > 0 ? (
+                <tr>
+                  <td colSpan={columns.length}>
+                    <span className="d-cell-muted font-medium">
+                      {shown.length.toLocaleString()} rows · <span className="d-neg">{fmt(totals.spent)}</span> spent ·{' '}
+                      <span className="d-pos">{fmt(totals.earned)}</span> in
+                    </span>
+                  </td>
+                  <td className="is-num">
+                    <span className={totals.net < 0 ? 'd-neg' : totals.net > 0 ? 'd-pos' : ''}>
+                      {totals.net < 0 ? '−' : totals.net > 0 ? '+' : ''}
+                      {fmt(Math.abs(totals.net))}
+                    </span>
+                  </td>
+                </tr>
+              ) : null
+            }
           />
         </div>
       </Panel>
@@ -179,25 +257,41 @@ export default function WebTransactions() {
         acctMap={acctMap}
         categories={categories ?? []}
         onClose={closeRow}
-        onEdit={(t) => editTransaction(navigate, t, closeRow)}
-        onDelete={(t) => askDelete([t])}
+        onEdit={t => editTransaction(navigate, t, closeRow)}
+        onDelete={t => askDelete([t])}
         onRefile={(t, c) => refileRows([t], c)}
-        onRefund={(t) => setRefundTx(t)}
+        onRefund={t => setRefundTx(t)}
         refundable={!!openTx && canRefundTx(openTx, txAll ?? [])}
       />
 
       <Dialog
         open={!!confirmDelete}
         onClose={() => setConfirmDelete(null)}
-        title={confirmDelete && confirmDelete.length > 1 ? `Delete ${confirmDelete.length} transactions?` : 'Delete this transaction?'}
+        title={
+          confirmDelete && confirmDelete.length > 1
+            ? `Delete ${confirmDelete.length} transactions?`
+            : 'Delete this transaction?'
+        }
         actions={
           <>
             <Btn onClick={() => setConfirmDelete(null)}>Cancel</Btn>
-            <Btn variant="danger-solid" data-autofocus onClick={() => { const list = confirmDelete ?? []; setConfirmDelete(null); closeRow(); trash(list) }}>Delete</Btn>
+            <Btn
+              variant="danger-solid"
+              data-autofocus
+              onClick={() => {
+                const list = confirmDelete ?? []
+                setConfirmDelete(null)
+                closeRow()
+                trash(list)
+              }}
+            >
+              Delete
+            </Btn>
           </>
         }
       >
-        They go to Recently deleted for 30 days, with their balances put back. Linked rows (a refund, a fee, a loan payment's other half) go with them.
+        They go to Recently deleted for 30 days, with their balances put back. Linked rows (a refund, a fee, a loan
+        payment's other half) go with them.
       </Dialog>
 
       <RefundSheet
@@ -230,7 +324,7 @@ export default function WebTransactions() {
         accounts={accounts ?? []}
         categories={categories ?? []}
         startWith={sheet?.startWith ?? 'detail'}
-        onEdit={(t) => editTransaction(navigate, t, () => setSheet(null))}
+        onEdit={t => editTransaction(navigate, t, () => setSheet(null))}
       />
     </Page>
   )

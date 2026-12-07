@@ -37,7 +37,12 @@ const THEMES = { light: '#f8fafc', dark: '#0b0f14' }
 const icon = 'data:image/png;base64,' + readFileSync('public/icons/icon-512.png').toString('base64')
 const out = 'public/splash'
 mkdirSync(out, { recursive: true })
-const chrome = process.env.CHROME ?? join(process.env.USERPROFILE ?? process.env.HOME ?? '', 'AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe')
+const chrome =
+  process.env.CHROME ??
+  join(
+    process.env.USERPROFILE ?? process.env.HOME ?? '',
+    'AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe',
+  )
 const browser = await chromium.launch({ executablePath: chrome })
 const links = []
 for (const [w, h, dpr] of SCREENS) {
@@ -50,7 +55,9 @@ for (const [w, h, dpr] of SCREENS) {
     const name = `${w * dpr}x${h * dpr}-${theme}.png`
     await page.screenshot({ path: join(out, name) })
     await page.close()
-    links.push(`<link rel="apple-touch-startup-image" media="screen and (device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${dpr}) and (orientation: portrait) and (prefers-color-scheme: ${theme})" href="/splash/${name}" />`)
+    links.push(
+      `<link rel="apple-touch-startup-image" media="screen and (device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${dpr}) and (orientation: portrait) and (prefers-color-scheme: ${theme})" href="/splash/${name}" />`,
+    )
   }
 }
 await browser.close()

@@ -74,33 +74,45 @@ export default function AppLayout() {
   const swipedBack = useRef(false)
   const back = useBack()
   const backRef = useRef(back)
-  useEffect(() => { backRef.current = back }, [back])
+  useEffect(() => {
+    backRef.current = back
+  }, [back])
   const touchStartY = useRef(-1)
   const [pullState, setPullState] = useState<'idle' | 'pulling' | 'ready'>('idle') // idle | pulling | ready
-  const runSyncRef   = useRef(runSync)
-  const canSyncRef   = useRef(canSync)
-  const promptRef    = useRef<(() => void) | null>(null)
-  const pathnameRef  = useRef(location.pathname)
-  useEffect(() => { runSyncRef.current  = runSync },          [runSync])
-  useEffect(() => { canSyncRef.current  = canSync },          [canSync])
+  const runSyncRef = useRef(runSync)
+  const canSyncRef = useRef(canSync)
+  const promptRef = useRef<(() => void) | null>(null)
+  const pathnameRef = useRef(location.pathname)
+  useEffect(() => {
+    runSyncRef.current = runSync
+  }, [runSync])
+  useEffect(() => {
+    canSyncRef.current = canSync
+  }, [canSync])
   // Refs, because the touch listeners are bound once with an empty dep array;
   // reading canSync directly would capture its first value forever.
   useEffect(() => {
-    promptRef.current = () => showToast(
-      isSupabaseConfigured ? 'Sign in to sync' : 'Cloud sync is not set up',
-      'warning',
-      isSupabaseConfigured
-        ? { actionLabel: 'Settings', onAction: () => navigate('/settings') }
-        : {},
-    )
+    promptRef.current = () =>
+      showToast(
+        isSupabaseConfigured ? 'Sign in to sync' : 'Cloud sync is not set up',
+        'warning',
+        isSupabaseConfigured ? { actionLabel: 'Settings', onAction: () => navigate('/settings') } : {},
+      )
   }, [showToast, navigate])
-  useEffect(() => { pathnameRef.current = location.pathname }, [location.pathname])
+  useEffect(() => {
+    pathnameRef.current = location.pathname
+  }, [location.pathname])
 
   /* Notes, from the right edge of a tab, in the installed app on an iPhone
      (useNotesEdge.ts) - the other half of the left edge's Back. */
   const openNotes = useCallback(() => navigate('/notes'), [navigate])
-  const { standalone: edgeApp, peek: notesPeek, aheadRef, dimRef, land: landNotes } =
-    useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen: openNotes })
+  const {
+    standalone: edgeApp,
+    peek: notesPeek,
+    aheadRef,
+    dimRef,
+    land: landNotes,
+  } = useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen: openNotes })
 
   /* `?log=quick` opens the quick log: where the daily check-in's notification
      points (features/notifications/lib/nudge.ts), so a tap on "Anything to log today?" lands on the
@@ -119,7 +131,9 @@ export default function AppLayout() {
   /* Past setup, so the ledger is worth keeping: ask the browser not to clear
      it when space runs low (shared/lib/keepStorage.ts). Once a session; the browser
      remembers the answer. */
-  useEffect(() => { keepStorage() }, [])
+  useEffect(() => {
+    keepStorage()
+  }, [])
 
   // Disable browser scroll restoration so it can't override our manual reset
   useEffect(() => {
@@ -144,10 +158,12 @@ export default function AppLayout() {
      goes, and the scroll it was left at - and the swipe shows the copy of the
      entry behind. Which entry that is comes from the history's own order
      (shared/lib/navTrail.ts); a few back is as far as a swipe ever reaches. */
-  const pictures = useRef<Map<string, { node: HTMLElement, scroll: number }>>(new Map())
+  const pictures = useRef<Map<string, { node: HTMLElement; scroll: number }>>(new Map())
   const behindRef = useRef<HTMLDivElement | null>(null)
-  useEffect(() => { if (behindRef.current) behindRef.current.inert = true }, [])
-  const setPage = useCallback((node: HTMLDivElement|null) => {
+  useEffect(() => {
+    if (behindRef.current) behindRef.current.inert = true
+  }, [])
+  const setPage = useCallback((node: HTMLDivElement | null) => {
     const leaving = pageRef.current
     pageRef.current = node
     if (node || !leaving) return
@@ -186,7 +202,10 @@ export default function AppLayout() {
       })
     }
     el.addEventListener('scroll', onScroll, { passive: true })
-    return () => { el.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame) }
+    return () => {
+      el.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
   }, [])
 
   /* ── Swipe from the left edge to go back ──
@@ -202,7 +221,8 @@ export default function AppLayout() {
      while a sheet is up. */
   useEffect(() => {
     const el = mainRef.current
-    if (!el || typeof navigator === 'undefined' || !(navigator as Navigator & { standalone?: boolean }).standalone) return
+    if (!el || typeof navigator === 'undefined' || !(navigator as Navigator & { standalone?: boolean }).standalone)
+      return
     const EDGE = 20
     const TABS = new Set(['/', '/transactions', '/accounts', '/insights'])
     /* Scrolled sideways already: a drag right there is the rail scrolling
@@ -246,7 +266,7 @@ export default function AppLayout() {
       scroller.scrollTop = pic.scroll
       return true
     }
-    let start: { x: number, y: number, t: number } | null = null
+    let start: { x: number; y: number; t: number } | null = null
     let axis: 'x' | 'y' | null = null
     let dx = 0
     let leaving = false
@@ -284,7 +304,12 @@ export default function AppLayout() {
     const onStart = (e: TouchEvent) => {
       /* A second finger mid-swipe - a palm, the other thumb - calls the
          swipe off. It used to leave the page frozen half off the screen. */
-      if (start && e.touches.length > 1) { start = null; slide(0, true); putAway(); return }
+      if (start && e.touches.length > 1) {
+        start = null
+        slide(0, true)
+        putAway()
+        return
+      }
       start = null
       const t = e.touches[0]
       if (leaving || e.touches.length !== 1 || t.clientX > EDGE || TABS.has(pathnameRef.current)) return
@@ -303,7 +328,10 @@ export default function AppLayout() {
         axis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'
         if (axis === 'x') behind = uncover()
       }
-      if (axis === 'y') { start = null; return }
+      if (axis === 'y') {
+        start = null
+        return
+      }
       if (axis !== 'x') return
       // The page is being dragged, not scrolled.
       e.preventDefault()
@@ -312,14 +340,22 @@ export default function AppLayout() {
     }
     const onEnd = (e: TouchEvent) => {
       if (e.touches.length > 0) return
-      if (!start || axis !== 'x') { start = null; return }
+      if (!start || axis !== 'x') {
+        start = null
+        return
+      }
       const speed = dx / Math.max(1, performance.now() - start.t)
       start = null
       const width = el.clientWidth || window.innerWidth
       if (dx > width / 3 || (speed > 0.5 && dx > 40)) {
         /* A form with something typed into it: the page springs back and its
            Back button asks first, as it does when pressed (shared/hooks/useBackGuard). */
-        if (formGuarded()) { slide(0, true); putAway(); pageBack(); return }
+        if (formGuarded()) {
+          slide(0, true)
+          putAway()
+          pageBack()
+          return
+        }
         leaving = true
         slide(width, true)
         setTimeout(() => {
@@ -400,13 +436,18 @@ export default function AppLayout() {
     let gaveUp = false
     let raf = 0
     const deadline = performance.now() + 2000
-    const stop = () => { gaveUp = true }
+    const stop = () => {
+      gaveUp = true
+    }
     el.addEventListener('touchstart', stop, { passive: true })
     el.addEventListener('wheel', stop, { passive: true })
     const place = () => {
       if (gaveUp) return
       const max = el.scrollHeight - el.clientHeight
-      if (max >= saved - 1) { el.scrollTop = saved; return }
+      if (max >= saved - 1) {
+        el.scrollTop = saved
+        return
+      }
       /* As far as the page goes so far - which is also what makes a long
          list (ui/InfiniteList) load its next rows, so the page grows toward
          where you were instead of stopping at its first screenful. */
@@ -449,8 +490,10 @@ export default function AppLayout() {
       /* Not on a form, an editor or a settings page (app/phone/pullToSync.ts), and
          not while anything modal is up - a sheet, the QR lightbox - whose own
          drags are not a pull on the page behind. */
-      if (!canPullToSync(pathnameRef.current)
-        || document.querySelector('.sheet-overlay, [aria-modal="true"]')) { touchStartY.current = -1; return }
+      if (!canPullToSync(pathnameRef.current) || document.querySelector('.sheet-overlay, [aria-modal="true"]')) {
+        touchStartY.current = -1
+        return
+      }
       startX = e.touches[0].clientX
       touchStartY.current = el.scrollTop <= 0 ? e.touches[0].clientY : -1
     }
@@ -462,7 +505,10 @@ export default function AppLayout() {
          Sideways is a rail being scrolled or a row being swiped: not a pull,
          however far down it drifts on the way. */
       if (!axis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
-      if (axis === 'x' || el.scrollTop > 0) { cancel(); return }
+      if (axis === 'x' || el.scrollTop > 0) {
+        cancel()
+        return
+      }
       if (dy > 8) {
         // Resistance, like the platform's own: the hint moves at under half the finger.
         setHint(Math.min(56, (dy - 8) * 0.45), false)
@@ -502,117 +548,130 @@ export default function AppLayout() {
        that reads it - and so something earned on the way to another route
        still gets its moment. */
     <AchievementProvider>
-    <div className="h-[100dvh] flex flex-col overflow-hidden relative">
-      {/*
+      <div className="h-[100dvh] flex flex-col overflow-hidden relative">
+        {/*
         IMPORTANT: no z-index on <main>. Adding z-index creates a stacking context,
         which would make all fixed sheets/modals rendered inside pages lose against
         the Navbar's z-50 (which is in the parent context). Without z-index, fixed
         children participate in the root stacking context directly, so their z-[100+]
         values properly beat the Navbar's z-50.
       */}
-      {/* The page behind, uncovered by the edge swipe (see pictures, above):
+        {/* The page behind, uncovered by the edge swipe (see pictures, above):
           under <main> in the paint order, clipped to the strip the page has
           moved off. */}
-      <div ref={behindRef} className="swipe-behind" aria-hidden="true">
-        <div className="swipe-behind-scroll" />
-        <div className="swipe-behind-dim" />
-      </div>
-
-      <main
-        id="app-main"
-        ref={mainRef}
-        className="flex-1 overflow-y-auto overflow-x-hidden overscroll-x-none min-h-0 relative no-scrollbar"
-      >
-        {/* Pull-to-sync hint. Its height is the gesture's (see the touch
-            listeners above); the arrow turns over once letting go would sync. */}
-        <div
-          ref={pullRef}
-          aria-hidden="true"
-          className="flex items-center justify-center gap-1.5 overflow-hidden text-xs font-medium text-primary/80"
-          style={{ height: 0 }}
-        >
-          {/* pull-hint-label: in the installed app this sits just under the
-              status bar (index.css), where the strip itself is still behind
-              the clock for the whole of a pull. */}
-          <span className="pull-hint-label flex items-center gap-1.5" data-pulling={pullState !== 'idle' ? '' : undefined}>
-            <svg
-              width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
-              strokeLinecap="round" strokeLinejoin="round"
-              className="transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
-              style={{ transform: pullState === 'ready' ? 'rotate(180deg)' : 'none' }}
-            >
-              <path d="M12 5v14M6 13l6 6 6-6" />
-            </svg>
-            {!canSync
-              ? (pullState === 'ready' ? 'Release to sign in and sync' : 'Sync needs an account')
-              : (pullState === 'ready' ? 'Release to sync' : 'Pull to sync')}
-          </span>
+        <div ref={behindRef} className="swipe-behind" aria-hidden="true">
+          <div className="swipe-behind-scroll" />
+          <div className="swipe-behind-dim" />
         </div>
 
-        {/* pb-nav ensures content isn't hidden under the fixed navbar */}
-        <div key={location.pathname} ref={setPage} className="page-enter pb-nav">
-          {/*
+        <main
+          id="app-main"
+          ref={mainRef}
+          className="flex-1 overflow-y-auto overflow-x-hidden overscroll-x-none min-h-0 relative no-scrollbar"
+        >
+          {/* Pull-to-sync hint. Its height is the gesture's (see the touch
+            listeners above); the arrow turns over once letting go would sync. */}
+          <div
+            ref={pullRef}
+            aria-hidden="true"
+            className="flex items-center justify-center gap-1.5 overflow-hidden text-xs font-medium text-primary/80"
+            style={{ height: 0 }}
+          >
+            {/* pull-hint-label: in the installed app this sits just under the
+              status bar (index.css), where the strip itself is still behind
+              the clock for the whole of a pull. */}
+            <span
+              className="pull-hint-label flex items-center gap-1.5"
+              data-pulling={pullState !== 'idle' ? '' : undefined}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
+                style={{ transform: pullState === 'ready' ? 'rotate(180deg)' : 'none' }}
+              >
+                <path d="M12 5v14M6 13l6 6 6-6" />
+              </svg>
+              {!canSync
+                ? pullState === 'ready'
+                  ? 'Release to sign in and sync'
+                  : 'Sync needs an account'
+                : pullState === 'ready'
+                  ? 'Release to sync'
+                  : 'Pull to sync'}
+            </span>
+          </div>
+
+          {/* pb-nav ensures content isn't hidden under the fixed navbar */}
+          <div key={location.pathname} ref={setPage} className="page-enter pb-nav">
+            {/*
             Inner Suspense boundary for the lazy route chunks. It sits inside the
             layout on purpose — suspending here keeps the Navbar mounted, so a
             route's first visit never flashes the whole shell away.
           */}
-          {/*
+            {/*
             Page-level boundary, inside the layout: a page that throws keeps the
             Navbar so you can navigate away. resetKeys clears the error on
             navigation, so a bad page doesn't poison the next one.
           */}
-          <ErrorBoundary compact resetKeys={[location.pathname]}>
-            <Suspense fallback={<PageFallback />}>
-              <Outlet />
-            </Suspense>
-          </ErrorBoundary>
-        </div>
-      </main>
-
-      {/* Frost behind the status bar once a page without a pinned top has
-          scrolled under it (index.css .status-frost). */}
-      <div ref={statusRef} className="status-frost" aria-hidden="true" />
-
-      {/* Notes coming in from the right edge, over the page it opens from, and
-          the shade that page takes as it goes (useNotesEdge.ts). */}
-      {edgeApp && (
-        <>
-          <div ref={dimRef} className="swipe-ahead-dim" aria-hidden="true" />
-          <div
-            ref={aheadRef}
-            className="swipe-ahead"
-            aria-hidden="true"
-            style={{ transform: 'translateX(100%)', visibility: 'hidden' }}
-          >
-            <WhilePeeking peek={notesPeek}>
-              <Suspense fallback={null}>
-                <div className="swipe-ahead-page">
-                  <div className="pb-nav"><NotesPeek peek /></div>
-                </div>
+            <ErrorBoundary compact resetKeys={[location.pathname]}>
+              <Suspense fallback={<PageFallback />}>
+                <Outlet />
               </Suspense>
-            </WhilePeeking>
+            </ErrorBoundary>
           </div>
-        </>
-      )}
+        </main>
 
-      <Navbar onAddClick={() => setSheetOpen(true)} onQuickLog={() => setQuickOpen(true)} />
-      <AddActionSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
+        {/* Frost behind the status bar once a page without a pinned top has
+          scrolled under it (index.css .status-frost). */}
+        <div ref={statusRef} className="status-frost" aria-hidden="true" />
 
-      {/* Hold the + to get here. Rendered at the LAYOUT level, so it can blur
+        {/* Notes coming in from the right edge, over the page it opens from, and
+          the shade that page takes as it goes (useNotesEdge.ts). */}
+        {edgeApp && (
+          <>
+            <div ref={dimRef} className="swipe-ahead-dim" aria-hidden="true" />
+            <div
+              ref={aheadRef}
+              className="swipe-ahead"
+              aria-hidden="true"
+              style={{ transform: 'translateX(100%)', visibility: 'hidden' }}
+            >
+              <WhilePeeking peek={notesPeek}>
+                <Suspense fallback={null}>
+                  <div className="swipe-ahead-page">
+                    <div className="pb-nav">
+                      <NotesPeek peek />
+                    </div>
+                  </div>
+                </Suspense>
+              </WhilePeeking>
+            </div>
+          </>
+        )}
+
+        <Navbar onAddClick={() => setSheetOpen(true)} onQuickLog={() => setQuickOpen(true)} />
+        <AddActionSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
+
+        {/* Hold the + to get here. Rendered at the LAYOUT level, so it can blur
           the whole app including the navbar - the navbar is a sibling of
           <main>, so a page-level overlay could never cover it. */}
-      {quickOpen && <QuickLogOverlay onClose={() => setQuickOpen(false)} />}
-      {showWhatsNew && !whatsNewDismissed && (
-        <WhatsNewModal onClose={() => setWhatsNewDismissed(true)} />
-      )}
+        {quickOpen && <QuickLogOverlay onClose={() => setQuickOpen(false)} />}
+        {showWhatsNew && !whatsNewDismissed && <WhatsNewModal onClose={() => setWhatsNewDismissed(true)} />}
 
-      {/* Renders nothing until something is actually earned. */}
-      <Moments />
+        {/* Renders nothing until something is actually earned. */}
+        <Moments />
 
-      {/* The screen's numbers, for a screenshot - hidden until switched on
+        {/* The screen's numbers, for a screenshot - hidden until switched on
           from Settings (shared/components/ViewportProbe.tsx). */}
-      <ViewportProbeGate />
-    </div>
+        <ViewportProbeGate />
+      </div>
     </AchievementProvider>
   )
 }

@@ -48,16 +48,14 @@ const SURFACE = {
   /** Raised: the page's own cards. Paint comes from .card in index.css. */
   raised: 'card',
   /** Recessed: a group inside an already-raised surface. */
-  recessed:
-    'bg-slate-50 border border-slate-100 dark:bg-white/[0.03] dark:border-white/[0.06]',
+  recessed: 'bg-slate-50 border border-slate-100 dark:bg-white/[0.03] dark:border-white/[0.06]',
   /**
    * List: a settings-style list of rows sitting on the page (Categories,
    * Budget limits, Templates). Flatter than `raised`: a hairline and the
    * faintest lift, so a long list does not read as a stack of cards. Was
    * the same five class strings typed out in each of those screens.
    */
-  list:
-    'bg-white border border-slate-100 shadow-[0_1px_4px_rgba(0,0,0,0.05)] dark:bg-white/[0.04] dark:border-white/[0.07] dark:shadow-none',
+  list: 'bg-white border border-slate-100 shadow-[0_1px_4px_rgba(0,0,0,0.05)] dark:bg-white/[0.04] dark:border-white/[0.07] dark:shadow-none',
 }
 
 export type CardSurface = keyof typeof SURFACE
@@ -83,10 +81,8 @@ interface CardOwnProps<T extends React.ElementType> {
  * 'button'}`) may still pass a button's `type`. A plain Omit over the union
  * would keep only the props both elements share.
  */
-export type CardProps<T extends React.ElementType = 'div'> =
-  CardOwnProps<T> & (T extends React.ElementType
-    ? Omit<React.ComponentPropsWithoutRef<T>, keyof CardOwnProps<T>>
-    : never)
+export type CardProps<T extends React.ElementType = 'div'> = CardOwnProps<T> &
+  (T extends React.ElementType ? Omit<React.ComponentPropsWithoutRef<T>, keyof CardOwnProps<T>> : never)
 
 export default function Card<T extends React.ElementType = 'div'>({
   /** `div` by default; `button`, `label` or a router Link when it acts. */

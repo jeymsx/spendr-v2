@@ -21,7 +21,14 @@ const noon = (daysAgo: number) => {
   return d.toISOString()
 }
 const row = (id: string, kind: string, daysAgo: number, more: Record<string, unknown> = {}) => ({
-  id, kind, at: noon(daysAgo), title: `Title ${id}`, body: `Body ${id}`, url: '/budget', read: 1, ...more,
+  id,
+  kind,
+  at: noon(daysAgo),
+  title: `Title ${id}`,
+  body: `Body ${id}`,
+  url: '/budget',
+  read: 1,
+  ...more,
 })
 const ROWS = [
   row('a', 'card-overdue', 0, { read: 0 }),
@@ -49,8 +56,11 @@ vi.mock('@/shared/hooks/useLiveQuery', async () => {
       const [value, setValue] = useState(initial)
       // Read once, on mount: the list here never changes, and the page's
       // querier is a new function every render.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      useEffect(() => { querier().then(setValue) }, [])
+      /* eslint-disable react-hooks/exhaustive-deps */
+      useEffect(() => {
+        querier().then(setValue)
+      }, [])
+      /* eslint-enable react-hooks/exhaustive-deps */
       return value
     },
   }
@@ -60,7 +70,12 @@ const { default: Notifications } = await import('./Notifications')
 
 afterEach(cleanup)
 
-const renderPage = () => render(<MemoryRouter><Notifications /></MemoryRouter>)
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <Notifications />
+    </MemoryRouter>,
+  )
 
 describe('Notifications', () => {
   it('puts each day in a card of its own, under its heading', async () => {

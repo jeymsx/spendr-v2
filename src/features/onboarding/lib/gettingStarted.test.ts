@@ -34,15 +34,28 @@ describe('stepsFrom', () => {
   })
 
   it('ticks each step from its own fact', () => {
-    const pairs = [['spent', 'expense'], ['earned', 'income'], ['moved', 'transfer'], ['budgeted', 'budget'], ['bills', 'bill']] as const
+    const pairs = [
+      ['spent', 'expense'],
+      ['earned', 'income'],
+      ['moved', 'transfer'],
+      ['budgeted', 'budget'],
+      ['bills', 'bill'],
+    ] as const
     for (const [fact, id] of pairs) {
       const steps = stepsFrom({ ...none, [fact]: true })
-      expect(steps.filter(s => s.done).map(s => s.id), fact).toEqual([id])
+      expect(
+        steps.filter(s => s.done).map(s => s.id),
+        fact,
+      ).toEqual([id])
     }
   })
 
   it('points every step at a help article that exists', () => {
-    for (const s of STEPS) expect(HELP_ARTICLES.some(a => a.id === s.help), s.help).toBe(true)
+    for (const s of STEPS)
+      expect(
+        HELP_ARTICLES.some(a => a.id === s.help),
+        s.help,
+      ).toBe(true)
   })
 })
 

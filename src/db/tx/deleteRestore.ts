@@ -32,50 +32,48 @@ export async function restoreDeletedTx(tx: Transaction): Promise<boolean> {
   if (!tx) return false
   let restored = false
 
-  await db.transaction('rw',
-    [db.transactions, db.accounts, db.balances, db.recurring, db.meta],
-    async () => {
-      // Idempotence guard — by local id and by txId, since either could
-      // identify an already-restored row.
-      if (tx.id != null && await db.transactions.get(tx.id)) return
-      if (tx.txId && await db.transactions.where('txId').equals(tx.txId).first()) return
+  await db.transaction('rw', [db.transactions, db.accounts, db.balances, db.recurring, db.meta], async () => {
+    // Idempotence guard — by local id and by txId, since either could
+    // identify an already-restored row.
+    if (tx.id != null && (await db.transactions.get(tx.id))) return
+    if (tx.txId && (await db.transactions.where('txId').equals(tx.txId).first())) return
 
-      // Keeps the original id and txId; marked unsynced so the next push
-      // recreates the remote row.
-      await db.transactions.add({
-        ...tx,
-        synced:    UNSYNCED,
-        updatedAt: new Date().toISOString(),
-      })
-      await applyBalanceEffect(tx)
-
-      // The delete rolled this bill's nextDate back to the posted date; roll it
-      // forward again — but only if nothing else has moved it since, so a bill
-      // re-posted in the meantime isn't clobbered.
-      if (tx.recurringId && tx.recurringPrevDate) {
-        const rec = await db.recurring.get(tx.recurringId)
-        if (rec && rec.nextDate === tx.recurringPrevDate) {
-          await db.recurring.update(tx.recurringId, {
-            nextDate: advanceNextDate(tx.recurringPrevDate, rec.frequency, rec.dueDay),
-          })
-        }
-      }
-
-      // Critical: leaving the tombstone in place would make the next sync
-      // delete the row we just restored.
-      if (tx.txId) {
-        const meta = await db.meta.get('deletedTxIds') as MetaRow<string[]> | undefined
-        const list = meta?.value ?? []
-        if (list.includes(tx.txId)) {
-          await db.meta.put({
-            key:   'deletedTxIds',
-            value: list.filter((id: string) => id !== tx.txId),
-          })
-        }
-      }
-
-      restored = true
+    // Keeps the original id and txId; marked unsynced so the next push
+    // recreates the remote row.
+    await db.transactions.add({
+      ...tx,
+      synced: UNSYNCED,
+      updatedAt: new Date().toISOString(),
     })
+    await applyBalanceEffect(tx)
+
+    // The delete rolled this bill's nextDate back to the posted date; roll it
+    // forward again — but only if nothing else has moved it since, so a bill
+    // re-posted in the meantime isn't clobbered.
+    if (tx.recurringId && tx.recurringPrevDate) {
+      const rec = await db.recurring.get(tx.recurringId)
+      if (rec && rec.nextDate === tx.recurringPrevDate) {
+        await db.recurring.update(tx.recurringId, {
+          nextDate: advanceNextDate(tx.recurringPrevDate, rec.frequency, rec.dueDay),
+        })
+      }
+    }
+
+    // Critical: leaving the tombstone in place would make the next sync
+    // delete the row we just restored.
+    if (tx.txId) {
+      const meta = (await db.meta.get('deletedTxIds')) as MetaRow<string[]> | undefined
+      const list = meta?.value ?? []
+      if (list.includes(tx.txId)) {
+        await db.meta.put({
+          key: 'deletedTxIds',
+          value: list.filter((id: string) => id !== tx.txId),
+        })
+      }
+    }
+
+    restored = true
+  })
 
   return restored
 }
@@ -98,56 +96,54 @@ export async function deleteTxGroup(txs: Transaction[], journal?: DeletionJourna
   if (!list.length) return 0
   if (journal) journal.txs.push(...list.map(t => ({ ...t })))
 
-  await db.transaction('rw',
-    [db.transactions, db.accounts, db.balances, db.recurring, db.meta, db.debts],
-    async () => {
-      const meta = await db.meta.get('deletedTxIds') as MetaRow<string[]> | undefined
-      const tombstones = new Set(meta?.value ?? [])
+  await db.transaction('rw', [db.transactions, db.accounts, db.balances, db.recurring, db.meta, db.debts], async () => {
+    const meta = (await db.meta.get('deletedTxIds')) as MetaRow<string[]> | undefined
+    const tombstones = new Set(meta?.value ?? [])
 
-      for (const tx of list) {
-        if (tx.txId) tombstones.add(tx.txId)
-        await reverseBalanceEffect(tx)
-        await db.transactions.delete(tx.id!)
-        if (tx.recurringId && tx.recurringPrevDate) {
-          await db.recurring.update(tx.recurringId, { nextDate: tx.recurringPrevDate })
-        }
+    for (const tx of list) {
+      if (tx.txId) tombstones.add(tx.txId)
+      await reverseBalanceEffect(tx)
+      await db.transactions.delete(tx.id!)
+      if (tx.recurringId && tx.recurringPrevDate) {
+        await db.recurring.update(tx.recurringId, { nextDate: tx.recurringPrevDate })
+      }
 
-        /* A settlement puts money back and marks rows paid. Deleting it has
+      /* A settlement puts money back and marks rows paid. Deleting it has
            to do both in reverse, or the money returns and the debt stays
            settled - somebody owes you again and nothing on the debts page
            says so. `settles` is written by settleWithPerson precisely so
            this is possible; before it existed the two writes had nothing
            joining them. */
-        for (const part of tx.settles ?? []) {
-          /* syncId first, because it is the one that survives a restore and a
+      for (const part of tx.settles ?? []) {
+        /* syncId first, because it is the one that survives a restore and a
              second device; the local id is the fast path for the row this
              very device wrote. */
-          const d = (part.syncId
-            ? await db.debts.where('syncId').equals(part.syncId).first()
-            : null) ?? (part.id ? await db.debts.get(part.id) : null)
-          if (!d) continue
-          const was = d.amountPaid ?? 0
-          const amountPaid = Math.max(0, Math.round((was - (part.delta ?? 0)) * 100) / 100)
-          await db.debts.update(d.id!, { amountPaid })
-          journal?.paid.push({ id: d.id, syncId: d.syncId ?? null, delta: Math.round((was - amountPaid) * 100) / 100 })
-        }
-
-        /* And the credit row it opened, if paying more than was owed left
-           one. That row is not history - it is the leftover of this exact
-           payment, so it goes with it. */
-        if (tx.creditSyncId || tx.creditDebtId) {
-          const credit = (tx.creditSyncId
-            ? await db.debts.where('syncId').equals(tx.creditSyncId).first()
-            : null) ?? (tx.creditDebtId ? await db.debts.get(tx.creditDebtId) : null)
-          if (credit) {
-            journal?.debts.push({ ...credit })
-            await db.debts.delete(credit.id!)
-            await deleteDebtRemote(null, credit.id!, credit.syncId)
-          }
-        }
+        const d =
+          (part.syncId ? await db.debts.where('syncId').equals(part.syncId).first() : null) ??
+          (part.id ? await db.debts.get(part.id) : null)
+        if (!d) continue
+        const was = d.amountPaid ?? 0
+        const amountPaid = Math.max(0, Math.round((was - (part.delta ?? 0)) * 100) / 100)
+        await db.debts.update(d.id!, { amountPaid })
+        journal?.paid.push({ id: d.id, syncId: d.syncId ?? null, delta: Math.round((was - amountPaid) * 100) / 100 })
       }
 
-      /* A receivable this purchase OPENED, once the purchase is gone.
+      /* And the credit row it opened, if paying more than was owed left
+           one. That row is not history - it is the leftover of this exact
+           payment, so it goes with it. */
+      if (tx.creditSyncId || tx.creditDebtId) {
+        const credit =
+          (tx.creditSyncId ? await db.debts.where('syncId').equals(tx.creditSyncId).first() : null) ??
+          (tx.creditDebtId ? await db.debts.get(tx.creditDebtId) : null)
+        if (credit) {
+          journal?.debts.push({ ...credit })
+          await db.debts.delete(credit.id!)
+          await deleteDebtRemote(null, credit.id!, credit.syncId)
+        }
+      }
+    }
+
+    /* A receivable this purchase OPENED, once the purchase is gone.
          Whether it should go too turns on one question: has any money moved
          against it?
 
@@ -163,28 +159,28 @@ export async function deleteTxGroup(txs: Transaction[], journal?: DeletionJourna
          settleWithPerson routes through postRefund and postRefund refuses to
          refund a purchase that is gone. So the link is cut and the balance
          survives, to be settled or deleted by hand. */
-      /* Filtered in JS, not with where(): sourceTxId is a plain property with
+    /* Filtered in JS, not with where(): sourceTxId is a plain property with
          no Dexie index, and where() on an unindexed key throws. A first
          version caught that and carried on, which is the worst outcome - the
          unhooking silently never happened and nothing said so. */
-      const gone = new Set(list.map(t => t.txId).filter(Boolean))
-      if (gone.size) {
-        const stamp = new Date().toISOString()
-        for (const d of await db.debts.toArray()) {
-          if (!d.sourceTxId || !gone.has(d.sourceTxId)) continue
-          if ((d.amountPaid ?? 0) <= 0.005) {
-            journal?.debts.push({ ...d })
-            await db.debts.delete(d.id!)
-            await deleteDebtRemote(null, d.id!, d.syncId)
-          } else {
-            journal?.unhooked.push({ id: d.id, syncId: d.syncId ?? null, sourceTxId: d.sourceTxId })
-            await db.debts.update(d.id!, { sourceTxId: null, updatedAt: stamp })
-          }
+    const gone = new Set(list.map(t => t.txId).filter(Boolean))
+    if (gone.size) {
+      const stamp = new Date().toISOString()
+      for (const d of await db.debts.toArray()) {
+        if (!d.sourceTxId || !gone.has(d.sourceTxId)) continue
+        if ((d.amountPaid ?? 0) <= 0.005) {
+          journal?.debts.push({ ...d })
+          await db.debts.delete(d.id!)
+          await deleteDebtRemote(null, d.id!, d.syncId)
+        } else {
+          journal?.unhooked.push({ id: d.id, syncId: d.syncId ?? null, sourceTxId: d.sourceTxId })
+          await db.debts.update(d.id!, { sourceTxId: null, updatedAt: stamp })
         }
       }
+    }
 
-      await db.meta.put({ key: 'deletedTxIds', value: [...tombstones] })
-    })
+    await db.meta.put({ key: 'deletedTxIds', value: [...tombstones] })
+  })
 
   return list.length
 }
@@ -265,7 +261,7 @@ async function expandDeletion(list: Transaction[]): Promise<Transaction[]> {
  */
 export async function restoreDeletedTxs(txs: Transaction[]) {
   let restored = 0
-  for (const tx of (txs ?? [])) {
+  for (const tx of txs ?? []) {
     if (await restoreDeletedTx(tx)) restored++
   }
   return restored

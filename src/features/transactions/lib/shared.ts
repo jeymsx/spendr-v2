@@ -14,10 +14,16 @@ export function fmtTime(isoStr: string | null | undefined) {
 
 // ── Date range helper ──────────────────────────────────────────────────────────
 
-export function inDateRange(tx: { date?: string | null }, range: string, customFrom?: string | null, customTo?: string | null) {
+export function inDateRange(
+  tx: { date?: string | null },
+  range: string,
+  customFrom?: string | null,
+  customTo?: string | null,
+) {
   if (range === 'all') return true
   const txDate = new Date(tx.date ?? 0)
-  const today  = new Date(); today.setHours(0, 0, 0, 0)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
 
   if (range === 'week') {
     /* Monday, which is where the calendar's week starts (CalendarView). The
@@ -25,7 +31,8 @@ export function inDateRange(tx: { date?: string | null }, range: string, customF
        a Monday it still held yesterday - two weeks that disagreed about
        where one ended. getDay() is 0 for Sunday, so (day + 6) % 7 counts the
        days since Monday: Monday 0, Sunday 6. */
-    const start = new Date(today); start.setDate(today.getDate() - ((today.getDay() + 6) % 7))
+    const start = new Date(today)
+    start.setDate(today.getDate() - ((today.getDay() + 6) % 7))
     return txDate >= start
   }
   if (range === 'month') {
@@ -34,7 +41,7 @@ export function inDateRange(tx: { date?: string | null }, range: string, customF
   }
   if (range === 'last_month') {
     const start = new Date(today.getFullYear(), today.getMonth() - 1, 1)
-    const end   = new Date(today.getFullYear(), today.getMonth(), 0, 23, 59, 59, 999)
+    const end = new Date(today.getFullYear(), today.getMonth(), 0, 23, 59, 59, 999)
     return txDate >= start && txDate <= end
   }
   if (range === 'custom') {
@@ -67,7 +74,7 @@ export function inDateRange(tx: { date?: string | null }, range: string, customF
  * fmtGroupDate already reads the key as local midnight, so it was only ever
  * the key that was on the wrong clock.
  */
-export function groupByDate<T extends { date?: string | null }>(txs: T[]): Array<{ date: string, txs: T[] }> {
+export function groupByDate<T extends { date?: string | null }>(txs: T[]): Array<{ date: string; txs: T[] }> {
   const map = new Map<string, T[]>()
   txs.forEach(tx => {
     const key = isoToDateInput(tx.date) || 'unknown'
@@ -86,7 +93,12 @@ export const PAGE_SIZE = 50
 /** Categories the app files its own rows under - features/recap/lib/recap.ts has the same four.
  *  A loan's interest is one: refiled, it would no longer be found as its
  *  payment's other half (features/accounts/lib/loans.ts loanPairOf). */
-const MACHINE_CATEGORIES = new Set<string | null | undefined>(['Transfer Fee', 'Debt Payment', 'Debt Collection', LOAN_INTEREST])
+const MACHINE_CATEGORIES = new Set<string | null | undefined>([
+  'Transfer Fee',
+  'Debt Payment',
+  'Debt Collection',
+  LOAN_INTEREST,
+])
 
 /**
  * Whether a row's category can be changed from the list with one tap.
@@ -98,23 +110,28 @@ const MACHINE_CATEGORIES = new Set<string | null | undefined>(['Transfer Fee', '
  * collected, a balance corrected by hand - whose category is what it is.
  */
 export function canRecategorize(tx: Partial<Transaction> | null | undefined) {
-  return (tx?.type === 'expense' || tx?.type === 'inflow') && !tx.refundOf && !tx.settles
-    && !MACHINE_CATEGORIES.has(tx.category) && !isAdjustment(tx)
+  return (
+    (tx?.type === 'expense' || tx?.type === 'inflow') &&
+    !tx.refundOf &&
+    !tx.settles &&
+    !MACHINE_CATEGORIES.has(tx.category) &&
+    !isAdjustment(tx)
+  )
 }
 
 export const TYPE_OPTS = [
-  { value: 'all',      label: 'All'      },
-  { value: 'expense',  label: 'Expense'  },
-  { value: 'inflow',   label: 'Income'   },
+  { value: 'all', label: 'All' },
+  { value: 'expense', label: 'Expense' },
+  { value: 'inflow', label: 'Income' },
   { value: 'transfer', label: 'Transfer' },
 ]
 
 export const DATE_OPTS = [
-  { value: 'all',        label: 'All time'   },
-  { value: 'week',       label: 'This week'  },
-  { value: 'month',      label: 'This month' },
+  { value: 'all', label: 'All time' },
+  { value: 'week', label: 'This week' },
+  { value: 'month', label: 'This month' },
   { value: 'last_month', label: 'Last month' },
-  { value: 'custom',     label: 'Custom…'    },
+  { value: 'custom', label: 'Custom…' },
 ]
 
 /**

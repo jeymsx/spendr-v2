@@ -53,8 +53,15 @@ import type { CreatingHookContext, IndexableType, Transaction as DexieTransactio
 
 /** The `meta` rows that are a preference the cloud keeps (sync/sync.ts pushPreferences). */
 export const SYNCED_META_KEYS = new Set([
-  'displayName', 'currency', 'skipConfirm', 'budgetRollover',
-  NUDGE_KEY, FORECAST_SETTINGS_KEY, FORECAST_FLOOR_KEY, TREND_SETTINGS_KEY, YEAR_PLAN_KEY,
+  'displayName',
+  'currency',
+  'skipConfirm',
+  'budgetRollover',
+  NUDGE_KEY,
+  FORECAST_SETTINGS_KEY,
+  FORECAST_FLOOR_KEY,
+  TREND_SETTINGS_KEY,
+  YEAR_PLAN_KEY,
 ])
 
 /**
@@ -71,8 +78,13 @@ export const SYNCED_META_KEYS = new Set([
  *
  * @returns stop watching
  */
-export function watchLocalChanges(onChange: (table: string) => void, onTransaction?: (key: IndexableType) => void): () => void {
-  const tell = (table: string) => { if (!isWritingRemote()) onChange(table) }
+export function watchLocalChanges(
+  onChange: (table: string) => void,
+  onTransaction?: (key: IndexableType) => void,
+): () => void {
+  const tell = (table: string) => {
+    if (!isWritingRemote()) onChange(table)
+  }
   const undo: Array<() => void> = []
 
   /** A row of any of these tables, as the hooks see it: only its keys are looked at. */
@@ -81,12 +93,19 @@ export function watchLocalChanges(onChange: (table: string) => void, onTransacti
   for (const name of ['transactions', 'badges', ...SYNCED_TABLES]) {
     const table = db.table<AnyRow, IndexableType>(name)
     const toLedger = name === 'transactions' ? onTransaction : undefined
-    const creating = function (this: CreatingHookContext<AnyRow, IndexableType>, _key: IndexableType, _row: AnyRow, transaction: DexieTransaction) {
+    const creating = function (
+      this: CreatingHookContext<AnyRow, IndexableType>,
+      _key: IndexableType,
+      _row: AnyRow,
+      transaction: DexieTransaction,
+    ) {
       tell(name)
       // The key of a new row is only known once it has been added.
-      if (toLedger && !isWritingRemote()) this.onsuccess = (key) => transaction?.on?.('complete', () => toLedger(key))
+      if (toLedger && !isWritingRemote()) this.onsuccess = key => transaction?.on?.('complete', () => toLedger(key))
     }
-    const deleting = () => { tell(name) }
+    const deleting = () => {
+      tell(name)
+    }
     const updating = (mods: unknown, key: IndexableType, row: AnyRow, transaction: DexieTransaction) => {
       if (!mods || typeof mods !== 'object') return
       // Only what really changed (db/db.ts changedKeys): a list that is the same list is not an edit.
@@ -105,8 +124,12 @@ export function watchLocalChanges(onChange: (table: string) => void, onTransacti
   }
 
   const meta = {
-    creating: (_key: string, row: MetaRow) => { if (SYNCED_META_KEYS.has(row?.key)) tell('meta') },
-    updating: (_mods: unknown, key: string) => { if (SYNCED_META_KEYS.has(key)) tell('meta') },
+    creating: (_key: string, row: MetaRow) => {
+      if (SYNCED_META_KEYS.has(row?.key)) tell('meta')
+    },
+    updating: (_mods: unknown, key: string) => {
+      if (SYNCED_META_KEYS.has(key)) tell('meta')
+    },
   }
 
   db.meta.hook('creating', meta.creating)
@@ -116,5 +139,7 @@ export function watchLocalChanges(onChange: (table: string) => void, onTransacti
     db.meta.hook('updating').unsubscribe(meta.updating)
   })
 
-  return () => { for (const f of undo) f() }
+  return () => {
+    for (const f of undo) f()
+  }
 }

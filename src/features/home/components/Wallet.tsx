@@ -18,10 +18,10 @@ import { useRef, useState, useMemo, useCallback, useEffect } from 'react'
 
    `clip-path` clips box decorations too, so the lift lives on a drop-shadow
    on the .wallet wrapper - which follows the tab rather than squaring it off. */
-export const TAB_W = 96      // tab width, capped below for very narrow cards
-export const TAB_H = 22      // how far the tab hangs below the body
-export const TAB_R = 10      // the tab's own bottom corners
-export const FILLET = 8      // the concave curve where tab meets body
+export const TAB_W = 96 // tab width, capped below for very narrow cards
+export const TAB_H = 22 // how far the tab hangs below the body
+export const TAB_R = 10 // the tab's own bottom corners
+export const FILLET = 8 // the concave curve where tab meets body
 export const R_TOP = 28
 const R_BOT = 20
 
@@ -29,7 +29,7 @@ const R_BOT = 20
    caller asks for others (the desktop's Home matches its 24px cards). */
 export function walletPath(w: number, h: number, rTop = R_TOP, rBot = R_BOT) {
   const tabW = Math.min(TAB_W, w * 0.34)
-  const base = h - TAB_H                 // the body's bottom edge
+  const base = h - TAB_H // the body's bottom edge
   const left = (w - tabW) / 2
   const right = left + tabW
   const n = (v: number) => Math.round(v * 100) / 100
@@ -68,7 +68,9 @@ export function rememberedWalletHeight() {
   try {
     const v = Number(localStorage.getItem(WALLET_H_KEY))
     if (v > 80 && v < 800) return v
-  } catch { /* private mode */ }
+  } catch {
+    /* private mode */
+  }
   return WALLET_H_FALLBACK
 }
 
@@ -98,43 +100,51 @@ export function rememberedWalletHeight() {
  * card appeared. A callback ref fires on every attach and detach, so it cannot
  * miss a node that arrives late.
  */
-export function useWalletClip(corners: { top?: number, bottom?: number } = {}): [(el: HTMLElement | null) => void, string | undefined] {
+export function useWalletClip(
+  corners: { top?: number; bottom?: number } = {},
+): [(el: HTMLElement | null) => void, string | undefined] {
   const rTop = corners.top ?? R_TOP
   const rBot = corners.bottom ?? R_BOT
-  const [box, setBox] = useState<{ w: number, h: number } | null>(null)
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null)
   const roRef = useRef<ResizeObserver | null>(null)
 
-  const ref = useCallback((el: HTMLElement | null) => {
-    roRef.current?.disconnect()
-    roRef.current = null
-    if (!el) return
+  const ref = useCallback(
+    (el: HTMLElement | null) => {
+      roRef.current?.disconnect()
+      roRef.current = null
+      if (!el) return
 
-    const apply = (w: number, h: number) => {
-      // The tab needs somewhere to hang; below that, skip the clip entirely
-      // and let border-radius stand in.
-      if (w <= 80 || h <= TAB_H + rTop + rBot) return
-      setBox(prev => (prev && prev.w === w && prev.h === h ? prev : { w, h }))
-      try { localStorage.setItem(WALLET_H_KEY, String(Math.round(h))) }
-      catch { /* private mode */ }
-    }
+      const apply = (w: number, h: number) => {
+        // The tab needs somewhere to hang; below that, skip the clip entirely
+        // and let border-radius stand in.
+        if (w <= 80 || h <= TAB_H + rTop + rBot) return
+        setBox(prev => (prev && prev.w === w && prev.h === h ? prev : { w, h }))
+        try {
+          localStorage.setItem(WALLET_H_KEY, String(Math.round(h)))
+        } catch {
+          /* private mode */
+        }
+      }
 
-    // Synchronously, in the commit phase - see the note above. offsetWidth and
-    // offsetHeight are border-box measurements, which is what clip-path
-    // coordinates are relative to and what borderBoxSize reports below, so the
-    // two paths agree and this never has to be corrected a frame later.
-    apply(el.offsetWidth, el.offsetHeight)
+      // Synchronously, in the commit phase - see the note above. offsetWidth and
+      // offsetHeight are border-box measurements, which is what clip-path
+      // coordinates are relative to and what borderBoxSize reports below, so the
+      // two paths agree and this never has to be corrected a frame later.
+      apply(el.offsetWidth, el.offsetHeight)
 
-    if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(([entry]) => {
-      // borderBoxSize, not contentRect: contentRect excludes this card's 24px
-      // of side padding and 30px of tab reserve, which would put the tab 30px
-      // too high and slice 48px off the width.
-      const b = entry.borderBoxSize?.[0]
-      apply(b ? b.inlineSize : el.offsetWidth, b ? b.blockSize : el.offsetHeight)
-    })
-    ro.observe(el)
-    roRef.current = ro
-  }, [rTop, rBot])
+      if (typeof ResizeObserver === 'undefined') return
+      const ro = new ResizeObserver(([entry]) => {
+        // borderBoxSize, not contentRect: contentRect excludes this card's 24px
+        // of side padding and 30px of tab reserve, which would put the tab 30px
+        // too high and slice 48px off the width.
+        const b = entry.borderBoxSize?.[0]
+        apply(b ? b.inlineSize : el.offsetWidth, b ? b.blockSize : el.offsetHeight)
+      })
+      ro.observe(el)
+      roRef.current = ro
+    },
+    [rTop, rBot],
+  )
 
   useEffect(() => () => roRef.current?.disconnect(), [])
 

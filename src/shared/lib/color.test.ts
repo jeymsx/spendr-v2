@@ -38,7 +38,8 @@ describe('contrastRatio', () => {
   })
 
   it('does not care which way round the pair is given', () => {
-    const a = [45, 157, 255], b = [255, 255, 255]
+    const a = [45, 157, 255],
+      b = [255, 255, 255]
     expect(contrastRatio(a, b)).toBe(contrastRatio(b, a))
   })
 })
@@ -47,22 +48,34 @@ describe('readableInk', () => {
   /* The whole reason the function exists: one ink cannot serve both ends of
      this palette. */
   it('inks a light fill dark and a dark fill white', () => {
-    expect(readableInk('#FFB347')).not.toBe('#ffffff')   // light orange
-    expect(readableInk('#845EF7')).toBe('#ffffff')       // violet
+    expect(readableInk('#FFB347')).not.toBe('#ffffff') // light orange
+    expect(readableInk('#845EF7')).toBe('#ffffff') // violet
   })
 
   /** Every colour the app ships, plus the two the CSS note calls worst case. */
   it('clears 3:1 on every category colour, the bar a graphic needs', () => {
     const palette = [
-      '#6b7280', '#FFB347', '#FF8CC8', '#2D9DFF', '#FF6B6B', '#845EF7',
-      '#51CF66', '#20C997', '#22c55e', '#f59e0b', '#FCC419', '#94a3b8',
-      '#10b981', '#ef4444', '#ec4899', '#6366f1', '#84cc16', '#0ea5e9',
+      '#6b7280',
+      '#FFB347',
+      '#FF8CC8',
+      '#2D9DFF',
+      '#FF6B6B',
+      '#845EF7',
+      '#51CF66',
+      '#20C997',
+      '#22c55e',
+      '#f59e0b',
+      '#FCC419',
+      '#94a3b8',
+      '#10b981',
+      '#ef4444',
+      '#ec4899',
+      '#6366f1',
+      '#84cc16',
+      '#0ea5e9',
     ]
     for (const hex of palette) {
-      const ratio = contrastRatio(
-        parseHex(hex) as number[],
-        parseHex(readableInk(hex)) as number[],
-      )
+      const ratio = contrastRatio(parseHex(hex) as number[], parseHex(readableInk(hex)) as number[])
       expect(ratio, `${hex} -> ${readableInk(hex)}`).toBeGreaterThanOrEqual(3)
     }
   })

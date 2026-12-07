@@ -40,9 +40,16 @@ function StreakCard({ track, art, onOpen }: StreakCardProps) {
   const current = track.progress.current ?? 0
   const best = track.progress.value ?? 0
   const next = track.view.next
-  const note = track.key === 'nospend'
-    ? (track.progress.spentToday ? 'Spent today. Starts again tomorrow.' : current === 0 ? 'Today counts once it’s over.' : null)
-    : (current === 0 ? 'Log something today to start one.' : null)
+  const note =
+    track.key === 'nospend'
+      ? track.progress.spentToday
+        ? 'Spent today. Starts again tomorrow.'
+        : current === 0
+          ? 'Today counts once it’s over.'
+          : null
+      : current === 0
+        ? 'Log something today to start one.'
+        : null
   return (
     <Card
       as="button"
@@ -55,22 +62,29 @@ function StreakCard({ track, art, onOpen }: StreakCardProps) {
       <div className="w-full flex items-start justify-between gap-2">
         <GlassArt name={art} hue={track.hue} size={44} className="-ml-1 -mt-1" />
         {best > current && (
-          <span className="text-11 font-semibold text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">Best {best}</span>
+          <span className="text-11 font-semibold text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
+            Best {best}
+          </span>
         )}
       </div>
       <p className="mt-1 flex items-baseline gap-1 text-slate-900 dark:text-white">
         <span className="text-28 leading-none font-bold tabular-nums tracking-tight">{current}</span>
-        <span className="text-13 font-semibold text-slate-500 dark:text-slate-400">{current === 1 ? 'day' : 'days'}</span>
+        <span className="text-13 font-semibold text-slate-500 dark:text-slate-400">
+          {current === 1 ? 'day' : 'days'}
+        </span>
       </p>
       <p className="text-13 font-semibold text-slate-700 dark:text-slate-200 leading-snug">{track.name}</p>
       <div className="w-full mt-2">
         <ProgressBar value={next ? (current / next.n) * 100 : 100} color={track.hue} />
       </div>
       <p className="text-11 text-slate-500 dark:text-slate-400 leading-snug min-h-[15px]">
-        {note ?? (!next ? 'Every level reached'
-          // The run already reaches it; the level waits for yesterday to settle.
-          : current >= next.n ? `${next.n} is yours once today is over`
-            : `${next.n - current} more for ${next.n}`)}
+        {note ??
+          (!next
+            ? 'Every level reached'
+            : // The run already reaches it; the level waits for yesterday to settle.
+              current >= next.n
+              ? `${next.n} is yours once today is over`
+              : `${next.n - current} more for ${next.n}`)}
       </p>
     </Card>
   )

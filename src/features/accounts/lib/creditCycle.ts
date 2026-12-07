@@ -43,7 +43,7 @@ function eod(year: number, month: number, day: number) {
  * worked out - passing the bare field is what skips the fallback.
  */
 export function cutoffDayOf(
-  account: { cutoffDate?: number | string | null, statementDate?: number | string | null } | null | undefined,
+  account: { cutoffDate?: number | string | null; statementDate?: number | string | null } | null | undefined,
 ): number | null {
   const cutoff = Math.trunc(Number(account?.cutoffDate))
   if (cutoff >= 1) return cutoff
@@ -72,12 +72,13 @@ export function getCycleRange(cutoffDay?: number | null, referenceDate = new Dat
        every charge older than the 1st of this month out of its balance, and
        reported that much more available credit than it had. Last month is
        the most recent one that has actually closed. */
-    const y = referenceDate.getFullYear(), m = referenceDate.getMonth()
+    const y = referenceDate.getFullYear(),
+      m = referenceDate.getMonth()
     return { cycleStart: new Date(y, m - 1, 1), cycleEnd: eod(y, m - 1, daysInMonth(y, m - 1)) }
   }
 
-  const y  = referenceDate.getFullYear()
-  const m  = referenceDate.getMonth()
+  const y = referenceDate.getFullYear()
+  const m = referenceDate.getMonth()
   const cd = clampDay(y, m, d)
   const billingStartThisMonth = new Date(y, m, cd)
 
@@ -88,18 +89,18 @@ export function getCycleRange(cutoffDay?: number | null, referenceDate = new Dat
     const py = m === 0 ? y - 1 : y
     return {
       cycleStart: new Date(py, pm, clampDay(py, pm, d)),
-      cycleEnd:   eod(y, m, cd - 1),
+      cycleEnd: eod(y, m, cd - 1),
     }
   } else {
     // Still before the cutoff — in the billing that started last month
     // Closed billing: 2 months ago's cutoffDay → last month's (cutoffDay - 1) end-of-day
-    const pm  = m === 0 ? 11 : m - 1
-    const py  = m === 0 ? y - 1 : y
+    const pm = m === 0 ? 11 : m - 1
+    const py = m === 0 ? y - 1 : y
     const p2m = pm === 0 ? 11 : pm - 1
     const p2y = pm === 0 ? py - 1 : py
     return {
       cycleStart: new Date(p2y, p2m, clampDay(p2y, p2m, d)),
-      cycleEnd:   eod(py, pm, clampDay(py, pm, d) - 1),
+      cycleEnd: eod(py, pm, clampDay(py, pm, d) - 1),
     }
   }
 }
@@ -121,18 +122,20 @@ export function getNextCycleRange(cutoffDay?: number | null, referenceDate = new
        back as a day number in month m+2, which overflows. The window it
        produced ran 56 to 62 days in every month of the year, so "next
        statement" quietly covered two bills' worth of charges. */
-    const y = referenceDate.getFullYear(), m = referenceDate.getMonth()
+    const y = referenceDate.getFullYear(),
+      m = referenceDate.getMonth()
     return { cycleStart: new Date(y, m, 1), cycleEnd: eod(y, m, daysInMonth(y, m)) }
   }
 
   const { cycleEnd } = getCycleRange(cutoffDay, referenceDate)
   const nextStart = new Date(cycleEnd.getFullYear(), cycleEnd.getMonth(), cycleEnd.getDate() + 1)
-  const sm = nextStart.getMonth(), sy = nextStart.getFullYear()
+  const sm = nextStart.getMonth(),
+    sy = nextStart.getFullYear()
   const em = sm === 11 ? 0 : sm + 1
   const ey = sm === 11 ? sy + 1 : sy
   return {
     cycleStart: nextStart,
-    cycleEnd:   eod(ey, em, clampDay(ey, em, d) - 1),
+    cycleEnd: eod(ey, em, clampDay(ey, em, d) - 1),
   }
 }
 
@@ -199,15 +202,15 @@ export function getCreditStatus<T extends Partial<Transaction>>(
   const { cycleEnd: nextCycleEnd } = getNextCycleRange(cutoff, referenceDate)
   const name = account?.name
 
-  const thisCharges: T[]          = []
-  const nextCharges: T[]          = []
+  const thisCharges: T[] = []
+  const nextCharges: T[] = []
   const nextStatementCharges: T[] = []
-  const laterCharges: T[]         = []
-  const payments: T[]             = []
+  const laterCharges: T[] = []
+  const payments: T[] = []
   /* Everything billed on a statement before this one, and everything paid
      before this cycle opened. Both used to be discarded. */
-  const priorCharges: T[]         = []
-  const priorPayments: T[]        = []
+  const priorCharges: T[] = []
+  const priorPayments: T[] = []
 
   // Single pass. The previous copies of this ran three or four .filter()
   // sweeps over every transaction, per card, on every render.
@@ -216,10 +219,9 @@ export function getCreditStatus<T extends Partial<Transaction>>(
        paid by card - is borrowed exactly like a purchase is. It used to be
        ignored: the cash arrived, the card never owed it, and net worth rose
        by the amount of the loan. */
-    const isCharge  = (tx.type === 'expense'  && tx.account     === name)
-                   || (tx.type === 'transfer' && tx.fromAccount === name)
-    const isPayment = (tx.type === 'inflow'   && tx.account   === name)
-                   || (tx.type === 'transfer' && tx.toAccount === name)
+    const isCharge =
+      (tx.type === 'expense' && tx.account === name) || (tx.type === 'transfer' && tx.fromAccount === name)
+    const isPayment = (tx.type === 'inflow' && tx.account === name) || (tx.type === 'transfer' && tx.toAccount === name)
     if (!isCharge && !isPayment) continue
 
     // tx.date is a UTC ISO string. new Date() restores the exact instant, which
@@ -234,7 +236,7 @@ export function getCreditStatus<T extends Partial<Transaction>>(
         nextCharges.push(tx)
         // Same charge, split by which bill it will land on.
         if (d <= nextCycleEnd) nextStatementCharges.push(tx)
-        else                   laterCharges.push(tx)
+        else laterCharges.push(tx)
       } else {
         // Billed on an EARLIER statement. It used to be dropped here, on the
         // assumption that an older statement had been settled - see the note
@@ -248,17 +250,18 @@ export function getCreditStatus<T extends Partial<Transaction>>(
     }
   }
 
-  const sum                = (arr: T[]) => arr.reduce((s, tx) => s + (tx.amount ?? 0), 0)
+  const sum = (arr: T[]) => arr.reduce((s, tx) => s + (tx.amount ?? 0), 0)
   /* A payment counts for what reached the card. For a transfer from an
      account in another currency that is its received leg, not the figure
      that left the source - see features/transactions/lib/transferLegs.ts. An inflow on the card
      (a refund) is in the card's own currency already. */
-  const paid               = (arr: T[]) => arr.reduce((s, tx) => s + (tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0)), 0)
-  const thisTotal          = sum(thisCharges)
-  const nextTotal          = sum(nextCharges)
+  const paid = (arr: T[]) =>
+    arr.reduce((s, tx) => s + (tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0)), 0)
+  const thisTotal = sum(thisCharges)
+  const nextTotal = sum(nextCharges)
   const nextStatementTotal = sum(nextStatementCharges)
-  const laterTotal         = sum(laterCharges)
-  const totalPayments      = paid(payments)
+  const laterTotal = sum(laterCharges)
+  const totalPayments = paid(payments)
 
   /* ── The carried balance ──────────────────────────────────────────────────
 
@@ -276,7 +279,7 @@ export function getCreditStatus<T extends Partial<Transaction>>(
      Nothing here needs a new field on a transaction or a new table. The rows
      were always right; only the window was wrong. */
   const billedTotal = sum(priorCharges) + thisTotal
-  const paidTotal   = paid(priorPayments) + totalPayments
+  const paidTotal = paid(priorPayments) + totalPayments
 
   /* Three states, where there used to be two.
 
@@ -287,13 +290,13 @@ export function getCreditStatus<T extends Partial<Transaction>>(
 
      The balance math keeps using the settled test by itself, so none of
      this changes a single peso - `stmtSettled` is exactly the old flag. */
-  const hasStatement    = thisTotal > 0
+  const hasStatement = thisTotal > 0
   /* Owed on everything billed so far, which can go NEGATIVE - that is an
      overpayment sitting on the card as a credit, and it is real money that
      has to survive into next month rather than being rounded away. */
-  const carried         = billedTotal - paidTotal
-  const stmtSettled     = carried <= 0
-  const stmtPaid        = hasStatement && stmtSettled
+  const carried = billedTotal - paidTotal
+  const stmtSettled = carried <= 0
+  const stmtPaid = hasStatement && stmtSettled
   const stmtOutstanding = Math.max(0, carried)
 
   /* What the issuer would actually ask for by the due date. The account's
@@ -313,15 +316,33 @@ export function getCreditStatus<T extends Partial<Transaction>>(
   const signedBalance = carried + nextTotal
 
   return {
-    cycleStart, cycleEnd, nextCycleEnd,
-    thisCharges, nextCharges, nextStatementCharges, laterCharges, payments,
-    priorCharges, priorPayments,
+    cycleStart,
+    cycleEnd,
+    nextCycleEnd,
+    thisCharges,
+    nextCharges,
+    nextStatementCharges,
+    laterCharges,
+    payments,
+    priorCharges,
+    priorPayments,
     // nextTotal === nextStatementTotal + laterTotal, by construction.
-    thisTotal, nextTotal, nextStatementTotal, laterTotal, totalPayments,
+    thisTotal,
+    nextTotal,
+    nextStatementTotal,
+    laterTotal,
+    totalPayments,
     /* billedTotal/paidTotal are the running figures; `carried` is what they
        come to, signed - negative means the card owes YOU. */
-    billedTotal, paidTotal, carried,
-    stmtPaid, hasStatement, stmtOutstanding, minimumDue, currentBalance, signedBalance,
+    billedTotal,
+    paidTotal,
+    carried,
+    stmtPaid,
+    hasStatement,
+    stmtOutstanding,
+    minimumDue,
+    currentBalance,
+    signedBalance,
     availableCredit: (account?.creditLimit ?? 0) - currentBalance,
   }
 }

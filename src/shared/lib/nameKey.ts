@@ -21,7 +21,9 @@ export const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/
  * Inner spacing is left as typed.
  */
 export function stripInvisible(name: unknown): string {
-  return String(name ?? '').replace(INVISIBLE, '').trim()
+  return String(name ?? '')
+    .replace(INVISIBLE, '')
+    .trim()
 }
 
 /**

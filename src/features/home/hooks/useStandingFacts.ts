@@ -32,10 +32,19 @@ export default function useStandingFacts() {
   const recurring = useLiveQuery(() => db.recurring.toArray(), [], undefined)
   const goals = useLiveQuery(() => db.goals.toArray(), [], undefined)
   // The display name is saved as a string under its own key.
-  const nameRow = useLiveQuery(async () => ((await db.meta.get('displayName')) as MetaRow<string> | undefined) ?? null, [], undefined)
+  const nameRow = useLiveQuery(
+    async () => ((await db.meta.get('displayName')) as MetaRow<string> | undefined) ?? null,
+    [],
+    undefined,
+  )
 
-  const ready = !series.loading && !!forecast && categories !== undefined && recurring !== undefined
-    && goals !== undefined && nameRow !== undefined
+  const ready =
+    !series.loading &&
+    !!forecast &&
+    categories !== undefined &&
+    recurring !== undefined &&
+    goals !== undefined &&
+    nameRow !== undefined
 
   /* Its parts, not the series object: that is a new object on every render,
      and a note rebuilt from the whole ledger on every render is a picture
@@ -45,15 +54,44 @@ export default function useStandingFacts() {
     if (!ready) return null
     const ends = current == null || !txs.length ? [] : monthEnds({ txs, current, months: 2, debts, includeDebts })
     return gatherFacts({
-      now, name: nameRow?.value ?? '', base, txs, accounts, categories: categories ?? [], recurring: recurring ?? [],
-      goals: goals ?? [], debts, includeDebts, rates, forecast, worthChange: ends[0]?.change ?? null,
+      now,
+      name: nameRow?.value ?? '',
+      base,
+      txs,
+      accounts,
+      categories: categories ?? [],
+      recurring: recurring ?? [],
+      goals: goals ?? [],
+      debts,
+      includeDebts,
+      rates,
+      forecast,
+      worthChange: ends[0]?.change ?? null,
     })
-  }, [ready, now, base, rates, txs, accounts, debts, includeDebts, current, forecast, categories, recurring, goals, nameRow])
+  }, [
+    ready,
+    now,
+    base,
+    rates,
+    txs,
+    accounts,
+    debts,
+    includeDebts,
+    current,
+    forecast,
+    categories,
+    recurring,
+    goals,
+    nameRow,
+  ])
 
-  const lookups = useMemo(() => ({
-    cats: Object.fromEntries((categories ?? []).map(c => [c.name, c])),
-    accts: Object.fromEntries((accounts ?? []).map(a => [a.name, a])),
-  }), [categories, accounts])
+  const lookups = useMemo(
+    () => ({
+      cats: Object.fromEntries((categories ?? []).map(c => [c.name, c])),
+      accts: Object.fromEntries((accounts ?? []).map(a => [a.name, a])),
+    }),
+    [categories, accounts],
+  )
 
   return { facts, ready, lookups }
 }

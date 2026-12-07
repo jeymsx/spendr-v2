@@ -29,7 +29,7 @@ export function getStatus(amount: number | null | undefined, amountPaid: number 
 }
 
 export const isSettled = (d: Pick<Debt, 'amount' | 'amountPaid'>) => getStatus(d.amount, d.amountPaid) === 'paid'
-export const owedOn    = (d: Pick<Debt, 'amount' | 'amountPaid'>) => Math.max(0, (d.amount ?? 0) - (d.amountPaid ?? 0))
+export const owedOn = (d: Pick<Debt, 'amount' | 'amountPaid'>) => Math.max(0, (d.amount ?? 0) - (d.amountPaid ?? 0))
 
 /** Whole days from today to a due date; negative once it has passed. */
 export function daysToDue(dueDate: string | null | undefined) {
@@ -37,7 +37,8 @@ export function daysToDue(dueDate: string | null | undefined) {
   // Local, for the reason fmtDueDate gives: the day typed, in the viewer's own zone.
   const due = parseDateLocal(dueDate)
   if (!due) return null
-  const now = new Date(); now.setHours(0, 0, 0, 0)
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
   return Math.round((due.getTime() - now.getTime()) / 86400000)
 }
 
@@ -45,7 +46,7 @@ export function getDueStatus(dueDate: string | null | undefined, isPaid: boolean
   if (!dueDate || isPaid) return 'none'
   const n = daysToDue(dueDate)
   if (n == null) return 'none'
-  if (n < 0)  return 'overdue'
+  if (n < 0) return 'overdue'
   if (n <= 7) return 'soon'
   return 'ok'
 }
@@ -53,9 +54,10 @@ export function getDueStatus(dueDate: string | null | undefined, isPaid: boolean
 /* Whole characters, not UTF-16 halves: "🦊 Fox" took half of the fox's
    surrogate pair and drew "�F". Segmenter keeps a skin-toned or joined emoji
    in one piece; Array.from is the fallback that at least never splits one. */
-const graphemes = (s: string): string[] => (typeof Intl !== 'undefined' && Intl.Segmenter
-  ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s), x => x.segment)
-  : Array.from(s))
+const graphemes = (s: string): string[] =>
+  typeof Intl !== 'undefined' && Intl.Segmenter
+    ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s), x => x.segment)
+    : Array.from(s)
 
 export function getInitials(name: string | null | undefined) {
   if (!name) return '?'
@@ -76,11 +78,18 @@ export function getAvatarColor(name: string | null | undefined) {
      Pre-computed rather than solved at runtime: the palette is fixed, so there
      is nothing to solve per render, and the values can be asserted in a test. */
   const COLORS = [
-    '#d53d3d', '#bd5711', '#a26907', '#178640', '#2378c4',
-    '#8458ea', '#cb3e84', '#0e8377', '#6264ed', '#048096',
+    '#d53d3d',
+    '#bd5711',
+    '#a26907',
+    '#178640',
+    '#2378c4',
+    '#8458ea',
+    '#cb3e84',
+    '#0e8377',
+    '#6264ed',
+    '#048096',
   ]
   let hash = 0
   for (let i = 0; i < (name?.length ?? 0); i++) hash = (hash * 31 + name!.charCodeAt(i)) & 0xffffffff
   return COLORS[Math.abs(hash) % COLORS.length]
 }
-

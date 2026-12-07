@@ -15,7 +15,7 @@ import { useEffect, useState } from 'react'
  * media query. Nothing in the mobile UI needed changing to support any of this.
  */
 
-const KEY = 'spendr-view-mode'      // 'auto' | 'mobile' | 'desktop'
+const KEY = 'spendr-view-mode' // 'auto' | 'mobile' | 'desktop'
 export const DESKTOP_QUERY = '(min-width: 1024px)'
 
 function readOverride() {
@@ -33,7 +33,11 @@ function readOverride() {
 }
 
 export function setViewMode(mode: string) {
-  try { localStorage.setItem(KEY, mode) } catch { /* storage unavailable */ }
+  try {
+    localStorage.setItem(KEY, mode)
+  } catch {
+    /* storage unavailable */
+  }
   // A full reload is deliberate: the two UIs mount different route trees, and
   // swapping them live would unmount every page mid-interaction.
   window.location.reload()
@@ -58,7 +62,11 @@ export function useViewMode() {
   useEffect(() => {
     if (readOverride() !== 'auto') return
     let mq: MediaQueryList
-    try { mq = window.matchMedia(DESKTOP_QUERY) } catch { return }
+    try {
+      mq = window.matchMedia(DESKTOP_QUERY)
+    } catch {
+      return
+    }
     const onChange = (e: MediaQueryListEvent) => setMode(e.matches ? 'desktop' : 'mobile')
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)

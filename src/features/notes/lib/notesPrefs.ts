@@ -33,7 +33,12 @@ function read(): NotesPrefs {
 let prefs = read()
 const listeners = new Set<() => void>()
 
-const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }
+const subscribe = (fn: () => void) => {
+  listeners.add(fn)
+  return () => {
+    listeners.delete(fn)
+  }
+}
 
 export const getNotesPrefs = () => prefs
 
@@ -42,7 +47,11 @@ export function setNotesPrefs(patch: Partial<NotesPrefs>) {
   if (next.start === prefs.start && next.tags === prefs.tags) return
   const startChanged = next.start !== prefs.start
   prefs = next
-  try { localStorage.setItem(KEY, JSON.stringify(prefs)) } catch { /* storage off: it lasts as long as the page */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(prefs))
+  } catch {
+    /* storage off: it lasts as long as the page */
+  }
   // A new way to open starts from its own beginning, not from where the last one was.
   if (startChanged) setNotesView({ folder: 'all', tag: null, screen: null })
   for (const fn of listeners) fn()

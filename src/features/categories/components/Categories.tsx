@@ -9,22 +9,16 @@ import { useState, useRef, useCallback } from 'react'
 import db from '@/db/db'
 import { isBudgeted } from '@/features/budget/lib/budgetLevels'
 import { EXPENSE_PRESETS, INFLOW_PRESETS } from '@/features/categories/lib/phCategories'
-import {
-  IconChevronRight,
-  IconTick,
-} from '@/shared/components/Icons'
+import { IconChevronRight, IconTick } from '@/shared/components/Icons'
 import { fmt } from '@/shared/lib/money/money'
 import { useToast } from '@/shared/providers/ToastContext'
 import Sheet from '@/shared/ui/Sheet'
 
 import CategoryGlyph from './CategoryGlyph'
 
-export {
-  SortableCategoryRow, CategoryManager, CategoryManagerSheet, CategoriesPage,
-} from './CategoryManager'
+export { SortableCategoryRow, CategoryManager, CategoryManagerSheet, CategoriesPage } from './CategoryManager'
 export { CategoryFormSheet } from './CategoryForm'
 import type { Category } from '@/types'
-
 
 // ── Category row ───────────────────────────────────────────────────────────────
 
@@ -35,7 +29,7 @@ export interface CategoryRowProps {
 }
 
 export function CategoryRow({ cat, onTap, onLongPressDelete }: CategoryRowProps) {
-  const timerRef     = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const longFiredRef = useRef(false)
   const [pressed, setPressed] = useState(false)
 
@@ -86,14 +80,14 @@ export function CategoryRow({ cat, onTap, onLongPressDelete }: CategoryRowProps)
         <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{cat.name}</p>
         {/* Not for an inflow category: the form once offered it a limit, and the stray number would read as one. */}
         {isBudgeted(cat) && (
-          <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5 tabular-nums">
-            {fmt(cat.budget)} / mo
-          </p>
+          <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5 tabular-nums">{fmt(cat.budget)} / mo</p>
         )}
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat.color ?? '#2D9DFF' }} />
-        <span className="text-slate-300 dark:text-slate-600"><IconChevronRight size={14} strokeWidth="2" /></span>
+        <span className="text-slate-300 dark:text-slate-600">
+          <IconChevronRight size={14} strokeWidth="2" />
+        </span>
       </div>
     </div>
   )
@@ -114,12 +108,10 @@ export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategor
      overlay, the panel, the grab handle, the scroll lock, Escape, the focus
      trap and the exit animation, and `open` is the only thing that decides
      any of it. */
-  const [adding,  setAdding]  = useState<string | null>(null)
+  const [adding, setAdding] = useState<string | null>(null)
 
-  const presets      = activeTab === 'expense' ? EXPENSE_PRESETS : INFLOW_PRESETS
-  const existingNames = new Set(
-    (existingCategories ?? []).filter(c => c.type === activeTab).map(c => c.name)
-  )
+  const presets = activeTab === 'expense' ? EXPENSE_PRESETS : INFLOW_PRESETS
+  const existingNames = new Set((existingCategories ?? []).filter(c => c.type === activeTab).map(c => c.name))
 
   async function addPreset(preset: (typeof presets)[number]) {
     if (existingNames.has(preset.name)) return
@@ -151,11 +143,11 @@ export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategor
       scrim={45}
       maxHeight="75vh"
       title="Browse presets"
-      titleAction={(
+      titleAction={
         <button onClick={onClose} className="text-xs font-medium text-slate-500 dark:text-slate-400 active:opacity-60">
           Done
         </button>
-      )}
+      }
     >
       <div className="pt-0.5">
         <p className="text-xs text-slate-400 dark:text-slate-500">
@@ -164,8 +156,8 @@ export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategor
 
         <div className="flex flex-wrap gap-2 pt-4">
           {presets.map(preset => {
-            const exists    = existingNames.has(preset.name)
-            const isAdding  = adding === preset.name
+            const exists = existingNames.has(preset.name)
+            const isAdding = adding === preset.name
             return (
               <button
                 key={preset.name}
@@ -181,7 +173,11 @@ export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategor
               >
                 <CategoryGlyph cat={preset} size={15} color={!exists} />
                 {preset.name}
-                {exists && <span className="ml-0.5"><IconTick size={11} /></span>}
+                {exists && (
+                  <span className="ml-0.5">
+                    <IconTick size={11} />
+                  </span>
+                )}
                 {isAdding && (
                   <span className="w-3 h-3 border border-current border-t-transparent rounded-full animate-spin ml-0.5" />
                 )}
@@ -194,4 +190,3 @@ export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategor
     </Sheet>
   )
 }
-

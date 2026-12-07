@@ -69,22 +69,59 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
   const wishSyncId = !isEdit ? (location.state?.wish ?? null) : null
 
   const {
-    amountStr, setAmountStr, description, setDescription, date, setDate,
-    category, setCategory, account, setAccount, catError, setCatError,
-    acctError, setAcctError, showAcctSheet, setShowAcctSheet, showConfirm, setShowConfirm,
-    showTemplates, setShowTemplates, saving, setSaving, dupWarning, setDupWarning,
-    installMonths, setInstallMonths, overdraw, setOverdraw, customTerm, setCustomTerm,
-    divideOpen, setDivideOpen, splitLegs, setSplitLegs, people, setPeople,
-    peopleSplit, setPeopleSplit, divideSummary,
+    amountStr,
+    setAmountStr,
+    description,
+    setDescription,
+    date,
+    setDate,
+    category,
+    setCategory,
+    account,
+    setAccount,
+    catError,
+    setCatError,
+    acctError,
+    setAcctError,
+    showAcctSheet,
+    setShowAcctSheet,
+    showConfirm,
+    setShowConfirm,
+    showTemplates,
+    setShowTemplates,
+    saving,
+    setSaving,
+    dupWarning,
+    setDupWarning,
+    installMonths,
+    setInstallMonths,
+    overdraw,
+    setOverdraw,
+    customTerm,
+    setCustomTerm,
+    divideOpen,
+    setDivideOpen,
+    splitLegs,
+    setSplitLegs,
+    people,
+    setPeople,
+    peopleSplit,
+    setPeopleSplit,
+    divideSummary,
   } = useExpenseFormState()
 
   // Not investments or loans: money reaches those by a transfer, never a purchase.
-  const accounts       = useLiveQuery(async () => (await db.accounts.toArray()).filter(isEverydayAccount), [], [])
+  const accounts = useLiveQuery(async () => (await db.accounts.toArray()).filter(isEverydayAccount), [], [])
   const creditAvailMap = useCreditAvailMap(accounts)
   const categories = useLiveQuery(
-    () => db.categories.where('type').equals('expense').toArray()
-      .then(cs => cs.sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name))),
-    [], [],
+    () =>
+      db.categories
+        .where('type')
+        .equals('expense')
+        .toArray()
+        .then(cs => cs.sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name))),
+    [],
+    [],
   )
   /* Quick log hands its parse over as router state; this fills the form once
      the categories and accounts have loaded, so the names it matched can be
@@ -98,7 +135,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
        new line does not name them - and quietly keeps installMonths, so a
        second log onto a credit account would inherit a payment plan nobody
        asked for. */
-    apply: (p) => {
+    apply: p => {
       setAmountStr(p.amount != null ? numToMoneyStr(p.amount) : '0')
       setDescription(p.description || '')
       setCategory(p.category ?? null)
@@ -112,14 +149,38 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
     },
   })
 
-  useExpenseHydrate({ isEdit, editTx, categories, accounts, setAmountStr, setDescription, setDate, setCategory, setAccount })
+  useExpenseHydrate({
+    isEdit,
+    editTx,
+    categories,
+    accounts,
+    setAmountStr,
+    setDescription,
+    setDate,
+    setCategory,
+    setAccount,
+  })
 
-  const { guess, catChosen, setCatChosen, guessedId, setGuessedId, guessed } =
-    useExpenseGuess({ description, categories: categories!, isEdit, category })
+  const { guess, catChosen, setCatChosen, guessedId, setGuessedId, guessed } = useExpenseGuess({
+    description,
+    categories: categories!,
+    isEdit,
+    category,
+  })
 
   const leaveGuard = useExpenseLeaveGuard({
-    isEdit, editTx, account, category, amountStr, description, date, catChosen,
-    splitLegs, people, installMonths, goBack: onCancel ?? back,
+    isEdit,
+    editTx,
+    account,
+    category,
+    amountStr,
+    description,
+    date,
+    catChosen,
+    splitLegs,
+    people,
+    installMonths,
+    goBack: onCancel ?? back,
   })
   useGuessAutoPick({ guess, guessedId, catChosen, isEdit, splitLegs, setCategory, setGuessedId, setCatError })
 
@@ -130,15 +191,35 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
   const amount = parseMoney(amountStr)
 
   const {
-    isCredit, isInstallment, isDivided, installTotal, installLast, termIsCustom,
-    editsPlanPayment, futureOk, dateBill, lastBill,
+    isCredit,
+    isInstallment,
+    isDivided,
+    installTotal,
+    installLast,
+    termIsCustom,
+    editsPlanPayment,
+    futureOk,
+    dateBill,
+    lastBill,
   } = expensePlan({ account, installMonths, customTerm, amount, date, isEdit, editTx, splitLegs, people })
 
   const { chooseAccount, clearDivision, applyTemplate, applyDivision } = useExpenseHandlers({
-    categories, accounts, splitLegs,
-    setAccount, setAcctError, setInstallMonths, setCustomTerm, setCatChosen,
-    setSplitLegs, setPeople, setPeopleSplit, setAmountStr, setDescription,
-    setCategory, setCatError, setDivideOpen,
+    categories,
+    accounts,
+    splitLegs,
+    setAccount,
+    setAcctError,
+    setInstallMonths,
+    setCustomTerm,
+    setCatChosen,
+    setSplitLegs,
+    setPeople,
+    setPeopleSplit,
+    setAmountStr,
+    setDescription,
+    setCategory,
+    setCatError,
+    setDivideOpen,
   })
 
   useEffect(() => {
@@ -149,10 +230,32 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
   const handleAmountChange = moneyChangeHandler(setAmountStr, baseDecimals(account?.currency))
 
   const { onConfirmPress, continueAfterBalanceCheck, handleSave } = useExpenseSave({
-    isEdit, editTx, amount, description, date, category, account, splitLegs, people,
-    installMonths, isInstallment, editsPlanPayment, futureOk, skipConfirm, wishSyncId,
-    showToast, leaveGuard, navigate, back, onSaved,
-    setCatError, setAcctError, setOverdraw, setDupWarning, setShowConfirm, setSaving,
+    isEdit,
+    editTx,
+    amount,
+    description,
+    date,
+    category,
+    account,
+    splitLegs,
+    people,
+    installMonths,
+    isInstallment,
+    editsPlanPayment,
+    futureOk,
+    skipConfirm,
+    wishSyncId,
+    showToast,
+    leaveGuard,
+    navigate,
+    back,
+    onSaved,
+    setCatError,
+    setAcctError,
+    setOverdraw,
+    setDupWarning,
+    setShowConfirm,
+    setSaving,
   })
 
   /* Rendered INSTEAD of the form, not over it. A full-screen overlay has to
@@ -163,19 +266,21 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
      background show. */
   if (divideOpen) {
     return (
-        <DivideScreen
+      <DivideScreen
         open={divideOpen}
         onClose={() => setDivideOpen(false)}
         total={amount}
         currency={account?.currency}
         categories={categories ?? []}
         initialCategory={category}
-        initialLegs={splitLegs
-          ? splitLegs.slice(1).map(l => ({
-              cat: (categories ?? []).find(c => c.name === l.category),
-              amountStr: String(l.amount),
-            }))
-          : null}
+        initialLegs={
+          splitLegs
+            ? splitLegs.slice(1).map(l => ({
+                cat: (categories ?? []).find(c => c.name === l.category),
+                amountStr: String(l.amount),
+              }))
+            : null
+        }
         initialSplit={peopleSplit}
         onApply={applyDivision}
       />
@@ -196,7 +301,6 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
 
       {/* ── Form fields ── */}
       <div className="px-4 flex flex-col gap-4">
-
         {/* Description */}
         <div>
           <SectionLabel>Description</SectionLabel>
@@ -237,7 +341,10 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
             account={account}
             creditAvailable={account ? creditAvailMap?.[account.name] : null}
             error={acctError}
-            onClick={() => { setAcctError(false); setShowAcctSheet(true) }}
+            onClick={() => {
+              setAcctError(false)
+              setShowAcctSheet(true)
+            }}
           />
         </div>
 
@@ -260,14 +367,18 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
           installLast={installLast}
         />
 
-        <AddExpenseDate date={date} setDate={setDate} isInstallment={isInstallment} futureOk={futureOk} dateBill={dateBill} />
-
+        <AddExpenseDate
+          date={date}
+          setDate={setDate}
+          isInstallment={isInstallment}
+          futureOk={futureOk}
+          dateBill={dateBill}
+        />
       </div>
 
       <div className="px-4 pt-5">
         <Button size="lg" block onClick={onConfirmPress} disabled={saving || amount <= 0}>
-          {isEdit ? (saving ? 'Saving…' : 'Save changes')
-            : isInstallment ? 'Review installment' : 'Review expense'}
+          {isEdit ? (saving ? 'Saving…' : 'Save changes') : isInstallment ? 'Review installment' : 'Review expense'}
         </Button>
       </div>
 

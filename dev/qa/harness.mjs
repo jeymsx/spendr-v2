@@ -21,11 +21,15 @@ const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application
 export const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 /** A port nothing is listening on, from the system. */
-const freePort = () => new Promise((res, rej) => {
-  const srv = createServer()
-  srv.once('error', rej)
-  srv.listen(0, '127.0.0.1', () => { const { port } = /** @type {import('node:net').AddressInfo} */ (srv.address()); srv.close(() => res(port)) })
-})
+const freePort = () =>
+  new Promise((res, rej) => {
+    const srv = createServer()
+    srv.once('error', rej)
+    srv.listen(0, '127.0.0.1', () => {
+      const { port } = /** @type {import('node:net').AddressInfo} */ (srv.address())
+      srv.close(() => res(port))
+    })
+  })
 
 /* The port a check asks for is ignored: each Chrome gets a free one, so
    checks can run side by side, and a new session never talks to the last
@@ -37,13 +41,23 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
      260-character limit, which fails every caches.open() and so every
      service worker install. Deleted again in close(). */
   const profile = mkdtempSync(join(realpathSync.native(tmpdir()), 'spv-'))
-  const proc = spawn(CHROME, [
-    `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
-    ...(headless ? ['--headless=new'] : []),
-    '--no-first-run', '--no-default-browser-check',
-    '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
-    '--disable-backgrounding-occluded-windows', '--disable-component-update', ...extraArgs, 'about:blank',
-  ], { stdio: 'ignore' })
+  const proc = spawn(
+    CHROME,
+    [
+      `--remote-debugging-port=${port}`,
+      `--user-data-dir=${profile}`,
+      ...(headless ? ['--headless=new'] : []),
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding',
+      '--disable-backgrounding-occluded-windows',
+      '--disable-component-update',
+      ...extraArgs,
+      'about:blank',
+    ],
+    { stdio: 'ignore' },
+  )
 
   let wsUrl, browserWs
   for (let i = 0; i < 60 && !wsUrl; i++) {
@@ -51,12 +65,17 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
       const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
       wsUrl = list.find(t => t.type === 'page')?.webSocketDebuggerUrl
       browserWs = (await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl
-    } catch { /* not up yet */ }
+    } catch {
+      /* not up yet */
+    }
     if (!wsUrl) await sleep(250)
   }
-  if (!wsUrl) { proc.kill(); throw new Error('chrome did not start') }
+  if (!wsUrl) {
+    proc.kill()
+    throw new Error('chrome did not start')
+  }
 
-  const connect = async (url) => {
+  const connect = async url => {
     const ws = new WebSocket(url)
     let nextId = 0
     const pending = new Map()
@@ -69,12 +88,16 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
         m.error ? rej(new Error(m.error.message)) : res(m.result)
       } else if (m.method) for (const l of [...listeners]) l(m)
     }
-    await new Promise((r, j) => { ws.onopen = r; ws.onerror = j })
-    const send = (method, params = {}, sessionId) => new Promise((res, rej) => {
-      const id = ++nextId
-      pending.set(id, { res, rej })
-      ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }))
+    await new Promise((r, j) => {
+      ws.onopen = r
+      ws.onerror = j
     })
+    const send = (method, params = {}, sessionId) =>
+      new Promise((res, rej) => {
+        const id = ++nextId
+        pending.set(id, { res, rej })
+        ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }))
+      })
     return { ws, send, listeners }
   }
 
@@ -82,10 +105,16 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
   const browser = await connect(browserWs)
   const { send, listeners } = page
 
-  const once = method => new Promise(r => {
-    const fn = m => { if (m.method === method) { listeners.splice(listeners.indexOf(fn), 1); r(m.params) } }
-    listeners.push(fn)
-  })
+  const once = method =>
+    new Promise(r => {
+      const fn = m => {
+        if (m.method === method) {
+          listeners.splice(listeners.indexOf(fn), 1)
+          r(m.params)
+        }
+      }
+      listeners.push(fn)
+    })
   const timeout = (ms, what) => new Promise((_, rej) => setTimeout(() => rej(new Error(`timed out: ${what}`)), ms))
   const evaluate = async expression => {
     const r = await Promise.race([
@@ -110,13 +139,18 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
   const until = async (expr, ms = 8000) => {
     const end = Date.now() + ms
     while (Date.now() < end) {
-      try { if (await evaluate(`!!(${expr})`)) return true } catch { /* mid-navigation */ }
+      try {
+        if (await evaluate(`!!(${expr})`)) return true
+      } catch {
+        /* mid-navigation */
+      }
       await sleep(150)
     }
     return false
   }
   /** Click the innermost element whose own text is exactly `text`. */
-  const clickText = (text, scope = 'document') => evaluate(`(() => {
+  const clickText = (text, scope = 'document') =>
+    evaluate(`(() => {
     const root = ${scope}
     const els = [...root.querySelectorAll('*')].filter(e => e.childElementCount === 0 && e.textContent.trim() === ${JSON.stringify(text)})
     const el = els.at(-1)
@@ -126,7 +160,8 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
     return true
   })()`)
   /** Type into an input the way React sees it. */
-  const typeInto = (selector, value) => evaluate(`(() => {
+  const typeInto = (selector, value) =>
+    evaluate(`(() => {
     const el = document.querySelector(${JSON.stringify(selector)})
     if (!el) return false
     el.focus()
@@ -142,7 +177,10 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
     if (m.method === 'Runtime.consoleAPICalled') {
       consoleLog.push({ type: m.params.type, text: m.params.args.map(a => a.value ?? a.description ?? '').join(' ') })
     } else if (m.method === 'Runtime.exceptionThrown') {
-      consoleLog.push({ type: 'exception', text: m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text })
+      consoleLog.push({
+        type: 'exception',
+        text: m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text,
+      })
     } else if (m.method === 'Network.requestWillBeSent') {
       network.push({ url: m.params.request.url, method: m.params.request.method })
     }
@@ -161,14 +199,39 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
 
   const close = async () => {
-    try { page.ws.close(); browser.ws.close() } catch { /* already */ }
+    try {
+      page.ws.close()
+      browser.ws.close()
+    } catch {
+      /* already */
+    }
     proc.kill()
     await sleep(800)
-    try { rmSync(profile, { recursive: true, force: true }) } catch { /* chrome still holding it */ }
+    try {
+      rmSync(profile, { recursive: true, force: true })
+    } catch {
+      /* chrome still holding it */
+    }
     const failed = results.filter(r => !r.ok).length
     console.log(`\n${results.length - failed}/${results.length} passed`)
     if (failed) process.exitCode = 1
   }
 
-  return { listeners, send, browserSend: browser.send, browserListeners: browser.listeners, evaluate, goto, shot, until, clickText, typeInto, consoleLog, network, check, close, sleep }
+  return {
+    listeners,
+    send,
+    browserSend: browser.send,
+    browserListeners: browser.listeners,
+    evaluate,
+    goto,
+    shot,
+    until,
+    clickText,
+    typeInto,
+    consoleLog,
+    network,
+    check,
+    close,
+    sleep,
+  }
 }

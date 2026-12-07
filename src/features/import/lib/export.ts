@@ -43,10 +43,25 @@
 import type { Transaction } from '@/types'
 
 export const CSV_HEADERS = [
-  'txId', 'type', 'date', 'description', 'category',
-  'payment', 'account', 'fromAccount', 'toAccount', 'amount',
-  'refundOf', 'splitId', 'installmentId', 'toAmount', 'toCurrency',
-  'currency', 'baseAmount', 'baseCurrency', 'adjust',
+  'txId',
+  'type',
+  'date',
+  'description',
+  'category',
+  'payment',
+  'account',
+  'fromAccount',
+  'toAccount',
+  'amount',
+  'refundOf',
+  'splitId',
+  'installmentId',
+  'toAmount',
+  'toCurrency',
+  'currency',
+  'baseAmount',
+  'baseCurrency',
+  'adjust',
 ]
 
 /**
@@ -96,14 +111,29 @@ const typeWord = (type: unknown) => (type === 'inflow' ? 'income' : type)
 export function transactionsToCsv(transactions: ReadonlyArray<Partial<Transaction>>): string {
   const lines = [
     CSV_HEADERS.join(','),
-    ...transactions.map(t => [
-      csvCell(t.txId), csvCell(typeWord(t.type)), csvCell(t.date), csvCell(t.description),
-      csvCell(t.category), csvCell(t.payment), csvCell(t.account),
-      csvCell(t.fromAccount), csvCell(t.toAccount), figure(t.amount ?? 0),
-      csvCell(t.refundOf), csvCell(t.splitId), csvCell(t.installmentId),
-      figure(t.toAmount), csvCell(t.toCurrency),
-      csvCell(t.currency), figure(t.baseAmount), csvCell(t.baseCurrency), csvCell(t.adjust),
-    ].join(',')),
+    ...transactions.map(t =>
+      [
+        csvCell(t.txId),
+        csvCell(typeWord(t.type)),
+        csvCell(t.date),
+        csvCell(t.description),
+        csvCell(t.category),
+        csvCell(t.payment),
+        csvCell(t.account),
+        csvCell(t.fromAccount),
+        csvCell(t.toAccount),
+        figure(t.amount ?? 0),
+        csvCell(t.refundOf),
+        csvCell(t.splitId),
+        csvCell(t.installmentId),
+        figure(t.toAmount),
+        csvCell(t.toCurrency),
+        csvCell(t.currency),
+        figure(t.baseAmount),
+        csvCell(t.baseCurrency),
+        csvCell(t.adjust),
+      ].join(','),
+    ),
   ]
   return lines.join('\r\n')
 }

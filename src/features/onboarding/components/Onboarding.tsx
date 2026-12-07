@@ -10,7 +10,15 @@ import { setNudge } from '@/features/notifications/hooks/useNudge'
 import { DEFAULT_NUDGE, nudgeLabel } from '@/features/notifications/lib/nudge'
 import { enableReminders, pushSupport, serverKey } from '@/features/notifications/lib/push'
 import { startGettingStarted } from '@/features/onboarding/hooks/useGettingStarted'
-import { clearDraft, guessCurrency, inPhilippines, planSteps, readDraft, saveDraft, starterCategories } from '@/features/onboarding/lib/flow'
+import {
+  clearDraft,
+  guessCurrency,
+  inPhilippines,
+  planSteps,
+  readDraft,
+  saveDraft,
+  starterCategories,
+} from '@/features/onboarding/lib/flow'
 import { installContext } from '@/features/onboarding/lib/install'
 import { readPreview } from '@/features/onboarding/lib/preview'
 import { CASH, CURRENCIES } from '@/features/onboarding/lib/shared'
@@ -123,7 +131,7 @@ const FADE = {
 /* One sign-in's follow-up at a time. StrictMode runs the effect twice in
    development, and two full syncs racing each other on a fresh account would
    push the same rows twice. */
-let afterSignIn: { userId: string, promise: Promise<'onboarded' | 'returning' | 'new'> } | null = null
+let afterSignIn: { userId: string; promise: Promise<'onboarded' | 'returning' | 'new'> } | null = null
 
 /** Whether the account just signed in to already had a ledger in it. */
 async function hasLedger() {
@@ -143,10 +151,12 @@ function followSignIn(userId: string) {
        and categories only at the end. So an account that already has data
        simply replaces it, without the question SyncManager asks. */
     await fullSync(userId, { choice: 'account' })
-    return (await hasLedger()) ? 'returning' as const : 'new' as const
+    return (await hasLedger()) ? ('returning' as const) : ('new' as const)
   })()
   afterSignIn = { userId, promise }
-  promise.catch(() => { afterSignIn = null })
+  promise.catch(() => {
+    afterSignIn = null
+  })
   return promise
 }
 
@@ -166,13 +176,15 @@ export default function Onboarding() {
 
   const [step, setStep] = useState<StepId>(() => {
     const want = preview?.step ?? draft?.step
-    return want && plan.includes(want as StepId) ? want as StepId : 'welcome'
+    return want && plan.includes(want as StepId) ? (want as StepId) : 'welcome'
   })
   const [dir, setDir] = useState(1)
   const [name, setName] = useState(draft?.name ?? '')
-  const [currency, setCurrency] = useState(() => draft?.currency ?? (ph ? 'PHP' : guessCurrency(CURRENCIES.map(c => c.code))))
+  const [currency, setCurrency] = useState(
+    () => draft?.currency ?? (ph ? 'PHP' : guessCurrency(CURRENCIES.map(c => c.code))),
+  )
   const [picked, setPicked] = useState(() => new Set(draft?.picked ?? []))
-  const [custom, setCustom] = useState<Array<{ name: string, type: string, color: string }>>(draft?.custom ?? [])
+  const [custom, setCustom] = useState<Array<{ name: string; type: string; color: string }>>(draft?.custom ?? [])
   const [balances, setBalances] = useState<Record<string, string>>(draft?.balances ?? {})
   const [limits, setLimits] = useState<Record<string, string>>(draft?.limits ?? {})
   const [nudgeTime, setNudgeTime] = useState(DEFAULT_NUDGE)
@@ -239,7 +251,9 @@ export default function Onboarding() {
         showToast('Signed in, but the sync failed. You can carry on.', 'warning')
         setStep(s => (s === 'welcome' ? 'name' : s))
       })
-    return () => { live = false }
+    return () => {
+      live = false
+    }
   }, [user?.id, preview, navigate, showToast])
 
   // The draft, kept as it is answered.
@@ -252,25 +266,27 @@ export default function Onboarding() {
   // that answers it has nothing to wait for before it asks the phone.
   useEffect(() => {
     if (step !== 'stayOnTrack' || !signedIn || preview || push !== 'ok' || key) return
-    serverKey().then(setKey).catch(() => { /* enableReminders fetches it itself */ })
+    serverKey()
+      .then(setKey)
+      .catch(() => {
+        /* enableReminders fetches it itself */
+      })
   }, [step, signedIn, preview, push, key])
 
   // The question, read out when a step arrives - not on the first screen,
   // which has not moved anywhere.
   useEffect(() => {
-    if (firstStep.current) { firstStep.current = false; return }
+    if (firstStep.current) {
+      firstStep.current = false
+      return
+    }
     const t = setTimeout(() => headingRef.current?.focus({ preventScroll: true }), 60)
     return () => clearTimeout(t)
   }, [step, following])
 
-  const accounts = useMemo(() => [
-    CASH,
-    ...PH_ACCOUNTS.filter(a => picked.has(a.name)),
-    ...custom,
-  ], [picked, custom])
+  const accounts = useMemo(() => [CASH, ...PH_ACCOUNTS.filter(a => picked.has(a.name)), ...custom], [picked, custom])
   // What you have, less what the cards owe: the figure Home will open on.
-  const total = accounts
-    .reduce((sum, a) => sum + (a.type === 'credit' ? -1 : 1) * parseMoney(balances[a.name]), 0)
+  const total = accounts.reduce((sum, a) => sum + (a.type === 'credit' ? -1 : 1) * parseMoney(balances[a.name]), 0)
 
   const index = plan.indexOf(step)
   function go(delta: number) {
@@ -289,7 +305,10 @@ export default function Onboarding() {
   })
 
   async function signIn() {
-    if (preview) { setFakeSignedIn(true); return }
+    if (preview) {
+      setFakeSignedIn(true)
+      return
+    }
     // Kept first: the redirect is a whole page away and back (see the draft).
     saveDraft({ step, name, currency, picked: [...picked], custom, balances, limits })
     setSigningIn(true)
@@ -303,8 +322,11 @@ export default function Onboarding() {
     }
   }
 
-  async function enableNudge(): Promise<{ ok: boolean, reason?: string }> {
-    if (preview) { setNudgeOn(true); return { ok: true } }
+  async function enableNudge(): Promise<{ ok: boolean; reason?: string }> {
+    if (preview) {
+      setNudgeOn(true)
+      return { ok: true }
+    }
     if (!user?.id) return { ok: false, reason: 'signed-out' }
     const r = await enableReminders(user.id, key)
     if (r.ok) {
@@ -355,13 +377,15 @@ export default function Onboarding() {
           balance: credit ? 0 : bal,
           // What its balance is worked out from from now on (db/balances.ts).
           opening: await openingFor(acct.name, credit ? 0 : bal, currency),
-          ...(credit ? {
-            creditLimit: parseMoney(limits[acct.name]),
-            statementDate: null,
-            dueDate: null,
-            cutoffDate: null,
-            minimumPayment: 0,
-          } : {}),
+          ...(credit
+            ? {
+                creditLimit: parseMoney(limits[acct.name]),
+                statementDate: null,
+                dueDate: null,
+                cutoffDate: null,
+                minimumPayment: 0,
+              }
+            : {}),
         })
         await db.balances.put({ account: acct.name, balance: credit ? 0 : bal })
         /* What a card owes on the day you start. The number used to go on
@@ -401,8 +425,16 @@ export default function Onboarding() {
   const room = available - 56 - (CONTENT_MIN[step] ?? 360)
   const stageH = Math.round(Math.max(kb.open ? 96 : 128, Math.min(STAGE_MAX, available * share, room)))
   const actors = sceneFor(step, {
-    accounts, name, total, currency, signedIn, time: nudgeLabel(nudgeTime), keyboard: kb.open,
-    wide: columnW / stageH, width: columnW, push,
+    accounts,
+    name,
+    total,
+    currency,
+    signedIn,
+    time: nudgeLabel(nudgeTime),
+    keyboard: kb.open,
+    wide: columnW / stageH,
+    width: columnW,
+    push,
   })
   const dots: StepId[] = plan.filter(s => s !== 'welcome' && s !== 'done')
   const at = dots.indexOf(step)
@@ -412,7 +444,10 @@ export default function Onboarding() {
       return (
         <StepBody className="justify-center items-center text-center">
           <Heading ref={headingRef} title="Getting your account ready" sub="This only takes a moment." />
-          <span className="w-6 h-6 rounded-full border-2 border-white/25 border-t-white animate-spin" aria-hidden="true" />
+          <span
+            className="w-6 h-6 rounded-full border-2 border-white/25 border-t-white animate-spin"
+            aria-hidden="true"
+          />
         </StepBody>
       )
     }
@@ -432,12 +467,14 @@ export default function Onboarding() {
           <StepAccounts
             ref={headingRef}
             selectedNames={picked}
-            onToggle={(n: string) => setPicked(prev => {
-              const s = new Set(prev)
-              if (s.has(n)) s.delete(n)
-              else s.add(n)
-              return s
-            })}
+            onToggle={(n: string) =>
+              setPicked(prev => {
+                const s = new Set(prev)
+                if (s.has(n)) s.delete(n)
+                else s.add(n)
+                return s
+              })
+            }
             customAccounts={custom}
             onAddCustom={(a: Acct) => setCustom(prev => [...prev, a])}
             onRemoveCustom={(n: string) => setCustom(prev => prev.filter(a => a.name !== n))}
@@ -508,9 +545,21 @@ export default function Onboarding() {
               className="relative z-10 shrink-0 flex items-center justify-between px-5 h-14"
               style={{ marginTop: 'env(safe-area-inset-top, 0px)' }}
             >
-              <span className={`transition-opacity duration-300 ${index > 0 && !following ? '' : 'opacity-0 pointer-events-none'}`}>
+              <span
+                className={`transition-opacity duration-300 ${index > 0 && !following ? '' : 'opacity-0 pointer-events-none'}`}
+              >
                 <IconButton label="Back" onClick={() => go(-1)} disabled={index === 0 || following}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="M15 18l-6-6 6-6" />
                   </svg>
                 </IconButton>

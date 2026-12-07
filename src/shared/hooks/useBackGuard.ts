@@ -10,24 +10,34 @@ import { createGuard, leaveThen } from '@/shared/lib/backGuard'
  * Arming waits a tick, so StrictMode's rehearsal mount in development, which
  * runs every effect twice, cannot push two entries for one sheet.
  */
-export function useBackGuard(active: boolean, onBack: () => ('stay' | void), { form = false }: { form?: boolean } = {}) {
+export function useBackGuard(active: boolean, onBack: () => 'stay' | void, { form = false }: { form?: boolean } = {}) {
   const onBackRef = useRef(onBack)
-  useEffect(() => { onBackRef.current = onBack })
+  useEffect(() => {
+    onBackRef.current = onBack
+  })
   const guardRef = useRef<ReturnType<typeof createGuard> | null>(null)
 
   useEffect(() => {
     const g: ReturnType<typeof createGuard> = createGuard({
       form,
-      onBack: () => { if (onBackRef.current?.() === 'stay') g.set(true) },
+      onBack: () => {
+        if (onBackRef.current?.() === 'stay') g.set(true)
+      },
     })
     guardRef.current = g
-    return () => { g.drop(); guardRef.current = null }
+    return () => {
+      g.drop()
+      guardRef.current = null
+    }
   }, [form])
 
   useEffect(() => {
     const g = guardRef.current
     if (!g) return
-    if (!active) { g.set(false); return }
+    if (!active) {
+      g.set(false)
+      return
+    }
     const t = setTimeout(() => g.set(true), 0)
     return () => clearTimeout(t)
   }, [active])
@@ -43,8 +53,12 @@ export function useChangedSince(values: unknown[], ready: boolean) {
   const key = JSON.stringify(values)
   const [base, setBase] = useState<string | null>(null)
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!ready) { setBase(null); return }
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (!ready) {
+      setBase(null)
+      /* eslint-enable react-hooks/set-state-in-effect */
+      return
+    }
     setBase(b => (b === null ? key : b))
   }, [ready, key])
   return ready && base !== null && key !== base
@@ -67,10 +81,18 @@ export function useChangedSince(values: unknown[], ready: boolean) {
 export function useLeaveGuard(dirty: boolean, goBack: () => void) {
   const [asking, setAsking] = useState(false)
   const goBackRef = useRef(goBack)
-  useEffect(() => { goBackRef.current = goBack })
+  useEffect(() => {
+    goBackRef.current = goBack
+  })
 
   // System Back, with something typed: the question, not the page behind.
-  useBackGuard(dirty && !asking, () => { setAsking(true) }, { form: true })
+  useBackGuard(
+    dirty && !asking,
+    () => {
+      setAsking(true)
+    },
+    { form: true },
+  )
 
   const leave = useCallback((fn: () => void) => leaveThen(fn), [])
 

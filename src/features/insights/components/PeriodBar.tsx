@@ -2,7 +2,6 @@ import { MONTHS_SHORT, RANGES, monthOfPeriod, usePeriod } from '@/features/insig
 import { monthKeyOf, addMonths, parseMonth } from '@/features/recap/lib/recap'
 import { EASE_OUT } from '@/shared/ui/motion'
 
-
 /**
  * The period controls, on the overview and on every page it opens: the
  * range chips, and for 1M the month with its arrows. Both write to the one
@@ -38,14 +37,26 @@ export function RangeChips({ range, onRange }: RangeChipsProps) {
           className={`relative z-10 hit-slop [--hit-x:0px] [--hit-y:-10px] w-9 py-1 text-10 font-bold text-center transition-colors duration-200 ${
             range === r.key ? 'text-primary' : 'text-slate-400 dark:text-slate-500'
           }`}
-        >{r.label}</button>
+        >
+          {r.label}
+        </button>
       ))}
     </div>
   )
 }
 
 const Chevron = ({ d }: { d: string }) => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <polyline points={d} />
   </svg>
 )
@@ -63,20 +74,35 @@ export function MonthNav({ month, onMonth, className = '' }: MonthNavProps) {
   const { year, month: m } = parseMonth(month)
   return (
     <div className={`flex items-center justify-center gap-3 ${className}`}>
-      <button type="button" onClick={() => onMonth(addMonths(month, -1))} aria-label="Previous month"
-        className="relative hit-slop [--hit-x:-10px] p-1 text-slate-400 dark:text-slate-500 active:text-slate-700 dark:active:text-slate-200">
+      <button
+        type="button"
+        onClick={() => onMonth(addMonths(month, -1))}
+        aria-label="Previous month"
+        className="relative hit-slop [--hit-x:-10px] p-1 text-slate-400 dark:text-slate-500 active:text-slate-700 dark:active:text-slate-200"
+      >
         <Chevron d="15 18 9 12 15 6" />
       </button>
       {/* Dims under the finger only when it does something: on this month it is a label. */}
-      <button type="button" onClick={() => !isCurrent && onMonth(null)} className={`relative hit-slop [--hit-x:-2px] press press-fade flex items-center gap-1.5 ${isCurrent ? '' : 'active:opacity-60'}`}
-        aria-label={isCurrent ? `${MONTHS_SHORT[m]} ${year}` : `${MONTHS_SHORT[m]} ${year}, back to this month`}>
-        <span className="text-13 font-semibold text-slate-600 dark:text-slate-300">{MONTHS_SHORT[m]} {year}</span>
+      <button
+        type="button"
+        onClick={() => !isCurrent && onMonth(null)}
+        className={`relative hit-slop [--hit-x:-2px] press press-fade flex items-center gap-1.5 ${isCurrent ? '' : 'active:opacity-60'}`}
+        aria-label={isCurrent ? `${MONTHS_SHORT[m]} ${year}` : `${MONTHS_SHORT[m]} ${year}, back to this month`}
+      >
+        <span className="text-13 font-semibold text-slate-600 dark:text-slate-300">
+          {MONTHS_SHORT[m]} {year}
+        </span>
         {!isCurrent && (
           <span className="text-10 font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">Now</span>
         )}
       </button>
-      <button type="button" onClick={() => onMonth(addMonths(month, 1))} disabled={isCurrent} aria-label="Next month"
-        className="relative hit-slop [--hit-x:-10px] p-1 text-slate-400 dark:text-slate-500 active:text-slate-700 dark:active:text-slate-200 disabled:opacity-25">
+      <button
+        type="button"
+        onClick={() => onMonth(addMonths(month, 1))}
+        disabled={isCurrent}
+        aria-label="Next month"
+        className="relative hit-slop [--hit-x:-10px] p-1 text-slate-400 dark:text-slate-500 active:text-slate-700 dark:active:text-slate-200 disabled:opacity-25"
+      >
         <Chevron d="9 18 15 12 9 6" />
       </button>
     </div>

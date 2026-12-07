@@ -58,11 +58,11 @@ export default function AccountLine({ role, account }: AccountLineProps) {
     <div className="flex items-center gap-3 py-2.5">
       <CardThumb account={account} />
       <span className="flex-1 min-w-0">
-        <span className="block text-11 leading-tight text-slate-400 dark:text-slate-500">
-          {role}
-        </span>
-        <span className="block text-14 font-semibold leading-tight truncate
-          text-slate-800 dark:text-slate-100">
+        <span className="block text-11 leading-tight text-slate-400 dark:text-slate-500">{role}</span>
+        <span
+          className="block text-14 font-semibold leading-tight truncate
+          text-slate-800 dark:text-slate-100"
+        >
           {account.name}
         </span>
       </span>
@@ -84,11 +84,11 @@ export function TransferLeg({ role, account }: AccountLineProps) {
     <div className="flex items-center gap-2 min-w-0">
       <CardThumb account={account} sm />
       <span className="min-w-0">
-        <span className="block text-11 leading-tight text-slate-400 dark:text-slate-500">
-          {role}
-        </span>
-        <span className="block text-14 font-semibold leading-tight truncate
-          text-slate-800 dark:text-slate-100">
+        <span className="block text-11 leading-tight text-slate-400 dark:text-slate-500">{role}</span>
+        <span
+          className="block text-14 font-semibold leading-tight truncate
+          text-slate-800 dark:text-slate-100"
+        >
           {account.name}
         </span>
       </span>
@@ -118,9 +118,16 @@ export function TransferLegs({ from, to }: TransferLegsProps) {
     <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2.5">
       {from ? <TransferLeg role="From" account={from} /> : <span />}
       <span className="text-slate-400 dark:text-slate-500" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" strokeWidth="2.4"
-          strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="M5 12h13M13 6l6 6-6 6" />
         </svg>
       </span>

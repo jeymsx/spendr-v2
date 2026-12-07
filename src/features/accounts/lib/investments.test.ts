@@ -8,7 +8,13 @@ const mp2 = { name: 'MP2', type: 'investment', balance: 52340, investedStart: 40
 describe('an investment, valued by hand', () => {
   it('adds money moved in to what went in before, and takes off what came out', () => {
     const txs = [
-      { type: 'transfer', fromAccount: 'BPI', toAccount: 'MP2', amount: 10000, date: new Date(2026, 6, 1).toISOString() },
+      {
+        type: 'transfer',
+        fromAccount: 'BPI',
+        toAccount: 'MP2',
+        amount: 10000,
+        date: new Date(2026, 6, 1).toISOString(),
+      },
       { type: 'transfer', fromAccount: 'MP2', toAccount: 'BPI', amount: 500, date: new Date(2026, 7, 1).toISOString() },
     ]
     const s = investmentStatus(mp2, txs, NOW)
@@ -37,10 +43,16 @@ describe('an investment, valued by hand', () => {
   })
 
   it('writes a new value as the difference, and nothing when it has not moved', () => {
-    expect(valueRow({ account: 'MP2', current: 50000, value: 52340, dateIso: 'x' }))
-      .toMatchObject({ type: 'inflow', amount: 2340, adjust: 'value' })
-    expect(valueRow({ account: 'MP2', current: 50000, value: 48000, dateIso: 'x' }))
-      .toMatchObject({ type: 'expense', amount: 2000, adjust: 'value' })
+    expect(valueRow({ account: 'MP2', current: 50000, value: 52340, dateIso: 'x' })).toMatchObject({
+      type: 'inflow',
+      amount: 2340,
+      adjust: 'value',
+    })
+    expect(valueRow({ account: 'MP2', current: 50000, value: 48000, dateIso: 'x' })).toMatchObject({
+      type: 'expense',
+      amount: 2000,
+      adjust: 'value',
+    })
     expect(valueRow({ account: 'MP2', current: 50000, value: 50000, dateIso: 'x' })).toBeNull()
   })
 
@@ -62,7 +74,9 @@ function inZone(tz: string, fn: () => void) {
   const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env
   const before = env.TZ
   env.TZ = tz
-  try { fn() } finally {
+  try {
+    fn()
+  } finally {
     if (before === undefined) delete env.TZ
     else env.TZ = before
   }

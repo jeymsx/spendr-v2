@@ -42,7 +42,11 @@ function rawToDer(raw: Uint8Array) {
 }
 
 /** The fixed head of authenticatorData. */
-async function authData({ rpId = RP, flags = 0x05, count = 0 }: { rpId?: string, flags?: number, count?: number } = {}) {
+async function authData({
+  rpId = RP,
+  flags = 0x05,
+  count = 0,
+}: { rpId?: string; flags?: number; count?: number } = {}) {
   const out = new Uint8Array(37)
   out.set(await sha(enc.encode(rpId)), 0)
   out[32] = flags
@@ -63,22 +67,41 @@ beforeAll(async () => {
 })
 
 /** A signed answer from the saved passkey, with any one part bent. */
-async function answer({ client = {}, auth = {}, signWith, id, bend, clientDataJSON }: {
-  client?: Record<string, unknown>,
-  auth?: { rpId?: string, flags?: number, count?: number },
-  signWith?: CryptoKeyPair,
-  id?: string,
-  bend?: (parts: { authData: Uint8Array, signature: Uint8Array }) => void,
-  clientDataJSON?: Uint8Array,
+async function answer({
+  client = {},
+  auth = {},
+  signWith,
+  id,
+  bend,
+  clientDataJSON,
+}: {
+  client?: Record<string, unknown>
+  auth?: { rpId?: string; flags?: number; count?: number }
+  signWith?: CryptoKeyPair
+  id?: string
+  bend?: (parts: { authData: Uint8Array; signature: Uint8Array }) => void
+  clientDataJSON?: Uint8Array
 } = {}): Promise<Asked> {
   const challenge = crypto.getRandomValues(new Uint8Array(32))
-  const cdj = clientDataJSON ?? enc.encode(JSON.stringify({
-    type: 'webauthn.get', challenge: toB64url(challenge), origin: ORIGIN, crossOrigin: false, ...client,
-  }))
+  const cdj =
+    clientDataJSON ??
+    enc.encode(
+      JSON.stringify({
+        type: 'webauthn.get',
+        challenge: toB64url(challenge),
+        origin: ORIGIN,
+        crossOrigin: false,
+        ...client,
+      }),
+    )
   const ad = await authData(auth)
-  const raw = new Uint8Array(await crypto.subtle.sign(
-    { name: 'ECDSA', hash: 'SHA-256' }, (signWith ?? keys).privateKey, join(ad, await sha(cdj)),
-  ))
+  const raw = new Uint8Array(
+    await crypto.subtle.sign(
+      { name: 'ECDSA', hash: 'SHA-256' },
+      (signWith ?? keys).privateKey,
+      join(ad, await sha(cdj)),
+    ),
+  )
   const signature = rawToDer(raw)
   bend?.({ authData: ad, signature })
   // The parts verifyAssertion reads, standing in for the browser's credential.
@@ -106,7 +129,10 @@ describe('verifyAssertion', () => {
   })
 
   it('refuses an answer given to another origin, or across origins', async () => {
-    expect(await check(await answer({ client: { origin: 'https://spendr.evil' } }))).toEqual({ ok: false, reason: 'origin' })
+    expect(await check(await answer({ client: { origin: 'https://spendr.evil' } }))).toEqual({
+      ok: false,
+      reason: 'origin',
+    })
     expect(await check(await answer({ client: { crossOrigin: true } }))).toEqual({ ok: false, reason: 'origin' })
   })
 
@@ -133,30 +159,50 @@ describe('verifyAssertion', () => {
   })
 
   it('refuses a signature bent by one bit', async () => {
-    const r = await check(await answer({ bend: ({ signature }) => { signature[signature.length - 1] ^= 0x01 } }))
+    const r = await check(
+      await answer({
+        bend: ({ signature }) => {
+          signature[signature.length - 1] ^= 0x01
+        },
+      }),
+    )
     expect(r).toEqual({ ok: false, reason: 'signature' })
   })
 
   it('refuses authenticatorData changed after it was signed', async () => {
-    const r = await check(await answer({ bend: ({ authData }) => { authData[36] ^= 0x01 } }))
+    const r = await check(
+      await answer({
+        bend: ({ authData }) => {
+          authData[36] ^= 0x01
+        },
+      }),
+    )
     expect(r).toEqual({ ok: false, reason: 'signature' })
   })
 
   it('says no, rather than throwing, to an answer it cannot read', async () => {
-    expect(await check(await answer({ clientDataJSON: enc.encode('not json') }))).toEqual({ ok: false, reason: 'malformed' })
+    expect(await check(await answer({ clientDataJSON: enc.encode('not json') }))).toEqual({
+      ok: false,
+      reason: 'malformed',
+    })
     const a = await answer()
-    expect(await verifyAssertion(a, { credentialId, publicKey: 'AAAA', rpId: RP, origin: ORIGIN }))
-      .toEqual({ ok: false, reason: 'malformed' })
-    expect(await check({ credential: null, challenge: a.challenge } as unknown as Asked)).toEqual({ ok: false, reason: 'credential' })
+    expect(await verifyAssertion(a, { credentialId, publicKey: 'AAAA', rpId: RP, origin: ORIGIN })).toEqual({
+      ok: false,
+      reason: 'malformed',
+    })
+    expect(await check({ credential: null, challenge: a.challenge } as unknown as Asked)).toEqual({
+      ok: false,
+      reason: 'credential',
+    })
   })
 })
 
 describe('derToRaw', () => {
   it('right-aligns a short INTEGER and drops the sign byte of a long one', async () => {
     const raw = new Uint8Array(64)
-    raw.set([0x00, 0x00, 0x7f], 0)       // r starts with zeros: a 30-byte INTEGER
+    raw.set([0x00, 0x00, 0x7f], 0) // r starts with zeros: a 30-byte INTEGER
     raw.fill(0x11, 3, 32)
-    raw[32] = 0x80                       // s has its top bit set: a 33-byte INTEGER
+    raw[32] = 0x80 // s has its top bit set: a 33-byte INTEGER
     raw.fill(0x22, 33)
     const der = rawToDer(raw)
     expect(der[3]).toBe(30)
@@ -164,42 +210,56 @@ describe('derToRaw', () => {
   })
 
   it('reads a real signature back to the 64 bytes that were signed', async () => {
-    const raw = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, keys.privateKey, enc.encode('x')))
+    const raw = new Uint8Array(
+      await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, keys.privateKey, enc.encode('x')),
+    )
     expect(derToRaw(rawToDer(raw))).toEqual(raw)
   })
 
   it('refuses anything that is not exactly SEQUENCE { INTEGER, INTEGER }', () => {
     const good = rawToDer(new Uint8Array(64).fill(0x33))
-    expect(derToRaw(new Uint8Array([0x31, ...good.subarray(1)]))).toBeNull()      // not a SEQUENCE
-    expect(derToRaw(new Uint8Array([...good, 0x00]))).toBeNull()                  // trailing byte
-    expect(derToRaw(good.subarray(0, good.length - 1))).toBeNull()                // cut short
+    expect(derToRaw(new Uint8Array([0x31, ...good.subarray(1)]))).toBeNull() // not a SEQUENCE
+    expect(derToRaw(new Uint8Array([...good, 0x00]))).toBeNull() // trailing byte
+    expect(derToRaw(good.subarray(0, good.length - 1))).toBeNull() // cut short
     const long = new Uint8Array([0x30, 0x26, 0x02, 0x22, 0x01, ...new Uint8Array(33).fill(0x44), 0x02, 0x00])
-    expect(derToRaw(long)).toBeNull()                                             // r wider than 32 bytes
+    expect(derToRaw(long)).toBeNull() // r wider than 32 bytes
   })
 })
 
 describe('readRegistration', () => {
   /** A new passkey as the browser hands it over. */
-  async function made(
-    { alg = ES256, flags = 0x45, api = true, challengeOf }: { alg?: number, flags?: number, api?: boolean, challengeOf?: Uint8Array } = {},
-  ) {
+  async function made({
+    alg = ES256,
+    flags = 0x45,
+    api = true,
+    challengeOf,
+  }: { alg?: number; flags?: number; api?: boolean; challengeOf?: Uint8Array } = {}) {
     const challenge = crypto.getRandomValues(new Uint8Array(32))
     const ad = await authData({ flags })
     const key = await crypto.subtle.exportKey('spki', keys.publicKey)
     const id = crypto.getRandomValues(new Uint8Array(16))
     const response = {
-      clientDataJSON: enc.encode(JSON.stringify({
-        type: 'webauthn.create', challenge: toB64url(challengeOf ?? challenge), origin: ORIGIN,
-      })).buffer,
-      ...(api ? {
-        getPublicKey: () => key,
-        getPublicKeyAlgorithm: () => alg,
-        getAuthenticatorData: () => ad.buffer,
-      } : {}),
+      clientDataJSON: enc.encode(
+        JSON.stringify({
+          type: 'webauthn.create',
+          challenge: toB64url(challengeOf ?? challenge),
+          origin: ORIGIN,
+        }),
+      ).buffer,
+      ...(api
+        ? {
+            getPublicKey: () => key,
+            getPublicKeyAlgorithm: () => alg,
+            getAuthenticatorData: () => ad.buffer,
+          }
+        : {}),
     }
     // The parts readRegistration reads, standing in for the browser's credential.
     const credential = {
-      type: 'public-key', rawId: id.buffer, authenticatorAttachment: 'platform', response,
+      type: 'public-key',
+      rawId: id.buffer,
+      authenticatorAttachment: 'platform',
+      response,
       getClientExtensionResults: () => ({ credProps: { rk: true } }),
     } as unknown as PublicKeyCredential
     return { made: { credential, challenge }, id: toB64url(id), spki: toB64url(key) }
@@ -209,7 +269,14 @@ describe('readRegistration', () => {
   it('keeps the id and the public key of a passkey made with Face ID', async () => {
     const m = await made()
     const r = await readRegistration(m.made, where)
-    expect(r).toMatchObject({ ok: true, id: m.id, publicKey: m.spki, alg: ES256, attachment: 'platform', discoverable: true })
+    expect(r).toMatchObject({
+      ok: true,
+      id: m.id,
+      publicKey: m.spki,
+      alg: ES256,
+      attachment: 'platform',
+      discoverable: true,
+    })
     expect(r.flags).toMatchObject({ up: true, uv: true })
   })
 
@@ -217,15 +284,18 @@ describe('readRegistration', () => {
     const m = await made()
     const r = await readRegistration(m.made, where)
     const a = await answer()
-    expect(await verifyAssertion(a, { credentialId, publicKey: r.publicKey as string, rpId: RP, origin: ORIGIN }))
-      .toMatchObject({ ok: true })
+    expect(
+      await verifyAssertion(a, { credentialId, publicKey: r.publicKey as string, rpId: RP, origin: ORIGIN }),
+    ).toMatchObject({ ok: true })
   })
 
   it('turns down what the lock could not check later', async () => {
     expect((await readRegistration((await made({ alg: -257 })).made, where)).reason).toBe('algorithm')
     expect((await readRegistration((await made({ flags: 0x41 })).made, where)).reason).toBe('verification')
     expect((await readRegistration((await made({ api: false })).made, where)).reason).toBe('unsupported')
-    expect((await readRegistration((await made({ challengeOf: new Uint8Array(32) })).made, where)).reason).toBe('challenge')
+    expect((await readRegistration((await made({ challengeOf: new Uint8Array(32) })).made, where)).reason).toBe(
+      'challenge',
+    )
     expect((await readRegistration((await made()).made, { rpId: 'spendr.evil', origin: ORIGIN })).reason).toBe('site')
   })
 })

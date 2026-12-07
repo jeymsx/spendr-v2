@@ -47,9 +47,14 @@ export default function WebToaster() {
           action: actionLabel ? { label: actionLabel, onClick: () => onAction?.() } : undefined,
         })
       },
-      dismiss() { toast.dismiss() },
+      dismiss() {
+        toast.dismiss()
+      },
     })
-    return () => { stop(); root.classList.remove('web-toaster') }
+    return () => {
+      stop()
+      root.classList.remove('web-toaster')
+    }
   }, [])
 
   return (
@@ -62,9 +67,21 @@ export default function WebToaster() {
       visibleToasts={3}
       closeButton
       icons={{
-        success: <span className="web-toast-mark web-toast-mark-success"><IconTick size={12} /></span>,
-        warning: <span className="web-toast-mark web-toast-mark-warning"><IconWarning size={12} /></span>,
-        error: <span className="web-toast-mark web-toast-mark-error"><IconX size={12} /></span>,
+        success: (
+          <span className="web-toast-mark web-toast-mark-success">
+            <IconTick size={12} />
+          </span>
+        ),
+        warning: (
+          <span className="web-toast-mark web-toast-mark-warning">
+            <IconWarning size={12} />
+          </span>
+        ),
+        error: (
+          <span className="web-toast-mark web-toast-mark-error">
+            <IconX size={12} />
+          </span>
+        ),
       }}
       toastOptions={{
         unstyled: true,

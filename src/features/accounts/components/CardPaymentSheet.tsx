@@ -90,7 +90,13 @@ const PAY_COLOR = '#10b981'
  * same number.
  */
 export default function CardPaymentSheet({
-  open, onClose, card, accounts = [], status, onPay, saving = false,
+  open,
+  onClose,
+  card,
+  accounts = [],
+  status,
+  onPay,
+  saving = false,
 }: CardPaymentSheetProps) {
   /* Two currencies can be in play here and they are not the same question:
      the presets are amounts OWED on the card, and the shortfall warning is
@@ -110,13 +116,10 @@ export default function CardPaymentSheet({
   const cardCur = currencyOfAccountName(card?.name)
   const fromCur = currencyOfAccountName(from?.name)
 
-  const payable = useMemo(
-    () => accounts.filter(a => isLiquid(a) && a.name !== card?.name),
-    [accounts, card],
-  )
+  const payable = useMemo(() => accounts.filter(a => isLiquid(a) && a.name !== card?.name), [accounts, card])
 
   const presets = useMemo(() => {
-    const out: Array<{ label: string, value: number }> = []
+    const out: Array<{ label: string; value: number }> = []
     const add = (label: string, value: number) => {
       if (value > 0 && !out.some(p => Math.abs(p.value - value) < 0.005)) {
         out.push({ label, value })
@@ -164,7 +167,6 @@ export default function CardPaymentSheet({
      and re-inserting thousands separators mid-type moves the caret. In the
      card's places, which is what the figure is owed in. */
   const onAmount = (e: React.ChangeEvent<HTMLInputElement>) => {
-
     const v = typedAmount(e.target.value, baseDecimals(cardCur))
     if (v !== null) setAmount(v)
   }
@@ -181,13 +183,14 @@ export default function CardPaymentSheet({
       >
         <div className="pb-1">
           <div className="text-center">
-            <h3 className="text-17 font-semibold text-slate-900 dark:text-white">
-              Pay {card?.name}
-            </h3>
-            <p className="mt-1 mx-auto max-w-[268px] text-13 leading-snug
+            <h3 className="text-17 font-semibold text-slate-900 dark:text-white">Pay {card?.name}</h3>
+            <p
+              className="mt-1 mx-auto max-w-[268px] text-13 leading-snug
               text-slate-400 dark:text-slate-500"
             >
-              Moves money to the card.<br />Nothing is spent.
+              Moves money to the card.
+              <br />
+              Nothing is spent.
             </p>
           </div>
 
@@ -216,11 +219,7 @@ export default function CardPaymentSheet({
                FadeScroller feathers whichever end still has chips past it -
                nothing at the end you have reached, so the row never implies
                presets that are not there. */
-            <FadeScroller
-              axis="x"
-              style={RAIL_TOUCH}
-              className="flex items-center gap-2 mb-5 -mx-5 px-5 pb-0.5"
-            >
+            <FadeScroller axis="x" style={RAIL_TOUCH} className="flex items-center gap-2 mb-5 -mx-5 px-5 pb-0.5">
               {presets.map(p => (
                 <button
                   key={p.label}
@@ -238,9 +237,7 @@ export default function CardPaymentSheet({
               value hard right, no card and no rules between them. */}
           <div className="flex flex-col mb-2">
             <DetailRow label="Card" value={card?.name} padded={false} isLast />
-            {status?.nextDue && (
-              <DetailRow label="Due" value={status.nextDue} padded={false} isLast />
-            )}
+            {status?.nextDue && <DetailRow label="Due" value={status.nextDue} padded={false} isLast />}
           </div>
 
           {payable.length === 0 ? (
@@ -256,9 +253,7 @@ export default function CardPaymentSheet({
             >
               {from ? <AccountChip acct={from} size="sm" /> : null}
               <span className="flex-1 min-w-0 text-left">
-                <span className="block text-11 text-slate-400 dark:text-slate-500">
-                  Paying from
-                </span>
+                <span className="block text-11 text-slate-400 dark:text-slate-500">Paying from</span>
                 <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">
                   {from?.name ?? 'Choose an account'}
                 </span>
@@ -269,8 +264,9 @@ export default function CardPaymentSheet({
             </button>
           )}
 
-          {crosses && value > 0 && (
-            sourceValue != null ? (
+          {crosses &&
+            value > 0 &&
+            (sourceValue != null ? (
               <DetailRow
                 label={`From ${from?.name}`}
                 value={`≈ ${fmt(sourceValue, fromCur)}`}
@@ -280,10 +276,10 @@ export default function CardPaymentSheet({
               />
             ) : (
               <p className="mb-2 text-11 text-amber-600 dark:text-amber-400">
-                There is no {fromCur} to {cardCur} rate yet. Use Transfer to enter what left {from?.name} and what reached the card.
+                There is no {fromCur} to {cardCur} rate yet. Use Transfer to enter what left {from?.name} and what
+                reached the card.
               </p>
-            )
-          )}
+            ))}
 
           {/* Said, not blocked: the app warns and lets you through everywhere
               else money moves, because the balance it knows about is not

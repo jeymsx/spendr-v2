@@ -16,7 +16,9 @@ export default function useHomeWrapped() {
   const recapMonth = useRecapMonth(wrappedDays ? lastMonth : null)
   const wrappedMonth = wrappedDays && recapMonth === lastMonth ? recapMonth : null
   // Its code is fetched while the ledger is still being read, not after.
-  useEffect(() => { if (wrappedDays) preloadWrappedCard() }, [wrappedDays])
+  useEffect(() => {
+    if (wrappedDays) preloadWrappedCard()
+  }, [wrappedDays])
   /* The first two weeks of January, the year takes December's place: one
      Wrapped on Home at a time, and the year is the bigger news. */
   const [yearDays] = useState(() => yearWrappedOnHome())

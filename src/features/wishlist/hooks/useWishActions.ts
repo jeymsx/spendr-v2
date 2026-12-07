@@ -44,7 +44,10 @@ export function useWishActions({ base }: { base?: string } = {}) {
   async function putBack(wish: WishRow) {
     if (wish.id == null) return
     await updateWish(wish.id, {
-      status: 'waiting', decidedAt: null, txId: null, goalName: null,
+      status: 'waiting',
+      decidedAt: null,
+      txId: null,
+      goalName: null,
       coolUntil: coolUntilFrom(coolDaysFor(wish.price, wish.currency || base)),
     })
     showToast('Back on your wishlist')
@@ -56,7 +59,9 @@ export function useWishActions({ base }: { base?: string } = {}) {
       const row = await deleteWish(wish.id)
       showToast('Wish deleted', 'success', {
         actionLabel: 'Undo',
-        onAction: () => { if (row) restoreWish(row).catch(e => console.error('[Wishlist] restore failed:', e)) },
+        onAction: () => {
+          if (row) restoreWish(row).catch(e => console.error('[Wishlist] restore failed:', e))
+        },
       })
     } catch (e) {
       console.error('[Wishlist] delete failed:', e)

@@ -3,7 +3,6 @@ import { fmt } from '@/shared/lib/money/money'
 import Rail from '@/shared/ui/Rail'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
-
 import type { statementFor } from '@/features/accounts/lib/creditBills'
 import type { Account } from '@/types'
 
@@ -31,7 +30,24 @@ export interface AddExpenseInstallmentProps {
 }
 
 /** Splitting a card purchase into instalments, on the expense form. Part of ../AddExpense.tsx. */
-export default function AddExpenseInstallment({ isCredit, isEdit, isDivided, clearDivision, setCustomTerm, setInstallMonths, termIsCustom, installMonths, isInstallment, amount, account, installTotal, dateBill, lastBill, date, installLast }: AddExpenseInstallmentProps) {
+export default function AddExpenseInstallment({
+  isCredit,
+  isEdit,
+  isDivided,
+  clearDivision,
+  setCustomTerm,
+  setInstallMonths,
+  termIsCustom,
+  installMonths,
+  isInstallment,
+  amount,
+  account,
+  installTotal,
+  dateBill,
+  lastBill,
+  date,
+  installLast,
+}: AddExpenseInstallmentProps) {
   return (
     <>
       {/* Installment — credit accounts only, never on an edit, and never on
@@ -52,8 +68,8 @@ export default function AddExpenseInstallment({ isCredit, isEdit, isDivided, cle
             Installments can&apos;t be split.{' '}
             <button type="button" onClick={clearDivision} className="font-semibold text-primary active:opacity-60">
               Remove the split
-            </button>
-            {' '}to pay in installments.
+            </button>{' '}
+            to pay in installments.
           </p>
         </div>
       )}
@@ -73,7 +89,10 @@ export default function AddExpenseInstallment({ isCredit, isEdit, isDivided, cle
             {[0, ...INSTALLMENT_TERMS].map(n => (
               <button
                 key={n}
-                onClick={() => { setCustomTerm(false); setInstallMonths(n) }}
+                onClick={() => {
+                  setCustomTerm(false)
+                  setInstallMonths(n)
+                }}
                 className={[
                   'shrink-0 px-3.5 h-[38px] rounded-full text-xs font-semibold',
                   'border press press-chip',
@@ -122,13 +141,15 @@ export default function AddExpenseInstallment({ isCredit, isEdit, isDivided, cle
           {isInstallment && (
             <p className="text-11 text-slate-500 dark:text-slate-400 mt-2 px-1 tabular-nums">
               {installMonths} × {fmt(amount, account?.currency)} ={' '}
-              <span className="font-semibold text-slate-700 dark:text-slate-200">{fmt(installTotal, account?.currency)}</span> total
+              <span className="font-semibold text-slate-700 dark:text-slate-200">
+                {fmt(installTotal, account?.currency)}
+              </span>{' '}
+              total
               {' · '}
               {/* Due dates when the card has a due day; the billing dates otherwise. */}
               {dateBill?.due && lastBill?.due
                 ? `due ${fmtShortDate(dateBill.due)} → ${fmtShortDate(lastBill.due)}`
                 : `${fmtDateLabel(date)} → ${fmtDateLabel(installLast!)}`}
-
             </p>
           )}
         </div>

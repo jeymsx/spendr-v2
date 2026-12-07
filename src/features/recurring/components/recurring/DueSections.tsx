@@ -28,14 +28,16 @@ export default function DueSections({ cardBills, loanDues, onPayCard, onPayLoan,
           attached to missing it. */}
       {cardBills.length > 0 && (
         <div className="px-5 mb-5">
-          <SectionLabel inset="none" gap="normal">Card statements</SectionLabel>
+          <SectionLabel inset="none" gap="normal">
+            Card statements
+          </SectionLabel>
           <Card clip>
             {cardBills.map((b, i) => (
               <CardBillRow
                 key={b.id}
                 bill={b}
                 onPay={onPayCard}
-                onOpen={(x) => navigate(`/accounts/${x.account.id}`)}
+                onOpen={x => navigate(`/accounts/${x.account.id}`)}
                 isLast={i === cardBills.length - 1}
               />
             ))}
@@ -45,14 +47,16 @@ export default function DueSections({ cardBills, loanDues, onPayCard, onPayLoan,
 
       {loanDues.length > 0 && (
         <div className="px-5 mb-5">
-          <SectionLabel inset="none" gap="normal">Loan payments</SectionLabel>
+          <SectionLabel inset="none" gap="normal">
+            Loan payments
+          </SectionLabel>
           <Card clip>
             {loanDues.map((l, i) => (
               <LoanDueRow
                 key={l.account.id}
                 due={l}
                 onPay={onPayLoan}
-                onOpen={(a) => navigate(`/accounts/${a.id}`)}
+                onOpen={a => navigate(`/accounts/${a.id}`)}
                 isLast={i === loanDues.length - 1}
               />
             ))}

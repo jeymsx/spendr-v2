@@ -6,8 +6,11 @@
  */
 
 const FOCUSABLE = [
-  'a[href]', 'button:not([disabled])', 'input:not([disabled])',
-  'select:not([disabled])', 'textarea:not([disabled])',
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
   '[tabindex]:not([tabindex="-1"])',
 ].join(',')
 
@@ -27,9 +30,13 @@ export function keepTabInside(e: KeyboardEvent | React.KeyboardEvent, container:
      Tab through to the lock rather than wrap it round controls nobody can
      see or reach. */
   if (document.documentElement.classList.contains('app-locked') && !container.closest('.app-lock-layer')) return
-  const nodes = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)]
-    .filter(n => !n.hasAttribute('hidden') && !n.closest('[aria-hidden="true"]'))
-  if (!nodes.length) { e.preventDefault(); return }
+  const nodes = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    n => !n.hasAttribute('hidden') && !n.closest('[aria-hidden="true"]'),
+  )
+  if (!nodes.length) {
+    e.preventDefault()
+    return
+  }
   const first = nodes[0]
   const last = nodes[nodes.length - 1]
   const active = document.activeElement

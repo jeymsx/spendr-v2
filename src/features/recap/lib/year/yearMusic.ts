@@ -92,8 +92,10 @@ const shared: {
 
 function ensure() {
   if (shared.ctx) return true
-  const AC = typeof window === 'undefined' ? null
-    : (window.AudioContext ?? (window as PrefixedWindow).webkitAudioContext ?? null)
+  const AC =
+    typeof window === 'undefined'
+      ? null
+      : (window.AudioContext ?? (window as PrefixedWindow).webkitAudioContext ?? null)
   if (!AC) return false
   shared.ctx = new AC()
   shared.master = shared.ctx.createGain()
@@ -127,16 +129,27 @@ function track(name: Chapter): Track | undefined {
 function wake() {
   if (!ensure() || !shared.ctx) return false
   const session = (navigator as SessionNavigator).audioSession
-  if (session && session.type !== 'playback') { try { session.type = 'playback' } catch { /* older Safari */ } }
+  if (session && session.type !== 'playback') {
+    try {
+      session.type = 'playback'
+    } catch {
+      /* older Safari */
+    }
+  }
   if (shared.ctx.state === 'suspended') shared.ctx.resume().catch(() => {})
   if (!shared.woken) {
     shared.woken = true
     for (const name of ORDER) {
       const t = track(name)
       if (!t) continue
-      t.el.play()
-        .then(() => { if (shared.want !== name) t.el.pause() })
-        .catch(() => { shared.woken = false })
+      t.el
+        .play()
+        .then(() => {
+          if (shared.want !== name) t.el.pause()
+        })
+        .catch(() => {
+          shared.woken = false
+        })
     }
   }
   return true
@@ -144,7 +157,11 @@ function wake() {
 
 /** Call from the tap that opens the yearly Wrapped, before it navigates. */
 export function primeYearMusic() {
-  try { if (localStorage.getItem(SOUND_KEY) === 'off') return } catch { /* private mode: play */ }
+  try {
+    if (localStorage.getItem(SOUND_KEY) === 'off') return
+  } catch {
+    /* private mode: play */
+  }
   wake()
 }
 
@@ -169,7 +186,12 @@ export function createYearMusic(): YearMusic {
     p.linearRampToValueAtTime(to, now + s)
   }
 
-  const play = (el: HTMLAudioElement) => { if (el.paused) el.play().catch(() => { /* not unlocked yet: the next tap tries again */ }) }
+  const play = (el: HTMLAudioElement) => {
+    if (el.paused)
+      el.play().catch(() => {
+        /* not unlocked yet: the next tap tries again */
+      })
+  }
 
   function apply() {
     const master = shared.master
@@ -198,7 +220,12 @@ export function createYearMusic(): YearMusic {
     }
     // Hushed for a hold or a hidden tab: pause once the fade is done.
     if (!audible) {
-      hushTimer = window.setTimeout(() => { if (shared.owner === me) Object.values(tracks).forEach(t => t?.el.pause()) }, HUSH_S * 1000 + 100)
+      hushTimer = window.setTimeout(
+        () => {
+          if (shared.owner === me) Object.values(tracks).forEach(t => t?.el.pause())
+        },
+        HUSH_S * 1000 + 100,
+      )
     }
   }
 
@@ -216,8 +243,15 @@ export function createYearMusic(): YearMusic {
       clearTimeout(holdTimer)
       if (s === still) return
       // Every tap puts a finger down for a moment: only a real hold hushes.
-      if (s) holdTimer = window.setTimeout(() => { still = true; apply() }, HOLD_MS)
-      else { still = false; apply() }
+      if (s)
+        holdTimer = window.setTimeout(() => {
+          still = true
+          apply()
+        }, HOLD_MS)
+      else {
+        still = false
+        apply()
+      }
     },
     setOn(o) {
       if (o === on) return
@@ -234,8 +268,22 @@ export function createYearMusic(): YearMusic {
     },
     peek() {
       return {
-        want, on, still, unlocked, state: shared.ctx?.state ?? 'none', master: Math.round((shared.master?.gain.value ?? 0) * 100) / 100,
-        tracks: Object.fromEntries(Object.entries(tracks).map(([n, t]) => [n, { paused: t?.el.paused, at: Math.round((t?.el.currentTime ?? 0) * 10) / 10, gain: Math.round((t?.gain.gain.value ?? 0) * 100) / 100 }])),
+        want,
+        on,
+        still,
+        unlocked,
+        state: shared.ctx?.state ?? 'none',
+        master: Math.round((shared.master?.gain.value ?? 0) * 100) / 100,
+        tracks: Object.fromEntries(
+          Object.entries(tracks).map(([n, t]) => [
+            n,
+            {
+              paused: t?.el.paused,
+              at: Math.round((t?.el.currentTime ?? 0) * 10) / 10,
+              gain: Math.round((t?.gain.gain.value ?? 0) * 100) / 100,
+            },
+          ]),
+        ),
       }
     },
     dispose() {
@@ -250,7 +298,14 @@ export function createYearMusic(): YearMusic {
       // Silent, then each track back to its start for the next time the story opens.
       window.setTimeout(() => {
         if (shared.owner) return
-        Object.values(tracks).forEach(t => { if (!t) return; clearTimeout(t.timer); t.el.pause(); t.el.currentTime = 0; t.gain.gain.cancelScheduledValues(0); t.gain.gain.value = 0 })
+        Object.values(tracks).forEach(t => {
+          if (!t) return
+          clearTimeout(t.timer)
+          t.el.pause()
+          t.el.currentTime = 0
+          t.gain.gain.cancelScheduledValues(0)
+          t.gain.gain.value = 0
+        })
       }, 600)
     },
   }

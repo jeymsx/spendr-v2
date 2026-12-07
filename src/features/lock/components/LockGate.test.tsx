@@ -21,26 +21,43 @@ vi.mock('@/sync/supabase', () => ({
 }))
 vi.mock('./LockScreen', () => ({
   default: ({ onUnlock }: { onUnlock: () => void }) => (
-    <div data-testid="lock"><button type="button" onClick={onUnlock}>Unlock</button></div>
+    <div data-testid="lock">
+      <button type="button" onClick={onUnlock}>
+        Unlock
+      </button>
+    </div>
   ),
 }))
 
 const { default: LockGate } = await import('./LockGate')
 const { noteReload, saveLock } = await import('@/features/lock/lib/appLock')
 
-const lockWith = (delay: number) => saveLock({
-  credentialId: 'cred', publicKey: 'spki', delay, pin: null, accountId: null, since: '2026-09-27T00:00:00Z',
-})
+const lockWith = (delay: number) =>
+  saveLock({
+    credentialId: 'cred',
+    publicKey: 'spki',
+    delay,
+    pin: null,
+    accountId: null,
+    since: '2026-09-27T00:00:00Z',
+  })
 
 let visibility = 'visible'
 let now = Date.parse('2026-09-27T10:00:00Z')
 
 function turn(state: 'hidden' | 'visible') {
   visibility = state
-  act(() => { document.dispatchEvent(new Event('visibilitychange')) })
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
 }
 
-const app = () => render(<LockGate><p>Balance ₱12,345.00</p></LockGate>)
+const app = () =>
+  render(
+    <LockGate>
+      <p>Balance ₱12,345.00</p>
+    </LockGate>,
+  )
 const html = () => document.documentElement.classList
 
 beforeEach(() => {
@@ -49,7 +66,11 @@ beforeEach(() => {
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility })
   vi.spyOn(Date, 'now').mockImplementation(() => now)
   // Reduced motion, so an unlock takes the lock away at once rather than after its fade.
-  window.matchMedia = ((q: string) => ({ matches: /reduce/.test(q), addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
+  window.matchMedia = ((q: string) => ({
+    matches: /reduce/.test(q),
+    addEventListener() {},
+    removeEventListener() {},
+  })) as unknown as typeof window.matchMedia
 })
 
 afterEach(() => {
@@ -155,8 +176,8 @@ describe('leaving and coming back', () => {
     noteReload(now)
     app()
     turn('hidden')
-    tick += 120_000        // two minutes really passed...
-    now += 5_000           // ...though the phone's clock says five seconds
+    tick += 120_000 // two minutes really passed...
+    now += 5_000 // ...though the phone's clock says five seconds
     turn('visible')
     expect(await screen.findByTestId('lock')).toBeTruthy()
   })

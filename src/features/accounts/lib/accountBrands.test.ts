@@ -41,12 +41,23 @@ describe('accountBrand', () => {
   })
 
   it('clears 4.5:1 for white text on both stops of every known brand', () => {
-    const names = ['GCash', 'Maya', 'BPI', 'BDO', 'GoTyme', 'Metrobank',
-                   'SPayLater', 'China Bank', 'GrabPay', 'Cash', 'Unknown Bank']
+    const names = [
+      'GCash',
+      'Maya',
+      'BPI',
+      'BDO',
+      'GoTyme',
+      'Metrobank',
+      'SPayLater',
+      'China Bank',
+      'GrabPay',
+      'Cash',
+      'Unknown Bank',
+    ]
     for (const name of names) {
       const b = accountBrand({ name, type: 'bank' })
       expect(contrastWithWhite(b.from), `${name} from ${b.from}`).toBeGreaterThanOrEqual(AA_SMALL)
-      expect(contrastWithWhite(b.to),   `${name} to ${b.to}`).toBeGreaterThanOrEqual(AA_SMALL)
+      expect(contrastWithWhite(b.to), `${name} to ${b.to}`).toBeGreaterThanOrEqual(AA_SMALL)
     }
   })
 
@@ -54,7 +65,7 @@ describe('accountBrand', () => {
     for (const c of CUSTOM_PALETTE) {
       const b = accountBrand({ name: 'Custom', type: 'bank', customColor: true, color: c })
       expect(contrastWithWhite(b.from), `${c} -> ${b.from}`).toBeGreaterThanOrEqual(AA_SMALL)
-      expect(contrastWithWhite(b.to),   `${c} -> ${b.to}`).toBeGreaterThanOrEqual(AA_SMALL)
+      expect(contrastWithWhite(b.to), `${c} -> ${b.to}`).toBeGreaterThanOrEqual(AA_SMALL)
     }
   })
 
@@ -62,21 +73,21 @@ describe('accountBrand', () => {
     for (const [a, z] of GRADIENT_PRESETS) {
       const b = accountBrand({ name: 'Custom', type: 'bank', customColor: true, color: `${a},${z}` })
       expect(contrastWithWhite(b.from), `${a} -> ${b.from}`).toBeGreaterThanOrEqual(AA_SMALL)
-      expect(contrastWithWhite(b.to),   `${z} -> ${b.to}`).toBeGreaterThanOrEqual(AA_SMALL)
+      expect(contrastWithWhite(b.to), `${z} -> ${b.to}`).toBeGreaterThanOrEqual(AA_SMALL)
     }
   })
 
   it('keeps the brand mark when a custom colour overrides the gradient', () => {
     // A repainted Metrobank card is still a Metrobank card: only the gradient
     // is overridden, so the mark and logo keys survive.
-    const stock  = accountBrand({ name: 'Metrobank', type: 'bank' })
+    const stock = accountBrand({ name: 'Metrobank', type: 'bank' })
     const custom = accountBrand({ name: 'Metrobank', type: 'bank', customColor: true, color: '#845EF7' })
     expect(custom.mark).toBe(stock.mark)
     expect(custom.from).not.toBe(stock.from)
   })
 
   it('ignores a custom colour that is not set', () => {
-    const stock  = accountBrand({ name: 'GCash', type: 'ewallet' })
+    const stock = accountBrand({ name: 'GCash', type: 'ewallet' })
     const nocust = accountBrand({ name: 'GCash', type: 'ewallet', color: '#845EF7' })
     expect(nocust.from).toBe(stock.from)
   })

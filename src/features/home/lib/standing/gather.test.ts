@@ -30,20 +30,109 @@ const categories = [
 // `adjust: true` stands in for any correction: only that it is set is read.
 const txs = [
   // Earlier history, so there is a "last month" and a ledger to speak of.
-  ...Array.from({ length: 12 }, (_, i) => ({ id: 100 + i, type: 'expense', amount: 1000, category: 'Food', account: 'BPI', date: at(2026, 9, 1 + i), description: 'Lunch' })),
-  { id: 200, type: 'expense', amount: 12000, category: 'Rent', account: 'BPI', date: at(2026, 9, 5), description: 'Rent' },
-  { id: 201, type: 'inflow', amount: 24000, category: 'Salary', account: 'BPI', date: at(2026, 9, 15), description: 'Salary' },
+  ...Array.from({ length: 12 }, (_, i) => ({
+    id: 100 + i,
+    type: 'expense',
+    amount: 1000,
+    category: 'Food',
+    account: 'BPI',
+    date: at(2026, 9, 1 + i),
+    description: 'Lunch',
+  })),
+  {
+    id: 200,
+    type: 'expense',
+    amount: 12000,
+    category: 'Rent',
+    account: 'BPI',
+    date: at(2026, 9, 5),
+    description: 'Rent',
+  },
+  {
+    id: 201,
+    type: 'inflow',
+    amount: 24000,
+    category: 'Salary',
+    account: 'BPI',
+    date: at(2026, 9, 15),
+    description: 'Salary',
+  },
   // October, up to the 7th.
-  { id: 1, type: 'expense', amount: 12000, category: 'Rent', account: 'BPI', date: at(2026, 10, 5), description: 'Rent' },
-  { id: 2, type: 'expense', amount: 2700, category: 'Shopping', account: 'BPI Credit', date: at(2026, 10, 6), description: 'Decathlon' },
-  { id: 3, type: 'expense', amount: 470, category: 'Food', account: 'Cash', date: at(2026, 10, 6), description: 'Salon' },
-  { id: 4, type: 'expense', amount: 240, category: 'Food', account: 'GCash', date: at(2026, 10, 4), description: 'Yellow Cab' },
-  { id: 5, type: 'inflow', amount: 8000, category: 'Salary', account: 'BPI', date: at(2026, 10, 1), description: 'Side gig' },
+  {
+    id: 1,
+    type: 'expense',
+    amount: 12000,
+    category: 'Rent',
+    account: 'BPI',
+    date: at(2026, 10, 5),
+    description: 'Rent',
+  },
+  {
+    id: 2,
+    type: 'expense',
+    amount: 2700,
+    category: 'Shopping',
+    account: 'BPI Credit',
+    date: at(2026, 10, 6),
+    description: 'Decathlon',
+  },
+  {
+    id: 3,
+    type: 'expense',
+    amount: 470,
+    category: 'Food',
+    account: 'Cash',
+    date: at(2026, 10, 6),
+    description: 'Salon',
+  },
+  {
+    id: 4,
+    type: 'expense',
+    amount: 240,
+    category: 'Food',
+    account: 'GCash',
+    date: at(2026, 10, 4),
+    description: 'Yellow Cab',
+  },
+  {
+    id: 5,
+    type: 'inflow',
+    amount: 8000,
+    category: 'Salary',
+    account: 'BPI',
+    date: at(2026, 10, 1),
+    description: 'Side gig',
+  },
   // Not spending: a transfer, and a balance correction.
-  { id: 6, type: 'transfer', amount: 5000, category: 'Transfer', account: 'BPI', date: at(2026, 10, 3), description: 'To savings' },
-  { id: 7, type: 'expense', amount: 999, category: 'Others', account: 'BPI', date: at(2026, 10, 3), description: 'Balance correction', adjust: true },
+  {
+    id: 6,
+    type: 'transfer',
+    amount: 5000,
+    category: 'Transfer',
+    account: 'BPI',
+    date: at(2026, 10, 3),
+    description: 'To savings',
+  },
+  {
+    id: 7,
+    type: 'expense',
+    amount: 999,
+    category: 'Others',
+    account: 'BPI',
+    date: at(2026, 10, 3),
+    description: 'Balance correction',
+    adjust: true,
+  },
   // Committed, not spent: dated after today.
-  { id: 8, type: 'expense', amount: 3000, category: 'Shopping', account: 'BPI Credit', date: at(2026, 10, 20), description: 'Later' },
+  {
+    id: 8,
+    type: 'expense',
+    amount: 3000,
+    category: 'Shopping',
+    account: 'BPI Credit',
+    date: at(2026, 10, 20),
+    description: 'Later',
+  },
 ] as unknown as Transaction[]
 
 const forecast = {
@@ -54,9 +143,33 @@ const forecast = {
   firstNegative: null as { date: Date } | null,
   firstBelowFloor: null as { date: Date } | null,
   events: [
-    { name: 'Globe Postpaid', amount: 999, sign: -1, kind: 'bill', date: new Date(2026, 9, 12), account: 'GCash', overdue: false },
-    { name: 'Salary', amount: 24000, sign: 1, kind: 'income', date: new Date(2026, 9, 15), account: 'BPI', overdue: false },
-    { name: 'BPI Credit', amount: 4608, sign: -1, kind: 'card', date: new Date(2026, 9, 15), account: 'BPI Credit', overdue: false },
+    {
+      name: 'Globe Postpaid',
+      amount: 999,
+      sign: -1,
+      kind: 'bill',
+      date: new Date(2026, 9, 12),
+      account: 'GCash',
+      overdue: false,
+    },
+    {
+      name: 'Salary',
+      amount: 24000,
+      sign: 1,
+      kind: 'income',
+      date: new Date(2026, 9, 15),
+      account: 'BPI',
+      overdue: false,
+    },
+    {
+      name: 'BPI Credit',
+      amount: 4608,
+      sign: -1,
+      kind: 'card',
+      date: new Date(2026, 9, 15),
+      account: 'BPI Credit',
+      overdue: false,
+    },
   ],
 }
 
@@ -109,7 +222,11 @@ describe('gatherFacts: what is planned and what it is worth', () => {
 
   it('reads the budget from the categories that have a limit', () => {
     expect(f.budget?.total).toBe(23500)
-    expect(f.budget?.rows.map(r => [r.name, r.budget, r.spent])).toEqual([['Rent', 12000, 12000], ['Shopping', 4000, 2700], ['Food', 7500, 710]])
+    expect(f.budget?.rows.map(r => [r.name, r.budget, r.spent])).toEqual([
+      ['Rent', 12000, 12000],
+      ['Shopping', 4000, 2700],
+      ['Food', 7500, 710],
+    ])
   })
 
   it('takes the bills, the pay and the safe figure from the forecast', () => {
@@ -117,7 +234,10 @@ describe('gatherFacts: what is planned and what it is worth', () => {
     expect(f.plan?.payDate).toEqual(new Date(2026, 9, 15))
     expect(f.plan?.payName).toBe('Salary')
     expect(f.plan?.payAmount).toBe(24000)
-    expect(f.plan?.bills.map(b => [b.name, b.amount, b.kind])).toEqual([['Globe Postpaid', 999, 'bill'], ['BPI Credit', 4608, 'card']])
+    expect(f.plan?.bills.map(b => [b.name, b.amount, b.kind])).toEqual([
+      ['Globe Postpaid', 999, 'bill'],
+      ['BPI Credit', 4608, 'card'],
+    ])
     expect(f.plan?.liquid).toBe(92262)
   })
 
@@ -161,7 +281,10 @@ describe('gatherFacts: a ledger with no history', () => {
 })
 
 describe('quietRunOf', () => {
-  const days = [{ iso: '2026-10-03', amount: 50 }, { iso: '2026-10-04', amount: 0 }]
+  const days = [
+    { iso: '2026-10-03', amount: 50 },
+    { iso: '2026-10-04', amount: 0 },
+  ]
 
   it('counts the days since anything was spent, today included', () => {
     expect(quietRunOf(days, new Date(2026, 9, 7))).toBe(4)
@@ -178,10 +301,13 @@ describe('quietRunOf', () => {
 
 describe('weekdayPatternOf', () => {
   /** Twelve weeks of spending: 1000 on every day but Wednesdays, which cost 100. */
-  const history: Array<{ iso: string, amount: number }> = []
+  const history: Array<{ iso: string; amount: number }> = []
   for (let i = 1; i <= 84; i++) {
     const d = new Date(2026, 9, 7 - i)
-    history.push({ iso: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, amount: d.getDay() === 3 ? 100 : 1000 })
+    history.push({
+      iso: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+      amount: d.getDay() === 3 ? 100 : 1000,
+    })
   }
 
   it('says when a weekday is usually quiet', () => {

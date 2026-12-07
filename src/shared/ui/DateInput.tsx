@@ -44,10 +44,24 @@ export interface DateInputProps {
 }
 
 export default function DateInput({
-  value, onChange, min, max, className = '', style, id, 'aria-label': ariaLabel, onClick,
-  overlay = false, numeric = false, align = 'start', clearable = false, placeholder = 'Pick a date',
+  value,
+  onChange,
+  min,
+  max,
+  className = '',
+  style,
+  id,
+  'aria-label': ariaLabel,
+  onClick,
+  overlay = false,
+  numeric = false,
+  align = 'start',
+  clearable = false,
+  placeholder = 'Pick a date',
 }: DateInputProps) {
-  const [desktop] = useState(() => typeof document !== 'undefined' && document.documentElement.classList.contains('web'))
+  const [desktop] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.classList.contains('web'),
+  )
 
   if (!desktop) {
     return (
@@ -67,16 +81,19 @@ export default function DateInput({
   }
 
   const shown = value
-    ? new Date(`${value}T00:00:00`).toLocaleDateString('en-PH', numeric
-      ? { month: '2-digit', day: '2-digit', year: 'numeric' }
-      : { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+    ? new Date(`${value}T00:00:00`).toLocaleDateString(
+        'en-PH',
+        numeric
+          ? { month: '2-digit', day: '2-digit', year: 'numeric' }
+          : { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' },
+      )
     : placeholder
   return (
     <Popover
       role="dialog"
       label={ariaLabel ?? 'Date'}
       align={align}
-      trigger={(
+      trigger={
         <button
           type="button"
           id={id}
@@ -86,16 +103,19 @@ export default function DateInput({
         >
           {!overlay && shown}
         </button>
-      )}
+      }
     >
-      {(close) => (
+      {close => (
         <DatePanel
           value={value}
           min={min}
           max={max}
           clearable={clearable}
           label={ariaLabel}
-          onPick={(d) => { close(); if (d !== value) onChange({ target: { value: d } }) }}
+          onPick={d => {
+            close()
+            if (d !== value) onChange({ target: { value: d } })
+          }}
         />
       )}
     </Popover>

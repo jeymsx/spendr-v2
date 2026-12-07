@@ -25,9 +25,15 @@ function fakeViewport() {
     offsetTop: 0,
     pageTop: 0,
     scale: 1,
-    addEventListener: (t: string, fn: (e: { type: string }) => void) => { (listeners[t] ??= []).push(fn) },
-    removeEventListener: (t: string, fn: (e: { type: string }) => void) => { listeners[t] = (listeners[t] ?? []).filter(f => f !== fn) },
-    fire(t: string) { for (const fn of listeners[t] ?? []) fn({ type: t }) },
+    addEventListener: (t: string, fn: (e: { type: string }) => void) => {
+      ;(listeners[t] ??= []).push(fn)
+    },
+    removeEventListener: (t: string, fn: (e: { type: string }) => void) => {
+      listeners[t] = (listeners[t] ?? []).filter(f => f !== fn)
+    },
+    fire(t: string) {
+      for (const fn of listeners[t] ?? []) fn({ type: t })
+    },
     count: () => Object.values(listeners).reduce((n, l) => n + l.length, 0),
   }
 }
@@ -40,22 +46,30 @@ function touchScreen(on: boolean) {
  * A page in the app's scroller, with a pinned header and fields at the given
  * client positions, and a scrollTop that sticks (jsdom's does not).
  */
-function page(fields: Record<string, { top: number, height?: number, html?: string }>) {
+function page(fields: Record<string, { top: number; height?: number; html?: string }>) {
   document.body.innerHTML = '<main id="app-main"><div class="page-enter"><div class="pinned-top"></div></div></main>'
-  const main = (document.getElementById('app-main') as HTMLElement)
+  const main = document.getElementById('app-main') as HTMLElement
   let top = 0
-  Object.defineProperty(main, 'scrollTop', { get: () => top, set: (v) => { top = v }, configurable: true })
-  const header = (main.querySelector('.pinned-top') as HTMLElement)
-  vi.spyOn(header, 'getBoundingClientRect').mockReturnValue(({ top: 0, bottom: HEADER, height: HEADER } as DOMRect))
+  Object.defineProperty(main, 'scrollTop', {
+    get: () => top,
+    set: v => {
+      top = v
+    },
+    configurable: true,
+  })
+  const header = main.querySelector('.pinned-top') as HTMLElement
+  vi.spyOn(header, 'getBoundingClientRect').mockReturnValue({ top: 0, bottom: HEADER, height: HEADER } as DOMRect)
   const els: Record<string, HTMLElement> = {}
   for (const [name, f] of Object.entries(fields)) {
     const holder = document.createElement('div')
     holder.innerHTML = f.html ?? '<input type="text">'
-    const el = (holder.querySelector('input, textarea') as HTMLElement)
+    const el = holder.querySelector('input, textarea') as HTMLElement
     main.firstElementChild?.appendChild(holder)
     const h = f.height ?? 44
     // Where it is, less however far the page has scrolled since.
-    vi.spyOn(el, 'getBoundingClientRect').mockImplementation(() => ({ top: f.top - top, bottom: f.top + h - top, height: h } as DOMRect))
+    vi.spyOn(el, 'getBoundingClientRect').mockImplementation(
+      () => ({ top: f.top - top, bottom: f.top + h - top, height: h }) as DOMRect,
+    )
     els[name] = el
   }
   return { main, els, scrolled: () => top }
@@ -77,7 +91,7 @@ describe('useKeyboardGuard', () => {
     vv = fakeViewport()
     Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true, writable: true })
     touchScreen(true)
-    vi.spyOn(document.documentElement, 'getBoundingClientRect').mockReturnValue(({ top: 0 } as DOMRect))
+    vi.spyOn(document.documentElement, 'getBoundingClientRect').mockReturnValue({ top: 0 } as DOMRect)
     scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   })
   afterEach(() => {
@@ -132,7 +146,10 @@ describe('useKeyboardGuard', () => {
     it('centres a field again when the focus moves with a keyboard up, for its own keyboard', () => {
       localStorage.setItem('spendr-keyboard-rooms', JSON.stringify({ w: WIN_W, text: 470, pad: 560 }))
       renderHook(() => useKeyboardGuard())
-      const { els, scrolled } = page({ amount: { top: 150, html: '<input type="text" inputmode="decimal">' }, desc: { top: 400 } })
+      const { els, scrolled } = page({
+        amount: { top: 150, html: '<input type="text" inputmode="decimal">' },
+        desc: { top: 400 },
+      })
       els.amount.focus()
       vv.height = 560
       vv.fire('resize')
@@ -145,7 +162,10 @@ describe('useKeyboardGuard', () => {
     it('does not take the number pad for the letters just after the focus moves', () => {
       localStorage.setItem('spendr-keyboard-rooms', JSON.stringify({ w: WIN_W, text: 470, pad: 560 }))
       renderHook(() => useKeyboardGuard())
-      const { els } = page({ amount: { top: 150, html: '<input type="text" inputmode="decimal">' }, desc: { top: 400 } })
+      const { els } = page({
+        amount: { top: 150, html: '<input type="text" inputmode="decimal">' },
+        desc: { top: 400 },
+      })
       els.amount.focus()
       vv.height = 560
       vv.fire('resize')
@@ -241,7 +261,7 @@ describe('useKeyboardGuard', () => {
     it('leaves a page alone while a field in a sheet has the keyboard', () => {
       renderHook(() => useKeyboardGuard())
       document.body.innerHTML = '<div role="dialog"><input type="text"></div>'
-      const field = (document.querySelector('input') as HTMLInputElement)
+      const field = document.querySelector('input') as HTMLInputElement
       field.focus()
       vv.offsetTop = 60
       vv.fire('resize')
@@ -279,7 +299,9 @@ describe('useKeyboardGuard', () => {
 })
 
 describe('guarded', () => {
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   const find = (html: string) => {
     document.body.innerHTML = html
@@ -311,7 +333,7 @@ describe('guarded', () => {
 describe('keepFieldClear', () => {
   it('does nothing without the app scroller', () => {
     document.body.innerHTML = '<input>'
-    expect(() => keepFieldClear((document.querySelector('input') as HTMLElement), true)).not.toThrow()
+    expect(() => keepFieldClear(document.querySelector('input') as HTMLElement, true)).not.toThrow()
   })
 })
 
@@ -328,7 +350,7 @@ describe('typing', () => {
     expect(typing(document.createElement('textarea'))).toBe(true)
     expect(typing(document.createElement('select'))).toBe(true)
     // jsdom has no isContentEditable of its own.
-    expect(typing(({ isContentEditable: true, tagName: 'DIV' } as unknown as Element))).toBe(true)
+    expect(typing({ isContentEditable: true, tagName: 'DIV' } as unknown as Element)).toBe(true)
   })
 
   it('is not a checkbox, a button or nothing', () => {

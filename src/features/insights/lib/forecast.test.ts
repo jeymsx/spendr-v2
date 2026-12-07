@@ -5,15 +5,24 @@ import { buildForecast, everydaySpend, liquidHistory, spendRange } from './forec
 import type { ForecastInput } from './forecast'
 import type { Recurring, Transaction } from '@/types'
 
-const NOW = new Date(2026, 8, 10, 12)   // Thu Sep 10, 2026
+const NOW = new Date(2026, 8, 10, 12) // Thu Sep 10, 2026
 const face = (t: Transaction) => t.amount ?? 0
 const bank = { id: 1, name: 'BPI', type: 'bank', balance: 20000, currency: 'PHP' }
 const iso = (m: number, d: number) => `2026-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 
-const run = (over: Partial<ForecastInput> = {}) => buildForecast({
-  accounts: [bank], transactions: [], recurring: [], debts: [], base: 'PHP', rates: null,
-  horizonDays: 30, now: NOW, priceOf: face, ...over,
-})
+const run = (over: Partial<ForecastInput> = {}) =>
+  buildForecast({
+    accounts: [bank],
+    transactions: [],
+    recurring: [],
+    debts: [],
+    base: 'PHP',
+    rates: null,
+    horizonDays: 30,
+    now: NOW,
+    priceOf: face,
+    ...over,
+  })
 
 describe('the forecast walk', () => {
   it('starts from net liquid: cash and banks less what cards owe', () => {
@@ -27,7 +36,16 @@ describe('the forecast walk', () => {
   it('lays out bills and income, and finds the tightest day by day', () => {
     const recurring = [
       { id: 1, name: 'Rent', amount: 15000, frequency: 'monthly', nextDate: iso(9, 12), active: true, account: 'BPI' },
-      { id: 2, name: 'Salary', type: 'inflow', amount: 25000, frequency: 'semimonthly', nextDate: iso(9, 15), active: true, account: 'BPI' },
+      {
+        id: 2,
+        name: 'Salary',
+        type: 'inflow',
+        amount: 25000,
+        frequency: 'semimonthly',
+        nextDate: iso(9, 15),
+        active: true,
+        account: 'BPI',
+      },
     ]
     const f = run({ recurring })
     expect(f.days[0].balance).toBe(20000)
@@ -42,7 +60,16 @@ describe('the forecast walk', () => {
   it('safe to spend is the low point before payday, less the floor', () => {
     const recurring = [
       { id: 1, name: 'Rent', amount: 15000, frequency: 'monthly', nextDate: iso(9, 12), active: true, account: 'BPI' },
-      { id: 2, name: 'Salary', type: 'inflow', amount: 25000, frequency: 'semimonthly', nextDate: iso(9, 15), active: true, account: 'BPI' },
+      {
+        id: 2,
+        name: 'Salary',
+        type: 'inflow',
+        amount: 25000,
+        frequency: 'semimonthly',
+        nextDate: iso(9, 15),
+        active: true,
+        account: 'BPI',
+      },
     ]
     expect(run({ recurring }).safeToSpend).toBe(5000)
     expect(run({ recurring, floor: 2000 }).safeToSpend).toBe(3000)
@@ -51,7 +78,15 @@ describe('the forecast walk', () => {
 
   it('names the first day below the floor, and the first below zero', () => {
     const recurring = [
-      { id: 1, name: 'Tuition', amount: 26000, frequency: 'yearly', nextDate: iso(9, 20), active: true, account: 'BPI' },
+      {
+        id: 1,
+        name: 'Tuition',
+        amount: 26000,
+        frequency: 'yearly',
+        nextDate: iso(9, 20),
+        active: true,
+        account: 'BPI',
+      },
     ]
     const f = run({ recurring, floor: 5000 })
     expect(f.firstNegative!.iso).toBe(iso(9, 20))
@@ -60,12 +95,32 @@ describe('the forecast walk', () => {
 
   it('puts an unposted bill on today, and does not count pay that was never marked', () => {
     const recurring = [
-      { id: 1, name: 'Internet', amount: 1500, frequency: 'monthly', nextDate: iso(9, 1), active: true, account: 'BPI' },
-      { id: 2, name: 'Salary', type: 'inflow', amount: 25000, frequency: 'monthly', nextDate: iso(9, 5), active: true, account: 'BPI' },
+      {
+        id: 1,
+        name: 'Internet',
+        amount: 1500,
+        frequency: 'monthly',
+        nextDate: iso(9, 1),
+        active: true,
+        account: 'BPI',
+      },
+      {
+        id: 2,
+        name: 'Salary',
+        type: 'inflow',
+        amount: 25000,
+        frequency: 'monthly',
+        nextDate: iso(9, 5),
+        active: true,
+        account: 'BPI',
+      },
     ]
     const f = run({ recurring })
     const late = f.events.filter(e => e.overdue)
-    expect(late.map(e => [e.name, e.counted])).toEqual([['Internet', true], ['Salary', false]])
+    expect(late.map(e => [e.name, e.counted])).toEqual([
+      ['Internet', true],
+      ['Salary', false],
+    ])
     expect(f.days[0].balance).toBe(18500)
     // The next internet bill is October's, not a second September one.
     expect(f.events.filter(e => e.name === 'Internet').map(e => e.date.getMonth())).toEqual([8, 9])
@@ -76,10 +131,16 @@ describe('the forecast walk', () => {
      after February was drawn up to three days early. */
   it('keeps a month-end bill on its day through a short month', () => {
     const feb10 = new Date(2026, 1, 10, 12)
-    const days = (over: Partial<Recurring> & Pick<Recurring, 'nextDate'>) => run({
-      now: feb10, horizonDays: 60,
-      recurring: [{ id: 1, name: 'Rent', amount: 15000, frequency: 'monthly', active: true, account: 'BPI', ...over }],
-    }).events.filter(e => e.name === 'Rent').map(e => `${e.date.getMonth() + 1}/${e.date.getDate()}`)
+    const days = (over: Partial<Recurring> & Pick<Recurring, 'nextDate'>) =>
+      run({
+        now: feb10,
+        horizonDays: 60,
+        recurring: [
+          { id: 1, name: 'Rent', amount: 15000, frequency: 'monthly', active: true, account: 'BPI', ...over },
+        ],
+      })
+        .events.filter(e => e.name === 'Rent')
+        .map(e => `${e.date.getMonth() + 1}/${e.date.getDate()}`)
 
     // Already on its short-month date: the next step is back to the 31st.
     expect(days({ nextDate: iso(2, 28), dueDay: 31 })).toEqual(['2/28', '3/31'])
@@ -89,7 +150,7 @@ describe('the forecast walk', () => {
     expect(days({ nextDate: iso(2, 28) })).toEqual(['2/28', '3/28'])
   })
 
-  it('lists a card\'s due date without taking it out twice', () => {
+  it("lists a card's due date without taking it out twice", () => {
     const card = { id: 2, name: 'Card', type: 'credit', balance: 0, cutoffDate: 25, dueDate: 15, currency: 'PHP' }
     const charge = { type: 'expense', account: 'Card', amount: 3000, date: new Date(2026, 7, 20).toISOString() }
     const f = run({ accounts: [bank, card], transactions: [charge] })
@@ -98,8 +159,17 @@ describe('the forecast walk', () => {
     expect(f.days.at(-1)!.balance).toBe(17000)
   })
 
-  it('takes a loan\'s monthly payment on its due day', () => {
-    const loan = { id: 4, name: 'Car Loan', type: 'loan', balance: -100000, minimumPayment: 8884.88, interestRate: 1, dueDate: 15, currency: 'PHP' }
+  it("takes a loan's monthly payment on its due day", () => {
+    const loan = {
+      id: 4,
+      name: 'Car Loan',
+      type: 'loan',
+      balance: -100000,
+      minimumPayment: 8884.88,
+      interestRate: 1,
+      dueDate: 15,
+      currency: 'PHP',
+    }
     const f = run({ accounts: [bank, loan] })
     const pay = f.events.filter(e => e.kind === 'loan')
     expect(pay.map(e => e.date.getDate())).toEqual([15])
@@ -119,8 +189,11 @@ describe('the forecast walk', () => {
 describe('everyday spending', () => {
   /** A week's spending of `amt`, on the Monday `weeksAgo` weeks back. */
   const weekOf = (weeksAgo: number, amt: number, more: Partial<Transaction> = {}): Transaction => ({
-    type: 'expense', account: 'BPI', amount: amt,
-    date: new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - weeksAgo * 7 - 1).toISOString(), ...more,
+    type: 'expense',
+    account: 'BPI',
+    amount: amt,
+    date: new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - weeksAgo * 7 - 1).toISOString(),
+    ...more,
   })
 
   it('is the median week of the last twelve, per day', () => {
@@ -146,7 +219,9 @@ describe('everyday spending', () => {
   })
 })
 
-function round(n: number) { return Math.round(n * 100) / 100 }
+function round(n: number) {
+  return Math.round(n * 100) / 100
+}
 
 /* Found in review: safe to spend looked for payday only as far as the chart
    did, so Home (30 days) and the Forecast page on 3M disagreed about today. */
@@ -154,7 +229,16 @@ describe('safe to spend does not depend on the range shown', () => {
   it('finds a payday 40 days out on every range, and says the same figure', () => {
     const recurring = [
       { id: 1, name: 'Rent', amount: 15000, frequency: 'monthly', nextDate: iso(10, 5), active: true, account: 'BPI' },
-      { id: 2, name: 'Bonus pay', type: 'inflow', amount: 30000, frequency: 'quarterly', nextDate: iso(10, 20), active: true, account: 'BPI' },
+      {
+        id: 2,
+        name: 'Bonus pay',
+        type: 'inflow',
+        amount: 30000,
+        frequency: 'quarterly',
+        nextDate: iso(10, 20),
+        active: true,
+        account: 'BPI',
+      },
     ]
     const month = run({ recurring, horizonDays: 30 })
     const quarter = run({ recurring, horizonDays: 90 })
@@ -172,7 +256,10 @@ describe('the likely range', () => {
   /* Twelve weeks: most cost about ₱2,800, a few far more or less. */
   const weeks = [2800, 2800, 2600, 3000, 2800, 5600, 2700, 1400, 2900, 2800, 3100, 2800]
   const txs = weeks.map((amount, w) => ({
-    type: 'expense', account: 'BPI', category: 'Food', amount,
+    type: 'expense',
+    account: 'BPI',
+    category: 'Food',
+    amount,
     date: new Date(2026, 8, 10 - 7 * (w + 1) + 3, 12).toISOString(),
   }))
 
@@ -207,10 +294,17 @@ describe('what actually happened, before today', () => {
 
   it('walks the spendable money back from today, day by day', () => {
     const txs = [
-      { type: 'inflow', account: 'BPI', amount: 25000, date: at(8) },     // pay, two days ago
-      { type: 'expense', account: 'Card', amount: 1000, date: at(9) },    // on the card, yesterday
+      { type: 'inflow', account: 'BPI', amount: 25000, date: at(8) }, // pay, two days ago
+      { type: 'expense', account: 'Card', amount: 1000, date: at(9) }, // on the card, yesterday
     ]
-    const h = liquidHistory({ accounts: [bank, card], transactions: txs, current: 20000, days: 3, now: NOW, priceOf: face })
+    const h = liquidHistory({
+      accounts: [bank, card],
+      transactions: txs,
+      current: 20000,
+      days: 3,
+      now: NOW,
+      priceOf: face,
+    })
     // Each point is the end of that day: Sep 7, 8, 9, then today.
     expect(h.map(d => d.balance)).toEqual([-4000, 21000, 20000, 20000])
     expect(h.at(-1)!.iso).toBe(iso(9, 10))
@@ -221,7 +315,14 @@ describe('what actually happened, before today', () => {
       { type: 'transfer', fromAccount: 'BPI', toAccount: 'MP2', amount: 5000, date: at(9) },
       { type: 'transfer', fromAccount: 'BPI', toAccount: 'Card', amount: 3000, date: at(9) },
     ]
-    const h = liquidHistory({ accounts: [bank, card, mp2], transactions: txs, current: 20000, days: 2, now: NOW, priceOf: face })
+    const h = liquidHistory({
+      accounts: [bank, card, mp2],
+      transactions: txs,
+      current: 20000,
+      days: 2,
+      now: NOW,
+      priceOf: face,
+    })
     // Before yesterday, the ₱5,000 was still in the bank; the card payment moved nothing.
     expect(h.map(d => d.balance)).toEqual([25000, 20000, 20000])
   })

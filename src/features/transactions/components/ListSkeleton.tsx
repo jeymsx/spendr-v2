@@ -45,7 +45,9 @@ export default function LedgerSkeleton() {
     <div>
       {/* The shapes are hidden from a screen reader; what they mean is not.
           sr-only is absolutely placed, so it moves nothing. */}
-      <p className="sr-only" role="status">Loading transactions</p>
+      <p className="sr-only" role="status">
+        Loading transactions
+      </p>
       <div aria-hidden="true">
         {GROUPS.map((rows, g) => (
           <div key={g} className="mb-1">

@@ -14,7 +14,9 @@ interface ReportFooterProps {
 export function ReportFooter({ monthName, year }: ReportFooterProps) {
   return (
     <View style={styles.footer} fixed>
-      <Text style={styles.footerText}>Spendr Monthly Report · {monthName} {year}</Text>
+      <Text style={styles.footerText}>
+        Spendr Monthly Report · {monthName} {year}
+      </Text>
       <Text style={styles.footerText} render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
     </View>
   )

@@ -40,9 +40,15 @@ export const SYNCED_WITH_KEY = 'syncedWith'
  * covers every device already signed in on the day this shipped, which must
  * not be asked a question about data it has been syncing for months.
  */
-export function deviceStanding(
-  { userId, mark, syncedBefore }: { userId: string, mark: string | null | undefined, syncedBefore: boolean },
-): 'known' | 'backfill' | 'unknown' {
+export function deviceStanding({
+  userId,
+  mark,
+  syncedBefore,
+}: {
+  userId: string
+  mark: string | null | undefined
+  syncedBefore: boolean
+}): 'known' | 'backfill' | 'unknown' {
   if (mark === userId) return 'known'
   if (!mark && syncedBefore) return 'backfill'
   return 'unknown'
@@ -55,7 +61,7 @@ export function deviceStanding(
  * part-way holds a few, and asking about those would ask about this device's
  * own data.
  */
-export function accountHasData(remote: { transactions: number, accounts: number }) {
+export function accountHasData(remote: { transactions: number; accounts: number }) {
   return (remote?.transactions ?? 0) > 0 || (remote?.accounts ?? 0) > 0
 }
 
@@ -77,7 +83,11 @@ export function accountHasData(remote: { transactions: number, accounts: number 
  * @param remoteAccounts  names of the accounts the server has
  * @returns  account name to the amount to add
  */
-export function localOnlyDeltas(txs: Transaction[], remoteTxIds: Set<string>, remoteAccounts: Set<string>): Map<string, number> {
+export function localOnlyDeltas(
+  txs: Transaction[],
+  remoteTxIds: Set<string>,
+  remoteAccounts: Set<string>,
+): Map<string, number> {
   const out = new Map<string, number>()
   const add = (name: string | null | undefined, v: number) => {
     if (!name || !v || !remoteAccounts.has(name)) return
@@ -110,8 +120,11 @@ function count(n: number, one: string, many: string) {
  * phone took their whole ledger as its own, and sent it to its cloud. Now it
  * is asked, in words that say whose the data is.
  */
-export function firstSyncCopy(info: { remote: { transactions: number, accounts: number }, local: { transactions: number }, previousUser?: boolean }) {
-
+export function firstSyncCopy(info: {
+  remote: { transactions: number; accounts: number }
+  local: { transactions: number }
+  previousUser?: boolean
+}) {
   const { transactions, accounts } = info.remote
   const own = info.local.transactions
   if (info.previousUser && !accountHasData(info.remote)) {
@@ -125,16 +138,16 @@ export function firstSyncCopy(info: { remote: { transactions: number, accounts: 
       both: own > 0 ? `Adds this device's ${count(own, 'entry', 'entries')} to your account.` : null,
     }
   }
-  const held = transactions > 0
-    ? `It has ${count(transactions, 'entry', 'entries')} across ${count(accounts, 'account', 'accounts')}.`
-    : `It has ${count(accounts, 'account', 'accounts')} and no entries yet.`
+  const held =
+    transactions > 0
+      ? `It has ${count(transactions, 'entry', 'entries')} across ${count(accounts, 'account', 'accounts')}.`
+      : `It has ${count(accounts, 'account', 'accounts')} and no entries yet.`
   return {
     title: 'This account already has data',
     body: own > 0 ? `${held} This device has ${count(own, 'entry', 'entries')} of its own.` : held,
     accountLabel: "Use my account's data",
-    account: own > 0
-      ? `Removes this device's ${count(own, 'entry', 'entries')}.`
-      : 'Replaces what you set up on this device.',
+    account:
+      own > 0 ? `Removes this device's ${count(own, 'entry', 'entries')}.` : 'Replaces what you set up on this device.',
     bothLabel: 'Keep both',
     both: own > 0 ? `Adds this device's ${count(own, 'entry', 'entries')} to your account.` : null,
   }

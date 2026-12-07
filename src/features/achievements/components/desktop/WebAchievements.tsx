@@ -14,7 +14,13 @@ import Page from '@/shared/ui/desktop/Page'
 import { AchCardSkeleton, ChallengeCardsSkeleton } from '@/shared/ui/desktop/Skeletons'
 import InfoButton from '@/shared/ui/InfoButton'
 
-import type { AchievementItem, AchievementsState, ChallengeItem, TrackItem, Viewing } from '@/features/achievements/lib/format'
+import type {
+  AchievementItem,
+  AchievementsState,
+  ChallengeItem,
+  TrackItem,
+  Viewing,
+} from '@/features/achievements/lib/format'
 
 const Celebration = lazy(() => import('@/features/achievements/components/Celebration'))
 
@@ -59,7 +65,9 @@ export default function WebAchievements() {
       const url = new URL(window.location.href)
       url.searchParams.set('tab', v)
       window.history.replaceState(window.history.state, '', url)
-    } catch { /* the section still changes; the address just does not follow */ }
+    } catch {
+      /* the section still changes; the address just does not follow */
+    }
   }
 
   const openDef = (def: AchievementItem, track?: TrackItem) => setViewing(viewerFor(def, track))
@@ -90,18 +98,39 @@ export default function WebAchievements() {
       actions={<InfoButton title="How achievements work" onOpen={() => setGuide(true)} />}
     >
       {state.loading ? (
-        <div className="d-stats grid grid-cols-4 gap-5 mb-8">{Array.from({ length: 4 }, (_, i) => <AchCardSkeleton key={i} />)}</div>
+        <div className="d-stats grid grid-cols-4 gap-5 mb-8">
+          {Array.from({ length: 4 }, (_, i) => (
+            <AchCardSkeleton key={i} />
+          ))}
+        </div>
       ) : (
         <div className="d-stats grid grid-cols-4 gap-5 mb-8 items-stretch">
-          <AchCard label="Earned so far" art="trophy" hue={accentColor} value={`${state.earnedCount} of ${state.total}`}
-            note={`${levels} levels and ${badgesEarned} badges`} bar={state.total ? (state.earnedCount / state.total) * 100 : 0} />
+          <AchCard
+            label="Earned so far"
+            art="trophy"
+            hue={accentColor}
+            value={`${state.earnedCount} of ${state.total}`}
+            note={`${levels} levels and ${badgesEarned} badges`}
+            bar={state.total ? (state.earnedCount / state.total) * 100 : 0}
+          />
           {logging && <StreakCard track={logging} art="flame" onOpen={openTrack} />}
           {nospend && <StreakCard track={nospend} art="leaf" onOpen={openTrack} />}
-          <AchCard label="Challenges won" art="medal" hue={accentColor} value={String(won)} tone={won ? 'd-pos' : ''}
-            note={finished.length
-              ? `${won} of ${finished.length} finished${active.length ? ` · ${active.length} running` : ''}`
-              : active.length ? `${active.length} running now` : 'Take one on below'}
-            bar={finished.length ? (won / finished.length) * 100 : 0} barColor="var(--d-pos)" />
+          <AchCard
+            label="Challenges won"
+            art="medal"
+            hue={accentColor}
+            value={String(won)}
+            tone={won ? 'd-pos' : ''}
+            note={
+              finished.length
+                ? `${won} of ${finished.length} finished${active.length ? ` · ${active.length} running` : ''}`
+                : active.length
+                  ? `${active.length} running now`
+                  : 'Take one on below'
+            }
+            bar={finished.length ? (won / finished.length) * 100 : 0}
+            barColor="var(--d-pos)"
+          />
         </div>
       )}
 
@@ -121,9 +150,13 @@ export default function WebAchievements() {
       {state.loading && <ChallengeCardsSkeleton />}
       {!state.loading && (
         <div className={`-mx-5 web-ach-${section}`}>
-          {section === 'challenges' && <Challenges state={state} categories={state.ctx?.categories ?? []} onViewWon={openWon} />}
-          {section === 'milestones' && <Milestones tracks={state.tracks} achievements={state.achievements} onOpen={openDef} />}
-          {section === 'badges' && <Badges badges={state.badges} onOpen={(b) => openDef(b)} />}
+          {section === 'challenges' && (
+            <Challenges state={state} categories={state.ctx?.categories ?? []} onViewWon={openWon} />
+          )}
+          {section === 'milestones' && (
+            <Milestones tracks={state.tracks} achievements={state.achievements} onOpen={openDef} />
+          )}
+          {section === 'badges' && <Badges badges={state.badges} onOpen={b => openDef(b)} />}
         </div>
       )}
 
@@ -169,13 +202,19 @@ interface AchCardProps {
 function AchCard({ label, art, hue, value, unit, note, bar, barColor, tone = '', onClick, aria }: AchCardProps) {
   const Tag = onClick ? 'button' : 'div'
   return (
-    <Tag type={onClick ? 'button' : undefined} onClick={onClick} aria-label={aria} className={`d-panel d-ach-card${onClick ? ' is-button' : ''}`}>
+    <Tag
+      type={onClick ? 'button' : undefined}
+      onClick={onClick}
+      aria-label={aria}
+      className={`d-panel d-ach-card${onClick ? ' is-button' : ''}`}
+    >
       <span className="flex items-start justify-between gap-2 w-full">
         <span className="d-stat-label">{label}</span>
         <GlassArt name={art} hue={hue} size={36} className="-mt-1.5 -mr-1.5" />
       </span>
       <span className={`d-stat-value ${tone}`}>
-        {value}{unit && <span className="ml-1.5 text-14 font-semibold text-[var(--d-text-3)]">{unit}</span>}
+        {value}
+        {unit && <span className="ml-1.5 text-14 font-semibold text-[var(--d-text-3)]">{unit}</span>}
       </span>
       <span className="d-stat-note">{note}</span>
       <Progress className="mt-auto pt-0" value={bar} color={barColor} />
@@ -198,11 +237,20 @@ function StreakCard({ track, art, onOpen }: StreakCardProps) {
   const current = track.progress.current ?? 0
   const best = track.progress.value ?? 0
   const next = track.view.next
-  const why = track.key === 'nospend'
-    ? (track.progress.spentToday ? 'Spent today, starts again tomorrow' : current === 0 ? 'Today counts once it’s over' : null)
-    : (current === 0 ? 'Log something today to start one' : null)
-  const toward = !next ? 'Every level reached'
-    : current >= next.n ? `${next.n} is yours once today is over`
+  const why =
+    track.key === 'nospend'
+      ? track.progress.spentToday
+        ? 'Spent today, starts again tomorrow'
+        : current === 0
+          ? 'Today counts once it’s over'
+          : null
+      : current === 0
+        ? 'Log something today to start one'
+        : null
+  const toward = !next
+    ? 'Every level reached'
+    : current >= next.n
+      ? `${next.n} is yours once today is over`
       : `${next.n - current} more for ${next.n}`
   return (
     <AchCard

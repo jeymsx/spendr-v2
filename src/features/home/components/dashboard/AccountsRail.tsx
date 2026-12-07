@@ -19,7 +19,13 @@ export interface AccountsRailProps {
 
 /** Home's account cards: a rail on the phone, a grid of five on the desktop. */
 export default function AccountsRail({
-  accounts, layout, accountsHidden, onToggleHidden, parentCombinedBal, creditStmtMap, onOpenAccount,
+  accounts,
+  layout,
+  accountsHidden,
+  onToggleHidden,
+  parentCombinedBal,
+  creditStmtMap,
+  onOpenAccount,
 }: AccountsRailProps) {
   return (
     <>
@@ -36,36 +42,38 @@ export default function AccountsRail({
               {accountsHidden ? <IconEyeOff size={15} /> : <IconEye size={15} />}
             </button>
           </div>
-          <Link to="/accounts" className="relative hit-slop [--hit-x:-8px] text-xs font-medium text-primary dark:text-primary active:opacity-70">
+          <Link
+            to="/accounts"
+            className="relative hit-slop [--hit-x:-8px] text-xs font-medium text-primary dark:text-primary active:opacity-70"
+          >
             See all
           </Link>
         </div>
         <Rail className="home-accounts-rail gap-3 mt-3 px-5 pt-1 -mt-1 pb-4 -mb-4">
-          {(accounts || []).length === 0 && (
-            <EmptyPill label="No accounts yet" />
-          )}
+          {(accounts || []).length === 0 && <EmptyPill label="No accounts yet" />}
           {(() => {
             const { parentNames, shown, more } = railAccounts(accounts || [], layout)
-            return [...shown.map(acct => {
-              const isParent = parentNames.has(acct.name)
-              const displayAcct = isParent
-                ? { ...acct, balance: parentCombinedBal[acct.name] ?? acct.balance }
-                : acct
-              return (
-                <AccountCard
-                  key={acct.id}
-                  acct={displayAcct}
-                  hidden={accountsHidden}
-                  onClick={() => onOpenAccount(acct.id)}
-                  stmt={creditStmtMap[acct.name]}
-                />
-              )
-            }), more > 0 && (
-              <Link key="more" to="/accounts" className="home-accounts-more">
-                <span className="text-13 font-semibold">View all accounts</span>
-                <span className="text-11">{more} more</span>
-              </Link>
-            )]
+            return [
+              ...shown.map(acct => {
+                const isParent = parentNames.has(acct.name)
+                const displayAcct = isParent ? { ...acct, balance: parentCombinedBal[acct.name] ?? acct.balance } : acct
+                return (
+                  <AccountCard
+                    key={acct.id}
+                    acct={displayAcct}
+                    hidden={accountsHidden}
+                    onClick={() => onOpenAccount(acct.id)}
+                    stmt={creditStmtMap[acct.name]}
+                  />
+                )
+              }),
+              more > 0 && (
+                <Link key="more" to="/accounts" className="home-accounts-more">
+                  <span className="text-13 font-semibold">View all accounts</span>
+                  <span className="text-11">{more} more</span>
+                </Link>
+              ),
+            ]
           })()}
           {/* spacer so last card doesn't clip under scroll fade */}
           <div className="shrink-0 w-1" />

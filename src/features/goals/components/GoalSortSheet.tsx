@@ -1,9 +1,5 @@
-import {
-  DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors,
-} from '@dnd-kit/core'
-import {
-  SortableContext, useSortable, verticalListSortingStrategy, arrayMove,
-} from '@dnd-kit/sortable'
+import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useState, useEffect, useRef } from 'react'
 
@@ -49,8 +45,7 @@ interface SortableGoalRowProps {
 }
 
 function SortableGoalRow({ goal, rank }: SortableGoalRowProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: goal.id! })
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: goal.id! })
 
   return (
     <div
@@ -79,20 +74,18 @@ function SortableGoalRow({ goal, rank }: SortableGoalRowProps) {
             this list is the one place the number is the point - and it is
             what the goal is called in the sentence "BPI is claimed by goals
             1 and 2". */}
-        <span className="w-5 shrink-0 text-13 font-bold tabular-nums text-slate-300 dark:text-slate-600">
-          {rank}
-        </span>
+        <span className="w-5 shrink-0 text-13 font-bold tabular-nums text-slate-300 dark:text-slate-600">{rank}</span>
 
         {/* Small, but the same ring the grid draws - so the list you reorder
             looks like the list the ordering is for. */}
         <GoalRing pct={goal.progress} complete={goal.complete} size={34} stroke={3}>
-          <span className="text-13 leading-none" aria-hidden="true">{goal.icon ?? '🎯'}</span>
+          <span className="text-13 leading-none" aria-hidden="true">
+            {goal.icon ?? '🎯'}
+          </span>
         </GoalRing>
 
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">
-            {goal.name}
-          </p>
+          <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{goal.name}</p>
           <p className="text-xs text-slate-400 dark:text-slate-500 truncate tabular-nums">
             {fmtCompact(goal.saved)} of {fmtCompact(goal.target)}
           </p>
@@ -126,10 +119,16 @@ export default function GoalSortSheet({ open, goals, onClose }: GoalSortSheetPro
   )
 
   async function handleDragEnd({ active, over }: DragEndEvent) {
-    if (!over || active.id === over.id) { isDraggingRef.current = false; return }
+    if (!over || active.id === over.id) {
+      isDraggingRef.current = false
+      return
+    }
     const oldIdx = localList.findIndex(g => g.id === active.id)
     const newIdx = localList.findIndex(g => g.id === over.id)
-    if (oldIdx === -1 || newIdx === -1) { isDraggingRef.current = false; return }
+    if (oldIdx === -1 || newIdx === -1) {
+      isDraggingRef.current = false
+      return
+    }
 
     const moved = arrayMove(localList, oldIdx, newIdx)
     setLocalList(moved)
@@ -137,9 +136,11 @@ export default function GoalSortSheet({ open, goals, onClose }: GoalSortSheetPro
       const now = new Date().toISOString()
       // reRank returns only the goals whose rank actually changed, so a drag
       // near the bottom writes two rows rather than the whole table.
-      const changes = reRank(moved.map(g => g.id!), moved)
-      await Promise.all(changes.map(c =>
-        db.goals.update(c.id, { priority: c.priority, updatedAt: now, synced: 0 })))
+      const changes = reRank(
+        moved.map(g => g.id!),
+        moved,
+      )
+      await Promise.all(changes.map(c => db.goals.update(c.id, { priority: c.priority, updatedAt: now, synced: 0 })))
     } catch (e) {
       console.error('[Goals] reorder failed:', e)
       showToast('Could not save the new order', 'error')
@@ -162,7 +163,9 @@ export default function GoalSortSheet({ open, goals, onClose }: GoalSortSheetPro
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
-            onDragStart={() => { isDraggingRef.current = true }}
+            onDragStart={() => {
+              isDraggingRef.current = true
+            }}
             onDragEnd={handleDragEnd}
           >
             <SortableContext items={localList.map(g => g.id!)} strategy={verticalListSortingStrategy}>

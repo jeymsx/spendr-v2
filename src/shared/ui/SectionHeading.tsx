@@ -66,22 +66,18 @@ export default function SectionHeading({
   className = '',
 }: SectionHeadingProps) {
   return (
-    <div className={cx(
-      'flex justify-between gap-3',
-      align === 'center' ? 'items-center' : 'items-baseline',
-      INSET[inset] ?? INSET.gutter,
-      GAP[gap] ?? GAP.loose,
-      className,
-    )}>
+    <div
+      className={cx(
+        'flex justify-between gap-3',
+        align === 'center' ? 'items-center' : 'items-baseline',
+        INSET[inset] ?? INSET.gutter,
+        GAP[gap] ?? GAP.loose,
+        className,
+      )}
+    >
       <div className="flex items-baseline gap-2 min-w-0">
-        <h2 className="text-base font-semibold text-slate-800 dark:text-white truncate">
-          {children}
-        </h2>
-        {subtitle && (
-          <span className="text-xs text-slate-400 dark:text-slate-500 shrink-0">
-            {subtitle}
-          </span>
-        )}
+        <h2 className="text-base font-semibold text-slate-800 dark:text-white truncate">{children}</h2>
+        {subtitle && <span className="text-xs text-slate-400 dark:text-slate-500 shrink-0">{subtitle}</span>}
       </div>
 
       {action}

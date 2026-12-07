@@ -10,7 +10,9 @@ import { moneyK } from './format'
  * "₱2M" in the same sentence.
  */
 
-afterEach(() => { setBaseCurrency('PHP') })
+afterEach(() => {
+  setBaseCurrency('PHP')
+})
 
 describe('moneyK', () => {
   it('drops a bare .0 at every tier, T included', () => {

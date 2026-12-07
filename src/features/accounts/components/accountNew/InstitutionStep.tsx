@@ -22,8 +22,17 @@ export interface InstitutionStepProps {
 
 /** The new-account flow's first step: name it, or pick the institution. Part of ../AccountNew.tsx. */
 export function InstitutionStep({
-  draft, set, setTouchedName, nameRef, touchedName, nameProblem,
-  filter, setFilter, visiblePresets, trimmed, pickPreset,
+  draft,
+  set,
+  setTouchedName,
+  nameRef,
+  touchedName,
+  nameProblem,
+  filter,
+  setFilter,
+  visiblePresets,
+  trimmed,
+  pickPreset,
 }: InstitutionStepProps) {
   return (
     <div className="mt-4">
@@ -42,7 +51,10 @@ export function InstitutionStep({
 
              A colour already picked survives a rename, deliberately: it
              was chosen for the card, not for the name on it. */
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => { set({ name: e.target.value }); setTouchedName(true) }}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+            set({ name: e.target.value })
+            setTouchedName(true)
+          }}
           placeholder="Search, or type any name"
           ref={nameRef}
           invalid={touchedName && !!nameProblem}
@@ -55,9 +67,7 @@ export function InstitutionStep({
           Aligned to the field's border box rather than its text, which
           starts at 60px behind the search icon; an error indented under
           the icon would read as belonging to the icon. */}
-      {touchedName && nameProblem && (
-        <p className="text-xs text-red-500 dark:text-red-400 mt-2 px-5">{nameProblem}</p>
-      )}
+      {touchedName && nameProblem && <p className="text-xs text-red-500 dark:text-red-400 mt-2 px-5">{nameProblem}</p>}
 
       {/* A filter row instead of four stacked sections. It scrolls
           sideways, so a narrow screen never wraps it into an orphan. */}
@@ -95,9 +105,7 @@ export function InstitutionStep({
             ))}
           </div>
         ) : (
-          <p className="text-sm text-slate-500 dark:text-slate-400 px-1">
-            No match. Tap Continue to use this name.
-          </p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 px-1">No match. Tap Continue to use this name.</p>
         )}
       </div>
 

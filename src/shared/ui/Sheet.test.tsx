@@ -16,15 +16,20 @@ import Sheet, { type SheetProps } from './Sheet'
 
 afterEach(cleanup)
 
-const open = (props: Partial<SheetProps> = {}) => render(
-  <Sheet open onClose={props.onClose ?? (() => {})} {...props}>
-    <p>body</p>
-  </Sheet>,
-)
+const open = (props: Partial<SheetProps> = {}) =>
+  render(
+    <Sheet open onClose={props.onClose ?? (() => {})} {...props}>
+      <p>body</p>
+    </Sheet>,
+  )
 
 describe('Sheet', () => {
   it('renders nothing until it is opened', () => {
-    render(<Sheet open={false} onClose={() => {}}><p>body</p></Sheet>)
+    render(
+      <Sheet open={false} onClose={() => {}}>
+        <p>body</p>
+      </Sheet>,
+    )
     expect(screen.queryByRole('dialog')).toBe(null)
   })
 
@@ -88,10 +93,10 @@ describe('Sheet', () => {
 
     save.focus()
     fireEvent.keyDown(document, { key: 'Tab' })
-    expect(document.activeElement).toBe(first)   // wrapped forward
+    expect(document.activeElement).toBe(first) // wrapped forward
 
     fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
-    expect(document.activeElement).toBe(save)    // and back
+    expect(document.activeElement).toBe(save) // and back
   })
 
   it('carries the class names the desktop CSS restyles', () => {
@@ -112,12 +117,20 @@ describe('Sheet', () => {
   it('stays mounted for the exit animation, then goes', () => {
     vi.useFakeTimers()
     const { rerender, container } = render(
-      <Sheet open onClose={() => {}}><p>body</p></Sheet>,
+      <Sheet open onClose={() => {}}>
+        <p>body</p>
+      </Sheet>,
     )
-    rerender(<Sheet open={false} onClose={() => {}}><p>body</p></Sheet>)
+    rerender(
+      <Sheet open={false} onClose={() => {}}>
+        <p>body</p>
+      </Sheet>,
+    )
     // Still there, playing .sheet-panel-exit.
     expect(container.querySelector('.sheet-panel-exit')).toBeTruthy()
-    act(() => { vi.advanceTimersByTime(260) })
+    act(() => {
+      vi.advanceTimersByTime(260)
+    })
     expect(screen.queryByRole('dialog')).toBe(null)
     vi.useRealTimers()
   })
@@ -128,12 +141,20 @@ describe('Sheet', () => {
     // account form retitling itself "New account" on the way out.
     vi.useFakeTimers()
     const { rerender } = render(
-      <Sheet open onClose={() => {}} title="Edit account">Metrobank</Sheet>,
+      <Sheet open onClose={() => {}} title="Edit account">
+        Metrobank
+      </Sheet>,
     )
-    rerender(<Sheet open={false} onClose={() => {}} title="New account">{null}</Sheet>)
+    rerender(
+      <Sheet open={false} onClose={() => {}} title="New account">
+        {null}
+      </Sheet>,
+    )
     expect(screen.getByRole('dialog').textContent).toContain('Metrobank')
     expect(screen.getByRole('dialog').textContent).toContain('Edit account')
-    act(() => { vi.advanceTimersByTime(260) })
+    act(() => {
+      vi.advanceTimersByTime(260)
+    })
     expect(screen.queryByRole('dialog')).toBe(null)
     vi.useRealTimers()
   })
@@ -145,8 +166,12 @@ describe('Sheet', () => {
     const inner = vi.fn()
     render(
       <>
-        <Sheet open onClose={outer} ariaLabel="outer">outer</Sheet>
-        <Sheet open onClose={inner} ariaLabel="inner" z={130}>inner</Sheet>
+        <Sheet open onClose={outer} ariaLabel="outer">
+          outer
+        </Sheet>
+        <Sheet open onClose={inner} ariaLabel="inner" z={130}>
+          inner
+        </Sheet>
       </>,
     )
     fireEvent.keyDown(document, { key: 'Escape' })
@@ -175,7 +200,9 @@ describe('Sheet', () => {
     // two bg- utilities on one element are resolved by stylesheet order, not
     // class order, so which one wins would be luck.
     const { container } = render(
-      <Sheet open onClose={() => {}} surface="bg-page">x</Sheet>,
+      <Sheet open onClose={() => {}} surface="bg-page">
+        x
+      </Sheet>,
     )
     const cls = container.querySelector('.sheet-panel')!.className
     expect(cls).toContain('bg-page')
@@ -185,7 +212,6 @@ describe('Sheet', () => {
   it('puts the stacking order and the scrim where it was told', () => {
     const { container } = open({ z: 150, scrim: 60 })
     expect((container.firstChild as HTMLElement).style.zIndex).toBe('150')
-    expect(container.querySelector<HTMLElement>('.sheet-overlay')!.style.backgroundColor)
-      .toBe('rgba(0, 0, 0, 0.6)')
+    expect(container.querySelector<HTMLElement>('.sheet-overlay')!.style.backgroundColor).toBe('rgba(0, 0, 0, 0.6)')
   })
 })

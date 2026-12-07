@@ -27,7 +27,11 @@ export default function AccountsPage() {
     <SubPage title="By account" onBack={back}>
       <div className={arrival}>
         <PeriodControls className="mb-6" />
-        {data.loading ? <div className="px-5"><SkeletonList rows={3} /></div> : !rows.length ? (
+        {data.loading ? (
+          <div className="px-5">
+            <SkeletonList rows={3} />
+          </div>
+        ) : !rows.length ? (
           <EmptyState art="wallet" title={`No expenses ${periodPhrase(period)}`} />
         ) : (
           <section>

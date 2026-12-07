@@ -35,7 +35,9 @@ describe('NoteView', () => {
   it('tells a screen reader how far the budget is gone, not just the bar', () => {
     const note = composeNote(SCENARIOS[0].facts)
     const { container } = render(<NoteView note={note} lookups={lookups} />)
-    expect(container.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('48% of the budget used, 23% of the month gone')
+    expect(container.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
+      '48% of the budget used, 23% of the month gone',
+    )
   })
 
   it('draws a category it has never heard of as just its name', () => {

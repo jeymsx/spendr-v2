@@ -10,7 +10,9 @@ import { tick } from './Charts'
  * axis that reached a trillion read "₱1.0T" under a "₱500B".
  */
 
-afterEach(() => { setBaseCurrency('PHP') })
+afterEach(() => {
+  setBaseCurrency('PHP')
+})
 
 describe('the desktop chart tick', () => {
   it('drops a bare .0 at every tier, T included', () => {

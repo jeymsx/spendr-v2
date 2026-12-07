@@ -37,18 +37,18 @@ export const ES256 = -7
 
 /** Why an answer or a new passkey was turned down, in words. */
 export const PASSKEY_PROBLEMS: Record<string, string> = {
-  malformed:    'The answer could not be read.',
-  type:         'It answered a different kind of request.',
-  challenge:    'It signed a different challenge.',
-  origin:       'It came from a different origin.',
-  site:         'It belongs to a different site.',
-  presence:     'No one was there to confirm it.',
+  malformed: 'The answer could not be read.',
+  type: 'It answered a different kind of request.',
+  challenge: 'It signed a different challenge.',
+  origin: 'It came from a different origin.',
+  site: 'It belongs to a different site.',
+  presence: 'No one was there to confirm it.',
   verification: 'Face ID or the passcode was not used.',
-  unsupported:  'This browser cannot hand over the public key.',
-  algorithm:    'The key is not ES256.',
-  key:          'No public key came with it.',
-  credential:   'A different passkey answered.',
-  signature:    'The signature does not match the saved key.',
+  unsupported: 'This browser cannot hand over the public key.',
+  algorithm: 'The key is not ES256.',
+  key: 'No public key came with it.',
+  credential: 'A different passkey answered.',
+  signature: 'The signature does not match the saved key.',
 }
 
 export interface AuthFlags {
@@ -79,9 +79,7 @@ export function fromB64url(str: string) {
 }
 
 function asBytes(buf: ArrayBuffer | ArrayBufferView) {
-  return ArrayBuffer.isView(buf)
-    ? new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
-    : new Uint8Array(buf)
+  return ArrayBuffer.isView(buf) ? new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength) : new Uint8Array(buf)
 }
 
 function sameBytes(a: Uint8Array, b: Uint8Array) {
@@ -106,7 +104,7 @@ async function sha256(bytes: Uint8Array) {
  * The fixed head of authenticatorData: the site's hash, the flags, and the
  * signature counter. null when it is too short to be one.
  */
-export function parseAuthData(bytes: Uint8Array): { rpIdHash: Uint8Array, flags: AuthFlags, signCount: number } | null {
+export function parseAuthData(bytes: Uint8Array): { rpIdHash: Uint8Array; flags: AuthFlags; signCount: number } | null {
   if (bytes.length < 37) return null
   const f = bytes[32]
   return {
@@ -148,14 +146,18 @@ export function derToRaw(der: Uint8Array, size = 32): Uint8Array | null {
   return i === der.length ? out : null
 }
 
-interface ClientData { type?: string, challenge?: string, origin?: string, crossOrigin?: boolean }
+interface ClientData {
+  type?: string
+  challenge?: string
+  origin?: string
+  crossOrigin?: boolean
+}
 
 function readClientData(buf: ArrayBuffer): ClientData | null {
   try {
     const parsed: unknown = JSON.parse(new TextDecoder().decode(buf))
     // Its fields are each compared against a known value, so unread ones do no harm.
-    return parsed && typeof parsed === 'object' ? parsed as ClientData : null
-
+    return parsed && typeof parsed === 'object' ? (parsed as ClientData) : null
   } catch {
     return null
   }
@@ -165,7 +167,12 @@ function readClientData(buf: ArrayBuffer): ClientData | null {
  * What is wrong with a clientDataJSON, or null when it is this page's answer
  * to this page's question.
  */
-function clientProblem(client: ClientData | null, type: 'webauthn.create' | 'webauthn.get', challenge: Uint8Array, origin: string) {
+function clientProblem(
+  client: ClientData | null,
+  type: 'webauthn.create' | 'webauthn.get',
+  challenge: Uint8Array,
+  origin: string,
+) {
   if (!client) return 'malformed'
   if (client.type !== type) return 'type'
   if (client.challenge !== toB64url(challenge)) return 'challenge'
@@ -186,9 +193,17 @@ export interface Asked {
  * own error, a DOMException whose name says why - NotAllowedError for a
  * dismissed prompt among others.
  */
-export async function createPasskey(
-  { userId, name, displayName, rpId = location.hostname }: { userId: Uint8Array, name: string, displayName: string, rpId?: string },
-): Promise<Asked> {
+export async function createPasskey({
+  userId,
+  name,
+  displayName,
+  rpId = location.hostname,
+}: {
+  userId: Uint8Array
+  name: string
+  displayName: string
+  rpId?: string
+}): Promise<Asked> {
   const challenge = crypto.getRandomValues(new Uint8Array(32))
   // A public-key request only ever resolves with a PublicKeyCredential.
   const credential = (await navigator.credentials.create({
@@ -234,13 +249,14 @@ export interface Registration {
  */
 export async function readRegistration(
   { credential, challenge }: Asked,
-  { rpId = location.hostname, origin = location.origin }: { rpId?: string, origin?: string } = {},
+  { rpId = location.hostname, origin = location.origin }: { rpId?: string; origin?: string } = {},
 ): Promise<Registration> {
   // A credential made by create() answers with an attestation.
   const res = credential.response as AuthenticatorAttestationResponse
-  const hasApi = typeof res.getPublicKey === 'function'
-    && typeof res.getPublicKeyAlgorithm === 'function'
-    && typeof res.getAuthenticatorData === 'function'
+  const hasApi =
+    typeof res.getPublicKey === 'function' &&
+    typeof res.getPublicKeyAlgorithm === 'function' &&
+    typeof res.getAuthenticatorData === 'function'
   const key = hasApi ? res.getPublicKey() : null
   const alg = hasApi ? res.getPublicKeyAlgorithm() : null
   const auth = hasApi ? parseAuthData(asBytes(res.getAuthenticatorData())) : null
@@ -273,9 +289,15 @@ export async function readRegistration(
  * 'internal' only: the passkey is on this phone, and offering the hybrid
  * transport as well would put "use a nearby device" in front of a lock.
  */
-export async function getAssertion(
-  { credentialId, rpId = location.hostname, signal }: { credentialId: string, rpId?: string, signal?: AbortSignal },
-): Promise<Asked> {
+export async function getAssertion({
+  credentialId,
+  rpId = location.hostname,
+  signal,
+}: {
+  credentialId: string
+  rpId?: string
+  signal?: AbortSignal
+}): Promise<Asked> {
   const challenge = crypto.getRandomValues(new Uint8Array(32))
   // A public-key request only ever resolves with a PublicKeyCredential.
   const credential = (await navigator.credentials.get({
@@ -298,9 +320,14 @@ export async function getAssertion(
  */
 export async function verifyAssertion(
   { credential, challenge }: Asked,
-  { credentialId, publicKey, rpId = location.hostname, origin = location.origin }: { credentialId: string, publicKey: string, rpId?: string, origin?: string },
-): Promise<{ ok: true, flags: AuthFlags, signCount: number } | { ok: false, reason: string }> {
-  const no = (reason: string): { ok: false, reason: string } => ({ ok: false, reason })
+  {
+    credentialId,
+    publicKey,
+    rpId = location.hostname,
+    origin = location.origin,
+  }: { credentialId: string; publicKey: string; rpId?: string; origin?: string },
+): Promise<{ ok: true; flags: AuthFlags; signCount: number } | { ok: false; reason: string }> {
+  const no = (reason: string): { ok: false; reason: string } => ({ ok: false, reason })
   try {
     if (credential?.type !== 'public-key' || toB64url(credential.rawId) !== credentialId) return no('credential')
     // A credential that get() returned answers with an assertion.
@@ -316,7 +343,11 @@ export async function verifyAssertion(
     const signature = derToRaw(asBytes(res.signature))
     if (!signature) return no('signature')
     const key = await crypto.subtle.importKey(
-      'spki', fromB64url(publicKey), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'],
+      'spki',
+      fromB64url(publicKey),
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      false,
+      ['verify'],
     )
     const signed = concat(authData, await sha256(asBytes(res.clientDataJSON)))
     const good = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, signature, signed)

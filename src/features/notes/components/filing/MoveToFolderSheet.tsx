@@ -26,7 +26,10 @@ export function MoveToFolderSheet({ open, onClose, note, folders }: MoveToFolder
   const [creating, setCreating] = useState(false)
   const id = note.id as number
   // However it ends, the next opening starts at the list of folders.
-  const finish = () => { setCreating(false); onClose() }
+  const finish = () => {
+    setCreating(false)
+    onClose()
+  }
 
   async function put(folder: string | null) {
     await moveNote(id, folder)
@@ -35,26 +38,37 @@ export function MoveToFolderSheet({ open, onClose, note, folders }: MoveToFolder
 
   if (creating) {
     return (
-      <FolderNameSheet open={open} onClose={finish} title="New folder" confirmLabel="Create and move"
-        onSubmit={async (name) => {
+      <FolderNameSheet
+        open={open}
+        onClose={finish}
+        title="New folder"
+        confirmLabel="Create and move"
+        onSubmit={async name => {
           const f = await createFolder(name)
           if (!f?.syncId) return 'Could not make the folder'
           await put(f.syncId)
-        }} />
+        }}
+      />
     )
   }
   return (
     <Sheet open={open} onClose={finish} title="Move to folder">
       <Card clip>
-        <FolderRow label="No folder" on={!note.folder} onPress={() => put(null)}><IconFolder size={19} /></FolderRow>
+        <FolderRow label="No folder" on={!note.folder} onPress={() => put(null)}>
+          <IconFolder size={19} />
+        </FolderRow>
         {folders.map(f => (
           <div key={f.syncId}>
             <Divider inset="row" />
-            <FolderRow label={f.name} on={note.folder === f.syncId} onPress={() => put(f.syncId ?? null)}><IconFolder size={19} /></FolderRow>
+            <FolderRow label={f.name} on={note.folder === f.syncId} onPress={() => put(f.syncId ?? null)}>
+              <IconFolder size={19} />
+            </FolderRow>
           </div>
         ))}
         <Divider inset="row" />
-        <FolderRow label="New folder…" accent onPress={() => setCreating(true)}><IconFolderPlus size={19} /></FolderRow>
+        <FolderRow label="New folder…" accent onPress={() => setCreating(true)}>
+          <IconFolderPlus size={19} />
+        </FolderRow>
       </Card>
     </Sheet>
   )

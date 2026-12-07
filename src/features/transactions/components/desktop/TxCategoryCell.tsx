@@ -44,7 +44,11 @@ export function TxCategoryCell({ tx, categories, catMap, onPick }: CategoryCellP
       label={`Category for ${tx.description || label}`}
       width={230}
       trigger={
-        <button type="button" data-stop className="group inline-flex items-center gap-1.5 max-w-full h-8 px-2.5 -mx-2.5 rounded-full hover:bg-[var(--d-hover)] text-[var(--d-text-2)] hover:text-[var(--d-text)]">
+        <button
+          type="button"
+          data-stop
+          className="group inline-flex items-center gap-1.5 max-w-full h-8 px-2.5 -mx-2.5 rounded-full hover:bg-[var(--d-hover)] text-[var(--d-text-2)] hover:text-[var(--d-text)]"
+        >
           <span className="d-swatch rounded-full" style={{ background: cat?.color ?? '#94a3b8' }} />
           <span className="truncate">{label}</span>
           <IChevronDown size={12} className="opacity-0 group-hover:opacity-70 shrink-0" />
@@ -54,7 +58,14 @@ export function TxCategoryCell({ tx, categories, catMap, onPick }: CategoryCellP
       <div className="max-h-[320px] overflow-y-auto">
         <MenuLabel>File under</MenuLabel>
         {options.map(c => (
-          <MenuItem key={c.id} icon={<CategoryTile cat={c} size="sm" />} checked={c.name === tx.category} onSelect={() => onPick(c)}>{c.name}</MenuItem>
+          <MenuItem
+            key={c.id}
+            icon={<CategoryTile cat={c} size="sm" />}
+            checked={c.name === tx.category}
+            onSelect={() => onPick(c)}
+          >
+            {c.name}
+          </MenuItem>
         ))}
       </div>
     </Popover>

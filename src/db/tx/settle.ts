@@ -33,14 +33,24 @@ import type { Debt, SettlePart, Transaction } from '@/types'
  * arriving from outside your own ledger.
  */
 export async function settleWithPerson({
-  person, rows, amount, account, direction = 'owed_to_me',
-  category = null, sourceTxId = null, description,
+  person,
+  rows,
+  amount,
+  account,
+  direction = 'owed_to_me',
+  category = null,
+  sourceTxId = null,
+  description,
 }: {
-  person: string, rows: Debt[], amount: number,
-  account: string, direction?: 'owed_to_me' | 'i_owe',
-  category?: string | null, sourceTxId?: string | null,
-  description?: string,
-}): Promise<{ credit: number, settled: number, tx: Transaction | null | undefined }> {
+  person: string
+  rows: Debt[]
+  amount: number
+  account: string
+  direction?: 'owed_to_me' | 'i_owe'
+  category?: string | null
+  sourceTxId?: string | null
+  description?: string
+}): Promise<{ credit: number; settled: number; tx: Transaction | null | undefined }> {
   if (!person) throw new Error('Who is this with?')
   if (!(amount > 0)) throw new Error('A payment needs an amount.')
   if (!account) throw new Error('A payment needs an account.')
@@ -64,11 +74,13 @@ export async function settleWithPerson({
      Dexie counter and means nothing on another device - see migration 011 -
      so a settlement recorded on the phone and deleted on the laptop would
      reverse nothing at all if this were the id alone. */
-  const settles: SettlePart[] = updates.map(u => ({
-    syncId: syncOf.get(u.id) ?? null,
-    id: u.id,
-    delta: Math.round((u.amountPaid - (before.get(u.id) ?? 0)) * 100) / 100,
-  })).filter(x => x.delta > 0.005)
+  const settles: SettlePart[] = updates
+    .map(u => ({
+      syncId: syncOf.get(u.id) ?? null,
+      id: u.id,
+      delta: Math.round((u.amountPaid - (before.get(u.id) ?? 0)) * 100) / 100,
+    }))
+    .filter(x => x.delta > 0.005)
 
   /* The ledger side first, because it is the part that must not be lost. A
      debt row that says "paid" with no money behind it is worse than money
@@ -80,15 +92,15 @@ export async function settleWithPerson({
   } else {
     await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
       txLocalId = await db.transactions.add({
-        txId:       crypto.randomUUID(),
-        type:       receiving ? 'inflow' : 'expense',
+        txId: crypto.randomUUID(),
+        type: receiving ? 'inflow' : 'expense',
         amount,
         description: note,
-        category:   category ?? (receiving ? 'Debt Collection' : 'Debt Payment'),
+        category: category ?? (receiving ? 'Debt Collection' : 'Debt Payment'),
         account,
-        date:       nowISO,
-        synced:     UNSYNCED,
-        updatedAt:  nowISO,
+        date: nowISO,
+        synced: UNSYNCED,
+        updatedAt: nowISO,
       })
       await applyBalanceEffect({ type: receiving ? 'inflow' : 'expense', amount, account })
     })
@@ -104,17 +116,17 @@ export async function settleWithPerson({
   let creditDebtId: number | null = null
   if (credit > 0.005) {
     creditDebtId = await db.debts.add({
-      name:       person,
-      contact:    person,
-      amount:     credit,
+      name: person,
+      contact: person,
+      amount: credit,
       amountPaid: 0,
-      type:       receiving ? 'i_owe' : 'owed_to_me',
-      dueDate:    null,
-      notes:      receiving ? `Paid ahead${category ? ` · ${category}` : ''}` : 'Overpaid',
-      createdAt:  nowISO,
+      type: receiving ? 'i_owe' : 'owed_to_me',
+      dueDate: null,
+      notes: receiving ? `Paid ahead${category ? ` · ${category}` : ''}` : 'Overpaid',
+      createdAt: nowISO,
       sourceCategory: category,
-      synced:     UNSYNCED,
-      updatedAt:  nowISO,
+      synced: UNSYNCED,
+      updatedAt: nowISO,
     })
   }
 

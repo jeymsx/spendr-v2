@@ -27,13 +27,29 @@
  * only when the app has a server to back up to.
  */
 
-import { EXPENSE_PRESETS, INFLOW_PRESETS, LOCKED_EXPENSE, LOCKED_INFLOW, SYSTEM_CATS } from '@/features/categories/lib/phCategories'
+import {
+  EXPENSE_PRESETS,
+  INFLOW_PRESETS,
+  LOCKED_EXPENSE,
+  LOCKED_INFLOW,
+  SYSTEM_CATS,
+} from '@/features/categories/lib/phCategories'
 
 import type { InstallContext } from './install'
 
-export type StepId = 'welcome' | 'openInBrowser' | 'installFirst' | 'name' | 'currency' | 'accounts' | 'balances' | 'stayOnTrack' | 'install' | 'done'
+export type StepId =
+  | 'welcome'
+  | 'openInBrowser'
+  | 'installFirst'
+  | 'name'
+  | 'currency'
+  | 'accounts'
+  | 'balances'
+  | 'stayOnTrack'
+  | 'install'
+  | 'done'
 
-export function planSteps({ install, cloud, ph }: { install: InstallContext, cloud: boolean, ph: boolean }): StepId[] {
+export function planSteps({ install, cloud, ph }: { install: InstallContext; cloud: boolean; ph: boolean }): StepId[] {
   const steps: StepId[] = ['welcome']
   if (install === 'in-app') steps.push('openInBrowser')
   if (install === 'ios') steps.push('installFirst')
@@ -54,7 +70,9 @@ export function planSteps({ install, cloud, ph }: { install: InstallContext, clo
 export function inPhilippines() {
   try {
     if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Manila') return true
-  } catch { /* no Intl time zones: fall through to the languages */ }
+  } catch {
+    /* no Intl time zones: fall through to the languages */
+  }
   const langs = typeof navigator === 'undefined' ? [] : (navigator.languages ?? [navigator.language])
   return langs.some(l => /-PH$/i.test(l ?? '') || /^(fil|tl)\b/i.test(l ?? ''))
 }
@@ -65,31 +83,48 @@ export function inPhilippines() {
  */
 export function guessCurrency(offered: string[]) {
   let tz = ''
-  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '' } catch { /* none */ }
-  const lang = typeof navigator === 'undefined' ? '' : navigator.language ?? ''
+  try {
+    tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''
+  } catch {
+    /* none */
+  }
+  const lang = typeof navigator === 'undefined' ? '' : (navigator.language ?? '')
   const pick = (c: string) => (offered.includes(c) ? c : null)
   /* Singapore's and Kuala Lumpur's clocks are also what a Windows laptop in
      Manila usually runs on - Windows has no Philippine zone of its own - so
      they count as the peso, the currency most people opening this use. */
   return (
-    (['Asia/Manila', 'Asia/Singapore', 'Asia/Kuala_Lumpur'].includes(tz) && pick('PHP'))
-    || (tz === 'Asia/Dubai' && pick('AED'))
-    || (tz === 'Asia/Tokyo' && pick('JPY'))
-    || (tz === 'Europe/London' && pick('GBP'))
-    || (tz.startsWith('Australia/') && pick('AUD'))
-    || (tz.startsWith('Europe/') && pick('EUR'))
-    || (tz.startsWith('America/') && pick('USD'))
-    || (/-GB$/i.test(lang) && pick('GBP'))
-    || (/-AU$/i.test(lang) && pick('AUD'))
-    || (/-US$/i.test(lang) && pick('USD'))
-    || offered[0]
+    (['Asia/Manila', 'Asia/Singapore', 'Asia/Kuala_Lumpur'].includes(tz) && pick('PHP')) ||
+    (tz === 'Asia/Dubai' && pick('AED')) ||
+    (tz === 'Asia/Tokyo' && pick('JPY')) ||
+    (tz === 'Europe/London' && pick('GBP')) ||
+    (tz.startsWith('Australia/') && pick('AUD')) ||
+    (tz.startsWith('Europe/') && pick('EUR')) ||
+    (tz.startsWith('America/') && pick('USD')) ||
+    (/-GB$/i.test(lang) && pick('GBP')) ||
+    (/-AU$/i.test(lang) && pick('AUD')) ||
+    (/-US$/i.test(lang) && pick('USD')) ||
+    offered[0]
   )
 }
 
 /* The categories a new ledger starts with. Enough that nearly everything
    has a place on day one, few enough that the picker is not a wall. The
    rest of the presets are one tap away in Settings, Categories. */
-const START_EXPENSE = ['Food', 'Groceries', 'Transpo', 'Bills', 'Rent', 'Shopping', 'Health', 'Personal', 'Entertainment', 'Education', 'Gifts', 'Subscriptions']
+const START_EXPENSE = [
+  'Food',
+  'Groceries',
+  'Transpo',
+  'Bills',
+  'Rent',
+  'Shopping',
+  'Health',
+  'Personal',
+  'Entertainment',
+  'Education',
+  'Gifts',
+  'Subscriptions',
+]
 /* Investment is here because an investment account's value updates are
    filed under it (features/accounts/lib/investments.ts). */
 const START_INFLOW = ['Salary', 'Freelance', 'Allowance', 'Gift Money', 'Bonus', 'Refund', 'Interest', 'Investment']
@@ -127,7 +162,7 @@ export interface Draft {
   currency: string
   /** PH_ACCOUNTS names */
   picked: string[]
-  custom: Array<{ name: string, type: string, color: string }>
+  custom: Array<{ name: string; type: string; color: string }>
   balances: Record<string, string>
   limits: Record<string, string>
   skippedCloud?: boolean
@@ -146,9 +181,17 @@ export function readDraft(): (Draft & { savedAt: number }) | null {
 }
 
 export function saveDraft(d: Draft) {
-  try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...d, savedAt: Date.now() })) } catch { /* private mode: setup just starts over */ }
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...d, savedAt: Date.now() }))
+  } catch {
+    /* private mode: setup just starts over */
+  }
 }
 
 export function clearDraft() {
-  try { sessionStorage.removeItem(DRAFT_KEY) } catch { /* nothing to clear */ }
+  try {
+    sessionStorage.removeItem(DRAFT_KEY)
+  } catch {
+    /* nothing to clear */
+  }
 }

@@ -81,19 +81,22 @@ export default function LockScreen({ config, onUnlock, note = '', active = true 
        off screen, or by Use PIN - must not put its error over the next. */
     const current = () => inFlight.current === controller
     answer
-      .then((ok) => {
+      .then(ok => {
         if (!current()) return
         if (ok) onUnlock()
-        else setMessage(`That wasn't this lock's passkey.${config.pin || canRecover ? ' Try another way in below.' : ''}`)
+        else
+          setMessage(`That wasn't this lock's passkey.${config.pin || canRecover ? ' Try another way in below.' : ''}`)
       })
-      .catch((e) => {
+      .catch(e => {
         if (e?.name === 'AbortError' || !current()) return
         /* A refusal inside a fraction of a second means no prompt was shown -
            iOS spacing prompts out, most likely - rather than a face that did
            not match or a Cancel. */
-        setMessage(performance.now() - t0 < 700
-          ? `${cap(name)} didn't open. Wait a moment, then try again.`
-          : `${cap(name)} didn't unlock Spendr. Try again.`)
+        setMessage(
+          performance.now() - t0 < 700
+            ? `${cap(name)} didn't open. Wait a moment, then try again.`
+            : `${cap(name)} didn't unlock Spendr. Try again.`,
+        )
       })
       .finally(() => {
         if (!current()) return
@@ -111,7 +114,9 @@ export default function LockScreen({ config, onUnlock, note = '', active = true 
 
   // On appearing, and on each return while locked: ask, once.
   const latest = useRef({ ask, stop, view, active })
-  useEffect(() => { latest.current = { ask, stop, view, active } })
+  useEffect(() => {
+    latest.current = { ask, stop, view, active }
+  })
   useEffect(() => {
     dialog.current?.focus({ preventScroll: true })
     if (latest.current.active && document.visibilityState === 'visible') latest.current.ask()
@@ -143,11 +148,18 @@ export default function LockScreen({ config, onUnlock, note = '', active = true 
       return
     }
     const before = 5 - result.fails
-    setPinNote(before > 0 && before <= 2 ? `Wrong PIN. ${before} more ${before === 1 ? 'try' : 'tries'} before a pause.` : 'Wrong PIN.')
+    setPinNote(
+      before > 0 && before <= 2
+        ? `Wrong PIN. ${before} more ${before === 1 ? 'try' : 'tries'} before a pause.`
+        : 'Wrong PIN.',
+    )
     setWait(result.wait)
     setWrong(true)
     // Red for a moment, then an empty pad for the next go.
-    setTimeout(() => { setWrong(false); setAttempt(a => a + 1) }, 450)
+    setTimeout(() => {
+      setWrong(false)
+      setAttempt(a => a + 1)
+    }, 450)
   }
 
   async function signInAgain() {
@@ -155,7 +167,7 @@ export default function LockScreen({ config, onUnlock, note = '', active = true 
     setMessage('')
     /* The server's record of this account's last sign-in, from the session
        already on the phone: only a later one will turn the lock off. */
-    const before = session?.user?.id === config.accountId ? session.user.last_sign_in_at ?? null : null
+    const before = session?.user?.id === config.accountId ? (session.user.last_sign_in_at ?? null) : null
     startRecovery(config.accountId, before, Date.now())
     try {
       // Google asks for the password, not just the account it remembers: this turns the lock off.
@@ -172,11 +184,23 @@ export default function LockScreen({ config, onUnlock, note = '', active = true 
   if (view === 'pin') {
     const status = paused ? `Too many tries. Try again in ${clock(wait)}.` : checking ? 'Checking…' : pinNote
     return (
-      <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className="lock-screen outline-none">
+      <div
+        ref={dialog}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="lock-screen outline-none"
+      >
         <div key="pin" className="lock-swap flex-1 w-full flex flex-col items-center justify-center">
           <img src="/icons/icon-192.png" alt="" width={56} height={56} className="w-14 h-14" />
-          <h1 id={titleId} className="mt-4 text-20 font-semibold tracking-tight text-slate-900 dark:text-white">Enter your PIN</h1>
-          <p role="status" className={`mt-1.5 min-h-[20px] text-13 text-center ${pinNote && !paused && !checking ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
+          <h1 id={titleId} className="mt-4 text-20 font-semibold tracking-tight text-slate-900 dark:text-white">
+            Enter your PIN
+          </h1>
+          <p
+            role="status"
+            className={`mt-1.5 min-h-[20px] text-13 text-center ${pinNote && !paused && !checking ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}
+          >
             {status}
           </p>
           <div className="mt-4">
@@ -185,20 +209,26 @@ export default function LockScreen({ config, onUnlock, note = '', active = true 
               onComplete={tryPin}
               disabled={checking || paused || wrong}
               invalid={wrong}
-              left={(
+              left={
                 <button
                   type="button"
                   className="pin-key pin-key-quiet press"
                   aria-label={`Use ${name}`}
-                  onClick={() => { stop(); setView('faceid'); ask() }}
+                  onClick={() => {
+                    stop()
+                    setView('faceid')
+                    ask()
+                  }}
                 >
                   <FaceId size={28} strokeWidth={1.8} aria-hidden="true" />
                 </button>
-              )}
+              }
             />
           </div>
           {canRecover && (
-            <Button variant="quiet" size="sm" className="mt-5 px-4" onClick={signInAgain}>Forgot your PIN? Sign in again</Button>
+            <Button variant="quiet" size="sm" className="mt-5 px-4" onClick={signInAgain}>
+              Forgot your PIN? Sign in again
+            </Button>
           )}
         </div>
       </div>
@@ -206,28 +236,52 @@ export default function LockScreen({ config, onUnlock, note = '', active = true 
   }
 
   return (
-    <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className="lock-screen outline-none">
+    <div
+      ref={dialog}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      className="lock-screen outline-none"
+    >
       <div key="faceid" className="lock-swap flex-1 w-full max-w-[340px] flex flex-col">
         <div className="flex-1 flex flex-col items-center justify-center text-center py-10">
           <img src="/icons/icon-192.png" alt="" width={76} height={76} className="w-[76px] h-[76px]" />
-          <h1 id={titleId} className="mt-5 text-22 font-semibold tracking-tight text-slate-900 dark:text-white">Spendr is locked</h1>
+          <h1 id={titleId} className="mt-5 text-22 font-semibold tracking-tight text-slate-900 dark:text-white">
+            Spendr is locked
+          </h1>
           <p className="mt-1.5 text-14 text-slate-500 dark:text-slate-400">Use {name} to open it.</p>
         </div>
         <div className="flex flex-col items-stretch gap-3">
           {shown && (
-            <p role="alert" className="text-13 leading-snug text-center text-slate-600 dark:text-slate-300 text-balance">{shown}</p>
+            <p
+              role="alert"
+              className="text-13 leading-snug text-center text-slate-600 dark:text-slate-300 text-balance"
+            >
+              {shown}
+            </p>
           )}
           <Button block size="lg" loading={asking} onClick={ask}>
             {!asking && <FaceId size={20} strokeWidth={1.8} aria-hidden="true" />}
             {asking ? `Waiting for ${name}…` : `Unlock with ${name}`}
           </Button>
           {config.pin && (
-            <Button block size="lg" variant="secondary" onClick={() => { stop(); setView('pin') }}>
+            <Button
+              block
+              size="lg"
+              variant="secondary"
+              onClick={() => {
+                stop()
+                setView('pin')
+              }}
+            >
               Use PIN
             </Button>
           )}
           {canRecover && (
-            <Button variant="quiet" size="sm" className="self-center px-4" onClick={signInAgain}>Forgot? Sign in again</Button>
+            <Button variant="quiet" size="sm" className="self-center px-4" onClick={signInAgain}>
+              Forgot? Sign in again
+            </Button>
           )}
         </div>
       </div>

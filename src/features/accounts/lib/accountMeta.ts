@@ -24,20 +24,32 @@ export type Bucket = 'spending' | 'savings' | 'invested' | 'credit' | 'loan'
 const EVERYDAY_TYPES: ReadonlyArray<string | null | undefined> = ['cash', 'ewallet']
 
 export const PALETTE = [
-  '#10b981', '#2D9DFF', '#8b5cf6', '#06b6d4', '#f59e0b', '#ef4444', '#f97316',
-  '#ec4899', '#14b8a6', '#6366f1', '#84cc16', '#a78bfa', '#64748b', '#0ea5e9',
+  '#10b981',
+  '#2D9DFF',
+  '#8b5cf6',
+  '#06b6d4',
+  '#f59e0b',
+  '#ef4444',
+  '#f97316',
+  '#ec4899',
+  '#14b8a6',
+  '#6366f1',
+  '#84cc16',
+  '#a78bfa',
+  '#64748b',
+  '#0ea5e9',
 ]
 
 /* Sentence case, like every other label in the app: these are common nouns,
    not brand names. `value` is the stored key and does not move. */
 export const TYPE_OPTIONS = [
-  { value: 'cash',       label: 'Cash',        shortLabel: 'Cash'     },
-  { value: 'ewallet',    label: 'E-wallet',    shortLabel: 'E-wallet' },
-  { value: 'savings',    label: 'Savings',     shortLabel: 'Savings'  },
-  { value: 'bank',       label: 'Bank',        shortLabel: 'Bank'     },
-  { value: 'credit',     label: 'Credit card', shortLabel: 'Credit'   },
-  { value: 'investment', label: 'Investment',  shortLabel: 'Invest'   },
-  { value: 'loan',       label: 'Loan',        shortLabel: 'Loan'     },
+  { value: 'cash', label: 'Cash', shortLabel: 'Cash' },
+  { value: 'ewallet', label: 'E-wallet', shortLabel: 'E-wallet' },
+  { value: 'savings', label: 'Savings', shortLabel: 'Savings' },
+  { value: 'bank', label: 'Bank', shortLabel: 'Bank' },
+  { value: 'credit', label: 'Credit card', shortLabel: 'Credit' },
+  { value: 'investment', label: 'Investment', shortLabel: 'Invest' },
+  { value: 'loan', label: 'Loan', shortLabel: 'Loan' },
 ]
 
 export const TYPE_LABEL = Object.fromEntries(TYPE_OPTIONS.map(t => [t.value, t.label]))
@@ -47,17 +59,17 @@ export const TYPE_LABEL = Object.fromEntries(TYPE_OPTIONS.map(t => [t.value, t.l
    that needs a price feed: every one of these is valued by typing the figure
    the provider shows you. See features/accounts/lib/investments.ts. */
 export const INVESTMENT_KINDS = [
-  { value: 'fund',     label: 'UITF / fund' },
-  { value: 'mp2',      label: 'MP2 / Pag-IBIG' },
-  { value: 'stocks',   label: 'Stocks' },
-  { value: 'bonds',    label: 'Bonds / RTB' },
-  { value: 'deposit',  label: 'Time deposit' },
-  { value: 'pera',     label: 'PERA' },
-  { value: 'vul',      label: 'Insurance / VUL' },
-  { value: 'gold',     label: 'Gold' },
+  { value: 'fund', label: 'UITF / fund' },
+  { value: 'mp2', label: 'MP2 / Pag-IBIG' },
+  { value: 'stocks', label: 'Stocks' },
+  { value: 'bonds', label: 'Bonds / RTB' },
+  { value: 'deposit', label: 'Time deposit' },
+  { value: 'pera', label: 'PERA' },
+  { value: 'vul', label: 'Insurance / VUL' },
+  { value: 'gold', label: 'Gold' },
   { value: 'property', label: 'Property' },
   { value: 'business', label: 'Business' },
-  { value: 'other',    label: 'Other' },
+  { value: 'other', label: 'Other' },
 ]
 
 export const INVESTMENT_KIND_LABEL = Object.fromEntries(INVESTMENT_KINDS.map(k => [k.value, k.label]))
@@ -117,7 +129,7 @@ export const isEverydayAccount = (a: AccountLike | null | undefined): boolean =>
    how the two screens started looking like two different apps. */
 export const ROLE_OPTIONS = [
   { value: 'spending', label: 'Spending', hint: 'Day-to-day money you spend from' },
-  { value: 'savings',  label: 'Savings',  hint: 'Money you are holding, not spending' },
+  { value: 'savings', label: 'Savings', hint: 'Money you are holding, not spending' },
 ]
 
 export function defaultRole(type: string): Bucket {

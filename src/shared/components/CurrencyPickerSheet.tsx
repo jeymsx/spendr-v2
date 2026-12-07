@@ -42,8 +42,19 @@ export interface CurrencyPickerSheetProps {
   z?: number
 }
 
-export default function CurrencyPickerSheet({ open, onClose, selected, onSelect, hint = null, z = 130 }: CurrencyPickerSheetProps) {
-  const pick = (code: string) => { onSelect(code); onClose(); setQuery('') }
+export default function CurrencyPickerSheet({
+  open,
+  onClose,
+  selected,
+  onSelect,
+  hint = null,
+  z = 130,
+}: CurrencyPickerSheetProps) {
+  const pick = (code: string) => {
+    onSelect(code)
+    onClose()
+    setQuery('')
+  }
 
   const { table } = useRates()
   const [query, setQuery] = useState('')
@@ -77,9 +88,7 @@ export default function CurrencyPickerSheet({ open, onClose, selected, onSelect,
       ariaLabel="Select currency"
     >
       <div>
-        {hint && (
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-snug">{hint}</p>
-        )}
+        {hint && <p className="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-snug">{hint}</p>}
 
         {/* A search box, because a hundred and eighty rows is a list you
             query rather than one you scroll. */}
@@ -118,7 +127,17 @@ export default function CurrencyPickerSheet({ open, onClose, selected, onSelect,
                   </div>
 
                   {isSelected && (
-                    <svg className="text-primary shrink-0 ml-1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      className="text-primary shrink-0 ml-1"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                   )}

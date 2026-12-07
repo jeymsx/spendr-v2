@@ -9,40 +9,56 @@ import type { FeedbackRow, NewFeedback } from './feedback'
  */
 
 /** What the cloud answers the next insert with, and every row it was sent. */
-let answer: {message: string}|null = null
+let answer: { message: string } | null = null
 let inserted: NewFeedback[] = []
 
 vi.mock('@/sync/supabase', () => ({
   isSupabaseConfigured: true,
   supabase: {
     from: () => ({
-      insert: async (row: NewFeedback) => { inserted.push(row); return { error: answer } },
+      insert: async (row: NewFeedback) => {
+        inserted.push(row)
+        return { error: answer }
+      },
     }),
   },
 }))
 vi.mock('@/features/settings/lib/release', () => ({ APP_VERSION: '9.9.9' }))
 
-const {
-  feedbackRow, logForReport, describeDevice, deviceInfo, sendFeedback, replyLink, emailLink, MAX_MESSAGE,
-} = await import('./feedback')
+const { feedbackRow, logForReport, describeDevice, deviceInfo, sendFeedback, replyLink, emailLink, MAX_MESSAGE } =
+  await import('./feedback')
 
-const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
-const WINDOWS_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
+const IPHONE =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+const WINDOWS_CHROME =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
 
 const crash = (over: Partial<CrashEntry> = {}): CrashEntry => ({
-  at: '2026-10-09T01:00:00.000Z', last: '2026-10-09T01:05:00.000Z', count: 2, where: 'render',
-  message: 'x is not defined', stack: Array.from({ length: 30 }, (_, i) => `at frame${i} (app.js:${i}:1)`).join('\n'),
-  route: '/budget', version: '0.20.1', device: IPHONE, ...over,
+  at: '2026-10-09T01:00:00.000Z',
+  last: '2026-10-09T01:05:00.000Z',
+  count: 2,
+  where: 'render',
+  message: 'x is not defined',
+  stack: Array.from({ length: 30 }, (_, i) => `at frame${i} (app.js:${i}:1)`).join('\n'),
+  route: '/budget',
+  version: '0.20.1',
+  device: IPHONE,
+  ...over,
 })
 
-beforeEach(() => { answer = null; inserted = [] })
+beforeEach(() => {
+  answer = null
+  inserted = []
+})
 
 describe('what a report is sent as', () => {
   const device = { layout: 'phone' as const, installed: true, ua: IPHONE }
 
   it('is what was written, trimmed, with the version and the device', () => {
     const built = feedbackRow({ kind: 'idea', message: '  Dark mode for the PDF  \n', device })
-    expect(built).toEqual({ row: { kind: 'idea', message: 'Dark mode for the PDF', app_version: '9.9.9', device, error_log: null } })
+    expect(built).toEqual({
+      row: { kind: 'idea', message: 'Dark mode for the PDF', app_version: '9.9.9', device, error_log: null },
+    })
   })
 
   it('is refused when there is nothing in it, or too much', () => {
@@ -70,7 +86,13 @@ describe('what a report is sent as', () => {
 describe('the error log, as it goes with a report', () => {
   it('keeps each error and the first frames of its stack, not the whole of it, nor the device line', () => {
     const [e] = logForReport([crash()])
-    expect(e).toMatchObject({ message: 'x is not defined', where: 'render', route: '/budget', version: '0.20.1', count: 2 })
+    expect(e).toMatchObject({
+      message: 'x is not defined',
+      where: 'render',
+      route: '/budget',
+      version: '0.20.1',
+      count: 2,
+    })
     expect(e.stack.split('\n')).toHaveLength(8)
     expect('device' in e).toBe(false)
   })
@@ -89,7 +111,9 @@ describe('the device, in a few words', () => {
   })
 
   it('names a computer, its browser and the layout', () => {
-    expect(describeDevice({ ua: WINDOWS_CHROME, installed: false, layout: 'computer' })).toBe('Windows · Chrome · computer layout')
+    expect(describeDevice({ ua: WINDOWS_CHROME, installed: false, layout: 'computer' })).toBe(
+      'Windows · Chrome · computer layout',
+    )
   })
 
   it('says nothing for a report with no device', () => {
@@ -102,21 +126,33 @@ describe('the device, in a few words', () => {
       nav: { userAgent: WINDOWS_CHROME, language: 'en-PH' },
       win: { matchMedia: () => ({ matches: true }), screen: { width: 1920, height: 1080 } },
     })
-    expect(info).toEqual({ layout: 'computer', installed: true, screen: '1920×1080', language: 'en-PH', ua: WINDOWS_CHROME })
+    expect(info).toEqual({
+      layout: 'computer',
+      installed: true,
+      screen: '1920×1080',
+      language: 'en-PH',
+      ua: WINDOWS_CHROME,
+    })
   })
 })
 
 describe('sending', () => {
   it('inserts the row', async () => {
     await sendFeedback({ kind: 'bug', message: 'It froze', device: { ua: IPHONE } })
-    expect(inserted).toEqual([{ kind: 'bug', message: 'It froze', app_version: '9.9.9', device: { ua: IPHONE }, error_log: null }])
+    expect(inserted).toEqual([
+      { kind: 'bug', message: 'It froze', app_version: '9.9.9', device: { ua: IPHONE }, error_log: null },
+    ])
   })
 
   it('says why in words when it does not go', async () => {
     answer = { message: 'feedback rate limit: ten an hour' }
-    await expect(sendFeedback({ kind: 'bug', message: 'again', device: {} })).rejects.toThrow('a lot of reports in an hour')
+    await expect(sendFeedback({ kind: 'bug', message: 'again', device: {} })).rejects.toThrow(
+      'a lot of reports in an hour',
+    )
     answer = { message: 'relation "public.feedback" does not exist' }
-    await expect(sendFeedback({ kind: 'bug', message: 'again', device: {} })).rejects.toThrow('aren’t set up on the server yet')
+    await expect(sendFeedback({ kind: 'bug', message: 'again', device: {} })).rejects.toThrow(
+      'aren’t set up on the server yet',
+    )
     answer = { message: 'Failed to fetch' }
     await expect(sendFeedback({ kind: 'bug', message: 'again', device: {} })).rejects.toThrow('Check your connection')
   })
@@ -129,7 +165,11 @@ describe('sending', () => {
 
 describe('answering', () => {
   it('replies by email to whoever sent it, with what they wrote quoted', () => {
-    const link = replyLink({ kind: 'bug', message: 'Line one\nLine two', sender_email: 'gen@example.com' } as unknown as FeedbackRow)
+    const link = replyLink({
+      kind: 'bug',
+      message: 'Line one\nLine two',
+      sender_email: 'gen@example.com',
+    } as unknown as FeedbackRow)
     expect(link?.startsWith('mailto:gen@example.com?subject=Your%20Spendr%20bug%20report')).toBe(true)
     expect(decodeURIComponent(String(link).split('body=')[1])).toBe('\n\n> Line one\n> Line two')
   })

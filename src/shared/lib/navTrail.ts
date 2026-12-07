@@ -52,4 +52,6 @@ export function homeAfterSave(navigate: NavigateFunction) {
 }
 
 /** For tests. */
-export function resetTrail() { trail = [] }
+export function resetTrail() {
+  trail = []
+}

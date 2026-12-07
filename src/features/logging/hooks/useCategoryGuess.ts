@@ -20,7 +20,11 @@ import type { Category, Transaction } from '@/types'
  * for a brand-new user who has no history is a claim the app cannot back.
  */
 export type GuessVia = 'history' | 'name' | 'merchant' | 'typo'
-export interface CategoryGuess { category: Category, via: GuessVia, fromHistory: boolean }
+export interface CategoryGuess {
+  category: Category
+  via: GuessVia
+  fromHistory: boolean
+}
 
 /** What the form should call a guess, under the Category heading. */
 export function guessLabel(guess: CategoryGuess | null | undefined): 'From your history' | 'Suggested' {
@@ -34,8 +38,11 @@ export function guessLabel(guess: CategoryGuess | null | undefined): 'From your 
  */
 export function guessCategory(
   text: string,
-  { type, categories, knowledge }:
-    { type: 'expense' | 'inflow', categories: Category[], knowledge: ReturnType<typeof learnLedger> },
+  {
+    type,
+    categories,
+    knowledge,
+  }: { type: 'expense' | 'inflow'; categories: Category[]; knowledge: ReturnType<typeof learnLedger> },
 ): CategoryGuess | null {
   if (text.length < 3 || !categories?.length) return null
   const r = quickParse(text, { categories, knowledge })
@@ -63,7 +70,11 @@ export function guessCategory(
  *
  * @param categories  the form's own, of that type
  */
-export function useCategoryGuess(description: string, type: 'expense' | 'inflow', categories: Category[]): CategoryGuess | null {
+export function useCategoryGuess(
+  description: string,
+  type: 'expense' | 'inflow',
+  categories: Category[],
+): CategoryGuess | null {
   const transactions = useLiveQuery<Transaction[] | null>(() => db.transactions.toArray(), [], null)
   const knowledge = useMemo(() => (transactions ? learnLedger(transactions) : null), [transactions])
   // Deferred: typing stays instant, and the guess follows a moment behind.

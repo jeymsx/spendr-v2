@@ -31,18 +31,20 @@ export default function WishDetailSheet({ wish, open, onClose, onEdit, onBuy }: 
   const now = new Date()
   const status = wish.status ?? 'waiting'
   const ready = isReady(wish, now)
-  const look = status === 'bought' ? LOOK.bought
-    : status === 'skipped' ? LOOK.skipped
-    : ready ? LOOK.ready
-    : LOOK.waiting
+  const look =
+    status === 'bought' ? LOOK.bought : status === 'skipped' ? LOOK.skipped : ready ? LOOK.ready : LOOK.waiting
   const link = cleanLink(wish.link)
   const decidedOn = wish.decidedAt ? fmtDay(wish.decidedAt.slice(0, 10)) : null
 
   const footer = (
     <div className="flex gap-3 sheet-foot-fill">
-      <Button variant="secondary" className="flex-1" onClick={() => onEdit(wish)}>Edit</Button>
+      <Button variant="secondary" className="flex-1" onClick={() => onEdit(wish)}>
+        Edit
+      </Button>
       {status !== 'bought' && (
-        <Button className="flex-[2]" onClick={() => onBuy(wish)}>Buy</Button>
+        <Button className="flex-[2]" onClick={() => onBuy(wish)}>
+          Buy
+        </Button>
       )}
     </div>
   )
@@ -63,12 +65,7 @@ export default function WishDetailSheet({ wish, open, onClose, onEdit, onBuy }: 
         <div className="flex flex-col">
           <DetailRow label="Wish" value={wish.name} padded={false} isLast />
           {status === 'waiting' && (
-            <DetailRow
-              label="Asks on"
-              value={fmtDay(wish.coolUntil) ?? 'Not set'}
-              padded={false}
-              isLast
-            />
+            <DetailRow label="Asks on" value={fmtDay(wish.coolUntil) ?? 'Not set'} padded={false} isLast />
           )}
           {(status === 'bought' || status === 'skipped') && decidedOn && (
             <DetailRow
@@ -81,21 +78,21 @@ export default function WishDetailSheet({ wish, open, onClose, onEdit, onBuy }: 
             />
           )}
           {wish.createdAt && (
-            <DetailRow
-              label="Added"
-              value={fmtDay(wish.createdAt.slice(0, 10)) ?? ''}
-              padded={false}
-              isLast
-            />
+            <DetailRow label="Added" value={fmtDay(wish.createdAt.slice(0, 10)) ?? ''} padded={false} isLast />
           )}
           {link && (
             <DetailRow
               label="Link"
-              value={(
-                <a href={link} target="_blank" rel="noopener noreferrer" className="accent-ink font-semibold active:opacity-60">
+              value={
+                <a
+                  href={link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="accent-ink font-semibold active:opacity-60"
+                >
                   {hostOf(link)}
                 </a>
-              )}
+              }
               padded={false}
               isLast
             />
@@ -108,13 +105,33 @@ export default function WishDetailSheet({ wish, open, onClose, onEdit, onBuy }: 
 
 /** The pill and the figure's colour, by where the wish is. */
 const LOOK = {
-  waiting: { label: 'Cooling off', color: '#64748b', badge: 'bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300' },
-  ready: { label: 'Ready to decide', color: 'var(--color-primary)', badge: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400' },
-  skipped: { label: 'Skipped', color: '#22c55e', badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400' },
-  bought: { label: 'Bought', color: '#64748b', badge: 'bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300' },
+  waiting: {
+    label: 'Cooling off',
+    color: '#64748b',
+    badge: 'bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300',
+  },
+  ready: {
+    label: 'Ready to decide',
+    color: 'var(--color-primary)',
+    badge: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',
+  },
+  skipped: {
+    label: 'Skipped',
+    color: '#22c55e',
+    badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400',
+  },
+  bought: {
+    label: 'Bought',
+    color: '#64748b',
+    badge: 'bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300',
+  },
 }
 
 /** "shopee.ph", for a link's row. */
 function hostOf(url: string) {
-  try { return new URL(url).hostname.replace(/^www\./, '') } catch { return 'Open link' }
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return 'Open link'
+  }
 }

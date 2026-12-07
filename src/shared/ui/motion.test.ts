@@ -16,10 +16,17 @@ beforeEach(() => {
   now = 0
   frames = []
   vi.stubGlobal('performance', { now: () => now })
-  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { frames.push(cb); return frames.length })
-  vi.stubGlobal('cancelAnimationFrame', (id: number) => { frames[id - 1] = null })
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+    frames.push(cb)
+    return frames.length
+  })
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+    frames[id - 1] = null
+  })
 })
-afterEach(() => { vi.unstubAllGlobals() })
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 /** Run frames 16ms apart until nothing asks for another, or `max` frames. */
 function run(max = 400) {
@@ -64,9 +71,18 @@ describe('spring', () => {
 
   it('a faster throw toward the target gets there sooner', () => {
     const at = (velocity: number) => {
-      frames = []; now = 0
+      frames = []
+      now = 0
       let v = 0
-      spring({ from: 200, to: 0, velocity, duration: 0.3, onUpdate: x => { v = x } })
+      spring({
+        from: 200,
+        to: 0,
+        velocity,
+        duration: 0.3,
+        onUpdate: x => {
+          v = x
+        },
+      })
       for (let i = 0; i < 5; i++) run(1)
       return v
     }

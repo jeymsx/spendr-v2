@@ -44,7 +44,7 @@ export interface Metrics {
   /** What can be spent a day for the rest of the month. */
   allowance: number | null
   /** The one category that is already done and is most of the month's spending. */
-  anchor: { name: string, spent: number, budget: number } | null
+  anchor: { name: string; spent: number; budget: number } | null
   /** The budget's used share, leaving the anchor out. */
   flexUsedPct: number | null
   /** Points ahead (+) or behind (-) the month, once there are days enough to say. */
@@ -86,7 +86,8 @@ export function metricsOf(f: StandingFacts): Metrics {
 
   // ── The budget ──
   // Budgeted categories only (features/budget/lib/budgetLevels.ts): an expense category with a limit.
-  const rows = (f.budget?.rows ?? []).filter(isBudgeted)
+  const rows = (f.budget?.rows ?? [])
+    .filter(isBudgeted)
     .map(r => ({ name: r.name, budget: num(r.budget), spent: Math.max(0, num(r.spent)), fixed: !!r.fixed }))
   const budgetTotal = rows.reduce((t, r) => t + r.budget, 0)
   const hasBudget = budgetTotal > 0
@@ -112,9 +113,10 @@ export function metricsOf(f: StandingFacts): Metrics {
 
   // A pace over the first two days is one purchase; say nothing until there is more.
   const paceGap = hasBudget && day >= 3 ? (flexUsedPct ?? usedPct) - elapsedPct : null
-  const cushion = hasBudget && paceGap != null && paceGap < 0
-    ? (-paceGap / 100) * (anchor ? budgetTotal - anchor.budget : budgetTotal)
-    : null
+  const cushion =
+    hasBudget && paceGap != null && paceGap < 0
+      ? (-paceGap / 100) * (anchor ? budgetTotal - anchor.budget : budgetTotal)
+      : null
 
   const prev = mo.prevSpent
   const vsPrev = typeof prev === 'number' && prev > 0 && day >= 4 ? ((spent - prev) / prev) * 100 : null
@@ -122,15 +124,14 @@ export function metricsOf(f: StandingFacts): Metrics {
   const ratioRows = rows.map(r => ({ ...r, ratio: r.spent / r.budget }))
   /* Over its limit is news. Exactly at it is the budget working - rent
      reaching its limit on the 1st - and is not. */
-  const fullCats = ratioRows
-    .filter(r => Math.round(r.spent - r.budget) > 0)
-    .sort((a, b) => b.ratio - a.ratio)
+  const fullCats = ratioRows.filter(r => Math.round(r.spent - r.budget) > 0).sort((a, b) => b.ratio - a.ratio)
   /* "Close" is the app's one near-the-limit line (features/budget/lib/budgetLevels.ts), so the
      note calls a category close exactly when the meter and the bell do - it
      had its own 0.75 and spoke up on a category every other screen called calm. */
-  const closeCat = ratioRows
-    .filter(r => r.ratio >= BUDGET_NEAR_AT && r.ratio < 1 && r.name !== anchor?.name)
-    .sort((a, b) => b.ratio - a.ratio)[0] ?? null
+  const closeCat =
+    ratioRows
+      .filter(r => r.ratio >= BUDGET_NEAR_AT && r.ratio < 1 && r.name !== anchor?.name)
+      .sort((a, b) => b.ratio - a.ratio)[0] ?? null
 
   // ── What is coming ──
   const plan = f.plan
@@ -141,10 +142,32 @@ export function metricsOf(f: StandingFacts): Metrics {
   const payToday = payIn === 0
 
   return {
-    day, days, daysLeft, elapsedPct, spent, earned, net: earned - spent, spentToday: Math.max(0, num(mo.spentToday)),
-    hasBudget, budgetTotal, budgetSpent, remaining, usedPct, allowance,
-    anchor, flexUsedPct, paceGap, cushion, vsPrev, fullCats, closeCat,
-    bills, billsTotal, dueSoon, payIn, payToday,
+    day,
+    days,
+    daysLeft,
+    elapsedPct,
+    spent,
+    earned,
+    net: earned - spent,
+    spentToday: Math.max(0, num(mo.spentToday)),
+    hasBudget,
+    budgetTotal,
+    budgetSpent,
+    remaining,
+    usedPct,
+    allowance,
+    anchor,
+    flexUsedPct,
+    paceGap,
+    cushion,
+    vsPrev,
+    fullCats,
+    closeCat,
+    bills,
+    billsTotal,
+    dueSoon,
+    payIn,
+    payToday,
     monthStart: day <= 3,
     monthEnd: daysLeft <= 3,
   }

@@ -16,9 +16,15 @@ import Segmented from '@/shared/ui/Segmented'
 import Switch, { SwitchTrack } from '@/shared/ui/Switch'
 
 import {
-  ACCENT_COLORS, IconPalette, RowChevron, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow,
+  ACCENT_COLORS,
+  IconPalette,
+  RowChevron,
+  RowDivider,
+  RowIcon,
+  SectionCard,
+  SectionHeader,
+  SettingsRow,
 } from './Shared'
-
 
 /**
  * Preferences: how the app looks, and how it behaves.
@@ -47,15 +53,13 @@ export default function Preferences() {
   const fx = useRates()
   const [view, setView] = useState(getViewPreference)
 
-  const read = (key: string, fallback: unknown) =>
-    (meta ?? []).find(m => m.key === key)?.value ?? fallback
+  const read = (key: string, fallback: unknown) => (meta ?? []).find(m => m.key === key)?.value ?? fallback
   const skipConfirm = !!read('skipConfirm', false)
   const budgetRollover = !!read('budgetRollover', false)
   // On unless it was turned off - features/insights/lib/netWorth.ts debtsCountFrom.
   const countDebts = read('netWorthDebts', true) !== false
   const netWorthMode = read('netWorthMode', 'converted') === 'separated' ? 'separated' : 'converted'
-  const put = (key: string, value: unknown) =>
-    db.meta.put({ key, value, updatedAt: new Date().toISOString() })
+  const put = (key: string, value: unknown) => db.meta.put({ key, value, updatedAt: new Date().toISOString() })
 
   const accentName = useMemo(() => ACCENT_COLORS.find(c => c.hex === accentColor)?.name ?? 'Custom', [accentColor])
   const dark = theme === 'dark'
@@ -66,21 +70,40 @@ export default function Preferences() {
         <SectionHeader>Appearance</SectionHeader>
         <div className="mx-5 flex flex-col gap-4">
           <Segmented
-            options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]}
+            options={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+            ]}
             value={theme}
             onChange={(v: string) => setTheme(v)}
           />
           <div role="radiogroup" aria-label="Style" className="grid grid-cols-2 gap-3">
-            <StyleChoice value="vivid" current={style} dark={dark} onPick={setStyle}
-              label="Vivid" hint="Your accent, all through" />
-            <StyleChoice value="flat" current={style} dark={dark} onPick={setStyle}
-              label={dark ? 'Lights out' : 'Clean'} hint={dark ? 'True black, flat and quiet' : 'Flat, neutral, crisp'} />
+            <StyleChoice
+              value="vivid"
+              current={style}
+              dark={dark}
+              onPick={setStyle}
+              label="Vivid"
+              hint="Your accent, all through"
+            />
+            <StyleChoice
+              value="flat"
+              current={style}
+              dark={dark}
+              onPick={setStyle}
+              label={dark ? 'Lights out' : 'Clean'}
+              hint={dark ? 'True black, flat and quiet' : 'Flat, neutral, crisp'}
+            />
           </div>
         </div>
         <div className="mt-4">
           <SectionCard>
             <SettingsRow
-              iconEl={<RowIcon color="violet"><IconPalette /></RowIcon>}
+              iconEl={
+                <RowIcon color="violet">
+                  <IconPalette />
+                </RowIcon>
+              }
               label="Accent colour"
               sublabel={accentName}
               right={
@@ -103,7 +126,16 @@ export default function Preferences() {
           <SettingsRow
             iconEl={
               <RowIcon color="green">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               </RowIcon>
@@ -123,7 +155,16 @@ export default function Preferences() {
           <SettingsRow
             iconEl={
               <RowIcon color="violet">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <polyline points="17 1 21 5 17 9" />
                   <path d="M3 11V9a4 4 0 0 1 4-4h14" />
                   <polyline points="7 23 3 19 7 15" />
@@ -146,7 +187,16 @@ export default function Preferences() {
           <SettingsRow
             iconEl={
               <RowIcon color="amber">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <circle cx="9" cy="8" r="3" />
                   <path d="M3 20a6 6 0 0 1 12 0" />
                   <path d="M16 11h5M18.5 8.5v5" />
@@ -169,7 +219,16 @@ export default function Preferences() {
               <SettingsRow
                 iconEl={
                   <RowIcon color="teal">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <path d="M12 3v18" />
                       <path d="M5 7h14" />
                       <path d="M5 7l-3 6a3 3 0 006 0z" />
@@ -180,15 +239,18 @@ export default function Preferences() {
                 }
                 label="Net worth"
                 sublabel="Across currencies"
-                right={(
+                right={
                   <PillSelect
                     value={netWorthMode}
                     onChange={(v: string) => put('netWorthMode', v)}
                     dark={dark}
                     label="How net worth adds up accounts in different currencies"
-                    options={[{ value: 'converted', label: 'Combined' }, { value: 'separated', label: 'Separate' }]}
+                    options={[
+                      { value: 'converted', label: 'Combined' },
+                      { value: 'separated', label: 'Separate' },
+                    ]}
                   />
-                )}
+                }
               />
             </>
           )}
@@ -201,7 +263,16 @@ export default function Preferences() {
           <SettingsRow
             iconEl={
               <RowIcon color="blue">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <rect x="2" y="4" width="20" height="13" rx="2" />
                   <line x1="8" y1="21" x2="16" y2="21" />
                   <line x1="12" y1="17" x2="12" y2="21" />
@@ -210,19 +281,26 @@ export default function Preferences() {
             }
             label="Layout"
             sublabel={LAYOUT_HINT[view] ?? LAYOUT_HINT.auto}
-            right={(
+            right={
               <PillSelect
                 value={view}
-                onChange={(v: string) => { if (v === view) return; setView(v); setViewMode(v) }}
+                onChange={(v: string) => {
+                  if (v === view) return
+                  setView(v)
+                  setViewMode(v)
+                }}
                 dark={dark}
                 label="Layout"
-                options={[{ value: 'auto', label: 'Automatic' }, { value: 'mobile', label: 'Mobile' }, { value: 'desktop', label: 'Desktop' }]}
+                options={[
+                  { value: 'auto', label: 'Automatic' },
+                  { value: 'mobile', label: 'Mobile' },
+                  { value: 'desktop', label: 'Desktop' },
+                ]}
               />
-            )}
+            }
           />
         </SectionCard>
       </div>
-
     </SubPage>
   )
 }
@@ -245,18 +323,33 @@ function StyleChoice({ value, current, dark, label, hint, onPick }: StyleChoiceP
   const on = current === value
   const flat = value === 'flat'
   const ground = dark
-    ? (flat ? '#000000' : 'radial-gradient(130% 90% at 50% -10%, rgba(var(--color-primary-rgb), 0.28), transparent 70%), #0b0f14')
-    : (flat ? '#f2f2f7' : 'radial-gradient(130% 90% at 50% -10%, rgba(var(--color-primary-rgb), 0.14), transparent 70%), #f8fafc')
+    ? flat
+      ? '#000000'
+      : 'radial-gradient(130% 90% at 50% -10%, rgba(var(--color-primary-rgb), 0.28), transparent 70%), #0b0f14'
+    : flat
+      ? '#f2f2f7'
+      : 'radial-gradient(130% 90% at 50% -10%, rgba(var(--color-primary-rgb), 0.14), transparent 70%), #f8fafc'
   const card = dark
-    ? (flat ? { background: '#111113', border: '1px solid rgba(255,255,255,0.08)' } : { background: 'rgba(var(--color-primary-rgb), 0.12)', border: '1px solid rgba(var(--color-primary-rgb), 0.22)' })
-    : (flat ? { background: '#ffffff', border: '1px solid rgba(0,0,0,0.06)' } : { background: '#ffffff', border: '1px solid rgba(var(--color-primary-rgb), 0.16)', boxShadow: '0 2px 8px rgba(var(--color-primary-rgb), 0.12)' })
+    ? flat
+      ? { background: '#111113', border: '1px solid rgba(255,255,255,0.08)' }
+      : { background: 'rgba(var(--color-primary-rgb), 0.12)', border: '1px solid rgba(var(--color-primary-rgb), 0.22)' }
+    : flat
+      ? { background: '#ffffff', border: '1px solid rgba(0,0,0,0.06)' }
+      : {
+          background: '#ffffff',
+          border: '1px solid rgba(var(--color-primary-rgb), 0.16)',
+          boxShadow: '0 2px 8px rgba(var(--color-primary-rgb), 0.12)',
+        }
   const line = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.10)'
   /* The hero is where the two differ most - the net-worth wallet in your
      accent, or a plain panel with its figure in ink - so the preview's top
      card is that. */
   const hero = flat
     ? { ...card, background: dark ? '#1c1c1f' : '#ffffff' }
-    : { background: 'linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 55%, black), var(--color-primary))' }
+    : {
+        background:
+          'linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 55%, black), var(--color-primary))',
+      }
   const heroLine = flat ? line : 'rgba(255,255,255,0.35)'
   const figure = flat ? (dark ? '#ffffff' : '#0f172a') : '#ffffff'
   return (
@@ -269,7 +362,11 @@ function StyleChoice({ value, current, dark, label, hint, onPick }: StyleChoiceP
         on ? 'ring-2 ring-primary' : 'ring-1 ring-slate-200 dark:ring-white/[0.10]'
       }`}
     >
-      <span className="block rounded-xl overflow-hidden h-[108px] p-2.5 relative" style={{ background: ground }} aria-hidden="true">
+      <span
+        className="block rounded-xl overflow-hidden h-[108px] p-2.5 relative"
+        style={{ background: ground }}
+        aria-hidden="true"
+      >
         <span className="block rounded-lg p-2" style={hero}>
           <span className="block h-1.5 w-8 rounded-full" style={{ background: heroLine }} />
           <span className="block mt-1.5 h-3 w-14 rounded-full" style={{ background: figure, opacity: 0.9 }} />
@@ -300,7 +397,7 @@ interface PillSelectProps {
   onChange: (v: string) => void
   dark: boolean
   label: string
-  options: Array<{ value: string, label: string }>
+  options: Array<{ value: string; label: string }>
 }
 
 /**
@@ -328,8 +425,15 @@ function PillSelect({ value, onChange, dark, label, options }: PillSelectProps) 
       {(options.find(o => o.value === value) ?? options[0]).label}
       <svg
         className="absolute right-2 text-slate-400 dark:text-slate-500"
-        width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+        width="10"
+        height="10"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
       >
         <path d="M6 9l6 6 6-6" />
       </svg>
@@ -364,11 +468,21 @@ function ReduceMotionRow() {
   const system = systemReducesMotion()
   return (
     <SettingsRow
-      iconEl={<RowIcon color="slate"><PauseCircle size={18} strokeWidth={1.8} /></RowIcon>}
+      iconEl={
+        <RowIcon color="slate">
+          <PauseCircle size={18} strokeWidth={1.8} />
+        </RowIcon>
+      }
       label="Reduce motion"
       sublabel={system ? "On in your phone's settings" : 'Fewer animations and transitions'}
-      right={<Switch on={chosen || system} onChange={(v: boolean) => setReduceMotion(v)} label="Reduce motion" disabled={system} />}
+      right={
+        <Switch
+          on={chosen || system}
+          onChange={(v: boolean) => setReduceMotion(v)}
+          label="Reduce motion"
+          disabled={system}
+        />
+      }
     />
   )
 }
-

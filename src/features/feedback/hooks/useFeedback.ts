@@ -1,7 +1,13 @@
 import { useCallback, useState } from 'react'
 
 import { clearCrashes, readCrashes, type CrashEntry } from '@/features/feedback/lib/crashLog'
-import { canSendFeedback, emailLink, FEEDBACK_KINDS, sendFeedback, type FeedbackKind } from '@/features/feedback/lib/feedback'
+import {
+  canSendFeedback,
+  emailLink,
+  FEEDBACK_KINDS,
+  sendFeedback,
+  type FeedbackKind,
+} from '@/features/feedback/lib/feedback'
 import { CONTACT_EMAIL } from '@/features/help/lib/contact'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -40,11 +46,16 @@ export function useFeedback() {
     setOpen(true)
   }, [])
 
-  const close = useCallback(() => { if (!sending) setOpen(false) }, [sending])
+  const close = useCallback(() => {
+    if (!sending) setOpen(false)
+  }, [sending])
 
   const send = useCallback(async () => {
     setError('')
-    if (!message.trim()) { setError('Write something first.'); return }
+    if (!message.trim()) {
+      setError('Write something first.')
+      return
+    }
     if (!canSend) {
       window.location.href = emailLink({ kind, message }, CONTACT_EMAIL)
       setOpen(false)
@@ -68,9 +79,21 @@ export function useFeedback() {
   const placeholder = FEEDBACK_KINDS.find(k => k.value === kind)?.placeholder ?? ''
 
   return {
-    open, show, close, send,
-    kind, setKind, message, setMessage, attachLog, setAttachLog,
-    crashes, sending, error, canSend, placeholder,
+    open,
+    show,
+    close,
+    send,
+    kind,
+    setKind,
+    message,
+    setMessage,
+    attachLog,
+    setAttachLog,
+    crashes,
+    sending,
+    error,
+    canSend,
+    placeholder,
   }
 }
 

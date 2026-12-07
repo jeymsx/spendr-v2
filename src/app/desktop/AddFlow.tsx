@@ -7,8 +7,8 @@ import Drawer from '@/shared/ui/desktop/Drawer'
 import { AddFlowContext, type AddFlowKind } from './addFlowContext'
 
 const AddExpense = lazy(() => import('@/features/logging/components/AddExpense'))
-const AddInflow  = lazy(() => import('@/features/logging/components/AddInflow'))
-const Transfer   = lazy(() => import('@/features/logging/components/Transfer'))
+const AddInflow = lazy(() => import('@/features/logging/components/AddInflow'))
+const Transfer = lazy(() => import('@/features/logging/components/Transfer'))
 const EditTransaction = lazy(() => import('@/features/transactions/components/EditTransaction'))
 const QuickLogOverlay = lazy(() => import('@/features/logging/components/QuickLogOverlay'))
 
@@ -38,10 +38,10 @@ export interface AddFlowProviderProps {
 }
 
 export function AddFlowProvider({ children }: AddFlowProviderProps) {
-  const [flow, setFlow] = useState<AddFlowKind | null>(null)   // null | 'expense' | 'inflow' | 'transfer' | 'quick' | 'edit'
+  const [flow, setFlow] = useState<AddFlowKind | null>(null) // null | 'expense' | 'inflow' | 'transfer' | 'quick' | 'edit'
   /* The transaction open to edit, for 'edit': editing opens over the page
      too, rather than as the phone's page of its own (features/transactions/lib/editTransaction.ts). */
-  const [editId, setEditId] = useState<number|null>(null)
+  const [editId, setEditId] = useState<number | null>(null)
   const location = useLocation()
   const navigate = useNavigate()
   /** The address asked for the quick log (below), and the next page opens it. */
@@ -51,7 +51,14 @@ export function AddFlowProvider({ children }: AddFlowProviderProps) {
 
   const openAdd = useCallback((type?: AddFlowKind | null) => setFlow(type ?? 'expense'), [])
 
-  useEffect(() => handleEditTransaction((id) => { setEditId(id); setFlow('edit') }), [])
+  useEffect(
+    () =>
+      handleEditTransaction(id => {
+        setEditId(id)
+        setFlow('edit')
+      }),
+    [],
+  )
   const closeAdd = useCallback(() => setFlow(null), [])
 
   // Belt and braces: the forms are handed onCancel/onSaved so they close the
@@ -109,15 +116,13 @@ export function AddFlowProvider({ children }: AddFlowProviderProps) {
      slides out with its form in it (ui/Drawer stays a moment after `open`
      goes false) rather than an empty panel. The drawer unmounts its
      contents once it has gone, so the next opening starts fresh. */
-  const [shown, setShown] = useState<{ flow: AddFlowKind | null, editId: number | null }>({ flow: null, editId: null })
+  const [shown, setShown] = useState<{ flow: AddFlowKind | null; editId: number | null }>({ flow: null, editId: null })
   const inDrawer = !!flow && flow !== 'quick'
   if (inDrawer && (flow !== shown.flow || editId !== shown.editId)) setShown({ flow, editId })
   const at = inDrawer ? { flow, editId } : shown
 
-  const Form = at.flow === 'expense' ? AddExpense
-    : at.flow === 'inflow' ? AddInflow
-    : at.flow === 'transfer' ? Transfer
-    : null
+  const Form =
+    at.flow === 'expense' ? AddExpense : at.flow === 'inflow' ? AddInflow : at.flow === 'transfer' ? Transfer : null
   const editing = at.flow === 'edit' && at.editId != null
   const drawerOpen = inDrawer && (!!Form || editing)
 
@@ -137,16 +142,25 @@ export function AddFlowProvider({ children }: AddFlowProviderProps) {
           it, and closing is not a navigation - the page underneath stays
           exactly where it was. */}
       {(Form || editing) && (
-        <Drawer open={drawerOpen} onClose={closeAdd} label={editing ? 'Edit transaction' : `Add ${at.flow === 'inflow' ? 'income' : at.flow}`} width={560}>
+        <Drawer
+          open={drawerOpen}
+          onClose={closeAdd}
+          label={editing ? 'Edit transaction' : `Add ${at.flow === 'inflow' ? 'income' : at.flow}`}
+          width={560}
+        >
           <div className="d-drawer-phone">
-            <Suspense fallback={
-              <div className="flex items-center justify-center py-20">
-                <div className="w-7 h-7 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-              </div>
-            }>
-              {editing
-                ? <EditTransaction id={editId} onDone={closeAdd} />
-                : Form && <Form onCancel={closeAdd} onSaved={closeAdd} />}
+            <Suspense
+              fallback={
+                <div className="flex items-center justify-center py-20">
+                  <div className="w-7 h-7 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                </div>
+              }
+            >
+              {editing ? (
+                <EditTransaction id={editId} onDone={closeAdd} />
+              ) : (
+                Form && <Form onCancel={closeAdd} onSaved={closeAdd} />
+              )}
             </Suspense>
           </div>
         </Drawer>

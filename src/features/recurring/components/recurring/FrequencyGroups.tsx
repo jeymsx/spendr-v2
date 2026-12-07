@@ -20,21 +20,18 @@ export default function FrequencyGroups({ groups, onOpen }: FrequencyGroupsProps
           <SectionLabel
             inset="gutter"
             gap="tight"
-            action={<span className="text-12 tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
-              {groupFigure(items)}
-            </span>}
+            action={
+              <span className="text-12 tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
+                {groupFigure(items)}
+              </span>
+            }
           >
             {label}
           </SectionLabel>
           <div className="px-5">
             <Card clip>
               {items.map((r, i) => (
-                <BillRow
-                  key={r.id}
-                  rec={r}
-                  onOpen={onOpen}
-                  isLast={i === items.length - 1}
-                />
+                <BillRow key={r.id} rec={r} onOpen={onOpen} isLast={i === items.length - 1} />
               ))}
             </Card>
           </div>

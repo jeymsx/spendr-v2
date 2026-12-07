@@ -26,8 +26,7 @@ export default function useHomeBudget(
   const monthExpenses = useMemo(() => {
     const pfx = monthPrefix()
     const cutoff = scheduledCutoff()
-    return spendingRows(txAll || []).filter(t =>
-      isSpend(t) && txMonthKey(t.date) === pfx && (t.date ?? '') <= cutoff)
+    return spendingRows(txAll || []).filter(t => isSpend(t) && txMonthKey(t.date) === pfx && (t.date ?? '') <= cutoff)
   }, [txAll])
 
   /* Each category's limit IN FORCE this month, carry included - what the
@@ -41,21 +40,22 @@ export default function useHomeBudget(
       spentMap[t.category as string] = (spentMap[t.category as string] ?? 0) + txBase(t)
     })
     const month = monthPrefix()
-    return (categories || [])
-      .filter(isBudgeted)
-      .map(c => {
-        const { effective } = effectiveLimit({
-          cat: c, txs: txAll ?? [], month, globalDefault: !!rolloverDefault,
-        })
-        return { ...c, budget: effective, spent: spentMap[c.name] ?? 0 }
+    return (categories || []).filter(isBudgeted).map(c => {
+      const { effective } = effectiveLimit({
+        cat: c,
+        txs: txAll ?? [],
+        month,
+        globalDefault: !!rolloverDefault,
       })
+      return { ...c, budget: effective, spent: spentMap[c.name] ?? 0 }
+    })
   }, [categories, monthExpenses, txAll, rolloverDefault])
 
   // One figure for the whole month, for the home card. The per-category
   // detail lives on /budget now rather than as eight chips here.
   const budgetTotals = useMemo(() => {
     const budget = budgetCategories.reduce((sum, c) => sum + (c.budget ?? 0), 0)
-    const spent  = budgetCategories.reduce((sum, c) => sum + (c.spent ?? 0), 0)
+    const spent = budgetCategories.reduce((sum, c) => sum + (c.spent ?? 0), 0)
     return { budget, spent, pct: budget > 0 ? (spent / budget) * 100 : 0 }
   }, [budgetCategories])
 

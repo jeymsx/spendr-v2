@@ -10,10 +10,10 @@ export class OverdrawError extends Error {
 
   constructor(account: string, balance: number, amount: number) {
     super(`Insufficient balance in ${account}`)
-    this.name    = 'OverdrawError'
+    this.name = 'OverdrawError'
     this.account = account
     this.balance = balance
-    this.amount  = amount
+    this.amount = amount
   }
 }
 

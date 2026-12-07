@@ -56,7 +56,9 @@ export default function DashboardSkeleton() {
 
       {/* quick add */}
       <div className="px-5 mt-6 flex gap-2">
-        {[1, 2, 3].map(i => <Skel key={i} className="flex-1 h-9 rounded-2xl" />)}
+        {[1, 2, 3].map(i => (
+          <Skel key={i} className="flex-1 h-9 rounded-2xl" />
+        ))}
       </div>
 
       {/* recent list */}

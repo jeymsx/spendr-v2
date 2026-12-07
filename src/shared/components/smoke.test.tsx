@@ -44,15 +44,21 @@ vi.mock('@/features/transactions/lib/dedupeWrite', () => ({
   surveyDuplicates: async () => ({
     total: 3,
     debts: {
-      rows: 4, real: 2, removes: 2,
-      groups: [{
-        key: 'k1',
-        keep: { id: 5, contact: 'Robina', amount: 527 },
-        drop: [{ id: 6 }, { id: 21 }],
-      }],
+      rows: 4,
+      real: 2,
+      removes: 2,
+      groups: [
+        {
+          key: 'k1',
+          keep: { id: 5, contact: 'Robina', amount: 527 },
+          drop: [{ id: 6 }, { id: 21 }],
+        },
+      ],
     },
     recurring: {
-      rows: 2, real: 1, removes: 1,
+      rows: 2,
+      real: 1,
+      removes: 1,
       groups: [{ key: 'k2', keep: { id: 2, name: 'Spotify', amount: 229 }, drop: [{ id: 5 }] }],
     },
     templates: { rows: 1, real: 1, removes: 0, groups: [] },
@@ -79,8 +85,7 @@ describe('SwipeConfirm', () => {
   /* The tone added for deletes. A bad key here would silently fall back to
      the accent colour, which is the one thing a delete must not look like. */
   it('takes the danger tone without falling over', () => {
-    const { container } = render(
-      <SwipeConfirm tone="danger" label="Swipe to delete" onConfirm={() => {}} />)
+    const { container } = render(<SwipeConfirm tone="danger" label="Swipe to delete" onConfirm={() => {}} />)
     expect(container.querySelector('.bg-red-500')).toBeTruthy()
   })
 
@@ -119,8 +124,7 @@ describe('AmountInput', () => {
      sizes of one control, and the size class is what the forms used to carry
      on a raw input of their own. */
   it('wears the form size when asked and the sheet size otherwise', () => {
-    const { rerender } = render(
-      <AmountInput value="40" size="page" onChange={() => {}} label="Amount" />)
+    const { rerender } = render(<AmountInput value="40" size="page" onChange={() => {}} label="Amount" />)
     const el = () => screen.getByLabelText<HTMLInputElement>('Amount')
     expect(el().className).toContain('amount-input')
     expect(el().className).not.toContain('amount-hero-input')
@@ -150,7 +154,8 @@ describe('DeleteConfirmSheet', () => {
 
   it('renders nothing while closed', () => {
     const { container } = render(
-      <DeleteConfirmSheet open={false} onClose={() => {}} onConfirm={() => {}} title="Gone?" />)
+      <DeleteConfirmSheet open={false} onClose={() => {}} onConfirm={() => {}} title="Gone?" />,
+    )
     expect(container.textContent).not.toContain('Gone?')
   })
 })
@@ -179,14 +184,16 @@ describe('PeopleSplit', () => {
         total={1000}
         value={withTwo}
         onChange={() => {}}
-        legCategories={[{ id: 1, name: 'Groceries' }, { id: 2, name: 'Household' }]}
+        legCategories={[
+          { id: 1, name: 'Groceries' },
+          { id: 2, name: 'Household' },
+        ]}
       />,
     )
     expect(screen.getByText('Their share is for')).toBeTruthy()
     const select = screen.getByLabelText<HTMLSelectElement>('Which category Gelo is sharing')
     expect(select.tagName).toBe('SELECT')
-    expect([...select.options].map(o => o.textContent))
-      .toEqual(['the whole purchase', 'Groceries', 'Household'])
+    expect([...select.options].map(o => o.textContent)).toEqual(['the whole purchase', 'Groceries', 'Household'])
   })
 
   /* Exact is the one mode where the typed figure IS the share, so the row

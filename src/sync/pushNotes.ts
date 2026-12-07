@@ -2,7 +2,6 @@
 
 import db, { SYNCED, TRASH_DAYS } from '@/db/db'
 
-
 import { upsertWithoutUnknown } from './columns'
 import { isPendingDelete, queueRemoteDelete } from './deletes'
 import { rowToNote, rowToTrash } from './fromRemote'
@@ -36,7 +35,12 @@ import type { NoteRow, RemoteNote, TrashRow } from '@/types'
 export async function forgetSent(only?: string) {
   for (const [name, spec] of Object.entries(SMALL_TABLES)) {
     if (only && name !== only) continue
-    await spec.table().toCollection().modify(row => { delete row.syncedAt })
+    await spec
+      .table()
+      .toCollection()
+      .modify(row => {
+        delete row.syncedAt
+      })
   }
 }
 
@@ -68,8 +72,7 @@ export async function pushNotes(userId: string) {
     for (const r of rows) {
       const now = await db.notes.get(r.id!)
       if (!now) continue
-      await db.notes.update(r.id!,
-        now.updatedAt === r.updatedAt ? { synced: SYNCED, pushed: true } : { pushed: true })
+      await db.notes.update(r.id!, now.updatedAt === r.updatedAt ? { synced: SYNCED, pushed: true } : { pushed: true })
     }
   })
 }
@@ -87,23 +90,34 @@ export async function pushNotes(userId: string) {
  *   every note both sides hold, as pullSimpleTable does
  */
 export async function pullNotes(userId: string, pending: PendingDelete[], { first = false }: { first?: boolean } = {}) {
-  const heads = await fetchAllRows<Pick<RemoteNote, 'id' | 'sync_id' | 'updated_at'>>('notes', userId, supabase, null, 'id,sync_id,updated_at')
+  const heads = await fetchAllRows<Pick<RemoteNote, 'id' | 'sync_id' | 'updated_at'>>(
+    'notes',
+    userId,
+    supabase,
+    null,
+    'id,sync_id,updated_at',
+  )
   if (!heads.length) return
   const local = new Map<string, NoteRow>()
   for (const n of await db.notes.toArray()) if (n.syncId) local.set(n.syncId, n)
 
-  const want = heads.filter(h => {
-    if (!h.sync_id || isPendingDelete(pending, 'notes', h)) return false
-    const mine = local.get(h.sync_id)
-    if (!mine || first) return true
-    const theirs = h.updated_at ? new Date(h.updated_at).getTime() : 0
-    const ours = mine.updatedAt ? new Date(mine.updatedAt).getTime() : 0
-    return theirs > ours
-  }).map(h => h.sync_id!)
+  const want = heads
+    .filter(h => {
+      if (!h.sync_id || isPendingDelete(pending, 'notes', h)) return false
+      const mine = local.get(h.sync_id)
+      if (!mine || first) return true
+      const theirs = h.updated_at ? new Date(h.updated_at).getTime() : 0
+      const ours = mine.updatedAt ? new Date(mine.updatedAt).getTime() : 0
+      return theirs > ours
+    })
+    .map(h => h.sync_id!)
 
   for (let i = 0; i < want.length; i += 100) {
-    const { data, error } = await supabase.from('notes').select('*')
-      .eq('user_id', userId).in('sync_id', want.slice(i, i + 100))
+    const { data, error } = await supabase
+      .from('notes')
+      .select('*')
+      .eq('user_id', userId)
+      .in('sync_id', want.slice(i, i + 100))
     if (error) throw new Error(`notes pull: ${error.message}`)
     // Untyped rows, as the table holds them (see fetchAllRows).
     for (const row of (data ?? []) as RemoteNote[]) {
@@ -128,10 +142,12 @@ export async function pullNotes(userId: string, pending: PendingDelete[], { firs
  */
 export async function pushTrash(userId: string) {
   // db.ts types the trash table loosely; what it holds are TrashRows (db/trash.ts).
-  const rows = (await db.trash.toArray() as TrashRow[]).filter(trashIsUnsent)
+  const rows = ((await db.trash.toArray()) as TrashRow[]).filter(trashIsUnsent)
   if (!rows.length) return
-  const { error } = await supabase.from('trash')
-    .upsert(rows.map(r => trashToRow(r, userId)), { onConflict: 'user_id,sync_id', ignoreDuplicates: false })
+  const { error } = await supabase.from('trash').upsert(
+    rows.map(r => trashToRow(r, userId)),
+    { onConflict: 'user_id,sync_id', ignoreDuplicates: false },
+  )
   if (error) throw new Error(`trash push: ${error.message}`)
   await db.transaction('rw', db.trash, async () => {
     for (const r of rows) await db.trash.update(r.id!, { synced: SYNCED })
@@ -149,5 +165,4 @@ export async function pullTrash(userId: string, pending: PendingDelete[], opts: 
   const old = await db.trash.where('deletedAt').below(cutoff).toArray()
   for (const e of old) if (e.syncId) await queueRemoteDelete('trash', { sync_id: e.syncId })
   if (old.length) await db.trash.bulkDelete(old.map(e => e.id!))
-
 }

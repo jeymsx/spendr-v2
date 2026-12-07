@@ -15,9 +15,7 @@ import { useCreditAvailMap } from '@/features/accounts/hooks/useCreditAvailMap'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import CategoryPickerSheet from '@/features/categories/components/CategoryPickerSheet'
 import CategoryRail from '@/features/categories/components/CategoryRail'
-import {
-  IconChevronRight, IconPlus, IconTransferUI, IconArrowDown,
-} from '@/shared/components/Icons'
+import { IconChevronRight, IconPlus, IconTransferUI, IconArrowDown } from '@/shared/components/Icons'
 import SubPage from '@/shared/components/SubPage'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
@@ -36,13 +34,16 @@ import { deleteTemplateRemote } from '@/sync/sync'
 
 import type { Account, Category, Template } from '@/types'
 
-
 // ── Template row ───────────────────────────────────────────────────────────────
 
-export const TMPL_TYPE_STYLE: Record<string, { bg: string, text: string, label: string }> = {
-  expense:  { bg: 'bg-red-50 dark:bg-red-500/10',      text: 'text-red-500 dark:text-red-400',      label: 'Expense'  },
-  inflow:   { bg: 'bg-emerald-50 dark:bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400', label: 'Income' },
-  transfer: { bg: 'bg-blue-50 dark:bg-blue-500/10',    text: 'text-blue-600 dark:text-blue-400',    label: 'Transfer' },
+export const TMPL_TYPE_STYLE: Record<string, { bg: string; text: string; label: string }> = {
+  expense: { bg: 'bg-red-50 dark:bg-red-500/10', text: 'text-red-500 dark:text-red-400', label: 'Expense' },
+  inflow: {
+    bg: 'bg-emerald-50 dark:bg-emerald-500/10',
+    text: 'text-emerald-600 dark:text-emerald-400',
+    label: 'Income',
+  },
+  transfer: { bg: 'bg-blue-50 dark:bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', label: 'Transfer' },
 }
 
 export interface TemplateRowProps {
@@ -60,25 +61,37 @@ export function TemplateRow({ tpl, cat, onTap, onLongPressDelete }: TemplateRowP
   const ts = TMPL_TYPE_STYLE[tpl.type] ?? TMPL_TYPE_STYLE.expense
 
   const start = useCallback(() => {
-    firedRef.current = false; setPressed(true)
-    timerRef.current = setTimeout(() => { firedRef.current = true; setPressed(false); onLongPressDelete(tpl) }, 550)
+    firedRef.current = false
+    setPressed(true)
+    timerRef.current = setTimeout(() => {
+      firedRef.current = true
+      setPressed(false)
+      onLongPressDelete(tpl)
+    }, 550)
   }, [tpl, onLongPressDelete])
   const end = useCallback(() => {
-    clearTimeout(timerRef.current); setPressed(false)
-    if (!firedRef.current) onTap(tpl); firedRef.current = false
+    clearTimeout(timerRef.current)
+    setPressed(false)
+    if (!firedRef.current) onTap(tpl)
+    firedRef.current = false
   }, [tpl, onTap])
-  const cancel = useCallback(() => { clearTimeout(timerRef.current); setPressed(false); firedRef.current = false }, [])
+  const cancel = useCallback(() => {
+    clearTimeout(timerRef.current)
+    setPressed(false)
+    firedRef.current = false
+  }, [])
 
   return (
     <div
-      onPointerDown={start} onPointerUp={end} onPointerLeave={cancel} onPointerCancel={cancel}
+      onPointerDown={start}
+      onPointerUp={end}
+      onPointerLeave={cancel}
+      onPointerCancel={cancel}
       className={`flex items-center gap-3 px-4 py-3.5 select-none cursor-pointer transition-colors duration-75
         ${pressed ? 'bg-slate-50 dark:bg-white/[0.06]' : ''}`}
     >
       <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-18 shrink-0 ${ts.bg}`}>
-        {tpl.type === 'transfer'
-                        ? <IconTransferUI size={16} />
-                        : <CategoryGlyph cat={cat} size={16} emoji="⚡" />}
+        {tpl.type === 'transfer' ? <IconTransferUI size={16} /> : <CategoryGlyph cat={cat} size={16} emoji="⚡" />}
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{tpl.name}</p>
@@ -87,7 +100,9 @@ export function TemplateRow({ tpl, cat, onTap, onLongPressDelete }: TemplateRowP
         </p>
       </div>
       <p className={`text-sm font-bold tabular-nums shrink-0 ${ts.text}`}>{fmt(tpl.amount)}</p>
-      <span className="text-slate-300 dark:text-slate-600 shrink-0"><IconChevronRight size={14} strokeWidth="2" /></span>
+      <span className="text-slate-300 dark:text-slate-600 shrink-0">
+        <IconChevronRight size={14} strokeWidth="2" />
+      </span>
     </div>
   )
 }
@@ -109,25 +124,25 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
      overlay, the panel, the grab handle, the scroll lock, Escape, the focus
      trap and the 240ms exit, and `open` is the only thing that decides any
      of it. */
-  const [saving,    setSaving]    = useState(false)
-  const [name,      setName]      = useState('')
-  const [type,      setType]      = useState('expense')
+  const [saving, setSaving] = useState(false)
+  const [name, setName] = useState('')
+  const [type, setType] = useState('expense')
   const [amountStr, setAmountStr] = useState('0')
-  const [category,  setCategory]  = useState<Category | null>(null)
-  const [account,   setAccount]   = useState<Account | null>(null)
-  const [fromAcct,  setFromAcct]  = useState<Account | null>(null)
-  const [toAcct,    setToAcct]    = useState<Account | null>(null)
+  const [category, setCategory] = useState<Category | null>(null)
+  const [account, setAccount] = useState<Account | null>(null)
+  const [fromAcct, setFromAcct] = useState<Account | null>(null)
+  const [toAcct, setToAcct] = useState<Account | null>(null)
   const [nameError, setNameError] = useState(false)
-  const [showCat,   setShowCat]   = useState(false)
-  const [showAcct,  setShowAcct]  = useState(false)
-  const [showFrom,  setShowFrom]  = useState(false)
-  const [showTo,    setShowTo]    = useState(false)
+  const [showCat, setShowCat] = useState(false)
+  const [showAcct, setShowAcct] = useState(false)
+  const [showFrom, setShowFrom] = useState(false)
+  const [showTo, setShowTo] = useState(false)
 
   const creditAvailMap = useCreditAvailMap(allAccounts ?? [])
 
   const isEdit = !!template?.id
   const expenseCats = (allCategories ?? []).filter(c => c.type === 'expense')
-  const inflowCats  = (allCategories ?? []).filter(c => c.type === 'inflow')
+  const inflowCats = (allCategories ?? []).filter(c => c.type === 'inflow')
   const visibleCats = type === 'inflow' ? inflowCats : expenseCats
 
   useEffect(() => {
@@ -136,7 +151,8 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
     // mounted through its own exit animation, so the parent can neither
     // unmount nor re-key it to reset these fields for the next record.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSaving(false); setNameError(false)
+    setSaving(false)
+    setNameError(false)
     if (template?.id) {
       setName(template.name ?? '')
       setType(template.type ?? 'expense')
@@ -146,8 +162,13 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
       setFromAcct((allAccounts ?? []).find(a => a.name === template.fromAccount) ?? null)
       setToAcct((allAccounts ?? []).find(a => a.name === template.toAccount) ?? null)
     } else {
-      setName(''); setType('expense'); setAmountStr('0')
-      setCategory(null); setAccount(null); setFromAcct(null); setToAcct(null)
+      setName('')
+      setType('expense')
+      setAmountStr('0')
+      setCategory(null)
+      setAccount(null)
+      setFromAcct(null)
+      setToAcct(null)
     }
     // Hydrates the form when the sheet opens. Listing every field would
     // re-run the effect that SETS them and clobber edits in progress;
@@ -157,11 +178,15 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
   }, [open, template?.id])
 
   async function handleSave() {
-    if (!name.trim()) { setNameError(true); return }
+    if (!name.trim()) {
+      setNameError(true)
+      return
+    }
     setSaving(true)
     try {
       const data = {
-        name: name.trim(), type,
+        name: name.trim(),
+        type,
         amount: parseMoney(amountStr) || 0,
         /* The template's name IS its note. There were two fields - "Template
            name" and "Default note" - and on every template anyone actually
@@ -194,8 +219,7 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
       await db.templates.delete(template!.id!)
       await deleteTemplateRemote(template!.id!, template!.name, template!.syncId)
       onClose()
-    }
-    catch (e) {
+    } catch (e) {
       console.error('[TemplateForm] delete failed:', e)
       showToast('Failed to delete template', 'error')
       setSaving(false)
@@ -231,37 +255,39 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
            write. */
         dismissible={!saving}
         title={isEdit ? 'Edit template' : 'New template'}
-        titleAction={(
+        titleAction={
           <div className="flex items-center gap-3">
             {isEdit && (
-              <button onClick={handleDelete} disabled={saving}
+              <button
+                onClick={handleDelete}
+                disabled={saving}
                 className="text-xs font-semibold text-red-500 dark:text-red-400 px-3 py-1.5 rounded-xl
-                  bg-red-50 dark:bg-red-500/10 active:bg-red-100 transition-colors">
+                  bg-red-50 dark:bg-red-500/10 active:bg-red-100 transition-colors"
+              >
                 Delete
               </button>
             )}
-            <button onClick={onClose} disabled={saving}
-              className="text-xs font-medium text-slate-500 dark:text-slate-400 active:opacity-60">
+            <button
+              onClick={onClose}
+              disabled={saving}
+              className="text-xs font-medium text-slate-500 dark:text-slate-400 active:opacity-60"
+            >
               Cancel
             </button>
           </div>
-        )}
-        footer={(
+        }
+        footer={
           <div className="flex gap-3">
-            <Button
-              variant="secondary"
-              className="flex-1"
-              onClick={onClose} disabled={saving}
-            >
+            <Button variant="secondary" className="flex-1" onClick={onClose} disabled={saving}>
               Cancel
             </Button>
             <Button className="flex-[2]" onClick={handleSave} disabled={saving}>
               {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Add template'}
             </Button>
           </div>
-        )}
+        }
       >
-          {/* The add forms' layout, because this is the same form.
+        {/* The add forms' layout, because this is the same form.
 
               A template IS a pre-filled expense, inflow or transfer, and this
               screen asked for the same five things the add pages ask for -
@@ -269,160 +295,187 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
               amount as the third of six identical 48px rows. So: the figure
               large and first, the type under it, then the same rail and the
               same account row those pages use. */}
-          <div className="pb-2">
-            <div className="flex flex-col items-center px-6 pt-6 pb-6">
-              <input
-                type="text"
-                inputMode="decimal"
-                placeholder={`${baseSymbol()}${zeroAmount()}`}
-                value={amountStr === '0' ? '' : amountStr}
-                onChange={moneyChangeHandler(setAmountStr)}
-                aria-label="Default amount"
-                className="amount-input font-semibold tabular-nums bg-transparent text-center w-full
+        <div className="pb-2">
+          <div className="flex flex-col items-center px-6 pt-6 pb-6">
+            <input
+              type="text"
+              inputMode="decimal"
+              placeholder={`${baseSymbol()}${zeroAmount()}`}
+              value={amountStr === '0' ? '' : amountStr}
+              onChange={moneyChangeHandler(setAmountStr)}
+              aria-label="Default amount"
+              className="amount-input font-semibold tabular-nums bg-transparent text-center w-full
                   text-slate-900 dark:text-white outline-none
                   placeholder-slate-200 dark:placeholder-slate-800"
-              />
-              <p className="text-xs text-slate-400 dark:text-slate-500 mt-2 tracking-wide">
-                Default amount
-              </p>
+            />
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-2 tracking-wide">Default amount</p>
 
-              {/* The type, directly under the figure - it decides the figure's
+            {/* The type, directly under the figure - it decides the figure's
                   sign and everything below, so it belongs with it rather than
                   in the list of fields it governs. Locked on edit, as before:
                   changing it would strand the category and accounts. */}
-              <div className="flex items-center gap-2 mt-5">
-                {['expense', 'inflow', 'transfer'].map(t => {
-                  const on = type === t
-                  return (
-                    <button
-                      key={t}
-                      type="button"
-                      disabled={isEdit}
-                      aria-pressed={on}
-                      onClick={() => {
-                        setType(t)
-                        setCategory(null); setAccount(null); setFromAcct(null); setToAcct(null)
-                      }}
-                      className={[
-                        'h-9 px-4 rounded-full text-13 font-semibold border',
-                        'transition-colors duration-150',
-                        isEdit ? 'opacity-60' : 'press press-chip',
-                        on
-                          ? 'seg-active border-primary/40 bg-primary/[0.08] dark:bg-primary/[0.12]'
-                          : 'border-slate-200/80 dark:border-primary/[0.14] text-slate-500 dark:text-slate-400 bg-white dark:bg-primary/[0.07]',
-                      ].join(' ')}
-                      style={on ? { '--seg-color': 'var(--color-primary)' } as React.CSSProperties : undefined}
-                    >
-                      {TMPL_TYPE_STYLE[t]?.label}
-                    </button>
-                  )
-                })}
-              </div>
-              {isEdit && (
-                <p className="text-11 text-slate-400 dark:text-slate-500 mt-2">
-                  Type cannot change after saving
-                </p>
-              )}
+            <div className="flex items-center gap-2 mt-5">
+              {['expense', 'inflow', 'transfer'].map(t => {
+                const on = type === t
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    disabled={isEdit}
+                    aria-pressed={on}
+                    onClick={() => {
+                      setType(t)
+                      setCategory(null)
+                      setAccount(null)
+                      setFromAcct(null)
+                      setToAcct(null)
+                    }}
+                    className={[
+                      'h-9 px-4 rounded-full text-13 font-semibold border',
+                      'transition-colors duration-150',
+                      isEdit ? 'opacity-60' : 'press press-chip',
+                      on
+                        ? 'seg-active border-primary/40 bg-primary/[0.08] dark:bg-primary/[0.12]'
+                        : 'border-slate-200/80 dark:border-primary/[0.14] text-slate-500 dark:text-slate-400 bg-white dark:bg-primary/[0.07]',
+                    ].join(' ')}
+                    style={on ? ({ '--seg-color': 'var(--color-primary)' } as React.CSSProperties) : undefined}
+                  >
+                    {TMPL_TYPE_STYLE[t]?.label}
+                  </button>
+                )
+              })}
             </div>
+            {isEdit && (
+              <p className="text-11 text-slate-400 dark:text-slate-500 mt-2">Type cannot change after saving</p>
+            )}
+          </div>
 
-            <div className="flex flex-col gap-5">
-              {/* Description - which is the template's name. */}
-              <div>
-                <div className="flex items-baseline gap-2">
-                  <SectionLabel>Description</SectionLabel>
-                  {nameError && (
-                    <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">
-                      Required
-                    </p>
-                  )}
-                </div>
-                <div className={fieldFrame(nameError)}>
-                  <input
-                    value={name}
-                    onChange={e => { setName(e.target.value); setNameError(false) }}
-                    placeholder="Jeep fare, morning coffee"
-                    maxLength={40}
-                    className="flex-1 min-w-0 bg-transparent outline-none
+          <div className="flex flex-col gap-5">
+            {/* Description - which is the template's name. */}
+            <div>
+              <div className="flex items-baseline gap-2">
+                <SectionLabel>Description</SectionLabel>
+                {nameError && <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">Required</p>}
+              </div>
+              <div className={fieldFrame(nameError)}>
+                <input
+                  value={name}
+                  onChange={e => {
+                    setName(e.target.value)
+                    setNameError(false)
+                  }}
+                  placeholder="Jeep fare, morning coffee"
+                  maxLength={40}
+                  className="flex-1 min-w-0 bg-transparent outline-none
                       text-sm font-medium text-slate-800 dark:text-white
                       placeholder-slate-400 dark:placeholder-slate-500 placeholder:font-normal"
-                  />
-                </div>
+                />
               </div>
+            </div>
 
-              {/* Category - the rail, not a row that opens another sheet. */}
-              {type !== 'transfer' && (
-                <div>
-                  <SectionLabel>Category</SectionLabel>
-                  <CategoryRail
-                    categories={visibleCats}
-                    selected={category}
-                    onSelect={setCategory}
-                    gutter={20}
-                  />
-                </div>
-              )}
+            {/* Category - the rail, not a row that opens another sheet. */}
+            {type !== 'transfer' && (
+              <div>
+                <SectionLabel>Category</SectionLabel>
+                <CategoryRail categories={visibleCats} selected={category} onSelect={setCategory} gutter={20} />
+              </div>
+            )}
 
-              {/* Account, or the two legs - the same control the add forms
+            {/* Account, or the two legs - the same control the add forms
                   use, so an account is its card here too. */}
-              {type !== 'transfer' ? (
-                <div>
-                  <SectionLabel>Account</SectionLabel>
-                  <AccountSelectRow
-                    account={account}
-                    creditAvailable={account ? creditAvailMap?.[account.name] : null}
-                    onClick={() => setShowAcct(true)}
-                  />
-                </div>
-              ) : (
-                /* The transfer page's arrangement: two rows and an arrow,
+            {type !== 'transfer' ? (
+              <div>
+                <SectionLabel>Account</SectionLabel>
+                <AccountSelectRow
+                  account={account}
+                  creditAvailable={account ? creditAvailMap?.[account.name] : null}
+                  onClick={() => setShowAcct(true)}
+                />
+              </div>
+            ) : (
+              /* The transfer page's arrangement: two rows and an arrow,
                    no headings. A heading over each would be 25px of one-sided
                    weight above the connector, so the divider would never sit
                    in the middle of the gap it divides - and the arrow already
                    says which way the money goes, in one glyph instead of two
                    words. The role survives for a screen reader in ariaLabel,
                    which is the only thing the headings were carrying. */
-                <>
-                  <AccountSelectRow
-                    account={fromAcct}
-                    emptyText="Select source"
-                    ariaLabel="Transfer from"
-                    creditAvailable={fromAcct ? creditAvailMap?.[fromAcct.name] : null}
-                    onClick={() => setShowFrom(true)}
-                  />
+              <>
+                <AccountSelectRow
+                  account={fromAcct}
+                  emptyText="Select source"
+                  ariaLabel="Transfer from"
+                  creditAvailable={fromAcct ? creditAvailMap?.[fromAcct.name] : null}
+                  onClick={() => setShowFrom(true)}
+                />
 
-                  <div className="flex items-center gap-3 px-1">
-                    <Divider className="flex-1" />
-                    <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/[0.07]
-                      flex items-center justify-center text-slate-400 dark:text-slate-500">
-                      <IconArrowDown />
-                    </div>
-                    <Divider className="flex-1" />
+                <div className="flex items-center gap-3 px-1">
+                  <Divider className="flex-1" />
+                  <div
+                    className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/[0.07]
+                      flex items-center justify-center text-slate-400 dark:text-slate-500"
+                  >
+                    <IconArrowDown />
                   </div>
+                  <Divider className="flex-1" />
+                </div>
 
-                  <AccountSelectRow
-                    account={toAcct}
-                    emptyText="Select destination"
-                    ariaLabel="Transfer to"
-                    creditAvailable={toAcct ? creditAvailMap?.[toAcct.name] : null}
-                    onClick={() => setShowTo(true)}
-                  />
-                </>
-              )}
-            </div>
+                <AccountSelectRow
+                  account={toAcct}
+                  emptyText="Select destination"
+                  ariaLabel="Transfer to"
+                  creditAvailable={toAcct ? creditAvailMap?.[toAcct.name] : null}
+                  onClick={() => setShowTo(true)}
+                />
+              </>
+            )}
           </div>
+        </div>
       </Sheet>
 
       {/* Nested pickers */}
-      <CategoryPickerSheet open={showCat} onClose={() => setShowCat(false)}
-        categories={visibleCats} selected={category} onSelect={c => { setCategory(c as Category); setShowCat(false) }} />
-      <AccountPickerSheet open={showAcct} onClose={() => setShowAcct(false)}
-        accounts={allAccounts ?? []} selected={account} onSelect={(a: Account) => { setAccount(a); setShowAcct(false) }} />
-      <AccountPickerSheet open={showFrom} onClose={() => setShowFrom(false)}
-        accounts={allAccounts ?? []} selected={fromAcct} onSelect={(a: Account) => { setFromAcct(a); setShowFrom(false) }}
-        exclude={toAcct ? [toAcct.id] : []} />
-      <AccountPickerSheet open={showTo} onClose={() => setShowTo(false)}
-        accounts={allAccounts ?? []} selected={toAcct} onSelect={(a: Account) => { setToAcct(a); setShowTo(false) }}
-        exclude={fromAcct ? [fromAcct.id] : []} />
+      <CategoryPickerSheet
+        open={showCat}
+        onClose={() => setShowCat(false)}
+        categories={visibleCats}
+        selected={category}
+        onSelect={c => {
+          setCategory(c as Category)
+          setShowCat(false)
+        }}
+      />
+      <AccountPickerSheet
+        open={showAcct}
+        onClose={() => setShowAcct(false)}
+        accounts={allAccounts ?? []}
+        selected={account}
+        onSelect={(a: Account) => {
+          setAccount(a)
+          setShowAcct(false)
+        }}
+      />
+      <AccountPickerSheet
+        open={showFrom}
+        onClose={() => setShowFrom(false)}
+        accounts={allAccounts ?? []}
+        selected={fromAcct}
+        onSelect={(a: Account) => {
+          setFromAcct(a)
+          setShowFrom(false)
+        }}
+        exclude={toAcct ? [toAcct.id] : []}
+      />
+      <AccountPickerSheet
+        open={showTo}
+        onClose={() => setShowTo(false)}
+        accounts={allAccounts ?? []}
+        selected={toAcct}
+        onSelect={(a: Account) => {
+          setToAcct(a)
+          setShowTo(false)
+        }}
+        exclude={fromAcct ? [fromAcct.id] : []}
+      />
     </>
   )
 }
@@ -452,18 +505,23 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateMa
      which owns the overlay, the panel, the grab handle, the scroll lock,
      Escape, the focus trap and the 240ms exit. The page never locked scroll
      anyway. */
-  const [formOpen,   setFormOpen]   = useState(false)
+  const [formOpen, setFormOpen] = useState(false)
   const [editingTpl, setEditingTpl] = useState<Template | null>(null)
 
-  const templates  = useLiveQuery(() => db.templates.toArray(), [])
-  const accounts   = useLiveQuery(() => db.accounts.toArray(),  [], [])
+  const templates = useLiveQuery(() => db.templates.toArray(), [])
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
   const categories = useLiveQuery(() => db.categories.toArray(), [], [])
 
-  const catMap = useMemo(() =>
-    Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
+  const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
 
-  function openAdd()       { setEditingTpl(null); setTimeout(() => setFormOpen(true), 0) }
-  function openEdit(tpl: Template)   { setEditingTpl(tpl);  setTimeout(() => setFormOpen(true), 0) }
+  function openAdd() {
+    setEditingTpl(null)
+    setTimeout(() => setFormOpen(true), 0)
+  }
+  function openEdit(tpl: Template) {
+    setEditingTpl(tpl)
+    setTimeout(() => setFormOpen(true), 0)
+  }
   async function deleteTpl(tpl: Template) {
     try {
       await db.templates.delete(tpl.id!)
@@ -528,11 +586,11 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateMa
       <>
         <SubPage
           title="Quick templates"
-          action={(
+          action={
             <IconButton label="New template" variant="primary" onClick={openAdd}>
               <IconPlus />
             </IconButton>
-          )}
+          }
         >
           <div className="pt-4">{listBody}</div>
         </SubPage>
@@ -561,11 +619,14 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateMa
         maxHeight="92vh"
         surface="bg-page"
         title="Quick templates"
-        titleAction={(
-          <button onClick={onClose} className="text-xs font-medium text-slate-500 dark:text-slate-400 active:opacity-60">
+        titleAction={
+          <button
+            onClick={onClose}
+            className="text-xs font-medium text-slate-500 dark:text-slate-400 active:opacity-60"
+          >
             Done
           </button>
-        )}
+        }
       >
         {/* -mx-5 cancels Sheet's gutter, and has to: `listBody` is the page's
             body as well, SubPage draws no gutter of its own, and every block

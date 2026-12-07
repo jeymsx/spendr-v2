@@ -81,7 +81,11 @@ export function CurrencyProvider({ children }: CurrencyProviderProps) {
 
   /* `?? null` so a missing row is distinguishable from a pending read -
      Dexie answers undefined for both. See the same note in useRates. */
-  const stored = useLiveQuery(async () => ((await db.meta.get('currency')) as MetaRow<string> | undefined) ?? null, [], undefined)
+  const stored = useLiveQuery(
+    async () => ((await db.meta.get('currency')) as MetaRow<string> | undefined) ?? null,
+    [],
+    undefined,
+  )
 
   useEffect(() => {
     // undefined is "Dexie has not answered yet"; a missing row answers null.
@@ -96,7 +100,11 @@ export function CurrencyProvider({ children }: CurrencyProviderProps) {
        reconciled. The guard above makes it converge in one pass. */
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCode(next)
-    try { localStorage.setItem(STORAGE_KEY, next) } catch { /* private mode */ }
+    try {
+      localStorage.setItem(STORAGE_KEY, next)
+    } catch {
+      /* private mode */
+    }
   }, [stored, code])
 
   /* The value is the code itself rather than an object, so the identity is

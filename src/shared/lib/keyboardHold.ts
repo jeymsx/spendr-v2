@@ -29,8 +29,16 @@ export function holdKeyboard() {
   el.setAttribute('aria-hidden', 'true')
   // 16px: anything smaller and iOS zooms the page to it.
   Object.assign(el.style, {
-    position: 'fixed', top: '0', left: '0', width: '1px', height: '1px',
-    opacity: '0', border: '0', padding: '0', fontSize: '16px', pointerEvents: 'none',
+    position: 'fixed',
+    top: '0',
+    left: '0',
+    width: '1px',
+    height: '1px',
+    opacity: '0',
+    border: '0',
+    padding: '0',
+    fontSize: '16px',
+    pointerEvents: 'none',
   })
   document.body.appendChild(el)
   el.focus({ preventScroll: true })
@@ -40,7 +48,10 @@ export function holdKeyboard() {
 
 /** Once the real editor has the focus. */
 export function releaseKeyboard() {
-  if (timer) { clearTimeout(timer); timer = null }
+  if (timer) {
+    clearTimeout(timer)
+    timer = null
+  }
   held?.remove()
   held = null
 }

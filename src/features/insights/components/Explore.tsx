@@ -36,7 +36,10 @@ import type { useNetWorthSeries } from '@/features/insights/lib/netWorthOverTime
  * up, or - `zero: false` - across the values' own range, for a figure like
  * net worth that never goes near zero. Exported for the tests.
  */
-export function sparkPath(values: number[], { w = 100, h = 32, zero = true }: { w?: number, h?: number, zero?: boolean } = {}) {
+export function sparkPath(
+  values: number[],
+  { w = 100, h = 32, zero = true }: { w?: number; h?: number; zero?: boolean } = {},
+) {
   if (values.length < 2) return ''
   const lo = zero ? Math.min(0, ...values) : Math.min(...values)
   const hi = Math.max(...values)
@@ -66,7 +69,15 @@ function Sparkline({ values, color, zero = true }: SparklineProps) {
         </linearGradient>
       </defs>
       <path d={`${line}L100,32L0,32Z`} fill={`url(#spark-${id})`} />
-      <path d={line} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <path
+        d={line}
+        fill="none"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   )
 }
@@ -112,10 +123,18 @@ export interface StackBarProps {
 export function StackBar({ parts }: StackBarProps) {
   const total = parts.reduce((s, p) => s + p.value, 0)
   return (
-    <div className="h-2.5 rounded-full overflow-hidden flex gap-[2px] bg-slate-100 dark:bg-white/[0.06]" aria-hidden="true">
-      {total > 0 && parts.map(p => (
-        <span key={p.name} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(p.value / total) * 100}%`, backgroundColor: p.color }} />
-      ))}
+    <div
+      className="h-2.5 rounded-full overflow-hidden flex gap-[2px] bg-slate-100 dark:bg-white/[0.06]"
+      aria-hidden="true"
+    >
+      {total > 0 &&
+        parts.map(p => (
+          <span
+            key={p.name}
+            className="h-full first:rounded-l-full last:rounded-r-full"
+            style={{ width: `${(p.value / total) * 100}%`, backgroundColor: p.color }}
+          />
+        ))}
     </div>
   )
 }
@@ -149,7 +168,9 @@ function Tile({ to, zoom, title, caption, label, children, wide = false }: TileP
     >
       <span className="flex items-center justify-between gap-2">
         <span className="text-13 font-semibold text-slate-800 dark:text-white truncate">{title}</span>
-        <span className="text-slate-300 dark:text-slate-600 shrink-0"><IconChevronRight size={14} strokeWidth="2.2" /></span>
+        <span className="text-slate-300 dark:text-slate-600 shrink-0">
+          <IconChevronRight size={14} strokeWidth="2.2" />
+        </span>
       </span>
       <span className="flex-1 min-h-0 flex flex-col justify-center">{children}</span>
       <span className="text-12 text-slate-500 dark:text-slate-400 truncate">{caption}</span>
@@ -174,9 +195,12 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
     : multiBarData.map(d => ({ label: d.label, value: d.expense }))
   const peak = points.reduce((b, p) => (p.value > b.value ? p : b), { label: '', value: 0 })
   const trendValues = byDay ? daily.map(d => d.expense) : points.map(p => p.value)
-  const trendCaption = peak.value > 0
-    ? `Peak ${peak.label} · ${fmtCompact(peak.value)}`
-    : data.win.running ? 'No spending yet' : 'No spending'
+  const trendCaption =
+    peak.value > 0
+      ? `Peak ${peak.label} · ${fmtCompact(peak.value)}`
+      : data.win.running
+        ? 'No spending yet'
+        : 'No spending'
 
   // ── Top expenses: the biggest one ──
   const top = rankedExpenses[0] ?? null
@@ -197,35 +221,46 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
     <section>
       <SectionHeading>Explore</SectionHeading>
       <div className="px-5 grid grid-cols-2 gap-3">
-        <Tile
-          to="/insights/trend"
-          zoom="trend"
-          title="Trend"
-          label={`Trend. ${trendCaption}`}
-          caption={trendCaption}
-        >
-          <MiniBars values={trendValues} color={CHART_COLORS.expenses} lived={byDay ? data.lived.length : trendValues.length} />
+        <Tile to="/insights/trend" zoom="trend" title="Trend" label={`Trend. ${trendCaption}`} caption={trendCaption}>
+          <MiniBars
+            values={trendValues}
+            color={CHART_COLORS.expenses}
+            lived={byDay ? data.lived.length : trendValues.length}
+          />
         </Tile>
 
         <Tile
           to="/insights/expenses"
           zoom="expenses"
           title="Top expenses"
-          label={top ? `Top expenses. Biggest: ${top.description || top.category}, ${fmt(txBase(top))}` : 'Top expenses. Nothing spent'}
+          label={
+            top
+              ? `Top expenses. Biggest: ${top.description || top.category}, ${fmt(txBase(top))}`
+              : 'Top expenses. Nothing spent'
+          }
           caption={top ? `Biggest of ${rankedExpenses.length}` : 'Nothing spent'}
         >
           {top ? (
             <span className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-15" aria-hidden="true"
-                style={{ backgroundColor: (topCat?.color ?? '#2D9DFF') + '22' }}>
+              <span
+                className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-15"
+                aria-hidden="true"
+                style={{ backgroundColor: (topCat?.color ?? '#2D9DFF') + '22' }}
+              >
                 <CategoryGlyph cat={topCat} size={16} />
               </span>
               <span className="min-w-0 flex flex-col">
-                <span className="text-13 font-medium text-slate-800 dark:text-white truncate">{top.description || top.category}</span>
-                <span className="text-13 font-semibold text-red-500 dark:text-red-400 tabular-nums truncate">{fmtCompact(txBase(top))}</span>
+                <span className="text-13 font-medium text-slate-800 dark:text-white truncate">
+                  {top.description || top.category}
+                </span>
+                <span className="text-13 font-semibold text-red-500 dark:text-red-400 tabular-nums truncate">
+                  {fmtCompact(txBase(top))}
+                </span>
               </span>
             </span>
-          ) : <span className="h-8" />}
+          ) : (
+            <span className="h-8" />
+          )}
         </Tile>
 
         <Tile
@@ -242,15 +277,22 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
           to="/insights/net-worth"
           zoom="net-worth"
           title="Net worth"
-          label={netWorth.current != null
-            ? `Net worth. ${fmt(netWorth.current)}, ${rising ? 'up' : 'down'} ${fmtCompact(Math.abs(nwDelta))} ${NET_RANGE_WORDS[netWorth.range.key]}`
-            : 'Net worth'}
-          caption={nw.length > 1 ? (
-            <span className={rising ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}>
-              {rising ? '+' : '−'}{fmtCompact(Math.abs(nwDelta))}
-              <span className="text-slate-500 dark:text-slate-400"> {NET_RANGE_WORDS[netWorth.range.key]}</span>
-            </span>
-          ) : 'No history yet'}
+          label={
+            netWorth.current != null
+              ? `Net worth. ${fmt(netWorth.current)}, ${rising ? 'up' : 'down'} ${fmtCompact(Math.abs(nwDelta))} ${NET_RANGE_WORDS[netWorth.range.key]}`
+              : 'Net worth'
+          }
+          caption={
+            nw.length > 1 ? (
+              <span className={rising ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}>
+                {rising ? '+' : '−'}
+                {fmtCompact(Math.abs(nwDelta))}
+                <span className="text-slate-500 dark:text-slate-400"> {NET_RANGE_WORDS[netWorth.range.key]}</span>
+              </span>
+            ) : (
+              'No history yet'
+            )
+          }
         >
           <span className="flex flex-col gap-1">
             <span className="text-17 font-semibold text-slate-900 dark:text-white tabular-nums truncate">
@@ -270,11 +312,16 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
             title="Next 30 days"
             wide
             label={`Next 30 days. Safe to spend ${fmt(forecast.safeToSpend)}`}
-            caption={forecast.firstNegative ? (
-              <span className="text-red-500 dark:text-red-400">
-                Runs short {forecast.firstNegative.date.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}
-              </span>
-            ) : `Tightest ${forecast.lowest.date.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })} · ${fmtCompact(forecast.lowest.balance)}`}
+            caption={
+              forecast.firstNegative ? (
+                <span className="text-red-500 dark:text-red-400">
+                  Runs short{' '}
+                  {forecast.firstNegative.date.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}
+                </span>
+              ) : (
+                `Tightest ${forecast.lowest.date.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })} · ${fmtCompact(forecast.lowest.balance)}`
+              )
+            }
           >
             <span className="flex items-end gap-4">
               <span className="flex flex-col shrink-0">

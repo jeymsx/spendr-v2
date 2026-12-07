@@ -1,7 +1,6 @@
 import { useState, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-
 /* Everything below used to live in this file. It moved to ./settings/shared so
    the feature modules extracted alongside it could share one SettingsRow
    rather than each growing its own. Re-exported at the bottom, because
@@ -27,7 +26,15 @@ import { InstallRow, InstallSheet, useInstallSettings } from '@/features/onboard
 import { primeYearMusic } from '@/features/recap/lib/year/yearMusic'
 import { DedupeSheet } from '@/features/transactions/components/Dedupe'
 import { planDedupe } from '@/features/transactions/lib/dedupe'
-import { IconTemplate, IconInfo, IconWarning, IconRates, IconTrash, IconPalette, IconGiftUI } from '@/shared/components/Icons'
+import {
+  IconTemplate,
+  IconInfo,
+  IconWarning,
+  IconRates,
+  IconTrash,
+  IconPalette,
+  IconGiftUI,
+} from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
 import { toggleProbe } from '@/shared/components/ViewportProbe'
 import { useBack } from '@/shared/hooks/useBack'
@@ -47,9 +54,27 @@ import { isSupabaseConfigured } from '@/sync/supabase'
 import { PolicySheet } from './Policy'
 import { ProfileSheet } from './Profile'
 import {
-  APP_VERSION, ACCENT_COLORS, buildAndDownloadCSV, syncedLabel,
-  IconTag, IconCloud, IconFileText, IconTarget, IconFeedback, IconInbox, IconLogOut, IconReport, IconShield, IconSliders,
-  IconFaceId, SectionHeader, RowDivider, SectionCard, RowIcon, RowChevron, SettingsRow,
+  APP_VERSION,
+  ACCENT_COLORS,
+  buildAndDownloadCSV,
+  syncedLabel,
+  IconTag,
+  IconCloud,
+  IconFileText,
+  IconTarget,
+  IconFeedback,
+  IconInbox,
+  IconLogOut,
+  IconReport,
+  IconShield,
+  IconSliders,
+  IconFaceId,
+  SectionHeader,
+  RowDivider,
+  SectionCard,
+  RowIcon,
+  RowChevron,
+  SettingsRow,
 } from './Shared'
 import { ProfileHero, AchievementsCard } from './Top'
 
@@ -136,19 +161,28 @@ export default function Settings() {
      should make the row that offers it disappear rather than sit there
      claiming work that is done. planDedupe is pure and runs over three small
      tables, so this costs a pass over a few dozen rows. */
-  const dupPlan = useLiveQuery(async () => {
-    const [debts, recurring, templates] = await Promise.all([
-      db.debts.toArray(), db.recurring.toArray(), db.templates.toArray(),
-    ])
-    return planDedupe({ debts, recurring, templates })
-  }, [], null)
+  const dupPlan = useLiveQuery(
+    async () => {
+      const [debts, recurring, templates] = await Promise.all([
+        db.debts.toArray(),
+        db.recurring.toArray(),
+        db.templates.toArray(),
+      ])
+      return planDedupe({ debts, recurring, templates })
+    },
+    [],
+    null,
+  )
   const dupCount = dupPlan?.total ?? 0
   const trashCount = useLiveQuery(() => db.trash.count(), [], 0)
 
   const accentName = ACCENT_COLORS.find(c => c.hex === accentColor)?.name ?? 'Custom'
-  const syncSub = !user ? 'Off · sign in to sync'
-    : syncStatus === 'syncing' ? 'Syncing…'
-      : syncStatus === 'error' ? 'The last sync failed'
+  const syncSub = !user
+    ? 'Off · sign in to sync'
+    : syncStatus === 'syncing'
+      ? 'Syncing…'
+      : syncStatus === 'error'
+        ? 'The last sync failed'
         : syncedLabel(lastSync)
 
   async function handleLogout() {
@@ -187,21 +221,33 @@ export default function Settings() {
         <SectionHeader>Manage</SectionHeader>
         <SectionCard>
           <SettingsRow
-            iconEl={<RowIcon color="amber"><IconTag /></RowIcon>}
+            iconEl={
+              <RowIcon color="amber">
+                <IconTag />
+              </RowIcon>
+            }
             label="Categories"
             right={<RowChevron />}
             onTap={() => navigate('/settings/categories')}
           />
           <RowDivider />
           <SettingsRow
-            iconEl={<RowIcon color="green"><IconTarget /></RowIcon>}
+            iconEl={
+              <RowIcon color="green">
+                <IconTarget />
+              </RowIcon>
+            }
             label="Budget limits"
             right={<RowChevron />}
             onTap={() => navigate('/settings/budgets')}
           />
           <RowDivider />
           <SettingsRow
-            iconEl={<RowIcon color="violet"><IconTemplate /></RowIcon>}
+            iconEl={
+              <RowIcon color="violet">
+                <IconTemplate />
+              </RowIcon>
+            }
             label="Quick templates"
             right={<RowChevron />}
             onTap={() => navigate('/settings/templates')}
@@ -214,11 +260,19 @@ export default function Settings() {
             <>
               <RowDivider />
               <SettingsRow
-                iconEl={<RowIcon color="teal"><IconRates /></RowIcon>}
+                iconEl={
+                  <RowIcon color="teal">
+                    <IconRates />
+                  </RowIcon>
+                }
                 label="Exchange rates"
-                sublabel={fx.error
-                  ? 'Could not reach the rate service'
-                  : fx.table ? `${fx.foreign.join(', ')} · updated ${rateAge(fx.table)}` : `${fx.foreign.join(', ')} · not downloaded yet`}
+                sublabel={
+                  fx.error
+                    ? 'Could not reach the rate service'
+                    : fx.table
+                      ? `${fx.foreign.join(', ')} · updated ${rateAge(fx.table)}`
+                      : `${fx.foreign.join(', ')} · not downloaded yet`
+                }
                 right={
                   <span className="flex items-center gap-2">
                     {(fx.stale || fx.error) && (
@@ -249,7 +303,11 @@ export default function Settings() {
             </>
           )}
           <SettingsRow
-            iconEl={<RowIcon color="violet"><IconSliders /></RowIcon>}
+            iconEl={
+              <RowIcon color="violet">
+                <IconSliders />
+              </RowIcon>
+            }
             label="Preferences"
             sublabel={[
               theme === 'dark' ? 'Dark' : 'Light',
@@ -261,7 +319,11 @@ export default function Settings() {
           />
           <RowDivider />
           <SettingsRow
-            iconEl={<RowIcon color="green"><IconFaceId /></RowIcon>}
+            iconEl={
+              <RowIcon color="green">
+                <IconFaceId />
+              </RowIcon>
+            }
             label="App lock"
             sublabel={lockSummary(appLock.config)}
             right={<RowChevron />}
@@ -276,7 +338,11 @@ export default function Settings() {
           )}
           <RowDivider />
           <SettingsRow
-            iconEl={<RowIcon color="blue"><IconCloud /></RowIcon>}
+            iconEl={
+              <RowIcon color="blue">
+                <IconCloud />
+              </RowIcon>
+            }
             label="Cloud sync"
             sublabel={syncSub}
             right={<RowChevron />}
@@ -295,7 +361,11 @@ export default function Settings() {
           {dupCount > 0 && (
             <>
               <SettingsRow
-                iconEl={<RowIcon color="amber"><IconWarning size={16} /></RowIcon>}
+                iconEl={
+                  <RowIcon color="amber">
+                    <IconWarning size={16} />
+                  </RowIcon>
+                }
                 label="Merge duplicates"
                 sublabel={`${dupCount} row${dupCount === 1 ? '' : 's'} stored more than once`}
                 right={<RowChevron />}
@@ -305,14 +375,22 @@ export default function Settings() {
             </>
           )}
           <SettingsRow
-            iconEl={<RowIcon color="blue"><IconReport /></RowIcon>}
+            iconEl={
+              <RowIcon color="blue">
+                <IconReport />
+              </RowIcon>
+            }
             label="Reports & exports"
             right={<RowChevron />}
             onTap={() => navigate('/settings/reports')}
           />
           <RowDivider />
           <SettingsRow
-            iconEl={<RowIcon color="teal"><IconShield /></RowIcon>}
+            iconEl={
+              <RowIcon color="teal">
+                <IconShield />
+              </RowIcon>
+            }
             label="Backup & restore"
             right={<RowChevron />}
             onTap={() => navigate('/settings/backup')}
@@ -322,7 +400,11 @@ export default function Settings() {
               in backups. Also at the foot of Transactions while it holds
               anything. */}
           <SettingsRow
-            iconEl={<RowIcon color="slate"><IconTrash size={16} /></RowIcon>}
+            iconEl={
+              <RowIcon color="slate">
+                <IconTrash size={16} />
+              </RowIcon>
+            }
             label="Recently deleted"
             sublabel={trashCount ? `${trashCount} deleted, kept ${TRASH_DAYS} days` : 'Empty'}
             right={<RowChevron />}
@@ -336,7 +418,11 @@ export default function Settings() {
         <SectionHeader>Help & about</SectionHeader>
         <SectionCard>
           <SettingsRow
-            iconEl={<RowIcon color="blue"><HelpGlyph name="help" size={17} /></RowIcon>}
+            iconEl={
+              <RowIcon color="blue">
+                <HelpGlyph name="help" size={17} />
+              </RowIcon>
+            }
             label="Help centre"
             sublabel="Answers to everything Spendr does"
             right={<RowChevron />}
@@ -345,7 +431,11 @@ export default function Settings() {
           <RowDivider />
           {/* Everyone's: it reaches the developer's inbox below (features/feedback/lib/feedback.ts). */}
           <SettingsRow
-            iconEl={<RowIcon color="amber"><IconFeedback /></RowIcon>}
+            iconEl={
+              <RowIcon color="amber">
+                <IconFeedback />
+              </RowIcon>
+            }
             label="Report a bug"
             sublabel="Or suggest an idea"
             right={<RowChevron />}
@@ -358,7 +448,11 @@ export default function Settings() {
           {developer && (
             <>
               <SettingsRow
-                iconEl={<RowIcon color="violet"><IconInbox /></RowIcon>}
+                iconEl={
+                  <RowIcon color="violet">
+                    <IconInbox />
+                  </RowIcon>
+                }
                 label="Bug reports & ideas"
                 sublabel={newReports == null ? undefined : newReports ? `${newReports} new` : 'Nothing new'}
                 right={<RowChevron />}
@@ -366,15 +460,27 @@ export default function Settings() {
               />
               <RowDivider />
               <SettingsRow
-                iconEl={<RowIcon color={crashes.length ? 'red' : 'slate'}><IconWarning size={16} /></RowIcon>}
+                iconEl={
+                  <RowIcon color={crashes.length ? 'red' : 'slate'}>
+                    <IconWarning size={16} />
+                  </RowIcon>
+                }
                 label="Error log"
-                sublabel={crashes.length ? `${crashes.length} error${crashes.length === 1 ? '' : 's'} on this device` : 'Nothing on this device'}
+                sublabel={
+                  crashes.length
+                    ? `${crashes.length} error${crashes.length === 1 ? '' : 's'} on this device`
+                    : 'Nothing on this device'
+                }
                 right={<RowChevron />}
                 onTap={() => setCrashesOpen(true)}
               />
               <RowDivider />
               <SettingsRow
-                iconEl={<RowIcon color="blue"><IconPalette /></RowIcon>}
+                iconEl={
+                  <RowIcon color="blue">
+                    <IconPalette />
+                  </RowIcon>
+                }
                 label="Design system"
                 sublabel="Tokens, rules, components"
                 right={<RowChevron />}
@@ -384,17 +490,28 @@ export default function Settings() {
               {/* The year so far as its Wrapped, on real data, before January 1:
                   for trying it out. Taking its plan saves nothing (year/YearPage.tsx). */}
               <SettingsRow
-                iconEl={<RowIcon color="amber"><IconGiftUI /></RowIcon>}
+                iconEl={
+                  <RowIcon color="amber">
+                    <IconGiftUI />
+                  </RowIcon>
+                }
                 label={`${new Date().getFullYear()} Wrapped preview`}
                 sublabel="The year so far, as a story"
                 right={<RowChevron />}
-                onTap={() => { primeYearMusic(); navigate(`/wrapped/${new Date().getFullYear()}?preview`) }}
+                onTap={() => {
+                  primeYearMusic()
+                  navigate(`/wrapped/${new Date().getFullYear()}?preview`)
+                }}
               />
               <RowDivider />
             </>
           )}
           <SettingsRow
-            iconEl={<RowIcon color="slate"><IconFileText /></RowIcon>}
+            iconEl={
+              <RowIcon color="slate">
+                <IconFileText />
+              </RowIcon>
+            }
             label="Privacy & terms"
             right={<RowChevron />}
             onTap={() => setLegalOpen(true)}
@@ -404,7 +521,12 @@ export default function Settings() {
 
       {user && (
         <div className="px-5 mb-10 flex justify-center">
-          <Button variant="dangerTint" className="px-6" onClick={() => setShowSignOutConfirm(true)} disabled={loggingOut}>
+          <Button
+            variant="dangerTint"
+            className="px-6"
+            onClick={() => setShowSignOutConfirm(true)}
+            disabled={loggingOut}
+          >
             <span className="inline-flex items-center gap-2">
               <IconLogOut size={17} />
               {loggingOut ? 'Signing out…' : 'Sign out'}
@@ -450,22 +572,31 @@ export default function Settings() {
         handle={false}
         dismissible={!loggingOut}
         ariaLabel="Sign out"
-        footer={(
+        footer={
           <div className="flex gap-3">
-            <Button variant="secondary" size="sm" className="flex-1" onClick={() => setShowSignOutConfirm(false)} disabled={loggingOut}>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1"
+              onClick={() => setShowSignOutConfirm(false)}
+              disabled={loggingOut}
+            >
               Cancel
             </Button>
             <Button
               variant="danger"
               size="sm"
               className="flex-1"
-              onClick={async () => { await handleLogout(); setShowSignOutConfirm(false) }}
+              onClick={async () => {
+                await handleLogout()
+                setShowSignOutConfirm(false)
+              }}
               disabled={loggingOut}
             >
               {loggingOut ? 'Signing out…' : 'Sign out'}
             </Button>
           </div>
-        )}
+        }
       >
         <div className="pt-6 space-y-4">
           <div className="w-14 h-14 rounded-2xl bg-red-100 dark:bg-red-500/20 flex items-center justify-center mx-auto text-red-500 dark:text-white">
@@ -485,44 +616,66 @@ export default function Settings() {
           this phone until then. Everyone else's goes with a bug report. */}
       <Sheet
         open={developer && crashesOpen}
-        onClose={() => { setCrashesOpen(false); setCrashNote('') }}
+        onClose={() => {
+          setCrashesOpen(false)
+          setCrashNote('')
+        }}
         /* A height of its own only with a log to scroll: that docks it. With
            nothing in it, it is a short card, and floats like one. */
         maxHeight={crashes.length ? '78dvh' : null}
         title="Error log"
-        footer={crashes.length > 0 ? (
-          <div className="flex gap-3">
-            <Button variant="secondary" className="flex-1" onClick={() => { clearCrashes(); setCrashes([]); setCrashesOpen(false) }}>
-              Clear
-            </Button>
-            <Button
-              className="flex-[2]"
-              onClick={async () => {
-                const outcome = await shareOrCopy('Spendr error log', crashReport(crashes))
-                setCrashNote(outcome === 'copied' ? 'Copied - paste it where you need it.'
-                  : outcome === 'failed' ? 'Could not copy it on this browser.' : '')
-              }}
-            >
-              Share the log
-            </Button>
-          </div>
-        ) : null}
+        footer={
+          crashes.length > 0 ? (
+            <div className="flex gap-3">
+              <Button
+                variant="secondary"
+                className="flex-1"
+                onClick={() => {
+                  clearCrashes()
+                  setCrashes([])
+                  setCrashesOpen(false)
+                }}
+              >
+                Clear
+              </Button>
+              <Button
+                className="flex-[2]"
+                onClick={async () => {
+                  const outcome = await shareOrCopy('Spendr error log', crashReport(crashes))
+                  setCrashNote(
+                    outcome === 'copied'
+                      ? 'Copied - paste it where you need it.'
+                      : outcome === 'failed'
+                        ? 'Could not copy it on this browser.'
+                        : '',
+                  )
+                }}
+              >
+                Share the log
+              </Button>
+            </div>
+          ) : null
+        }
       >
         <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug mb-3">
           {crashes.length
             ? 'Errors Spendr noticed on this device, kept here only.'
             : 'Nothing has gone wrong that Spendr noticed on this device.'}
         </p>
-        {crashNote && (
-          <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-3">{crashNote}</p>
-        )}
+        {crashNote && <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-3">{crashNote}</p>}
         <div className="flex flex-col gap-2">
           {crashes.map((c, i) => (
             <div key={i} className="px-3.5 py-3 rounded-2xl bg-slate-50 dark:bg-white/[0.04]">
               <p className="text-13 font-semibold text-slate-800 dark:text-white break-words">{c.message}</p>
               <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5">
-                {new Date(c.last).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
-                {' · '}{c.route || '/'}
+                {new Date(c.last).toLocaleString('en-PH', {
+                  month: 'short',
+                  day: 'numeric',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                })}
+                {' · '}
+                {c.route || '/'}
                 {c.count > 1 ? ` · ${c.count} times` : ''}
               </p>
             </div>
@@ -534,21 +687,33 @@ export default function Settings() {
           a small caption, not Sheet's 17px title. */}
       <Sheet open={legalOpen} onClose={() => setLegalOpen(false)} z={100} scrim={45} ariaLabel="Privacy and terms">
         <div className="pb-1">
-          <SectionLabel inset="none" gap="loose">Privacy & terms</SectionLabel>
+          <SectionLabel inset="none" gap="loose">
+            Privacy & terms
+          </SectionLabel>
           <div className="flex flex-col gap-2">
             <button
-              onClick={() => { setLegalOpen(false); setTimeout(() => setPolicyOpen('privacy'), 60) }}
+              onClick={() => {
+                setLegalOpen(false)
+                setTimeout(() => setPolicyOpen('privacy'), 60)
+              }}
               className="flex items-center gap-4 px-4 py-3.5 rounded-2xl text-left bg-slate-50 dark:bg-white/[0.04] active:bg-slate-100 dark:active:bg-white/[0.08] transition-colors"
             >
-              <RowIcon color="slate"><IconFileText /></RowIcon>
+              <RowIcon color="slate">
+                <IconFileText />
+              </RowIcon>
               <span className="flex-1 text-sm font-semibold text-slate-800 dark:text-white">Privacy policy</span>
               <RowChevron />
             </button>
             <button
-              onClick={() => { setLegalOpen(false); setTimeout(() => setPolicyOpen('terms'), 60) }}
+              onClick={() => {
+                setLegalOpen(false)
+                setTimeout(() => setPolicyOpen('terms'), 60)
+              }}
               className="flex items-center gap-4 px-4 py-3.5 rounded-2xl text-left bg-slate-50 dark:bg-white/[0.04] active:bg-slate-100 dark:active:bg-white/[0.08] transition-colors"
             >
-              <RowIcon color="slate"><IconInfo /></RowIcon>
+              <RowIcon color="slate">
+                <IconInfo />
+              </RowIcon>
               <span className="flex-1 text-sm font-semibold text-slate-800 dark:text-white">Terms of use</span>
               <RowChevron />
             </button>

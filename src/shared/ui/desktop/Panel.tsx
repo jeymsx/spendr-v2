@@ -19,8 +19,17 @@ export interface PanelProps extends Omit<React.HTMLAttributes<HTMLElement>, 'tit
 }
 
 export default function Panel({
-  title, meta, actions, footer, flush = false, bare = false,
-  className = '', bodyClassName = '', children, as: Tag = 'section', ...rest
+  title,
+  meta,
+  actions,
+  footer,
+  flush = false,
+  bare = false,
+  className = '',
+  bodyClassName = '',
+  children,
+  as: Tag = 'section',
+  ...rest
 }: PanelProps) {
   return (
     <Tag className={`d-panel ${className}`} {...rest}>

@@ -1,5 +1,18 @@
 import { glassForEmoji } from './assets'
-import { INNER, P, clip, drawBrand, drawChip, drawEmoji, drawSign, drawSurface, fit, font, roundRect, wrap } from './canvasKit'
+import {
+  INNER,
+  P,
+  clip,
+  drawBrand,
+  drawChip,
+  drawEmoji,
+  drawSign,
+  drawSurface,
+  fit,
+  font,
+  roundRect,
+  wrap,
+} from './canvasKit'
 
 import type { Recap } from './recap'
 import type { RecapPalette, CardTone } from './theme'
@@ -45,13 +58,18 @@ export function frame(g: CanvasRenderingContext2D, c: Picture, emoji: string, la
 /** The glass mark for an emoji or a named picture, if one is loaded. */
 export function markOf(c: Picture, emoji: string | undefined, art?: string) {
   const name = art ?? glassForEmoji(emoji)
-  return name ? c.marks[name] ?? null : null
+  return name ? (c.marks[name] ?? null) : null
 }
 
 /**
  * The headline: a figure or a name, as big as fits one line.
  */
-export function headline(g: CanvasRenderingContext2D, c: Picture, text: string, { color, max = 150, min = 84, y = HEAD_Y }: { color?: string; max?: number; min?: number; y?: number } = {}) {
+export function headline(
+  g: CanvasRenderingContext2D,
+  c: Picture,
+  text: string,
+  { color, max = 150, min = 84, y = HEAD_Y }: { color?: string; max?: number; min?: number; y?: number } = {},
+) {
   const t = fit(g, text, 600, max, min, INNER)
   g.fillStyle = color ?? c.pal.ink
   g.fillText(t, P, y)
@@ -86,7 +104,15 @@ export function subline(g: CanvasRenderingContext2D, c: Picture, text: string, y
  * A row's emoji on its tile, as the slide has it: paper for the row picked
  * out, a wash of white for the rest.
  */
-export function rowTile(g: CanvasRenderingContext2D, c: Picture, emoji: string, cx: number, cy: number, on = false, d = 92) {
+export function rowTile(
+  g: CanvasRenderingContext2D,
+  c: Picture,
+  emoji: string,
+  cx: number,
+  cy: number,
+  on = false,
+  d = 92,
+) {
   g.fillStyle = on ? c.pal.paper : c.pal.track
   roundRect(g, cx - d / 2, cy - d / 2, d, d, d * 0.4)
   g.fill()
@@ -94,7 +120,15 @@ export function rowTile(g: CanvasRenderingContext2D, c: Picture, emoji: string, 
 }
 
 /** A bar and its fill. */
-export function bar(g: CanvasRenderingContext2D, x: number, y: number, w: number, share: number, color: string, h = 16) {
+export function bar(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  share: number,
+  color: string,
+  h = 16,
+) {
   g.fillStyle = 'rgba(255, 255, 255, 0.18)'
   roundRect(g, x, y, w, h, h / 2)
   g.fill()

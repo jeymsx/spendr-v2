@@ -16,7 +16,8 @@ import type { Transaction } from '@/types'
 
 const TODAY = new Date('2026-06-15T10:00:00')
 
-const tx = (date: string, type: string, amount?: number, category?: string) => ({ date, type, amount, category }) as Transaction
+const tx = (date: string, type: string, amount?: number, category?: string) =>
+  ({ date, type, amount, category }) as Transaction
 
 /** The fixtures below are partial rows: only the fields each badge reads. */
 function earned(over: Record<string, unknown> = {}) {
@@ -79,7 +80,10 @@ describe('the set itself', () => {
     const out = earned({
       transactions: Array.from({ length: 500 }, (_, i) => tx(day(i), 'expense', 10, 'Food')),
       accounts: [{ name: 'BPI', type: 'bank', balance: 2000000 }],
-      debts: [{ amount: 10, amountPaid: 10 }, { amount: 20, amountPaid: 20 }],
+      debts: [
+        { amount: 10, amountPaid: 10 },
+        { amount: 20, amountPaid: 20 },
+      ],
       goals: [1, 2, 3].map(id => ({ id, name: 'G' + id, target: 100, accounts: ['BPI'], priority: id })),
     })
     for (const [easy, hard] of pairs) {
@@ -89,7 +93,15 @@ describe('the set itself', () => {
 
   it('survives a badge that throws rather than losing the other nineteen', () => {
     // Every test is wrapped. A malformed row must not empty the page.
-    const out = earned({ accounts: [{ get type() { throw new Error('boom') } }] })
+    const out = earned({
+      accounts: [
+        {
+          get type() {
+            throw new Error('boom')
+          },
+        },
+      ],
+    })
     expect(out).toBeInstanceOf(Set)
   })
 })
@@ -102,8 +114,9 @@ describe('longestDayStreak', () => {
   })
 
   it('breaks on a gap and keeps the longest run, not the last', () => {
-    const days = ['06-01', '06-02', '06-03', '06-04', '06-05', '06-06', '06-07', '06-09']
-      .map(d => tx('2026-' + d, 'expense', 10))
+    const days = ['06-01', '06-02', '06-03', '06-04', '06-05', '06-06', '06-07', '06-09'].map(d =>
+      tx('2026-' + d, 'expense', 10),
+    )
     expect(longestDayStreak(days)).toBe(7)
   })
 
@@ -114,8 +127,7 @@ describe('longestDayStreak', () => {
 
 describe('seven-days', () => {
   it('needs seven in a row, not seven in a week', () => {
-    const six = ['06-01', '06-02', '06-03', '06-04', '06-05', '06-06']
-      .map(d => tx('2026-' + d, 'expense', 10))
+    const six = ['06-01', '06-02', '06-03', '06-04', '06-05', '06-06'].map(d => tx('2026-' + d, 'expense', 10))
     expect(earned({ transactions: six }).has('seven-days')).toBe(false)
 
     const seven = [...six, tx('2026-06-07', 'expense', 10)]
@@ -174,7 +186,10 @@ describe('under-budget', () => {
   /* An inflow category that still carries a budget (the form once offered the
      field) has nothing to stay under: it is not one of the two limits. */
   it('does not count the stray budget of an inflow category as a limit', () => {
-    const stray = [{ name: 'Food', budget: 8000, type: 'expense' }, { name: 'Salary', budget: 50000, type: 'inflow' }]
+    const stray = [
+      { name: 'Food', budget: 8000, type: 'expense' },
+      { name: 'Salary', budget: 50000, type: 'inflow' },
+    ]
     const spent = [tx('2026-05-02', 'expense', 100, 'Food')]
     expect(earned({ transactions: spent, categories: stray }).has('under-budget')).toBe(false)
   })
@@ -359,11 +374,7 @@ describe('no-spend-week', () => {
   })
 
   it('ignores inflows in the gap - only spending breaks it', () => {
-    const paid = [
-      tx('2026-01-01', 'expense', 100),
-      tx('2026-01-05', 'inflow', 5000),
-      tx('2026-01-10', 'expense', 100),
-    ]
+    const paid = [tx('2026-01-01', 'expense', 100), tx('2026-01-05', 'inflow', 5000), tx('2026-01-10', 'expense', 100)]
     expect(earned({ transactions: paid }).has('no-spend-week')).toBe(true)
   })
 })
@@ -396,16 +407,25 @@ describe('debt-free', () => {
     expect(earned({ debts: [] }).has('debt-free')).toBe(false)
     expect(earned({ debts: [{ amount: 10, amountPaid: 10 }] }).has('debt-free')).toBe(false)
 
-    const partial = [{ amount: 10, amountPaid: 10 }, { amount: 20, amountPaid: 5 }]
+    const partial = [
+      { amount: 10, amountPaid: 10 },
+      { amount: 20, amountPaid: 5 },
+    ]
     expect(earned({ debts: partial }).has('debt-free')).toBe(false)
 
-    const all = [{ amount: 10, amountPaid: 10 }, { amount: 20, amountPaid: 20 }]
+    const all = [
+      { amount: 10, amountPaid: 10 },
+      { amount: 20, amountPaid: 20 },
+    ]
     expect(earned({ debts: all }).has('debt-free')).toBe(true)
   })
 
   it('looks only at what you owe, not at what friends owe you', () => {
     const owed = (paid: number) => ({ type: 'owed_to_me', amount: 50, amountPaid: paid })
-    const mine = [{ type: 'i_owe', amount: 10, amountPaid: 10 }, { type: 'i_owe', amount: 20, amountPaid: 20 }]
+    const mine = [
+      { type: 'i_owe', amount: 10, amountPaid: 10 },
+      { type: 'i_owe', amount: 20, amountPaid: 20 },
+    ]
     // A friend still owing you does not hold the badge back.
     expect(earned({ debts: [...mine, owed(0)] }).has('debt-free')).toBe(true)
     // And two friends paying you back is not two debts of yours settled.

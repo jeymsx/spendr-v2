@@ -4,8 +4,8 @@ import { fmt } from '@/shared/lib/money/money'
 import type { Transaction } from '@/types'
 
 /** What the toast reads off a transaction: its kind and figure, and what to call it. */
-export type ToastTx = Pick<Transaction, 'type' | 'amount'>
-  & Partial<Pick<Transaction, 'description' | 'category' | 'currency' | 'fromAccount' | 'toAccount' | 'adjust'>>
+export type ToastTx = Pick<Transaction, 'type' | 'amount'> &
+  Partial<Pick<Transaction, 'description' | 'category' | 'currency' | 'fromAccount' | 'toAccount' | 'adjust'>>
 
 /**
  * What to say when another device has added to your ledger.

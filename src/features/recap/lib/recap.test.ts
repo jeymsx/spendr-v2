@@ -2,8 +2,23 @@ import { describe, it, expect } from 'vitest'
 
 import { addMonths, buildRecap, daysInMonth, monthLabel, recapMonths } from './recap'
 import {
-  budgetsCopy, daysCopy, heroAmount, heroFormatFor, keptCopy, netWorthCopy, percent, recapSlides,
-  personalityOf, signedAmount, spentComparison, spentCopy, summaryHero, summaryTiles, weeksOf, wrappedOnHome, wrappedTitle,
+  budgetsCopy,
+  daysCopy,
+  heroAmount,
+  heroFormatFor,
+  keptCopy,
+  netWorthCopy,
+  percent,
+  recapSlides,
+  personalityOf,
+  signedAmount,
+  spentComparison,
+  spentCopy,
+  summaryHero,
+  summaryTiles,
+  weeksOf,
+  wrappedOnHome,
+  wrappedTitle,
 } from './recapCopy'
 
 import type { Recap, RecapInput } from './recap'
@@ -48,7 +63,12 @@ describe('month arithmetic', () => {
   })
 
   it('offers only complete months that have something in them, newest first', () => {
-    const rows = [spend(8, 2, 100), spend(9, 2, 100), spend(10, 1, 100), tx({ type: 'transfer', amount: 9, date: at(6, 1) })]
+    const rows = [
+      spend(8, 2, 100),
+      spend(9, 2, 100),
+      spend(10, 1, 100),
+      tx({ type: 'transfer', amount: 9, date: at(6, 1) }),
+    ]
     expect(recapMonths(rows, NOW)).toEqual(['2026-09', '2026-08'])
   })
 })
@@ -63,7 +83,8 @@ describe('what came in and went out', () => {
     // Not spending: moving money between your own accounts.
     tx({ type: 'transfer', amount: 10000, fromAccount: 'BPI', toAccount: 'Card', date: at(9, 20) }),
     // Not September.
-    spend(8, 31, 999), spend(10, 2, 999),
+    spend(8, 31, 999),
+    spend(10, 2, 999),
   ]
   const r = recap(rows)
 
@@ -76,7 +97,10 @@ describe('what came in and went out', () => {
   })
 
   it('ranks where it went, with shares of the whole', () => {
-    expect(r.categories.map(c => [c.name, c.amount])).toEqual([['Bills', 4500], ['Food', 2000]])
+    expect(r.categories.map(c => [c.name, c.amount])).toEqual([
+      ['Bills', 4500],
+      ['Food', 2000],
+    ])
     expect(r.categories.reduce((s, c) => s + c.share, 0)).toBeCloseTo(1)
   })
 
@@ -94,12 +118,19 @@ describe('the edge of the month is the LOCAL midnight', () => {
      (Only a machine east of UTC+5 sees the two disagree; the answer is the
      same in every timezone, which is the point.) */
   it('puts a row by the local calendar, not the UTC one', () => {
-    const rows = [...HISTORY, spend(9, 30, 100, 'Food'), tx({ type: 'expense', amount: 700, category: 'Food', date: new Date(2026, 9, 1, 5).toISOString() })]
+    const rows = [
+      ...HISTORY,
+      spend(9, 30, 100, 'Food'),
+      tx({ type: 'expense', amount: 700, category: 'Food', date: new Date(2026, 9, 1, 5).toISOString() }),
+    ]
     expect(recap(rows).spent).toBe(100)
   })
 
   it('keeps a row from 00:30 on the 1st in its own month', () => {
-    const rows = [...HISTORY, tx({ type: 'expense', amount: 250, category: 'Food', date: new Date(2026, 8, 1, 0, 30).toISOString() })]
+    const rows = [
+      ...HISTORY,
+      tx({ type: 'expense', amount: 250, category: 'Food', date: new Date(2026, 8, 1, 0, 30).toISOString() }),
+    ]
     expect(recap(rows).spent).toBe(250)
     expect(recap(rows).daily[0].amount).toBe(250)
   })
@@ -134,7 +165,12 @@ describe('refunds, splits and scheduled rows', () => {
 
   it('leaves out rows scheduled after today', () => {
     const later = tx({ type: 'expense', amount: 5000, category: 'Gadgets', date: at(10, 20) })
-    const r = buildRecap({ month: '2026-10', transactions: [...HISTORY, spend(10, 1, 100), later], now: NOW, priceOf: valueOf })
+    const r = buildRecap({
+      month: '2026-10',
+      transactions: [...HISTORY, spend(10, 1, 100), later],
+      now: NOW,
+      priceOf: valueOf,
+    })
     expect(r.spent).toBe(100)
   })
 })
@@ -182,7 +218,12 @@ describe('against last month', () => {
 describe('what was kept', () => {
   it('shows what was left, as a share of what came in', () => {
     const r = recap([...HISTORY, earn(9, 15, 40000), spend(9, 2, 30000)])
-    expect(keptCopy(r, 'PHP')).toEqual({ label: 'You kept', value: 10000, tone: 'good', line: '25% of the ₱40,000 that came in' })
+    expect(keptCopy(r, 'PHP')).toEqual({
+      label: 'You kept',
+      value: 10000,
+      tone: 'good',
+      line: '25% of the ₱40,000 that came in',
+    })
   })
 
   it('is gentle about a month that spent more than came in', () => {
@@ -211,7 +252,11 @@ describe('the rest of the story', () => {
   })
 
   it('needs three visits to call it a habit', () => {
-    const rows = [...HISTORY, spend(9, 1, 100, 'Food', { description: 'Cafe' }), spend(9, 2, 100, 'Food', { description: 'Cafe' })]
+    const rows = [
+      ...HISTORY,
+      spend(9, 1, 100, 'Food', { description: 'Cafe' }),
+      spend(9, 2, 100, 'Food', { description: 'Cafe' }),
+    ]
     expect(recap(rows).goTo).toBeNull()
   })
 
@@ -240,23 +285,46 @@ describe('the rest of the story', () => {
   })
 
   it('lists the badges earned in the month', () => {
-    const badges = [{ key: 'seven-days', earnedAt: at(9, 30) }, { key: 'first-peso', earnedAt: at(7, 10) }, { key: 'gone', earnedAt: at(9, 2) }]
-    expect(recap([...HISTORY, spend(9, 2, 10)], { badges }).badges).toEqual([{ key: 'seven-days', name: '7-Day Streak' }])
+    const badges = [
+      { key: 'seven-days', earnedAt: at(9, 30) },
+      { key: 'first-peso', earnedAt: at(7, 10) },
+      { key: 'gone', earnedAt: at(9, 2) },
+    ]
+    expect(recap([...HISTORY, spend(9, 2, 10)], { badges }).badges).toEqual([
+      { key: 'seven-days', name: '7-Day Streak' },
+    ])
   })
 
   /* Green Month judges a finished month, so it is awarded on the first look
      after that month ends - 1 October for September - and belongs to
      September, not to the October it was stamped in. */
   it('files a badge that judges a month under the month it judged', () => {
-    const badges = [{ key: 'green-month', earnedAt: at(10, 1, 8) }, { key: 'under-budget', earnedAt: at(9, 3) }]
+    const badges = [
+      { key: 'green-month', earnedAt: at(10, 1, 8) },
+      { key: 'under-budget', earnedAt: at(9, 3) },
+    ]
     const r = recap([...HISTORY, spend(9, 2, 10)], { badges })
     expect(r.badges).toEqual([{ key: 'green-month', name: 'Green Month' }])
-    const aug = buildRecap({ month: '2026-08', transactions: [...HISTORY, spend(8, 2, 10)], badges, now: NOW, priceOf: valueOf })
+    const aug = buildRecap({
+      month: '2026-08',
+      transactions: [...HISTORY, spend(8, 2, 10)],
+      badges,
+      now: NOW,
+      priceOf: valueOf,
+    })
     expect(aug.badges).toEqual([{ key: 'under-budget', name: 'Under Budget' }])
   })
 
   it('prices every row in the ledger currency', () => {
-    const usd = tx({ type: 'expense', amount: 40, category: 'Travel', currency: 'USD', baseAmount: 2320, baseCurrency: 'PHP', date: at(9, 12) })
+    const usd = tx({
+      type: 'expense',
+      amount: 40,
+      category: 'Travel',
+      currency: 'USD',
+      baseAmount: 2320,
+      baseCurrency: 'PHP',
+      date: at(9, 12),
+    })
     const r = buildRecap({ month: '2026-09', transactions: [...HISTORY, usd, spend(9, 13, 80)], now: NOW })
     expect(r.spent).toBe(2400)
   })
@@ -267,7 +335,17 @@ describe('the slides', () => {
     const quiet = recap([...HISTORY, earn(9, 15, 5000)])
     expect(recapSlides(quiet)).toEqual(['intro', 'kept', 'personality', 'summary'])
     const full = recap([...HISTORY, earn(9, 15, 5000), spend(9, 2, 100)], { netWorthNow: 50000 })
-    expect(recapSlides(full)).toEqual(['intro', 'spent', 'kept', 'categories', 'days', 'biggest', 'networth', 'personality', 'summary'])
+    expect(recapSlides(full)).toEqual([
+      'intro',
+      'spent',
+      'kept',
+      'categories',
+      'days',
+      'biggest',
+      'networth',
+      'personality',
+      'summary',
+    ])
   })
 
   it('formats headline figures for the size they are drawn at', () => {
@@ -289,7 +367,8 @@ describe('a month where refunds outweighed spending', () => {
   // Shoes bought in August, returned in September; one lunch in September.
   const shoes = spend(8, 20, 6000, 'Shopping', { description: 'Shoes' })
   const rows = [
-    ...HISTORY, shoes,
+    ...HISTORY,
+    shoes,
     spend(9, 10, 1000, 'Food', { description: 'Lunch' }),
     spend(9, 12, -6000, 'Shopping', { refundOf: shoes.txId, description: 'Refund: Shoes' }),
     earn(9, 15, 40000),
@@ -301,7 +380,10 @@ describe('a month where refunds outweighed spending', () => {
     expect(r.purchases).toBe(1000)
     expect(r.refunded).toBe(6000)
     expect(spentCopy(r, 'PHP')).toMatchObject({
-      label: 'Came back in refunds', value: 6000, tone: 'good', refunds: true,
+      label: 'Came back in refunds',
+      value: 6000,
+      tone: 'good',
+      refunds: true,
       line: 'More than the ₱1,000.00 you spent',
     })
     expect(summaryHero(r, 'PHP')).toEqual({ label: 'Came back in refunds', value: '₱6,000.00', line: null })
@@ -326,7 +408,8 @@ describe('what counts as a purchase', () => {
   it('counts a split once, and leaves out refunds and the rows the app writes', () => {
     const buy = spend(9, 3, 900, 'Food', { description: 'Market' })
     const rows = [
-      ...HISTORY, buy,
+      ...HISTORY,
+      buy,
       spend(9, 4, 2000, 'Home', { description: 'SM', splitId: 's1' }),
       spend(9, 4, 1500, 'Health', { description: 'SM', splitId: 's1' }),
       spend(9, 5, -300, 'Food', { refundOf: buy.txId }),
@@ -394,7 +477,12 @@ describe('what counts as a purchase', () => {
     const back = spend(9, 16, -180, 'Food', { refundOf: visits[2].txId })
     expect(recap([...HISTORY, ...visits, back]).goTo).toBeNull()
     const partly = spend(9, 16, -80, 'Food', { refundOf: visits[2].txId })
-    expect(recap([...HISTORY, ...visits, partly]).goTo).toEqual({ label: 'Jollibee', count: 3, amount: 460, icon: null })
+    expect(recap([...HISTORY, ...visits, partly]).goTo).toEqual({
+      label: 'Jollibee',
+      count: 3,
+      amount: 460,
+      icon: null,
+    })
   })
 
   it('takes off only the refunds made within the month', () => {
@@ -471,7 +559,10 @@ describe('budgets and net worth, said plainly', () => {
 
   it('says "Both", and shows a category that refunds took below nothing as nothing spent', () => {
     const shoes = spend(8, 20, 1000, 'Shopping', { description: 'Shoes' })
-    const r = recap([...HISTORY, shoes, spend(9, 3, 500, 'Food'), spend(9, 5, -1000, 'Shopping', { refundOf: shoes.txId })], { categories })
+    const r = recap(
+      [...HISTORY, shoes, spend(9, 3, 500, 'Food'), spend(9, 5, -1000, 'Shopping', { refundOf: shoes.txId })],
+      { categories },
+    )
     expect(budgetsCopy(r)).toEqual({ value: 'Both', line: 'budgets stayed on track.' })
     expect(r.budgets!.rows.find(x => x.name === 'Shopping')).toMatchObject({ spent: 0, over: false })
   })
@@ -481,9 +572,13 @@ describe('budgets and net worth, said plainly', () => {
     expect(recapSlides(r)).not.toContain('budgets')
   })
 
-  it('takes rows written ahead off today\'s figure before walking back', () => {
+  it("takes rows written ahead off today's figure before walking back", () => {
     // A card installment dated November is already in today's net worth.
-    const rows = [...HISTORY, earn(9, 15, 50000), tx({ type: 'expense', amount: 10000, category: 'Gadgets', date: at(11, 2) })]
+    const rows = [
+      ...HISTORY,
+      earn(9, 15, 50000),
+      tx({ type: 'expense', amount: 10000, category: 'Gadgets', date: at(11, 2) }),
+    ]
     const r = recap(rows, { netWorthNow: 40000 })
     expect(r.netWorth!.end).toBe(50000)
     expect(r.netWorth!.start).toBe(0)
@@ -491,12 +586,23 @@ describe('budgets and net worth, said plainly', () => {
 
   it('heads the net worth slide with where it ended, not the change the kept slide already gave', () => {
     const r = recap([...HISTORY, earn(9, 15, 20000), spend(9, 20, 8000)], { netWorthNow: 96000 })
-    expect(netWorthCopy(r, 'PHP')).toEqual({ label: 'Net worth on Sep 30', line: 'Up ₱12,000 since Sep 1', tone: 'good' })
+    expect(netWorthCopy(r, 'PHP')).toEqual({
+      label: 'Net worth on Sep 30',
+      line: 'Up ₱12,000 since Sep 1',
+      tone: 'good',
+    })
   })
 
   it('sums up in tiles that are not the same figure twice, most telling first', () => {
     const r = recap([...HISTORY, earn(9, 15, 20000), spend(9, 20, 8000, 'Food')], { netWorthNow: 96000 })
-    expect(summaryTiles(r, 'PHP').map(x => x.label)).toEqual(['Came in', 'Kept', 'Top category', 'Purchases', 'No-spend days', 'Busiest day'])
+    expect(summaryTiles(r, 'PHP').map(x => x.label)).toEqual([
+      'Came in',
+      'Kept',
+      'Top category',
+      'Purchases',
+      'No-spend days',
+      'Busiest day',
+    ])
     expect(summaryTiles(r, 'PHP')[1]).toMatchObject({ emoji: '🐷', value: '₱12,000', tone: 'good' })
   })
 
@@ -520,7 +626,10 @@ describe('the emoji each thing is drawn with', () => {
       spend(9, 5, 4500, 'Bills', { description: 'Meralco' }),
     ]
     const r = recap(rows, { categories })
-    expect(r.categories.map(c => [c.name, c.icon])).toEqual([['Bills', '🧾'], ['Food', '🍔']])
+    expect(r.categories.map(c => [c.name, c.icon])).toEqual([
+      ['Bills', '🧾'],
+      ['Food', '🍔'],
+    ])
     expect(r.biggest).toMatchObject({ description: 'Meralco', icon: '🧾' })
     expect(r.goTo).toMatchObject({ label: 'Jollibee', icon: '🍔' })
     expect(r.budgets!.rows[0]).toMatchObject({ name: 'Food', icon: '🍔' })
@@ -562,7 +671,12 @@ describe('the money personality', () => {
 
   it('calls a month that kept a third or more of what came in a Saver', () => {
     const r = recap([...HISTORY, earn(9, 15, 20000), spend(9, 5, 4000), spend(9, 18, 4000)])
-    expect(personalityOf(r)).toMatchObject({ key: 'saver', name: 'The Saver', art: 'pig-face', line: 'You kept 60% of what came in.' })
+    expect(personalityOf(r)).toMatchObject({
+      key: 'saver',
+      name: 'The Saver',
+      art: 'pig-face',
+      line: 'You kept 60% of what came in.',
+    })
   })
 
   it('calls a month of going back to the same place a Regular, with the place in its line', () => {
@@ -575,7 +689,10 @@ describe('the money personality', () => {
       { name: 'Food', type: 'expense', budget: 5000 },
       { name: 'Bills', type: 'expense', budget: 5000 },
     ]
-    const r = recap([...HISTORY, earn(9, 15, 7000), spend(9, 4, 3000), spend(9, 9, 2500, 'Bills'), spend(9, 20, 1000)], { categories })
+    const r = recap(
+      [...HISTORY, earn(9, 15, 7000), spend(9, 4, 3000), spend(9, 9, 2500, 'Bills'), spend(9, 20, 1000)],
+      { categories },
+    )
     expect(personalityOf(r).key).toBe('planner')
   })
 
@@ -591,7 +708,11 @@ describe('the money personality', () => {
 
   it('has a fallback for a month with nothing striking', () => {
     const days = [1, 2, 3, 4, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28]
-    const r = recap([...HISTORY, earn(9, 15, 10000), ...days.map(d => spend(9, d, 300, d % 2 ? 'Home' : 'Bills', { description: `Shop ${d}` }))])
+    const r = recap([
+      ...HISTORY,
+      earn(9, 15, 10000),
+      ...days.map(d => spend(9, d, 300, d % 2 ? 'Home' : 'Bills', { description: `Shop ${d}` })),
+    ])
     expect(personalityOf(r).key).toBe('allrounder')
   })
 
@@ -620,7 +741,11 @@ describe('a picture with the amounts hidden', () => {
   })
 
   it('leads with what was kept, as a share', () => {
-    expect(summaryHero(r, 'PHP', { hideAmounts: true })).toEqual({ label: 'Kept', value: '60%', line: 'of what came in' })
+    expect(summaryHero(r, 'PHP', { hideAmounts: true })).toEqual({
+      label: 'Kept',
+      value: '60%',
+      line: 'of what came in',
+    })
   })
 
   it('says an overspent month as how far over, not by how much', () => {

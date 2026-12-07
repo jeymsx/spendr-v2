@@ -9,7 +9,7 @@ import { glassBadgeSvg, svgUrl } from '@/shared/lib/glass'
 const FEATHER = 'linear-gradient(90deg, transparent 18%, black 34%, black 66%, transparent 82%)'
 
 interface BadgeMarqueeProps {
-  kinds: Array<{ key: string; name: string}>
+  kinds: Array<{ key: string; name: string }>
   hue: string
 }
 
@@ -22,10 +22,21 @@ export function BadgeMarquee({ kinds, hue }: BadgeMarqueeProps) {
   const reduce = useReduceMotion()
   // Each badge drawn once, as a picture every copy in the rows shares: tens of
   // live glass drawings made the rows stutter with many badges.
-  const arts = useMemo(() => kinds.flatMap(k => {
-    const a = achievementArt(k.key)
-    return a ? [{ key: k.key, src: svgUrl(glassBadgeSvg({ glyph: a.glyph, hue, shape: a.shape, shadow: true, id: 'gb' })) }] : []
-  }), [kinds, hue])
+  const arts = useMemo(
+    () =>
+      kinds.flatMap(k => {
+        const a = achievementArt(k.key)
+        return a
+          ? [
+              {
+                key: k.key,
+                src: svgUrl(glassBadgeSvg({ glyph: a.glyph, hue, shape: a.shape, shadow: true, id: 'gb' })),
+              },
+            ]
+          : []
+      }),
+    [kinds, hue],
+  )
   if (!arts.length) return null
   // Three rows, each starting a different badge along, so no two line up.
   const rows = [0, 1, 2].map(r => arts.map((_, i) => arts[(i + r) % arts.length]))
@@ -55,7 +66,16 @@ export function BadgeMarquee({ kinds, hue }: BadgeMarqueeProps) {
               transition={{ duration: pass.length * 2.4, ease: 'linear', repeat: Infinity }}
             >
               {[...pass, ...pass].map((b, i) => (
-                <img key={i} src={b.src} alt="" width={72} height={72} draggable={false} decoding="async" className="mx-1 shrink-0 select-none" />
+                <img
+                  key={i}
+                  src={b.src}
+                  alt=""
+                  width={72}
+                  height={72}
+                  draggable={false}
+                  decoding="async"
+                  className="mx-1 shrink-0 select-none"
+                />
               ))}
             </motion.div>
           </div>

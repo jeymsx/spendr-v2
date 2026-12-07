@@ -24,13 +24,30 @@ export function pileTilesFor(breakdown: NetWorthBreakdown, side: 'have' | 'owe')
   const haveTiles = [
     { key: 'spending', label: 'Spending', value: breakdown.spending, note: 'Cash, wallets' },
     { key: 'savings', label: 'Savings', value: breakdown.savings, note: 'Banks, deposits' },
-    breakdown.has.invested && { key: 'invested', label: 'Investments', value: breakdown.invested, note: 'At last value' },
+    breakdown.has.invested && {
+      key: 'invested',
+      label: 'Investments',
+      value: breakdown.invested,
+      note: 'At last value',
+    },
   ].filter((t): t is PileTile => Boolean(t))
   const oweTiles = [
-    { key: 'credit', label: 'Credit', value: breakdown.credit, note: breakdown.credit > 0 ? 'Outstanding' : 'Paid off' },
-    breakdown.has.loans && { key: 'loans', label: 'Loans', value: breakdown.loans, note: breakdown.loans > 0.005 ? 'Left to pay' : 'Paid off' },
+    {
+      key: 'credit',
+      label: 'Credit',
+      value: breakdown.credit,
+      note: breakdown.credit > 0 ? 'Outstanding' : 'Paid off',
+    },
+    breakdown.has.loans && {
+      key: 'loans',
+      label: 'Loans',
+      value: breakdown.loans,
+      note: breakdown.loans > 0.005 ? 'Left to pay' : 'Paid off',
+    },
     breakdown.has.people && {
-      key: 'people', label: 'Debts', value: Math.abs(breakdown.people),
+      key: 'people',
+      label: 'Debts',
+      value: Math.abs(breakdown.people),
       note: breakdown.people >= 0 ? 'Owed to you' : 'You owe',
     },
   ].filter((t): t is PileTile => Boolean(t))

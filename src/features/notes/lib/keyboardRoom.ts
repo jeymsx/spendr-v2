@@ -38,7 +38,7 @@ const EXPECTED_ROOM = 56
  * `tap` is where a touch just landed. The caret is going there, but the
  * selection has not moved yet when the focus arrives.
  */
-export function keepCaretClear(view: EditorView, tap: { x: number, y: number } | null = null): boolean {
+export function keepCaretClear(view: EditorView, tap: { x: number; y: number } | null = null): boolean {
   const scroller = view.dom.closest<HTMLElement>('#app-main')
   if (!scroller) return false
   const caret = caretRect(view, tap)
@@ -64,7 +64,7 @@ export function keepCaretClear(view: EditorView, tap: { x: number, y: number } |
   return true
 }
 
-function caretRect(view: EditorView, tap: { x: number, y: number } | null) {
+function caretRect(view: EditorView, tap: { x: number; y: number } | null) {
   let pos = view.state.selection.head
   if (tap) {
     const at = view.posAtCoords({ left: tap.x, top: tap.y })

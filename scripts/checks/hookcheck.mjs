@@ -55,14 +55,15 @@ for (const file of files) {
       // return at the end of a component is just the render, not a guard.
       let firstGuardReturn = null
       path.traverse({
-        Function(inner) { inner.skip() },   // nested closures have their own scope
+        Function(inner) {
+          inner.skip()
+        }, // nested closures have their own scope
         ReturnStatement(ret) {
           if (firstGuardReturn !== null) return
           // Walk up to the component; a return inside an if/switch/&&/?: is a guard.
           let p = ret.parentPath
           while (p && p !== path) {
-            if (p.isIfStatement() || p.isSwitchStatement() ||
-                p.isConditionalExpression() || p.isLogicalExpression()) {
+            if (p.isIfStatement() || p.isSwitchStatement() || p.isConditionalExpression() || p.isLogicalExpression()) {
               firstGuardReturn = ret.node.start
               return
             }
@@ -73,14 +74,17 @@ for (const file of files) {
       if (firstGuardReturn === null) return
 
       path.traverse({
-        Function(inner) { inner.skip() },
+        Function(inner) {
+          inner.skip()
+        },
         CallExpression(call) {
           const callee = call.node.callee
           const hookName =
-            callee.type === 'Identifier' ? callee.name
-            : callee.type === 'MemberExpression' && callee.property.type === 'Identifier'
-              ? callee.property.name
-              : null
+            callee.type === 'Identifier'
+              ? callee.name
+              : callee.type === 'MemberExpression' && callee.property.type === 'Identifier'
+                ? callee.property.name
+                : null
           if (!hookName || !HOOK.test(hookName)) return
           if (call.node.start <= firstGuardReturn) return
 
@@ -88,7 +92,7 @@ for (const file of files) {
           const guardLine = src.slice(0, firstGuardReturn).split('\n').length
           console.log(
             `${file}:${line}  ${hookName}() runs after the early return on line ${guardLine} ` +
-            `(in ${name}) - the hook count changes between renders`,
+              `(in ${name}) - the hook count changes between renders`,
           )
           problems++
         },
@@ -109,7 +113,9 @@ function fnName(path) {
   return null
 }
 
-console.log(problems === 0
-  ? `\nOK - no hooks after an early return across ${files.length} files`
-  : `\n${problems} rules-of-hooks problem(s)`)
+console.log(
+  problems === 0
+    ? `\nOK - no hooks after an early return across ${files.length} files`
+    : `\n${problems} rules-of-hooks problem(s)`,
+)
 process.exit(problems === 0 ? 0 : 1)

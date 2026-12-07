@@ -17,8 +17,9 @@ describe('the size a glass picture claims', () => {
   it('is what a canvas asks for, over the same drawing', () => {
     const at640 = glassBadgeSvg({ glyph: 'check', hue: '#F06595', size: 640 })
     expect(at640).toContain('viewBox="0 0 128 128" width="640" height="640"')
-    expect(at640.replace('width="640" height="640"', 'width="128" height="128"'))
-      .toBe(glassBadgeSvg({ glyph: 'check', hue: '#F06595' }))
+    expect(at640.replace('width="640" height="640"', 'width="128" height="128"')).toBe(
+      glassBadgeSvg({ glyph: 'check', hue: '#F06595' }),
+    )
     expect(glassSvg('piggy', { size: 192.4 })).toContain('width="192" height="192"')
   })
 })

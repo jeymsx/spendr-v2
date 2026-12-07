@@ -15,7 +15,13 @@ export interface WalletBreakdownProps {
 
 /** The wallet's pocket: one half of the breakdown, folded away by the tab. */
 export default function WalletBreakdown({
-  breakdownOpen, walletSide, sideSwap, swap, revealed, pileTiles, shownCurrency,
+  breakdownOpen,
+  walletSide,
+  sideSwap,
+  swap,
+  revealed,
+  pileTiles,
+  shownCurrency,
 }: WalletBreakdownProps) {
   return (
     <div className="wallet-fold -mx-6" data-open={breakdownOpen}>
@@ -41,9 +47,17 @@ export default function WalletBreakdown({
                       the next column on a 360px phone, and on a
                       320px one so did -₱99,999.99. The exact
                       figure is one tap away, on Accounts. */}
-                  {revealed
-                    ? <RollingNumber id={`home:${tile.key}:${shownCurrency}`} value={tile.value} format={(v: number) => (Math.abs(v) >= 1e4 ? fmtCompact(v, shownCurrency) : fmt(v, shownCurrency))} />
-                    : '••••'}
+                  {revealed ? (
+                    <RollingNumber
+                      id={`home:${tile.key}:${shownCurrency}`}
+                      value={tile.value}
+                      format={(v: number) =>
+                        Math.abs(v) >= 1e4 ? fmtCompact(v, shownCurrency) : fmt(v, shownCurrency)
+                      }
+                    />
+                  ) : (
+                    '••••'
+                  )}
                 </p>
                 <p className="text-white/35 text-10 mt-0.5 truncate">{tile.note}</p>
               </div>

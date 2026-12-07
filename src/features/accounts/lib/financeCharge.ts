@@ -59,18 +59,23 @@ export function financeChargeCategory() {
   }
 }
 
-export function estimateFinanceCharge({ account, outstanding, minimumDue, daysLate }: {
-  account: Partial<Account> | null | undefined,
+export function estimateFinanceCharge({
+  account,
+  outstanding,
+  minimumDue,
+  daysLate,
+}: {
+  account: Partial<Account> | null | undefined
   /** What the closed statement still wants. */
-  outstanding: number,
-  minimumDue: number,
+  outstanding: number
+  minimumDue: number
   /** Negative or null means not late yet. */
-  daysLate: number | null,
-}): { interest: number, lateFee: number, total: number, isLate: boolean, canEstimate: boolean } {
+  daysLate: number | null
+}): { interest: number; lateFee: number; total: number; isLate: boolean; canEstimate: boolean } {
   const isLate = (daysLate ?? 0) > 0 && outstanding > 0
 
   const rate = Number(account?.interestRate ?? 0)
-  const fee  = Number(account?.lateFee ?? 0)
+  const fee = Number(account?.lateFee ?? 0)
 
   // Nothing configured on the card: the app has no basis for a figure and
   // says so rather than showing a confident zero.
@@ -101,26 +106,31 @@ function round2(n: number) {
  * rather than back-dated to the due date: the bank posts it when it posts it,
  * and back-dating would drop it into a statement that has already closed.
  */
-export function financeChargeRow({ accountName, amount, description, now = new Date() }: {
-  accountName: string,
-  amount: number,
-  description?: string,
-  now?: Date,
+export function financeChargeRow({
+  accountName,
+  amount,
+  description,
+  now = new Date(),
+}: {
+  accountName: string
+  amount: number
+  description?: string
+  now?: Date
 }): Transaction {
   const iso = now.toISOString()
   return {
-    type:        'expense',
-    amount:      round2(amount),
+    type: 'expense',
+    amount: round2(amount),
     description: description || FINANCE_CHARGE_DESCRIPTION,
-    category:    FINANCE_CHARGE_CATEGORY,
+    category: FINANCE_CHARGE_CATEGORY,
     /* What makes it a finance charge, kept apart from the category: the
        category is the user's to change - re-filing a charge under Bills is an
        ordinary thing to do - and used to be the only thing the "already
        logged" check looked at, so re-filing it brought the offer back. */
     financeCharge: true,
-    account:     accountName,
-    date:        iso,
-    updatedAt:   iso,
+    account: accountName,
+    date: iso,
+    updatedAt: iso,
   }
 }
 
@@ -142,7 +152,11 @@ export function isFinanceCharge(t: Partial<Transaction> | null | undefined) {
   if (!t || t.type !== 'expense') return false
   if (t.financeCharge) return true
   if (t.category === LEGACY_FINANCE_CHARGE_CATEGORY) return true
-  return String(t.description ?? '').trim().toLowerCase() === FINANCE_CHARGE_DESCRIPTION.toLowerCase()
+  return (
+    String(t.description ?? '')
+      .trim()
+      .toLowerCase() === FINANCE_CHARGE_DESCRIPTION.toLowerCase()
+  )
 }
 
 /**
@@ -158,16 +172,19 @@ export function isFinanceCharge(t: Partial<Transaction> | null | undefined) {
  * by the category it is filed under: a charge you re-filed or edited still
  * counts, and a charge you deleted correctly brings the offer back.
  */
-export function financeChargeLogged({ transactions = [], accountName, since }: {
-  transactions?: Array<Partial<Transaction>>,
-  accountName: string,
+export function financeChargeLogged({
+  transactions = [],
+  accountName,
+  since,
+}: {
+  transactions?: Array<Partial<Transaction>>
+  accountName: string
   /** The statement's due date. */
-  since: Date | null,
+  since: Date | null
 }): boolean {
   if (!since) return false
   const from = since.getTime()
-  return transactions.some(t =>
-    isFinanceCharge(t)
-    && t.account === accountName
-    && new Date(t.date ?? 0).getTime() >= from)
+  return transactions.some(
+    t => isFinanceCharge(t) && t.account === accountName && new Date(t.date ?? 0).getTime() >= from,
+  )
 }

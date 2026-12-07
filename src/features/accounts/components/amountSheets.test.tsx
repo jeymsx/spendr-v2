@@ -24,7 +24,10 @@ const { default: LoanPaySheet } = await import('./LoanPaySheet')
 const { default: UpdateValueSheet } = await import('./UpdateValueSheet')
 const { setFxContext, resetFxContext } = await import('@/shared/lib/money/fxContext')
 
-afterEach(() => { cleanup(); resetFxContext() })
+afterEach(() => {
+  cleanup()
+  resetFxContext()
+})
 
 /** Puts `value` in the field as a keystroke or paste would, and returns what it shows after. */
 function enter(el: HTMLElement, value: string) {
@@ -36,9 +39,17 @@ const cash: Account = { id: 1, name: 'Cash', type: 'cash', balance: 50000 }
 
 describe('CardPaymentSheet', () => {
   const card: Account = { id: 2, name: 'BPI Card', type: 'credit', balance: 0 }
-  const pay = (c: Account = card) => render(
-    <CardPaymentSheet open onClose={() => {}} card={c} accounts={[cash, c]}
-      status={{ stmtOutstanding: 1000, minimumDue: 0, currentBalance: 1000 }} onPay={() => {}} />)
+  const pay = (c: Account = card) =>
+    render(
+      <CardPaymentSheet
+        open
+        onClose={() => {}}
+        card={c}
+        accounts={[cash, c]}
+        status={{ stmtOutstanding: 1000, minimumDue: 0, currentBalance: 1000 }}
+        onPay={() => {}}
+      />,
+    )
   const field = () => screen.getByLabelText('Payment amount') as HTMLInputElement
 
   it('opens on the statement and stays ungrouped as you type', () => {
@@ -67,9 +78,17 @@ describe('CardPaymentSheet', () => {
 
 describe('LoanPaySheet', () => {
   const loan: Account = { id: 3, name: 'Car loan', type: 'loan', currency: 'PHP', interestRate: 0 }
-  const pay = () => render(
-    <LoanPaySheet open onClose={() => {}} loan={loan} accounts={[{ ...cash, currency: 'PHP' }]}
-      status={{ owed: 100000, next: { amount: 5000, interest: 0 } }} onPay={() => {}} />)
+  const pay = () =>
+    render(
+      <LoanPaySheet
+        open
+        onClose={() => {}}
+        loan={loan}
+        accounts={[{ ...cash, currency: 'PHP' }]}
+        status={{ owed: 100000, next: { amount: 5000, interest: 0 } }}
+        onPay={() => {}}
+      />,
+    )
   const field = () => screen.getByLabelText('Payment amount') as HTMLInputElement
 
   it('opens on the monthly figure and takes typing ungrouped', () => {
@@ -87,10 +106,9 @@ describe('LoanPaySheet', () => {
 })
 
 describe('UpdateValueSheet', () => {
-  const show = (account: Account) => render(
-    <UpdateValueSheet open onClose={() => {}} account={account} status={{ valuedAt: null }} onSave={() => {}} />)
+  const show = (account: Account) =>
+    render(<UpdateValueSheet open onClose={() => {}} account={account} status={{ valuedAt: null }} onSave={() => {}} />)
   const field = () => screen.getByLabelText('Value today') as HTMLInputElement
-
 
   it("takes the investment's own currency and refuses a sign", () => {
     show({ id: 4, name: 'Stocks', type: 'investment', balance: 10000, currency: 'USD' })

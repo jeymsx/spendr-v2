@@ -48,10 +48,7 @@ describe('Field', () => {
   })
 
   it('an error replaces the hint rather than stacking with it', () => {
-    render(
-      <Field label="Name" hint="Up to 30 characters" error="Name is required"
-        value="" onChange={() => {}} />,
-    )
+    render(<Field label="Name" hint="Up to 30 characters" error="Name is required" value="" onChange={() => {}} />)
     expect(screen.queryByText('Up to 30 characters')).toBe(null)
     expect(screen.getByText('Name is required')).toBeTruthy()
   })
@@ -60,8 +57,7 @@ describe('Field', () => {
     render(<Field label="Budget" hint="0 = no budget" value="" onChange={() => {}} />)
     const input = screen.getByLabelText('Budget')
     expect(input.getAttribute('aria-invalid')).toBe(null)
-    expect(document.getElementById(input.getAttribute('aria-describedby')!)!.textContent)
-      .toBe('0 = no budget')
+    expect(document.getElementById(input.getAttribute('aria-describedby')!)!.textContent).toBe('0 = no budget')
   })
 
   it('wears the shared frame: a capsule, 52px, filled', () => {
@@ -75,18 +71,17 @@ describe('Field', () => {
   })
 
   it('turns the frame red when it is invalid', () => {
-    const { container } = render(
-      <Field label="Name" error="Required" value="" onChange={() => {}} />,
-    )
-    expect(container.querySelector('input')!.parentElement!.className)
-      .toContain('border-red-300')
+    const { container } = render(<Field label="Name" error="Required" value="" onChange={() => {}} />)
+    expect(container.querySelector('input')!.parentElement!.className).toContain('border-red-300')
   })
 
   it('labels children without claiming to own them', () => {
     // A <label for> pointed at a picker button would name a control it does
     // not wrap, so with children the label is a plain caption.
     const { container } = render(
-      <Field label="Category"><button type="button">Groceries</button></Field>,
+      <Field label="Category">
+        <button type="button">Groceries</button>
+      </Field>,
     )
     expect(container.querySelector('label')).toBe(null)
     expect(screen.getByText('Category').tagName).toBe('P')

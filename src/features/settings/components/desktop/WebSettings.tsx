@@ -5,7 +5,21 @@ import { useNewFeedback } from '@/features/feedback/hooks/useNewFeedback'
 import { APP_VERSION } from '@/features/settings/lib/release'
 import { useIsDeveloper } from '@/shared/hooks/useIsDeveloper'
 import {
-  ISettings, IUser, ISliders, IRefresh, ITag, IGauge, IZap, IGlobe, IDownload, IShield, ISparkle, ITrash, IFileText, IHelp, IInbox,
+  ISettings,
+  IUser,
+  ISliders,
+  IRefresh,
+  ITag,
+  IGauge,
+  IZap,
+  IGlobe,
+  IDownload,
+  IShield,
+  ISparkle,
+  ITrash,
+  IFileText,
+  IHelp,
+  IInbox,
 } from '@/shared/ui/desktop/Icons'
 import Page from '@/shared/ui/desktop/Page'
 import { PaneSkeleton } from '@/shared/ui/desktop/Skeletons'
@@ -38,13 +52,18 @@ interface NavItem {
   also?: string[]
 }
 
-const GROUPS: Array<{ label: string, items: NavItem[] }> = [
+const GROUPS: Array<{ label: string; items: NavItem[] }> = [
   {
     label: 'General',
     items: [
       { to: '/settings', end: true, label: 'Overview', Icon: ISettings },
       { to: '/settings/profile', label: 'Profile', Icon: IUser },
-      { to: '/settings/preferences', label: 'Preferences', Icon: ISliders, also: ['/settings/accent', '/settings/app-lock'] },
+      {
+        to: '/settings/preferences',
+        label: 'Preferences',
+        Icon: ISliders,
+        also: ['/settings/accent', '/settings/app-lock'],
+      },
       { to: '/settings/sync', label: 'Cloud sync', Icon: IRefresh },
     ],
   },
@@ -83,9 +102,7 @@ export default function WebSettings() {
   const { pathname } = useLocation()
   const developer = useIsDeveloper()
   const newReports = useNewFeedback()
-  const groups = developer
-    ? GROUPS.map(g => (g.label === 'About' ? { ...g, items: [...g.items, INBOX] } : g))
-    : GROUPS
+  const groups = developer ? GROUPS.map(g => (g.label === 'About' ? { ...g, items: [...g.items, INBOX] } : g)) : GROUPS
   return (
     <Page title="Settings" subtitle={`Spendr ${APP_VERSION}`} scrollKey={pathname}>
       <div className="d-twopane" style={{ '--side': '264px' } as React.CSSProperties}>
@@ -94,9 +111,17 @@ export default function WebSettings() {
             <div key={g.label} className="pb-1">
               <div className="d-menu-label">{g.label}</div>
               {g.items.map(i => (
-                <NavLink key={i.to} to={i.to} end={'end' in i ? i.end : undefined}
-                  className={({ isActive }) => `d-nav-item${isActive || ('also' in i && i.also?.some(p => pathname.startsWith(p))) ? ' is-active' : ''}`}>
-                  <span className="d-nav-icon" aria-hidden="true"><i.Icon size={17} /></span>
+                <NavLink
+                  key={i.to}
+                  to={i.to}
+                  end={'end' in i ? i.end : undefined}
+                  className={({ isActive }) =>
+                    `d-nav-item${isActive || ('also' in i && i.also?.some(p => pathname.startsWith(p))) ? ' is-active' : ''}`
+                  }
+                >
+                  <span className="d-nav-icon" aria-hidden="true">
+                    <i.Icon size={17} />
+                  </span>
                   <span className="truncate">{i.label}</span>
                   {i === INBOX && newReports ? <span className="d-nav-count d-num">{newReports}</span> : null}
                 </NavLink>

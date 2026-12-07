@@ -55,19 +55,9 @@ export default function Switch({ on, onChange, label, disabled = false, busy = f
       aria-busy={busy || undefined}
       disabled={disabled || busy}
       onClick={() => onChange?.(!on)}
-      className={cx(
-        TRACK,
-        TRACK_MOTION,
-        trackFill(on),
-        disabled && 'opacity-40',
-        busy && 'opacity-60',
-        className,
-      )}
+      className={cx(TRACK, TRACK_MOTION, trackFill(on), disabled && 'opacity-40', busy && 'opacity-60', className)}
     >
-      <span
-        aria-hidden="true"
-        className={cx(THUMB, thumbAt(on))}
-      />
+      <span aria-hidden="true" className={cx(THUMB, thumbAt(on))} />
     </button>
   )
 }

@@ -59,19 +59,35 @@ const reduceListeners = new Set<() => void>()
 
 /** Whether the switch in Preferences is on - not the phone's setting. */
 export function reduceMotionChosen() {
-  try { return localStorage.getItem(REDUCE_KEY) === '1' } catch { return false }
+  try {
+    return localStorage.getItem(REDUCE_KEY) === '1'
+  } catch {
+    return false
+  }
 }
 
 /** Turn the switch on or off, now and for next time. */
 export function setReduceMotion(on: boolean) {
-  try { localStorage.setItem(REDUCE_KEY, on ? '1' : '0') } catch { /* private window: this session only */ }
-  try { document.documentElement.classList.toggle(REDUCE_CLASS, on) } catch { /* no document: tests */ }
+  try {
+    localStorage.setItem(REDUCE_KEY, on ? '1' : '0')
+  } catch {
+    /* private window: this session only */
+  }
+  try {
+    document.documentElement.classList.toggle(REDUCE_CLASS, on)
+  } catch {
+    /* no document: tests */
+  }
   for (const l of reduceListeners) l()
 }
 
 /** The phone's own Reduce Motion. */
 export function systemReducesMotion() {
-  try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false }
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -81,7 +97,11 @@ export function systemReducesMotion() {
  */
 export function prefersReducedMotion() {
   let chosen = false
-  try { chosen = document.documentElement.classList.contains(REDUCE_CLASS) } catch { /* no document: tests */ }
+  try {
+    chosen = document.documentElement.classList.contains(REDUCE_CLASS)
+  } catch {
+    /* no document: tests */
+  }
   return chosen || systemReducesMotion()
 }
 
@@ -91,7 +111,11 @@ export function prefersReducedMotion() {
 export function onReducedMotionChange(fn: () => void): () => void {
   reduceListeners.add(fn)
   let mq: MediaQueryList | null = null
-  try { mq = window.matchMedia('(prefers-reduced-motion: reduce)') } catch { /* no window */ }
+  try {
+    mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+  } catch {
+    /* no window */
+  }
   mq?.addEventListener?.('change', fn)
   return () => {
     reduceListeners.delete(fn)
@@ -170,7 +194,11 @@ export function tween({ from, to, duration = 0.7, onUpdate, onComplete }: TweenO
     const p = Math.max(0, Math.min(1, (now - start) / (duration * 1000)))
     // Quint out: close to EASE_OUT, and exact at both ends.
     const e = 1 - (1 - p) ** 5
-    if (p >= 1) { onUpdate(to); onComplete?.(); return }
+    if (p >= 1) {
+      onUpdate(to)
+      onComplete?.()
+      return
+    }
     onUpdate(from + (to - from) * e)
     raf = requestAnimationFrame(step)
   }

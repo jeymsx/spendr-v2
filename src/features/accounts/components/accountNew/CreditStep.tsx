@@ -17,10 +17,7 @@ export function CreditStep({ draft, set }: CreditStepProps) {
     <div className="px-5 mt-4 space-y-6">
       <div>
         <SectionLabel>Credit limit</SectionLabel>
-        <MoneyField
-          value={draft.creditLimit}
-          onChange={moneyChangeHandler(v => set({ creditLimit: v }))}
-        />
+        <MoneyField value={draft.creditLimit} onChange={moneyChangeHandler(v => set({ creditLimit: v }))} />
       </div>
 
       {/* What the card already owes, if anything. It is the card's first
@@ -59,15 +56,11 @@ export function CreditStep({ draft, set }: CreditStepProps) {
 
       <div>
         <SectionLabel>Minimum payment</SectionLabel>
-        <MoneyField
-          value={draft.minPayment}
-          onChange={moneyChangeHandler(v => set({ minPayment: v }))}
-        />
+        <MoneyField value={draft.minPayment} onChange={moneyChangeHandler(v => set({ minPayment: v }))} />
       </div>
 
       <p className="text-11 text-slate-500 dark:text-slate-400">
-        Spending from the cutoff day goes on the next bill. With no cutoff
-        day, the card bills by calendar month.
+        Spending from the cutoff day goes on the next bill. With no cutoff day, the card bills by calendar month.
       </p>
     </div>
   )

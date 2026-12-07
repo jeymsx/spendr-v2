@@ -19,7 +19,13 @@ const WrappedCard = lazy(load)
  */
 export default function LazyWrappedCard(props: { month: string; className?: string }) {
   return (
-    <Suspense fallback={<div className={props.className} aria-hidden="true"><div className="h-[304px]" /></div>}>
+    <Suspense
+      fallback={
+        <div className={props.className} aria-hidden="true">
+          <div className="h-[304px]" />
+        </div>
+      }
+    >
       <WrappedCard {...props} />
     </Suspense>
   )

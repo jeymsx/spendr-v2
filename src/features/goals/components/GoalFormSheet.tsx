@@ -43,7 +43,11 @@ export interface GoalFormSheetProps {
 }
 
 export default function GoalFormSheet({
-  open, goal, accounts, allGoals, onClose,
+  open,
+  goal,
+  accounts,
+  allGoals,
+  onClose,
   /** The detail page has to leave when its subject is deleted. */
   onDeleted,
 }: GoalFormSheetProps) {
@@ -150,116 +154,119 @@ export default function GoalFormSheet({
       footer={actions}
     >
       <div className="py-4">
-
         <>
-            {/* Name */}
-            <Field
-              id={`${uid}-name`}
-              label="What are you saving for"
-              value={name}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
-              placeholder="Emergency fund"
-              maxLength={40}
-            />
+          {/* Name */}
+          <Field
+            id={`${uid}-name`}
+            label="What are you saving for"
+            value={name}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
+            placeholder="Emergency fund"
+            maxLength={40}
+          />
 
-            {/* Icon */}
-            <div className="mt-4">
-              {/* A grid of buttons is not one control, so this stays a <p>. */}
-              <SectionLabel>Icon</SectionLabel>
-              <div className="grid grid-cols-8 gap-1.5">
-                {GOAL_ICONS.map(g => (
-                  <button
-                    key={g}
-                    onClick={() => setIcon(g)}
-                    className={`aspect-square rounded-xl flex items-center justify-center text-18
+          {/* Icon */}
+          <div className="mt-4">
+            {/* A grid of buttons is not one control, so this stays a <p>. */}
+            <SectionLabel>Icon</SectionLabel>
+            <div className="grid grid-cols-8 gap-1.5">
+              {GOAL_ICONS.map(g => (
+                <button
+                  key={g}
+                  onClick={() => setIcon(g)}
+                  className={`aspect-square rounded-xl flex items-center justify-center text-18
                       border press press-icon ${
                         icon === g
                           ? 'bg-primary/[0.12] border-primary'
                           : 'bg-white dark:bg-primary/[0.07] border-slate-200/80 dark:border-primary/[0.14]'
                       }`}
-                    aria-label={g}
-                    aria-pressed={icon === g}
-                  >
-                    {g}
-                  </button>
-                ))}
-              </div>
+                  aria-label={g}
+                  aria-pressed={icon === g}
+                >
+                  {g}
+                </button>
+              ))}
             </div>
+          </div>
 
-            {/* Target */}
-            <div className="mt-4">
-              <SectionLabel htmlFor={`${uid}-target`}>Target amount</SectionLabel>
-              <MoneyField
-                id={`${uid}-target`}
-                value={target}
-                onChange={moneyChangeHandler(setTarget)}
-              />
-            </div>
+          {/* Target */}
+          <div className="mt-4">
+            <SectionLabel htmlFor={`${uid}-target`}>Target amount</SectionLabel>
+            <MoneyField id={`${uid}-target`} value={target} onChange={moneyChangeHandler(setTarget)} />
+          </div>
 
-            {/* Funding accounts */}
-            <div className="mt-4">
-              {/* Two sentences used to sit here: that progress is read from
+          {/* Funding accounts */}
+          <div className="mt-4">
+            {/* Two sentences used to sit here: that progress is read from
                   these balances, and that credit cards are not listed. The
                   rail says the first one better than the prose did - it is a
                   row of your accounts with their balances printed on them -
                   and the second moved to the (i) on the goals page, next to
                   the rest of how funding works. */}
-              <SectionLabel>Funded by</SectionLabel>
-              {fundable.length === 0 ? (
-                <p className="text-13 text-amber-600 dark:text-amber-400 mt-2">
-                  You have no cash, e-wallet, bank or savings account yet.
-                </p>
-              ) : (
-                <AccountPickRail
-                  accounts={fundable}
-                  picked={picked}
-                  /* Null while closed, the record's id while open - so the
+            <SectionLabel>Funded by</SectionLabel>
+            {fundable.length === 0 ? (
+              <p className="text-13 text-amber-600 dark:text-amber-400 mt-2">
+                You have no cash, e-wallet, bank or savings account yet.
+              </p>
+            ) : (
+              <AccountPickRail
+                accounts={fundable}
+                picked={picked}
+                /* Null while closed, the record's id while open - so the
                      rail scrolls to this goal's accounts each time the sheet
                      is opened, and never mid-edit. */
-                  revealOn={open ? (goal?.id ?? 'new') : null}
-                  onToggle={n => setPicked(p =>
-                    p.includes(n) ? p.filter(x => x !== n) : [...p, n])}
-                />
-              )}
-            </div>
+                revealOn={open ? (goal?.id ?? 'new') : null}
+                onToggle={n => setPicked(p => (p.includes(n) ? p.filter(x => x !== n) : [...p, n]))}
+              />
+            )}
+          </div>
 
-            {/* Target date */}
-            <div className="mt-4">
-              <SectionLabel htmlFor={`${uid}-date`}>
-                Target date <span className="font-normal text-slate-400 dark:text-slate-500">(optional)</span>
-              </SectionLabel>
-              <div className={`relative ${fieldFrame()}`}>
-                <span className={`flex-1 text-sm font-medium tabular-nums truncate ${
+          {/* Target date */}
+          <div className="mt-4">
+            <SectionLabel htmlFor={`${uid}-date`}>
+              Target date <span className="font-normal text-slate-400 dark:text-slate-500">(optional)</span>
+            </SectionLabel>
+            <div className={`relative ${fieldFrame()}`}>
+              <span
+                className={`flex-1 text-sm font-medium tabular-nums truncate ${
                   targetDate ? 'text-slate-800 dark:text-white' : 'text-slate-400 dark:text-slate-500'
-                }`}>
-                  {fmtDateFull(targetDate) ?? 'Pick a date'}
-                </span>
-                {targetDate && (
-                  /* The only way back to "no date". A native date input has no
+                }`}
+              >
+                {fmtDateFull(targetDate) ?? 'Pick a date'}
+              </span>
+              {targetDate && (
+                /* The only way back to "no date". A native date input has no
                      clear affordance on iOS, and this field is optional. */
-                  <button
-                    onClick={() => setTargetDate('')}
-                    className="relative z-10 shrink-0 text-12 font-semibold text-slate-400
+                <button
+                  onClick={() => setTargetDate('')}
+                  className="relative z-10 shrink-0 text-12 font-semibold text-slate-400
                       dark:text-slate-500 active:opacity-60 px-1"
-                  >
-                    Clear
-                  </button>
-                )}
-                <DateInput overlay
-                  id={`${uid}-date`}
-                  value={targetDate}
-                  onChange={e => setTargetDate(e.target.value)}
-                  onClick={e => { try { e.currentTarget.showPicker?.() } catch { /* older engine */ } }}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer
+                >
+                  Clear
+                </button>
+              )}
+              <DateInput
+                overlay
+                id={`${uid}-date`}
+                value={targetDate}
+                onChange={e => setTargetDate(e.target.value)}
+                onClick={e => {
+                  try {
+                    e.currentTarget.showPicker?.()
+                  } catch {
+                    /* older engine */
+                  }
+                }}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer
                     [color-scheme:light] dark:[color-scheme:dark]"
-                />
-              </div>
-              {/* Kept: it is what the date actually does, which the field
-                  cannot show. */}
-              <p className="text-12 text-slate-500 dark:text-slate-400 mt-1.5 px-1">
-                Adds a monthly figure to hit it on time.
-              </p>
+              />
             </div>
+            {/* Kept: it is what the date actually does, which the field
+                  cannot show. */}
+            <p className="text-12 text-slate-500 dark:text-slate-400 mt-1.5 px-1">
+              Adds a monthly figure to hit it on time.
+            </p>
+          </div>
         </>
       </div>
     </Sheet>

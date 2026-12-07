@@ -43,9 +43,12 @@ export default function SyncPage() {
 
   /* Whether the cloud is telling this device what changes elsewhere
      (sync/realtime.ts) - and, when it is not, how soon it hears anyway. */
-  const liveText = live === 'on' ? 'Changes arrive as they happen'
-    : live === 'connecting' ? 'Connecting for live updates…'
-      : 'Live updates are off. Changes arrive about every minute'
+  const liveText =
+    live === 'on'
+      ? 'Changes arrive as they happen'
+      : live === 'connecting'
+        ? 'Connecting for live updates…'
+        : 'Live updates are off. Changes arrive about every minute'
 
   return (
     <SubPage title="Cloud sync">
@@ -59,12 +62,17 @@ export default function SyncPage() {
           </p>
           <p className="mt-0.5 max-w-full truncate text-12 text-slate-400 dark:text-slate-500">{user.email}</p>
           <p className="mt-3 flex items-center justify-center gap-2 text-12 text-slate-500 dark:text-slate-400">
-            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${live === 'on' ? 'bg-emerald-400' : 'bg-slate-300 dark:bg-slate-600'}`} aria-hidden="true" />
+            <span
+              className={`w-1.5 h-1.5 rounded-full shrink-0 ${live === 'on' ? 'bg-emerald-400' : 'bg-slate-300 dark:bg-slate-600'}`}
+              aria-hidden="true"
+            />
             {liveText}
           </p>
           <Button className="mt-5 px-6" onClick={() => runSync()} disabled={status === 'syncing'}>
             <span className="inline-flex items-center gap-2">
-              <span className={status === 'syncing' ? 'animate-spin inline-flex' : 'inline-flex'}><IconSyncing size={16} /></span>
+              <span className={status === 'syncing' ? 'animate-spin inline-flex' : 'inline-flex'}>
+                <IconSyncing size={16} />
+              </span>
               {status === 'syncing' ? 'Syncing…' : 'Sync now'}
             </span>
           </Button>
@@ -75,7 +83,11 @@ export default function SyncPage() {
           art="cloud"
           title="Your money, on every device"
           body="Sign in with Google to back up and sync between devices. Spendr works offline either way."
-          action={<Button className="px-6" onClick={() => navigate('/login')}>Sign in with Google</Button>}
+          action={
+            <Button className="px-6" onClick={() => navigate('/login')}>
+              Sign in with Google
+            </Button>
+          }
         />
       )}
       {user && (
@@ -83,7 +95,9 @@ export default function SyncPage() {
           <Button variant="dangerTint" size="sm" className="px-5" onClick={() => setDeleting(true)}>
             Delete my account
           </Button>
-          <p className="mt-2 text-12 text-slate-500 dark:text-slate-400">Deletes your cloud copy and sign-in for good.</p>
+          <p className="mt-2 text-12 text-slate-500 dark:text-slate-400">
+            Deletes your cloud copy and sign-in for good.
+          </p>
         </div>
       )}
       <DeleteAccountSheet open={deleting} onClose={() => setDeleting(false)} />

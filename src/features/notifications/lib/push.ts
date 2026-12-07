@@ -39,17 +39,27 @@ const FUNCTION = 'send-reminders'
 export const REMINDERS_CHANGED = 'spendr-reminders-changed'
 
 function announce() {
-  try { window.dispatchEvent(new Event(REMINDERS_CHANGED)) } catch { /* no window */ }
+  try {
+    window.dispatchEvent(new Event(REMINDERS_CHANGED))
+  } catch {
+    /* no window */
+  }
 }
 
 function readFlag() {
-  try { return localStorage.getItem(FLAG_KEY) === 'on' } catch { return false }
+  try {
+    return localStorage.getItem(FLAG_KEY) === 'on'
+  } catch {
+    return false
+  }
 }
 function writeFlag(on: boolean) {
   try {
     if (on) localStorage.setItem(FLAG_KEY, 'on')
     else localStorage.removeItem(FLAG_KEY)
-  } catch { /* private mode */ }
+  } catch {
+    /* private mode */
+  }
 }
 
 /**
@@ -63,8 +73,8 @@ function writeFlag(on: boolean) {
  */
 export function pushSupport(): 'unconfigured' | 'ios-install' | 'unsupported' | 'blocked' | 'ok' {
   if (!isSupabaseConfigured) return 'unconfigured'
-  const hasApi = typeof window !== 'undefined'
-    && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+  const hasApi =
+    typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
   if (isIos() && !isStandalone()) return 'ios-install'
   if (!hasApi) return 'unsupported'
   if (Notification.permission === 'denied') return 'blocked'
@@ -86,12 +96,19 @@ let keyRequest: Promise<string | null> | null = null
  */
 export function serverKey(): Promise<string | null> {
   if (!keyRequest) {
-    keyRequest = supabase.functions.invoke(FUNCTION, { method: 'GET' })
+    keyRequest = supabase.functions
+      .invoke(FUNCTION, { method: 'GET' })
       .then(({ data, error }) => {
-        if (error || !data?.publicKey) { keyRequest = null; return null }
+        if (error || !data?.publicKey) {
+          keyRequest = null
+          return null
+        }
         return String(data.publicKey)
       })
-      .catch((): string | null => { keyRequest = null; return null })
+      .catch((): string | null => {
+        keyRequest = null
+        return null
+      })
   }
   return keyRequest
 }
@@ -109,19 +126,26 @@ export async function currentSubscription(): Promise<PushSubscription | null> {
  */
 export async function remindersOn() {
   if (!readFlag()) return false
-  try { return !!(await currentSubscription()) } catch { return false }
+  try {
+    return !!(await currentSubscription())
+  } catch {
+    return false
+  }
 }
 
 async function saveSubscription(userId: string, sub: PushSubscription) {
   const j = sub.toJSON()
-  const { error } = await supabase.from('push_subscriptions').upsert({
-    user_id: userId,
-    endpoint: j.endpoint,
-    p256dh: j.keys?.p256dh,
-    auth: j.keys?.auth,
-    user_agent: (navigator.userAgent || '').slice(0, 200),
-    last_seen_at: new Date().toISOString(),
-  }, { onConflict: 'user_id,endpoint' })
+  const { error } = await supabase.from('push_subscriptions').upsert(
+    {
+      user_id: userId,
+      endpoint: j.endpoint,
+      p256dh: j.keys?.p256dh,
+      auth: j.keys?.auth,
+      user_agent: (navigator.userAgent || '').slice(0, 200),
+      last_seen_at: new Date().toISOString(),
+    },
+    { onConflict: 'user_id,endpoint' },
+  )
   if (error) throw new Error(error.message)
 }
 
@@ -142,23 +166,24 @@ function sameKey(sub: PushSubscription, key: string) {
 export async function enableReminders(
   userId: string,
   prefetchedKey: string | null = null,
-): Promise<{ ok: true } | { ok: false, reason: 'blocked' | 'dismissed' | 'server' | 'failed', message?: string }> {
+): Promise<{ ok: true } | { ok: false; reason: 'blocked' | 'dismissed' | 'server' | 'failed'; message?: string }> {
   // First, while the tap still counts. See the note at the top.
-  const permission = Notification.permission === 'granted'
-    ? 'granted'
-    : await Notification.requestPermission()
+  const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission()
   if (permission !== 'granted') {
     return { ok: false, reason: permission === 'denied' ? 'blocked' : 'dismissed' }
   }
 
-  const key = prefetchedKey ?? await serverKey()
+  const key = prefetchedKey ?? (await serverKey())
   if (!key) return { ok: false, reason: 'server' }
 
   try {
     const reg = await navigator.serviceWorker.ready
     let sub = await reg.pushManager.getSubscription()
     // Subscribed against an older key: it would never receive anything.
-    if (sub && !sameKey(sub, key)) { await sub.unsubscribe(); sub = null }
+    if (sub && !sameKey(sub, key)) {
+      await sub.unsubscribe()
+      sub = null
+    }
     if (!sub) {
       sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) })
     }
@@ -184,8 +209,10 @@ export async function disableReminders(userId: string) {
     await supabase.from('push_subscriptions').delete().eq('user_id', userId).eq('endpoint', sub.endpoint)
     await sub.unsubscribe().catch(() => {})
   }
-  const { count } = await supabase.from('push_subscriptions')
-    .select('id', { count: 'exact', head: true }).eq('user_id', userId)
+  const { count } = await supabase
+    .from('push_subscriptions')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
   if (!count) {
     await supabase.from('reminders').delete().eq('user_id', userId).is('sent_at', null)
   }
@@ -193,7 +220,7 @@ export async function disableReminders(userId: string) {
 }
 
 /** Ask the server for a test notification on this device. */
-export async function sendTestReminder(): Promise<{ ok: boolean, message?: string }> {
+export async function sendTestReminder(): Promise<{ ok: boolean; message?: string }> {
   const sub = await currentSubscription().catch((): PushSubscription | null => null)
   if (!sub) return { ok: false, message: 'Reminders are not on for this device.' }
   const { data, error } = await supabase.functions.invoke(FUNCTION, {
@@ -201,7 +228,11 @@ export async function sendTestReminder(): Promise<{ ok: boolean, message?: strin
   })
   if (error) {
     let message = 'Could not reach the server.'
-    try { message = (await error.context?.json())?.error ?? message } catch { /* not json */ }
+    try {
+      message = (await error.context?.json())?.error ?? message
+    } catch {
+      /* not json */
+    }
     return { ok: false, message }
   }
   return data?.sent > 0 ? { ok: true } : { ok: false, message: 'The push service did not accept it.' }
@@ -215,13 +246,22 @@ export async function sendTestReminder(): Promise<{ ok: boolean, message?: strin
 export async function refreshSubscription(userId: string) {
   if (!readFlag() || pushSupport() !== 'ok') return
   const sub = await currentSubscription()
-  if (!sub) { writeFlag(false); return }
+  if (!sub) {
+    writeFlag(false)
+    return
+  }
   await saveSubscription(userId, sub)
 }
 
-function digestKey(userId: string) { return `${DIGEST_KEY}:${userId}` }
+function digestKey(userId: string) {
+  return `${DIGEST_KEY}:${userId}`
+}
 function forgetDigest(userId: string) {
-  try { localStorage.removeItem(digestKey(userId)) } catch { /* private mode */ }
+  try {
+    localStorage.removeItem(digestKey(userId))
+  } catch {
+    /* private mode */
+  }
 }
 
 /**
@@ -233,24 +273,42 @@ function forgetDigest(userId: string) {
  * is per person, and a laptop keeps the phone's schedule current); with none,
  * nothing is uploaded at all.
  */
-export async function syncReminders(userId: string, list: Reminder[]): Promise<'unchanged' | 'no-devices' | 'uploaded'> {
+export async function syncReminders(
+  userId: string,
+  list: Reminder[],
+): Promise<'unchanged' | 'no-devices' | 'uploaded'> {
   const digest = reminderDigest(list)
   let last: string | null = null
-  try { last = localStorage.getItem(digestKey(userId)) } catch { /* private mode */ }
+  try {
+    last = localStorage.getItem(digestKey(userId))
+  } catch {
+    /* private mode */
+  }
 
   if (last === digest || last === `none:${digest}`) return 'unchanged'
 
-  const { count, error: countErr } = await supabase.from('push_subscriptions')
-    .select('id', { count: 'exact', head: true }).eq('user_id', userId)
+  const { count, error: countErr } = await supabase
+    .from('push_subscriptions')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
   if (countErr) throw new Error(countErr.message)
   if (!count) {
-    try { localStorage.setItem(digestKey(userId), `none:${digest}`) } catch { /* private mode */ }
+    try {
+      localStorage.setItem(digestKey(userId), `none:${digest}`)
+    } catch {
+      /* private mode */
+    }
     return 'no-devices'
   }
 
   if (list.length) {
     const rows = list.map(r => ({
-      user_id: userId, tag: r.tag, fire_at: r.fireAt, title: r.title, body: r.body, url: r.url,
+      user_id: userId,
+      tag: r.tag,
+      fire_at: r.fireAt,
+      title: r.title,
+      body: r.body,
+      url: r.url,
     }))
     const { error } = await supabase.from('reminders').upsert(rows, { onConflict: 'user_id,tag' })
     if (error) throw new Error(error.message)
@@ -263,6 +321,10 @@ export async function syncReminders(userId: string, list: Reminder[]): Promise<'
   const { error: delErr } = await stale
   if (delErr) throw new Error(delErr.message)
 
-  try { localStorage.setItem(digestKey(userId), digest) } catch { /* private mode */ }
+  try {
+    localStorage.setItem(digestKey(userId), digest)
+  } catch {
+    /* private mode */
+  }
   return 'uploaded'
 }

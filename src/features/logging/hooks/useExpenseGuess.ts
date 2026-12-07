@@ -13,7 +13,12 @@ import type { Category } from '@/types'
  * when it WAS history; a built-in merchant, a typo or the category's own
  * name in the text is a "Suggested".
  */
-export function useExpenseGuess({ description, categories, isEdit, category }: {
+export function useExpenseGuess({
+  description,
+  categories,
+  isEdit,
+  category,
+}: {
   description: string
   categories: Category[]
   isEdit: boolean

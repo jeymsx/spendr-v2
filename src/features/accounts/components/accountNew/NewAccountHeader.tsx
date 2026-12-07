@@ -13,8 +13,17 @@ export interface NewAccountHeaderProps {
 
 function IconChevronLeft() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M15 18l-6-6 6-6" />
     </svg>
   )
@@ -42,10 +51,7 @@ export function NewAccountHeader({ step, steps, current, back }: NewAccountHeade
           in it. ── */}
       <PinnedTop className="shrink-0 pb-2">
         <header className="relative flex items-center gap-2 px-5 pt-safe-header pb-3 shrink-0">
-          <IconButton
-            label={step === 0 ? 'Back to accounts' : 'Previous step'}
-            onClick={back}
-          >
+          <IconButton label={step === 0 ? 'Back to accounts' : 'Previous step'} onClick={back}>
             <IconChevronLeft />
           </IconButton>
           <h1 className="flex-1 text-center text-base font-semibold text-slate-800 dark:text-white truncate px-1">

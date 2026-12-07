@@ -5,9 +5,20 @@ import { settlePaidBills } from '@/db/bills'
 import db, { dbReady, UNSYNCED } from '@/db/db'
 import { SYSTEM_CATS } from '@/features/categories/lib/phCategories'
 
-
 import { getPendingDeletes } from './deletes'
-import { hasTxId, rowToAccount, rowToCategory, rowToChallenge, rowToDebt, rowToFolder, rowToGoal, rowToRecurring, rowToTemplate, rowToWish, toDexieRecord } from './fromRemote'
+import {
+  hasTxId,
+  rowToAccount,
+  rowToCategory,
+  rowToChallenge,
+  rowToDebt,
+  rowToFolder,
+  rowToGoal,
+  rowToRecurring,
+  rowToTemplate,
+  rowToWish,
+  toDexieRecord,
+} from './fromRemote'
 import { pullPreferences } from './preferences'
 import { pullBadges, pullSimpleTable } from './pullSimple'
 import { pullTxs } from './pullTxs'
@@ -81,7 +92,7 @@ export async function fetchAllRows<R>(
   tableName: string,
   userId: string,
   client: CloudClient = supabase,
-  since: { column: string, after: string } | null = null,
+  since: { column: string; after: string } | null = null,
   columns = '*',
 ): Promise<R[]> {
   const out: R[] = []
@@ -91,15 +102,10 @@ export async function fetchAllRows<R>(
      only exists so a server that somehow always returns rows cannot spin
      forever. 1,000 pages is a million rows. */
   for (let guard = 0; guard < 1000; guard++) {
-    let q = client
-      .from(tableName)
-      .select(columns)
-      .eq('user_id', userId)
+    let q = client.from(tableName).select(columns).eq('user_id', userId)
     if (since) q = q.gt(since.column, since.after)
 
-    const { data, error } = await q
-      .order('id', { ascending: true })
-      .range(from, from + PAGE - 1)
+    const { data, error } = await q.order('id', { ascending: true }).range(from, from + PAGE - 1)
 
     if (error) throw new Error(`${tableName} pull: ${error.message}`)
     if (!data?.length) break
@@ -115,7 +121,8 @@ export async function fetchAllRows<R>(
 async function ensureSystemCategories() {
   for (const cat of SYSTEM_CATS) {
     const exists = await db.categories
-      .where('name').equals(cat.name)
+      .where('name')
+      .equals(cat.name)
       .and(c => c.type === cat.type)
       .first()
     if (!exists) await db.categories.add({ ...cat, budget: 0 })
@@ -123,7 +130,10 @@ async function ensureSystemCategories() {
 }
 
 /** @param opts  see PullOptions */
-export async function syncFromSupabase(userId: string, { onAdded, only = null, ...opts }: PullOptions = {}): Promise<{ added: Transaction[] }> {
+export async function syncFromSupabase(
+  userId: string,
+  { onAdded, only = null, ...opts }: PullOptions = {},
+): Promise<{ added: Transaction[] }> {
   if (!userId) return { added: [] }
   const wants = (table: string) => !only || only.has(table)
 
@@ -133,7 +143,8 @@ export async function syncFromSupabase(userId: string, { onAdded, only = null, .
   if (wants('user_preferences')) await pullPreferences(userId, opts)
   const added: Transaction[] = wants('transactions') ? await pullTxs(userId, opts) : []
   if (added.length) onAdded?.(added)
-  if (wants('accounts')) await pullSimpleTable('accounts',   db.accounts,   rowToAccount,   'name', userId, null, pending, opts)
+  if (wants('accounts'))
+    await pullSimpleTable('accounts', db.accounts, rowToAccount, 'name', userId, null, pending, opts)
   /* Every balance, from its opening and the ledger as it now stands (see
      reconcileBalances) - here, as soon as both are in, and not at the end: a
      later table failing (the notes, on a connection just coming back) used to
@@ -143,20 +154,49 @@ export async function syncFromSupabase(userId: string, { onAdded, only = null, .
      balance. */
   if (!opts.first && (wants('transactions') || wants('accounts'))) await reconcileBalances()
   // Categories: match on name+type to avoid confusing same-named categories of different types
-  if (wants('categories')) await pullSimpleTable('categories', db.categories, rowToCategory, null, userId,
-    row => db.categories.where('name').equals(row.name).and(c => c.type === row.type).first(), pending, opts)
-  if (wants('debts')) await pullSimpleTable('debts', db.debts, rowToDebt, null, userId,
-    row => {
-      if (row.contact) {
-        return db.debts.where('contact').equals(row.contact)
-          .and(d => d.type === row.type && d.amount === row.amount).first()
-      }
-      if (row.name) {
-        return db.debts.where('name').equals(row.name)
-          .and(d => d.type === row.type).first()
-      }
-      return null
-    }, pending, opts)
+  if (wants('categories'))
+    await pullSimpleTable(
+      'categories',
+      db.categories,
+      rowToCategory,
+      null,
+      userId,
+      row =>
+        db.categories
+          .where('name')
+          .equals(row.name)
+          .and(c => c.type === row.type)
+          .first(),
+      pending,
+      opts,
+    )
+  if (wants('debts'))
+    await pullSimpleTable(
+      'debts',
+      db.debts,
+      rowToDebt,
+      null,
+      userId,
+      row => {
+        if (row.contact) {
+          return db.debts
+            .where('contact')
+            .equals(row.contact)
+            .and(d => d.type === row.type && d.amount === row.amount)
+            .first()
+        }
+        if (row.name) {
+          return db.debts
+            .where('name')
+            .equals(row.name)
+            .and(d => d.type === row.type)
+            .first()
+        }
+        return null
+      },
+      pending,
+      opts,
+    )
   /* Matched on NAME alone. It used to require the amount to match too, and
      that is what duplicated a bill every time one was edited:
 
@@ -173,34 +213,61 @@ export async function syncFromSupabase(userId: string, { onAdded, only = null, .
      possible thing to identify one by. Two bills sharing a name is far rarer,
      and merging those is recoverable in a way that a resurrecting duplicate
      is not. */
-  if (wants('recurring')) await pullSimpleTable('recurring', db.recurring, rowToRecurring, null, userId,
-    row => (row.name ? db.recurring.where('name').equals(row.name).first() : null),
-    pending, opts)
+  if (wants('recurring'))
+    await pullSimpleTable(
+      'recurring',
+      db.recurring,
+      rowToRecurring,
+      null,
+      userId,
+      row => (row.name ? db.recurring.where('name').equals(row.name).first() : null),
+      pending,
+      opts,
+    )
   /* And a bill sent back by another device's older copy to a due date already
      paid moves on again (db/bills.ts). */
   if (!opts.first && (wants('transactions') || wants('recurring'))) await settlePaidBills()
-  if (wants('templates')) await pullSimpleTable('templates',  db.templates,  rowToTemplate,  'name', userId, null, pending, opts)
-  if (wants('goals')) await optionalSync('goals pull', () =>
-    pullSimpleTable('goals', db.goals, rowToGoal, 'name', userId, null, pending, opts))
+  if (wants('templates'))
+    await pullSimpleTable('templates', db.templates, rowToTemplate, 'name', userId, null, pending, opts)
+  if (wants('goals'))
+    await optionalSync('goals pull', () =>
+      pullSimpleTable('goals', db.goals, rowToGoal, 'name', userId, null, pending, opts),
+    )
   if (wants('badges')) await optionalSync('badges pull', () => pullBadges(userId))
-  if (wants('challenges')) await optionalSync('challenges pull', () =>
-    pullSimpleTable('challenges', db.challenges, rowToChallenge, null, userId, null, pending, opts))
+  if (wants('challenges'))
+    await optionalSync('challenges pull', () =>
+      pullSimpleTable('challenges', db.challenges, rowToChallenge, null, userId, null, pending, opts),
+    )
   if (wants('trash')) await optionalSync('trash pull', () => pullTrash(userId, pending, opts))
   /* Found by name, ignoring case - the rule a folder's name is unique by
      (features/notes/lib/noteFolders.ts) - but not with `where('name')`: the table indexes
      only syncId, and asking for an index it has does not return nothing, it
      throws. That took the whole sync down on any device meeting a folder it
      had not got, which is the first thing a second device does. */
-  if (wants('note_folders')) await optionalSync('note folders pull', () =>
-    pullSimpleTable('note_folders', db.note_folders, rowToFolder, null, userId,
-      async row => (row.name
-        ? (await db.note_folders.toArray()).find(f => String(f.name).localeCompare(String(row.name), undefined, { sensitivity: 'accent' }) === 0)
-        : null),
-      pending, opts))
+  if (wants('note_folders'))
+    await optionalSync('note folders pull', () =>
+      pullSimpleTable(
+        'note_folders',
+        db.note_folders,
+        rowToFolder,
+        null,
+        userId,
+        async row =>
+          row.name
+            ? (await db.note_folders.toArray()).find(
+                f => String(f.name).localeCompare(String(row.name), undefined, { sensitivity: 'accent' }) === 0,
+              )
+            : null,
+        pending,
+        opts,
+      ),
+    )
   if (wants('notes')) await optionalSync('notes pull', () => pullNotes(userId, pending, opts))
   // Known by the stable id alone: no name to match by, and no local_id is sent (wishToRow).
-  if (wants('wishes')) await optionalSync('wishes pull', () =>
-    pullSimpleTable('wishes', db.wishes, rowToWish, null, userId, null, pending, opts))
+  if (wants('wishes'))
+    await optionalSync('wishes pull', () =>
+      pullSimpleTable('wishes', db.wishes, rowToWish, null, userId, null, pending, opts),
+    )
 
   // Guarantee system categories exist locally even if never pushed to Supabase
   if (wants('categories')) await ensureSystemCategories()
@@ -264,32 +331,36 @@ export async function pullChanges(
 export async function applyRemoteTransaction(
   row: RemoteTransaction | null | undefined,
   { reconcile = true }: { reconcile?: boolean } = {},
-): Promise<{ handled: boolean, added: Transaction | null, changed?: boolean }> {
+): Promise<{ handled: boolean; added: Transaction | null; changed?: boolean }> {
   if (!row || !hasTxId(row) || !row.type || !row.transaction_date) return { handled: false, added: null }
   await dbReady
   return asRemoteWrites(async () => {
     // meta holds every kind of value; this key only ever holds tx_ids.
     const deleted = new Set(((await db.meta.get('deletedTxIds'))?.value ?? []) as string[])
-    const none: { handled: boolean, added: Transaction | null } = { handled: true, added: null }
+    const none: { handled: boolean; added: Transaction | null } = { handled: true, added: null }
     if (deleted.has(row.tx_id)) return none
     let wrote = false
-    const result = await db.transaction('rw', db.transactions, async (): Promise<{ handled: boolean, added: Transaction | null }> => {
-      const existing = await db.transactions.where('txId').equals(row.tx_id).first()
-      const record = toDexieRecord(row)
-      if (!existing) {
-        await db.transactions.add(record)
-        wrote = true
-        return { handled: true, added: record }
-      }
-      const remotets = row.updated_at ? new Date(row.updated_at).getTime() : 0
-      const localts = existing.updatedAt ? new Date(existing.updatedAt).getTime() : 0
-      // Not over an edit of this device's still on its way up: see pullTxs.
-      if (remotets > localts && existing.synced !== UNSYNCED) {
-        await db.transactions.put({ ...existing, ...record })
-        wrote = true
-      }
-      return { handled: true, added: null }
-    })
+    const result = await db.transaction(
+      'rw',
+      db.transactions,
+      async (): Promise<{ handled: boolean; added: Transaction | null }> => {
+        const existing = await db.transactions.where('txId').equals(row.tx_id).first()
+        const record = toDexieRecord(row)
+        if (!existing) {
+          await db.transactions.add(record)
+          wrote = true
+          return { handled: true, added: record }
+        }
+        const remotets = row.updated_at ? new Date(row.updated_at).getTime() : 0
+        const localts = existing.updatedAt ? new Date(existing.updatedAt).getTime() : 0
+        // Not over an edit of this device's still on its way up: see pullTxs.
+        if (remotets > localts && existing.synced !== UNSYNCED) {
+          await db.transactions.put({ ...existing, ...record })
+          wrote = true
+        }
+        return { handled: true, added: null }
+      },
+    )
     // The balances it moves, at once, rather than when the account's row comes: see reconcileBalances.
     if (wrote && reconcile) await reconcileBalances()
     return { ...result, changed: wrote }

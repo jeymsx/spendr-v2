@@ -258,7 +258,8 @@ export default function Sheet({
     else onClose?.()
   }
   useSheetDrag({
-    panelRef, overlayRef,
+    panelRef,
+    overlayRef,
     enabled: open && phase === 'open',
     dismissible: dismissible && !isUnsaved,
     dragAll,
@@ -271,8 +272,14 @@ export default function Sheet({
      that is saving stays put, and keeps answering Back. */
   useBackGuard(open, () => {
     if (!dismissible) return 'stay'
-    if (onBack) { onBack(); return 'stay' }
-    if (isUnsaved) { setAsking(true); return 'stay' }
+    if (onBack) {
+      onBack()
+      return 'stay'
+    }
+    if (isUnsaved) {
+      setAsking(true)
+      return 'stay'
+    }
     onClose?.()
   })
 
@@ -330,7 +337,7 @@ export default function Sheet({
     const el = panelRef.current
     const body = el?.querySelector<HTMLElement>('[data-sheet-body]')
     if (!el || !body) return
-    const natural = (el.clientHeight - body.clientHeight) + body.scrollHeight
+    const natural = el.clientHeight - body.clientHeight + body.scrollHeight
     const room = window.innerHeight - FLOAT_TOP_MIN - FLOAT_GAP
     setDocked(prev => prev || natural > room)
   }, [open, children, footer, titleAction])
@@ -387,7 +394,11 @@ export default function Sheet({
       // Only the innermost sheet answers. See openSheets.
       if (openSheets.length && openSheets[openSheets.length - 1] !== stackToken.current) return
       if (e.key === 'Escape') {
-        if (dismissible) { e.preventDefault(); if (onBack) onBack(); else attemptClose() }
+        if (dismissible) {
+          e.preventDefault()
+          if (onBack) onBack()
+          else attemptClose()
+        }
         return
       }
       // Keep Tab inside the dialog. The page behind is already inert to a
@@ -446,9 +457,7 @@ export default function Sheet({
   return (
     <div
       className="fixed inset-0"
-      style={keyboardOpen
-        ? { zIndex: z, top: kb.top, height: kb.height, bottom: 'auto' }
-        : { zIndex: z }}
+      style={keyboardOpen ? { zIndex: z, top: kb.top, height: kb.height, bottom: 'auto' } : { zIndex: z }}
     >
       {/* The scrim fades out with the panel. It used to hold at full
           strength for the whole exit and vanish in one frame when the sheet
@@ -463,7 +472,7 @@ export default function Sheet({
 
       <div
         ref={panelRef}
-        style={maxHeight ? { '--sheet-max': maxHeight } as React.CSSProperties : undefined}
+        style={maxHeight ? ({ '--sheet-max': maxHeight } as React.CSSProperties) : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby={shown.title ? titleId : undefined}
@@ -502,7 +511,18 @@ export default function Sheet({
                     closes by a swipe, the scrim or Back. */}
                 {!shown.titleAction && dismissible && (
                   <button type="button" className="sheet-close" aria-label="Close" onClick={attemptClose}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
                   </button>
                 )}
               </div>
@@ -517,11 +537,7 @@ export default function Sheet({
           {shown.children}
         </FadeScroller>
 
-        {shown.footer && (
-          <div className={cx('sheet-foot shrink-0 px-5 pt-3', bottomPad)}>
-            {shown.footer}
-          </div>
-        )}
+        {shown.footer && <div className={cx('sheet-foot shrink-0 px-5 pt-3', bottomPad)}>{shown.footer}</div>}
       </div>
 
       {unsaved && (
@@ -529,7 +545,10 @@ export default function Sheet({
           open={open && asking}
           z={z + 20}
           onKeep={() => setAsking(false)}
-          onDiscard={() => { setAsking(false); onClose?.() }}
+          onDiscard={() => {
+            setAsking(false)
+            onClose?.()
+          }}
         />
       )}
     </div>
@@ -560,7 +579,7 @@ export function DiscardSheet({ open, onKeep, onDiscard, z = 120 }: DiscardSheetP
       z={z}
       scrim={50}
       ariaLabel="Discard changes?"
-      footer={(
+      footer={
         <div className="flex flex-col gap-2.5">
           <Button variant="danger" size="lg" block onClick={onDiscard}>
             Discard
@@ -569,7 +588,7 @@ export function DiscardSheet({ open, onKeep, onDiscard, z = 120 }: DiscardSheetP
             Keep editing
           </Button>
         </div>
-      )}
+      }
     >
       <div className="text-center pt-1 pb-2">
         <h3 className="text-base font-semibold text-slate-800 dark:text-white">Discard changes?</h3>

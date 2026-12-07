@@ -10,8 +10,15 @@ afterEach(() => {
 
 describe('planSteps', () => {
   it('on Android: setup first, the Home Screen last', () => {
-    expect(planSteps({ install: 'android', cloud: true, ph: true }))
-      .toEqual(['welcome', 'name', 'accounts', 'balances', 'stayOnTrack', 'install', 'done'])
+    expect(planSteps({ install: 'android', cloud: true, ph: true })).toEqual([
+      'welcome',
+      'name',
+      'accounts',
+      'balances',
+      'stayOnTrack',
+      'install',
+      'done',
+    ])
   })
 
   it('on an iPhone in Safari: the Home Screen FIRST, since the icon keeps its own storage', () => {
@@ -31,8 +38,13 @@ describe('planSteps', () => {
   })
 
   it('asks the currency only outside the Philippines, and the backup only with a cloud', () => {
-    expect(planSteps({ install: 'desktop', cloud: false, ph: true }))
-      .toEqual(['welcome', 'name', 'accounts', 'balances', 'done'])
+    expect(planSteps({ install: 'desktop', cloud: false, ph: true })).toEqual([
+      'welcome',
+      'name',
+      'accounts',
+      'balances',
+      'done',
+    ])
     expect(planSteps({ install: 'desktop', cloud: false, ph: false })).toContain('currency')
   })
 })
@@ -42,7 +54,16 @@ describe('starterCategories', () => {
     const cats = starterCategories()
     const names = cats.map(c => `${c.type}:${c.name}`)
     expect(new Set(names).size).toBe(names.length)
-    for (const n of ['expense:Food', 'expense:Transpo', 'expense:Bills', 'expense:Others', 'inflow:Salary', 'inflow:Income', 'transfer:Transfer', 'expense:Transfer Fee']) {
+    for (const n of [
+      'expense:Food',
+      'expense:Transpo',
+      'expense:Bills',
+      'expense:Others',
+      'inflow:Salary',
+      'inflow:Income',
+      'transfer:Transfer',
+      'expense:Transfer Fee',
+    ]) {
       expect(names).toContain(n)
     }
     expect(cats.every(c => c.budget === 0)).toBe(true)
@@ -54,7 +75,15 @@ describe('starterCategories', () => {
 })
 
 describe('the draft', () => {
-  const draft = { step: 'balances' as const, name: 'Ana', currency: 'PHP', picked: ['GCash'], custom: [], balances: { Cash: '500' }, limits: {} }
+  const draft = {
+    step: 'balances' as const,
+    name: 'Ana',
+    currency: 'PHP',
+    picked: ['GCash'],
+    custom: [],
+    balances: { Cash: '500' },
+    limits: {},
+  }
 
   it('comes back as it was left', () => {
     saveDraft(draft)

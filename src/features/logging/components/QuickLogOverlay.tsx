@@ -20,7 +20,8 @@ import type { Account, Transaction } from '@/types'
 
    The currency is whichever account the parser resolved, since that is what
    the amount would be written in: "40 domain bdo dollar" is forty dollars. */
-const money = (v: number | null | undefined, account: string | null | undefined) => fmt(Math.abs(v ?? 0), currencyOfAccountName(account))
+const money = (v: number | null | undefined, account: string | null | undefined) =>
+  fmt(Math.abs(v ?? 0), currencyOfAccountName(account))
 
 /** Breathing room between the text and the top of the keyboard. */
 const KEYBOARD_GAP = 16
@@ -49,12 +50,11 @@ function readViewport() {
  */
 const EXIT_MS = 200
 const exitDelay = () =>
-  (typeof window !== 'undefined'
-    && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : EXIT_MS)
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : EXIT_MS
 
-const TYPE_COPY: Record<string, { verb: string, to: string }> = {
-  expense:  { verb: 'Expense',  to: '/expense'  },
-  inflow:   { verb: 'Income',   to: '/inflow'   },
+const TYPE_COPY: Record<string, { verb: string; to: string }> = {
+  expense: { verb: 'Expense', to: '/expense' },
+  inflow: { verb: 'Income', to: '/inflow' },
   transfer: { verb: 'Transfer', to: '/transfer' },
 }
 
@@ -85,9 +85,8 @@ interface ChipProps {
 function Chip({ children, tone = 'plain', title }: ChipProps) {
   const TONES: Record<string, string> = {
     accent: 'bg-primary/[0.14] accent-ink',
-    plain:  'bg-slate-900/[0.06] text-slate-700 dark:bg-white/[0.08] dark:text-slate-200',
-    guess:  'border border-dashed border-slate-900/20 text-slate-600'
-            + ' dark:border-white/25 dark:text-slate-300',
+    plain: 'bg-slate-900/[0.06] text-slate-700 dark:bg-white/[0.08] dark:text-slate-200',
+    guess: 'border border-dashed border-slate-900/20 text-slate-600' + ' dark:border-white/25 dark:text-slate-300',
   }
   return (
     <span
@@ -106,12 +105,18 @@ function Chip({ children, tone = 'plain', title }: ChipProps) {
 function why(m: MatchVia | undefined) {
   if (!m) return undefined
   switch (m.via) {
-    case 'name':     return 'you typed this'
-    case 'history':  return `from your own history: "${m.value}"`
-    case 'typo':     return `you typed "${m.typed}" - taken as "${m.value}"`
-    case 'merchant': return `"${m.value}" is a known merchant`
-    case 'template': return `from your "${m.value}" template`
-    default:         return undefined
+    case 'name':
+      return 'you typed this'
+    case 'history':
+      return `from your own history: "${m.value}"`
+    case 'typo':
+      return `you typed "${m.typed}" - taken as "${m.value}"`
+    case 'merchant':
+      return `"${m.value}" is a known merchant`
+    case 'template':
+      return `from your "${m.value}" template`
+    default:
+      return undefined
   }
 }
 
@@ -182,11 +187,11 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
   const [text, setText] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const accounts   = useLiveQuery(() => db.accounts.toArray(),     [], [])
-  const categories = useLiveQuery(() => db.categories.toArray(),   [], [])
-  const txAll      = useLiveQuery(() => db.transactions.toArray(), [], [])
-  const recurring  = useLiveQuery(() => db.recurring.toArray(),    [], [])
-  const templates  = useLiveQuery(() => db.templates.toArray(),    [], [])
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const txAll = useLiveQuery(() => db.transactions.toArray(), [], [])
+  const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
+  const templates = useLiveQuery(() => db.templates.toArray(), [], [])
 
   /**
    * Everything this user's own ledger can teach the parser: which category
@@ -230,14 +235,16 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
   useEffect(() => () => clearTimeout(exitTimer.current ?? undefined), [])
 
   const dismiss = useCallback(() => {
-    if (exitTimer.current) return        // already on its way out
+    if (exitTimer.current) return // already on its way out
     // The tick's second tap belongs to the tick, not the tab bar under it.
     quietTaps()
     setClosing(true)
     exitTimer.current = setTimeout(onClose, exitDelay())
   }, [onClose])
   // System Back closes it, as it closes a sheet (shared/lib/backGuard.ts).
-  useBackGuard(true, () => { dismiss() })
+  useBackGuard(true, () => {
+    dismiss()
+  })
 
   // Mounted only while open (AppLayout guards it), so the field starts empty
   // every time without a reset effect - which is what an `open` prop plus
@@ -251,7 +258,9 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
   }, [])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') dismiss() }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dismiss()
+    }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [dismiss])
@@ -338,10 +347,8 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
     already right and nothing jumps.
   */
   const keyboardInset = Math.max(0, vp.winH - vp.keyboardTop)
-  const contentTop    = (vp.winH - contentH) / 2
-  const overlap       = contentH
-    ? (contentTop + contentH) - (vp.keyboardTop - KEYBOARD_GAP)
-    : 0
+  const contentTop = (vp.winH - contentH) / 2
+  const overlap = contentH ? contentTop + contentH - (vp.keyboardTop - KEYBOARD_GAP) : 0
 
   return (
     /* design-ok: not a sheet. A full-screen gesture surface with its own
@@ -405,11 +412,16 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
         <div
           ref={contentRef}
           className="pointer-events-none"
-          style={overlap > 0 ? {
-            transform: `translateY(calc(-1 * min(${Math.round(overlap)}px, `
-              + `max(0px, ${Math.round(contentTop)}px - env(safe-area-inset-top) - 16px))))`,
-            transition: `transform 0.2s ${EASE_SHEET}`,
-          } : { transition: `transform 0.2s ${EASE_SHEET}` }}
+          style={
+            overlap > 0
+              ? {
+                  transform:
+                    `translateY(calc(-1 * min(${Math.round(overlap)}px, ` +
+                    `max(0px, ${Math.round(contentTop)}px - env(safe-area-inset-top) - 16px))))`,
+                  transition: `transform 0.2s ${EASE_SHEET}`,
+                }
+              : { transition: `transform 0.2s ${EASE_SHEET}` }
+          }
         >
           {/*
             A question, not a label.
@@ -423,8 +435,10 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
             be wrong for the inflows and transfers that are a quarter of this
             ledger.
           */}
-          <h2 className="text-28 leading-[1.25] font-medium tracking-[-0.01em]
-            text-slate-900 dark:text-white">
+          <h2
+            className="text-28 leading-[1.25] font-medium tracking-[-0.01em]
+            text-slate-900 dark:text-white"
+          >
             What do you want to log?
           </h2>
 
@@ -441,7 +455,9 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
             ref={inputRef}
             value={text}
             onChange={e => setText(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter' && ready) go() }}
+            onKeyDown={e => {
+              if (e.key === 'Enter' && ready) go()
+            }}
             placeholder={examples.expense ?? '150 jollibee'}
             inputMode="text"
             autoCapitalize="none"
@@ -463,9 +479,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
                 {(examples.expense || examples.transfer) && (
                   <>
                     Try &ldquo;{examples.expense ?? examples.transfer}&rdquo;
-                    {examples.expense && examples.transfer && (
-                      <> or &ldquo;{examples.transfer}&rdquo;</>
-                    )}.
+                    {examples.expense && examples.transfer && <> or &ldquo;{examples.transfer}&rdquo;</>}.
                   </>
                 )}
               </p>
@@ -495,9 +509,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
                   </>
                 )}
                 {parsed.matched.date && <Chip>{parsed.matched.date}</Chip>}
-                {parsed.description && !parsed.category && (
-                  <Chip>{parsed.description}</Chip>
-                )}
+                {parsed.description && !parsed.category && <Chip>{parsed.description}</Chip>}
               </>
             )}
           </div>
@@ -510,9 +522,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
             </p>
           )}
           {ready && !parsed.category && parsed.type === 'expense' && !parsed.transferIssue && (
-            <p className="text-12 text-slate-600 dark:text-white/40">
-              No category matched. You can pick one next
-            </p>
+            <p className="text-12 text-slate-600 dark:text-white/40">No category matched. You can pick one next</p>
           )}
 
           {/* It ALMOST parsed as a transfer. Falling through to an expense in
@@ -520,7 +530,9 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
               filled in, and the single field that is wrong is the costly one. */}
           {parsed.transferIssue && (
             <p className="flex items-start gap-1.5 text-12 text-amber-800 dark:text-amber-300/80">
-              <span className="mt-[2px] shrink-0"><IconWarning size={13} /></span>
+              <span className="mt-[2px] shrink-0">
+                <IconWarning size={13} />
+              </span>
               {parsed.transferIssue.reason === 'same-account'
                 ? `Both sides read as ${parsed.transferIssue.account}. A transfer needs two different accounts`
                 : `No account called “${parsed.transferIssue.typed}”. Logging this as an expense`}
@@ -535,8 +547,8 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
           {parsed.amountFlag && (
             <p className="flex items-center gap-1.5 text-12 text-amber-800 dark:text-amber-300/80">
               <IconWarning size={13} />
-              {parsed.amountFlag.direction === 'high' ? 'Much more' : 'Much less'} than
-              your usual {titleCase(parsed.amountFlag.phrase)} ({money(parsed.amountFlag.median, parsed.account)})
+              {parsed.amountFlag.direction === 'high' ? 'Much more' : 'Much less'} than your usual{' '}
+              {titleCase(parsed.amountFlag.phrase)} ({money(parsed.amountFlag.median, parsed.account)})
             </p>
           )}
 

@@ -23,7 +23,9 @@ export default function AddExpenseDate({ date, setDate, isInstallment, futureOk,
       <div>
         <SectionLabel>{isInstallment ? 'Purchase date' : 'Date'}</SectionLabel>
         <div className={fieldFrame()}>
-          <span className="text-slate-400 dark:text-slate-500 shrink-0"><IconCalendar /></span>
+          <span className="text-slate-400 dark:text-slate-500 shrink-0">
+            <IconCalendar />
+          </span>
           <DateInput
             aria-label="Date"
             value={date}

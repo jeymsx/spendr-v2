@@ -24,11 +24,16 @@ export function rpoly(pts: Array<[number, number]>, r: number) {
   const n = pts.length
   let d = ''
   for (let i = 0; i < n; i++) {
-    const [x0, y0] = pts[(i - 1 + n) % n], [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % n]
-    const l1 = Math.hypot(x0 - x1, y0 - y1), l2 = Math.hypot(x2 - x1, y2 - y1)
+    const [x0, y0] = pts[(i - 1 + n) % n],
+      [x1, y1] = pts[i],
+      [x2, y2] = pts[(i + 1) % n]
+    const l1 = Math.hypot(x0 - x1, y0 - y1),
+      l2 = Math.hypot(x2 - x1, y2 - y1)
     const k = Math.min(r, l1 / 2, l2 / 2)
-    const ax = x1 + ((x0 - x1) / l1) * k, ay = y1 + ((y0 - y1) / l1) * k
-    const bx = x1 + ((x2 - x1) / l2) * k, by = y1 + ((y2 - y1) / l2) * k
+    const ax = x1 + ((x0 - x1) / l1) * k,
+      ay = y1 + ((y0 - y1) / l1) * k
+    const bx = x1 + ((x2 - x1) / l2) * k,
+      by = y1 + ((y2 - y1) / l2) * k
     d += `${i === 0 ? 'M' : 'L'}${f(ax)} ${f(ay)}Q${f(x1)} ${f(y1)} ${f(bx)} ${f(by)}`
   }
   return `${d}Z`

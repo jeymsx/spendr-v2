@@ -24,7 +24,13 @@ import type { InstallContext } from './install'
  * A production build ignores all of it: `import.meta.env.DEV` is false there
  * and the whole function folds to the empty answer.
  */
-export function readPreview(): { cloud?: boolean, signedIn?: boolean, push?: string, ph?: boolean, step?: string } | null {
+export function readPreview(): {
+  cloud?: boolean
+  signedIn?: boolean
+  push?: string
+  ph?: boolean
+  step?: string
+} | null {
   if (!import.meta.env.DEV || typeof location === 'undefined') return null
   const q = new URLSearchParams(location.search)
   if (![...q.keys()].some(k => ['as', 'cloud', 'signedin', 'push', 'ph', 'step'].includes(k))) return null

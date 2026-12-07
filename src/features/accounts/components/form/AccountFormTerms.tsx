@@ -33,7 +33,30 @@ export interface AccountFormTermsProps {
 }
 
 /** A loan's terms and a card's terms on the account form. Part of ../AccountForm.tsx. */
-export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment, currency, dueDay, setDueDay, isEdit, loanMonths, setLoanMonths, interestRate, setInterestRate, loanRate, loanMonthsLeft, type, creditLimit, setCreditLimit, lateFee, setLateFee, cutoffDay, setCutoffDay, statementDay, setStatementDay }: AccountFormTermsProps) {
+export default function AccountFormTerms({
+  isLoanType,
+  minPayment,
+  setMinPayment,
+  currency,
+  dueDay,
+  setDueDay,
+  isEdit,
+  loanMonths,
+  setLoanMonths,
+  interestRate,
+  setInterestRate,
+  loanRate,
+  loanMonthsLeft,
+  type,
+  creditLimit,
+  setCreditLimit,
+  lateFee,
+  setLateFee,
+  cutoffDay,
+  setCutoffDay,
+  statementDay,
+  setStatementDay,
+}: AccountFormTermsProps) {
   return (
     <>
       {/* Loan fields: what the lender's statement shows. The rate is
@@ -56,7 +79,8 @@ export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment
               <input
                 type="number"
                 inputMode="numeric"
-                min="1" max="31"
+                min="1"
+                max="31"
                 value={dueDay}
                 onChange={e => setDueDay(e.target.value)}
                 placeholder="1–31"
@@ -72,7 +96,8 @@ export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment
                 <input
                   type="number"
                   inputMode="numeric"
-                  min="1" max="600"
+                  min="1"
+                  max="600"
                   value={loanMonths}
                   onChange={e => setLoanMonths(e.target.value)}
                   placeholder="e.g. 48"
@@ -84,7 +109,9 @@ export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment
               <SectionLabel>Interest / mo</SectionLabel>
               <Field
                 value={interestRate}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInterestRate(e.target.value.replace(/[^0-9.]/g, ''))}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setInterestRate(e.target.value.replace(/[^0-9.]/g, ''))
+                }
                 inputMode="decimal"
                 placeholder={!isEdit && loanRate ? rateLabel(loanRate) : 'Optional'}
                 right={<span className="text-sm">%</span>}
@@ -111,18 +138,12 @@ export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment
 
           <div>
             <SectionLabel>Credit limit</SectionLabel>
-            <MoneyField
-              value={creditLimit === '0' ? '' : creditLimit}
-              onChange={moneyChangeHandler(setCreditLimit)}
-            />
+            <MoneyField value={creditLimit === '0' ? '' : creditLimit} onChange={moneyChangeHandler(setCreditLimit)} />
           </div>
 
           <div>
             <SectionLabel>Minimum payment</SectionLabel>
-            <MoneyField
-              value={minPayment === '0' ? '' : minPayment}
-              onChange={moneyChangeHandler(setMinPayment)}
-            />
+            <MoneyField value={minPayment === '0' ? '' : minPayment} onChange={moneyChangeHandler(setMinPayment)} />
           </div>
 
           {/* What paying late costs. Both optional - leave them blank
@@ -132,7 +153,9 @@ export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment
               <SectionLabel>Interest / mo</SectionLabel>
               <Field
                 value={interestRate}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInterestRate(e.target.value.replace(/[^0-9.]/g, ''))}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setInterestRate(e.target.value.replace(/[^0-9.]/g, ''))
+                }
                 inputMode="decimal"
                 placeholder="3.0"
 
@@ -141,10 +164,7 @@ export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment
             </div>
             <div>
               <SectionLabel>Late fee</SectionLabel>
-              <MoneyField
-                value={lateFee === '0' ? '' : lateFee}
-                onChange={moneyChangeHandler(setLateFee)}
-              />
+              <MoneyField value={lateFee === '0' ? '' : lateFee} onChange={moneyChangeHandler(setLateFee)} />
             </div>
           </div>
 
@@ -161,7 +181,8 @@ export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment
               <input
                 type="number"
                 inputMode="numeric"
-                min="1" max="31"
+                min="1"
+                max="31"
                 value={cutoffDay}
                 onChange={e => setCutoffDay(e.target.value)}
                 placeholder="1–31"
@@ -173,7 +194,8 @@ export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment
               <input
                 type="number"
                 inputMode="numeric"
-                min="1" max="31"
+                min="1"
+                max="31"
                 value={dueDay}
                 onChange={e => setDueDay(e.target.value)}
                 placeholder="1–31"
@@ -186,7 +208,8 @@ export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment
                 <input
                   type="number"
                   inputMode="numeric"
-                  min="1" max="31"
+                  min="1"
+                  max="31"
                   value={statementDay}
                   onChange={e => setStatementDay(e.target.value)}
                   placeholder="1–31"
@@ -197,7 +220,8 @@ export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment
           </div>
 
           <p className="text-11 text-slate-400 dark:text-slate-500 px-1 -mt-2">
-            Cutoff is the day a new statement starts. Spending from this day goes on the next bill. Due is the deadline to pay.
+            Cutoff is the day a new statement starts. Spending from this day goes on the next bill. Due is the deadline
+            to pay.
             {!cutoffDay.trim() && ' With no cutoff, the day after the statement day starts a new statement.'}
           </p>
         </div>

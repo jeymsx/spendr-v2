@@ -17,9 +17,12 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const phone = (reduce: boolean) => vi.stubGlobal('matchMedia', (q: string) => ({
-  matches: reduce && q.includes('reduce'), addEventListener() {}, removeEventListener() {},
-}))
+const phone = (reduce: boolean) =>
+  vi.stubGlobal('matchMedia', (q: string) => ({
+    matches: reduce && q.includes('reduce'),
+    addEventListener() {},
+    removeEventListener() {},
+  }))
 
 describe('the switch', () => {
   it('is off to begin with, and so is reduced motion', () => {

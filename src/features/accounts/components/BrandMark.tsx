@@ -31,16 +31,10 @@ const PATHS: Record<string, string> = {
     'M2 20h20v2H2Z',
 
   // Credit card — face with the magnetic stripe punched through.
-  card:
-    'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z' +
-    'M2 8.9h20v2.6H2Z',
+  card: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z' + 'M2 8.9h20v2.6H2Z',
 
   // Investment — three rising bars on a baseline: something that grows.
-  growth:
-    'M3.2 13.4h3.8V20H3.2Z' +
-    'M10.1 9.2h3.8V20h-3.8Z' +
-    'M17 4.4h3.8V20H17Z' +
-    'M2 20h20v2H2Z',
+  growth: 'M3.2 13.4h3.8V20H3.2Z' + 'M10.1 9.2h3.8V20h-3.8Z' + 'M17 4.4h3.8V20H17Z' + 'M2 20h20v2H2Z',
 
   // Loan — the agreement: a page with two lines of terms punched through.
   loan:

@@ -2,7 +2,15 @@ import { useState } from 'react'
 
 import db from '@/db/db'
 import {
-  IconDownload, IconReport, RowChevron, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow, buildAndDownloadCSV,
+  IconDownload,
+  IconReport,
+  RowChevron,
+  RowDivider,
+  RowIcon,
+  SectionCard,
+  SectionHeader,
+  SettingsRow,
+  buildAndDownloadCSV,
 } from '@/features/settings/components/Shared'
 import SubPage from '@/shared/components/SubPage'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
@@ -15,14 +23,16 @@ import Sheet from '@/shared/ui/Sheet'
 /* The desktop's menu, for the month on a computer only: the phone keeps
    the native picker, which is the wheel an iPhone does best. */
 
-
-
 /** The twelve months ending with this one, newest first. */
 function lastTwelveMonths() {
   const now = new Date()
   return Array.from({ length: 12 }, (_, i) => {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-    return { year: d.getFullYear(), month: d.getMonth() + 1, label: d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) }
+    return {
+      year: d.getFullYear(),
+      month: d.getMonth() + 1,
+      label: d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+    }
   })
 }
 
@@ -48,7 +58,9 @@ export default function ReportsPage() {
   const [confirm, setConfirm] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [sheeting, setSheeting] = useState(false)
-  const [desktop] = useState(() => typeof document !== 'undefined' && document.documentElement.classList.contains('web'))
+  const [desktop] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.classList.contains('web'),
+  )
   const picked = months.find(m => `${m.year}-${m.month}` === pick) ?? months[0]
 
   async function makeReport() {
@@ -64,7 +76,13 @@ export default function ReportsPage() {
          fresh tap it needs. */
       if (how === 'shared') showToast('Report ready to save')
       else if (how === 'downloaded') showToast('Report downloaded')
-      else if (how === 'blocked') showToast('Your report is ready', 'success', { actionLabel: 'Save', onAction: () => { again() } })
+      else if (how === 'blocked')
+        showToast('Your report is ready', 'success', {
+          actionLabel: 'Save',
+          onAction: () => {
+            again()
+          },
+        })
     } catch (e) {
       console.error(e)
       const why = (e as Error | null)?.message
@@ -83,7 +101,13 @@ export default function ReportsPage() {
       // As the report: an iPhone's share sheet is a decision, and 'blocked' wants a fresh tap.
       if (how === 'shared') showToast('Spreadsheet ready to save')
       else if (how === 'downloaded') showToast('Spreadsheet downloaded')
-      else if (how === 'blocked') showToast('Your spreadsheet is ready', 'success', { actionLabel: 'Save', onAction: () => { again() } })
+      else if (how === 'blocked')
+        showToast('Your spreadsheet is ready', 'success', {
+          actionLabel: 'Save',
+          onAction: () => {
+            again()
+          },
+        })
     } catch (e) {
       console.error('[Reports] spreadsheet failed:', e)
       showToast('Could not make the spreadsheet', 'error')
@@ -114,10 +138,14 @@ export default function ReportsPage() {
         <SectionCard>
           <div className="px-4 py-3.5">
             <div className="flex items-center gap-4">
-              <RowIcon color="blue"><IconReport /></RowIcon>
+              <RowIcon color="blue">
+                <IconReport />
+              </RowIcon>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-slate-800 dark:text-white">A month as a PDF</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Spending, income and every transaction</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Spending, income and every transaction
+                </p>
               </div>
             </div>
             <div className="mt-3 flex items-center gap-2 pl-[52px]">
@@ -126,20 +154,37 @@ export default function ReportsPage() {
                   role="menu"
                   width={240}
                   label="Month"
-                  trigger={(
+                  trigger={
                     <button
                       type="button"
                       aria-label={`Month: ${picked.label}`}
                       className="flex-1 min-w-0 flex items-center justify-between gap-2 text-sm text-left bg-white dark:bg-primary/[0.07] border border-slate-200/80 dark:border-primary/[0.14] rounded-xl px-3 h-10 outline-none"
                     >
                       <span className="truncate">{picked.label}</span>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 opacity-60"><path d="m6 9 6 6 6-6" /></svg>
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                        className="shrink-0 opacity-60"
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
                     </button>
-                  )}
+                  }
                 >
                   {months.map(m => {
                     const key = `${m.year}-${m.month}`
-                    return <MenuItem key={key} checked={key === pick} onSelect={() => setPick(key)}>{m.label}</MenuItem>
+                    return (
+                      <MenuItem key={key} checked={key === pick} onSelect={() => setPick(key)}>
+                        {m.label}
+                      </MenuItem>
+                    )
                   })}
                 </Popover>
               ) : (
@@ -150,13 +195,25 @@ export default function ReportsPage() {
                   className="flex-1 min-w-0 text-sm bg-white dark:bg-primary/[0.07] border border-slate-200/80 dark:border-primary/[0.14] rounded-xl px-3 h-10 outline-none"
                   style={{ colorScheme: theme === 'dark' ? 'dark' : 'light' }}
                 >
-                  {months.map(m => <option key={`${m.year}-${m.month}`} value={`${m.year}-${m.month}`}>{m.label}</option>)}
+                  {months.map(m => (
+                    <option key={`${m.year}-${m.month}`} value={`${m.year}-${m.month}`}>
+                      {m.label}
+                    </option>
+                  ))}
                 </select>
               )}
-              <IconButton label="Download monthly report" variant="primary" size="lg" onClick={makeReport} disabled={making}>
-                {making
-                  ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  : <IconDownload />}
+              <IconButton
+                label="Download monthly report"
+                variant="primary"
+                size="lg"
+                onClick={makeReport}
+                disabled={making}
+              >
+                {making ? (
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
+                  <IconDownload />
+                )}
               </IconButton>
             </div>
           </div>
@@ -167,19 +224,43 @@ export default function ReportsPage() {
         <SectionHeader>Export</SectionHeader>
         <SectionCard>
           <SettingsRow
-            iconEl={<RowIcon color="green"><IconDownload /></RowIcon>}
+            iconEl={
+              <RowIcon color="green">
+                <IconDownload />
+              </RowIcon>
+            }
             label="Everything as a spreadsheet"
-            sublabel={sheeting ? 'Preparing the file…' : 'Accounts, balances, transactions, budgets and more · Excel or Google Sheets'}
-            right={sheeting ? <span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /> : <RowChevron />}
+            sublabel={
+              sheeting
+                ? 'Preparing the file…'
+                : 'Accounts, balances, transactions, budgets and more · Excel or Google Sheets'
+            }
+            right={
+              sheeting ? (
+                <span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+              ) : (
+                <RowChevron />
+              )
+            }
             onTap={exportWorkbook}
             disabled={sheeting}
           />
           <RowDivider />
           <SettingsRow
-            iconEl={<RowIcon color="green"><IconDownload /></RowIcon>}
+            iconEl={
+              <RowIcon color="green">
+                <IconDownload />
+              </RowIcon>
+            }
             label="Transactions as CSV"
             sublabel={exporting ? 'Preparing download…' : `${txCount ?? 0} transactions · opens in any spreadsheet`}
-            right={exporting ? <span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /> : <RowChevron />}
+            right={
+              exporting ? (
+                <span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+              ) : (
+                <RowChevron />
+              )
+            }
             onTap={() => setConfirm(true)}
             disabled={exporting}
           />
@@ -193,12 +274,23 @@ export default function ReportsPage() {
         scrim={60}
         handle={false}
         ariaLabel="Export transactions"
-        footer={(
+        footer={
           <div className="flex gap-3">
-            <Button variant="secondary" size="sm" className="flex-1" onClick={() => setConfirm(false)}>Cancel</Button>
-            <Button size="sm" className="flex-1" onClick={() => { setConfirm(false); exportCsv() }}>Download</Button>
+            <Button variant="secondary" size="sm" className="flex-1" onClick={() => setConfirm(false)}>
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              className="flex-1"
+              onClick={() => {
+                setConfirm(false)
+                exportCsv()
+              }}
+            >
+              Download
+            </Button>
           </div>
-        )}
+        }
       >
         <div className="pt-6 space-y-4">
           <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 flex items-center justify-center mx-auto text-emerald-600 dark:text-white">

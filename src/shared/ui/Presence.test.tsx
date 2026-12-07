@@ -38,7 +38,13 @@ describe('useRowMotion', () => {
   })
 
   it('redraws, rather than animating, when the view changes', () => {
-    const { result, rerender } = hook({ scope: 's3', ready: true, allIds: [1, 2, 3], visibleIds: [1, 2, 3], viewKey: 'all' })
+    const { result, rerender } = hook({
+      scope: 's3',
+      ready: true,
+      allIds: [1, 2, 3],
+      visibleIds: [1, 2, 3],
+      viewKey: 'all',
+    })
     const epoch = result.current.epoch
     // A filter: two rows leave the view. That is not two deletions.
     rerender({ scope: 's3', ready: true, allIds: [1, 2, 3], visibleIds: [1], viewKey: 'expense' })
@@ -116,12 +122,18 @@ describe('PresenceItem', () => {
     function List({ ids }: { ids: number[] }) {
       return (
         <AnimatePresence initial={false}>
-          {ids.map(id => <PresenceItem key={id}><p>row {id}</p></PresenceItem>)}
+          {ids.map(id => (
+            <PresenceItem key={id}>
+              <p>row {id}</p>
+            </PresenceItem>
+          ))}
         </AnimatePresence>
       )
     }
     const { rerender, queryByText } = render(<List ids={[1, 2]} />)
-    await act(async () => { rerender(<List ids={[1]} />) })
+    await act(async () => {
+      rerender(<List ids={[1]} />)
+    })
     expect(queryByText('row 2')).toBe(null)
     expect(queryByText('row 1')).not.toBe(null)
   })

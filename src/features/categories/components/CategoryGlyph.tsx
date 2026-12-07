@@ -1,19 +1,72 @@
 import {
-  IconToolsKitchen2, IconShoppingBag, IconBus, IconReceipt2, IconMovie, IconUser,
-  IconHome2, IconHeartbeat, IconSchool, IconPlane, IconPaw, IconDeviceLaptop,
-  IconGift, IconTool, IconBarbell, IconChefHat, IconShirt, IconShoppingCart,
-  IconRepeat, IconMusic, IconBabyCarriage, IconHeartHandshake, IconBeer,
-  IconPercentage, IconCreditCard, IconCashBanknote, IconBriefcase, IconChartLine,
-  IconGiftCard, IconCoin, IconReceiptRefund, IconAward, IconTag, IconCoins,
-  IconPackage, IconTrendingUp, IconArrowsExchange, IconReceiptTax, IconCash,
+  IconToolsKitchen2,
+  IconShoppingBag,
+  IconBus,
+  IconReceipt2,
+  IconMovie,
+  IconUser,
+  IconHome2,
+  IconHeartbeat,
+  IconSchool,
+  IconPlane,
+  IconPaw,
+  IconDeviceLaptop,
+  IconGift,
+  IconTool,
+  IconBarbell,
+  IconChefHat,
+  IconShirt,
+  IconShoppingCart,
+  IconRepeat,
+  IconMusic,
+  IconBabyCarriage,
+  IconHeartHandshake,
+  IconBeer,
+  IconPercentage,
+  IconCreditCard,
+  IconCashBanknote,
+  IconBriefcase,
+  IconChartLine,
+  IconGiftCard,
+  IconCoin,
+  IconReceiptRefund,
+  IconAward,
+  IconTag,
+  IconCoins,
+  IconPackage,
+  IconTrendingUp,
+  IconArrowsExchange,
+  IconReceiptTax,
+  IconCash,
   // The emoji-picker equivalents (EMOJI_ICON below).
-  IconCar, IconDeviceGamepad2, IconMassage, IconPill, IconDeviceMobile,
-  IconGlassFull, IconCoffee, IconBallFootball, IconTarget, IconBottle,
-  IconBuildingHospital, IconPizza, IconSoup, IconGasStation, IconTrain,
-  IconHeart, IconMoodKid, IconPlant2, IconSpray, IconScissors, IconTent,
-  IconSalad, IconSparkles,
+  IconCar,
+  IconDeviceGamepad2,
+  IconMassage,
+  IconPill,
+  IconDeviceMobile,
+  IconGlassFull,
+  IconCoffee,
+  IconBallFootball,
+  IconTarget,
+  IconBottle,
+  IconBuildingHospital,
+  IconPizza,
+  IconSoup,
+  IconGasStation,
+  IconTrain,
+  IconHeart,
+  IconMoodKid,
+  IconPlant2,
+  IconSpray,
+  IconScissors,
+  IconTent,
+  IconSalad,
+  IconSparkles,
   // The app's own rows, and the fallbacks callers pass.
-  IconBuildingBank, IconUserDollar, IconAdjustmentsDollar, IconBolt,
+  IconBuildingBank,
+  IconUserDollar,
+  IconAdjustmentsDollar,
+  IconBolt,
 } from '@tabler/icons-react'
 
 import type { Icon as TablerIcon } from '@tabler/icons-react'
@@ -67,54 +120,54 @@ export interface GlyphCat {
 
 const CATEGORY_ICON: Partial<Record<string, Glyph>> = {
   // ── Expense presets ──
-  'Food':           IconToolsKitchen2,
-  'Dining Out':     IconChefHat,
-  'Groceries':      IconShoppingCart,
-  'Shopping':       IconShoppingBag,
-  'Clothing':       IconShirt,
-  'Transpo':        IconBus,
-  'Bills':          IconReceipt2,
-  'Rent':           IconHome2,
-  'Health':         IconHeartbeat,
-  'Fitness':        IconBarbell,
-  'Education':      IconSchool,
-  'Travel':         IconPlane,
-  'Entertainment':  IconMovie,
-  'Music':          IconMusic,
-  'Subscriptions':  IconRepeat,
-  'Tech':           IconDeviceLaptop,
-  'Pets':           IconPaw,
-  'Baby/Kids':      IconBabyCarriage,
-  'Personal':       IconUser,
-  'Gifts':          IconGift,
-  'Donations':      IconHeartHandshake,
-  'Repairs':        IconTool,
-  'Vices':          IconBeer,
+  Food: IconToolsKitchen2,
+  'Dining Out': IconChefHat,
+  Groceries: IconShoppingCart,
+  Shopping: IconShoppingBag,
+  Clothing: IconShirt,
+  Transpo: IconBus,
+  Bills: IconReceipt2,
+  Rent: IconHome2,
+  Health: IconHeartbeat,
+  Fitness: IconBarbell,
+  Education: IconSchool,
+  Travel: IconPlane,
+  Entertainment: IconMovie,
+  Music: IconMusic,
+  Subscriptions: IconRepeat,
+  Tech: IconDeviceLaptop,
+  Pets: IconPaw,
+  'Baby/Kids': IconBabyCarriage,
+  Personal: IconUser,
+  Gifts: IconGift,
+  Donations: IconHeartHandshake,
+  Repairs: IconTool,
+  Vices: IconBeer,
   'Fees & Charges': IconPercentage,
-  'Card Interest':  IconCreditCard,
+  'Card Interest': IconCreditCard,
 
   // ── Inflow presets ──
-  'Salary':         IconCashBanknote,
-  'Freelance':      IconBriefcase,
-  'Investment':     IconChartLine,
-  'Interest':       IconPercentage,
-  'Gift Money':     IconGiftCard,
-  'Allowance':      IconCoin,
-  'Refund':         IconReceiptRefund,
-  'Bonus':          IconAward,
-  'Sold Item':      IconTag,
-  'Dividends':      IconCoins,
+  Salary: IconCashBanknote,
+  Freelance: IconBriefcase,
+  Investment: IconChartLine,
+  Interest: IconPercentage,
+  'Gift Money': IconGiftCard,
+  Allowance: IconCoin,
+  Refund: IconReceiptRefund,
+  Bonus: IconAward,
+  'Sold Item': IconTag,
+  Dividends: IconCoins,
   /* Not one of the presets - nobody ships a "Payment" category - but common
      enough as a hand-made inflow to be worth knowing by name. The map is
      keyed on the name, so a category this file recognises gets a glyph
      whether or not the app created it. */
-  'Payment':        IconCash,
+  Payment: IconCash,
 
   // ── System categories ──
-  'Others':         IconPackage,
-  'Income':         IconTrendingUp,
-  'Transfer':       IconArrowsExchange,
-  'Transfer Fee':   IconReceiptTax,
+  Others: IconPackage,
+  Income: IconTrendingUp,
+  Transfer: IconArrowsExchange,
+  'Transfer Fee': IconReceiptTax,
 
   // ── Written by the app, never picked ──
   /* The categories the app files rows under by itself - a loan payment's
@@ -126,10 +179,10 @@ const CATEGORY_ICON: Partial<Record<string, Glyph>> = {
 
      The two debt rows share one: the sign and the colour of the amount say
      which way it went, the way one pair of arrows serves every transfer. */
-  'Loan interest':      IconPercentage,
-  'Loan payment':       IconBuildingBank,
-  'Debt Payment':       IconUserDollar,
-  'Debt Collection':    IconUserDollar,
+  'Loan interest': IconPercentage,
+  'Loan payment': IconBuildingBank,
+  'Debt Payment': IconUserDollar,
+  'Debt Collection': IconUserDollar,
   'Balance adjustment': IconAdjustmentsDollar,
 }
 
@@ -165,22 +218,52 @@ const CATEGORY_ICON: Partial<Record<string, Glyph>> = {
  * category - so neither ever reaches the screen as an emoji.
  */
 const EMOJI_ICON: Partial<Record<string, Glyph>> = {
-  '🍔': IconToolsKitchen2,  '🛍️': IconShoppingBag,     '🚗': IconCar,
-  '🎮': IconDeviceGamepad2, '💆': IconMassage,          '🧾': IconReceipt2,
-  '📦': IconPackage,        '💰': IconCoins,            '🏠': IconHome2,
-  '💊': IconPill,           '🎓': IconSchool,           '✈️': IconPlane,
-  '🐾': IconPaw,            '💻': IconDeviceLaptop,     '🎁': IconGift,
-  '🔧': IconTool,           '📱': IconDeviceMobile,     '🏋️': IconBarbell,
-  '🎵': IconMusic,          '🍷': IconGlassFull,        '☕': IconCoffee,
-  '🎬': IconMovie,          '⚽': IconBallFootball,     '🎯': IconTarget,
-  '💅': IconSparkles,       '🧴': IconBottle,           '🛒': IconShoppingCart,
-  '🏥': IconBuildingHospital, '🌮': IconSalad,          '🍕': IconPizza,
-  '🍜': IconSoup,           '⛽': IconGasStation,       '🚇': IconTrain,
-  '💳': IconCreditCard,     '🎀': IconHeart,            '🧸': IconMoodKid,
-  '🪴': IconPlant2,         '🧹': IconSpray,            '💈': IconScissors,
+  '🍔': IconToolsKitchen2,
+  '🛍️': IconShoppingBag,
+  '🚗': IconCar,
+  '🎮': IconDeviceGamepad2,
+  '💆': IconMassage,
+  '🧾': IconReceipt2,
+  '📦': IconPackage,
+  '💰': IconCoins,
+  '🏠': IconHome2,
+  '💊': IconPill,
+  '🎓': IconSchool,
+  '✈️': IconPlane,
+  '🐾': IconPaw,
+  '💻': IconDeviceLaptop,
+  '🎁': IconGift,
+  '🔧': IconTool,
+  '📱': IconDeviceMobile,
+  '🏋️': IconBarbell,
+  '🎵': IconMusic,
+  '🍷': IconGlassFull,
+  '☕': IconCoffee,
+  '🎬': IconMovie,
+  '⚽': IconBallFootball,
+  '🎯': IconTarget,
+  '💅': IconSparkles,
+  '🧴': IconBottle,
+  '🛒': IconShoppingCart,
+  '🏥': IconBuildingHospital,
+  '🌮': IconSalad,
+  '🍕': IconPizza,
+  '🍜': IconSoup,
+  '⛽': IconGasStation,
+  '🚇': IconTrain,
+  '💳': IconCreditCard,
+  '🎀': IconHeart,
+  '🧸': IconMoodKid,
+  '🪴': IconPlant2,
+  '🧹': IconSpray,
+  '💈': IconScissors,
   '🎪': IconTent,
-  '🏦': IconBuildingBank,   '🔄': IconArrowsExchange,   '💸': IconCash,
-  '🔁': IconRepeat,         '🏷️': IconTag,              '⚡': IconBolt,
+  '🏦': IconBuildingBank,
+  '🔄': IconArrowsExchange,
+  '💸': IconCash,
+  '🔁': IconRepeat,
+  '🏷️': IconTag,
+  '⚡': IconBolt,
   '📈': IconChartLine,
 }
 
@@ -227,13 +310,19 @@ export interface CategoryGlyphProps {
   color?: boolean
 }
 
-export default function CategoryGlyph({ cat, size = 20, emoji = '📦', className = '', color = true }: CategoryGlyphProps) {
+export default function CategoryGlyph({
+  cat,
+  size = 20,
+  emoji = '📦',
+  className = '',
+  color = true,
+}: CategoryGlyphProps) {
   /* static-components fires here and is wrong. It sees a component value
      produced inside render and assumes a fresh type each time, which would
      remount the subtree. `categoryIcon` is a lookup in CATEGORY_ICON, a
      module-level frozen map, so the same category always yields the same
      identity - there is nothing being constructed. */
-  const Icon = categoryIcon(cat) ?? (cat?.icon ? null : EMOJI_ICON[emoji] ?? null)
+  const Icon = categoryIcon(cat) ?? (cat?.icon ? null : (EMOJI_ICON[emoji] ?? null))
   if (Icon) {
     /* The glyph takes the category's colour by default.
     
@@ -253,17 +342,13 @@ export default function CategoryGlyph({ cat, size = 20, emoji = '📦', classNam
         size={size}
         stroke={1.8}
         className={`${color ? 'cat-glyph' : ''} ${className}`}
-        style={color ? { '--cat-color': cat?.color ?? '#64748b' } as React.CSSProperties : undefined}
+        style={color ? ({ '--cat-color': cat?.color ?? '#64748b' } as React.CSSProperties) : undefined}
         aria-hidden="true"
       />
     )
   }
   return (
-    <span
-      className={className}
-      style={{ fontSize: size * 0.95, lineHeight: 1 }}
-      aria-hidden="true"
-    >
+    <span className={className} style={{ fontSize: size * 0.95, lineHeight: 1 }} aria-hidden="true">
       {cat?.icon ?? emoji}
     </span>
   )

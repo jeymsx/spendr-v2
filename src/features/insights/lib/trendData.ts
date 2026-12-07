@@ -53,7 +53,10 @@ export function grainFor(range: string, grain: string): Grain {
   if (!isGrain(grain)) return range === '7d' || range === '1m' ? 'day' : 'month'
   if (allowed.includes(grain)) return grain
   const at = ORDER.indexOf(grain)
-  const nearest = allowed.reduce((best, g) => (Math.abs(ORDER.indexOf(g) - at) < Math.abs(ORDER.indexOf(best) - at) ? g : best), allowed[0])
+  const nearest = allowed.reduce(
+    (best, g) => (Math.abs(ORDER.indexOf(g) - at) < Math.abs(ORDER.indexOf(best) - at) ? g : best),
+    allowed[0],
+  )
   return nearest
 }
 
@@ -63,16 +66,31 @@ export function grainFor(range: string, grain: string): Grain {
  * a week's label is made from; `happened` is false for a day of a running
  * month that has not come yet.
  */
-export interface TrendRow { tick: string, label: string, short: string, expense: number, income: number, happened: boolean }
+export interface TrendRow {
+  tick: string
+  label: string
+  short: string
+  expense: number
+  income: number
+  happened: boolean
+}
 
 /**
  * One point of the chart: its figure is null for a day that has not happened,
  * which the chart leaves empty rather than drawing as a day of nothing.
  */
-export interface TrendPoint { tick: string, label: string, value: number | null }
+export interface TrendPoint {
+  tick: string
+  label: string
+  value: number | null
+}
 
 /** The three series, over the same points. */
-export interface TrendSeries { expenses: TrendPoint[], income: TrendPoint[], netflow: TrendPoint[] }
+export interface TrendSeries {
+  expenses: TrendPoint[]
+  income: TrendPoint[]
+  netflow: TrendPoint[]
+}
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const keyOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -88,7 +106,8 @@ function weeks(days: TrendRow[]): TrendRow[] {
   const out: TrendRow[] = []
   for (let i = 0; i < days.length; i += 7) {
     const run = days.slice(i, i + 7)
-    const first = run[0], last = run[run.length - 1]
+    const first = run[0],
+      last = run[run.length - 1]
     out.push({
       tick: first.tick,
       label: run.length === 1 ? first.short : `${first.short} – ${last.short}`,
@@ -105,8 +124,16 @@ function weeks(days: TrendRow[]): TrendRow[] {
  * Every day from the start of the period to today, for the ranges whose rows
  * come only by the month.
  */
-function daysOfLongRange({ range, expenses, inflows, start }: {
-  range: string, expenses: Transaction[], inflows: Transaction[], start: string,
+function daysOfLongRange({
+  range,
+  expenses,
+  inflows,
+  start,
+}: {
+  range: string
+  expenses: Transaction[]
+  inflows: Transaction[]
+  start: string
 }): TrendRow[] {
   const spent = new Map<string, number>()
   const earned = new Map<string, number>()
@@ -150,21 +177,46 @@ function daysOfLongRange({ range, expenses, inflows, start }: {
  * month-by-month ones for 3M and longer, and from either, weeks - or, for
  * the longer ranges, days.
  */
-export function trendRows({ range, grain, daily, lived, multiBarData, expenses, inflows, start }: {
-  range: string, grain: string,
-  daily: Array<{ day: number | string, label: string, expense: number, income: number }>, lived: Array<unknown>,
-  multiBarData: Array<{ label: string, income: number, expense: number }>,
-  expenses: Transaction[], inflows: Transaction[], start: string,
+export function trendRows({
+  range,
+  grain,
+  daily,
+  lived,
+  multiBarData,
+  expenses,
+  inflows,
+  start,
+}: {
+  range: string
+  grain: string
+  daily: Array<{ day: number | string; label: string; expense: number; income: number }>
+  lived: Array<unknown>
+  multiBarData: Array<{ label: string; income: number; expense: number }>
+  expenses: Transaction[]
+  inflows: Transaction[]
+  start: string
 }): TrendRow[] {
   const g = grainFor(range, grain)
   if (range === '7d' || range === '1m') {
     const days = daily.map((d, i) => ({
-      tick: String(d.day), label: d.label, short: d.label, expense: d.expense, income: d.income, happened: i < lived.length,
+      tick: String(d.day),
+      label: d.label,
+      short: d.label,
+      expense: d.expense,
+      income: d.income,
+      happened: i < lived.length,
     }))
     return g === 'week' ? weeks(days) : days
   }
   if (g === 'month') {
-    return multiBarData.map(m => ({ tick: m.label, label: m.label, short: m.label, expense: m.expense, income: m.income, happened: true }))
+    return multiBarData.map(m => ({
+      tick: m.label,
+      label: m.label,
+      short: m.label,
+      expense: m.expense,
+      income: m.income,
+      happened: true,
+    }))
   }
   const days = daysOfLongRange({ range, expenses, inflows, start })
   return g === 'week' ? weeks(days) : days

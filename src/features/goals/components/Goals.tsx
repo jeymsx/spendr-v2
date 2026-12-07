@@ -23,9 +23,7 @@ import StatTrio from '@/shared/ui/StatTrio'
 
 import GoalFormSheet from './GoalFormSheet'
 import GoalSortSheet from './GoalSortSheet'
-import {
-  GoalRing, IconPlus, IconReorder, fmtTargetDate,
-} from './Shared'
+import { GoalRing, IconPlus, IconReorder, fmtTargetDate } from './Shared'
 
 import type { Account, AccountSplit, AllocatedGoal } from '@/types'
 
@@ -104,11 +102,9 @@ function GoalTile({ goal, onOpen, today }: GoalTileProps) {
     goal.linkedCount === 0
       ? { text: 'No account attached', tone: 'text-amber-600 dark:text-amber-400' }
       : {
-        text: `${fmtCompact(goal.saved)} of ${fmtCompact(goal.target)}`,
-        tone: overdue
-          ? 'text-red-500 dark:text-red-400'
-          : 'text-slate-400 dark:text-slate-500',
-      }
+          text: `${fmtCompact(goal.saved)} of ${fmtCompact(goal.target)}`,
+          tone: overdue ? 'text-red-500 dark:text-red-400' : 'text-slate-400 dark:text-slate-500',
+        }
 
   return (
     <Card
@@ -122,10 +118,14 @@ function GoalTile({ goal, onOpen, today }: GoalTileProps) {
       {/* 104, down from the 116 it was bare. The card's own padding is the
           breathing room the ring used to have to find on an empty page. */}
       <GoalRing pct={goal.progress} complete={goal.complete} size={104} stroke={7}>
-        <span className="text-[24px] leading-none" aria-hidden="true">{goal.icon ?? '🎯'}</span>
-        <span className={`mt-1.5 text-11 font-bold tabular-nums ${
-          goal.complete ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
-        }`}>
+        <span className="text-[24px] leading-none" aria-hidden="true">
+          {goal.icon ?? '🎯'}
+        </span>
+        <span
+          className={`mt-1.5 text-11 font-bold tabular-nums ${
+            goal.complete ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
+          }`}
+        >
           {Math.round(goal.progress)}%
         </span>
       </GoalRing>
@@ -186,41 +186,41 @@ function AccountSplitRow({ name, split, acct, isLast }: AccountSplitRowProps) {
   const pct = split.balance > 0 ? (split.assigned / split.balance) * 100 : 0
   return (
     <>
-    <div className="flex items-center gap-3 px-4 py-3">
-      {/* The card, as everywhere else. This row named an account and never
+      <div className="flex items-center gap-3 px-4 py-3">
+        {/* The card, as everywhere else. This row named an account and never
           showed it. */}
-      {acct
-        ? <AccountChip acct={acct} size="sm" />
-        : (
+        {acct ? (
+          <AccountChip acct={acct} size="sm" />
+        ) : (
           <span
             className="w-[40px] h-[28px] rounded-[8px] shrink-0 border border-dashed
               border-slate-300 dark:border-white/20"
             aria-hidden="true"
           />
         )}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-13 font-semibold text-slate-800 dark:text-white truncate">{name}</span>
-          <span className="text-12 tabular-nums shrink-0 text-slate-500 dark:text-slate-400">
-            {fmtCompact(split.balance)}
-          </span>
-        </div>
-        <ProgressBar className="mt-2" value={pct} fillClass="bg-primary" />
-        <div className="flex items-baseline justify-between gap-3 mt-1.5">
-          <span className="text-11 text-slate-500 dark:text-slate-400 truncate min-w-0">
-            {split.goals.map(g => g.name).join(', ')}
-          </span>
-          <span className="text-11 tabular-nums shrink-0 text-slate-400 dark:text-slate-500">
-            {split.unassigned > 0 ? `${fmtCompact(split.unassigned)} free` : 'fully assigned'}
-          </span>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-13 font-semibold text-slate-800 dark:text-white truncate">{name}</span>
+            <span className="text-12 tabular-nums shrink-0 text-slate-500 dark:text-slate-400">
+              {fmtCompact(split.balance)}
+            </span>
+          </div>
+          <ProgressBar className="mt-2" value={pct} fillClass="bg-primary" />
+          <div className="flex items-baseline justify-between gap-3 mt-1.5">
+            <span className="text-11 text-slate-500 dark:text-slate-400 truncate min-w-0">
+              {split.goals.map(g => g.name).join(', ')}
+            </span>
+            <span className="text-11 tabular-nums shrink-0 text-slate-400 dark:text-slate-500">
+              {split.unassigned > 0 ? `${fmtCompact(split.unassigned)} free` : 'fully assigned'}
+            </span>
+          </div>
         </div>
       </div>
-    </div>
 
-    {/* Was a border-b on the row's own box, so the line ran the full width of
+      {/* Was a border-b on the row's own box, so the line ran the full width of
         the card. It starts where the row's text starts now. Same gaps get a
         line: the last row still gets none. */}
-    {!isLast && <Divider inset="row" />}
+      {!isLast && <Divider inset="row" />}
     </>
   )
 }
@@ -274,11 +274,10 @@ export default function Goals() {
      The accounts doing no work are not noise individually - their total IS
      the "money no goal has claimed" the heading promises - so they collapse
      to the one line that says it. */
-  const splitEntries = Object.entries(alloc.byAccount)
-    .filter(([, s]) => s.balance > 0 || s.goals.length > 0)
+  const splitEntries = Object.entries(alloc.byAccount).filter(([, s]) => s.balance > 0 || s.goals.length > 0)
   const fundingSplits = splitEntries.filter(([, s]) => s.goals.length > 0)
-  const idleSplits    = splitEntries.filter(([, s]) => s.goals.length === 0)
-  const idleFree      = idleSplits.reduce((n, [, s]) => n + (s.unassigned ?? 0), 0)
+  const idleSplits = splitEntries.filter(([, s]) => s.goals.length === 0)
+  const idleFree = idleSplits.reduce((n, [, s]) => n + (s.unassigned ?? 0), 0)
 
   const openGoal = (goal: AllocatedGoal) => navigate(`/goals/${goal.id}`)
 
@@ -286,11 +285,7 @@ export default function Goals() {
     <SubPage
       title="Goals"
       action={
-        <IconButton
-          label="New goal"
-          variant="primary"
-          onClick={() => setFormOpen(true)}
-        >
+        <IconButton label="New goal" variant="primary" onClick={() => setFormOpen(true)}>
           <IconPlus />
         </IconButton>
       }
@@ -312,11 +307,11 @@ export default function Goals() {
             art="target"
             title="No goals yet"
             body="Name what you are saving for, set the amount, and point it at the account holding the money."
-            action={(
+            action={
               <Button className="px-4" onClick={() => setFormOpen(true)}>
                 Add your first goal
               </Button>
-            )}
+            }
           />
           {/* Kept: a constraint, and one you cannot act on from this screen. */}
           {fundable.length === 0 && (
@@ -347,10 +342,7 @@ export default function Goals() {
                 past 90%, which is right for a credit line being used up and
                 exactly wrong for a goal nearly reached. */}
             <div className="mt-5">
-              <LimitMeter
-                pct={alloc.totals.pct}
-                tone={alloc.totals.pct >= 100 ? 'good' : 'accent'}
-              />
+              <LimitMeter pct={alloc.totals.pct} tone={alloc.totals.pct >= 100 ? 'good' : 'accent'} />
             </div>
 
             {/* "Unassigned" is money in fundable accounts that no goal has
@@ -403,12 +395,10 @@ export default function Goals() {
                       </IconButton>
                     )}
                     <InfoButton title="How goals are funded">
-                      Goals follow your real balances, so there is never anything
-                      to top up. When goals share an account, the one higher in
-                      the list fills first and the rest share what is left, so
-                      the totals always match the money you actually have. Cash,
-                      e-wallet, bank and savings accounts can fund a goal. Credit
-                      cards, loans and investments can&apos;t.
+                      Goals follow your real balances, so there is never anything to top up. When goals share an
+                      account, the one higher in the list fills first and the rest share what is left, so the totals
+                      always match the money you actually have. Cash, e-wallet, bank and savings accounts can fund a
+                      goal. Credit cards, loans and investments can&apos;t.
                     </InfoButton>
                   </span>
                 }
@@ -494,12 +484,15 @@ export default function Goals() {
                           data-web-id={`goal-${g.id}`}
                           className="w-full flex items-center gap-3 px-4 py-3 text-left active:opacity-70"
                         >
-                          <span className="text-[16px] leading-none opacity-50" aria-hidden="true">{g.icon ?? '🎯'}</span>
+                          <span className="text-[16px] leading-none opacity-50" aria-hidden="true">
+                            {g.icon ?? '🎯'}
+                          </span>
                           <span className="flex-1 min-w-0 text-13 font-medium text-slate-500 dark:text-slate-400 truncate">
                             {g.name}
                           </span>
                           <span className="text-12 tabular-nums text-slate-400 dark:text-slate-500 shrink-0">
-                            {g.targetDate ? `${fmtTargetDate(g.targetDate)} · ` : ''}{fmtCompact(g.target)}
+                            {g.targetDate ? `${fmtTargetDate(g.targetDate)} · ` : ''}
+                            {fmtCompact(g.target)}
                           </span>
                         </button>
                         {i < archived.length - 1 && <Divider inset="row" />}
@@ -524,11 +517,7 @@ export default function Goals() {
         onClose={() => setFormOpen(false)}
       />
 
-      <GoalSortSheet
-        open={sortOpen}
-        goals={active}
-        onClose={() => setSortOpen(false)}
-      />
+      <GoalSortSheet open={sortOpen} goals={active} onClose={() => setSortOpen(false)} />
     </SubPage>
   )
 }

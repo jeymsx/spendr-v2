@@ -39,12 +39,18 @@ export interface DeviceInfo {
 /** The browser, as deviceInfo reads it: injectable, so a test can be any device. */
 export interface DeviceEnv {
   doc?: { documentElement?: { classList?: { contains(name: string): boolean } } } | null
-  nav?: { standalone?: boolean, language?: string, userAgent?: string } | null
-  win?: { matchMedia?: (query: string) => { matches: boolean } | null | undefined, screen?: { width: number, height: number } } | null
+  nav?: { standalone?: boolean; language?: string; userAgent?: string } | null
+  win?: {
+    matchMedia?: (query: string) => { matches: boolean } | null | undefined
+    screen?: { width: number; height: number }
+  } | null
 }
 
 /** One error from the device's log, as it goes with a report (logForReport). */
-export type ReportedError = Pick<CrashEntry, 'message' | 'where' | 'route' | 'version' | 'at' | 'last' | 'count' | 'stack'>
+export type ReportedError = Pick<
+  CrashEntry,
+  'message' | 'where' | 'route' | 'version' | 'at' | 'last' | 'count' | 'stack'
+>
 
 /** A row of `feedback` as the inbox reads it. */
 export interface FeedbackRow {
@@ -83,7 +89,8 @@ export const FEEDBACK_KINDS = [
 export const kindLabel = (kind: string) => FEEDBACK_KINDS.find(k => k.value === kind)?.label ?? 'Other'
 
 /** What the form is called, by what is being sent. */
-export const feedbackTitle = (kind: string) => (kind === 'idea' ? 'Suggest an idea' : kind === 'other' ? 'Send a message' : 'Report a bug')
+export const feedbackTitle = (kind: string) =>
+  kind === 'idea' ? 'Suggest an idea' : kind === 'other' ? 'Send a message' : 'Report a bug'
 
 /**
  * What the device is, for the report: enough to reproduce a layout bug, and
@@ -99,7 +106,9 @@ export function deviceInfo(env: DeviceEnv = {}): DeviceInfo {
   let standalone = false
   try {
     standalone = !!(win?.matchMedia?.('(display-mode: standalone)')?.matches || nav?.standalone)
-  } catch { /* no matchMedia */ }
+  } catch {
+    /* no matchMedia */
+  }
   return {
     layout: doc?.documentElement?.classList?.contains('web') ? 'computer' : 'phone',
     installed: standalone,
@@ -116,22 +125,33 @@ export function deviceInfo(env: DeviceEnv = {}): DeviceInfo {
 export function describeDevice(device: Partial<DeviceInfo> | null | undefined) {
   if (!device) return ''
   const ua = String(device.ua ?? '')
-  const os = /iPhone/.test(ua) ? 'iPhone'
-    : /iPad/.test(ua) ? 'iPad'
-      : /Android/.test(ua) ? 'Android'
-        : /Macintosh/.test(ua) ? 'Mac'
-          : /Windows/.test(ua) ? 'Windows'
-            : /Linux/.test(ua) ? 'Linux' : ''
-  const browser = /Edg\//.test(ua) ? 'Edge'
-    : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
-      : /Firefox|FxiOS/.test(ua) ? 'Firefox'
-        : /Chrome|CriOS/.test(ua) ? 'Chrome'
-          : /Safari/.test(ua) ? 'Safari' : ''
-  return [
-    os,
-    device.installed ? 'Home Screen app' : browser,
-    device.layout === 'computer' ? 'computer layout' : '',
-  ].filter(Boolean).join(' · ')
+  const os = /iPhone/.test(ua)
+    ? 'iPhone'
+    : /iPad/.test(ua)
+      ? 'iPad'
+      : /Android/.test(ua)
+        ? 'Android'
+        : /Macintosh/.test(ua)
+          ? 'Mac'
+          : /Windows/.test(ua)
+            ? 'Windows'
+            : /Linux/.test(ua)
+              ? 'Linux'
+              : ''
+  const browser = /Edg\//.test(ua)
+    ? 'Edge'
+    : /SamsungBrowser/.test(ua)
+      ? 'Samsung Internet'
+      : /Firefox|FxiOS/.test(ua)
+        ? 'Firefox'
+        : /Chrome|CriOS/.test(ua)
+          ? 'Chrome'
+          : /Safari/.test(ua)
+            ? 'Safari'
+            : ''
+  return [os, device.installed ? 'Home Screen app' : browser, device.layout === 'computer' ? 'computer layout' : '']
+    .filter(Boolean)
+    .join(' · ')
 }
 
 /**
@@ -147,7 +167,11 @@ export function logForReport(crashes: CrashEntry[] | null | undefined): Reported
     at: c.at,
     last: c.last,
     count: c.count,
-    stack: String(c.stack ?? '').split('\n').slice(0, 8).join('\n').slice(0, 1200),
+    stack: String(c.stack ?? '')
+      .split('\n')
+      .slice(0, 8)
+      .join('\n')
+      .slice(0, 1200),
   }))
 }
 
@@ -162,12 +186,18 @@ export interface FeedbackInput {
 }
 
 /** The row a report is sent as - or why it cannot be. */
-export function feedbackRow(
-  { kind, message, crashes = [], attachLog = false, device = deviceInfo(), version = APP_VERSION }: FeedbackInput,
-): { row: NewFeedback } | { error: string } {
+export function feedbackRow({
+  kind,
+  message,
+  crashes = [],
+  attachLog = false,
+  device = deviceInfo(),
+  version = APP_VERSION,
+}: FeedbackInput): { row: NewFeedback } | { error: string } {
   const text = String(message ?? '').trim()
   if (!text) return { error: 'Write something first.' }
-  if (text.length > MAX_MESSAGE) return { error: `That is over ${MAX_MESSAGE.toLocaleString('en-US')} characters. Try a shorter one.` }
+  if (text.length > MAX_MESSAGE)
+    return { error: `That is over ${MAX_MESSAGE.toLocaleString('en-US')} characters. Try a shorter one.` }
   const k: string = FEEDBACK_KINDS.some(x => x.value === kind) ? kind : 'other'
   const log = k === 'bug' && attachLog && crashes.length ? logForReport(crashes) : null
   return { row: { kind: k, message: text, app_version: version, device, error_log: log } }
@@ -232,7 +262,10 @@ export async function deleteFeedback(id: number) {
 export function replyLink(row: FeedbackRow) {
   if (!row.sender_email) return null
   const subject = `Your Spendr ${row.kind === 'bug' ? 'bug report' : row.kind === 'idea' ? 'idea' : 'message'}`
-  const quoted = row.message.split('\n').map(l => `> ${l}`).join('\n')
+  const quoted = row.message
+    .split('\n')
+    .map(l => `> ${l}`)
+    .join('\n')
   return `mailto:${row.sender_email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`\n\n${quoted}`)}`
 }
 
@@ -240,8 +273,7 @@ export function replyLink(row: FeedbackRow) {
  * The same report as an email, for a device that cannot send it from the app:
  * signed out, or with no cloud set up.
  */
-export function emailLink({ kind, message }: { kind: string, message: string }, to: string) {
-
+export function emailLink({ kind, message }: { kind: string; message: string }, to: string) {
   const subject = `Spendr ${kind === 'bug' ? 'bug report' : kind === 'idea' ? 'idea' : 'message'} · v${APP_VERSION}`
   const body = `${String(message ?? '').trim()}\n\n${describeDevice(deviceInfo())}`
   return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`

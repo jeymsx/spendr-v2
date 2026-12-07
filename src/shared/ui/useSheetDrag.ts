@@ -102,11 +102,21 @@ interface Grab {
   pts: number[][]
 }
 
-export function useSheetDrag({ panelRef, overlayRef, enabled, dismissible, dragAll, onDismiss, onAttempt }: SheetDragOptions) {
+export function useSheetDrag({
+  panelRef,
+  overlayRef,
+  enabled,
+  dismissible,
+  dragAll,
+  onDismiss,
+  onAttempt,
+}: SheetDragOptions) {
   /* The latest props, for handlers bound once per open. Written in an
      effect rather than during render. */
   const opts = useRef({ dismissible, dragAll, onDismiss, onAttempt })
-  useEffect(() => { opts.current = { dismissible, dragAll, onDismiss, onAttempt } })
+  useEffect(() => {
+    opts.current = { dismissible, dragAll, onDismiss, onAttempt }
+  })
 
   useEffect(() => {
     const panel = panelRef.current
@@ -117,7 +127,10 @@ export function useSheetDrag({ panelRef, overlayRef, enabled, dismissible, dragA
        same element, and a drag that dismissed it left it translated off the
        bottom of the screen. */
     panel.style.translate = ''
-    if (overlay) { overlay.style.opacity = ''; overlay.style.transition = '' }
+    if (overlay) {
+      overlay.style.opacity = ''
+      overlay.style.transition = ''
+    }
 
     let g: Grab | null = null
     let y = 0
@@ -144,13 +157,21 @@ export function useSheetDrag({ panelRef, overlayRef, enabled, dismissible, dragA
       if (document.documentElement.classList.contains('web')) return
       // Anything with a closest() is taken as an element, which is all it is used for.
       const hit: (EventTarget & Partial<Pick<Element, 'closest'>>) | null = e.target
-      const target = typeof hit?.closest === 'function' ? hit as Element : null
+      const target = typeof hit?.closest === 'function' ? (hit as Element) : null
       if (!target) return
       const inGrab = !!target.closest('[data-sheet-grab]')
       if (!inGrab && (!opts.current.dragAll || target.closest(OWN_GESTURE))) return
       stop?.()
       stop = null
-      g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, from: y, live: false, dist: distance(), pts: [[e.timeStamp, e.clientY]] }
+      g = {
+        id: e.pointerId,
+        x0: e.clientX,
+        y0: e.clientY,
+        from: y,
+        live: false,
+        dist: distance(),
+        pts: [[e.timeStamp, e.clientY]],
+      }
     }
 
     function onMove(e: PointerEvent) {
@@ -158,13 +179,20 @@ export function useSheetDrag({ panelRef, overlayRef, enabled, dismissible, dragA
       if (!g.live) {
         const dx = e.clientX - g.x0
         const dy = e.clientY - g.y0
-        if (Math.abs(dx) > SLOP && Math.abs(dx) > Math.abs(dy)) { g = null; return } // sideways: not ours
+        if (Math.abs(dx) > SLOP && Math.abs(dx) > Math.abs(dy)) {
+          g = null
+          return
+        } // sideways: not ours
         if (Math.abs(dy) < SLOP) return
         g.live = true
         // Measured from here, so the panel does not jump by the slop.
         g.y0 = e.clientY
         // Checked above, before any handler was added; a hoisted function just cannot see that.
-        try { (panel as HTMLElement).setPointerCapture(e.pointerId) } catch { /* already released */ }
+        try {
+          ;(panel as HTMLElement).setPointerCapture(e.pointerId)
+        } catch {
+          /* already released */
+        }
         if (overlay) overlay.style.transition = 'none'
       }
       g.pts.push([e.timeStamp, e.clientY])
@@ -172,9 +200,7 @@ export function useSheetDrag({ panelRef, overlayRef, enabled, dismissible, dragA
       const raw = g.from + (e.clientY - g.y0)
       /* Down follows the finger unless the sheet cannot be dismissed right
          now (a save in flight); up only ever stretches. */
-      const next = raw >= 0
-        ? (opts.current.dismissible ? raw : stretch(raw, 140))
-        : -stretch(-raw, 80)
+      const next = raw >= 0 ? (opts.current.dismissible ? raw : stretch(raw, 140)) : -stretch(-raw, 80)
       paint(next, g.dist)
     }
 
@@ -185,35 +211,53 @@ export function useSheetDrag({ panelRef, overlayRef, enabled, dismissible, dragA
       if (!gesture.live) return
       // The click a drag ends on is not a tap on whatever is under the finger.
       swallowClick = true
-      setTimeout(() => { swallowClick = false }, 0)
+      setTimeout(() => {
+        swallowClick = false
+      }, 0)
 
       const v = cancelled ? 0 : speedOf(gesture.pts, e.timeStamp)
       const { dismissible: canGo, onDismiss: go, onAttempt: tried } = opts.current
       /* Held back - unsaved input (ui/Sheet.tsx) - a pull that would have
          dismissed it springs home and asks instead. */
       if (!canGo && tried && !cancelled && (v > FLICK || y > 48)) setTimeout(tried, 0)
-      const leave = canGo && !cancelled &&
-        ((v > FLICK && y > 12) || (y > gesture.dist * FAR_ENOUGH && v > -250))
+      const leave = canGo && !cancelled && ((v > FLICK && y > 12) || (y > gesture.dist * FAR_ENOUGH && v > -250))
       const reduce = prefersReducedMotion()
 
       if (leave) {
         const end = gesture.dist + 24
-        if (reduce) { paint(end, gesture.dist); go?.(); return }
+        if (reduce) {
+          paint(end, gesture.dist)
+          go?.()
+          return
+        }
         let gone = false
         stop = spring({
           // At least a brisk exit, and not so fast it overshoots - which a
           // critically damped spring does when thrown hard at its target.
-          from: y, to: end, velocity: Math.min(Math.max(v, 900), 6000), duration: 0.3,
-          onUpdate: (val) => {
+          from: y,
+          to: end,
+          velocity: Math.min(Math.max(v, 900), 6000),
+          duration: 0.3,
+          onUpdate: val => {
             paint(val, gesture.dist)
             // Off the screen is gone: close now, not when the spring rests.
-            if (!gone && val >= gesture.dist) { gone = true; go?.() }
+            if (!gone && val >= gesture.dist) {
+              gone = true
+              go?.()
+            }
           },
-          onComplete: () => { if (!gone) go?.(); settled() },
+          onComplete: () => {
+            if (!gone) go?.()
+            settled()
+          },
         })
         return
       }
-      if (reduce) { paint(0, gesture.dist); settled(); return }
+      if (reduce) {
+        paint(0, gesture.dist)
+        settled()
+        return
+      }
       /* Home without passing it. Thrown hard back toward its rest, a
          critically damped spring overshoots - and a docked sheet lifted
          above its rest shows the page under its bottom edge. So the speed
@@ -221,8 +265,11 @@ export function useSheetDrag({ panelRef, overlayRef, enabled, dismissible, dragA
       const w = 6.6 / 0.34
       const home = y > 0 ? Math.max(v, -0.9 * w * y) : Math.min(v, -0.9 * w * y)
       stop = spring({
-        from: y, to: 0, velocity: home, duration: 0.34,
-        onUpdate: (val) => paint(val, gesture.dist),
+        from: y,
+        to: 0,
+        velocity: home,
+        duration: 0.34,
+        onUpdate: val => paint(val, gesture.dist),
         onComplete: settled,
       })
     }

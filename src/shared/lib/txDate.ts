@@ -50,7 +50,10 @@ export function isoToDateInput(iso: string | null | undefined) {
   if (now - offsetCheckedAt > 60_000) {
     offsetCheckedAt = now
     const offset = new Date().getTimezoneOffset()
-    if (offset !== cachedOffset) { cachedOffset = offset; dayCache.clear() }
+    if (offset !== cachedOffset) {
+      cachedOffset = offset
+      dayCache.clear()
+    }
   }
   const hit = dayCache.get(iso)
   if (hit !== undefined) return hit
@@ -109,7 +112,12 @@ export function toDateInput(d = new Date()) {
  * @param now  injectable, so the clamp is testable
  * @param allowFuture  keep a day after today: a plan's payment
  */
-export function dateInputToIso(dateStr: string, originalIso: string | null | undefined, now = new Date(), allowFuture = false) {
+export function dateInputToIso(
+  dateStr: string,
+  originalIso: string | null | undefined,
+  now = new Date(),
+  allowFuture = false,
+) {
   if (!dateStr) return originalIso ?? null
 
   const [y, m, d] = dateStr.split('-').map(Number)
@@ -119,7 +127,9 @@ export function dateInputToIso(dateStr: string, originalIso: string | null | und
   const keep = src && !Number.isNaN(src.getTime()) ? src : null
 
   const next = new Date(
-    y, m - 1, d,
+    y,
+    m - 1,
+    d,
     keep ? keep.getHours() : now.getHours(),
     keep ? keep.getMinutes() : now.getMinutes(),
     keep ? keep.getSeconds() : now.getSeconds(),

@@ -19,7 +19,7 @@ export interface Knowledge {
   account: Record<string, string>
   /** Phrase -> 'expense' | 'inflow'. */
   type: Record<string, string>
-  amount: Record<string, { median: number, n: number }>
+  amount: Record<string, { median: number; n: number }>
   keys: string[]
   /** Token -> the key it stands for. */
   fuzzyTerms?: Array<[string, string]>
@@ -54,11 +54,10 @@ export interface ParseCtx {
 
 /* Built once, and with String.raw - see the note on FEE_AFTER below for why
    interpolating a pattern is a trap and what makes this spelling safe. */
-const SUFFIXED = new RegExp(
-  String.raw`(?:^|[\s${SINGLE_MARKS}phpPHP])(\d[\d,]*(?:\.\d+)?)\s*([km])\b`, 'i')
+const SUFFIXED = new RegExp(String.raw`(?:^|[\s${SINGLE_MARKS}phpPHP])(\d[\d,]*(?:\.\d+)?)\s*([km])\b`, 'i')
 
 /** "1.5k" -> 1500, "1,200" -> 1200, "150.75" -> 150.75 */
-export function readAmount(text: string): { amount: number, at: number, len: number, raw: string } | null {
+export function readAmount(text: string): { amount: number; at: number; len: number; raw: string } | null {
   // The k/m suffix has to be tried first: a bare \d+ would match the 1 of 1.5k
   // and leave ".5k" behind as description.
   const suffixed = SUFFIXED.exec(text)
@@ -103,11 +102,15 @@ export function readAmount(text: string): { amount: number, at: number, len: num
    now required, and String.raw is what makes it safe: it hands the pattern to
    the RegExp constructor with every backslash still in it. */
 const FEE_AFTER = new RegExp(
-  String.raw`(?:^|[\s,])(?:[${SINGLE_MARKS}]\s*)?(\d[\d,]*(?:\.\d+)?)\s*(?:tf|transfer\s+fee|fee)\b`, 'i')
+  String.raw`(?:^|[\s,])(?:[${SINGLE_MARKS}]\s*)?(\d[\d,]*(?:\.\d+)?)\s*(?:tf|transfer\s+fee|fee)\b`,
+  'i',
+)
 const FEE_BEFORE = new RegExp(
-  String.raw`(?:^|[\s,])(?:tf|transfer\s+fee|fee)\s*(?:[${SINGLE_MARKS}]\s*)?(\d[\d,]*(?:\.\d+)?)\b`, 'i')
+  String.raw`(?:^|[\s,])(?:tf|transfer\s+fee|fee)\s*(?:[${SINGLE_MARKS}]\s*)?(\d[\d,]*(?:\.\d+)?)\b`,
+  'i',
+)
 
-export function readFee(text: string): { amount: number, at: number, len: number } | null {
+export function readFee(text: string): { amount: number; at: number; len: number } | null {
   const numbers = text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []
   if (numbers.length < 2) return null
   const m = FEE_AFTER.exec(text) ?? FEE_BEFORE.exec(text)
@@ -118,7 +121,12 @@ export function readFee(text: string): { amount: number, at: number, len: number
 }
 
 /** Normalise for matching: lowercase, collapse whitespace, drop punctuation. */
-export const norm = (s: unknown) => String(s ?? '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
+export const norm = (s: unknown) =>
+  String(s ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 
 const isNumeric = (w: string) => /^\d+$/.test(w)
 export const isNoise = (w: string) => !w || isNumeric(w) || STOPWORDS.has(w)

@@ -86,15 +86,24 @@ function byDate(a: Partial<Transaction>, b: Partial<Transaction>) {
 // ── A plan as one purchase ──────────────────────────────────────────────────
 
 /** What a plan's lead row stands for: the whole purchase. */
-export interface PlanLead { lead: true, count: number, each: number, total: number, billed: number | null, name: string }
-export interface PlanFollower { lead: false }
+export interface PlanLead {
+  lead: true
+  count: number
+  each: number
+  total: number
+  billed: number | null
+  name: string
+}
+export interface PlanFollower {
+  lead: false
+}
 
 /**
  * A row as the plan readers see it: a spending copy carries `planOf`, the
  * stored row it stands for, and a spending or folded row carries `plan`.
  * Neither is ever stored.
  */
-export type PlanTx = Partial<Transaction> & { plan?: PlanLead, planOf?: Partial<Transaction> }
+export type PlanTx = Partial<Transaction> & { plan?: PlanLead; planOf?: Partial<Transaction> }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 
@@ -194,7 +203,10 @@ export function spendingRows<T extends PlanTx>(txs: T[], { complete = true }: { 
     out = []
     for (const t of txs) {
       const info = map.get(t)
-      if (!info) { out.push(t); continue }
+      if (!info) {
+        out.push(t)
+        continue
+      }
       if (!info.lead) continue
       const factor = t.amount ? info.total / t.amount : info.count
       // A copy of the row it stands for, so of its type, with the plan's whole price.
@@ -226,7 +238,10 @@ export function foldPlans<T extends PlanTx>(rows: T[], pool: PlanTx[] = rows): A
   const out: Array<T & { plan?: PlanLead }> = []
   for (const t of rows) {
     const info = map.get(t)
-    if (!info) { out.push(t); continue }
+    if (!info) {
+      out.push(t)
+      continue
+    }
     if (info.lead) out.push({ ...t, plan: info })
   }
   return out
@@ -247,7 +262,7 @@ export function planFactor(row: PlanTx | null | undefined) {
  */
 export function storedRow<T extends object>(row: T): T {
   // What a plan row may carry beside the row's own fields: see PlanTx.
-  const r: (T & { planOf?: T, plan?: unknown }) | null | undefined = row
+  const r: (T & { planOf?: T; plan?: unknown }) | null | undefined = row
   if (r?.planOf) return r.planOf
   if (!r || !('plan' in r)) return row
   const t = { ...r }

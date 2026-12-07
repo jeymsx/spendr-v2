@@ -9,9 +9,13 @@ import { useEffect, useState, type DependencyList } from 'react'
  * @param deps           Re-subscribe when these change (like useEffect deps)
  * @param defaultResult  Value returned before the first result arrives
  */
-export function useLiveQuery<T>(querier: () => Promise<T> | T, deps: DependencyList = [], defaultResult: T | undefined = undefined): T | undefined {
-  const [result, setResult]  = useState<T | undefined>(defaultResult)
-  const [error,  setError]   = useState<unknown>(null)
+export function useLiveQuery<T>(
+  querier: () => Promise<T> | T,
+  deps: DependencyList = [],
+  defaultResult: T | undefined = undefined,
+): T | undefined {
+  const [result, setResult] = useState<T | undefined>(defaultResult)
+  const [error, setError] = useState<unknown>(null)
 
   useEffect(() => {
     // This IS the subscription. A live query pushes values in from
@@ -21,12 +25,12 @@ export function useLiveQuery<T>(querier: () => Promise<T> | T, deps: DependencyL
     setError(null)
 
     const subscription = liveQuery(querier).subscribe({
-      next:  value => setResult(value),
-      error: err   => setError(err),
+      next: value => setResult(value),
+      error: err => setError(err),
     })
 
     return () => subscription.unsubscribe()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
 
   if (error) throw error

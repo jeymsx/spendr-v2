@@ -42,12 +42,25 @@ function deletedWhen(iso: string, now: Date) {
 export default function NotesDeleted() {
   const back = useBack('/notes')
   const { showToast } = useToast()
-  const notes = useLiveQuery(() => db.notes.orderBy('editedAt').reverse().filter(n => !!n.deletedAt).toArray(), [], undefined)
+  const notes = useLiveQuery(
+    () =>
+      db.notes
+        .orderBy('editedAt')
+        .reverse()
+        .filter(n => !!n.deletedAt)
+        .toArray(),
+    [],
+    undefined,
+  )
   const [now] = useState(() => new Date())
   const [emptying, setEmptying] = useState(false)
   const [busy, setBusy] = useState(false)
 
-  useEffect(() => { purgeNotes().catch(() => { /* the next open will */ }) }, [])
+  useEffect(() => {
+    purgeNotes().catch(() => {
+      /* the next open will */
+    })
+  }, [])
 
   const list = useMemo(
     () => [...(notes ?? [])].sort((a, b) => String(b.deletedAt).localeCompare(String(a.deletedAt))),
@@ -80,14 +93,18 @@ export default function NotesDeleted() {
     <SubPage
       title="Recently deleted"
       onBack={back}
-      action={list.length > 0 ? (
-        <IconButton label="Delete all for good" onClick={() => setEmptying(true)}>
-          <Trash01 size={18} strokeWidth={1.8} />
-        </IconButton>
-      ) : null}
+      action={
+        list.length > 0 ? (
+          <IconButton label="Delete all for good" onClick={() => setEmptying(true)}>
+            <Trash01 size={18} strokeWidth={1.8} />
+          </IconButton>
+        ) : null
+      }
     >
       <div className="px-5">
-        {notes === undefined ? <SkeletonList rows={3} /> : !list.length ? (
+        {notes === undefined ? (
+          <SkeletonList rows={3} />
+        ) : !list.length ? (
           <EmptyState
             art="trash"
             title="Nothing deleted"
@@ -95,9 +112,7 @@ export default function NotesDeleted() {
           />
         ) : (
           <>
-            <SectionLabel gap="loose">
-              Kept {TRASH_DAYS} days. Swipe one left to delete it for good.
-            </SectionLabel>
+            <SectionLabel gap="loose">Kept {TRASH_DAYS} days. Swipe one left to delete it for good.</SectionLabel>
             <Card clip>
               {list.map((note, i) => {
                 const left = daysLeft(note.deletedAt as string, now)
@@ -107,13 +122,23 @@ export default function NotesDeleted() {
                     <SwipeRow label={`Delete ${note.title || 'New note'} for good`} onDelete={() => forget(note)}>
                       <div className="flex items-center">
                         <div className="flex-1 min-w-0 pl-4 pr-2 py-3">
-                          <p className="text-15 font-semibold text-slate-700 dark:text-slate-200 truncate">{note.title || 'New note'}</p>
-                          {preview && <p className="mt-0.5 text-13 text-slate-500 dark:text-slate-400 truncate">{preview}</p>}
+                          <p className="text-15 font-semibold text-slate-700 dark:text-slate-200 truncate">
+                            {note.title || 'New note'}
+                          </p>
+                          {preview && (
+                            <p className="mt-0.5 text-13 text-slate-500 dark:text-slate-400 truncate">{preview}</p>
+                          )}
                           <p className="mt-0.5 text-11 text-slate-400 dark:text-slate-500">
-                            {deletedWhen(note.deletedAt as string, now)} · {left <= 1 ? 'Last day' : `${left} days left`}
+                            {deletedWhen(note.deletedAt as string, now)} ·{' '}
+                            {left <= 1 ? 'Last day' : `${left} days left`}
                           </p>
                         </div>
-                        <IconButton label={`Put back ${note.title || 'New note'}`} variant="tint" className="mr-4" onClick={() => putBack(note)}>
+                        <IconButton
+                          label={`Put back ${note.title || 'New note'}`}
+                          variant="tint"
+                          className="mr-4"
+                          onClick={() => putBack(note)}
+                        >
                           <FlipBackward size={17} strokeWidth={1.8} />
                         </IconButton>
                       </div>
@@ -129,7 +154,8 @@ export default function NotesDeleted() {
 
       <Sheet open={emptying} onClose={() => setEmptying(false)} title="Delete all for good?" dismissible={!busy}>
         <p className="text-13 text-slate-500 dark:text-slate-400 mb-5">
-          {list.length === 1 ? 'The note' : `All ${list.length} notes`} in Recently deleted will be gone from every device. This can&apos;t be undone.
+          {list.length === 1 ? 'The note' : `All ${list.length} notes`} in Recently deleted will be gone from every
+          device. This can&apos;t be undone.
         </p>
         <SwipeConfirm label="Swipe to delete all" onConfirm={empty} busy={busy} tone="danger" />
       </Sheet>

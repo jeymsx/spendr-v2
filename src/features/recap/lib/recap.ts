@@ -1,4 +1,3 @@
-
 import { LOAN_INTEREST } from '@/features/accounts/lib/loans'
 import { achievementDef } from '@/features/achievements/lib/achievements'
 import { effectiveLimit } from '@/features/budget/lib/rollover'
@@ -49,8 +48,18 @@ import type { Category, Debt, Transaction } from '@/types'
  */
 
 export const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ]
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -105,7 +114,11 @@ export function wrappedOnHome(now: Date = new Date()) {
 export function wrappedMessage(month: string) {
   const [year, m] = month.split('-').map(Number)
   if (m === 12) {
-    return { title: `Your ${year} Wrapped is ready`, body: `See your year, and your plan for ${year + 1}`, url: `/wrapped/${year}` }
+    return {
+      title: `Your ${year} Wrapped is ready`,
+      body: `See your year, and your plan for ${year + 1}`,
+      url: `/wrapped/${year}`,
+    }
   }
   return { title: `Your ${monthName(month)} Wrapped is ready`, body: 'See how your month went', url: `/recap/${month}` }
 }
@@ -124,10 +137,19 @@ const isFlow = (tx: Transaction) => isFlowRow(tx)
 const dayOf = (tx: Transaction) => Number(isoToDateInput(tx.date).slice(8, 10)) || 0
 
 /** A label people typed, folded so "Jollibee" and "jollibee " are one place. */
-export const foldLabel = (s: string | null | undefined) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
+export const foldLabel = (s: string | null | undefined) =>
+  String(s ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
 
 /** Categories the app files its own rows under. */
-const MACHINE_CATEGORIES = new Set<string | null | undefined>(['Transfer Fee', 'Debt Payment', 'Debt Collection', LOAN_INTEREST])
+const MACHINE_CATEGORIES = new Set<string | null | undefined>([
+  'Transfer Fee',
+  'Debt Payment',
+  'Debt Collection',
+  LOAN_INTEREST,
+])
 
 /** A row's value in the ledger's currency. */
 export type PriceOf = (tx: Transaction) => number
@@ -138,8 +160,14 @@ export type PriceOf = (tx: Transaction) => number
  * collected (those carry `settles`), a balance corrected by hand.
  */
 export function isPurchase(t: Transaction) {
-  return t.type === 'expense' && (t.amount ?? 0) > 0 && !t.refundOf && !t.settles
-    && !MACHINE_CATEGORIES.has(t.category) && !isAdjustment(t)
+  return (
+    t.type === 'expense' &&
+    (t.amount ?? 0) > 0 &&
+    !t.refundOf &&
+    !t.settles &&
+    !MACHINE_CATEGORIES.has(t.category) &&
+    !isAdjustment(t)
+  )
 }
 
 /**
@@ -206,21 +234,25 @@ export interface Recap {
   net: number
   /** net / income, when there was income */
   savingsRate: number | null
-  prev: { month: string, label: string, spent: number, income: number, hasActivity: boolean, partial: boolean }
-  spentChange: { pct: number, ratio: number, direction: 'less' | 'more' | 'same' } | null
+  prev: { month: string; label: string; spent: number; income: number; hasActivity: boolean; partial: boolean }
+  spentChange: { pct: number; ratio: number; direction: 'less' | 'more' | 'same' } | null
   categories: RecapCategory[]
-  incomeSources: Array<{ name: string, amount: number, share: number }>
-  daily: Array<{ day: number, amount: number }>
+  incomeSources: Array<{ name: string; amount: number; share: number }>
+  daily: Array<{ day: number; amount: number }>
   /** days counted - from the first purchase, in a first month */
   trackedDays: number
-  busiestDay: { day: number, amount: number } | null
+  busiestDay: { day: number; amount: number } | null
   noSpendDays: number
   avgPerDay: number
-  biggest: { description: string, category: string, icon: string | null, amount: number, day: number } | null
-  goTo: { label: string, count: number, amount: number, icon: string | null } | null
-  budgets: { tracked: number, under: number, rows: Array<{ name: string, icon: string | null, limit: number, spent: number, over: boolean }> } | null
-  netWorth: { start: number, end: number, change: number, series: Array<{ day: number, value: number }> } | null
-  badges: Array<{ key: string, name: string }>
+  biggest: { description: string; category: string; icon: string | null; amount: number; day: number } | null
+  goTo: { label: string; count: number; amount: number; icon: string | null } | null
+  budgets: {
+    tracked: number
+    under: number
+    rows: Array<{ name: string; icon: string | null; limit: number; spent: number; over: boolean }>
+  } | null
+  netWorth: { start: number; end: number; change: number; series: Array<{ day: number; value: number }> } | null
+  badges: Array<{ key: string; name: string }>
 }
 
 export interface RecapInput {
@@ -243,9 +275,17 @@ export interface RecapInput {
 }
 
 export function buildRecap({
-  month, transactions = [], categories = [], badges = [], netWorthNow = null,
-  currency = 'PHP', priceOf = txBase, globalRollover = false, now = new Date(),
-  debts = [], includeDebts = false,
+  month,
+  transactions = [],
+  categories = [],
+  badges = [],
+  netWorthNow = null,
+  currency = 'PHP',
+  priceOf = txBase,
+  globalRollover = false,
+  now = new Date(),
+  debts = [],
+  includeDebts = false,
 }: RecapInput): Recap {
   /* `priceOf`, not `valueOf`: destructuring a key named valueOf finds
      Object.prototype.valueOf on every object, so its default never applied. */
@@ -258,7 +298,10 @@ export function buildRecap({
   /* Anything logged before `key` began. A row with no usable date is not
      "before" anything - '' sorts ahead of every month key. */
   const startedBefore = (key: string) =>
-    posted.some(t => { const k = isFlow(t) ? txMonthKey(t.date) : ''; return !!k && k < key })
+    posted.some(t => {
+      const k = isFlow(t) ? txMonthKey(t.date) : ''
+      return !!k && k < key
+    })
 
   const rows = inMonth(month)
   const expenses = rows.filter(isSpend)
@@ -293,8 +336,11 @@ export function buildRecap({
   const catMeta = new Map(categories.map(c => [c.name, c]))
   /** The emoji the category was given, for the slides to draw it by. */
   const iconOf = (name: string) => catMeta.get(name)?.icon ?? null
-  const spending = shares([...byCat].map(([name, amount]) => ({ name, amount: money(amount) })))
-    .map(c => ({ ...c, color: catMeta.get(c.name)?.color ?? null, icon: iconOf(c.name) }))
+  const spending = shares([...byCat].map(([name, amount]) => ({ name, amount: money(amount) }))).map(c => ({
+    ...c,
+    color: catMeta.get(c.name)?.color ?? null,
+    icon: iconOf(c.name),
+  }))
 
   const bySource = new Map<string, number>()
   for (const t of inflows) {
@@ -323,9 +369,10 @@ export function buildRecap({
   const firstBuy = firstPurchaseDay(expenses)
   const startDay = firstMonth && firstBuy <= days ? firstBuy : 1
   const trackedDays = rows.length ? days - startDay + 1 : 0
-  const busiestDay = daily.reduce<{ day: number, amount: number } | null>(
+  const busiestDay = daily.reduce<{ day: number; amount: number } | null>(
     (best, d) => (d.amount > 0 && (!best || d.amount > best.amount) ? d : best),
-    null)
+    null,
+  )
   const noSpendDays = rows.length ? daily.slice(startDay - 1).filter(d => !(d.amount > 0)).length : 0
 
   const bought = purchasesIn(expenses, priceOf)
@@ -376,9 +423,8 @@ function firstPurchaseDay(rows: Transaction[]) {
  * A category that came out net NEGATIVE - refunds exceeding purchases - is
  * money back, not spending, and has no place in "where it went".
  */
-function shares<T extends { name: string, amount: number }>(list: T[]): Array<T & { share: number }> {
-  const kept = list.filter(c => c.amount > 0)
-    .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name))
+function shares<T extends { name: string; amount: number }>(list: T[]): Array<T & { share: number }> {
+  const kept = list.filter(c => c.amount > 0).sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name))
   const sum = kept.reduce((s, c) => s + c.amount, 0)
   return kept.map(c => ({ ...c, share: sum > 0 ? c.amount / sum : 0 }))
 }
@@ -420,7 +466,10 @@ export function purchasesIn(expenses: Transaction[], priceOf: PriceOf): Purchase
     if (r.refundOf) refunded.set(r.refundOf, (refunded.get(r.refundOf) ?? 0) - priceOf(r))
   }
 
-  const bought = new Map<string, { labels: Set<string>, typed: string, categories: string[], amount: number, day: number }>()
+  const bought = new Map<
+    string,
+    { labels: Set<string>; typed: string; categories: string[]; amount: number; day: number }
+  >()
   for (const t of expenses) {
     if (!isPurchase(t)) continue
     const key = t.splitId ? `split:${t.splitId}` : `tx:${t.txId ?? t.id}`
@@ -440,7 +489,7 @@ export function purchasesIn(expenses: Transaction[], priceOf: PriceOf): Purchase
     const described = p.labels.size === 1 && !!p.typed
     return {
       place: described ? foldLabel(p.typed) : '',
-      description: described ? p.typed : (p.categories.slice(0, 3).join(' + ') || 'A purchase'),
+      description: described ? p.typed : p.categories.slice(0, 3).join(' + ') || 'A purchase',
       category: p.categories[0] || 'Uncategorized',
       amount: p.amount,
       day: p.day,
@@ -451,13 +500,23 @@ export function purchasesIn(expenses: Transaction[], priceOf: PriceOf): Purchase
 /**
  * The single largest thing bought, after the month's refunds of it.
  */
-export function biggestPurchase(bought: Purchase[], money: (v: number) => number, iconOf: (category: string) => string | null) {
+export function biggestPurchase(
+  bought: Purchase[],
+  money: (v: number) => number,
+  iconOf: (category: string) => string | null,
+) {
   let best: Purchase | null = null
   for (const p of bought) {
     if (p.amount > 0.004 && (!best || p.amount > best.amount)) best = p
   }
   return best
-    ? { description: best.description, category: best.category, icon: iconOf(best.category), amount: money(best.amount), day: best.day }
+    ? {
+        description: best.description,
+        category: best.category,
+        icon: iconOf(best.category),
+        amount: money(best.amount),
+        day: best.day,
+      }
     : null
 }
 
@@ -467,12 +526,21 @@ export function biggestPurchase(bought: Purchase[], money: (v: number) => number
  * full was not really one, and one partly refunded counts at what it cost.
  * It wears the emoji of the category it was filed under most often.
  */
-export function goToPlace(bought: Purchase[], money: (v: number) => number, iconOf: (category: string) => string | null) {
-  type Seen = { count: number, amount: number, spellings: Map<string, number>, categories: Map<string, number> }
+export function goToPlace(
+  bought: Purchase[],
+  money: (v: number) => number,
+  iconOf: (category: string) => string | null,
+) {
+  type Seen = { count: number; amount: number; spellings: Map<string, number>; categories: Map<string, number> }
   const seen = new Map<string, Seen>()
   for (const p of bought) {
     if (!p.place || !(p.amount > 0.004)) continue
-    const e = seen.get(p.place) ?? { count: 0, amount: 0, spellings: new Map<string, number>(), categories: new Map<string, number>() }
+    const e = seen.get(p.place) ?? {
+      count: 0,
+      amount: 0,
+      spellings: new Map<string, number>(),
+      categories: new Map<string, number>(),
+    }
     e.count += 1
     e.amount += p.amount
     e.spellings.set(p.description, (e.spellings.get(p.description) ?? 0) + 1)
@@ -487,9 +555,15 @@ export function goToPlace(bought: Purchase[], money: (v: number) => number, icon
   }
   if (!best) return null
   /** The most frequent key of a tally, ties by name. */
-  const mostOf = (tally: Map<string, number>) => [...tally].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0]
+  const mostOf = (tally: Map<string, number>) =>
+    [...tally].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0]
   // Shown the way it was typed most often.
-  return { label: mostOf(best.spellings), count: best.count, amount: money(best.amount), icon: iconOf(mostOf(best.categories)) }
+  return {
+    label: mostOf(best.spellings),
+    count: best.count,
+    amount: money(best.amount),
+    icon: iconOf(mostOf(best.categories)),
+  }
 }
 
 /**
@@ -503,7 +577,14 @@ export function goToPlace(bought: Purchase[], money: (v: number) => number, icon
  * A category whose refunds outweighed its spending shows as nothing spent:
  * "−₱1,000 of ₱3,000" is true, and reads as broken.
  */
-function budgetSummary({ categories, posted, month, byCat, globalRollover, money }: {
+function budgetSummary({
+  categories,
+  posted,
+  month,
+  byCat,
+  globalRollover,
+  money,
+}: {
   categories: Category[]
   posted: Transaction[]
   month: string
@@ -513,11 +594,13 @@ function budgetSummary({ categories, posted, month, byCat, globalRollover, money
 }): Recap['budgets'] {
   const budgeted = categories.filter(c => c && c.type !== 'inflow' && (c.budget ?? 0) > 0)
   if (!budgeted.length) return null
-  const rows = budgeted.map(c => {
-    const { effective } = effectiveLimit({ cat: c, txs: posted, month, globalDefault: globalRollover })
-    const spent = money(Math.max(0, byCat.get(c.name) ?? 0))
-    return { name: c.name, icon: c.icon ?? null, limit: effective, spent, over: spent > effective }
-  }).sort((a, b) => Number(b.over) - Number(a.over) || (b.spent - b.limit) - (a.spent - a.limit))
+  const rows = budgeted
+    .map(c => {
+      const { effective } = effectiveLimit({ cat: c, txs: posted, month, globalDefault: globalRollover })
+      const spent = money(Math.max(0, byCat.get(c.name) ?? 0))
+      return { name: c.name, icon: c.icon ?? null, limit: effective, spent, over: spent > effective }
+    })
+    .sort((a, b) => Number(b.over) - Number(a.over) || b.spent - b.limit - (a.spent - a.limit))
   return { tracked: rows.length, under: rows.filter(r => !r.over).length, rows }
 }
 
@@ -534,7 +617,15 @@ function budgetSummary({ categories, posted, month, byCat, globalRollover, money
  * With "Count debts" on, the same debt movements the Insights chart uses:
  * see netWorthMoves in features/insights/lib/trend.ts.
  */
-function netWorthOver({ month, transactions, netWorthNow, priceOf, money, debts = [], includeDebts = false }: {
+function netWorthOver({
+  month,
+  transactions,
+  netWorthNow,
+  priceOf,
+  money,
+  debts = [],
+  includeDebts = false,
+}: {
   month: string
   transactions: Transaction[]
   netWorthNow: number | null
@@ -559,11 +650,17 @@ function netWorthOver({ month, transactions, netWorthNow, priceOf, money, debts 
   let running = netWorthNow
   let i = 0
   const values = instants.map(at => {
-    while (i < moves.length && moves[i].t > at) { running -= moves[i].d; i++ }
+    while (i < moves.length && moves[i].t > at) {
+      running -= moves[i].d
+      i++
+    }
     return running
   })
   const start = money(values[values.length - 1])
-  const series = values.slice(0, days).reverse().map((v, idx) => ({ day: idx + 1, value: money(v) }))
+  const series = values
+    .slice(0, days)
+    .reverse()
+    .map((v, idx) => ({ day: idx + 1, value: money(v) }))
   const end = series[series.length - 1].value
   return { start, end, change: money(end - start), series }
 }
@@ -577,7 +674,7 @@ function netWorthOver({ month, transactions, netWorthNow, priceOf, money, debts 
  * month they judged.
  */
 function badgesIn(badges: EarnedBadge[] | null | undefined, month: string) {
-  const out: Array<{ key: string, name: string }> = []
+  const out: Array<{ key: string; name: string }> = []
 
   for (const b of badges ?? []) {
     const def = achievementDef(b?.key)

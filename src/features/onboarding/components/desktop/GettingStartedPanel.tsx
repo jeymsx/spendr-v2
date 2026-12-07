@@ -35,9 +35,13 @@ export default function GettingStartedPanel({ gs, className = '' }: GettingStart
           <GlyphTile name="check" color="#10B981" on />
           <div className="flex-1 min-w-0">
             <p className="text-15 font-semibold text-[var(--d-text)]">You’re all set</p>
-            <p className="text-13 text-[var(--d-text-3)]">Every first step is done. Spendr has what it needs to keep your month in order.</p>
+            <p className="text-13 text-[var(--d-text-3)]">
+              Every first step is done. Spendr has what it needs to keep your month in order.
+            </p>
           </div>
-          <Btn variant="tint" onClick={gs.hide}>Done</Btn>
+          <Btn variant="tint" onClick={gs.hide}>
+            Done
+          </Btn>
         </div>
       </Panel>
     )
@@ -48,12 +52,16 @@ export default function GettingStartedPanel({ gs, className = '' }: GettingStart
       className={className}
       title="Getting started"
       meta={`${gs.doneCount} of ${gs.total} done`}
-      actions={(
+      actions={
         <>
-          <Btn variant="ghost" size="sm" onClick={() => navigate('/help/getting-started-list')}>How it works</Btn>
-          <Btn variant="ghost" size="sm" onClick={gs.hide}>Hide</Btn>
+          <Btn variant="ghost" size="sm" onClick={() => navigate('/help/getting-started-list')}>
+            How it works
+          </Btn>
+          <Btn variant="ghost" size="sm" onClick={gs.hide}>
+            Hide
+          </Btn>
         </>
-      )}
+      }
     >
       <Progress value={(gs.doneCount / gs.total) * 100} className="mb-5" label="Getting started" />
       <div className="d-gs-grid">

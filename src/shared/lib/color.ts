@@ -24,9 +24,16 @@ export function parseHex(hex?: string | null): number[] | null {
 }
 
 export function toHex(rgb: number[]): string {
-  return '#' + rgb
-    .map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0'))
-    .join('')
+  return (
+    '#' +
+    rgb
+      .map(v =>
+        Math.max(0, Math.min(255, Math.round(v)))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  )
 }
 
 /**
@@ -71,7 +78,5 @@ export function readableInk(hex?: string | null, fallback = '#ffffff'): string {
   const rgb = parseHex(hex)
   if (!rgb) return fallback
   const dark = rgb.map(c => c * 0.22)
-  return contrastRatio(rgb, dark) > contrastRatio(rgb, [255, 255, 255])
-    ? toHex(dark)
-    : '#ffffff'
+  return contrastRatio(rgb, dark) > contrastRatio(rgb, [255, 255, 255]) ? toHex(dark) : '#ffffff'
 }

@@ -49,7 +49,7 @@ export type InstallContext = 'installed' | 'prompt' | 'ios' | 'android' | 'in-ap
 /** Chrome's install event, which TypeScript's DOM types do not include. */
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed', platform?: string }>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform?: string }>
 }
 
 /** the BeforeInstallPromptEvent, until used */
@@ -58,10 +58,12 @@ let installedNow = false
 /** dev-only override, see previewInstall */
 let preview: InstallContext | null = null
 const listeners = new Set<() => void>()
-const emit = () => { for (const l of listeners) l() }
+const emit = () => {
+  for (const l of listeners) l()
+}
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('beforeinstallprompt', (e) => {
+  window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault()
     // Only Chromium fires this name, and always with its install event.
     deferred = e as BeforeInstallPromptEvent
@@ -74,14 +76,16 @@ if (typeof window !== 'undefined') {
   })
   try {
     window.matchMedia?.('(display-mode: standalone)').addEventListener?.('change', emit)
-  } catch { /* old Safari: no change events on a MediaQueryList */ }
+  } catch {
+    /* old Safari: no change events on a MediaQueryList */
+  }
 }
 
 /**
  * The in-app browsers people actually open links in here, from their own
  * user-agent tokens, and "; wv)" for any other Android web view.
  */
-const IN_APP: Array<{ re: RegExp, name: string }> = [
+const IN_APP: Array<{ re: RegExp; name: string }> = [
   { re: /FB_IAB\/(MESSENGER|Orca)|FBAN\/Messenger|MessengerForiOS/i, name: 'Messenger' },
   { re: /FBAN|FBAV|FB_IAB|FBIOS|FB4A/, name: 'Facebook' },
   { re: /Instagram/, name: 'Instagram' },
@@ -107,7 +111,9 @@ export function inAppBrowser(ua = typeof navigator === 'undefined' ? '' : naviga
  * all can add to the Home Screen since iOS 16.4, but each keeps Share in a
  * different place.
  */
-export function iosBrowser(ua = typeof navigator === 'undefined' ? '' : navigator.userAgent || ''): 'safari' | 'chrome' | 'edge' | 'firefox' | 'other' {
+export function iosBrowser(
+  ua = typeof navigator === 'undefined' ? '' : navigator.userAgent || '',
+): 'safari' | 'chrome' | 'edge' | 'firefox' | 'other' {
   if (/CriOS/.test(ua)) return 'chrome'
   if (/EdgiOS/.test(ua)) return 'edge'
   if (/FxiOS/.test(ua)) return 'firefox'
@@ -179,7 +185,9 @@ export function previewInstall(ctx: InstallContext | null) {
 
 function subscribe(l: () => void) {
   listeners.add(l)
-  return () => { listeners.delete(l) }
+  return () => {
+    listeners.delete(l)
+  }
 }
 
 /** The install context, kept current as the browser changes its mind. */

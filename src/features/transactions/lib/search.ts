@@ -52,7 +52,10 @@ export interface SearchData {
   debts?: Partial<Debt>[]
 }
 
-const norm = (s?: string | null) => String(s ?? '').trim().toLowerCase()
+const norm = (s?: string | null) =>
+  String(s ?? '')
+    .trim()
+    .toLowerCase()
 
 /**
  * 3 for an exact hit, 2 for a prefix, 1 for a fragment, 0 for no match.
@@ -113,7 +116,7 @@ export function scoreAmount(amount: number | null | undefined, q: string) {
  */
 export function searchEverything(rawQuery: string, data: SearchData = {}, limit = 3) {
   const q = norm(rawQuery)
-  const groups: Array<{ group: string, items: SearchItem[] }> = []
+  const groups: Array<{ group: string; items: SearchItem[] }> = []
   // Two characters, because one letter matches most of the app and the
   // results would flicker through nonsense on the way to a real query.
   if (q.length < 2) return groups
@@ -133,30 +136,46 @@ export function searchEverything(rawQuery: string, data: SearchData = {}, limit 
     if (hits.length) groups.push({ group, items: hits })
   }
 
-  add('Accounts', data.accounts,
+  add(
+    'Accounts',
+    data.accounts,
     a => scoreAny([a.name, a.type, a.parentName], q),
-    a => ({ id: a.id, label: a.name, meta: a.type, to: `/accounts/${a.id}` }))
+    a => ({ id: a.id, label: a.name, meta: a.type, to: `/accounts/${a.id}` }),
+  )
 
-  add('Categories', data.categories,
+  add(
+    'Categories',
+    data.categories,
     c => scoreText(c.name, q),
     // The type 'inflow' is Income on screen.
-    c => ({ id: c.id, label: c.name, meta: c.type === 'inflow' ? 'income' : c.type,
-            to: `/categories/${encodeURIComponent(c.name)}` }))
+    c => ({
+      id: c.id,
+      label: c.name,
+      meta: c.type === 'inflow' ? 'income' : c.type,
+      to: `/categories/${encodeURIComponent(c.name)}`,
+    }),
+  )
 
-  add('Recurring', data.recurring,
+  add(
+    'Recurring',
+    data.recurring,
     r => Math.max(scoreAny([r.name, r.category, r.account], q), scoreAmount(r.amount, q)),
-    r => ({ id: r.id, label: r.name, meta: r.category, to: `/recurring/${r.id}` }))
+    r => ({ id: r.id, label: r.name, meta: r.category, to: `/recurring/${r.id}` }),
+  )
 
-  add('Goals', data.goals,
+  add(
+    'Goals',
+    data.goals,
     g => scoreText(g.name, q),
-    g => ({ id: g.id, label: g.name, meta: g.archivedAt ? 'Archived' : null,
-            to: `/goals/${g.id}` }))
+    g => ({ id: g.id, label: g.name, meta: g.archivedAt ? 'Archived' : null, to: `/goals/${g.id}` }),
+  )
 
-  add('Debts', data.debts,
+  add(
+    'Debts',
+    data.debts,
     d => Math.max(scoreAny([d.name, d.contact, d.notes], q), scoreAmount(d.amount, q)),
-    d => ({ id: d.id, label: d.name,
-            meta: d.type === 'owed_to_me' ? 'Owed to you' : 'You owe',
-            to: '/debts' }))
+    d => ({ id: d.id, label: d.name, meta: d.type === 'owed_to_me' ? 'Owed to you' : 'You owe', to: '/debts' }),
+  )
 
   return groups
 }
@@ -174,7 +193,8 @@ export function searchEverything(rawQuery: string, data: SearchData = {}, limit 
  */
 export function txMatches(tx: Partial<Transaction>, q: string) {
   if (!q) return true
-  return scoreAny([
-    tx.description, tx.category, tx.account, tx.fromAccount, tx.toAccount,
-  ], q) > 0 || scoreAmount(tx.amount, q) > 0
+  return (
+    scoreAny([tx.description, tx.category, tx.account, tx.fromAccount, tx.toAccount], q) > 0 ||
+    scoreAmount(tx.amount, q) > 0
+  )
 }

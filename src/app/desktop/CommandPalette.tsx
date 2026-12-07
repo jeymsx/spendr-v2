@@ -17,9 +17,36 @@ import { useAuth } from '@/shared/providers/AuthContext'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import { AccountTile, CategoryTile } from '@/shared/ui/desktop/Display'
 import {
-  ISearch, IHome, IList, IWallet, IChart, IGauge, ITarget, IGift, IRepeat, IUsers, INote, ITrophy, IImport, ISettings,
-  IArrowUpRight, IArrowDownLeft, ITransfer, IZap, IPlus, IMoon, ISun, IPhone, IRefresh, ICornerDownLeft, ITag, IBell,
-  ISliders, ILock, IPalette, IFileText,
+  ISearch,
+  IHome,
+  IList,
+  IWallet,
+  IChart,
+  IGauge,
+  ITarget,
+  IGift,
+  IRepeat,
+  IUsers,
+  INote,
+  ITrophy,
+  IImport,
+  ISettings,
+  IArrowUpRight,
+  IArrowDownLeft,
+  ITransfer,
+  IZap,
+  IPlus,
+  IMoon,
+  ISun,
+  IPhone,
+  IRefresh,
+  ICornerDownLeft,
+  ITag,
+  IBell,
+  ISliders,
+  ILock,
+  IPalette,
+  IFileText,
   IHelp,
 } from '@/shared/ui/desktop/Icons'
 import useFocusTrap from '@/shared/ui/desktop/useFocusTrap'
@@ -38,7 +65,6 @@ import { PaletteContext } from './paletteContext'
  * amount - and the way to all of them in Transactions.
  */
 
-
 export interface CommandProviderProps {
   children: React.ReactNode
 }
@@ -46,7 +72,10 @@ export interface CommandProviderProps {
 export function CommandProvider({ children }: CommandProviderProps) {
   const [open, setOpen] = useState(false)
   const [initial, setInitial] = useState('')
-  const openPalette = useCallback((q: string = '') => { setInitial(q); setOpen(true) }, [])
+  const openPalette = useCallback((q: string = '') => {
+    setInitial(q)
+    setOpen(true)
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -62,7 +91,14 @@ export function CommandProvider({ children }: CommandProviderProps) {
         setOpen(o => !o)
         return
       }
-      if (k === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('[role="dialog"], .sheet-panel')) {
+      if (
+        k === '/' &&
+        !typing &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !document.querySelector('[role="dialog"], .sheet-panel')
+      ) {
         e.preventDefault()
         setInitial('')
         setOpen(true)
@@ -107,7 +143,12 @@ const PAGES = [
   { to: '/import', label: 'Import', Icon: IImport, keywords: 'csv' },
   { to: '/settings', label: 'Settings', Icon: ISettings, keywords: 'overview profile' },
   { to: '/settings/preferences', label: 'Preferences', Icon: ISliders, keywords: 'settings theme dark light style' },
-  { to: '/settings/preferences#app-lock', label: 'App lock', Icon: ILock, keywords: 'settings security face id passkey pin' },
+  {
+    to: '/settings/preferences#app-lock',
+    label: 'App lock',
+    Icon: ILock,
+    keywords: 'settings security face id passkey pin',
+  },
   { to: '/settings/accent', label: 'Accent colour', Icon: IPalette, keywords: 'settings color theme' },
   { to: '/settings/privacy', label: 'Privacy & terms', Icon: IFileText, keywords: 'settings policy legal' },
   { to: '/settings/categories', label: 'Categories', Icon: ITag, keywords: 'settings' },
@@ -135,42 +176,159 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
   const { runSync } = useSyncManager()
   const [q, setQ] = useState(initial)
   const [active, setActive] = useState(0)
-  const inputRef = useRef<HTMLInputElement|null>(null)
-  const listRef = useRef<HTMLDivElement|null>(null)
-  const rootRef = useRef<HTMLDivElement|null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
+  const listRef = useRef<HTMLDivElement | null>(null)
+  const rootRef = useRef<HTMLDivElement | null>(null)
 
   // The field has the focus while it is open, Tab stays in it, and closing hands focus back.
   useFocusTrap(rootRef, true, PALETTE_FOCUS)
 
-  const data = useLiveQuery(async () => {
-    const [accounts, categories, recurring, goals, debts, txs] = await Promise.all([
-      db.accounts.toArray(), db.categories.toArray(), db.recurring.toArray(),
-      db.goals.toArray(), db.debts.toArray(), db.transactions.orderBy('date').reverse().toArray(),
-    ])
-    return { accounts, categories, recurring, goals, debts, txs }
-  }, [], null)
+  const data = useLiveQuery(
+    async () => {
+      const [accounts, categories, recurring, goals, debts, txs] = await Promise.all([
+        db.accounts.toArray(),
+        db.categories.toArray(),
+        db.recurring.toArray(),
+        db.goals.toArray(),
+        db.debts.toArray(),
+        db.transactions.orderBy('date').reverse().toArray(),
+      ])
+      return { accounts, categories, recurring, goals, debts, txs }
+    },
+    [],
+    null,
+  )
 
-  const go = useCallback((to: string) => { onClose(); navigate(to) }, [navigate, onClose])
+  const go = useCallback(
+    (to: string) => {
+      onClose()
+      navigate(to)
+    },
+    [navigate, onClose],
+  )
 
-  const actions = useMemo((): Item[] => ([
-    { id: 'a-expense', group: 'Create', label: 'Add an expense', icon: <IArrowUpRight />, kbd: 'E', run: () => { onClose(); openAdd('expense') }, keywords: 'new spend' },
-    { id: 'a-inflow', group: 'Create', label: 'Add income', icon: <IArrowDownLeft />, kbd: 'I', run: () => { onClose(); openAdd('inflow') }, keywords: 'new inflow' },
-    { id: 'a-transfer', group: 'Create', label: 'Add a transfer', icon: <ITransfer />, kbd: 'T', run: () => { onClose(); openAdd('transfer') }, keywords: 'new move' },
-    { id: 'a-quick', group: 'Create', label: 'Quick log', icon: <IZap />, kbd: 'Q', run: () => { onClose(); openAdd('quick') }, keywords: 'type' },
-    { id: 'a-account', group: 'Create', label: 'New account', icon: <IPlus />, run: () => go('/accounts/new'), keywords: 'add wallet bank card' },
-    { id: 'a-recurring', group: 'Create', label: 'New recurring bill or income', icon: <IPlus />, run: () => go('/recurring/new'), keywords: 'add subscription' },
-    { id: 'p-theme', group: 'Preferences', label: theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode', icon: theme === 'dark' ? <ISun /> : <IMoon />, run: () => { setTheme(theme === 'dark' ? 'light' : 'dark'); onClose() }, keywords: 'theme appearance' },
-    { id: 'p-mobile', group: 'Preferences', label: 'Switch to mobile view', icon: <IPhone />, run: () => { onClose(); setViewMode('mobile') }, keywords: 'phone layout' },
-    user?.id
-      ? { id: 'p-sync', group: 'Preferences', label: 'Sync now', icon: <IRefresh />, run: () => { onClose(); runSync() }, keywords: 'cloud' }
-      : { id: 'p-sync', group: 'Preferences', label: 'Sign in to sync', icon: <IRefresh />, run: () => go('/settings/sync'), keywords: 'cloud account' },
-  ]), [theme, setTheme, onClose, openAdd, go, user?.id, runSync])
+  const actions = useMemo(
+    (): Item[] => [
+      {
+        id: 'a-expense',
+        group: 'Create',
+        label: 'Add an expense',
+        icon: <IArrowUpRight />,
+        kbd: 'E',
+        run: () => {
+          onClose()
+          openAdd('expense')
+        },
+        keywords: 'new spend',
+      },
+      {
+        id: 'a-inflow',
+        group: 'Create',
+        label: 'Add income',
+        icon: <IArrowDownLeft />,
+        kbd: 'I',
+        run: () => {
+          onClose()
+          openAdd('inflow')
+        },
+        keywords: 'new inflow',
+      },
+      {
+        id: 'a-transfer',
+        group: 'Create',
+        label: 'Add a transfer',
+        icon: <ITransfer />,
+        kbd: 'T',
+        run: () => {
+          onClose()
+          openAdd('transfer')
+        },
+        keywords: 'new move',
+      },
+      {
+        id: 'a-quick',
+        group: 'Create',
+        label: 'Quick log',
+        icon: <IZap />,
+        kbd: 'Q',
+        run: () => {
+          onClose()
+          openAdd('quick')
+        },
+        keywords: 'type',
+      },
+      {
+        id: 'a-account',
+        group: 'Create',
+        label: 'New account',
+        icon: <IPlus />,
+        run: () => go('/accounts/new'),
+        keywords: 'add wallet bank card',
+      },
+      {
+        id: 'a-recurring',
+        group: 'Create',
+        label: 'New recurring bill or income',
+        icon: <IPlus />,
+        run: () => go('/recurring/new'),
+        keywords: 'add subscription',
+      },
+      {
+        id: 'p-theme',
+        group: 'Preferences',
+        label: theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
+        icon: theme === 'dark' ? <ISun /> : <IMoon />,
+        run: () => {
+          setTheme(theme === 'dark' ? 'light' : 'dark')
+          onClose()
+        },
+        keywords: 'theme appearance',
+      },
+      {
+        id: 'p-mobile',
+        group: 'Preferences',
+        label: 'Switch to mobile view',
+        icon: <IPhone />,
+        run: () => {
+          onClose()
+          setViewMode('mobile')
+        },
+        keywords: 'phone layout',
+      },
+      user?.id
+        ? {
+            id: 'p-sync',
+            group: 'Preferences',
+            label: 'Sync now',
+            icon: <IRefresh />,
+            run: () => {
+              onClose()
+              runSync()
+            },
+            keywords: 'cloud',
+          }
+        : {
+            id: 'p-sync',
+            group: 'Preferences',
+            label: 'Sign in to sync',
+            icon: <IRefresh />,
+            run: () => go('/settings/sync'),
+            keywords: 'cloud account',
+          },
+    ],
+    [theme, setTheme, onClose, openAdd, go, user?.id, runSync],
+  )
 
   const items = useMemo(() => {
     const query = q.trim().toLowerCase()
     const out: Item[] = []
     const pages = PAGES.map(p => ({
-      id: `page-${p.to}`, group: 'Go to', label: p.label, icon: <p.Icon />, run: () => go(p.to), keywords: p.keywords ?? '',
+      id: `page-${p.to}`,
+      group: 'Go to',
+      label: p.label,
+      icon: <p.Icon />,
+      run: () => go(p.to),
+      keywords: p.keywords ?? '',
     }))
     if (!query) return [...pages.slice(0, 9), ...actions]
 
@@ -183,17 +341,33 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
         for (const it of g.items) {
           // Every row features/transactions/lib/search hands back has a label; the type leaves it optional.
           const label = it.label as string
-          const icon = g.group === 'Accounts' ? <AccountTile account={acctByName.get(label)} size="sm" />
-            : g.group === 'Categories' ? <CategoryTile cat={catByName.get(label)} size="sm" />
-            : g.group === 'Goals' ? <ITarget />
-            : g.group === 'Recurring' ? <IRepeat />
-            : <IUsers />
-          out.push({ id: `${g.group}-${it.id}`, group: g.group, label, meta: it.meta ?? undefined, icon, run: () => go(it.to) })
+          const icon =
+            g.group === 'Accounts' ? (
+              <AccountTile account={acctByName.get(label)} size="sm" />
+            ) : g.group === 'Categories' ? (
+              <CategoryTile cat={catByName.get(label)} size="sm" />
+            ) : g.group === 'Goals' ? (
+              <ITarget />
+            ) : g.group === 'Recurring' ? (
+              <IRepeat />
+            ) : (
+              <IUsers />
+            )
+          out.push({
+            id: `${g.group}-${it.id}`,
+            group: g.group,
+            label,
+            meta: it.meta ?? undefined,
+            icon,
+            run: () => go(it.to),
+          })
         }
       }
       if (query.length >= 2) {
         // An installment plan as its purchase, once (features/transactions/lib/installments).
-        const txs = foldPlans(data.txs).filter(t => txMatches(t, query)).slice(0, 8)
+        const txs = foldPlans(data.txs)
+          .filter(t => txMatches(t, query))
+          .slice(0, 8)
         for (const t of txs) {
           const cat = t.category ? catByName.get(t.category) : null
           const { title, where } = txRowWords(t, cat)
@@ -203,12 +377,20 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
             group: 'Transactions',
             label: planWords(t)?.title ?? title,
             meta: `${sign}${fmt(magnitude * planFactor(t), currency)} · ${where} · ${new Date(t.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`,
-            icon: t.type === 'transfer' ? <ITransfer /> : <CategoryTile cat={cat ?? { name: t.category, color: '#64748b' }} size="sm" />,
+            icon:
+              t.type === 'transfer' ? (
+                <ITransfer />
+              ) : (
+                <CategoryTile cat={cat ?? { name: t.category, color: '#64748b' }} size="sm" />
+              ),
             run: () => go(`/transactions?tx=${t.id}`),
           })
         }
         out.push({
-          id: 'tx-all', group: 'Transactions', label: `Search all transactions for “${q.trim()}”`, icon: <ISearch />,
+          id: 'tx-all',
+          group: 'Transactions',
+          label: `Search all transactions for “${q.trim()}”`,
+          icon: <ISearch />,
           run: () => go(`/transactions?q=${encodeURIComponent(q.trim())}`),
         })
       }
@@ -216,7 +398,14 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
     // A question, not a thing in the ledger: the help centre's answers to it (features/help/lib/help.ts).
     if (query.length >= 3) {
       for (const a of searchHelp(query, { limit: 3 })) {
-        out.push({ id: `help-${a.id}`, group: 'Help', label: a.title, meta: helpTopic(a.topic)?.title, icon: <IHelp />, run: () => go(`/help/${a.id}`) })
+        out.push({
+          id: `help-${a.id}`,
+          group: 'Help',
+          label: a.title,
+          meta: helpTopic(a.topic)?.title,
+          icon: <IHelp />,
+          run: () => go(`/help/${a.id}`),
+        })
       }
     }
     return out
@@ -227,13 +416,23 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
   }, [active])
 
   const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(a => Math.min(items.length - 1, a + 1)) }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(a => Math.max(0, a - 1)) }
-    else if (e.key === 'Enter') { e.preventDefault(); items[active]?.run() }
-    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose() }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setActive(a => Math.min(items.length - 1, a + 1))
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setActive(a => Math.max(0, a - 1))
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      items[active]?.run()
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      onClose()
+    }
   }
 
-  const grouped: Array<{ group: string, rows: Array<{ item: Item, index: number }> }> = []
+  const grouped: Array<{ group: string; rows: Array<{ item: Item; index: number }> }> = []
   items.forEach((item, index) => {
     const last = grouped[grouped.length - 1]
     if (last && last.group === item.group) last.rows.push({ item, index })
@@ -241,17 +440,32 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
   })
 
   return createPortal(
-    <div ref={rootRef} tabIndex={-1} className="fixed inset-0 z-[300] flex items-start justify-center pt-[12vh] px-4 outline-none" role="dialog" aria-modal="true" aria-label="Search and commands" onKeyDown={onKey}>
+    <div
+      ref={rootRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-[300] flex items-start justify-center pt-[12vh] px-4 outline-none"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search and commands"
+      onKeyDown={onKey}
+    >
       {/* No entrance, scrim or panel: it opens on every Ctrl+K and /, and at
           that rate any animation is a wait (pro.css `.d-palette`). */}
-      <div className="absolute inset-0 bg-[rgba(15,23,42,0.18)] dark:bg-black/50" onClick={onClose} aria-hidden="true" />
+      <div
+        className="absolute inset-0 bg-[rgba(15,23,42,0.18)] dark:bg-black/50"
+        onClick={onClose}
+        aria-hidden="true"
+      />
       <div className="d-pop d-palette relative w-full max-w-[640px] overflow-hidden flex flex-col max-h-[70vh]">
         <div className="flex items-center gap-2.5 px-4 h-[52px] border-b border-[var(--d-border)] shrink-0">
           <ISearch size={18} className="text-[var(--d-text-3)]" />
           <input
             ref={inputRef}
             value={q}
-            onChange={e => { setQ(e.target.value); setActive(0) }}
+            onChange={e => {
+              setQ(e.target.value)
+              setActive(0)
+            }}
             placeholder="Search transactions, accounts, pages, or type a command"
             aria-label="Search"
             role="combobox"
@@ -276,14 +490,18 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
                   data-index={index}
                   role="option"
                   aria-selected={index === active}
-                  onMouseMove={() => { if (index !== active) setActive(index) }}
+                  onMouseMove={() => {
+                    if (index !== active) setActive(index)
+                  }}
                   onClick={() => item.run()}
                   className="d-menu-item cursor-pointer h-9"
                   data-active={index === active}
                 >
                   <span className="w-[22px] flex justify-center text-[var(--d-text-3)]">{item.icon}</span>
                   <span className="flex-1 min-w-0 truncate">{item.label}</span>
-                  {item.meta && <span className="text-12 text-[var(--d-text-3)] truncate max-w-[50%] d-num">{item.meta}</span>}
+                  {item.meta && (
+                    <span className="text-12 text-[var(--d-text-3)] truncate max-w-[50%] d-num">{item.meta}</span>
+                  )}
                   {item.kbd && <span className="d-kbd">{item.kbd}</span>}
                   {index === active && !item.kbd && <ICornerDownLeft size={14} className="text-[var(--d-text-3)]" />}
                 </div>
@@ -292,8 +510,13 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
           ))}
         </div>
         <div className="flex items-center gap-4 px-4 h-9 border-t border-[var(--d-border)] text-11 text-[var(--d-text-3)] shrink-0">
-          <span className="flex items-center gap-1.5"><kbd className="d-kbd">↑</kbd><kbd className="d-kbd">↓</kbd> to move</span>
-          <span className="flex items-center gap-1.5"><kbd className="d-kbd">↵</kbd> to open</span>
+          <span className="flex items-center gap-1.5">
+            <kbd className="d-kbd">↑</kbd>
+            <kbd className="d-kbd">↓</kbd> to move
+          </span>
+          <span className="flex items-center gap-1.5">
+            <kbd className="d-kbd">↵</kbd> to open
+          </span>
           <span className="ml-auto">Type to search transactions by note, category, account or amount</span>
         </div>
       </div>

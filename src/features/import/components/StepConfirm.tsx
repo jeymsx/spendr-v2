@@ -24,11 +24,11 @@ export interface StepConfirmProps {
 
 export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDone }: StepConfirmProps) {
   const [importing, setImporting] = useState(false)
-  const [error,     setError]     = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   /* Undefined until they have loaded: an empty default made every account in
      the file read as missing for the moment before they did. */
-  const existingAccounts   = useLiveQuery(() => db.accounts.toArray(),   [])
+  const existingAccounts = useLiveQuery(() => db.accounts.toArray(), [])
   const existingCategories = useLiveQuery(() => db.categories.toArray(), [])
 
   /* The rows that will be written. The ones with a problem were listed in the
@@ -41,8 +41,11 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
      is announced as one to be created. */
   const missingAccounts = useMemo(() => {
     if (!existingAccounts) return new Set<string>()
-    const index = nameIndex(existingAccounts.map(a => a.name), LIMITS.account)
-    const missing  = new Set<string>()
+    const index = nameIndex(
+      existingAccounts.map(a => a.name),
+      LIMITS.account,
+    )
+    const missing = new Set<string>()
     importable.forEach(r => {
       for (const name of [r.account, r.fromAccount, r.toAccount]) {
         if (name && !index.known(name)) missing.add(index.pick(name))
@@ -53,8 +56,16 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
 
   const missingCategories = useMemo(() => {
     if (!existingCategories) return new Set<string>()
-    const index = nameIndex(existingCategories.map(c => c.name), LIMITS.category)
-    return new Set(importable.map(r => r.category).filter(c => c && !index.known(c)).map(c => index.pick(c)))
+    const index = nameIndex(
+      existingCategories.map(c => c.name),
+      LIMITS.category,
+    )
+    return new Set(
+      importable
+        .map(r => r.category)
+        .filter(c => c && !index.known(c))
+        .map(c => index.pick(c)),
+    )
   }, [importable, existingCategories])
 
   async function handleImport() {
@@ -81,7 +92,9 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
         {/* What gets inserted */}
         <Card padding="md">
           <div className="flex items-center gap-3">
-            <span className="text-slate-500 dark:text-slate-400"><IconImport size={24} /></span>
+            <span className="text-slate-500 dark:text-slate-400">
+              <IconImport size={24} />
+            </span>
             <div>
               <p className="text-sm font-semibold text-slate-800 dark:text-white">
                 {importable.length} transactions will be processed
@@ -99,18 +112,23 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
         </Card>
 
         {missingAccounts.size > 0 && (
-          <div className="px-4 py-4 rounded-2xl bg-amber-50 dark:bg-amber-500/[0.08]
-            border border-amber-100 dark:border-amber-500/20">
+          <div
+            className="px-4 py-4 rounded-2xl bg-amber-50 dark:bg-amber-500/[0.08]
+            border border-amber-100 dark:border-amber-500/20"
+          >
             <div className="flex items-start gap-3">
-              <span className="shrink-0 text-slate-500 dark:text-slate-400"><IconBankUI size={20} /></span>
+              <span className="shrink-0 text-slate-500 dark:text-slate-400">
+                <IconBankUI size={20} />
+              </span>
               <div>
                 <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
                   {missingAccounts.size} account{missingAccounts.size > 1 ? 's' : ''} will be created
                 </p>
                 <p className="text-xs text-amber-600/80 dark:text-amber-500 mt-0.5">
-                  {[...missingAccounts].map(name => (
-                    openingBalances?.[name] ? `${name} (${fmt(openingBalances[name])})` : name
-                  )).join(', ')} · as Cash
+                  {[...missingAccounts]
+                    .map(name => (openingBalances?.[name] ? `${name} (${fmt(openingBalances[name])})` : name))
+                    .join(', ')}{' '}
+                  · as Cash
                 </p>
               </div>
             </div>
@@ -118,10 +136,14 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
         )}
 
         {missingCategories.size > 0 && (
-          <div className="px-4 py-4 rounded-2xl bg-amber-50 dark:bg-amber-500/[0.08]
-            border border-amber-100 dark:border-amber-500/20">
+          <div
+            className="px-4 py-4 rounded-2xl bg-amber-50 dark:bg-amber-500/[0.08]
+            border border-amber-100 dark:border-amber-500/20"
+          >
             <div className="flex items-start gap-3">
-              <span className="shrink-0 text-slate-500 dark:text-slate-400"><IconSparkle size={20} /></span>
+              <span className="shrink-0 text-slate-500 dark:text-slate-400">
+                <IconSparkle size={20} />
+              </span>
               <div>
                 <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
                   {missingCategories.size} categor{missingCategories.size > 1 ? 'ies' : 'y'} will be created
@@ -134,17 +156,20 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
           </div>
         )}
 
-        <div className="px-4 py-4 rounded-2xl bg-blue-50 dark:bg-primary/[0.08]
-          border border-blue-100 dark:border-primary/20">
+        <div
+          className="px-4 py-4 rounded-2xl bg-blue-50 dark:bg-primary/[0.08]
+          border border-blue-100 dark:border-primary/20"
+        >
           <div className="flex items-start gap-3">
-            <span className="shrink-0 text-slate-500 dark:text-slate-400"><IconBalance size={20} /></span>
+            <span className="shrink-0 text-slate-500 dark:text-slate-400">
+              <IconBalance size={20} />
+            </span>
             <div>
               <p className="text-sm font-semibold text-blue-800 dark:text-blue-300">
                 Your balances are worked out for you
               </p>
               <p className="text-xs text-blue-600/70 dark:text-blue-400/70 mt-0.5">
-                Each new transaction moves the accounts it names. Accounts you
-                already have keep what they hold now.
+                Each new transaction moves the accounts it names. Accounts you already have keep what they hold now.
               </p>
             </div>
           </div>
@@ -152,9 +177,13 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
       </div>
 
       {error && (
-        <div className="mb-4 flex items-start gap-3 px-4 py-3.5 rounded-2xl
-          bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20">
-          <span className="text-red-500 shrink-0 mt-0.5"><IconWarning /></span>
+        <div
+          className="mb-4 flex items-start gap-3 px-4 py-3.5 rounded-2xl
+          bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20"
+        >
+          <span className="text-red-500 shrink-0 mt-0.5">
+            <IconWarning />
+          </span>
           <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
         </div>
       )}

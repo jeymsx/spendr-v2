@@ -19,11 +19,13 @@ import { describe, it, expect } from 'vitest'
 const root = new URL('../../', import.meta.url)
 const read = (p: string) => readFileSync(new URL(p, root), 'utf8')
 const vercel = JSON.parse(read('vercel.json'))
-const headers = Object.fromEntries(vercel.headers[0].headers.map((h: {key: string, value: string}) => [h.key, h.value]))
+const headers = Object.fromEntries(
+  vercel.headers[0].headers.map((h: { key: string; value: string }) => [h.key, h.value]),
+)
 const csp = headers['Content-Security-Policy'] ?? ''
 
 describe('the security headers', () => {
-  it('allow index.html\'s inline scripts by their exact hashes, and no others', () => {
+  it("allow index.html's inline scripts by their exact hashes, and no others", () => {
     const html = read('index.html')
     const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1])
     // Browsers hash the script as parsed, with line endings made \n.
@@ -32,7 +34,7 @@ describe('the security headers', () => {
     expect(allowed.sort()).toEqual(hashes.sort())
   })
 
-  it('keep the app out of other sites\' frames, and scripts to this site', () => {
+  it("keep the app out of other sites' frames, and scripts to this site", () => {
     expect(csp).toMatch(/frame-ancestors 'none'/)
     expect(headers['X-Frame-Options']).toBe('DENY')
     expect(csp).toMatch(/script-src 'self'/)

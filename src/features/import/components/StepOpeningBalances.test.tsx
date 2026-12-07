@@ -26,8 +26,17 @@ vi.mock('@/shared/hooks/useLiveQuery', async () => {
   return {
     useLiveQuery: <T,>(q: () => Promise<T>, _deps: unknown, initial: T) => {
       const [v, setV] = useState(initial)
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      useEffect(() => { let on = true; q().then(r => { if (on) setV(r) }); return () => { on = false } }, [])
+      /* eslint-disable react-hooks/exhaustive-deps */
+      useEffect(() => {
+        let on = true
+        q().then(r => {
+          if (on) setV(r)
+        })
+        return () => {
+          on = false
+        }
+      }, [])
+      /* eslint-enable react-hooks/exhaustive-deps */
       return v
     },
   }
@@ -41,7 +50,9 @@ afterEach(cleanup)
 async function open(rows: Array<Partial<ImportRow>>) {
   const onNext = vi.fn()
   render(<StepOpeningBalances rows={rows as ImportRow[]} onBack={() => {}} onNext={onNext} />)
-  await act(async () => { await Promise.resolve() })
+  await act(async () => {
+    await Promise.resolve()
+  })
   return onNext
 }
 
@@ -53,7 +64,11 @@ describe('Step 3, opening balances', () => {
     ])
     expect(screen.getByLabelText('Maya, new account')).toBeTruthy()
     expect(screen.queryByLabelText(/^BPI/)).toBeNull()
-    expect(screen.queryByText('Accounts you already have keep their balances. Only the transactions in this file are added to them.')).toBeTruthy()
+    expect(
+      screen.queryByText(
+        'Accounts you already have keep their balances. Only the transactions in this file are added to them.',
+      ),
+    ).toBeTruthy()
   })
 
   it('does not pre-fill an opening balance from an existing account', async () => {

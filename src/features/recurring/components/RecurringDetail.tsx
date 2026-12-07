@@ -7,8 +7,13 @@ import { CardThumb } from '@/features/accounts/components/AccountLine'
 import OverdrawWarningSheet from '@/features/logging/components/OverdrawWarningSheet'
 import TxConfirmSheet from '@/features/logging/components/TxConfirmSheet'
 import {
-  FREQ_LABEL, FREQ_SHORT,
-  toMonthlyAmount, billingLine, dueStatus, DUE_TONE, fmtDateFull,
+  FREQ_LABEL,
+  FREQ_SHORT,
+  toMonthlyAmount,
+  billingLine,
+  dueStatus,
+  DUE_TONE,
+  fmtDateFull,
 } from '@/features/recurring/lib/recurring'
 import DeleteConfirmSheet from '@/shared/components/DeleteConfirmSheet'
 import { IconChevronLeft } from '@/shared/components/Icons'
@@ -39,8 +44,17 @@ import type { Recurring, Transaction } from '@/types'
 
 function IconPause() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M10 4v16M16 4v16" />
     </svg>
   )
@@ -103,24 +117,21 @@ function ActionTile({ icon, label, sub, onClick, disabled, tone = 'plain' }: Act
       padding="sm"
       onClick={onClick}
       disabled={disabled}
-      className={[
-        'flex items-center gap-3 min-h-[62px]',
-        disabled ? 'opacity-45' : '',
-      ].join(' ')}
+      className={['flex items-center gap-3 min-h-[62px]', disabled ? 'opacity-45' : ''].join(' ')}
     >
-      <span className={[
-        'w-8 h-8 rounded-full flex items-center justify-center shrink-0',
-        tone === 'accent'
-          ? 'bg-primary/[0.12] text-primary'
-          : 'bg-slate-100 dark:bg-white/[0.08] text-slate-500 dark:text-slate-300',
-      ].join(' ')}>
+      <span
+        className={[
+          'w-8 h-8 rounded-full flex items-center justify-center shrink-0',
+          tone === 'accent'
+            ? 'bg-primary/[0.12] text-primary'
+            : 'bg-slate-100 dark:bg-white/[0.08] text-slate-500 dark:text-slate-300',
+        ].join(' ')}
+      >
         {icon}
       </span>
       <span className="min-w-0">
         <span className="block text-13 font-semibold text-slate-800 dark:text-white truncate">{label}</span>
-        {sub && (
-          <span className="block text-11 text-slate-500 dark:text-slate-400 truncate">{sub}</span>
-        )}
+        {sub && <span className="block text-11 text-slate-500 dark:text-slate-400 truncate">{sub}</span>}
       </span>
     </Card>
   )
@@ -135,12 +146,12 @@ export default function RecurringDetail() {
 
   const recId = Number(id)
 
-  const [posting,   setPosting]   = useState(false)
+  const [posting, setPosting] = useState(false)
   const [confirmPost, setConfirmPost] = useState(false)
-  const [toggling,  setToggling]  = useState(false)
-  const [overdraw,  setOverdraw]  = useState<{ accountName: string, balance: number, amount: number } | null>(null)
+  const [toggling, setToggling] = useState(false)
+  const [overdraw, setOverdraw] = useState<{ accountName: string; balance: number; amount: number } | null>(null)
   const [confirmDel, setConfirmDel] = useState(false)
-  const [deleting,  setDeleting]  = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   /**
    * undefined means "still loading"; null means "there is no such bill".
@@ -155,10 +166,10 @@ export default function RecurringDetail() {
    * rather than show the not-found state written for exactly that case.
    */
   const rec = useLiveQuery(
-    (): Promise<Recurring | null> => (Number.isFinite(recId)
-      ? db.recurring.get(recId).then(r => r ?? null)
-      : Promise.resolve(null)),
-    [recId], undefined,
+    (): Promise<Recurring | null> =>
+      Number.isFinite(recId) ? db.recurring.get(recId).then(r => r ?? null) : Promise.resolve(null),
+    [recId],
+    undefined,
   )
   /* A bill is charged to an account, so its figure is in that account's
      currency - the whole page is about this one bill. */
@@ -169,7 +180,7 @@ export default function RecurringDetail() {
   const income = rec?.type === 'inflow'
   const noun = income ? 'income' : 'bill'
   const categories = useLiveQuery(() => db.categories.toArray(), [], [])
-  const accounts   = useLiveQuery(() => db.accounts.toArray(),   [], [])
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
 
   /**
    * Every charge this bill has actually posted.
@@ -203,28 +214,27 @@ export default function RecurringDetail() {
       if (!rec) return []
       const all = await db.transactions.toArray()
       const syncId = rec.syncId
-      return all.filter(t =>
-        (syncId && t.recurringSyncId === syncId)
-        || (Number.isFinite(recId) && t.recurringId === recId)
-        || (!t.recurringSyncId && !t.recurringId
-            && t.type === (rec.type === 'inflow' ? 'inflow' : 'expense')
-            && t.description === rec.name
-            && t.category === rec.category))
+      return all.filter(
+        t =>
+          (syncId && t.recurringSyncId === syncId) ||
+          (Number.isFinite(recId) && t.recurringId === recId) ||
+          (!t.recurringSyncId &&
+            !t.recurringId &&
+            t.type === (rec.type === 'inflow' ? 'inflow' : 'expense') &&
+            t.description === rec.name &&
+            t.category === rec.category),
+      )
     },
-    [recId, rec?.syncId, rec?.name, rec?.category, rec?.type], undefined,
+    [recId, rec?.syncId, rec?.name, rec?.category, rec?.type],
+    undefined,
   )
 
   const history = useMemo(() => {
     if (!charges) return null
-    return charges
-      .slice()
-      .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
+    return charges.slice().sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
   }, [charges])
 
-  const paidTotal = useMemo(
-    () => (history ?? []).reduce((s, t) => s + (t.amount ?? 0), 0),
-    [history],
-  )
+  const paidTotal = useMemo(() => (history ?? []).reduce((s, t) => s + (t.amount ?? 0), 0), [history])
 
   /**
    * "Active since" comes from the FIRST posted charge, not from a createdAt
@@ -244,9 +254,9 @@ export default function RecurringDetail() {
     return first?.date ? fmtDateFull(isoToDateInput(first.date)) : null
   }, [history])
 
-  const cat  = useMemo(() => (categories ?? []).find(c => c.name === rec?.category), [categories, rec])
+  const cat = useMemo(() => (categories ?? []).find(c => c.name === rec?.category), [categories, rec])
   const acct = useMemo(() => (accounts ?? []).find(a => a.name === rec?.account), [accounts, rec])
-  const due  = rec ? dueStatus(rec.nextDate) : null
+  const due = rec ? dueStatus(rec.nextDate) : null
   const monthly = rec ? toMonthlyAmount(rec.amount, rec.frequency) : 0
 
   /* Back to where you came from - Home's card, the list scrolled halfway -
@@ -262,7 +272,10 @@ export default function RecurringDetail() {
     try {
       const { tx, alreadyPaid } = await postRecurringCharge(rec, { allowOverdraw: force })
       // Paid already, here or on another device (db/bills.ts): the bill moved on, nothing was charged.
-      if (alreadyPaid) { showToast(`${rec.name} is already paid for that date`); return }
+      if (alreadyPaid) {
+        showToast(`${rec.name} is already paid for that date`)
+        return
+      }
       /* Undo, because a posted bill moves three things at once - a
          transaction appears, the account balance drops, and the bill's due
          date jumps a period - and finding all three to put back by hand is
@@ -275,18 +288,24 @@ export default function RecurringDetail() {
 
          runAction in ToastContext nulls its own ref and dismisses before
          calling, so this cannot fire twice and double-credit the balance. */
-      showToast(`${rec.name} ${income ? 'received' : 'posted'}`, 'success', tx ? {
-        actionLabel: 'Undo',
-        onAction: async () => {
-          try {
-            await deleteTxGroup([tx])
-            showToast('Undone')
-          } catch (err) {
-            console.error('[RecurringDetail] undo post failed:', err)
-            showToast('Could not undo', 'error')
-          }
-        },
-      } : {})
+      showToast(
+        `${rec.name} ${income ? 'received' : 'posted'}`,
+        'success',
+        tx
+          ? {
+              actionLabel: 'Undo',
+              onAction: async () => {
+                try {
+                  await deleteTxGroup([tx])
+                  showToast('Undone')
+                } catch (err) {
+                  console.error('[RecurringDetail] undo post failed:', err)
+                  showToast('Could not undo', 'error')
+                }
+              },
+            }
+          : {},
+      )
     } catch (e) {
       const err = e as OverdrawError | null
       if (err?.name === 'OverdrawError') {
@@ -369,7 +388,7 @@ export default function RecurringDetail() {
         title={rec.name}
         backLabel="Back to recurring"
         onBack={back}
-        action={(
+        action={
           <Button
             variant="tint"
             size="xs"
@@ -378,7 +397,7 @@ export default function RecurringDetail() {
           >
             Edit
           </Button>
-        )}
+        }
       />
 
       {/* ── The bill itself ──
@@ -413,51 +432,53 @@ export default function RecurringDetail() {
 
                 `dim` is the component's own paused treatment, which replaces
                 the opacity-40/saturate-50 this had bolted on the outside. */}
-            <BillMark
-              name={rec.name}
-              cat={cat}
-              size={30}
-              dim={!rec.active}
-              boxClass="w-14 h-14 rounded-2xl"
-            />
+            <BillMark name={rec.name} cat={cat} size={30} dim={!rec.active} boxClass="w-14 h-14 rounded-2xl" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <p className="text-15 font-semibold text-slate-900 dark:text-white truncate">
-                  {rec.name}
-                </p>
+                <p className="text-15 font-semibold text-slate-900 dark:text-white truncate">{rec.name}</p>
                 {/* Paused still says so - it changes what every date on this
                     page means - but as a chip in a column the name already
                     occupies, so saying it costs no height. */}
                 {!rec.active && (
-                  <span className="shrink-0 px-2 py-0.5 rounded-full text-11 font-semibold
-                    bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400">
+                  <span
+                    className="shrink-0 px-2 py-0.5 rounded-full text-11 font-semibold
+                    bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
+                  >
                     Paused
                   </span>
                 )}
               </div>
 
-              <p className={`mt-0.5 text-22 leading-tight font-semibold tracking-tight tabular-nums ${
-                !rec.active ? 'text-slate-400 dark:text-slate-500'
-                  : income ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-slate-900 dark:text-white'
-              }`}>
-                {income ? '+' : ''}{fmt(rec.amount, billCur)}
+              <p
+                className={`mt-0.5 text-22 leading-tight font-semibold tracking-tight tabular-nums ${
+                  !rec.active
+                    ? 'text-slate-400 dark:text-slate-500'
+                    : income
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-slate-900 dark:text-white'
+                }`}
+              >
+                {income ? '+' : ''}
+                {fmt(rec.amount, billCur)}
                 <span className="text-13 font-medium text-slate-500 dark:text-slate-400 ml-1">
                   /{FREQ_SHORT[rec.frequency] ?? rec.frequency}
                 </span>
               </p>
-
             </div>
           </div>
         </Card>
 
         {/* The billing line, outside the card and centred, so it reads as a
             caption on the whole bill rather than one more field in it. */}
-        <p className={`mt-3 text-center text-13 ${
-          !rec.active ? 'text-slate-400 dark:text-slate-500'
-            : income ? 'text-slate-500 dark:text-slate-400'
-            : (DUE_TONE[due?.tone as keyof typeof DUE_TONE] ?? 'text-slate-500 dark:text-slate-400')
-        }`}>
+        <p
+          className={`mt-3 text-center text-13 ${
+            !rec.active
+              ? 'text-slate-400 dark:text-slate-500'
+              : income
+                ? 'text-slate-500 dark:text-slate-400'
+                : (DUE_TONE[due?.tone as keyof typeof DUE_TONE] ?? 'text-slate-500 dark:text-slate-400')
+          }`}
+        >
           {billingLine(rec.nextDate, income)}
         </p>
       </section>
@@ -495,7 +516,9 @@ export default function RecurringDetail() {
           and five rows that all opened the same sheet would look like five
           different destinations. */}
       <section className="mt-7">
-        <SectionLabel inset="gutter" gap="tight">Details</SectionLabel>
+        <SectionLabel inset="gutter" gap="tight">
+          Details
+        </SectionLabel>
         <div className="px-5">
           <Card clip>
             {/* The account as its card, the same way the transaction
@@ -503,12 +526,16 @@ export default function RecurringDetail() {
                 account anywhere else in the app. */}
             <DetailRow
               label="Account"
-              value={acct ? (
-                <span className="inline-flex items-center gap-2 align-middle">
-                  <CardThumb account={acct} sm />
-                  {acct.name}
-                </span>
-              ) : (rec.account || '—')}
+              value={
+                acct ? (
+                  <span className="inline-flex items-center gap-2 align-middle">
+                    <CardThumb account={acct} sm />
+                    {acct.name}
+                  </span>
+                ) : (
+                  rec.account || '—'
+                )
+              }
             />
             <DetailRow label="Category" value={rec.category || '—'} />
             {/* Just "Monthly". It read "Monthly · every month", which says
@@ -542,9 +569,13 @@ export default function RecurringDetail() {
         <SectionLabel
           inset="gutter"
           gap="tight"
-          action={history?.length
-            ? <span className="text-12 tabular-nums text-slate-500 dark:text-slate-400 shrink-0">{fmt(paidTotal, billCur)}</span>
-            : null}
+          action={
+            history?.length ? (
+              <span className="text-12 tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
+                {fmt(paidTotal, billCur)}
+              </span>
+            ) : null
+          }
         >
           {income ? 'History' : 'Billing history'}
         </SectionLabel>
@@ -567,7 +598,9 @@ export default function RecurringDetail() {
                 <DetailRow
                   key={t.id ?? t.txId ?? i}
                   label={new Date(t.date).toLocaleDateString('en-PH', {
-                    month: 'short', day: 'numeric', year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
                   })}
                   value={fmt(t.amount, currencyOfTx(t))}
                   isLast={i === arr.length - 1 && history.length <= 6}
@@ -576,9 +609,7 @@ export default function RecurringDetail() {
             )}
             {history && history.length > 6 && (
               <div className="px-4 py-3">
-                <p className="text-12 text-slate-500 dark:text-slate-400">
-                  {history.length - 6} earlier
-                </p>
+                <p className="text-12 text-slate-500 dark:text-slate-400">{history.length - 6} earlier</p>
               </div>
             )}
           </Card>
@@ -605,16 +636,17 @@ export default function RecurringDetail() {
         onConfirm={handleDelete}
         busy={deleting}
         title={`Delete this ${noun}?`}
-        body={income
-          ? 'What you already received stays in the ledger. Only the schedule goes.'
-          : 'Charges already posted stay in the ledger. Only the reminder goes.'}
+        body={
+          income
+            ? 'What you already received stays in the ledger. Only the schedule goes.'
+            : 'Charges already posted stay in the ledger. Only the reminder goes.'
+        }
         amount={fmt(rec.amount ?? 0, billCur)}
       >
         <DetailRow label={income ? 'Income' : 'Bill'} value={rec.name} padded={false} isLast />
         {rec.category && <DetailRow label="Category" value={rec.category} padded={false} isLast />}
         <DetailRow label="Repeats" value={FREQ_LABEL[rec.frequency] ?? rec.frequency} padded={false} isLast />
       </DeleteConfirmSheet>
-
 
       {/* The same sheet the expense form uses to review a transaction before
           saving it, which is what this is - so posting a bill and saving an
@@ -643,7 +675,10 @@ export default function RecurringDetail() {
       <OverdrawWarningSheet
         open={!!overdraw}
         onClose={() => setOverdraw(null)}
-        onSaveAnyway={() => { setOverdraw(null); handlePost({ force: true }) }}
+        onSaveAnyway={() => {
+          setOverdraw(null)
+          handlePost({ force: true })
+        }}
         accountName={overdraw?.accountName}
         balance={overdraw?.balance}
         amount={overdraw?.amount}

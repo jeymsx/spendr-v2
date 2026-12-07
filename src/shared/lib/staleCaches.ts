@@ -15,5 +15,7 @@ export async function dropStaleCaches() {
   try {
     if (typeof caches === 'undefined') return
     await Promise.all(STALE_CACHES.map(name => caches.delete(name)))
-  } catch { /* private mode, or storage blocked: nothing to delete */ }
+  } catch {
+    /* private mode, or storage blocked: nothing to delete */
+  }
 }

@@ -33,7 +33,8 @@ const SKIP = /\.test\.|\.spec\.|[\\/](main|index)\.(tsx?|jsx?)$/
    have to be the same key. Keying one map by the relative argv path and the
    other by the resolved one made every export in the codebase look dead - 189
    of them, including useToast and parseMoney, which was the tell. */
-const files = process.argv.slice(2)
+const files = process.argv
+  .slice(2)
   .filter(f => JS.has(extname(f)))
   .map(f => resolvePath(f))
 
@@ -62,7 +63,11 @@ const usedLocally = new Map()
 
 for (const file of files) {
   let ast
-  try { ast = parseFile(file) } catch { continue }
+  try {
+    ast = parseFile(file)
+  } catch {
+    continue
+  }
 
   const mine = new Map()
   const locals = new Set()
@@ -106,9 +111,13 @@ for (const file of files) {
   }
 
   traverse(ast, {
-    ReferencedIdentifier(path) { locals.add(path.node.name) },
+    ReferencedIdentifier(path) {
+      locals.add(path.node.name)
+    },
     // `export { Foo }` at the bottom is a reference for our purposes.
-    ExportSpecifier(path) { locals.add(path.node.local.name) },
+    ExportSpecifier(path) {
+      locals.add(path.node.local.name)
+    },
   })
 }
 
@@ -118,7 +127,7 @@ for (const file of files) {
   const mine = exported.get(file)
   if (!mine) continue
   const taken = imported.get(file) ?? new Set()
-  if (taken.has('*')) continue           // a namespace import takes everything
+  if (taken.has('*')) continue // a namespace import takes everything
 
   for (const [name, line] of mine) {
     if (taken.has(name)) continue
@@ -136,6 +145,8 @@ for (const file of files) {
   }
 }
 
-console.log(problems === 0
-  ? `\nOK - no unreferenced exports across ${files.length} files`
-  : `\n${problems} unreferenced export(s)`)
+console.log(
+  problems === 0
+    ? `\nOK - no unreferenced exports across ${files.length} files`
+    : `\n${problems} unreferenced export(s)`,
+)

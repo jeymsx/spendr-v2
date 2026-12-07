@@ -2,8 +2,13 @@ import { useEffect } from 'react'
 
 /** What Tab can land on. */
 const FOCUSABLE = [
-  'a[href]', 'button:not([disabled])', 'input:not([disabled]):not([type="hidden"])', 'select:not([disabled])',
-  'textarea:not([disabled])', '[tabindex]:not([tabindex="-1"])', '[contenteditable="true"]',
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+  '[contenteditable="true"]',
 ].join(', ')
 
 /**
@@ -11,8 +16,9 @@ const FOCUSABLE = [
  * left out: Tab would skip them anyway, and wrapping to one would lose focus.
  */
 export function focusables(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)]
-    .filter(el => el.getClientRects().length > 0 || el === document.activeElement)
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    el => el.getClientRects().length > 0 || el === document.activeElement,
+  )
 }
 
 /**
@@ -26,14 +32,26 @@ export function trapTab(e: KeyboardEvent | React.KeyboardEvent, root: HTMLElemen
   if (e.key !== 'Tab' || !root || e.defaultPrevented) return false
   if (!root.contains(e.target as Node)) return false
   const list = focusables(root)
-  if (list.length === 0) { e.preventDefault(); root.focus({ preventScroll: true }); return true }
+  if (list.length === 0) {
+    e.preventDefault()
+    root.focus({ preventScroll: true })
+    return true
+  }
   const first = list[0]
   const last = list[list.length - 1]
-  const at = (document.activeElement as HTMLElement|null)
+  const at = document.activeElement as HTMLElement | null
   // Focus on the panel itself (tabindex -1) counts as before the first.
   const onPanel = at === root
-  if (e.shiftKey && (at === first || onPanel)) { e.preventDefault(); last.focus(); return true }
-  if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); return true }
+  if (e.shiftKey && (at === first || onPanel)) {
+    e.preventDefault()
+    last.focus()
+    return true
+  }
+  if (!e.shiftKey && at === last) {
+    e.preventDefault()
+    first.focus()
+    return true
+  }
   return false
 }
 
@@ -50,11 +68,15 @@ export function trapTab(e: KeyboardEvent | React.KeyboardEvent, root: HTMLElemen
  *
  * @param initial selectors to focus first, in order of preference
  */
-export default function useFocusTrap(ref: React.RefObject<HTMLElement | null>, active: boolean, initial?: readonly string[]) {
+export default function useFocusTrap(
+  ref: React.RefObject<HTMLElement | null>,
+  active: boolean,
+  initial?: readonly string[],
+) {
   useEffect(() => {
     const root = ref.current
     if (!active || !root) return
-    const before = (document.activeElement as HTMLElement|null)
+    const before = document.activeElement as HTMLElement | null
     const find = () => {
       for (const sel of initial ?? []) {
         const el = root.querySelector<HTMLElement>(sel)
@@ -80,7 +102,9 @@ export default function useFocusTrap(ref: React.RefObject<HTMLElement | null>, a
       watch.observe(root, { childList: true, subtree: true })
       giveUp = window.setTimeout(() => watch?.disconnect(), 1500)
     }
-    const onKey = (e: KeyboardEvent) => { trapTab(e, root) }
+    const onKey = (e: KeyboardEvent) => {
+      trapTab(e, root)
+    }
     root.addEventListener('keydown', onKey)
     return () => {
       watch?.disconnect()

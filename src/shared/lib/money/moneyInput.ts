@@ -2,8 +2,7 @@ import { roundMoney } from './currency'
 import { baseDecimals, getBaseCurrency } from './money'
 
 // Parse a display string (may contain commas) → number
-export const parseMoney = (str?: string | number | null) =>
-  parseFloat(String(str ?? '').replace(/,/g, '')) || 0
+export const parseMoney = (str?: string | number | null) => parseFloat(String(str ?? '').replace(/,/g, '')) || 0
 
 /**
  * A number, as the string a money field should be prefilled with.

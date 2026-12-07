@@ -54,7 +54,13 @@
  */
 
 import {
-  DEFAULT_CURRENCY, compactAmount, decimalsOf, formatAmount, isCurrencyCode, maskedAmount, symbolOf,
+  DEFAULT_CURRENCY,
+  compactAmount,
+  decimalsOf,
+  formatAmount,
+  isCurrencyCode,
+  maskedAmount,
+  symbolOf,
 } from './currency'
 
 let base = DEFAULT_CURRENCY

@@ -13,12 +13,16 @@
  * @param obj  the row as it stands
  */
 export function changedKeys(mods: Record<string, unknown>, obj: Record<string, unknown> | undefined): string[] {
-  return Object.keys(mods).filter((k) => {
+  return Object.keys(mods).filter(k => {
     const a = mods[k]
     const b = obj?.[k]
     if (a === b) return false
     if (a && b && typeof a === 'object' && typeof b === 'object') {
-      try { return JSON.stringify(a) !== JSON.stringify(b) } catch { return true }
+      try {
+        return JSON.stringify(a) !== JSON.stringify(b)
+      } catch {
+        return true
+      }
     }
     return true
   })

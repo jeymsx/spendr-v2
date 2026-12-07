@@ -46,26 +46,37 @@ import type { EnrichedRecurring } from '@/features/recurring/lib/recurringList'
 export default function Recurring() {
   const navigate = useNavigate()
   const back = useBack()
-  const [tab,      setTab]      = useState<string>('upcoming')
+  const [tab, setTab] = useState<string>('upcoming')
 
   const {
-    allRec, categories, accounts, transactions,
-    enriched, activeBills, monthlyIncome, cardBills, loanDues,
-    upcoming, stats, totalMonthly, groups,
+    allRec,
+    categories,
+    accounts,
+    transactions,
+    enriched,
+    activeBills,
+    monthlyIncome,
+    cardBills,
+    loanDues,
+    upcoming,
+    stats,
+    totalMonthly,
+    groups,
   } = useRecurringLists()
 
   /* Paying a statement is a transfer, so this hands the form the card and the
      amount and lets the existing flow do the rest - including the overdraw
      check and the confirm sheet. */
-  const payCard = useCallback((bill: CardBill) => {
-    navigate('/transfer', {
-      state: { prefill: { amount: bill.amount, toAccount: bill.name } },
-    })
-  }, [navigate])
+  const payCard = useCallback(
+    (bill: CardBill) => {
+      navigate('/transfer', {
+        state: { prefill: { amount: bill.amount, toAccount: bill.name } },
+      })
+    },
+    [navigate],
+  )
 
-  const {
-    setPayingLoanId, loanPayOpen, setLoanPayOpen, loanSaving, payingDue, handleLoanPay,
-  } = useLoanPay(loanDues)
+  const { setPayingLoanId, loanPayOpen, setLoanPayOpen, loanSaving, payingDue, handleLoanPay } = useLoanPay(loanDues)
 
   const openDetail = useCallback((rec: EnrichedRecurring) => navigate(`/recurring/${rec.id}`), [navigate])
 
@@ -78,7 +89,10 @@ export default function Recurring() {
       cardBills={cardBills}
       loanDues={loanDues}
       onPayCard={payCard}
-      onPayLoan={(d) => { setPayingLoanId(d.account.id); setLoanPayOpen(true) }}
+      onPayLoan={d => {
+        setPayingLoanId(d.account.id)
+        setLoanPayOpen(true)
+      }}
       navigate={navigate}
     />
   )
@@ -97,11 +111,11 @@ export default function Recurring() {
       <PageHeader
         title="Recurring"
         onBack={back}
-        action={(
+        action={
           <IconButton label="Add recurring" variant="primary" onClick={() => navigate('/recurring/new')}>
             <IconPlus />
           </IconButton>
-        )}
+        }
       />
 
       {/* The loading state is the page's own shape, not three grey
@@ -125,7 +139,12 @@ export default function Recurring() {
               </Button>
             }
           />
-          <BillSpots className="mt-2" transactions={transactions ?? []} recurring={allRec ?? []} categories={categories ?? []} />
+          <BillSpots
+            className="mt-2"
+            transactions={transactions ?? []}
+            recurring={allRec ?? []}
+            categories={categories ?? []}
+          />
           <div className="mt-2">{dueSections}</div>
         </>
       ) : (
@@ -138,14 +157,19 @@ export default function Recurring() {
           />
 
           {/* Bills the ledger shows that are not on this list yet - nothing at all when there are none. */}
-          <BillSpots className="mt-7" transactions={transactions ?? []} recurring={allRec ?? []} categories={categories ?? []} />
+          <BillSpots
+            className="mt-7"
+            transactions={transactions ?? []}
+            recurring={allRec ?? []}
+            categories={categories ?? []}
+          />
 
           {/* ── Which list ── */}
           <div className="px-5 mt-6">
             <SegTabs
               tabs={[
                 { value: 'upcoming', label: 'Upcoming', count: upcoming.length },
-                { value: 'all',      label: 'All',      count: 0 },
+                { value: 'all', label: 'All', count: 0 },
               ]}
               value={tab}
               onChange={setTab}

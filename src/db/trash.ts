@@ -61,22 +61,26 @@ export type TrashEntry = TrashRow
  *
  * @returns null when there was nothing to delete
  */
-export async function moveToTrash(txs: Transaction[]): Promise<{ id: number, count: number } | null> {
+export async function moveToTrash(txs: Transaction[]): Promise<{ id: number; count: number } | null> {
   const journal = newJournal()
   let id: number | null = null
-  await db.transaction('rw',
+  await db.transaction(
+    'rw',
     [db.trash, db.transactions, db.accounts, db.balances, db.recurring, db.meta, db.debts],
     async () => {
       const n = await deleteTxGroup(txs, journal)
       if (!n) return
       id = await db.trash.add({ deletedAt: new Date().toISOString(), ...journal, synced: UNSYNCED })
-    })
-  purgeTrash().catch(() => { /* next time */ })
+    },
+  )
+  purgeTrash().catch(() => {
+    /* next time */
+  })
   return id == null ? null : { id, count: journal.txs.length }
 }
 
 /** A debt by the id that survives a restore, or the local one. */
-async function findDebt(ref: { id?: number, syncId?: string | null }) {
+async function findDebt(ref: { id?: number; syncId?: string | null }) {
   const bySync = ref.syncId ? await db.debts.where('syncId').equals(ref.syncId).first() : null
   return bySync ?? (ref.id != null ? await db.debts.get(ref.id) : null)
 }
@@ -109,7 +113,10 @@ export async function restoreFromTrash(id: number): Promise<number> {
   if (!entry) return 0
   const named = new Set<string>()
   for (const tx of entry.txs ?? []) {
-    for (const k of ['account', 'fromAccount', 'toAccount'] as const) { const name = tx[k]; if (name) named.add(name) }
+    for (const k of ['account', 'fromAccount', 'toAccount'] as const) {
+      const name = tx[k]
+      if (name) named.add(name)
+    }
   }
   if (named.size) {
     const have = new Set((await db.accounts.toArray()).map(a => a.name))
@@ -133,7 +140,7 @@ export async function restoreFromTrash(id: number): Promise<number> {
       /* By its own row number where that is still free - it was this
          device's - and a new one otherwise: a number from another device
          could already be somebody else's debt here. */
-      const taken = d.id != null && await db.debts.get(d.id)
+      const taken = d.id != null && (await db.debts.get(d.id))
       const { id: _drop, ...rest } = d
       const row: Debt = { ...(taken ? rest : d), updatedAt: now }
       await db.debts.add(row)
@@ -148,7 +155,11 @@ export async function restoreFromTrash(id: number): Promise<number> {
     }
     for (const p of entry.paid ?? []) {
       const d = await findDebt(p)
-      if (d) await db.debts.update(d.id!, { amountPaid: Math.round(((d.amountPaid ?? 0) + p.delta) * 100) / 100, updatedAt: now })
+      if (d)
+        await db.debts.update(d.id!, {
+          amountPaid: Math.round(((d.amountPaid ?? 0) + p.delta) * 100) / 100,
+          updatedAt: now,
+        })
     }
     // The transactions' tombstones, likewise - see the note at the top.
     for (const tx of txs) {
@@ -206,10 +217,15 @@ export function describeEntry(entry: TrashEntry, now = new Date()) {
     count: txs.length,
     total: plan || split ? total : txBase(lead),
     /** What went with it, in words - "All 12 payments", "With 2 other parts". */
-    extra: plan ? `All ${txs.length} payments`
-      : split ? `With its ${more} other part${more === 1 ? '' : 's'}`
-        : withFee ? 'With its fee'
-        : more > 0 ? `With ${more} linked row${more === 1 ? '' : 's'}` : '',
+    extra: plan
+      ? `All ${txs.length} payments`
+      : split
+        ? `With its ${more} other part${more === 1 ? '' : 's'}`
+        : withFee
+          ? 'With its fee'
+          : more > 0
+            ? `With ${more} linked row${more === 1 ? '' : 's'}`
+            : '',
     daysLeft: left,
   }
 }

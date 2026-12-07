@@ -14,7 +14,6 @@ import AccountMenu, { useOpener } from './desktop/AccountMenu'
    draws it. */
 import type { Account } from '@/types'
 
-
 /**
  * The account's own card face, at chip size.
  *
@@ -70,19 +69,40 @@ export interface AccountPickerSheetProps {
   exclude?: Array<number | undefined>
 }
 
-export default function AccountPickerSheet({ open, onClose, accounts, selected, onSelect, exclude = [] }: AccountPickerSheetProps) {
+export default function AccountPickerSheet({
+  open,
+  onClose,
+  accounts,
+  selected,
+  onSelect,
+  exclude = [],
+}: AccountPickerSheetProps) {
   const creditAvailMap = useCreditAvailMap(accounts)
   // The row that opened it, on a computer; null on a phone, and then nothing changes.
   const opener = useOpener(open)
   if (opener === undefined) return null
   if (opener) {
-    return <AccountMenu open={open} anchor={opener} onClose={onClose} accounts={accounts} selected={selected} onSelect={onSelect} exclude={exclude} creditAvailMap={creditAvailMap} />
+    return (
+      <AccountMenu
+        open={open}
+        anchor={opener}
+        onClose={onClose}
+        accounts={accounts}
+        selected={selected}
+        onSelect={onSelect}
+        exclude={exclude}
+        creditAvailMap={creditAvailMap}
+      />
+    )
   }
 
   /* Sheet owns the overlay, the panel, the handle, the scroll lock, Escape,
      the focus trap and the exit animation. Picking closes it the ordinary
      way - the parent sets open to false and Sheet animates out. */
-  const pick = (acct: Account) => { onSelect(acct); onClose() }
+  const pick = (acct: Account) => {
+    onSelect(acct)
+    onClose()
+  }
 
   // Derive parent/child structure from all accounts (not filtered)
   const parentNames = new Set((accounts || []).filter(a => a.parentName).map(a => a.parentName))
@@ -91,11 +111,11 @@ export default function AccountPickerSheet({ open, onClose, accounts, selected, 
   const sortByOrder = (arr: Account[]) => [...arr].sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999))
 
   // Visible parent accounts (selectable parents whose children exist)
-  const visibleParents    = selectable.filter(a => parentNames.has(a.name))
-  const visibleParentSet  = new Set(visibleParents.map(a => a.name))
+  const visibleParents = selectable.filter(a => parentNames.has(a.name))
+  const visibleParentSet = new Set(visibleParents.map(a => a.name))
   // Flat: not a parent, and either no parentName or parent is excluded (orphaned child)
-  const flatAccts         = selectable.filter(a =>
-    !parentNames.has(a.name) && (!a.parentName || !visibleParentSet.has(a.parentName))
+  const flatAccts = selectable.filter(
+    a => !parentNames.has(a.name) && (!a.parentName || !visibleParentSet.has(a.parentName)),
   )
   // Single globally-ordered top-level list — respects sort_order across parents + flat
   const topLevelItems = sortByOrder([...visibleParents, ...flatAccts])
@@ -119,43 +139,13 @@ export default function AccountPickerSheet({ open, onClose, accounts, selected, 
        No title: the sheet opens from a row that already says Account, From or
        To, and every line in it is an account. ariaLabel names it for a screen
        reader without spending a line of the panel on it. */
-    <Sheet
-      open={open}
-      onClose={onClose}
-      z={130}
-      scrim={40}
-      maxHeight="52dvh"
-      ariaLabel="Select account"
-    >
+    <Sheet open={open} onClose={onClose} z={130} scrim={40} maxHeight="52dvh" ariaLabel="Select account">
       <div>
         <div className="flex flex-col gap-2">
-            {topLevelItems.map(item => {
-              const isParent = parentNames.has(item.name)
-              if (isParent) {
-                const children = sortByOrder(selectable.filter(a => a.parentName === item.name))
-                return (
-                  <Card key={item.id} surface="recessed" clip>
-                    <AccountRow
-                      acct={item}
-                      selected={selected}
-                      creditAvailMap={creditAvailMap}
-                      onPick={pick}
-                      roundedTop
-                      roundedBottom={children.length === 0}
-                    />
-                    {children.map((acct, i) => (
-                      <ChildRow
-                        key={acct.id}
-                        acct={acct}
-                        selected={selected}
-                        creditAvailMap={creditAvailMap}
-                        onPick={pick}
-                        isLast={i === children.length - 1}
-                      />
-                    ))}
-                  </Card>
-                )
-              }
+          {topLevelItems.map(item => {
+            const isParent = parentNames.has(item.name)
+            if (isParent) {
+              const children = sortByOrder(selectable.filter(a => a.parentName === item.name))
               return (
                 <Card key={item.id} surface="recessed" clip>
                   <AccountRow
@@ -164,11 +154,34 @@ export default function AccountPickerSheet({ open, onClose, accounts, selected, 
                     creditAvailMap={creditAvailMap}
                     onPick={pick}
                     roundedTop
-                    roundedBottom
+                    roundedBottom={children.length === 0}
                   />
+                  {children.map((acct, i) => (
+                    <ChildRow
+                      key={acct.id}
+                      acct={acct}
+                      selected={selected}
+                      creditAvailMap={creditAvailMap}
+                      onPick={pick}
+                      isLast={i === children.length - 1}
+                    />
+                  ))}
                 </Card>
               )
-            })}
+            }
+            return (
+              <Card key={item.id} surface="recessed" clip>
+                <AccountRow
+                  acct={item}
+                  selected={selected}
+                  creditAvailMap={creditAvailMap}
+                  onPick={pick}
+                  roundedTop
+                  roundedBottom
+                />
+              </Card>
+            )
+          })}
         </div>
       </div>
     </Sheet>
@@ -186,13 +199,18 @@ interface AccountRowProps {
   roundedBottom?: boolean
 }
 
-function AccountRow({ acct, selected, creditAvailMap, onPick, roundedTop = false, roundedBottom = false }: AccountRowProps) {
-  const isCredit   = acct.type === 'credit'
+function AccountRow({
+  acct,
+  selected,
+  creditAvailMap,
+  onPick,
+  roundedTop = false,
+  roundedBottom = false,
+}: AccountRowProps) {
+  const isCredit = acct.type === 'credit'
   const isSelected = selected?.id === acct.id
-  const displayBal = isCredit
-    ? fmt(creditAvailMap?.[acct.name] ?? 0, acct.currency)
-    : fmt(acct.balance, acct.currency)
-  const balLabel   = isCredit ? 'available' : 'balance'
+  const displayBal = isCredit ? fmt(creditAvailMap?.[acct.name] ?? 0, acct.currency) : fmt(acct.balance, acct.currency)
+  const balLabel = isCredit ? 'available' : 'balance'
 
   return (
     <button
@@ -200,7 +218,7 @@ function AccountRow({ acct, selected, creditAvailMap, onPick, roundedTop = false
       className={[
         'flex items-center gap-3 w-full px-4 py-3 text-left',
         'active:opacity-70 transition-opacity duration-75',
-        roundedTop    ? 'rounded-t-2xl' : '',
+        roundedTop ? 'rounded-t-2xl' : '',
         roundedBottom ? 'rounded-b-2xl' : '',
         isSelected
           ? 'bg-primary/[0.08] dark:bg-primary/[0.15]'
@@ -220,7 +238,17 @@ function AccountRow({ acct, selected, creditAvailMap, onPick, roundedTop = false
       </div>
 
       {isSelected && (
-        <svg className="text-primary shrink-0 ml-1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          className="text-primary shrink-0 ml-1"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <polyline points="20 6 9 17 4 12" />
         </svg>
       )}
@@ -239,12 +267,10 @@ interface ChildRowProps {
 }
 
 function ChildRow({ acct, selected, creditAvailMap, onPick, isLast }: ChildRowProps) {
-  const isCredit   = acct.type === 'credit'
+  const isCredit = acct.type === 'credit'
   const isSelected = selected?.id === acct.id
-  const displayBal = isCredit
-    ? fmt(creditAvailMap?.[acct.name] ?? 0, acct.currency)
-    : fmt(acct.balance, acct.currency)
-  const balLabel   = isCredit ? 'available' : 'balance'
+  const displayBal = isCredit ? fmt(creditAvailMap?.[acct.name] ?? 0, acct.currency) : fmt(acct.balance, acct.currency)
+  const balLabel = isCredit ? 'available' : 'balance'
 
   return (
     <button
@@ -279,7 +305,17 @@ function ChildRow({ acct, selected, creditAvailMap, onPick, isLast }: ChildRowPr
       </div>
 
       {isSelected && (
-        <svg className="text-primary shrink-0 ml-1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          className="text-primary shrink-0 ml-1"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <polyline points="20 6 9 17 4 12" />
         </svg>
       )}

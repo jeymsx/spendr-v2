@@ -34,7 +34,13 @@ export function presetColorOf(name: string) {
  * @param p.interestRate the rate field, as typed
  * @param p.loanMonths the months-left field, as typed
  */
-export function loanFigures({ isLoanType, startingBal, minPayment, interestRate, loanMonths }: {
+export function loanFigures({
+  isLoanType,
+  startingBal,
+  minPayment,
+  interestRate,
+  loanMonths,
+}: {
   isLoanType: boolean
   startingBal: string
   minPayment: string
@@ -44,8 +50,8 @@ export function loanFigures({ isLoanType, startingBal, minPayment, interestRate,
   /* A loan's monthly rate: the one typed in, or - left blank - the rate at
      which the monthly payment clears what is owed in the months left. That
      is how lenders quote a loan, and few people know their effective rate. */
-  const loanOwed = isLoanType ? (parseMoney(startingBal) || 0) : 0
-  const loanPayment = isLoanType ? (parseMoney(minPayment) || 0) : 0
+  const loanOwed = isLoanType ? parseMoney(startingBal) || 0 : 0
+  const loanPayment = isLoanType ? parseMoney(minPayment) || 0 : 0
   const loanRate = (() => {
     if (!isLoanType) return interestRate
     if (String(interestRate).trim()) return interestRate
@@ -54,9 +60,10 @@ export function loanFigures({ isLoanType, startingBal, minPayment, interestRate,
     const r = solveMonthlyRate(loanOwed, loanPayment, n)
     return r > 0 ? String(Math.round(r * 100 * 10000) / 10000) : ''
   })()
-  const loanMonthsLeft = isLoanType && loanPayment > 0 && loanOwed > 0
-    ? monthsToClear(loanOwed, loanPayment, (parseFloat(loanRate) || 0) / 100)
-    : null
+  const loanMonthsLeft =
+    isLoanType && loanPayment > 0 && loanOwed > 0
+      ? monthsToClear(loanOwed, loanPayment, (parseFloat(loanRate) || 0) / 100)
+      : null
   return { loanRate, loanMonthsLeft }
 }
 
@@ -69,7 +76,13 @@ export function loanFigures({ isLoanType, startingBal, minPayment, interestRate,
  * @param p.account the account being edited, if any
  * @param p.currency the account's currency
  */
-export function balanceAdjustment({ isEdit, type, fieldBalance, account, currency }: {
+export function balanceAdjustment({
+  isEdit,
+  type,
+  fieldBalance,
+  account,
+  currency,
+}: {
   isEdit: boolean
   type: string
   fieldBalance: number
@@ -100,7 +113,13 @@ export function balanceAdjustment({ isEdit, type, fieldBalance, account, currenc
  * @param p.cardStatus where the edited card stands, once its ledger has loaded
  * @param p.currency the account's currency
  */
-export function owedFigures({ isCardType, isEdit, owedNow, cardStatus, currency }: {
+export function owedFigures({
+  isCardType,
+  isEdit,
+  owedNow,
+  cardStatus,
+  currency,
+}: {
   isCardType: boolean
   isEdit: boolean
   owedNow: string | null
@@ -111,10 +130,14 @@ export function owedFigures({ isCardType, isEdit, owedNow, cardStatus, currency 
      shows what the card owes now until it is typed in, and what saving writes
      is the difference - see cardOwedChange. Zero for a new card until an
      amount is typed, and for an edit until the card's history has loaded. */
-  const owedField = owedNow ?? (cardStatus && cardStatus.currentBalance > 0
-    ? numToMoneyStr(cardStatus.currentBalance, currency) : '')
-  const owedChange = !isCardType ? 0
-    : isEdit ? (owedNow === null || !cardStatus ? 0 : cardOwedChange({ want: parseMoney(owedField), status: cardStatus, currency }))
-    : cardOwedChange({ want: parseMoney(owedField), status: null, currency })
+  const owedField =
+    owedNow ?? (cardStatus && cardStatus.currentBalance > 0 ? numToMoneyStr(cardStatus.currentBalance, currency) : '')
+  const owedChange = !isCardType
+    ? 0
+    : isEdit
+      ? owedNow === null || !cardStatus
+        ? 0
+        : cardOwedChange({ want: parseMoney(owedField), status: cardStatus, currency })
+      : cardOwedChange({ want: parseMoney(owedField), status: null, currency })
   return { owedField, owedChange }
 }

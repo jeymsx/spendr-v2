@@ -59,13 +59,21 @@ describe('SectionLabel', () => {
     // cx is not a tailwind-merge and Tailwind emits spacing in ascending
     // order, so className="mb-0" lost to a baked-in mb-1.5 without saying so.
     // Six captions were left hand-rolled during the migration for this.
-    const { container: gutter } = render(<SectionLabel inset="gutter" gap="loose">x</SectionLabel>)
+    const { container: gutter } = render(
+      <SectionLabel inset="gutter" gap="loose">
+        x
+      </SectionLabel>,
+    )
     expect((gutter.firstChild as HTMLElement).className).toContain('px-5')
     expect((gutter.firstChild as HTMLElement).className).toContain('mb-3')
     expect((gutter.firstChild as HTMLElement).className).not.toContain('px-1')
 
     cleanup()
-    const { container: bare } = render(<SectionLabel inset="none" gap="none">x</SectionLabel>)
+    const { container: bare } = render(
+      <SectionLabel inset="none" gap="none">
+        x
+      </SectionLabel>,
+    )
     expect((bare.firstChild as HTMLElement).className).not.toMatch(/\bpx-/)
     expect((bare.firstChild as HTMLElement).className).not.toMatch(/\bmb-/)
   })
@@ -98,7 +106,9 @@ describe('SectionLabel', () => {
 
   it('takes an action with no hint, and still spaces itself', () => {
     const { container } = render(
-      <SectionLabel gap="loose" action={<button>i</button>}>Accounts</SectionLabel>,
+      <SectionLabel gap="loose" action={<button>i</button>}>
+        Accounts
+      </SectionLabel>,
     )
     expect((container.firstChild as HTMLElement).className).toContain('mb-3')
     expect(screen.getByRole('button', { name: 'i' })).toBeTruthy()
@@ -107,7 +117,11 @@ describe('SectionLabel', () => {
   it('insets the action row, not the label inside it', () => {
     // Otherwise the padding applies twice and the control lands 20px inside
     // the gutter instead of on it.
-    render(<SectionLabel inset="gutter" action={<button>i</button>}>x</SectionLabel>)
+    render(
+      <SectionLabel inset="gutter" action={<button>i</button>}>
+        x
+      </SectionLabel>,
+    )
     const label = screen.getByText('x')
     expect(label.className).not.toContain('px-5')
     expect(label.parentElement!.className).toContain('px-5')
@@ -116,7 +130,11 @@ describe('SectionLabel', () => {
   it('keeps the hint out of the label element itself', () => {
     // htmlFor names ONE control; folding a sentence into the label would make
     // the control's accessible name the label plus the explanation.
-    render(<SectionLabel htmlFor="amt" hint="Pesos only.">Amount</SectionLabel>)
+    render(
+      <SectionLabel htmlFor="amt" hint="Pesos only.">
+        Amount
+      </SectionLabel>,
+    )
     const label = screen.getByText('Amount')
     expect(label.tagName).toBe('LABEL')
     expect(label.textContent).toBe('Amount')
@@ -167,9 +185,7 @@ describe('EmptyState', () => {
 
   it('still draws the old disc for an icon, emerald when empty is good news', () => {
     // Nothing in the app passes one now; this is the way it used to be, kept.
-    const { container } = render(
-      <EmptyState icon={<svg />} title="Nothing overdue" tone="good" />,
-    )
+    const { container } = render(<EmptyState icon={<svg />} title="Nothing overdue" tone="good" />)
     expect(container.querySelector('.rounded-full')!.className).toContain('emerald')
   })
 
@@ -236,7 +252,11 @@ describe('Card', () => {
   })
 
   it('becomes the element it is told to, and a button gets full width', () => {
-    const { container } = render(<Card as="button" onClick={() => {}}>x</Card>)
+    const { container } = render(
+      <Card as="button" onClick={() => {}}>
+        x
+      </Card>,
+    )
     expect((container.firstChild as HTMLElement).tagName).toBe('BUTTON')
     expect((container.firstChild as HTMLElement).className).toContain('w-full')
   })

@@ -37,14 +37,17 @@ export default function useWalletCurrency(netWorthMode: unknown) {
     /* Converted mode can only offer a currency it can price; separated mode
        converts nothing, so every currency actually held is on the list even
        with no rates downloaded at all. */
-    const usable = netWorthMode === 'separated'
-      ? foreign
-      : foreign.filter(c => convert(1, c, baseCurrency, rates) != null)
+    const usable =
+      netWorthMode === 'separated' ? foreign : foreign.filter(c => convert(1, c, baseCurrency, rates) != null)
     return [baseCurrency, ...usable]
   }, [baseCurrency, foreign, rates, netWorthMode])
 
   const [viewCurrency, setViewCurrency] = useState(() => {
-    try { return localStorage.getItem('netWorthCurrency') || '' } catch { return '' }
+    try {
+      return localStorage.getItem('netWorthCurrency') || ''
+    } catch {
+      return ''
+    }
   })
   /* Falls back rather than sticking: the remembered choice can name a
      currency whose last account has since been deleted, or one whose rate has
@@ -56,7 +59,11 @@ export default function useWalletCurrency(netWorthMode: unknown) {
     if (viewOptions.length < 2) return
     const next = viewOptions[(viewOptions.indexOf(shownCurrency) + 1) % viewOptions.length]
     setViewCurrency(next)
-    try { localStorage.setItem('netWorthCurrency', next) } catch { /* private mode */ }
+    try {
+      localStorage.setItem('netWorthCurrency', next)
+    } catch {
+      /* private mode */
+    }
   }
 
   /* ── The two modes ──
@@ -77,9 +84,7 @@ export default function useWalletCurrency(netWorthMode: unknown) {
   const separated = netWorthMode === 'separated'
 
   const inScope = useCallback(
-    (accts: Account[], code: string) => (separated
-      ? accts.filter(a => (a.currency || baseCurrency) === code)
-      : accts),
+    (accts: Account[], code: string) => (separated ? accts.filter(a => (a.currency || baseCurrency) === code) : accts),
     [separated, baseCurrency],
   )
 

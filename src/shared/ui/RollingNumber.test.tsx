@@ -25,7 +25,10 @@ beforeEach(() => {
   now = 0
   frames = []
   vi.spyOn(performance, 'now').mockImplementation(() => now)
-  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { frames.push(cb); return frames.length })
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+    frames.push(cb)
+    return frames.length
+  })
   vi.stubGlobal('cancelAnimationFrame', () => {})
 })
 afterEach(() => {

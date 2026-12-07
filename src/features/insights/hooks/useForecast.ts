@@ -2,7 +2,12 @@ import { useMemo } from 'react'
 
 import db from '@/db/db'
 import { buildForecast } from '@/features/insights/lib/forecast'
-import { FORECAST_FLOOR_KEY, FORECAST_SETTINGS_KEY, forecastOptions, readForecastSettings } from '@/features/insights/lib/forecastSettings'
+import {
+  FORECAST_FLOOR_KEY,
+  FORECAST_SETTINGS_KEY,
+  forecastOptions,
+  readForecastSettings,
+} from '@/features/insights/lib/forecastSettings'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
@@ -36,18 +41,33 @@ export default function useForecast(horizonDays = 30, historyDays = 0) {
 
   const floor = Math.max(0, Number(floorRow?.value) || 0)
   const settings = useMemo(() => readForecastSettings(settingsRow?.value), [settingsRow])
-  const ready = accounts !== undefined && transactions !== undefined
-    && recurring !== undefined && debts !== undefined && floorRow !== undefined && settingsRow !== undefined
+  const ready =
+    accounts !== undefined &&
+    transactions !== undefined &&
+    recurring !== undefined &&
+    debts !== undefined &&
+    floorRow !== undefined &&
+    settingsRow !== undefined
 
-  const forecast = useMemo(() => (ready
-    ? buildForecast({
-      accounts, transactions, recurring, debts, base, rates, horizonDays, floor,
-      // "Recent days" off: no past for the chart to lead in with.
-      historyDays: settings.past ? historyDays : 0,
-      ...forecastOptions(settings),
-    })
-    : null),
-  [ready, accounts, transactions, recurring, debts, base, rates, horizonDays, floor, historyDays, settings])
+  const forecast = useMemo(
+    () =>
+      ready
+        ? buildForecast({
+            accounts,
+            transactions,
+            recurring,
+            debts,
+            base,
+            rates,
+            horizonDays,
+            floor,
+            // "Recent days" off: no past for the chart to lead in with.
+            historyDays: settings.past ? historyDays : 0,
+            ...forecastOptions(settings),
+          })
+        : null,
+    [ready, accounts, transactions, recurring, debts, base, rates, horizonDays, floor, historyDays, settings],
+  )
 
   return { forecast, floor, settings, recurring: recurring ?? [], accounts: accounts ?? [] }
 }

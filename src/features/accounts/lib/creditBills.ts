@@ -132,13 +132,16 @@ export function statementDueDate(cycleEnd: Date, dueDay?: number | null): Date |
  *   dueDate: the day of the month it is due (none: `due` is null)
  */
 export function statementFor(
-  account: {
-    cutoffDate?: number | string | null,
-    statementDate?: number | string | null,
-    dueDate?: number | string | null,
-  } | null | undefined,
+  account:
+    | {
+        cutoffDate?: number | string | null
+        statementDate?: number | string | null
+        dueDate?: number | string | null
+      }
+    | null
+    | undefined,
   date: Date,
-): { cycleStart: Date, cycleEnd: Date, due: Date | null } {
+): { cycleStart: Date; cycleEnd: Date; due: Date | null } {
   const { cycleStart, cycleEnd } = getNextCycleRange(cutoffDayOf(account) ?? 0, date)
   return { cycleStart, cycleEnd, due: statementDueDate(cycleEnd, Number(account?.dueDate) || undefined) }
 }
@@ -188,7 +191,7 @@ export function paidAhead(status: { carried?: number } | null | undefined): numb
  *
  * @param status  what getCreditStatus returns
  */
-export function nextBillLeft(status: { carried?: number, nextStatementTotal?: number } | null | undefined): number {
+export function nextBillLeft(status: { carried?: number; nextStatementTotal?: number } | null | undefined): number {
   const left = (status?.nextStatementTotal ?? 0) - paidAhead(status)
   return left > EPS ? Math.round(left * 100) / 100 : 0
 }
@@ -198,18 +201,24 @@ export function nextBillLeft(status: { carried?: number, nextStatementTotal?: nu
  */
 export function daysToDue(due: Date | null, today: Date): number | null {
   if (!due) return null
-  const a = new Date(today); a.setHours(0, 0, 0, 0)
-  const b = new Date(due);   b.setHours(0, 0, 0, 0)
+  const a = new Date(today)
+  a.setHours(0, 0, 0, 0)
+  const b = new Date(due)
+  b.setHours(0, 0, 0, 0)
   return Math.round((b.getTime() - a.getTime()) / 86400000)
 }
 
 /**
  * One virtual bill per credit card that still owes something.
  */
-export function creditCardBills({ accounts = [], transactions = [], today = new Date() }: {
-  accounts?: Account[],
-  transactions?: Array<Partial<Transaction>>,
-  today?: Date,
+export function creditCardBills({
+  accounts = [],
+  transactions = [],
+  today = new Date(),
+}: {
+  accounts?: Account[]
+  transactions?: Array<Partial<Transaction>>
+  today?: Date
 } = {}): CardBill[] {
   const out: CardBill[] = []
 
@@ -219,26 +228,26 @@ export function creditCardBills({ accounts = [], transactions = [], today = new 
     // Nothing closed, or the closed statement is settled: no bill to show.
     if (s.stmtOutstanding <= 0) continue
 
-    const due  = statementDueDate(s.cycleEnd, acct.dueDate)
+    const due = statementDueDate(s.cycleEnd, acct.dueDate)
     const days = daysToDue(due, today)
 
     out.push({
       /* `kind` is what the Bills page branches on. A real bill has none, so
          an older row cannot be mistaken for a card. */
-      kind:        'card',
-      id:          `card:${acct.name}`,
-      account:     acct,
-      name:        acct.name,
+      kind: 'card',
+      id: `card:${acct.name}`,
+      account: acct,
+      name: acct.name,
       /** What the closed statement still wants. */
-      amount:      s.stmtOutstanding,
-      minimumDue:  s.minimumDue,
+      amount: s.stmtOutstanding,
+      minimumDue: s.minimumDue,
       /** Everything the card holds, including charges since the cutoff -
        *  shown as context, never as the amount due. */
       totalBalance: s.currentBalance,
-      dueDate:     due ? due.toISOString() : null,
-      daysUntil:   days,
-      overdue:     days != null && days < 0,
-      cycleEnd:    s.cycleEnd,
+      dueDate: due ? due.toISOString() : null,
+      daysUntil: days,
+      overdue: days != null && days < 0,
+      cycleEnd: s.cycleEnd,
     })
   }
 

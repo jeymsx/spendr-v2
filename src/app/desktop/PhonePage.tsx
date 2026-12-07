@@ -27,7 +27,9 @@ export default function PhonePage({ children, width = 760, top = false }: PhoneP
   usePageScroll(ref, pathname)
   return (
     <div id="app-main" ref={ref} className="d-page">
-      <div className={`d-page-inner d-phone${top ? ' is-top' : ''}`} style={{ maxWidth: width }}>{children}</div>
+      <div className={`d-page-inner d-phone${top ? ' is-top' : ''}`} style={{ maxWidth: width }}>
+        {children}
+      </div>
     </div>
   )
 }

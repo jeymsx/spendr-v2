@@ -6,8 +6,8 @@ import type { RemoteTransaction } from '@/types'
 
 interface FakeState {
   name: string
-  config: { private?: boolean, broadcast?: { self?: boolean, ack?: boolean } } | null | undefined
-  listeners: Array<{ filter: unknown, cb: (m: unknown) => void }>
+  config: { private?: boolean; broadcast?: { self?: boolean; ack?: boolean } } | null | undefined
+  listeners: Array<{ filter: unknown; cb: (m: unknown) => void }>
   status: ((s: string) => void) | null
   sent: unknown[]
   removed: boolean
@@ -24,13 +24,25 @@ function fakeClient({ failSend = false }: { failSend?: boolean } = {}) {
       state.name = name
       state.config = opts?.config
       const api = {
-        on(_type: string, filter: unknown, cb: (m: unknown) => void) { state.listeners.push({ filter, cb }); return api },
-        subscribe(cb: (s: string) => void) { state.status = cb; return api },
-        send: vi.fn(async (message: unknown) => { if (failSend) throw new Error('offline'); state.sent.push(message); return 'ok' }),
+        on(_type: string, filter: unknown, cb: (m: unknown) => void) {
+          state.listeners.push({ filter, cb })
+          return api
+        },
+        subscribe(cb: (s: string) => void) {
+          state.status = cb
+          return api
+        },
+        send: vi.fn(async (message: unknown) => {
+          if (failSend) throw new Error('offline')
+          state.sent.push(message)
+          return 'ok'
+        }),
       }
       return api
     },
-    removeChannel() { state.removed = true },
+    removeChannel() {
+      state.removed = true
+    },
   }
   // Only the calls startShare makes, so it stands in for the whole client.
   return { client: client as unknown as Parameters<typeof startShare>[2], state }

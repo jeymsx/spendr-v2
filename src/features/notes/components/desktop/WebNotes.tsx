@@ -40,12 +40,14 @@ export default function WebNotes() {
     <Page
       title="Notes"
       scrollKey="/notes"
-      actions={(
+      actions={
         <>
           <Btn variant="ghost" icon={<ISliders size={16} />} label="Notes view" onClick={() => setViewing(true)} />
-          <Btn variant="primary" icon={<IPlus size={15} />} onClick={compose}>New note</Btn>
+          <Btn variant="primary" icon={<IPlus size={15} />} onClick={compose}>
+            New note
+          </Btn>
         </>
-      )}
+      }
     >
       <NotesViewSheet open={viewing} onClose={() => setViewing(false)} />
       {id && id !== 'deleted' && (
@@ -53,10 +55,14 @@ export default function WebNotes() {
       )}
       <div className="d-twopane d-notes" style={{ '--side': '300px' } as React.CSSProperties}>
         <div className="d-twopane-side d-twopane-list min-w-0">
-          <Suspense fallback={<NoteListSkeleton />}><Notes /></Suspense>
+          <Suspense fallback={<NoteListSkeleton />}>
+            <Notes />
+          </Suspense>
         </div>
         <div className="d-twopane-main d-panel d-note-card min-w-0">
-          <Suspense fallback={<NoteEditorSkeleton />}><Outlet /></Suspense>
+          <Suspense fallback={<NoteEditorSkeleton />}>
+            <Outlet />
+          </Suspense>
         </div>
       </div>
     </Page>

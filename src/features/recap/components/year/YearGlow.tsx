@@ -28,13 +28,22 @@ export default function YearGlow({ tone }: YearGlowProps) {
     <div className="absolute inset-0 overflow-hidden" style={{ background: tone.base }} aria-hidden="true">
       <div
         className="year-drift-top absolute left-[-30%] right-[-30%] top-[-22%] h-[46%] rounded-[50%]"
-        style={{ background: `radial-gradient(closest-side, ${fade(tone.light, 0.95)}, ${fade(tone.light, 0.35)} 55%, ${fade(tone.light, 0)})`, filter: 'blur(28px)' }}
+        style={{
+          background: `radial-gradient(closest-side, ${fade(tone.light, 0.95)}, ${fade(tone.light, 0.35)} 55%, ${fade(tone.light, 0)})`,
+          filter: 'blur(28px)',
+        }}
       />
       <div
         className="year-drift-bottom absolute left-[-30%] right-[-30%] bottom-[-24%] h-[48%] rounded-[50%]"
-        style={{ background: `radial-gradient(closest-side, ${fade(tone.deep, 0.95)}, ${fade(tone.deep, 0.35)} 55%, ${fade(tone.deep, 0)})`, filter: 'blur(28px)' }}
+        style={{
+          background: `radial-gradient(closest-side, ${fade(tone.deep, 0.95)}, ${fade(tone.deep, 0.35)} 55%, ${fade(tone.deep, 0)})`,
+          filter: 'blur(28px)',
+        }}
       />
-      <div className="absolute inset-0 opacity-[0.07] mix-blend-overlay" style={{ backgroundImage: GRAIN, backgroundSize: '180px 180px' }} />
+      <div
+        className="absolute inset-0 opacity-[0.07] mix-blend-overlay"
+        style={{ backgroundImage: GRAIN, backgroundSize: '180px 180px' }}
+      />
     </div>
   )
 }

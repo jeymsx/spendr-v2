@@ -55,24 +55,38 @@ export interface FilterModalProps {
 // ── Filter sheet ───────────────────────────────────────────────────────────────
 
 export function FilterModal({
-  open, onClose,
+  open,
+  onClose,
   typeFilter,
-  dateRange, setDateRange,
-  customFrom, setCustomFrom,
-  customTo, setCustomTo,
-  accountFilters, setAccountFilters,
-  categoryFilter, setCategoryFilter,
-  amountMin, setAmountMin,
-  amountMax, setAmountMax,
-  accounts, categories, allTxs,
-  activeCount, onClear,
+  dateRange,
+  setDateRange,
+  customFrom,
+  setCustomFrom,
+  customTo,
+  setCustomTo,
+  accountFilters,
+  setAccountFilters,
+  categoryFilter,
+  setCategoryFilter,
+  amountMin,
+  setAmountMin,
+  amountMax,
+  setAmountMax,
+  accounts,
+  categories,
+  allTxs,
+  activeCount,
+  onClear,
   filteredCount,
 }: FilterModalProps) {
   // Show all categories (deduped by name), optionally narrowed to the selected type
   const catOpts = Object.values(
     (categories ?? [])
       .filter(c => c.type !== 'transfer' && (typeFilter === 'all' || c.type === typeFilter || !c.type))
-      .reduce<Record<string, Category>>((map, c) => { map[c.name] = map[c.name] ?? c; return map }, {})
+      .reduce<Record<string, Category>>((map, c) => {
+        map[c.name] = map[c.name] ?? c
+        return map
+      }, {}),
   )
 
   /* Sheet owns the overlay, the panel, the grab handle, the 86dvh cap, the
@@ -100,7 +114,7 @@ export function FilterModal({
          left the list legible straight through the card. */
       scrim={55}
       maxHeight="86dvh"
-      title={(
+      title={
         <span className="flex items-center gap-2">
           Filters
           {activeCount > 0 && (
@@ -109,20 +123,19 @@ export function FilterModal({
             </span>
           )}
         </span>
-      )}
-      titleAction={activeCount > 0 && (
-        <button
-          onClick={onClear}
-          className="text-xs font-semibold text-red-500 dark:text-red-400 active:opacity-60"
-        >
-          Clear all
-        </button>
-      )}
-      footer={(
+      }
+      titleAction={
+        activeCount > 0 && (
+          <button onClick={onClear} className="text-xs font-semibold text-red-500 dark:text-red-400 active:opacity-60">
+            Clear all
+          </button>
+        )
+      }
+      footer={
         <Button size="lg" block onClick={onClose}>
           Show {filteredCount} {filteredCount === 1 ? 'transaction' : 'transactions'}
         </Button>
-      )}
+      }
     >
       <div className="flex flex-col gap-6 pb-4">
         {/* Amount range */}
@@ -173,17 +186,8 @@ export function FilterModal({
               the only web-form-looking corner of the app. */}
           {dateRange === 'custom' && (
             <Card surface="recessed" clip className="mt-3">
-              <DateRow
-                label="Start date"
-                value={customFrom}
-                onChange={e => setCustomFrom(e.target.value)}
-              />
-              <DateRow
-                label="End date"
-                value={customTo}
-                onChange={e => setCustomTo(e.target.value)}
-                isLast
-              />
+              <DateRow label="Start date" value={customFrom} onChange={e => setCustomFrom(e.target.value)} />
+              <DateRow label="End date" value={customTo} onChange={e => setCustomTo(e.target.value)} isLast />
             </Card>
           )}
         </div>
@@ -191,9 +195,7 @@ export function FilterModal({
         {/* Account */}
         {(accounts ?? []).length > 0 && (
           <div>
-            <SectionLabel>
-              Account{accountFilters.length > 0 ? ` · ${accountFilters.length}` : ''}
-            </SectionLabel>
+            <SectionLabel>Account{accountFilters.length > 0 ? ` · ${accountFilters.length}` : ''}</SectionLabel>
             {/* The same card face the home carousel uses, at picker size.
                 It was a stack of grey rows with a colour dot - which is a
                 list of strings, when the app has spent real effort making
@@ -212,16 +214,13 @@ export function FilterModal({
                 return (
                   <button
                     key={a.id}
-                    onClick={() => setAccountFilters(prev =>
-                      on ? prev.filter(n => n !== a.name) : [...prev, a.name])}
+                    onClick={() => setAccountFilters(prev => (on ? prev.filter(n => n !== a.name) : [...prev, a.name]))}
                     aria-pressed={on}
                     data-brand={brand.key}
                     data-design={normalizeDesign(a.design)}
                     data-compact
                     className={`acct-card relative rounded-2xl px-3 pt-2.5 pb-2.5 flex flex-col
-                      justify-between text-left text-white min-h-[74px] ${
-                        on ? 'ring-2 ring-primary' : ''
-                      }`}
+                      justify-between text-left text-white min-h-[74px] ${on ? 'ring-2 ring-primary' : ''}`}
                     style={{ '--card-from': brand.from, '--card-to': brand.to } as React.CSSProperties}
                   >
                     <BrandWatermark brand={brand} />
@@ -230,18 +229,26 @@ export function FilterModal({
                       {/* The tick is the only thing that says "picked" other
                           than the ring, which a colourblind user may not
                           separate from the card's own edge. */}
-                      <span className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0
-                        transition-opacity duration-150 ${on ? 'opacity-100 bg-white' : 'opacity-0'}`}>
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"
-                          className="text-primary">
+                      <span
+                        className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0
+                        transition-opacity duration-150 ${on ? 'opacity-100 bg-white' : 'opacity-0'}`}
+                      >
+                        <svg
+                          width="10"
+                          height="10"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="3.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="text-primary"
+                        >
                           <path d="M20 6L9 17l-5-5" />
                         </svg>
                       </span>
                     </span>
-                    <span className="block text-12 font-semibold leading-tight truncate w-full">
-                      {a.name}
-                    </span>
+                    <span className="block text-12 font-semibold leading-tight truncate w-full">{a.name}</span>
                   </button>
                 )
               })}
@@ -265,7 +272,7 @@ export function FilterModal({
             <CategoryRail
               categories={catOpts}
               selected={catOpts.find(c => c.name === categoryFilter) ?? null}
-              onSelect={(c: Category) => setCategoryFilter(prev => prev === c.name ? null : c.name)}
+              onSelect={(c: Category) => setCategoryFilter(prev => (prev === c.name ? null : c.name))}
               gutter={20}
             />
           </div>
@@ -326,7 +333,7 @@ export function TxRow<T extends TxRowRow>({ tx: row, catMap, onClick, onCategory
         <button
           type="button"
           onClick={() => onCategory(tx)}
-          aria-label={`Change category${cat?.name ?? tx.category ? `, now ${cat?.name ?? tx.category}` : ''}`}
+          aria-label={`Change category${(cat?.name ?? tx.category) ? `, now ${cat?.name ?? tx.category}` : ''}`}
           className="press shrink-0 flex items-center pl-4 py-3 [--press-scale:0.92]"
         >
           {tile}
@@ -376,18 +383,18 @@ function RowBody({ tx, cat, cls, sign, magnitude, currency, plan = null }: RowBo
   return (
     <>
       <div className="flex-1 min-w-0">
-        <p className="text-13 font-semibold text-slate-800 dark:text-slate-100 truncate leading-snug">
-          {title}
-        </p>
+        <p className="text-13 font-semibold text-slate-800 dark:text-slate-100 truncate leading-snug">{title}</p>
         <p className="text-11 text-slate-500 dark:text-slate-400 truncate mt-0.5">
           {/* One tone, a space either side of the dot - as Home's Recent has it. */}
-          {where}{kind ? ` · ${kind}` : ''}
+          {where}
+          {kind ? ` · ${kind}` : ''}
         </p>
       </div>
 
       <div className="text-right shrink-0">
         <p className={`text-13 font-bold tabular-nums ${cls}`}>
-          {sign}{fmt(magnitude, currency)}
+          {sign}
+          {fmt(magnitude, currency)}
         </p>
         <p className="text-10 text-slate-500 dark:text-slate-400 mt-0.5">{fmtTime(tx.date)}</p>
       </div>

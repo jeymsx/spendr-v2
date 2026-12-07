@@ -28,19 +28,33 @@ export interface GettingStartedSheetProps {
 
 export default function GettingStartedSheet({ open, onClose, gs }: GettingStartedSheetProps) {
   const navigate = useNavigate()
-  const go = (to: string) => { onClose(); navigate(to) }
+  const go = (to: string) => {
+    onClose()
+    navigate(to)
+  }
 
   return (
     <Sheet
       open={open}
       onClose={onClose}
       title="Getting started"
-      footer={(
+      footer={
         <div className="flex gap-2">
-          <Button variant="secondary" block onClick={() => { gs.hide(); onClose() }}>Hide the list</Button>
-          <Button variant="tint" block onClick={() => go('/help/getting-started-list')}>How it works</Button>
+          <Button
+            variant="secondary"
+            block
+            onClick={() => {
+              gs.hide()
+              onClose()
+            }}
+          >
+            Hide the list
+          </Button>
+          <Button variant="tint" block onClick={() => go('/help/getting-started-list')}>
+            How it works
+          </Button>
         </div>
-      )}
+      }
     >
       <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed -mt-1 mb-4">
         {gs.complete
@@ -59,14 +73,20 @@ export default function GettingStartedSheet({ open, onClose, gs }: GettingStarte
             >
               <GlyphTile name={s.done ? 'check' : s.glyph} color={s.done ? '#10B981' : undefined} on={s.done} />
               <span className="flex-1 min-w-0">
-                <span className={`block text-15 font-semibold leading-snug ${s.done ? 'text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}`}>
+                <span
+                  className={`block text-15 font-semibold leading-snug ${s.done ? 'text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}`}
+                >
                   {s.title}
                 </span>
                 <span className="block text-13 text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
                   {s.done ? 'Done' : (s.blocked ?? s.hint)}
                 </span>
               </span>
-              {!s.done && <span className="text-slate-300 dark:text-slate-600 shrink-0"><IconChevronRight size={18} /></span>}
+              {!s.done && (
+                <span className="text-slate-300 dark:text-slate-600 shrink-0">
+                  <IconChevronRight size={18} />
+                </span>
+              )}
             </button>
           </div>
         ))}

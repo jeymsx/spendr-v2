@@ -51,17 +51,19 @@ let presenter: ToastPresenter | null = null
  */
 export function setToastPresenter(p: ToastPresenter): () => void {
   presenter = p
-  return () => { if (presenter === p) presenter = null }
+  return () => {
+    if (presenter === p) presenter = null
+  }
 }
 
 /* Icons, not glyphs. These were the characters U+2713, U+26A0 and U+2715
    with `font-bold` on them - a text tick rendered by whatever font the OS
    picked, next to a toast whose every other element is drawn. font-bold also
    did nothing an SVG can use; the weight now comes from the icon's stroke. */
-const VARIANTS: Record<string, { Icon: typeof IconTick, iconClass: string } | undefined> = {
-  success: { Icon: IconTick,    iconClass: 'text-emerald-400 dark:text-emerald-500' },
-  warning: { Icon: IconWarning, iconClass: 'text-amber-400 dark:text-amber-500'    },
-  error:   { Icon: IconX,       iconClass: 'text-red-400 dark:text-red-500'        },
+const VARIANTS: Record<string, { Icon: typeof IconTick; iconClass: string } | undefined> = {
+  success: { Icon: IconTick, iconClass: 'text-emerald-400 dark:text-emerald-500' },
+  warning: { Icon: IconWarning, iconClass: 'text-amber-400 dark:text-amber-500' },
+  error: { Icon: IconX, iconClass: 'text-red-400 dark:text-red-500' },
 }
 
 /**
@@ -90,10 +92,17 @@ function GlobalToast({ toast, onAction }: GlobalToastProps) {
         ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 motion-reduce:translate-y-0'}
         ${hasAction ? '' : 'pointer-events-none'}`}
     >
-      <div key={toast?.id ?? 0} className="toast-swap flex items-center gap-2.5 px-5 py-3 rounded-2xl max-w-full
+      <div
+        key={toast?.id ?? 0}
+        className="toast-swap flex items-center gap-2.5 px-5 py-3 rounded-2xl max-w-full
         bg-slate-900 dark:bg-white
-        shadow-[0_8px_32px_rgba(0,0,0,0.28)]">
-        {v && <span className={`${v.iconClass} shrink-0`}><v.Icon size={16} /></span>}
+        shadow-[0_8px_32px_rgba(0,0,0,0.28)]"
+      >
+        {v && (
+          <span className={`${v.iconClass} shrink-0`}>
+            <v.Icon size={16} />
+          </span>
+        )}
         {/* A live region, always there, so a screen reader says what just
             happened - "Filed under Food", "Moved to Recently deleted" - as
             it happens, the way it is seen. It was silent. */}
@@ -122,7 +131,7 @@ export interface ToastProviderProps {
 
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toast, setToast] = useState<ToastState | null>(null)
-  const timerRef  = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Held in a ref, not in state, so firing it can't be stale after a re-render.
   const actionRef = useRef<(() => void) | null>(null)
 
@@ -140,7 +149,10 @@ export function ToastProvider({ children }: ToastProviderProps) {
     const { actionLabel = null, onAction = null, duration, ifIdle = false } = options
     /* Stacked, nothing is pushed out by what comes after it - so news that
        can wait (ifIdle) is simply shown too. */
-    if (presenter) { presenter.show({ message, type, actionLabel, onAction, duration }); return }
+    if (presenter) {
+      presenter.show({ message, type, actionLabel, onAction, duration })
+      return
+    }
     if (ifIdle && actionRef.current) return
     if (timerRef.current) clearTimeout(timerRef.current)
 
@@ -148,8 +160,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
     actionRef.current = onAction
     setToast({ message, type, id, actionLabel })
 
-    const ms = duration
-      ?? (actionLabel ? 6000 : type === 'error' ? 4000 : 2500)
+    const ms = duration ?? (actionLabel ? 6000 : type === 'error' ? 4000 : 2500)
     timerRef.current = setTimeout(() => {
       // Going, not gone: it fades with its words still in it.
       setToast(t => (t?.id === id ? { ...t, leaving: true } : t))

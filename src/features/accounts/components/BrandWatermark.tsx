@@ -32,7 +32,10 @@ const LOGOS = import.meta.glob<string>('@/assets/brand-logos/*.svg', {
 
 const BY_KEY = Object.fromEntries(
   Object.entries(LOGOS).map(([path, svg]) => [
-    path.split('/').pop()!.replace(/\.svg$/, ''),
+    path
+      .split('/')
+      .pop()!
+      .replace(/\.svg$/, ''),
     svg,
   ]),
 )
@@ -44,7 +47,10 @@ const BY_KEY = Object.fromEntries(
  * (BPI at 2.12) - so no asset lands near the boundary.
  */
 function shapeOfBox(viewBox?: string | null) {
-  const box = String(viewBox ?? '').trim().split(/[\s,]+/).map(Number)
+  const box = String(viewBox ?? '')
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number)
   if (box.length < 4 || !(box[2] > 0) || !(box[3] > 0)) return 'mark'
   const ratio = box[2] / box[3]
   // Three tiers, because the real files span 1:1 to 11:1 and no single width
@@ -108,7 +114,9 @@ const BRAND_ART: Partial<Record<string, BrandArt>> = {
   // necessarily in pesos. Evaluated at render, so it follows the ledger.
   cash: {
     viewBox: '0 0 64 64',
-    get text() { return baseSymbol() },
+    get text() {
+      return baseSymbol()
+    },
     fontSize: 58,
     baseline: 54,
     fontWeight: 600,
@@ -152,8 +160,12 @@ export default function BrandWatermark({ brand, className = 'acct-card-watermark
   // joint pot) would otherwise drop through to the banknote glyph, which is
   // the placeholder-looking box this art exists to replace.
   const art = brand?.symbol
-    // Its own currency's sign in the cash art (features/accounts/lib/accountBrands.ts), sized down when it is more than one letter.
-    ? { ...BRAND_ART.cash, text: String(brand.symbol), fontSize: String(brand.symbol).length <= 1 ? 58 : fontSizeFor(String(brand.symbol)) }
+    ? // Its own currency's sign in the cash art (features/accounts/lib/accountBrands.ts), sized down when it is more than one letter.
+      {
+        ...BRAND_ART.cash,
+        text: String(brand.symbol),
+        fontSize: String(brand.symbol).length <= 1 ? 58 : fontSizeFor(String(brand.symbol)),
+      }
     : (BRAND_ART[key ?? ''] ?? BRAND_ART[brand?.mark ?? ''])
 
   // Still nothing: an institution with no logo file and no drawn art gets its
@@ -191,7 +203,10 @@ export default function BrandWatermark({ brand, className = 'acct-card-watermark
   }
 
   const box = art.viewBox ?? '0 0 120 60'
-  const [, , boxW, boxH] = box.trim().split(/[\s,]+/).map(Number)
+  const [, , boxW, boxH] = box
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number)
 
   return (
     <span className={className} data-wm={shapeOfBox(box)} aria-hidden="true">

@@ -100,10 +100,7 @@ export default function ProgressBar({
   if (scale >= 100) {
     return (
       <div className={cx(h, 'rounded-full overflow-hidden bg-slate-200 dark:bg-white/[0.10]', className)}>
-        <div
-          className={cx('h-full rounded-full', fillClass)}
-          style={{ ...reveal(pct), backgroundColor: color }}
-        />
+        <div className={cx('h-full rounded-full', fillClass)} style={{ ...reveal(pct), backgroundColor: color }} />
       </div>
     )
   }

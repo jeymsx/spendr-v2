@@ -33,17 +33,27 @@ function AmountRule({ color }: AmountRuleProps) {
   const mid = (TICKS - 1) / 2
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} aria-hidden="true"
-      className="block mx-auto" style={{ maxWidth: W }}>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      width="100%"
+      height={H}
+      aria-hidden="true"
+      className="block mx-auto"
+      style={{ maxWidth: W }}
+    >
       {Array.from({ length: TICKS }, (_, i) => {
-        const away = Math.abs(i - mid) / mid       // 0 at the centre, 1 at the ends
+        const away = Math.abs(i - mid) / mid // 0 at the centre, 1 at the ends
         const isMid = i === mid
         const h = isMid ? H : 7 + (1 - away) * 5
         // 0.75 in, so the round cap on the outermost tick cannot clip.
         const x = 0.75 + i * ((W - 1.5) / (TICKS - 1))
         return (
-          <line key={i}
-            x1={x} y1={(H - h) / 2} x2={x} y2={(H + h) / 2}
+          <line
+            key={i}
+            x1={x}
+            y1={(H - h) / 2}
+            x2={x}
+            y2={(H + h) / 2}
             stroke={isMid ? color : 'currentColor'}
             strokeWidth={isMid ? 2 : 1.25}
             strokeLinecap="round"
@@ -93,11 +103,7 @@ export default function AmountHero({
       >
         {children}
       </p>
-      {sub && (
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">
-          {sub}
-        </p>
-      )}
+      {sub && <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">{sub}</p>}
     </div>
   )
 }

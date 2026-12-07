@@ -137,9 +137,10 @@ export function rederiveReceived(
   if (sameEnds && prev?.toAmount != null && (prev.amount ?? 0) > 0) {
     const to = currencyOfAccountName(next.toAccount, context)
     if (crossesCurrency(next.fromAccount, next.toAccount, context)) {
-      const scaled = next.amount === prev.amount
-        ? prev.toAmount
-        : roundMoney((next.amount ?? 0) * prev.toAmount / prev.amount!, to)
+      const scaled =
+        next.amount === prev.amount
+          ? prev.toAmount
+          : roundMoney(((next.amount ?? 0) * prev.toAmount) / prev.amount!, to)
       return { toAmount: scaled, toCurrency: to, ok: true, estimated: false }
     }
   }
@@ -168,7 +169,7 @@ export function legFor(
   tx: TxMoneyRow | null | undefined,
   accountName: string | null | undefined,
   context: FxContext = getFxContext(),
-): { amount: number, currency: string } {
+): { amount: number; currency: string } {
   if (tx?.type === 'transfer' && accountName && tx.toAccount === accountName && tx.fromAccount !== accountName) {
     return { amount: receivedAmount(tx), currency: receivedCurrency(tx, context) }
   }

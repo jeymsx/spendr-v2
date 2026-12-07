@@ -13,13 +13,30 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
  */
 
 /** Every table the fake database has, with a clear() that says it was called. */
-const tables = ['transactions', 'balances', 'accounts', 'categories', 'debts', 'recurring', 'meta', 'templates',
-  'goals', 'badges', 'notifications', 'challenges', 'trash', 'notes', 'note_folders', 'a_table_added_later']
-  .map(name => ({ name, clear: vi.fn(async () => {}) }))
+const tables = [
+  'transactions',
+  'balances',
+  'accounts',
+  'categories',
+  'debts',
+  'recurring',
+  'meta',
+  'templates',
+  'goals',
+  'badges',
+  'notifications',
+  'challenges',
+  'trash',
+  'notes',
+  'note_folders',
+  'a_table_added_later',
+].map(name => ({ name, clear: vi.fn(async () => {}) }))
 
 vi.mock('@/db/db', () => ({
   default: {
-    get tables() { return tables },
+    get tables() {
+      return tables
+    },
     transaction: async (_mode: unknown, _tables: unknown, fn: () => Promise<void>) => fn(),
   },
 }))
@@ -38,7 +55,7 @@ vi.mock('@/features/backup/lib/backup', () => ({
 const { ResetConfirmModal, RestoreBackupSheet } = await import('./Backup')
 
 beforeEach(() => {
-  vi.spyOn(console, 'error').mockImplementation(() => {})   // jsdom cannot navigate, and says so
+  vi.spyOn(console, 'error').mockImplementation(() => {}) // jsdom cannot navigate, and says so
   localStorage.setItem('spendr-theme', 'light')
   localStorage.setItem('accentColor', '#ff0000')
   localStorage.setItem('spendr-style', 'flat')
@@ -86,7 +103,9 @@ describe('Restore backup', () => {
     inspected.current = { data, exportedAt: null, counts: {}, missing: [] }
     const { container } = render(<RestoreBackupSheet open onClose={() => {}} />)
     const input = container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement
-    fireEvent.change(input, { target: { files: [new File(['{}'], 'spendr-backup.json', { type: 'application/json' })] } })
+    fireEvent.change(input, {
+      target: { files: [new File(['{}'], 'spendr-backup.json', { type: 'application/json' })] },
+    })
     await screen.findByText('Replace all data?')
   }
 

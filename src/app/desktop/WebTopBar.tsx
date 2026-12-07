@@ -12,8 +12,21 @@ import { useTheme } from '@/shared/providers/ThemeContext'
 import Btn from '@/shared/ui/desktop/Button'
 import { MOD } from '@/shared/ui/desktop/Controls'
 import {
-  ISearch, IPlus, IChevronDown, IBell, IArrowUpRight, IArrowDownLeft, ITransfer, IZap, IUser, ISettings,
-  ISun, IMoon, IPhone, IRefresh, IHelp,
+  ISearch,
+  IPlus,
+  IChevronDown,
+  IBell,
+  IArrowUpRight,
+  IArrowDownLeft,
+  ITransfer,
+  IZap,
+  IUser,
+  ISettings,
+  ISun,
+  IMoon,
+  IPhone,
+  IRefresh,
+  IHelp,
 } from '@/shared/ui/desktop/Icons'
 import Popover, { MenuItem, MenuSep, MenuLabel } from '@/shared/ui/desktop/Popover'
 
@@ -22,7 +35,11 @@ import { usePalette } from './paletteContext'
 
 import type { MetaRow } from '@/types'
 
-const NotificationsPanel = lazy(() => import('@/features/notifications/components/desktop/NotificationsPopover').then(m => ({ default: m.NotificationsPanel })))
+const NotificationsPanel = lazy(() =>
+  import('@/features/notifications/components/desktop/NotificationsPopover').then(m => ({
+    default: m.NotificationsPanel,
+  })),
+)
 
 /**
  * The bar across the top of every desktop page: search on the left; on the
@@ -57,14 +74,29 @@ function SyncIndicator() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const { status, runSync } = useSyncManager()
-  const lastSync = useLiveQuery(async () => ((await db.meta.get('lastSync')) as MetaRow<string> | undefined)?.value ?? null, [], null)
+  const lastSync = useLiveQuery(
+    async () => ((await db.meta.get('lastSync')) as MetaRow<string> | undefined)?.value ?? null,
+    [],
+    null,
+  )
   const signedIn = !!user?.id
   const syncing = status === 'syncing'
-  const text = !signedIn ? 'Not syncing'
-    : syncing ? 'Syncing…'
-    : status === 'error' ? "Couldn't sync"
-    : lastSync ? syncedLabel(lastSync) : 'Sync now'
-  const dot = !signedIn ? 'bg-slate-400' : syncing ? 'bg-[var(--d-accent)] animate-pulse' : status === 'error' ? 'bg-red-500' : 'bg-emerald-500'
+  const text = !signedIn
+    ? 'Not syncing'
+    : syncing
+      ? 'Syncing…'
+      : status === 'error'
+        ? "Couldn't sync"
+        : lastSync
+          ? syncedLabel(lastSync)
+          : 'Sync now'
+  const dot = !signedIn
+    ? 'bg-slate-400'
+    : syncing
+      ? 'bg-[var(--d-accent)] animate-pulse'
+      : status === 'error'
+        ? 'bg-red-500'
+        : 'bg-emerald-500'
   /* aria-disabled rather than disabled while it syncs: the button keeps its
      look and its focus (disabled went faint and dropped the focus on every
      sync), and a click then does nothing. */
@@ -72,7 +104,11 @@ function SyncIndicator() {
     <button
       type="button"
       aria-disabled={syncing || undefined}
-      onClick={() => { if (syncing) return; if (signedIn) runSync(); else navigate('/settings/sync') }}
+      onClick={() => {
+        if (syncing) return
+        if (signedIn) runSync()
+        else navigate('/settings/sync')
+      }}
       className="d-btn d-btn-ghost d-btn-sm gap-2 text-12 font-medium"
       title={signedIn ? 'Sync now' : 'Sign in to sync between devices'}
       aria-label={text}
@@ -105,18 +141,29 @@ function Bell() {
             variant="ghost"
             icon={<IBell size={17} />}
             label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
-            onMouseEnter={() => { import('@/features/notifications/components/desktop/NotificationsPopover') }}
+            onMouseEnter={() => {
+              import('@/features/notifications/components/desktop/NotificationsPopover')
+            }}
           />
         }
       >
-        {(close) => (
+        {close => (
           <Suspense fallback={<div className="h-24" />}>
-            <NotificationsPanel onClose={close} onWhatsNew={() => { close(); setWhatsNew(true) }} />
+            <NotificationsPanel
+              onClose={close}
+              onWhatsNew={() => {
+                close()
+                setWhatsNew(true)
+              }}
+            />
           </Suspense>
         )}
       </Popover>
       {unread > 0 && (
-        <span aria-hidden="true" className="pointer-events-none absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-10 font-semibold leading-4 text-center tabular-nums ring-2 ring-[var(--d-panel)]">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-10 font-semibold leading-4 text-center tabular-nums ring-2 ring-[var(--d-panel)]"
+        >
           {unread > 9 ? '9+' : unread}
         </span>
       )}
@@ -135,13 +182,29 @@ function AddMenu() {
       align="end"
       width={232}
       hover
-      trigger={<Btn variant="primary" icon={<IPlus size={15} />} iconRight={<IChevronDown size={14} className="-mr-1 opacity-80" />}>Add</Btn>}
+      trigger={
+        <Btn
+          variant="primary"
+          icon={<IPlus size={15} />}
+          iconRight={<IChevronDown size={14} className="-mr-1 opacity-80" />}
+        >
+          Add
+        </Btn>
+      }
     >
-      <MenuItem icon={<IArrowUpRight />} kbd="E" onSelect={() => openAdd('expense')}>Expense</MenuItem>
-      <MenuItem icon={<IArrowDownLeft />} kbd="I" onSelect={() => openAdd('inflow')}>Income</MenuItem>
-      <MenuItem icon={<ITransfer />} kbd="T" onSelect={() => openAdd('transfer')}>Transfer</MenuItem>
+      <MenuItem icon={<IArrowUpRight />} kbd="E" onSelect={() => openAdd('expense')}>
+        Expense
+      </MenuItem>
+      <MenuItem icon={<IArrowDownLeft />} kbd="I" onSelect={() => openAdd('inflow')}>
+        Income
+      </MenuItem>
+      <MenuItem icon={<ITransfer />} kbd="T" onSelect={() => openAdd('transfer')}>
+        Transfer
+      </MenuItem>
       <MenuSep />
-      <MenuItem icon={<IZap />} kbd="Q" onSelect={() => openAdd('quick')}>Quick log</MenuItem>
+      <MenuItem icon={<IZap />} kbd="Q" onSelect={() => openAdd('quick')}>
+        Quick log
+      </MenuItem>
     </Popover>
   )
 }
@@ -151,7 +214,11 @@ function AccountMenu() {
   const navigate = useNavigate()
   const { theme, setTheme } = useTheme()
   const { user } = useAuth()
-  const nameMeta = useLiveQuery<MetaRow<string> | undefined | null>(() => db.meta.get('displayName') as Promise<MetaRow<string> | undefined>, [], null)
+  const nameMeta = useLiveQuery<MetaRow<string> | undefined | null>(
+    () => db.meta.get('displayName') as Promise<MetaRow<string> | undefined>,
+    [],
+    null,
+  )
   const name = nameMeta?.value?.trim() || ''
   const initial = (name || user?.email || 'S').trim().charAt(0).toUpperCase()
   return (
@@ -161,7 +228,12 @@ function AccountMenu() {
       align="end"
       width={248}
       trigger={
-        <button type="button" className="d-avatar ml-1 w-9 h-9 rounded-full flex items-center justify-center text-14 font-bold text-on-primary focus-visible:outline-none focus-visible:shadow-[var(--d-ring)]" style={{ background: 'var(--d-accent)' }} aria-label="Your account">
+        <button
+          type="button"
+          className="d-avatar ml-1 w-9 h-9 rounded-full flex items-center justify-center text-14 font-bold text-on-primary focus-visible:outline-none focus-visible:shadow-[var(--d-ring)]"
+          style={{ background: 'var(--d-accent)' }}
+          aria-label="Your account"
+        >
           {initial}
         </button>
       }
@@ -171,16 +243,30 @@ function AccountMenu() {
         <div className="text-12 text-[var(--d-text-3)] truncate">{user?.email ?? 'Not signed in'}</div>
       </div>
       <MenuSep />
-      <MenuItem icon={<IUser />} onSelect={() => navigate('/settings/profile')}>Profile</MenuItem>
-      <MenuItem icon={<ISettings />} onSelect={() => navigate('/settings')}>Settings</MenuItem>
-      <MenuItem icon={<IRefresh />} onSelect={() => navigate('/settings/sync')}>{user?.id ? 'Sync' : 'Sign in to sync'}</MenuItem>
-      <MenuItem icon={<IHelp />} onSelect={() => navigate('/help')}>Help centre</MenuItem>
+      <MenuItem icon={<IUser />} onSelect={() => navigate('/settings/profile')}>
+        Profile
+      </MenuItem>
+      <MenuItem icon={<ISettings />} onSelect={() => navigate('/settings')}>
+        Settings
+      </MenuItem>
+      <MenuItem icon={<IRefresh />} onSelect={() => navigate('/settings/sync')}>
+        {user?.id ? 'Sync' : 'Sign in to sync'}
+      </MenuItem>
+      <MenuItem icon={<IHelp />} onSelect={() => navigate('/help')}>
+        Help centre
+      </MenuItem>
       <MenuSep />
       <MenuLabel>Theme</MenuLabel>
-      <MenuItem icon={<ISun />} checked={theme !== 'dark'} onSelect={() => setTheme('light')}>Light</MenuItem>
-      <MenuItem icon={<IMoon />} checked={theme === 'dark'} onSelect={() => setTheme('dark')}>Dark</MenuItem>
+      <MenuItem icon={<ISun />} checked={theme !== 'dark'} onSelect={() => setTheme('light')}>
+        Light
+      </MenuItem>
+      <MenuItem icon={<IMoon />} checked={theme === 'dark'} onSelect={() => setTheme('dark')}>
+        Dark
+      </MenuItem>
       <MenuSep />
-      <MenuItem icon={<IPhone />} onSelect={() => setViewMode('mobile')}>Switch to mobile view</MenuItem>
+      <MenuItem icon={<IPhone />} onSelect={() => setViewMode('mobile')}>
+        Switch to mobile view
+      </MenuItem>
     </Popover>
   )
 }

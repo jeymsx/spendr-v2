@@ -43,8 +43,14 @@ import { SOURCE_FILE } from './source.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(HERE, '..', '..')
-const CHECKERS = ['scopecheck.mjs', 'tdzcheck.mjs', 'hookcheck.mjs', 'importcheck.mjs',
-                  'designcheck.mjs', 'copycheck.mjs']
+const CHECKERS = [
+  'scopecheck.mjs',
+  'tdzcheck.mjs',
+  'hookcheck.mjs',
+  'importcheck.mjs',
+  'designcheck.mjs',
+  'copycheck.mjs',
+]
 
 function collect(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -68,7 +74,10 @@ const TS_ERROR = /error TS[0-9]+/
   const errors = []
   for (const project of ['tsconfig.json', 'tsconfig.node.json']) {
     const r = spawnSync('npx', ['tsc', '-p', project], {
-      cwd: ROOT, encoding: 'utf8', shell: true, stdio: ['ignore', 'pipe', 'pipe'],
+      cwd: ROOT,
+      encoding: 'utf8',
+      shell: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
     })
     const out = ((r.stdout ?? '') + (r.stderr ?? '')).trim()
     errors.push(...out.split(LF).filter(l => TS_ERROR.test(l)))
@@ -122,7 +131,9 @@ for (const checker of CHECKERS) {
     }
   } else {
     const verdict = out.split('\n').find(l => l.startsWith('OK')) ?? 'ok'
-    console.log(`ok    ${name.padEnd(11)} ${verdict.trim().replace(/across \d+ files/, `across ${relFiles.length} files`)}`)
+    console.log(
+      `ok    ${name.padEnd(11)} ${verdict.trim().replace(/across \d+ files/, `across ${relFiles.length} files`)}`,
+    )
   }
 }
 

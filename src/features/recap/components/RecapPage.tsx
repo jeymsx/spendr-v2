@@ -79,7 +79,10 @@ export default function RecapPage() {
  */
 function emptyCopy(month: string | null): { title: string; body: string } {
   if (!month) {
-    return { title: 'No Wrapped yet', body: 'Your first one is ready on the 1st, once a month has something logged in it.' }
+    return {
+      title: 'No Wrapped yet',
+      body: 'Your first one is ready on the 1st, once a month has something logged in it.',
+    }
   }
   const now = new Date()
   if (month >= monthKeyOf(now)) {

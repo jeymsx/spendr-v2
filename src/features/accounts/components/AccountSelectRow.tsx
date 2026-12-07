@@ -59,9 +59,11 @@ export default function AccountSelectRow({
      Empty shows nothing rather than "Tap to choose": the row already says
      "Select account" and carries a "Choose" chip, so that was the same
      instruction three times in one row. */
-  const sub = !account ? null
-    : account.type === 'credit' ? `${fmt(creditAvailable ?? 0, account.currency)} available`
-    : `Balance: ${fmt(account.balance ?? 0, account.currency)}`
+  const sub = !account
+    ? null
+    : account.type === 'credit'
+      ? `${fmt(creditAvailable ?? 0, account.currency)} available`
+      : `Balance: ${fmt(account.balance ?? 0, account.currency)}`
 
   return (
     <button
@@ -86,28 +88,32 @@ export default function AccountSelectRow({
           'text-white overflow-hidden',
           brand ? '' : 'border border-dashed border-slate-300 dark:border-white/20',
         ].join(' ')}
-        style={brand
-          ? { background: `linear-gradient(135deg, ${brand.from} 0%, ${brand.to} 100%)` }
-          : undefined}
+        style={brand ? { background: `linear-gradient(135deg, ${brand.from} 0%, ${brand.to} 100%)` } : undefined}
       >
-        {brand
-          ? <BrandMark mark={brand.mark} size={15} />
-          : <span className="text-slate-300 dark:text-white/25"><BrandMark mark="wallet" size={15} /></span>}
+        {brand ? (
+          <BrandMark mark={brand.mark} size={15} />
+        ) : (
+          <span className="text-slate-300 dark:text-white/25">
+            <BrandMark mark="wallet" size={15} />
+          </span>
+        )}
       </span>
 
       <span className="flex-1 min-w-0">
-        <span className={`block text-sm truncate ${
-          account
-            ? 'font-semibold text-slate-800 dark:text-white'
-            : 'font-medium text-slate-400 dark:text-slate-500'
-        }`}>
+        <span
+          className={`block text-sm truncate ${
+            account ? 'font-semibold text-slate-800 dark:text-white' : 'font-medium text-slate-400 dark:text-slate-500'
+          }`}
+        >
           {account?.name ?? emptyText}
         </span>
         {(sub || (error && !account)) && (
           <span className="block text-11 truncate tabular-nums text-slate-400 dark:text-slate-500">
-            {error && !account
-              ? <span className="text-red-500 dark:text-red-400 font-medium tabular-nums">{errorText}</span>
-              : sub}
+            {error && !account ? (
+              <span className="text-red-500 dark:text-red-400 font-medium tabular-nums">{errorText}</span>
+            ) : (
+              sub
+            )}
           </span>
         )}
       </span>

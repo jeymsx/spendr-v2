@@ -37,7 +37,12 @@ function read(): NotesView {
 let view = read()
 const listeners = new Set<() => void>()
 
-const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }
+const subscribe = (fn: () => void) => {
+  listeners.add(fn)
+  return () => {
+    listeners.delete(fn)
+  }
+}
 
 export const getNotesView = () => view
 
@@ -45,7 +50,11 @@ export function setNotesView(patch: Partial<NotesView>) {
   const next = { ...view, ...patch }
   if (next.folder === view.folder && next.tag === view.tag && next.screen === view.screen) return
   view = next
-  try { sessionStorage.setItem(KEY, JSON.stringify(view)) } catch { /* storage off: it lasts as long as the page */ }
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(view))
+  } catch {
+    /* storage off: it lasts as long as the page */
+  }
   for (const fn of listeners) fn()
 }
 
@@ -58,14 +67,17 @@ export function useNotesView() {
  * The screen the list is on: always notes when it is set up to open on them,
  * and otherwise the folders until one is opened.
  */
-export const screenOf = (v: NotesView, prefs: { start: 'notes' | 'folders' }): 'folders' | 'notes' => (prefs.start === 'folders' ? v.screen ?? 'folders' : 'notes')
+export const screenOf = (v: NotesView, prefs: { start: 'notes' | 'folders' }): 'folders' | 'notes' =>
+  prefs.start === 'folders' ? (v.screen ?? 'folders') : 'notes'
 
 /**
  * What a new note starts with in this view: the open folder, and the tag
  * being looked at - nothing, on the screen of folders, where none is open.
  */
-export const filingOf = (v: { folder: string, tag: string | null }, screen: 'folders' | 'notes' = 'notes'): { folder: string | null, tags: string[] } => (
+export const filingOf = (
+  v: { folder: string; tag: string | null },
+  screen: 'folders' | 'notes' = 'notes',
+): { folder: string | null; tags: string[] } =>
   screen === 'folders'
     ? { folder: null, tags: [] }
     : { folder: v.folder === 'all' ? null : v.folder, tags: v.tag ? [v.tag] : [] }
-)

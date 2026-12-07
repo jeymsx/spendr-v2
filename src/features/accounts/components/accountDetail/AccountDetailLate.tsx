@@ -13,7 +13,14 @@ export interface AccountDetailLateProps {
 }
 
 /** A card that is late, and what that is about to cost. Part of ../AccountDetail.tsx. */
-export default function AccountDetailLate({ isCredit, lateInfo, acctFmt, creditData, logFinanceCharge, loggingCharge }: AccountDetailLateProps) {
+export default function AccountDetailLate({
+  isCredit,
+  lateInfo,
+  acctFmt,
+  creditData,
+  logFinanceCharge,
+  loggingCharge,
+}: AccountDetailLateProps) {
   return (
     <>
       {/* ── Late, and what that is about to cost ──
@@ -42,7 +49,8 @@ export default function AccountDetailLate({ isCredit, lateInfo, acctFmt, creditD
                 says the same thing in one word. */}
             <p className="text-13 font-semibold text-red-500 dark:text-red-400">
               {lateInfo.daysLate} day{lateInfo.daysLate === 1 ? '' : 's'} overdue
-              {' · '}{acctFmt(creditData!.stmtOutstanding)} unpaid
+              {' · '}
+              {acctFmt(creditData!.stmtOutstanding)} unpaid
             </p>
             {lateInfo.alreadyLogged ? (
               <p className="mt-1.5 text-13 text-slate-500 dark:text-slate-400">

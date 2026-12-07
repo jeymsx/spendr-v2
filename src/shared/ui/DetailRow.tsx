@@ -62,13 +62,7 @@ export default function DetailRow({
 }: DetailRowProps) {
   return (
     <>
-      <div
-        className={cx(
-          'flex items-baseline justify-between gap-4',
-          padded ? 'px-4 py-3' : 'py-2.5',
-          className,
-        )}
-      >
+      <div className={cx('flex items-baseline justify-between gap-4', padded ? 'px-4 py-3' : 'py-2.5', className)}>
         {/* The label gives way first. A label can carry a name ("To BPI
             Family Savings Payroll Account"), and when it could not shrink it
             pushed the amount beside it down to "₱…". The value keeps up to 70%
@@ -82,12 +76,7 @@ export default function DetailRow({
         </span>
 
         <div className="flex items-baseline gap-2 shrink-0 max-w-[70%] min-w-0">
-          {dot && (
-            <span
-              className="w-2 h-2 rounded-full shrink-0 self-center"
-              style={{ backgroundColor: dot }}
-            />
-          )}
+          {dot && <span className="w-2 h-2 rounded-full shrink-0 self-center" style={{ backgroundColor: dot }} />}
           <div className="text-right min-w-0">
             <p
               className={cx(
@@ -99,11 +88,7 @@ export default function DetailRow({
             >
               {value}
             </p>
-            {sub && (
-              <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5">
-                {sub}
-              </p>
-            )}
+            {sub && <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5">{sub}</p>}
           </div>
         </div>
       </div>

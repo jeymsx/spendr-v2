@@ -1,9 +1,20 @@
 import { useId } from 'react'
 import {
-  PieChart, Pie, Cell, Tooltip, ResponsiveContainer,
-  Bar, XAxis, YAxis, CartesianGrid,
-  AreaChart, Area, ReferenceLine, ReferenceDot,
-  ComposedChart, Line,
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  AreaChart,
+  Area,
+  ReferenceLine,
+  ReferenceDot,
+  ComposedChart,
+  Line,
 } from 'recharts'
 
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
@@ -36,42 +47,72 @@ export interface DonutChartProps {
 export function DonutChart({ segments, total, animKey, selected, onSelect, caption = null }: DonutChartProps) {
   const active = selected != null ? segments[selected] : null
   return (
-    <div className="[&_*]:outline-none [&_*]:focus:outline-none"
-      style={{ position: 'relative', width: '100%', maxWidth: 280, margin: '0 auto', height: 270 }}>
+    <div
+      className="[&_*]:outline-none [&_*]:focus:outline-none"
+      style={{ position: 'relative', width: '100%', maxWidth: 280, margin: '0 auto', height: 270 }}
+    >
       <ResponsiveContainer width="100%" height={270}>
         <PieChart>
           <defs>
             {segments.map((seg, i) => (
               <linearGradient key={i} id={`sg-${animKey}-${i}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%"   stopColor={seg.color} stopOpacity={0.5} />
-                <stop offset="100%" stopColor={seg.color} stopOpacity={1}   />
+                <stop offset="0%" stopColor={seg.color} stopOpacity={0.5} />
+                <stop offset="100%" stopColor={seg.color} stopOpacity={1} />
               </linearGradient>
             ))}
           </defs>
           <Pie
-            key={animKey} data={segments} dataKey="value"
-            cx="50%" cy="50%" innerRadius={90} outerRadius={116}
-            paddingAngle={3} cornerRadius={6} startAngle={90} endAngle={-270}
+            key={animKey}
+            data={segments}
+            dataKey="value"
+            cx="50%"
+            cy="50%"
+            innerRadius={90}
+            outerRadius={116}
+            paddingAngle={3}
+            cornerRadius={6}
+            startAngle={90}
+            endAngle={-270}
             onClick={(_, i) => onSelect(selected === i ? null : i)}
-            stroke="none" isAnimationActive={!prefersReducedMotion()} animationBegin={0} animationDuration={600}
+            stroke="none"
+            isAnimationActive={!prefersReducedMotion()}
+            animationBegin={0}
+            animationDuration={600}
           >
             {segments.map((seg, i) => (
-              <Cell key={i} fill={`url(#sg-${animKey}-${i})`}
+              <Cell
+                key={i}
+                fill={`url(#sg-${animKey}-${i})`}
                 opacity={selected != null && selected !== i ? 0.3 : 1}
-                style={{ cursor: 'pointer', outline: 'none' }} />
+                style={{ cursor: 'pointer', outline: 'none' }}
+              />
             ))}
           </Pie>
           {/* Its figures are a pie's values, which are numbers. */}
           <Tooltip formatter={(v, n) => [fmt(v as number), n]} contentStyle={{ display: 'none' }} />
         </PieChart>
       </ResponsiveContainer>
-      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          pointerEvents: 'none',
+        }}
+      >
         {active ? (
           <>
-            <span className="leading-none"><CategoryGlyph cat={active} size={26} /></span>
-            <span className="text-xl font-bold text-slate-800 dark:text-white tabular-nums mt-1.5">{fmtCompact(active.value)}</span>
+            <span className="leading-none">
+              <CategoryGlyph cat={active} size={26} />
+            </span>
+            <span className="text-xl font-bold text-slate-800 dark:text-white tabular-nums mt-1.5">
+              {fmtCompact(active.value)}
+            </span>
             <span className="text-sm text-slate-400 dark:text-slate-500 mt-0.5">
-              {total > 0 ? (active.value / total * 100).toFixed(1) : 0}%
+              {total > 0 ? ((active.value / total) * 100).toFixed(1) : 0}%
             </span>
           </>
         ) : (
@@ -90,8 +131,8 @@ export function DonutChart({ segments, total, animKey, selected, onSelect, capti
 
 export const CHART_COLORS: Record<TrendSeriesKey, string> = {
   expenses: '#ef4444',
-  income:   '#22c55e',
-  netflow:  'var(--color-primary)',
+  income: '#22c55e',
+  netflow: 'var(--color-primary)',
 }
 
 /** The Trend chart's height - its empty state holds exactly this much too. */
@@ -115,7 +156,11 @@ export function trendAxis(values: number[]) {
   return { floor, ceil, ticks: nice.ticks.filter(t => t >= floor && t <= ceil) }
 }
 
-export const TREND_NAMES: Record<TrendSeriesKey, string> = { expenses: 'Expenses', income: 'Income', netflow: 'Net flow' }
+export const TREND_NAMES: Record<TrendSeriesKey, string> = {
+  expenses: 'Expenses',
+  income: 'Income',
+  netflow: 'Net flow',
+}
 
 export interface TrendChartProps {
   trend: TrendSeries
@@ -125,7 +170,7 @@ export interface TrendChartProps {
 }
 
 /** One point of the Trend chart, with a column per line drawn. */
-type TrendChartRow = { tick: string, label: string } & Partial<Record<TrendSeriesKey, number | null>>
+type TrendChartRow = { tick: string; label: string } & Partial<Record<TrendSeriesKey, number | null>>
 
 /**
  * The period's money over time, as a line, a line with a fill, or bars -
@@ -146,10 +191,15 @@ export function TrendChart({ trend, series, settings, animKey = '' }: TrendChart
   /* One row per point with a column per line, which is what lets Recharts
      draw them on one axis and one tooltip. */
   const rows = trend[keys[0] ?? 'expenses'].map((p, i): TrendChartRow => ({
-    tick: p.tick, label: p.label,
+    tick: p.tick,
+    label: p.label,
     ...Object.fromEntries(keys.map(k => [k, trend[k][i].value])),
   }))
-  const known = (k: TrendSeriesKey) => rows.flatMap(r => { const v = r[k]; return v == null ? [] : [v] })
+  const known = (k: TrendSeriesKey) =>
+    rows.flatMap(r => {
+      const v = r[k]
+      return v == null ? [] : [v]
+    })
   const all = keys.flatMap(known)
   const { floor, ceil, ticks } = trendAxis(all)
   const curve = smooth ? 'monotone' : 'linear'
@@ -165,7 +215,11 @@ export function TrendChart({ trend, series, settings, animKey = '' }: TrendChart
     // Anchored inward at the right edge, or "30" is cut to "3".
     const anchor = payload.index === last && chart !== 'bars' ? 'end' : 'middle'
     // Recharts places a tick at a number; the type allows a percentage string too.
-    return <text x={x} y={(y as number) + 12} textAnchor={anchor} fontSize={10} fill="#94a3b8">{payload.value}</text>
+    return (
+      <text x={x} y={(y as number) + 12} textAnchor={anchor} fontSize={10} fill="#94a3b8">
+        {payload.value}
+      </text>
+    )
   }
   // A line's last point sits on the right edge, so its dot needs a little room or it is cut in half.
   const edge = chart === 'bars' ? 0 : 6
@@ -173,19 +227,33 @@ export function TrendChart({ trend, series, settings, animKey = '' }: TrendChart
   return (
     <div className="[&_*]:outline-none [&_*]:focus:outline-none px-5">
       <ResponsiveContainer width="100%" height={TREND_HEIGHT}>
-        <ComposedChart key={animKey} data={rows} margin={{ top: 10, right: edge, left: -8, bottom: 0 }} barCategoryGap="22%" barGap={1}>
+        <ComposedChart
+          key={animKey}
+          data={rows}
+          margin={{ top: 10, right: edge, left: -8, bottom: 0 }}
+          barCategoryGap="22%"
+          barGap={1}
+        >
           <defs>
             {keys.map(k => (
               <linearGradient key={k} id={`trendGrad-${uid}-${k}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%"   stopColor={CHART_COLORS[k]} stopOpacity={multi ? 0.16 : 0.25} />
+                <stop offset="0%" stopColor={CHART_COLORS[k]} stopOpacity={multi ? 0.16 : 0.25} />
                 <stop offset="100%" stopColor={CHART_COLORS[k]} stopOpacity={0} />
               </linearGradient>
             ))}
           </defs>
           <CartesianGrid strokeDasharray="4 3" vertical={false} stroke="rgba(148,163,184,0.12)" />
           <XAxis dataKey="tick" tick={xTick} axisLine={false} tickLine={false} interval={0} />
-          <YAxis domain={[floor, ceil]} ticks={ticks} interval={0} tickFormatter={compactTick} tick={{ fontSize: 10, fill: '#94a3b8' }}
-            axisLine={false} tickLine={false} width={axisWidth(ticks)} />
+          <YAxis
+            domain={[floor, ceil]}
+            ticks={ticks}
+            interval={0}
+            tickFormatter={compactTick}
+            tick={{ fontSize: 10, fill: '#94a3b8' }}
+            axisLine={false}
+            tickLine={false}
+            width={axisWidth(ticks)}
+          />
           {floor < 0 && ceil > 0 && <ReferenceLine y={0} stroke="rgba(148,163,184,0.4)" />}
           <Tooltip
             content={({ active, payload }) => {
@@ -194,39 +262,96 @@ export function TrendChart({ trend, series, settings, animKey = '' }: TrendChart
               return (
                 <div className="bg-lifted border border-slate-200 dark:border-white/10 rounded-2xl px-3 py-2 shadow-lg text-xs">
                   <p className="font-semibold mb-0.5 text-slate-600 dark:text-slate-300">{p.label}</p>
-                  {keys.map(k => p[k] == null ? null : (
-                    <p key={k} className="flex items-baseline justify-between gap-3 font-medium">
-                      <span style={{ color: CHART_COLORS[k] }}>{TREND_NAMES[k]}</span>
-                      <span className="text-slate-700 dark:text-white tabular-nums">{p[k] < 0 ? '−' : ''}{fmtCompact(Math.abs(p[k]))}</span>
-                    </p>
-                  ))}
+                  {keys.map(k =>
+                    p[k] == null ? null : (
+                      <p key={k} className="flex items-baseline justify-between gap-3 font-medium">
+                        <span style={{ color: CHART_COLORS[k] }}>{TREND_NAMES[k]}</span>
+                        <span className="text-slate-700 dark:text-white tabular-nums">
+                          {p[k] < 0 ? '−' : ''}
+                          {fmtCompact(Math.abs(p[k]))}
+                        </span>
+                      </p>
+                    ),
+                  )}
                 </div>
               )
             }}
-            cursor={chart === 'bars' ? { fill: 'rgba(148,163,184,0.08)' } : { stroke: lead, strokeWidth: 1, strokeDasharray: '4 2' }}
+            cursor={
+              chart === 'bars'
+                ? { fill: 'rgba(148,163,184,0.08)' }
+                : { stroke: lead, strokeWidth: 1, strokeDasharray: '4 2' }
+            }
           />
-          {average && keys.map(k => known(k).length > 0 && (
-            <ReferenceLine key={`avg-${k}`} y={known(k).reduce((s, v) => s + v, 0) / known(k).length}
-              stroke={CHART_COLORS[k]} strokeOpacity={0.7} strokeDasharray="5 4"
-              /* Said in words only when there is one line to say it of: three
+          {average &&
+            keys.map(
+              k =>
+                known(k).length > 0 && (
+                  <ReferenceLine
+                    key={`avg-${k}`}
+                    y={known(k).reduce((s, v) => s + v, 0) / known(k).length}
+                    stroke={CHART_COLORS[k]}
+                    strokeOpacity={0.7}
+                    strokeDasharray="5 4"
+                    /* Said in words only when there is one line to say it of: three
                  labels on top of each other say nothing. */
-              label={multi ? undefined : { value: `Average ${fmtCompact(known(k).reduce((s, v) => s + v, 0) / known(k).length)}`, position: 'insideTopRight', fontSize: 10, fill: CHART_COLORS[k] }} />
-          ))}
-          {chart === 'bars' && keys.map(k => (
-            <Bar key={k} dataKey={k} fill={CHART_COLORS[k]} fillOpacity={0.85} radius={[4, 4, 0, 0]} maxBarSize={28}
-              activeBar={{ stroke: 'none', fillOpacity: 1 }} isAnimationActive={animate} animationDuration={600} />
-          ))}
-          {chart === 'area' && keys.map(k => (
-            <Area key={k} type={curve} dataKey={k} stroke={CHART_COLORS[k]} strokeWidth={multi ? 2 : 2.5} fill={`url(#trendGrad-${uid}-${k})`} baseValue={0}
-              // A single point has no line to draw; a dot is all there is to show.
-              dot={dots || known(k).length < 2 ? { r: 3, fill: CHART_COLORS[k], strokeWidth: 0 } : false}
-              activeDot={{ r: 5, fill: CHART_COLORS[k], stroke: 'white', strokeWidth: 2 }} isAnimationActive={animate} animationDuration={800} />
-          ))}
-          {chart === 'line' && keys.map(k => (
-            <Line key={k} type={curve} dataKey={k} stroke={CHART_COLORS[k]} strokeWidth={multi ? 2 : 2.5}
-              dot={dots || known(k).length < 2 ? { r: 3, fill: CHART_COLORS[k], strokeWidth: 0 } : false}
-              activeDot={{ r: 5, fill: CHART_COLORS[k], stroke: 'white', strokeWidth: 2 }} isAnimationActive={animate} animationDuration={800} />
-          ))}
+                    label={
+                      multi
+                        ? undefined
+                        : {
+                            value: `Average ${fmtCompact(known(k).reduce((s, v) => s + v, 0) / known(k).length)}`,
+                            position: 'insideTopRight',
+                            fontSize: 10,
+                            fill: CHART_COLORS[k],
+                          }
+                    }
+                  />
+                ),
+            )}
+          {chart === 'bars' &&
+            keys.map(k => (
+              <Bar
+                key={k}
+                dataKey={k}
+                fill={CHART_COLORS[k]}
+                fillOpacity={0.85}
+                radius={[4, 4, 0, 0]}
+                maxBarSize={28}
+                activeBar={{ stroke: 'none', fillOpacity: 1 }}
+                isAnimationActive={animate}
+                animationDuration={600}
+              />
+            ))}
+          {chart === 'area' &&
+            keys.map(k => (
+              <Area
+                key={k}
+                type={curve}
+                dataKey={k}
+                stroke={CHART_COLORS[k]}
+                strokeWidth={multi ? 2 : 2.5}
+                fill={`url(#trendGrad-${uid}-${k})`}
+                baseValue={0}
+                // A single point has no line to draw; a dot is all there is to show.
+                dot={dots || known(k).length < 2 ? { r: 3, fill: CHART_COLORS[k], strokeWidth: 0 } : false}
+                activeDot={{ r: 5, fill: CHART_COLORS[k], stroke: 'white', strokeWidth: 2 }}
+                isAnimationActive={animate}
+                animationDuration={800}
+              />
+            ))}
+          {chart === 'line' &&
+            keys.map(k => (
+              <Line
+                key={k}
+                type={curve}
+                dataKey={k}
+                stroke={CHART_COLORS[k]}
+                strokeWidth={multi ? 2 : 2.5}
+                dot={dots || known(k).length < 2 ? { r: 3, fill: CHART_COLORS[k], strokeWidth: 0 } : false}
+                activeDot={{ r: 5, fill: CHART_COLORS[k], stroke: 'white', strokeWidth: 2 }}
+                isAnimationActive={animate}
+                animationDuration={800}
+              />
+            ))}
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -270,7 +395,10 @@ function axisWidth(ticks: number[]) {
  * far out as the line (1,000 when the line is at zero).
  */
 export function flatAxis(v: number) {
-  const round = (x: number) => { const m = 10 ** Math.floor(Math.log10(x)); return Math.ceil(x / m) * m }
+  const round = (x: number) => {
+    const m = 10 ** Math.floor(Math.log10(x))
+    return Math.ceil(x / m) * m
+  }
   if (v >= 0) {
     const top = v > 0 ? round(v * 2) : 1000
     return { floor: 0, ceil: top, ticks: [0, top / 2, top] }
@@ -325,7 +453,11 @@ export function NetWorthChart({ data, color, currency, rangeKey }: NetWorthChart
     const i = payload.index
     if (!marks.has(i)) return null
     const anchor = i === 0 ? 'start' : i === last ? 'end' : 'middle'
-    return <text x={x} y={(y as number) + 12} textAnchor={anchor} fontSize={10} fill="#94a3b8">{payload.value}</text>
+    return (
+      <text x={x} y={(y as number) + 12} textAnchor={anchor} fontSize={10} fill="#94a3b8">
+        {payload.value}
+      </text>
+    )
   }
   const gradId = `netWorthGrad-${rangeKey}`
   return (
@@ -334,7 +466,7 @@ export function NetWorthChart({ data, color, currency, rangeKey }: NetWorthChart
         <AreaChart key={rangeKey} data={data} margin={{ top: 10, right: 4, left: -8, bottom: 0 }}>
           <defs>
             <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%"   stopColor={color} stopOpacity={0.25} />
+              <stop offset="0%" stopColor={color} stopOpacity={0.25} />
               <stop offset="100%" stopColor={color} stopOpacity={0} />
             </linearGradient>
           </defs>
@@ -357,18 +489,28 @@ export function NetWorthChart({ data, color, currency, rangeKey }: NetWorthChart
               if (!active || !payload?.length) return null
               return (
                 <div className="bg-lifted border border-slate-200 dark:border-white/10 rounded-2xl px-3 py-2 shadow-lg text-xs">
-                  <p className="font-semibold mb-0.5" style={{ color }}>{label}</p>
-                  <p className="font-medium text-slate-700 dark:text-white tabular-nums">{fmt(payload[0].value as number, currency)}</p>
+                  <p className="font-semibold mb-0.5" style={{ color }}>
+                    {label}
+                  </p>
+                  <p className="font-medium text-slate-700 dark:text-white tabular-nums">
+                    {fmt(payload[0].value as number, currency)}
+                  </p>
                 </div>
               )
             }}
             cursor={{ stroke: color, strokeWidth: 1, strokeDasharray: '4 2' }}
           />
-          <Area type="monotone" dataKey="value"
-            stroke={color} strokeWidth={2.5}
-            fill={`url(#${gradId})`} dot={false} baseValue={floor}
+          <Area
+            type="monotone"
+            dataKey="value"
+            stroke={color}
+            strokeWidth={2.5}
+            fill={`url(#${gradId})`}
+            dot={false}
+            baseValue={floor}
             activeDot={{ r: 5, fill: color, stroke: 'white', strokeWidth: 2 }}
-            isAnimationActive={!prefersReducedMotion()} animationDuration={800}
+            isAnimationActive={!prefersReducedMotion()}
+            animationDuration={800}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -412,7 +554,16 @@ export interface ForecastChartProps {
  * the single line had. Stepped, because money moves in steps: a payday is a
  * jump, not a slope.
  */
-export function ForecastChart({ data, todayIndex, color, currency, rangeKey, floor = 0, lowest = null, band = true }: ForecastChartProps) {
+export function ForecastChart({
+  data,
+  todayIndex,
+  color,
+  currency,
+  rangeKey,
+  floor = 0,
+  lowest = null,
+  band = true,
+}: ForecastChartProps) {
   const values = data.flatMap(d => [d.past, d.value, ...(d.band ?? [])]).filter((v): v is number => Number.isFinite(v))
   const lo = Math.min(...values, floor > 0 ? floor : Infinity)
   const hi = Math.max(...values)
@@ -431,11 +582,24 @@ export function ForecastChart({ data, todayIndex, color, currency, rangeKey, flo
     if (!marks.has(i)) return null
     if (i !== todayIndex && Math.abs(i - todayIndex) < Math.max(3, last * 0.12)) return null
     const anchor = i === 0 ? 'start' : i === last ? 'end' : 'middle'
-    return <text x={x} y={(y as number) + 12} textAnchor={anchor} fontSize={10} fill="#94a3b8" fontWeight={i === todayIndex ? 600 : 400}>{payload.value}</text>
+    return (
+      <text
+        x={x}
+        y={(y as number) + 12}
+        textAnchor={anchor}
+        fontSize={10}
+        fill="#94a3b8"
+        fontWeight={i === todayIndex ? 600 : 400}
+      >
+        {payload.value}
+      </text>
+    )
   }
   const bandId = `forecastBand-${rangeKey}`
   const pastId = `forecastPast-${rangeKey}`
-  const low = lowest ? data.find((d): d is ForecastChartRow & { value: number } => d.iso === lowest.iso && d.value != null) : null
+  const low = lowest
+    ? data.find((d): d is ForecastChartRow & { value: number } => d.iso === lowest.iso && d.value != null)
+    : null
   const today = data[todayIndex]
   return (
     <div className="[&_*]:outline-none [&_*]:focus:outline-none px-5">
@@ -464,7 +628,13 @@ export function ForecastChart({ data, todayIndex, color, currency, rangeKey, flo
             width={axisWidth(axis.ticks)}
           />
           {floor > 0 && (
-            <ReferenceLine y={floor} stroke="#f59e0b" strokeDasharray="5 4" strokeWidth={1.5} ifOverflow="extendDomain" />
+            <ReferenceLine
+              y={floor}
+              stroke="#f59e0b"
+              strokeDasharray="5 4"
+              strokeWidth={1.5}
+              ifOverflow="extendDomain"
+            />
           )}
           {nearZero && <ReferenceLine y={0} stroke="#ef4444" strokeDasharray="5 4" strokeWidth={1.25} />}
           {/* Where the ledger stops and the guess begins. */}
@@ -478,7 +648,9 @@ export function ForecastChart({ data, todayIndex, color, currency, rangeKey, flo
               const isPast = p.value == null
               return (
                 <div className="bg-lifted border border-slate-200 dark:border-white/10 rounded-2xl px-3 py-2 shadow-lg text-xs">
-                  <p className="font-semibold mb-0.5" style={{ color }}>{label}</p>
+                  <p className="font-semibold mb-0.5" style={{ color }}>
+                    {label}
+                  </p>
                   <p className="font-medium text-slate-700 dark:text-white tabular-nums">
                     {isPast ? fmt(p.past, currency) : `About ${fmt(p.value, currency)}`}
                   </p>
@@ -492,34 +664,71 @@ export function ForecastChart({ data, todayIndex, color, currency, rangeKey, flo
             }}
             cursor={{ stroke: color, strokeWidth: 1, strokeDasharray: '4 2' }}
           />
-          <Area type="stepAfter" dataKey="band" stroke="none" fill={`url(#${bandId})`}
-            isAnimationActive={!prefersReducedMotion()} animationDuration={700} activeDot={false} />
-          <Area type="stepAfter" dataKey="past" stroke={color} strokeWidth={2.25} fill={`url(#${pastId})`}
-            baseValue={axis.floor} dot={false} connectNulls={false}
+          <Area
+            type="stepAfter"
+            dataKey="band"
+            stroke="none"
+            fill={`url(#${bandId})`}
+            isAnimationActive={!prefersReducedMotion()}
+            animationDuration={700}
+            activeDot={false}
+          />
+          <Area
+            type="stepAfter"
+            dataKey="past"
+            stroke={color}
+            strokeWidth={2.25}
+            fill={`url(#${pastId})`}
+            baseValue={axis.floor}
+            dot={false}
+            connectNulls={false}
             activeDot={{ r: 5, fill: color, stroke: 'white', strokeWidth: 2 }}
-            isAnimationActive={!prefersReducedMotion()} animationDuration={700} />
-          <Line type="stepAfter" dataKey="value" stroke={color} strokeWidth={2.25} strokeDasharray="6 5"
-            dot={false} connectNulls={false}
+            isAnimationActive={!prefersReducedMotion()}
+            animationDuration={700}
+          />
+          <Line
+            type="stepAfter"
+            dataKey="value"
+            stroke={color}
+            strokeWidth={2.25}
+            strokeDasharray="6 5"
+            dot={false}
+            connectNulls={false}
             activeDot={{ r: 5, fill: color, stroke: 'white', strokeWidth: 2 }}
-            isAnimationActive={!prefersReducedMotion()} animationDuration={700} />
+            isAnimationActive={!prefersReducedMotion()}
+            animationDuration={700}
+          />
           {low && (
-            <ReferenceDot x={low.day} y={low.value} r={4.5}
+            <ReferenceDot
+              x={low.day}
+              y={low.value}
+              r={4.5}
               fill={low.value < 0 ? '#ef4444' : low.value < floor ? '#f59e0b' : color}
-              stroke="white" strokeWidth={2} ifOverflow="visible" />
+              stroke="white"
+              strokeWidth={2}
+              ifOverflow="visible"
+            />
           )}
         </ComposedChart>
       </ResponsiveContainer>
       {/* What the three marks mean, once - the dashes and the band are the
           whole difference between this and a statement of fact. */}
-      <div className="mt-1 flex items-center justify-center gap-4 text-11 text-slate-500 dark:text-slate-400" aria-hidden="true">
+      <div
+        className="mt-1 flex items-center justify-center gap-4 text-11 text-slate-500 dark:text-slate-400"
+        aria-hidden="true"
+      >
         {todayIndex > 0 && (
           <span className="flex items-center gap-1.5">
-            <svg width="16" height="6"><line x1="0" y1="3" x2="16" y2="3" stroke={color} strokeWidth="2.25" /></svg>
+            <svg width="16" height="6">
+              <line x1="0" y1="3" x2="16" y2="3" stroke={color} strokeWidth="2.25" />
+            </svg>
             So far
           </span>
         )}
         <span className="flex items-center gap-1.5">
-          <svg width="16" height="6"><line x1="0" y1="3" x2="16" y2="3" stroke={color} strokeWidth="2.25" strokeDasharray="4 3" /></svg>
+          <svg width="16" height="6">
+            <line x1="0" y1="3" x2="16" y2="3" stroke={color} strokeWidth="2.25" strokeDasharray="4 3" />
+          </svg>
           Projected
         </span>
         {band && (

@@ -54,20 +54,34 @@ export default function Notifications() {
     let live = true
     let timer = 0
     let seen: string[] = []
-    const mark = () => { clearTimeout(timer); if (seen.length) markRead(seen).catch(() => {}); seen = [] }
-    db.notifications.where('read').equals(0).primaryKeys().then(keys => {
-      if (!live) return
-      seen = keys as string[]
-      setNewIds(new Set(seen))
-      timer = window.setTimeout(mark, MARK_READ_AFTER_MS)
-    })
-    return () => { live = false; mark() }
+    const mark = () => {
+      clearTimeout(timer)
+      if (seen.length) markRead(seen).catch(() => {})
+      seen = []
+    }
+    db.notifications
+      .where('read')
+      .equals(0)
+      .primaryKeys()
+      .then(keys => {
+        if (!live) return
+        seen = keys as string[]
+        setNewIds(new Set(seen))
+        timer = window.setTimeout(mark, MARK_READ_AFTER_MS)
+      })
+    return () => {
+      live = false
+      mark()
+    }
   }, [])
 
   const groups = useMemo(() => groupByDay(rows ?? [], new Date()), [rows])
 
   const open = (n: NotificationRow) => {
-    if (n.kind === 'whats-new') { setWhatsNewOpen(true); return }
+    if (n.kind === 'whats-new') {
+      setWhatsNewOpen(true)
+      return
+    }
     if (n.url) navigate(n.url)
   }
 
@@ -96,9 +110,7 @@ export default function Notifications() {
               {/* In the accent's ink, as the rows' dots are: a light accent's
                   own fill is 1.6:1 on white. */}
               {fresh > 0 && (
-                <span className="text-11 font-semibold accent-ink tabular-nums whitespace-nowrap">
-                  {fresh} new
-                </span>
+                <span className="text-11 font-semibold accent-ink tabular-nums whitespace-nowrap">{fresh} new</span>
               )}
             </div>
 
@@ -121,11 +133,15 @@ export default function Notifications() {
                             centred on the tile outright. */}
                         <span className={`flex-1 min-w-0 ${n.body ? 'pt-0.5' : 'self-center'}`}>
                           <span className="flex items-start justify-between gap-3">
-                            <span className={`min-w-0 break-words text-13 leading-snug text-slate-800 dark:text-slate-100 ${isNew ? 'font-semibold' : 'font-medium'}`}>
+                            <span
+                              className={`min-w-0 break-words text-13 leading-snug text-slate-800 dark:text-slate-100 ${isNew ? 'font-semibold' : 'font-medium'}`}
+                            >
                               {n.title}
                             </span>
                             <span className="shrink-0 flex items-center gap-1.5 h-[18px] text-10 text-slate-500 dark:text-slate-400 tabular-nums">
-                              {isNew && <span className="w-2 h-2 rounded-full bg-current accent-ink" aria-hidden="true" />}
+                              {isNew && (
+                                <span className="w-2 h-2 rounded-full bg-current accent-ink" aria-hidden="true" />
+                              )}
                               {timeOf(n.at)}
                             </span>
                           </span>

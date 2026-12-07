@@ -40,11 +40,11 @@ export interface MonthFact {
   prevSpent: number | null
   /** Days in a row, counting back from today, with nothing spent. */
   quietRun: number
-  biggestDay: { label: string, amount: number } | null
+  biggestDay: { label: string; amount: number } | null
   /** Biggest first. */
-  byCategory: Array<{ name: string, value: number }>
+  byCategory: Array<{ name: string; value: number }>
   /** The biggest single purchase outside the bills. */
-  biggestBuy: { name: string, amount: number, category: string | null } | null
+  biggestBuy: { name: string; amount: number; category: string | null } | null
   /** What each of the last seven days cost, oldest first, today last. */
   last7: number[]
   /** How today's weekday usually goes. */
@@ -53,7 +53,7 @@ export interface MonthFact {
 
 export interface BudgetFact {
   total: number
-  rows: Array<{ name: string, budget: number, spent: number, fixed: boolean }>
+  rows: Array<{ name: string; budget: number; spent: number; fixed: boolean }>
 }
 
 export interface PlanFact {
@@ -117,7 +117,7 @@ export type StandingFacts = {
   cards: CardFact[]
   goal: GoalFact | null
   /** The month before. */
-  last: { spent: number | null, earned: number | null, label: string | null }
+  last: { spent: number | null; earned: number | null; label: string | null }
 }
 
 /** A day that had spending, and how much. */

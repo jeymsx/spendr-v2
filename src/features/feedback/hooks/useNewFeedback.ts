@@ -5,7 +5,6 @@ import { useIsDeveloper } from '@/shared/hooks/useIsDeveloper'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { isSupabaseConfigured } from '@/sync/supabase'
 
-
 /**
  * How many reports are waiting to be read, for the developer's Settings row -
  * looked up when Settings opens and when the app comes back to the front.
@@ -20,11 +19,22 @@ export function useNewFeedback(): number | null {
   useEffect(() => {
     if (!able) return
     let live = true
-    const look = () => countNewFeedback().then(n => { if (live) setCount(n) }, () => {})
+    const look = () =>
+      countNewFeedback().then(
+        n => {
+          if (live) setCount(n)
+        },
+        () => {},
+      )
     look()
-    const onVisible = () => { if (document.visibilityState === 'visible') look() }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') look()
+    }
     document.addEventListener('visibilitychange', onVisible)
-    return () => { live = false; document.removeEventListener('visibilitychange', onVisible) }
+    return () => {
+      live = false
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [able])
 
   return able ? count : null

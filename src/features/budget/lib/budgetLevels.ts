@@ -84,6 +84,6 @@ export function canHaveBudget(cat: { type?: string } | null | undefined): boolea
  * The one test every total and list of budgets filters by, so an old inflow
  * category that still carries a budget stops skewing them.
  */
-export function isBudgeted(cat: { type?: string, budget?: number } | null | undefined): boolean {
+export function isBudgeted(cat: { type?: string; budget?: number } | null | undefined): boolean {
   return canHaveBudget(cat) && (cat?.budget ?? 0) > 0
 }

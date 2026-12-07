@@ -22,11 +22,10 @@ const LEGEND_ITEMS = 6
 export function DonutSkeleton() {
   return (
     <div className="relative mx-auto flex items-center justify-center" style={{ maxWidth: 280, height: 270 }}>
-      <p className="sr-only" role="status">Loading insights</p>
-      <Skeleton
-        className="rounded-full"
-        style={{ width: 232, height: 232, WebkitMaskImage: RING, maskImage: RING }}
-      />
+      <p className="sr-only" role="status">
+        Loading insights
+      </p>
+      <Skeleton className="rounded-full" style={{ width: 232, height: 232, WebkitMaskImage: RING, maskImage: RING }} />
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5" aria-hidden="true">
         <Skeleton className="h-[11px] w-16 rounded-md" />
         <Skeleton className="h-6 w-24 rounded-lg" />
@@ -79,7 +78,9 @@ export function ExploreSkeleton() {
     <div aria-hidden="true">
       <HeadingSkeleton />
       <div className="px-5 grid grid-cols-2 gap-3">
-        {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[132px] rounded-2xl" />)}
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-[132px] rounded-2xl" />
+        ))}
         <Skeleton className="h-[132px] rounded-2xl col-span-2" />
       </div>
     </div>

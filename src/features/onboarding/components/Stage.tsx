@@ -95,7 +95,9 @@ export default function Stage({ actors, height, hue, reduce }: StageProps) {
       transition={reduce ? { duration: 0 } : SPRING}
     >
       <AnimatePresence>
-        {actors.map(a => <Piece key={a.key} a={a} u={height} hue={hue} reduce={reduce} />)}
+        {actors.map(a => (
+          <Piece key={a.key} a={a} u={height} hue={hue} reduce={reduce} />
+        ))}
       </AnimatePresence>
     </motion.div>
   )
@@ -122,13 +124,17 @@ function Piece({ a, u, hue, reduce }: PieceProps) {
       /* Its own layer: a picture full of SVG filters, scaled on every frame
          of a move, would otherwise be drawn again at each new size. */
       style={{ width: drawn, marginLeft: -drawn / 2, zIndex: a.z ?? 1, willChange: 'transform' }}
-      initial={reduce
-        ? { ...place, opacity: 0 }
-        : { ...place, y: place.y + 0.1 * u, rotate: place.rotate - 8, scale: scale * 0.72, opacity: 0 }}
+      initial={
+        reduce
+          ? { ...place, opacity: 0 }
+          : { ...place, y: place.y + 0.1 * u, rotate: place.rotate - 8, scale: scale * 0.72, opacity: 0 }
+      }
       animate={place}
-      exit={reduce
-        ? { opacity: 0, transition: { duration: 0.15 } }
-        : { opacity: 0, scale: scale * 0.82, y: place.y - 0.04 * u, transition: EXIT }}
+      exit={
+        reduce
+          ? { opacity: 0, transition: { duration: 0.15 } }
+          : { opacity: 0, scale: scale * 0.82, y: place.y - 0.04 * u, transition: EXIT }
+      }
       transition={reduce ? { duration: 0.2 } : SPRING}
     >
       <div className="-translate-y-1/2">
@@ -146,12 +152,25 @@ interface FaceProps {
 }
 
 function Face({ a, drawn, hue, reduce }: FaceProps) {
-  const idle = { '--gx-float-delay': `${-(a.beat ?? 0)}s`, '--gx-shine-delay': `${1.2 + (a.beat ?? 0)}s` } as React.CSSProperties
+  const idle = {
+    '--gx-float-delay': `${-(a.beat ?? 0)}s`,
+    '--gx-shine-delay': `${1.2 + (a.beat ?? 0)}s`,
+  } as React.CSSProperties
   switch (a.kind) {
     case 'glass':
       return <GlassArt name={a.art ?? 'wallet'} hue={hue} size={drawn} animate={!reduce} float={!reduce} style={idle} />
     case 'badge':
-      return <GlassBadge glyph={a.art ?? 'check'} hue={hue} shape="circle" size={drawn} animate={!reduce} float={!reduce} style={idle} />
+      return (
+        <GlassBadge
+          glyph={a.art ?? 'check'}
+          hue={hue}
+          shape="circle"
+          size={drawn}
+          animate={!reduce}
+          float={!reduce}
+          style={idle}
+        />
+      )
     case 'card':
       /* The real card face, the one Accounts will show for it. */
       return <PreviewCard draft={a.account ?? {}} />
@@ -179,7 +198,13 @@ function Face({ a, drawn, hue, reduce }: FaceProps) {
          check-in will say. */
       return (
         <div className="onb-glass rounded-[24px] px-4 py-3.5 flex items-start gap-3 text-left">
-          <img src="/apple-touch-icon.png" alt="" width={40} height={40} className="w-10 h-10 rounded-[11px] shrink-0" />
+          <img
+            src="/apple-touch-icon.png"
+            alt=""
+            width={40}
+            height={40}
+            className="w-10 h-10 rounded-[11px] shrink-0"
+          />
           <span className="min-w-0 flex-1">
             <span className="flex items-center justify-between gap-2">
               <span className="text-12 font-semibold text-white/60">Spendr</span>
@@ -203,7 +228,17 @@ function Face({ a, drawn, hue, reduce }: FaceProps) {
 
 // ── The scenes ───────────────────────────────────────────────────────────────
 
-const glass = (key: string, art: string, x: number, y: number, size: number, r = 0, z = 1, beat = 0): Actor => ({ key, kind: 'glass', art, x, y, size, r, z, beat })
+const glass = (key: string, art: string, x: number, y: number, size: number, r = 0, z = 1, beat = 0): Actor => ({
+  key,
+  kind: 'glass',
+  art,
+  x,
+  y,
+  size,
+  r,
+  z,
+  beat,
+})
 
 /**
  * The picked accounts as a hand of cards: fanned from the middle, the newest
@@ -211,7 +246,14 @@ const glass = (key: string, art: string, x: number, y: number, size: number, r =
  */
 function hand(
   accounts: StageAccount[],
-  { y, spread, tilt, size, wide, currency }: { y: number, spread: number, tilt: number, size: number, wide: number, currency: string },
+  {
+    y,
+    spread,
+    tilt,
+    size,
+    wide,
+    currency,
+  }: { y: number; spread: number; tilt: number; size: number; wide: number; currency: string },
 ): Actor[] {
   const shown = accounts.length > 5 ? accounts.slice(0, 4) : accounts
   const extra = accounts.length - shown.length
@@ -224,13 +266,27 @@ function hand(
   const out: Actor[] = shown.map((account, i): Actor => {
     const off = i - (n - 1) / 2
     return {
-      key: `card:${account.name}`, kind: 'card', account: { ...account, currency },
-      x: off * spread, y: y + off * off * 0.012, size, r: off * tilt, z: 10 + i,
+      key: `card:${account.name}`,
+      kind: 'card',
+      account: { ...account, currency },
+      x: off * spread,
+      y: y + off * off * 0.012,
+      size,
+      r: off * tilt,
+      z: 10 + i,
     }
   })
   if (extra) {
     const off = (n - 1) / 2
-    out.push({ key: 'card:more', kind: 'more', text: String(extra), x: off * spread + 0.1, y: y + 0.05, size: 0.26, z: 20 })
+    out.push({
+      key: 'card:more',
+      kind: 'more',
+      text: String(extra),
+      x: off * spread + 0.1,
+      y: y + 0.05,
+      size: 0.26,
+      z: 20,
+    })
   }
   return out
 }
@@ -274,7 +330,7 @@ function fit(actors: Actor[], wide: number): Actor[] {
 }
 
 function compose(step: StepId, s: SceneState): Actor[] {
-  const fan = (o: { y: number, spread: number, tilt: number, size: number }) =>
+  const fan = (o: { y: number; spread: number; tilt: number; size: number }) =>
     hand(s.accounts, { ...o, wide: s.wide, currency: s.currency })
   switch (step) {
     case 'welcome':
@@ -297,7 +353,16 @@ function compose(step: StepId, s: SceneState): Actor[] {
       return [
         glass('wallet', 'wallet', -0.22, -0.16, 0.5, -10, 1, 0),
         glass('coins', 'coins', 0.3, 0.22, 0.32, 8, 1, 0.9),
-        { key: 'hello', kind: 'hello', text: s.name.trim(), x: 0.02, y: 0.04, px: Math.min(280, s.width - 56), r: -2, z: 3 },
+        {
+          key: 'hello',
+          kind: 'hello',
+          text: s.name.trim(),
+          x: 0.02,
+          y: 0.04,
+          px: Math.min(280, s.width - 56),
+          r: -2,
+          z: 3,
+        },
         glass('sparkles', 'sparkles', 0.4, -0.3, 0.2, 0, 4, 0.6),
       ]
     case 'currency':
@@ -329,7 +394,16 @@ function compose(step: StepId, s: SceneState): Actor[] {
       return s.signedIn
         ? [
             glass('bell', 'bell', -0.3, 0.2, 0.36, -10, 1, 0),
-            { key: 'notice', kind: 'notice', time: s.time, x: 0.02, y: -0.06, px: Math.min(300, s.width - 40), r: 0, z: 3 },
+            {
+              key: 'notice',
+              kind: 'notice',
+              time: s.time,
+              x: 0.02,
+              y: -0.06,
+              px: Math.min(300, s.width - 40),
+              r: 0,
+              z: 3,
+            },
             glass('sparkles', 'sparkles', 0.4, 0.3, 0.16, 0, 4, 0.6),
           ]
         : [

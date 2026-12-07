@@ -10,7 +10,12 @@ import { useAccountFormState } from '@/features/accounts/hooks/useAccountFormSta
 import { useCardLedger } from '@/features/accounts/hooks/useCardLedger'
 import { useHydrateAccountForm } from '@/features/accounts/hooks/useHydrateAccountForm'
 import { balanceAdjustment, loanFigures, owedFigures, presetColorOf } from '@/features/accounts/lib/accountFormFigures'
-import { deleteAccountLocal, deleteBlockOf, nameTakenByAnother, saveAccountEdit } from '@/features/accounts/lib/accountFormWrites'
+import {
+  deleteAccountLocal,
+  deleteBlockOf,
+  nameTakenByAnother,
+  saveAccountEdit,
+} from '@/features/accounts/lib/accountFormWrites'
 import { buildAccountRow, createAccount } from '@/features/accounts/lib/accountRow'
 import DiscardSheet from '@/shared/components/DiscardSheet'
 import SubPage from '@/shared/components/SubPage'
@@ -66,10 +71,38 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
   const { showToast } = useToast()
   const f = useAccountFormState()
   const {
-    saving, setSaving, mode, setMode, deleteBlocked, setDeleteBlocked,
-    name, type, role, color, startingBal, currency, creditLimit, statementDay, dueDay, cutoffDay,
-    minPayment, interestRate, lateFee, owedNow, kind, investedStart, loanMonths, setNameError,
-    qrImage, setQrCropOpen, setQrSrc, qrFileRef, parentName, scheme, design, customColor,
+    saving,
+    setSaving,
+    mode,
+    setMode,
+    deleteBlocked,
+    setDeleteBlocked,
+    name,
+    type,
+    role,
+    color,
+    startingBal,
+    currency,
+    creditLimit,
+    statementDay,
+    dueDay,
+    cutoffDay,
+    minPayment,
+    interestRate,
+    lateFee,
+    owedNow,
+    kind,
+    investedStart,
+    loanMonths,
+    setNameError,
+    qrImage,
+    setQrCropOpen,
+    setQrSrc,
+    qrFileRef,
+    parentName,
+    scheme,
+    design,
+    customColor,
   } = f
   const allAccounts = useLiveQuery(() => db.accounts.toArray(), [], [])
 
@@ -90,7 +123,9 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
      dismissal and so keeps the in-flight guard by hand. The sheet's copy of
      that guard is `dismissible={!saving}`, and the exit animation it used to
      run here belongs to Sheet. */
-  const close = () => { if (!saving) onClose() }
+  const close = () => {
+    if (!saving) onClose()
+  }
 
   const { dirty, leaveGuard } = useAccountFormLeave(open, isPage, f, close)
 
@@ -111,7 +146,10 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
     if (!file) return
     const reader = new FileReader()
     // readAsDataURL, so the result is a string.
-    reader.onload = () => { setQrSrc(reader.result as string | null); setQrCropOpen(true) }
+    reader.onload = () => {
+      setQrSrc(reader.result as string | null)
+      setQrCropOpen(true)
+    }
     reader.readAsDataURL(file)
   }
 
@@ -120,26 +158,50 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
        "sh" prints as Cash, and was saved beside the real one: two accounts
        that look identical and are two different keys (shared/lib/nameKey.ts). */
     const cleanName = stripInvisible(name)
-    if (!cleanName) { setNameError('required'); return }
+    if (!cleanName) {
+      setNameError('required')
+      return
+    }
     // One name, one account (nameTakenByAnother).
-    if (await nameTakenByAnother(cleanName, isEdit, account)) { setNameError('taken'); return }
+    if (await nameTakenByAnother(cleanName, isEdit, account)) {
+      setNameError('taken')
+      return
+    }
     setSaving(true)
     try {
       const data = buildAccountRow({
-        name: cleanName, type, role, color, creditLimit,
-        statementDay, dueDay, cutoffDay, minPayment, lateFee,
+        name: cleanName,
+        type,
+        role,
+        color,
+        creditLimit,
+        statementDay,
+        dueDay,
+        cutoffDay,
+        minPayment,
+        lateFee,
         interestRate: type === 'loan' ? loanRate : interestRate,
-        qrImage, parentName, scheme, design, customColor, currency,
+        qrImage,
+        parentName,
+        scheme,
+        design,
+        customColor,
+        currency,
         kind,
         // Blank means everything in it so far is what went in.
-        investedStart: type === 'investment' && !isEdit && !investedStart.trim()
-          ? startingBal : investedStart,
+        investedStart: type === 'investment' && !isEdit && !investedStart.trim() ? startingBal : investedStart,
       })
 
       if (isEdit) {
         await saveAccountEdit({
-          id: account!.id!, oldName: account!.name, cleanName, data,
-          adjustDiff, newBal: balanceFromField(startingBal), owedChange, currency,
+          id: account!.id!,
+          oldName: account!.name,
+          cleanName,
+          data,
+          adjustDiff,
+          newBal: balanceFromField(startingBal),
+          owedChange,
+          currency,
         })
       } else if (type === 'investment') {
         await createInvestment(data, parseMoney(startingBal) || 0)
@@ -149,12 +211,13 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
         await createAccount(data, balanceFromField(startingBal))
       }
       showToast(
-        !isEdit ? 'Account created'
-        : adjustDiff !== 0
-          ? `${type === 'loan' ? 'Owed' : 'Balance'} corrected to ${fmt(parseMoney(startingBal), currency)}`
-        : owedChange !== 0
-          ? `Owed corrected to ${fmt(parseMoney(owedField), currency)}`
-        : 'Account updated',
+        !isEdit
+          ? 'Account created'
+          : adjustDiff !== 0
+            ? `${type === 'loan' ? 'Owed' : 'Balance'} corrected to ${fmt(parseMoney(startingBal), currency)}`
+            : owedChange !== 0
+              ? `Owed corrected to ${fmt(parseMoney(owedField), currency)}`
+              : 'Account updated',
       )
       leaveGuard.leave(close)
     } catch (e) {
@@ -192,8 +255,8 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
   /* Grouping is for money you spend and save - a GSave under GCash. An
      investment or a loan has its own section on Accounts, so it neither
      groups under anything nor has anything grouped under it. */
-  const potentialParents = (allAccounts ?? []).filter(a =>
-    !a.parentName && !['credit', 'loan', 'investment'].includes(a.type) && a.name !== name
+  const potentialParents = (allAccounts ?? []).filter(
+    a => !a.parentName && !['credit', 'loan', 'investment'].includes(a.type) && a.name !== name,
   )
 
   const isLoanType = type === 'loan'
@@ -257,33 +320,35 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
   /* The sheet's chrome, by mode. On a page none of it applies - SubPage
      carries the title and Back, and the buttons stay in the body. */
   const sheetTitle =
-    mode === 'form' ? (isEdit ? 'Edit account' : 'New account')
-    /* confirm-delete keeps its centred, icon-topped heading in the body, so
+    mode === 'form'
+      ? isEdit
+        ? 'Edit account'
+        : 'New account'
+      : /* confirm-delete keeps its centred, icon-topped heading in the body, so
        the dialog takes its name from ariaLabel instead. */
-    : null
+        null
 
-  const sheetTitleAction =
-    mode === 'form' && isEdit ? <SheetDeleteAction onClick={handleDeleteCheck} /> : null
+  const sheetTitleAction = mode === 'form' && isEdit ? <SheetDeleteAction onClick={handleDeleteCheck} /> : null
 
   const sheetFooter =
     mode === 'form' ? <SheetFooter isEdit={isEdit} saving={saving} onCancel={onClose} onSave={handleSave} /> : null
 
   return (
     <>
-    {isPage ? (
-      /* Title and Back both follow `mode`. The page swaps its whole body for
+      {isPage ? (
+        /* Title and Back both follow `mode`. The page swaps its whole body for
          the confirmation, so leaving it headed "Edit account" described a
          screen that was no longer there - and Back would have left the
          account entirely rather than returning to the form behind it. */
-      <SubPage
-        title={isEdit ? 'Edit account' : 'New account'}
-        onBack={mode === 'form' ? leaveGuard.tryLeave : () => setMode('form')}
-      >
-        {inner}
-        <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
-      </SubPage>
-    ) : (
-      /* The overlay, the panel, the grab handle, the scroll lock, Escape, the
+        <SubPage
+          title={isEdit ? 'Edit account' : 'New account'}
+          onBack={mode === 'form' ? leaveGuard.tryLeave : () => setMode('form')}
+        >
+          {inner}
+          <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
+        </SubPage>
+      ) : (
+        /* The overlay, the panel, the grab handle, the scroll lock, Escape, the
          focus trap, the dialog role and the exit animation all live in
          <Sheet> now.
 
@@ -291,25 +356,25 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
          body as well, SubPage draws no gutter of its own, and every block
          inside carries its own px-5. Undoing it once here is the one place
          that knows about both. */
-      <Sheet
-        open={open}
-        onClose={onClose}
-        dismissible={!saving}
-        unsaved={dirty}
-        maxHeight="92dvh"
-        title={sheetTitle}
-        /* Only reaches the dialog in confirm-delete mode, where sheetTitle is
+        <Sheet
+          open={open}
+          onClose={onClose}
+          dismissible={!saving}
+          unsaved={dirty}
+          maxHeight="92dvh"
+          title={sheetTitle}
+          /* Only reaches the dialog in confirm-delete mode, where sheetTitle is
            null because that heading stays in the body. Sheet ignores it
            whenever there is a title. */
-        ariaLabel="Delete account"
-        titleAction={sheetTitleAction}
-        footer={sheetFooter}
-      >
-        <div className="-mx-5">{inner}</div>
-      </Sheet>
-    )}
+          ariaLabel="Delete account"
+          titleAction={sheetTitleAction}
+          footer={sheetFooter}
+        >
+          <div className="-mx-5">{inner}</div>
+        </Sheet>
+      )}
 
-    <AccountFormOverlays f={f} isPage={isPage} draft={draft} deleteBody={deleteBody} />
+      <AccountFormOverlays f={f} isPage={isPage} draft={draft} deleteBody={deleteBody} />
     </>
   )
 }

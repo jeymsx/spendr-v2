@@ -24,7 +24,13 @@ export interface PinPadProps {
   label?: string
 }
 
-export default function PinPad({ onComplete, disabled = false, invalid = false, left = null, label = 'PIN' }: PinPadProps) {
+export default function PinPad({
+  onComplete,
+  disabled = false,
+  invalid = false,
+  left = null,
+  label = 'PIN',
+}: PinPadProps) {
   const [digits, setDigits] = useState('')
   const root = useRef<HTMLDivElement>(null)
   const full = digits.length >= PIN_LENGTH
@@ -44,7 +50,9 @@ export default function PinPad({ onComplete, disabled = false, invalid = false, 
      showing - a pad in a sheet the lock has hidden must not type along with
      the one on the lock. */
   const keys = useRef({ press, back })
-  useEffect(() => { keys.current = { press, back } })
+  useEffect(() => {
+    keys.current = { press, back }
+  })
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -52,8 +60,13 @@ export default function PinPad({ onComplete, disabled = false, invalid = false, 
       const html = document.documentElement.classList
       if ((html.contains('app-locked') || html.contains('app-covered')) && !el?.closest?.('.app-lock-layer')) return
       if (el?.checkVisibility && !el.checkVisibility({ visibilityProperty: true })) return
-      if (/^\d$/.test(e.key)) { e.preventDefault(); keys.current.press(e.key) }
-      else if (e.key === 'Backspace') { e.preventDefault(); keys.current.back() }
+      if (/^\d$/.test(e.key)) {
+        e.preventDefault()
+        keys.current.press(e.key)
+      } else if (e.key === 'Backspace') {
+        e.preventDefault()
+        keys.current.back()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -73,10 +86,14 @@ export default function PinPad({ onComplete, disabled = false, invalid = false, 
 
       <div className="mt-6 grid grid-cols-3 gap-x-6 gap-y-3.5">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => (
-          <button key={d} type="button" className="pin-key press" disabled={locked} onClick={() => press(d)}>{d}</button>
+          <button key={d} type="button" className="pin-key press" disabled={locked} onClick={() => press(d)}>
+            {d}
+          </button>
         ))}
         <span className="pin-slot">{left}</span>
-        <button type="button" className="pin-key press" disabled={locked} onClick={() => press('0')}>0</button>
+        <button type="button" className="pin-key press" disabled={locked} onClick={() => press('0')}>
+          0
+        </button>
         <span className="pin-slot">
           <button
             type="button"

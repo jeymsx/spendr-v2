@@ -1,8 +1,26 @@
 import { formatAmount } from '@/shared/lib/money/currency'
 
 import {
-  INNER, P, W, clip, drawArt, drawBrand, drawConfetti, drawPill, drawRays, drawSign, drawSticker, drawSurface,
-  drawTile, drawWrappedMark, fit, font, glow, rgba, roundRect, shadowed,
+  INNER,
+  P,
+  W,
+  clip,
+  drawArt,
+  drawBrand,
+  drawConfetti,
+  drawPill,
+  drawRays,
+  drawSign,
+  drawSticker,
+  drawSurface,
+  drawTile,
+  drawWrappedMark,
+  fit,
+  font,
+  glow,
+  rgba,
+  roundRect,
+  shadowed,
 } from './canvasKit'
 import { ART_TOP, bar, comparisonColor, frame, headline, markOf, rowTile, subline } from './pictureFrame'
 import { receipt } from './pictureObjects'
@@ -42,12 +60,20 @@ export const MONTH_SLIDES = {
     const copy = spentCopy(r, c.currency)
     frame(g, c, copy.refunds ? '🎉' : '💸', copy.label)
     const count = `${r.purchaseCount.toLocaleString('en-US')} ${r.purchaseCount === 1 ? 'purchase' : 'purchases'}`
-    headline(g, c, c.hide ? count : heroAmount(copy.value, c.currency), { color: copy.tone === 'good' ? c.pal.good : c.pal.ink })
+    headline(g, c, c.hide ? count : heroAmount(copy.value, c.currency), {
+      color: copy.tone === 'good' ? c.pal.good : c.pal.ink,
+    })
     if (copy.line) drawPill(g, copy.line, copy.refunds ? c.pal.good : comparisonColor(r, c.pal), P, 676)
 
     const rows = copy.refunds
-      ? [{ label: 'Bought', value: c.money(r.purchases) }, { label: 'Refunds', value: c.hide ? c.money(0) : `−${c.money(r.refunded)}` }]
-      : weeksOf(r).map(w => ({ label: w.label.toUpperCase(), value: w.amount < 0 && !c.hide ? `−${c.money(-w.amount)}` : c.money(w.amount) }))
+      ? [
+          { label: 'Bought', value: c.money(r.purchases) },
+          { label: 'Refunds', value: c.hide ? c.money(0) : `−${c.money(r.refunded)}` },
+        ]
+      : weeksOf(r).map(w => ({
+          label: w.label.toUpperCase(),
+          value: w.amount < 0 && !c.hide ? `−${c.money(-w.amount)}` : c.money(w.amount),
+        }))
     const total = c.hide ? c.money(0) : r.spent < 0 ? `−${c.money(-r.spent)}` : c.money(r.spent)
     const sub = c.hide ? count : `${count} · ${c.money(r.avgPerDay)} a day`
     receipt(g, c, rows, total, sub, copy.refunds)
@@ -60,12 +86,23 @@ export const MONTH_SLIDES = {
     const kept = r.net > 0
     const spentShare = r.income > 0 ? Math.max(0, r.spent) / r.income : 0
     frame(g, c, kept ? '🐷' : r.net < 0 ? '🌱' : '⚖️', copy.label)
-    headline(g, c, c.hide ? (kept ? percent(r.savingsRate ?? 0) : `${Math.round(spentShare * 100)}%`) : heroAmount(copy.value, c.currency), {
-      color: copy.tone === 'good' ? c.pal.good : c.pal.soft,
-    })
+    headline(
+      g,
+      c,
+      c.hide
+        ? kept
+          ? percent(r.savingsRate ?? 0)
+          : `${Math.round(spentShare * 100)}%`
+        : heroAmount(copy.value, c.currency),
+      {
+        color: copy.tone === 'good' ? c.pal.good : c.pal.soft,
+      },
+    )
     subline(g, c, c.hide ? (kept ? 'of what came in, kept' : 'of what came in, spent') : (copy.line ?? ''))
 
-    const cx = 540, cy = 1050, R = 230
+    const cx = 540,
+      cy = 1050,
+      R = 230
     const share = kept ? Math.min(1, r.savingsRate ?? 0) : 1
     const [from, to] = kept ? ['#DCFCE7', '#4ADE80'] : ['#FFEDD5', '#FB923C']
     g.save()
@@ -110,11 +147,17 @@ export const MONTH_SLIDES = {
     g.save()
     g.translate(cx, cy + R + 8)
     g.rotate((-3 * Math.PI) / 180)
-    shadowed(g, () => {
-      g.fillStyle = c.pal.paper
-      roundRect(g, -lw / 2, -38, lw, 76, 38)
-      g.fill()
-    }, 20, 8, 0.2)
+    shadowed(
+      g,
+      () => {
+        g.fillStyle = c.pal.paper
+        roundRect(g, -lw / 2, -38, lw, 76, 38)
+        g.fill()
+      },
+      20,
+      8,
+      0.2,
+    )
     g.fillStyle = kept ? c.pal.paperGood : c.pal.paperSoft
     g.textAlign = 'center'
     g.fillText(label, 0, 13)
@@ -122,11 +165,24 @@ export const MONTH_SLIDES = {
     g.textAlign = 'left'
 
     const tileW = (INNER - 24) / 2
-    const left = r.spent > 0
-      ? { emoji: '💸', art: 'cash', label: 'Spent', value: c.hide ? `${Math.round(spentShare * 100)}%` : heroAmount(r.spent, c.currency), tone: r.net < 0 ? 'soft' as const : undefined }
-      : { emoji: '💰', art: 'moneyBag', label: 'Came in', value: c.hide ? '100%' : heroAmount(r.income, c.currency) }
+    const left =
+      r.spent > 0
+        ? {
+            emoji: '💸',
+            art: 'cash',
+            label: 'Spent',
+            value: c.hide ? `${Math.round(spentShare * 100)}%` : heroAmount(r.spent, c.currency),
+            tone: r.net < 0 ? ('soft' as const) : undefined,
+          }
+        : { emoji: '💰', art: 'moneyBag', label: 'Came in', value: c.hide ? '100%' : heroAmount(r.income, c.currency) }
     const right = kept
-      ? { emoji: '🐷', art: 'piggy', label: 'Kept', value: c.hide ? percent(r.savingsRate ?? 0) : heroAmount(r.net, c.currency), tone: 'good' as const }
+      ? {
+          emoji: '🐷',
+          art: 'piggy',
+          label: 'Kept',
+          value: c.hide ? percent(r.savingsRate ?? 0) : heroAmount(r.net, c.currency),
+          tone: 'good' as const,
+        }
       : { emoji: '💰', art: 'moneyBag', label: 'Came in', value: c.hide ? '100%' : heroAmount(r.income, c.currency) }
     drawTile(g, c.pal, left, P, 1380, tileW, 130, markOf(c, left.emoji, left.art))
     drawTile(g, c.pal, right, P + tileW + 24, 1380, tileW, 130, markOf(c, right.emoji, right.art))
@@ -137,21 +193,32 @@ export const MONTH_SLIDES = {
     const top = r.categories[0]
     frame(g, c, '🏆', 'Most went to')
     headline(g, c, top.name, { max: 120, min: 72 })
-    subline(g, c, c.hide ? `${percent(top.share)} of your spending` : `${c.money(top.amount)} · ${percent(top.share)} of your spending`)
+    subline(
+      g,
+      c,
+      c.hide
+        ? `${percent(top.share)} of your spending`
+        : `${c.money(top.amount)} · ${percent(top.share)} of your spending`,
+    )
     const room = 6
-    const rows = r.categories.length <= room ? r.categories : [
-      ...r.categories.slice(0, room - 1),
-      {
-        name: 'Everything else', icon: '🧺',
-        amount: r.categories.slice(room - 1).reduce((s, x) => s + x.amount, 0),
-        share: r.categories.slice(room - 1).reduce((s, x) => s + x.share, 0),
-      },
-    ]
+    const rows =
+      r.categories.length <= room
+        ? r.categories
+        : [
+            ...r.categories.slice(0, room - 1),
+            {
+              name: 'Everything else',
+              icon: '🧺',
+              amount: r.categories.slice(room - 1).reduce((s, x) => s + x.amount, 0),
+              share: r.categories.slice(room - 1).reduce((s, x) => s + x.share, 0),
+            },
+          ]
     const max = Math.max(...rows.map(x => x.amount), 1)
     rows.forEach((x, i) => {
       const y = ART_TOP + i * 118
       rowTile(g, c, x.icon || '🏷️', P + 46, y + 46, i === 0)
-      const tx = P + 120, tw = INNER - 120
+      const tx = P + 120,
+        tw = INNER - 120
       g.font = font(600, 34)
       const value = c.hide ? percent(x.share) : formatAmount(x.amount, c.currency)
       const vw = g.measureText(value).width

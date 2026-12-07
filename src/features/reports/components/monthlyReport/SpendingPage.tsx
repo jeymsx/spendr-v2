@@ -24,7 +24,9 @@ export function SpendingPage({ year, month, summary, categoryBreakdown, colors }
       <HeaderBar subtitle="SPENDING BREAKDOWN" colors={colors} />
 
       <View style={[styles.sectionHeader, { backgroundColor: colors.lightBg }]}>
-        <Text style={[styles.sectionHeaderText, { color: colors.primaryDark }]}>Spending by Category · {monthName} {year}</Text>
+        <Text style={[styles.sectionHeaderText, { color: colors.primaryDark }]}>
+          Spending by Category · {monthName} {year}
+        </Text>
       </View>
 
       {categoryBreakdown.length === 0 ? (
@@ -44,7 +46,7 @@ export function SpendingPage({ year, month, summary, categoryBreakdown, colors }
 
           {categoryBreakdown.map((cat, i) => {
             const overBudget = cat.budget != null && cat.total > cat.budget
-            const barWidth   = Math.max((cat.pct / 100) * BAR_MAX_WIDTH, 0)
+            const barWidth = Math.max((cat.pct / 100) * BAR_MAX_WIDTH, 0)
 
             return (
               <View key={i} style={{ backgroundColor: i % 2 === 0 ? WHITE : '#fafafa' }}>
@@ -61,7 +63,9 @@ export function SpendingPage({ year, month, summary, categoryBreakdown, colors }
                   <Text style={[styles.tableCell, { width: 40, textAlign: 'right', color: GRAY_TEXT }]}>
                     {cat.pct.toFixed(1)}%
                   </Text>
-                  <Text style={[styles.tableCell, { flex: 1, textAlign: 'right', color: overBudget ? RED : GRAY_TEXT }]}>
+                  <Text
+                    style={[styles.tableCell, { flex: 1, textAlign: 'right', color: overBudget ? RED : GRAY_TEXT }]}
+                  >
                     {cat.budget != null ? fmt(cat.budget) : '—'}
                   </Text>
                 </View>
@@ -87,10 +91,19 @@ export function SpendingPage({ year, month, summary, categoryBreakdown, colors }
             <Text style={[styles.tableCell, { width: 40, textAlign: 'right', color: GRAY_TEXT }]}>
               {categoryBreakdown.reduce((s, c) => s + c.count, 0)}
             </Text>
-            <Text style={[styles.tableCell, { flex: 1.5, textAlign: 'right', fontFamily: 'Helvetica-Bold', color: RED }]}>
+            <Text
+              style={[styles.tableCell, { flex: 1.5, textAlign: 'right', fontFamily: 'Helvetica-Bold', color: RED }]}
+            >
               {fmt(totalExpenses)}
             </Text>
-            <Text style={[styles.tableCell, { width: 40, textAlign: 'right', color: DARK_TEXT, fontFamily: 'Helvetica-Bold' }]}>100%</Text>
+            <Text
+              style={[
+                styles.tableCell,
+                { width: 40, textAlign: 'right', color: DARK_TEXT, fontFamily: 'Helvetica-Bold' },
+              ]}
+            >
+              100%
+            </Text>
             <Text style={[styles.tableCell, { flex: 1, textAlign: 'right', color: GRAY_TEXT }]}>—</Text>
           </View>
         </>

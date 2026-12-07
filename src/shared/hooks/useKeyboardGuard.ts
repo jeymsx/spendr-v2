@@ -1,6 +1,14 @@
 import { useEffect } from 'react'
 
-import { expectedRoom, keyboardIsUp, keyboardKind, rememberKeyboard, touchScreen, typing, visibleSlice } from '@/shared/lib/keyboard'
+import {
+  expectedRoom,
+  keyboardIsUp,
+  keyboardKind,
+  rememberKeyboard,
+  touchScreen,
+  typing,
+  visibleSlice,
+} from '@/shared/lib/keyboard'
 
 export { typing }
 
@@ -144,7 +152,10 @@ export function useKeyboardGuard() {
 
     const onViewport = (e: Event) => {
       const el = document.activeElement
-      if (!guarded(el) || !touchScreen()) { settleSoon(); return }
+      if (!guarded(el) || !touchScreen()) {
+        settleSoon()
+        return
+      }
       if (Math.abs(vv.scale - 1) > 0.01) return
       /* Kept on a resize only. A scroll leaves the keyboard as it was, and
          just after the focus moves, the keyboard up can still be the last
@@ -161,7 +172,10 @@ export function useKeyboardGuard() {
       // focusin is dispatched on an element.
       const el = e.target as Element
       if (!guarded(el) || !touchScreen()) return
-      if (releaseTimer) { clearTimeout(releaseTimer); releaseTimer = null }
+      if (releaseTimer) {
+        clearTimeout(releaseTimer)
+        releaseTimer = null
+      }
       // Synchronously, so the room is there for the scroll below.
       root.classList.add('field-typing')
       keepFieldClear(el, true)

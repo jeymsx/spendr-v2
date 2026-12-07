@@ -125,8 +125,10 @@ describe('searchEverything', () => {
 
 describe('txMatches', () => {
   const tx = {
-    description: 'Coffee beans', category: 'Others',
-    account: 'ZZ Test Card', amount: 950,
+    description: 'Coffee beans',
+    category: 'Others',
+    account: 'ZZ Test Card',
+    amount: 950,
   }
 
   it('searches the account and the amount, which it never used to', () => {

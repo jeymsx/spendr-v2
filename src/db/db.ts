@@ -5,8 +5,22 @@ import { stampTxCurrency } from '@/shared/lib/money/fxContext'
 import { changedKeys } from './changedKeys'
 
 import type {
-  Account, BadgeRow, BalanceRow, Category, ChallengeRow, Debt, Goal, MetaRow, NoteFolderRow, NoteRow,
-  NotificationRow, Recurring, Template, Transaction, TrashRow, WishRow,
+  Account,
+  BadgeRow,
+  BalanceRow,
+  Category,
+  ChallengeRow,
+  Debt,
+  Goal,
+  MetaRow,
+  NoteFolderRow,
+  NoteRow,
+  NotificationRow,
+  Recurring,
+  Template,
+  Transaction,
+  TrashRow,
+  WishRow,
 } from '@/types'
 
 /**
@@ -19,35 +33,37 @@ import type {
  * The record shapes come from src/types/rows.ts.
  */
 export type SpendrDB = Dexie & {
-  transactions:  Table<Transaction, number>
-  balances:      Table<BalanceRow, string>
-  accounts:      Table<Account, number>
-  categories:    Table<Category, number>
-  debts:         Table<Debt, number>
-  recurring:     Table<Recurring, number>
-  templates:     Table<Template, number>
-  goals:         Table<Goal, number>
-  badges:        Table<BadgeRow, string>
-  meta:          Table<MetaRow, string>
+  transactions: Table<Transaction, number>
+  balances: Table<BalanceRow, string>
+  accounts: Table<Account, number>
+  categories: Table<Category, number>
+  debts: Table<Debt, number>
+  recurring: Table<Recurring, number>
+  templates: Table<Template, number>
+  goals: Table<Goal, number>
+  badges: Table<BadgeRow, string>
+  meta: Table<MetaRow, string>
   notifications: Table<NotificationRow, string>
-  challenges:    Table<ChallengeRow, number>
-  trash:         Table<TrashRow, number>
-  notes:         Table<NoteRow, number>
-  note_folders:  Table<NoteFolderRow, number>
-  wishes:        Table<WishRow, number>
+  challenges: Table<ChallengeRow, number>
+  trash: Table<TrashRow, number>
+  notes: Table<NoteRow, number>
+  note_folders: Table<NoteFolderRow, number>
+  wishes: Table<WishRow, number>
 }
 
 // The one cast the typing needs: Dexie cannot know the tables until .stores() runs.
 const db = new Dexie('SpendrDB') as SpendrDB
 
 db.version(1).stores({
-  transactions: '++id, txId, type, date, description, category, payment, account, fromAccount, toAccount, amount, synced, updatedAt',
-  balances:     'account',
-  accounts:     '++id, name, type, role, balance, currency, creditLimit, statementDate, dueDate, cutoffDate, minimumPayment, color',
-  categories:   '++id, name, icon, color, type, budget',
-  debts:        '++id, name, contact, amount, amountPaid, dueDate, type, notes, createdAt',
-  recurring:    '++id, name, amount, category, account, frequency, nextDate, active',
-  meta:         'key',
+  transactions:
+    '++id, txId, type, date, description, category, payment, account, fromAccount, toAccount, amount, synced, updatedAt',
+  balances: 'account',
+  accounts:
+    '++id, name, type, role, balance, currency, creditLimit, statementDate, dueDate, cutoffDate, minimumPayment, color',
+  categories: '++id, name, icon, color, type, budget',
+  debts: '++id, name, contact, amount, amountPaid, dueDate, type, notes, createdAt',
+  recurring: '++id, name, amount, category, account, frequency, nextDate, active',
+  meta: 'key',
 })
 
 db.version(2).stores({
@@ -55,7 +71,8 @@ db.version(2).stores({
 })
 
 db.version(3).stores({
-  accounts: '++id, name, type, role, balance, currency, creditLimit, statementDate, dueDate, cutoffDate, minimumPayment, color',
+  accounts:
+    '++id, name, type, role, balance, currency, creditLimit, statementDate, dueDate, cutoffDate, minimumPayment, color',
 })
 
 db.version(4).stores({
@@ -63,15 +80,18 @@ db.version(4).stores({
 })
 
 db.version(5).stores({
-  accounts: '++id, name, type, role, balance, currency, creditLimit, statementDate, dueDate, cutoffDate, minimumPayment, color',
+  accounts:
+    '++id, name, type, role, balance, currency, creditLimit, statementDate, dueDate, cutoffDate, minimumPayment, color',
 })
 
 db.version(6).stores({
-  accounts: '++id, name, type, role, balance, currency, creditLimit, statementDate, dueDate, cutoffDate, minimumPayment, color, parentName',
+  accounts:
+    '++id, name, type, role, balance, currency, creditLimit, statementDate, dueDate, cutoffDate, minimumPayment, color, parentName',
 })
 
 db.version(7).stores({
-  accounts: '++id, name, type, role, balance, currency, creditLimit, statementDate, dueDate, cutoffDate, minimumPayment, color, parentName, sort_order',
+  accounts:
+    '++id, name, type, role, balance, currency, creditLimit, statementDate, dueDate, cutoffDate, minimumPayment, color, parentName, sort_order',
 })
 
 // v8 — drop transaction indexes nothing queries. `description`, `payment`,
@@ -172,27 +192,33 @@ db.version(10).stores({
  *
  * `badges` is left out. Its key IS its identity and always was.
  */
-db.version(11).stores({
-  accounts:   '++id, name, type, role, balance, currency, creditLimit, statementDate, dueDate, cutoffDate, minimumPayment, color, parentName, sort_order, syncId',
-  categories: '++id, name, icon, color, type, budget, sort_order, syncId',
-  debts:      '++id, name, contact, amount, amountPaid, dueDate, type, notes, createdAt, syncId',
-  recurring:  '++id, name, amount, category, account, frequency, nextDate, active, syncId',
-  templates:  '++id, name, type, amount, description, category, account, fromAccount, toAccount, createdAt, syncId',
-  goals:      '++id, name, priority, *accounts, archivedAt, syncId',
-}).upgrade(async (tx) => {
-  /* Backfill, once. Every row that already exists gets an identity now rather
+db.version(11)
+  .stores({
+    accounts:
+      '++id, name, type, role, balance, currency, creditLimit, statementDate, dueDate, cutoffDate, minimumPayment, color, parentName, sort_order, syncId',
+    categories: '++id, name, icon, color, type, budget, sort_order, syncId',
+    debts: '++id, name, contact, amount, amountPaid, dueDate, type, notes, createdAt, syncId',
+    recurring: '++id, name, amount, category, account, frequency, nextDate, active, syncId',
+    templates: '++id, name, type, amount, description, category, account, fromAccount, toAccount, createdAt, syncId',
+    goals: '++id, name, priority, *accounts, archivedAt, syncId',
+  })
+  .upgrade(async tx => {
+    /* Backfill, once. Every row that already exists gets an identity now rather
      than the first time it happens to be written - a row that is never edited
      again would otherwise never get one, and those are exactly the rows that
      have been syncing the longest. */
-  /* The six tables that existed at v11, named here rather than read from
+    /* The six tables that existed at v11, named here rather than read from
      SYNCED_TABLES: that list grows, and an upgrade that runs for someone on
      v10 must not reach for a table v11 did not have yet. */
-  for (const name of ['accounts', 'categories', 'debts', 'recurring', 'templates', 'goals']) {
-    await tx.table(name).toCollection().modify(row => {
-      if (!row.syncId) row.syncId = crypto.randomUUID()
-    })
-  }
-})
+    for (const name of ['accounts', 'categories', 'debts', 'recurring', 'templates', 'goals']) {
+      await tx
+        .table(name)
+        .toCollection()
+        .modify(row => {
+          if (!row.syncId) row.syncId = crypto.randomUUID()
+        })
+    }
+  })
 
 /* v12 - notifications.
  *
@@ -284,7 +310,16 @@ export const TRASH_DAYS = 30
 
 /** The tables that carry a syncId. Exported so sync and backup agree. */
 export const SYNCED_TABLES: string[] = [
-  'accounts', 'categories', 'debts', 'recurring', 'templates', 'goals', 'challenges', 'trash', 'notes', 'note_folders',
+  'accounts',
+  'categories',
+  'debts',
+  'recurring',
+  'templates',
+  'goals',
+  'challenges',
+  'trash',
+  'notes',
+  'note_folders',
   'wishes',
 ]
 
@@ -318,7 +353,7 @@ export { changedKeys } from './changedKeys'
  * convention every writer has to remember is how five tables ended up
  * identified by a name in the first place. */
 for (const name of SYNCED_TABLES) {
-  db.table(name).hook('creating', (_key, row: { syncId?: string, updatedAt?: string } | undefined) => {
+  db.table(name).hook('creating', (_key, row: { syncId?: string; updatedAt?: string } | undefined) => {
     if (!row) return
     if (!row.syncId) row.syncId = crypto.randomUUID()
 
@@ -392,9 +427,7 @@ db.transactions.hook('creating', (_key, row) => {
 // ── Seed data ─────────────────────────────────────────────────────────────────
 
 // A new database has no transactions, so nothing explains any of a balance: it opens with all of it (db/balances.ts).
-const DEFAULT_ACCOUNTS = [
-  { name: 'Cash', type: 'cash', balance: 0, opening: 0, currency: 'PHP', color: '#10b981' },
-]
+const DEFAULT_ACCOUNTS = [{ name: 'Cash', type: 'cash', balance: 0, opening: 0, currency: 'PHP', color: '#10b981' }]
 
 async function seed() {
   const already = await db.meta.get('seeded')
@@ -416,9 +449,7 @@ async function seed() {
   await db.transaction('rw', [db.accounts, db.balances, db.meta], async () => {
     await db.accounts.bulkAdd(DEFAULT_ACCOUNTS)
 
-    await db.balances.bulkPut(
-      DEFAULT_ACCOUNTS.map(a => ({ account: a.name, balance: 0 })),
-    )
+    await db.balances.bulkPut(DEFAULT_ACCOUNTS.map(a => ({ account: a.name, balance: 0 })))
 
     await db.meta.put({ key: 'seeded', value: true, seededAt: new Date().toISOString() })
   })
@@ -431,7 +462,7 @@ async function seed() {
 // since `synced` is already declared above.
 
 export const UNSYNCED = 0
-export const SYNCED   = 1
+export const SYNCED = 1
 
 // Rewrites pre-existing boolean flags. Guarded by a meta key and only marked
 // done once it completes, so a failure part-way through is simply retried on
@@ -440,9 +471,7 @@ async function normalizeSyncedFlags() {
   const done = await db.meta.get('syncedNormalized')
   if (done?.value) return
 
-  const stale = await db.transactions
-    .filter(t => typeof t.synced !== 'number')
-    .toArray()
+  const stale = await db.transactions.filter(t => typeof t.synced !== 'number').toArray()
 
   if (stale.length) {
     // `synced ? 1 : 0` preserves the old `!t.synced` semantics exactly,
@@ -475,7 +504,8 @@ export async function getUnsyncedTxs() {
  */
 export let storageProblem: Error | null = null
 
-const STORAGE_ERRORS = /MissingAPIError|OpenFailedError|InvalidStateError|QuotaExceededError|UnknownError|DatabaseClosedError|SecurityError|NotAllowedError/
+const STORAGE_ERRORS =
+  /MissingAPIError|OpenFailedError|InvalidStateError|QuotaExceededError|UnknownError|DatabaseClosedError|SecurityError|NotAllowedError/
 
 export const dbReady = seed()
   .then(normalizeSyncedFlags)

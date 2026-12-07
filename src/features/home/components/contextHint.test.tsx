@@ -19,9 +19,18 @@ const { getContextHint, shortAmount } = await import('./Shared')
 const { BudgetSummaryTile } = await import('./Tiles')
 const { setBaseCurrency } = await import('@/shared/lib/money/money')
 
-afterEach(() => { cleanup(); setBaseCurrency('PHP') })
+afterEach(() => {
+  cleanup()
+  setBaseCurrency('PHP')
+})
 
-const row = (name: string, budget: number, spent: number, more: Record<string, unknown> = {}) => ({ name, type: 'expense', budget, spent, ...more })
+const row = (name: string, budget: number, spent: number, more: Record<string, unknown> = {}) => ({
+  name,
+  type: 'expense',
+  budget,
+  spent,
+  ...more,
+})
 
 describe('the budget hint under the greeting', () => {
   it('says over budget for a category past its limit', () => {
@@ -105,8 +114,12 @@ describe('shortAmount, for the chips and the hint', () => {
 })
 
 describe('the Home budget card with no budget set', () => {
-  const renderTile = () => render(
-    <MemoryRouter><BudgetSummaryTile totals={{ budget: 0, spent: 0, pct: 0 }} /></MemoryRouter>)
+  const renderTile = () =>
+    render(
+      <MemoryRouter>
+        <BudgetSummaryTile totals={{ budget: 0, spent: 0, pct: 0 }} />
+      </MemoryRouter>,
+    )
 
   /** It went to the settings index, a list of a dozen other things. */
   it('goes straight to the budget limits', () => {

@@ -15,7 +15,13 @@ export interface AddExpenseAmountProps {
 }
 
 /** The expense form's big amount, and what it is in the ledger's currency. Part of ./AddExpense.tsx. */
-export default function AddExpenseAmount({ amountInputRef, amountStr, onChange, currency, isInstallment }: AddExpenseAmountProps) {
+export default function AddExpenseAmount({
+  amountInputRef,
+  amountStr,
+  onChange,
+  currency,
+  isInstallment,
+}: AddExpenseAmountProps) {
   return (
     <>
       {/* ── Amount ── */}
@@ -39,11 +45,7 @@ export default function AddExpenseAmount({ amountInputRef, amountStr, onChange, 
         {/* What that is in the ledger's currency, and the rate it used.
             Renders nothing at all unless this account is held in another
             currency, which is every account for most people. */}
-        <ConversionChip
-          amount={parseMoney(amountStr)}
-          currency={currency}
-          className="mt-3"
-        />
+        <ConversionChip amount={parseMoney(amountStr)} currency={currency} className="mt-3" />
       </div>
     </>
   )

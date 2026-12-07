@@ -21,7 +21,7 @@ afterEach(cleanup)
 const row = (cat: Category) => render(<CategoryRow cat={cat} onTap={() => {}} onLongPressDelete={() => {}} />)
 
 describe('CategoryRow', () => {
-  it('shows an expense category\'s monthly limit', () => {
+  it("shows an expense category's monthly limit", () => {
     row({ name: 'Food', type: 'expense', budget: 8000 })
     expect(screen.getByText(/8,000.*\/ mo/)).toBeTruthy()
   })

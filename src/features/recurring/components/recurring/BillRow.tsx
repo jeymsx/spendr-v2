@@ -47,18 +47,14 @@ export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
         {/* The brand's own mark when the name is one we know, the category
             tile when it is not. Both are the same 40px box, so the row does
             not reflow between a Netflix and a Meralco. */}
-        <BillMark
-          name={rec.name}
-          cat={rec._cat}
-          size={20}
-          dim={dim}
-          boxClass="w-10 h-10 rounded-2xl"
-        />
+        <BillMark name={rec.name} cat={rec._cat} size={20} dim={dim} boxClass="w-10 h-10 rounded-2xl" />
 
         <span className="flex-1 min-w-0">
-          <span className={`block text-14 font-semibold truncate ${
-            dim ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-white'
-          }`}>
+          <span
+            className={`block text-14 font-semibold truncate ${
+              dim ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-white'
+            }`}
+          >
             {rec.name}
           </span>
           <span className="block text-11 truncate">
@@ -69,7 +65,13 @@ export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
               <span className="text-slate-500 dark:text-slate-400">{rec.account} · Paused</span>
             ) : (
               <>
-                <span className={income ? 'text-slate-500 dark:text-slate-400' : (DUE_TONE[due?.tone as keyof typeof DUE_TONE] ?? 'text-slate-500 dark:text-slate-400')}>
+                <span
+                  className={
+                    income
+                      ? 'text-slate-500 dark:text-slate-400'
+                      : (DUE_TONE[due?.tone as keyof typeof DUE_TONE] ?? 'text-slate-500 dark:text-slate-400')
+                  }
+                >
                   {income && due?.tone === 'late' && due.days < 0 ? 'Not marked yet' : (due?.label ?? 'No date')}
                 </span>
                 {/* The account, and not the frequency. "Monthly" here
@@ -78,7 +80,8 @@ export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
                     165px in a 153px column and it rendered as "9d overdue ·
                     GCash · Mont...". Dropping the duplicate is free. */}
                 <span className="text-slate-500 dark:text-slate-400">
-                  {' · '}{rec.account}
+                  {' · '}
+                  {rec.account}
                 </span>
               </>
             )}
@@ -86,11 +89,17 @@ export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
         </span>
 
         <span className="shrink-0 text-right">
-          <span className={`block text-14 font-semibold tabular-nums ${
-            dim ? 'text-slate-400 dark:text-slate-500'
-              : income ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-white'
-          }`}>
-            {income ? '+' : ''}{fmt(rec.amount, currencyOfAccountName(rec.account))}
+          <span
+            className={`block text-14 font-semibold tabular-nums ${
+              dim
+                ? 'text-slate-400 dark:text-slate-500'
+                : income
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-slate-800 dark:text-white'
+            }`}
+          >
+            {income ? '+' : ''}
+            {fmt(rec.amount, currencyOfAccountName(rec.account))}
           </span>
           <span className="block text-11 text-slate-400 dark:text-slate-500 mt-0.5">
             /{FREQ_SHORT[rec.frequency] ?? rec.frequency}

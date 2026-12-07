@@ -176,9 +176,7 @@ export function parseRates(body: unknown, receivedAt: string = new Date().toISOS
     base,
     rates,
     fetchedAt: receivedAt,
-    providerUpdatedAt: Number.isFinite(stamp) && stamp > 0
-      ? new Date(stamp * 1000).toISOString()
-      : null,
+    providerUpdatedAt: Number.isFinite(stamp) && stamp > 0 ? new Date(stamp * 1000).toISOString() : null,
   }
 }
 
@@ -253,7 +251,7 @@ export function convert(
   const rTo = table.rates[b]
   if (!rFrom || !rTo) return null
 
-  return amount / rFrom * rTo
+  return (amount / rFrom) * rTo
 }
 
 /**
@@ -298,12 +296,15 @@ function olderThan(table: RateTable | null | undefined, ms: number, nowMs: numbe
 export function singleFlight<T>(fn: (arg: string) => Promise<T>): (arg: string) => Promise<T> {
   let key: string | null = null
   let pending: Promise<T> | null = null
-  return (arg) => {
+  return arg => {
     if (pending && key === arg) return pending
     key = arg
     const p = Promise.resolve(fn(arg)).finally(() => {
       // Only clear if nothing newer has taken over.
-      if (pending === p) { pending = null; key = null }
+      if (pending === p) {
+        pending = null
+        key = null
+      }
     })
     pending = p
     return p
@@ -383,8 +384,8 @@ export function sumInBase<A extends CurrencyHolder | null | undefined = Currency
   accounts: readonly A[] | null | undefined,
   base: string | null | undefined,
   table: RateTable | null | undefined,
-  valueOf: (a: A) => number | null | undefined = (a) => a?.balance ?? 0,
-): { total: number, missing: string[] } {
+  valueOf: (a: A) => number | null | undefined = a => a?.balance ?? 0,
+): { total: number; missing: string[] } {
   let total = 0
   const missing = new Set<string>()
   if (!base) {
@@ -395,7 +396,10 @@ export function sumInBase<A extends CurrencyHolder | null | undefined = Currency
     const code = String(a?.currency || base).toUpperCase()
     const v = valueOf(a) ?? 0
     const converted = convert(v, code, base, table)
-    if (converted == null) { missing.add(code); continue }
+    if (converted == null) {
+      missing.add(code)
+      continue
+    }
     total += converted
   }
   return { total, missing: [...missing].sort() }

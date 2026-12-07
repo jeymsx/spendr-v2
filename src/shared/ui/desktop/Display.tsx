@@ -40,7 +40,9 @@ export function Stat({ label, value, note, tone = null, icon, className = '', ch
         <span className="d-stat-label">{label}</span>
         {icon && <span className="text-[var(--d-text-3)]">{icon}</span>}
       </div>
-      <div ref={fitRef} className={`d-stat-value truncate ${tone ? `d-${tone}` : ''}`}>{value}</div>
+      <div ref={fitRef} className={`d-stat-value truncate ${tone ? `d-${tone}` : ''}`}>
+        {value}
+      </div>
       {note && <div className={`d-stat-note truncate${oneLine ? ' is-one' : ''}`}>{note}</div>}
       {children}
     </div>
@@ -64,7 +66,12 @@ export function Amount({ value, currency, kind = 'neutral', sign = true, classNa
   const mag = Math.abs(value ?? 0)
   const s = !sign ? '' : kind === 'out' ? '−' : kind === 'in' || kind === 'refund' ? '+' : ''
   const tone = kind === 'out' ? 'd-neg' : kind === 'in' || kind === 'refund' ? 'd-pos' : ''
-  return <span className={`d-num whitespace-nowrap ${tone} ${className}`}>{s}{fmt(mag, currency)}</span>
+  return (
+    <span className={`d-num whitespace-nowrap ${tone} ${className}`}>
+      {s}
+      {fmt(mag, currency)}
+    </span>
+  )
 }
 
 /**
@@ -84,7 +91,7 @@ export interface RollProps {
   format?: (v: number) => string
 }
 
-export function Roll({ id, value, format = (v) => fmt(v) }: RollProps) {
+export function Roll({ id, value, format = v => fmt(v) }: RollProps) {
   return <RollingNumber id={id} value={Number.isFinite(value) ? value : 0} format={format} />
 }
 
@@ -133,7 +140,9 @@ export function Empty({ art, title, body, action, size = 'md', className = '' }:
   return (
     <div className={`d-empty${size === 'sm' ? ' is-sm' : ''} ${className}`}>
       {/* Every page names its picture; the design-system sample alone leaves it out. */}
-      <div className="d-empty-art"><EmptyArt name={art as string} size={size === 'sm' ? 64 : 88} /></div>
+      <div className="d-empty-art">
+        <EmptyArt name={art as string} size={size === 'sm' ? 64 : 88} />
+      </div>
       <div className="d-empty-title">{title}</div>
       {body && <div className="d-empty-body">{body}</div>}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
@@ -154,8 +163,14 @@ export interface ProgressProps {
 export function Progress({ value, color, className = '', label }: ProgressProps) {
   const v = Math.max(0, Math.min(100, value || 0))
   return (
-    <div className={`d-progress ${className}`} role={label ? 'progressbar' : undefined} aria-label={label}
-      aria-valuenow={label ? Math.round(value || 0) : undefined} aria-valuemin={label ? 0 : undefined} aria-valuemax={label ? 100 : undefined}>
+    <div
+      className={`d-progress ${className}`}
+      role={label ? 'progressbar' : undefined}
+      aria-label={label}
+      aria-valuenow={label ? Math.round(value || 0) : undefined}
+      aria-valuemin={label ? 0 : undefined}
+      aria-valuemax={label ? 100 : undefined}
+    >
       <span style={{ width: `${v}%`, background: color }} />
     </div>
   )

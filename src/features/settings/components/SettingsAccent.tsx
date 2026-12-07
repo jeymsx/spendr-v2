@@ -8,14 +8,13 @@ import Rail from '@/shared/ui/Rail'
 
 import { ACCENT_COLORS } from './Settings'
 
-
 /** U+2212, the same minus every figure in the app uses. */
 const MINUS = '−'
 
 /** A card or a dot in the rail, with what paintRail last wrote to it kept on
  *  the node, so a frame that changes nothing writes nothing. */
 type Painted = HTMLElement & {
-  _paint?: { tx: number, ry: number, tz: number, sc: number, br: number, op: number }
+  _paint?: { tx: number; ry: number; tz: number; sc: number; br: number; op: number }
   _z?: number
   _w?: number
   _o?: number
@@ -54,12 +53,7 @@ interface AccentPreviewProps {
  */
 const AccentPreview = memo(function AccentPreview({ hex, name, theme }: AccentPreviewProps) {
   return (
-    <button
-      type="button"
-      data-accent={hex}
-      aria-label={`Use ${name}`}
-      className="shrink-0 snap-center w-[228px]"
-    >
+    <button type="button" data-accent={hex} aria-label={`Use ${name}`} className="shrink-0 snap-center w-[228px]">
       {/* The tilt goes on THIS layer, not on the snap child above it.
  
           Chrome computes a scroll-snap area from the element's TRANSFORMED
@@ -109,8 +103,8 @@ export function AccentScreen({ hex, theme }: AccentScreenProps) {
     background: isDark ? 'rgba(40,60,95,0.22)' : '#ffffff',
     border: isDark ? '1px solid rgba(255,255,255,0.06)' : '1px solid rgba(0,0,0,0.06)',
   }
-  const dim  = isDark ? 'rgba(255,255,255,0.13)' : '#e2e8f0'
-  const ink  = isDark ? '#ffffff' : '#0f172a'
+  const dim = isDark ? 'rgba(255,255,255,0.13)' : '#e2e8f0'
+  const ink = isDark ? '#ffffff' : '#0f172a'
   const mute = isDark ? 'rgba(255,255,255,0.42)' : '#94a3b8'
 
   return (
@@ -133,8 +127,12 @@ export function AccentScreen({ hex, theme }: AccentScreenProps) {
       {/* Budget, with an accent bar and an accent link. */}
       <div className="rounded-xl px-2.5 py-2" style={panel}>
         <div className="flex items-baseline justify-between">
-          <span className="text-[7px] font-semibold" style={{ color: ink }}>Budget</span>
-          <span className="text-[6.5px] font-semibold" style={{ color: hex }}>See all</span>
+          <span className="text-[7px] font-semibold" style={{ color: ink }}>
+            Budget
+          </span>
+          <span className="text-[6.5px] font-semibold" style={{ color: hex }}>
+            See all
+          </span>
         </div>
         <div className="h-1 rounded-full mt-1.5 overflow-hidden" style={{ background: dim }}>
           <div className="h-full rounded-full" style={{ width: '65%', background: hex }} />
@@ -146,23 +144,28 @@ export function AccentScreen({ hex, theme }: AccentScreenProps) {
           is an inflow, which is where the accent shows on an amount. */}
       <div className="rounded-xl overflow-hidden" style={panel}>
         {[
-          { n: 'Breakfast', s: 'Cash',  a: MINUS + baseSymbol() + '300', accent: false },
-          { n: 'Salary',    s: 'BPI',   a: '+' + baseSymbol() + '42,000', accent: true },
+          { n: 'Breakfast', s: 'Cash', a: MINUS + baseSymbol() + '300', accent: false },
+          { n: 'Salary', s: 'BPI', a: '+' + baseSymbol() + '42,000', accent: true },
         ].map((t, i) => (
           <div
             key={t.n}
             className="flex items-center gap-2 px-2 py-1.5"
-            style={i === 0 ? { borderBottom: isDark ? '1px solid rgba(255,255,255,0.05)' : '1px solid rgba(0,0,0,0.05)' } : undefined}
+            style={
+              i === 0
+                ? { borderBottom: isDark ? '1px solid rgba(255,255,255,0.05)' : '1px solid rgba(0,0,0,0.05)' }
+                : undefined
+            }
           >
             <span className="w-4 h-4 rounded-md shrink-0" style={{ background: dim }} />
             <span className="flex-1 min-w-0">
-              <span className="block text-[7px] font-semibold truncate" style={{ color: ink }}>{t.n}</span>
-              <span className="block text-[6px]" style={{ color: mute }}>{t.s}</span>
+              <span className="block text-[7px] font-semibold truncate" style={{ color: ink }}>
+                {t.n}
+              </span>
+              <span className="block text-[6px]" style={{ color: mute }}>
+                {t.s}
+              </span>
             </span>
-            <span
-              className="text-[7px] font-semibold shrink-0"
-              style={{ color: t.accent ? hex : mute }}
-            >
+            <span className="text-[7px] font-semibold shrink-0" style={{ color: t.accent ? hex : mute }}>
               {t.a}
             </span>
           </div>
@@ -170,21 +173,14 @@ export function AccentScreen({ hex, theme }: AccentScreenProps) {
       </div>
 
       {/* The primary button. */}
-      <div
-        className="rounded-xl py-1.5 text-center text-[7.5px] font-semibold text-white"
-        style={{ background: hex }}
-      >
+      <div className="rounded-xl py-1.5 text-center text-[7.5px] font-semibold text-white" style={{ background: hex }}>
         Add expense
       </div>
 
       {/* The navbar, one tab active. */}
       <div className="rounded-xl px-2 py-1.5 flex items-center justify-around" style={panel}>
         {[0, 1, 2, 3].map(i => (
-          <span
-            key={i}
-            className="w-3.5 h-3.5 rounded-md"
-            style={{ background: i === 0 ? hex : dim }}
-          />
+          <span key={i} className="w-3.5 h-3.5 rounded-md" style={{ background: i === 0 ? hex : dim }} />
         ))}
       </div>
     </div>
@@ -235,14 +231,17 @@ export default function SettingsAccent() {
     if (!rail) return null
     const mid = rail.scrollLeft + rail.clientWidth / 2
     const first = rail.querySelector<HTMLElement>('[data-accent]')
-    const stride = first ? first.offsetWidth + 8 : 236   // card + gap-2
-    let best: Painted | null = null, bestDist = Infinity, bestIdx = 0, i = 0
+    const stride = first ? first.offsetWidth + 8 : 236 // card + gap-2
+    let best: Painted | null = null,
+      bestDist = Infinity,
+      bestIdx = 0,
+      i = 0
     const dist: number[] = []
     for (const node of rail.querySelectorAll<Painted>('[data-accent]')) {
       const centre = node.offsetLeft + node.offsetWidth / 2
-      const natural = centre - mid                       // px the layout gives
+      const natural = centre - mid // px the layout gives
       const dir = Math.sign(natural)
-      const mag = Math.abs(natural) / stride             // distance, in cards
+      const mag = Math.abs(natural) / stride // distance, in cards
       dist.push(mag)
 
       /* The deck.
@@ -307,8 +306,7 @@ export default function SettingsAccent() {
       const prev = tilt._paint
       if (!prev || prev.tx !== tx || prev.ry !== ry || prev.tz !== tz || prev.sc !== sc) {
         tilt.style.transform =
-          `perspective(1000px) translateX(${tx}px) rotateY(${ry}deg)`
-          + ` translateZ(${tz}px) scale(${sc})`
+          `perspective(1000px) translateX(${tx}px) rotateY(${ry}deg)` + ` translateZ(${tz}px) scale(${sc})`
       }
 
       /* Opaque, and recessed with brightness instead.
@@ -353,10 +351,17 @@ export default function SettingsAccent() {
 
       // Strictly decreasing with distance, or a card behind draws over the
       // front one - which at this much overlap is the whole illusion.
-      if (node._z !== z) { node.style.zIndex = String(z); node._z = z }
+      if (node._z !== z) {
+        node.style.zIndex = String(z)
+        node._z = z
+      }
 
       const d = Math.abs(centre - mid)
-      if (d < bestDist) { bestDist = d; best = node; bestIdx = i }
+      if (d < bestDist) {
+        bestDist = d
+        best = node
+        bestIdx = i
+      }
       i++
     }
 
@@ -381,10 +386,19 @@ export default function SettingsAccent() {
         const w = Math.round(6 + 10 * near)
         const o = Math.round((0.3 + 0.7 * near) * 50) / 50
         const dot = kids[k] as Painted
-        if (dot._w !== w) { dot.style.width = `${w}px`; dot._w = w }
-        if (dot._o !== o) { dot.style.opacity = String(o); dot._o = o }
+        if (dot._w !== w) {
+          dot.style.width = `${w}px`
+          dot._w = w
+        }
+        if (dot._o !== o) {
+          dot.style.opacity = String(o)
+          dot._o = o
+        }
         const bg = k === bestIdx ? ACCENT_COLORS[k].hex : 'currentColor'
-        if (dot._bg !== bg) { dot.style.background = bg; dot._bg = bg }
+        if (dot._bg !== bg) {
+          dot.style.background = bg
+          dot._bg = bg
+        }
       }
     }
 
@@ -413,27 +427,34 @@ export default function SettingsAccent() {
       const rail = railRef.current
       if (!rail) return
       const mid = rail.scrollLeft + rail.clientWidth / 2
-      let best: HTMLElement | null = null, bestDist = Infinity
+      let best: HTMLElement | null = null,
+        bestDist = Infinity
       for (const n of rail.querySelectorAll<HTMLElement>('[data-accent]')) {
         const d = Math.abs(n.offsetLeft + n.offsetWidth / 2 - mid)
-        if (d < bestDist) { bestDist = d; best = n }
+        if (d < bestDist) {
+          bestDist = d
+          best = n
+        }
       }
       if (best && best.dataset.accent !== accentColor) setAccentColor(best.dataset.accent!)
     }, 140)
   }, [paintRail, accentColor, setAccentColor])
 
   /** Tapping a side preview brings it to the middle, by delegation. */
-  const onRailClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const node = (e.target as Element).closest?.<HTMLElement>('[data-accent]')
-    const rail = railRef.current
-    if (!node || !rail) return
-    setCentred(node.dataset.accent!)
-    setAccentColor(node.dataset.accent!)
-    rail.scrollTo({
-      left: node.offsetLeft - (rail.clientWidth - node.offsetWidth) / 2,
-      behavior: 'smooth',
-    })
-  }, [setAccentColor])
+  const onRailClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      const node = (e.target as Element).closest?.<HTMLElement>('[data-accent]')
+      const rail = railRef.current
+      if (!node || !rail) return
+      setCentred(node.dataset.accent!)
+      setAccentColor(node.dataset.accent!)
+      rail.scrollTo({
+        left: node.offsetLeft - (rail.clientWidth - node.offsetWidth) / 2,
+        behavior: 'smooth',
+      })
+    },
+    [setAccentColor],
+  )
 
   /**
    * Open on the accent in use, and paint once before the first gesture -
@@ -503,26 +524,18 @@ export default function SettingsAccent() {
           ))}
         </Rail>
 
-
         {/* One name, for whichever preview is in the middle. min-h holds the
             block steady so the dots below do not jump when a two-line hint
             follows a one-line one. */}
         <div className="mt-5 px-8 text-center min-h-[46px]">
-          <p className="text-17 font-semibold text-slate-900 dark:text-white">
-            {active?.name ?? 'Custom'}
-          </p>
-          {active?.hint && (
-            <p className="text-12 text-slate-500 dark:text-slate-400 mt-1">{active.hint}</p>
-          )}
+          <p className="text-17 font-semibold text-slate-900 dark:text-white">{active?.name ?? 'Custom'}</p>
+          {active?.hint && <p className="text-12 text-slate-500 dark:text-slate-400 mt-1">{active.hint}</p>}
         </div>
 
         {/* No transition and no state: paintRail sets each dot's width from
             how far its card is from the middle, on the same frame it places
             the cards. See the note there for why a transition was the bug. */}
-        <div
-          ref={dotsRef}
-          className="mt-4 flex items-center justify-center gap-1.5 text-slate-400 dark:text-slate-500"
-        >
+        <div ref={dotsRef} className="mt-4 flex items-center justify-center gap-1.5 text-slate-400 dark:text-slate-500">
           {ACCENT_COLORS.map(({ hex }) => (
             <span
               key={hex}

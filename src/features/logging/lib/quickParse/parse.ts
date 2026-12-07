@@ -43,12 +43,12 @@ export interface QuickParseResult {
   fee: number | null
   confident: boolean
   /** When it is wildly off your usual. */
-  amountFlag: { median: number, n: number, phrase: string, direction: string } | null
+  amountFlag: { median: number; n: number; phrase: string; direction: string } | null
   /** An existing bill this probably IS. */
   recurringMatch: Partial<Recurring> | null
   templateMatch: Partial<Template> | null
   /** It almost parsed as a transfer: see where it is set. */
-  transferIssue?: { reason: 'same-account', account: string } | { reason: 'unknown-account', typed: string }
+  transferIssue?: { reason: 'same-account'; account: string } | { reason: 'unknown-account'; typed: string }
   matched: QuickParseMatched
 }
 
@@ -102,12 +102,12 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
     toAccount: null,
     description: '',
     date: null,
-    fee: null,            // a transfer fee typed alongside, "… 18 tf"
+    fee: null, // a transfer fee typed alongside, "… 18 tf"
     confident: false,
-    amountFlag: null,     // { median, n, phrase } when it is wildly off your usual
+    amountFlag: null, // { median, n, phrase } when it is wildly off your usual
     recurringMatch: null, // an existing bill this probably IS
     templateMatch: null,
-    matched: {},          // what each field came from, for the preview
+    matched: {}, // what each field came from, for the preview
   }
   if (!text) return result
 
@@ -124,8 +124,7 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
   if (feeHit) {
     result.fee = feeHit.amount
     result.matched.fee = true
-    working = (text.slice(0, feeHit.at) + ' ' + text.slice(feeHit.at + feeHit.len))
-      .replace(/\s*,\s*$/, '').trim()
+    working = (text.slice(0, feeHit.at) + ' ' + text.slice(feeHit.at + feeHit.len)).replace(/\s*,\s*$/, '').trim()
   }
 
   // ── Amount ──
@@ -174,9 +173,10 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
       and "500 gift to mom" resolve on neither side and say nothing.
     */
     if (!(a && b && a !== b) && (a || b)) {
-      result.transferIssue = a && b
-        ? { reason: 'same-account', account: a }
-        : { reason: 'unknown-account', typed: (a ? xfer[2] : xfer[1]).trim() }
+      result.transferIssue =
+        a && b
+          ? { reason: 'same-account', account: a }
+          : { reason: 'unknown-account', typed: (a ? xfer[2] : xfer[1]).trim() }
     }
 
     if (a && b && a !== b) {
@@ -268,7 +268,10 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
         if (real) {
           result.category = real
           result.matched.category = { via: 'merchant', value: hit }
-          if (!phrase) { phrase = hit; phraseVia = 'merchant' }
+          if (!phrase) {
+            phrase = hit
+            phraseVia = 'merchant'
+          }
           break
         }
       }
@@ -288,23 +291,26 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
         phrase = learnedHit!.key
         phraseVia = learnedHit!.distance === 0 ? 'history' : 'typo'
         result.category = learnedCat
-        result.matched.category = learnedHit!.distance === 0
-          ? { via: 'history', value: learnedHit!.key }
-          : { via: 'typo', value: learnedHit!.key, typed: learnedHit!.word }
+        result.matched.category =
+          learnedHit!.distance === 0
+            ? { via: 'history', value: learnedHit!.key }
+            : { via: 'typo', value: learnedHit!.key, typed: learnedHit!.word }
       } else {
         // Seed terms carry their category key rather than a phrase key, so the
         // pair's second slot is the SEED_MERCHANTS bucket name.
-        const seedPairs: Array<[string, string]> = Object.entries(SEED_MERCHANTS)
-          .flatMap(([bucket, list]) => list.map((term): [string, string] => [term, bucket]))
+        const seedPairs: Array<[string, string]> = Object.entries(SEED_MERCHANTS).flatMap(([bucket, list]) =>
+          list.map((term): [string, string] => [term, bucket]),
+        )
         const seedHit = nearestMiss(rest, seedPairs)
         if (seedHit) {
-          const real = catNames.find(c => norm(c) === seedHit.key)
-            ?? catNames.find(c => norm(c).startsWith(seedHit.key))
+          const real =
+            catNames.find(c => norm(c) === seedHit.key) ?? catNames.find(c => norm(c).startsWith(seedHit.key))
           if (real) {
             result.category = real
-            result.matched.category = seedHit.distance === 0
-              ? { via: 'merchant', value: seedHit.token }
-              : { via: 'typo', value: seedHit.token, typed: seedHit.word }
+            result.matched.category =
+              seedHit.distance === 0
+                ? { via: 'merchant', value: seedHit.token }
+                : { via: 'typo', value: seedHit.token, typed: seedHit.word }
           }
         }
       }
@@ -363,12 +369,20 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
   // ── Is this a bill you already have? ──
   // Matched against the text before accounts were stripped, because bills are
   // named after the things people also name accounts after.
-  const liveBills = recurring.filter((r): r is Partial<Recurring> & { name: string } => !!(r?.name && r.active !== false))
-  const billHit = matchName(afterAmount, liveBills.map(r => r.name))
+  const liveBills = recurring.filter(
+    (r): r is Partial<Recurring> & { name: string } => !!(r?.name && r.active !== false),
+  )
+  const billHit = matchName(
+    afterAmount,
+    liveBills.map(r => r.name),
+  )
   if (billHit) result.recurringMatch = liveBills.find(r => r.name === billHit) ?? null
 
   const namedTemplates = templates.filter((t): t is Partial<Template> & { name: string } => !!t?.name)
-  const tplHit = matchName(afterAmount, namedTemplates.map(t => t.name))
+  const tplHit = matchName(
+    afterAmount,
+    namedTemplates.map(t => t.name),
+  )
   if (tplHit) {
     const tpl = namedTemplates.find(t => t.name === tplHit) ?? null
     result.templateMatch = tpl
@@ -393,9 +407,7 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
     .replace(/\b(transfer|from|to|for|at|paid|pay|spent|bought)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-  result.description = leftover
-    ? leftover.replace(/\b\w/g, c => c.toUpperCase())
-    : ''
+  result.description = leftover ? leftover.replace(/\b\w/g, c => c.toUpperCase()) : ''
 
   // Confident enough to skip the review step: an amount, and a category or a
   // description worth keeping.

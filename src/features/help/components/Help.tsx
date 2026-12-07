@@ -66,8 +66,12 @@ export default function HelpHome() {
           {!results && (
             <div className="mt-3 flex flex-wrap gap-2">
               {present(HELP_QUICK.map(helpArticle)).map(a => (
-                <button key={a.id} type="button" onClick={() => open(a)}
-                  className="press px-3 py-1.5 rounded-full text-13 font-semibold bg-white/[0.18] text-on-primary">
+                <button
+                  key={a.id}
+                  type="button"
+                  onClick={() => open(a)}
+                  className="press px-3 py-1.5 rounded-full text-13 font-semibold bg-white/[0.18] text-on-primary"
+                >
                   {a.title}
                 </button>
               ))}
@@ -78,19 +82,21 @@ export default function HelpHome() {
 
       {results ? (
         <section className="px-5 mt-6" aria-live="polite">
-          {results.length
-            ? <ArticleRows articles={results} onOpen={open} showTopic />
-            : <NoResults query={q} />}
+          {results.length ? <ArticleRows articles={results} onOpen={open} showTopic /> : <NoResults query={q} />}
           <Contact className="mt-6" />
         </section>
       ) : (
         <>
           <section className="px-5 mt-8">
-            <SectionHeading inset="none" gap="none">Topics</SectionHeading>
+            <SectionHeading inset="none" gap="none">
+              Topics
+            </SectionHeading>
             <TopicGrid className="mt-3" onOpen={id => navigate(`/help/topic/${id}`)} />
           </section>
           <section className="px-5 mt-8">
-            <SectionHeading inset="none" gap="none">Asked most</SectionHeading>
+            <SectionHeading inset="none" gap="none">
+              Asked most
+            </SectionHeading>
             <ArticleRows className="mt-3" articles={present(HELP_POPULAR.map(helpArticle))} onOpen={open} />
           </section>
           <section className="px-5 mt-8">
@@ -136,13 +142,19 @@ export function HelpArticlePage() {
         <div className="mt-6">
           <HelpBody
             article={article}
-            renderGo={(to, label) => <Button block onClick={() => navigate(to)}>{label}</Button>}
+            renderGo={(to, label) => (
+              <Button block onClick={() => navigate(to)}>
+                {label}
+              </Button>
+            )}
           />
         </div>
       </article>
       {related.length > 0 && (
         <section className="px-5 mt-10">
-          <SectionHeading inset="none" gap="none">Related questions</SectionHeading>
+          <SectionHeading inset="none" gap="none">
+            Related questions
+          </SectionHeading>
           <ArticleRows className="mt-3" articles={related} onOpen={a => navigate(`/help/${a.id}`)} />
         </section>
       )}
@@ -152,4 +164,3 @@ export function HelpArticlePage() {
     </SubPage>
   )
 }
-

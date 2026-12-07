@@ -50,11 +50,11 @@ export default function AccountDetailEarmarks({ goalSplit, acctFmt }: AccountDet
               </div>
             ))}
             <Divider />
-            <div className="flex items-baseline justify-between gap-3 px-4 py-3
-              bg-slate-50/60 dark:bg-white/[0.02]">
-              <span className="text-12 font-semibold text-slate-500 dark:text-slate-400">
-                Unassigned
-              </span>
+            <div
+              className="flex items-baseline justify-between gap-3 px-4 py-3
+              bg-slate-50/60 dark:bg-white/[0.02]"
+            >
+              <span className="text-12 font-semibold text-slate-500 dark:text-slate-400">Unassigned</span>
               <span className="text-13 font-bold tabular-nums text-slate-600 dark:text-slate-300 shrink-0">
                 {acctFmt(goalSplit.unassigned)}
               </span>

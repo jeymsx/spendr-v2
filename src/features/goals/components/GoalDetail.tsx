@@ -120,9 +120,7 @@ export default function GoalDetail() {
         const amount = (goal.sources ?? []).find(s => s.account === name)?.amount ?? 0
         const split = alloc.byAccount[name]
         // The goals ranked above this one that took from the same account.
-        const ahead = (split?.goals ?? [])
-          .filter(g => g.goalId !== goal.id)
-          .map(g => g.name)
+        const ahead = (split?.goals ?? []).filter(g => g.goalId !== goal.id).map(g => g.name)
         return { acct, amount, split, ahead }
       })
       .filter((f): f is NonNullable<typeof f> => Boolean(f))
@@ -177,10 +175,14 @@ export default function GoalDetail() {
       {/* ── The ring, large ── */}
       <div className="flex flex-col items-center px-5 mt-2">
         <GoalRing pct={goal.progress} complete={goal.complete} muted={goal.archived} size={168} stroke={11}>
-          <span className="text-[46px] leading-none" aria-hidden="true">{goal.icon ?? '🎯'}</span>
-          <span className={`mt-2.5 text-14 font-bold tabular-nums ${
-            goal.complete ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
-          }`}>
+          <span className="text-[46px] leading-none" aria-hidden="true">
+            {goal.icon ?? '🎯'}
+          </span>
+          <span
+            className={`mt-2.5 text-14 font-bold tabular-nums ${
+              goal.complete ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
+            }`}
+          >
             {Math.round(goal.progress)}%
           </span>
         </GoalRing>
@@ -188,16 +190,12 @@ export default function GoalDetail() {
         <p className="mt-6 text-34 leading-none font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
           {fmt(goal.saved)}
         </p>
-        <p className="mt-2 text-13 text-slate-500 dark:text-slate-400 tabular-nums">
-          of {fmt(goal.target)}
-        </p>
+        <p className="mt-2 text-13 text-slate-500 dark:text-slate-400 tabular-nums">of {fmt(goal.target)}</p>
 
         {/* The one sentence the numbers cannot say: whether this is on
             course. It is the whole reason a goal takes a date. */}
         {goal.archived ? (
-          <p className="mt-3 text-13 font-medium text-slate-400 dark:text-slate-500">
-            Archived, holding no money
-          </p>
+          <p className="mt-3 text-13 font-medium text-slate-400 dark:text-slate-500">Archived, holding no money</p>
         ) : goal.linkedCount === 0 ? (
           <p className="mt-3 text-13 font-medium text-amber-600 dark:text-amber-400">
             No account attached, so this cannot move
@@ -230,14 +228,10 @@ export default function GoalDetail() {
             label="Target date"
             value={goal.targetDate ? fmtDateFull(goal.targetDate) : 'Not set'}
             sub={
-              goal.targetDate && months !== null && !overdue
-                ? `${months} month${months === 1 ? '' : 's'} away`
-                : null
+              goal.targetDate && months !== null && !overdue ? `${months} month${months === 1 ? '' : 's'} away` : null
             }
             tone={
-              overdue ? 'text-red-500 dark:text-red-400'
-              : goal.targetDate ? ''
-              : 'text-slate-400 dark:text-slate-500'
+              overdue ? 'text-red-500 dark:text-red-400' : goal.targetDate ? '' : 'text-slate-400 dark:text-slate-500'
             }
             isLast={!p || p.done || overdue}
           />
@@ -262,8 +256,8 @@ export default function GoalDetail() {
           {funding.length === 0 ? (
             <Card padding="md">
               <p className="text-13 text-slate-500 dark:text-slate-400 leading-relaxed">
-                This goal is not attached to an account, so its progress can
-                never move. Attach one and it starts tracking itself.
+                This goal is not attached to an account, so its progress can never move. Attach one and it starts
+                tracking itself.
               </p>
               <Button variant="tint" size="sm" className="mt-3 px-4" onClick={() => setEditOpen(true)}>
                 Attach an account
@@ -280,11 +274,11 @@ export default function GoalDetail() {
                         <span className="text-13 font-semibold text-slate-800 dark:text-white truncate">
                           {acct.name}
                         </span>
-                        <span className={`text-13 font-semibold tabular-nums shrink-0 ${
-                          amount > 0
-                            ? 'text-slate-800 dark:text-white'
-                            : 'text-slate-400 dark:text-slate-500'
-                        }`}>
+                        <span
+                          className={`text-13 font-semibold tabular-nums shrink-0 ${
+                            amount > 0 ? 'text-slate-800 dark:text-white' : 'text-slate-400 dark:text-slate-500'
+                          }`}
+                        >
                           {fmt(amount)}
                         </span>
                       </div>
@@ -318,12 +312,7 @@ export default function GoalDetail() {
           not want in order to reach them. Same place a person's page keeps
           them, and the same order: the reversible one first. */}
       <section className="px-5 mt-7 flex flex-col gap-2.5">
-        <Button
-          block
-          variant={goal.archived ? 'secondary' : 'outline'}
-          disabled={working}
-          onClick={handleArchive}
-        >
+        <Button block variant={goal.archived ? 'secondary' : 'outline'} disabled={working} onClick={handleArchive}>
           {goal.archived ? 'Restore this goal' : 'Archive'}
         </Button>
         <Button block variant="dangerTint" disabled={working} onClick={() => setConfirmDel(true)}>

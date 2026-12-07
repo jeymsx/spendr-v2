@@ -66,8 +66,22 @@ import type { Account, AccountSplit, AllocatedGoal, Goal, GoalAllocation, GoalTo
 export const GOAL_RANK_STEP = 100
 
 export const GOAL_ICONS = [
-  '🛟', '🏠', '🚗', '✈️', '🎓', '💍', '📱', '💻',
-  '🏥', '🎁', '🪙', '🏖️', '👶', '🐕', '🔧', '🎯',
+  '🛟',
+  '🏠',
+  '🚗',
+  '✈️',
+  '🎓',
+  '💍',
+  '📱',
+  '💻',
+  '🏥',
+  '🎁',
+  '🪙',
+  '🏖️',
+  '👶',
+  '🐕',
+  '🔧',
+  '🎯',
 ]
 
 /**
@@ -140,7 +154,12 @@ export function isArchived(goal?: Goal): boolean {
  * conservative direction - a goal reading under-funded is a smaller lie than
  * one reading complete because 500 dollars were counted as 500 pesos.
  */
-export function allocateGoals({ goals = [], accounts = [], base = '', rates = null }: {
+export function allocateGoals({
+  goals = [],
+  accounts = [],
+  base = '',
+  rates = null,
+}: {
   /** Goal records. `accounts` is a list of names. */
   goals?: Goal[]
   /** Account records (the full set; filtered here). */
@@ -165,13 +184,14 @@ export function allocateGoals({ goals = [], accounts = [], base = '', rates = nu
     return convert(v, a.currency || base, base, rates) ?? 0
   }
 
-  const remaining = new Map(
-    fundable.map(a => [a.name, Math.max(0, inBase(a))]),
-  )
+  const remaining = new Map(fundable.map(a => [a.name, Math.max(0, inBase(a))]))
   const startBalance = new Map(remaining)
   const takenFrom = new Map<string, AccountSplit['goals']>(fundable.map(a => [a.name, []]))
 
-  const active = goals.filter(g => !isArchived(g)).slice().sort(byRank)
+  const active = goals
+    .filter(g => !isArchived(g))
+    .slice()
+    .sort(byRank)
   const out: AllocatedGoal[] = []
 
   for (const goal of active) {
@@ -234,7 +254,13 @@ export function allocateGoals({ goals = [], accounts = [], base = '', rates = nu
   return { goals: out, active: activeOut, byAccount, totals }
 }
 
-function decorate(goal: Goal, saved: number, target: number, sources: AllocatedGoal['sources'], linkedCount: number): AllocatedGoal {
+function decorate(
+  goal: Goal,
+  saved: number,
+  target: number,
+  sources: AllocatedGoal['sources'],
+  linkedCount: number,
+): AllocatedGoal {
   return {
     ...goal,
     target,
@@ -263,9 +289,7 @@ export function monthsUntil(iso: string | null | undefined, today: Date): number
   if (Number.isNaN(then.getTime())) return null
   const from = new Date(today)
   from.setHours(0, 0, 0, 0)
-  const months =
-    (then.getFullYear() - from.getFullYear()) * 12 +
-    (then.getMonth() - from.getMonth())
+  const months = (then.getFullYear() - from.getFullYear()) * 12 + (then.getMonth() - from.getMonth())
   // Part of the current month still counts as a month you can save in.
   return then.getDate() >= from.getDate() ? months : months - 1
 }
@@ -277,7 +301,10 @@ export function monthsUntil(iso: string | null | undefined, today: Date): number
  * date as past rather than dividing by zero or a negative - "₱-4,500 a month"
  * is worse than no number at all.
  */
-export function pace(goal: { target?: number, saved?: number, targetDate?: string | null }, today: Date = new Date()): { months: number, perMonth: number, done: boolean, overdue: boolean } | null {
+export function pace(
+  goal: { target?: number; saved?: number; targetDate?: string | null },
+  today: Date = new Date(),
+): { months: number; perMonth: number; done: boolean; overdue: boolean } | null {
   const left = Math.max(0, (goal.target ?? 0) - (goal.saved ?? 0))
   if (!goal.targetDate) return null
   const months = monthsUntil(goal.targetDate, today)
@@ -301,9 +328,9 @@ export function nextRank(goals: Goal[] = []): number {
  * Returns only the goals whose rank actually changed, so a reorder writes two
  * or three rows instead of every row in the table.
  */
-export function reRank(orderedIds: number[], goals: Goal[] = []): Array<{ id: number, priority: number }> {
+export function reRank(orderedIds: number[], goals: Goal[] = []): Array<{ id: number; priority: number }> {
   const byId = new Map(goals.map(g => [g.id, g]))
-  const out: Array<{ id: number, priority: number }> = []
+  const out: Array<{ id: number; priority: number }> = []
   orderedIds.forEach((id, i) => {
     const goal = byId.get(id)
     const priority = (i + 1) * GOAL_RANK_STEP

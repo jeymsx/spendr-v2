@@ -52,12 +52,18 @@ export default function Guide({ open, onClose, state }: GuideProps) {
   const close = () => {
     if (closing) return
     setClosing(true)
-    setTimeout(() => { setClosing(false); setStep(0); onClose() }, 180)
+    setTimeout(() => {
+      setClosing(false)
+      setStep(0)
+      onClose()
+    }, 180)
   }
 
   // The latest, for the key handler bound while it is open.
   const keys = useRef({ go, close, step })
-  useEffect(() => { keys.current = { go, close, step } })
+  useEffect(() => {
+    keys.current = { go, close, step }
+  })
 
   useEffect(() => {
     if (!open) return
@@ -65,10 +71,20 @@ export default function Guide({ open, onClose, state }: GuideProps) {
     dialogRef.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
       const k = keys.current
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); k.close() }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); k.go(k.step + 1) }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); k.go(k.step - 1) }
-      else if (e.key === 'Tab') { keepTabInside(e, dialogRef.current); e.stopPropagation() }
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        k.close()
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        k.go(k.step + 1)
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        k.go(k.step - 1)
+      } else if (e.key === 'Tab') {
+        keepTabInside(e, dialogRef.current)
+        e.stopPropagation()
+      }
     }
     window.addEventListener('keydown', onKey, true)
     return () => {
@@ -78,13 +94,16 @@ export default function Guide({ open, onClose, state }: GuideProps) {
   }, [open])
 
   // A swipe across the card turns the page, as a finger expects it to.
-  const swipe = useRef<{ x: number, y: number } | null>(null)
-  const onPointerDown = (e: React.PointerEvent) => { swipe.current = { x: e.clientX, y: e.clientY } }
+  const swipe = useRef<{ x: number; y: number } | null>(null)
+  const onPointerDown = (e: React.PointerEvent) => {
+    swipe.current = { x: e.clientX, y: e.clientY }
+  }
   const onPointerUp = (e: React.PointerEvent) => {
     const from = swipe.current
     swipe.current = null
     if (!from) return
-    const dx = e.clientX - from.x, dy = e.clientY - from.y
+    const dx = e.clientX - from.x,
+      dy = e.clientY - from.y
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) go(step + (dx < 0 ? 1 : -1))
   }
 
@@ -118,24 +137,46 @@ export default function Guide({ open, onClose, state }: GuideProps) {
             ))}
           </div>
           <IconButton label="Close" variant="plain" onClick={close}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
           </IconButton>
         </div>
 
         <div key={step} className="guide-step" style={{ '--dir': dir } as React.CSSProperties}>
-          <div className="h-[176px] flex items-center justify-center" aria-hidden="true">{s.visual}</div>
+          <div className="h-[176px] flex items-center justify-center" aria-hidden="true">
+            {s.visual}
+          </div>
           <div className="px-6 text-center" aria-live="polite">
             <p className="text-12 font-semibold text-slate-400 dark:text-slate-500">
               {step + 1} of {steps.length}
             </p>
-            <h2 id={titleId} className="mt-1 text-22 leading-tight font-bold tracking-tight text-slate-900 dark:text-white">{s.title}</h2>
+            <h2
+              id={titleId}
+              className="mt-1 text-22 leading-tight font-bold tracking-tight text-slate-900 dark:text-white"
+            >
+              {s.title}
+            </h2>
             <p className="mt-2 text-14 leading-relaxed text-slate-600 dark:text-slate-300 text-balance">{s.body}</p>
             <p className="mt-3 min-h-[18px] text-13 font-semibold text-primary">{s.yours ?? ''}</p>
           </div>
         </div>
 
         <div className="flex gap-3 px-5 pt-4 pb-5">
-          <Button variant="secondary" className={`flex-1 ${step === 0 ? 'invisible' : ''}`} onClick={() => go(step - 1)}>
+          <Button
+            variant="secondary"
+            className={`flex-1 ${step === 0 ? 'invisible' : ''}`}
+            onClick={() => go(step - 1)}
+          >
             Back
           </Button>
           <Button className="flex-[1.4]" onClick={step === last ? close : () => go(step + 1)}>
@@ -170,9 +211,10 @@ function stepsFor(state: AchievementsState | null | undefined) {
     {
       title: 'Milestones',
       body: 'Levels that keep climbing. Log every day, go days without spending, save more: there is always a next level.',
-      yours: streak > 0
-        ? `You're on a ${streak}-day logging streak${next ? `. Next level: ${next.n}.` : '.'}`
-        : 'Log something today to start a streak.',
+      yours:
+        streak > 0
+          ? `You're on a ${streak}-day logging streak${next ? `. Next level: ${next.n}.` : '.'}`
+          : 'Log something today to start a streak.',
       visual: <MilestonesPicture track={logging} />,
     },
     {
@@ -184,7 +226,11 @@ function stepsFor(state: AchievementsState | null | undefined) {
     {
       title: 'Challenges',
       body: 'Goals you pick, a few days at a time. Spendr checks them against what you log. Missed one? Just try again.',
-      yours: running.length ? `${running.length} running now${won ? `, ${won} won so far` : ''}.` : won ? `${won} won so far.` : 'Up to three at a time.',
+      yours: running.length
+        ? `${running.length} running now${won ? `, ${won} won so far` : ''}.`
+        : won
+          ? `${won} won so far.`
+          : 'Up to three at a time.',
       visual: <ChallengePicture row={running[0] ?? null} />,
     },
     {
@@ -202,17 +248,33 @@ interface MilestonesPictureProps {
 
 /** Your logging track: its medallion at your level, and its first levels lit as far as you have come. */
 function MilestonesPicture({ track }: MilestonesPictureProps) {
-  const tiers: Array<{ n: number, label: string, earned?: boolean }> = (track?.view?.tiers ?? [{ n: 3, label: '3', earned: true }, { n: 7, label: '7', earned: true }, { n: 14, label: '14' }, { n: 30, label: '30' }]).slice(0, 5)
+  const tiers: Array<{ n: number; label: string; earned?: boolean }> = (
+    track?.view?.tiers ?? [
+      { n: 3, label: '3', earned: true },
+      { n: 7, label: '7', earned: true },
+      { n: 14, label: '14' },
+      { n: 30, label: '30' },
+    ]
+  ).slice(0, 5)
   const top = [...tiers].reverse().find(t => t.earned) ?? null
   const ink = glassPalette(ORANGE).ink
   let lit = 0
   return (
     <div className="flex flex-col items-center gap-3">
-      <GlassBadge glyph="flame" hue={ORANGE} shape="circle" level={(top ?? tiers[0]).label} locked={!top} size={100} animate float />
+      <GlassBadge
+        glyph="flame"
+        hue={ORANGE}
+        shape="circle"
+        level={(top ?? tiers[0]).label}
+        locked={!top}
+        size={100}
+        animate
+        float
+      />
       <div className="flex gap-1.5">
         {tiers.map(t => {
           const on = t.earned
-          const delay = on ? 0.3 + (lit++) * 0.16 : 0
+          const delay = on ? 0.3 + lit++ * 0.16 : 0
           return (
             <span
               key={t.n}
@@ -231,7 +293,7 @@ function MilestonesPicture({ track }: MilestonesPictureProps) {
 }
 
 interface BadgesPictureProps {
-  badges: Array<{ key: string, glyph: string, hue: string, earned: boolean }>
+  badges: Array<{ key: string; glyph: string; hue: string; earned: boolean }>
 }
 
 /** Three badges: yours where you have them, one still to earn in grey. */
@@ -245,14 +307,27 @@ function BadgesPicture({ badges }: BadgesPictureProps) {
   ]
   /* Two earned and one still to earn, where the ledger has them - the larger
      one in the middle is earned, the grey one sits at the side. */
-  const three = earned.length || locked.length
-    ? [earned[1] ?? locked[1] ?? fallback[0], earned[0] ?? locked[2] ?? fallback[1], locked[0] ?? earned[2] ?? fallback[2]]
-    : fallback
+  const three =
+    earned.length || locked.length
+      ? [
+          earned[1] ?? locked[1] ?? fallback[0],
+          earned[0] ?? locked[2] ?? fallback[1],
+          locked[0] ?? earned[2] ?? fallback[2],
+        ]
+      : fallback
   return (
     <div className="flex items-end justify-center gap-2">
       {three.map((b, i) => (
         <div key={`${b.key}-${i}`} className={i === 1 ? '' : 'mb-3'}>
-          <GlassBadge glyph={b.glyph} hue={b.hue} shape="hex" locked={!b.earned} size={i === 1 ? 104 : 76} animate float={i === 1} />
+          <GlassBadge
+            glyph={b.glyph}
+            hue={b.hue}
+            shape="hex"
+            locked={!b.earned}
+            size={i === 1 ? 104 : 76}
+            animate
+            float={i === 1}
+          />
         </div>
       ))}
     </div>
@@ -276,7 +351,10 @@ function ChallengePicture({ row }: ChallengePictureProps) {
         <p className="text-13 font-semibold text-slate-900 dark:text-white truncate">{def.name}</p>
         <p className="mt-0.5 text-11 text-slate-500 dark:text-slate-400 tabular-nums truncate">{progress}</p>
         <div className="mt-2 h-1.5 rounded-full bg-slate-200 dark:bg-white/[0.10] overflow-hidden">
-          <div className="guide-fill h-full rounded-full origin-left" style={{ width: `${Math.max(6, share * 100)}%`, backgroundColor: hue }} />
+          <div
+            className="guide-fill h-full rounded-full origin-left"
+            style={{ width: `${Math.max(6, share * 100)}%`, backgroundColor: hue }}
+          />
         </div>
       </div>
     </div>
@@ -298,22 +376,51 @@ function DaysPicture() {
         <div key={d.key} className="flex flex-col items-center gap-2 w-[84px]">
           <div
             className={`guide-light-in w-16 h-16 rounded-2xl flex flex-col items-center justify-center ${
-              d.state === 'done' ? 'bg-primary text-on-primary'
-                : d.state === 'settling' ? 'bg-primary/[0.14] text-primary border border-dashed border-primary/50'
+              d.state === 'done'
+                ? 'bg-primary text-on-primary'
+                : d.state === 'settling'
+                  ? 'bg-primary/[0.14] text-primary border border-dashed border-primary/50'
                   : 'border border-dashed border-slate-300 text-slate-500 dark:border-white/[0.18] dark:text-slate-400'
             }`}
             style={{ animationDelay: `${0.15 + i * 0.14}s` }}
           >
             <span className="text-12 font-semibold opacity-80">{name(d.key)}</span>
             {d.state === 'done' && (
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
             )}
             {d.state === 'settling' && (
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.5 2" /></svg>
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="8" />
+                <path d="M12 8v4l2.5 2" />
+              </svg>
             )}
             {d.state === 'today' && <span className="mt-1 w-2 h-2 rounded-full bg-current" />}
           </div>
-          <span className="text-11 font-semibold text-center leading-tight text-slate-500 dark:text-slate-400">{d.note}</span>
+          <span className="text-11 font-semibold text-center leading-tight text-slate-500 dark:text-slate-400">
+            {d.note}
+          </span>
         </div>
       ))}
     </div>

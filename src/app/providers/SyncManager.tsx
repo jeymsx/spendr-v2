@@ -12,7 +12,16 @@ import { watchLocalChanges } from '@/sync/localChanges'
 import { startRealtime } from '@/sync/realtime'
 import { remoteToastMessage } from '@/sync/remoteToast'
 import { supabase, isSupabaseConfigured } from '@/sync/supabase'
-import { fullSync, pullChanges, applyRemoteTransaction, settleBalances, balancesToSend, toShareRow, unsentTables, FirstSyncChoiceNeeded } from '@/sync/sync'
+import {
+  fullSync,
+  pullChanges,
+  applyRemoteTransaction,
+  settleBalances,
+  balancesToSend,
+  toShareRow,
+  unsentTables,
+  FirstSyncChoiceNeeded,
+} from '@/sync/sync'
 
 import FirstSyncSheet from './FirstSyncSheet'
 
@@ -57,7 +66,15 @@ export function useSyncManager() {
 
 function IconSpinner() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+    >
       <path d="M21 12a9 9 0 11-6.219-8.56" />
     </svg>
   )
@@ -65,7 +82,16 @@ function IconSpinner() {
 
 function IconCheckCircle() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
       <polyline points="22 4 12 14.01 9 11.01" />
     </svg>
@@ -74,7 +100,16 @@ function IconCheckCircle() {
 
 function IconAlertCircle() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <circle cx="12" cy="12" r="10" />
       <line x1="12" y1="8" x2="12" y2="12" />
       <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -110,23 +145,30 @@ function SyncIndicator({ status, errMsg }: SyncIndicatorProps) {
   if (visible && status !== last) setLast(status)
   if (visible && errMsg !== lastErr) setLastErr(errMsg)
 
-  const styles = ({
-    syncing: {
-      pill: 'bg-slate-900/90 dark:bg-white/90 text-white dark:text-slate-900',
-      icon: <span className="animate-spin inline-block"><IconSpinner /></span>,
-      label: 'Syncing…',
-    },
-    success: {
-      pill: 'bg-emerald-500 text-white',
-      icon: <IconCheckCircle />,
-      label: 'Synced',
-    },
-    error: {
-      pill: 'bg-red-500 text-white',
-      icon: <IconAlertCircle />,
-      label: 'Sync failed',
-    },
-  } as Partial<Record<SyncStatus, { pill: string, icon: React.JSX.Element, label: string }>>)[visible ? status : last] ?? null
+  const styles =
+    (
+      {
+        syncing: {
+          pill: 'bg-slate-900/90 dark:bg-white/90 text-white dark:text-slate-900',
+          icon: (
+            <span className="animate-spin inline-block">
+              <IconSpinner />
+            </span>
+          ),
+          label: 'Syncing…',
+        },
+        success: {
+          pill: 'bg-emerald-500 text-white',
+          icon: <IconCheckCircle />,
+          label: 'Synced',
+        },
+        error: {
+          pill: 'bg-red-500 text-white',
+          icon: <IconAlertCircle />,
+          label: 'Sync failed',
+        },
+      } as Partial<Record<SyncStatus, { pill: string; icon: React.JSX.Element; label: string }>>
+    )[visible ? status : last] ?? null
 
   if (!styles) return null
   const shownStatus = visible ? status : last
@@ -140,7 +182,8 @@ function SyncIndicator({ status, errMsg }: SyncIndicatorProps) {
       style={{ top: 'max(3.5rem, calc(env(safe-area-inset-top) + 0.75rem))' }}
       aria-hidden={!visible}
     >
-      <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full
+      <div
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full
         text-11 font-semibold shadow-lg ${styles.pill}`}
       >
         {styles.icon}
@@ -173,19 +216,21 @@ let _syncLocked = false
 
 export default function SyncManager() {
   const { user, signOut } = useAuth()
-  const [status,   setStatus]   = useState<SyncStatus>('idle')
-  const [errMsg,   setErrMsg]   = useState('')
+  const [status, setStatus] = useState<SyncStatus>('idle')
+  const [errMsg, setErrMsg] = useState('')
   /* This device meeting an account that already has data: the question, and
      the answer being carried out. See sync/firstSync.ts. */
   const [firstSync, setFirstSync] = useState<FirstSyncInfo | null>(null)
-  const [choosing,  setChoosing]  = useState<FirstSyncChoice | null>(null)
+  const [choosing, setChoosing] = useState<FirstSyncChoice | null>(null)
   const syncingRef = useRef(false)
   const dismissRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   /** The user the last successful sync in this session was for. */
-  const syncedFor  = useRef<string | null>(null)
+  const syncedFor = useRef<string | null>(null)
   const { showToast } = useToast()
   const showToastRef = useRef(showToast)
-  useEffect(() => { showToastRef.current = showToast })
+  useEffect(() => {
+    showToastRef.current = showToast
+  })
   /* Whether the cloud is telling this device what changes (sync/realtime.ts):
      'on' when it is, 'connecting' while it finds out, 'off' when it cannot -
      in which case a slow pull on a timer stands in. */
@@ -211,7 +256,10 @@ export default function SyncManager() {
      their names in the cloud - `*` for any - so a pull reads those and not
      every table. */
   const pullTables = useRef(new Set<string>())
-  const timers = useRef<{ pull: ReturnType<typeof setTimeout> | null, push: ReturnType<typeof setTimeout> | null }>({ pull: null, push: null })
+  const timers = useRef<{ pull: ReturnType<typeof setTimeout> | null; push: ReturnType<typeof setTimeout> | null }>({
+    pull: null,
+    push: null,
+  })
 
   /* Where this session stands with the cloud, for the readers that must not
      act on a ledger that has not caught up - see shared/hooks/useSyncState.ts. A
@@ -228,81 +276,90 @@ export default function SyncManager() {
   }, [])
 
   /** The options are described on RunSyncOptions; resolves to whether a sync ran to the end. */
-  const runSync = useCallback(async ({ silent = false, choice = null, light = false, auto = false, changes = false }: RunSyncOptions = {}): Promise<boolean> => {
-    if (!user?.id) return false
-    if (syncingRef.current || _syncLocked) {
-      // Not lost: said again when the one in progress ends.
-      if (auto) followUp.current.push = true
-      return false
-    }
-
-    syncingRef.current = true
-    _syncLocked = true
-    clearTimeout(dismissRef.current ?? undefined)
-    setSyncState({ syncing: true })
-    /* Taken now: what is written from here on is the next push's. Handed back
-       if this one does not finish. */
-    const sent = new Set(dirty.current)
-    dirty.current.clear()
-
-    if (!silent) {
-      setStatus('syncing')
-      setErrMsg('')
-    }
-
-    try {
-      if (light) {
-        const { data, error: sessionErr } = await supabase.auth.getSession()
-        if (sessionErr || !data.session) throw new Error(`Session expired: ${sessionErr?.message ?? 'signed out'}`)
-      } else {
-        // Refresh the session first — iOS Safari PWA can have stale tokens
-        const { error: sessionErr } = await supabase.auth.refreshSession()
-        if (sessionErr) throw new Error(`Session expired: ${sessionErr.message}`)
+  const runSync = useCallback(
+    async ({
+      silent = false,
+      choice = null,
+      light = false,
+      auto = false,
+      changes = false,
+    }: RunSyncOptions = {}): Promise<boolean> => {
+      if (!user?.id) return false
+      if (syncingRef.current || _syncLocked) {
+        // Not lost: said again when the one in progress ends.
+        if (auto) followUp.current.push = true
+        return false
       }
 
-      const { added, first } = await fullSync(user.id, { choice, quick: changes, only: changes ? sent : null })
-      await db.meta.put({ key: 'lastSync', value: new Date().toISOString() })
-      syncedFor.current = user.id
-      setSyncState({ syncing: false, caughtUp: true })
-      setFirstSync(null)
-      /* What another device added, said once it is here. Not for a device's
-         first sync with an account: that is the whole ledger arriving, which
-         is not news. */
-      if (!first) announce(added)
+      syncingRef.current = true
+      _syncLocked = true
+      clearTimeout(dismissRef.current ?? undefined)
+      setSyncState({ syncing: true })
+      /* Taken now: what is written from here on is the next push's. Handed back
+       if this one does not finish. */
+      const sent = new Set(dirty.current)
+      dirty.current.clear()
 
       if (!silent) {
-        setStatus('success')
-        dismissRef.current = setTimeout(() => setStatus('idle'), 3000)
+        setStatus('syncing')
+        setErrMsg('')
       }
-      return true
-    } catch (err) {
-      for (const table of sent) dirty.current.add(table)
-      /* Not a failure: nothing was sent or changed, and nothing will be until
+
+      try {
+        if (light) {
+          const { data, error: sessionErr } = await supabase.auth.getSession()
+          if (sessionErr || !data.session) throw new Error(`Session expired: ${sessionErr?.message ?? 'signed out'}`)
+        } else {
+          // Refresh the session first — iOS Safari PWA can have stale tokens
+          const { error: sessionErr } = await supabase.auth.refreshSession()
+          if (sessionErr) throw new Error(`Session expired: ${sessionErr.message}`)
+        }
+
+        const { added, first } = await fullSync(user.id, { choice, quick: changes, only: changes ? sent : null })
+        await db.meta.put({ key: 'lastSync', value: new Date().toISOString() })
+        syncedFor.current = user.id
+        setSyncState({ syncing: false, caughtUp: true })
+        setFirstSync(null)
+        /* What another device added, said once it is here. Not for a device's
+         first sync with an account: that is the whole ledger arriving, which
+         is not news. */
+        if (!first) announce(added)
+
+        if (!silent) {
+          setStatus('success')
+          dismissRef.current = setTimeout(() => setStatus('idle'), 3000)
+        }
+        return true
+      } catch (err) {
+        for (const table of sent) dirty.current.add(table)
+        /* Not a failure: nothing was sent or changed, and nothing will be until
          the sheet is answered. caughtUp stays false meanwhile, so the readers
          that wait for it - the reminder upload - wait for the answer too. */
-      if (err instanceof FirstSyncChoiceNeeded) {
-        setFirstSync(err.info)
-        setStatus('idle')
+        if (err instanceof FirstSyncChoiceNeeded) {
+          setFirstSync(err.info)
+          setStatus('idle')
+          return false
+        }
+        if (auto) {
+          // Offline, or the cloud is having a moment: the next change tries again.
+          console.warn('[SyncManager] background sync did not finish:', (err as Error | undefined)?.message ?? err)
+          return false
+        }
+        console.error('[SyncManager]', err)
+        const msg = (err as Error | undefined)?.message ?? String(err)
+        setErrMsg(msg)
+        setStatus('error')
+        dismissRef.current = setTimeout(() => setStatus('idle'), 8000)
         return false
+      } finally {
+        syncingRef.current = false
+        _syncLocked = false
+        setSyncState({ syncing: false })
+        followUpRef.current()
       }
-      if (auto) {
-        // Offline, or the cloud is having a moment: the next change tries again.
-        console.warn('[SyncManager] background sync did not finish:', (err as Error | undefined)?.message ?? err)
-        return false
-      }
-      console.error('[SyncManager]', err)
-      const msg = (err as Error | undefined)?.message ?? String(err)
-      setErrMsg(msg)
-      setStatus('error')
-      dismissRef.current = setTimeout(() => setStatus('idle'), 8000)
-      return false
-    } finally {
-      syncingRef.current = false
-      _syncLocked = false
-      setSyncState({ syncing: false })
-      followUpRef.current()
-    }
-  }, [user?.id, announce])
+    },
+    [user?.id, announce],
+  )
 
   /**
    * Pull what another device did, and push nothing (sync/sync.ts pullChanges
@@ -311,7 +368,10 @@ export default function SyncManager() {
    */
   const runPull = useCallback(async () => {
     if (!user?.id) return false
-    if (syncingRef.current || _syncLocked) { followUp.current.pull = true; return false }
+    if (syncingRef.current || _syncLocked) {
+      followUp.current.pull = true
+      return false
+    }
     // Nothing is pulled into a ledger that has not had its first sync, or been asked about it.
     if (syncedFor.current !== user.id) return false
 
@@ -363,8 +423,16 @@ export default function SyncManager() {
       if (heardRows.current.size) setTimeout(() => drainRef.current(), 0)
       setTimeout(async () => {
         if (!user?.id || syncingRef.current || _syncLocked) return
-        if (f.push) { f.push = false; runSync({ silent: true, light: true, auto: true, changes: true }); return }
-        if (f.pull) { f.pull = false; runPull(); return }
+        if (f.push) {
+          f.push = false
+          runSync({ silent: true, light: true, auto: true, changes: true })
+          return
+        }
+        if (f.pull) {
+          f.pull = false
+          runPull()
+          return
+        }
         if (syncedFor.current === user.id && f.rechecks < 2) {
           // A look that fails is no reason to push: the next sync's end looks again.
           const tables = await unsentTables(user.id).catch(() => new Set<string>())
@@ -394,14 +462,17 @@ export default function SyncManager() {
   /* A change made elsewhere is read soon after it is heard - the table it was
      in, and whichever others were heard in the same moment, which is how a
      push that touches many rows becomes one pull. `*` for any table. */
-  const schedulePull = useCallback((table: string = '*') => {
-    pullTables.current.add(table)
-    if (timers.current.pull) return
-    timers.current.pull = setTimeout(() => {
-      timers.current.pull = null
-      runPull()
-    }, PULL_WAIT)
-  }, [runPull])
+  const schedulePull = useCallback(
+    (table: string = '*') => {
+      pullTables.current.add(table)
+      if (timers.current.pull) return
+      timers.current.pull = setTimeout(() => {
+        timers.current.pull = null
+        runPull()
+      }, PULL_WAIT)
+    },
+    [runPull],
+  )
 
   /* A transaction another device has just saved - told to this one directly
      (sync/liveShare.ts) or announced by the database - goes into the ledger from
@@ -436,33 +507,44 @@ export default function SyncManager() {
             schedulePull('transactions')
           }
         }
-        if (changed) await settleBalances().catch((err: unknown) => console.warn('[SyncManager] balances not worked out:', (err as Error | undefined)?.message ?? err))
+        if (changed)
+          await settleBalances().catch((err: unknown) =>
+            console.warn('[SyncManager] balances not worked out:', (err as Error | undefined)?.message ?? err),
+          )
         /* And sent, when they moved. The cloud's balance is whichever device
            sent last, and that can be one that sent before it had heard this
            row - the delete an Undo took back, say. Left there, it stayed
            wrong until the next change anywhere. */
-        if (changed && await balancesToSend().catch(() => false)) schedulePush()
+        if (changed && (await balancesToSend().catch(() => false))) schedulePush()
         if (added.length) announce(added)
       }
     } finally {
       draining.current = false
     }
   }, [user?.id, announce, schedulePull, schedulePush])
-  useEffect(() => { drainRef.current = drainHeard })
+  useEffect(() => {
+    drainRef.current = drainHeard
+  })
 
-  const applyHeard = useCallback((row: RemoteTransaction) => {
-    // Only called with a row that has one (heard, below).
-    heardRows.current.set(row.tx_id!, row)
-    drainHeard()
-  }, [drainHeard])
+  const applyHeard = useCallback(
+    (row: RemoteTransaction) => {
+      // Only called with a row that has one (heard, below).
+      heardRows.current.set(row.tx_id!, row)
+      drainHeard()
+    },
+    [drainHeard],
+  )
 
   /** What the stream says: a new or changed transaction goes straight in; anything else is a table to read. */
-  const heard = useCallback((table: string, event?: ChangeEvent) => {
-    const row = event?.new
-    // A transactions row as the cloud stores it; applyRemoteTransaction checks it before using it.
-    if (table === 'transactions' && event?.eventType !== 'DELETE' && row?.tx_id) applyHeard(row as RemoteTransaction)
-    else schedulePull(table)
-  }, [applyHeard, schedulePull])
+  const heard = useCallback(
+    (table: string, event?: ChangeEvent) => {
+      const row = event?.new
+      // A transactions row as the cloud stores it; applyRemoteTransaction checks it before using it.
+      if (table === 'transactions' && event?.eventType !== 'DELETE' && row?.tx_id) applyHeard(row as RemoteTransaction)
+      else schedulePull(table)
+    },
+    [applyHeard, schedulePull],
+  )
 
   async function choose(choice: FirstSyncChoice) {
     setChoosing(choice)
@@ -515,9 +597,14 @@ export default function SyncManager() {
      queue what it sent while this device was asleep. */
   useEffect(() => {
     if (!user?.id) return
-    const onVisible = () => { if (document.visibilityState === 'visible') schedulePull('*') }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') schedulePull('*')
+    }
     // Back online: whatever was tried and failed while offline gets its tries back.
-    const onOnline = () => { followUp.current.rechecks = 0; runSync({ silent: true, light: true, auto: true }) }
+    const onOnline = () => {
+      followUp.current.rechecks = 0
+      runSync({ silent: true, light: true, auto: true })
+    }
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('online', onOnline)
     return () => {
@@ -550,13 +637,19 @@ export default function SyncManager() {
     let channel: ReturnType<typeof startShare> | null = null
     // Refused like the stream above, it is a head start lost, not the app.
     try {
-      channel = startShare(userId, { onTransaction: row => heard('transactions', { eventType: 'BROADCAST', new: row }) })
+      channel = startShare(userId, {
+        onTransaction: row => heard('transactions', { eventType: 'BROADCAST', new: row }),
+      })
     } catch (err) {
       console.warn('[SyncManager] direct sharing could not start:', (err as Error | undefined)?.message ?? err)
     }
     sharing.current = channel
     const waiting = heardRows.current
-    return () => { sharing.current = null; waiting.clear(); channel?.stop() }
+    return () => {
+      sharing.current = null
+      waiting.clear()
+      channel?.stop()
+    }
   }, [user?.id, heard])
 
   // And push what this one does, as it happens.
@@ -573,10 +666,15 @@ export default function SyncManager() {
         try {
           const tx = await db.transactions.get(key as number)
           if (tx?.txId) sharing.current?.share(toShareRow(tx, userId))
-        } catch { /* a head start, nothing more */ }
+        } catch {
+          /* a head start, nothing more */
+        }
       }, 0)
     }
-    return watchLocalChanges(table => { dirty.current.add(table); schedulePush() }, tell)
+    return watchLocalChanges(table => {
+      dirty.current.add(table)
+      schedulePush()
+    }, tell)
   }, [user?.id, schedulePush])
 
   /* If the stream is not there - the database has not been told to publish
@@ -584,16 +682,21 @@ export default function SyncManager() {
      instead, while the window is in front. */
   useEffect(() => {
     if (!user?.id || !isSupabaseConfigured || live === 'on') return
-    const id = setInterval(() => { if (document.visibilityState === 'visible') schedulePull('*') }, 45_000)
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') schedulePull('*')
+    }, 45_000)
     return () => clearInterval(id)
   }, [user?.id, live, schedulePull])
 
   // Cleanup on unmount
-  useEffect(() => () => {
-    clearTimeout(dismissRef.current ?? undefined)
-    if (timers.current.pull) clearTimeout(timers.current.pull)
-    if (timers.current.push) clearTimeout(timers.current.push)
-  }, [])
+  useEffect(
+    () => () => {
+      clearTimeout(dismissRef.current ?? undefined)
+      if (timers.current.pull) clearTimeout(timers.current.pull)
+      if (timers.current.push) clearTimeout(timers.current.push)
+    },
+    [],
+  )
 
   return (
     <SyncContext.Provider value={{ status, runSync, live }}>

@@ -108,27 +108,34 @@ export function useDeferredForget(): DeferredForget {
     setHidden(h => h.filter(x => !w.ids.includes(x)))
   }, [])
 
-  const forgetWithUndo = useCallback((ids: number | number[], message = 'Deleted for good') => {
-    const list = Array.isArray(ids) ? ids : [ids]
-    if (!list.length) return false
-    // Another delete ends the one before it: only one Undo is on offer.
-    settle()
-    setHidden(h => [...h, ...list])
-    const w: Waiting = { ids: list, timer: setTimeout(settle, UNDO_MS) }
-    waiting.current = w
-    showToast(message, 'success', { actionLabel: 'Undo', duration: UNDO_MS, onAction: () => undo(w) })
-    return true
-  }, [settle, undo, showToast])
+  const forgetWithUndo = useCallback(
+    (ids: number | number[], message = 'Deleted for good') => {
+      const list = Array.isArray(ids) ? ids : [ids]
+      if (!list.length) return false
+      // Another delete ends the one before it: only one Undo is on offer.
+      settle()
+      setHidden(h => [...h, ...list])
+      const w: Waiting = { ids: list, timer: setTimeout(settle, UNDO_MS) }
+      waiting.current = w
+      showToast(message, 'success', { actionLabel: 'Undo', duration: UNDO_MS, onAction: () => undo(w) })
+      return true
+    },
+    [settle, undo, showToast],
+  )
 
   /* Leaving the page settles what is waiting - it was asked for - and takes
      the Undo down with it, since there is no longer a row to bring back. Not
      on the dev server's trial unmount, when nothing is waiting. */
-  useEffect(() => () => {
-    if (!waiting.current) return
-    settle()
-    dismiss?.()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  useEffect(
+    () => () => {
+      if (!waiting.current) return
+      settle()
+      dismiss?.()
+      /* eslint-disable react-hooks/exhaustive-deps */
+    },
+    [],
+    /* eslint-enable react-hooks/exhaustive-deps */
+  )
 
   return { hidden, forgetWithUndo, settle }
 }

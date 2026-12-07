@@ -9,8 +9,12 @@ import type { Reminder } from './reminders'
 const NOW = new Date(2026, 8, 25, 8, 0, 0)
 /** A transaction dated at local noon on the given day of September 2026. */
 const tx = (day: number, extra = {}) => ({
-  txId: `t${day}`, type: 'expense', amount: 100, category: 'Food',
-  date: new Date(2026, 8, day, 12, 0, 0).toISOString(), ...extra,
+  txId: `t${day}`,
+  type: 'expense',
+  amount: 100,
+  category: 'Food',
+  date: new Date(2026, 8, day, 12, 0, 0).toISOString(),
+  ...extra,
 })
 
 describe('parseNudge', () => {
@@ -80,7 +84,14 @@ describe('nudgeReminders', () => {
 
 describe('check-ins in the reminder list', () => {
   it('rides alongside bills without taking a bill’s place in the cap', () => {
-    const daily = { id: 1, name: 'Parking', amount: 50, frequency: 'daily', nextDate: '2026-09-25', category: 'Transpo' }
+    const daily = {
+      id: 1,
+      name: 'Parking',
+      amount: 50,
+      frequency: 'daily',
+      nextDate: '2026-09-25',
+      category: 'Transpo',
+    }
     const without = buildReminders({ recurring: [daily], now: NOW })
     const withNudge = buildReminders({ recurring: [daily], nudge: '20:00', now: NOW })
     const bills = (l: Reminder[]) => l.filter(r => !r.tag.startsWith('nudge:'))

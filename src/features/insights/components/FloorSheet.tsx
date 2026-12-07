@@ -54,14 +54,18 @@ export default function FloorSheet({ open, onClose, floor, currency }: FloorShee
       title="Floor"
       footer={
         <div className="flex gap-3">
-          <Button variant="secondary" className="flex-1" onClick={onClose} disabled={saving}>Cancel</Button>
-          <Button className="flex-[2]" onClick={save} loading={saving} disabled={saving}>Save</Button>
+          <Button variant="secondary" className="flex-1" onClick={onClose} disabled={saving}>
+            Cancel
+          </Button>
+          <Button className="flex-[2]" onClick={save} loading={saving} disabled={saving}>
+            Save
+          </Button>
         </div>
       }
     >
       <p className="text-13 text-slate-500 dark:text-slate-400 mb-4">
-        The least you want to keep in cash and banks. The forecast warns you before you dip
-        below it. Leave it empty for none.
+        The least you want to keep in cash and banks. The forecast warns you before you dip below it. Leave it empty for
+        none.
       </p>
       <MoneyField value={value} onChange={moneyChangeHandler(setValue, baseDecimals(currency))} currency={currency} />
     </Sheet>

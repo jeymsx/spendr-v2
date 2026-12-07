@@ -95,31 +95,50 @@ export default function ForecastSettings() {
 
   const history = settings.income !== 'recurring'
   // With occasional income, as the Forecast page counts it.
-  const payAhead = forecast.events
-    .filter(e => e.kind === 'income' && e.counted)
-    .reduce((s, e) => s + e.amount, 0) + (forecast.dailyIncome > 0 ? forecast.dailyIncome * forecast.horizonDays : 0)
+  const payAhead =
+    forecast.events.filter(e => e.kind === 'income' && e.counted).reduce((s, e) => s + e.amount, 0) +
+    (forecast.dailyIncome > 0 ? forecast.dailyIncome * forecast.horizonDays : 0)
   const tight = forecast.lowest
-  const today = new Date(); today.setHours(0, 0, 0, 0)
-  const spendHint = settings.spend === 'custom'
-    ? 'A day, on top of your bills. Leave it empty to count bills only.'
-    : settings.spend === 'cautious'
-      ? (forecast.cautiousDaily ? `${fmt(forecast.cautiousDaily, base)} a day, from a busier week than usual.` : 'Needs a few weeks of spending first.')
-      : (forecast.typicalSpend ? `${fmt(forecast.typicalSpend, base)} a day, from your usual week.` : 'Needs a few weeks of spending first.')
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const spendHint =
+    settings.spend === 'custom'
+      ? 'A day, on top of your bills. Leave it empty to count bills only.'
+      : settings.spend === 'cautious'
+        ? forecast.cautiousDaily
+          ? `${fmt(forecast.cautiousDaily, base)} a day, from a busier week than usual.`
+          : 'Needs a few weeks of spending first.'
+        : forecast.typicalSpend
+          ? `${fmt(forecast.typicalSpend, base)} a day, from your usual week.`
+          : 'Needs a few weeks of spending first.'
 
   return (
     <SubPage title="Forecast settings" onBack={back}>
       {/* ── What these settings give, right now ── */}
       <section className="px-5">
         <Card padding="md">
-          <StatTrio items={[
-            { label: 'Safe to spend', value: <RollingNumber id="fs:safe" value={forecast.safeToSpend} format={v => fmtCompact(v, base)} /> },
-            {
-              label: 'Tightest day',
-              value: tight.iso === forecast.days[0]?.iso ? 'Today' : DAY.format(tight.date),
-              tone: tight.balance < 0 ? 'text-red-500 dark:text-red-400' : undefined,
-            },
-            { label: 'Pay ahead', value: payAhead > 0 ? <RollingNumber id="fs:pay" value={payAhead} format={v => `+${fmtCompact(v, base)}`} /> : 'None' },
-          ]} />
+          <StatTrio
+            items={[
+              {
+                label: 'Safe to spend',
+                value: <RollingNumber id="fs:safe" value={forecast.safeToSpend} format={v => fmtCompact(v, base)} />,
+              },
+              {
+                label: 'Tightest day',
+                value: tight.iso === forecast.days[0]?.iso ? 'Today' : DAY.format(tight.date),
+                tone: tight.balance < 0 ? 'text-red-500 dark:text-red-400' : undefined,
+              },
+              {
+                label: 'Pay ahead',
+                value:
+                  payAhead > 0 ? (
+                    <RollingNumber id="fs:pay" value={payAhead} format={v => `+${fmtCompact(v, base)}`} />
+                  ) : (
+                    'None'
+                  ),
+              },
+            ]}
+          />
         </Card>
         <p className="mt-2 text-center text-12 text-slate-500 dark:text-slate-400">
           The next 30 days, with the settings below
@@ -144,7 +163,9 @@ export default function ForecastSettings() {
 
         {history && (
           <>
-            <p className="mt-5 mb-2 px-5 text-12 font-semibold text-slate-500 dark:text-slate-400">Found in your history</p>
+            <p className="mt-5 mb-2 px-5 text-12 font-semibold text-slate-500 dark:text-slate-400">
+              Found in your history
+            </p>
             <SectionCard>
               {forecast.streams.length === 0 ? (
                 <p className="px-4 py-4 text-13 text-slate-500 dark:text-slate-400">
@@ -156,15 +177,20 @@ export default function ForecastSettings() {
                       ? 'Nothing else here keeps a rhythm.'
                       : 'Nothing regular yet. Pay that keeps arriving on the same days shows up here after a few paydays.'}
                 </p>
-              ) : forecast.streams.map((s, i) => (
-                <div key={s.key}>
-                  {i > 0 && <RowDivider />}
-                  <StreamRow
-                    stream={s} cat={s.category ? catMap[s.category] : null} currency={base} today={today}
-                    onOpen={() => setPicked(s)}
-                  />
-                </div>
-              ))}
+              ) : (
+                forecast.streams.map((s, i) => (
+                  <div key={s.key}>
+                    {i > 0 && <RowDivider />}
+                    <StreamRow
+                      stream={s}
+                      cat={s.category ? catMap[s.category] : null}
+                      currency={base}
+                      today={today}
+                      onOpen={() => setPicked(s)}
+                    />
+                  </div>
+                ))
+              )}
             </SectionCard>
             {/* Found pay you said is not pay: listed apart, one tap from counting again. */}
             {forecast.hiddenStreams.length > 0 && (
@@ -178,8 +204,12 @@ export default function ForecastSettings() {
                         label={s.name}
                         sublabel={`${rhythmLabel(s)}, ${fmt(s.amount, base)}`}
                         right={
-                          <Button variant="tint" size="xs" className="px-3.5"
-                            onClick={() => set({ ignored: settings.ignored.filter(k => k !== s.key) })}>
+                          <Button
+                            variant="tint"
+                            size="xs"
+                            className="px-3.5"
+                            onClick={() => set({ ignored: settings.ignored.filter(k => k !== s.key) })}
+                          >
                             Count it
                           </Button>
                         }
@@ -190,7 +220,9 @@ export default function ForecastSettings() {
               </>
             )}
             {settings.income === 'both' && recurring.some(r => r?.active !== false && r?.type === 'inflow') && (
-              <p className="mt-2 px-5 text-12 text-slate-500 dark:text-slate-400">Pay already on Recurring is left out here, so it is not counted twice.</p>
+              <p className="mt-2 px-5 text-12 text-slate-500 dark:text-slate-400">
+                Pay already on Recurring is left out here, so it is not counted twice.
+              </p>
             )}
 
             <p className="mt-5 mb-2 px-5 text-12 font-semibold text-slate-500 dark:text-slate-400">Look back</p>
@@ -207,10 +239,14 @@ export default function ForecastSettings() {
                 <SettingsRow
                   iconEl={<RowIcon color="green">{ico(CoinsHand)}</RowIcon>}
                   label="Occasional income"
-                  sublabel={forecast.occasionalPerDay > 0
-                    ? `About ${fmt(forecast.occasionalPerDay, base)} a day, spread out`
-                    : 'Gifts, sales and one-offs, spread out'}
-                  right={<Switch on={settings.occasional} onChange={v => set({ occasional: v })} label="Occasional income" />}
+                  sublabel={
+                    forecast.occasionalPerDay > 0
+                      ? `About ${fmt(forecast.occasionalPerDay, base)} a day, spread out`
+                      : 'Gifts, sales and one-offs, spread out'
+                  }
+                  right={
+                    <Switch on={settings.occasional} onChange={v => set({ occasional: v })} label="Occasional income" />
+                  }
                 />
               </SectionCard>
             </div>
@@ -239,8 +275,13 @@ export default function ForecastSettings() {
               value={custom === '0' ? '' : custom}
               currency={base}
               aria-label="Everyday spending per day"
-              onChange={moneyChangeHandler((v: string) => { setTyped(true); setCustom(v) })}
-              onBlur={() => { if (typed) saveForecastSettings({ customDaily: parseMoney(custom) || 0 }) }}
+              onChange={moneyChangeHandler((v: string) => {
+                setTyped(true)
+                setCustom(v)
+              })}
+              onBlur={() => {
+                if (typed) saveForecastSettings({ customDaily: parseMoney(custom) || 0 })
+              }}
             />
           )}
           <p className="mt-2 px-1 text-12 text-slate-500 dark:text-slate-400">{spendHint}</p>
@@ -283,7 +324,14 @@ export default function ForecastSettings() {
             iconEl={<RowIcon color="blue">{ico(LineChartUp01)}</RowIcon>}
             label="Likely range"
             sublabel={settings.spend === 'custom' ? 'Not with a set figure' : 'A quieter or busier week'}
-            right={<Switch on={settings.band && settings.spend !== 'custom'} disabled={settings.spend === 'custom'} onChange={v => set({ band: v })} label="Likely range" />}
+            right={
+              <Switch
+                on={settings.band && settings.spend !== 'custom'}
+                disabled={settings.spend === 'custom'}
+                onChange={v => set({ band: v })}
+                label="Likely range"
+              />
+            }
           />
           <RowDivider />
           <SettingsRow
@@ -306,31 +354,41 @@ export default function ForecastSettings() {
         open={!!picked}
         onClose={() => setPicked(null)}
         title={picked?.name ?? ''}
-        footer={picked && (
-          <div className="space-y-2.5">
-            {picked.category && (
-              <Button block variant="secondary" onClick={() => {
-                const cat = picked.category ?? ''
-                setPicked(null)
-                navigate(`/categories/${encodeURIComponent(cat)}`)
-              }}>
-                See its entries
+        footer={
+          picked && (
+            <div className="space-y-2.5">
+              {picked.category && (
+                <Button
+                  block
+                  variant="secondary"
+                  onClick={() => {
+                    const cat = picked.category ?? ''
+                    setPicked(null)
+                    navigate(`/categories/${encodeURIComponent(cat)}`)
+                  }}
+                >
+                  See its entries
+                </Button>
+              )}
+              <Button
+                block
+                variant="dangerTint"
+                onClick={() => {
+                  set({ ignored: [...settings.ignored, picked.key] })
+                  setPicked(null)
+                }}
+              >
+                This isn&apos;t pay
               </Button>
-            )}
-            <Button block variant="dangerTint" onClick={() => {
-              set({ ignored: [...settings.ignored, picked.key] })
-              setPicked(null)
-            }}>
-              This isn&apos;t pay
-            </Button>
-          </div>
-        )}
+            </div>
+          )
+        }
       >
         {picked && (
           <p className="text-13 text-slate-500 dark:text-slate-400">
             {rhythmLabel(picked)}, about {fmt(picked.amount, base)} each time, read from {picked.count} payments
-            {picked.account ? ` into ${picked.account}` : ''}. If it is not money you can count on, leave it out
-            and the forecast stops expecting it.
+            {picked.account ? ` into ${picked.account}` : ''}. If it is not money you can count on, leave it out and the
+            forecast stops expecting it.
           </p>
         )}
       </Sheet>
@@ -353,8 +411,9 @@ interface StreamRowProps {
  * and month end" is the whole point of the row and must not be cut off.
  */
 function StreamRow({ stream, cat, currency, today, onOpen }: StreamRowProps) {
-  const next = streamDates(stream, new Date(today.getFullYear(), today.getMonth() + 3, today.getDate()))
-    .find(x => x.date >= today)
+  const next = streamDates(stream, new Date(today.getFullYear(), today.getMonth() + 3, today.getDate())).find(
+    x => x.date >= today,
+  )
   const Wrap = onOpen ? 'button' : 'div'
   return (
     <Wrap
@@ -373,11 +432,15 @@ function StreamRow({ stream, cat, currency, today, onOpen }: StreamRowProps) {
         <span className="block mt-0.5 text-xs text-slate-500 dark:text-slate-400">{rhythmLabel(stream)}</span>
       </span>
       <span className="shrink-0 text-right">
-        <span className="block text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">{fmt(stream.amount, currency)}</span>
+        <span className="block text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+          {fmt(stream.amount, currency)}
+        </span>
         {next && (
           <span className="block mt-0.5 text-xs text-slate-500 dark:text-slate-400">
             {/* "Today" on payday, not "Next Sep 30" on the 30th. */}
-            {['Today', 'Tomorrow'].includes(dayName(next.date, today)) ? dayName(next.date, today) : `Next ${DAY.format(next.date)}`}
+            {['Today', 'Tomorrow'].includes(dayName(next.date, today))
+              ? dayName(next.date, today)
+              : `Next ${DAY.format(next.date)}`}
           </span>
         )}
       </span>

@@ -17,7 +17,9 @@ let handler: ((id: number) => void) | null = null
  */
 export function handleEditTransaction(open: (id: number) => void) {
   handler = open
-  return () => { if (handler === open) handler = null }
+  return () => {
+    if (handler === open) handler = null
+  }
 }
 
 /**

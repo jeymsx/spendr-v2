@@ -69,8 +69,9 @@ export function stackSortingStrategy({ activeIndex, overIndex, index }: Paramete
 export type SortableAccountCardProps = Omit<AccountCardProps, 'dragProps' | 'dragStyle' | 'isDragging' | 'isSorting'>
 
 export function SortableAccountCard(props: SortableAccountCardProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging, isSorting, newIndex } =
-    useSortable({ id: props.acct.id! })
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging, isSorting, newIndex } = useSortable({
+    id: props.acct.id!,
+  })
 
   const dragStyle: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
@@ -79,9 +80,7 @@ export function SortableAccountCard(props: SortableAccountCardProps) {
     // properties, which are `rotate` and `scale` rather than `transform`
     // precisely so they can carry their own timing. Idle cards fall back to
     // dnd-kit's own transform transition for the reflow.
-    transition: isDragging
-      ? `rotate 200ms ${EASE_SETTLE}, scale 200ms ${EASE_SETTLE}`
-      : transition,
+    transition: isDragging ? `rotate 200ms ${EASE_SETTLE}, scale 200ms ${EASE_SETTLE}` : transition,
   }
 
   // While a drag is in progress the WHOLE stack layers as it will be once
@@ -112,14 +111,26 @@ export function SortableAccountCard(props: SortableAccountCardProps) {
 export const RECENT_PRESETS_KEY = 'recentAccountPresets'
 
 function getRecentPresets(): string[] {
-  try { return JSON.parse(localStorage.getItem(RECENT_PRESETS_KEY) ?? '[]') } catch { return [] }
+  try {
+    return JSON.parse(localStorage.getItem(RECENT_PRESETS_KEY) ?? '[]')
+  } catch {
+    return []
+  }
 }
 function pushRecentPreset(name: string) {
   const next = [name, ...getRecentPresets().filter(n => n !== name)].slice(0, 5)
-  try { localStorage.setItem(RECENT_PRESETS_KEY, JSON.stringify(next)) } catch {}
+  try {
+    localStorage.setItem(RECENT_PRESETS_KEY, JSON.stringify(next))
+  } catch {}
 }
 
-export const TYPE_LABEL_SHORT: Record<string, string> = { ewallet: 'E-wallet', bank: 'Bank', credit: 'Credit card', cash: 'Cash', savings: 'Savings' }
+export const TYPE_LABEL_SHORT: Record<string, string> = {
+  ewallet: 'E-wallet',
+  bank: 'Bank',
+  credit: 'Credit card',
+  cash: 'Cash',
+  savings: 'Savings',
+}
 
 export interface QASectionLabelProps {
   children: React.ReactNode
@@ -128,9 +139,7 @@ export interface QASectionLabelProps {
 export function QASectionLabel({ children }: QASectionLabelProps) {
   return (
     <div className="flex items-center gap-2.5 mb-2.5">
-      <span className="text-xs font-bold text-slate-400 dark:text-slate-500 shrink-0">
-        {children}
-      </span>
+      <span className="text-xs font-bold text-slate-400 dark:text-slate-500 shrink-0">{children}</span>
       <Divider className="flex-1" />
     </div>
   )
@@ -182,15 +191,19 @@ export interface QuickAddSheetProps {
 }
 
 export function QuickAddSheet({ open, onClose, onPickPreset, onCustom }: QuickAddSheetProps) {
-  const [query,       setQuery]       = useState('')
+  const [query, setQuery] = useState('')
   const [recentNames, setRecentNames] = useState<string[]>([])
 
   useEffect(() => {
     // Hydrate-on-open. The sheet renders null when closed but stays
     // mounted through its own exit animation, so the parent can neither
     // unmount nor re-key it to reset these fields for the next record.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (open) { setQuery(''); setRecentNames(getRecentPresets()) }
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (open) {
+      setQuery('')
+      /* eslint-enable react-hooks/set-state-in-effect */
+      setRecentNames(getRecentPresets())
+    }
   }, [open])
 
   /* Sheet owns the overlay, the panel, the handle, the scroll lock, Escape,
@@ -203,9 +216,11 @@ export function QuickAddSheet({ open, onClose, onPickPreset, onCustom }: QuickAd
     setTimeout(() => onPickPreset(acct), 260)
   }
 
-  const q        = query.toLowerCase().trim()
+  const q = query.toLowerCase().trim()
   const filtered = q ? PH_ACCOUNTS.filter(a => a.name.toLowerCase().includes(q)) : null
-  const recents  = recentNames.map(n => PH_ACCOUNTS.find(a => a.name === n)).filter((a): a is PhAccountPreset => Boolean(a))
+  const recents = recentNames
+    .map(n => PH_ACCOUNTS.find(a => a.name === n))
+    .filter((a): a is PhAccountPreset => Boolean(a))
 
   return (
     <Sheet
@@ -213,22 +228,27 @@ export function QuickAddSheet({ open, onClose, onPickPreset, onCustom }: QuickAd
       onClose={onClose}
       title="Add account"
       maxHeight="88dvh"
-      footer={(
+      footer={
         /* The hairline it used to carry is gone with the migration: at
            slate-200/60 over a slate-100 fill it was a rounding error, and
            no other secondary button in the app has one. */
         <Button
           variant="secondary"
           block
-          onClick={() => { onClose(); setTimeout(onCustom, 260) }}
+          onClick={() => {
+            onClose()
+            setTimeout(onCustom, 260)
+          }}
         >
-          <span className="w-5 h-5 rounded-full bg-slate-300 dark:bg-white/[0.15]
-            flex items-center justify-center text-11 font-bold text-slate-600 dark:text-white">
+          <span
+            className="w-5 h-5 rounded-full bg-slate-300 dark:bg-white/[0.15]
+            flex items-center justify-center text-11 font-bold text-slate-600 dark:text-white"
+          >
             +
           </span>
           Custom account
         </Button>
-      )}
+      }
     >
       {/* Search */}
       <div className="pt-3 pb-3">
@@ -248,7 +268,10 @@ export function QuickAddSheet({ open, onClose, onPickPreset, onCustom }: QuickAd
             <div className="py-12 text-center">
               <p className="text-sm text-slate-400 dark:text-slate-500">No results for "{query}"</p>
               <button
-                onClick={() => { onClose(); setTimeout(onCustom, 260) }}
+                onClick={() => {
+                  onClose()
+                  setTimeout(onCustom, 260)
+                }}
                 className="mt-3 text-xs font-semibold text-primary active:opacity-70"
               >
                 + Create custom account
@@ -256,7 +279,9 @@ export function QuickAddSheet({ open, onClose, onPickPreset, onCustom }: QuickAd
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
-              {filtered.map(acct => <AccountChip key={acct.name} acct={acct} onPick={pick} />)}
+              {filtered.map(acct => (
+                <AccountChip key={acct.name} acct={acct} onPick={pick} />
+              ))}
             </div>
           )}
         </div>
@@ -267,17 +292,19 @@ export function QuickAddSheet({ open, onClose, onPickPreset, onCustom }: QuickAd
             <div>
               <QASectionLabel>Recent</QASectionLabel>
               <div className="flex flex-wrap gap-2">
-                {recents.map(acct => <AccountChip key={acct.name} acct={acct} onPick={pick} />)}
+                {recents.map(acct => (
+                  <AccountChip key={acct.name} acct={acct} onPick={pick} />
+                ))}
               </div>
             </div>
           )}
 
           <div>
             <QASectionLabel>Popular</QASectionLabel>
-            <Rail
-              className="gap-2.5 pb-1 -mx-5 px-5"
-            >
-              {POPULAR_ACCOUNTS.map(acct => <PopularCard key={acct.name} acct={acct} onPick={pick} />)}
+            <Rail className="gap-2.5 pb-1 -mx-5 px-5">
+              {POPULAR_ACCOUNTS.map(acct => (
+                <PopularCard key={acct.name} acct={acct} onPick={pick} />
+              ))}
             </Rail>
           </div>
 

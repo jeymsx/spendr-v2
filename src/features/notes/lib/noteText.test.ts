@@ -1,8 +1,16 @@
 import { describe, it, expect } from 'vitest'
 
 import {
-  NEW_NOTE_DOC, docLines, docText, isBlankDoc, noteTitle, notePreview, noteWhen, noteStamp,
-  noteGroups, noteMatches,
+  NEW_NOTE_DOC,
+  docLines,
+  docText,
+  isBlankDoc,
+  noteTitle,
+  notePreview,
+  noteWhen,
+  noteStamp,
+  noteGroups,
+  noteMatches,
 } from './noteText'
 
 import type { NoteDoc } from '@/types'
@@ -20,13 +28,23 @@ const doc = (...c: NoteDoc[]): NoteDoc => ({ type: 'doc', content: c })
 const plans = doc(
   h(1, text('Payday plan')),
   p(text('Rent first, '), text('then', [{ type: 'bold' }]), text(' savings.')),
-  { type: 'bulletList', content: [
-    { type: 'listItem', content: [p(text('Meralco'))] },
-    { type: 'listItem', content: [p(text('Globe')), { type: 'bulletList', content: [{ type: 'listItem', content: [p(text('postpaid'))] }] }] },
-  ] },
-  { type: 'taskList', content: [
-    { type: 'taskItem', attrs: { checked: true }, content: [p(text('Move 5k to Maya'))] },
-  ] },
+  {
+    type: 'bulletList',
+    content: [
+      { type: 'listItem', content: [p(text('Meralco'))] },
+      {
+        type: 'listItem',
+        content: [
+          p(text('Globe')),
+          { type: 'bulletList', content: [{ type: 'listItem', content: [p(text('postpaid'))] }] },
+        ],
+      },
+    ],
+  },
+  {
+    type: 'taskList',
+    content: [{ type: 'taskItem', attrs: { checked: true }, content: [p(text('Move 5k to Maya'))] }],
+  },
   { type: 'codeBlock', content: [text('ref 1234\nline two')] },
   p(text('a'), { type: 'hardBreak' }, text('b')),
 )
@@ -34,8 +52,16 @@ const plans = doc(
 describe('docLines / docText', () => {
   it('reads every line in order, lists and checklists included', () => {
     expect(docLines(plans)).toEqual([
-      'Payday plan', 'Rent first, then savings.', 'Meralco', 'Globe', 'postpaid',
-      'Move 5k to Maya', 'ref 1234', 'line two', 'a', 'b',
+      'Payday plan',
+      'Rent first, then savings.',
+      'Meralco',
+      'Globe',
+      'postpaid',
+      'Move 5k to Maya',
+      'ref 1234',
+      'line two',
+      'a',
+      'b',
     ])
     expect(docText(plans).split('\n')).toHaveLength(10)
   })
@@ -62,7 +88,9 @@ describe('noteTitle / notePreview', () => {
   })
 
   it('previews what comes after the title, run together', () => {
-    expect(notePreview(docText(plans))).toBe('Rent first, then savings. Meralco Globe postpaid Move 5k to Maya ref 1234 line two a b')
+    expect(notePreview(docText(plans))).toBe(
+      'Rent first, then savings. Meralco Globe postpaid Move 5k to Maya ref 1234 line two a b',
+    )
     expect(notePreview('Only a title')).toBe('')
     expect(notePreview('\n\nTitle\n\n  second  \nthird')).toBe('second third')
     expect(notePreview('')).toBe('')
@@ -127,7 +155,7 @@ describe('noteMatches', () => {
     expect(noteMatches(n, '   ')).toBe(true)
   })
 
-  it('counts a note\'s tags as words in it', () => {
+  it("counts a note's tags as words in it", () => {
     const n = { title: 'Rent', text: 'Rent\nPay it', tags: ['payday', 'to-do'] }
     expect(noteMatches(n, 'payday')).toBe(true)
     expect(noteMatches(n, 'to-do')).toBe(true)

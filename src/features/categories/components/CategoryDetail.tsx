@@ -4,9 +4,14 @@ import { useParams, useNavigate } from 'react-router-dom'
 import db from '@/db/db'
 import { DetailTxRow } from '@/features/accounts/components/DetailParts'
 import {
-  RANGE_TITLE, SPEND_TREND_RANGES, DAY_MS,
-  buildSpendTrend, spendSpan, spendBaseline,
-  TrendRangeChips, BalanceTrend,
+  RANGE_TITLE,
+  SPEND_TREND_RANGES,
+  DAY_MS,
+  buildSpendTrend,
+  spendSpan,
+  spendBaseline,
+  TrendRangeChips,
+  BalanceTrend,
 } from '@/features/accounts/components/Trend'
 import { budgetTone } from '@/features/budget/components/BudgetMeter'
 import { effectiveLimit } from '@/features/budget/lib/rollover'
@@ -80,8 +85,8 @@ export default function CategoryDetail() {
   const [trendRange, setTrendRange] = useState('1m')
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null)
 
-  const categories   = useLiveQuery(() => db.categories.toArray(), [], undefined)
-  const accounts     = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
   const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
   const globalRollover = useLiveQuery(async () => !!(await db.meta.get('budgetRollover'))?.value, [], false)
 
@@ -90,10 +95,7 @@ export default function CategoryDetail() {
      below has to leave the date out of its deps to stay stable. */
   const now = useMemo(() => new Date(), [])
 
-  const cat = useMemo(
-    () => (categories ?? []).find(c => c.name === name) ?? null,
-    [categories, name],
-  )
+  const cat = useMemo(() => (categories ?? []).find(c => c.name === name) ?? null, [categories, name])
 
   /* Matched on the NAME, not the id. A transaction stores its category as a
      string and renaming one rewrites every row, so the name is the join key
@@ -103,9 +105,12 @@ export default function CategoryDetail() {
     if (!transactions) return null
     const cutoff = scheduledCutoff()
     // An installment plan as its purchase, once (features/transactions/lib/installments).
-    return foldPlans(transactions
-      .filter(t => t.category === name && (t.date ?? '') <= cutoff)
-      .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? ''))), transactions)
+    return foldPlans(
+      transactions
+        .filter(t => t.category === name && (t.date ?? '') <= cutoff)
+        .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? ''))),
+      transactions,
+    )
   }, [transactions, name])
   /* The figures read the same rows as spending: a plan's whole price the
      month it was bought, the later months nothing. */
@@ -127,9 +132,7 @@ export default function CategoryDetail() {
   const monthKeyNow = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   const monthTotal = useMemo(() => {
     if (!spendTxs) return 0
-    return spendTxs
-      .filter(t => counts(t) && txMonthKey(t.date) === monthKeyNow)
-      .reduce((sum, t) => sum + txBase(t), 0)
+    return spendTxs.filter(t => counts(t) && txMonthKey(t.date) === monthKeyNow).reduce((sum, t) => sum + txBase(t), 0)
   }, [spendTxs, counts, monthKeyNow])
 
   /* What the chart and its "usual" line are drawn from: the same rows less
@@ -140,30 +143,24 @@ export default function CategoryDetail() {
   // The list below, a page at a time as you scroll (ui/InfiniteList).
   const pagedTxs = useInfiniteList(catTxs ?? NO_ROWS, { resetKey: name })
 
-  const range = useMemo(
-    () => SPEND_TREND_RANGES.find(r => r.key === trendRange) ?? SPEND_TREND_RANGES[1],
-    [trendRange],
-  )
+  const range = useMemo(() => SPEND_TREND_RANGES.find(r => r.key === trendRange) ?? SPEND_TREND_RANGES[1], [trendRange])
 
   /* The dashed reference: what a window this long usually costs you, taken
      from the history BEFORE this one. Null when there is not enough of it -
      and null on ALL always, because a window that is your whole history has
      nothing left over to be compared against. See features/insights/lib/trend.ts. */
-  const span = useMemo(
-    () => spendSpan({ txs: flowTxs, range, now: now.getTime() }),
-    [flowTxs, range, now],
-  )
-  const baseline = useMemo(
-    () => spendBaseline({ txs: flowTxs, span, now: now.getTime() }),
-    [flowTxs, span, now],
-  )
+  const span = useMemo(() => spendSpan({ txs: flowTxs, range, now: now.getTime() }), [flowTxs, range, now])
+  const baseline = useMemo(() => spendBaseline({ txs: flowTxs, span, now: now.getTime() }), [flowTxs, span, now])
   const usualTotal = baseline ? baseline.dailyRate * (span / DAY_MS) : null
 
   const trend = useMemo(
-    () => buildSpendTrend({
-      txs: flowTxs, range, now: now.getTime(),
-      usualPerDay: baseline?.dailyRate ?? null,
-    }),
+    () =>
+      buildSpendTrend({
+        txs: flowTxs,
+        range,
+        now: now.getTime(),
+        usualPerDay: baseline?.dailyRate ?? null,
+      }),
     [flowTxs, range, now, baseline],
   )
   const rangeTotal = trend.length ? trend[trend.length - 1].value : 0
@@ -175,14 +172,11 @@ export default function CategoryDetail() {
     return effectiveLimit({ cat, txs: transactions ?? [], month: monthKeyNow, globalDefault: globalRollover }).effective
   }, [cat, isInflow, transactions, monthKeyNow, globalRollover])
   const hasLimit = (cat?.budget ?? 0) > 0
-  const pct    = budget > 0 ? (monthTotal / budget) * 100 : monthTotal > 0 && hasLimit ? 100 : 0
-  const tone   = budgetTone(pct)
-  const left   = budget - monthTotal
+  const pct = budget > 0 ? (monthTotal / budget) * 100 : monthTotal > 0 && hasLimit ? 100 : 0
+  const tone = budgetTone(pct)
+  const left = budget - monthTotal
 
-  const catMap = useMemo(
-    () => Object.fromEntries((categories ?? []).map(c => [c.name, c])),
-    [categories],
-  )
+  const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
 
   const loading = !categories || !transactions
 
@@ -213,9 +207,7 @@ export default function CategoryDetail() {
                   <CategoryGlyph cat={cat} size={24} emoji="💸" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-11 font-semibold text-slate-400 dark:text-slate-500">
-                    {verb} this month
-                  </p>
+                  <p className="text-11 font-semibold text-slate-400 dark:text-slate-500">{verb} this month</p>
                   <p className="text-28 font-bold tabular-nums text-slate-900 dark:text-white leading-tight">
                     {fmt(monthTotal)}
                   </p>
@@ -226,10 +218,10 @@ export default function CategoryDetail() {
                 <>
                   <ProgressBar className="mt-3.5" value={pct} color={tone.color} />
                   <p className="mt-2 text-11 tabular-nums text-slate-500 dark:text-slate-400">
-                    <span className={`font-semibold ${tone.textClass}`}>
-                      {Math.round(pct)}%
-                    </span>
-                    {' of '}{fmt(budget)}{' · '}
+                    <span className={`font-semibold ${tone.textClass}`}>{Math.round(pct)}%</span>
+                    {' of '}
+                    {fmt(budget)}
+                    {' · '}
                     {left >= 0 ? `${fmtCompact(left)} left` : `${fmtCompact(-left)} over`}
                   </p>
                 </>
@@ -237,9 +229,7 @@ export default function CategoryDetail() {
                 /* Not an error, and not a nudge either. A category with no
                    limit is an ordinary thing - most have none - so this says
                    what is true and stops. */
-                <p className="mt-3 text-11 text-slate-400 dark:text-slate-500">
-                  No monthly limit set
-                </p>
+                <p className="mt-3 text-11 text-slate-400 dark:text-slate-500">No monthly limit set</p>
               )}
             </Card>
           </section>
@@ -261,7 +251,9 @@ export default function CategoryDetail() {
                 add the page gutter it would otherwise assume. */}
             <Card padding="md">
               <div className="flex items-start justify-between">
-                <SectionLabel inset="none" gap="none">{RANGE_TITLE[range.key]}</SectionLabel>
+                <SectionLabel inset="none" gap="none">
+                  {RANGE_TITLE[range.key]}
+                </SectionLabel>
                 <div className="text-right shrink-0">
                   <p className="text-11 font-semibold tabular-nums text-slate-500 dark:text-slate-400">
                     {fmtCompact(rangeTotal)}
@@ -290,49 +282,39 @@ export default function CategoryDetail() {
                 padClass=""
               />
               <div className="mt-2.5">
-                <TrendRangeChips
-                  range={range.key}
-                  onRange={setTrendRange}
-                  ranges={SPEND_TREND_RANGES}
-                />
+                <TrendRangeChips range={range.key} onRange={setTrendRange} ranges={SPEND_TREND_RANGES} />
               </div>
             </Card>
           </section>
 
           {/* ── The rows themselves ─────────────────────────────────────── */}
           <section className="px-5 mt-7">
-            <SectionLabel gap="loose">
-              Transactions · {catTxs?.length ?? 0}
-            </SectionLabel>
+            <SectionLabel gap="loose">Transactions · {catTxs?.length ?? 0}</SectionLabel>
             {!catTxs?.length ? (
-              <EmptyState
-                art="ledger"
-                title="Nothing here yet"
-                body={`Anything you file under ${name} will show up`}
-              />
+              <EmptyState art="ledger" title="Nothing here yet" body={`Anything you file under ${name} will show up`} />
             ) : (
               <div>
-              <Card clip>
-                {pagedTxs.visible.map((tx, i) => (
-                  <div key={tx.id ?? i}>
-                    {/* The account, where an account page prints the category.
+                <Card clip>
+                  {pagedTxs.visible.map((tx, i) => (
+                    <div key={tx.id ?? i}>
+                      {/* The account, where an account page prints the category.
                         Both rows answer "and the other axis?" - naming the
                         category here would only repeat the title. accountName
                         is the row's own account, which is what makes an
                         expense read as money leaving rather than arriving. */}
-                    <DetailTxRow
-                      tx={tx}
-                      accountName={tx.account}
-                      onSelect={setSelectedTx}
-                      catMap={catMap}
-                      label={tx.description || tx.account || name}
-                      meta={tx.description ? tx.account : ''}
-                    />
-                    {i < pagedTxs.visible.length - 1 && <Divider inset="row" />}
-                  </div>
-                ))}
-              </Card>
-              <ListEnd list={pagedTxs} done={`All ${catTxs.length} transactions`} />
+                      <DetailTxRow
+                        tx={tx}
+                        accountName={tx.account}
+                        onSelect={setSelectedTx}
+                        catMap={catMap}
+                        label={tx.description || tx.account || name}
+                        meta={tx.description ? tx.account : ''}
+                      />
+                      {i < pagedTxs.visible.length - 1 && <Divider inset="row" />}
+                    </div>
+                  ))}
+                </Card>
+                <ListEnd list={pagedTxs} done={`All ${catTxs.length} transactions`} />
               </div>
             )}
           </section>

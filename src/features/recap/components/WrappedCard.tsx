@@ -77,7 +77,7 @@ export default function WrappedCard({ month, className = '' }: WrappedCardProps)
   const name = monthName(month)
   const [sends] = useState(canSendFiles)
   const [sharing, setSharing] = useState(false)
-  const [shared, setShared] = useState<{ recap: Recap, name?: string } | null>(null)
+  const [shared, setShared] = useState<{ recap: Recap; name?: string } | null>(null)
 
   const icons = useMemo(() => [...new Set([...(own ?? []), '💸', '🛍️', '🧾'])].slice(0, 3), [own])
   const open = () => navigate(`/recap/${month}`)
@@ -95,16 +95,20 @@ export default function WrappedCard({ month, className = '' }: WrappedCardProps)
     )
   }
 
-  const cardShadow = mode === 'dark'
-    ? '0 14px 34px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.16)'
-    // Flat on a light page, as the Highlights beside it are.
-    : 'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
+  const cardShadow =
+    mode === 'dark'
+      ? '0 14px 34px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.16)'
+      : // Flat on a light page, as the Highlights beside it are.
+        'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
 
   return (
     <MotionConfig reducedMotion={reduce ? 'always' : 'never'}>
       <SlideContext.Provider value={context}>
         <section className={className}>
-          <div className="relative isolate overflow-hidden rounded-[28px]" style={{ background: pal.tones[0].background, boxShadow: cardShadow }}>
+          <div
+            className="relative isolate overflow-hidden rounded-[28px]"
+            style={{ background: pal.tones[0].background, boxShadow: cardShadow }}
+          >
             <span className="recap-texture" aria-hidden="true" />
 
             {/* The picture band. A tap on it opens the story too; the button
@@ -120,25 +124,49 @@ export default function WrappedCard({ month, className = '' }: WrappedCardProps)
                     className="block"
                     style={{
                       transform: `rotate(${b.r}deg)`,
-                      ...(b.kind === 0 ? { width: 12, height: 5, borderRadius: 2, backgroundColor: b.color }
-                        : b.kind === 1 ? { width: 6, height: 6, borderRadius: 9, backgroundColor: b.color }
-                          : b.kind === 2 ? { width: 9, height: 9, borderRadius: 9, border: `2px solid ${b.color}` }
-                            : { width: 12, height: 9, borderRadius: '50%', borderTop: `2px solid ${b.color}`, borderRight: `2px solid ${b.color}` }),
+                      ...(b.kind === 0
+                        ? { width: 12, height: 5, borderRadius: 2, backgroundColor: b.color }
+                        : b.kind === 1
+                          ? { width: 6, height: 6, borderRadius: 9, backgroundColor: b.color }
+                          : b.kind === 2
+                            ? { width: 9, height: 9, borderRadius: 9, border: `2px solid ${b.color}` }
+                            : {
+                                width: 12,
+                                height: 9,
+                                borderRadius: '50%',
+                                borderTop: `2px solid ${b.color}`,
+                                borderRight: `2px solid ${b.color}`,
+                              }),
                     }}
                   />
                 </span>
               ))}
               <Rays size={280} className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
               <Glow color={pal.glow} size={170} className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
-              <Art name="wrapped-gift" size={104} className="left-1/2 top-[22px] -ml-[52px]" rotate={-6} delay={0.1} shadow />
+              <Art
+                name="wrapped-gift"
+                size={104}
+                className="left-1/2 top-[22px] -ml-[52px]"
+                rotate={-6}
+                delay={0.1}
+                shadow
+              />
               <Art name="sparkles" size={34} className="left-1/2 top-[14px] ml-[40px]" delay={0.45} float={false} />
-              <Sticker emoji={icons[0]} size={40} rotate={-12} delay={0.35} className="left-1/2 top-[26px] -ml-[108px]" />
+              <Sticker
+                emoji={icons[0]}
+                size={40}
+                rotate={-12}
+                delay={0.35}
+                className="left-1/2 top-[26px] -ml-[108px]"
+              />
               <Sticker emoji={icons[1]} size={36} rotate={10} delay={0.45} className="left-1/2 top-[84px] ml-[66px]" />
               <Sticker emoji={icons[2]} size={32} rotate={-4} delay={0.55} className="left-1/2 top-[96px] -ml-[92px]" />
             </div>
 
             <div className="relative px-5 pb-5">
-              <h2 className="text-22 font-semibold tracking-tight leading-tight" style={{ color: pal.ink }}>{title}</h2>
+              <h2 className="text-22 font-semibold tracking-tight leading-tight" style={{ color: pal.ink }}>
+                {title}
+              </h2>
               <p className="mt-1 text-14 leading-snug" style={{ color: pal.muted }}>
                 Look back on and share your {name}: what you spent, where it went and what you kept.
               </p>
@@ -158,10 +186,22 @@ export default function WrappedCard({ month, className = '' }: WrappedCardProps)
                   className="w-12 h-12 shrink-0 rounded-full flex items-center justify-center active:scale-95 transition-transform"
                   style={{ backgroundColor: pal.track, color: pal.ink }}
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    {sends
-                      ? <path d="M12 15V4M8 8l4-4 4 4M6 12H5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1" />
-                      : <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />}
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    {sends ? (
+                      <path d="M12 15V4M8 8l4-4 4 4M6 12H5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1" />
+                    ) : (
+                      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+                    )}
                   </svg>
                 </button>
               </div>

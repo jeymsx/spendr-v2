@@ -65,7 +65,14 @@ export interface YearStoryProps {
  *
  *        preview: the year so far, before it is over - the plan can be looked at but not taken.
  */
-export default function YearStory({ y: opened, currency, accent, globalRollover, preview = false, onClose }: YearStoryProps) {
+export default function YearStory({
+  y: opened,
+  currency,
+  accent,
+  globalRollover,
+  preview = false,
+  onClose,
+}: YearStoryProps) {
   // The year as it was when the story opened: a sync mid-story must not rebuild it.
   const [y] = useState(opened)
   const ids = useMemo(() => yearSlides(y), [y])
@@ -79,23 +86,39 @@ export default function YearStory({ y: opened, currency, accent, globalRollover,
 
   // Each card twice over: drawn plain for the last slide, and with amounts
   // hidden or not for the share sheet.
-  const cards = useMemo(() => yearCards(y).map(c => ({
-    id: c.id, name: c.name, draw: c.render, render: () => c.render({ y, currency }),
-  })), [y, currency])
+  const cards = useMemo(
+    () =>
+      yearCards(y).map(c => ({
+        id: c.id,
+        name: c.name,
+        draw: c.render,
+        render: () => c.render({ y, currency }),
+      })),
+    [y, currency],
+  )
   const [picked, setPicked] = useState(0)
 
   /* The glass on each slide takes that slide's own hue: Art reads pal.accent
      (art.tsx), so each slide is handed a palette with its hue as the accent. */
-  const slideContext = useCallback((i: number) => ({
-    pal: { ...pal, accent: toneOf(ids[i]).art },
-    tone: toneOf(ids[i]),
-    currency,
-  }), [pal, ids, currency])
+  const slideContext = useCallback(
+    (i: number) => ({
+      pal: { ...pal, accent: toneOf(ids[i]).art },
+      tone: toneOf(ids[i]),
+      currency,
+    }),
+    [pal, ids, currency],
+  )
 
   const slideMs = useCallback((i: number) => toneOf(ids[i]).ms, [ids])
 
   // ── The music: one track a chapter (yearMusic.ts) ──
-  const [sound, setSound] = useState(() => { try { return localStorage.getItem(SOUND_KEY) !== 'off' } catch { return true } })
+  const [sound, setSound] = useState(() => {
+    try {
+      return localStorage.getItem(SOUND_KEY) !== 'off'
+    } catch {
+      return true
+    }
+  })
   const music = useRef<YearMusic | null>(null)
   const where = useRef({ index: 0, still: false })
   useEffect(() => {
@@ -119,36 +142,64 @@ export default function YearStory({ y: opened, currency, accent, globalRollover,
     // One player for the story's life; the switch and the slide reach it below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const onState = useCallback((st: { index: number; still: boolean }) => {
-    where.current = st
-    music.current?.setChapter(YEAR_SLIDES[ids[st.index]]?.theme ?? '')
-    music.current?.setStill(st.still)
-  }, [ids])
+  const onState = useCallback(
+    (st: { index: number; still: boolean }) => {
+      where.current = st
+      music.current?.setChapter(YEAR_SLIDES[ids[st.index]]?.theme ?? '')
+      music.current?.setStill(st.still)
+    },
+    [ids],
+  )
   const toggleSound = () => {
     const on = !sound
     setSound(on)
-    try { localStorage.setItem(SOUND_KEY, on ? 'on' : 'off') } catch { /* private mode: for this story only */ }
+    try {
+      localStorage.setItem(SOUND_KEY, on ? 'on' : 'off')
+    } catch {
+      /* private mode: for this story only */
+    }
     music.current?.setOn(on)
   }
 
   const renderSlide = (id: string) => {
     switch (id) {
-      case 'intro': return <YearIntro y={y} />
-      case 'money': return <YearTeaser title="First, let's follow the money." />
-      case 'spent': return <YearSpent y={y} />
-      case 'months': return <YearMonths y={y} />
-      case 'categories': return <YearCategories y={y} />
-      case 'biggest': return <YearBiggest y={y} />
-      case 'habits': return <YearTeaser title="Now, the habits behind it." />
-      case 'days': return <YearDays y={y} />
-      case 'budgets': return <YearBudgets y={y} />
-      case 'networth': return <YearNetWorth y={y} />
-      case 'badges': return <YearBadges y={y} />
-      case 'you': return <YearTeaser title="Time to meet your money self." line={`From all ${y.recap.transactionCount.toLocaleString('en-US')} transactions.`} />
-      case 'personality': return <YearPersonalitySlide y={y} />
-      case 'plan': return <YearPlanSlide y={y} taken={!!taken} onUse={() => setPlanOpen(true)} />
-      case 'outro': return <YearTeaser title={`That was your ${year}.`} line="See you next year." />
-      default: return <YearCardsSlide cards={cards} picked={picked} onPick={setPicked} />
+      case 'intro':
+        return <YearIntro y={y} />
+      case 'money':
+        return <YearTeaser title="First, let's follow the money." />
+      case 'spent':
+        return <YearSpent y={y} />
+      case 'months':
+        return <YearMonths y={y} />
+      case 'categories':
+        return <YearCategories y={y} />
+      case 'biggest':
+        return <YearBiggest y={y} />
+      case 'habits':
+        return <YearTeaser title="Now, the habits behind it." />
+      case 'days':
+        return <YearDays y={y} />
+      case 'budgets':
+        return <YearBudgets y={y} />
+      case 'networth':
+        return <YearNetWorth y={y} />
+      case 'badges':
+        return <YearBadges y={y} />
+      case 'you':
+        return (
+          <YearTeaser
+            title="Time to meet your money self."
+            line={`From all ${y.recap.transactionCount.toLocaleString('en-US')} transactions.`}
+          />
+        )
+      case 'personality':
+        return <YearPersonalitySlide y={y} />
+      case 'plan':
+        return <YearPlanSlide y={y} taken={!!taken} onUse={() => setPlanOpen(true)} />
+      case 'outro':
+        return <YearTeaser title={`That was your ${year}.`} line="See you next year." />
+      default:
+        return <YearCardsSlide cards={cards} picked={picked} onPick={setPicked} />
     }
   }
 
@@ -161,13 +212,13 @@ export default function YearStory({ y: opened, currency, accent, globalRollover,
       backdrop={YEAR_BACKDROP}
       backgrounds={backgrounds}
       texture={false}
-      renderUnderlay={(id) => <YearField tone={toneOf(id)} />}
+      renderUnderlay={id => <YearField tone={toneOf(id)} />}
       slideContext={slideContext}
       slideMs={slideMs}
       shareDelay={1800}
       hint={{ key: 'spendr-year-wrapped-hint', text: 'Tap to go on, hold to pause' }}
       onState={onState}
-      headerExtra={(
+      headerExtra={
         <button
           type="button"
           onClick={toggleSound}
@@ -175,12 +226,22 @@ export default function YearStory({ y: opened, currency, accent, globalRollover,
           aria-pressed={sound}
           className="w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 active:scale-95 transition-[transform,background-color]"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
             {sound ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="m16 9 5 6M21 9l-5 6" />}
           </svg>
         </button>
-      )}
+      }
       renderSlide={renderSlide}
       shareLabel={`Share your ${year}`}
       shareLastLabel="Share this card"

@@ -31,10 +31,15 @@ function routesOf(src: string) {
     const close = src.indexOf('</Route>', i)
     const open = src.indexOf('<Route', i)
     if (open < 0 && close < 0) break
-    if (close >= 0 && (open < 0 || close < open)) { stack.pop(); i = close + 8; continue }
+    if (close >= 0 && (open < 0 || close < open)) {
+      stack.pop()
+      i = close + 8
+      continue
+    }
     // The tag runs to the first '>' outside any {...}: an element prop
     // holds a whole JSX element, '>' and '/>' included.
-    let j = open + 6, depth = 0
+    let j = open + 6,
+      depth = 0
     for (; j < src.length; j++) {
       const c = src[j]
       if (c === '{') depth++
@@ -45,9 +50,7 @@ function routesOf(src: string) {
     const selfClosing = src[j - 1] === '/'
     const own = /\spath="([^"]+)"/.exec(attrs)?.[1] ?? null
     const parent = stack.filter(Boolean).at(-1) ?? ''
-    const full = own == null ? parent
-      : own.startsWith('/') ? own
-      : `${parent.replace(/\/$/, '')}/${own}`
+    const full = own == null ? parent : own.startsWith('/') ? own : `${parent.replace(/\/$/, '')}/${own}`
     if ((own != null || /\sindex[\s/]/.test(attrs)) && full) paths.add(full)
     if (!selfClosing) stack.push(own == null ? null : full)
     i = j + 1
@@ -64,7 +67,7 @@ describe('the desktop has every phone address', () => {
     expect(desktop.has('/accounts/:id')).toBe(true)
   })
 
-  it.each([...phone].filter(p => p !== '*').map(p => [p]))('routes %s', (path) => {
+  it.each([...phone].filter(p => p !== '*').map(p => [p]))('routes %s', path => {
     expect(desktop.has(path), `WebApp.tsx has no route for ${path}`).toBe(true)
   })
 })

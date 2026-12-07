@@ -28,8 +28,10 @@ function StepSuccess({ imported, skipped, onImportAnother }: StepSuccessProps) {
 
   return (
     <div className="px-5 pt-8 pb-6 flex flex-col items-center text-center">
-      <div className="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-500/15
-        flex items-center justify-center text-emerald-500 dark:text-emerald-400 mb-5">
+      <div
+        className="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-500/15
+        flex items-center justify-center text-emerald-500 dark:text-emerald-400 mb-5"
+      >
         <IconSuccess />
       </div>
 
@@ -40,13 +42,17 @@ function StepSuccess({ imported, skipped, onImportAnother }: StepSuccessProps) {
 
       {/* Result cards */}
       <div className="w-full grid grid-cols-2 gap-3 mb-8">
-        <div className="px-4 py-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/[0.08]
-          border border-emerald-100 dark:border-emerald-500/20">
+        <div
+          className="px-4 py-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/[0.08]
+          border border-emerald-100 dark:border-emerald-500/20"
+        >
           <p className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">{imported}</p>
           <p className="text-xs text-emerald-600/70 dark:text-emerald-500 mt-0.5 font-medium">Imported</p>
         </div>
-        <div className="px-4 py-4 rounded-2xl bg-slate-50 dark:bg-white/[0.04]
-          border border-slate-100 dark:border-white/[0.07]">
+        <div
+          className="px-4 py-4 rounded-2xl bg-slate-50 dark:bg-white/[0.04]
+          border border-slate-100 dark:border-white/[0.07]"
+        >
           <p className="text-2xl font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{skipped}</p>
           <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 font-medium">Skipped (dupes)</p>
         </div>
@@ -74,15 +80,15 @@ export default function ImportWizard() {
      place kept, or up to it when the importer was opened cold - rather than
      a new trip to /settings that grew the history. */
   const leave = useBack('/settings')
-  const [step,            setStep]            = useState(1)
-  const [rows,            setRows]            = useState<ImportRow[] | null>(null)
-  const [format,          setFormat]          = useState<CsvFormat>('spendr')
-  const [fileName,        setFileName]        = useState('')
-  const [fileSize,        setFileSize]        = useState(0)
+  const [step, setStep] = useState(1)
+  const [rows, setRows] = useState<ImportRow[] | null>(null)
+  const [format, setFormat] = useState<CsvFormat>('spendr')
+  const [fileName, setFileName] = useState('')
+  const [fileSize, setFileSize] = useState(0)
   const [openingBalances, setOpeningBalances] = useState<Record<string, number>>({})
-  const [creditLimits,    setCreditLimits]    = useState<Record<string, number>>({})
-  const [imported,        setImported]        = useState(0)
-  const [skipped,         setSkipped]         = useState(0)
+  const [creditLimits, setCreditLimits] = useState<Record<string, number>>({})
+  const [imported, setImported] = useState(0)
+  const [skipped, setSkipped] = useState(0)
 
   function handleParsed(parsedRows: ImportRow[], parsedFormat: CsvFormat, name: string, size: number) {
     setRows(parsedRows)
@@ -132,8 +138,10 @@ export default function ImportWizard() {
           <IconButton
             label={step === 1 || step === 5 ? 'Leave the importer' : 'Back to the previous step'}
             onClick={() => {
-              if (step === 1 || step === 5) { if (fromOnboarding) navigate('/'); else leave() }
-              else setStep(s => s - 1)
+              if (step === 1 || step === 5) {
+                if (fromOnboarding) navigate('/')
+                else leave()
+              } else setStep(s => s - 1)
             }}
           >
             {/* The same chevron as every other Back. */}
@@ -143,9 +151,7 @@ export default function ImportWizard() {
             <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">
               {step < 5 ? `Step ${step} of 4` : 'Complete'}
             </p>
-            <h1 className="text-base font-bold text-slate-900 dark:text-white leading-tight">
-              {STEP_LABELS[step]}
-            </h1>
+            <h1 className="text-base font-bold text-slate-900 dark:text-white leading-tight">{STEP_LABELS[step]}</h1>
           </div>
         </header>
         <div className="px-4 pb-3">
@@ -155,9 +161,7 @@ export default function ImportWizard() {
       </div>
 
       {/* Steps */}
-      {step === 1 && (
-        <StepFilePicker onParsed={handleParsed} />
-      )}
+      {step === 1 && <StepFilePicker onParsed={handleParsed} />}
       {step === 2 && rows && (
         <StepPreview
           rows={rows}
@@ -169,11 +173,7 @@ export default function ImportWizard() {
         />
       )}
       {step === 3 && rows && (
-        <StepOpeningBalances
-          rows={rows}
-          onBack={() => setStep(2)}
-          onNext={handleOpeningBalances}
-        />
+        <StepOpeningBalances rows={rows} onBack={() => setStep(2)} onNext={handleOpeningBalances} />
       )}
       {step === 4 && rows && (
         <StepConfirm
@@ -184,13 +184,7 @@ export default function ImportWizard() {
           onDone={handleDone}
         />
       )}
-      {step === 5 && (
-        <StepSuccess
-          imported={imported}
-          skipped={skipped}
-          onImportAnother={reset}
-        />
-      )}
+      {step === 5 && <StepSuccess imported={imported} skipped={skipped} onImportAnother={reset} />}
     </div>
   )
 }

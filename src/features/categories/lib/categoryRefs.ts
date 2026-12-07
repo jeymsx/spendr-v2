@@ -63,7 +63,8 @@ export function usageWords(usage: Omit<CategoryUsage, 'total'>) {
     usage.debts && count(usage.debts, 'debt', 'debts'),
   ].filter(Boolean)
   const total = usage.transactions + usage.bills + usage.templates + usage.debts
-  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : (parts[0] ?? 'Nothing')
+  const list =
+    parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : (parts[0] ?? 'Nothing')
   return `${list} ${total === 1 ? 'uses' : 'use'} this category`
 }
 
@@ -105,7 +106,7 @@ export async function saveCategoryEdit(id: number, oldName: string, data: Partia
  * @param category  the one going
  * @param targetName  the one that takes over its transactions, bills, templates and debts
  */
-export async function reassignAndDeleteCategory(category: { id?: number, name: string }, targetName: string) {
+export async function reassignAndDeleteCategory(category: { id?: number; name: string }, targetName: string) {
   await db.transaction('rw', [db.categories, ...categoryRefTables()], async () => {
     await retargetCategory(category.name, targetName)
     await db.categories.delete(category.id!)

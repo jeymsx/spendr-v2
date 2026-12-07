@@ -18,8 +18,12 @@ export interface AnswersProps {
 export function Answers({ wish, onSkip, onBuy }: AnswersProps) {
   return (
     <div className="grid grid-cols-2 gap-2">
-      <Button size="xs" onClick={() => onSkip(wish)}>Skip</Button>
-      <Button size="xs" variant="outline" onClick={() => onBuy(wish)}>Buy</Button>
+      <Button size="xs" onClick={() => onSkip(wish)}>
+        Skip
+      </Button>
+      <Button size="xs" variant="outline" onClick={() => onBuy(wish)}>
+        Buy
+      </Button>
     </div>
   )
 }
@@ -39,7 +43,9 @@ export function FormActions({ wish, onPutBack, onRemove }: FormActionsProps) {
   return (
     <div className="flex flex-col gap-3">
       {decided && (
-        <Button variant="outline" block onClick={() => onPutBack(wish)}>Put it back on the list</Button>
+        <Button variant="outline" block onClick={() => onPutBack(wish)}>
+          Put it back on the list
+        </Button>
       )}
       <Button variant="quiet" block onClick={() => onRemove(wish)}>
         <span className="text-red-500 dark:text-red-400">Delete wish</span>

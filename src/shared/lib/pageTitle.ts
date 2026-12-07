@@ -85,7 +85,11 @@ export function titleFor(pathname: string) {
 }
 
 function safeDecode(s: string) {
-  try { return decodeURIComponent(s) } catch { return s }
+  try {
+    return decodeURIComponent(s)
+  } catch {
+    return s
+  }
 }
 
 /** The title the page asked for, kept while the App lock shows plain "Spendr" instead. */
@@ -114,7 +118,9 @@ export function showPageTitle(locked: boolean) {
 /** Keeps the tab's title in step with the address. Rendered once, in Shell. */
 export function PageTitle(): null {
   const { pathname } = useLocation()
-  useLayoutEffect(() => { setPageTitle(titleFor(pathname)) }, [pathname])
+  useLayoutEffect(() => {
+    setPageTitle(titleFor(pathname))
+  }, [pathname])
   return null
 }
 
@@ -124,5 +130,7 @@ export function PageTitle(): null {
  * name stays until then.
  */
 export function usePageTitle(name: string | null | undefined) {
-  useEffect(() => { if (name) setPageTitle(name) }, [name])
+  useEffect(() => {
+    if (name) setPageTitle(name)
+  }, [name])
 }

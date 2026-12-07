@@ -1,6 +1,12 @@
 import { checkOverdraw, saveTemplate, updateTransaction } from '@/db/txHelpers'
 import { markBought } from '@/db/wishes'
-import { buildExpenseRows, hasSameDayDup, openReceivables, postExpenseRows, postSplitWithReceivables } from '@/features/logging/lib/expenseSave'
+import {
+  buildExpenseRows,
+  hasSameDayDup,
+  openReceivables,
+  postExpenseRows,
+  postSplitWithReceivables,
+} from '@/features/logging/lib/expenseSave'
 import { localDateStr } from '@/features/logging/lib/terms'
 import { homeAfterSave } from '@/shared/lib/navTrail'
 import { dateInputToIso } from '@/shared/lib/txDate'
@@ -35,7 +41,7 @@ export interface ExpenseSaveInput {
   onSaved?: () => void
   setCatError: (v: boolean) => void
   setAcctError: (v: boolean) => void
-  setOverdraw: (v: { accountName: string, balance: number, amount: number } | null) => void
+  setOverdraw: (v: { accountName: string; balance: number; amount: number } | null) => void
   setDupWarning: (v: boolean) => void
   setShowConfirm: (v: boolean) => void
   setSaving: (v: boolean) => void
@@ -43,22 +49,54 @@ export interface ExpenseSaveInput {
 
 /** The expense form's way from Review to a saved row: checks, warnings, then the write. */
 export function useExpenseSave({
-  isEdit, editTx, amount, description, date, category, account, splitLegs, people,
-  installMonths, isInstallment, editsPlanPayment, futureOk, skipConfirm, wishSyncId,
-  showToast, leaveGuard, navigate, back, onSaved,
-  setCatError, setAcctError, setOverdraw, setDupWarning, setShowConfirm, setSaving,
+  isEdit,
+  editTx,
+  amount,
+  description,
+  date,
+  category,
+  account,
+  splitLegs,
+  people,
+  installMonths,
+  isInstallment,
+  editsPlanPayment,
+  futureOk,
+  skipConfirm,
+  wishSyncId,
+  showToast,
+  leaveGuard,
+  navigate,
+  back,
+  onSaved,
+  setCatError,
+  setAcctError,
+  setOverdraw,
+  setDupWarning,
+  setShowConfirm,
+  setSaving,
 }: ExpenseSaveInput) {
   async function onConfirmPress() {
     let err = false
-    if (!category && !splitLegs) { setCatError(true);  err = true }
-    if (!account)  { setAcctError(true); err = true }
+    if (!category && !splitLegs) {
+      setCatError(true)
+      err = true
+    }
+    if (!account) {
+      setAcctError(true)
+      err = true
+    }
     /* A date after today. The field's max stops the picker, not a date
        typed into it on a computer - and a future row moved the balance at
        once while the lists, which hide what has not happened yet, never
        showed it. A row being edited that was already ahead keeps its date.
        A new installment plan may start ahead - the picker says so, and this
        used to refuse it with "Pick today or an earlier date". */
-    if (date > localDateStr(new Date()) && !futureOk && !(isEdit && String(editTx?.date ?? '').slice(0, 10) > localDateStr(new Date()))) {
+    if (
+      date > localDateStr(new Date()) &&
+      !futureOk &&
+      !(isEdit && String(editTx?.date ?? '').slice(0, 10) > localDateStr(new Date()))
+    ) {
       showToast('Pick today or an earlier date', 'error')
       err = true
     }
@@ -71,8 +109,7 @@ export function useExpenseSave({
        already - "you cannot afford 500" on a 500 expense you made last week.
        Moving it to a DIFFERENT account is the exception: that one is charged
        the whole thing. */
-    const draw = !isEdit ? amount
-      : (account!.name === editTx!.account ? amount - (editTx!.amount ?? 0) : amount)
+    const draw = !isEdit ? amount : account!.name === editTx!.account ? amount - (editTx!.amount ?? 0) : amount
 
     // checkOverdraw exempts credit accounts, so installments — which only
     // exist on credit — pass straight through.
@@ -89,10 +126,19 @@ export function useExpenseSave({
        flag as a duplicate is itself, and the sheet is a review of something
        about to be created - the form in front of you IS the review of a
        change to something that already exists. */
-    if (isEdit) { handleSave(null); return }
+    if (isEdit) {
+      handleSave(null)
+      return
+    }
     const isDup = await hasSameDayDup(date, amount, account!.name)
-    if (isDup) { setDupWarning(true); return }
-    if (skipConfirm) { handleSave(null); return }
+    if (isDup) {
+      setDupWarning(true)
+      return
+    }
+    if (skipConfirm) {
+      handleSave(null)
+      return
+    }
     setShowConfirm(true)
   }
 
@@ -116,17 +162,27 @@ export function useExpenseSave({
           date: dateInputToIso(date, editTx!.date, undefined, editsPlanPayment) as string,
         })
         showToast('Expense updated')
-        leaveGuard.leave(() => { if (onSaved) onSaved(); else back() })
+        leaveGuard.leave(() => {
+          if (onSaved) onSaved()
+          else back()
+        })
         return
       }
 
-      const now    = new Date()
+      const now = new Date()
       const updISO = now.toISOString()
-      const count  = isInstallment ? installMonths : 1
-      const note   = description.trim()
+      const count = isInstallment ? installMonths : 1
+      const note = description.trim()
 
       const rows = buildExpenseRows({
-        amount, note, categoryName: category!.name, accountName: account!.name, date, count, now, updISO,
+        amount,
+        note,
+        categoryName: category!.name,
+        accountName: account!.name,
+        date,
+        count,
+        now,
+        updISO,
       })
 
       /* One receivable per person, each pointing at this purchase so that
@@ -142,14 +198,25 @@ export function useExpenseSave({
          loop above - postSplitExpense owns both. */
       if (splitLegs && count === 1) {
         const firstTxId = await postSplitWithReceivables({
-          accountName: account!.name, date: rows[0].date, note, splitLegs, shares, updISO,
+          accountName: account!.name,
+          date: rows[0].date,
+          note,
+          splitLegs,
+          shares,
+          updISO,
         })
         if (templateData) await saveTemplate(templateData)
-        if (wishSyncId) await markBought(wishSyncId, firstTxId).catch(e => console.warn('[AddExpense] wish not marked:', e))
-        showToast(shares.length
-          ? `Split ${splitLegs.length} ways · ${shares.length} owe you`
-          : `Split across ${splitLegs.length} categories`)
-        leaveGuard.leave(() => { if (onSaved) onSaved(); else homeAfterSave(navigate) })
+        if (wishSyncId)
+          await markBought(wishSyncId, firstTxId).catch(e => console.warn('[AddExpense] wish not marked:', e))
+        showToast(
+          shares.length
+            ? `Split ${splitLegs.length} ways · ${shares.length} owe you`
+            : `Split across ${splitLegs.length} categories`,
+        )
+        leaveGuard.leave(() => {
+          if (onSaved) onSaved()
+          else homeAfterSave(navigate)
+        })
         return
       }
 
@@ -161,13 +228,21 @@ export function useExpenseSave({
       await openReceivables(shares, note, updISO, rows[0].txId, category!.name)
 
       if (templateData) await saveTemplate(templateData)
-      if (wishSyncId) await markBought(wishSyncId, rows[0].txId).catch(e => console.warn('[AddExpense] wish not marked:', e))
-      showToast(shares.length ? `Expense saved · ${shares.length} owe you`
-              : count > 1 ? `${count} payments scheduled`
-              : 'Expense saved')
+      if (wishSyncId)
+        await markBought(wishSyncId, rows[0].txId).catch(e => console.warn('[AddExpense] wish not marked:', e))
+      showToast(
+        shares.length
+          ? `Expense saved · ${shares.length} owe you`
+          : count > 1
+            ? `${count} payments scheduled`
+            : 'Expense saved',
+      )
       // Home in place of the form: back from there is the page you added
       // from, not an empty form to fill in again.
-      leaveGuard.leave(() => { if (onSaved) onSaved(); else homeAfterSave(navigate) })
+      leaveGuard.leave(() => {
+        if (onSaved) onSaved()
+        else homeAfterSave(navigate)
+      })
     } catch (e) {
       console.error('[AddExpense] save failed:', e)
       showToast('Failed to save expense', 'error')

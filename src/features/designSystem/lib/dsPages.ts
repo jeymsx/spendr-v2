@@ -11,8 +11,16 @@
  * "open on a computer" instead of drawing them unstyled.
  */
 
-export interface DsPage { slug: string, title: string, blurb: string, desktopOnly?: boolean }
-export interface DsGroup { label: string, pages: DsPage[] }
+export interface DsPage {
+  slug: string
+  title: string
+  blurb: string
+  desktopOnly?: boolean
+}
+export interface DsGroup {
+  label: string
+  pages: DsPage[]
+}
 
 export const DS_GROUPS: DsGroup[] = [
   {
@@ -39,9 +47,7 @@ export const DS_GROUPS: DsGroup[] = [
   },
   {
     label: 'Computer components',
-    pages: [
-      { slug: 'desktop', title: 'Desktop kit', blurb: 'Panels, controls, menus', desktopOnly: true },
-    ],
+    pages: [{ slug: 'desktop', title: 'Desktop kit', blurb: 'Panels, controls, menus', desktopOnly: true }],
   },
 ]
 

@@ -87,10 +87,16 @@ function arm(g: Guard) {
   if (!hasWindow() || g.entry || !g.wanted) return
   listen()
   // Mid-leave, it waits: a sheet opened on the page just arrived at still gets its entry.
-  if (leaving) { waiting.add(g); return }
+  if (leaving) {
+    waiting.add(g)
+    return
+  }
   whenSettled(() => {
     if (g.entry || !g.wanted || !guards.includes(g)) return
-    if (leaving) { waiting.add(g); return }
+    if (leaving) {
+      waiting.add(g)
+      return
+    }
     g.depth = guards.filter(x => x.entry).length + 1
     window.history.pushState({ ...(window.history.state ?? {}), [MARK]: g.depth }, '')
     g.entry = true
@@ -122,16 +128,21 @@ function release(g: Guard) {
  * Register something that answers Back. Returns its controls; `set(active)`
  * arms or releases it, `drop()` forgets it for good.
  */
-export function createGuard({ onBack, form = false }: { onBack: () => void, form?: boolean }) {
+export function createGuard({ onBack, form = false }: { onBack: () => void; form?: boolean }) {
   const g: Guard = { onBack, form, entry: false, wanted: false, depth: 0 }
   guards.push(g)
   return {
     set(active: boolean) {
       g.wanted = active
       if (active) arm(g)
-      else { waiting.delete(g); release(g) }
+      else {
+        waiting.delete(g)
+        release(g)
+      }
     },
-    setOnBack(fn: () => void) { g.onBack = fn },
+    setOnBack(fn: () => void) {
+      g.onBack = fn
+    },
     drop() {
       g.wanted = false
       waiting.delete(g)
@@ -161,11 +172,17 @@ function doneLeaving() {
  * entry, and Back then reopened the form.
  */
 export function leaveThen(fn: () => void) {
-  if (!hasWindow()) { fn(); return }
+  if (!hasWindow()) {
+    fn()
+    return
+  }
   leaving = true
   for (const g of guards) g.entry = false
   // The navigation's own traversal lands a moment after it is asked for.
-  const run = () => { fn(); setTimeout(doneLeaving, 300) }
+  const run = () => {
+    fn()
+    setTimeout(doneLeaving, 300)
+  }
   whenSettled(() => {
     const d = depthNow()
     if (d > 0) {

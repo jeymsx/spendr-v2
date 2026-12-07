@@ -81,11 +81,7 @@ export default function BudgetMeter({
   const { color } = budgetTone(pct)
 
   return (
-    <div
-      className={`flex items-stretch gap-[5px] ${className}`}
-      style={{ height }}
-      aria-hidden={ariaHidden}
-    >
+    <div className={`flex items-stretch gap-[5px] ${className}`} style={{ height }} aria-hidden={ariaHidden}>
       {Array.from({ length: segments }, (_, i) => (
         <span
           key={i}

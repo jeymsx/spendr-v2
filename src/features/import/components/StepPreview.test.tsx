@@ -22,8 +22,17 @@ vi.mock('@/shared/hooks/useLiveQuery', async () => {
   return {
     useLiveQuery: <T,>(q: () => Promise<T>, _deps: unknown, initial: T) => {
       const [v, setV] = useState(initial)
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      useEffect(() => { let on = true; q().then(r => { if (on) setV(r) }); return () => { on = false } }, [])
+      /* eslint-disable react-hooks/exhaustive-deps */
+      useEffect(() => {
+        let on = true
+        q().then(r => {
+          if (on) setV(r)
+        })
+        return () => {
+          on = false
+        }
+      }, [])
+      /* eslint-enable react-hooks/exhaustive-deps */
       return v
     },
   }
@@ -35,13 +44,40 @@ afterEach(cleanup)
 
 // The fixtures carry only the fields the step reads.
 const rows: Array<Partial<ImportRow>> = [
-  { txId: 'a', type: 'expense', date: '2026-09-10T04:00:00.000Z', description: 'Lunch', category: 'Food', account: 'BPI', amount: 120 },
-  { txId: 'b', type: 'expense', date: '2026-09-11T04:00:00.000Z', description: 'Taxi', category: 'Food', account: 'Maya', amount: 80 },
+  {
+    txId: 'a',
+    type: 'expense',
+    date: '2026-09-10T04:00:00.000Z',
+    description: 'Lunch',
+    category: 'Food',
+    account: 'BPI',
+    amount: 120,
+  },
+  {
+    txId: 'b',
+    type: 'expense',
+    date: '2026-09-11T04:00:00.000Z',
+    description: 'Taxi',
+    category: 'Food',
+    account: 'Maya',
+    amount: 80,
+  },
 ]
 
 async function open(format: CsvFormat) {
-  render(<StepPreview rows={rows as ImportRow[]} format={format} fileName="spendr-export.csv" fileSize={900} onBack={() => {}} onNext={() => {}} />)
-  await act(async () => { await Promise.resolve() })
+  render(
+    <StepPreview
+      rows={rows as ImportRow[]}
+      format={format}
+      fileName="spendr-export.csv"
+      fileSize={900}
+      onBack={() => {}}
+      onNext={() => {}}
+    />,
+  )
+  await act(async () => {
+    await Promise.resolve()
+  })
 }
 
 describe('the preview of a file', () => {
@@ -69,13 +105,50 @@ describe('the preview of a file', () => {
  * imported; the rest of the file is previewed and imported as normal.
  */
 describe('the preview of a file with rows that cannot be read', () => {
-  const good = { txId: 'a', type: 'expense', date: '2026-09-10T04:00:00.000Z', description: 'Lunch', category: 'Food', account: 'BPI', amount: 120 }
-  const badAmount = { txId: 'b', type: 'expense', date: '2026-09-11T04:00:00.000Z', description: 'Taxi ride', category: 'Ghost category', account: 'Ghost', amount: 0, problem: '"abc" is not an amount' }
-  const badDate = { txId: 'c', type: 'expense', date: '2026-02-30', description: 'Dinner', category: 'Food', account: 'BPI', amount: 5, problem: '"2026-02-30" is not a real date' }
+  const good = {
+    txId: 'a',
+    type: 'expense',
+    date: '2026-09-10T04:00:00.000Z',
+    description: 'Lunch',
+    category: 'Food',
+    account: 'BPI',
+    amount: 120,
+  }
+  const badAmount = {
+    txId: 'b',
+    type: 'expense',
+    date: '2026-09-11T04:00:00.000Z',
+    description: 'Taxi ride',
+    category: 'Ghost category',
+    account: 'Ghost',
+    amount: 0,
+    problem: '"abc" is not an amount',
+  }
+  const badDate = {
+    txId: 'c',
+    type: 'expense',
+    date: '2026-02-30',
+    description: 'Dinner',
+    category: 'Food',
+    account: 'BPI',
+    amount: 5,
+    problem: '"2026-02-30" is not a real date',
+  }
 
   async function openWith(fileRows: Array<Partial<ImportRow>>, onNext = () => {}) {
-    render(<StepPreview rows={fileRows as ImportRow[]} format="table" fileName="bank.csv" fileSize={900} onBack={() => {}} onNext={onNext} />)
-    await act(async () => { await Promise.resolve() })
+    render(
+      <StepPreview
+        rows={fileRows as ImportRow[]}
+        format="table"
+        fileName="bank.csv"
+        fileSize={900}
+        onBack={() => {}}
+        onNext={onNext}
+      />,
+    )
+    await act(async () => {
+      await Promise.resolve()
+    })
   }
 
   /** The value shown beside a summary label. */
@@ -152,7 +225,10 @@ describe('the preview of a file with rows that cannot be read', () => {
   })
 
   it('shows an account the wallet has under the wallet s own spelling, and does not call it new', async () => {
-    await openWith([{ ...good, account: 'bpi', category: 'FOOD ' }, { ...good, txId: 'a2', account: ' BPI', category: 'food' }])
+    await openWith([
+      { ...good, account: 'bpi', category: 'FOOD ' },
+      { ...good, txId: 'a2', account: ' BPI', category: 'food' },
+    ])
     // One chip each, under the names the wallet has.
     expect(screen.getByText('Accounts in file').parentElement?.textContent).toBe('Accounts in fileBPI')
     expect(screen.getByText('Categories in file').parentElement?.textContent).toBe('Categories in fileFood')
@@ -161,7 +237,10 @@ describe('the preview of a file with rows that cannot be read', () => {
   })
 
   it('still says an account the wallet lacks is new, once, in the first spelling', async () => {
-    await openWith([{ ...good, account: 'Maya' }, { ...good, txId: 'a2', account: 'maya' }])
+    await openWith([
+      { ...good, account: 'Maya' },
+      { ...good, txId: 'a2', account: 'maya' },
+    ])
     expect(screen.getByText('1 account not in your wallet')).toBeTruthy()
     expect(screen.getByText(/"Maya" will be created as a Cash account/)).toBeTruthy()
   })

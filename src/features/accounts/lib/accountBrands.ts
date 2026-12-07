@@ -45,16 +45,16 @@ export interface AccountBrand extends GradientStops {
 
 // from = top-left (lighter), to = bottom-right (deeper). Both AA-safe.
 const BRAND_GRADIENTS: Record<string, GradientStops> = {
-  cash:           { from: '#0a6647', to: '#064530' },
-  gcash:          { from: '#005aae', to: '#003d77' },
-  maya:           { from: '#006839', to: '#004627' },
+  cash: { from: '#0a6647', to: '#064530' },
+  gcash: { from: '#005aae', to: '#003d77' },
+  maya: { from: '#006839', to: '#004627' },
   'maya-savings': { from: '#0a6363', to: '#064444' },
-  gotyme:         { from: '#006279', to: '#004352' },
-  maribank:       { from: '#984000', to: '#682b00' },
-  metrobank:      { from: '#23509c', to: '#072963' },
-  bpi:            { from: '#aa303a', to: '#6e1219' },
-  'maya-credit':  { from: '#313131', to: '#121212' },
-  spaylater:      { from: '#a6361f', to: '#702415' },
+  gotyme: { from: '#006279', to: '#004352' },
+  maribank: { from: '#984000', to: '#682b00' },
+  metrobank: { from: '#23509c', to: '#072963' },
+  bpi: { from: '#aa303a', to: '#6e1219' },
+  'maya-credit': { from: '#313131', to: '#121212' },
+  spaylater: { from: '#a6361f', to: '#702415' },
 }
 
 /**
@@ -67,49 +67,48 @@ const BRAND_GRADIENTS: Record<string, GradientStops> = {
  * is an error on something that is a RegExp every time.
  */
 const NAME_RULES: Array<[RegExp, string, string]> = [
-  [/mayasavings|mayasave/,        'maya-savings', 'wallet'],
-  [/mayacredit|mayablack/,        'maya-credit',  'card'],
-  [/gcash/,                       'gcash',        'wallet'],
-  [/gotyme/,                      'gotyme',       'bank'],
-  [/maribank|marisavings|^mari/,  'maribank',     'bank'],
-  [/metrobank|^metro/,            'metrobank',    'bank'],
-  [/spaylater|shopeepay|shopee/,  'spaylater',    'bnpl'],
-  [/^bpi/,                        'bpi',          'bank'],
-  [/maya/,                        'maya',         'wallet'],
-  [/^cash$|petty|wallet$/,        'cash',         'cash'],
+  [/mayasavings|mayasave/, 'maya-savings', 'wallet'],
+  [/mayacredit|mayablack/, 'maya-credit', 'card'],
+  [/gcash/, 'gcash', 'wallet'],
+  [/gotyme/, 'gotyme', 'bank'],
+  [/maribank|marisavings|^mari/, 'maribank', 'bank'],
+  [/metrobank|^metro/, 'metrobank', 'bank'],
+  [/spaylater|shopeepay|shopee/, 'spaylater', 'bnpl'],
+  [/^bpi/, 'bpi', 'bank'],
+  [/maya/, 'maya', 'wallet'],
+  [/^cash$|petty|wallet$/, 'cash', 'cash'],
 ]
 
 /** Glyph to use when the name matches nothing known. */
 const TYPE_MARK: Partial<Record<string, string>> = {
-  cash:    'cash',
+  cash: 'cash',
   ewallet: 'wallet',
-  bank:    'bank',
+  bank: 'bank',
   savings: 'bank',
-  credit:  'card',
+  credit: 'card',
   investment: 'growth',
-  loan:    'loan',
+  loan: 'loan',
 }
 
-const norm = (s: unknown): string => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
+const norm = (s: unknown): string =>
+  String(s ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
 
 /* The card's own overlays, mirrored from `.acct-card` in index.css. They sit
    between the gradient and the text, so a stop that passes on its own can
    still fail once they are composited over it - which is exactly the bug this
    guards. Keep these in step with that rule. */
 const OVERLAYS: Array<[number, number, number, number]> = [
-  [128, 128, 128, 0.10],  // ::before  fractalNoise grain, which averages grey
-  [255, 255, 255, 0.08],  // ::after   diagonal sheen, at its peak
-  [255, 255, 255, 0.10],  // the brand watermark
+  [128, 128, 128, 0.1], // ::before  fractalNoise grain, which averages grey
+  [255, 255, 255, 0.08], // ::after   diagonal sheen, at its peak
+  [255, 255, 255, 0.1], // the brand watermark
 ]
 
 /** Browsers composite in gamma space, so this deliberately does not linearise. */
 function composite(rgb: number[]): number[] {
   return OVERLAYS.reduce<number[]>(
-    (bg, [r, g, b, a]) => [
-      bg[0] * (1 - a) + r * a,
-      bg[1] * (1 - a) + g * a,
-      bg[2] * (1 - a) + b * a,
-    ],
+    (bg, [r, g, b, a]) => [bg[0] * (1 - a) + r * a, bg[1] * (1 - a) + g * a, bg[2] * (1 - a) + b * a],
     rgb,
   )
 }
@@ -139,7 +138,8 @@ function whiteContrast(rgb: number[]): number {
  * dark.
  */
 function solveStop(rgb: number[], target: number): number[] {
-  let lo = 0, hi = 1
+  let lo = 0,
+    hi = 1
   if (whiteContrast(rgb) < target) {
     // Binary search the largest scale that still clears the bar. 24 rounds
     // resolves to well under one 8-bit step.
@@ -164,7 +164,10 @@ function solveStop(rgb: number[], target: number): number[] {
  * @param spec  one hex, or two separated by a comma
  */
 function aaSafeStops(spec?: string, target = 4.55): GradientStops | null {
-  const parts = String(spec ?? '').split(',').map(x => x.trim()).filter(Boolean)
+  const parts = String(spec ?? '')
+    .split(',')
+    .map(x => x.trim())
+    .filter(Boolean)
   if (parts.length > 1) {
     const a = parseHex(parts[0])
     const b = parseHex(parts[1])
@@ -193,14 +196,14 @@ function aaSafeStops(spec?: string, target = 4.55): GradientStops | null {
  * version of it.
  */
 export const GRADIENT_PRESETS: Array<[string, string]> = [
-  ['#a855f7', '#ec4899'],   // violet to pink
-  ['#3b82f6', '#8b5cf6'],   // blue to violet
-  ['#06b6d4', '#3b82f6'],   // cyan to blue
-  ['#f97316', '#ec4899'],   // orange to pink
-  ['#10b981', '#06b6d4'],   // emerald to cyan
-  ['#f59e0b', '#ef4444'],   // amber to red
-  ['#6366f1', '#0ea5e9'],   // indigo to sky
-  ['#14b8a6', '#84cc16'],   // teal to lime
+  ['#a855f7', '#ec4899'], // violet to pink
+  ['#3b82f6', '#8b5cf6'], // blue to violet
+  ['#06b6d4', '#3b82f6'], // cyan to blue
+  ['#f97316', '#ec4899'], // orange to pink
+  ['#10b981', '#06b6d4'], // emerald to cyan
+  ['#f59e0b', '#ef4444'], // amber to red
+  ['#6366f1', '#0ea5e9'], // indigo to sky
+  ['#14b8a6', '#84cc16'], // teal to lime
 
   // ── Metals ──
   //
@@ -216,11 +219,11 @@ export const GRADIENT_PRESETS: Array<[string, string]> = [
   // Orbit design they read metallic far more convincingly than a pale
   // gradient ever would, because it is the sheen that says metal, not the
   // lightness.
-  ['#b8860b', '#6b4a06'],   // gold
-  ['#b76e79', '#7d3f4a'],   // rose gold
-  ['#a1662f', '#5c3410'],   // bronze
-  ['#7d8896', '#3f4854'],   // platinum
-  ['#4b5563', '#1f2937'],   // graphite
+  ['#b8860b', '#6b4a06'], // gold
+  ['#b76e79', '#7d3f4a'], // rose gold
+  ['#a1662f', '#5c3410'], // bronze
+  ['#7d8896', '#3f4854'], // platinum
+  ['#4b5563', '#1f2937'], // graphite
 ]
 
 /**
@@ -239,7 +242,8 @@ export const GRADIENT_PRESETS: Array<[string, string]> = [
  */
 export function monogram(name?: string | null): string {
   const tokens = String(name ?? '')
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .split(/[^A-Za-z0-9]+/)
     .filter(Boolean)
@@ -254,8 +258,17 @@ export function monogram(name?: string | null): string {
    still finds BDO's logo. "bank" is deliberately absent: it is load-bearing
    in China Bank and Robinsons Bank. */
 const PRODUCT_WORDS = new Set([
-  'credit', 'card', 'savings', 'save', 'black', 'account',
-  'plus', 'gold', 'platinum', 'debit', 'wallet',
+  'credit',
+  'card',
+  'savings',
+  'save',
+  'black',
+  'account',
+  'plus',
+  'gold',
+  'platinum',
+  'debit',
+  'wallet',
 ])
 
 /**
@@ -273,7 +286,8 @@ const PRODUCT_WORDS = new Set([
  */
 export function logoCandidates(name?: string | null): string[] {
   const tokens = String(name ?? '')
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .split(/[^A-Za-z0-9]+/)
     .filter(Boolean)
@@ -283,15 +297,17 @@ export function logoCandidates(name?: string | null): string[] {
   const trimmed = [...tokens]
   while (trimmed.length > 1 && PRODUCT_WORDS.has(trimmed[trimmed.length - 1])) trimmed.pop()
 
-  return [...new Set([
-    tokens.join('-'),
-    tokens.join(''),
-    trimmed.join('-'),
-    trimmed.join(''),
-    trimmed.slice(0, 2).join('-'),
-    trimmed.slice(0, 2).join(''),
-    trimmed[0],
-  ])].filter(Boolean)
+  return [
+    ...new Set([
+      tokens.join('-'),
+      tokens.join(''),
+      trimmed.join('-'),
+      trimmed.join(''),
+      trimmed.slice(0, 2).join('-'),
+      trimmed.slice(0, 2).join(''),
+      trimmed[0],
+    ]),
+  ].filter(Boolean)
 }
 
 /**
@@ -338,7 +354,8 @@ function brandOf(account: Partial<Account> | null | undefined): AccountBrand {
   for (const [pattern, brandKey, mark] of NAME_RULES) {
     if (pattern.test(key)) {
       const brand: AccountBrand = {
-        key: brandKey, mark,
+        key: brandKey,
+        mark,
         monogram: monogram(account?.name),
         logoKeys: [brandKey, ...logoCandidates(account?.name)],
         // A brand whose own identity is already the card product - Maya's
@@ -376,7 +393,8 @@ function brandOf(account: Partial<Account> | null | undefined): AccountBrand {
   const own = aaSafeStops(account?.color)
   if (own) {
     return {
-      key: 'custom', mark,
+      key: 'custom',
+      mark,
       monogram: monogram(account?.name),
       logoKeys: logoCandidates(account?.name),
       ...asCredit(own, isCredit),
@@ -384,10 +402,10 @@ function brandOf(account: Partial<Account> | null | undefined): AccountBrand {
   }
 
   return {
-    key: 'fallback', mark,
+    key: 'fallback',
+    mark,
     monogram: monogram(account?.name),
     logoKeys: logoCandidates(account?.name),
     ...asCredit({ from: '#3f4a5a', to: '#26303c' }, isCredit),
   }
 }
-

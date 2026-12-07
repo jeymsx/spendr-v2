@@ -33,9 +33,10 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const [light = 0.14, dark = 0.30, ribs = 13, angle = 118] = process.argv.slice(2).map(Number)
+const [light = 0.14, dark = 0.3, ribs = 13, angle = 118] = process.argv.slice(2).map(Number)
 
-const W = 158, H = 100
+const W = 158,
+  H = 100
 // The gradient vector is the rib: its length sets the spacing, its direction
 // the angle. spreadMethod='repeat' tiles the stop list along it.
 const rad = (angle * Math.PI) / 180
@@ -43,35 +44,35 @@ const vx = (Math.cos(rad) * ribs) / W
 const vy = (Math.sin(rad) * ribs) / H
 
 const svg =
-  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' preserveAspectRatio='none'%3E`
-  + `%3Cdefs%3E`
+  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' preserveAspectRatio='none'%3E` +
+  `%3Cdefs%3E` +
   // The reference's stop ratios: faint white, a strong black at the halfway
   // point, a bright white at the end. Each period therefore closes on a hard
   // bright-to-dim edge, which is the lip of the flute.
-  + `%3ClinearGradient id='r' x1='0' y1='0' x2='${vx.toFixed(4)}' y2='${vy.toFixed(4)}' spreadMethod='repeat'%3E`
-  + `%3Cstop offset='0' stop-color='%23fff' stop-opacity='${light * 0.2}'/%3E`
-  + `%3Cstop offset='0.49' stop-color='%23000' stop-opacity='${dark}'/%3E`
-  + `%3Cstop offset='1' stop-color='%23fff' stop-opacity='${light}'/%3E`
-  + `%3C/linearGradient%3E`
+  `%3ClinearGradient id='r' x1='0' y1='0' x2='${vx.toFixed(4)}' y2='${vy.toFixed(4)}' spreadMethod='repeat'%3E` +
+  `%3Cstop offset='0' stop-color='%23fff' stop-opacity='${light * 0.2}'/%3E` +
+  `%3Cstop offset='0.49' stop-color='%23000' stop-opacity='${dark}'/%3E` +
+  `%3Cstop offset='1' stop-color='%23fff' stop-opacity='${light}'/%3E` +
+  `%3C/linearGradient%3E` +
   // Clear the left, where every piece of text on this card lives.
-  + `%3ClinearGradient id='gh' x1='0' y1='0' x2='1' y2='0'%3E`
-  + `%3Cstop offset='0' stop-color='%23191919'/%3E`
-  + `%3Cstop offset='0.30' stop-color='%238c8c8c'/%3E`
-  + `%3Cstop offset='0.58' stop-color='%23fff'/%3E`
-  + `%3C/linearGradient%3E`
+  `%3ClinearGradient id='gh' x1='0' y1='0' x2='1' y2='0'%3E` +
+  `%3Cstop offset='0' stop-color='%23191919'/%3E` +
+  `%3Cstop offset='0.30' stop-color='%238c8c8c'/%3E` +
+  `%3Cstop offset='0.58' stop-color='%23fff'/%3E` +
+  `%3C/linearGradient%3E` +
   // Soften the top and bottom strips.
-  + `%3ClinearGradient id='gv' x1='0' y1='0' x2='0' y2='1'%3E`
-  + `%3Cstop offset='0' stop-color='%236b6b6b'/%3E`
-  + `%3Cstop offset='0.26' stop-color='%23fff'/%3E`
-  + `%3Cstop offset='0.74' stop-color='%23fff'/%3E`
-  + `%3Cstop offset='1' stop-color='%23808080'/%3E`
-  + `%3C/linearGradient%3E`
+  `%3ClinearGradient id='gv' x1='0' y1='0' x2='0' y2='1'%3E` +
+  `%3Cstop offset='0' stop-color='%236b6b6b'/%3E` +
+  `%3Cstop offset='0.26' stop-color='%23fff'/%3E` +
+  `%3Cstop offset='0.74' stop-color='%23fff'/%3E` +
+  `%3Cstop offset='1' stop-color='%23808080'/%3E` +
+  `%3C/linearGradient%3E` +
   // Nested, so the two multiply.
-  + `%3Cmask id='mh'%3E%3Crect width='${W}' height='${H}' fill='url(%23gh)'/%3E%3C/mask%3E`
-  + `%3Cmask id='mv'%3E%3Crect width='${W}' height='${H}' fill='url(%23gv)' mask='url(%23mh)'/%3E%3C/mask%3E`
-  + `%3C/defs%3E`
-  + `%3Crect width='${W}' height='${H}' fill='url(%23r)' mask='url(%23mv)'/%3E`
-  + `%3C/svg%3E`
+  `%3Cmask id='mh'%3E%3Crect width='${W}' height='${H}' fill='url(%23gh)'/%3E%3C/mask%3E` +
+  `%3Cmask id='mv'%3E%3Crect width='${W}' height='${H}' fill='url(%23gv)' mask='url(%23mh)'/%3E%3C/mask%3E` +
+  `%3C/defs%3E` +
+  `%3Crect width='${W}' height='${H}' fill='url(%23r)' mask='url(%23mv)'/%3E` +
+  `%3C/svg%3E`
 
 const file = 'src/app/index.css'
 const css = readFileSync(file, 'utf8')
@@ -80,6 +81,10 @@ if (!re.test(css)) {
   console.error(`fluted rule not found in ${file}`)
   process.exit(1)
 }
-writeFileSync(file, css.replace(re, (m, a, b) => `${a}url("${svg}");${b}`), 'utf8')
+writeFileSync(
+  file,
+  css.replace(re, (m, a, b) => `${a}url("${svg}");${b}`),
+  'utf8',
+)
 
 console.log(`fluted: light=${light} dark=${dark} ribs=${ribs} angle=${angle}`)

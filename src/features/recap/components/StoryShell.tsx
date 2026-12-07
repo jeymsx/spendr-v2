@@ -69,7 +69,12 @@ const BOTTOM = 'calc(max(16px, env(safe-area-inset-bottom)) + 64px)'
 const SWAP: Variants = {
   enter: (d: number) => ({ opacity: 0, x: d >= 0 ? 28 : -28, filter: 'blur(8px)' }),
   shown: { opacity: 1, x: 0, filter: 'blur(0px)', transition: { duration: 0.34, ease: [0.22, 1, 0.36, 1] } },
-  leave: (d: number) => ({ opacity: 0, x: d >= 0 ? -28 : 28, filter: 'blur(8px)', transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }),
+  leave: (d: number) => ({
+    opacity: 0,
+    x: d >= 0 ? -28 : 28,
+    filter: 'blur(8px)',
+    transition: { duration: 0.18, ease: [0.4, 0, 1, 1] },
+  }),
 }
 
 export interface StoryBackdropProps {
@@ -165,9 +170,28 @@ export interface StoryShellProps {
  * @param props.onState  where the story is, and whether someone is holding it or has left the tab
  */
 export default function StoryShell({
-  ids, names, title, titleNote = '', chromeName = 'Wrapped', backdrop, backgrounds, texture = true, renderUnderlay, slideContext,
-  renderSlide, renderShare, shareLabel = 'Share this slide', shareLastLabel = 'Share your Wrapped', shareOnLast = true, hold: heldOutside = false,
-  slideMs, shareDelay = 0, hint, headerExtra, onState, onClose,
+  ids,
+  names,
+  title,
+  titleNote = '',
+  chromeName = 'Wrapped',
+  backdrop,
+  backgrounds,
+  texture = true,
+  renderUnderlay,
+  slideContext,
+  renderSlide,
+  renderShare,
+  shareLabel = 'Share this slide',
+  shareLastLabel = 'Share your Wrapped',
+  shareOnLast = true,
+  hold: heldOutside = false,
+  slideMs,
+  shareDelay = 0,
+  hint,
+  headerExtra,
+  onState,
+  onClose,
 }: StoryShellProps) {
   // The phone's Reduce Motion or Spendr's own switch - Motion's hook only knows the phone.
   const reduce = useReduceMotion()
@@ -195,13 +219,23 @@ export default function StoryShell({
   const closing = useRef(false)
   const mounted = useRef(true)
   // Set in the effect, not only cleared: React mounts twice in development.
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
   const dismiss = useCallback(() => {
     if (closing.current) return
     closing.current = true
-    if (reduce) { onClose(); return }
+    if (reduce) {
+      onClose()
+      return
+    }
     animate(y, y.get() + 64, EXIT)
-    animate(opacity, 0, EXIT).then(() => { if (mounted.current) onClose() })
+    animate(opacity, 0, EXIT).then(() => {
+      if (mounted.current) onClose()
+    })
   }, [onClose, opacity, reduce, y])
 
   useScrollLock(true)
@@ -216,10 +250,15 @@ export default function StoryShell({
 
   // ── Moving between slides ──
   const progress = useMotionValue(0)
-  const next = useCallback(() => setNav(n => (n.index >= ids.length - 1 ? n : { index: n.index + 1, dir: 1 })), [ids.length])
+  const next = useCallback(
+    () => setNav(n => (n.index >= ids.length - 1 ? n : { index: n.index + 1, dir: 1 })),
+    [ids.length],
+  )
   const prev = useCallback(() => setNav(n => (n.index <= 0 ? n : { index: n.index - 1, dir: -1 })), [])
   // Before paint, so a new slide's bar never shows the last one's full width.
-  useLayoutEffect(() => { progress.set(isLast ? 1 : 0) }, [at, isLast, progress])
+  useLayoutEffect(() => {
+    progress.set(isLast ? 1 : 0)
+  }, [at, isLast, progress])
 
   // ── Holding still ──
   const [fingerDown, setFingerDown] = useState(false)
@@ -244,15 +283,23 @@ export default function StoryShell({
   // Told to the owner on every change: the year's music follows the slide and the hold.
   const still = fingerDown || userPaused || hidden
   const stateRef = useRef(onState)
-  useEffect(() => { stateRef.current = onState })
-  useEffect(() => { stateRef.current?.({ index: at, still }) }, [at, still])
-  const paused = fingerDown || chartHeld || userPaused || hidden || isLast || sharing || heldOutside || waits.has(at) || ms <= 0
+  useEffect(() => {
+    stateRef.current = onState
+  })
+  useEffect(() => {
+    stateRef.current?.({ index: at, still })
+  }, [at, still])
+  const paused =
+    fingerDown || chartHeld || userPaused || hidden || isLast || sharing || heldOutside || waits.has(at) || ms <= 0
 
-  const hold = useCallback((on: boolean) => {
-    setHeld({ at, on })
-    // Let go of a chart, and its slide starts its time again.
-    if (!on) progress.set(0)
-  }, [at, progress])
+  const hold = useCallback(
+    (on: boolean) => {
+      setHeld({ at, on })
+      // Let go of a chart, and its slide starts its time again.
+      if (!on) progress.set(0)
+    },
+    [at, progress],
+  )
 
   // ── Autoplay: the progress bar is the clock ──
   useEffect(() => {
@@ -262,7 +309,11 @@ export default function StoryShell({
     const step = (now: number) => {
       const p = progress.get() + (now - last) / ms
       last = now
-      if (p >= 1) { progress.set(1); next(); return }
+      if (p >= 1) {
+        progress.set(1)
+        next()
+        return
+      }
       progress.set(p)
       raf = requestAnimationFrame(step)
     }
@@ -288,9 +339,15 @@ export default function StoryShell({
       else if (e.key === 'ArrowLeft') prev()
       else if (e.key === 'Escape') dismiss()
       else if (e.key === ' ' && !onControl) setUserPaused(p => !p)
-      else if (e.key === 'Tab') { keepTabInside(e, dialogRef.current); e.stopPropagation(); return }
-      else handled = false
-      if (handled) { e.preventDefault(); e.stopPropagation() }
+      else if (e.key === 'Tab') {
+        keepTabInside(e, dialogRef.current)
+        e.stopPropagation()
+        return
+      } else handled = false
+      if (handled) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
@@ -302,18 +359,21 @@ export default function StoryShell({
      off the stage - or off the window, with a mouse - still ends here. The
      story only starts to follow the finger down once it has moved further
      than a tap may, so a still hold does not jiggle it. */
-  const down = useRef<{ id: number, t: number, x: number, y: number } | null>(null)
+  const down = useRef<{ id: number; t: number; x: number; y: number } | null>(null)
   const stageRef = useRef<HTMLElement>(null)
   const settle = () => (reduce ? y.set(0) : animate(y, 0, SPRING))
   /* Where a tap goes: the left of the stage back, the rest on. The charts
      call this too - a quick, still tap on one is the same tap as anywhere
      else, and only a hold or a drag is theirs (charts.tsx). */
-  const tapAt = useCallback((clientX: number) => {
-    const box = stageRef.current?.getBoundingClientRect()
-    if (!box) return
-    if (clientX < box.left + box.width * 0.3) prev()
-    else next()
-  }, [next, prev])
+  const tapAt = useCallback(
+    (clientX: number) => {
+      const box = stageRef.current?.getBoundingClientRect()
+      if (!box) return
+      if (clientX < box.left + box.width * 0.3) prev()
+      else next()
+    },
+    [next, prev],
+  )
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
     if (down.current || closing.current) return
     if ((e.target as HTMLElement).closest('[data-interactive]')) return
@@ -333,8 +393,12 @@ export default function StoryShell({
     if (start?.id !== e.pointerId) return
     down.current = null
     setFingerDown(false)
-    const dx = e.clientX - start.x, dy = e.clientY - start.y
-    if (dy > CLOSE_DRAG && Math.abs(dy) > Math.abs(dx)) { dismiss(); return }
+    const dx = e.clientX - start.x,
+      dy = e.clientY - start.y
+    if (dy > CLOSE_DRAG && Math.abs(dy) > Math.abs(dx)) {
+      dismiss()
+      return
+    }
     settle()
     if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.2) {
       if (dx < 0) next()
@@ -354,16 +418,24 @@ export default function StoryShell({
   // One context per slide, made once: a fresh object per render would render
   // the slide again on every tap and hold.
   const share = useCallback(() => setSharing(true), [])
-  const contexts = useMemo(() => ids.map((_, i) => ({
-    ...slideContext(i), hold, tapAt, share,
-    wait: (on: boolean) => setWaits(s => {
-      if (s.has(i) === on) return s
-      const n = new Set(s)
-      if (on) n.add(i)
-      else n.delete(i)
-      return n
-    }),
-  })), [ids, slideContext, hold, tapAt, share])
+  const contexts = useMemo(
+    () =>
+      ids.map((_, i) => ({
+        ...slideContext(i),
+        hold,
+        tapAt,
+        share,
+        wait: (on: boolean) =>
+          setWaits(s => {
+            if (s.has(i) === on) return s
+            const n = new Set(s)
+            if (on) n.add(i)
+            else n.delete(i)
+            return n
+          }),
+      })),
+    [ids, slideContext, hold, tapAt, share],
+  )
 
   // ── The first-time hint ──
   /* Shown once per person, on the first slide, a moment after it opens; gone
@@ -372,35 +444,91 @@ export default function StoryShell({
   useEffect(() => {
     if (!hint) return
     let seen
-    try { seen = localStorage.getItem(hint.key) === '1' } catch { /* private mode: show it */ seen = false }
-    if (seen || at !== 0) { setHintOn(false); return }
+    try {
+      seen = localStorage.getItem(hint.key) === '1'
+    } catch {
+      /* private mode: show it */ seen = false
+    }
+    if (seen || at !== 0) {
+      setHintOn(false)
+      return
+    }
     const id = setTimeout(() => setHintOn(true), 1600)
     return () => clearTimeout(id)
   }, [hint, at])
   useEffect(() => {
     if (!hint || at === 0) return
-    try { localStorage.setItem(hint.key, '1') } catch { /* nothing to keep it in */ }
+    try {
+      localStorage.setItem(hint.key, '1')
+    } catch {
+      /* nothing to keep it in */
+    }
   }, [hint, at])
 
   /** A button on the colour: the story's own chrome. */
-  const chrome = 'w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 active:scale-95 transition-[transform,background-color]'
+  const chrome =
+    'w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 active:scale-95 transition-[transform,background-color]'
   /* Beside the story on a computer: next and back for a mouse, which has no
      swipe. Only where the screen is wide enough to have room either side. */
-  const side = 'absolute top-1/2 -translate-y-1/2 z-10 hidden sm:flex w-12 h-12 rounded-full items-center justify-center text-white bg-white/10 hover:bg-white/20 transition-[background-color,opacity] disabled:opacity-0'
+  const side =
+    'absolute top-1/2 -translate-y-1/2 z-10 hidden sm:flex w-12 h-12 rounded-full items-center justify-center text-white bg-white/10 hover:bg-white/20 transition-[background-color,opacity] disabled:opacity-0'
 
   return createPortal(
     <MotionConfig reducedMotion={reduce ? 'always' : 'never'}>
       {/* design-ok: a full-screen story, not a sheet. It owns the whole
           viewport and a drag-down close; Sheet's docked panel, handle and
           scrim are the opposite of that. */}
-      <div className="fixed inset-0 z-[500]" style={{ background: backdrop, touchAction: 'none', overscrollBehavior: 'none' }}>
+      <div
+        className="fixed inset-0 z-[500]"
+        style={{ background: backdrop, touchAction: 'none', overscrollBehavior: 'none' }}
+      >
         {/* Out of the Tab order: the story keeps Tab inside itself, and its
             own Previous and Next buttons are there for a keyboard. */}
-        <button type="button" tabIndex={-1} aria-label="Previous slide" onClick={prev} disabled={at === 0} className={side} style={{ left: 'calc(50% - 220px - 72px)' }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Previous slide"
+          onClick={prev}
+          disabled={at === 0}
+          className={side}
+          style={{ left: 'calc(50% - 220px - 72px)' }}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
         </button>
-        <button type="button" tabIndex={-1} aria-label="Next slide" onClick={next} disabled={isLast} className={side} style={{ left: 'calc(50% + 220px + 24px)' }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Next slide"
+          onClick={next}
+          disabled={isLast}
+          className={side}
+          style={{ left: 'calc(50% + 220px + 24px)' }}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 5l7 7-7 7" />
+          </svg>
         </button>
         <motion.div
           ref={dialogRef}
@@ -430,7 +558,10 @@ export default function StoryShell({
             </motion.div>
           </AnimatePresence>
 
-          <header className="absolute inset-x-0 top-0 z-20 px-4" style={{ paddingTop: 'max(10px, env(safe-area-inset-top))' }}>
+          <header
+            className="absolute inset-x-0 top-0 z-20 px-4"
+            style={{ paddingTop: 'max(10px, env(safe-area-inset-top))' }}
+          >
             <div className="flex gap-1" aria-hidden="true">
               {ids.map((sid, i) => (
                 <span key={sid} className="flex-1 h-[3px] rounded-full overflow-hidden bg-white/30">
@@ -455,13 +586,37 @@ export default function StoryShell({
                   aria-pressed={userPaused}
                   className={chrome}
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     {userPaused ? <path d="M8 5.5v13l10.5-6.5z" /> : <path fill="none" d="M9 6v12M15 6v12" />}
                   </svg>
                 </button>
               )}
-              <button type="button" onClick={dismiss} aria-label={`Close ${chromeName}`} className={`${chrome} -mr-1.5`}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <button
+                type="button"
+                onClick={dismiss}
+                aria-label={`Close ${chromeName}`}
+                className={`${chrome} -mr-1.5`}
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
                   <path d="M6 6l12 12M18 6 6 18" />
                 </svg>
               </button>
@@ -479,9 +634,7 @@ export default function StoryShell({
           >
             <AnimatePresence initial={false} custom={nav.dir}>
               <Face key={id} dir={nav.dir}>
-                <SlideContext.Provider value={contexts[at]}>
-                  {renderSlide(id)}
-                </SlideContext.Provider>
+                <SlideContext.Provider value={contexts[at]}>{renderSlide(id)}</SlideContext.Provider>
               </Face>
             </AnimatePresence>
           </main>
@@ -489,17 +642,30 @@ export default function StoryShell({
           {/* For a keyboard and a screen reader, the taps have buttons too:
               out of sight until one is focused. */}
           <div className="absolute left-3 top-1/2 z-30 flex flex-col gap-2">
-            <button type="button" onClick={prev} disabled={at === 0} className="sr-only focus:not-sr-only focus:px-3 focus:py-2 focus:rounded-full focus:bg-white focus:text-slate-900 focus:text-13 focus:font-semibold">
+            <button
+              type="button"
+              onClick={prev}
+              disabled={at === 0}
+              className="sr-only focus:not-sr-only focus:px-3 focus:py-2 focus:rounded-full focus:bg-white focus:text-slate-900 focus:text-13 focus:font-semibold"
+            >
               Previous slide
             </button>
-            <button type="button" onClick={next} disabled={isLast} className="sr-only focus:not-sr-only focus:px-3 focus:py-2 focus:rounded-full focus:bg-white focus:text-slate-900 focus:text-13 focus:font-semibold">
+            <button
+              type="button"
+              onClick={next}
+              disabled={isLast}
+              className="sr-only focus:not-sr-only focus:px-3 focus:py-2 focus:rounded-full focus:bg-white focus:text-slate-900 focus:text-13 focus:font-semibold"
+            >
               Next slide
             </button>
           </div>
 
           {/* Share is a quiet round icon in the corner, on the same glass as
               Done: a white pill under every slide read as part of the slide. */}
-          <footer className="absolute inset-x-0 bottom-0 z-20 px-5 flex items-center justify-end gap-3" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
+          <footer
+            className="absolute inset-x-0 bottom-0 z-20 px-5 flex items-center justify-end gap-3"
+            style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}
+          >
             {isLast && (
               <button
                 type="button"
@@ -511,20 +677,32 @@ export default function StoryShell({
             )}
             {/* With a delay, share comes in once the slide has been read,
                 rather than sitting under every slide from its first frame. */}
-            {(!isLast || shareOnLast) && <motion.button
-              key={shareDelay > 0 && !isLast ? `share-${at}` : 'share'}
-              type="button"
-              onClick={() => setSharing(true)}
-              aria-label={isLast ? shareLastLabel : shareLabel}
-              className="flex-none w-12 h-12 rounded-full flex items-center justify-center text-white bg-white/20 hover:bg-white/30 active:scale-95 transition-[transform,background-color]"
-              initial={shareDelay > 0 && !isLast ? { opacity: 0, scale: 0.8 } : false}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: shareDelay / 1000, duration: 0.6, ease: [0.3, 0.95, 0.85, 1] }}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 15V4M8 8l4-4 4 4M6 12H5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1" />
-              </svg>
-            </motion.button>}
+            {(!isLast || shareOnLast) && (
+              <motion.button
+                key={shareDelay > 0 && !isLast ? `share-${at}` : 'share'}
+                type="button"
+                onClick={() => setSharing(true)}
+                aria-label={isLast ? shareLastLabel : shareLabel}
+                className="flex-none w-12 h-12 rounded-full flex items-center justify-center text-white bg-white/20 hover:bg-white/30 active:scale-95 transition-[transform,background-color]"
+                initial={shareDelay > 0 && !isLast ? { opacity: 0, scale: 0.8 } : false}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: shareDelay / 1000, duration: 0.6, ease: [0.3, 0.95, 0.85, 1] }}
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 15V4M8 8l4-4 4 4M6 12H5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1" />
+                </svg>
+              </motion.button>
+            )}
           </footer>
 
           <AnimatePresence>
@@ -532,7 +710,10 @@ export default function StoryShell({
               <motion.p
                 key="hint"
                 className="pointer-events-none absolute inset-x-0 z-20 mx-auto w-fit rounded-full px-4 py-2 text-13 font-semibold text-white"
-                style={{ bottom: 'calc(max(16px, env(safe-area-inset-bottom)) + 72px)', background: 'rgba(0,0,0,0.73)' }}
+                style={{
+                  bottom: 'calc(max(16px, env(safe-area-inset-bottom)) + 72px)',
+                  background: 'rgba(0,0,0,0.73)',
+                }}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
@@ -546,7 +727,8 @@ export default function StoryShell({
           {renderShare({ open: sharing, onClose: () => setSharing(false), id, index: at })}
 
           <p className="sr-only" aria-live="polite">
-            Slide {at + 1} of {ids.length}: {names[id] ?? ''}{userPaused ? ', paused' : ''}
+            Slide {at + 1} of {ids.length}: {names[id] ?? ''}
+            {userPaused ? ', paused' : ''}
           </p>
         </motion.div>
       </div>

@@ -25,16 +25,30 @@ export function DeleteFolderSheet({ folder, count, onClose, onDeleted }: DeleteF
   async function go() {
     if (!folder?.id) return
     setBusy(true)
-    try { await deleteFolder(folder.id); onDeleted() } finally { setBusy(false) }
+    try {
+      await deleteFolder(folder.id)
+      onDeleted()
+    } finally {
+      setBusy(false)
+    }
   }
   return (
-    <Sheet open={!!folder} onClose={onClose} title={`Delete “${shown?.name ?? ''}”?`} dismissible={!busy}
-      footer={(
+    <Sheet
+      open={!!folder}
+      onClose={onClose}
+      title={`Delete “${shown?.name ?? ''}”?`}
+      dismissible={!busy}
+      footer={
         <div className="flex gap-3">
-          <Button variant="secondary" className="flex-1" disabled={busy} onClick={onClose}>Cancel</Button>
-          <Button variant="danger" className="flex-1" disabled={busy} onClick={go}>Delete folder</Button>
+          <Button variant="secondary" className="flex-1" disabled={busy} onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="danger" className="flex-1" disabled={busy} onClick={go}>
+            Delete folder
+          </Button>
         </div>
-      )}>
+      }
+    >
       <p className="text-14 text-slate-600 dark:text-slate-300">
         {count > 0
           ? `The ${count === 1 ? 'note' : `${count} notes`} in it will stay, in All notes. Only the folder goes.`

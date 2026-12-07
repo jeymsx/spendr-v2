@@ -27,8 +27,7 @@ export async function nameTakenByAnother(cleanName: string, isEdit: boolean, acc
      which must not start failing because of a twin made before this check. */
   if (!(isEdit && cleanName === String(account!.name ?? ''))) {
     const key = nameKey(cleanName)
-    const taken = (await db.accounts.toArray())
-      .some(a => (!isEdit || a.id !== account!.id) && nameKey(a.name) === key)
+    const taken = (await db.accounts.toArray()).some(a => (!isEdit || a.id !== account!.id) && nameKey(a.name) === key)
     if (taken) return true
   }
   return false
@@ -47,7 +46,16 @@ export async function nameTakenByAnother(cleanName: string, isEdit: boolean, acc
  * @param p.owedChange the owed correction to write on a card, or zero
  * @param p.currency the account's currency
  */
-export async function saveAccountEdit({ id, oldName, cleanName, data, adjustDiff, newBal, owedChange, currency }: {
+export async function saveAccountEdit({
+  id,
+  oldName,
+  cleanName,
+  data,
+  adjustDiff,
+  newBal,
+  owedChange,
+  currency,
+}: {
   id: number
   oldName: string
   cleanName: string
@@ -57,57 +65,63 @@ export async function saveAccountEdit({ id, oldName, cleanName, data, adjustDiff
   owedChange: number
   currency: string
 }) {
-  await db.transaction('rw', [db.accounts, db.balances, db.transactions, db.goals, db.recurring, db.templates, db.trash], async () => {
-    await db.accounts.update(id, data)
-    if (oldName !== cleanName) {
-      // Migrate balance record
-      const bal = await db.balances.get(oldName)
-      if (bal) {
-        await db.balances.delete(oldName)
-        await db.balances.put({ account: cleanName, balance: bal.balance })
-      }
-      /* Migrate transaction references - stamped as changed, so the
+  await db.transaction(
+    'rw',
+    [db.accounts, db.balances, db.transactions, db.goals, db.recurring, db.templates, db.trash],
+    async () => {
+      await db.accounts.update(id, data)
+      if (oldName !== cleanName) {
+        // Migrate balance record
+        const bal = await db.balances.get(oldName)
+        if (bal) {
+          await db.balances.delete(oldName)
+          await db.balances.put({ account: cleanName, balance: bal.balance })
+        }
+        /* Migrate transaction references - stamped as changed, so the
          rename syncs (db/accountWrites.ts renameAccountInTransactions). */
-      await renameAccountInTransactions(oldName, cleanName)
-      // Update children's parentName reference
-      await db.accounts.where('parentName').equals(oldName).modify({ parentName: cleanName })
-      // Goals name their funding accounts. `accounts` is a multi-entry
-      // index, so where().equals() finds the goals holding this name
-      // without scanning the table - see the v9 comment in db/db.ts.
-      // Missing this would leave a goal pointing at an account that no
-      // longer exists, and it would silently read as ₱0 funded.
-      const linked = await db.goals.where('accounts').equals(oldName).toArray()
-      for (const g of linked) {
-        await db.goals.update(g.id!, {
-          accounts: (g.accounts ?? []).map(n => (n === oldName ? cleanName : n)),
-          updatedAt: new Date().toISOString(),
-          synced: 0,
-        })
-      }
-      /* And everything else that names it. Left behind, a bill kept
+        await renameAccountInTransactions(oldName, cleanName)
+        // Update children's parentName reference
+        await db.accounts.where('parentName').equals(oldName).modify({ parentName: cleanName })
+        // Goals name their funding accounts. `accounts` is a multi-entry
+        // index, so where().equals() finds the goals holding this name
+        // without scanning the table - see the v9 comment in db/db.ts.
+        // Missing this would leave a goal pointing at an account that no
+        // longer exists, and it would silently read as ₱0 funded.
+        const linked = await db.goals.where('accounts').equals(oldName).toArray()
+        for (const g of linked) {
+          await db.goals.update(g.id!, {
+            accounts: (g.accounts ?? []).map(n => (n === oldName ? cleanName : n)),
+            updatedAt: new Date().toISOString(),
+            synced: 0,
+          })
+        }
+        /* And everything else that names it. Left behind, a bill kept
          paying from an account that no longer existed - Rent posted
          ₱12,000 against "BPI" after BPI became "BPI Payroll", moving
          no balance at all - and a template did the same. Recently
          deleted keeps copies of rows too; put back, they would land on
          the old name. */
-      await db.recurring.where('account').equals(oldName).modify({ account: cleanName })
-      for (const field of ['account', 'fromAccount', 'toAccount']) {
-        await db.templates.where(field).equals(oldName).modify({ [field]: cleanName })
+        await db.recurring.where('account').equals(oldName).modify({ account: cleanName })
+        for (const field of ['account', 'fromAccount', 'toAccount']) {
+          await db.templates
+            .where(field)
+            .equals(oldName)
+            .modify({ [field]: cleanName })
+        }
+        const rename = (t: Transaction) => ({
+          ...t,
+          ...(t?.account === oldName ? { account: cleanName } : {}),
+          ...(t?.fromAccount === oldName ? { fromAccount: cleanName } : {}),
+          ...(t?.toAccount === oldName ? { toAccount: cleanName } : {}),
+        })
+        for (const e of await db.trash.toArray()) {
+          const txs = Array.isArray(e.txs) ? e.txs : []
+          if (!txs.some(t => t?.account === oldName || t?.fromAccount === oldName || t?.toAccount === oldName)) continue
+          await db.trash.update(e.id!, { txs: txs.map(rename) })
+        }
       }
-      const rename = (t: Transaction) => ({
-        ...t,
-        ...(t?.account === oldName ? { account: cleanName } : {}),
-        ...(t?.fromAccount === oldName ? { fromAccount: cleanName } : {}),
-        ...(t?.toAccount === oldName ? { toAccount: cleanName } : {}),
-      })
-      for (const e of await db.trash.toArray()) {
-        const txs = Array.isArray(e.txs) ? e.txs : []
-        if (!txs.some(t => t?.account === oldName || t?.fromAccount === oldName || t?.toAccount === oldName)) continue
-        await db.trash.update(e.id!, { txs: txs.map(rename) })
-      }
-    }
 
-    /* The balance correction, inside the same transaction as the rename
+      /* The balance correction, inside the same transaction as the rename
        above and deliberately after it: the rename has already moved
        every row onto cleanName, so this one is written against the name
        the account now has rather than the one it had when the form
@@ -118,40 +132,42 @@ export async function saveAccountEdit({ id, oldName, cleanName, data, adjustDiff
        to add the movement that explains the difference. `adjust` says
        it is a correction, which keeps it out of income and spending
        (features/transactions/lib/flows.ts) while it still moves the balance and net worth. */
-    if (adjustDiff !== 0) {
-      const now = new Date()
-      const nowISO = now.toISOString()
-      await db.transactions.add({
-        txId:        crypto.randomUUID(),
-        type:        adjustDiff > 0 ? 'inflow' : 'expense',
-        date:        nowISO,
-        description: CORRECTION_DESC,
-        category:    adjustDiff > 0 ? 'Income' : 'Others',
-        account:     cleanName,
-        amount:      Math.abs(adjustDiff),
-        adjust:      'correction',
-        synced:      UNSYNCED,
-        updatedAt:   nowISO,
-      })
-      await db.accounts.update(id, { balance: newBal, updatedAt: nowISO })
-      await db.balances.put({ account: cleanName, balance: newBal })
-    }
+      if (adjustDiff !== 0) {
+        const now = new Date()
+        const nowISO = now.toISOString()
+        await db.transactions.add({
+          txId: crypto.randomUUID(),
+          type: adjustDiff > 0 ? 'inflow' : 'expense',
+          date: nowISO,
+          description: CORRECTION_DESC,
+          category: adjustDiff > 0 ? 'Income' : 'Others',
+          account: cleanName,
+          amount: Math.abs(adjustDiff),
+          adjust: 'correction',
+          synced: UNSYNCED,
+          updatedAt: nowISO,
+        })
+        await db.accounts.update(id, { balance: newBal, updatedAt: nowISO })
+        await db.balances.put({ account: cleanName, balance: newBal })
+      }
 
-    /* A card has no balance to type over: what it owes is its charges
+      /* A card has no balance to type over: what it owes is its charges
        against its payments. Changing "Amount owed now" writes the
        difference as a correction on the card, the same row New account
        and setup write for what a card already owes. */
-    if (owedChange !== 0) await recordCardOwed(cleanName, owedChange, currency)
-  })
+      if (owedChange !== 0) await recordCardOwed(cleanName, owedChange, currency)
+    },
+  )
 }
 
 /* An investment's value updates only mean something while it exists - its
    opening value is one, so without this a new investment could never be
    deleted at all. They go with it; anything else still blocks. */
 /** @param account the account being deleted, if any */
-export const valueRowsOf = async (account: Account | null | undefined) => (account?.type === 'investment'
-  ? (await db.transactions.where('account').equals(account.name).toArray()).filter(isAdjustment)
-  : [])
+export const valueRowsOf = async (account: Account | null | undefined) =>
+  account?.type === 'investment'
+    ? (await db.transactions.where('account').equals(account.name).toArray()).filter(isAdjustment)
+    : []
 
 /**
  * What stands in the way of deleting an account: its sub-accounts, the
@@ -160,10 +176,10 @@ export const valueRowsOf = async (account: Account | null | undefined) => (accou
  * @param account the account to delete
  */
 export async function deleteBlockOf(account: Account): Promise<'sub-accounts' | number | null> {
-  const byAcct = await db.transactions.where('account').equals(account.name).count()
-    - (await valueRowsOf(account)).length
+  const byAcct =
+    (await db.transactions.where('account').equals(account.name).count()) - (await valueRowsOf(account)).length
   const byFrom = await db.transactions.where('fromAccount').equals(account.name).count()
-  const byTo   = await db.transactions.where('toAccount').equals(account.name).count()
+  const byTo = await db.transactions.where('toAccount').equals(account.name).count()
   const txTotal = byAcct + byFrom + byTo
   // Also block if this account has sub-accounts
   const childCount = await db.accounts.where('parentName').equals(account.name).count()

@@ -31,7 +31,11 @@ const TXS: Transaction[] = [
   { id: 1, type: 'expense', category: 'Groceries', amount: 3000, date: inMonth(1), account: 'Cash' },
   { id: 2, type: 'expense', category: 'Groceries', amount: 100, date: inMonth(0, 1), account: 'Cash' },
 ]
-const store: { rows: MetaRow[], categories: Category[], txs: Transaction[] } = { rows: [], categories: CATEGORIES, txs: TXS }
+const store: { rows: MetaRow[]; categories: Category[]; txs: Transaction[] } = {
+  rows: [],
+  categories: CATEGORIES,
+  txs: TXS,
+}
 
 vi.mock('@/db/db', () => ({
   default: {
@@ -59,8 +63,11 @@ vi.mock('@/shared/hooks/useLiveQuery', async () => {
     useLiveQuery: <T,>(querier: () => Promise<T>, _deps?: unknown, initial?: T) => {
       const [value, setValue] = useState<T | undefined>(initial)
       // Read once, on mount: the rows here do not change while a test runs.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      useEffect(() => { querier().then(setValue) }, [])
+      /* eslint-disable react-hooks/exhaustive-deps */
+      useEffect(() => {
+        querier().then(setValue)
+      }, [])
+      /* eslint-enable react-hooks/exhaustive-deps */
       return value
     },
   }
@@ -72,12 +79,21 @@ const { sweptKey, prevMonth, monthKey } = await import('@/features/budget/lib/ro
 const lastMonth = prevMonth(monthKey(now))
 /** @param value the stamp for last month, or none */
 const stamp = (value?: unknown): MetaRow[] => (value === undefined ? [] : [{ key: sweptKey(lastMonth), value }])
-const renderPage = () => render(<MemoryRouter><Budget /></MemoryRouter>)
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <Budget />
+    </MemoryRouter>,
+  )
 
-beforeEach(() => { store.rows = []; store.categories = CATEGORIES; store.txs = TXS })
+beforeEach(() => {
+  store.rows = []
+  store.categories = CATEGORIES
+  store.txs = TXS
+})
 afterEach(cleanup)
 
-describe('last month\'s leftovers', () => {
+describe("last month's leftovers", () => {
   it('offers them while nothing has been decided', async () => {
     store.rows = stamp()
     renderPage()

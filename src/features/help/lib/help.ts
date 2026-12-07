@@ -43,8 +43,8 @@ export type HelpBlock =
   | { p: string }
   | { steps: string[] }
   | { tip: string }
-  | { shot: string, caption?: string }
-  | { go: string, label: string }
+  | { shot: string; caption?: string }
+  | { go: string; label: string }
 
 export interface HelpArticle {
   id: string
@@ -56,7 +56,12 @@ export interface HelpArticle {
   related?: string[]
 }
 
-export interface HelpTopic { id: string, title: string, blurb: string, icon: string }
+export interface HelpTopic {
+  id: string
+  title: string
+  blurb: string
+  icon: string
+}
 
 import { ACCOUNTS } from './help/accounts'
 import { BILLS } from './help/bills'
@@ -76,10 +81,28 @@ import { TRANSACTIONS } from './help/transactions'
  * only; `desktop` ones are of the computer layout.
  */
 export const HELP_SHOTS = [
-  'home', 'transactions', 'expense', 'ql-expense-form', 'ql-transfer-form', 'accounts', 'card',
-  'budget', 'recurring', 'goals', 'debts', 'insights', 'networth', 'forecast', 'achievements',
-  'desktop', 'desktop-insights',
-  'wrapped-intro', 'wrapped-summary', 'wrapped-receipt', 'wrapped-top', 'wrapped-personality',
+  'home',
+  'transactions',
+  'expense',
+  'ql-expense-form',
+  'ql-transfer-form',
+  'accounts',
+  'card',
+  'budget',
+  'recurring',
+  'goals',
+  'debts',
+  'insights',
+  'networth',
+  'forecast',
+  'achievements',
+  'desktop',
+  'desktop-insights',
+  'wrapped-intro',
+  'wrapped-summary',
+  'wrapped-receipt',
+  'wrapped-top',
+  'wrapped-personality',
 ]
 
 /** Shots with a dark copy only. */
@@ -95,15 +118,55 @@ export const WIDE_SHOTS = new Set(HELP_SHOTS.filter(s => s.startsWith('desktop')
  */
 export const HELP_TOPICS: HelpTopic[] = [
   { id: 'start', title: 'Getting started', blurb: 'Set up Spendr and log your first money.', icon: 'rocket' },
-  { id: 'logging', title: 'Adding money in and out', blurb: 'Expenses, income, transfers and the quick log.', icon: 'plus' },
+  {
+    id: 'logging',
+    title: 'Adding money in and out',
+    blurb: 'Expenses, income, transfers and the quick log.',
+    icon: 'plus',
+  },
   { id: 'transactions', title: 'Your transactions', blurb: 'Find, change, delete and bring back.', icon: 'list' },
-  { id: 'accounts', title: 'Accounts and cards', blurb: 'Banks, e-wallets, credit cards, loans and investments.', icon: 'wallet' },
-  { id: 'budgets', title: 'Budgets and categories', blurb: 'Limits, rollover and where your money goes.', icon: 'chart-pie' },
-  { id: 'bills', title: 'Bills and recurring', blurb: 'Subscriptions, payday and anything that repeats.', icon: 'repeat' },
-  { id: 'plans', title: 'Goals, wishlist and debts', blurb: 'Saving up, waiting before you buy, and who owes whom.', icon: 'target' },
-  { id: 'insights', title: 'Insights and Wrapped', blurb: 'Trends, net worth, the forecast and your month in review.', icon: 'chart-line' },
-  { id: 'sync', title: 'Sync, backup and devices', blurb: 'Your money on every device, and safe if one is lost.', icon: 'cloud' },
-  { id: 'settings', title: 'Settings and security', blurb: 'App lock, reminders, currency and how Spendr looks.', icon: 'settings' },
+  {
+    id: 'accounts',
+    title: 'Accounts and cards',
+    blurb: 'Banks, e-wallets, credit cards, loans and investments.',
+    icon: 'wallet',
+  },
+  {
+    id: 'budgets',
+    title: 'Budgets and categories',
+    blurb: 'Limits, rollover and where your money goes.',
+    icon: 'chart-pie',
+  },
+  {
+    id: 'bills',
+    title: 'Bills and recurring',
+    blurb: 'Subscriptions, payday and anything that repeats.',
+    icon: 'repeat',
+  },
+  {
+    id: 'plans',
+    title: 'Goals, wishlist and debts',
+    blurb: 'Saving up, waiting before you buy, and who owes whom.',
+    icon: 'target',
+  },
+  {
+    id: 'insights',
+    title: 'Insights and Wrapped',
+    blurb: 'Trends, net worth, the forecast and your month in review.',
+    icon: 'chart-line',
+  },
+  {
+    id: 'sync',
+    title: 'Sync, backup and devices',
+    blurb: 'Your money on every device, and safe if one is lost.',
+    icon: 'cloud',
+  },
+  {
+    id: 'settings',
+    title: 'Settings and security',
+    blurb: 'App lock, reminders, currency and how Spendr looks.',
+    icon: 'settings',
+  },
 ]
 
 export const HELP_ARTICLES: HelpArticle[] = [
@@ -121,8 +184,14 @@ export const HELP_ARTICLES: HelpArticle[] = [
 
 /** Asked most: listed on the help centre's first page. */
 export const HELP_POPULAR = [
-  'add-expense', 'quick-log', 'add-account', 'set-budget',
-  'add-bill', 'cloud-sync', 'pay-credit-card', 'recently-deleted',
+  'add-expense',
+  'quick-log',
+  'add-account',
+  'set-budget',
+  'add-bill',
+  'cloud-sync',
+  'pay-credit-card',
+  'recently-deleted',
 ]
 
 /** A few to press without typing, under the search. */

@@ -12,7 +12,9 @@
  *   '' when there is no day to speak of
  */
 export function dupWhen(day?: string | null, now: Date = new Date()): string {
-  const [y, m, d] = String(day ?? '').split('-').map(Number)
+  const [y, m, d] = String(day ?? '')
+    .split('-')
+    .map(Number)
   if (!y || !m || !d) return ''
   if (y === now.getFullYear() && m === now.getMonth() + 1 && d === now.getDate()) return 'today'
   const date = new Date(y, m - 1, d)

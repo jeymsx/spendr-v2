@@ -19,15 +19,22 @@ import type { Transaction } from '@/types'
  * @param all  the ledger
  * @param moved  ids that moved with it already (a plan's other months)
  */
-export function othersLike(tx: Transaction | null | undefined, all: Transaction[] | null | undefined, moved: Iterable<number | undefined> = []): Transaction[] {
+export function othersLike(
+  tx: Transaction | null | undefined,
+  all: Transaction[] | null | undefined,
+  moved: Iterable<number | undefined> = [],
+): Transaction[] {
   const key = nameKey(tx?.description)
   if (!key || !tx?.category) return []
   const skip = new Set<number | undefined>([tx.id, ...moved])
-  return (all ?? []).filter(o =>
-    o?.id != null && !skip.has(o.id)
-    && o.type === tx.type
-    && o.category === tx.category
-    && !o.splitId
-    && canRecategorize(o)
-    && nameKey(o.description) === key)
+  return (all ?? []).filter(
+    o =>
+      o?.id != null &&
+      !skip.has(o.id) &&
+      o.type === tx.type &&
+      o.category === tx.category &&
+      !o.splitId &&
+      canRecategorize(o) &&
+      nameKey(o.description) === key,
+  )
 }

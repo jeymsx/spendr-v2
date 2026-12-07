@@ -25,13 +25,17 @@ export default function DesktopKit() {
   return (
     <>
       <Lead>
-        The computer draws its own pages from these, with pro.css’s --d-* tokens. Phone pages shown on the computer
-        (in PhonePage or RouteDrawer) keep their own primitives, restyled by web.css.
+        The computer draws its own pages from these, with pro.css’s --d-* tokens. Phone pages shown on the computer (in
+        PhonePage or RouteDrawer) keep their own primitives, restyled by web.css.
       </Lead>
       <DsSection title="Btn" note="web/ui/Button">
         <Panel>
           <div className="flex flex-wrap items-center gap-2">
-            {BTN_VARIANTS.map(v => <Btn key={v} variant={v}>{v}</Btn>)}
+            {BTN_VARIANTS.map(v => (
+              <Btn key={v} variant={v}>
+                {v}
+              </Btn>
+            ))}
           </div>
           <div className="flex flex-wrap items-center gap-2 mt-3">
             <Btn size="sm">Small</Btn>
@@ -42,7 +46,15 @@ export default function DesktopKit() {
         </Panel>
       </DsSection>
       <DsSection title="Panel" note="web/ui/Panel">
-        <Panel title="Spending" meta="This month" actions={<Btn size="sm" variant="ghost">See all</Btn>}>
+        <Panel
+          title="Spending"
+          meta="This month"
+          actions={
+            <Btn size="sm" variant="ghost">
+              See all
+            </Btn>
+          }
+        >
           <div className="grid grid-cols-3 gap-4">
             <Stat label="Spent" value="₱18,240" />
             <Stat label="Income" value="₱42,000" tone="pos" />
@@ -53,11 +65,29 @@ export default function DesktopKit() {
       <DsSection title="Controls" note="web/ui/controls">
         <Panel>
           <div className="flex flex-col items-start gap-4">
-            <Segmented label="Period" value={seg} onChange={setSeg}
-              options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} />
-            <Tabs label="Kind" value={tab} onChange={setTab}
-              tabs={[{ value: 'all', label: 'All' }, { value: 'out', label: 'Spending' }, { value: 'in', label: 'Income' }]} />
-            <div className="w-64"><Progress value={64} label="Budget used" /></div>
+            <Segmented
+              label="Period"
+              value={seg}
+              onChange={setSeg}
+              options={[
+                { value: 'week', label: 'Week' },
+                { value: 'month', label: 'Month' },
+                { value: 'year', label: 'Year' },
+              ]}
+            />
+            <Tabs
+              label="Kind"
+              value={tab}
+              onChange={setTab}
+              tabs={[
+                { value: 'all', label: 'All' },
+                { value: 'out', label: 'Spending' },
+                { value: 'in', label: 'Income' },
+              ]}
+            />
+            <div className="w-64">
+              <Progress value={64} label="Budget used" />
+            </div>
           </div>
         </Panel>
       </DsSection>
@@ -68,13 +98,26 @@ export default function DesktopKit() {
               <MenuItem onSelect={() => {}}>Edit</MenuItem>
               <MenuItem onSelect={() => {}}>Duplicate</MenuItem>
               <MenuSep />
-              <MenuItem danger onSelect={() => {}}>Delete</MenuItem>
+              <MenuItem danger onSelect={() => {}}>
+                Delete
+              </MenuItem>
             </Popover>
             <Btn onClick={() => setDialog(true)}>Open a dialog</Btn>
           </div>
         </Panel>
-        <Dialog open={dialog} onClose={() => setDialog(false)} title="Delete this account?"
-          actions={<><Btn onClick={() => setDialog(false)}>Cancel</Btn><Btn variant="danger" onClick={() => setDialog(false)}>Delete</Btn></>}>
+        <Dialog
+          open={dialog}
+          onClose={() => setDialog(false)}
+          title="Delete this account?"
+          actions={
+            <>
+              <Btn onClick={() => setDialog(false)}>Cancel</Btn>
+              <Btn variant="danger" onClick={() => setDialog(false)}>
+                Delete
+              </Btn>
+            </>
+          }
+        >
           <p>Its transactions stay in Recently deleted for 30 days.</p>
         </Dialog>
       </DsSection>
@@ -84,15 +127,28 @@ export default function DesktopKit() {
         </Panel>
       </DsSection>
       <DsSection title="Rules">
-        <Rules items={[
-          { rule: 'Desktop defaults go in @layer components', why: 'pro.css is unlayered, so it beats every Tailwind utility. A default a utility should override must sit in a layer.' },
-          { rule: 'Portal floating menus to the body', why: '.dark .card has a backdrop-filter, which traps position: fixed children and their z-index.' },
-          { rule: 'The phone must not change', why: 'Desktop work in phone files is limited to inert hooks. How it looks on the computer goes in web.css or pro.css.' },
-        ]} />
-        <Unsettled items={[
-          'Dialog sits beside Sheet as a second way to ask; sheets already become centred dialogs on the computer.',
-          'The desktop skeleton shimmer is a gradient sweep, against the no-gradients rule.',
-        ]} />
+        <Rules
+          items={[
+            {
+              rule: 'Desktop defaults go in @layer components',
+              why: 'pro.css is unlayered, so it beats every Tailwind utility. A default a utility should override must sit in a layer.',
+            },
+            {
+              rule: 'Portal floating menus to the body',
+              why: '.dark .card has a backdrop-filter, which traps position: fixed children and their z-index.',
+            },
+            {
+              rule: 'The phone must not change',
+              why: 'Desktop work in phone files is limited to inert hooks. How it looks on the computer goes in web.css or pro.css.',
+            },
+          ]}
+        />
+        <Unsettled
+          items={[
+            'Dialog sits beside Sheet as a second way to ask; sheets already become centred dialogs on the computer.',
+            'The desktop skeleton shimmer is a gradient sweep, against the no-gradients rule.',
+          ]}
+        />
       </DsSection>
     </>
   )

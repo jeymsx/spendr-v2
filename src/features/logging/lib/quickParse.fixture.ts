@@ -151,21 +151,56 @@ for (let i = 0; i < 2; i++) add(13 + i * 40, 'Bookstore', 'Shopping', 'Maya', 34
 add(30, 'Balance adjustment', 'Others', 'Cash', 500)
 
 // ── Rows the learner must survive rather than learn from ─────────────────────
-rows.push({ id: ++seq, txId: `fx-${seq}`, type: 'expense', description: '', category: 'Food', account: 'Cash', amount: 100, date: daysAgo(10) })
-rows.push({ id: ++seq, txId: `fx-${seq}`, type: 'expense', description: 'No category', category: null, account: 'Cash', amount: 100, date: daysAgo(10) })
-rows.push({ id: ++seq, txId: `fx-${seq}`, type: 'expense', description: 'No date', category: 'Food', account: 'Cash', amount: 100,
+rows.push({
+  id: ++seq,
+  txId: `fx-${seq}`,
+  type: 'expense',
+  description: '',
+  category: 'Food',
+  account: 'Cash',
+  amount: 100,
+  date: daysAgo(10),
+})
+rows.push({
+  id: ++seq,
+  txId: `fx-${seq}`,
+  type: 'expense',
+  description: 'No category',
+  category: null,
+  account: 'Cash',
+  amount: 100,
+  date: daysAgo(10),
+})
+rows.push({
+  id: ++seq,
+  txId: `fx-${seq}`,
+  type: 'expense',
+  description: 'No date',
+  category: 'Food',
+  account: 'Cash',
+  amount: 100,
   // Old rows can carry none, whatever the row type says.
-  date: null as unknown as string })
-rows.push({ id: ++seq, txId: `fx-${seq}`, type: 'expense', description: 'Bad date', category: 'Food', account: 'Cash', amount: 100, date: 'not-a-date' })
+  date: null as unknown as string,
+})
+rows.push({
+  id: ++seq,
+  txId: `fx-${seq}`,
+  type: 'expense',
+  description: 'Bad date',
+  category: 'Food',
+  account: 'Cash',
+  amount: 100,
+  date: 'not-a-date',
+})
 
 export const LEDGER = rows
 
 /** The accounts and categories this ledger refers to. */
-export const ACCOUNTS = ['Cash', 'GCash', 'BPI', 'Maya', 'Maya Savings', 'Maya Black']
-  .map(name => ({ name }))
+export const ACCOUNTS = ['Cash', 'GCash', 'BPI', 'Maya', 'Maya Savings', 'Maya Black'].map(name => ({ name }))
 
-export const CATEGORIES = ['Food', 'Groceries', 'Transpo', 'Bills', 'Shopping', 'Salary', 'Others']
-  .map(name => ({ name }))
+export const CATEGORIES = ['Food', 'Groceries', 'Transpo', 'Bills', 'Shopping', 'Salary', 'Others'].map(name => ({
+  name,
+}))
 
 /** Two live bills and one paused one, for the "you already have this" path. */
 export const RECURRING = [
@@ -180,7 +215,5 @@ export const TEMPLATES = [
 
 /** How many rows in the ledger name `description`, for count-based assertions. */
 export function countOf(description: string, category: string | null = null) {
-  return LEDGER.filter(r =>
-    r.description === description && (category == null || r.category === category),
-  ).length
+  return LEDGER.filter(r => r.description === description && (category == null || r.category === category)).length
 }

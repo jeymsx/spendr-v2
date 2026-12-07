@@ -34,7 +34,7 @@ export default function DatePanel({ value, onPick, min, max, clearable = false, 
   const start = value || (max && today > max ? max : min && today < min ? min : today)
   const [view, setView] = useState(() => monthOf(start))
   const [focus, setFocus] = useState(start)
-  const grid = useRef<HTMLDivElement|null>(null)
+  const grid = useRef<HTMLDivElement | null>(null)
   const keyed = useRef(false)
 
   const days = useMemo(() => sixWeeks(view.y, view.m), [view])
@@ -71,7 +71,10 @@ export default function DatePanel({ value, onPick, min, max, clearable = false, 
 
   const onKey = (e: React.KeyboardEvent) => {
     const at = new Date(`${focus}T00:00:00`)
-    const by = (n: number) => { e.preventDefault(); moveTo(isoOf(new Date(at.getFullYear(), at.getMonth(), at.getDate() + n))) }
+    const by = (n: number) => {
+      e.preventDefault()
+      moveTo(isoOf(new Date(at.getFullYear(), at.getMonth(), at.getDate() + n)))
+    }
     const dow = (at.getDay() + 6) % 7
     if (e.key === 'ArrowLeft') by(-1)
     else if (e.key === 'ArrowRight') by(1)
@@ -90,13 +93,29 @@ export default function DatePanel({ value, onPick, min, max, clearable = false, 
   return (
     <div className="d-cal">
       <div className="d-cal-head">
-        <button type="button" className="d-cal-step" aria-label="Previous month" disabled={!prevOk} onClick={() => step(-1)}><IChevronLeft size={16} /></button>
-        <span className="d-cal-title" aria-live="polite">{title}</span>
-        <button type="button" className="d-cal-step" aria-label="Next month" disabled={!nextOk} onClick={() => step(1)}><IChevronRight size={16} /></button>
+        <button
+          type="button"
+          className="d-cal-step"
+          aria-label="Previous month"
+          disabled={!prevOk}
+          onClick={() => step(-1)}
+        >
+          <IChevronLeft size={16} />
+        </button>
+        <span className="d-cal-title" aria-live="polite">
+          {title}
+        </span>
+        <button type="button" className="d-cal-step" aria-label="Next month" disabled={!nextOk} onClick={() => step(1)}>
+          <IChevronRight size={16} />
+        </button>
       </div>
       <div ref={grid} role="grid" aria-label={`${label}, ${title}`} className="d-cal-grid" onKeyDown={onKey}>
         <div role="row" className="contents">
-          {WEEKDAYS.map(([short, long]) => <span key={long} role="columnheader" aria-label={long} className="d-cal-dow">{short}</span>)}
+          {WEEKDAYS.map(([short, long]) => (
+            <span key={long} role="columnheader" aria-label={long} className="d-cal-dow">
+              {short}
+            </span>
+          ))}
         </div>
         {Array.from({ length: 6 }, (_, w) => (
           <div key={w} role="row" className="contents">
@@ -111,7 +130,12 @@ export default function DatePanel({ value, onPick, min, max, clearable = false, 
                     tabIndex={d === focus ? 0 : -1}
                     disabled={!allowed(d)}
                     aria-current={d === today ? 'date' : undefined}
-                    aria-label={new Date(`${d}T00:00:00`).toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+                    aria-label={new Date(`${d}T00:00:00`).toLocaleDateString('en-PH', {
+                      weekday: 'long',
+                      month: 'long',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
                     className={`d-cal-day${inMonth ? '' : ' is-out'}${d === today ? ' is-today' : ''}${on ? ' is-on' : ''}`}
                     onClick={() => onPick(d)}
                   >
@@ -124,14 +148,33 @@ export default function DatePanel({ value, onPick, min, max, clearable = false, 
         ))}
       </div>
       <div className="d-cal-foot">
-        <button type="button" className="d-btn d-btn-ghost d-btn-sm" disabled={!allowed(today)} onClick={() => onPick(today)}>Today</button>
-        {clearable && value && <button type="button" className="d-btn d-btn-ghost d-btn-sm" onClick={() => onPick('')}>Clear</button>}
+        <button
+          type="button"
+          className="d-btn d-btn-ghost d-btn-sm"
+          disabled={!allowed(today)}
+          onClick={() => onPick(today)}
+        >
+          Today
+        </button>
+        {clearable && value && (
+          <button type="button" className="d-btn d-btn-ghost d-btn-sm" onClick={() => onPick('')}>
+            Clear
+          </button>
+        )}
       </div>
     </div>
   )
 }
 
-const WEEKDAYS = [['Mo', 'Monday'], ['Tu', 'Tuesday'], ['We', 'Wednesday'], ['Th', 'Thursday'], ['Fr', 'Friday'], ['Sa', 'Saturday'], ['Su', 'Sunday']]
+const WEEKDAYS = [
+  ['Mo', 'Monday'],
+  ['Tu', 'Tuesday'],
+  ['We', 'Wednesday'],
+  ['Th', 'Thursday'],
+  ['Fr', 'Friday'],
+  ['Sa', 'Saturday'],
+  ['Su', 'Sunday'],
+]
 
 /** A local date as 'YYYY-MM-DD'. */
 export function isoOf(d: Date) {

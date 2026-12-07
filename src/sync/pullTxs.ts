@@ -2,7 +2,6 @@
 
 import db, { UNSYNCED } from '@/db/db'
 
-
 import { versionOf } from './columns'
 import { hasTxId, toDexieRecord } from './fromRemote'
 import { fetchAllRows } from './pull'
@@ -31,8 +30,12 @@ export async function pullTxs(userId: string, { first = false }: { first?: boole
    * device, and it is also what a restore falls back to, because
    * restoreBackup clears the mark. */
   const marks = await getWatermarks()
-  const data = await fetchAllRows<RemoteTransaction>('transactions', userId, supabase,
-    marks.transactions ? { column: 'updated_at', after: marks.transactions } : null)
+  const data = await fetchAllRows<RemoteTransaction>(
+    'transactions',
+    userId,
+    supabase,
+    marks.transactions ? { column: 'updated_at', after: marks.transactions } : null,
+  )
   if (!data.length) return []
 
   const deletedMeta = await db.meta.get('deletedTxIds')
@@ -49,7 +52,7 @@ export async function pullTxs(userId: string, { first = false }: { first?: boole
 
   const toAdd: Transaction[] = []
   const toPut: Transaction[] = []
-  const seen  = new Set<string>() // guards against duplicate tx_ids inside one payload
+  const seen = new Set<string>() // guards against duplicate tx_ids inside one payload
 
   for (const row of data) {
     if (!hasTxId(row)) continue // skip rows without a stable key
@@ -59,7 +62,7 @@ export async function pullTxs(userId: string, { first = false }: { first?: boole
 
     const existing = byTxId.get(row.tx_id)
     const remotets = row.updated_at ? new Date(row.updated_at).getTime() : 0
-    const localts  = existing?.updatedAt ? new Date(existing.updatedAt).getTime() : 0
+    const localts = existing?.updatedAt ? new Date(existing.updatedAt).getTime() : 0
 
     if (!existing) {
       toAdd.push({ ...toDexieRecord(row) })
@@ -88,7 +91,14 @@ export async function pullTxs(userId: string, { first = false }: { first?: boole
   if (toAdd.length) {
     await db.transaction('rw', db.transactions, async () => {
       // Every row to add came from a cloud row with a tx_id (hasTxId), so each has one.
-      const have = new Set((await db.transactions.where('txId').anyOf(toAdd.map(t => t.txId as string)).toArray()).map(t => t.txId))
+      const have = new Set(
+        (
+          await db.transactions
+            .where('txId')
+            .anyOf(toAdd.map(t => t.txId as string))
+            .toArray()
+        ).map(t => t.txId),
+      )
       fresh = toAdd.filter(t => !have.has(t.txId))
       if (fresh.length) await db.transactions.bulkAdd(fresh)
     })
@@ -129,9 +139,9 @@ export function pulledMark(tableName: string, row: { updated_at?: string }): { s
  * @param before  the row as the pull read it
  * @returns whether it was written
  */
-export async function updateIfUnchanged<L extends { updatedAt?: string | null, earnedAt?: string | null }>(
+export async function updateIfUnchanged<L extends { updatedAt?: string | null; earnedAt?: string | null }>(
   dexieTable: LooseTable<L>,
-  before: { id?: number, updatedAt?: string | null, earnedAt?: string | null },
+  before: { id?: number; updatedAt?: string | null; earnedAt?: string | null },
   patch: Partial<L>,
 ): Promise<boolean> {
   return db.transaction('rw', dexieTable, async () => {

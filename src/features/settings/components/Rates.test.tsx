@@ -20,8 +20,24 @@ const { ThemeProvider } = await import('@/shared/providers/ThemeContext')
 afterEach(cleanup)
 
 function show(over: Record<string, unknown>) {
-  rates.current = { table: null, needed: false, foreign: [], missing: [], stale: false, busy: false, error: null, refresh: vi.fn(), ...over }
-  render(<ThemeProvider><MemoryRouter><RatesPage /></MemoryRouter></ThemeProvider>)
+  rates.current = {
+    table: null,
+    needed: false,
+    foreign: [],
+    missing: [],
+    stale: false,
+    busy: false,
+    error: null,
+    refresh: vi.fn(),
+    ...over,
+  }
+  render(
+    <ThemeProvider>
+      <MemoryRouter>
+        <RatesPage />
+      </MemoryRouter>
+    </ThemeProvider>,
+  )
 }
 
 describe('Exchange rates, with none downloaded', () => {

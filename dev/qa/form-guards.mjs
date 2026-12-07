@@ -3,18 +3,31 @@
 import { session, APP } from './harness.mjs'
 import { seedIdb } from './seed.mjs'
 let failures = 0
-const check = (name, ok, detail = '') => { if (!ok) failures++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  -- ' + detail : ''}`) }
-const s = await session({ extraArgs: ['--overscroll-history-navigation=0', '--disable-features=OverscrollHistoryNavigation,TouchpadOverscrollHistoryNavigation'] })
+const check = (name, ok, detail = '') => {
+  if (!ok) failures++
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  -- ' + detail : ''}`)
+}
+const s = await session({
+  extraArgs: [
+    '--overscroll-history-navigation=0',
+    '--disable-features=OverscrollHistoryNavigation,TouchpadOverscrollHistoryNavigation',
+  ],
+})
 const open = async (url, settle = 3000) => {
   await s.send('Page.navigate', { url })
   await s.until(`document.readyState === 'complete' && !!document.querySelector('#root')?.childElementCount`, 60000)
   await s.sleep(settle)
 }
 const path = () => s.evaluate('location.pathname')
-const asking = () => s.evaluate(`[...document.querySelectorAll('[role=dialog]')].some(d => /Discard changes/.test(d.getAttribute('aria-label') || d.innerText))`)
-const click = (js) => s.evaluate(`(() => { const e = ${js}; if (!e) return false; e.click(); return true })()`)
+const asking = () =>
+  s.evaluate(
+    `[...document.querySelectorAll('[role=dialog]')].some(d => /Discard changes/.test(d.getAttribute('aria-label') || d.innerText))`,
+  )
+const click = js => s.evaluate(`(() => { const e = ${js}; if (!e) return false; e.click(); return true })()`)
 const typeIn = async (sel, text) => {
-  const ok = await s.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.focus(); e.select?.(); return true })()`)
+  const ok = await s.evaluate(
+    `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.focus(); e.select?.(); return true })()`,
+  )
   for (const ch of text) {
     await s.send('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch, unmodifiedText: ch })
     await s.send('Input.dispatchKeyEvent', { type: 'keyUp', key: ch })
@@ -23,12 +36,21 @@ const typeIn = async (sel, text) => {
   return ok
 }
 const headerBack = () => click(`document.querySelector('#app-main header button')`)
-const keep = async () => { await click(`[...document.querySelectorAll('[role=dialog] button')].find(b => /^Keep editing$/.test(b.innerText.trim()))`); await s.sleep(700) }
+const keep = async () => {
+  await click(
+    `[...document.querySelectorAll('[role=dialog] button')].find(b => /^Keep editing$/.test(b.innerText.trim()))`,
+  )
+  await s.sleep(700)
+}
 try {
   await s.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true })
   for (let i = 0; i < 3; i++) {
     await open(APP + '/', 3500)
-    try { await s.evaluate(seedIdb()) } catch { /* retry */ }
+    try {
+      await s.evaluate(seedIdb())
+    } catch {
+      /* retry */
+    }
     await open(APP + '/transactions', 2500)
     if ((await path()) === '/transactions') break
   }
@@ -58,12 +80,18 @@ try {
     const dirty = { asked: await asking(), at: await path() }
     await keep()
     const kept = await path()
-    check(`${p}: untouched leaves, typed asks`, !clean.asked && clean.at !== p && typed && dirty.asked && dirty.at === p && kept === p, JSON.stringify({ clean, typed, dirty, kept }))
+    check(
+      `${p}: untouched leaves, typed asks`,
+      !clean.asked && clean.at !== p && typed && dirty.asked && dirty.at === p && kept === p,
+      JSON.stringify({ clean, typed, dirty, kept }),
+    )
   }
 
   // A sheet form: typed, the scrim asks; Keep leaves it open; system Back asks too.
   await open(APP + '/goals')
-  await click(`[...document.querySelectorAll('#app-main button')].find(b => /New goal|Add goal|^\\+$/i.test(b.getAttribute('aria-label') || b.innerText))`)
+  await click(
+    `[...document.querySelectorAll('#app-main button')].find(b => /New goal|Add goal|^\\+$/i.test(b.getAttribute('aria-label') || b.innerText))`,
+  )
   await s.sleep(900)
   await typeIn('[role=dialog] input', 'Trip')
   await click(`document.querySelector('.sheet-overlay')`)
@@ -77,25 +105,44 @@ try {
   await click(`[...document.querySelectorAll('[role=dialog] button')].find(b => /^Discard$/.test(b.innerText.trim()))`)
   await s.sleep(900)
   const gone = await s.evaluate(`[...document.querySelectorAll('[role=dialog]')].length`)
-  check('a typed sheet form asks on the scrim and on Back', scrimAsk && stillOpen >= 1 && backAsk && gone === 0 && (await path()) === '/goals', JSON.stringify({ scrimAsk, stillOpen, backAsk, gone, at: await path() }))
+  check(
+    'a typed sheet form asks on the scrim and on Back',
+    scrimAsk && stillOpen >= 1 && backAsk && gone === 0 && (await path()) === '/goals',
+    JSON.stringify({ scrimAsk, stillOpen, backAsk, gone, at: await path() }),
+  )
 
   // An untouched sheet form just closes.
-  await click(`[...document.querySelectorAll('#app-main button')].find(b => /New goal|Add goal|^\\+$/i.test(b.getAttribute('aria-label') || b.innerText))`)
+  await click(
+    `[...document.querySelectorAll('#app-main button')].find(b => /New goal|Add goal|^\\+$/i.test(b.getAttribute('aria-label') || b.innerText))`,
+  )
   await s.sleep(900)
   await click(`document.querySelector('.sheet-overlay')`)
   await s.sleep(900)
-  check('an untouched sheet form closes on the scrim', !(await asking()) && (await s.evaluate(`document.querySelectorAll('[role=dialog]').length`)) === 0)
+  check(
+    'an untouched sheet form closes on the scrim',
+    !(await asking()) && (await s.evaluate(`document.querySelectorAll('[role=dialog]').length`)) === 0,
+  )
 
   // New account: system Back on a later step is a step back.
   await open(APP + '/accounts/new')
   await typeIn('main input', 'QA Wallet')
-  await click(`[...document.querySelectorAll('#app-main button, main button')].find(b => /^Continue/.test(b.innerText.trim()))`)
+  await click(
+    `[...document.querySelectorAll('#app-main button, main button')].find(b => /^Continue/.test(b.innerText.trim()))`,
+  )
   await s.sleep(1000)
   const stepTwo = await s.evaluate(`document.querySelector('main')?.innerText.match(/\\d\\/\\d/)?.[0]`)
   await s.evaluate('history.back()')
   await s.sleep(900)
   const stepBack = await s.evaluate(`document.querySelector('main')?.innerText.match(/\\d\\/\\d/)?.[0]`)
-  check('New account: system Back steps back', stepTwo && stepTwo.startsWith('2') && stepBack?.startsWith('1') && (await path()) === '/accounts/new' && !(await asking()), `${stepTwo} -> ${stepBack}`)
+  check(
+    'New account: system Back steps back',
+    stepTwo &&
+      stepTwo.startsWith('2') &&
+      stepBack?.startsWith('1') &&
+      (await path()) === '/accounts/new' &&
+      !(await asking()),
+    `${stepTwo} -> ${stepBack}`,
+  )
   await s.evaluate('history.back()')
   await s.sleep(900)
   check('New account: then Back on the first step asks', await asking(), String(await asking()))

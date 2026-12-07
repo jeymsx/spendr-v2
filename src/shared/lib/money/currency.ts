@@ -51,28 +51,28 @@ export interface CurrencyInfo {
  * dollar amount always says WHICH dollar.
  */
 export const CURRENCIES: Record<string, CurrencyInfo> = {
-  PHP: { symbol: '₱',   name: 'Philippine Peso',      decimals: 2 },
-  USD: { symbol: '$',   name: 'US Dollar',            decimals: 2 },
-  EUR: { symbol: '€',   name: 'Euro',                 decimals: 2 },
-  GBP: { symbol: '£',   name: 'British Pound',        decimals: 2 },
-  JPY: { symbol: '¥',   name: 'Japanese Yen',         decimals: 0 },
-  AUD: { symbol: 'A$',  name: 'Australian Dollar',    decimals: 2 },
-  CAD: { symbol: 'C$',  name: 'Canadian Dollar',      decimals: 2 },
-  SGD: { symbol: 'S$',  name: 'Singapore Dollar',     decimals: 2 },
-  HKD: { symbol: 'HK$', name: 'Hong Kong Dollar',     decimals: 2 },
-  NZD: { symbol: 'NZ$', name: 'New Zealand Dollar',   decimals: 2 },
-  CHF: { symbol: 'CHF', name: 'Swiss Franc',          decimals: 2 },
-  AED: { symbol: 'AED', name: 'UAE Dirham',           decimals: 2 },
-  SAR: { symbol: 'SAR', name: 'Saudi Riyal',          decimals: 2 },
-  QAR: { symbol: 'QAR', name: 'Qatari Riyal',         decimals: 2 },
-  KRW: { symbol: '₩',   name: 'South Korean Won',     decimals: 0 },
-  CNY: { symbol: 'CN¥', name: 'Chinese Yuan',         decimals: 2 },
-  TWD: { symbol: 'NT$', name: 'New Taiwan Dollar',    decimals: 2 },
-  MYR: { symbol: 'RM',  name: 'Malaysian Ringgit',    decimals: 2 },
-  THB: { symbol: '฿',   name: 'Thai Baht',            decimals: 2 },
-  IDR: { symbol: 'Rp',  name: 'Indonesian Rupiah',    decimals: 0 },
-  VND: { symbol: '₫',   name: 'Vietnamese Dong',      decimals: 0 },
-  INR: { symbol: '₹',   name: 'Indian Rupee',         decimals: 2 },
+  PHP: { symbol: '₱', name: 'Philippine Peso', decimals: 2 },
+  USD: { symbol: '$', name: 'US Dollar', decimals: 2 },
+  EUR: { symbol: '€', name: 'Euro', decimals: 2 },
+  GBP: { symbol: '£', name: 'British Pound', decimals: 2 },
+  JPY: { symbol: '¥', name: 'Japanese Yen', decimals: 0 },
+  AUD: { symbol: 'A$', name: 'Australian Dollar', decimals: 2 },
+  CAD: { symbol: 'C$', name: 'Canadian Dollar', decimals: 2 },
+  SGD: { symbol: 'S$', name: 'Singapore Dollar', decimals: 2 },
+  HKD: { symbol: 'HK$', name: 'Hong Kong Dollar', decimals: 2 },
+  NZD: { symbol: 'NZ$', name: 'New Zealand Dollar', decimals: 2 },
+  CHF: { symbol: 'CHF', name: 'Swiss Franc', decimals: 2 },
+  AED: { symbol: 'AED', name: 'UAE Dirham', decimals: 2 },
+  SAR: { symbol: 'SAR', name: 'Saudi Riyal', decimals: 2 },
+  QAR: { symbol: 'QAR', name: 'Qatari Riyal', decimals: 2 },
+  KRW: { symbol: '₩', name: 'South Korean Won', decimals: 0 },
+  CNY: { symbol: 'CN¥', name: 'Chinese Yuan', decimals: 2 },
+  TWD: { symbol: 'NT$', name: 'New Taiwan Dollar', decimals: 2 },
+  MYR: { symbol: 'RM', name: 'Malaysian Ringgit', decimals: 2 },
+  THB: { symbol: '฿', name: 'Thai Baht', decimals: 2 },
+  IDR: { symbol: 'Rp', name: 'Indonesian Rupiah', decimals: 0 },
+  VND: { symbol: '₫', name: 'Vietnamese Dong', decimals: 0 },
+  INR: { symbol: '₹', name: 'Indian Rupee', decimals: 2 },
 }
 
 /**
@@ -149,9 +149,25 @@ export const decimalsOf = (code: string | null | undefined) => currencyOf(code).
  * this app has no business making.
  */
 const NO_FLAG = new Set([
-  'ADA', 'ARB', 'BNB', 'BTC', 'DAI', 'DOT', 'ETH', 'LTC', 'OP', 'SOL', 'XRP',
-  'XAG', 'XAU', 'XPD', 'XPT',
-  'XAF', 'XOF', 'XCD', 'XDR',
+  'ADA',
+  'ARB',
+  'BNB',
+  'BTC',
+  'DAI',
+  'DOT',
+  'ETH',
+  'LTC',
+  'OP',
+  'SOL',
+  'XRP',
+  'XAG',
+  'XAU',
+  'XPD',
+  'XPT',
+  'XAF',
+  'XOF',
+  'XCD',
+  'XDR',
 ])
 
 /** The two that the rule gets wrong in a fixable way. */
@@ -206,7 +222,9 @@ export function currencyName(code: string | null | undefined) {
   try {
     const named = new Intl.DisplayNames(['en'], { type: 'currency' }).of(up)
     if (named && named !== up) return named
-  } catch { /* old browser, or a code Intl will not take */ }
+  } catch {
+    /* old browser, or a code Intl will not take */
+  }
   return up
 }
 
@@ -276,7 +294,7 @@ export function formatAmount(v?: number | null, code?: string | null): string {
 export function roundMoney(n: number, code?: string | null): number {
   if (!Number.isFinite(n)) return 0
   const f = 10 ** currencyOf(code).decimals
-  const r = Math.sign(n) * Math.round((Math.abs(n) + Number.EPSILON) * f) / f
+  const r = (Math.sign(n) * Math.round((Math.abs(n) + Number.EPSILON) * f)) / f
   // Never a negative zero: it prints as "0" but compares and sorts oddly.
   return r === 0 ? 0 : r
 }
@@ -340,9 +358,13 @@ export function compactAmount(v?: number | null, code?: string | null): string {
  * Derived from the registry rather than typed out again, so a currency added
  * above is understood by the parsers in the same commit.
  */
-export const SINGLE_MARKS = [...new Set(
-  Object.values(CURRENCIES).map(c => c.symbol).filter(s => s.length === 1),
-)].join('')
+export const SINGLE_MARKS = [
+  ...new Set(
+    Object.values(CURRENCIES)
+      .map(c => c.symbol)
+      .filter(s => s.length === 1),
+  ),
+].join('')
 
 /**
  * The masked figure, for when balances are hidden.

@@ -6,7 +6,10 @@ import { createGuard, formGuarded, leaveThen, resetGuards } from './backGuard'
 /* jsdom runs history traversals a task later and fires popstate, as a
    browser does; each step waits for that. */
 const settle = () => new Promise(r => setTimeout(r, 30))
-const back = async () => { window.history.back(); await settle() }
+const back = async () => {
+  window.history.back()
+  await settle()
+}
 const depth = () => Number(window.history.state?.spendrGuard ?? 0)
 
 beforeEach(() => {
@@ -79,7 +82,7 @@ describe('system Back with something on top', () => {
     window.history.pushState({ key: 'next', idx: 4 }, '')
     g.drop()
     await settle()
-    await back()      // lands on the stale entry, and goes on past it
+    await back() // lands on the stale entry, and goes on past it
     await settle()
     expect(depth()).toBe(0)
     expect(window.history.state).toMatchObject({ key: 'page', idx: 3 })

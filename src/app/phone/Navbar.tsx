@@ -12,8 +12,21 @@ interface TabIconProps {
 
 function IconHome({ active }: TabIconProps) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.12 : 0} />
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={active ? 2.2 : 1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path
+        d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.12 : 0}
+      />
       <polyline points="9 21 9 12 15 12 15 21" />
     </svg>
   )
@@ -21,8 +34,25 @@ function IconHome({ active }: TabIconProps) {
 
 function IconList({ active }: TabIconProps) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="16" rx="3" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.12 : 0} />
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={active ? 2.2 : 1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect
+        x="3"
+        y="4"
+        width="18"
+        height="16"
+        rx="3"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.12 : 0}
+      />
       <line x1="7" y1="9" x2="17" y2="9" />
       <line x1="7" y1="13" x2="14" y2="13" />
       <line x1="7" y1="17" x2="11" y2="17" />
@@ -32,18 +62,68 @@ function IconList({ active }: TabIconProps) {
 
 function IconChart({ active }: TabIconProps) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="14" width="4" height="7" rx="1" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.25 : 0} />
-      <rect x="10" y="9" width="4" height="12" rx="1" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.25 : 0} />
-      <rect x="17" y="4" width="4" height="17" rx="1" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.25 : 0} />
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={active ? 2.2 : 1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect
+        x="3"
+        y="14"
+        width="4"
+        height="7"
+        rx="1"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.25 : 0}
+      />
+      <rect
+        x="10"
+        y="9"
+        width="4"
+        height="12"
+        rx="1"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.25 : 0}
+      />
+      <rect
+        x="17"
+        y="4"
+        width="4"
+        height="17"
+        rx="1"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.25 : 0}
+      />
     </svg>
   )
 }
 
 function IconWallet({ active }: TabIconProps) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round">
-      <rect x="2" y="6" width="20" height="14" rx="2" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.12 : 0} />
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={active ? 2.2 : 1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect
+        x="2"
+        y="6"
+        width="20"
+        height="14"
+        rx="2"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.12 : 0}
+      />
       <path d="M2 10h20" />
       <path d="M6 6V4a1 1 0 011-1h10a1 1 0 011 1v2" />
       <circle cx="17" cy="15" r="1" fill="currentColor" stroke="none" />
@@ -59,12 +139,12 @@ interface TabSpec {
 }
 
 const LEFT_TABS: TabSpec[] = [
-  { path: '/',             label: 'Home',         Icon: IconHome  },
-  { path: '/transactions', label: 'Transactions',  Icon: IconList  },
+  { path: '/', label: 'Home', Icon: IconHome },
+  { path: '/transactions', label: 'Transactions', Icon: IconList },
 ]
 const RIGHT_TABS: TabSpec[] = [
-  { path: '/accounts',  label: 'Accounts',  Icon: IconWallet },
-  { path: '/insights',  label: 'Insights',  Icon: IconChart  },
+  { path: '/accounts', label: 'Accounts', Icon: IconWallet },
+  { path: '/insights', label: 'Insights', Icon: IconChart },
 ]
 
 /* Which tab a page lights: the one it is opened from, as an iPhone app's tab
@@ -77,10 +157,17 @@ const RIGHT_TABS: TabSpec[] = [
 const TAB_OF: Array<[string, string]> = [
   ['/transactions', '/transactions'],
   ['/accounts', '/accounts'],
-  ['/insights', '/insights'], ['/recap', '/insights'],
-  ['/debts', '/'], ['/recurring', '/'], ['/goals', '/'], ['/budget', '/'],
-  ['/achievements', '/'], ['/badges', '/'], ['/notifications', '/'],
-  ['/settings', '/'], ['/import', '/'],
+  ['/insights', '/insights'],
+  ['/recap', '/insights'],
+  ['/debts', '/'],
+  ['/recurring', '/'],
+  ['/goals', '/'],
+  ['/budget', '/'],
+  ['/achievements', '/'],
+  ['/badges', '/'],
+  ['/notifications', '/'],
+  ['/settings', '/'],
+  ['/import', '/'],
 ]
 let lastLit = '/'
 
@@ -102,7 +189,10 @@ function Tab({ path, label, Icon }: TabSpec) {
      does on its own. */
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     // The trailing tap of one that just closed a sheet or changed the page.
-    if (tapsQuiet()) { e.preventDefault(); return }
+    if (tapsQuiet()) {
+      e.preventDefault()
+      return
+    }
     if (location.pathname !== path) return
     e.preventDefault()
     document.getElementById('app-main')?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
@@ -152,28 +242,35 @@ export default function Navbar({ onAddClick, onQuickLog }: NavbarProps) {
     if (shownKey.current !== locationKey) quietTaps(350)
     shownKey.current = locationKey
   }, [locationKey])
-  const timer   = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const heldRef = useRef(false)   // the hold fired: quick log is open already
-  const downAt  = useRef({ x: 0, y: 0 })
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const heldRef = useRef(false) // the hold fired: quick log is open already
+  const downAt = useRef({ x: 0, y: 0 })
 
   const clearTimer = useCallback(() => {
     clearTimeout(timer.current ?? undefined)
     timer.current = null
   }, [])
 
-  const startPress = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
-    heldRef.current = false
-    downAt.current = { x: e.clientX, y: e.clientY }
-    timer.current = setTimeout(() => {
-      heldRef.current = true
-      timer.current = null
-      // A short buzz, so a hold is confirmed by feel rather than by the
-      // overlay appearing - which on a slow frame lands after your thumb has
-      // already left.
-      try { navigator.vibrate?.(14) } catch { /* unsupported, or denied */ }
-      onQuickLog?.()
-    }, HOLD_MS)
-  }, [onQuickLog])
+  const startPress = useCallback(
+    (e: React.PointerEvent<HTMLButtonElement>) => {
+      heldRef.current = false
+      downAt.current = { x: e.clientX, y: e.clientY }
+      timer.current = setTimeout(() => {
+        heldRef.current = true
+        timer.current = null
+        // A short buzz, so a hold is confirmed by feel rather than by the
+        // overlay appearing - which on a slow frame lands after your thumb has
+        // already left.
+        try {
+          navigator.vibrate?.(14)
+        } catch {
+          /* unsupported, or denied */
+        }
+        onQuickLog?.()
+      }, HOLD_MS)
+    },
+    [onQuickLog],
+  )
 
   /*
     Slide off and the hold is off.
@@ -189,12 +286,15 @@ export default function Navbar({ onAddClick, onQuickLog }: NavbarProps) {
     actually exists mid-gesture. Guarded on timer.current so a mouse merely
     travelling across the button does nothing.
   */
-  const onMove = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
-    if (!timer.current) return
-    const dx = e.clientX - downAt.current.x
-    const dy = e.clientY - downAt.current.y
-    if (dx * dx + dy * dy > SLOP_PX * SLOP_PX) clearTimer()
-  }, [clearTimer])
+  const onMove = useCallback(
+    (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (!timer.current) return
+      const dx = e.clientX - downAt.current.x
+      const dy = e.clientY - downAt.current.y
+      if (dx * dx + dy * dy > SLOP_PX * SLOP_PX) clearTimer()
+    },
+    [clearTimer],
+  )
 
   /*
     Releasing only ever STOPS the hold. It does not open the sheet.
@@ -224,7 +324,9 @@ export default function Navbar({ onAddClick, onQuickLog }: NavbarProps) {
     It also means the + is finally operable from a keyboard, which a control
     wired to pointer events alone never was.
   */
-  const endPress = useCallback(() => { clearTimer() }, [clearTimer])
+  const endPress = useCallback(() => {
+    clearTimer()
+  }, [clearTimer])
 
   const onAdd = useCallback(() => {
     if (tapsQuiet()) return
@@ -258,7 +360,9 @@ export default function Navbar({ onAddClick, onQuickLog }: NavbarProps) {
         'dark:bg-navy/90 dark:border-white/[0.06]',
         'backdrop-filter backdrop-blur-xl',
         keyboardOpen && 'hidden',
-      ].filter(Boolean).join(' ')}
+      ]
+        .filter(Boolean)
+        .join(' ')}
       style={{ paddingTop: '8px', paddingBottom: '16px' }}
     >
       {/* left tabs */}
@@ -295,7 +399,16 @@ export default function Navbar({ onAddClick, onQuickLog }: NavbarProps) {
           ].join(' ')}
           style={{ background: 'var(--color-primary)' }}
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-on-primary">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            className="text-on-primary"
+          >
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>

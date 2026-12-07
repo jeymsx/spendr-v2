@@ -19,7 +19,8 @@ describe('the help screenshots', () => {
   it('has a capture for every one an article may show, in both themes unless it is dark only', () => {
     for (const name of HELP_SHOTS) {
       expect(existsSync(new URL(`${name}-dark.webp`, screens)), `${name}-dark`).toBe(true)
-      if (!DARK_ONLY_SHOTS.has(name)) expect(existsSync(new URL(`${name}-light.webp`, screens)), `${name}-light`).toBe(true)
+      if (!DARK_ONLY_SHOTS.has(name))
+        expect(existsSync(new URL(`${name}-light.webp`, screens)), `${name}-light`).toBe(true)
     }
   })
 

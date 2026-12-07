@@ -16,18 +16,36 @@ interface CreditAccountCardProps {
 /** One credit card's detailed card on the cover page. */
 export function CreditAccountCard({ acct, creditDetailMap, colors }: CreditAccountCardProps) {
   const det: Partial<ReportData['creditDetailMap'][string]> = creditDetailMap[acct.name] ?? {}
-  const { stmtTotal = 0, stmtRange = '', nextStatementTotal = 0, nextRange = '',
-          balanceUsed = 0, available = 0, usedPct = 0, limit = 0,
-          dueDate = '—', minimumDue = 0 } = det
+  const {
+    stmtTotal = 0,
+    stmtRange = '',
+    nextStatementTotal = 0,
+    nextRange = '',
+    balanceUsed = 0,
+    available = 0,
+    usedPct = 0,
+    limit = 0,
+    dueDate = '—',
+    minimumDue = 0,
+  } = det
   const barFill = Math.max((usedPct / 100) * 450, 0)
   const usedColor = usedPct >= 90 ? RED : usedPct >= 70 ? '#f59e0b' : colors.primary
 
   return (
     <View style={{ marginTop: 6, borderWidth: 1, borderColor: BORDER, borderRadius: 6, overflow: 'hidden' }}>
       {/* Card header */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-        backgroundColor: '#f8fafc', paddingHorizontal: 10, paddingVertical: 6,
-        borderBottomWidth: 1, borderBottomColor: BORDER }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          backgroundColor: '#f8fafc',
+          paddingHorizontal: 10,
+          paddingVertical: 6,
+          borderBottomWidth: 1,
+          borderBottomColor: BORDER,
+        }}
+      >
         <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 9, color: DARK_TEXT }}>{acct.name}</Text>
         <Text style={{ fontSize: 7, color: GRAY_TEXT }}>Credit Card</Text>
       </View>
@@ -35,9 +53,15 @@ export function CreditAccountCard({ acct, creditDetailMap, colors }: CreditAccou
       <View style={{ padding: 10 }}>
         {/* Balance used row */}
         <Text style={{ fontSize: 7, color: GRAY_TEXT, marginBottom: 2 }}>BALANCE USED</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 4 }}>
-          <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 12, color: usedColor }}>{fmt(balanceUsed, acct.currency)}</Text>
-          <Text style={{ fontSize: 7, color: GRAY_TEXT }}>{usedPct.toFixed(0)}% of {fmt(limit, acct.currency)} limit</Text>
+        <View
+          style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 4 }}
+        >
+          <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 12, color: usedColor }}>
+            {fmt(balanceUsed, acct.currency)}
+          </Text>
+          <Text style={{ fontSize: 7, color: GRAY_TEXT }}>
+            {usedPct.toFixed(0)}% of {fmt(limit, acct.currency)} limit
+          </Text>
         </View>
         {/* Progress bar */}
         <View style={{ marginBottom: 8 }}>
@@ -51,25 +75,31 @@ export function CreditAccountCard({ acct, creditDetailMap, colors }: CreditAccou
         <View style={{ flexDirection: 'row', marginBottom: 3 }}>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 7, color: GRAY_TEXT }}>STATEMENT BALANCE</Text>
-            <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 9, color: RED, marginTop: 1 }}>{fmt(stmtTotal, acct.currency)}</Text>
+            <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 9, color: RED, marginTop: 1 }}>
+              {fmt(stmtTotal, acct.currency)}
+            </Text>
             <Text style={{ fontSize: 7, color: GRAY_TEXT, marginTop: 1 }}>{stmtRange}</Text>
-            {dueDate !== '—' && (
-              <Text style={{ fontSize: 7, color: RED, marginTop: 1 }}>Due {dueDate}</Text>
-            )}
+            {dueDate !== '—' && <Text style={{ fontSize: 7, color: RED, marginTop: 1 }}>Due {dueDate}</Text>}
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 7, color: GRAY_TEXT }}>NEXT STATEMENT</Text>
-            <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 9, color: DARK_TEXT, marginTop: 1 }}>{fmt(nextStatementTotal, acct.currency)}</Text>
+            <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 9, color: DARK_TEXT, marginTop: 1 }}>
+              {fmt(nextStatementTotal, acct.currency)}
+            </Text>
             <Text style={{ fontSize: 7, color: GRAY_TEXT, marginTop: 1 }}>{nextRange}</Text>
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 7, color: GRAY_TEXT }}>AVAILABLE CREDIT</Text>
-            <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 9, color: GREEN, marginTop: 1 }}>{fmt(available, acct.currency)}</Text>
+            <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 9, color: GREEN, marginTop: 1 }}>
+              {fmt(available, acct.currency)}
+            </Text>
           </View>
           {minimumDue > 0 && (
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 7, color: GRAY_TEXT }}>MIN. DUE</Text>
-              <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 9, color: DARK_TEXT, marginTop: 1 }}>{fmt(minimumDue, acct.currency)}</Text>
+              <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 9, color: DARK_TEXT, marginTop: 1 }}>
+                {fmt(minimumDue, acct.currency)}
+              </Text>
             </View>
           )}
         </View>

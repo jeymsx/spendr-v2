@@ -87,7 +87,10 @@ export function amountDisplay(tx?: TxMoneyRow | null, ctx: { account?: string | 
        $100 transfer into a peso account reads +₱5,750.00 there, not +$100. */
     if (account && tx.toAccount === account) {
       return {
-        sign: '+', magnitude: Math.abs(receivedAmount(tx)), tone: 'in', currency: receivedCurrency(tx),
+        sign: '+',
+        magnitude: Math.abs(receivedAmount(tx)),
+        tone: 'in',
+        currency: receivedCurrency(tx),
       }
     }
     return { sign: '', magnitude, tone: 'transfer', currency }
@@ -98,9 +101,9 @@ export function amountDisplay(tx?: TxMoneyRow | null, ctx: { account?: string | 
 
 /** Tailwind for each tone, in one place so the four call sites agree. */
 export const TONE_CLASS = {
-  out:      'text-red-500 dark:text-red-400',
-  in:       'text-emerald-600 dark:text-emerald-400',
-  refund:   'text-emerald-600 dark:text-emerald-400',
+  out: 'text-red-500 dark:text-red-400',
+  in: 'text-emerald-600 dark:text-emerald-400',
+  refund: 'text-emerald-600 dark:text-emerald-400',
   transfer: 'text-blue-500 dark:text-blue-400',
 }
 
@@ -116,8 +119,7 @@ export const TONE_CLASS = {
  */
 export function netOf(tx?: TxMoneyRow | null, all: readonly TxMoneyRow[] = []) {
   if (!tx?.txId) return tx?.amount ?? 0
-  const back = all.reduce(
-    (s, r) => (r.refundOf === tx.txId ? s + Math.abs(r.amount ?? 0) : s), 0)
+  const back = all.reduce((s, r) => (r.refundOf === tx.txId ? s + Math.abs(r.amount ?? 0) : s), 0)
   return Math.round(((tx.amount ?? 0) - back) * 100) / 100
 }
 
@@ -126,8 +128,7 @@ export function netOf(tx?: TxMoneyRow | null, all: readonly TxMoneyRow[] = []) {
  */
 export function refundedAmount(tx?: TxMoneyRow | null, all: readonly TxMoneyRow[] = []) {
   if (!tx?.txId) return 0
-  return Math.round(all.reduce(
-    (s, r) => (r.refundOf === tx.txId ? s + Math.abs(r.amount ?? 0) : s), 0) * 100) / 100
+  return Math.round(all.reduce((s, r) => (r.refundOf === tx.txId ? s + Math.abs(r.amount ?? 0) : s), 0) * 100) / 100
 }
 
 /**
@@ -150,12 +151,12 @@ export function refundableAmount(tx?: TxMoneyRow | null, all: readonly TxMoneyRo
 export function splitGroup<T extends TxMoneyRow>(tx?: T | null, all: readonly T[] = []): T[] {
   if (!tx?.splitId) return tx ? [tx] : []
   const legs = all.filter(t => t.splitId === tx.splitId)
-  return (legs.length ? legs : [tx]).slice().sort(
-    (a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')) || (a.id ?? 0) - (b.id ?? 0))
+  return (legs.length ? legs : [tx])
+    .slice()
+    .sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')) || (a.id ?? 0) - (b.id ?? 0))
 }
 
 /** The whole purchase, when you are looking at one leg of a split. */
 export function splitTotal(tx?: TxMoneyRow | null, all: readonly TxMoneyRow[] = []) {
-  return Math.round(splitGroup(tx, all)
-    .reduce((s, t) => s + (t.amount ?? 0), 0) * 100) / 100
+  return Math.round(splitGroup(tx, all).reduce((s, t) => s + (t.amount ?? 0), 0) * 100) / 100
 }

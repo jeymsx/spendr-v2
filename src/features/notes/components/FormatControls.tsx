@@ -7,8 +7,17 @@ import { cx } from '@/shared/ui/cx'
 import Popover, { MenuItem } from '@/shared/ui/desktop/Popover'
 
 import {
-  IconBold, IconItalic, IconUnderline, IconStrike, IconBullets, IconDashes, IconNumbered,
-  IconChecklist, IconIndent, IconOutdent, IconQuote,
+  IconBold,
+  IconItalic,
+  IconUnderline,
+  IconStrike,
+  IconBullets,
+  IconDashes,
+  IconNumbered,
+  IconChecklist,
+  IconIndent,
+  IconOutdent,
+  IconQuote,
 } from './Icons'
 
 import type { ChainedCommands, Editor } from '@tiptap/react'
@@ -92,9 +101,14 @@ export function formatCommands(editor: Editor, st: FormatState, focus: boolean) 
     underline: () => run(c => c.toggleUnderline()),
     strike: () => run(c => c.toggleStrike()),
     bullet: () => run(c => (s.dash ? c.updateAttributes('bulletList', { kind: null }) : c.toggleBulletList())),
-    dash: () => run(c => (s.dash ? c.toggleBulletList()
-      : s.bullet ? c.updateAttributes('bulletList', { kind: 'dash' })
-        : c.toggleBulletList().updateAttributes('bulletList', { kind: 'dash' }))),
+    dash: () =>
+      run(c =>
+        s.dash
+          ? c.toggleBulletList()
+          : s.bullet
+            ? c.updateAttributes('bulletList', { kind: 'dash' })
+            : c.toggleBulletList().updateAttributes('bulletList', { kind: 'dash' }),
+      ),
     ordered: () => run(c => c.toggleOrderedList()),
     task: () => run(c => c.toggleTaskList()),
     quote: () => run(c => c.toggleBlockquote()),
@@ -124,7 +138,14 @@ export interface NoteButtonProps {
  * tap itself - a touch whose pointer-down was cancelled never became a click,
  * and the note's buttons did nothing in Safari's engine.
  */
-export function NoteButton({ label, active = false, disabled = false, onPress, className = '', children }: NoteButtonProps) {
+export function NoteButton({
+  label,
+  active = false,
+  disabled = false,
+  onPress,
+  className = '',
+  children,
+}: NoteButtonProps) {
   return (
     <button
       type="button"
@@ -183,18 +204,36 @@ export default function FormatControls({ editor, layout }: FormatControlsProps) 
   // A row of small dots in the desktop's bar; thumb-sized in the phone's panel.
   const dot = layout === 'bar' ? 'w-5 h-5' : 'w-7 h-7'
   const swatches = (
-    <div className={cx('flex items-center', layout === 'bar' ? 'gap-1.5 px-1' : 'gap-2')} role="group" aria-label="Highlight">
+    <div
+      className={cx('flex items-center', layout === 'bar' ? 'gap-1.5 px-1' : 'gap-2')}
+      role="group"
+      aria-label="Highlight"
+    >
       <button
         type="button"
         aria-label="No highlight"
         aria-pressed={!st.highlight}
         onMouseDown={e => e.preventDefault()}
         onClick={() => cmd.highlight(null)}
-        className={cx('press press-icon rounded-full shrink-0 border flex items-center justify-center', dot,
+        className={cx(
+          'press press-icon rounded-full shrink-0 border flex items-center justify-center',
+          dot,
           'border-slate-300 dark:border-slate-600 text-slate-400 dark:text-slate-500',
-          !st.highlight && 'ring-2 ring-primary ring-offset-2 ring-offset-white dark:ring-offset-[#111820]')}
+          !st.highlight && 'ring-2 ring-primary ring-offset-2 ring-offset-white dark:ring-offset-[#111820]',
+        )}
       >
-        <svg width={layout === 'bar' ? 11 : 14} height={layout === 'bar' ? 11 : 14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 19 19 5" /></svg>
+        <svg
+          width={layout === 'bar' ? 11 : 14}
+          height={layout === 'bar' ? 11 : 14}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d="M5 19 19 5" />
+        </svg>
       </button>
       {HIGHLIGHTS.map(h => (
         <button
@@ -205,8 +244,12 @@ export default function FormatControls({ editor, layout }: FormatControlsProps) 
           onMouseDown={e => e.preventDefault()}
           onClick={() => cmd.highlight(st.highlight === h.color ? null : h.color)}
           disabled={!st.canMark}
-          className={cx('press press-icon rounded-full shrink-0 disabled:opacity-35', dot,
-            st.highlight === h.color && 'ring-2 ring-primary ring-offset-2 ring-offset-white dark:ring-offset-[#111820]')}
+          className={cx(
+            'press press-icon rounded-full shrink-0 disabled:opacity-35',
+            dot,
+            st.highlight === h.color &&
+              'ring-2 ring-primary ring-offset-2 ring-offset-white dark:ring-offset-[#111820]',
+          )}
           style={{ background: h.color.replace(/[\d.]+\)$/, '0.85)') }}
         />
       ))}
@@ -215,7 +258,11 @@ export default function FormatControls({ editor, layout }: FormatControlsProps) 
 
   if (layout === 'bar') {
     return (
-      <div className="note-bar flex items-center gap-0.5 overflow-x-auto no-scrollbar" role="toolbar" aria-label="Formatting">
+      <div
+        className="note-bar flex items-center gap-0.5 overflow-x-auto no-scrollbar"
+        role="toolbar"
+        aria-label="Formatting"
+      >
         {/* The desktop's own menu, not the browser's: each style drawn as
             itself, the one in use ticked. Picking the one already on does
             nothing - its command would toggle it back to Body. */}
@@ -223,26 +270,52 @@ export default function FormatControls({ editor, layout }: FormatControlsProps) 
           role="menu"
           width={200}
           label="Paragraph style"
-          trigger={(
+          trigger={
             <button
               type="button"
               aria-label={`Paragraph style: ${(STYLES.find(x => x.on) ?? STYLES[3]).label}`}
               className="note-bar-select shrink-0 w-[124px] h-8 pl-3 pr-2 rounded-lg flex items-center justify-between gap-1 text-13 font-medium text-slate-700 dark:text-slate-200 outline-none"
             >
               <span className="truncate">{(STYLES.find(x => x.on) ?? STYLES[3]).label}</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 opacity-60"><path d="m6 9 6 6 6-6" /></svg>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="shrink-0 opacity-60"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </button>
-          )}
+          }
         >
           {STYLES.map(x => (
-            <MenuItem key={x.key} checked={x.on} onSelect={() => { if (!x.on) x.run() }}>
+            <MenuItem
+              key={x.key}
+              checked={x.on}
+              onSelect={() => {
+                if (!x.on) x.run()
+              }}
+            >
               <span className={x.cls}>{x.label}</span>
             </MenuItem>
           ))}
         </Popover>
         <span className="shrink-0 w-px h-5 mx-1.5 bg-slate-200 dark:bg-white/[0.1]" aria-hidden="true" />
         {MARKS.map(m => (
-          <NoteButton key={m.key} label={m.label} active={m.on} disabled={!st.canMark} onPress={m.run} className="w-8 h-8 shrink-0">
+          <NoteButton
+            key={m.key}
+            label={m.label}
+            active={m.on}
+            disabled={!st.canMark}
+            onPress={m.run}
+            className="w-8 h-8 shrink-0"
+          >
             <m.Icon size={17} />
           </NoteButton>
         ))}
@@ -252,9 +325,15 @@ export default function FormatControls({ editor, layout }: FormatControlsProps) 
             <m.Icon size={17} />
           </NoteButton>
         ))}
-        <NoteButton label="Outdent" disabled={!st.canLift} onPress={cmd.outdent} className="w-8 h-8 shrink-0"><IconOutdent size={17} /></NoteButton>
-        <NoteButton label="Indent" disabled={!st.canSink} onPress={cmd.indent} className="w-8 h-8 shrink-0"><IconIndent size={17} /></NoteButton>
-        <NoteButton label="Quote" active={st.quote} onPress={cmd.quote} className="w-8 h-8 shrink-0"><IconQuote size={17} /></NoteButton>
+        <NoteButton label="Outdent" disabled={!st.canLift} onPress={cmd.outdent} className="w-8 h-8 shrink-0">
+          <IconOutdent size={17} />
+        </NoteButton>
+        <NoteButton label="Indent" disabled={!st.canSink} onPress={cmd.indent} className="w-8 h-8 shrink-0">
+          <IconIndent size={17} />
+        </NoteButton>
+        <NoteButton label="Quote" active={st.quote} onPress={cmd.quote} className="w-8 h-8 shrink-0">
+          <IconQuote size={17} />
+        </NoteButton>
         <span className="shrink-0 w-px h-5 mx-1.5 bg-slate-200 dark:bg-white/[0.1]" aria-hidden="true" />
         {swatches}
         {/* No undo or redo here: Ctrl+Z and Ctrl+Shift+Z, as in a Mac's
@@ -274,20 +353,33 @@ export default function FormatControls({ editor, layout }: FormatControlsProps) 
             aria-pressed={x.on}
             onMouseDown={e => e.preventDefault()}
             onClick={x.run}
-            className={cx('press press-fade shrink-0 h-10 px-3.5 rounded-xl transition-colors duration-150',
+            className={cx(
+              'press press-fade shrink-0 h-10 px-3.5 rounded-xl transition-colors duration-150',
               x.cls,
               x.on
                 ? 'bg-primary/[0.14] accent-ink dark:bg-primary/[0.24]'
-                : 'bg-slate-100 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200')}
+                : 'bg-slate-100 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200',
+            )}
           >
             {x.label}
           </button>
         ))}
       </div>
       <div className="flex gap-2">
-        <div className="flex-1 flex rounded-xl bg-slate-100 dark:bg-white/[0.07] p-0.5" role="group" aria-label="Text style">
+        <div
+          className="flex-1 flex rounded-xl bg-slate-100 dark:bg-white/[0.07] p-0.5"
+          role="group"
+          aria-label="Text style"
+        >
           {MARKS.map(m => (
-            <NoteButton key={m.key} label={m.label} active={m.on} disabled={!st.canMark} onPress={m.run} className="flex-1 h-10">
+            <NoteButton
+              key={m.key}
+              label={m.label}
+              active={m.on}
+              disabled={!st.canMark}
+              onPress={m.run}
+              className="flex-1 h-10"
+            >
               <m.Icon size={19} />
             </NoteButton>
           ))}
@@ -302,8 +394,12 @@ export default function FormatControls({ editor, layout }: FormatControlsProps) 
           ))}
         </div>
         <div className="flex rounded-xl bg-slate-100 dark:bg-white/[0.07] p-0.5" role="group" aria-label="Indent">
-          <NoteButton label="Outdent" disabled={!st.canLift} onPress={cmd.outdent} className="w-11 h-10"><IconOutdent size={19} /></NoteButton>
-          <NoteButton label="Indent" disabled={!st.canSink} onPress={cmd.indent} className="w-11 h-10"><IconIndent size={19} /></NoteButton>
+          <NoteButton label="Outdent" disabled={!st.canLift} onPress={cmd.outdent} className="w-11 h-10">
+            <IconOutdent size={19} />
+          </NoteButton>
+          <NoteButton label="Indent" disabled={!st.canSink} onPress={cmd.indent} className="w-11 h-10">
+            <IconIndent size={19} />
+          </NoteButton>
         </div>
       </div>
       <div className="flex items-center justify-between gap-3">

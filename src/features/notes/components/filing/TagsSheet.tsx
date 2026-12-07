@@ -30,24 +30,53 @@ export function TagsSheet({ open, onClose, note, all }: TagsSheetProps) {
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
     setWasOpen(open)
-    if (open) { setDraft(''); setError(null) }
+    if (open) {
+      setDraft('')
+      setError(null)
+    }
   }
-  const suggestions = useMemo(() => tagCounts(all).filter(t => !tags.includes(t.tag)).slice(0, 12), [all, tags])
+  const suggestions = useMemo(
+    () =>
+      tagCounts(all)
+        .filter(t => !tags.includes(t.tag))
+        .slice(0, 12),
+    [all, tags],
+  )
 
   /** raw: one tag, or several with commas. */
   async function add(raw: string) {
     const made = raw.split(/[,\n]/).map(normalizeTag).filter(Boolean)
-    if (!made.length) { setError(raw.trim() ? 'Use letters and numbers' : null); return }
+    if (!made.length) {
+      setError(raw.trim() ? 'Use letters and numbers' : null)
+      return
+    }
     const next = [...tags]
     for (const t of made) if (!next.includes(t)) next.push(t)
-    if (next.length > MAX_TAGS) { setError(`A note holds ${MAX_TAGS} tags at most`); return }
+    if (next.length > MAX_TAGS) {
+      setError(`A note holds ${MAX_TAGS} tags at most`)
+      return
+    }
     await setNoteTags(id, next)
-    setDraft(''); setError(null)
+    setDraft('')
+    setError(null)
   }
-  const remove = (tag: string) => setNoteTags(id, tags.filter(t => t !== tag))
+  const remove = (tag: string) =>
+    setNoteTags(
+      id,
+      tags.filter(t => t !== tag),
+    )
 
   return (
-    <Sheet open={open} onClose={onClose} title="Tags" footer={<Button block onClick={onClose}>Done</Button>}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="Tags"
+      footer={
+        <Button block onClick={onClose}>
+          Done
+        </Button>
+      }
+    >
       <Field
         label="Add a tag"
         value={draft}
@@ -55,15 +84,34 @@ export function TagsSheet({ open, onClose, note, all }: TagsSheetProps) {
         placeholder="payday, ideas, to-buy"
         error={error}
         hint={error ? null : `${tags.length} of ${MAX_TAGS}`}
-        right={draft.trim() ? <button type="button" className="text-13 font-semibold text-primary" onClick={() => add(draft)}>Add</button> : null}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setDraft(e.target.value); setError(null) }}
-        onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); add(draft) } }}
+        right={
+          draft.trim() ? (
+            <button type="button" className="text-13 font-semibold text-primary" onClick={() => add(draft)}>
+              Add
+            </button>
+          ) : null
+        }
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+          setDraft(e.target.value)
+          setError(null)
+        }}
+        onKeyDown={(e: React.KeyboardEvent) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            add(draft)
+          }
+        }}
       />
       {tags.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2" aria-label="On this note">
           {tags.map(t => (
-            <button key={t} type="button" onClick={() => remove(t)} aria-label={`Remove ${t}`}
-              className="press press-fade inline-flex items-center gap-1.5 h-8 pl-3 pr-2.5 rounded-full text-13 font-semibold bg-primary text-on-primary">
+            <button
+              key={t}
+              type="button"
+              onClick={() => remove(t)}
+              aria-label={`Remove ${t}`}
+              className="press press-fade inline-flex items-center gap-1.5 h-8 pl-3 pr-2.5 rounded-full text-13 font-semibold bg-primary text-on-primary"
+            >
               #{t} <IconClose size={13} />
             </button>
           ))}
@@ -74,8 +122,13 @@ export function TagsSheet({ open, onClose, note, all }: TagsSheetProps) {
           <p className="mb-2 text-12 font-semibold text-slate-500 dark:text-slate-400">Your tags</p>
           <div className="flex flex-wrap gap-2">
             {suggestions.map(s => (
-              <button key={s.tag} type="button" onClick={() => add(s.tag)} aria-label={`Add ${s.tag}`}
-                className="press press-fade inline-flex items-center gap-1.5 h-8 pl-3 pr-2.5 rounded-full text-13 font-semibold bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300">
+              <button
+                key={s.tag}
+                type="button"
+                onClick={() => add(s.tag)}
+                aria-label={`Add ${s.tag}`}
+                className="press press-fade inline-flex items-center gap-1.5 h-8 pl-3 pr-2.5 rounded-full text-13 font-semibold bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300"
+              >
                 #{s.tag} <IconAdd size={13} />
               </button>
             ))}

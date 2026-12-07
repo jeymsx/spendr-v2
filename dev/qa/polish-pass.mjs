@@ -6,9 +6,10 @@ import { seedIdb } from './seed.mjs'
 const BASE = APP
 const THEME = process.env.THEME ?? 'light'
 const s = await session()
-const ev = (x) => s.evaluate(x)
+const ev = x => s.evaluate(x)
 const text = () => ev(`document.body.innerText.replace(/\\s+/g, ' ')`)
-const phone = (width = 393) => s.send('Emulation.setDeviceMetricsOverride', { width, height: 852, deviceScaleFactor: 2, mobile: true })
+const phone = (width = 393) =>
+  s.send('Emulation.setDeviceMetricsOverride', { width, height: 852, deviceScaleFactor: 2, mobile: true })
 const go = async (path, ready) => {
   await s.send('Page.navigate', { url: BASE + path })
   await s.until(ready, 60000)
@@ -18,9 +19,13 @@ const go = async (path, ready) => {
 try {
   await phone()
   await go('/', `document.querySelector('#root')?.children.length`)
-  const version = await ev(`(async () => (await import('/src/features/settings/lib/release.ts')).APP_VERSION)()`).catch(() => '0.0.0')
+  const version = await ev(`(async () => (await import('/src/features/settings/lib/release.ts')).APP_VERSION)()`).catch(
+    () => '0.0.0',
+  )
   await ev(seedIdb({ version }))
-  await ev(`localStorage.setItem('spendr-view-mode', 'mobile'); localStorage.setItem('spendr-theme', ${JSON.stringify(THEME)})`)
+  await ev(
+    `localStorage.setItem('spendr-view-mode', 'mobile'); localStorage.setItem('spendr-theme', ${JSON.stringify(THEME)})`,
+  )
 
   /* A goal saved one and a half times over, a card over its limit, and a
      net worth in the tens of millions. */
@@ -43,7 +48,8 @@ try {
     await phone(w)
     await go('/', `/Net worth|Balance/i.test(document.body.innerText)`)
     // Show the figure if the seed left balances hidden.
-    await ev(`document.querySelector('[aria-label="Show balance"]')?.click()`); await s.sleep(400)
+    await ev(`document.querySelector('[aria-label="Show balance"]')?.click()`)
+    await s.sleep(400)
     const fit = await ev(`(() => {
       const fig = document.querySelector('.text-4xl.tabular-nums.whitespace-nowrap')
       const box = fig?.parentElement
@@ -64,7 +70,11 @@ try {
   // 3. Accounts: a card over its limit says "over", never a negative "left".
   await go('/accounts', `/Over Card/.test(document.body.innerText)`)
   const t3 = await text()
-  s.check('accounts: an over-limit card reads "over"', /₱1\.2K over/.test(t3), (t3.match(/[^ ]+ (over|left)/g) ?? []).join(' | '))
+  s.check(
+    'accounts: an over-limit card reads "over"',
+    /₱1\.2K over/.test(t3),
+    (t3.match(/[^ ]+ (over|left)/g) ?? []).join(' | '),
+  )
   s.check('accounts: no negative "left"', !/−₱[\d.,]+K? left/.test(t3))
   await s.shot(`polish-accounts-${THEME}.png`)
 
@@ -72,8 +82,12 @@ try {
      jumping to fully open first (the keyframe it used to run). Animations
      run at a tenth of their speed, since a headless tab skips frames. */
   await go('/goals', `document.querySelector('[aria-label="Change funding order"]')`)
-  const top = () => ev(`(() => { const p = document.querySelector('.sheet-panel, .sheet-panel-exit'); return p ? Math.round(p.getBoundingClientRect().top) : null })()`)
-  await s.send('Animation.enable'); await s.send('Animation.setPlaybackRate', { playbackRate: 0.1 })
+  const top = () =>
+    ev(
+      `(() => { const p = document.querySelector('.sheet-panel, .sheet-panel-exit'); return p ? Math.round(p.getBoundingClientRect().top) : null })()`,
+    )
+  await s.send('Animation.enable')
+  await s.send('Animation.setPlaybackRate', { playbackRate: 0.1 })
   await ev(`document.querySelector('[aria-label="Change funding order"]').click()`)
   await s.sleep(900)
   const rest = await ev(`document.querySelector('.sheet-panel')?.offsetTop ?? null`)
@@ -81,13 +95,19 @@ try {
   await ev(`document.querySelector('.sheet-overlay').click()`)
   await s.sleep(120)
   const after = await top()
-  s.check('sheet: caught mid-rise, it turns round without snapping open', mid !== null && after !== null && mid > rest + 40 && after >= mid - 4, JSON.stringify({ rest, mid, after }))
+  s.check(
+    'sheet: caught mid-rise, it turns round without snapping open',
+    mid !== null && after !== null && mid > rest + 40 && after >= mid - 4,
+    JSON.stringify({ rest, mid, after }),
+  )
   await s.send('Animation.setPlaybackRate', { playbackRate: 1 })
   await s.sleep(800)
 
   // 5. Bills: the tabs are 36px tall and do not overshoot.
   await go('/recurring', `document.querySelector('[aria-pressed]')`)
-  const tab = await ev(`(() => { const b = document.querySelector('button[aria-pressed]'); return b ? Math.round(b.getBoundingClientRect().height) : 0 })()`)
+  const tab = await ev(
+    `(() => { const b = document.querySelector('button[aria-pressed]'); return b ? Math.round(b.getBoundingClientRect().height) : 0 })()`,
+  )
   s.check('bills: tabs are 36px tall', tab >= 36, `${tab}px`)
   await s.shot(`polish-bills-${THEME}.png`)
 
@@ -106,7 +126,9 @@ try {
 
   await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))`)
   await s.until(`document.querySelector('.d-palette')`, 5000).catch(() => {})
-  const anims = await ev(`(() => { const p = document.querySelector('.d-palette'); return p ? p.getAnimations().length : -1 })()`)
+  const anims = await ev(
+    `(() => { const p = document.querySelector('.d-palette'); return p ? p.getAnimations().length : -1 })()`,
+  )
   s.check('desktop: the palette opens without animating', anims === 0, `${anims} animations`)
   await s.shot(`polish-desktop-palette-${THEME}.png`)
   await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`)
@@ -116,4 +138,6 @@ try {
 
   const errs = s.consoleLog.filter(l => l.type === 'exception' || l.type === 'error')
   s.check('no console errors', errs.length === 0, errs.map(e => e.text.slice(0, 200)).join(' | '))
-} finally { await s.close() }
+} finally {
+  await s.close()
+}

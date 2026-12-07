@@ -19,7 +19,13 @@ export interface AccountFormDeleteBodyProps {
    longer there, and two thirds of the display empty. It is a modal over
    the page instead - the form stays where it was, which is also the honest
    picture of what is happening, since nothing has been deleted yet. */
-export default function AccountFormDeleteBody({ deleteBlocked, accountName, saving, onBack, onDelete }: AccountFormDeleteBodyProps) {
+export default function AccountFormDeleteBody({
+  deleteBlocked,
+  accountName,
+  saving,
+  onBack,
+  onDelete,
+}: AccountFormDeleteBodyProps) {
   return (
     <>
       {deleteBlocked ? (
@@ -41,22 +47,12 @@ export default function AccountFormDeleteBody({ deleteBlocked, accountName, savi
           <p className="text-sm text-center text-slate-500 dark:text-slate-400 mb-1">
             Permanently delete <span className="font-semibold text-slate-800 dark:text-white">{accountName}</span>?
           </p>
-          <p className="text-xs text-center text-slate-400 dark:text-slate-500 mb-6">
-            This cannot be undone.
-          </p>
+          <p className="text-xs text-center text-slate-400 dark:text-slate-500 mb-6">This cannot be undone.</p>
           <div className="flex gap-3">
-            <Button
-              variant="secondary"
-              className="flex-1"
-              onClick={onBack} disabled={saving}
-            >
+            <Button variant="secondary" className="flex-1" onClick={onBack} disabled={saving}>
               Cancel
             </Button>
-            <Button
-              variant="danger"
-              className="flex-[2]"
-              onClick={onDelete} disabled={saving}
-            >
+            <Button variant="danger" className="flex-[2]" onClick={onDelete} disabled={saving}>
               {saving ? 'Deleting…' : 'Delete account'}
             </Button>
           </div>

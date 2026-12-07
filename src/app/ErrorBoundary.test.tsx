@@ -17,11 +17,18 @@ beforeEach(() => {
   // React logs the error it is about to catch; the test has no use for it.
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
-afterEach(() => { cleanup(); vi.restoreAllMocks() })
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 describe('ErrorBoundary', () => {
   it('tells an ordinary user their data is safe and offers to try again, and nothing technical', () => {
-    render(<ErrorBoundary><Boom /></ErrorBoundary>)
+    render(
+      <ErrorBoundary>
+        <Boom />
+      </ErrorBoundary>,
+    )
     expect(screen.getByText('Something went wrong')).toBeTruthy()
     expect(screen.getByText(/Your data is safe/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy()
@@ -32,7 +39,11 @@ describe('ErrorBoundary', () => {
 
   it('shows the developer the error and the way to send it', () => {
     localStorage.setItem('spendr-developer', '1')
-    render(<ErrorBoundary><Boom /></ErrorBoundary>)
+    render(
+      <ErrorBoundary>
+        <Boom />
+      </ErrorBoundary>,
+    )
     expect(screen.getByText(/Cannot read properties/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Send error details' })).toBeTruthy()
   })

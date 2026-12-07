@@ -41,7 +41,9 @@ const Btn = forwardRef<HTMLButtonElement, BtnProps>(function Btn(
         size === 'sm' ? 'd-btn-sm' : size === 'lg' ? 'd-btn-lg' : '',
         iconOnly ? 'd-btn-icon' : '',
         className,
-      ].filter(Boolean).join(' ')}
+      ]
+        .filter(Boolean)
+        .join(' ')}
       {...rest}
     >
       {icon}

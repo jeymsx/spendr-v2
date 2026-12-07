@@ -1,28 +1,42 @@
 /** Dexie rows to Supabase rows: goals, badges, challenges, trash, notes, folders, wishes, templates. Part of sync/sync.ts. */
 
 import type {
-  BadgeRow, ChallengeRow, Goal, NoteFolderRow, NoteRow, Template, TrashRow, WishRow,
-  RemoteBadge, RemoteChallenge, RemoteGoal, RemoteNote, RemoteNoteFolder, RemoteTemplate, RemoteTrash, RemoteWish,
+  BadgeRow,
+  ChallengeRow,
+  Goal,
+  NoteFolderRow,
+  NoteRow,
+  Template,
+  TrashRow,
+  WishRow,
+  RemoteBadge,
+  RemoteChallenge,
+  RemoteGoal,
+  RemoteNote,
+  RemoteNoteFolder,
+  RemoteTemplate,
+  RemoteTrash,
+  RemoteWish,
 } from '@/types'
 
 export function goalToRow(r: Goal, userId: string): RemoteGoal {
   return {
-    user_id:     userId,
-    sync_id:     r.syncId ?? null,
-    local_id:    r.id,
-    name:        r.name,
-    icon:        r.icon        ?? null,
-    target:      r.target      ?? 0,
+    user_id: userId,
+    sync_id: r.syncId ?? null,
+    local_id: r.id,
+    name: r.name,
+    icon: r.icon ?? null,
+    target: r.target ?? 0,
     // A jsonb array, not a join table. The local schema keeps funding accounts
     // inline for the reasons in db/db.ts v9; mirroring that here keeps goals a
     // single row remotely too, so a goal and its accounts can never arrive
     // half-synced.
-    accounts:    r.accounts    ?? [],
-    target_date: r.targetDate  ?? null,
-    priority:    r.priority    ?? 0,
-    archived_at: r.archivedAt  ?? null,
-    created_at:  r.createdAt   ?? null,
-    updated_at:  r.updatedAt   ?? new Date().toISOString(),
+    accounts: r.accounts ?? [],
+    target_date: r.targetDate ?? null,
+    priority: r.priority ?? 0,
+    archived_at: r.archivedAt ?? null,
+    created_at: r.createdAt ?? null,
+    updated_at: r.updatedAt ?? new Date().toISOString(),
   }
 }
 
@@ -30,9 +44,9 @@ export function goalToRow(r: Goal, userId: string): RemoteGoal {
    DIVERGENCE note in migrations/006_badges.sql. */
 export function badgeToRow(r: BadgeRow, userId: string): RemoteBadge {
   return {
-    user_id:    userId,
-    key:        r.key,
-    earned_at:  r.earnedAt ?? null,
+    user_id: userId,
+    key: r.key,
+    earned_at: r.earnedAt ?? null,
     updated_at: r.updatedAt ?? r.earnedAt ?? new Date().toISOString(),
   }
 }
@@ -49,17 +63,17 @@ export function badgeToRow(r: BadgeRow, userId: string): RemoteBadge {
  */
 export function challengeToRow(r: ChallengeRow, userId: string): RemoteChallenge {
   return {
-    user_id:     userId,
-    sync_id:     r.syncId ?? null,
-    key:         r.key,
+    user_id: userId,
+    sync_id: r.syncId ?? null,
+    key: r.key,
     // jsonb: a cap and its category, an amount - whatever that challenge was started with.
-    params:      r.params ?? {},
-    start_day:   r.startDay,
-    end_day:     r.endDay,
-    status:      r.status,
-    started_at:  r.startedAt ?? null,
+    params: r.params ?? {},
+    start_day: r.startDay,
+    end_day: r.endDay,
+    status: r.status,
+    started_at: r.startedAt ?? null,
     finished_at: r.finishedAt ?? null,
-    updated_at:  r.updatedAt ?? new Date().toISOString(),
+    updated_at: r.updatedAt ?? new Date().toISOString(),
   }
 }
 
@@ -90,17 +104,17 @@ export function trashToRow(r: TrashRow, userId: string): RemoteTrash & { entry: 
     return copy
   }
   return {
-    user_id:    userId,
-    sync_id:    r.syncId ?? null,
+    user_id: userId,
+    sync_id: r.syncId ?? null,
     deleted_at: r.deletedAt,
     entry: {
-      txs:      (r.txs ?? []).map(t => without(t, ['id', 'recurringId', 'synced'])),
+      txs: (r.txs ?? []).map(t => without(t, ['id', 'recurringId', 'synced'])),
       /* syncedAt is this device's note of what it last agreed on with the
          cloud: of no use to another device, and put back on a row it would
          read as "sent already" for a row that never was. */
-      debts:    (r.debts ?? []).map(d => without(d, ['id', 'synced', 'syncedAt'])),
+      debts: (r.debts ?? []).map(d => without(d, ['id', 'synced', 'syncedAt'])),
       unhooked: (r.unhooked ?? []).map(u => without(u, ['id'])),
-      paid:     (r.paid ?? []).map(p => without(p, ['id'])),
+      paid: (r.paid ?? []).map(p => without(p, ['id'])),
     },
     updated_at: r.updatedAt ?? r.deletedAt ?? new Date().toISOString(),
   }
@@ -117,18 +131,18 @@ export function trashToRow(r: TrashRow, userId: string): RemoteTrash & { entry: 
  */
 export function noteToRow(r: NoteRow, userId: string): RemoteNote {
   return {
-    user_id:    userId,
-    sync_id:    r.syncId ?? null,
-    title:      r.title ?? '',
-    content:    r.doc && typeof r.doc === 'object' ? r.doc : {},
-    pinned:     !!r.pinned,
+    user_id: userId,
+    sync_id: r.syncId ?? null,
+    title: r.title ?? '',
+    content: r.doc && typeof r.doc === 'object' ? r.doc : {},
+    pinned: !!r.pinned,
     /* Filing (028_note_folders.sql): the folder is named by its syncId, which
        is the same on every device, and the tags are plain words. Until 028
        has run the push leaves both out and retries (OPTIONAL_COLS). */
-    tags:           Array.isArray(r.tags) ? r.tags : [],
+    tags: Array.isArray(r.tags) ? r.tags : [],
     folder_sync_id: r.folder ?? null,
     created_at: r.createdAt ?? null,
-    edited_at:  r.editedAt ?? null,
+    edited_at: r.editedAt ?? null,
     deleted_at: r.deletedAt ?? null,
     updated_at: r.updatedAt ?? new Date().toISOString(),
   }
@@ -137,9 +151,9 @@ export function noteToRow(r: NoteRow, userId: string): RemoteNote {
 /** A folder of notes. See migrations/028_note_folders.sql. */
 export function folderToRow(r: NoteFolderRow, userId: string): RemoteNoteFolder {
   return {
-    user_id:    userId,
-    sync_id:    r.syncId ?? null,
-    name:       r.name,
+    user_id: userId,
+    sync_id: r.syncId ?? null,
+    name: r.name,
     created_at: r.createdAt ?? null,
     updated_at: r.updatedAt ?? new Date().toISOString(),
   }
@@ -152,37 +166,36 @@ export function folderToRow(r: NoteFolderRow, userId: string): RemoteNoteFolder 
  */
 export function wishToRow(r: WishRow, userId: string): RemoteWish {
   return {
-    user_id:    userId,
-    sync_id:    r.syncId ?? null,
-    name:       r.name ?? '',
-    price:      Number(r.price) || 0,
-    currency:   r.currency ?? null,
-    link:       r.link ?? null,
-    note:       r.note ?? null,
+    user_id: userId,
+    sync_id: r.syncId ?? null,
+    name: r.name ?? '',
+    price: Number(r.price) || 0,
+    currency: r.currency ?? null,
+    link: r.link ?? null,
+    note: r.note ?? null,
     cool_until: r.coolUntil ?? null,
-    status:     r.status ?? 'waiting',
+    status: r.status ?? 'waiting',
     decided_at: r.decidedAt ?? null,
-    tx_id:      r.txId ?? null,
-    goal_name:  r.goalName ?? null,
+    tx_id: r.txId ?? null,
+    goal_name: r.goalName ?? null,
     created_at: r.createdAt ?? null,
     updated_at: r.updatedAt ?? new Date().toISOString(),
   }
 }
 
 export function templateToRow(r: Template, userId: string): RemoteTemplate {
-
   return {
-    user_id:     userId,
-    sync_id:     r.syncId ?? null,
-    local_id:    r.id,
-    name:        r.name,
-    type:        r.type,
-    amount:      r.amount       ?? null,
-    description: r.description  ?? null,
-    category:    r.category     ?? null,
-    account:     r.account      ?? null,
+    user_id: userId,
+    sync_id: r.syncId ?? null,
+    local_id: r.id,
+    name: r.name,
+    type: r.type,
+    amount: r.amount ?? null,
+    description: r.description ?? null,
+    category: r.category ?? null,
+    account: r.account ?? null,
     from_account: r.fromAccount ?? null,
-    to_account:  r.toAccount    ?? null,
+    to_account: r.toAccount ?? null,
     /* Spread rather than `created_at: r.createdAt ?? null`.
 
        The column defaults to now(), and a default only applies when the
@@ -190,6 +203,6 @@ export function templateToRow(r: Template, userId: string): RemoteTemplate {
        no local createdAt has to leave the key out entirely to keep the
        behaviour it has today, which is to be stamped by the server. */
     ...(r.createdAt ? { created_at: r.createdAt } : {}),
-    updated_at:  r.updatedAt ?? r.createdAt ?? new Date().toISOString(),
+    updated_at: r.updatedAt ?? r.createdAt ?? new Date().toISOString(),
   }
 }

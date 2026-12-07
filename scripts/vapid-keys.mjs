@@ -13,7 +13,7 @@
  * Same format as `npx web-push generate-vapid-keys`: the public key is the raw
  * 65-byte point and the private key the 32-byte scalar, both base64url.
  */
-const b64u = (bytes) => Buffer.from(bytes).toString('base64url')
+const b64u = bytes => Buffer.from(bytes).toString('base64url')
 
 const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])
 const publicKey = b64u(new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey)))

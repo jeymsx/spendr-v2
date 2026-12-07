@@ -2,7 +2,12 @@ import { useState, useEffect, useMemo } from 'react'
 
 import db from '@/db/db'
 import { monthKey, rollsOver, startForLimit } from '@/features/budget/lib/rollover'
-import { categoryUsage, usageWords, saveCategoryEdit, reassignAndDeleteCategory } from '@/features/categories/lib/categoryRefs'
+import {
+  categoryUsage,
+  usageWords,
+  saveCategoryEdit,
+  reassignAndDeleteCategory,
+} from '@/features/categories/lib/categoryRefs'
 import { CAT_COLORS, DEFAULT_CAT_NAMES, EMOJI_OPTIONS } from '@/features/settings/components/Shared'
 import { IconWarning, IconCheck } from '@/shared/components/Icons'
 import { fmt, baseSymbol, zeroAmount } from '@/shared/lib/money/money'
@@ -21,7 +26,6 @@ import CategoryGlyph, { presetCategoryIcon as CATEGORY_ICON_BY_NAME } from './Ca
 import type { CategoryUsage } from '@/features/categories/lib/categoryRefs'
 import type { Category } from '@/types'
 
-
 // ── Category form sheet ────────────────────────────────────────────────────────
 
 export interface CategoryFormSheetProps {
@@ -36,23 +40,31 @@ export interface CategoryFormSheetProps {
   zIndex?: number
 }
 
-export function CategoryFormSheet({ open, onClose, category, defaultType, allCategories, startAtDelete, zIndex = 100 }: CategoryFormSheetProps) {
+export function CategoryFormSheet({
+  open,
+  onClose,
+  category,
+  defaultType,
+  allCategories,
+  startAtDelete,
+  zIndex = 100,
+}: CategoryFormSheetProps) {
   const { showToast } = useToast()
-  const [saving,         setSaving]         = useState(false)
-  const [mode,           setMode]           = useState<'form' | 'confirm-delete' | 'reassign'>('form')
+  const [saving, setSaving] = useState(false)
+  const [mode, setMode] = useState<'form' | 'confirm-delete' | 'reassign'>('form')
   // What still uses this category, by kind: transactions, bills, templates, debts.
-  const [usage,          setUsage]          = useState<CategoryUsage>({ transactions: 0, bills: 0, templates: 0, debts: 0, total: 0 })
+  const [usage, setUsage] = useState<CategoryUsage>({ transactions: 0, bills: 0, templates: 0, debts: 0, total: 0 })
   const [reassignTarget, setReassignTarget] = useState<Category | null>(null)
 
-  const [name,      setName]      = useState('')
-  const [type,      setType]      = useState('expense')
-  const [icon,      setIcon]      = useState('📦')
-  const [color,     setColor]     = useState(CAT_COLORS[0])
-  const [budget,    setBudget]    = useState('0')
+  const [name, setName] = useState('')
+  const [type, setType] = useState('expense')
+  const [icon, setIcon] = useState('📦')
+  const [color, setColor] = useState(CAT_COLORS[0])
+  const [budget, setBudget] = useState('0')
   // false, or why the name will not do: 'required', or 'taken' by another category of the same type.
   const [nameError, setNameError] = useState<false | 'required' | 'taken'>(false)
 
-  const isEdit    = !!category?.id
+  const isEdit = !!category?.id
   const isDefault = isEdit && DEFAULT_CAT_NAMES.has(category!.name)
 
   /* Never one with the same name as the one going. Everything here is joined
@@ -63,8 +75,9 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
      one thing the list must not offer. */
   const reassignOptions = useMemo(() => {
     const own = nameKey(category?.name)
-    return allCategories.filter(c =>
-      c.type === (category?.type ?? type) && c.id !== category?.id && nameKey(c.name) !== own)
+    return allCategories.filter(
+      c => c.type === (category?.type ?? type) && c.id !== category?.id && nameKey(c.name) !== own,
+    )
   }, [allCategories, category, type])
 
   /* Another category of the same type under exactly this name. Rows point at
@@ -72,8 +85,12 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
      nothing to reassign, and asking would only invite moving the survivor's
      transactions to somewhere else. (A name differing in case is not this:
      "Food" rows do not belong to "food".) */
-  const hasTwin = isEdit && allCategories.some(c =>
-    c.id !== category!.id && c.name === category!.name && (c.type ?? 'expense') === (category!.type ?? 'expense'))
+  const hasTwin =
+    isEdit &&
+    allCategories.some(
+      c =>
+        c.id !== category!.id && c.name === category!.name && (c.type ?? 'expense') === (category!.type ?? 'expense'),
+    )
 
   useEffect(() => {
     if (!open) return
@@ -143,7 +160,10 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
   async function handleSave() {
     // Without the characters you cannot see: "Fo" + a zero-width space + "od" prints as Food.
     const cleanName = stripInvisible(name)
-    if (!cleanName) { setNameError('required'); return }
+    if (!cleanName) {
+      setNameError('required')
+      return
+    }
     /* One name, one category, per type. The cloud and every transaction, bill
        and template find a category BY NAME, so a second "Food" shares the
        first one's ledger and its delete removes both. Case, spaces and
@@ -153,9 +173,13 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
        "Food" does not clash with an expense one. */
     if (!(isEdit && cleanName === category!.name)) {
       const key = nameKey(cleanName)
-      const taken = allCategories.some(c =>
-        c.id !== category?.id && (c.type ?? 'expense') === type && nameKey(c.name) === key)
-      if (taken) { setNameError('taken'); return }
+      const taken = allCategories.some(
+        c => c.id !== category?.id && (c.type ?? 'expense') === type && nameKey(c.name) === key,
+      )
+      if (taken) {
+        setNameError('taken')
+        return
+      }
     }
     setSaving(true)
     try {
@@ -224,9 +248,9 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
   }
 
   const sheetTitle = {
-    form:             isEdit ? 'Edit category' : 'New category',
+    form: isEdit ? 'Edit category' : 'New category',
     'confirm-delete': 'Delete category',
-    reassign:         'Reassign transactions',
+    reassign: 'Reassign transactions',
   }[mode]
 
   /* One action row per mode, pinned by Sheet under the scrolling body.
@@ -284,45 +308,66 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
       z={zIndex}
       dismissible={!saving}
       title={sheetTitle}
-      titleAction={mode === 'form' && isEdit ? (
-        <Button variant="dangerTint" size="sm" className="px-4" onClick={runDeleteCheck}>
-          Delete
-        </Button>
-      ) : null}
+      titleAction={
+        mode === 'form' && isEdit ? (
+          <Button variant="dangerTint" size="sm" className="px-4" onClick={runDeleteCheck}>
+            Delete
+          </Button>
+        ) : null
+      }
       footer={footer}
     >
       <div>
-
         {/* Form mode */}
         {mode === 'form' && (
           <div className="pt-5 pb-2 flex flex-col gap-5">
             <Field
               label="Category name"
               value={name}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setName(e.target.value); setNameError(false) }}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                setName(e.target.value)
+                setNameError(false)
+              }}
               placeholder="e.g. Groceries"
               maxLength={30}
-              error={nameError === 'taken' ? 'You already have a category with this name' : nameError ? 'Name is required' : null}
+              error={
+                nameError === 'taken'
+                  ? 'You already have a category with this name'
+                  : nameError
+                    ? 'Name is required'
+                    : null
+              }
             />
 
             <div>
               <SectionLabel>Type</SectionLabel>
               {isEdit ? (
-                <p className="h-[48px] flex items-center px-4 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-300
-                  bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.09]">
+                <p
+                  className="h-[48px] flex items-center px-4 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-300
+                  bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.09]"
+                >
                   {type === 'expense' ? '↑ Expense' : '↓ Income'}
                   <span className="ml-2 text-xs text-slate-400 dark:text-slate-500 font-normal">(cannot change)</span>
                 </p>
               ) : (
                 <div className="grid grid-cols-2 gap-2">
-                  {[{ value: 'expense', label: '↑ Expense' }, { value: 'inflow', label: '↓ Income' }].map(o => (
-                    <button key={o.value} onClick={() => { setType(o.value); setNameError(false) }}
+                  {[
+                    { value: 'expense', label: '↑ Expense' },
+                    { value: 'inflow', label: '↓ Income' },
+                  ].map(o => (
+                    <button
+                      key={o.value}
+                      onClick={() => {
+                        setType(o.value)
+                        setNameError(false)
+                      }}
                       className={[
                         'press py-3 rounded-full text-sm font-semibold',
                         type === o.value
                           ? 'bg-primary text-on-primary'
                           : 'bg-slate-100 dark:bg-white/[0.07] text-slate-500 dark:text-slate-400',
-                      ].join(' ')}>
+                      ].join(' ')}
+                    >
                       {o.label}
                     </button>
                   ))}
@@ -337,21 +382,23 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
                   a drawn icon, and the emoji is what a custom name gets. */}
               {CATEGORY_ICON_BY_NAME({ name: name.trim() }) && (
                 <p className="-mt-1 mb-2 text-11 leading-snug text-slate-400 dark:text-slate-500">
-                  “{name.trim()}” has its own icon, so it keeps that whichever
-                  you pick here.
+                  “{name.trim()}” has its own icon, so it keeps that whichever you pick here.
                 </p>
               )}
               <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-100 dark:border-white/[0.07]">
                 <div className="grid grid-cols-8 gap-1.5">
                   {EMOJI_OPTIONS.map(e => (
-                    <button key={e} onClick={() => setIcon(e)}
+                    <button
+                      key={e}
+                      onClick={() => setIcon(e)}
                       className={[
                         'h-10 rounded-xl flex items-center justify-center text-20',
                         'press press-icon',
                         icon === e
                           ? 'bg-primary/[0.12] ring-2 ring-primary/40'
                           : 'hover:bg-white dark:hover:bg-white/[0.06]',
-                      ].join(' ')}>
+                      ].join(' ')}
+                    >
                       {e}
                     </button>
                   ))}
@@ -365,16 +412,13 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
                   check - the same job as the card's colour row, drawn as a
                   different object two screens away. */}
               <SectionLabel>Colour</SectionLabel>
-              <SwatchRail
-                colors={CAT_COLORS}
-                value={color}
-                onChange={setColor}
-                ariaLabel="Category colour"
-              />
+              <SwatchRail colors={CAT_COLORS} value={color} onChange={setColor} ariaLabel="Category colour" />
             </div>
 
-            <div className="flex items-center gap-3 px-4 py-3 rounded-2xl
-              bg-slate-50 dark:bg-white/[0.04] border border-slate-100 dark:border-white/[0.07]">
+            <div
+              className="flex items-center gap-3 px-4 py-3 rounded-2xl
+              bg-slate-50 dark:bg-white/[0.04] border border-slate-100 dark:border-white/[0.07]"
+            >
               {/* The glyph this category will really have.
 
                   CategoryGlyph reads the NAME: a preset name resolves to an
@@ -384,8 +428,10 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
                   transaction list showed a fork and knife. Passing the draft
                   as a category gets both cases right, including the one where
                   the emoji is the answer. */}
-              <div className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
-                style={{ backgroundColor: color + '22' }}>
+              <div
+                className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+                style={{ backgroundColor: color + '22' }}
+              >
                 <CategoryGlyph cat={{ name: name.trim(), color, icon }} size={20} />
               </div>
               <div>
@@ -413,12 +459,13 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
                    optional, and what zero does. A placeholder can only do the
                    first, and it vanishes the moment you type - which is when the
                    other two still matter. They are the hint now. */
-                hint={parseMoney(budget) > 0
-                  ? `Spending alerts when you approach ${fmt(parseMoney(budget))} this month`
-                  : 'Optional. Leave empty for no budget.'}
+                hint={
+                  parseMoney(budget) > 0
+                    ? `Spending alerts when you approach ${fmt(parseMoney(budget))} this month`
+                    : 'Optional. Leave empty for no budget.'
+                }
               />
             )}
-
           </div>
         )}
 
@@ -426,8 +473,10 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
         {mode === 'confirm-delete' && (
           <div className="pt-6 pb-2">
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center"
-                style={{ backgroundColor: (category?.color ?? '#2D9DFF') + '22' }}>
+              <div
+                className="w-12 h-12 rounded-2xl flex items-center justify-center"
+                style={{ backgroundColor: (category?.color ?? '#2D9DFF') + '22' }}
+              >
                 <CategoryGlyph cat={category} size={24} />
               </div>
               <p className="text-base font-semibold text-slate-800 dark:text-white">{category?.name}</p>
@@ -440,7 +489,9 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
                 </p>
               </div>
             )}
-            <p className="text-sm text-center text-slate-500 dark:text-slate-400 mb-1">Permanently delete this category?</p>
+            <p className="text-sm text-center text-slate-500 dark:text-slate-400 mb-1">
+              Permanently delete this category?
+            </p>
             <p className="text-xs text-center text-slate-400 dark:text-slate-500 mb-7">
               {hasTwin
                 ? 'Another category has the same name, so nothing loses its category. This cannot be undone.'
@@ -452,13 +503,15 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
         {/* Reassign mode */}
         {mode === 'reassign' && (
           <div className="pt-5 pb-2">
-            <div className="flex items-start gap-3 px-4 py-3.5 mb-5 rounded-2xl
-              bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20">
-              <span className="shrink-0 mt-0.5 text-amber-500 dark:text-amber-400"><IconWarning size={20} /></span>
+            <div
+              className="flex items-start gap-3 px-4 py-3.5 mb-5 rounded-2xl
+              bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20"
+            >
+              <span className="shrink-0 mt-0.5 text-amber-500 dark:text-amber-400">
+                <IconWarning size={20} />
+              </span>
               <div>
-                <p className="text-sm font-semibold text-amber-700 dark:text-amber-400">
-                  {usageWords(usage)}
-                </p>
+                <p className="text-sm font-semibold text-amber-700 dark:text-amber-400">{usageWords(usage)}</p>
                 <p className="text-xs text-amber-600/80 dark:text-amber-500/80 mt-0.5">
                   Choose a replacement before deleting.
                 </p>
@@ -467,20 +520,28 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
 
             <div className="flex items-center gap-3 mb-5 px-1">
               <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20 flex-1 min-w-0">
-                <span className="shrink-0"><CategoryGlyph cat={category} size={16} /></span>
+                <span className="shrink-0">
+                  <CategoryGlyph cat={category} size={16} />
+                </span>
                 <p className="text-xs font-semibold text-red-600 dark:text-red-400 truncate">{category?.name}</p>
               </div>
               <span className="text-slate-400 dark:text-slate-500 shrink-0 text-sm">→</span>
-              <div className={[
-                'flex items-center gap-2 px-3 py-2 rounded-xl border flex-1 min-w-0',
-                reassignTarget
-                  ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-100 dark:border-emerald-500/20'
-                  : 'bg-slate-50 dark:bg-white/[0.04] border-slate-100 dark:border-white/[0.07]',
-              ].join(' ')}>
+              <div
+                className={[
+                  'flex items-center gap-2 px-3 py-2 rounded-xl border flex-1 min-w-0',
+                  reassignTarget
+                    ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-100 dark:border-emerald-500/20'
+                    : 'bg-slate-50 dark:bg-white/[0.04] border-slate-100 dark:border-white/[0.07]',
+                ].join(' ')}
+              >
                 {reassignTarget ? (
                   <>
-                    <span className="shrink-0 leading-none"><CategoryGlyph cat={reassignTarget} size={16} /></span>
-                    <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 truncate">{reassignTarget.name}</p>
+                    <span className="shrink-0 leading-none">
+                      <CategoryGlyph cat={reassignTarget} size={16} />
+                    </span>
+                    <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 truncate">
+                      {reassignTarget.name}
+                    </p>
                   </>
                 ) : (
                   <p className="text-xs text-slate-400 dark:text-slate-500">Pick below</p>
@@ -496,16 +557,21 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
             ) : (
               <div className="flex flex-col gap-2 mb-5">
                 {reassignOptions.map(cat => (
-                  <button key={cat.id} onClick={() => setReassignTarget(cat)}
+                  <button
+                    key={cat.id}
+                    onClick={() => setReassignTarget(cat)}
                     className={[
                       'flex items-center gap-3 px-4 py-3 rounded-2xl text-left',
                       'press',
                       reassignTarget?.id === cat.id
                         ? 'ring-2 ring-primary/40 bg-primary/[0.06] dark:bg-primary/[0.12]'
                         : 'bg-slate-50 dark:bg-white/[0.04] active:bg-slate-100 dark:active:bg-white/[0.08]',
-                    ].join(' ')}>
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: (cat.color ?? '#2D9DFF') + '22' }}>
+                    ].join(' ')}
+                  >
+                    <div
+                      className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: (cat.color ?? '#2D9DFF') + '22' }}
+                    >
                       <CategoryGlyph cat={cat} size={18} />
                     </div>
                     <p className="flex-1 text-sm font-semibold text-slate-800 dark:text-white truncate">{cat.name}</p>
@@ -518,7 +584,6 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
                 ))}
               </div>
             )}
-
           </div>
         )}
       </div>

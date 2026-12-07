@@ -16,7 +16,11 @@ export interface DashboardSheetsProps {
 
 /** What Home opens over itself: a template's confirm sheet, and the standing note. */
 export default function DashboardSheets({
-  quickConfirmOpen, onCloseQuickConfirm, quickTemplate, noteOpen, onCloseNote,
+  quickConfirmOpen,
+  onCloseQuickConfirm,
+  quickTemplate,
+  noteOpen,
+  onCloseNote,
 }: DashboardSheetsProps) {
   return (
     <>
@@ -33,11 +37,7 @@ export default function DashboardSheets({
         Left mounted rather than conditionally rendered so the sheet keeps
         its own exit animation; it returns null when closed.
       */}
-      <TemplateConfirmSheet
-        open={quickConfirmOpen}
-        onClose={onCloseQuickConfirm}
-        template={quickTemplate}
-      />
+      <TemplateConfirmSheet open={quickConfirmOpen} onClose={onCloseQuickConfirm} template={quickTemplate} />
       {noteOpen && (
         <Suspense fallback={null}>
           <StandingNote onClose={onCloseNote} />

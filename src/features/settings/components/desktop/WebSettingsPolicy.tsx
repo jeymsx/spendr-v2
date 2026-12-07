@@ -34,14 +34,19 @@ export default function WebSettingsPolicy({ type }: WebSettingsPolicyProps) {
           label="Show"
           className="shrink-0"
           value={type}
-          onChange={(v) => navigate(`/settings/${v}`, { replace: true })}
-          options={[{ value: 'privacy', label: 'Privacy' }, { value: 'terms', label: 'Terms' }]}
+          onChange={v => navigate(`/settings/${v}`, { replace: true })}
+          options={[
+            { value: 'privacy', label: 'Privacy' },
+            { value: 'terms', label: 'Terms' },
+          ]}
         />
       </header>
       <div className="mx-5 d-panel px-6 py-2">
         {body.map((s, i) => (
           <section key={s.h} className="d-policy-section">
-            <span className="d-policy-num d-num" aria-hidden="true">{i + 1}</span>
+            <span className="d-policy-num d-num" aria-hidden="true">
+              {i + 1}
+            </span>
             <div className="min-w-0">
               <h3 className="d-policy-head">{s.h}</h3>
               <p className="d-policy-body">{withEmailLink(s.b)}</p>
@@ -60,7 +65,9 @@ function withEmailLink(text: string) {
   return (
     <>
       {text.slice(0, m.index)}
-      <a href={`mailto:${m[0]}`} className="d-link">{m[0]}</a>
+      <a href={`mailto:${m[0]}`} className="d-link">
+        {m[0]}
+      </a>
       {text.slice(m.index + m[0].length)}
     </>
   )

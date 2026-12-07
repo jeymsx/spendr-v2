@@ -135,11 +135,14 @@ export default [
          Args and rest siblings stay exempt because destructuring-to-omit is
          a deliberate idiom, and a leading underscore is the escape hatch for
          something genuinely kept on purpose. */
-      'no-unused-vars': ['error', {
-        args: 'none',
-        ignoreRestSiblings: true,
-        varsIgnorePattern: '^_',
-      }],
+      'no-unused-vars': [
+        'error',
+        {
+          args: 'none',
+          ignoreRestSiblings: true,
+          varsIgnorePattern: '^_',
+        },
+      ],
 
       // `catch {}` with a comment is used throughout for storage that may be
       // unavailable in private mode. That is deliberate, not sloppy.
@@ -193,11 +196,14 @@ export default [
     rules: {
       'no-undef': 'off',
       'no-unused-vars': 'off',
-      '@typescript-eslint/no-unused-vars': ['error', {
-        args: 'none',
-        ignoreRestSiblings: true,
-        varsIgnorePattern: '^_',
-      }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          args: 'none',
+          ignoreRestSiblings: true,
+          varsIgnorePattern: '^_',
+        },
+      ],
     },
   },
 
@@ -214,11 +220,14 @@ export default [
     plugins: { 'import-x': importX },
     settings: { 'import-x/internal-regex': '^@/' },
     rules: {
-      'import-x/order': ['error', {
-        groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index', 'type'],
-        'newlines-between': 'always',
-        alphabetize: { order: 'asc', caseInsensitive: true },
-      }],
+      'import-x/order': [
+        'error',
+        {
+          groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index', 'type'],
+          'newlines-between': 'always',
+          alphabetize: { order: 'asc', caseInsensitive: true },
+        },
+      ],
     },
   },
 

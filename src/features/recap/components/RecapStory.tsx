@@ -7,8 +7,17 @@ import { recapPalette, tonesFor } from '@/features/recap/lib/theme'
 import PlanCheckSlide from './PlanCheckSlide'
 import ShareSheet from './ShareSheet'
 import {
-  BadgesSlide, BiggestSlide, BudgetsSlide, CategoriesSlide, DaysSlide, GoToSlide,
-  IntroSlide, KeptSlide, NetWorthSlide, PersonalitySlide, SpentSlide,
+  BadgesSlide,
+  BiggestSlide,
+  BudgetsSlide,
+  CategoriesSlide,
+  DaysSlide,
+  GoToSlide,
+  IntroSlide,
+  KeptSlide,
+  NetWorthSlide,
+  PersonalitySlide,
+  SpentSlide,
 } from './Slides'
 import StoryShell, { StoryBackdrop } from './StoryShell'
 import SummarySlide from './SummarySlide'
@@ -80,7 +89,15 @@ export interface RecapStoryProps {
 /**
  *        plan: the year's game plan, when this month is in its year - a slide before the summary says how it is going.
  */
-export default function RecapStory({ recap: opened, currency, accent, theme, name, plan = null, onClose }: RecapStoryProps) {
+export default function RecapStory({
+  recap: opened,
+  currency,
+  accent,
+  theme,
+  name,
+  plan = null,
+  onClose,
+}: RecapStoryProps) {
   /* The month as it was when the story opened. A sync landing mid-story
      would otherwise rebuild the slides under the person reading them. */
   const [recap] = useState(opened)

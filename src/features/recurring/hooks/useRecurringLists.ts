@@ -3,7 +3,12 @@ import { useMemo } from 'react'
 import db from '@/db/db'
 import { creditCardBills } from '@/features/accounts/lib/creditBills'
 import {
-  billStats, enrichRecurring, frequencyGroups, loanDuesOf, monthlyTotal, upcomingBills,
+  billStats,
+  enrichRecurring,
+  frequencyGroups,
+  loanDuesOf,
+  monthlyTotal,
+  upcomingBills,
 } from '@/features/recurring/lib/recurringList'
 import { isIncomeRecurring } from '@/features/recurring/lib/recurringWrite'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
@@ -15,12 +20,12 @@ import type { LoanDue } from '@/features/recurring/lib/recurringList'
  * payments, read live from the ledger.
  */
 export function useRecurringLists() {
-  const allRec     = useLiveQuery(() => db.recurring.toArray(),  [], undefined)
+  const allRec = useLiveQuery(() => db.recurring.toArray(), [], undefined)
   const categories = useLiveQuery(() => db.categories.toArray(), [], [])
   /* For the card statements below. Unfiltered on purpose: the credit
      arithmetic has to see every future charge, which is the one thing
      scheduledCutoff hides from the spending screens. */
-  const accounts     = useLiveQuery(() => db.accounts.toArray(),     [], [])
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
   const transactions = useLiveQuery(() => db.transactions.toArray(), [], [])
 
   // Enrich with the category's icon and colour, which is all the row needs
@@ -32,10 +37,7 @@ export function useRecurringLists() {
      salary is not a negative bill, and adding the two would answer neither
      "what do my bills cost" nor "what comes in". */
   const activeBills = useMemo(() => active.filter(r => !isIncomeRecurring(r)), [active])
-  const monthlyIncome = useMemo(
-    () => monthlyTotal(active.filter(isIncomeRecurring)),
-    [active],
-  )
+  const monthlyIncome = useMemo(() => monthlyTotal(active.filter(isIncomeRecurring)), [active])
 
   /**
    * Credit card statements, as bills.
@@ -54,10 +56,7 @@ export function useRecurringLists() {
   /* Loans with a payment set and something still owed, soonest first - see
      LoanDueRow. Kept apart from `upcoming` for the reason card statements
      are: no frequency to group by, and no place in the bills total. */
-  const loanDues = useMemo(
-    (): LoanDue[] => loanDuesOf(accounts, transactions),
-    [accounts, transactions],
-  )
+  const loanDues = useMemo((): LoanDue[] => loanDuesOf(accounts, transactions), [accounts, transactions])
 
   /** Active bills falling due in the next 30 days, soonest first. */
   const upcoming = useMemo(() => upcomingBills(active), [active])
@@ -65,17 +64,24 @@ export function useRecurringLists() {
   /** The three figures under the total (lib/recurringList billStats). */
   const stats = useMemo(() => billStats(activeBills, active, enriched), [activeBills, active, enriched])
 
-  const totalMonthly = useMemo(
-    () => monthlyTotal(activeBills),
-    [activeBills],
-  )
+  const totalMonthly = useMemo(() => monthlyTotal(activeBills), [activeBills])
 
   /** The All tab, grouped by how often each bill repeats. */
   const groups = useMemo(() => frequencyGroups(enriched), [enriched])
 
   return {
-    allRec, categories, accounts, transactions,
-    enriched, activeBills, monthlyIncome, cardBills, loanDues,
-    upcoming, stats, totalMonthly, groups,
+    allRec,
+    categories,
+    accounts,
+    transactions,
+    enriched,
+    activeBills,
+    monthlyIncome,
+    cardBills,
+    loanDues,
+    upcoming,
+    stats,
+    totalMonthly,
+    groups,
   }
 }

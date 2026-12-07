@@ -104,12 +104,16 @@ function tab(): Store | null {
 
 /** Whatever was stored, parsed: anything at all, until it is checked. */
 function get(key: string, store: Store | null): unknown {
-  try { return JSON.parse(store?.getItem(key) ?? 'null') } catch { return null }
+  try {
+    return JSON.parse(store?.getItem(key) ?? 'null')
+  } catch {
+    return null
+  }
 }
 
 /** A stored value with fields to read, or null when it is not one. */
 function fields(v: unknown): Record<string, unknown> | null {
-  return v && typeof v === 'object' ? v as Record<string, unknown> : null
+  return v && typeof v === 'object' ? (v as Record<string, unknown>) : null
 }
 
 /** Whether it was written. */
@@ -124,7 +128,11 @@ function put(key: string, value: unknown, store: Store | null) {
 }
 
 function drop(key: string, store: Store | null) {
-  try { store?.removeItem(key) } catch { /* nothing to drop */ }
+  try {
+    store?.removeItem(key)
+  } catch {
+    /* nothing to drop */
+  }
 }
 
 // ── The lock itself ──────────────────────────────────────────────────────────
@@ -136,12 +144,18 @@ function drop(key: string, store: Store | null) {
 export function readLock(store: Store | null = local()): LockConfig | null {
   const c = fields(get(LOCK_KEY, store))
   if (!c) return null
-  if (typeof c.credentialId !== 'string' || !c.credentialId || typeof c.publicKey !== 'string' || !c.publicKey) return null
+  if (typeof c.credentialId !== 'string' || !c.credentialId || typeof c.publicKey !== 'string' || !c.publicKey)
+    return null
   const p = fields(c.pin)
-  const pin = p && typeof p.salt === 'string' && typeof p.hash === 'string'
-    && typeof p.iterations === 'number' && Number.isFinite(p.iterations) && p.iterations > 0
-    ? { salt: p.salt, hash: p.hash, iterations: p.iterations }
-    : null
+  const pin =
+    p &&
+    typeof p.salt === 'string' &&
+    typeof p.hash === 'string' &&
+    typeof p.iterations === 'number' &&
+    Number.isFinite(p.iterations) &&
+    p.iterations > 0
+      ? { salt: p.salt, hash: p.hash, iterations: p.iterations }
+      : null
   return {
     credentialId: c.credentialId,
     publicKey: c.publicKey,
@@ -159,8 +173,12 @@ export function readLock(store: Store | null = local()): LockConfig | null {
  */
 export function saveLock(config: LockConfig, store: Store | null = local()) {
   const kept = put(LOCK_KEY, config, store) ? readLock(store) : null
-  if (!kept || kept.credentialId !== config.credentialId || kept.delay !== config.delay
-    || JSON.stringify(kept.pin) !== JSON.stringify(config.pin ?? null)) {
+  if (
+    !kept ||
+    kept.credentialId !== config.credentialId ||
+    kept.delay !== config.delay ||
+    JSON.stringify(kept.pin) !== JSON.stringify(config.pin ?? null)
+  ) {
     throw new Error("Couldn't save the lock on this device.")
   }
 }
@@ -186,12 +204,16 @@ export function clearLock(store: Store | null = local(), tabStore: Store | null 
 function forgetPasskey(credentialId: string) {
   try {
     // The signal API is newer than TypeScript's DOM types.
-    const PKC = (globalThis as {
-      PublicKeyCredential?: { signalUnknownCredential?: (o: { rpId: string, credentialId: string }) => unknown }
-    }).PublicKeyCredential
+    const PKC = (
+      globalThis as {
+        PublicKeyCredential?: { signalUnknownCredential?: (o: { rpId: string; credentialId: string }) => unknown }
+      }
+    ).PublicKeyCredential
     if (typeof PKC?.signalUnknownCredential !== 'function') return
     Promise.resolve(PKC.signalUnknownCredential({ rpId: location.hostname, credentialId })).catch(() => {})
-  } catch { /* nothing to tidy */ }
+  } catch {
+    /* nothing to tidy */
+  }
 }
 
 /**
@@ -207,7 +229,9 @@ export function forgetFaceIdTest(store: Store | null = local()) {
   try {
     sessionStorage.removeItem('spendr-faceid-test-results')
     sessionStorage.removeItem('spendr-faceid-test-on-load')
-  } catch { /* nothing kept */ }
+  } catch {
+    /* nothing kept */
+  }
 }
 
 /** The lock in a few words, for its row in Settings. */
@@ -239,20 +263,27 @@ export function awayTooLong(delay: number, leftAt: unknown, now: number) {
  * departure cannot be tried against the clock launch after launch.
  */
 export function locksOnLaunch(
-  config: LockConfig | null, now: number, store: Store | null = local(), tabStore: Store | null = tab(), arrival = arrivalKind(),
+  config: LockConfig | null,
+  now: number,
+  store: Store | null = local(),
+  tabStore: Store | null = tab(),
+  arrival = arrivalKind(),
 ) {
   if (!config) return false
   const reloadAt = get(RELOAD_KEY, tabStore)
   /* Not when this page was arrived at by going away and coming back: leaving
      for another site in the same tab also says goodbye while on screen, and
      its Back within the grace used to open the app unlocked. */
-  if (arrival !== 'away' && typeof reloadAt === 'number' && now - reloadAt >= 0 && now - reloadAt < RELOAD_GRACE) return false
+  if (arrival !== 'away' && typeof reloadAt === 'number' && now - reloadAt >= 0 && now - reloadAt < RELOAD_GRACE)
+    return false
   if (config.delay === 0) return true
   return awayTooLong(config.delay, get(AWAY_KEY, store), now)
 }
 
 /** Spendr went off screen while unlocked. */
-export function noteAway(now: number, store: Store | null = local()) { put(AWAY_KEY, now, store) }
+export function noteAway(now: number, store: Store | null = local()) {
+  put(AWAY_KEY, now, store)
+}
 
 /** When it went off screen, if it did. */
 export function readAway(store: Store | null = local()): number | null {
@@ -261,7 +292,9 @@ export function readAway(store: Store | null = local()): number | null {
 }
 
 /** It locked: the time away is spent. */
-export function clearAway(store: Store | null = local()) { drop(AWAY_KEY, store) }
+export function clearAway(store: Store | null = local()) {
+  drop(AWAY_KEY, store)
+}
 
 /**
  * How this page was arrived at, for the reload grace:
@@ -276,10 +309,10 @@ export function clearAway(store: Store | null = local()) { drop(AWAY_KEY, store)
  */
 export function arrivalKind(
   nav: { type?: string } | undefined = typeof performance !== 'undefined'
-    // The one entry of type 'navigation' is always a PerformanceNavigationTiming.
-    ? performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined
+    ? // The one entry of type 'navigation' is always a PerformanceNavigationTiming.
+      (performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined)
     : undefined,
-  loc: { hash?: string, search?: string } = typeof location !== 'undefined' ? location : {},
+  loc: { hash?: string; search?: string } = typeof location !== 'undefined' ? location : {},
 ): 'reload' | 'sign-in' | 'away' | 'unknown' {
   const type = nav?.type
   if (!type) return 'unknown'
@@ -289,10 +322,14 @@ export function arrivalKind(
 }
 
 /** Spendr is reloading while unlocked and on screen. */
-export function noteReload(now: number, tabStore: Store | null = tab()) { put(RELOAD_KEY, now, tabStore) }
+export function noteReload(now: number, tabStore: Store | null = tab()) {
+  put(RELOAD_KEY, now, tabStore)
+}
 
 /** A reload's grace is for the launch right after it, once. */
-export function spendReload(tabStore: Store | null = tab()) { drop(RELOAD_KEY, tabStore) }
+export function spendReload(tabStore: Store | null = tab()) {
+  drop(RELOAD_KEY, tabStore)
+}
 
 // ── The PIN ──────────────────────────────────────────────────────────────────
 
@@ -312,7 +349,10 @@ export function pauseAfter(fails: number) {
   return [30_000, 60_000, 300_000, 900_000][fails - 5] ?? 3_600_000
 }
 
-export interface Tries { fails: number, until: number }
+export interface Tries {
+  fails: number
+  until: number
+}
 
 /* The tries as this page last counted them, beside what is stored: a store
    that will not take a write must not switch the pause off, and a pause
@@ -380,7 +420,9 @@ export function readLockUser(store: Store | null = local()): string | null {
   return typeof user === 'string' && user ? user : null
 }
 
-export function saveLockUser(user: string, store: Store | null = local()) { put(USER_KEY, user, store) }
+export function saveLockUser(user: string, store: Store | null = local()) {
+  put(USER_KEY, user, store)
+}
 
 // ── Signing in again ─────────────────────────────────────────────────────────
 
@@ -392,7 +434,12 @@ export function saveLockUser(user: string, store: Store | null = local()) { put(
  *
  * @param lastSignIn  the current session's user.last_sign_in_at, if it is this account's
  */
-export function startRecovery(accountId: string, lastSignIn: string | null, now: number, store: Store | null = local()) {
+export function startRecovery(
+  accountId: string,
+  lastSignIn: string | null,
+  now: number,
+  store: Store | null = local(),
+) {
   put(RECOVERY_KEY, { accountId, before: lastSignIn ?? null, at: now }, store)
 }
 
@@ -412,13 +459,21 @@ export function startRecovery(accountId: string, lastSignIn: string | null, now:
  * Anything but 'none' spends the note.
  */
 export function recoveryOutcome(
-  session: { user?: { id?: string, last_sign_in_at?: string } } | null | undefined, now: number, store: Store | null = local(),
+  session: { user?: { id?: string; last_sign_in_at?: string } } | null | undefined,
+  now: number,
+  store: Store | null = local(),
 ): 'reset' | 'wrong-account' | 'stale' | 'none' {
   const stored = get(RECOVERY_KEY, store)
   if (!stored) return 'none'
   drop(RECOVERY_KEY, store)
   const r = fields(stored) ?? {}
-  if (typeof r.accountId !== 'string' || typeof r.at !== 'number' || !Number.isFinite(r.at) || Math.abs(now - r.at) > RECOVERY_TTL) return 'none'
+  if (
+    typeof r.accountId !== 'string' ||
+    typeof r.at !== 'number' ||
+    !Number.isFinite(r.at) ||
+    Math.abs(now - r.at) > RECOVERY_TTL
+  )
+    return 'none'
   const user = session?.user
   if (!user?.id) return 'stale'
   if (user.id !== r.accountId) return 'wrong-account'
@@ -426,7 +481,9 @@ export function recoveryOutcome(
   if (!Number.isFinite(signedIn)) return 'stale'
   const before = typeof r.before === 'string' ? Date.parse(r.before) : Number.NEGATIVE_INFINITY
   return Number.isFinite(before) || before === Number.NEGATIVE_INFINITY
-    ? (signedIn > before ? 'reset' : 'stale')
+    ? signedIn > before
+      ? 'reset'
+      : 'stale'
     : 'stale'
 }
 
@@ -435,10 +492,11 @@ export function recoveryOutcome(
  * unlocked another way. Left behind, the note would let a later ordinary
  * sign-in turn the lock off.
  */
-export function cancelRecovery(store: Store | null = local()) { drop(RECOVERY_KEY, store) }
+export function cancelRecovery(store: Store | null = local()) {
+  drop(RECOVERY_KEY, store)
+}
 
 /** Whether a "Sign in again" is under way, without spending it. */
 export function recoveryPending(store: Store | null = local()) {
-
   return !!get(RECOVERY_KEY, store)
 }

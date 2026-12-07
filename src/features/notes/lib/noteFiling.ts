@@ -34,7 +34,10 @@ export function normalizeTag(raw: unknown) {
 
 /** A folder's name as it is kept: trimmed, one space between words. */
 export function normalizeFolderName(raw: unknown) {
-  return String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, FOLDER_MAX)
+  return String(raw ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, FOLDER_MAX)
 }
 
 /**
@@ -54,10 +57,12 @@ export function cleanTags(list: unknown): string[] {
  * Every tag in use and how many notes carry it, the most used first and
  * then by name.
  */
-export function tagCounts(notes: Array<{ tags?: string[] }>): Array<{ tag: string, count: number }> {
+export function tagCounts(notes: Array<{ tags?: string[] }>): Array<{ tag: string; count: number }> {
   const n = new Map<string, number>()
   for (const note of notes) for (const tag of new Set(note.tags ?? [])) n.set(tag, (n.get(tag) ?? 0) + 1)
-  return [...n.entries()].map(([tag, count]) => ({ tag, count })).sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+  return [...n.entries()]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
 }
 
 /**
@@ -76,9 +81,9 @@ export function folderCounts(notes: Array<{ folder?: string | null }>): Map<stri
  *
  * @param view  `folder` is 'all' or a folder's syncId
  */
-export function inView<T extends { folder?: string | null, tags?: string[] }>(
+export function inView<T extends { folder?: string | null; tags?: string[] }>(
   notes: T[],
-  { folder = 'all', tag = null }: { folder?: string, tag?: string | null } = {},
+  { folder = 'all', tag = null }: { folder?: string; tag?: string | null } = {},
 ): T[] {
   return notes.filter(n => (folder === 'all' || n.folder === folder) && (!tag || (n.tags ?? []).includes(tag)))
 }

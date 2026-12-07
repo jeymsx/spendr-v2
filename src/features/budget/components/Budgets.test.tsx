@@ -13,9 +13,15 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
  * pins that the page hands its taps to them, and writes what comes back.
  */
 
-const month = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` })()
+const month = (() => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+})()
 
-const store: { categories: Array<Record<string, unknown>>, meta: Array<Record<string, unknown>> } = { categories: [], meta: [] }
+const store: { categories: Array<Record<string, unknown>>; meta: Array<Record<string, unknown>> } = {
+  categories: [],
+  meta: [],
+}
 const update = vi.fn(async (..._a: unknown[]) => 1)
 
 vi.mock('@/db/db', () => ({
@@ -43,8 +49,11 @@ vi.mock('@/shared/hooks/useLiveQuery', async () => {
   return {
     useLiveQuery: (querier: () => Promise<unknown>, _deps: unknown[], initial: unknown) => {
       const [value, setValue] = useState(initial)
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      useEffect(() => { querier().then(setValue) }, [])
+      /* eslint-disable react-hooks/exhaustive-deps */
+      useEffect(() => {
+        querier().then(setValue)
+      }, [])
+      /* eslint-enable react-hooks/exhaustive-deps */
       return value
     },
   }
@@ -54,7 +63,12 @@ const { BudgetsPage } = await import('./Budgets')
 
 const GROCERIES = { id: 1, name: 'Groceries', type: 'expense', budget: 5000, color: '#10b981' }
 const FUN = { id: 2, name: 'Fun', type: 'expense', budget: 0, color: '#f59e0b' }
-const renderPage = () => render(<MemoryRouter><BudgetsPage /></MemoryRouter>)
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <BudgetsPage />
+    </MemoryRouter>,
+  )
 const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
 
 beforeEach(() => {

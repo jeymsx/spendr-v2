@@ -41,7 +41,17 @@ export interface PlanSheetProps {
  *        preview: the year is not over, so nothing is written - a plan taken in
  *        December would set real budgets and goals before the year it is for.
  */
-export default function PlanSheet({ open, onClose, year, moves, taken, globalRollover, currency, preview = false, z = 40 }: PlanSheetProps) {
+export default function PlanSheet({
+  open,
+  onClose,
+  year,
+  moves,
+  taken,
+  globalRollover,
+  currency,
+  preview = false,
+  z = 40,
+}: PlanSheetProps) {
   const { showToast } = useToast()
   const [on, setOn] = useState(() => moves.map(() => true))
   const [saving, setSaving] = useState(false)
@@ -68,10 +78,14 @@ export default function PlanSheet({ open, onClose, year, moves, taken, globalRol
   }
 
   const footer = taken ? (
-    <Button block onClick={onClose}>Done</Button>
+    <Button block onClick={onClose}>
+      Done
+    </Button>
   ) : (
     <div className="flex gap-3">
-      <Button variant="secondary" className="flex-1" onClick={onClose} disabled={saving}>Not now</Button>
+      <Button variant="secondary" className="flex-1" onClick={onClose} disabled={saving}>
+        Not now
+      </Button>
       <Button className="flex-[2]" onClick={use} loading={saving} disabled={count === 0}>
         {count === 0 ? 'Pick a move' : `Use ${count} ${count === 1 ? 'move' : 'moves'}`}
       </Button>
@@ -79,10 +93,19 @@ export default function PlanSheet({ open, onClose, year, moves, taken, globalRol
   )
 
   return (
-    <Sheet open={open} onClose={onClose} title={taken ? `Your ${year} plan` : 'Use this plan?'} footer={footer} dismissible={!saving} z={z}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={taken ? `Your ${year} plan` : 'Use this plan?'}
+      footer={footer}
+      dismissible={!saving}
+      z={z}
+    >
       <p className="px-1 text-14 text-slate-500 dark:text-slate-400">
-        {taken ? 'Each month of the year ends its Wrapped with how this is going.'
-          : preview ? 'A preview: on January 1 each move sets itself up. Nothing is saved now.'
+        {taken
+          ? 'Each month of the year ends its Wrapped with how this is going.'
+          : preview
+            ? 'A preview: on January 1 each move sets itself up. Nothing is saved now.'
             : 'Each move sets itself up. Switch off any you don’t want.'}
       </p>
       <Card surface="recessed" clip className="mt-4">
@@ -90,13 +113,27 @@ export default function PlanSheet({ open, onClose, year, moves, taken, globalRol
           <div key={m.kind}>
             {i > 0 && <Divider inset="row" />}
             <div className="flex items-center gap-3 px-4 py-3.5">
-              <img src={artUrl(m.art, '#2D9DFF', 0)} alt="" aria-hidden="true" width={40} height={40} className="shrink-0" />
+              <img
+                src={artUrl(m.art, '#2D9DFF', 0)}
+                alt=""
+                aria-hidden="true"
+                width={40}
+                height={40}
+                className="shrink-0"
+              />
               <span className="flex-1 min-w-0">
                 <span className="block text-14 font-semibold text-slate-800 dark:text-white">{m.title}</span>
-                <span className="block text-12 text-slate-400 dark:text-slate-500">{taken ? (m.on ? 'On' : 'Left out') : setsUp(m)}</span>
+                <span className="block text-12 text-slate-400 dark:text-slate-500">
+                  {taken ? (m.on ? 'On' : 'Left out') : setsUp(m)}
+                </span>
               </span>
               {!taken && (
-                <Switch label={m.title} on={!!on[i]} onChange={(v) => setOn(prev => prev.map((x, j) => (j === i ? v : x)))} disabled={saving} />
+                <Switch
+                  label={m.title}
+                  on={!!on[i]}
+                  onChange={v => setOn(prev => prev.map((x, j) => (j === i ? v : x)))}
+                  disabled={saving}
+                />
               )}
             </div>
           </div>
@@ -109,7 +146,9 @@ export default function PlanSheet({ open, onClose, year, moves, taken, globalRol
             {(moves.find(m => m.kind === 'repeats')?.charges ?? []).map(c => (
               <li key={c.label} className="flex justify-between gap-3 text-13 text-slate-600 dark:text-slate-300">
                 <span className="truncate">{c.label}</span>
-                <span className="shrink-0 tabular-nums text-slate-400 dark:text-slate-500">{fmt(Math.round(c.usual), currency).replace(/[.,]00$/, '')} a month</span>
+                <span className="shrink-0 tabular-nums text-slate-400 dark:text-slate-500">
+                  {fmt(Math.round(c.usual), currency).replace(/[.,]00$/, '')} a month
+                </span>
               </li>
             ))}
           </ul>

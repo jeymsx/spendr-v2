@@ -1,8 +1,13 @@
 import { describe, it, expect } from 'vitest'
 
 import {
-  parseInstallmentLabel, isInstallmentRow, findInstallmentGroup,
-  spendingRows, foldPlans, planFactor, storedRow,
+  parseInstallmentLabel,
+  isInstallmentRow,
+  findInstallmentGroup,
+  spendingRows,
+  foldPlans,
+  planFactor,
+  storedRow,
 } from './installments'
 
 import type { PlanTx } from './installments'
@@ -25,8 +30,7 @@ describe('parseInstallmentLabel', () => {
   })
 
   it('keeps a multi-word base intact', () => {
-    expect(parseInstallmentLabel('New MacBook Air (1/12)'))
-      .toEqual({ base: 'New MacBook Air', index: 1, total: 12 })
+    expect(parseInstallmentLabel('New MacBook Air (1/12)')).toEqual({ base: 'New MacBook Air', index: 1, total: 12 })
   })
 
   it('is null on an ordinary description', () => {
@@ -67,9 +71,33 @@ describe('isInstallmentRow', () => {
 
 describe('findInstallmentGroup', () => {
   const plan = [
-    { id: 1, installmentId: 'p1', description: 'Laptop (1/3)', date: '2026-03-01', amount: 5000, type: 'expense', account: 'Maya Credit' },
-    { id: 2, installmentId: 'p1', description: 'Laptop (2/3)', date: '2026-01-01', amount: 5000, type: 'expense', account: 'Maya Credit' },
-    { id: 3, installmentId: 'p1', description: 'Laptop (3/3)', date: '2026-02-01', amount: 5000, type: 'expense', account: 'Maya Credit' },
+    {
+      id: 1,
+      installmentId: 'p1',
+      description: 'Laptop (1/3)',
+      date: '2026-03-01',
+      amount: 5000,
+      type: 'expense',
+      account: 'Maya Credit',
+    },
+    {
+      id: 2,
+      installmentId: 'p1',
+      description: 'Laptop (2/3)',
+      date: '2026-01-01',
+      amount: 5000,
+      type: 'expense',
+      account: 'Maya Credit',
+    },
+    {
+      id: 3,
+      installmentId: 'p1',
+      description: 'Laptop (3/3)',
+      date: '2026-02-01',
+      amount: 5000,
+      type: 'expense',
+      account: 'Maya Credit',
+    },
   ]
   const other = { id: 9, description: 'Groceries', date: '2026-01-15', amount: 900, type: 'expense', account: 'Cash' }
 
@@ -133,11 +161,46 @@ describe('findInstallmentGroup', () => {
  */
 describe('a plan as one purchase', () => {
   const phone = [
-    { id: 1, installmentId: 'ph', description: 'Phone (1/3)', date: '2026-01-10T08:00:00.000Z', amount: 3000, type: 'expense', category: 'Gadgets', account: 'BPI Credit' },
-    { id: 2, installmentId: 'ph', description: 'Phone (2/3)', date: '2026-02-10T08:00:00.000Z', amount: 3000, type: 'expense', category: 'Gadgets', account: 'BPI Credit' },
-    { id: 3, installmentId: 'ph', description: 'Phone (3/3)', date: '2099-03-10T08:00:00.000Z', amount: 3000, type: 'expense', category: 'Gadgets', account: 'BPI Credit' },
+    {
+      id: 1,
+      installmentId: 'ph',
+      description: 'Phone (1/3)',
+      date: '2026-01-10T08:00:00.000Z',
+      amount: 3000,
+      type: 'expense',
+      category: 'Gadgets',
+      account: 'BPI Credit',
+    },
+    {
+      id: 2,
+      installmentId: 'ph',
+      description: 'Phone (2/3)',
+      date: '2026-02-10T08:00:00.000Z',
+      amount: 3000,
+      type: 'expense',
+      category: 'Gadgets',
+      account: 'BPI Credit',
+    },
+    {
+      id: 3,
+      installmentId: 'ph',
+      description: 'Phone (3/3)',
+      date: '2099-03-10T08:00:00.000Z',
+      amount: 3000,
+      type: 'expense',
+      category: 'Gadgets',
+      account: 'BPI Credit',
+    },
   ]
-  const lunch = { id: 9, description: 'Lunch', date: '2026-02-10T04:00:00.000Z', amount: 180, type: 'expense', category: 'Food', account: 'Cash' }
+  const lunch = {
+    id: 9,
+    description: 'Lunch',
+    date: '2026-02-10T04:00:00.000Z',
+    amount: 180,
+    type: 'expense',
+    category: 'Food',
+    account: 'Cash',
+  }
   const all = [...phone, lunch]
 
   it('spends the whole price on the purchase date, and nothing after', () => {
@@ -196,9 +259,16 @@ describe('a plan as one purchase', () => {
   })
 
   it('keeps two identical old plans on one card apart', () => {
-    const legacy = [1, 2].flatMap(n => [1, 2].map(i => ({
-      id: n * 10 + i, description: `Sofa (${i}/2)`, date: `2026-0${n}-0${i}T00:00:00.000Z`, amount: 4000, type: 'expense', account: 'BPI',
-    })))
+    const legacy = [1, 2].flatMap(n =>
+      [1, 2].map(i => ({
+        id: n * 10 + i,
+        description: `Sofa (${i}/2)`,
+        date: `2026-0${n}-0${i}T00:00:00.000Z`,
+        amount: 4000,
+        type: 'expense',
+        account: 'BPI',
+      })),
+    )
     const rows = spendingRows(legacy)
     expect(rows.map(t => t.amount)).toEqual([8000, 8000])
   })

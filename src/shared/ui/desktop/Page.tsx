@@ -27,7 +27,17 @@ export interface PageProps {
   scrollKey?: string
 }
 
-export default function Page({ title, subtitle, eyebrow, actions, media, width = 1400, children, className = '', scrollKey }: PageProps) {
+export default function Page({
+  title,
+  subtitle,
+  eyebrow,
+  actions,
+  media,
+  width = 1400,
+  children,
+  className = '',
+  scrollKey,
+}: PageProps) {
   const ref = useRef<HTMLDivElement>(null)
   const location = useLocation()
   const top = scrollKey ?? location.pathname

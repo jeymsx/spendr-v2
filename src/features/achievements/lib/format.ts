@@ -68,7 +68,9 @@ export interface Viewing {
 export function fmtDay(day: string) {
   const d = new Date(`${day}T00:00:00`)
   return d.toLocaleDateString('en-PH', {
-    weekday: 'short', day: 'numeric', month: 'short',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
     ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}),
   })
 }
@@ -98,9 +100,12 @@ export function fmtShort(iso: string | null | undefined) {
  * A track's number the way its sentence reads it: "12 days", "134 entries",
  * "₱86,400.00".
  */
-export function trackAmount(track: { key: string, unit: string }, n: number) {
+export function trackAmount(track: { key: string; unit: string }, n: number) {
   if (track.key === 'held') return fmt(n)
-  const one = ({ days: 'day', entries: 'entry', months: 'month', goals: 'goal', won: 'won' } as Record<string, string>)[track.unit] ?? track.unit
+  const one =
+    ({ days: 'day', entries: 'entry', months: 'month', goals: 'goal', won: 'won' } as Record<string, string>)[
+      track.unit
+    ] ?? track.unit
   if (track.unit === 'won') return `${n.toLocaleString('en-US')} won`
   return `${n.toLocaleString('en-US')} ${n === 1 ? one : track.unit}`
 }
@@ -114,7 +119,8 @@ export function trackAmount(track: { key: string, unit: string }, n: number) {
  */
 export function viewerFor(def: AchievementItem, track?: TrackItem | null): Viewing {
   const item = celebrationOf(def, def.earnedAt)
-  if (def.earned || !track || def.n == null) return { item, locked: !def.earned, how: def.how, progress: null, remaining: 0 }
+  if (def.earned || !track || def.n == null)
+    return { item, locked: !def.earned, how: def.how, progress: null, remaining: 0 }
   const shown = track.streak ? (track.progress.current ?? 0) : track.progress.value
   return {
     item,

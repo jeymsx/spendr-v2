@@ -33,7 +33,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     })
 
     // Keep session in sync with Supabase
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session ?? null)
     })
 
@@ -41,7 +43,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [])
 
   // A device signed in as the developer is the developer's from then on (shared/lib/developer.ts).
-  useEffect(() => { rememberDeveloper(session?.user?.email) }, [session])
+  useEffect(() => {
+    rememberDeveloper(session?.user?.email)
+  }, [session])
 
   /**
    * @param [opts]  `reauthenticate`: make Google
@@ -71,13 +75,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       try {
         const push = await import('@/features/notifications/lib/push')
         if (await push.remindersOn()) {
-          await Promise.race([
-            push.disableReminders(uid),
-            new Promise(resolve => setTimeout(resolve, 4000)),
-          ])
+          await Promise.race([push.disableReminders(uid), new Promise(resolve => setTimeout(resolve, 4000))])
         }
       } catch (e) {
-        console.warn('[auth] could not turn reminders off before signing out:', (e as { message?: unknown } | null)?.message ?? e)
+        console.warn(
+          '[auth] could not turn reminders off before signing out:',
+          (e as { message?: unknown } | null)?.message ?? e,
+        )
       }
     }
     // A copy of the cloud an old service worker kept goes with the session (shared/lib/staleCaches.ts).
@@ -86,13 +90,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }
 
   return (
-    <AuthContext.Provider value={{
-      session,
-      loading: session === undefined,
-      user:    session?.user ?? null,
-      signInWithGoogle,
-      signOut,
-    }}>
+    <AuthContext.Provider
+      value={{
+        session,
+        loading: session === undefined,
+        user: session?.user ?? null,
+        signInWithGoogle,
+        signOut,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   )

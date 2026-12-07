@@ -65,8 +65,7 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
 
   /* Anything that can hold money. A card cannot: settling up with a friend
      moves cash, and a credit account would record it as borrowing. */
-  const usable = useMemo(
-    () => accounts.filter(a => a.type !== 'credit'), [accounts])
+  const usable = useMemo(() => accounts.filter(a => a.type !== 'credit'), [accounts])
 
   /* Opened at the full balance - and reset on OPEN, not whenever a dependency
      moves. This used to depend on `usable`, which is derived from a live
@@ -95,8 +94,10 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
   const amount = parseMoney(amountStr)
   const ready = amount > 0 && !!account && !saving && !square
 
-  const rows = useMemo(() => [...(person?.rows ?? [])].sort(
-    (a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? ''))), [person])
+  const rows = useMemo(
+    () => [...(person?.rows ?? [])].sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? ''))),
+    [person],
+  )
 
   async function handleSettle() {
     setSaving(true)
@@ -118,22 +119,22 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
          transaction carries what it settled, so removing it puts every
          amountPaid back and takes the credit row with it. */
       showToast(
-        credit > 0.005
-          ? `${fmt(amount)} recorded · ${fmt(credit)} ahead`
-          : `${fmt(amount)} recorded`,
+        credit > 0.005 ? `${fmt(amount)} recorded · ${fmt(credit)} ahead` : `${fmt(amount)} recorded`,
         'success',
-        tx ? {
-          actionLabel: 'Undo',
-          onAction: async () => {
-            try {
-              await deleteTxGroup([tx])
-              showToast('Payment undone')
-            } catch (err) {
-              console.error('[PersonSheet] undo failed:', err)
-              showToast('Could not undo that', 'error')
+        tx
+          ? {
+              actionLabel: 'Undo',
+              onAction: async () => {
+                try {
+                  await deleteTxGroup([tx])
+                  showToast('Payment undone')
+                } catch (err) {
+                  console.error('[PersonSheet] undo failed:', err)
+                  showToast('Could not undo that', 'error')
+                }
+              },
             }
-          },
-        } : {},
+          : {},
       )
       onClose()
     } catch (e) {
@@ -164,9 +165,7 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
             >
               {getInitials(person?.label ?? '')}
             </span>
-            <h3 className="mt-2 text-17 font-semibold text-slate-900 dark:text-white">
-              {person?.label}
-            </h3>
+            <h3 className="mt-2 text-17 font-semibold text-slate-900 dark:text-white">{person?.label}</h3>
             <p className="text-12 text-slate-400 dark:text-slate-500">
               {square ? 'All square' : theyOwe ? 'Owes you' : 'You owe them'}
             </p>
@@ -179,10 +178,7 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
               rendered figure rather than an input, which quietly made every
               settlement all-or-nothing. */}
           {!square && (
-            <AmountHero
-              color={theyOwe ? '#10b981' : '#f59e0b'}
-              className="mt-4 mb-5"
-            >
+            <AmountHero color={theyOwe ? '#10b981' : '#f59e0b'} className="mt-4 mb-5">
               <AmountInput
                 value={amountStr}
                 onChange={moneyChangeHandler(setAmountStr)}
@@ -197,8 +193,8 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
               is the number you actually want after typing a part payment. */}
           {!square && amount > 0.005 && amount < Math.abs(net) - 0.005 && (
             <p className="-mt-3 mb-4 text-center text-12 text-slate-400 dark:text-slate-500">
-              {fmt(Math.abs(net) - amount)} of {fmt(Math.abs(net))} still
-              {' '}{theyOwe ? 'owed to you' : 'owed by you'} after this.
+              {fmt(Math.abs(net) - amount)} of {fmt(Math.abs(net))} still {theyOwe ? 'owed to you' : 'owed by you'}{' '}
+              after this.
             </p>
           )}
 
@@ -226,7 +222,8 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
                         {done ? ' · settled' : ''}
                       </span>
                     </span>
-                    <span className="shrink-0 text-13 font-semibold tabular-nums
+                    <span
+                      className="shrink-0 text-13 font-semibold tabular-nums
                       text-slate-700 dark:text-slate-200"
                     >
                       {fmt(done ? (d.amount ?? 0) : left)}
@@ -261,8 +258,8 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
 
               {amount > Math.abs(net) + 0.005 && (
                 <p className="mb-2 text-11 text-slate-400 dark:text-slate-500">
-                  {fmt(amount - Math.abs(net))} more than the balance, which
-                  {' '}{theyOwe ? 'leaves them ahead' : 'leaves you ahead'} for next time.
+                  {fmt(amount - Math.abs(net))} more than the balance, which{' '}
+                  {theyOwe ? 'leaves them ahead' : 'leaves you ahead'} for next time.
                 </p>
               )}
             </>
@@ -272,15 +269,14 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
             <Button variant="secondary" className="flex-1" onClick={onClose} disabled={saving}>
               Close
             </Button>
-            <Button
-              className="flex-[1.6]"
-              onClick={handleSettle}
-              disabled={!ready}
-            >
-              {saving ? 'Recording…'
-                : square ? 'Nothing to settle'
-                : theyOwe ? `Record ${fmt(amount)}`
-                : `Pay ${fmt(amount)}`}
+            <Button className="flex-[1.6]" onClick={handleSettle} disabled={!ready}>
+              {saving
+                ? 'Recording…'
+                : square
+                  ? 'Nothing to settle'
+                  : theyOwe
+                    ? `Record ${fmt(amount)}`
+                    : `Pay ${fmt(amount)}`}
             </Button>
           </div>
         </div>
@@ -299,14 +295,22 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
 
 /** The category every open row agrees on, or null when they disagree. */
 function onlyCategory(rows: Debt[] | null | undefined) {
-  const cats = new Set((rows ?? []).filter(d => !isSettled(d))
-    .map(d => d.sourceCategory).filter(Boolean))
+  const cats = new Set(
+    (rows ?? [])
+      .filter(d => !isSettled(d))
+      .map(d => d.sourceCategory)
+      .filter(Boolean),
+  )
   return cats.size === 1 ? [...cats][0] : null
 }
 
 /** The purchase every open row points at, or null. */
 function onlySource(rows: Debt[] | null | undefined) {
-  const src = new Set((rows ?? []).filter(d => !isSettled(d))
-    .map(d => d.sourceTxId).filter(Boolean))
+  const src = new Set(
+    (rows ?? [])
+      .filter(d => !isSettled(d))
+      .map(d => d.sourceTxId)
+      .filter(Boolean),
+  )
   return src.size === 1 ? [...src][0] : null
 }

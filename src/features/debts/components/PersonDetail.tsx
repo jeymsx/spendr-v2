@@ -71,8 +71,10 @@ export default function PersonDetail() {
     return byPerson(allDebts ?? []).find(p => p.key === wanted) ?? null
   }, [allDebts, key])
 
-  const rows = useMemo(() => [...(person?.rows ?? [])].sort(
-    (a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? ''))), [person])
+  const rows = useMemo(
+    () => [...(person?.rows ?? [])].sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? ''))),
+    [person],
+  )
 
   const archived = rows.length > 0 && rows.every(d => d.archivedAt)
   const confirmDebt = rows.find(d => d.id === confirmId) ?? null
@@ -135,7 +137,11 @@ export default function PersonDetail() {
           art="notFound"
           title="Nobody here"
           body="Every entry for this person has been deleted."
-          action={<Button className="px-6" onClick={back}>Back to debts</Button>}
+          action={
+            <Button className="px-6" onClick={back}>
+              Back to debts
+            </Button>
+          }
         />
       </div>
     )
@@ -147,16 +153,19 @@ export default function PersonDetail() {
         title={person.label}
         backLabel="Back to debts"
         onBack={back}
-        action={(
+        action={
           <Button
             variant="tint"
             size="xs"
             className="shrink-0 px-4"
-            onClick={() => { setEditDebt(null); setFormOpen(true) }}
+            onClick={() => {
+              setEditDebt(null)
+              setFormOpen(true)
+            }}
           >
             Add
           </Button>
-        )}
+        }
       />
 
       {/* ── What they come to ── */}
@@ -172,11 +181,15 @@ export default function PersonDetail() {
               {getInitials(person.label)}
             </span>
 
-            <p className={`mt-3 text-32 leading-none font-semibold tracking-tight tabular-nums ${
-              theyOwe ? 'text-emerald-600 dark:text-emerald-400'
-              : youOwe ? 'text-amber-600 dark:text-amber-400'
-              : 'text-slate-400 dark:text-slate-500'
-            }`}>
+            <p
+              className={`mt-3 text-32 leading-none font-semibold tracking-tight tabular-nums ${
+                theyOwe
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : youOwe
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : 'text-slate-400 dark:text-slate-500'
+              }`}
+            >
               {square ? '—' : fmt(Math.abs(net))}
             </p>
             <p className="mt-2 text-13 text-slate-500 dark:text-slate-400">
@@ -211,7 +224,10 @@ export default function PersonDetail() {
                   <div className={`flex items-center gap-1 ${done ? 'opacity-50' : ''}`}>
                     <button
                       type="button"
-                      onClick={() => { setEditDebt(d); setFormOpen(true) }}
+                      onClick={() => {
+                        setEditDebt(d)
+                        setFormOpen(true)
+                      }}
                       className="flex-1 min-w-0 flex items-center gap-2 py-3 pl-4 text-left
                         active:opacity-60 transition-opacity"
                     >
@@ -225,7 +241,8 @@ export default function PersonDetail() {
                           {d.dueDate ? ` · ${fmtDueDate(d.dueDate)}` : ''}
                         </span>
                       </span>
-                      <span className="shrink-0 text-14 font-semibold tabular-nums
+                      <span
+                        className="shrink-0 text-14 font-semibold tabular-nums
                         text-slate-700 dark:text-slate-200"
                       >
                         {fmt(done ? (d.amount ?? 0) : left)}
@@ -236,15 +253,12 @@ export default function PersonDetail() {
                     </button>
 
                     <IconButton
-                      label={confirming
-                        ? 'Cancel deleting this entry'
-                        : `Delete ${d.notes || d.name || 'entry'}`}
+                      label={confirming ? 'Cancel deleting this entry' : `Delete ${d.notes || d.name || 'entry'}`}
                       className="shrink-0 mr-2"
                       onClick={() => setConfirmId(confirming ? null : d.id)}
                     >
-                      <span className={confirming
-                        ? 'text-red-500 dark:text-red-400'
-                        : 'text-slate-400 dark:text-slate-500'}
+                      <span
+                        className={confirming ? 'text-red-500 dark:text-red-400' : 'text-slate-400 dark:text-slate-500'}
                       >
                         <IconTrash size={17} />
                       </span>
@@ -254,8 +268,6 @@ export default function PersonDetail() {
               )
             })}
           </Card>
-
-
         </div>
       </section>
 
@@ -264,12 +276,7 @@ export default function PersonDetail() {
           deleting: the entries stay, the person stops taking up a row on a
           page you scan for what still needs doing. */}
       <section className="px-5 mt-6">
-        <Button
-          block
-          variant={archived ? 'secondary' : 'quiet'}
-          disabled={busy}
-          onClick={toggleArchive}
-        >
+        <Button block variant={archived ? 'secondary' : 'quiet'} disabled={busy} onClick={toggleArchive}>
           {archived ? 'Bring back' : 'Archive'}
         </Button>
         <p className="mt-2 text-center text-11 text-slate-400 dark:text-slate-500">
@@ -289,9 +296,7 @@ export default function PersonDetail() {
         amount={confirmDebt ? fmt(confirmDebt.amount ?? 0) : null}
       >
         <DetailRow label="Who" value={person.label} padded={false} isLast />
-        {confirmDebt?.notes && (
-          <DetailRow label="Note" value={confirmDebt.notes} padded={false} isLast />
-        )}
+        {confirmDebt?.notes && <DetailRow label="Note" value={confirmDebt.notes} padded={false} isLast />}
         <DetailRow
           label="Direction"
           value={confirmDebt?.type === 'i_owe' ? 'You owe them' : 'Owes you'}
@@ -309,7 +314,11 @@ export default function PersonDetail() {
       <PersonSheet
         person={settleOpen ? person : null}
         onClose={() => setSettleOpen(false)}
-        onEditRow={(d) => { setSettleOpen(false); setEditDebt(d); setFormOpen(true) }}
+        onEditRow={d => {
+          setSettleOpen(false)
+          setEditDebt(d)
+          setFormOpen(true)
+        }}
       />
     </div>
   )

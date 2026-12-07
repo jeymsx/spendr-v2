@@ -3,7 +3,6 @@ import SubPage from '@/shared/components/SubPage'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 
-
 /** "Sep 27, 2026". @param day 'YYYY-MM-DD' */
 function fmtDay(day: string) {
   return new Date(`${day}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -35,12 +34,17 @@ export default function ChangelogPage() {
               </span>
             )}
             <Divider className="flex-1" />
-            <span className="text-11 text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">{fmtDay(release.date)}</span>
+            <span className="text-11 text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+              {fmtDay(release.date)}
+            </span>
           </div>
           <Card clip className="mx-5">
             <ul>
               {release.items.map((item, j) => (
-                <li key={item.title} className={`px-4 py-3 ${j ? 'border-t border-slate-100 dark:border-white/[0.07]' : ''}`}>
+                <li
+                  key={item.title}
+                  className={`px-4 py-3 ${j ? 'border-t border-slate-100 dark:border-white/[0.07]' : ''}`}
+                >
                   <p className="text-13 font-semibold leading-snug text-slate-800 dark:text-slate-100">{item.title}</p>
                   <p className="mt-0.5 text-12 leading-relaxed text-slate-500 dark:text-slate-400">{item.desc}</p>
                 </li>

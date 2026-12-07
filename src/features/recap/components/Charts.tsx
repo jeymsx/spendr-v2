@@ -44,10 +44,13 @@ const ANSWER = { duration: 0.15 }
  * moment someone lets go. `at` maps a point inside the element to an index,
  * or -1 for none.
  */
-function useScrub<T extends HTMLElement>(at: (x: number, y: number, box: DOMRect) => number, onPick: (i: number) => void) {
+function useScrub<T extends HTMLElement>(
+  at: (x: number, y: number, box: DOMRect) => number,
+  onPick: (i: number) => void,
+) {
   const { hold, tapAt } = useSlide()
   const ref = useRef<T>(null)
-  const press = useRef<{ id: number, x: number, y: number, t: number, exploring: boolean } | null>(null)
+  const press = useRef<{ id: number; x: number; y: number; t: number; exploring: boolean } | null>(null)
   const timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -60,7 +63,10 @@ function useScrub<T extends HTMLElement>(at: (x: number, y: number, box: DOMRect
   const explore = (x: number, y: number) => {
     const p = press.current
     if (!p) return
-    if (!p.exploring) { p.exploring = true; hold(true) }
+    if (!p.exploring) {
+      p.exploring = true
+      hold(true)
+    }
     pick(x, y)
   }
   const end = (e: PointerEvent, lifted: boolean) => {
@@ -68,7 +74,10 @@ function useScrub<T extends HTMLElement>(at: (x: number, y: number, box: DOMRect
     if (!p || p.id !== e.pointerId) return
     clearTimeout(timer.current)
     press.current = null
-    if (p.exploring) { hold(false); return }
+    if (p.exploring) {
+      hold(false)
+      return
+    }
     const still = Math.abs(e.clientX - p.x) < TAP_SLOP && Math.abs(e.clientY - p.y) < TAP_SLOP
     if (lifted && still && performance.now() - p.t < TAP_MS) tapAt!(e.clientX)
   }
@@ -88,7 +97,10 @@ function useScrub<T extends HTMLElement>(at: (x: number, y: number, box: DOMRect
     onPointerMove: (e: PointerEvent) => {
       const p = press.current
       if (!p || p.id !== e.pointerId) return
-      if (p.exploring) { pick(e.clientX, e.clientY); return }
+      if (p.exploring) {
+        pick(e.clientX, e.clientY)
+        return
+      }
       if (Math.abs(e.clientX - p.x) >= TAP_SLOP || Math.abs(e.clientY - p.y) >= TAP_SLOP) {
         clearTimeout(timer.current)
         explore(e.clientX, e.clientY)
@@ -106,7 +118,7 @@ export const CATEGORY_ROW_PX = 48
 export const CATEGORY_GAP_PX = 8
 
 export interface CategoryRowsProps {
-  rows: Array<{ name: string; amount: number; share: number; icon?: string | null}>
+  rows: Array<{ name: string; amount: number; share: number; icon?: string | null }>
   selected: number
   onSelect: (i: number) => void
   format: (v: number) => string
@@ -135,7 +147,9 @@ export function CategoryRows({ rows, selected, onSelect, format }: CategoryRowsP
             <button
               type="button"
               // A keyboard's Enter or Space: detail 0. A pointer is useScrub's.
-              onClick={(e) => { if (e.detail === 0) onSelect(i) }}
+              onClick={e => {
+                if (e.detail === 0) onSelect(i)
+              }}
               aria-pressed={on}
               className="w-full flex items-center gap-3 text-left"
               style={{ height: CATEGORY_ROW_PX }}
@@ -150,8 +164,12 @@ export function CategoryRows({ rows, selected, onSelect, format }: CategoryRowsP
               </motion.span>
               <span className="flex-1 min-w-0">
                 <span className="flex items-baseline justify-between gap-3">
-                  <span className="text-15 font-medium truncate" style={{ color: on ? pal.ink : pal.muted }}>{r.name}</span>
-                  <span className="text-14 tabular-nums shrink-0" style={{ color: on ? pal.ink : pal.muted }}>{format(r.amount)}</span>
+                  <span className="text-15 font-medium truncate" style={{ color: on ? pal.ink : pal.muted }}>
+                    {r.name}
+                  </span>
+                  <span className="text-14 tabular-nums shrink-0" style={{ color: on ? pal.ink : pal.muted }}>
+                    {format(r.amount)}
+                  </span>
                 </span>
                 <span className="mt-1.5 block h-2 rounded-full overflow-hidden" style={{ backgroundColor: pal.track }}>
                   <motion.span
@@ -178,7 +196,7 @@ const HEAD_PX = 18
 
 export interface CalendarHeatProps {
   month: string
-  days: Array<{ day: number; amount: number}>
+  days: Array<{ day: number; amount: number }>
   selected: number
   busiest: number
   onSelect: (i: number) => void
@@ -204,18 +222,20 @@ export function CalendarHeat({ month, days, selected, busiest, onSelect }: Calen
      biggest: one enormous day - a deposit, a laptop - turned every other day
      the same faint shade, and the month's pattern disappeared. */
   const rank = useMemo(() => {
-    const spent = days.filter(d => d.amount > 0).map(d => d.amount).sort((a, b) => a - b)
+    const spent = days
+      .filter(d => d.amount > 0)
+      .map(d => d.amount)
+      .sort((a, b) => a - b)
     const at = new Map()
     spent.forEach((v, i) => at.set(v, spent.length > 1 ? i / (spent.length - 1) : 1))
     return at
   }, [days])
 
   const [boxRef, box] = useBox()
-  const cell = Math.max(14, Math.floor(Math.min(
-    (box.w - CELL_GAP * 6) / 7,
-    (box.h - HEAD_PX - CELL_GAP * (weeks - 1)) / weeks,
-    44,
-  )))
+  const cell = Math.max(
+    14,
+    Math.floor(Math.min((box.w - CELL_GAP * 6) / 7, (box.h - HEAD_PX - CELL_GAP * (weeks - 1)) / weeks, 44)),
+  )
   const gridW = cell * 7 + CELL_GAP * 6
   const gridH = HEAD_PX + weeks * cell + (weeks - 1) * CELL_GAP
   // In the middle of the room it has, when it has more than it needs.
@@ -237,16 +257,21 @@ export function CalendarHeat({ month, days, selected, busiest, onSelect }: Calen
           <div className="mx-auto" style={{ width: gridW, marginTop: top }}>
             <div className="grid grid-cols-7" style={{ columnGap: CELL_GAP, height: HEAD_PX }}>
               {WEEKDAYS.map((d, i) => (
-                <span key={i} className="text-center text-11 font-semibold" style={{ color: pal.muted }}>{d}</span>
+                <span key={i} className="text-center text-11 font-semibold" style={{ color: pal.muted }}>
+                  {d}
+                </span>
               ))}
             </div>
             <div className="grid grid-cols-7" style={{ gap: CELL_GAP }}>
-              {Array.from({ length: lead }, (_, i) => <span key={`lead-${i}`} style={{ height: cell }} />)}
+              {Array.from({ length: lead }, (_, i) => (
+                <span key={`lead-${i}`} style={{ height: cell }} />
+              ))}
               {days.map((d, i) => {
                 const alpha = d.amount > 0 ? 0.22 + 0.74 * (rank.get(d.amount) ?? 0) : 0.07
                 const bright = alpha > 0.55
                 const on = i === selected
-                const row = Math.floor((lead + i) / 7), col = (lead + i) % 7
+                const row = Math.floor((lead + i) / 7),
+                  col = (lead + i) % 7
                 return (
                   <motion.span
                     key={d.day}
@@ -269,7 +294,10 @@ export function CalendarHeat({ month, days, selected, busiest, onSelect }: Calen
                         alt=""
                         draggable={false}
                         className="absolute -top-2.5 -right-2 pointer-events-none"
-                        style={{ width: Math.max(16, Math.round(cell * 0.62)), height: Math.max(16, Math.round(cell * 0.62)) }}
+                        style={{
+                          width: Math.max(16, Math.round(cell * 0.62)),
+                          height: Math.max(16, Math.round(cell * 0.62)),
+                        }}
                         initial={{ opacity: 0, scale: 0, rotate: -30 }}
                         animate={{ opacity: 1, scale: 1, rotate: 0 }}
                         transition={{ ...SPRING, delay: 0.9 }}
@@ -287,7 +315,7 @@ export function CalendarHeat({ month, days, selected, busiest, onSelect }: Calen
 }
 
 export interface NetWorthAreaProps {
-  series: Array<{ day: number; value: number}>
+  series: Array<{ day: number; value: number }>
   selected: number
   onSelect: (i: number) => void
   rising: boolean
@@ -307,10 +335,13 @@ export function NetWorthArea({ series, selected, onSelect, rising }: NetWorthAre
   }, onSelect)
   // useId's colons are not valid in url(#...), so they go.
   const id = `nw-${useId().replace(/:/g, '')}`
-  const W = 300, H = 120, PAD = 8
+  const W = 300,
+    H = 120,
+    PAD = 8
   const { line, area, points } = useMemo(() => {
     const vals = series.map(s => s.value)
-    const lo = Math.min(...vals), hi = Math.max(...vals)
+    const lo = Math.min(...vals),
+      hi = Math.max(...vals)
     const span = hi - lo || 1
     const pts = series.map((s, i) => [
       series.length > 1 ? (i / (series.length - 1)) * W : W / 2,
@@ -325,7 +356,12 @@ export function NetWorthArea({ series, selected, onSelect, rising }: NetWorthAre
 
   return (
     <div {...scrub} className="relative h-full select-none cursor-pointer">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        className="absolute inset-0 w-full h-full overflow-visible"
+        aria-hidden="true"
+      >
         {/* Drawn in by a clip sweeping left to right, not by pathLength. The
             SVG is stretched to its box and its stroke kept a true 3px, and a
             dash measured in the one space and drawn in the other came up
@@ -334,8 +370,11 @@ export function NetWorthArea({ series, selected, onSelect, rising }: NetWorthAre
         <defs>
           <clipPath id={`${id}-clip`}>
             <motion.rect
-              x={-PAD} y={-PAD * 4} height={H + PAD * 8}
-              initial={reduce ? false : { width: 0 }} animate={{ width: W + PAD * 2 }}
+              x={-PAD}
+              y={-PAD * 4}
+              height={H + PAD * 8}
+              initial={reduce ? false : { width: 0 }}
+              animate={{ width: W + PAD * 2 }}
               transition={{ type: 'spring', bounce: 0, visualDuration: 1.1, delay: 0.2 }}
             />
           </clipPath>
@@ -346,7 +385,15 @@ export function NetWorthArea({ series, selected, onSelect, rising }: NetWorthAre
         </defs>
         <g clipPath={`url(#${id}-clip)`}>
           <path d={area} fill={`url(#${id}-fill)`} />
-          <path d={line} fill="none" stroke={stroke} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path
+            d={line}
+            fill="none"
+            stroke={stroke}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
         </g>
       </svg>
       {/* The dot lives outside the stretched SVG, so it stays round. It waits

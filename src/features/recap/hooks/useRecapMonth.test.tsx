@@ -13,13 +13,18 @@ import { describe, it, expect, vi } from 'vitest'
 const last = { date: '2026-09-15T12:00:00.000Z', type: 'expense', amount: 100, category: 'Food', account: 'Cash' }
 const chain = { reverse: () => chain, filter: () => chain, first: async () => last }
 
-vi.mock('@/db/db', () => ({ default: { transactions: { where: () => ({ below: () => chain, between: () => chain }) } } }))
+vi.mock('@/db/db', () => ({
+  default: { transactions: { where: () => ({ below: () => chain, between: () => chain }) } },
+}))
 // A live query without Dexie: run it once per mount and keep the answer in state.
 vi.mock('@/shared/hooks/useLiveQuery', () => ({
   useLiveQuery: (querier: () => Promise<unknown>, deps: unknown[] = [], initial: unknown = undefined) => {
     const [value, setValue] = useState(initial)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    useEffect(() => { querier().then(setValue) }, deps)
+    /* eslint-disable react-hooks/exhaustive-deps */
+    useEffect(() => {
+      querier().then(setValue)
+    }, deps)
+    /* eslint-enable react-hooks/exhaustive-deps */
     return value
   },
 }))

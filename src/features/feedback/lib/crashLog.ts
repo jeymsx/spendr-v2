@@ -43,10 +43,7 @@ const MAX_STACK = 2000
  * "Script error." is what the browser reports for an error in a cross-origin
  * script it will not describe, so it carries no information at all.
  */
-const IGNORE = [
-  /ResizeObserver loop/i,
-  /^Script error\.?$/i,
-]
+const IGNORE = [/ResizeObserver loop/i, /^Script error\.?$/i]
 
 export interface CrashEntry {
   /** ISO, the first time this was seen */
@@ -78,13 +75,21 @@ function load(): CrashEntry[] {
 }
 
 function save(entries: CrashEntry[]) {
-  try { localStorage.setItem(KEY, JSON.stringify(entries)) } catch { /* full, or private mode */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(entries))
+  } catch {
+    /* full, or private mode */
+  }
 }
 
 function describe(err: unknown) {
   if (err instanceof Error) return { message: err.message || err.name, stack: err.stack ?? '' }
   if (typeof err === 'string') return { message: err, stack: '' }
-  try { return { message: JSON.stringify(err), stack: '' } } catch { return { message: String(err), stack: '' } }
+  try {
+    return { message: JSON.stringify(err), stack: '' }
+  } catch {
+    return { message: String(err), stack: '' }
+  }
 }
 
 /**
@@ -96,7 +101,11 @@ function describe(err: unknown) {
  *
  * @returns  what was written, or null if it was ignored
  */
-export function recordCrash(err: unknown, where: 'render' | 'error' | 'promise', opts: { version?: string, extra?: string } = {}): CrashEntry | null {
+export function recordCrash(
+  err: unknown,
+  where: 'render' | 'error' | 'promise',
+  opts: { version?: string; extra?: string } = {},
+): CrashEntry | null {
   try {
     const { message, stack } = describe(err)
     if (!message || IGNORE.some(re => re.test(message))) return null
@@ -137,7 +146,11 @@ export function readCrashes(): CrashEntry[] {
 }
 
 export function clearCrashes() {
-  try { localStorage.removeItem(KEY) } catch { /* nothing to clear */ }
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    /* nothing to clear */
+  }
 }
 
 /**
@@ -147,13 +160,21 @@ export function clearCrashes() {
  * - it goes into a chat - and a developer second.
  */
 export function crashReport(entries: CrashEntry[]) {
-
   if (!entries.length) return 'No errors recorded.'
   const lines = [`Spendr error report - ${entries.length} error${entries.length === 1 ? '' : 's'}`, '']
   for (const e of entries) {
     lines.push(`• ${e.message}`)
-    lines.push(`  ${e.where} on ${e.route || '/'} · v${e.version || '?'} · ${e.at}${e.count > 1 ? ` · ×${e.count}` : ''}`)
-    if (e.stack) lines.push(e.stack.split('\n').slice(0, 6).map(l => `    ${l.trim()}`).join('\n'))
+    lines.push(
+      `  ${e.where} on ${e.route || '/'} · v${e.version || '?'} · ${e.at}${e.count > 1 ? ` · ×${e.count}` : ''}`,
+    )
+    if (e.stack)
+      lines.push(
+        e.stack
+          .split('\n')
+          .slice(0, 6)
+          .map(l => `    ${l.trim()}`)
+          .join('\n'),
+      )
     lines.push('')
   }
   lines.push(entries[0]?.device ?? '')

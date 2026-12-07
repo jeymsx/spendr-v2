@@ -4,7 +4,6 @@ import { PRIMED_META } from '@/features/achievements/lib/achievements'
 import { LIMITS, VALID_TYPES, canImport, cleanText, nameIndex, nameKey } from '@/features/import/components/Shared'
 import { roundMoney } from '@/shared/lib/money/currency'
 
-
 import type { CarriedFields, ImportRow } from './csv'
 import type { Transaction } from '@/types'
 
@@ -36,8 +35,15 @@ const NEW_COLOR = '#6b7280'
 
 /** The fields a row can carry beyond the core columns - see csv.ts. */
 const CARRIED = [
-  'refundOf', 'splitId', 'installmentId', 'toAmount', 'toCurrency',
-  'currency', 'baseAmount', 'baseCurrency', 'adjust',
+  'refundOf',
+  'splitId',
+  'installmentId',
+  'toAmount',
+  'toCurrency',
+  'currency',
+  'baseAmount',
+  'baseCurrency',
+  'adjust',
 ] as const satisfies ReadonlyArray<keyof CarriedFields>
 
 /**
@@ -62,7 +68,7 @@ const CARRIED = [
  */
 export function planImport(
   rows: ImportRow[],
-  existing: { txIds: Iterable<string>, accountNames: Iterable<string>, categoryNames: Iterable<string> },
+  existing: { txIds: Iterable<string>; accountNames: Iterable<string>; categoryNames: Iterable<string> },
 ) {
   const seen = new Set(existing.txIds)
   const accounts = nameIndex(existing.accountNames, LIMITS.account)
@@ -113,16 +119,16 @@ export function planImport(
  */
 export function recordOf(r: ImportRow, now: string): Transaction {
   const record: Transaction = {
-    txId:        r.txId || crypto.randomUUID(),
-    type:        r.type,
-    date:        r.date,
+    txId: r.txId || crypto.randomUUID(),
+    type: r.type,
+    date: r.date,
     description: r.description,
-    category:    r.category,
-    payment:     r.payment ?? null,   // present in Spendr's own export, null otherwise
-    account:     r.account ?? null,
+    category: r.category,
+    payment: r.payment ?? null, // present in Spendr's own export, null otherwise
+    account: r.account ?? null,
     fromAccount: r.fromAccount ?? null,
-    toAccount:   r.toAccount ?? null,
-    amount:      r.amount,
+    toAccount: r.toAccount ?? null,
+    amount: r.amount,
   }
   for (const key of CARRIED) if (r[key] != null) (record as Partial<Record<typeof key, unknown>>)[key] = r[key]
   record.synced = UNSYNCED
@@ -163,7 +169,11 @@ export interface ImportResult {
  * A row the parser marked with a problem is left out and the rest are written:
  * the preview has already listed what was left out and why.
  */
-export async function runImport({ rows, openingBalances = {}, creditLimits = {} }: RunImportArgs): Promise<ImportResult> {
+export async function runImport({
+  rows,
+  openingBalances = {},
+  creditLimits = {},
+}: RunImportArgs): Promise<ImportResult> {
   const now = new Date().toISOString()
 
   return db.transaction('rw', [db.transactions, db.accounts, db.categories, db.balances, db.meta], async () => {
@@ -184,7 +194,14 @@ export async function runImport({ rows, openingBalances = {}, creditLimits = {} 
     const openingByKey = new Map(Object.entries(openingBalances).map(([name, v]) => [nameKey(name, LIMITS.account), v]))
     for (const name of plan.newAccounts) {
       const opening = roundMoney(parseFloat(String(openingByKey.get(nameKey(name, LIMITS.account)) ?? 0)) || 0, 'PHP')
-      await db.accounts.add({ name, type: 'cash', balance: opening, opening: await openingFor(name, opening, 'PHP'), currency: 'PHP', color: NEW_COLOR })
+      await db.accounts.add({
+        name,
+        type: 'cash',
+        balance: opening,
+        opening: await openingFor(name, opening, 'PHP'),
+        currency: 'PHP',
+        color: NEW_COLOR,
+      })
       await db.balances.put({ account: name, balance: opening })
     }
 
@@ -208,7 +225,9 @@ export async function runImport({ rows, openingBalances = {}, creditLimits = {} 
     for (const [name, limit] of Object.entries(creditLimits)) {
       const value = parseFloat(String(limit)) || 0
       if (!value) continue
-      const card = accounts.find(a => a.type === 'credit' && nameKey(a.name, LIMITS.account) === nameKey(name, LIMITS.account))
+      const card = accounts.find(
+        a => a.type === 'credit' && nameKey(a.name, LIMITS.account) === nameKey(name, LIMITS.account),
+      )
       if (card) await db.accounts.update(card.id!, { creditLimit: value })
     }
 

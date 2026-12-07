@@ -8,7 +8,7 @@ import SectionLabel from '@/shared/ui/SectionLabel'
 import type { SearchItem } from '@/features/transactions/lib/search'
 
 export interface SearchResultsProps {
-  groups: Array<{ group: string, items: SearchItem[] }> | null | undefined
+  groups: Array<{ group: string; items: SearchItem[] }> | null | undefined
 }
 
 /**
@@ -35,7 +35,9 @@ export default function SearchResults({ groups }: SearchResultsProps) {
           <div key={g.group}>
             {gi > 0 && <Divider />}
             <div className="px-4 pt-3">
-              <SectionLabel inset="none" gap="tight">{g.group}</SectionLabel>
+              <SectionLabel inset="none" gap="tight">
+                {g.group}
+              </SectionLabel>
             </div>
             {g.items.map(item => (
               <Link

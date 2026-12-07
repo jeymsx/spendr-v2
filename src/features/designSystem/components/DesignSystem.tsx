@@ -32,9 +32,15 @@ export default function DesignSystem() {
     return (
       <SubPage title={page.title}>
         <div className="mt-2">
-          {page.desktopOnly || !Content
-            ? <EmptyState art="phone" title="Open this on a computer" body="These are the computer’s own components; their styles load only there." />
-            : <Content />}
+          {page.desktopOnly || !Content ? (
+            <EmptyState
+              art="phone"
+              title="Open this on a computer"
+              body="These are the computer’s own components; their styles load only there."
+            />
+          ) : (
+            <Content />
+          )}
         </div>
       </SubPage>
     )
@@ -50,7 +56,12 @@ export default function DesignSystem() {
               {g.pages.map((p, i) => (
                 <div key={p.slug}>
                   {i > 0 && <RowDivider />}
-                  <SettingsRow label={p.title} sublabel={p.blurb} right={<RowChevron />} onTap={() => navigate(`/design-system/${p.slug}`)} />
+                  <SettingsRow
+                    label={p.title}
+                    sublabel={p.blurb}
+                    right={<RowChevron />}
+                    onTap={() => navigate(`/design-system/${p.slug}`)}
+                  />
                 </div>
               ))}
             </SectionCard>

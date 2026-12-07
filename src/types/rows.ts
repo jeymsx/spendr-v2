@@ -312,7 +312,7 @@ export interface AllocatedGoal extends Goal {
   complete: boolean
   archived: boolean
   linkedCount: number
-  sources: Array<{ account: string, amount: number }>
+  sources: Array<{ account: string; amount: number }>
 }
 
 /** One account's side of the split. */
@@ -320,7 +320,7 @@ export interface AccountSplit {
   balance: number
   assigned: number
   unassigned: number
-  goals: Array<{ goalId?: number, name: string, amount: number }>
+  goals: Array<{ goalId?: number; name: string; amount: number }>
 }
 
 export interface GoalTotals {
@@ -382,7 +382,7 @@ export interface NoteDoc {
   /** Read-only: a stored document is replaced whole, never edited in place.
    *  It also keeps Dexie's key-path types from following the nesting forever. */
   content?: readonly NoteDoc[]
-  marks?: Array<{ type: string, attrs?: Record<string, unknown> }>
+  marks?: Array<{ type: string; attrs?: Record<string, unknown> }>
   text?: string
 }
 
@@ -475,9 +475,9 @@ export interface DeletionJournal {
    *  overpayment's credit. */
   debts: Debt[]
   /** Receivables that had money against them, and were cut loose instead. */
-  unhooked: Array<{ id?: number, syncId: string | null, sourceTxId: string }>
+  unhooked: Array<{ id?: number; syncId: string | null; sourceTxId: string }>
   /** What a deleted settlement had paid off each debt. */
-  paid: Array<{ id?: number, syncId: string | null, delta: number }>
+  paid: Array<{ id?: number; syncId: string | null; delta: number }>
 }
 
 /** One entry in Recently deleted (db/trash.ts): a deletion, kept whole. */

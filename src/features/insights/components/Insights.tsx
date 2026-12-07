@@ -14,9 +14,7 @@ import { addMonths, monthKeyOf, wrappedOnHome } from '@/features/recap/lib/recap
 import Explore from './Explore'
 import Highlights, { shownHighlights } from './Highlights'
 import { MonthNav, RangeChips } from './PeriodBar'
-import {
-  DonutSkeleton, ExploreSkeleton, HighlightsSkeleton, LegendSkeleton, StatPairSkeleton,
-} from './Skeleton'
+import { DonutSkeleton, ExploreSkeleton, HighlightsSkeleton, LegendSkeleton, StatPairSkeleton } from './Skeleton'
 import { CategoryLegend, DonutHero, StatPair } from './Summary'
 import WrappedLink from './WrappedLink'
 
@@ -24,10 +22,16 @@ import WrappedLink from './WrappedLink'
    tap never waits on a download behind the card that is opening. */
 function preloadPages() {
   for (const load of [
-    () => import('./TrendPage'), () => import('./ExpensesPage'),
-    () => import('./AccountsPage'), () => import('./NetWorthPage'),
-    () => import('./ForecastPage'), () => import('./ForecastSettings'),
-  ]) load().catch(() => { /* offline and not cached yet: the tap will try again */ })
+    () => import('./TrendPage'),
+    () => import('./ExpensesPage'),
+    () => import('./AccountsPage'),
+    () => import('./NetWorthPage'),
+    () => import('./ForecastPage'),
+    () => import('./ForecastSettings'),
+  ])
+    load().catch(() => {
+      /* offline and not cached yet: the tap will try again */
+    })
 }
 
 /**
@@ -75,7 +79,7 @@ export default function Insights() {
      gradient ids are namespaced with it so two periods never collide. */
   const animKey = `${period.range}-${month ?? ''}`
   // A slice picked in one period is not a slice of the next.
-  const [pick, setPick] = useState<{ key: string, i: number | null }>({ key: animKey, i: null })
+  const [pick, setPick] = useState<{ key: string; i: number | null }>({ key: animKey, i: null })
   const selected = pick.key === animKey ? pick.i : null
 
   // ── Back from a page this one opened ──
@@ -132,13 +136,15 @@ export default function Insights() {
       {month && <MonthNav month={month} onMonth={setMonth} className="mt-4 pb-1" />}
 
       <div className="flex flex-col pt-4 pb-8">
-        {loading ? <DonutSkeleton /> : (
+        {loading ? (
+          <DonutSkeleton />
+        ) : (
           <DonutHero
             segments={data.categorySegments}
             total={data.totalSpent}
             animKey={animKey}
             selected={selected}
-            onSelect={(i) => setPick({ key: animKey, i })}
+            onSelect={i => setPick({ key: animKey, i })}
             change={data.previous ? changeOf(data.totalSpent, data.previous.spent) : null}
             compareLabel={data.previous?.label ?? null}
             emptyPhrase={periodPhrase(period)}
@@ -155,19 +161,35 @@ export default function Insights() {
           </div>
         )}
 
-        {loading ? <div className="mt-8"><HighlightsSkeleton /></div> : highlights.length > 0 && (
-          <div className="mt-8"><Highlights items={highlights} /></div>
+        {loading ? (
+          <div className="mt-8">
+            <HighlightsSkeleton />
+          </div>
+        ) : (
+          highlights.length > 0 && (
+            <div className="mt-8">
+              <Highlights items={highlights} />
+            </div>
+          )
         )}
 
         <div className="mt-8">
-          {loading ? <ExploreSkeleton /> : <Explore data={data} range={period.range} netWorth={netWorth} forecast={forecast} />}
+          {loading ? (
+            <ExploreSkeleton />
+          ) : (
+            <Explore data={data} range={period.range} netWorth={netWorth} forecast={forecast} />
+          )}
         </div>
 
         {!loading && lastYearReady && (
-          <div className="mt-6"><YearWrappedLink year={lastYear} /></div>
+          <div className="mt-6">
+            <YearWrappedLink year={lastYear} />
+          </div>
         )}
         {!loading && showWrapped && (
-          <div className={lastYearReady ? 'mt-3' : 'mt-6'}><WrappedLink month={recapMonth} /></div>
+          <div className={lastYearReady ? 'mt-3' : 'mt-6'}>
+            <WrappedLink month={recapMonth} />
+          </div>
         )}
       </div>
     </div>

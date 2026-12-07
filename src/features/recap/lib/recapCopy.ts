@@ -104,7 +104,10 @@ export function spentComparison(r: Recap) {
  * outweighed its spending did not spend a negative amount; money came back,
  * and that is the headline.
  */
-export function spentCopy(r: Recap, code: string): { label: string, value: number, tone: 'ink' | 'good', line: string | null, refunds: boolean } {
+export function spentCopy(
+  r: Recap,
+  code: string,
+): { label: string; value: number; tone: 'ink' | 'good'; line: string | null; refunds: boolean } {
   if (r.spent > 0 || !(r.refunded > 0)) {
     return { label: 'You spent', value: Math.max(0, r.spent), tone: 'ink', line: spentComparison(r), refunds: false }
   }
@@ -115,7 +118,9 @@ export function spentCopy(r: Recap, code: string): { label: string, value: numbe
     tone: 'good',
     line: !bought
       ? 'From purchases in earlier months'
-      : r.refunded > r.purchases ? `More than the ${bought} you spent` : `All of the ${bought} you spent`,
+      : r.refunded > r.purchases
+        ? `More than the ${bought} you spent`
+        : `All of the ${bought} you spent`,
     refunds: true,
   }
 }
@@ -124,7 +129,10 @@ export function spentCopy(r: Recap, code: string): { label: string, value: numbe
  * The "kept" slide: what was left of what came in - or, gently, that there
  * was not anything left.
  */
-export function keptCopy(r: Recap, code: string): { label: string, value: number, tone: 'good' | 'soft', line: string | null } {
+export function keptCopy(
+  r: Recap,
+  code: string,
+): { label: string; value: number; tone: 'good' | 'soft'; line: string | null } {
   if (r.net > 0) {
     const share = r.savingsRate ?? 0
     return {
@@ -132,9 +140,12 @@ export function keptCopy(r: Recap, code: string): { label: string, value: number
       value: r.net,
       tone: 'good',
       // Kept more than came in: refunds brought back money spent before.
-      line: share > 1
-        ? 'More than came in, thanks to refunds'
-        : share > 0 ? `${percent(share)} of the ${heroAmount(r.income, code)} that came in` : null,
+      line:
+        share > 1
+          ? 'More than came in, thanks to refunds'
+          : share > 0
+            ? `${percent(share)} of the ${heroAmount(r.income, code)} that came in`
+            : null,
     }
   }
   if (r.net < 0) {
@@ -155,8 +166,8 @@ export function keptCopy(r: Recap, code: string): { label: string, value: number
  * total exactly. In a first month, the weeks before the first purchase are
  * weeks before the app, and are left off rather than printed as nothing.
  */
-export function weeksOf(r: Recap): Array<{ label: string, amount: number }> {
-  const weeks: Array<{ label: string, amount: number }> = []
+export function weeksOf(r: Recap): Array<{ label: string; amount: number }> {
+  const weeks: Array<{ label: string; amount: number }> = []
   for (let start = 1; start <= r.days; start += 7) {
     const end = Math.min(start + 6, r.days)
     const amount = r.daily.slice(start - 1, end).reduce((sum, d) => sum + d.amount, 0)
@@ -225,8 +236,17 @@ export function summaryHero(r: Recap, code: string, { hideAmounts = false }: { h
   const s = spentCopy(r, code)
   if (hideAmounts) {
     if (r.income > 0 && r.net > 0) return { label: 'Kept', value: percent(r.savingsRate ?? 0), line: 'of what came in' }
-    if (r.income > 0) return { label: 'Spent', value: `${Math.round((Math.max(0, r.spent) / r.income) * 100)}%`, line: 'of what came in' }
-    return { label: 'Bought', value: `${r.purchaseCount.toLocaleString('en-US')} ${r.purchaseCount === 1 ? 'thing' : 'things'}`, line: s.refunds ? null : spentComparison(r) }
+    if (r.income > 0)
+      return {
+        label: 'Spent',
+        value: `${Math.round((Math.max(0, r.spent) / r.income) * 100)}%`,
+        line: 'of what came in',
+      }
+    return {
+      label: 'Bought',
+      value: `${r.purchaseCount.toLocaleString('en-US')} ${r.purchaseCount === 1 ? 'thing' : 'things'}`,
+      line: s.refunds ? null : spentComparison(r),
+    }
   }
   return {
     label: s.refunds ? 'Came back in refunds' : 'Spent',
@@ -250,26 +270,47 @@ export const SUMMARY_TILES = 6
  * Emoji that every phone in use can draw: nothing newer than Emoji 11, or an
  * older Android shows a box where the pig should be.
  */
-export function summaryTiles(r: Recap, code: string, { hideAmounts = false }: { hideAmounts?: boolean } = {}): SummaryTile[] {
+export function summaryTiles(
+  r: Recap,
+  code: string,
+  { hideAmounts = false }: { hideAmounts?: boolean } = {},
+): SummaryTile[] {
   const tiles: SummaryTile[] = []
   if (r.income > 0 && hideAmounts) {
-    tiles.push(r.net >= 0
-      ? { emoji: '🐷', art: 'piggy', label: 'Kept', value: percent(r.savingsRate ?? 0), tone: 'good' }
-      : { emoji: '📉', art: 'chartDown', label: 'Overspent', value: `${Math.round((-r.net / r.income) * 100)}% over`, tone: 'soft' })
+    tiles.push(
+      r.net >= 0
+        ? { emoji: '🐷', art: 'piggy', label: 'Kept', value: percent(r.savingsRate ?? 0), tone: 'good' }
+        : {
+            emoji: '📉',
+            art: 'chartDown',
+            label: 'Overspent',
+            value: `${Math.round((-r.net / r.income) * 100)}% over`,
+            tone: 'soft',
+          },
+    )
   } else if (r.income > 0) {
     tiles.push({ emoji: '💰', art: 'moneyBag', label: 'Came in', value: heroAmount(r.income, code) })
-    tiles.push(r.net >= 0
-      ? { emoji: '🐷', art: 'piggy', label: 'Kept', value: heroAmount(r.net, code), tone: 'good' }
-      : { emoji: '📉', art: 'chartDown', label: 'Overspent', value: heroAmount(-r.net, code), tone: 'soft' })
+    tiles.push(
+      r.net >= 0
+        ? { emoji: '🐷', art: 'piggy', label: 'Kept', value: heroAmount(r.net, code), tone: 'good' }
+        : { emoji: '📉', art: 'chartDown', label: 'Overspent', value: heroAmount(-r.net, code), tone: 'soft' },
+    )
   }
-  if (r.categories.length) tiles.push({ emoji: r.categories[0].icon || '🏷️', label: 'Top category', value: r.categories[0].name })
+  if (r.categories.length)
+    tiles.push({ emoji: r.categories[0].icon || '🏷️', label: 'Top category', value: r.categories[0].name })
   if (r.purchaseCount > 0) {
     tiles.push({ emoji: '🛍️', art: 'bag', label: 'Purchases', value: r.purchaseCount.toLocaleString('en-US') })
     tiles.push({ emoji: '🌿', art: 'leaf', label: 'No-spend days', value: String(r.noSpendDays) })
   }
-  if (r.busiestDay) tiles.push({ emoji: '🔥', art: 'flame', label: 'Busiest day', value: dayLabel(r.month, r.busiestDay.day) })
+  if (r.busiestDay)
+    tiles.push({ emoji: '🔥', art: 'flame', label: 'Busiest day', value: dayLabel(r.month, r.busiestDay.day) })
   if (r.badges.length) {
-    tiles.push({ emoji: '🏅', art: 'medal', label: r.badges.length === 1 ? 'Achievement' : 'Achievements', value: String(r.badges.length) })
+    tiles.push({
+      emoji: '🏅',
+      art: 'medal',
+      label: r.badges.length === 1 ? 'Achievement' : 'Achievements',
+      value: String(r.badges.length),
+    })
   }
   return tiles.slice(0, SUMMARY_TILES)
 }
@@ -294,7 +335,7 @@ export interface Personality {
   /** why - one sentence from the month's own figures */
   line: string
   /** up to three facts to back it */
-  traits: Array<{ emoji: string, art?: string, text: string }>
+  traits: Array<{ emoji: string; art?: string; text: string }>
 }
 
 /** Categories that are eating and drinking, by the words people name them with. */
@@ -316,17 +357,25 @@ export function personalityOf(r: Recap): Personality {
   const top = r.categories[0] ?? null
   const bigShare = r.biggest && r.purchases > 0 ? r.biggest.amount / r.purchases : 0
   const b = r.budgets
-  const rules: Array<{ when: boolean, score: number, p: Omit<Personality, 'traits'> }> = [
+  const rules: Array<{ when: boolean; score: number; p: Omit<Personality, 'traits'> }> = [
     {
       when: r.income > 0 && (r.savingsRate ?? 0) >= 0.3,
       score: 40 + (r.savingsRate ?? 0) * 100,
-      p: { key: 'saver', name: 'The Saver', emoji: '🐷', art: 'pig-face', line: `You kept ${percent(r.savingsRate ?? 0)} of what came in.` },
+      p: {
+        key: 'saver',
+        name: 'The Saver',
+        emoji: '🐷',
+        art: 'pig-face',
+        line: `You kept ${percent(r.savingsRate ?? 0)} of what came in.`,
+      },
     },
     {
       when: !!r.goTo && r.goTo.count >= 8,
       score: 50 + (r.goTo?.count ?? 0) * 2,
       p: {
-        key: 'regular', name: 'The Regular', emoji: r.goTo?.icon || '📍',
+        key: 'regular',
+        name: 'The Regular',
+        emoji: r.goTo?.icon || '📍',
         // A café regular gets a cup; anywhere else, the pin on the map.
         art: r.goTo && (r.goTo.icon === '☕' || CAFE.test(r.goTo.label)) ? 'hot-beverage' : 'round-pushpin',
         line: `${r.goTo?.count} visits to ${r.goTo?.label}.`,
@@ -335,58 +384,122 @@ export function personalityOf(r: Recap): Personality {
     {
       when: !!b && b.tracked >= 2 && b.under === b.tracked,
       score: 62 + (b?.tracked ?? 0) * 3,
-      p: { key: 'planner', name: 'The Planner', emoji: '🎯', art: 'bullseye', line: `All ${b?.tracked} budgets stayed on track.` },
+      p: {
+        key: 'planner',
+        name: 'The Planner',
+        emoji: '🎯',
+        art: 'bullseye',
+        line: `All ${b?.tracked} budgets stayed on track.`,
+      },
     },
     {
       when: r.purchaseCount > 0 && r.noSpendDays >= 8,
       // Capped: a month with two purchases has 28 quiet days, which is a fact, not a flair.
       score: 40 + Math.min(r.noSpendDays, 12) * 2,
-      p: { key: 'minimalist', name: 'The Minimalist', emoji: '🌿', art: 'herb', line: `${r.noSpendDays} days without spending a thing.` },
+      p: {
+        key: 'minimalist',
+        name: 'The Minimalist',
+        emoji: '🌿',
+        art: 'herb',
+        line: `${r.noSpendDays} days without spending a thing.`,
+      },
     },
     {
       // Four purchases at least: with two, one of them is half the month by arithmetic alone.
       when: r.purchaseCount >= 4 && bigShare >= 0.25,
       score: 40 + Math.min(bigShare, 0.5) * 60,
-      p: { key: 'treat', name: 'The Treat Yourself', emoji: '🛍️', art: 'shopping-bags', line: `${percent(bigShare)} of the month went on one buy.` },
+      p: {
+        key: 'treat',
+        name: 'The Treat Yourself',
+        emoji: '🛍️',
+        art: 'shopping-bags',
+        line: `${percent(bigShare)} of the month went on one buy.`,
+      },
     },
     {
       when: !!top && FOOD.test(top.name) && top.share >= 0.35,
       score: 35 + Math.min(top?.share ?? 0, 0.6) * 50,
-      p: { key: 'foodie', name: 'The Foodie', emoji: '🍔', art: 'hamburger', line: `${percent(top?.share ?? 0)} of your spending was ${top?.name}.` },
+      p: {
+        key: 'foodie',
+        name: 'The Foodie',
+        emoji: '🍔',
+        art: 'hamburger',
+        line: `${percent(top?.share ?? 0)} of your spending was ${top?.name}.`,
+      },
     },
     {
       when: !!r.netWorth && r.netWorth.change > 0 && r.spentChange?.direction === 'less',
       score: 38,
-      p: { key: 'climber', name: 'The Steady Climber', emoji: '📈', art: 'rocket', line: `You spent less than ${r.prev.label}, and your net worth went up.` },
+      p: {
+        key: 'climber',
+        name: 'The Steady Climber',
+        emoji: '📈',
+        art: 'rocket',
+        line: `You spent less than ${r.prev.label}, and your net worth went up.`,
+      },
     },
     {
       when: r.income > 0 && r.net < 0,
       score: 66,
-      p: { key: 'fresh', name: 'The Fresh Start', emoji: '🌱', art: 'seedling', line: 'A big month. The next one is a clean slate.' },
+      p: {
+        key: 'fresh',
+        name: 'The Fresh Start',
+        emoji: '🌱',
+        art: 'seedling',
+        line: 'A big month. The next one is a clean slate.',
+      },
     },
     {
       when: r.firstMonth,
       // Above the quiet-days rule: a first month is mostly days before the app.
       score: 66,
-      p: { key: 'new', name: 'The New Arrival', emoji: '✨', art: 'sparkles', line: 'Your first month with Spendr. Here is to the next.' },
+      p: {
+        key: 'new',
+        name: 'The New Arrival',
+        emoji: '✨',
+        art: 'sparkles',
+        line: 'Your first month with Spendr. Here is to the next.',
+      },
     },
     {
       when: true,
       score: 10,
-      p: { key: 'allrounder', name: 'The All-Rounder', emoji: '⚖️', art: 'glowing-star', line: 'A bit of everything, and nothing out of hand.' },
+      p: {
+        key: 'allrounder',
+        name: 'The All-Rounder',
+        emoji: '⚖️',
+        art: 'glowing-star',
+        line: 'A bit of everything, and nothing out of hand.',
+      },
     },
   ]
   const best = rules.filter(x => x.when).sort((a, z) => z.score - a.score)[0].p
 
   /* Three facts to back it, never the one its own line already says. */
-  const facts: Array<{ key: string, emoji: string, art?: string, text: string }> = []
+  const facts: Array<{ key: string; emoji: string; art?: string; text: string }> = []
 
-  if (r.income > 0 && r.net > 0) facts.push({ key: 'saver', emoji: '🐷', art: 'piggy', text: `Kept ${percent(r.savingsRate ?? 0)}` })
+  if (r.income > 0 && r.net > 0)
+    facts.push({ key: 'saver', emoji: '🐷', art: 'piggy', text: `Kept ${percent(r.savingsRate ?? 0)}` })
   if (r.goTo) facts.push({ key: 'regular', emoji: r.goTo.icon || '📍', text: `${r.goTo.count}× ${r.goTo.label}` })
   if (b) facts.push({ key: 'planner', emoji: '🎯', art: 'target', text: `${b.under} of ${b.tracked} budgets on track` })
-  if (r.purchaseCount > 0) facts.push({ key: 'minimalist', emoji: '🌿', art: 'leaf', text: `${r.noSpendDays} no-spend ${r.noSpendDays === 1 ? 'day' : 'days'}` })
+  if (r.purchaseCount > 0)
+    facts.push({
+      key: 'minimalist',
+      emoji: '🌿',
+      art: 'leaf',
+      text: `${r.noSpendDays} no-spend ${r.noSpendDays === 1 ? 'day' : 'days'}`,
+    })
   if (top) facts.push({ key: 'foodie', emoji: top.icon || '🏷️', text: `Most on ${top.name}` })
-  if (r.purchaseCount > 0) facts.push({ key: 'count', emoji: '🛍️', art: 'bag', text: `${r.purchaseCount.toLocaleString('en-US')} ${r.purchaseCount === 1 ? 'purchase' : 'purchases'}` })
-  const traits = facts.filter(f => f.key !== best.key).slice(0, 3).map(({ emoji, art, text }) => ({ emoji, art, text }))
+  if (r.purchaseCount > 0)
+    facts.push({
+      key: 'count',
+      emoji: '🛍️',
+      art: 'bag',
+      text: `${r.purchaseCount.toLocaleString('en-US')} ${r.purchaseCount === 1 ? 'purchase' : 'purchases'}`,
+    })
+  const traits = facts
+    .filter(f => f.key !== best.key)
+    .slice(0, 3)
+    .map(({ emoji, art, text }) => ({ emoji, art, text }))
   return { ...best, traits }
 }

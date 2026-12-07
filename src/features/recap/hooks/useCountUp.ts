@@ -20,14 +20,24 @@ export function useCountUp(to: number, format: (v: number) => string) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (reduce) { el.textContent = format(to); return }
+    if (reduce) {
+      el.textContent = format(to)
+      return
+    }
     wait?.(true)
     const c = animate(0, to, {
-      duration: COUNT_S, delay: COUNT_DELAY, ease: EASE_COUNT,
-      onUpdate: (v) => { el.textContent = format(v) },
+      duration: COUNT_S,
+      delay: COUNT_DELAY,
+      ease: EASE_COUNT,
+      onUpdate: v => {
+        el.textContent = format(v)
+      },
       onComplete: () => wait?.(false),
     })
-    return () => { c.stop(); wait?.(false) }
+    return () => {
+      c.stop()
+      wait?.(false)
+    }
     // The count runs once per figure; format and wait are made afresh each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [to, reduce])

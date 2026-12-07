@@ -88,9 +88,10 @@ export function readForecastSettings(value: unknown): ForecastSettings {
     lookback: isLookback(v.lookback) ? v.lookback : d.lookback,
     occasional: bool(v.occasional, d.occasional),
     spend: isOneOf(SPEND, v.spend) ? v.spend : d.spend,
-    customDaily: Number.isFinite(Number(v.customDaily)) && Number(v.customDaily) > 0
-      ? Math.round(Number(v.customDaily) * 100) / 100
-      : 0,
+    customDaily:
+      Number.isFinite(Number(v.customDaily)) && Number(v.customDaily) > 0
+        ? Math.round(Number(v.customDaily) * 100) / 100
+        : 0,
     savings: bool(v.savings, d.savings),
     band: bool(v.band, d.band),
     past: bool(v.past, d.past),

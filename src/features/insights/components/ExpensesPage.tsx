@@ -51,7 +51,9 @@ export default function ExpensesPage() {
       <div className={arrival}>
         <PeriodControls className="mb-6" />
         <section className="px-5">
-          {data.loading ? <SkeletonList rows={6} /> : !list.length ? (
+          {data.loading ? (
+            <SkeletonList rows={6} />
+          ) : !list.length ? (
             <EmptyState art="receipt" title={`No expenses ${periodPhrase(period)}`} />
           ) : (
             <>
@@ -73,7 +75,7 @@ export default function ExpensesPage() {
       </div>
 
       <TxDetailSheet
-        onEdit={(t) => editTransaction(navigate, t, () => setSelected(null))}
+        onEdit={t => editTransaction(navigate, t, () => setSelected(null))}
         open={!!selected}
         onClose={() => setSelected(null)}
         transaction={selected}

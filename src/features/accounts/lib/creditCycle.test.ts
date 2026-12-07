@@ -7,9 +7,11 @@ import type { Transaction } from '@/types'
 /* Local dates throughout: the cycle boundaries are built with `new Date(y, m, d)`,
    so comparing them against UTC strings is how you get an off-by-one. */
 const at = (y: number, m: number, d: number, h: number = 10) => new Date(y, m - 1, d, h, 0)
-const ymd = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-const span = (r: {cycleStart: Date, cycleEnd: Date}) => `${ymd(r.cycleStart)} .. ${ymd(r.cycleEnd)}`
-const days = (r: {cycleStart: Date, cycleEnd: Date}) => Math.round((r.cycleEnd.getTime() - r.cycleStart.getTime()) / 86400000)
+const ymd = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+const span = (r: { cycleStart: Date; cycleEnd: Date }) => `${ymd(r.cycleStart)} .. ${ymd(r.cycleEnd)}`
+const days = (r: { cycleStart: Date; cycleEnd: Date }) =>
+  Math.round((r.cycleEnd.getTime() - r.cycleStart.getTime()) / 86400000)
 
 describe('getCycleRange — a cutoff day is set', () => {
   it('after the cutoff, the closed cycle is last month to this one', () => {
@@ -143,18 +145,27 @@ describe('getCreditStatus — an installment plan', () => {
 
   it('splits the plan across bills the same way with no cutoff day', () => {
     const noCutoff = getCreditStatus({ ...acct, cutoffDate: null }, plan, at(2026, 9, 11))
-    expect(noCutoff.thisTotal).toBe(2500)          // August's, now closed
+    expect(noCutoff.thisTotal).toBe(2500) // August's, now closed
     expect(noCutoff.nextStatementTotal).toBe(2500) // September's, accumulating
-    expect(noCutoff.laterTotal).toBe(2500)         // October's
+    expect(noCutoff.laterTotal).toBe(2500) // October's
   })
 })
 
 describe('getCreditStatus — payments', () => {
   const acct = { name: 'Card', type: 'credit', creditLimit: 50000, cutoffDate: 15 }
-  const charge = (m: number, d: number, amount: number) =>
-    ({ type: 'expense', account: 'Card', date: new Date(2026, m - 1, d, 12).toISOString(), amount })
-  const payment = (m: number, d: number, amount: number) =>
-    ({ type: 'transfer', fromAccount: 'Cash', toAccount: 'Card', date: new Date(2026, m - 1, d, 12).toISOString(), amount })
+  const charge = (m: number, d: number, amount: number) => ({
+    type: 'expense',
+    account: 'Card',
+    date: new Date(2026, m - 1, d, 12).toISOString(),
+    amount,
+  })
+  const payment = (m: number, d: number, amount: number) => ({
+    type: 'transfer',
+    fromAccount: 'Cash',
+    toAccount: 'Card',
+    date: new Date(2026, m - 1, d, 12).toISOString(),
+    amount,
+  })
 
   it('a payment after the cutoff settles the closed statement', () => {
     const s = getCreditStatus(acct, [charge(4, 20, 3000), payment(5, 20, 3000)], at(2026, 5, 21))
@@ -181,15 +192,15 @@ describe('getCreditStatus — payments', () => {
    */
   it('a payment before the cutoff settles the earlier statement, not this one', () => {
     const txs = [
-      charge(3, 20, 3000),   // billed on the Mar 15 - Apr 14 statement
-      payment(5, 10, 3000),  // paid before the May 15 cutoff: settles that one
-      charge(4, 20, 3000),   // billed on the Apr 15 - May 14 statement
+      charge(3, 20, 3000), // billed on the Mar 15 - Apr 14 statement
+      payment(5, 10, 3000), // paid before the May 15 cutoff: settles that one
+      charge(4, 20, 3000), // billed on the Apr 15 - May 14 statement
     ]
     const s = getCreditStatus(acct, txs, at(2026, 5, 21))
-    expect(s.thisTotal).toBe(3000)        // this statement asked for 3,000
-    expect(s.billedTotal).toBe(6000)      // 6,000 has been billed in total
-    expect(s.paidTotal).toBe(3000)        // and 3,000 of it paid
-    expect(s.stmtPaid).toBe(false)        // so this statement is still open
+    expect(s.thisTotal).toBe(3000) // this statement asked for 3,000
+    expect(s.billedTotal).toBe(6000) // 6,000 has been billed in total
+    expect(s.paidTotal).toBe(3000) // and 3,000 of it paid
+    expect(s.stmtPaid).toBe(false) // so this statement is still open
     expect(s.currentBalance).toBe(3000)
   })
 
@@ -202,7 +213,11 @@ describe('getCreditStatus — payments', () => {
    */
   it('an unpaid statement survives the next cutoff, and the one after', () => {
     const txs = [charge(4, 20, 10000)]
-    for (const [m, d] of [[5, 21], [6, 21], [7, 21]]) {
+    for (const [m, d] of [
+      [5, 21],
+      [6, 21],
+      [7, 21],
+    ]) {
       const s = getCreditStatus(acct, txs, at(2026, m, d))
       expect(s.currentBalance).toBe(10000)
       expect(s.availableCredit).toBe(40000)
@@ -223,11 +238,11 @@ describe('getCreditStatus — payments', () => {
   it('carries an overpayment forward as a credit', () => {
     const over = [charge(4, 20, 1000), payment(5, 20, 5000)]
     const s1 = getCreditStatus(acct, over, at(2026, 5, 21))
-    expect(s1.carried).toBe(-4000)        // the card owes you
-    expect(s1.currentBalance).toBe(0)     // never shown as a negative debt
+    expect(s1.carried).toBe(-4000) // the card owes you
+    expect(s1.currentBalance).toBe(0) // never shown as a negative debt
 
     const s2 = getCreditStatus(acct, [...over, charge(5, 25, 2000)], at(2026, 6, 21))
-    expect(s2.currentBalance).toBe(0)     // 4,000 credit absorbs 2,000 of charges
+    expect(s2.currentBalance).toBe(0) // 4,000 credit absorbs 2,000 of charges
     expect(s2.carried).toBe(-2000)
   })
 
@@ -259,8 +274,12 @@ describe('getCreditStatus — payments', () => {
 
 describe('getCreditStatus - a statement that billed nothing', () => {
   const acct = { name: 'Card', type: 'credit', creditLimit: 50000, cutoffDate: 15, minimumPayment: 200 }
-  const charge = (m: number, d: number, amount: number) =>
-    ({ type: 'expense', account: 'Card', date: new Date(2026, m - 1, d, 12).toISOString(), amount })
+  const charge = (m: number, d: number, amount: number) => ({
+    type: 'expense',
+    account: 'Card',
+    date: new Date(2026, m - 1, d, 12).toISOString(),
+    amount,
+  })
 
   // Nothing inside Apr 15 - May 14; the charge lands on the cycle after.
   const noBill = getCreditStatus(acct, [charge(5, 20, 2500)], at(2026, 5, 21))
@@ -293,10 +312,19 @@ describe('getCreditStatus - a statement that billed nothing', () => {
 
 describe('getCreditStatus - minimumDue', () => {
   const acct = { name: 'Card', type: 'credit', creditLimit: 50000, cutoffDate: 15, minimumPayment: 200 }
-  const charge = (m: number, d: number, amount: number) =>
-    ({ type: 'expense', account: 'Card', date: new Date(2026, m - 1, d, 12).toISOString(), amount })
-  const payment = (m: number, d: number, amount: number) =>
-    ({ type: 'transfer', fromAccount: 'Cash', toAccount: 'Card', date: new Date(2026, m - 1, d, 12).toISOString(), amount })
+  const charge = (m: number, d: number, amount: number) => ({
+    type: 'expense',
+    account: 'Card',
+    date: new Date(2026, m - 1, d, 12).toISOString(),
+    amount,
+  })
+  const payment = (m: number, d: number, amount: number) => ({
+    type: 'transfer',
+    fromAccount: 'Cash',
+    toAccount: 'Card',
+    date: new Date(2026, m - 1, d, 12).toISOString(),
+    amount,
+  })
   const on = (txs: Array<Partial<Transaction>>) => getCreditStatus(acct, txs, at(2026, 5, 21))
 
   it('is the account minimum while the statement is unpaid', () => {
@@ -406,7 +434,7 @@ describe('cutoffDayOf - the statement day as a fallback', () => {
   it('bills a statement-only card exactly as the equivalent cutoff would', () => {
     // Statement closes on the 14th = a cutoff of the 15th.
     const stmt = { name: 'Visa', type: 'credit', statementDate: 14 }
-    const cut  = { name: 'Visa', type: 'credit', cutoffDate: 15 }
+    const cut = { name: 'Visa', type: 'credit', cutoffDate: 15 }
     const txs = [
       // the 14th: the last day of the closed cycle
       { type: 'expense', account: 'Visa', amount: 100, date: at(2026, 5, 14, 20).toISOString() },

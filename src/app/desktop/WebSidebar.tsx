@@ -7,7 +7,19 @@ import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import {
-  IHome, IList, IWallet, IChart, IGauge, ITarget, IGift, IRepeat, IUsers, INote, ITrophy, ISettings, ISidebar,
+  IHome,
+  IList,
+  IWallet,
+  IChart,
+  IGauge,
+  ITarget,
+  IGift,
+  IRepeat,
+  IUsers,
+  INote,
+  ITrophy,
+  ISettings,
+  ISidebar,
 } from '@/shared/ui/desktop/Icons'
 
 import type { IconProps } from '@/shared/ui/desktop/Icons'
@@ -41,7 +53,9 @@ function initiallyCollapsed() {
   try {
     const saved = localStorage.getItem(COLLAPSE_KEY)
     if (saved) return saved === 'collapsed'
-  } catch { /* storage off */ }
+  } catch {
+    /* storage off */
+  }
   return typeof window !== 'undefined' && window.innerWidth < 1280
 }
 
@@ -50,7 +64,7 @@ function initiallyCollapsed() {
  * its icon, the label is its name (aria-label) and the browser's own
  * tooltip, with the count read out when there is one.
  */
-type NavItemProps = NavEntry & { end?: boolean, collapsed?: boolean }
+type NavItemProps = NavEntry & { end?: boolean; collapsed?: boolean }
 
 function NavItem({ to, label, Icon, badge = 0, end = false, also, collapsed = false }: NavItemProps) {
   const { pathname } = useLocation()
@@ -64,11 +78,15 @@ function NavItem({ to, label, Icon, badge = 0, end = false, also, collapsed = fa
       title={collapsed ? label : undefined}
       aria-label={collapsed ? name : undefined}
     >
-      <span className="d-nav-icon" aria-hidden="true"><Icon size={18} /></span>
+      <span className="d-nav-icon" aria-hidden="true">
+        <Icon size={18} />
+      </span>
       <span className="d-nav-label flex-1 truncate">{label}</span>
       {badge > 0 && (
         <>
-          <span className="d-nav-count" aria-label={`${badge} to see to`}>{badge > 9 ? '9+' : badge}</span>
+          <span className="d-nav-count" aria-label={`${badge} to see to`}>
+            {badge > 9 ? '9+' : badge}
+          </span>
           <span className="d-nav-dot" aria-hidden="true" />
         </>
       )}
@@ -78,11 +96,16 @@ function NavItem({ to, label, Icon, badge = 0, end = false, also, collapsed = fa
 
 export default function WebSidebar() {
   const [collapsed, setCollapsed] = useState(initiallyCollapsed)
-  const toggle = () => setCollapsed(c => {
-    const next = !c
-    try { localStorage.setItem(COLLAPSE_KEY, next ? 'collapsed' : 'open') } catch { /* storage off */ }
-    return next
-  })
+  const toggle = () =>
+    setCollapsed(c => {
+      const next = !c
+      try {
+        localStorage.setItem(COLLAPSE_KEY, next ? 'collapsed' : 'open')
+      } catch {
+        /* storage off */
+      }
+      return next
+    })
 
   // The phone's quick-action badges, read the same way (dashboard/shared.tsx).
   const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
@@ -120,15 +143,29 @@ export default function WebSidebar() {
     <aside className={`d-sidebar shrink-0 h-full flex flex-col${collapsed ? ' is-collapsed' : ''}`}>
       <div className="d-brand">
         {collapsed ? (
-          <button type="button" className="web-brand-toggle" onClick={toggle} aria-label="Open the sidebar" title="Open the sidebar">
+          <button
+            type="button"
+            className="web-brand-toggle"
+            onClick={toggle}
+            aria-label="Open the sidebar"
+            title="Open the sidebar"
+          >
             <img src="/icons/icon-192.png" alt="" width={32} height={32} className="d-brand-logo web-brand" />
-            <span className="web-brand-swap" aria-hidden="true"><ISidebar size={18} /></span>
+            <span className="web-brand-swap" aria-hidden="true">
+              <ISidebar size={18} />
+            </span>
           </button>
         ) : (
           <>
             <img src="/icons/icon-192.png" alt="" width={32} height={32} className="d-brand-logo" />
             <span className="d-brand-name flex-1">Spendr</span>
-            <button type="button" className="web-sidebar-fold" onClick={toggle} aria-label="Close the sidebar" title="Close the sidebar">
+            <button
+              type="button"
+              className="web-sidebar-fold"
+              onClick={toggle}
+              aria-label="Close the sidebar"
+              title="Close the sidebar"
+            >
               <ISidebar size={16} />
             </button>
           </>
@@ -136,11 +173,17 @@ export default function WebSidebar() {
       </div>
 
       <nav className="d-nav flex-1 min-h-0 overflow-y-auto no-scrollbar" aria-label="Spendr">
-        {money.map(i => <NavItem key={i.to} {...i} end={i.to === '/'} collapsed={collapsed} />)}
+        {money.map(i => (
+          <NavItem key={i.to} {...i} end={i.to === '/'} collapsed={collapsed} />
+        ))}
         <p className="d-nav-heading">Plan</p>
-        {plans.map(i => <NavItem key={i.to} {...i} collapsed={collapsed} />)}
+        {plans.map(i => (
+          <NavItem key={i.to} {...i} collapsed={collapsed} />
+        ))}
         <p className="d-nav-heading">More</p>
-        {more.map(i => <NavItem key={i.to} {...i} collapsed={collapsed} />)}
+        {more.map(i => (
+          <NavItem key={i.to} {...i} collapsed={collapsed} />
+        ))}
       </nav>
 
       <div className="d-sidebar-foot">

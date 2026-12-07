@@ -24,10 +24,15 @@ const categories = [
 ]
 
 const NOW = new Date(2026, 9, 8)
-const rows = (description: string, category: string, n: number) => Array.from({ length: n }, (_, i) => ({
-  description, category, type: 'expense', account: 'Cash', amount: 100,
-  date: new Date(2026, 9, 1 + i).toISOString(),
-}))
+const rows = (description: string, category: string, n: number) =>
+  Array.from({ length: n }, (_, i) => ({
+    description,
+    category,
+    type: 'expense',
+    account: 'Cash',
+    amount: 100,
+    date: new Date(2026, 9, 1 + i).toISOString(),
+  }))
 
 const know = (ledger: Array<Partial<Transaction>> = []) => learnLedger(ledger, { now: NOW })
 
@@ -81,7 +86,9 @@ describe('guessCategory', () => {
     expect(guessCategory('ab', { type: 'expense', categories, knowledge })).toBeNull()
     expect(guessCategory('xqzvw', { type: 'expense', categories, knowledge })).toBeNull()
     // "Salary" is an inflow category: an expense form never offers it.
-    expect(guessCategory('salary', { type: 'expense', categories: categories.filter(c => c.type === 'expense'), knowledge })).toBeNull()
+    expect(
+      guessCategory('salary', { type: 'expense', categories: categories.filter(c => c.type === 'expense'), knowledge }),
+    ).toBeNull()
     expect(guessCategory('salary', { type: 'expense', categories, knowledge })).toBeNull()
     expect(guessCategory('Jollibee', { type: 'expense', categories: [], knowledge })).toBeNull()
   })

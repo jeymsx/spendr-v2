@@ -5,7 +5,6 @@ import db from '@/db/db'
 import { isLocalIdConflict, isSyncIdConflict, upsertWithoutUnknown, versionOf } from './columns'
 import { supabase } from './supabase'
 
-
 import type { CloudError } from './columns'
 import type { Table } from 'dexie'
 
@@ -113,7 +112,7 @@ export async function unsentRows(
   toRow: ToCloudRow['toRow'],
   userId: string,
   conflictCols: string,
-): Promise<{ pending: PendingRow[], unstamped: number }> {
+): Promise<{ pending: PendingRow[]; unstamped: number }> {
   const records = await dexieTable.toArray()
   // The usual answer, before a single row is mapped.
   if (!records.some(isUnsent)) return { pending: [], unstamped: 0 }
@@ -208,7 +207,10 @@ export async function pushTable(
   const rows = pending.map(p => p.row)
   const opts = { onConflict: conflictCols, ignoreDuplicates: false }
   const { error } = await supabase.from(tableName).upsert(rows, opts)
-  if (!error) { await markSent(tableName, dexieTable, pending); return }
+  if (!error) {
+    await markSent(tableName, dexieTable, pending)
+    return
+  }
 
   /** What the next attempt sends, and why the last one failed. */
   let sending: CloudRow[] = rows
@@ -223,9 +225,10 @@ export async function pushTable(
     const retry = await supabase.from(tableName).upsert(withoutLocalId, opts)
     if (!retry.error) {
       console.warn(
-        '[sync] %s: a renamed row collided on local_id, so it was pushed without one.'
-        + ' Run 008_rename_safe_sync.sql to stop this recurring: %s',
-        tableName, failure.message,
+        '[sync] %s: a renamed row collided on local_id, so it was pushed without one.' +
+          ' Run 008_rename_safe_sync.sql to stop this recurring: %s',
+        tableName,
+        failure.message,
       )
       await markSent(tableName, dexieTable, pending)
       return
@@ -242,7 +245,10 @@ export async function pushTable(
      once the unknown columns are gone - the refusal that matters may be the
      second one. */
   const net = await upsertWithoutUnknown(tableName, sending, opts, failure)
-  if (!net.error) { await markSent(tableName, dexieTable, pending); return }
+  if (!net.error) {
+    await markSent(tableName, dexieTable, pending)
+    return
+  }
   sending = net.rows
   failure = net.error
 
@@ -268,7 +274,11 @@ export async function pushTable(
       const byId = await supabase.from(tableName).upsert(unique, { ...opts, onConflict: 'user_id,sync_id' })
       if (!byId.error) {
         console.warn('[sync] %s: a renamed row was pushed on its syncId, its name having matched nothing.', tableName)
-        await markSent(tableName, dexieTable, pending.filter(p => p.row.sync_id))
+        await markSent(
+          tableName,
+          dexieTable,
+          pending.filter(p => p.row.sync_id),
+        )
         return
       }
       failure = byId.error

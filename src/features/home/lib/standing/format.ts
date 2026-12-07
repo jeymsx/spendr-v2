@@ -16,10 +16,12 @@ export const num = (x: unknown, d = 0): number => (typeof x === 'number' && Numb
 export const startOfDay = (d: Date): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 
 /** Whole days from one date to another, negative when the second is earlier. */
-export const daysBetween = (from: Date, to: Date): number => Math.round((startOfDay(to).getTime() - startOfDay(from).getTime()) / 864e5)
+export const daysBetween = (from: Date, to: Date): number =>
+  Math.round((startOfDay(to).getTime() - startOfDay(from).getTime()) / 864e5)
 
 /** 2026-10-07, in the reader's own day. */
-export const isoOf = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const isoOf = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /** "October". */
 export const monthName = (d: Date): string => MONTH.format(d)

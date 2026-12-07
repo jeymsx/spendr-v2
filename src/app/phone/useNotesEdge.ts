@@ -18,7 +18,12 @@ function createPeek() {
       on = v
       for (const l of listeners) l()
     },
-    subscribe: (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } },
+    subscribe: (l: () => void) => {
+      listeners.add(l)
+      return () => {
+        listeners.delete(l)
+      }
+    },
   }
 }
 
@@ -72,12 +77,16 @@ export interface NotesEdgeOptions {
  * off. Reduced motion keeps the finger's own movement and drops the drift.
  */
 export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }: NotesEdgeOptions) {
-  const [standalone] = useState(() => typeof navigator !== 'undefined' && !!(navigator as Navigator & { standalone?: boolean }).standalone)
+  const [standalone] = useState(
+    () => typeof navigator !== 'undefined' && !!(navigator as Navigator & { standalone?: boolean }).standalone,
+  )
   const [peek] = useState(createPeek)
   const aheadRef = useRef<HTMLDivElement | null>(null)
   const dimRef = useRef<HTMLDivElement | null>(null)
   const openRef = useRef(onOpen)
-  useEffect(() => { openRef.current = onOpen }, [onOpen])
+  useEffect(() => {
+    openRef.current = onOpen
+  }, [onOpen])
   // Set when a swipe finished: the page it opened is already in place.
   const arrived = useRef(false)
 
@@ -89,16 +98,25 @@ export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }: NotesEdg
       layer.style.transform = 'translateX(100%)'
       layer.style.visibility = 'hidden'
     }
-    if (dim) { dim.style.transition = 'none'; dim.style.opacity = '0' }
+    if (dim) {
+      dim.style.transition = 'none'
+      dim.style.opacity = '0'
+    }
     peek.set(false)
   }, [peek])
 
-  useEffect(() => { if (aheadRef.current) aheadRef.current.inert = true }, [standalone])
+  useEffect(() => {
+    if (aheadRef.current) aheadRef.current.inert = true
+  }, [standalone])
 
   // The chunk ready before a finger needs it, so the page is drawn under the first swipe.
   useEffect(() => {
     if (!standalone) return
-    const t = setTimeout(() => { import('@/features/notes/components/Notes').catch(() => { /* offline: the swipe draws it when it can */ }) }, 1500)
+    const t = setTimeout(() => {
+      import('@/features/notes/components/Notes').catch(() => {
+        /* offline: the swipe draws it when it can */
+      })
+    }, 1500)
     return () => clearTimeout(t)
   }, [standalone])
 
@@ -144,13 +162,18 @@ export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }: NotesEdg
       }
     }
 
-    let start: { x: number, y: number, t: number } | null = null
+    let start: { x: number; y: number; t: number } | null = null
     let axis: 'x' | 'y' | null = null
     let dx = 0
     let busy = false
 
     const onStart = (e: TouchEvent) => {
-      if (start && e.touches.length > 1) { start = null; place(0, true); setTimeout(reset, 280); return }
+      if (start && e.touches.length > 1) {
+        start = null
+        place(0, true)
+        setTimeout(reset, 280)
+        return
+      }
       start = null
       const t = e.touches[0]
       if (busy || e.touches.length !== 1 || t.clientX < width() - EDGE || !TABS.has(pathnameRef.current ?? '')) return
@@ -171,7 +194,10 @@ export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }: NotesEdg
         axis = Math.abs(mx) > Math.abs(my) && mx < 0 ? 'x' : 'y'
         if (axis === 'x') peek.set(true)
       }
-      if (axis === 'y') { start = null; return }
+      if (axis === 'y') {
+        start = null
+        return
+      }
       if (axis !== 'x') return
       e.preventDefault()
       dx = Math.min(0, mx)
@@ -179,7 +205,10 @@ export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }: NotesEdg
     }
     const onEnd = (e: TouchEvent) => {
       if (e.touches.length > 0) return
-      if (!start || axis !== 'x') { start = null; return }
+      if (!start || axis !== 'x') {
+        start = null
+        return
+      }
       const speed = -dx / Math.max(1, performance.now() - start.t)
       start = null
       const w = width()

@@ -61,7 +61,9 @@ export function LoanStep({ draft, set, loanRate, loanMonthsLeft }: LoanStepProps
           <SectionLabel>Interest / mo</SectionLabel>
           <Field
             value={draft.interestRate}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => set({ interestRate: e.target.value.replace(/[^0-9.]/g, '') })}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              set({ interestRate: e.target.value.replace(/[^0-9.]/g, '') })
+            }
             inputMode="decimal"
             placeholder={loanRate ? rateLabel(loanRate) : 'Optional'}
             right={<span className="text-sm">%</span>}

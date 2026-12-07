@@ -80,9 +80,9 @@ export interface ChallengeDef {
   length: string
   glyph: string
   tone: string
-  available: (ctx: ChallengeCtx) => { ok: boolean, why?: string }
+  available: (ctx: ChallengeCtx) => { ok: boolean; why?: string }
   defaults: (ctx: ChallengeCtx) => ChallengeParams
-  plan: (ctx: ChallengeCtx, params: ChallengeParams) => { startDay: string, endDay: string, params: ChallengeParams }
+  plan: (ctx: ChallengeCtx, params: ChallengeParams) => { startDay: string; endDay: string; params: ChallengeParams }
   judge: (ctx: ChallengeCtx, row: ChallengeRow) => Judged
 }
 
@@ -91,9 +91,9 @@ export type { ChallengeRow }
 // ── The ledger, by day ──────────────────────────────────────────────────────
 
 export interface Ledger {
-  spend: Map<string, { total: number, byCat: Map<string, number> }>
+  spend: Map<string, { total: number; byCat: Map<string, number> }>
   logged: Set<string>
-  months: Map<string, { inflow: number, expense: number }>
+  months: Map<string, { inflow: number; expense: number }>
 }
 
 /**
@@ -103,7 +103,7 @@ export interface Ledger {
  * Keyed on the array, which a live query replaces whenever anything changes,
  * and on the currency snapshot the amounts were converted with.
  */
-const LEDGERS = new WeakMap<object, { fx: object, ledger: Ledger }>()
+const LEDGERS = new WeakMap<object, { fx: object; ledger: Ledger }>()
 
 /**
  * What was spent each day, and on what; and which days had anything logged.
@@ -170,7 +170,7 @@ function voucher(ctx: ChallengeCtx): (day: string) => boolean {
   const open = new Set(ctx.activeDays ?? [])
   open.add(dayKey(ctx.today))
   const L = ledgerByDay(ctx.transactions)
-  return (d) => open.has(d) || open.has(addDays(d, 1)) || L.logged.has(d)
+  return d => open.has(d) || open.has(addDays(d, 1)) || L.logged.has(d)
 }
 
 /** Every day from `from` to `to` passes. */
@@ -213,7 +213,7 @@ function stayUnder(
   ctx: ChallengeCtx,
   row: ChallengeRow,
   over: boolean,
-): { status: 'active' | 'won' | 'lost', settling: boolean, untracked: boolean } {
+): { status: 'active' | 'won' | 'lost'; settling: boolean; untracked: boolean } {
   const now = dayKey(ctx.today)
   if (over) return { status: 'lost', settling: false, untracked: false }
   if (!settled(row.endDay, now)) return { status: 'active', settling: now > row.endDay, untracked: false }
@@ -257,10 +257,25 @@ export const CHALLENGES: ChallengeDef[] = [
       const now = dayKey(ctx.today)
       const spent = ledgerByDay(ctx.transactions).spend.has(row.startDay)
       const v = stayUnder(ctx, row, spent)
-      const progress = v.status === 'won' ? 'Nothing spent'
-        : v.status === 'lost' ? (spent ? 'Spent that day' : 'Went untracked')
-          : now < row.startDay ? 'Not started' : now > row.endDay ? 'Nothing spent' : 'Nothing spent yet'
-      return { status: v.status, settling: v.settling, value: v.status === 'won' || v.settling ? 1 : 0, target: 1, progress }
+      const progress =
+        v.status === 'won'
+          ? 'Nothing spent'
+          : v.status === 'lost'
+            ? spent
+              ? 'Spent that day'
+              : 'Went untracked'
+            : now < row.startDay
+              ? 'Not started'
+              : now > row.endDay
+                ? 'Nothing spent'
+                : 'Nothing spent yet'
+      return {
+        status: v.status,
+        settling: v.settling,
+        value: v.status === 'won' || v.settling ? 1 : 0,
+        target: 1,
+        progress,
+      }
     },
   },
   {
@@ -293,8 +308,16 @@ export const CHALLENGES: ChallengeDef[] = [
       const quiet = days.filter(d => d < now && !L.spend.has(d) && vouched(d)).length
       const v = stayUnder(ctx, row, spent)
       return {
-        status: v.status, settling: v.settling, value: v.status === 'won' ? 2 : quiet, target: 2,
-        progress: now < row.startDay ? `Starts ${weekday(row.startDay)}` : v.untracked ? 'Went untracked' : `${v.status === 'won' ? 2 : quiet} of 2 days`,
+        status: v.status,
+        settling: v.settling,
+        value: v.status === 'won' ? 2 : quiet,
+        target: 2,
+        progress:
+          now < row.startDay
+            ? `Starts ${weekday(row.startDay)}`
+            : v.untracked
+              ? 'Went untracked'
+              : `${v.status === 'won' ? 2 : quiet} of 2 days`,
       }
     },
   },
@@ -318,15 +341,30 @@ export const CHALLENGES: ChallengeDef[] = [
       const now = dayKey(ctx.today)
       const L = ledgerByDay(ctx.transactions)
       const vouched = voucher(ctx)
-      let won = 0, sofar = 0, open = 0
+      let won = 0,
+        sofar = 0,
+        open = 0
       for (let d = row.startDay; d <= row.endDay; d = addDays(d, 1)) {
         const quiet = !L.spend.has(d)
-        if (settled(d, now)) { if (quiet && vouched(d)) { won++; sofar++ } }
-        else if (quiet) { open++; if (d < now && vouched(d)) sofar++ }
+        if (settled(d, now)) {
+          if (quiet && vouched(d)) {
+            won++
+            sofar++
+          }
+        } else if (quiet) {
+          open++
+          if (d < now && vouched(d)) sofar++
+        }
       }
       const status = won >= 5 ? 'won' : won + open < 5 ? 'lost' : 'active'
       const shown = Math.min(status === 'won' ? won : sofar, 5)
-      return { status, settling: status === 'active' && sofar >= 5, value: shown, target: 5, progress: `${shown} of 5 days` }
+      return {
+        status,
+        settling: status === 'active' && sofar >= 5,
+        value: shown,
+        target: 5,
+        progress: `${shown} of 5 days`,
+      }
     },
   },
   {
@@ -367,10 +405,10 @@ export const CHALLENGES: ChallengeDef[] = [
     length: '7 days',
     glyph: 'gauge',
     tone: 'blue',
-    available: (ctx) => (topCategory(ctx) ? { ok: true } : { ok: false, why: 'Log a few weeks of spending first.' }),
+    available: ctx => (topCategory(ctx) ? { ok: true } : { ok: false, why: 'Log a few weeks of spending first.' }),
     /* The category you spend most on lately, capped at four-fifths of a
        normal week of it - a stretch, not a fantasy. */
-    defaults: (ctx) => {
+    defaults: ctx => {
       const top = topCategory(ctx)
       return top ? { category: top.name, cap: niceAmount((top.total / 4) * 0.8) } : { category: '', cap: 0 }
     },
@@ -378,8 +416,13 @@ export const CHALLENGES: ChallengeDef[] = [
       const now = dayKey(today)
       const cat = (categories ?? []).find(c => c?.name === params.category && c?.type !== 'inflow')
       return {
-        startDay: now, endDay: addDays(now, 6),
-        params: { category: params.category, categoryId: cat?.syncId ?? null, cap: Math.max(1, Number(params.cap) || 0) },
+        startDay: now,
+        endDay: addDays(now, 6),
+        params: {
+          category: params.category,
+          categoryId: cat?.syncId ?? null,
+          cap: Math.max(1, Number(params.cap) || 0),
+        },
       }
     },
     judge: (ctx, row) => {
@@ -392,7 +435,12 @@ export const CHALLENGES: ChallengeDef[] = [
       const committed = spentBetween(L, row.startDay, row.endDay, category)
       const v = stayUnder(ctx, row, committed > cap)
       return {
-        status: v.status, settling: v.settling, value: spent, target: cap, money: true, subject: category,
+        status: v.status,
+        settling: v.settling,
+        value: spent,
+        target: cap,
+        money: true,
+        subject: category,
         progress: v.untracked ? 'Went untracked' : `${fmt(spent)} of ${fmt(cap)}`,
       }
     },
@@ -407,12 +455,13 @@ export const CHALLENGES: ChallengeDef[] = [
     tone: 'cyan',
     /* Not when there is nothing to beat, and not when today has already spent
        more than the whole of last week - that one is lost before it starts. */
-    available: (ctx) => {
+    available: ctx => {
       const now = dayKey(ctx.today)
       const L = ledgerByDay(ctx.transactions)
       const last = spentBetween(L, addDays(now, -7), addDays(now, -1))
       if (!(last > 0)) return { ok: false, why: 'Nothing was spent last week to beat.' }
-      if (spentBetween(L, now, addDays(now, 6)) >= last) return { ok: false, why: 'This week has already spent more than all of the last one.' }
+      if (spentBetween(L, now, addDays(now, 6)) >= last)
+        return { ok: false, why: 'This week has already spent more than all of the last one.' }
       return { ok: true }
     },
     defaults: () => ({}),
@@ -429,7 +478,11 @@ export const CHALLENGES: ChallengeDef[] = [
       const committed = spentBetween(L, row.startDay, row.endDay)
       const v = stayUnder(ctx, row, committed >= target)
       return {
-        status: v.status, settling: v.settling, value: spent, target, money: true,
+        status: v.status,
+        settling: v.settling,
+        value: spent,
+        target,
+        money: true,
         progress: v.untracked ? 'Went untracked' : `${fmt(spent)} of ${fmt(target)}`,
       }
     },
@@ -447,11 +500,18 @@ export const CHALLENGES: ChallengeDef[] = [
     defaults: ({ transactions, today }) => {
       const L = ledgerByDay(transactions)
       const now = dayKey(today).slice(0, 7)
-      const incomes = [...L.months.entries()].filter(([k, v]) => k < now && v.inflow > 0).sort().slice(-3).map(([, v]) => v.inflow)
+      const incomes = [...L.months.entries()]
+        .filter(([k, v]) => k < now && v.inflow > 0)
+        .sort()
+        .slice(-3)
+        .map(([, v]) => v.inflow)
       const avg = incomes.length ? incomes.reduce((a, b) => a + b, 0) / incomes.length : 10000
       return { amount: niceAmount(avg * 0.1) }
     },
-    plan: ({ today }, params) => ({ ...monthWindow(dayKey(today)), params: { amount: Math.max(1, Number(params.amount) || 0) } }),
+    plan: ({ today }, params) => ({
+      ...monthWindow(dayKey(today)),
+      params: { amount: Math.max(1, Number(params.amount) || 0) },
+    }),
     /* Income can still arrive on the 30th, so nothing is certain before the
        month has settled; then it is kept or it is not. */
     judge: (ctx, row) => {
@@ -462,7 +522,11 @@ export const CHALLENGES: ChallengeDef[] = [
       const v = stayUnder(ctx, row, false)
       const status = v.status === 'won' && kept < amount ? 'lost' : v.status
       return {
-        status, settling: v.settling && kept >= amount, value: Math.max(0, kept), target: amount, money: true,
+        status,
+        settling: v.settling && kept >= amount,
+        value: Math.max(0, kept),
+        target: amount,
+        money: true,
         progress: v.untracked ? 'Went untracked' : `${fmt(Math.max(0, kept))} of ${fmt(amount)}`,
       }
     },
@@ -475,12 +539,15 @@ export const CHALLENGES: ChallengeDef[] = [
     length: 'This month',
     glyph: 'target',
     tone: 'indigo',
-    available: (ctx) => {
+    available: ctx => {
       if (limited(ctx.categories).length < 2) return { ok: false, why: 'Set limits on two categories first.' }
       /* Already over this month, a month-long attempt starting today is lost
          before it begins. */
       const win = monthWindow(dayKey(ctx.today))
-      if (win.startDay === dayKey(ctx.today) && judgeBudgetMonth(ctx, { key: 'budget-month', status: 'active', ...win }).status === 'lost') {
+      if (
+        win.startDay === dayKey(ctx.today) &&
+        judgeBudgetMonth(ctx, { key: 'budget-month', status: 'active', ...win }).status === 'lost'
+      ) {
         return { ok: false, why: 'A limit is already passed this month.' }
       }
       return { ok: true }
@@ -507,7 +574,10 @@ function judgeBudgetMonth(ctx: ChallengeCtx, row: ChallengeRow): Judged {
   }
   const v = stayUnder(ctx, row, now >= row.startDay && inside < cats.length)
   return {
-    status: v.status, settling: v.settling, value: inside, target: cats.length,
+    status: v.status,
+    settling: v.settling,
+    value: inside,
+    target: cats.length,
     progress: v.untracked ? 'Went untracked' : `${inside} of ${plural(cats.length, 'limit')} kept`,
   }
 }

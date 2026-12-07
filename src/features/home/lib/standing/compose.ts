@@ -38,7 +38,7 @@ export interface NoteParagraph {
 
 export interface Note {
   title: string
-  eyebrow: { date: string, day: string }
+  eyebrow: { date: string; day: string }
   level: Level
   occasion: 'payday' | 'monthStart' | 'monthEnd' | null
   paragraphs: NoteParagraph[]
@@ -89,10 +89,20 @@ export function normalise(facts: Partial<StandingFacts>): StandingFacts {
     /* The day and the month's length are the date's, whatever else the month
        says: a note written for the 11th cannot be a note for day 7. */
     month: {
-      spent: 0, earned: 0, spentToday: 0, spentYesterday: null, prevSpent: null,
-      quietRun: 0, biggestDay: null, byCategory: [], biggestBuy: null, last7: [], weekday: null,
+      spent: 0,
+      earned: 0,
+      spentToday: 0,
+      spentYesterday: null,
+      prevSpent: null,
+      quietRun: 0,
+      biggestDay: null,
+      byCategory: [],
+      biggestBuy: null,
+      last7: [],
+      weekday: null,
       ...(facts.month ?? {}),
-      day: now.getDate(), days,
+      day: now.getDate(),
+      days,
     },
     budget: facts.budget ?? null,
     plan: facts.plan ?? null,
@@ -118,7 +128,7 @@ function bestOfFamilies(cands: Candidate[]): Candidate[] {
  * @param opts  salt changes the day's wording (the gallery shows several
  *   days); hour overrides the clock
  */
-export function composeNote(facts: Partial<StandingFacts>, opts: { salt?: string | number, hour?: number } = {}): Note {
+export function composeNote(facts: Partial<StandingFacts>, opts: { salt?: string | number; hour?: number } = {}): Note {
   const f = normalise(facts)
   const m = metricsOf(f)
   const level = standingOf(f, m)
@@ -126,11 +136,14 @@ export function composeNote(facts: Partial<StandingFacts>, opts: { salt?: string
   const seed = `${isoOf(now)}${opts.salt ?? ''}`
 
   const ctx: Ctx = {
-    f, m, level, now,
+    f,
+    m,
+    level,
+    now,
     month: monthName(now),
     hour: opts.hour ?? now.getHours(),
     pick: (id, choices) => choose(`${seed}|${id}`, choices),
-    $: (n) => money(n, f.currency),
+    $: n => money(n, f.currency),
   }
 
   let a: Candidate[]
@@ -146,10 +159,13 @@ export function composeNote(facts: Partial<StandingFacts>, opts: { salt?: string
 
   // The last line: what the facts call for most, and what this standing leans to, with the day's mood to break ties.
   const above = new Set<string | undefined>(b.map(c => c.id))
-  const closers = candidatesC(ctx).filter(c => !(REPEATS[c.id] && above.has(REPEATS[c.id]))).map(c => ({
-    c,
-    score: (c.strength ?? 0) + FAVOUR[level.id][c.kind ?? 'nudge'] + rand01(`${seed}|c|${c.id}`) * 3,
-  })).sort((x, y) => y.score - x.score || x.c.id.localeCompare(y.c.id))
+  const closers = candidatesC(ctx)
+    .filter(c => !(REPEATS[c.id] && above.has(REPEATS[c.id])))
+    .map(c => ({
+      c,
+      score: (c.strength ?? 0) + FAVOUR[level.id][c.kind ?? 'nudge'] + rand01(`${seed}|c|${c.id}`) * 3,
+    }))
+    .sort((x, y) => y.score - x.score || x.c.id.localeCompare(y.c.id))
   const closing = closers[0]?.c ?? null
   if (closing && SUPERSEDES[closing.id]) b = b.filter(c => !SUPERSEDES[closing.id]!.includes(c.id))
 
@@ -161,7 +177,10 @@ export function composeNote(facts: Partial<StandingFacts>, opts: { salt?: string
   for (;;) {
     const { objects, words } = size()
     if (objects <= LIMITS.objects && words <= LIMITS.words) break
-    const pool: Array<{ c: Candidate, beat: 'a' | 'b' }> = [...a.slice(1).map(c => ({ c, beat: 'a' as const })), ...b.slice(1).map(c => ({ c, beat: 'b' as const }))]
+    const pool: Array<{ c: Candidate; beat: 'a' | 'b' }> = [
+      ...a.slice(1).map(c => ({ c, beat: 'a' as const })),
+      ...b.slice(1).map(c => ({ c, beat: 'b' as const })),
+    ]
     if (!pool.length) break
     const drop = pool.sort((x, y) => x.c.prio - y.c.prio)[0]
     if (drop.beat === 'a') a = a.filter(c => c !== drop.c)

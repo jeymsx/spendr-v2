@@ -1,8 +1,19 @@
 import { describe, it, expect } from 'vitest'
 
 import {
-  coolDaysFor, coolUntilFrom, readyAt, isReady, daysToGo, daysWaited, sortWishes, readyCount,
-  keptTotal, cleanLink, readShared, wishBody, ASK_HOUR,
+  coolDaysFor,
+  coolUntilFrom,
+  readyAt,
+  isReady,
+  daysToGo,
+  daysWaited,
+  sortWishes,
+  readyCount,
+  keptTotal,
+  cleanLink,
+  readShared,
+  wishBody,
+  ASK_HOUR,
 } from './wishes'
 
 import type { RateTable } from '@/shared/lib/money/fx'
@@ -22,8 +33,8 @@ describe('how long a wish waits', () => {
 
   it('compares another currency in pesos when there is a rate', () => {
     const rates = { base: 'PHP', rates: { PHP: 1, USD: 1 / 58 } } as unknown as RateTable
-    expect(coolDaysFor(25, 'USD', rates)).toBe(7)     // about ₱1,450
-    expect(coolDaysFor(400, 'USD', rates)).toBe(30)   // about ₱23,200
+    expect(coolDaysFor(25, 'USD', rates)).toBe(7) // about ₱1,450
+    expect(coolDaysFor(400, 'USD', rates)).toBe(30) // about ₱23,200
   })
 
   it('ends on a day, counted from today', () => {
@@ -39,7 +50,13 @@ describe('how long a wish waits', () => {
 })
 
 describe('where a wish is', () => {
-  const wish = { name: 'Earbuds', price: 8990, status: 'waiting' as const, coolUntil: '2026-10-20', createdAt: at(2026, 10, 13).toISOString() }
+  const wish = {
+    name: 'Earbuds',
+    price: 8990,
+    status: 'waiting' as const,
+    coolUntil: '2026-10-20',
+    createdAt: at(2026, 10, 13).toISOString(),
+  }
 
   it('is ready from 9 on its day, and not before', () => {
     expect(isReady(wish, at(2026, 10, 20, 8))).toBe(false)
@@ -98,20 +115,32 @@ describe('a pasted link', () => {
     expect(cleanLink('')).toBeNull()
   })
 
-  it('finds the address inside a shop app\'s share text', () => {
-    const shared = readShared('Check out Apple AirPods Pro (2nd gen) for ₱8,990.00. Get it on Shopee now! https://shp.ee/abc123')
+  it("finds the address inside a shop app's share text", () => {
+    const shared = readShared(
+      'Check out Apple AirPods Pro (2nd gen) for ₱8,990.00. Get it on Shopee now! https://shp.ee/abc123',
+    )
     expect(shared).toEqual({ link: 'https://shp.ee/abc123', name: 'Apple AirPods Pro (2nd gen)', price: 8990 })
   })
 
   it('reads a name from a shop address when it carries one', () => {
-    expect(readShared('https://shopee.ph/Logitech-MX-Master-3S-Mouse-i.123.456').name).toBe('Logitech MX Master 3S Mouse')
-    expect(readShared('https://www.lazada.com.ph/products/xiaomi-redmi-buds-5-i4021-s1844.html').name).toBe('Xiaomi Redmi Buds 5')
-    expect(readShared('https://www.amazon.com/Kindle-Paperwhite-Signature-Edition/dp/B0CFP')).toMatchObject({ name: 'Kindle Paperwhite Signature Edition', price: null })
+    expect(readShared('https://shopee.ph/Logitech-MX-Master-3S-Mouse-i.123.456').name).toBe(
+      'Logitech MX Master 3S Mouse',
+    )
+    expect(readShared('https://www.lazada.com.ph/products/xiaomi-redmi-buds-5-i4021-s1844.html').name).toBe(
+      'Xiaomi Redmi Buds 5',
+    )
+    expect(readShared('https://www.amazon.com/Kindle-Paperwhite-Signature-Edition/dp/B0CFP')).toMatchObject({
+      name: 'Kindle Paperwhite Signature Edition',
+      price: null,
+    })
   })
 
-  it('takes the words ahead of the link in other shops\' share lines', () => {
-    expect(readShared('I found this on Lazada: Xiaomi Redmi Buds 5 ₱1,299 https://s.lazada.com.ph/s.abc'))
-      .toEqual({ link: 'https://s.lazada.com.ph/s.abc', name: 'Xiaomi Redmi Buds 5', price: 1299 })
+  it("takes the words ahead of the link in other shops' share lines", () => {
+    expect(readShared('I found this on Lazada: Xiaomi Redmi Buds 5 ₱1,299 https://s.lazada.com.ph/s.abc')).toEqual({
+      link: 'https://s.lazada.com.ph/s.abc',
+      name: 'Xiaomi Redmi Buds 5',
+      price: 1299,
+    })
     expect(readShared('Nike Pegasus 41 - https://www.nike.com/t/abc').name).toBe('Nike Pegasus 41')
   })
 

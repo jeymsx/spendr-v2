@@ -11,8 +11,16 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
  */
 
 const entries = [
-  { id: 1, deletedAt: new Date().toISOString(), lead: { description: 'Lunch', category: 'Food', type: 'expense', amount: 250, account: 'GCash' } },
-  { id: 2, deletedAt: new Date().toISOString(), lead: { description: 'Taxi', category: 'Transport', type: 'expense', amount: 180, account: 'GCash' } },
+  {
+    id: 1,
+    deletedAt: new Date().toISOString(),
+    lead: { description: 'Lunch', category: 'Food', type: 'expense', amount: 250, account: 'GCash' },
+  },
+  {
+    id: 2,
+    deletedAt: new Date().toISOString(),
+    lead: { description: 'Taxi', category: 'Transport', type: 'expense', amount: 180, account: 'GCash' },
+  },
 ]
 
 const deleteForever = vi.fn(async (_id: number) => {})
@@ -35,15 +43,30 @@ vi.mock('@/db/trash', () => ({
   emptyTrash: () => emptyTrash(),
   purgeTrash: async () => {},
   restoreFromTrash: async () => 1,
-  describeEntry: (e: (typeof entries)[number]) => ({ lead: e.lead, extra: '', total: e.lead.amount, daysLeft: 20, count: 1 }),
+  describeEntry: (e: (typeof entries)[number]) => ({
+    lead: e.lead,
+    extra: '',
+    total: e.lead.amount,
+    daysLeft: 20,
+    count: 1,
+  }),
 }))
 vi.mock('@/shared/hooks/useLiveQuery', async () => {
   const { useState, useEffect } = await import('react')
   return {
     useLiveQuery: <T,>(q: () => Promise<T>, _deps: unknown, initial: T) => {
       const [v, setV] = useState(initial)
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      useEffect(() => { let on = true; q().then(r => { if (on) setV(r) }); return () => { on = false } }, [])
+      /* eslint-disable react-hooks/exhaustive-deps */
+      useEffect(() => {
+        let on = true
+        q().then(r => {
+          if (on) setV(r)
+        })
+        return () => {
+          on = false
+        }
+      }, [])
+      /* eslint-enable react-hooks/exhaustive-deps */
       return v
     },
   }
@@ -51,16 +74,26 @@ vi.mock('@/shared/hooks/useLiveQuery', async () => {
 vi.mock('@/shared/hooks/useBack', () => ({ useBack: () => () => {} }))
 vi.mock('@/shared/providers/ToastContext', () => ({ useToast: () => ({ showToast, dismiss }) }))
 vi.mock('@/shared/components/SubPage', () => ({
-  default: ({ children, action }: { children: React.ReactNode, action?: React.ReactNode }) => <div>{action}{children}</div>,
+  default: ({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) => (
+    <div>
+      {action}
+      {children}
+    </div>
+  ),
 }))
 // A flick, stood in for by a button: the gesture is SwipeRow's own business.
 vi.mock('@/shared/ui/SwipeRow', () => ({
-  default: ({ children, onDelete, label }: { children: React.ReactNode, onDelete: () => void, label: string }) => (
-    <div>{children}<button type="button" aria-label={label} onClick={() => onDelete()}>flick</button></div>
+  default: ({ children, onDelete, label }: { children: React.ReactNode; onDelete: () => void; label: string }) => (
+    <div>
+      {children}
+      <button type="button" aria-label={label} onClick={() => onDelete()}>
+        flick
+      </button>
+    </div>
   ),
 }))
 vi.mock('@/shared/ui/Sheet', () => ({
-  default: ({ open, children }: { open: boolean, children: React.ReactNode }) => (open ? <div>{children}</div> : null),
+  default: ({ open, children }: { open: boolean; children: React.ReactNode }) => (open ? <div>{children}</div> : null),
 }))
 vi.mock('@/shared/components/SwipeConfirm', () => ({ default: () => null }))
 vi.mock('@/shared/ui/Presence', () => ({ RowDivider: () => null }))
@@ -77,7 +110,9 @@ const lastToast = () => {
 }
 
 async function flush() {
-  await act(async () => { await Promise.resolve() })
+  await act(async () => {
+    await Promise.resolve()
+  })
 }
 
 beforeEach(async () => {
@@ -119,10 +154,14 @@ describe('swiping a row away in Recently deleted', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete Lunch for good' }))
     await flush()
 
-    act(() => { lastToast().options.onAction() })
+    act(() => {
+      lastToast().options.onAction()
+    })
     expect(screen.getByText('Lunch')).toBeTruthy()
 
-    await act(async () => { await vi.advanceTimersByTimeAsync(10_000) })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000)
+    })
     expect(deleteForever).not.toHaveBeenCalled()
   })
 
@@ -131,9 +170,13 @@ describe('swiping a row away in Recently deleted', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete Lunch for good' }))
     await flush()
 
-    await act(async () => { await vi.advanceTimersByTimeAsync(5_900) })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5_900)
+    })
     expect(deleteForever).not.toHaveBeenCalled()
-    await act(async () => { await vi.advanceTimersByTimeAsync(200) })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200)
+    })
     expect(deleteForever).toHaveBeenCalledTimes(1)
     expect(deleteForever).toHaveBeenCalledWith(1)
   })
@@ -149,9 +192,13 @@ describe('swiping a row away in Recently deleted', () => {
     expect(deleteForever).toHaveBeenCalledWith(1)
 
     // The first one's Undo is gone with its timer: only the second can come back.
-    act(() => { lastToast().options.onAction() })
+    act(() => {
+      lastToast().options.onAction()
+    })
     expect(screen.getByText('Taxi')).toBeTruthy()
-    await act(async () => { await vi.advanceTimersByTimeAsync(10_000) })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000)
+    })
     expect(deleteForever).toHaveBeenCalledTimes(1)
   })
 
@@ -179,7 +226,9 @@ describe('swiping a row away in Recently deleted', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete Lunch for good' }))
     await flush()
 
-    await act(async () => { await vi.advanceTimersByTimeAsync(6_100) })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6_100)
+    })
     expect(showToast).toHaveBeenLastCalledWith('Could not delete it. Try again.', 'error')
     expect(screen.getByText('Lunch')).toBeTruthy()
     quiet.mockRestore()

@@ -17,8 +17,6 @@ import Button from '@/shared/ui/Button'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
 
-
-
 export interface RestoreBackupSheetProps {
   open: boolean
   onClose: () => void
@@ -30,11 +28,11 @@ export type ResetConfirmModalProps = RestoreBackupSheetProps
 
 export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
   const { showToast } = useToast()
-  const [step,    setStep]    = useState(1) // 1=pick file, 2=typed confirm
-  const [info,    setInfo]    = useState<ReturnType<typeof inspectBackup> | null>(null)
-  const [raw,     setRaw]     = useState<string | null>(null)
-  const [error,   setError]   = useState('')
-  const [input,   setInput]   = useState('')
+  const [step, setStep] = useState(1) // 1=pick file, 2=typed confirm
+  const [info, setInfo] = useState<ReturnType<typeof inspectBackup> | null>(null)
+  const [raw, setRaw] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -49,7 +47,12 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
     // Resetting on the way IN rather than on the way out also keeps the
     // panel intact for the 240ms the exit animation runs.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStep(1); setInfo(null); setRaw(null); setError(''); setInput(''); setLoading(false)
+    setStep(1)
+    setInfo(null)
+    setRaw(null)
+    setError('')
+    setInput('')
+    setLoading(false)
   }, [open])
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -91,13 +94,20 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
   }
 
   const c: Record<string, number> = info?.counts ?? {}
-  const summary = ([
-    [c.transactions, 'transactions'], [c.accounts, 'accounts'],
-    [c.categories, 'categories'], [c.recurring, 'recurring'],
-    [c.debts, 'debts'], [c.templates, 'templates'],
-    [c.goals, 'goals'], [c.badges, 'badges'], [c.challenges, 'challenges'],
-    [c.trash, 'recently deleted'],
-  ] as Array<[number, string]>).filter(([n]) => n > 0)
+  const summary = (
+    [
+      [c.transactions, 'transactions'],
+      [c.accounts, 'accounts'],
+      [c.categories, 'categories'],
+      [c.recurring, 'recurring'],
+      [c.debts, 'debts'],
+      [c.templates, 'templates'],
+      [c.goals, 'goals'],
+      [c.badges, 'badges'],
+      [c.challenges, 'challenges'],
+      [c.trash, 'recently deleted'],
+    ] as Array<[number, string]>
+  ).filter(([n]) => n > 0)
 
   /* What the file has no opinion about.
      Every table is restored on its own, so a section a file does not carry is
@@ -127,36 +137,40 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
       /* The headings stay in the body, centred under the icon, so the dialog
          is named here rather than through Sheet's title slot. */
       ariaLabel="Restore backup"
-      footer={step === 1 ? (
-        <div className="flex flex-col gap-2.5">
-          <Button block onClick={() => fileRef.current?.click()}>
-            Choose file
-          </Button>
-          <Button variant="secondary" block onClick={onClose}>
-            Cancel
-          </Button>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2.5">
-          <Button
-            variant="danger"
-            block
-            onClick={handleRestore} disabled={input.trim().toUpperCase() !== 'RESTORE' || loading}
-          >
-            {loading ? 'Restoring…' : 'Replace my data'}
-          </Button>
-          <Button variant="secondary" block onClick={onClose} disabled={loading}>
-            Cancel
-          </Button>
-        </div>
-      )}
+      footer={
+        step === 1 ? (
+          <div className="flex flex-col gap-2.5">
+            <Button block onClick={() => fileRef.current?.click()}>
+              Choose file
+            </Button>
+            <Button variant="secondary" block onClick={onClose}>
+              Cancel
+            </Button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2.5">
+            <Button
+              variant="danger"
+              block
+              onClick={handleRestore}
+              disabled={input.trim().toUpperCase() !== 'RESTORE' || loading}
+            >
+              {loading ? 'Restoring…' : 'Replace my data'}
+            </Button>
+            <Button variant="secondary" block onClick={onClose} disabled={loading}>
+              Cancel
+            </Button>
+          </div>
+        )
+      }
     >
       {/* pt-6 for the old card's p-6 top edge: with no handle and no title
           there is nothing above the icon to hold it off the panel edge. */}
       <div className="pt-6 space-y-4">
-
-        <div className="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-500/15
-          flex items-center justify-center mx-auto text-amber-600 dark:text-amber-400">
+        <div
+          className="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-500/15
+          flex items-center justify-center mx-auto text-amber-600 dark:text-amber-400"
+        >
           <IconUpload />
         </div>
 
@@ -165,19 +179,23 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
             <div className="text-center">
               <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Restore backup</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                Pick a <span className="font-semibold">.json</span> backup. Its contents replace
-                what's on this device. Anything not in the file is removed.
+                Pick a <span className="font-semibold">.json</span> backup. Its contents replace what's on this device.
+                Anything not in the file is removed.
               </p>
             </div>
-            {error && (
-              <p className="text-xs text-red-500 dark:text-red-400 text-center px-2">{error}</p>
-            )}
+            {error && <p className="text-xs text-red-500 dark:text-red-400 text-center px-2">{error}</p>}
             {/* The `hidden` ATTRIBUTE as well as the class, because Sheet's
                 Tab trap skips nodes by the attribute: a display:none input
                 left in the ring is focusable to querySelectorAll but not to
                 focus(), and Tab dead-ends on it. */}
-            <input ref={fileRef} type="file" accept=".json,application/json"
-              onChange={handleFile} className="hidden" hidden />
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleFile}
+              className="hidden"
+              hidden
+            />
           </>
         )}
 
@@ -187,8 +205,11 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
               <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Replace all data?</h3>
               {info?.exportedAt && (
                 <p className="text-xs text-slate-400 dark:text-slate-500 mb-2">
-                  Backup from {new Date(info.exportedAt as string).toLocaleString('en-PH', {
-                    dateStyle: 'medium', timeStyle: 'short' })}
+                  Backup from{' '}
+                  {new Date(info.exportedAt as string).toLocaleString('en-PH', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })}
                 </p>
               )}
             </div>
@@ -211,9 +232,8 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
             <p className="text-xs text-slate-500 dark:text-slate-400 text-center px-1">
               {hasSettings
                 ? 'Your name, currency, theme and other settings come from the backup too.'
-                : 'Your name, currency and theme stay as they are.'}
-              {' '}If you&apos;re signed in, your cloud copy will match this next
-              time it syncs.
+                : 'Your name, currency and theme stay as they are.'}{' '}
+              If you&apos;re signed in, your cloud copy will match this next time it syncs.
             </p>
 
             <div>
@@ -240,8 +260,8 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
 
 export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
   const { showToast } = useToast()
-  const [step,    setStep]    = useState(1) // 1=warn 2=typing-confirm
-  const [input,   setInput]   = useState('')
+  const [step, setStep] = useState(1) // 1=warn 2=typing-confirm
+  const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const { signOut } = useAuth()
 
@@ -257,7 +277,9 @@ export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
     // panel intact for the 240ms the exit animation runs - a confirmation
     // that snaps back to step 1 mid-slide reads as a glitch.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStep(1); setInput(''); setLoading(false)
+    setStep(1)
+    setInput('')
+    setLoading(false)
   }, [open])
 
   async function handleReset() {
@@ -289,48 +311,42 @@ export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
       /* Both headings live in the body, centred under the icon, so the
          dialog is named here rather than through Sheet's title slot. */
       ariaLabel="Reset app"
-      footer={step === 1 ? (
-        <div className="flex gap-3">
-          <Button variant="secondary" size="sm" className="flex-1" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            variant="danger"
-            size="sm"
-            className="flex-1"
-            onClick={() => setStep(2)}
-          >
-            Continue
-          </Button>
-        </div>
-      ) : (
-        <div className="flex gap-3">
-          <Button
-            variant="secondary"
-            size="sm"
-            className="flex-1"
-            onClick={onClose} disabled={loading}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="danger"
-            size="sm"
-            className="flex-1"
-            onClick={handleReset} disabled={loading || input !== 'RESET'}
-          >
-            {loading ? 'Resetting…' : 'Reset app'}
-          </Button>
-        </div>
-      )}
+      footer={
+        step === 1 ? (
+          <div className="flex gap-3">
+            <Button variant="secondary" size="sm" className="flex-1" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button variant="danger" size="sm" className="flex-1" onClick={() => setStep(2)}>
+              Continue
+            </Button>
+          </div>
+        ) : (
+          <div className="flex gap-3">
+            <Button variant="secondary" size="sm" className="flex-1" onClick={onClose} disabled={loading}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              className="flex-1"
+              onClick={handleReset}
+              disabled={loading || input !== 'RESET'}
+            >
+              {loading ? 'Resetting…' : 'Reset app'}
+            </Button>
+          </div>
+        )
+      }
     >
       {/* pt-6 for the old card's p-6 top edge: with no handle and no title
           there is nothing above the icon to hold it off the panel edge. */}
       <div className="pt-6 space-y-4">
-
         {/* Icon */}
-        <div className="w-14 h-14 rounded-2xl bg-red-100 dark:bg-red-500/15
-          flex items-center justify-center mx-auto text-red-500 dark:text-red-400">
+        <div
+          className="w-14 h-14 rounded-2xl bg-red-100 dark:bg-red-500/15
+          flex items-center justify-center mx-auto text-red-500 dark:text-red-400"
+        >
           <IconTrash />
         </div>
 
@@ -338,7 +354,9 @@ export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
           <div className="text-center">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Reset app?</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Everything on this device is deleted, including transactions, accounts, categories, goals, debts, bills, templates and settings. App lock turns off and you&apos;re signed out. If you sync, your cloud copy stays and comes back when you sign in. If you don&apos;t, it can&apos;t be undone.
+              Everything on this device is deleted, including transactions, accounts, categories, goals, debts, bills,
+              templates and settings. App lock turns off and you&apos;re signed out. If you sync, your cloud copy stays
+              and comes back when you sign in. If you don&apos;t, it can&apos;t be undone.
             </p>
           </div>
         )}

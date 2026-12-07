@@ -51,7 +51,7 @@ const TIME = /^([01]\d|2[0-3]):(00|15|30|45)$/
 /**
  * @returns null when off or unreadable
  */
-export function parseNudge(value: unknown): { h: number, m: number } | null {
+export function parseNudge(value: unknown): { h: number; m: number } | null {
   const m = TIME.exec(typeof value === 'string' ? value : '')
   return m ? { h: Number(m[1]), m: Number(m[2]) } : null
 }
@@ -59,8 +59,7 @@ export function parseNudge(value: unknown): { h: number, m: number } | null {
 /** "8:00 PM". */
 export function nudgeLabel(value: string) {
   const t = parseNudge(value) ?? parseNudge(DEFAULT_NUDGE)
-  return new Date(2000, 0, 1, t?.h ?? 20, t?.m ?? 0)
-    .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+  return new Date(2000, 0, 1, t?.h ?? 20, t?.m ?? 0).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 }
 
 /** Every quarter hour of the day, as the picker offers them. */
@@ -81,7 +80,12 @@ const LINES = [
 /**
  * The check-ins for the next NUDGE_DAYS days, as reminders.
  */
-export function nudgeReminders({ nudge, transactions = [], now = new Date(), days = NUDGE_DAYS }: {
+export function nudgeReminders({
+  nudge,
+  transactions = [],
+  now = new Date(),
+  days = NUDGE_DAYS,
+}: {
   nudge?: unknown
   transactions?: Array<{ date?: string | null }>
   now?: Date

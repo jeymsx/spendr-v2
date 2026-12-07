@@ -24,7 +24,10 @@ export default function Moments() {
         item={celebrating}
         mode="earned"
         onClose={dismissCelebration}
-        onHome={() => { dismissCelebration(); navigate('/') }}
+        onHome={() => {
+          dismissCelebration()
+          navigate('/')
+        }}
       />
     </Suspense>
   )

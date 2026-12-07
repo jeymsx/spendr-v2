@@ -28,7 +28,9 @@ vi.mock('@/db/db', () => ({
   default: {
     categories: fakeTable(cats),
     meta: {
-      put: async (row: MetaRow) => { meta.set(row.key, row) },
+      put: async (row: MetaRow) => {
+        meta.set(row.key, row)
+      },
     },
     transaction: async (_mode: string, _tables: unknown, fn: () => Promise<unknown>) => fn(),
   },
@@ -37,9 +39,15 @@ vi.mock('@/db/db', () => ({
 const { setBudgetRollover } = await import('./rolloverSettings')
 const { effectiveLimit } = await import('./rollover')
 
-const NOW = new Date(2026, 9, 8, 10)   // 8 October 2026
+const NOW = new Date(2026, 9, 8, 10) // 8 October 2026
 
-const cat = (id: number, over: Partial<Category> = {}): Category => ({ id, name: `Cat ${id}`, type: 'expense', budget: 5000, ...over })
+const cat = (id: number, over: Partial<Category> = {}): Category => ({
+  id,
+  name: `Cat ${id}`,
+  type: 'expense',
+  budget: 5000,
+  ...over,
+})
 
 beforeEach(() => {
   cats.clear()
@@ -80,13 +88,21 @@ describe('turning the switch on', () => {
     await setBudgetRollover(true, NOW)
     const stamped = cats.get(1)!
     const spend = (m: string, amount: number) => ({
-      type: 'expense', category: 'Groceries', amount, date: `${m}-15T08:00:00+08:00`,
+      type: 'expense',
+      category: 'Groceries',
+      amount,
+      date: `${m}-15T08:00:00+08:00`,
     })
     // October under by 2,000: November opens with 7,000.
     const r = effectiveLimit({ cat: stamped, txs: [spend('2026-10', 3000)], month: '2026-11', globalDefault: true })
     expect(r).toMatchObject({ carry: 2000, effective: 7000 })
     // The same category before the fix: no start, so nothing carried.
-    const before = effectiveLimit({ cat: cat(1, { name: 'Groceries' }), txs: [spend('2026-10', 3000)], month: '2026-11', globalDefault: true })
+    const before = effectiveLimit({
+      cat: cat(1, { name: 'Groceries' }),
+      txs: [spend('2026-10', 3000)],
+      month: '2026-11',
+      globalDefault: true,
+    })
     expect(before.carry).toBe(0)
   })
 })

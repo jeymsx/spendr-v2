@@ -3,26 +3,58 @@ import { describe, it, expect } from 'vitest'
 import { UNSYNCED, SYNCED } from '@/db/db'
 
 import {
-  toSupabaseRow, toDexieRecord,
-  accountToRow, rowToAccount,
-  categoryToRow, rowToCategory,
-  debtToRow, rowToDebt,
-  recurringToRow, rowToRecurring,
-  templateToRow, rowToTemplate,
-  goalToRow, rowToGoal,
+  toSupabaseRow,
+  toDexieRecord,
+  accountToRow,
+  rowToAccount,
+  categoryToRow,
+  rowToCategory,
+  debtToRow,
+  rowToDebt,
+  recurringToRow,
+  rowToRecurring,
+  templateToRow,
+  rowToTemplate,
+  goalToRow,
+  rowToGoal,
   badgeToRow,
-  challengeToRow, rowToChallenge, trashToRow, rowToTrash,
-  noteToRow, rowToNote, folderToRow, rowToFolder, wishToRow, rowToWish,
+  challengeToRow,
+  rowToChallenge,
+  trashToRow,
+  rowToTrash,
+  noteToRow,
+  rowToNote,
+  folderToRow,
+  rowToFolder,
+  wishToRow,
+  rowToWish,
   isPendingDelete,
-  isLocalIdConflict, unknownColumnOf, columnsToDrop,
+  isLocalIdConflict,
+  unknownColumnOf,
+  columnsToDrop,
   deleteRecurringRemote,
-  fetchAllRows, newest, needsStamping,
+  fetchAllRows,
+  newest,
+  needsStamping,
 } from './sync'
 
 import type { KnownRemoteTransaction } from './fromRemote'
 import type { CloudClient } from './pull'
 import type {
-  Account, BillSplit, Debt, Goal, NoteRow, Recurring, TrashRow, RemoteAccount, RemoteCategory, RemoteDebt, RemoteGoal, RemoteRecurring, RemoteTemplate, Template,
+  Account,
+  BillSplit,
+  Debt,
+  Goal,
+  NoteRow,
+  Recurring,
+  TrashRow,
+  RemoteAccount,
+  RemoteCategory,
+  RemoteDebt,
+  RemoteGoal,
+  RemoteRecurring,
+  RemoteTemplate,
+  Template,
 } from '@/types'
 
 /**
@@ -50,24 +82,29 @@ const UID = 'user-123'
 
 describe('transactions: the account asymmetry', () => {
   it('puts an expense account in from_account, and nothing in to_account', () => {
-    const row = toSupabaseRow(
-      { type: 'expense', account: 'GCash', amount: 260, date: '2026-09-09' }, UID)
+    const row = toSupabaseRow({ type: 'expense', account: 'GCash', amount: 260, date: '2026-09-09' }, UID)
     expect(row.from_account).toBe('GCash')
     expect(row.to_account).toBeNull()
   })
 
   it('puts an inflow account in to_account, and nothing in from_account', () => {
-    const row = toSupabaseRow(
-      { type: 'inflow', account: 'BPI', amount: 42000, date: '2026-09-15' }, UID)
+    const row = toSupabaseRow({ type: 'inflow', account: 'BPI', amount: 42000, date: '2026-09-15' }, UID)
     expect(row.to_account).toBe('BPI')
     expect(row.from_account).toBeNull()
   })
 
   it('uses both sides for a transfer, and ignores `account`', () => {
-    const row = toSupabaseRow({
-      type: 'transfer', account: 'IGNORED',
-      fromAccount: 'Cash', toAccount: 'BPI', amount: 1000, date: '2026-09-10',
-    }, UID)
+    const row = toSupabaseRow(
+      {
+        type: 'transfer',
+        account: 'IGNORED',
+        fromAccount: 'Cash',
+        toAccount: 'BPI',
+        amount: 1000,
+        date: '2026-09-10',
+      },
+      UID,
+    )
     expect(row.from_account).toBe('Cash')
     expect(row.to_account).toBe('BPI')
   })
@@ -88,8 +125,11 @@ describe('transactions: the account asymmetry', () => {
 
   it('round-trips a transfer back onto both sides, in the same direction', () => {
     const local = {
-      type: 'transfer', fromAccount: 'Cash', toAccount: 'BPI',
-      amount: 1000, date: '2026-09-10',
+      type: 'transfer',
+      fromAccount: 'Cash',
+      toAccount: 'BPI',
+      amount: 1000,
+      date: '2026-09-10',
     }
     const back = toDexieRecord(toSupabaseRow(local, UID) as KnownRemoteTransaction)
     expect(back.fromAccount).toBe('Cash')
@@ -99,7 +139,9 @@ describe('transactions: the account asymmetry', () => {
 
   it('carries the txId, which is the identity that survives the trip', () => {
     const row = toSupabaseRow(
-      { txId: 'abc-123', type: 'expense', account: 'Cash', amount: 10, date: '2026-01-01' }, UID)
+      { txId: 'abc-123', type: 'expense', account: 'Cash', amount: 10, date: '2026-01-01' },
+      UID,
+    )
     expect(row.tx_id).toBe('abc-123')
     expect(toDexieRecord(row as KnownRemoteTransaction).txId).toBe('abc-123')
   })
@@ -110,7 +152,9 @@ describe('transactions: the account asymmetry', () => {
   })
 
   it('marks anything pulled as synced, so the next push does not echo it back', () => {
-    expect(toDexieRecord({ type: 'expense', from_account: 'Cash', amount: 1 } as KnownRemoteTransaction).synced).toBe(SYNCED)
+    expect(toDexieRecord({ type: 'expense', from_account: 'Cash', amount: 1 } as KnownRemoteTransaction).synced).toBe(
+      SYNCED,
+    )
     expect(SYNCED).not.toBe(UNSYNCED)
   })
 
@@ -123,10 +167,23 @@ describe('transactions: the account asymmetry', () => {
 
 describe('accounts', () => {
   const local: Account = {
-    name: 'BPI', type: 'bank', role: 'savings', balance: 64906, currency: 'PHP',
-    creditLimit: null, statementDate: null, dueDate: null, cutoffDate: null,
-    minimumPayment: null, color: '#b91c1c', qrImage: null, parentName: null,
-    design: 'mosaic', customColor: false, sort_order: 3, updatedAt: '2026-09-01T00:00:00.000Z',
+    name: 'BPI',
+    type: 'bank',
+    role: 'savings',
+    balance: 64906,
+    currency: 'PHP',
+    creditLimit: null,
+    statementDate: null,
+    dueDate: null,
+    cutoffDate: null,
+    minimumPayment: null,
+    color: '#b91c1c',
+    qrImage: null,
+    parentName: null,
+    design: 'mosaic',
+    customColor: false,
+    sort_order: 3,
+    updatedAt: '2026-09-01T00:00:00.000Z',
   }
 
   it('round-trips every field it claims to carry', () => {
@@ -135,8 +192,15 @@ describe('accounts', () => {
 
   it('round-trips a credit card, whose columns are all null on an asset account', () => {
     const card = {
-      ...local, name: 'Maya Credit', type: 'credit', role: 'credit',
-      creditLimit: 50000, statementDate: 15, dueDate: 5, cutoffDate: 15, minimumPayment: 500,
+      ...local,
+      name: 'Maya Credit',
+      type: 'credit',
+      role: 'credit',
+      creditLimit: 50000,
+      statementDate: 15,
+      dueDate: 5,
+      cutoffDate: 15,
+      minimumPayment: 500,
     }
     const back = rowToAccount(accountToRow(card, UID))
     expect(back.creditLimit).toBe(50000)
@@ -161,16 +225,32 @@ describe('accounts', () => {
 
 describe('categories, debts, bills and templates', () => {
   it('round-trips a category', () => {
-    const local = { name: 'Food', icon: '🍔', color: '#f59e0b', type: 'expense', budget: 8000, sort_order: 1, updatedAt: 'x' }
+    const local = {
+      name: 'Food',
+      icon: '🍔',
+      color: '#f59e0b',
+      type: 'expense',
+      budget: 8000,
+      sort_order: 1,
+      updatedAt: 'x',
+    }
     expect(rowToCategory(categoryToRow(local, UID))).toEqual(local)
   })
 
   it('round-trips a debt', () => {
     const local: Debt = {
-      name: 'Gelo', contact: '0917', amount: 5000, amountPaid: 1500,
-      dueDate: '2026-10-01', type: 'i_owe', notes: 'lunch',
-      createdAt: 'a', updatedAt: 'b',
-      sourceTxId: null, sourceCategory: null, archivedAt: null,
+      name: 'Gelo',
+      contact: '0917',
+      amount: 5000,
+      amountPaid: 1500,
+      dueDate: '2026-10-01',
+      type: 'i_owe',
+      notes: 'lunch',
+      createdAt: 'a',
+      updatedAt: 'b',
+      sourceTxId: null,
+      sourceCategory: null,
+      archivedAt: null,
     }
     expect(rowToDebt(debtToRow(local, UID))).toEqual(local)
   })
@@ -183,10 +263,18 @@ describe('categories, debts, bills and templates', () => {
    */
   it('round-trips the source of a shared expense', () => {
     const local: Debt = {
-      name: 'Gelo', contact: '0917', amount: 2250, amountPaid: 0,
-      dueDate: null, type: 'owed_to_me', notes: null,
-      createdAt: 'a', updatedAt: 'b',
-      sourceTxId: 'dinner-tx', sourceCategory: 'Dining', archivedAt: null,
+      name: 'Gelo',
+      contact: '0917',
+      amount: 2250,
+      amountPaid: 0,
+      dueDate: null,
+      type: 'owed_to_me',
+      notes: null,
+      createdAt: 'a',
+      updatedAt: 'b',
+      sourceTxId: 'dinner-tx',
+      sourceCategory: 'Dining',
+      archivedAt: null,
     }
     expect(rowToDebt(debtToRow(local, UID))).toEqual(local)
   })
@@ -198,8 +286,14 @@ describe('categories, debts, bills and templates', () => {
    */
   it('round-trips a bill that several people share', () => {
     const local: Recurring = {
-      name: 'iCloud', amount: 699, category: 'Bills', account: 'GCash',
-      frequency: 'monthly', nextDate: '2026-10-05', active: true, updatedAt: 'b',
+      name: 'iCloud',
+      amount: 699,
+      category: 'Bills',
+      account: 'GCash',
+      frequency: 'monthly',
+      nextDate: '2026-10-05',
+      active: true,
+      updatedAt: 'b',
       // The shape PeopleSplit writes, which BillSplit in types/rows.ts does not describe.
       split: {
         mode: 'shares',
@@ -212,8 +306,14 @@ describe('categories, debts, bills and templates', () => {
 
   it('round-trips a bill', () => {
     const local: Recurring = {
-      name: 'Netflix', amount: 549, category: 'Bills', account: 'GCash',
-      frequency: 'monthly', nextDate: '2026-10-05', active: true, updatedAt: 'b',
+      name: 'Netflix',
+      amount: 549,
+      category: 'Bills',
+      account: 'GCash',
+      frequency: 'monthly',
+      nextDate: '2026-10-05',
+      active: true,
+      updatedAt: 'b',
       split: null,
     }
     expect(rowToRecurring(recurringToRow(local, UID))).toEqual(local)
@@ -226,15 +326,25 @@ describe('categories, debts, bills and templates', () => {
    * pull spreads the mapped row over the local one, so an absent key has to
    * stay absent rather than become a null.
    */
-  it('round-trips a category\'s carry-over, on and off', () => {
-    const on = { name: 'Food', icon: '🍔', color: '#f59e0b', type: 'expense', budget: 8000, sort_order: 1, updatedAt: 'x', rollover: true, rolloverFrom: '2026-09' }
+  it("round-trips a category's carry-over, on and off", () => {
+    const on = {
+      name: 'Food',
+      icon: '🍔',
+      color: '#f59e0b',
+      type: 'expense',
+      budget: 8000,
+      sort_order: 1,
+      updatedAt: 'x',
+      rollover: true,
+      rolloverFrom: '2026-09',
+    }
     expect(rowToCategory(categoryToRow(on, UID))).toEqual(on)
     // Off is a choice too, and is not the same as never having chosen.
     const off = { ...on, rollover: false }
     expect(rowToCategory(categoryToRow(off, UID))).toEqual(off)
   })
 
-  it('sends a category\'s carry-over as the columns 032 adds, and nulls when it has none', () => {
+  it("sends a category's carry-over as the columns 032 adds, and nulls when it has none", () => {
     const row = categoryToRow({ name: 'Food', type: 'expense', rollover: true, rolloverFrom: '2026-09' }, UID)
     expect(row.rollover).toBe(true)
     expect(row.rollover_from).toBe('2026-09')
@@ -243,7 +353,7 @@ describe('categories, debts, bills and templates', () => {
     expect(none.rollover_from).toBeNull()
   })
 
-  it('does not erase a category\'s carry-over when the cloud has none to say', () => {
+  it("does not erase a category's carry-over when the cloud has none to say", () => {
     const local = { id: 3, name: 'Food', type: 'expense', rollover: true, rolloverFrom: '2026-09' }
     // A database that has not had 032: the keys are not there at all.
     const before = rowToCategory({ name: 'Food', type: 'expense', budget: 5, updated_at: 'y' })
@@ -251,7 +361,14 @@ describe('categories, debts, bills and templates', () => {
     expect('rolloverFrom' in before).toBe(false)
     expect({ ...local, ...before }).toMatchObject({ rollover: true, rolloverFrom: '2026-09' })
     // One that has, for a category nobody has set it on: nulls.
-    const after = rowToCategory({ name: 'Food', type: 'expense', budget: 5, updated_at: 'y', rollover: null, rollover_from: null })
+    const after = rowToCategory({
+      name: 'Food',
+      type: 'expense',
+      budget: 5,
+      updated_at: 'y',
+      rollover: null,
+      rollover_from: null,
+    })
     expect('rollover' in after).toBe(false)
     expect('rolloverFrom' in after).toBe(false)
     expect({ ...local, ...after }).toMatchObject({ rollover: true, rolloverFrom: '2026-09' })
@@ -259,16 +376,31 @@ describe('categories, debts, bills and templates', () => {
 
   it('round-trips the day a bill falls on', () => {
     const local: Recurring = {
-      name: 'Rent', amount: 12000, category: 'Bills', account: 'BPI',
-      frequency: 'monthly', nextDate: '2026-10-31', active: true, updatedAt: 'b',
-      split: null, dueDay: 31,
+      name: 'Rent',
+      amount: 12000,
+      category: 'Bills',
+      account: 'BPI',
+      frequency: 'monthly',
+      nextDate: '2026-10-31',
+      active: true,
+      updatedAt: 'b',
+      split: null,
+      dueDay: 31,
     }
     expect(recurringToRow(local, UID).due_day).toBe(31)
     expect(rowToRecurring(recurringToRow(local, UID))).toEqual(local)
   })
 
   it('sends null for a bill with no day of its own, and does not erase the day this device knows when the cloud has none', () => {
-    const base = { name: 'Netflix', amount: 549, category: 'Bills', account: 'GCash', frequency: 'monthly', nextDate: '2026-10-05', active: true }
+    const base = {
+      name: 'Netflix',
+      amount: 549,
+      category: 'Bills',
+      account: 'GCash',
+      frequency: 'monthly',
+      nextDate: '2026-10-05',
+      active: true,
+    }
     expect(recurringToRow(base, UID).due_day).toBeNull()
     // A null from a database that has the column, and no column at all.
     const withNull = recurringToRow(base, UID)
@@ -287,8 +419,14 @@ describe('categories, debts, bills and templates', () => {
 
   it('round-trips a template, including both transfer sides', () => {
     const local: Template = {
-      name: 'Rent', type: 'transfer', amount: 12000, description: 'Rent',
-      category: null, account: null, fromAccount: 'BPI', toAccount: 'Cash',
+      name: 'Rent',
+      type: 'transfer',
+      amount: 12000,
+      description: 'Rent',
+      category: null,
+      account: null,
+      fromAccount: 'BPI',
+      toAccount: 'Cash',
       updatedAt: 'b',
     }
     expect(rowToTemplate(templateToRow(local, UID))).toMatchObject(local)
@@ -318,9 +456,15 @@ describe('categories, debts, bills and templates', () => {
 describe('goals', () => {
   it('round-trips the funding accounts array', () => {
     const local: Goal = {
-      name: 'Emergency fund', icon: '🛟', target: 100000,
-      accounts: ['BPI', 'Maya Savings'], targetDate: '2027-06-30',
-      priority: 100, archivedAt: null, createdAt: 'a', updatedAt: 'b',
+      name: 'Emergency fund',
+      icon: '🛟',
+      target: 100000,
+      accounts: ['BPI', 'Maya Savings'],
+      targetDate: '2027-06-30',
+      priority: 100,
+      archivedAt: null,
+      createdAt: 'a',
+      updatedAt: 'b',
     }
     const back = rowToGoal(goalToRow(local, UID))
     expect(back.accounts).toEqual(['BPI', 'Maya Savings'])
@@ -359,9 +503,15 @@ describe('badges', () => {
 
 describe('challenges', () => {
   const local = {
-    syncId: 'c-1', key: 'category-cap', params: { category: 'Coffee', cap: 1000 },
-    startDay: '2026-09-20', endDay: '2026-09-26', status: 'won' as const,
-    startedAt: '2026-09-20T01:00:00.000Z', finishedAt: '2026-09-27T01:00:00.000Z', updatedAt: '2026-09-27T01:00:00.000Z',
+    syncId: 'c-1',
+    key: 'category-cap',
+    params: { category: 'Coffee', cap: 1000 },
+    startDay: '2026-09-20',
+    endDay: '2026-09-26',
+    status: 'won' as const,
+    startedAt: '2026-09-20T01:00:00.000Z',
+    finishedAt: '2026-09-27T01:00:00.000Z',
+    updatedAt: '2026-09-27T01:00:00.000Z',
   }
 
   it('round-trips an attempt, its setting and its outcome', () => {
@@ -378,7 +528,14 @@ describe('challenges', () => {
   })
 
   it('reads a row with no setting as having none', () => {
-    const back = rowToChallenge({ sync_id: 'c-2', key: 'log-seven', params: null, start_day: '2026-09-01', end_day: '2026-09-07', status: null })
+    const back = rowToChallenge({
+      sync_id: 'c-2',
+      key: 'log-seven',
+      params: null,
+      start_day: '2026-09-01',
+      end_day: '2026-09-07',
+      status: null,
+    })
     expect(back).toMatchObject({ key: 'log-seven', params: {}, status: 'active' })
   })
 })
@@ -389,8 +546,22 @@ describe('challenges', () => {
  */
 describe('trash', () => {
   const local = {
-    id: 7, syncId: 't-1', deletedAt: '2026-09-27T10:00:00.000Z', updatedAt: '2026-09-27T10:00:00.000Z', synced: UNSYNCED,
-    txs: [{ id: 41, txId: 'buy-1', type: 'expense', amount: 1000, recurringId: 3, recurringSyncId: 'bill-9', synced: SYNCED }],
+    id: 7,
+    syncId: 't-1',
+    deletedAt: '2026-09-27T10:00:00.000Z',
+    updatedAt: '2026-09-27T10:00:00.000Z',
+    synced: UNSYNCED,
+    txs: [
+      {
+        id: 41,
+        txId: 'buy-1',
+        type: 'expense',
+        amount: 1000,
+        recurringId: 3,
+        recurringSyncId: 'bill-9',
+        synced: SYNCED,
+      },
+    ],
     debts: [{ id: 5, syncId: 'debt-5', name: 'Gelo', amount: 300 }],
     unhooked: [{ id: 6, syncId: 'debt-6', sourceTxId: 'buy-1' }],
     paid: [{ id: 70, syncId: 'debt-70', delta: 100 }],
@@ -414,7 +585,10 @@ describe('trash', () => {
   })
 
   it("without this device's note of what the cloud last had of a row: put back elsewhere, it would read as sent already", () => {
-    const withMark = { ...local, debts: [{ id: 5, syncId: 'debt-5', name: 'Gelo', amount: 300, syncedAt: '2026-09-27T09:00:00.000Z' }] } as unknown as TrashRow
+    const withMark = {
+      ...local,
+      debts: [{ id: 5, syncId: 'debt-5', name: 'Gelo', amount: 300, syncedAt: '2026-09-27T09:00:00.000Z' }],
+    } as unknown as TrashRow
     expect(trashToRow(withMark, UID).entry.debts[0]).not.toHaveProperty('syncedAt')
   })
 
@@ -426,8 +600,12 @@ describe('trash', () => {
   })
 
   it('reads a row with nothing in it as a deletion of nothing, not a crash', () => {
-    expect(rowToTrash({ sync_id: 't-2', deleted_at: '2026-09-27T10:00:00.000Z', entry: null }))
-      .toMatchObject({ txs: [], debts: [], unhooked: [], paid: [] })
+    expect(rowToTrash({ sync_id: 't-2', deleted_at: '2026-09-27T10:00:00.000Z', entry: null })).toMatchObject({
+      txs: [],
+      debts: [],
+      unhooked: [],
+      paid: [],
+    })
   })
 })
 
@@ -440,20 +618,47 @@ describe('notes', () => {
     type: 'doc',
     content: [
       { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Payday' }] },
-      { type: 'taskList', content: [{ type: 'taskItem', attrs: { checked: false }, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Rent' }] }] }] },
+      {
+        type: 'taskList',
+        content: [
+          {
+            type: 'taskItem',
+            attrs: { checked: false },
+            content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Rent' }] }],
+          },
+        ],
+      },
     ],
   }
   const local: NoteRow = {
-    id: 9, syncId: 'n-1', doc, title: 'Payday', text: 'Payday\nRent', pinned: true,
-    createdAt: '2026-09-29T01:00:00.000Z', editedAt: '2026-09-30T02:00:00.000Z', deletedAt: null,
-    updatedAt: '2026-09-30T02:00:00.000Z', synced: UNSYNCED, pushed: false,
+    id: 9,
+    syncId: 'n-1',
+    doc,
+    title: 'Payday',
+    text: 'Payday\nRent',
+    pinned: true,
+    createdAt: '2026-09-29T01:00:00.000Z',
+    editedAt: '2026-09-30T02:00:00.000Z',
+    deletedAt: null,
+    updatedAt: '2026-09-30T02:00:00.000Z',
+    synced: UNSYNCED,
+    pushed: false,
   }
 
   it('goes up as its document, known by its sync_id', () => {
     const row = noteToRow(local, UID)
     expect(row).toEqual({
-      user_id: UID, sync_id: 'n-1', title: 'Payday', content: doc, pinned: true, tags: [], folder_sync_id: null,
-      created_at: local.createdAt, edited_at: local.editedAt, deleted_at: null, updated_at: local.updatedAt,
+      user_id: UID,
+      sync_id: 'n-1',
+      title: 'Payday',
+      content: doc,
+      pinned: true,
+      tags: [],
+      folder_sync_id: null,
+      created_at: local.createdAt,
+      edited_at: local.editedAt,
+      deleted_at: null,
+      updated_at: local.updatedAt,
     })
     expect(row).not.toHaveProperty('local_id')
   })
@@ -474,14 +679,23 @@ describe('notes', () => {
   })
 
   it('reads an unfiled row as unfiled, and tags that are not a list as none', () => {
-    expect(rowToNote({ sync_id: 'n-3', content: doc, tags: null, folder_sync_id: null, updated_at: local.updatedAt })).toMatchObject({ tags: [], folder: null })
+    expect(
+      rowToNote({ sync_id: 'n-3', content: doc, tags: null, folder_sync_id: null, updated_at: local.updatedAt }),
+    ).toMatchObject({ tags: [], folder: null })
   })
 
   it('comes down with its words read off the document, marked as on the server', () => {
     const back = rowToNote({ ...noteToRow(local, UID), title: 'a stale title' })
     expect(back).toMatchObject({
-      syncId: 'n-1', doc, title: 'Payday', text: 'Payday\nRent', pinned: true,
-      editedAt: local.editedAt, deletedAt: null, synced: SYNCED, pushed: true,
+      syncId: 'n-1',
+      doc,
+      title: 'Payday',
+      text: 'Payday\nRent',
+      pinned: true,
+      editedAt: local.editedAt,
+      deletedAt: null,
+      synced: SYNCED,
+      pushed: true,
     })
   })
 
@@ -492,17 +706,34 @@ describe('notes', () => {
 
   it('reads a row with no document as an empty note, not a crash', () => {
     for (const content of [null, {}, 'text', { type: 'paragraph' }]) {
-      expect(rowToNote({ sync_id: 'n-2', content, updated_at: '2026-09-30T00:00:00.000Z' }))
-        .toMatchObject({ doc: { type: 'doc', content: [] }, title: '', text: '', pinned: false })
+      expect(rowToNote({ sync_id: 'n-2', content, updated_at: '2026-09-30T00:00:00.000Z' })).toMatchObject({
+        doc: { type: 'doc', content: [] },
+        title: '',
+        text: '',
+        pinned: false,
+      })
     }
   })
 })
 
 describe('note folders', () => {
   it('go up by their sync_id and come down marked as on the server', () => {
-    const local = { id: 2, syncId: 'f-1', name: 'Money', createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-02T00:00:00.000Z', synced: UNSYNCED }
+    const local = {
+      id: 2,
+      syncId: 'f-1',
+      name: 'Money',
+      createdAt: '2026-10-01T00:00:00.000Z',
+      updatedAt: '2026-10-02T00:00:00.000Z',
+      synced: UNSYNCED,
+    }
     const row = folderToRow(local, UID)
-    expect(row).toEqual({ user_id: UID, sync_id: 'f-1', name: 'Money', created_at: local.createdAt, updated_at: local.updatedAt })
+    expect(row).toEqual({
+      user_id: UID,
+      sync_id: 'f-1',
+      name: 'Money',
+      created_at: local.createdAt,
+      updated_at: local.updatedAt,
+    })
     expect(row).not.toHaveProperty('local_id')
     expect(rowToFolder(row)).toMatchObject({ syncId: 'f-1', name: 'Money', updatedAt: local.updatedAt, synced: SYNCED })
   })
@@ -512,36 +743,80 @@ describe('note folders', () => {
   })
 
   it('may be missing from a server that has not had 028: the columns a note gains are optional', () => {
-    expect(columnsToDrop("Could not find the 'tags' column of 'notes' in the schema cache", ['tags', 'folder_sync_id'], [], ['user_id', 'sync_id'])).toEqual(['tags'])
-    expect(columnsToDrop('column "folder_sync_id" of relation "notes" does not exist', ['tags', 'folder_sync_id'], ['tags'], ['user_id', 'sync_id'])).toEqual(['folder_sync_id'])
+    expect(
+      columnsToDrop(
+        "Could not find the 'tags' column of 'notes' in the schema cache",
+        ['tags', 'folder_sync_id'],
+        [],
+        ['user_id', 'sync_id'],
+      ),
+    ).toEqual(['tags'])
+    expect(
+      columnsToDrop(
+        'column "folder_sync_id" of relation "notes" does not exist',
+        ['tags', 'folder_sync_id'],
+        ['tags'],
+        ['user_id', 'sync_id'],
+      ),
+    ).toEqual(['folder_sync_id'])
   })
 })
 
 describe('wishes', () => {
   const local = {
-    id: 3, syncId: 'w-1', name: 'Earbuds', price: 8990, currency: 'PHP', link: 'https://shp.ee/x', note: null as string|null,
-    coolUntil: '2026-10-20', status: 'skipped' as const, decidedAt: '2026-10-21T01:00:00.000Z',
-    txId: null as string|null, goalName: null as string|null, createdAt: '2026-10-13T01:00:00.000Z', updatedAt: '2026-10-21T01:00:00.000Z', synced: UNSYNCED,
+    id: 3,
+    syncId: 'w-1',
+    name: 'Earbuds',
+    price: 8990,
+    currency: 'PHP',
+    link: 'https://shp.ee/x',
+    note: null as string | null,
+    coolUntil: '2026-10-20',
+    status: 'skipped' as const,
+    decidedAt: '2026-10-21T01:00:00.000Z',
+    txId: null as string | null,
+    goalName: null as string | null,
+    createdAt: '2026-10-13T01:00:00.000Z',
+    updatedAt: '2026-10-21T01:00:00.000Z',
+    synced: UNSYNCED,
   }
 
   it('go up by their sync_id alone, with no local_id for another device to mistake', () => {
     const row = wishToRow(local, UID)
     expect(row).toEqual({
-      user_id: UID, sync_id: 'w-1', name: 'Earbuds', price: 8990, currency: 'PHP', link: 'https://shp.ee/x', note: null,
-      cool_until: '2026-10-20', status: 'skipped', decided_at: local.decidedAt, tx_id: null, goal_name: null,
-      created_at: local.createdAt, updated_at: local.updatedAt,
+      user_id: UID,
+      sync_id: 'w-1',
+      name: 'Earbuds',
+      price: 8990,
+      currency: 'PHP',
+      link: 'https://shp.ee/x',
+      note: null,
+      cool_until: '2026-10-20',
+      status: 'skipped',
+      decided_at: local.decidedAt,
+      tx_id: null,
+      goal_name: null,
+      created_at: local.createdAt,
+      updated_at: local.updatedAt,
     })
     expect(row).not.toHaveProperty('local_id')
   })
 
-  it('come down as they went, marked as the cloud\'s', () => {
+  it("come down as they went, marked as the cloud's", () => {
     const { id: _id, synced: _s, ...rest } = local
     expect(rowToWish(wishToRow(local, UID))).toEqual({ ...rest, synced: SYNCED })
   })
 
   it('come down waiting when the status is not one the app knows', () => {
-    expect(rowToWish({ sync_id: 'w-2', name: 'Lamp', price: '1200.50', status: 'maybe', updated_at: '2026-10-21T00:00:00.000Z' }))
-      .toMatchObject({ status: 'waiting', price: 1200.5, name: 'Lamp' })
+    expect(
+      rowToWish({
+        sync_id: 'w-2',
+        name: 'Lamp',
+        price: '1200.50',
+        status: 'maybe',
+        updated_at: '2026-10-21T00:00:00.000Z',
+      }),
+    ).toMatchObject({ status: 'waiting', price: 1200.5, name: 'Lamp' })
   })
 })
 
@@ -626,12 +901,12 @@ describe('columnsToDrop', () => {
 
 describe('isLocalIdConflict', () => {
   it('recognises the rejection a rename actually produces', () => {
-    expect(isLocalIdConflict(
-      'duplicate key value violates unique constraint "accounts_user_id_local_id_key"',
-    )).toBe(true)
-    expect(isLocalIdConflict(
-      'duplicate key value violates unique constraint "categories_user_id_local_id_key"',
-    )).toBe(true)
+    expect(isLocalIdConflict('duplicate key value violates unique constraint "accounts_user_id_local_id_key"')).toBe(
+      true,
+    )
+    expect(isLocalIdConflict('duplicate key value violates unique constraint "categories_user_id_local_id_key"')).toBe(
+      true,
+    )
   })
 
   /**
@@ -640,12 +915,10 @@ describe('isLocalIdConflict', () => {
    * has to see - retrying it with a column stripped would hide it.
    */
   it('leaves every other unique violation alone', () => {
-    expect(isLocalIdConflict(
-      'duplicate key value violates unique constraint "accounts_user_id_name_key"',
-    )).toBe(false)
-    expect(isLocalIdConflict(
-      'duplicate key value violates unique constraint "transactions_user_id_tx_id_key"',
-    )).toBe(false)
+    expect(isLocalIdConflict('duplicate key value violates unique constraint "accounts_user_id_name_key"')).toBe(false)
+    expect(isLocalIdConflict('duplicate key value violates unique constraint "transactions_user_id_tx_id_key"')).toBe(
+      false,
+    )
     expect(isLocalIdConflict('23505')).toBe(false)
   })
 
@@ -685,13 +958,13 @@ describe('deleteRecurringRemote', () => {
    * rows in one gesture, with nothing left to put them back.
    */
   it('queues the stable id, and only that', async () => {
-    const queued: Array<{ t: string, m: Record<string, unknown> }> = []
+    const queued: Array<{ t: string; m: Record<string, unknown> }> = []
     await deleteRecurringRemote(11, 'iCloud Subscription', 'sync-abc', (t, m) => queued.push({ t, m }))
     expect(queued).toEqual([{ t: 'recurring', m: { sync_id: 'sync-abc' } }])
   })
 
   it('never queues a delete by name, whatever it is given', async () => {
-    const queued: Array<{ t: string, m: Record<string, unknown> }> = []
+    const queued: Array<{ t: string; m: Record<string, unknown> }> = []
     await deleteRecurringRemote(11, 'iCloud Subscription', 'sync-abc', (t, m) => queued.push({ t, m }))
     await deleteRecurringRemote(11, 'iCloud Subscription', null, (t, m) => queued.push({ t, m }))
     await deleteRecurringRemote(null, 'iCloud Subscription', null, (t, m) => queued.push({ t, m }))
@@ -701,13 +974,13 @@ describe('deleteRecurringRemote', () => {
   /** A row from before stamping still has to be deletable, and local_id can
    *  only ever be wrong about one row. */
   it('falls back to the local id when the row has no stable one', async () => {
-    const queued: Array<{ t: string, m: Record<string, unknown> }> = []
+    const queued: Array<{ t: string; m: Record<string, unknown> }> = []
     await deleteRecurringRemote(11, 'iCloud Subscription', null, (t, m) => queued.push({ t, m }))
     expect(queued).toEqual([{ t: 'recurring', m: { local_id: 11 } }])
   })
 
   it('queues nothing it cannot identify', async () => {
-    const queued: Array<{ t: string, m: Record<string, unknown> }> = []
+    const queued: Array<{ t: string; m: Record<string, unknown> }> = []
     await deleteRecurringRemote(null, '', null, (t, m) => queued.push({ t, m }))
     expect(queued).toEqual([])
   })
@@ -833,7 +1106,7 @@ describe('fetchAllRows', () => {
     const { client, calls } = fakeServer(120)
     const out = await fetchAllRows('transactions', 'u1', client)
     expect(out).toHaveLength(120)
-    expect(calls).toHaveLength(2)   // the page, then the empty one that ends it
+    expect(calls).toHaveLength(2) // the page, then the empty one that ends it
   })
 
   /** The exact shape of the bug: 1,036 rows behind a 1,000 cap. */
@@ -875,12 +1148,19 @@ describe('fetchAllRows', () => {
 
   it('throws with the table named, rather than returning a short list', async () => {
     const client = {
-      from: () => ({ select: () => ({ eq: () => ({ order: () => ({
-        range: async () => ({ data: null, error: { message: 'boom' } }),
-      }) }) }) }),
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            order: () => ({
+              range: async () => ({ data: null, error: { message: 'boom' } }),
+            }),
+          }),
+        }),
+      }),
     }
-    await expect(fetchAllRows('transactions', 'u1', client as unknown as CloudClient))
-      .rejects.toThrow(/transactions pull: boom/)
+    await expect(fetchAllRows('transactions', 'u1', client as unknown as CloudClient)).rejects.toThrow(
+      /transactions pull: boom/,
+    )
   })
 })
 
@@ -915,8 +1195,7 @@ describe('newest', () => {
   })
 
   it('reads whichever column it is given', () => {
-    expect(newest([{ deleted_at: '2026-02-02T00:00:00.000Z' }], 'deleted_at'))
-      .toBe('2026-02-02T00:00:00.000Z')
+    expect(newest([{ deleted_at: '2026-02-02T00:00:00.000Z' }], 'deleted_at')).toBe('2026-02-02T00:00:00.000Z')
   })
 })
 
@@ -929,7 +1208,10 @@ describe('fetchAllRows, asking only for what changed', () => {
         select: () => ({
           eq: () => {
             const q = {
-              gt: (col: string, val: string) => { filters.push([col, val]); return q },
+              gt: (col: string, val: string) => {
+                filters.push([col, val])
+                return q
+              },
               order: () => ({ range: async (a: number) => ({ data: a === 0 ? rows : [], error: null }) }),
             }
             return q
@@ -948,8 +1230,7 @@ describe('fetchAllRows, asking only for what changed', () => {
 
   it('asks only for rows after the mark when there is one', async () => {
     const { client, filters } = spyServer([{ id: 1 }])
-    await fetchAllRows('transactions', 'u1', client,
-      { column: 'updated_at', after: '2026-09-01T00:00:00.000Z' })
+    await fetchAllRows('transactions', 'u1', client, { column: 'updated_at', after: '2026-09-01T00:00:00.000Z' })
     /* Once per page, not once per call - every request in the loop carries
        the same filter, which is what keeps the window consistent across
        pages. */
@@ -961,8 +1242,10 @@ describe('fetchAllRows, asking only for what changed', () => {
 
   it('still pages a filtered read, so a big catch-up is not truncated either', async () => {
     const { client } = spyServer(Array.from({ length: 1000 }, (_, i) => ({ id: i })))
-    const out = await fetchAllRows('transactions', 'u1', client,
-      { column: 'updated_at', after: '2026-01-01T00:00:00.000Z' })
+    const out = await fetchAllRows('transactions', 'u1', client, {
+      column: 'updated_at',
+      after: '2026-01-01T00:00:00.000Z',
+    })
     expect(out).toHaveLength(1000)
   })
 })
@@ -980,7 +1263,7 @@ describe('fetchAllRows, asking only for what changed', () => {
  * which is precisely the code nobody gets to observe twice.
  */
 describe('needsStamping', () => {
-  const remote: { id?: string, sync_id: string | null, name: string } = { id: 'uuid-1', sync_id: null, name: 'Spotify' }
+  const remote: { id?: string; sync_id: string | null; name: string } = { id: 'uuid-1', sync_id: null, name: 'Spotify' }
   const local = { id: 2, syncId: 'stable-abc', name: 'Spotify' }
 
   it('hands our id over when the server has none', () => {

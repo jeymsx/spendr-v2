@@ -1,10 +1,10 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 @config "../../tailwind.config.js";
 /* The website (site/) is its own Astro project with its own Tailwind. */
 @source not "../../site";
 
 :root {
-  --color-primary: #2D9DFF;
+  --color-primary: #2d9dff;
   --color-primary-rgb: 45, 157, 255;
 
   /* ── The three dark surfaces, named ────────────────────────────────────────
@@ -40,18 +40,18 @@
      screen needs a dark surface WITHOUT being in dark mode - see
      `dark-lifted` in tailwind.config.js - and the value must not be written
      twice. */
-  --dark-page:   #0d1117;
-  --dark-panel:  #111820;
+  --dark-page: #0d1117;
+  --dark-panel: #111820;
   --dark-lifted: #1a2130;
 
-  --surface-page:   #f8fafc;   /* slate-50 */
-  --surface-panel:  #ffffff;
+  --surface-page: #f8fafc; /* slate-50 */
+  --surface-panel: #ffffff;
   --surface-lifted: #ffffff;
 }
 
 html.dark {
-  --surface-page:   var(--dark-page);
-  --surface-panel:  var(--dark-panel);
+  --surface-page: var(--dark-page);
+  --surface-panel: var(--dark-panel);
   --surface-lifted: var(--dark-lifted);
 }
 
@@ -105,30 +105,38 @@ html.dark {
    bar (app/desktop/pro.css .web-main::after). */
 html.dark.accent-blue {
   --glow:
-    radial-gradient(130% 90% at 50% -10%,
+    radial-gradient(
+      130% 90% at 50% -10%,
       rgba(var(--color-primary-rgb), 0.13),
       rgba(var(--color-primary-rgb), 0.07) 35%,
       rgba(var(--color-primary-rgb), 0.02) 45%,
-      transparent 85%),
-    radial-gradient(110% 90% at 70% 90%,
-      rgba(var(--color-primary-rgb), 0.10),
+      transparent 85%
+    ),
+    radial-gradient(
+      110% 90% at 70% 90%,
+      rgba(var(--color-primary-rgb), 0.1),
       rgba(var(--color-primary-rgb), 0.04) 55%,
       rgba(11, 15, 20, 0.85) 80%,
-      #0b0f14 85%);
+      #0b0f14 85%
+    );
 }
 
 html.dark.accent-custom {
   --glow:
-    radial-gradient(130% 90% at 50% -10%,
+    radial-gradient(
+      130% 90% at 50% -10%,
       rgba(var(--color-primary-rgb), 0.11),
       rgba(var(--color-primary-rgb), 0.06) 35%,
       rgba(var(--color-primary-rgb), 0.02) 45%,
-      transparent 85%),
-    radial-gradient(110% 90% at 70% 90%,
+      transparent 85%
+    ),
+    radial-gradient(
+      110% 90% at 70% 90%,
       rgba(var(--color-primary-rgb), 0.09),
       rgba(var(--color-primary-rgb), 0.03) 55%,
       rgba(11, 15, 20, 0.85) 80%,
-      #0b0f14 85%);
+      #0b0f14 85%
+    );
 }
 
 html.dark.accent-blue::before,
@@ -199,7 +207,7 @@ html.dark body {
   background: rgba(40, 60, 95, 0.2);
   backdrop-filter: blur(10px) saturate(140%);
   -webkit-backdrop-filter: blur(10px) saturate(140%);
-  border: 1px solid rgba(var(--color-primary-rgb), 0.10);
+  border: 1px solid rgba(var(--color-primary-rgb), 0.1);
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -227,13 +235,10 @@ html.dark body {
 }
 
 .dark .card-solid {
-  background:
-    linear-gradient(rgba(var(--color-primary-rgb), 0.06),
-                    rgba(var(--color-primary-rgb), 0.06)),
-    #121a26;
+  background: linear-gradient(rgba(var(--color-primary-rgb), 0.06), rgba(var(--color-primary-rgb), 0.06)), #121a26;
   border: 1px solid rgba(var(--color-primary-rgb), 0.16);
   box-shadow:
-    0 16px 40px rgba(0, 0, 0, 0.40),
+    0 16px 40px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
@@ -279,8 +284,7 @@ html.dark body {
      is every account created before designs existed - renders exactly as it
      always did, with no migration. */
   background:
-    var(--card-pattern, none),
-    linear-gradient(135deg, var(--card-from, #3f4a5a) 0%, var(--card-to, #26303c) 100%);
+    var(--card-pattern, none), linear-gradient(135deg, var(--card-from, #3f4a5a) 0%, var(--card-to, #26303c) 100%);
   background-size: var(--card-pattern-size, cover), cover;
   background-position: var(--card-pattern-pos, center), center;
   background-repeat: var(--card-pattern-repeat, no-repeat), no-repeat;
@@ -294,7 +298,7 @@ html.dark body {
   touch-action: manipulation;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.10),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
     0 1px 2px rgba(0, 0, 0, 0.16),
     0 6px 16px -4px rgba(0, 0, 0, 0.28);
   /* The RELEASE timing lives here and the press timing on :active, so the
@@ -355,7 +359,7 @@ html.dark body {
    safe because they are nowhere near flat. */
 .acct-card[data-design='bloom'] {
   --card-pattern:
-    radial-gradient(52% 46% at 80% 52%, rgba(255, 255, 255, 0.10), transparent 70%),
+    radial-gradient(52% 46% at 80% 52%, rgba(255, 255, 255, 0.1), transparent 70%),
     radial-gradient(44% 38% at 34% 62%, rgba(255, 255, 255, 0.065), transparent 72%),
     radial-gradient(38% 34% at 58% 44%, rgba(255, 255, 255, 0.05), transparent 74%),
     radial-gradient(60% 44% at 6% 104%, rgba(0, 0, 0, 0.14), transparent 70%);
@@ -463,7 +467,7 @@ html.dark body {
 .acct-card::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
-  opacity: 0.10;
+  opacity: 0.1;
   z-index: 1;
 }
 
@@ -500,7 +504,7 @@ html.dark body {
 .acct-card > .acct-card-watermark {
   position: absolute;
   z-index: 0;
-  opacity: 0.10;
+  opacity: 0.1;
   color: #fff;
   pointer-events: none;
   display: block;
@@ -606,9 +610,15 @@ html.dark body {
   pointer-events: none;
 }
 
-.brand-glyph[data-wm='mark'] { width: 58%; }
-.brand-glyph[data-wm='word'] { width: 84%; }
-.brand-glyph[data-wm='wide'] { width: 76%; }
+.brand-glyph[data-wm='mark'] {
+  width: 58%;
+}
+.brand-glyph[data-wm='word'] {
+  width: 84%;
+}
+.brand-glyph[data-wm='wide'] {
+  width: 76%;
+}
 
 .brand-glyph > svg {
   width: 100%;
@@ -751,8 +761,8 @@ html.dark body {
      flat, and the inset rim stays so the moulded edge survives the rotation. */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.10),
-    0 3px 6px rgba(0, 0, 0, 0.20),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 3px 6px rgba(0, 0, 0, 0.2),
     0 26px 38px -16px rgba(0, 0, 0, 0.58);
 }
 
@@ -824,9 +834,7 @@ html.dark body {
 /* The lift, on a wrapper so it follows the clipped silhouette - including the
    tab - rather than the rectangular border box. */
 .wallet {
-  filter:
-    drop-shadow(0 2px 4px rgba(0, 0, 0, 0.14))
-    drop-shadow(0 12px 20px rgba(0, 0, 0, 0.22));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.14)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.22));
 }
 
 /* The tab's control. The tab itself is only about 24px tall, so the button
@@ -852,7 +860,9 @@ html.dark body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.wallet-tab:active { color: rgba(255, 255, 255, 0.95); }
+.wallet-tab:active {
+  color: rgba(255, 255, 255, 0.95);
+}
 
 .wallet-tab > svg {
   transition: transform 240ms var(--ease-settle);
@@ -863,7 +873,9 @@ html.dark body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wallet-tab > svg { transition: none; }
+  .wallet-tab > svg {
+    transition: none;
+  }
 }
 
 .wallet-card::before,
@@ -888,8 +900,8 @@ html.dark body {
    of shadow into the base. A matte surface has no highlight you can point at. */
 .wallet-card::after {
   background:
-    radial-gradient(125% 72% at 50% -12%, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0) 68%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0) 34%, rgba(0, 0, 0, 0.20) 100%);
+    radial-gradient(125% 72% at 50% -12%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 68%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 34%, rgba(0, 0, 0, 0.2) 100%);
   z-index: 2;
 }
 
@@ -936,7 +948,9 @@ html.dark body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wallet-fold { transition: none; }
+  .wallet-fold {
+    transition: none;
+  }
 }
 
 /* The breakdown's fold line. This was a full panel with a thumb notch masked
@@ -957,7 +971,9 @@ html.dark body {
    the device is telling us to be cheap. */
 @media (prefers-reduced-transparency: reduce) {
   .acct-card::before,
-  .wallet-card::before { display: none; }
+  .wallet-card::before {
+    display: none;
+  }
 }
 
 /* Picking a card up loosens the deck: the held card tilts and lifts, and the
@@ -1011,11 +1027,18 @@ html.dark body {
 /* Keep the feedback, drop the movement. */
 @media (prefers-reduced-motion: reduce) {
   .acct-card,
-  .acct-card:active { transition: none; }
-  .acct-card:active { transform: none; }
+  .acct-card:active {
+    transition: none;
+  }
+  .acct-card:active {
+    transform: none;
+  }
   /* Reordering still works; it just stops tilting about it. */
   .acct-card.acct-card-dragging,
-  .acct-card.acct-card-sorting { rotate: 0deg; scale: 1; }
+  .acct-card.acct-card-sorting {
+    rotate: 0deg;
+    scale: 1;
+  }
 }
 
 /* ── The cards and the wallet in light mode ──────────────────────────────────
@@ -1044,29 +1067,35 @@ html.dark body {
 :where(html:not(.dark)) .acct-card {
   background-image:
     var(--card-pattern, none),
-    linear-gradient(135deg,
+    linear-gradient(
+      135deg,
       var(--card-from, #3f4a5a) 0%,
-      color-mix(in oklab, var(--card-from, #3f4a5a) 55%, var(--card-to, #26303c)) 100%);
+      color-mix(in oklab, var(--card-from, #3f4a5a) 55%, var(--card-to, #26303c)) 100%
+    );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
     inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
-:where(html:not(.dark)) .acct-card::before { display: none; }
+:where(html:not(.dark)) .acct-card::before {
+  display: none;
+}
 /* Gated: with var() inside, a browser without relative colours would accept
    the declaration and then drop it at computed time, leaving no face at all. */
 @supports (color: oklch(from red l c h)) {
   :where(html:not(.dark)) .acct-card {
     background-image:
       var(--card-pattern, none),
-      linear-gradient(135deg,
+      linear-gradient(
+        135deg,
         oklch(from var(--card-from, #3f4a5a) calc(l + 0.06) c h) 0%,
-        oklch(from color-mix(in oklab, var(--card-from, #3f4a5a) 55%, var(--card-to, #26303c)) calc(l + 0.06) c h) 100%);
+        oklch(from color-mix(in oklab, var(--card-from, #3f4a5a) 55%, var(--card-to, #26303c)) calc(l + 0.06) c h) 100%
+      );
   }
 }
 :where(html:not(.dark)) .acct-card:active {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 :where(html:not(.dark)) .acct-card.acct-card-dragging {
   box-shadow:
@@ -1077,15 +1106,19 @@ html.dark body {
 }
 :where(html:not(.dark)) .card-tilt > .acct-card {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
     inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 /* The wallet: no lift, as the cards, and the base settles far less -
    darkening the bottom fifth was what turned its lower half dull grey-blue
    on a white page. Grain halved for the same reason the cards lose theirs. */
-:where(html:not(.dark)) .wallet { filter: none; }
-:where(html:not(.dark)) .wallet-card::before { opacity: 0.05; }
+:where(html:not(.dark)) .wallet {
+  filter: none;
+}
+:where(html:not(.dark)) .wallet-card::before {
+  opacity: 0.05;
+}
 :where(html:not(.dark)) .wallet-card::after {
   background:
     radial-gradient(125% 72% at 50% -12%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 68%),
@@ -1152,7 +1185,7 @@ html.dark body {
 .upcoming-badge {
   background: #ffffff;
   box-shadow: 0 0 0 2px #ffffff;
-  color: #94a3b8;                    /* slate-400 — decorative, not text */
+  color: #94a3b8; /* slate-400 — decorative, not text */
 }
 
 .dark .upcoming-badge {
@@ -1226,16 +1259,12 @@ html.dark body {
    answer a theme. */
 .cat-tile {
   --cat-wash: color-mix(in srgb, var(--cat-color, #64748b) 14%, transparent);
-  background:
-    linear-gradient(var(--cat-wash), var(--cat-wash)),
-    #ffffff;
+  background: linear-gradient(var(--cat-wash), var(--cat-wash)), #ffffff;
 }
 
 .dark .cat-tile {
   --cat-wash: color-mix(in srgb, var(--cat-color, #64748b) 14%, transparent);
-  background:
-    linear-gradient(var(--cat-wash), var(--cat-wash)),
-    rgba(40, 60, 95, 0.22);
+  background: linear-gradient(var(--cat-wash), var(--cat-wash)), rgba(40, 60, 95, 0.22);
 }
 
 /* Selected, in the picker rails. No ring, and no wash either.
@@ -1293,12 +1322,19 @@ html.dark body {
 }
 
 @keyframes gaugeTickIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gauge-tick { animation: none; opacity: 1; }
+  .gauge-tick {
+    animation: none;
+    opacity: 1;
+  }
 }
 
 /* ── Bill brand marks ──────────────────────────────────────────────
@@ -1467,7 +1503,9 @@ html.dark body {
   transition-duration: var(--press-in);
   transition-timing-function: var(--ease-out);
 }
-.dark .row-press:has(> .row-main:active) { background-color: rgba(255, 255, 255, 0.04); }
+.dark .row-press:has(> .row-main:active) {
+  background-color: rgba(255, 255, 255, 0.04);
+}
 
 /* A figure turning into its other self - hidden to shown, and back. The
    dots and the number are two elements, so the new one resolves out of a
@@ -1479,8 +1517,14 @@ html.dark body {
 }
 
 @keyframes swapIn {
-  from { opacity: 0; filter: blur(6px); }
-  to   { opacity: 1; filter: blur(0); }
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
 }
 
 /* The tab bar: the icon gives under the thumb, the label stays put.   */
@@ -1494,7 +1538,9 @@ html.dark body {
   transition-timing-function: var(--ease-out);
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-tab-icon { transition: none; }
+  .nav-tab-icon {
+    transition: none;
+  }
 }
 
 /* ── Bottom sheet ─────────────────────────────────────── */
@@ -1544,8 +1590,12 @@ html.dark body {
 
 /* Reduced motion: the sheet still arrives and leaves, as a dissolve. */
 @media (prefers-reduced-motion: reduce) {
-  .sheet-panel      { animation: fadeIn 0.18s ease forwards; }
-  .sheet-panel-exit { animation: fadeOut 0.16s ease forwards; }
+  .sheet-panel {
+    animation: fadeIn 0.18s ease forwards;
+  }
+  .sheet-panel-exit {
+    animation: fadeOut 0.16s ease forwards;
+  }
 }
 
 /* On a phone, transitions rather than the keyframes above, so a sheet can be
@@ -1577,8 +1627,12 @@ html.dark body {
     transition: transform 0.24s var(--ease-sheet);
   }
   @starting-style {
-    html:not(.web) .sheet-overlay { opacity: 0; }
-    html:not(.web) .sheet-panel { transform: translateY(calc(100% + 80px)); }
+    html:not(.web) .sheet-overlay {
+      opacity: 0;
+    }
+    html:not(.web) .sheet-panel {
+      transform: translateY(calc(100% + 80px));
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1592,7 +1646,10 @@ html.dark body {
       transition: opacity 0.16s ease;
     }
     @starting-style {
-      html:not(.web) .sheet-panel { transform: none; opacity: 0; }
+      html:not(.web) .sheet-panel {
+        transform: none;
+        opacity: 0;
+      }
     }
   }
 }
@@ -1643,18 +1700,30 @@ html.dark body {
    rules above, and desktop overrides both outright.                       */
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes sheetIn {
-  from { transform: translateY(calc(100% + 80px)); }
-  to   { transform: translateY(0); }
+  from {
+    transform: translateY(calc(100% + 80px));
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 @keyframes sheetOut {
-  from { transform: translateY(0); }
-  to   { transform: translateY(calc(100% + 80px)); }
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(100% + 80px));
+  }
 }
 
 /* ── Page enter ───────────────────────────────────────── */
@@ -1663,25 +1732,47 @@ html.dark body {
 }
 
 @keyframes pageFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* The phone's Reduce Motion: a page still fades in, it just does not rise.
    (Spendr's own switch stops it outright - see the top of this file.) */
 @media (prefers-reduced-motion: reduce) {
-  .page-enter { animation-name: fadeIn; }
+  .page-enter {
+    animation-name: fadeIn;
+  }
 }
 
 @keyframes addItemIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes confettiFall {
-  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
-  80%  { opacity: 1; }
-  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) rotate(720deg);
+    opacity: 0;
+  }
 }
 
 /* ── Scrollbar ────────────────────────────────────────── */
@@ -1695,8 +1786,14 @@ html.dark body {
   background: rgba(var(--color-primary-rgb), 0.25);
   border-radius: 9999px;
 }
-.no-scrollbar { scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
 
 /* ── Safe-area helpers ────────────────────────────────── */
 /* Any semantic tone, shifted until it is readable as small text.
@@ -1754,21 +1851,39 @@ html.dark body {
    rubber-band or trigger a swipe-to-navigate anywhere in the chain. <body>
    already declared this; <html> did not, and the real scroll container is
    <main>, which is handled in AppLayout. */
-html { overscroll-behavior-x: none; }
+html {
+  overscroll-behavior-x: none;
+}
 
-.safe-top    { padding-top:    env(safe-area-inset-top,    0px); }
-.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
-.pb-safe     { padding-bottom: env(safe-area-inset-bottom, 0px); }
-.pt-safe     { padding-top:    env(safe-area-inset-top,    0px); }
-.mb-safe     { margin-bottom:  env(safe-area-inset-bottom, 0px); }
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.mb-safe {
+  margin-bottom: env(safe-area-inset-bottom, 0px);
+}
 
 /* Nav bar height + bottom safe area — keeps content from hiding under nav */
-.pb-nav { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+.pb-nav {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
 /* A page's own breathing room at its end. The tab bar's height is cleared
    once, by the layout's page wrapper (.pb-nav in AppLayout); a page that
    cleared it again ended 80px above the bar instead of 24. */
-.pb-page { padding-bottom: 1.5rem; }
-.h-nav  { height:         calc(5rem + env(safe-area-inset-bottom, 0px)); }
+.pb-page {
+  padding-bottom: 1.5rem;
+}
+.h-nav {
+  height: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
 
 /* Page header top padding — notch + visual breathing room.
    1rem minimum keeps it sane on Android (small safe-area-inset-top);
@@ -1814,7 +1929,9 @@ html { overscroll-behavior-x: none; }
      drawing a backdrop blur at opacity 0, and the page's top sat blurred
      with nothing scrolled. The fade still plays; visibility flips after it. */
   visibility: hidden;
-  transition: opacity 220ms var(--ease-out), visibility 0s linear 220ms;
+  transition:
+    opacity 220ms var(--ease-out),
+    visibility 0s linear 220ms;
 }
 .pinned-top-haze {
   -webkit-backdrop-filter: blur(6px);
@@ -1823,14 +1940,28 @@ html { overscroll-behavior-x: none; }
   mask-image: linear-gradient(to bottom, #000 calc(100% - var(--frost-reach) - 8px), transparent 100%);
 }
 .pinned-top-frost {
-  background: linear-gradient(to bottom, rgba(248, 250, 252, 0.8), rgba(248, 250, 252, 0.55) calc(100% - var(--frost-reach)), rgba(248, 250, 252, 0));
+  background: linear-gradient(
+    to bottom,
+    rgba(248, 250, 252, 0.8),
+    rgba(248, 250, 252, 0.55) calc(100% - var(--frost-reach)),
+    rgba(248, 250, 252, 0)
+  );
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   backdrop-filter: blur(22px) saturate(160%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--frost-reach) - 20px), transparent calc(100% - 6px));
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--frost-reach) - 20px),
+    transparent calc(100% - 6px)
+  );
   mask-image: linear-gradient(to bottom, #000 calc(100% - var(--frost-reach) - 20px), transparent calc(100% - 6px));
 }
 .dark .pinned-top-frost {
-  background: linear-gradient(to bottom, rgba(2, 6, 23, 0.55), rgba(2, 6, 23, 0.32) calc(100% - var(--frost-reach)), rgba(2, 6, 23, 0));
+  background: linear-gradient(
+    to bottom,
+    rgba(2, 6, 23, 0.55),
+    rgba(2, 6, 23, 0.32) calc(100% - var(--frost-reach)),
+    rgba(2, 6, 23, 0)
+  );
 }
 .pinned-top[data-under] .pinned-top-haze,
 .pinned-top[data-under] .pinned-top-frost {
@@ -1868,8 +1999,15 @@ html { overscroll-behavior-x: none; }
   /* Hidden after the fade, as a pinned top's frost is (above): at opacity 0
      an iPhone could still blur Home's greeting through it. */
   visibility: hidden;
-  transition: opacity 220ms var(--ease-out), visibility 0s linear 220ms;
-  background: linear-gradient(to bottom, rgba(248, 250, 252, 0.8), rgba(248, 250, 252, 0.55) 68%, rgba(248, 250, 252, 0));
+  transition:
+    opacity 220ms var(--ease-out),
+    visibility 0s linear 220ms;
+  background: linear-gradient(
+    to bottom,
+    rgba(248, 250, 252, 0.8),
+    rgba(248, 250, 252, 0.55) 68%,
+    rgba(248, 250, 252, 0)
+  );
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
@@ -1884,7 +2022,9 @@ html { overscroll-behavior-x: none; }
   transition-delay: 0s;
 }
 /* own-top: a page that pins a top of its own, New account and the importer. */
-#app-main:has(.pinned-top, .own-top) ~ .status-frost { display: none; }
+#app-main:has(.pinned-top, .own-top) ~ .status-frost {
+  display: none;
+}
 
 /* ── Pull to sync, in the installed app (app/phone/AppLayout.tsx) ──
    The strip that opens as you pull is at most 56px, and under a 59px
@@ -1902,7 +2042,9 @@ html { overscroll-behavior-x: none; }
     opacity: 0;
     transition: opacity 150ms var(--ease-out);
   }
-  .pull-hint-label[data-pulling] { opacity: 1; }
+  .pull-hint-label[data-pulling] {
+    opacity: 1;
+  }
 }
 
 /* ── The page behind, during the edge swipe (app/phone/AppLayout.tsx) ──
@@ -1916,7 +2058,9 @@ html { overscroll-behavior-x: none; }
   visibility: hidden;
   pointer-events: none;
 }
-.swipe-behind[data-shown] { visibility: visible; }
+.swipe-behind[data-shown] {
+  visibility: visible;
+}
 .swipe-behind-scroll {
   position: absolute;
   inset: 0;
@@ -1928,15 +2072,23 @@ html { overscroll-behavior-x: none; }
   background: #000;
   opacity: 0;
 }
-html.web .swipe-behind { display: none; }
+html.web .swipe-behind {
+  display: none;
+}
 
 /* The desktop draws its own chrome round a page: the bar stays in the flow
    there, with nothing behind it. */
-html.web .pinned-top { position: static; }
+html.web .pinned-top {
+  position: static;
+}
 html.web .pinned-top-haze,
 html.web .pinned-top-frost,
-html.web .status-frost { display: none; }
-html.web .pinned-top > * { translate: none; }
+html.web .status-frost {
+  display: none;
+}
+html.web .pinned-top > * {
+  translate: none;
+}
 
 /* ── A small control's reach ────────────────────────────────────────────
    Some controls are drawn small on purpose - an eye beside a heading, a
@@ -1956,7 +2108,9 @@ html.web .pinned-top > * { translate: none; }
    8px apart meet rather than overlap. `position: relative` sits in the
    components layer so a caller's `absolute` or `fixed` utility still wins. */
 @layer components {
-  .tap-44 { position: relative; }
+  .tap-44 {
+    position: relative;
+  }
 }
 .tap-44::after {
   content: '';
@@ -1965,15 +2119,19 @@ html.web .pinned-top > * { translate: none; }
 }
 
 /* A note dragged over a folder that will take it (features/notes/components/NoteFiling). */
-.note-filing [data-drop='true'] { box-shadow: inset 0 0 0 2px var(--color-primary); }
+.note-filing [data-drop='true'] {
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
 
 /* ── Prevent iOS zoom on input focus ─────────────────── */
-input, textarea, select {
+input,
+textarea,
+select {
   font-size: 16px !important;
 }
 
 /* ── Date input — prevent iOS overflow, center text ─────── */
-input[type="date"] {
+input[type='date'] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
@@ -1981,11 +2139,11 @@ input[type="date"] {
   display: flex;
   align-items: center;
 }
-input[type="date"]::-webkit-date-and-time-value {
+input[type='date']::-webkit-date-and-time-value {
   text-align: left;
   line-height: 1.2;
 }
-input[type="date"]::-webkit-datetime-edit {
+input[type='date']::-webkit-datetime-edit {
   padding: 0;
 }
 
@@ -2022,32 +2180,26 @@ input[type="date"]::-webkit-datetime-edit {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.55),
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
   animation: skeleton-sweep 1.5s ease-in-out infinite;
 }
 
 .dark .skeleton::after {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.07),
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
 }
 
 @keyframes skeleton-sweep {
-  to { transform: translateX(100%); }
+  to {
+    transform: translateX(100%);
+  }
 }
 
 /* A loading state is decoration; someone who has asked for less motion has
    asked for less of exactly this. The blocks stay, the sweep stops. */
 @media (prefers-reduced-motion: reduce) {
-  .skeleton::after { animation: none; }
+  .skeleton::after {
+    animation: none;
+  }
 }
 
 /* The editable figure inside AmountHero, at whatever size the hero is.
@@ -2071,16 +2223,21 @@ input[type="date"]::-webkit-datetime-edit {
 }
 
 /* ── Tap highlight ────────────────────────────────────── */
-button, a {
+button,
+a {
   -webkit-tap-highlight-color: transparent;
 }
 
 /* ── Disable text selection (native app feel) ─────────── */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   -webkit-user-select: none;
   user-select: none;
 }
-input, textarea, [contenteditable] {
+input,
+textarea,
+[contenteditable] {
   -webkit-user-select: text;
   user-select: text;
 }
@@ -2103,24 +2260,46 @@ html.web body * {
   -webkit-user-select: text;
   user-select: text;
 }
-html.web :is(button, [role='button'], [role='tab'], [role='switch'], [role='menuitem'], [role='radio'], [role='option'], label, nav),
-html.web :is(button, [role='button'], [role='tab'], [role='switch'], [role='menuitem'], [role='radio'], [role='option'], label, nav) * {
+html.web
+  :is(
+    button,
+    [role='button'],
+    [role='tab'],
+    [role='switch'],
+    [role='menuitem'],
+    [role='radio'],
+    [role='option'],
+    label,
+    nav
+  ),
+html.web
+  :is(
+    button,
+    [role='button'],
+    [role='tab'],
+    [role='switch'],
+    [role='menuitem'],
+    [role='radio'],
+    [role='option'],
+    label,
+    nav
+  )
+  * {
   -webkit-user-select: none;
   user-select: none;
 }
 
 /* ── Skeleton shimmer (dark-mode optimised) ───────────── */
 @keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position:  200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 .skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.06) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.06) 50%, transparent 100%);
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite;
 }
@@ -2149,17 +2328,29 @@ html.web :is(button, [role='button'], [role='tab'], [role='switch'], [role='menu
 }
 
 @keyframes quickIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .quick-in { animation: none; }
+  .quick-in {
+    animation: none;
+  }
 }
 
 @keyframes fadeOut {
-  from { opacity: 1; }
-  to   { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 /* ── Desktop (web) overrides ───────────────────────────────────────────────
@@ -2186,19 +2377,35 @@ html.web .sheet-panel-exit {
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34);
 }
 
-html.web .sheet-panel      { animation: webModalIn  0.18s var(--ease-sheet) forwards; }
-html.web .sheet-panel-exit { animation: webModalOut 0.14s ease forwards; }
+html.web .sheet-panel {
+  animation: webModalIn 0.18s var(--ease-sheet) forwards;
+}
+html.web .sheet-panel-exit {
+  animation: webModalOut 0.14s ease forwards;
+}
 
 /* The translate stays in every keyframe — otherwise the centring transform is
    replaced by the animation's and the panel jumps to the corner. */
 @keyframes webModalIn {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(0.965); }
-  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 @keyframes webModalOut {
-  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  to   { opacity: 0; transform: translate(-50%, -50%) scale(0.975); }
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.975);
+  }
 }
 
 /* The grab handle is a drag affordance for a bottom sheet; a centred modal
@@ -2221,10 +2428,18 @@ html.web .sheet-panel-exit .sheet-grab {
    pair of buttons at the right at their own width rather than splitting the
    width between them - a desktop dialog's shape rather than a phone sheet's.
    The phone keeps its full-width buttons; .sheet-close is hidden there. */
-.sheet-close { display: none; }
+.sheet-close {
+  display: none;
+}
 html.web .sheet-panel .sheet-head,
-html.web .sheet-panel-exit .sheet-head { padding: 0 20px 14px 24px; }
-html.web .sheet-panel .sheet-head > h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; }
+html.web .sheet-panel-exit .sheet-head {
+  padding: 0 20px 14px 24px;
+}
+html.web .sheet-panel .sheet-head > h3 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
 html.web .sheet-close {
   display: inline-flex;
   align-items: center;
@@ -2235,30 +2450,58 @@ html.web .sheet-close {
   border-radius: 999px;
   flex-shrink: 0;
   color: rgb(100 116 139);
-  transition: background-color 0.15s, color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
-html.web .sheet-close:hover { background: rgba(var(--color-primary-rgb), 0.08); color: rgb(15 23 42); }
-html.web.dark .sheet-close:hover { color: #fff; }
-html.web .sheet-close:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.28); }
+html.web .sheet-close:hover {
+  background: rgba(var(--color-primary-rgb), 0.08);
+  color: rgb(15 23 42);
+}
+html.web.dark .sheet-close:hover {
+  color: #fff;
+}
+html.web .sheet-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.28);
+}
 html.web .sheet-panel [data-sheet-body],
-html.web .sheet-panel-exit [data-sheet-body] { padding-left: 24px; padding-right: 24px; }
+html.web .sheet-panel-exit [data-sheet-body] {
+  padding-left: 24px;
+  padding-right: 24px;
+}
 /* No rule above the footer: a hairline across the whole modal, over a button
    that is already set apart by its own space, read as a stray line. */
 html.web .sheet-panel .sheet-foot,
-html.web .sheet-panel-exit .sheet-foot { padding: 14px 24px 18px; }
+html.web .sheet-panel-exit .sheet-foot {
+  padding: 14px 24px 18px;
+}
 html.web .sheet-panel .sheet-foot > .flex:not(.flex-col),
-html.web .sheet-panel-exit .sheet-foot > .flex:not(.flex-col) { justify-content: flex-end; }
+html.web .sheet-panel-exit .sheet-foot > .flex:not(.flex-col) {
+  justify-content: flex-end;
+}
 html.web .sheet-panel .sheet-foot > .flex:not(.flex-col) > *,
-html.web .sheet-panel-exit .sheet-foot > .flex:not(.flex-col) > * { flex: 0 0 auto; min-width: 112px; padding-left: 20px; padding-right: 20px; }
+html.web .sheet-panel-exit .sheet-foot > .flex:not(.flex-col) > * {
+  flex: 0 0 auto;
+  min-width: 112px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
 /* Except under a centred body - a challenge's badge, a wish's price - where a
    pair pushed to the right reads as knocked aside. There the footer keeps
    the phone's shape: the pair across the width, the main one wider. */
 html.web .sheet-panel .sheet-foot > .flex.sheet-foot-fill:not(.flex-col),
-html.web .sheet-panel-exit .sheet-foot > .flex.sheet-foot-fill:not(.flex-col) { justify-content: stretch; }
+html.web .sheet-panel-exit .sheet-foot > .flex.sheet-foot-fill:not(.flex-col) {
+  justify-content: stretch;
+}
 html.web .sheet-panel .sheet-foot > .flex.sheet-foot-fill:not(.flex-col) > *,
-html.web .sheet-panel-exit .sheet-foot > .flex.sheet-foot-fill:not(.flex-col) > * { flex: 1 1 0; }
+html.web .sheet-panel-exit .sheet-foot > .flex.sheet-foot-fill:not(.flex-col) > * {
+  flex: 1 1 0;
+}
 html.web .sheet-panel .sheet-foot > .flex.sheet-foot-fill:not(.flex-col) > :last-child:not(:first-child),
-html.web .sheet-panel-exit .sheet-foot > .flex.sheet-foot-fill:not(.flex-col) > :last-child:not(:first-child) { flex-grow: 1.6; }
+html.web .sheet-panel-exit .sheet-foot > .flex.sheet-foot-fill:not(.flex-col) > :last-child:not(:first-child) {
+  flex-grow: 1.6;
+}
 
 /* 520px: a transaction's details, a confirmation, a picker - a modal the
    width of what is in it. It was 680px on a wide screen, and a transaction's
@@ -2295,8 +2538,12 @@ html.web .web-embed .sticky.top-0 {
    dark:text-slate-500 - there is no combination that wants a lighter dark
    step - so one rule per mode is enough, and each outranks the utility it
    overrides on specificity rather than source order. */
-html.web .web-embed .text-slate-400      { color: rgb(90 106 130); }  /* just past slate-500, to clear the slate-100 pill too */
-html.web.dark .web-embed .text-slate-400 { color: rgb(144 161 185); } /* slate-400 */
+html.web .web-embed .text-slate-400 {
+  color: rgb(90 106 130);
+} /* just past slate-500, to clear the slate-100 pill too */
+html.web.dark .web-embed .text-slate-400 {
+  color: rgb(144 161 185);
+} /* slate-400 */
 
 /* Onboarding is the phone flow shown as-is on desktop: full-bleed on a
    1500px screen it stretched the heading, the account cards and the buttons
@@ -2316,15 +2563,27 @@ html.web .onboarding-column {
    eye is not: the content stays unobscured. */
 /* A toast that takes the place of another: the words change over a short
    blur, not in one frame (ToastContext GlobalToast). */
-.toast-swap { animation: toast-swap 0.18s var(--ease-out, ease-out); }
+.toast-swap {
+  animation: toast-swap 0.18s var(--ease-out, ease-out);
+}
 @keyframes toast-swap {
-  from { opacity: 0.4; filter: blur(4px); }
-  to   { opacity: 1; filter: blur(0); }
+  from {
+    opacity: 0.4;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .toast-swap { animation: none; }
+  .toast-swap {
+    animation: none;
+  }
 }
-html.reduce-motion .toast-swap { animation: none; }
+html.reduce-motion .toast-swap {
+  animation: none;
+}
 
 /* The sync pill (SyncManager): fades and settles in, fades out quicker. A
    transition rather than a keyframe, so a sync that starts again while the
@@ -2332,7 +2591,9 @@ html.reduce-motion .toast-swap { animation: none; }
 .sync-pill {
   opacity: 1;
   translate: 0 0;
-  transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out);
+  transition:
+    opacity 200ms var(--ease-out),
+    translate 200ms var(--ease-out);
 }
 .sync-pill-out {
   opacity: 0;
@@ -2340,10 +2601,16 @@ html.reduce-motion .toast-swap { animation: none; }
   transition-duration: 150ms;
 }
 @starting-style {
-  .sync-pill { opacity: 0; translate: 0 -4px; }
+  .sync-pill {
+    opacity: 0;
+    translate: 0 -4px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sync-pill, .sync-pill-out { translate: none; }
+  .sync-pill,
+  .sync-pill-out {
+    translate: none;
+  }
 }
 
 /* The QR lightbox (accounts/QrSheets): a fade in, a quicker fade out. */
@@ -2356,7 +2623,9 @@ html.reduce-motion .toast-swap { animation: none; }
   transition-duration: 150ms;
 }
 @starting-style {
-  .lightbox { opacity: 0; }
+  .lightbox {
+    opacity: 0;
+  }
 }
 
 html.web .toast-host {
@@ -2375,29 +2644,29 @@ html.web .toast-host {
 html.web button:not(:disabled),
 html.web summary,
 html.web label[for],
-html.web [role="button"]:not([aria-disabled="true"]),
-html.web [role="menuitem"],
-html.web [role="option"],
-html.web [role="tab"],
-html.web input[type="checkbox"],
-html.web input[type="radio"],
-html.web input[type="file"] {
+html.web [role='button']:not([aria-disabled='true']),
+html.web [role='menuitem'],
+html.web [role='option'],
+html.web [role='tab'],
+html.web input[type='checkbox'],
+html.web input[type='radio'],
+html.web input[type='file'] {
   cursor: pointer;
 }
 
 html.web button:disabled,
-html.web [aria-disabled="true"] {
+html.web [aria-disabled='true'] {
   cursor: not-allowed;
 }
 
 /* Native controls should follow the app's theme in both layouts, but it only
    shows up on desktop where selects and date inputs are visible chrome. */
 html.web select,
-html.web input[type="date"] {
+html.web input[type='date'] {
   color-scheme: light;
 }
 html.web.dark select,
-html.web.dark input[type="date"] {
+html.web.dark input[type='date'] {
   color-scheme: dark;
 }
 
@@ -2419,14 +2688,27 @@ html.web.dark input[type="date"] {
    backface-visibility is not set: the badge is opaque art, and hiding the back
    face would blink it out of existence for half of every turn. */
 @keyframes badgeFlip {
-  0%   { transform: perspective(900px) rotateY(-540deg) scale(0.55); opacity: 0; }
-  35%  { opacity: 1; }
-  70%  { transform: perspective(900px) rotateY(12deg)   scale(1.06); }
-  85%  { transform: perspective(900px) rotateY(-5deg)   scale(0.99); }
-  100% { transform: perspective(900px) rotateY(0deg)    scale(1); }
+  0% {
+    transform: perspective(900px) rotateY(-540deg) scale(0.55);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  70% {
+    transform: perspective(900px) rotateY(12deg) scale(1.06);
+  }
+  85% {
+    transform: perspective(900px) rotateY(-5deg) scale(0.99);
+  }
+  100% {
+    transform: perspective(900px) rotateY(0deg) scale(1);
+  }
 }
 
-.badge-flip { animation: badgeFlip 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.badge-flip {
+  animation: badgeFlip 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 /* Thrown outward from the centre. Each particle supplies its own --bx/--by/--br
    so one keyframe serves all forty-odd of them.
@@ -2435,10 +2717,20 @@ html.web.dark input[type="date"] {
    whole flight makes a burst that is already half gone by the time your eye
    reaches it; holding, then dropping, reads as paper actually travelling. */
 @keyframes confettiBurst {
-  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.35); opacity: 0; }
-  8%   { opacity: 1; }
-  68%  { opacity: 1; }
-  100% { transform: translate3d(var(--bx), var(--by), 0) rotate(var(--br)) scale(1); opacity: 0; }
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.35);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--bx), var(--by), 0) rotate(var(--br)) scale(1);
+    opacity: 0;
+  }
 }
 
 .confetti-burst {
@@ -2450,8 +2742,13 @@ html.web.dark input[type="date"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .badge-flip     { animation: none; }
-  .confetti-burst { animation: none; opacity: 0; }
+  .badge-flip {
+    animation: none;
+  }
+  .confetti-burst {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 /* ── A badge-shaped skeleton ──────────────────────────────────────────────────
@@ -2476,7 +2773,6 @@ html.web.dark input[type="date"] {
   mask-repeat: no-repeat;
   border-radius: 0;
 }
-
 
 /* ── Monthly recap: the card surface and the idle motion ─────────────────────
 
@@ -2521,69 +2817,140 @@ html.web.dark input[type="date"] {
 
 /* An illustration at rest: a slow bob, never a bounce. */
 @keyframes recapFloat {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-7px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
 }
 
 /* Its shadow on the card below, shrinking as it rises. */
 @keyframes recapShadow {
-  0%, 100% { transform: scaleX(1);    opacity: 0.55; }
-  50%      { transform: scaleX(0.82); opacity: 0.38; }
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleX(0.82);
+    opacity: 0.38;
+  }
 }
 
 @keyframes recapTwinkle {
-  0%, 100% { transform: scale(1)    rotate(0deg);  opacity: 1; }
-  50%      { transform: scale(0.72) rotate(12deg); opacity: 0.7; }
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.72) rotate(12deg);
+    opacity: 0.7;
+  }
 }
 
 /* A hanging tag, moving on its string. */
 @keyframes recapSway {
-  0%, 100% { transform: rotate(-5deg); }
-  50%      { transform: rotate(5deg); }
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
 }
 
 /* The "tap to go on" chevron. */
 @keyframes recapNudge {
-  0%, 60%, 100% { transform: translateX(0); }
-  30%           { transform: translateX(4px); }
+  0%,
+  60%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(4px);
+  }
 }
 
 @keyframes recapSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.recap-float  { animation: recapFloat 3.8s ease-in-out infinite; }
-.recap-shadow { animation: recapShadow 3.8s ease-in-out infinite; }
-.recap-twinkle { animation: recapTwinkle 2.6s ease-in-out infinite; }
-.recap-sway   { animation: recapSway 3.2s ease-in-out infinite; transform-origin: 50% 0; }
-.recap-nudge  { animation: recapNudge 1.8s ease-in-out infinite; }
-.recap-spin   { animation: recapSpin 48s linear infinite; }
+.recap-float {
+  animation: recapFloat 3.8s ease-in-out infinite;
+}
+.recap-shadow {
+  animation: recapShadow 3.8s ease-in-out infinite;
+}
+.recap-twinkle {
+  animation: recapTwinkle 2.6s ease-in-out infinite;
+}
+.recap-sway {
+  animation: recapSway 3.2s ease-in-out infinite;
+  transform-origin: 50% 0;
+}
+.recap-nudge {
+  animation: recapNudge 1.8s ease-in-out infinite;
+}
+.recap-spin {
+  animation: recapSpin 48s linear infinite;
+}
 
 /* A coin dropping into the piggy bank, again and again: it falls, reaches
    the slot, and shrinks away behind the pig drawn over it. */
 @keyframes recapDrop {
-  0%        { transform: translateY(-140%) rotate(-24deg); opacity: 0; }
-  10%       { opacity: 1; }
-  46%       { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
-  58%, 100% { transform: translateY(30%) rotate(0deg) scale(0.4); opacity: 0; }
+  0% {
+    transform: translateY(-140%) rotate(-24deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  46% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  58%,
+  100% {
+    transform: translateY(30%) rotate(0deg) scale(0.4);
+    opacity: 0;
+  }
 }
 
-.recap-drop { animation: recapDrop 2.4s cubic-bezier(0.55, 0, 0.8, 0.4) infinite; opacity: 0; }
+.recap-drop {
+  animation: recapDrop 2.4s cubic-bezier(0.55, 0, 0.8, 0.4) infinite;
+  opacity: 0;
+}
 
 /* Sunburst rays behind a centrepiece: twelve soft wedges of white. */
 .recap-rays {
-  background: repeating-conic-gradient(from 0deg,
+  background: repeating-conic-gradient(
+    from 0deg,
     rgba(255, 255, 255, 0.13) 0deg 9deg,
-    rgba(255, 255, 255, 0) 9deg 30deg);
+    rgba(255, 255, 255, 0) 9deg 30deg
+  );
   -webkit-mask-image: radial-gradient(closest-side, #000 18%, transparent 100%);
-          mask-image: radial-gradient(closest-side, #000 18%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 18%, transparent 100%);
   border-radius: 50%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .recap-float, .recap-shadow, .recap-twinkle,
-  .recap-sway, .recap-nudge, .recap-spin { animation: none; }
-  .recap-drop { animation: none; opacity: 0; }
+  .recap-float,
+  .recap-shadow,
+  .recap-twinkle,
+  .recap-sway,
+  .recap-nudge,
+  .recap-spin {
+    animation: none;
+  }
+  .recap-drop {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 /* The yearly Wrapped's edge glows (features/recap/components/year/YearGlow.tsx): two soft
@@ -2592,17 +2959,32 @@ html.web.dark input[type="date"] {
    only, so it never repaints the words over it. Reduce motion holds them
    still: the rule for html.reduce-motion above, and this one for the phone's. */
 @keyframes yearDriftTop {
-  0%   { transform: translate3d(-8%, -4%, 0) scale(1); }
-  100% { transform: translate3d(8%, 3%, 0) scale(1.12); }
+  0% {
+    transform: translate3d(-8%, -4%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(8%, 3%, 0) scale(1.12);
+  }
 }
 @keyframes yearDriftBottom {
-  0%   { transform: translate3d(7%, 3%, 0) scale(1.08); }
-  100% { transform: translate3d(-7%, -3%, 0) scale(0.96); }
+  0% {
+    transform: translate3d(7%, 3%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-7%, -3%, 0) scale(0.96);
+  }
 }
-.year-drift-top    { animation: yearDriftTop 11s ease-in-out infinite alternate; }
-.year-drift-bottom { animation: yearDriftBottom 13s ease-in-out infinite alternate; }
+.year-drift-top {
+  animation: yearDriftTop 11s ease-in-out infinite alternate;
+}
+.year-drift-bottom {
+  animation: yearDriftBottom 13s ease-in-out infinite alternate;
+}
 @media (prefers-reduced-motion: reduce) {
-  .year-drift-top, .year-drift-bottom { animation: none; }
+  .year-drift-top,
+  .year-drift-bottom {
+    animation: none;
+  }
 }
 
 /* A row dragged left to delete (shared/ui/SwipeRow.tsx).
@@ -2628,13 +3010,15 @@ html.web.dark input[type="date"] {
   border-radius: 16px;
   overflow: hidden;
   background: #ffffff;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 10px 28px rgba(15, 23, 42, 0.16),
+    0 1px 3px rgba(15, 23, 42, 0.08);
 }
 .dark .swipe-row[data-lifted='true'] > .swipe-face {
-  background:
-    linear-gradient(rgba(var(--color-primary-rgb), 0.06), rgba(var(--color-primary-rgb), 0.06)),
-    #121a26;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: linear-gradient(rgba(var(--color-primary-rgb), 0.06), rgba(var(--color-primary-rgb), 0.06)), #121a26;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 html.flat .swipe-row[data-lifted='true'] > .swipe-face {
   background: #ffffff;
@@ -2649,17 +3033,37 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   border-radius: 16px;
   opacity: 0;
   background: rgba(239, 68, 68, 0.13);
-  transition: opacity 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
+  transition:
+    opacity 0.16s var(--ease-out),
+    background-color 0.16s var(--ease-out);
 }
-.dark .swipe-back { background: rgba(239, 68, 68, 0.2); }
-.swipe-row[data-lifted='true'] .swipe-back { opacity: 1; }
-.swipe-row[data-armed='true'] .swipe-back { background: rgba(239, 68, 68, 0.24); }
-.dark .swipe-row[data-armed='true'] .swipe-back { background: rgba(239, 68, 68, 0.34); }
-.swipe-icon { color: #dc2626; transition: scale 0.2s var(--ease-out); }
-.dark .swipe-icon { color: #f87171; }
-.swipe-row[data-armed='true'] .swipe-icon { scale: 1.15; }
+.dark .swipe-back {
+  background: rgba(239, 68, 68, 0.2);
+}
+.swipe-row[data-lifted='true'] .swipe-back {
+  opacity: 1;
+}
+.swipe-row[data-armed='true'] .swipe-back {
+  background: rgba(239, 68, 68, 0.24);
+}
+.dark .swipe-row[data-armed='true'] .swipe-back {
+  background: rgba(239, 68, 68, 0.34);
+}
+.swipe-icon {
+  color: #dc2626;
+  transition: scale 0.2s var(--ease-out);
+}
+.dark .swipe-icon {
+  color: #f87171;
+}
+.swipe-row[data-armed='true'] .swipe-icon {
+  scale: 1.15;
+}
 /* Leaving: the row flies off and the bin goes with the gap, not after it. */
-.swipe-row[data-removing='true'] .swipe-bin { opacity: 0 !important; transition: opacity 0.12s var(--ease-out); }
+.swipe-row[data-removing='true'] .swipe-bin {
+  opacity: 0 !important;
+  transition: opacity 0.12s var(--ease-out);
+}
 
 /* An Insights card opening into its page, and closing back into it
    (features/insights/lib/zoom.ts), where the browser has no View Transitions -
@@ -2673,13 +3077,23 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   pointer-events: none;
   contain: strict;
 }
-.zoom-arrive { animation: zoomArrive 0.26s var(--ease-out) both; }
+.zoom-arrive {
+  animation: zoomArrive 0.26s var(--ease-out) both;
+}
 @keyframes zoomArrive {
-  from { opacity: 0; filter: blur(6px); }
-  to   { opacity: 1; filter: blur(0); }
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .zoom-arrive { animation: none; }
+  .zoom-arrive {
+    animation: none;
+  }
 }
 
 /* The same trip through the View Transitions API, where there is one: the
@@ -2701,16 +3115,30 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   overflow: clip;
   animation: zoomBoxOpen 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-:root[data-zoom='close']::view-transition-image-pair(insight-zoom) { animation-name: zoomBoxClose; }
+:root[data-zoom='close']::view-transition-image-pair(insight-zoom) {
+  animation-name: zoomBoxClose;
+}
 /* The box is painted, turning from the card's colour to the page's: the
    page's picture has no ground of its own (zoom.ts surfaceOf). */
 @keyframes zoomBoxOpen {
-  from { border-radius: var(--zoom-radius, 16px); background-color: var(--zoom-card, transparent); }
-  to   { border-radius: 0; background-color: var(--zoom-page, transparent); }
+  from {
+    border-radius: var(--zoom-radius, 16px);
+    background-color: var(--zoom-card, transparent);
+  }
+  to {
+    border-radius: 0;
+    background-color: var(--zoom-page, transparent);
+  }
 }
 @keyframes zoomBoxClose {
-  from { border-radius: 0; background-color: var(--zoom-page, transparent); }
-  to   { border-radius: var(--zoom-radius, 16px); background-color: var(--zoom-card, transparent); }
+  from {
+    border-radius: 0;
+    background-color: var(--zoom-page, transparent);
+  }
+  to {
+    border-radius: var(--zoom-radius, 16px);
+    background-color: var(--zoom-card, transparent);
+  }
 }
 
 /* Opening: the card's face goes first, and the page comes up under it
@@ -2721,48 +3149,98 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   inline-size: auto;
   animation: zoomFaceOut 0.12s linear both;
 }
-:root[data-zoom='open']::view-transition-new(insight-zoom) { animation: zoomFaceIn 0.2s linear 0.04s both; }
+:root[data-zoom='open']::view-transition-new(insight-zoom) {
+  animation: zoomFaceIn 0.2s linear 0.04s both;
+}
 /* Closing: the page holds until it is nearly card-sized, then the card's
    face takes over. */
-:root[data-zoom='close']::view-transition-old(insight-zoom) { animation: zoomFaceOut 0.18s linear 0.2s both; }
-:root[data-zoom='close']::view-transition-new(insight-zoom) { animation: zoomFaceIn 0.16s linear 0.18s both; }
-@keyframes zoomFaceOut { to { opacity: 0; } }
-@keyframes zoomFaceIn  { from { opacity: 0; } }
+:root[data-zoom='close']::view-transition-old(insight-zoom) {
+  animation: zoomFaceOut 0.18s linear 0.2s both;
+}
+:root[data-zoom='close']::view-transition-new(insight-zoom) {
+  animation: zoomFaceIn 0.16s linear 0.18s both;
+}
+@keyframes zoomFaceOut {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes zoomFaceIn {
+  from {
+    opacity: 0;
+  }
+}
 
 /* Behind it, the overview sinks back and dims as the page grows over it,
    and rises out of the dim as the page closes into it. What is behind on
    the page's side is only the ground. Opening, that ground still fades in
    under the overview: the new picture is drawn over the old one, so a
    ground there from the start would hide the overview at once. */
-:root[data-zoom='open']::view-transition-old(root) { animation: zoomUnder 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
-:root[data-zoom='open']::view-transition-new(root) { animation: zoomFaceIn 0.42s linear both; }
-:root[data-zoom='close']::view-transition-old(root) { animation: none; }
-:root[data-zoom='close']::view-transition-new(root) { animation: zoomOver 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
-@keyframes zoomUnder { to   { opacity: 0; transform: scale(0.96); } }
-@keyframes zoomOver  { from { opacity: 0; transform: scale(0.96); } }
+:root[data-zoom='open']::view-transition-old(root) {
+  animation: zoomUnder 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+:root[data-zoom='open']::view-transition-new(root) {
+  animation: zoomFaceIn 0.42s linear both;
+}
+:root[data-zoom='close']::view-transition-old(root) {
+  animation: none;
+}
+:root[data-zoom='close']::view-transition-new(root) {
+  animation: zoomOver 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes zoomUnder {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes zoomOver {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
 
 /* The tab bar is the same on both sides, so it sits still above it all -
    in the root picture it would sink and dim with the overview. */
-:root[data-zoom] #app-main ~ nav { view-transition-name: zoom-nav; }
+:root[data-zoom] #app-main ~ nav {
+  view-transition-name: zoom-nav;
+}
 ::view-transition-group(zoom-nav),
-::view-transition-new(zoom-nav) { animation: none; }
-::view-transition-old(zoom-nav) { animation: none; opacity: 0; }
+::view-transition-new(zoom-nav) {
+  animation: none;
+}
+::view-transition-old(zoom-nav) {
+  animation: none;
+  opacity: 0;
+}
 
 /* A new route fades up into place (.page-enter). Inside the growing box
    that fade would be the blank this replaced, so here it takes no time at
    all. A duration of nought rather than no animation: taking the animation
    away and giving it back when the trip ends would start the fade then. */
-:root[data-zoom] .page-enter { animation-duration: 0s; }
+:root[data-zoom] .page-enter {
+  animation-duration: 0s;
+}
 
 /* The share sheet's rail of looks for the summary (ShareSheet.tsx). A card's
    size and dimness follow the scroll, set from script frame by frame, so
    they have no transition of their own; the dot for the chosen look
    stretches into a pill. */
-.look-card:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-.look-dot { transition: width 0.24s var(--ease-out), background-color 0.24s var(--ease-out); }
+.look-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.look-dot {
+  transition:
+    width 0.24s var(--ease-out),
+    background-color 0.24s var(--ease-out);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .look-dot { transition: none; }
+  .look-dot {
+    transition: none;
+  }
 }
 
 /* ── Glass illustrations ─────────────────────────────────────────────
@@ -2772,8 +3250,16 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
    arrive one after another: the solid set back slides in, the pane settles
    over it, the mark lands last. All of it transform and opacity, and all of
    it stops for reduced motion - a still picture is the same picture. */
-.glass-live { display: inline-block; position: relative; }
-.glass-live > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.glass-live {
+  display: inline-block;
+  position: relative;
+}
+.glass-live > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
 .glass-live .gx-s,
 .glass-live .gx-g,
 .glass-live .gx-y,
@@ -2782,27 +3268,57 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   transform-origin: center;
 }
 
-.glass-enter .gx-s { animation: gxBack 0.8s cubic-bezier(0.2, 0.9, 0.25, 1) both; animation-delay: calc(var(--i) * 70ms + var(--gx-delay, 0ms)); }
-.glass-enter .gx-g { animation: gxPane 0.8s cubic-bezier(0.2, 0.9, 0.25, 1) both; animation-delay: calc(var(--i) * 70ms + var(--gx-delay, 0ms)); }
+.glass-enter .gx-s {
+  animation: gxBack 0.8s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation-delay: calc(var(--i) * 70ms + var(--gx-delay, 0ms));
+}
+.glass-enter .gx-g {
+  animation: gxPane 0.8s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation-delay: calc(var(--i) * 70ms + var(--gx-delay, 0ms));
+}
 .glass-enter .gx-y,
-.glass-enter .gx-p { animation: gxMark 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) both; animation-delay: calc(var(--i) * 70ms + 120ms + var(--gx-delay, 0ms)); }
+.glass-enter .gx-p {
+  animation: gxMark 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation-delay: calc(var(--i) * 70ms + 120ms + var(--gx-delay, 0ms));
+}
 
 @keyframes gxBack {
-  from { opacity: 0; transform: translate(-9px, 7px) rotate(-10deg) scale(0.88); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translate(-9px, 7px) rotate(-10deg) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes gxPane {
-  from { opacity: 0; transform: translate(8px, -6px) scale(0.9); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translate(8px, -6px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes gxMark {
-  from { opacity: 0; transform: scale(0.55); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Idle: the whole picture bobs, and a band of light crosses each pane now
    and then - clipped to the pane, so it reads as the glass catching light. */
-.glass-float > svg { animation: gxFloat 4.2s ease-in-out infinite; animation-delay: var(--gx-float-delay, 0s); }
+.glass-float > svg {
+  animation: gxFloat 4.2s ease-in-out infinite;
+  animation-delay: var(--gx-float-delay, 0s);
+}
 .glass-shine .gx-shine {
   transform-box: view-box;
   transform-origin: 64px 64px;
@@ -2810,12 +3326,22 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   animation-delay: var(--gx-shine-delay, 1.4s);
 }
 @keyframes gxFloat {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-6%); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6%);
+  }
 }
 @keyframes gxShine {
-  0%       { transform: rotate(24deg) translateX(0); }
-  38%, 100% { transform: rotate(24deg) translateX(260px); }
+  0% {
+    transform: rotate(24deg) translateX(0);
+  }
+  38%,
+  100% {
+    transform: rotate(24deg) translateX(260px);
+  }
 }
 
 /* A highlight's picture on a tap (insights/Highlights.tsx): it lifts and
@@ -2826,9 +3352,15 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   animation: highlightLift 0.62s cubic-bezier(0.2, 0.9, 0.25, 1) both;
 }
 @keyframes highlightLift {
-  0%   { transform: none; }
-  32%  { transform: translate(-3px, -9px) rotate(-7deg) scale(1.05); }
-  100% { transform: none; }
+  0% {
+    transform: none;
+  }
+  32% {
+    transform: translate(-3px, -9px) rotate(-7deg) scale(1.05);
+  }
+  100% {
+    transform: none;
+  }
 }
 
 /* Net worth's bars (insights/NetWorthPage.tsx). The piles grow in from the
@@ -2839,16 +3371,36 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   transform-origin: left center;
   animation: growX 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) both;
 }
-.grow-y { animation: growY 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
-.balance-short { animation: fadeIn 0.35s ease-out 0.45s both; }
-@keyframes growX { from { transform: scaleX(0); } }
-@keyframes growY { from { transform: scaleY(0); } }
+.grow-y {
+  animation: growY 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.balance-short {
+  animation: fadeIn 0.35s ease-out 0.45s both;
+}
+@keyframes growX {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes growY {
+  from {
+    transform: scaleY(0);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .glass-enter .gx-s, .glass-enter .gx-g,
-  .glass-enter .gx-y, .glass-enter .gx-p,
-  .glass-float > svg, .glass-shine .gx-shine,
-  .highlight-lift, .grow-x, .grow-y, .balance-short { animation: none; }
+  .glass-enter .gx-s,
+  .glass-enter .gx-g,
+  .glass-enter .gx-y,
+  .glass-enter .gx-p,
+  .glass-float > svg,
+  .glass-shine .gx-shine,
+  .highlight-lift,
+  .grow-x,
+  .grow-y,
+  .balance-short {
+    animation: none;
+  }
 }
 
 /* ── Setup (features/onboarding/components/Onboarding.tsx) ────────────────────────────────────
@@ -2869,9 +3421,7 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
    a lit top edge, the colour behind showing through blurred - so the words
    read as part of the picture rather than a label stuck on it. */
 .onb-glass {
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 60%),
-    rgba(22, 30, 44, 0.5);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 60%), rgba(22, 30, 44, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
@@ -2884,8 +3434,7 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .onb-glass {
     background:
-      linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 60%),
-      rgba(22, 30, 44, 0.9);
+      linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 60%), rgba(22, 30, 44, 0.9);
   }
 }
 
@@ -2910,10 +3459,19 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
    features/achievements/components/Celebration.tsx. The medallion arrives turning
    over to face you, the words rise in after it, and paper drifts down the
    whole time. Eased to a stop, never past it. */
-.celebrate { animation: celebrateFade 0.35s ease-out both; }
-.celebrate-fade { animation: celebrateFade 0.6s ease-out both; }
-.celebrate-in { animation: celebrateIn 1s cubic-bezier(0.2, 0.9, 0.25, 1) both; transform-style: preserve-3d; }
-.celebrate-rise { animation: celebrateRise 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+.celebrate {
+  animation: celebrateFade 0.35s ease-out both;
+}
+.celebrate-fade {
+  animation: celebrateFade 0.6s ease-out both;
+}
+.celebrate-in {
+  animation: celebrateIn 1s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  transform-style: preserve-3d;
+}
+.celebrate-rise {
+  animation: celebrateRise 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
 .celebrate-fall {
   animation-name: celebrateFall;
   animation-timing-function: linear;
@@ -2923,26 +3481,61 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
 /* The rays behind the medallion, turning: a revolution every half minute,
    alive without being busy. Faster than the recap's 48s, because here the
    rays ARE the backdrop rather than a detail on a card. */
-.celebrate-spin { animation: recapSpin 30s linear infinite; }
+.celebrate-spin {
+  animation: recapSpin 30s linear infinite;
+}
 
-@keyframes celebrateFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes celebrateFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @keyframes celebrateIn {
-  0%   { opacity: 0; transform: rotateY(-160deg) scale(0.35); }
-  45%  { opacity: 1; }
-  100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+  0% {
+    opacity: 0;
+    transform: rotateY(-160deg) scale(0.35);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
 }
 @keyframes celebrateRise {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes celebrateFall {
-  from { transform: translate3d(0, -6vh, 0) rotate(0deg); }
-  to   { transform: translate3d(var(--dx, 0px), 106vh, 0) rotate(var(--rot, 360deg)); }
+  from {
+    transform: translate3d(0, -6vh, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--dx, 0px), 106vh, 0) rotate(var(--rot, 360deg));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .celebrate, .celebrate-fade, .celebrate-in, .celebrate-rise, .celebrate-spin { animation: none; }
-  .celebrate-fall { display: none; }
+  .celebrate,
+  .celebrate-fade,
+  .celebrate-in,
+  .celebrate-rise,
+  .celebrate-spin {
+    animation: none;
+  }
+  .celebrate-fall {
+    display: none;
+  }
 }
 
 /* ── The achievements guide ──────────────────────────────────────────────────
@@ -2951,24 +3544,69 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
    turned from and sharpens - the app's morph-and-blur swap, with no bounce.
    Inside a step, levels light up in turn and a progress bar fills, so the
    picture shows the idea rather than sitting beside it. */
-@keyframes guideScrim { from { opacity: 0; } }
+@keyframes guideScrim {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes guideCard {
-  from { opacity: 0; transform: translateY(14px) scale(0.97); filter: blur(6px); }
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+    filter: blur(6px);
+  }
 }
 @keyframes guideStep {
-  from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 20px)); filter: blur(5px); }
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dir, 1) * 20px));
+    filter: blur(5px);
+  }
 }
-@keyframes guideOut { to { opacity: 0; transform: scale(0.98); } }
-@keyframes guideScrimOut { to { opacity: 0; } }
-@keyframes guideLight { from { background-color: var(--guide-off); color: var(--guide-off-ink); } }
-@keyframes guideRise { from { opacity: 0; transform: translateY(8px) scale(0.94); } }
-@keyframes guideFill { from { transform: scaleX(0); } }
+@keyframes guideOut {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes guideScrimOut {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes guideLight {
+  from {
+    background-color: var(--guide-off);
+    color: var(--guide-off-ink);
+  }
+}
+@keyframes guideRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+@keyframes guideFill {
+  from {
+    transform: scaleX(0);
+  }
+}
 
-.guide-scrim { animation: guideScrim 0.22s ease-out both; }
-.guide-card  { animation: guideCard 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.guide-step  { animation: guideStep 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.guide-closing .guide-card  { animation: guideOut 0.18s ease-in both; }
-.guide-closing .guide-scrim { animation: guideScrimOut 0.18s ease-in both; }
+.guide-scrim {
+  animation: guideScrim 0.22s ease-out both;
+}
+.guide-card {
+  animation: guideCard 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.guide-step {
+  animation: guideStep 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.guide-closing .guide-card {
+  animation: guideOut 0.18s ease-in both;
+}
+.guide-closing .guide-scrim {
+  animation: guideScrimOut 0.18s ease-in both;
+}
 .guide-light {
   --guide-off: #f1f5f9;
   --guide-off-ink: #64748b;
@@ -2978,12 +3616,24 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   --guide-off: rgba(255, 255, 255, 0.07);
   --guide-off-ink: #94a3b8;
 }
-.guide-light-in { animation: guideRise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.guide-fill { animation: guideFill 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both; }
+.guide-light-in {
+  animation: guideRise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.guide-fill {
+  animation: guideFill 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .guide-scrim, .guide-card, .guide-step, .guide-light, .guide-light-in, .guide-fill,
-  .guide-closing .guide-card, .guide-closing .guide-scrim { animation: none; }
+  .guide-scrim,
+  .guide-card,
+  .guide-step,
+  .guide-light,
+  .guide-light-in,
+  .guide-fill,
+  .guide-closing .guide-card,
+  .guide-closing .guide-scrim {
+    animation: none;
+  }
 }
 
 /* ── The app lock ────────────────────────────────────────────────────────────
@@ -3026,10 +3676,27 @@ html.app-covered body::after {
 
 /* Unlocked: the lock lifts off the app with a short blur. Switching between
    Face ID and the PIN swaps its content the same way. No bounce. */
-@keyframes lockLeave { to { opacity: 0; filter: blur(6px); transform: scale(1.03); } }
-@keyframes lockSwap { from { opacity: 0; transform: translateY(8px); filter: blur(5px); } }
-.app-lock-leaving { animation: lockLeave 0.22s ease-in both; pointer-events: none; }
-.lock-swap { animation: lockSwap 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes lockLeave {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(1.03);
+  }
+}
+@keyframes lockSwap {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(5px);
+  }
+}
+.app-lock-leaving {
+  animation: lockLeave 0.22s ease-in both;
+  pointer-events: none;
+}
+.lock-swap {
+  animation: lockSwap 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 /* The PIN: dots that fill, and round keys a thumb can find. The keys press
    the way every control does (.press), a little deeper for their size. */
@@ -3038,15 +3705,32 @@ html.app-covered body::after {
   height: 14px;
   border-radius: 9999px;
   border: 2px solid #cbd5e1;
-  transition: background-color 0.12s ease-out, border-color 0.12s ease-out;
+  transition:
+    background-color 0.12s ease-out,
+    border-color 0.12s ease-out;
 }
-.dark .pin-dot { border-color: rgba(255, 255, 255, 0.32); }
-.pin-dot-on { background-color: #0f172a; border-color: #0f172a; }
-.dark .pin-dot-on { background-color: #ffffff; border-color: #ffffff; }
+.dark .pin-dot {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+.pin-dot-on {
+  background-color: #0f172a;
+  border-color: #0f172a;
+}
+.dark .pin-dot-on {
+  background-color: #ffffff;
+  border-color: #ffffff;
+}
 .pin-dot-wrong.pin-dot-on,
-.dark .pin-dot-wrong.pin-dot-on { background-color: #ef4444; border-color: #ef4444; }
+.dark .pin-dot-wrong.pin-dot-on {
+  background-color: #ef4444;
+  border-color: #ef4444;
+}
 
-.pin-slot { display: flex; align-items: center; justify-content: center; }
+.pin-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .pin-key {
   width: 72px;
   height: 72px;
@@ -3063,17 +3747,37 @@ html.app-covered body::after {
   -webkit-user-select: none;
   user-select: none;
 }
-.dark .pin-key { color: #ffffff; background-color: rgba(255, 255, 255, 0.08); }
-.pin-key:active:not(:disabled) { background-color: #e2e8f0; }
-.dark .pin-key:active:not(:disabled) { background-color: rgba(255, 255, 255, 0.16); }
-.pin-key:disabled { opacity: 0.4; }
-.pin-key:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.dark .pin-key {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.pin-key:active:not(:disabled) {
+  background-color: #e2e8f0;
+}
+.dark .pin-key:active:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+.pin-key:disabled {
+  opacity: 0.4;
+}
+.pin-key:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
 .pin-key-quiet,
-.dark .pin-key-quiet { background-color: transparent; color: #64748b; }
-.dark .pin-key-quiet { color: #cbd5e1; }
+.dark .pin-key-quiet {
+  background-color: transparent;
+  color: #64748b;
+}
+.dark .pin-key-quiet {
+  color: #cbd5e1;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .app-lock-leaving, .lock-swap { animation: none; }
+  .app-lock-leaving,
+  .lock-swap {
+    animation: none;
+  }
 }
 
 /* ══ The clean style: html.flat ═══════════════════════════════════════
@@ -3095,21 +3799,27 @@ html.app-covered body::after {
    stay the accent. */
 
 html.flat {
-  --surface-page:   #f2f2f7;
-  --surface-panel:  #ffffff;
+  --surface-page: #f2f2f7;
+  --surface-panel: #ffffff;
   --surface-lifted: #ffffff;
   background-color: #f2f2f7;
 }
-html.flat body { background: #f2f2f7; }
+html.flat body {
+  background: #f2f2f7;
+}
 
 html.flat.dark {
-  --surface-page:   #000000;
-  --surface-panel:  #111113;
+  --surface-page: #000000;
+  --surface-panel: #111113;
   --surface-lifted: #1c1c1f;
   background-color: #000000;
 }
-html.flat.dark body { background: #000000; }
-html.flat.dark::before { display: none; }
+html.flat.dark body {
+  background: #000000;
+}
+html.flat.dark::before {
+  display: none;
+}
 
 /* Cards: white on the grouped grey, or near-black on black, a hairline, and
    no glow. No blur either - there is nothing behind a flat card worth
@@ -3129,7 +3839,7 @@ html.flat.dark.accent-custom .card {
 }
 html.flat.dark .card-solid {
   background: #1c1c1f;
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
 html.flat .glass-card {
@@ -3156,21 +3866,21 @@ html.flat.dark .cat-tile:not([data-on='true']) {
 
 /* Accent-tinted surfaces spelled into components - fields, header chips,
    the profile card - go neutral. Their borders follow. */
-html.flat.dark [class~="dark:bg-primary/[0.07]"],
-html.flat.dark [class~="dark:bg-primary/[0.08]"],
-html.flat.dark [class~="dark:bg-primary/[0.10]"] {
+html.flat.dark [class~='dark:bg-primary/[0.07]'],
+html.flat.dark [class~='dark:bg-primary/[0.08]'],
+html.flat.dark [class~='dark:bg-primary/[0.10]'] {
   background-color: rgba(255, 255, 255, 0.06);
 }
-html.flat.dark [class~="dark:border-primary/[0.10]"],
-html.flat.dark [class~="dark:border-primary/[0.14]"],
-html.flat.dark [class~="dark:border-primary/[0.20]"],
-html.flat.dark [class~="dark:border-primary/[0.22]"],
-html.flat.dark [class~="dark:border-primary/[0.25]"],
-html.flat.dark [class~="dark:border-primary/20"],
-html.flat.dark [class~="dark:border-primary/25"] {
-  border-color: rgba(255, 255, 255, 0.10);
+html.flat.dark [class~='dark:border-primary/[0.10]'],
+html.flat.dark [class~='dark:border-primary/[0.14]'],
+html.flat.dark [class~='dark:border-primary/[0.20]'],
+html.flat.dark [class~='dark:border-primary/[0.22]'],
+html.flat.dark [class~='dark:border-primary/[0.25]'],
+html.flat.dark [class~='dark:border-primary/20'],
+html.flat.dark [class~='dark:border-primary/25'] {
+  border-color: rgba(255, 255, 255, 0.1);
 }
-html.flat.dark [class*="dark:shadow-[inset_0_1px_0_rgba(var(--color-primary-rgb)"] {
+html.flat.dark [class*='dark:shadow-[inset_0_1px_0_rgba(var(--color-primary-rgb)'] {
   box-shadow: none;
 }
 
@@ -3178,14 +3888,14 @@ html.flat.dark [class*="dark:shadow-[inset_0_1px_0_rgba(var(--color-primary-rgb)
    the grey. The light rule is :not(.dark) because it matches the same bar
    with the same specificity as the dark one, and coming later it won - a
    white bar under a black app. */
-html.flat.dark [class~="dark:bg-navy/90"] {
+html.flat.dark [class~='dark:bg-navy/90'] {
   background-color: rgba(0, 0, 0, 0.86);
 }
-html.flat:not(.dark) [class~="bg-white/90"][class~="border-t"] {
+html.flat:not(.dark) [class~='bg-white/90'][class~='border-t'] {
   background-color: rgba(255, 255, 255, 0.92);
 }
 /* The desktop sidebar: off-black beside the black page, not navy. */
-html.flat.dark [class~="dark:bg-navy/60"] {
+html.flat.dark [class~='dark:bg-navy/60'] {
   background-color: #0a0a0b;
 }
 
@@ -3199,38 +3909,65 @@ html.flat.dark [class~="dark:bg-navy/60"] {
    border and a box-shadow away, but a filter on the wrapper follows the
    clipped silhouette - tab and fillets included. */
 html.flat .wallet {
-  filter:
-    drop-shadow(0 1px 0 rgba(0, 0, 0, 0.06)) drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.06))
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.06)) drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.06))
     drop-shadow(1px 0 0 rgba(0, 0, 0, 0.06)) drop-shadow(-1px 0 0 rgba(0, 0, 0, 0.06))
     drop-shadow(0 1px 2px rgba(0, 0, 0, 0.05));
 }
-html.flat .wallet-card { background: #ffffff !important; box-shadow: none; }
+html.flat .wallet-card {
+  background: #ffffff !important;
+  box-shadow: none;
+}
 html.flat.dark .wallet {
-  filter:
-    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.09)) drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.09))
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.09)) drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.09))
     drop-shadow(1px 0 0 rgba(255, 255, 255, 0.09)) drop-shadow(-1px 0 0 rgba(255, 255, 255, 0.09));
 }
-html.flat.dark .wallet-card { background: #1c1c1f !important; }
+html.flat.dark .wallet-card {
+  background: #1c1c1f !important;
+}
 html.flat .wallet-card::before,
 html.flat .wallet-card::after,
-html.flat .wallet-card > .wallet-stitch { display: none; }
-html.flat .wallet-pocket { box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.06); }
-html.flat.dark .wallet-pocket { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+html.flat .wallet-card > .wallet-stitch {
+  display: none;
+}
+html.flat .wallet-pocket {
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+html.flat.dark .wallet-pocket {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
 
 /* ...and on white, the figures and labels it wrote in white go to ink, each
    keeping its place in the hierarchy. */
 html.flat:not(.dark) .wallet-card .text-white,
-html.flat:not(.dark) .wallet-card [class~="hover:text-white/90"]:hover { color: #0f172a; }
-html.flat:not(.dark) .wallet-card [class~="text-white/80"] { color: #334155; }
-html.flat:not(.dark) .wallet-card [class~="text-white/75"] { color: #475569; }
-html.flat:not(.dark) .wallet-card [class~="text-white/60"],
-html.flat:not(.dark) .wallet-card [class~="text-white/55"],
-html.flat:not(.dark) .wallet-card [class~="text-white/50"] { color: #64748b; }
-html.flat:not(.dark) .wallet-card [class~="text-white/35"] { color: #94a3b8; }
-html.flat:not(.dark) .wallet-card [class~="bg-white/[0.12]"] { background-color: rgba(15, 23, 42, 0.06); }
-html.flat:not(.dark) .wallet-card [class~="text-amber-200/90"] { color: #b45309; }
-html.flat:not(.dark) .wallet-card > .wallet-tab { color: #64748b; }
-html.flat:not(.dark) .wallet-card > .wallet-tab:active { color: #0f172a; }
+html.flat:not(.dark) .wallet-card [class~='hover:text-white/90']:hover {
+  color: #0f172a;
+}
+html.flat:not(.dark) .wallet-card [class~='text-white/80'] {
+  color: #334155;
+}
+html.flat:not(.dark) .wallet-card [class~='text-white/75'] {
+  color: #475569;
+}
+html.flat:not(.dark) .wallet-card [class~='text-white/60'],
+html.flat:not(.dark) .wallet-card [class~='text-white/55'],
+html.flat:not(.dark) .wallet-card [class~='text-white/50'] {
+  color: #64748b;
+}
+html.flat:not(.dark) .wallet-card [class~='text-white/35'] {
+  color: #94a3b8;
+}
+html.flat:not(.dark) .wallet-card [class~='bg-white/[0.12]'] {
+  background-color: rgba(15, 23, 42, 0.06);
+}
+html.flat:not(.dark) .wallet-card [class~='text-amber-200/90'] {
+  color: #b45309;
+}
+html.flat:not(.dark) .wallet-card > .wallet-tab {
+  color: #64748b;
+}
+html.flat:not(.dark) .wallet-card > .wallet-tab:active {
+  color: #0f172a;
+}
 
 /* ── A note (features/notes/components/NoteEditor.tsx) ───────────────────────────────────
    Plain, like iOS Notes: no card, no field - the words on the page, set a
@@ -3250,30 +3987,93 @@ html.flat:not(.dark) .wallet-card > .wallet-tab:active { color: #0f172a; }
   min-height: 50dvh;
   padding-bottom: 4rem;
 }
-.dark .note-doc { color: #f1f5f9; }
-.note-doc p { margin: 0; }
-.note-doc h1 { font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; margin: 0 0 6px; }
-.note-doc h2 { font-size: 22px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 14px 0 4px; }
-.note-doc h3 { font-size: 18px; line-height: 1.3; font-weight: 600; margin: 12px 0 2px; }
-.note-doc > :first-child { margin-top: 0; }
+.dark .note-doc {
+  color: #f1f5f9;
+}
+.note-doc p {
+  margin: 0;
+}
+.note-doc h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin: 0 0 6px;
+}
+.note-doc h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 14px 0 4px;
+}
+.note-doc h3 {
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 600;
+  margin: 12px 0 2px;
+}
+.note-doc > :first-child {
+  margin-top: 0;
+}
 .note-doc ul,
-.note-doc ol { margin: 2px 0; padding-left: 1.55em; }
-.note-doc ul { list-style: disc; }
-.note-doc ul ul { list-style: circle; }
-.note-doc ul ul ul { list-style: square; }
-.note-doc ol { list-style: decimal; }
-.note-doc li > p { margin: 0; }
+.note-doc ol {
+  margin: 2px 0;
+  padding-left: 1.55em;
+}
+.note-doc ul {
+  list-style: disc;
+}
+.note-doc ul ul {
+  list-style: circle;
+}
+.note-doc ul ul ul {
+  list-style: square;
+}
+.note-doc ol {
+  list-style: decimal;
+}
+.note-doc li > p {
+  margin: 0;
+}
 /* The dashed list: a bulleted one with a dash for its marker. */
-.note-doc ul[data-kind="dash"] { list-style: none; }
-.note-doc ul[data-kind="dash"] > li { position: relative; }
-.note-doc ul[data-kind="dash"] > li::before { content: '\2013'; position: absolute; left: -1.05em; }
+.note-doc ul[data-kind='dash'] {
+  list-style: none;
+}
+.note-doc ul[data-kind='dash'] > li {
+  position: relative;
+}
+.note-doc ul[data-kind='dash'] > li::before {
+  content: '\2013';
+  position: absolute;
+  left: -1.05em;
+}
 /* The checklist: a round box you tap, filled with the accent once done. */
-.note-doc ul[data-type="taskList"] { list-style: none; padding-left: 0; }
-.note-doc ul[data-type="taskList"] ul[data-type="taskList"] { padding-left: 1.55em; }
-.note-doc ul[data-type="taskList"] > li { display: flex; align-items: flex-start; gap: 10px; }
-.note-doc ul[data-type="taskList"] > li > label { flex: none; display: flex; padding-top: 2px; -webkit-user-select: none; user-select: none; }
-.note-doc ul[data-type="taskList"] > li > div { flex: 1; min-width: 0; transition: color 150ms var(--ease-out); }
-.note-doc ul[data-type="taskList"] > li > label > input[type="checkbox"] {
+.note-doc ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0;
+}
+.note-doc ul[data-type='taskList'] ul[data-type='taskList'] {
+  padding-left: 1.55em;
+}
+.note-doc ul[data-type='taskList'] > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.note-doc ul[data-type='taskList'] > li > label {
+  flex: none;
+  display: flex;
+  padding-top: 2px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.note-doc ul[data-type='taskList'] > li > div {
+  flex: 1;
+  min-width: 0;
+  transition: color 150ms var(--ease-out);
+}
+.note-doc ul[data-type='taskList'] > li > label > input[type='checkbox'] {
   appearance: none;
   -webkit-appearance: none;
   width: 22px;
@@ -3283,19 +4083,38 @@ html.flat:not(.dark) .wallet-card > .wallet-tab:active { color: #0f172a; }
   border: 1.6px solid #cbd5e1;
   background: transparent center / 14px no-repeat;
   cursor: pointer;
-  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
 }
-.dark .note-doc ul[data-type="taskList"] > li > label > input[type="checkbox"] { border-color: #475569; }
-.note-doc ul[data-type="taskList"] > li > label > input[type="checkbox"]:checked {
+.dark .note-doc ul[data-type='taskList'] > li > label > input[type='checkbox'] {
+  border-color: #475569;
+}
+.note-doc ul[data-type='taskList'] > li > label > input[type='checkbox']:checked {
   border-color: var(--color-primary);
   background-color: var(--color-primary);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
 }
-.note-doc ul[data-type="taskList"] > li > label > input[type="checkbox"]:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.note-doc li[data-checked="true"] > div { color: #94a3b8; }
-.dark .note-doc li[data-checked="true"] > div { color: #64748b; }
-.note-doc blockquote { margin: 4px 0; padding-left: 12px; border-left: 3px solid #cbd5e1; color: #475569; }
-.dark .note-doc blockquote { border-left-color: #475569; color: #cbd5e1; }
+.note-doc ul[data-type='taskList'] > li > label > input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.note-doc li[data-checked='true'] > div {
+  color: #94a3b8;
+}
+.dark .note-doc li[data-checked='true'] > div {
+  color: #64748b;
+}
+.note-doc blockquote {
+  margin: 4px 0;
+  padding-left: 12px;
+  border-left: 3px solid #cbd5e1;
+  color: #475569;
+}
+.dark .note-doc blockquote {
+  border-left-color: #475569;
+  color: #cbd5e1;
+}
 /* Monostyled. */
 .note-doc pre {
   margin: 6px 0;
@@ -3307,20 +4126,38 @@ html.flat:not(.dark) .wallet-card > .wallet-tab:active { color: #0f172a; }
   line-height: 1.5;
   white-space: pre-wrap;
 }
-.dark .note-doc pre { background: rgba(255, 255, 255, 0.06); }
-.note-doc pre code { font: inherit; background: none; padding: 0; }
-.note-doc a { color: color-mix(in srgb, var(--color-primary) 72%, black); text-decoration: underline; text-underline-offset: 2px; }
-.dark .note-doc a { color: color-mix(in srgb, var(--color-primary) 88%, white); }
-.note-doc mark { color: inherit; border-radius: 3px; padding: 0 1px; }
+.dark .note-doc pre {
+  background: rgba(255, 255, 255, 0.06);
+}
+.note-doc pre code {
+  font: inherit;
+  background: none;
+  padding: 0;
+}
+.note-doc a {
+  color: color-mix(in srgb, var(--color-primary) 72%, black);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dark .note-doc a {
+  color: color-mix(in srgb, var(--color-primary) 88%, white);
+}
+.note-doc mark {
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
 /* The first line's "Title", while there is nothing on it. */
-.note-doc .is-empty[data-placeholder]:not([data-placeholder=""])::before {
+.note-doc .is-empty[data-placeholder]:not([data-placeholder=''])::before {
   content: attr(data-placeholder);
   float: left;
   height: 0;
   pointer-events: none;
   color: #94a3b8;
 }
-.dark .note-doc .is-empty[data-placeholder]:not([data-placeholder=""])::before { color: #64748b; }
+.dark .note-doc .is-empty[data-placeholder]:not([data-placeholder=''])::before {
+  color: #64748b;
+}
 
 /* ── While a note is being written, on a phone (NoteEditor.tsx) ─────────
    Taller than the room above the keyboard, whatever it holds. iOS centres
@@ -3336,7 +4173,9 @@ html.note-writing .note-doc {
 }
 /* A drag past the note's end stays in the note. It carried on to the page,
    which the keyboard leaves scrollable by its own height. */
-html.note-writing #app-main { overscroll-behavior-y: contain; }
+html.note-writing #app-main {
+  overscroll-behavior-y: contain;
+}
 
 /* ── A field on a page has the keyboard, on a phone (shared/hooks/useKeyboardGuard.ts)
    Room under the page to scroll the field up into. iOS centres a focused
@@ -3348,7 +4187,9 @@ html.field-typing #app-main > .page-enter::after {
   display: block;
   height: 60dvh;
 }
-html.field-typing #app-main { overscroll-behavior-y: contain; }
+html.field-typing #app-main {
+  overscroll-behavior-y: contain;
+}
 
 /* ── The Aa panel ───────────────────────────────────────────────────────
    In the keyboard's place, as iOS puts it: the keyboard goes down when it
@@ -3364,15 +4205,31 @@ html.field-typing #app-main { overscroll-behavior-y: contain; }
   box-shadow: 0 -8px 32px rgba(15, 23, 42, 0.14);
   animation: noteFormatIn 280ms var(--ease-out);
 }
-.dark .note-format { box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.dark .note-format {
+  box-shadow:
+    0 -8px 32px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
 @keyframes noteFormatIn {
-  from { transform: translateY(100%); }
-  to   { transform: translateY(0); }
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .note-format { animation: none; }
+  .note-format {
+    animation: none;
+  }
 }
-html.web .note-format { position: static; animation: none; box-shadow: none; padding: 0; border-radius: 0; }
+html.web .note-format {
+  position: static;
+  animation: none;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
 
 /* ── Notes, coming in from the right edge (app/phone/AppLayout.tsx) ──────
    The Notes page drawn over the page it is opening from while the finger
@@ -3386,36 +4243,52 @@ html.web .note-format { position: static; animation: none; box-shadow: none; pad
   background-color: #f8fafc;
   pointer-events: none;
   will-change: transform;
-  box-shadow: -1px 0 0 rgba(148, 163, 184, 0.28), -16px 0 32px -12px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    -1px 0 0 rgba(148, 163, 184, 0.28),
+    -16px 0 32px -12px rgba(0, 0, 0, 0.3);
 }
-html.dark .swipe-ahead { background-color: #0b0f14; }
+html.dark .swipe-ahead {
+  background-color: #0b0f14;
+}
 html.dark.accent-blue:not(.flat) .swipe-ahead {
   background-image:
-    radial-gradient(130% 90% at 50% -10%,
+    radial-gradient(
+      130% 90% at 50% -10%,
       rgba(var(--color-primary-rgb), 0.13),
       rgba(var(--color-primary-rgb), 0.07) 35%,
       rgba(var(--color-primary-rgb), 0.02) 45%,
-      transparent 85%),
-    radial-gradient(110% 90% at 70% 90%,
-      rgba(var(--color-primary-rgb), 0.10),
+      transparent 85%
+    ),
+    radial-gradient(
+      110% 90% at 70% 90%,
+      rgba(var(--color-primary-rgb), 0.1),
       rgba(var(--color-primary-rgb), 0.04) 55%,
       rgba(11, 15, 20, 0.85) 80%,
-      #0b0f14 85%);
+      #0b0f14 85%
+    );
 }
 html.dark.accent-custom:not(.flat) .swipe-ahead {
   background-image:
-    radial-gradient(130% 90% at 50% -10%,
+    radial-gradient(
+      130% 90% at 50% -10%,
       rgba(var(--color-primary-rgb), 0.11),
       rgba(var(--color-primary-rgb), 0.06) 35%,
       rgba(var(--color-primary-rgb), 0.02) 45%,
-      transparent 85%),
-    radial-gradient(110% 90% at 70% 90%,
+      transparent 85%
+    ),
+    radial-gradient(
+      110% 90% at 70% 90%,
       rgba(var(--color-primary-rgb), 0.09),
       rgba(var(--color-primary-rgb), 0.03) 55%,
       rgba(11, 15, 20, 0.85) 80%,
-      #0b0f14 85%);
+      #0b0f14 85%
+    );
 }
-.swipe-ahead-page { position: absolute; inset: 0; overflow: hidden; }
+.swipe-ahead-page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
 .swipe-ahead-dim {
   position: fixed;
   inset: 0;
@@ -3425,4 +4298,6 @@ html.dark.accent-custom:not(.flat) .swipe-ahead {
   pointer-events: none;
 }
 html.web .swipe-ahead,
-html.web .swipe-ahead-dim { display: none; }
+html.web .swipe-ahead-dim {
+  display: none;
+}

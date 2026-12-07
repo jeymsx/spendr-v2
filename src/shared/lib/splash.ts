@@ -22,7 +22,10 @@ export function dismissSplash() {
   const el = document.getElementById('boot-splash')
   if (!el || el.dataset.leaving) return
   el.dataset.leaving = '1'
-  if (prefersReducedMotion()) { el.remove(); return }
+  if (prefersReducedMotion()) {
+    el.remove()
+    return
+  }
   el.classList.add('is-leaving')
   setTimeout(() => el.remove(), FADE_MS + 50)
 }
@@ -45,6 +48,8 @@ export function watchForFirstScreen() {
     requestAnimationFrame(() => requestAnimationFrame(dismissSplash))
   }
   const ceiling = setTimeout(done, CEILING_MS)
-  observer = new MutationObserver(() => { if (showsRealScreen(root)) done() })
+  observer = new MutationObserver(() => {
+    if (showsRealScreen(root)) done()
+  })
   observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-booting'] })
 }

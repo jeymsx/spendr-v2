@@ -88,27 +88,40 @@ export interface HoldingTileProps {
   dragProps?: Record<string, unknown>
 }
 
-export function HoldingTile({ acct, status = null, hidden = false, onTap, preview = false, dragProps = undefined }: HoldingTileProps) {
+export function HoldingTile({
+  acct,
+  status = null,
+  hidden = false,
+  onTap,
+  preview = false,
+  dragProps = undefined,
+}: HoldingTileProps) {
   const loan = acct.type === 'loan'
   const cur = acct.currency
   const figure = loan ? Math.max(0, -(acct.balance ?? 0)) : (acct.balance ?? 0)
   const sub = loan
-    ? (acct.dueDate ? `Due on the ${ordinal(acct.dueDate)}` : 'Loan')
+    ? acct.dueDate
+      ? `Due on the ${ordinal(acct.dueDate)}`
+      : 'Loan'
     : (INVESTMENT_KIND_LABEL[String(acct.kind)] ?? 'Investment')
 
   // The account's type says which of the two statuses this is.
-  const loanSt = loan ? status as LoanStatus | null : null
-  const investSt = loan ? null : status as InvestmentStatus | null
+  const loanSt = loan ? (status as LoanStatus | null) : null
+  const investSt = loan ? null : (status as InvestmentStatus | null)
 
   const flag = loan
-    ? (loanSt?.overdue ? { text: 'Overdue', tone: 'red' as const }
-      : loanSt && loanSt.owed <= 0.005 ? { text: 'Paid off', tone: 'green' as const } : null)
-    : (investSt?.stale ? { text: 'Old value', tone: 'amber' as const } : null)
+    ? loanSt?.overdue
+      ? { text: 'Overdue', tone: 'red' as const }
+      : loanSt && loanSt.owed <= 0.005
+        ? { text: 'Paid off', tone: 'green' as const }
+        : null
+    : investSt?.stale
+      ? { text: 'Old value', tone: 'amber' as const }
+      : null
 
   const swap = useSwap(hidden)
   const k = hidden ? 'h' : 's'
-  const money = (v: number, compact = false) =>
-    (hidden ? fmtHidden(cur) : compact ? fmtCompact(v, cur) : fmt(v, cur))
+  const money = (v: number, compact = false) => (hidden ? fmtHidden(cur) : compact ? fmtCompact(v, cur) : fmt(v, cur))
 
   /* The line under the figure. An investment: the gain, signed and coloured,
      or what went in when there is nothing to compare yet. A loan: how far
@@ -117,30 +130,42 @@ export function HoldingTile({ acct, status = null, hidden = false, onTap, previe
   if (loan) {
     /* The bar and its line, the way a credit card's face reads "11% of
        ₱30.0K used" - here the share already paid off. */
-    footer = loanSt && loanSt.paidIn > 0.005
-      ? (
+    footer =
+      loanSt && loanSt.paidIn > 0.005 ? (
         <>
-          <ProgressBar value={loanSt.progress * 100} fillClass={loanSt.owed <= 0.005 ? 'bg-emerald-500' : 'bg-primary'} className="mt-2" />
+          <ProgressBar
+            value={loanSt.progress * 100}
+            fillClass={loanSt.owed <= 0.005 ? 'bg-emerald-500' : 'bg-primary'}
+            className="mt-2"
+          />
           <span className="block mt-1 text-11 text-slate-500 dark:text-slate-400 tabular-nums truncate">
             {Math.floor(loanSt.progress * 100)}% paid off
           </span>
         </>
-      )
-      : acct.minimumPayment != null && acct.minimumPayment > 0
-        ? <span key={`pay-${k}`} className={`${swap} block mt-0.5 text-11 text-slate-500 dark:text-slate-400 truncate`}>{money(acct.minimumPayment, true)} a month</span>
-        : null
+      ) : acct.minimumPayment != null && acct.minimumPayment > 0 ? (
+        <span key={`pay-${k}`} className={`${swap} block mt-0.5 text-11 text-slate-500 dark:text-slate-400 truncate`}>
+          {money(acct.minimumPayment, true)} a month
+        </span>
+      ) : null
   } else if (investSt && investSt.valued && investSt.paidIn > 0.005) {
     const up = investSt.gain >= 0
     footer = (
-      <span key={`gain-${k}`} className={`${swap} block mt-0.5 text-11 font-semibold tabular-nums truncate ${
-        up ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
-      }`}>
+      <span
+        key={`gain-${k}`}
+        className={`${swap} block mt-0.5 text-11 font-semibold tabular-nums truncate ${
+          up ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
+        }`}
+      >
         {hidden ? '••••' : `${up ? '+' : '−'}${fmtCompact(Math.abs(investSt.gain), cur)}`}
         {investSt.gainPct != null ? ` · ${(Math.abs(investSt.gainPct) * 100).toFixed(1)}%` : ''}
       </span>
     )
   } else if (Number(acct.investedStart) > 0) {
-    footer = <span key={`in-${k}`} className={`${swap} block mt-0.5 text-11 text-slate-500 dark:text-slate-400 truncate`}>{money(Number(acct.investedStart), true)} paid in</span>
+    footer = (
+      <span key={`in-${k}`} className={`${swap} block mt-0.5 text-11 text-slate-500 dark:text-slate-400 truncate`}>
+        {money(Number(acct.investedStart), true)} paid in
+      </span>
+    )
   }
 
   return (
@@ -149,7 +174,9 @@ export function HoldingTile({ acct, status = null, hidden = false, onTap, previe
       type={preview ? undefined : 'button'}
       interactive={!preview}
       onClick={preview ? undefined : onTap}
-      aria-label={preview ? undefined : `${acct.name}, ${loan ? 'owed' : 'value'} ${hidden ? 'hidden' : fmt(figure, cur)}`}
+      aria-label={
+        preview ? undefined : `${acct.name}, ${loan ? 'owed' : 'value'} ${hidden ? 'hidden' : fmt(figure, cur)}`
+      }
       className="h-[156px] flex flex-col p-3 min-w-0"
       {...(preview ? {} : dragProps)}
     >
@@ -166,9 +193,12 @@ export function HoldingTile({ acct, status = null, hidden = false, onTap, previe
       </span>
       <span className="block text-11 text-slate-500 dark:text-slate-400 truncate">{sub}</span>
       <span className="mt-auto block">
-        <span key={`fig-${k}`} className={`${swap} block text-16 font-bold leading-tight tabular-nums truncate ${
-          loan ? 'text-red-500 dark:text-red-400' : 'text-slate-900 dark:text-white'
-        }`}>
+        <span
+          key={`fig-${k}`}
+          className={`${swap} block text-16 font-bold leading-tight tabular-nums truncate ${
+            loan ? 'text-red-500 dark:text-red-400' : 'text-slate-900 dark:text-white'
+          }`}
+        >
           {money(figure)}
         </span>
         {footer}
@@ -186,8 +216,7 @@ export function HoldingTile({ acct, status = null, hidden = false, onTap, previe
  * the DOM node.
  */
 export function SortableHoldingTile(props: HoldingTileProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: props.acct.id! })
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: props.acct.id! })
   return (
     <div
       ref={setNodeRef}
@@ -221,7 +250,6 @@ export function withinGrid({ transform, containerNodeRect, draggingNodeRect }: P
  * @param draft  AccountNew's draft
  */
 export function holdingFromDraft(draft: NewAccountDraft): HoldingAcct {
-
   const amount = parseMoney(draft.startingBal) || 0
   return {
     name: String(draft.name ?? '').trim(),

@@ -25,8 +25,12 @@ function fakeTable(name: string, rows: Map<number, TestRow>) {
     name,
     where: (field: string) => ({ equals: (v: unknown) => collection(r => r[field] === v) }),
     filter: (fn: (r: TestRow) => boolean) => collection(fn),
-    update: async (id: number, mods: TestRow) => { if (rows.has(id)) rows.set(id, { ...rows.get(id), ...mods }) },
-    delete: async (id: number) => { rows.delete(id) },
+    update: async (id: number, mods: TestRow) => {
+      if (rows.has(id)) rows.set(id, { ...rows.get(id), ...mods })
+    },
+    delete: async (id: number) => {
+      rows.delete(id)
+    },
   }
 }
 
@@ -82,13 +86,16 @@ describe('saveCategoryEdit: a rename', () => {
   /** The bug: a bill kept posting under the old name, outside the new budget. */
   it('leaves nothing under the old name', async () => {
     await saveCategoryEdit(1, 'Food', { name: 'Eating out' })
-    for (const t of (['transactions', 'recurring', 'templates'] as const)) {
-      expect([...data[t].values()].some(r => r.category === 'Food'), t).toBe(false)
+    for (const t of ['transactions', 'recurring', 'templates'] as const) {
+      expect(
+        [...data[t].values()].some(r => r.category === 'Food'),
+        t,
+      ).toBe(false)
     }
     expect([...data.debts.values()].some(d => d.sourceCategory === 'Food')).toBe(false)
   })
 
-  it('leaves other categories\' rows alone', async () => {
+  it("leaves other categories' rows alone", async () => {
     await saveCategoryEdit(1, 'Food', { name: 'Eating out' })
     expect(row('transactions', 2).category).toBe('Transport')
     expect(row('recurring', 2).category).toBe('Transport')
@@ -99,7 +106,9 @@ describe('saveCategoryEdit: a rename', () => {
   it('marks transactions unsent and stamps all four tables', async () => {
     await saveCategoryEdit(1, 'Food', { name: 'Eating out' })
     expect(row('transactions', 1).synced).toBe(0)
-    const stamps = [row('transactions', 1), row('recurring', 1), row('templates', 1), row('debts', 1)].map(r => r.updatedAt)
+    const stamps = [row('transactions', 1), row('recurring', 1), row('templates', 1), row('debts', 1)].map(
+      r => r.updatedAt,
+    )
     expect(stamps.every(s => s !== 'old')).toBe(true)
     expect(new Set(stamps).size).toBe(1)
     // A row that was not renamed is not touched.
@@ -175,8 +184,9 @@ describe('usageWords', () => {
 
   it('names the other kinds that are there', () => {
     expect(usageWords({ ...none, transactions: 3, bills: 1 })).toBe('3 transactions and 1 bill use this category')
-    expect(usageWords({ transactions: 3, bills: 2, templates: 1, debts: 4 }))
-      .toBe('3 transactions, 2 bills, 1 template and 4 debts use this category')
+    expect(usageWords({ transactions: 3, bills: 2, templates: 1, debts: 4 })).toBe(
+      '3 transactions, 2 bills, 1 template and 4 debts use this category',
+    )
   })
 
   it('is singular for a single thing of any kind', () => {

@@ -75,7 +75,11 @@ export default function Drawer({ open, onClose, title, actions, footer, children
   const exiting = !open
   return createPortal(
     <>
-      <div className={`d-drawer-scrim d-scrim${exiting ? ' is-exiting' : ''}`} onClick={exiting ? undefined : onClose} aria-hidden="true" />
+      <div
+        className={`d-drawer-scrim d-scrim${exiting ? ' is-exiting' : ''}`}
+        onClick={exiting ? undefined : onClose}
+        aria-hidden="true"
+      />
       <div
         ref={ref}
         role="dialog"

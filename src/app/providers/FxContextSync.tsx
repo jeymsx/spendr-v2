@@ -34,7 +34,10 @@ export default function FxContextSync() {
   const base = useBaseCurrency()
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
   const stored = useLiveQuery(
-    async () => ((await db.meta.get(RATES_META_KEY)) as MetaRow<RateTable> | undefined) ?? null, [], undefined)
+    async () => ((await db.meta.get(RATES_META_KEY)) as MetaRow<RateTable> | undefined) ?? null,
+    [],
+    undefined,
+  )
 
   useEffect(() => {
     /* Partial updates are fine and are the normal case on a cold start: the

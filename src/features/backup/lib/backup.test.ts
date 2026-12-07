@@ -34,7 +34,16 @@ const good: Record<string, unknown> = {
   badges: [],
   challenges: [],
   trash: [],
-  notes: [{ id: 1, title: 'Payday', text: 'Payday\nRent first', doc: { type: 'doc', content: [] }, tags: ['payday'], folder: 'f-1' }],
+  notes: [
+    {
+      id: 1,
+      title: 'Payday',
+      text: 'Payday\nRent first',
+      doc: { type: 'doc', content: [] },
+      tags: ['payday'],
+      folder: 'f-1',
+    },
+  ],
   note_folders: [{ id: 1, syncId: 'f-1', name: 'Money' }],
   wishes: [{ id: 1, syncId: 'w-1', name: 'Earbuds', price: 8990, status: 'waiting', coolUntil: '2026-10-20' }],
 }
@@ -104,8 +113,7 @@ describe('inspectBackup', () => {
      which meant the day the writer moved to 2 this test was asserting that
      the app refuses its own backups. */
   it('refuses a backup from a newer version of the app', () => {
-    expect(() => inspectBackup({ ...good, version: BACKUP_VERSION + 1 }))
-      .toThrow(/newer than this app understands/)
+    expect(() => inspectBackup({ ...good, version: BACKUP_VERSION + 1 })).toThrow(/newer than this app understands/)
   })
 
   it('accepts a file with no version at all, which older exports had', () => {
@@ -128,8 +136,7 @@ describe('inspectBackup', () => {
    * valid backup.
    */
   it('does not count balances or meta as Spendr data', () => {
-    expect(() => inspectBackup({ balances: [{ account: 'Cash' }], meta: [{ key: 'x' }] }))
-      .toThrow(/No Spendr data/i)
+    expect(() => inspectBackup({ balances: [{ account: 'Cash' }], meta: [{ key: 'x' }] })).toThrow(/No Spendr data/i)
   })
 })
 
@@ -163,8 +170,7 @@ describe('goals and badges', () => {
   })
 
   it('still rejects a malformed section', () => {
-    expect(() => inspectBackup({ ...good, goals: [null] }))
-      .toThrow(/"goals" section is malformed/)
+    expect(() => inspectBackup({ ...good, goals: [null] })).toThrow(/"goals" section is malformed/)
   })
 })
 
@@ -197,8 +203,7 @@ describe('backup version 2', () => {
   })
 
   it('still refuses a file from a future version', () => {
-    expect(() => inspectBackup({ ...good, version: BACKUP_VERSION + 1 }))
-      .toThrow(/newer than this app understands/)
+    expect(() => inspectBackup({ ...good, version: BACKUP_VERSION + 1 })).toThrow(/newer than this app understands/)
   })
 
   /* meta and prefs are not tables, so they must not be counted as one or

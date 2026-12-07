@@ -34,7 +34,16 @@ export interface AccountMenuProps {
   creditAvailMap: Record<string, number> | undefined
 }
 
-export default function AccountMenu({ open, anchor, onClose, accounts, selected, onSelect, exclude = [], creditAvailMap }: AccountMenuProps) {
+export default function AccountMenu({
+  open,
+  anchor,
+  onClose,
+  accounts,
+  selected,
+  onSelect,
+  exclude = [],
+  creditAvailMap,
+}: AccountMenuProps) {
   const items = pickerItems(accounts, exclude)
   const width = Math.round(Math.min(560, Math.max(320, anchor.getBoundingClientRect().width)))
   return (
@@ -42,16 +51,36 @@ export default function AccountMenu({ open, anchor, onClose, accounts, selected,
       role="menu"
       anchor={anchor}
       open={open}
-      onOpenChange={(v) => { if (!v) onClose() }}
+      onOpenChange={v => {
+        if (!v) onClose()
+      }}
       width={width}
       label="Select account"
     >
       <div className="max-h-[min(420px,60vh)] overflow-y-auto overscroll-contain flex flex-col gap-0.5">
         {items.map(({ acct, children }) => (
           <div key={acct.id} className="flex flex-col gap-0.5">
-            <Item acct={acct} selected={selected} creditAvailMap={creditAvailMap} onPick={(a) => { onSelect(a); onClose() }} />
+            <Item
+              acct={acct}
+              selected={selected}
+              creditAvailMap={creditAvailMap}
+              onPick={a => {
+                onSelect(a)
+                onClose()
+              }}
+            />
             {children.map(c => (
-              <Item key={c.id} child acct={c} selected={selected} creditAvailMap={creditAvailMap} onPick={(a) => { onSelect(a); onClose() }} />
+              <Item
+                key={c.id}
+                child
+                acct={c}
+                selected={selected}
+                creditAvailMap={creditAvailMap}
+                onPick={a => {
+                  onSelect(a)
+                  onClose()
+                }}
+              />
             ))}
           </div>
         ))}
@@ -72,17 +101,27 @@ function Item({ acct, selected, creditAvailMap, onPick, child = false }: ItemPro
   const credit = acct.type === 'credit'
   const on = selected?.id === acct.id
   return (
-    <button type="button" role="menuitemradio" aria-checked={on} className={`d-acct-item${child ? ' is-child' : ''}`} onClick={() => onPick(acct)}>
+    <button
+      type="button"
+      role="menuitemradio"
+      aria-checked={on}
+      className={`d-acct-item${child ? ' is-child' : ''}`}
+      onClick={() => onPick(acct)}
+    >
       <AccountChip acct={acct} size={child ? 'sm' : 'md'} />
       <span className="flex-1 min-w-0">
         <span className="d-acct-name truncate">{acct.name}</span>
         <span className="d-acct-sub truncate">{TYPE_LABEL[acct.type] ?? acct.type}</span>
       </span>
       <span className="shrink-0">
-        <span className="d-acct-bal">{fmt(credit ? (creditAvailMap?.[acct.name] ?? 0) : acct.balance, acct.currency)}</span>
+        <span className="d-acct-bal">
+          {fmt(credit ? (creditAvailMap?.[acct.name] ?? 0) : acct.balance, acct.currency)}
+        </span>
         <span className="d-acct-sub text-right">{credit ? 'available' : 'balance'}</span>
       </span>
-      <span className="w-4 shrink-0 text-[var(--d-accent)]" aria-hidden="true">{on && <ICheck size={16} />}</span>
+      <span className="w-4 shrink-0 text-[var(--d-accent)]" aria-hidden="true">
+        {on && <ICheck size={16} />}
+      </span>
     </button>
   )
 }
@@ -111,7 +150,14 @@ export function pickerItems(accounts: Account[] | null | undefined, exclude: Arr
 let pressed: Element | null = null
 let pressedAt = 0
 if (typeof document !== 'undefined') {
-  document.addEventListener('pointerdown', (e) => { pressed = e.target as Element; pressedAt = performance.now() }, true)
+  document.addEventListener(
+    'pointerdown',
+    e => {
+      pressed = e.target as Element
+      pressedAt = performance.now()
+    },
+    true,
+  )
 }
 
 /**
@@ -123,15 +169,21 @@ if (typeof document !== 'undefined') {
  * nothing, so its sheet never starts to open in the menu's place.
  */
 export function useOpener(open: boolean): HTMLElement | null | undefined {
-  const [desktop] = useState(() => typeof document !== 'undefined' && document.documentElement.classList.contains('web'))
-  const [seen, setSeen] = useState<{open: boolean, el: HTMLElement|null}>({ open: false, el: null })
+  const [desktop] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.classList.contains('web'),
+  )
+  const [seen, setSeen] = useState<{ open: boolean; el: HTMLElement | null }>({ open: false, el: null })
   useLayoutEffect(() => {
     if (!desktop) return
     /* Kept as it closes, so the menu closes where it opened. Set in a layout
        effect, before the browser paints: the press it reads has happened,
        and nothing of the sheet is drawn in between. */
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!open) { setSeen(s => (s.open ? { open: false, el: s.el } : s)); return }
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (!open) {
+      setSeen(s => (s.open ? { open: false, el: s.el } : s))
+      /* eslint-enable react-hooks/set-state-in-effect */
+      return
+    }
     const recent = pressed && performance.now() - pressedAt < 1500 ? pressed : null
     const from: Element | null = recent ?? document.activeElement
     const el = from?.closest?.<HTMLElement>('button, [role="button"], a') ?? null

@@ -44,10 +44,10 @@ export const NoteBulletList = BulletList.extend({
  */
 export const HIGHLIGHTS = [
   { key: 'yellow', label: 'Yellow', color: 'rgba(250, 204, 21, 0.4)' },
-  { key: 'pink',   label: 'Pink',   color: 'rgba(244, 114, 182, 0.34)' },
+  { key: 'pink', label: 'Pink', color: 'rgba(244, 114, 182, 0.34)' },
   { key: 'purple', label: 'Purple', color: 'rgba(167, 139, 250, 0.38)' },
-  { key: 'mint',   label: 'Mint',   color: 'rgba(52, 211, 153, 0.34)' },
-  { key: 'blue',   label: 'Blue',   color: 'rgba(96, 165, 250, 0.38)' },
+  { key: 'mint', label: 'Mint', color: 'rgba(52, 211, 153, 0.34)' },
+  { key: 'blue', label: 'Blue', color: 'rgba(96, 165, 250, 0.38)' },
 ]
 
 export const NOTE_EXTENSIONS = [

@@ -5,7 +5,14 @@ import { txBase } from '@/shared/lib/money/fxContext'
 import { isoToDateInput, txMonthKey } from '@/shared/lib/txDate'
 
 import {
-  MONTH_NAMES, biggestPurchase, buildRecap, foldLabel, goToPlace, isPurchase, monthKeyOf, purchasesIn,
+  MONTH_NAMES,
+  biggestPurchase,
+  buildRecap,
+  foldLabel,
+  goToPlace,
+  isPurchase,
+  monthKeyOf,
+  purchasesIn,
 } from './recap'
 
 import type { EarnedBadge, PriceOf, Recap } from './recap'
@@ -36,7 +43,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 /** The usual month: the median of the months with anything in them. */
 export function median(xs: number[]) {
-  const s = xs.filter(Number.isFinite).slice().sort((a, b) => a - b)
+  const s = xs
+    .filter(Number.isFinite)
+    .slice()
+    .sort((a, b) => a - b)
   if (!s.length) return 0
   const mid = Math.floor(s.length / 2)
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
@@ -97,26 +107,33 @@ export interface YearRecap {
   transactionCount: number
   /** median spent of the active months */
   usualMonth: number
-  peak: { month: string, label: string, spent: number } | null
-  lightest: { month: string, label: string, spent: number } | null
+  peak: { month: string; label: string; spent: number } | null
+  lightest: { month: string; label: string; spent: number } | null
   /** average spent per active month, January to June */
   firstHalfAvg: number
   secondHalfAvg: number
   categories: YearCategory[]
   /** the top category that grew most after June */
-  grew: { name: string, pct: number } | null
-  biggest: { description: string, category: string, icon: string | null, amount: number, month: string, day: number } | null
-  goTo: { label: string, count: number, amount: number, icon: string | null } | null
+  grew: { name: string; pct: number } | null
+  biggest: {
+    description: string
+    category: string
+    icon: string | null
+    amount: number
+    month: string
+    day: number
+  } | null
+  goTo: { label: string; count: number; amount: number; icon: string | null } | null
   daysLogged: number
   /** from the first day logged to the year's last finished day */
   trackedDays: number
   noSpendDays: number
-  longestNoSpend: { days: number, from: string, to: string } | null
-  busiestDay: { date: string, count: number, amount: number } | null
+  longestNoSpend: { days: number; from: string; to: string } | null
+  busiestDay: { date: string; count: number; amount: number } | null
   /** months with budgets, and those inside every one */
-  budgets: { tracked: number, onBudget: number } | null
-  netWorth: { start: number, end: number, change: number, pct: number | null, monthsUp: number } | null
-  badges: Array<{ key: string, name: string }>
+  budgets: { tracked: number; onBudget: number } | null
+  netWorth: { start: number; end: number; change: number; pct: number | null; monthsUp: number } | null
+  badges: Array<{ key: string; name: string }>
   /** of spending, on Saturdays and Sundays */
   weekendShare: number
   repeats: RepeatCharge[]
@@ -126,9 +143,17 @@ export interface YearRecap {
  * Returns null when nothing in the year is over and logged.
  */
 export function buildYearRecap({
-  year, transactions = [], categories = [], badges = [], netWorthNow = null,
-  currency = 'PHP', priceOf = txBase, globalRollover = false, now = new Date(),
-  debts = [], includeDebts = false,
+  year,
+  transactions = [],
+  categories = [],
+  badges = [],
+  netWorthNow = null,
+  currency = 'PHP',
+  priceOf = txBase,
+  globalRollover = false,
+  now = new Date(),
+  debts = [],
+  includeDebts = false,
 }: {
   year: number
   transactions?: Transaction[]
@@ -149,8 +174,17 @@ export function buildYearRecap({
     const month = `${year}-${pad(i + 1)}`
     if (month >= current) return null
     return buildRecap({
-      month, transactions, categories, badges, netWorthNow, currency, priceOf,
-      globalRollover, now, debts, includeDebts,
+      month,
+      transactions,
+      categories,
+      badges,
+      netWorthNow,
+      currency,
+      priceOf,
+      globalRollover,
+      now,
+      debts,
+      includeDebts,
     })
   })
 
@@ -196,7 +230,14 @@ export function buildYearRecap({
   const byCat = new Map<string, YearCategory>()
   recaps.forEach((r, i) => {
     for (const c of r?.categories ?? []) {
-      const e = byCat.get(c.name) ?? { name: c.name, amount: 0, share: 0, icon: c.icon, color: c.color, byMonth: new Array(12).fill(0) }
+      const e = byCat.get(c.name) ?? {
+        name: c.name,
+        amount: 0,
+        share: 0,
+        icon: c.icon,
+        color: c.color,
+        byMonth: new Array(12).fill(0),
+      }
       e.amount += c.amount
       e.byMonth[i] += c.amount
       byCat.set(c.name, e)
@@ -205,7 +246,12 @@ export function buildYearRecap({
   const catTotal = [...byCat.values()].reduce((s, c) => s + Math.max(0, c.amount), 0)
   const cats = [...byCat.values()]
     .filter(c => c.amount > 0)
-    .map(c => ({ ...c, amount: money(c.amount), share: catTotal > 0 ? c.amount / catTotal : 0, byMonth: c.byMonth.map(money) }))
+    .map(c => ({
+      ...c,
+      amount: money(c.amount),
+      share: catTotal > 0 ? c.amount / catTotal : 0,
+      byMonth: c.byMonth.map(money),
+    }))
     .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name))
 
   /* Grew: among the five biggest, the one whose months after June averaged
@@ -233,25 +279,26 @@ export function buildYearRecap({
   })
   const expenses = inYear.filter(isSpend)
   const catIcon = new Map(categories.map(c => [c.name, c.icon ?? null]))
-  const goTo = goToPlace(purchasesIn(expenses, priceOf), money, (name) => catIcon.get(name) ?? null)
+  const goTo = goToPlace(purchasesIn(expenses, priceOf), money, name => catIcon.get(name) ?? null)
 
   /* The biggest buy: something chosen, not a bill. A bill from Recurring, or
      anything filed as rent or bills, is the year's biggest payment every time
      and says nothing about the year. Per month, so a refund only comes off
      the purchase it returned within that month, as the monthly Wrapped does. */
-  const isBill = (t: Transaction) => t.recurringId != null || !!t.recurringSyncId || BILLS.test(String(t.category ?? ''))
+  const isBill = (t: Transaction) =>
+    t.recurringId != null || !!t.recurringSyncId || BILLS.test(String(t.category ?? ''))
   let biggest: YearRecap['biggest'] = null
   for (let i = 0; i < 12; i++) {
     const key = `${year}-${pad(i + 1)}`
     const rows = expenses.filter(t => txMonthKey(t.date) === key && !isBill(t))
-    const b = biggestPurchase(purchasesIn(rows, priceOf), money, (name) => catIcon.get(name) ?? null)
+    const b = biggestPurchase(purchasesIn(rows, priceOf), money, name => catIcon.get(name) ?? null)
     if (b && (!biggest || b.amount > biggest.amount)) biggest = { ...b, month: key }
   }
 
   /** Local days, "2026-03-14". */
   const dayKey = (t: Transaction) => isoToDateInput(t.date)
   const logged = new Set(inYear.map(dayKey).filter(Boolean))
-  const perDay = new Map<string, { spent: number, count: number }>()
+  const perDay = new Map<string, { spent: number; count: number }>()
   let weekend = 0
   for (const t of expenses) {
     const k = dayKey(t)
@@ -275,8 +322,9 @@ export function buildYearRecap({
     }
   }
   let noSpendDays = 0
-  let run = 0, runStart = ''
-  let best: { days: number, from: string, to: string } | null = null
+  let run = 0,
+    runStart = ''
+  let best: { days: number; from: string; to: string } | null = null
   for (const k of days) {
     const quiet = !((perDay.get(k)?.spent ?? 0) > 0)
     if (quiet) {
@@ -288,22 +336,31 @@ export function buildYearRecap({
   }
   let busiestDay: YearRecap['busiestDay'] = null
   for (const [date, e] of perDay) {
-    if (e.count > 0 && (!busiestDay || e.count > busiestDay.count || (e.count === busiestDay.count && e.spent > busiestDay.amount))) {
+    if (
+      e.count > 0 &&
+      (!busiestDay || e.count > busiestDay.count || (e.count === busiestDay.count && e.spent > busiestDay.amount))
+    ) {
       busiestDay = { date, count: e.count, amount: money(e.spent) }
     }
   }
 
   // ── Budgets, net worth, badges ──
   const budgetMonths = months.filter(m => m.onBudget !== null)
-  const budgets = budgetMonths.length ? { tracked: budgetMonths.length, onBudget: budgetMonths.filter(m => m.onBudget).length } : null
+  const budgets = budgetMonths.length
+    ? { tracked: budgetMonths.length, onBudget: budgetMonths.filter(m => m.onBudget).length }
+    : null
 
-  const worth = recaps.filter((r): r is Recap & { netWorth: NonNullable<Recap['netWorth']> } => !!(r?.hasActivity && r.netWorth))
+  const worth = recaps.filter(
+    (r): r is Recap & { netWorth: NonNullable<Recap['netWorth']> } => !!(r?.hasActivity && r.netWorth),
+  )
   let netWorth: YearRecap['netWorth'] = null
   if (worth.length) {
     const start = worth[0].netWorth.start
     const end = worth[worth.length - 1].netWorth.end
     netWorth = {
-      start, end, change: money(end - start),
+      start,
+      end,
+      change: money(end - start),
       pct: start > 0 ? Math.round(((end - start) / start) * 100) : null,
       monthsUp: worth.filter(r => r.netWorth.change > 0).length,
     }
@@ -354,13 +411,21 @@ export function buildYearRecap({
  * expenses: the year's
  */
 export function repeatCharges(expenses: Transaction[], priceOf: PriceOf, money: (v: number) => number): RepeatCharge[] {
-  const seen = new Map<string, { spellings: Map<string, number>, category: string, months: Set<string>, amounts: number[] }>()
+  const seen = new Map<
+    string,
+    { spellings: Map<string, number>; category: string; months: Set<string>; amounts: number[] }
+  >()
   for (const t of expenses) {
     if (!isPurchase(t)) continue
     const typed = String(t.description ?? '').trim()
     const key = foldLabel(typed)
     if (!key) continue
-    const e = seen.get(key) ?? { spellings: new Map<string, number>(), category: t.category || '', months: new Set<string>(), amounts: [] as number[] }
+    const e = seen.get(key) ?? {
+      spellings: new Map<string, number>(),
+      category: t.category || '',
+      months: new Set<string>(),
+      amounts: [] as number[],
+    }
     e.spellings.set(typed, (e.spellings.get(typed) ?? 0) + 1)
     e.months.add(txMonthKey(t.date))
     e.amounts.push(priceOf(t))
@@ -388,6 +453,5 @@ export const YEAR_WRAPPED_HOME_DAYS = 14
 
 /** Whether Home shows the yearly Wrapped card: the first two weeks of January. */
 export function yearWrappedOnHome(now: Date = new Date()) {
-
   return now.getMonth() === 0 && now.getDate() <= YEAR_WRAPPED_HOME_DAYS
 }

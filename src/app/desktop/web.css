@@ -27,18 +27,38 @@ html.web .web-brand-toggle {
   justify-content: center;
   border-radius: 0.75rem;
   color: rgb(100 116 139);
-  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+  transition:
+    background-color 0.15s var(--ease-out),
+    color 0.15s var(--ease-out);
 }
-html.web .web-sidebar-fold { width: 2rem; height: 2rem; }
-html.web .web-sidebar-fold:hover { background: rgba(15, 23, 42, 0.06); color: rgb(15 23 42); }
-html.web.dark .web-sidebar-fold { color: rgb(148 163 184); }
-html.web.dark .web-sidebar-fold:hover { background: rgba(255, 255, 255, 0.06); color: rgb(226 232 240); }
+html.web .web-sidebar-fold {
+  width: 2rem;
+  height: 2rem;
+}
+html.web .web-sidebar-fold:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: rgb(15 23 42);
+}
+html.web.dark .web-sidebar-fold {
+  color: rgb(148 163 184);
+}
+html.web.dark .web-sidebar-fold:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgb(226 232 240);
+}
 html.web .web-sidebar-fold:focus-visible,
-html.web .web-brand-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+html.web .web-brand-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
 
 /* Folded, the mark is the way back: under the pointer it gives way to the
    sidebar's icon, which is what it does. */
-html.web .web-brand-toggle { position: relative; width: 2.75rem; height: 2.75rem; }
+html.web .web-brand-toggle {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+}
 html.web .web-brand-swap {
   position: absolute;
   inset: 0;
@@ -48,14 +68,28 @@ html.web .web-brand-swap {
   opacity: 0;
   transition: opacity 0.15s var(--ease-out);
 }
-html.web .web-brand-toggle .web-brand { transition: opacity 0.15s var(--ease-out); }
+html.web .web-brand-toggle .web-brand {
+  transition: opacity 0.15s var(--ease-out);
+}
 html.web .web-brand-toggle:hover .web-brand,
-html.web .web-brand-toggle:focus-visible .web-brand { opacity: 0; }
+html.web .web-brand-toggle:focus-visible .web-brand {
+  opacity: 0;
+}
 html.web .web-brand-toggle:hover .web-brand-swap,
-html.web .web-brand-toggle:focus-visible .web-brand-swap { opacity: 1; }
-html.web .web-brand-toggle:hover { background: rgba(15, 23, 42, 0.06); color: rgb(15 23 42); }
-html.web.dark .web-brand-toggle { color: rgb(148 163 184); }
-html.web.dark .web-brand-toggle:hover { background: rgba(255, 255, 255, 0.06); color: rgb(226 232 240); }
+html.web .web-brand-toggle:focus-visible .web-brand-swap {
+  opacity: 1;
+}
+html.web .web-brand-toggle:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: rgb(15 23 42);
+}
+html.web.dark .web-brand-toggle {
+  color: rgb(148 163 184);
+}
+html.web.dark .web-brand-toggle:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgb(226 232 240);
+}
 
 /* ── Split views ────────────────────────────────────────────────────────────
    The list on the left sits on a slightly raised ground, like a phone laid
@@ -69,29 +103,41 @@ html.web.dark .web-pane-list {
   border-right-color: rgba(var(--color-primary-rgb), 0.08);
   background: rgba(255, 255, 255, 0.015);
 }
-html.web.flat .web-pane-list { background: transparent; }
+html.web.flat .web-pane-list {
+  background: transparent;
+}
 
 /* The phone pads every page for the tab bar under it. There is none here. */
 html.web .web-shell .pb-nav,
-html.web .web-shell .pb-page { padding-bottom: 2rem; }
+html.web .web-shell .pb-page {
+  padding-bottom: 2rem;
+}
 
 /* The first thing past a list has nothing behind it on the right: its back
    button would only step through what the list already shows. Hidden, not
    removed, so its title stays centred. */
-html.web .web-pane-detail[data-root='true'] .subpage-back { visibility: hidden; }
+html.web .web-pane-detail[data-root='true'] .subpage-back {
+  visibility: hidden;
+}
 /* A list's own back button went to Home, and so does a page the sidebar
    opens. The sidebar is how you leave either. */
 html.web .web-pane-list .subpage-back,
-html.web .web-scroll[data-top='true'] .subpage-back { visibility: hidden; }
+html.web .web-scroll[data-top='true'] .subpage-back {
+  visibility: hidden;
+}
 
 /* ── Pointer ────────────────────────────────────────────────────────────────
    The phone's rows answer a press (active:bg-…). Under a cursor they answer
    hovering too, with the same tint, a step fainter. Light and dark apart:
    a row written `enabled:active:bg-slate-50 dark:enabled:active:bg-…`
    matched only the light rule, and in dark mode lit up near-white. */
-html.web:not(.dark) [class*='active:bg-slate-50']:hover:not(:disabled) { background-color: rgb(248 250 252 / 0.8); }
+html.web:not(.dark) [class*='active:bg-slate-50']:hover:not(:disabled) {
+  background-color: rgb(248 250 252 / 0.8);
+}
 html.web.dark [class*='active:bg-white/']:hover:not(:disabled),
-html.web.dark [class*='active:bg-slate-50']:hover:not(:disabled) { background-color: rgb(255 255 255 / 0.035); }
+html.web.dark [class*='active:bg-slate-50']:hover:not(:disabled) {
+  background-color: rgb(255 255 255 / 0.035);
+}
 
 /* Scrollbars as thin as the phone's are absent: a window still needs one. */
 html.web .web-scroll,
@@ -102,7 +148,9 @@ html.web .web-pane {
 
 /* The phone's pages are drawn for a phone's top: a notch's worth of room
    above every header. A window has none. */
-html.web .web-shell .pt-safe-header { padding-top: 1.25rem; }
+html.web .web-shell .pt-safe-header {
+  padding-top: 1.25rem;
+}
 
 /* ── Toasts (WebToaster, sonner) ────────────────────────────────────────────
    A web app's toast: a small card in the corner, one row - icon, words, the
@@ -110,7 +158,9 @@ html.web .web-shell .pt-safe-header { padding-top: 1.25rem; }
    it belongs to the same desk as the menus and the bell. */
 
 /* sonner sets a system font on its list; the app's own is Inter. */
-html.web [data-sonner-toaster] { font-family: inherit; }
+html.web [data-sonner-toaster] {
+  font-family: inherit;
+}
 
 html.web .web-toast {
   width: 360px;
@@ -124,9 +174,24 @@ html.web .web-toast {
   box-shadow: var(--d-shadow-pop);
   color: var(--d-text);
 }
-html.web .web-toast-icon { flex-shrink: 0; display: flex; margin: 0; width: auto; height: auto; }
-html.web .web-toast [data-content] { flex: 1; min-width: 0; padding: 6px 0; }
-html.web .web-toast-title { font-size: 14px; font-weight: 500; line-height: 20px; overflow-wrap: anywhere; }
+html.web .web-toast-icon {
+  flex-shrink: 0;
+  display: flex;
+  margin: 0;
+  width: auto;
+  height: auto;
+}
+html.web .web-toast [data-content] {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+}
+html.web .web-toast-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
 
 /* The kind, as a small solid mark: what a glance needs and no more. */
 html.web .web-toast-mark {
@@ -138,11 +203,19 @@ html.web .web-toast-mark {
   justify-content: center;
   color: #fff;
 }
-html.web .web-toast-mark-success { background: var(--d-pos); }
-html.web .web-toast-mark-warning { background: var(--d-warn); }
-html.web .web-toast-mark-error   { background: var(--d-neg); }
+html.web .web-toast-mark-success {
+  background: var(--d-pos);
+}
+html.web .web-toast-mark-warning {
+  background: var(--d-warn);
+}
+html.web .web-toast-mark-error {
+  background: var(--d-neg);
+}
 /* The dark marks are light, so their glyph is the card's own colour. */
-html.web.dark .web-toast-mark { color: var(--d-panel); }
+html.web.dark .web-toast-mark {
+  color: var(--d-panel);
+}
 
 /* Undo and the like: a quiet text button, the accent's ink. */
 html.web .web-toast-action {
@@ -157,9 +230,16 @@ html.web .web-toast-action {
   background: transparent;
   transition: background-color 0.15s var(--ease-out);
 }
-html.web .web-toast-action:hover { background: var(--d-hover); }
-html.web .web-toast-action:active { background: var(--d-press); }
-html.web .web-toast-action:focus-visible { outline: none; box-shadow: var(--d-ring); }
+html.web .web-toast-action:hover {
+  background: var(--d-hover);
+}
+html.web .web-toast-action:active {
+  background: var(--d-press);
+}
+html.web .web-toast-action:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
 
 /* The close: always there, at the end of the row, as on any web toast.
    Through the toaster, because sonner's dark theme paints its own close. */
@@ -177,19 +257,34 @@ html.web [data-sonner-toaster] .web-toast .web-toast-close {
   background: transparent;
   border: 0;
   transform: none;
-  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+  transition:
+    background-color 0.15s var(--ease-out),
+    color 0.15s var(--ease-out);
 }
-html.web [data-sonner-toaster] .web-toast .web-toast-close svg { width: 14px; height: 14px; }
-html.web [data-sonner-toaster] .web-toast .web-toast-close:hover { background: var(--d-hover); color: var(--d-text); }
-html.web [data-sonner-toaster] .web-toast .web-toast-close:focus-visible { outline: none; box-shadow: var(--d-ring); }
+html.web [data-sonner-toaster] .web-toast .web-toast-close svg {
+  width: 14px;
+  height: 14px;
+}
+html.web [data-sonner-toaster] .web-toast .web-toast-close:hover {
+  background: var(--d-hover);
+  color: var(--d-text);
+}
+html.web [data-sonner-toaster] .web-toast .web-toast-close:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
 
 /* The phone's bar stays for the phone - and for the lock screen, which draws
    before the desktop's toasts are there to take over (WebToaster). */
-html.web.web-toaster .toast-host { display: none; }
+html.web.web-toaster .toast-host {
+  display: none;
+}
 
 /* A narrow window gives the list less, so its page keeps enough. */
 @media (max-width: 1179px) {
-  html.web .web-pane-list { width: 360px !important; }
+  html.web .web-pane-list {
+    width: 360px !important;
+  }
 }
 
 /* ── Quick log (features/logging/components/QuickLogOverlay) ─────────────────────────────────
@@ -204,7 +299,10 @@ html.web .quick-log {
   align-content: center;
   row-gap: 1.5rem;
 }
-html.web .quick-log-go { position: static; justify-self: end; }
+html.web .quick-log-go {
+  position: static;
+  justify-self: end;
+}
 
 /* ── A note's formatting bar (features/notes/components/NoteEditor.tsx, FormatControls) ──
    One row, on a raised strip that stays at the top of the note as it
@@ -223,10 +321,18 @@ html.web.dark .note-desk-bar {
   border-color: rgba(255, 255, 255, 0.07);
   box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6);
 }
-html.web .note-bar-select { background-color: rgba(15, 23, 42, 0.05); }
-html.web.dark .note-bar-select { background-color: rgba(255, 255, 255, 0.06); }
-html.web .note-bar button:not(:disabled):not([aria-pressed='true']):hover { background: rgba(15, 23, 42, 0.06); }
-html.web.dark .note-bar button:not(:disabled):not([aria-pressed='true']):hover { background: rgba(255, 255, 255, 0.07); }
+html.web .note-bar-select {
+  background-color: rgba(15, 23, 42, 0.05);
+}
+html.web.dark .note-bar-select {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+html.web .note-bar button:not(:disabled):not([aria-pressed='true']):hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+html.web.dark .note-bar button:not(:disabled):not([aria-pressed='true']):hover {
+  background: rgba(255, 255, 255, 0.07);
+}
 
 /* ── A list's title, at the left ────────────────────────────────────────────
    The phone's subpages (shared/components/PageHeader) centre their title between a
@@ -244,7 +350,9 @@ html.web .web-scroll[data-top='true'] .page-header {
   padding-bottom: 1rem;
 }
 html.web .web-pane-list .page-header > .subpage-back,
-html.web .web-scroll[data-top='true'] .page-header > .subpage-back { display: none; }
+html.web .web-scroll[data-top='true'] .page-header > .subpage-back {
+  display: none;
+}
 html.web .web-pane-list .page-header-title,
 html.web .web-scroll[data-top='true'] .page-header-title {
   text-align: left;
@@ -256,18 +364,43 @@ html.web .web-scroll[data-top='true'] .page-header-title {
   color: rgb(15 23 42);
 }
 html.web.dark .web-pane-list .page-header-title,
-html.web.dark .web-scroll[data-top='true'] .page-header-title { color: #fff; }
+html.web.dark .web-scroll[data-top='true'] .page-header-title {
+  color: #fff;
+}
 
 /* ── Achievements (pages/WebAchievements.tsx) ───────────────────────────────
    The width to lay the collections out: badges six across, challenges three,
    milestones two. */
-html.web .web-ach-badges > .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; padding-inline: 1.25rem; }
-html.web .web-ach-milestones > .flex-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
-html.web .web-ach-challenges section > .flex-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; align-items: stretch; }
+html.web .web-ach-badges > .grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+  padding-inline: 1.25rem;
+}
+html.web .web-ach-milestones > .flex-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+html.web .web-ach-challenges section > .flex-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
 /* The streaks fill their two columns of the figures row, at its height. */
-html.web .web-ach-streaks > .grid { height: 100%; gap: 1.25rem; }
-html.web .web-ach-streaks > .grid > * { border-radius: 24px; }
+html.web .web-ach-streaks > .grid {
+  height: 100%;
+  gap: 1.25rem;
+}
+html.web .web-ach-streaks > .grid > * {
+  border-radius: 24px;
+}
 @media (max-width: 1279px) {
-  html.web .web-ach-badges > .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  html.web .web-ach-challenges section > .flex-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.web .web-ach-badges > .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html.web .web-ach-challenges section > .flex-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

@@ -4,8 +4,22 @@ import { nameKey, stripInvisible } from './nameKey'
 
 describe('stripInvisible', () => {
   it('takes out every invisible character in the list', () => {
-    const invisible = ['\u200B', '\u200C', '\u200D', '\uFEFF', '\u2060',
-      '\u202A', '\u202B', '\u202C', '\u202D', '\u202E', '\u2066', '\u2067', '\u2068', '\u2069']
+    const invisible = [
+      '\u200B',
+      '\u200C',
+      '\u200D',
+      '\uFEFF',
+      '\u2060',
+      '\u202A',
+      '\u202B',
+      '\u202C',
+      '\u202D',
+      '\u202E',
+      '\u2066',
+      '\u2067',
+      '\u2068',
+      '\u2069',
+    ]
     for (const ch of invisible) expect(stripInvisible(`Ca${ch}sh`)).toBe('Cash')
     expect(stripInvisible(invisible.join('') + 'Cash' + invisible.join(''))).toBe('Cash')
   })

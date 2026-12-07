@@ -1,7 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import { EYEBROW, achievementFileName, earnedDate, renderAchievementPicture, titleOf } from '@/features/achievements/lib/achievementPicture'
+import {
+  EYEBROW,
+  achievementFileName,
+  earnedDate,
+  renderAchievementPicture,
+  titleOf,
+} from '@/features/achievements/lib/achievementPicture'
 import { ConfettiBurst } from '@/shared/components/Confetti'
 import { GlassBadge } from '@/shared/components/GlassArt'
 import { useScrollLock } from '@/shared/hooks/useScrollLock'
@@ -10,7 +16,6 @@ import { isIos } from '@/shared/lib/platform'
 import { canSendFiles, saveFile, sendFile } from '@/shared/lib/share'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import { keepTabInside } from '@/shared/ui/focus'
-
 
 import type { Celebration as CelebrationItem } from './AchievementContext'
 
@@ -57,7 +62,16 @@ export interface CelebrationProps {
   onHome?: () => void
 }
 
-export default function Celebration({ item, mode = 'earned', locked = false, how, progress, remaining = 0, onClose, onHome }: CelebrationProps) {
+export default function Celebration({
+  item,
+  mode = 'earned',
+  locked = false,
+  how,
+  progress,
+  remaining = 0,
+  onClose,
+  onHome,
+}: CelebrationProps) {
   const { theme } = useTheme()
   const dark = theme === 'dark'
   const pal = glassPalette(item.hue)
@@ -66,13 +80,15 @@ export default function Celebration({ item, mode = 'earned', locked = false, how
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
-  const [note, setNote] = useState<{ text: string, tone: 'ok' | 'warn' } | null>(null)
+  const [note, setNote] = useState<{ text: string; tone: 'ok' | 'warn' } | null>(null)
   const [sends] = useState(canSendFiles)
   const [burst, setBurst] = useState(false)
   const dialogRef = useRef<HTMLDivElement>(null)
   // The latest, for the key handler bound once on arrival.
   const closeRef = useRef(onClose)
-  useEffect(() => { closeRef.current = onClose }, [onClose])
+  useEffect(() => {
+    closeRef.current = onClose
+  }, [onClose])
 
   useScrollLock(true)
 
@@ -81,10 +97,19 @@ export default function Celebration({ item, mode = 'earned', locked = false, how
     if (locked) return
     let live = true
     renderAchievementPicture(item).then(
-      b => { if (live) setPicture(b) },
-      e => { if (live) { console.warn('[celebration] picture failed:', e); setFailed(true) } },
+      b => {
+        if (live) setPicture(b)
+      },
+      e => {
+        if (live) {
+          console.warn('[celebration] picture failed:', e)
+          setFailed(true)
+        }
+      },
     )
-    return () => { live = false }
+    return () => {
+      live = false
+    }
   }, [item, locked, attempt])
 
   // The burst lands with the medallion, not before it.
@@ -101,8 +126,14 @@ export default function Celebration({ item, mode = 'earned', locked = false, how
     const onKey = (e: KeyboardEvent) => {
       // Under the app lock the keys are the lock's.
       if (document.documentElement.classList.contains('app-locked')) return
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeRef.current() }
-      else if (e.key === 'Tab') { keepTabInside(e, dialogRef.current); e.stopPropagation() }
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        closeRef.current()
+      } else if (e.key === 'Tab') {
+        keepTabInside(e, dialogRef.current)
+        e.stopPropagation()
+      }
     }
     window.addEventListener('keydown', onKey, true)
     return () => {
@@ -175,7 +206,18 @@ export default function Celebration({ item, mode = 'earned', locked = false, how
                 aria-label="Close"
                 className={`w-11 h-11 -mr-2 rounded-full flex items-center justify-center ${dark ? 'text-white/85 active:bg-white/10' : 'text-slate-800 active:bg-black/5'}`}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
               </button>
             )}
           </div>
@@ -187,15 +229,23 @@ export default function Celebration({ item, mode = 'earned', locked = false, how
                 later in the stylesheet won - the rays faded in and then sat
                 still. The dimming for a locked one is on the inner element
                 too, where the fade's end state cannot override it. */}
-            <span className="absolute pointer-events-none w-[min(150vw,640px)] aspect-square celebrate-fade" aria-hidden="true">
+            <span
+              className="absolute pointer-events-none w-[min(150vw,640px)] aspect-square celebrate-fade"
+              aria-hidden="true"
+            >
               <span className="block w-full h-full recap-rays celebrate-spin" style={{ opacity: locked ? 0.4 : 1 }} />
             </span>
             <span
               className="absolute pointer-events-none w-[min(70vw,300px)] aspect-square rounded-full celebrate-fade"
               aria-hidden="true"
-              style={{ background: `radial-gradient(closest-side, rgba(255,255,255,${dark ? 0.22 : 0.7}), rgba(255,255,255,0))` }}
+              style={{
+                background: `radial-gradient(closest-side, rgba(255,255,255,${dark ? 0.22 : 0.7}), rgba(255,255,255,0))`,
+              }}
             />
-            <div className={`relative ${mode === 'earned' ? 'celebrate-in' : 'celebrate-fade'}`} style={{ perspective: 900 }}>
+            <div
+              className={`relative ${mode === 'earned' ? 'celebrate-in' : 'celebrate-fade'}`}
+              style={{ perspective: 900 }}
+            >
               <GlassBadge
                 glyph={item.glyph}
                 hue={item.hue}
@@ -205,35 +255,55 @@ export default function Celebration({ item, mode = 'earned', locked = false, how
                 size={Math.round(Math.min(232, typeof window !== 'undefined' ? window.innerHeight * 0.28 : 232))}
                 float
               />
-              {burst && <ConfettiBurst count={54} colors={[pal.mid, pal.light, '#FBBF24', '#F472B6', '#34D399', '#FFFFFF']} />}
+              {burst && (
+                <ConfettiBurst count={54} colors={[pal.mid, pal.light, '#FBBF24', '#F472B6', '#34D399', '#FFFFFF']} />
+              )}
             </div>
           </div>
 
           {/* What it is. */}
           <div className="relative w-full max-w-[360px] flex flex-col items-center text-center pb-2">
-            <span className={`celebrate-rise inline-flex items-center h-7 px-3 rounded-full text-12 font-semibold ${dark ? 'bg-white/10 text-white/85' : 'bg-white/80 text-slate-700'}`} style={{ animationDelay: '420ms' }}>
+            <span
+              className={`celebrate-rise inline-flex items-center h-7 px-3 rounded-full text-12 font-semibold ${dark ? 'bg-white/10 text-white/85' : 'bg-white/80 text-slate-700'}`}
+              style={{ animationDelay: '420ms' }}
+            >
               {eyebrow}
             </span>
-            <h1 id={titleId} className={`celebrate-rise mt-3 text-34 leading-[1.08] font-bold tracking-tight text-balance ${ink}`} style={{ animationDelay: '500ms' }}>
+            <h1
+              id={titleId}
+              className={`celebrate-rise mt-3 text-34 leading-[1.08] font-bold tracking-tight text-balance ${ink}`}
+              style={{ animationDelay: '500ms' }}
+            >
               {locked ? item.name : title.name}
-              {!locked && title.closer && <><br />{title.closer}</>}
+              {!locked && title.closer && (
+                <>
+                  <br />
+                  {title.closer}
+                </>
+              )}
             </h1>
             <p className={`celebrate-rise mt-3 text-15 leading-snug ${soft}`} style={{ animationDelay: '580ms' }}>
               {locked ? how : item.blurb}
             </p>
             {locked && progress && (
               <p className={`celebrate-rise mt-2 text-13 font-semibold ${ink}`} style={{ animationDelay: '640ms' }}>
-                {progress}{remaining > 0 ? ` · ${remaining} to go` : ''}
+                {progress}
+                {remaining > 0 ? ` · ${remaining} to go` : ''}
               </p>
             )}
             {!locked && when && (
-              <p className={`celebrate-rise mt-2 text-12 ${soft}`} style={{ animationDelay: '640ms' }}>{when}</p>
+              <p className={`celebrate-rise mt-2 text-12 ${soft}`} style={{ animationDelay: '640ms' }}>
+                {when}
+              </p>
             )}
           </div>
         </div>
 
         {/* The ways out. */}
-        <div className="relative w-full max-w-[400px] mx-auto px-6 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col items-center gap-1.5 celebrate-rise" style={{ animationDelay: '700ms' }}>
+        <div
+          className="relative w-full max-w-[400px] mx-auto px-6 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col items-center gap-1.5 celebrate-rise"
+          style={{ animationDelay: '700ms' }}
+        >
           {!locked && (
             <div className="w-full flex gap-2.5">
               {sends && !isIos() && !failed && (
@@ -253,10 +323,22 @@ export default function Celebration({ item, mode = 'earned', locked = false, how
                 className={`flex-1 h-14 rounded-full inline-flex items-center justify-center gap-2 text-15 font-semibold disabled:opacity-60 press ${primary}`}
               >
                 {!failed && (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    {sends
-                      ? <path d="M12 15V4M8 8l4-4 4 4M6 12H5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1" />
-                      : <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />}
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    {sends ? (
+                      <path d="M12 15V4M8 8l4-4 4 4M6 12H5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1" />
+                    ) : (
+                      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+                    )}
                   </svg>
                 )}
                 {shareLabel}
@@ -269,7 +351,7 @@ export default function Celebration({ item, mode = 'earned', locked = false, how
               failed || note?.tone === 'warn' ? (dark ? 'text-amber-300' : 'text-amber-700') : soft
             }`}
           >
-            {failed ? 'The picture could not be made on this device just now.' : note?.text ?? ''}
+            {failed ? 'The picture could not be made on this device just now.' : (note?.text ?? '')}
           </p>
           <button
             type="button"
@@ -293,38 +375,42 @@ export default function Celebration({ item, mode = 'earned', locked = false, how
  * content scrolls over it. Nothing moves for reduced motion.
  */
 function Drift({ colors }: { colors: string[] }) {
-  const [pieces] = useState(() => Array.from({ length: 30 }, (_, i) => {
-    const duration = 7 + Math.random() * 6
-    return {
-      id: i,
-      x: Math.random() * 100,
-      dx: `${Math.round(Math.random() * 80 - 40)}px`,
-      rot: `${Math.round(Math.random() * 720 - 360)}deg`,
-      duration,
-      delay: -Math.random() * duration,
-      color: colors[i % colors.length],
-      w: 6 + Math.random() * 6,
-      h: 3 + Math.random() * 4,
-      round: i % 4 === 0,
-    }
-  }))
+  const [pieces] = useState(() =>
+    Array.from({ length: 30 }, (_, i) => {
+      const duration = 7 + Math.random() * 6
+      return {
+        id: i,
+        x: Math.random() * 100,
+        dx: `${Math.round(Math.random() * 80 - 40)}px`,
+        rot: `${Math.round(Math.random() * 720 - 360)}deg`,
+        duration,
+        delay: -Math.random() * duration,
+        color: colors[i % colors.length],
+        w: 6 + Math.random() * 6,
+        h: 3 + Math.random() * 4,
+        round: i % 4 === 0,
+      }
+    }),
+  )
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
       {pieces.map(p => (
         <span
           key={p.id}
           className="celebrate-fall absolute top-0"
-          style={{
-            left: `${p.x}%`,
-            width: p.round ? p.h + 3 : p.w,
-            height: p.round ? p.h + 3 : p.h,
-            borderRadius: p.round ? 99 : 2,
-            backgroundColor: p.color,
-            animationDuration: `${p.duration}s`,
-            animationDelay: `${p.delay}s`,
-            '--dx': p.dx,
-            '--rot': p.rot,
-          } as React.CSSProperties}
+          style={
+            {
+              left: `${p.x}%`,
+              width: p.round ? p.h + 3 : p.w,
+              height: p.round ? p.h + 3 : p.h,
+              borderRadius: p.round ? 99 : 2,
+              backgroundColor: p.color,
+              animationDuration: `${p.duration}s`,
+              animationDelay: `${p.delay}s`,
+              '--dx': p.dx,
+              '--rot': p.rot,
+            } as React.CSSProperties
+          }
         />
       ))}
     </div>

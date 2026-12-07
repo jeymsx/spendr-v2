@@ -17,18 +17,23 @@ import { CARD_CONTRAST, TOP_LIGHT, recapPalette, rgbToHsl, tonesFor } from './th
  */
 
 const ACCENTS = {
-  Azure: '#2D9DFF', Cosmos: '#845EF7', Blush: '#F06595', Sage: '#51CF66',
-  Lagoon: '#20C997', Amber: '#FFB347', Ember: '#FF6B6B', Honey: '#FCC419',
+  Azure: '#2D9DFF',
+  Cosmos: '#845EF7',
+  Blush: '#F06595',
+  Sage: '#51CF66',
+  Lagoon: '#20C997',
+  Amber: '#FFB347',
+  Ember: '#FF6B6B',
+  Honey: '#FCC419',
 }
 const WHITE = [255, 255, 255]
 /** Text at `alpha` over a background: what the eye actually gets. */
-const over = (fg: number[], alpha: number, bg: number[]) =>
-  fg.map((c, i) => c * alpha + bg[i] * (1 - alpha))
-const rgb = (hex: string) => (parseHex(hex) as number[])
+const over = (fg: number[], alpha: number, bg: number[]) => fg.map((c, i) => c * alpha + bg[i] * (1 - alpha))
+const rgb = (hex: string) => parseHex(hex) as number[]
 
 describe('the recap palette', () => {
   for (const [name, hex] of Object.entries(ACCENTS)) {
-    for (const mode of (['light', 'dark'] as const)) {
+    for (const mode of ['light', 'dark'] as const) {
       const pal = recapPalette(hex, mode)
 
       it(`${name}, ${mode}: white clears ${CARD_CONTRAST}:1 on every card, at both ends of its gradient`, () => {
@@ -81,7 +86,8 @@ describe('the recap palette', () => {
   })
 
   it('draws the cards the same in either theme - only the screen behind them changes', () => {
-    const light = recapPalette(ACCENTS.Blush, 'light'), dark = recapPalette(ACCENTS.Blush, 'dark')
+    const light = recapPalette(ACCENTS.Blush, 'light'),
+      dark = recapPalette(ACCENTS.Blush, 'dark')
     expect(light.tones).toEqual(dark.tones)
     expect(light.backdrop).not.toBe(dark.backdrop)
   })
@@ -116,7 +122,9 @@ describe('which card each slide wears', () => {
 
 describe('the seeded scatter', () => {
   it('scatters a month the same way every time, and a different month differently', () => {
-    const a = seeded(seedOf('2026-08')), b = seeded(seedOf('2026-08')), c = seeded(seedOf('2026-09'))
+    const a = seeded(seedOf('2026-08')),
+      b = seeded(seedOf('2026-08')),
+      c = seeded(seedOf('2026-09'))
     const first = Array.from({ length: 5 }, a)
     expect(Array.from({ length: 5 }, b)).toEqual(first)
     expect(Array.from({ length: 5 }, c)).not.toEqual(first)

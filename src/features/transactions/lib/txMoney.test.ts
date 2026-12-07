@@ -3,8 +3,14 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { resetFxContext, setFxContext } from '@/shared/lib/money/fxContext'
 
 import {
-  isRefund, isSplit, amountDisplay, netOf, refundedAmount,
-  refundableAmount, splitGroup, splitTotal,
+  isRefund,
+  isSplit,
+  amountDisplay,
+  netOf,
+  refundedAmount,
+  refundableAmount,
+  splitGroup,
+  splitTotal,
 } from './txMoney'
 
 /**
@@ -20,8 +26,12 @@ import {
 const purchase = { txId: 'a', type: 'expense', amount: 2400, category: 'Groceries', account: 'Card' }
 
 const refund = (amount: number, of: string = 'a') => ({
-  txId: `r-${amount}`, type: 'expense', amount: -amount, refundOf: of,
-  category: 'Groceries', account: 'Card',
+  txId: `r-${amount}`,
+  type: 'expense',
+  amount: -amount,
+  refundOf: of,
+  category: 'Groceries',
+  account: 'Card',
 })
 
 describe('isRefund', () => {
@@ -80,9 +90,13 @@ describe('amountDisplay carries the currency', () => {
   })
 
   it('reads a transfer in its SOURCE currency, which is what leaves', () => {
-    setFxContext({ base: 'PHP', accounts: [
-      { name: 'BDO Dollar', currency: 'USD' }, { name: 'Cash', currency: 'PHP' },
-    ] })
+    setFxContext({
+      base: 'PHP',
+      accounts: [
+        { name: 'BDO Dollar', currency: 'USD' },
+        { name: 'Cash', currency: 'PHP' },
+      ],
+    })
     const tx = { type: 'transfer', amount: 40, fromAccount: 'BDO Dollar', toAccount: 'Cash' }
     expect(amountDisplay(tx).currency).toBe('USD')
     expect(amountDisplay(tx, { account: 'Cash' }).currency).toBe('USD')
@@ -145,8 +159,22 @@ describe('refundedAmount and refundableAmount', () => {
 })
 
 describe('splits', () => {
-  const a = { txId: 'x1', splitId: 's', type: 'expense', amount: 2400, category: 'Groceries', date: '2026-09-01T02:00:00Z' }
-  const b = { txId: 'x2', splitId: 's', type: 'expense', amount: 800, category: 'Household', date: '2026-09-01T02:00:00Z' }
+  const a = {
+    txId: 'x1',
+    splitId: 's',
+    type: 'expense',
+    amount: 2400,
+    category: 'Groceries',
+    date: '2026-09-01T02:00:00Z',
+  }
+  const b = {
+    txId: 'x2',
+    splitId: 's',
+    type: 'expense',
+    amount: 800,
+    category: 'Household',
+    date: '2026-09-01T02:00:00Z',
+  }
   const other = { txId: 'x3', type: 'expense', amount: 99, date: '2026-09-02T02:00:00Z' }
 
   it('groups the legs and leaves everything else out', () => {

@@ -21,7 +21,6 @@ import Sheet from '@/shared/ui/Sheet'
 
 import { inputClass } from './Shared'
 
-
 // ── Profile sheet ──────────────────────────────────────────────────────────────
 
 export interface ProfileSheetProps {
@@ -52,12 +51,16 @@ export interface ProfileSheetProps {
  * reason - see the note there.
  */
 export function ProfileSheet({
-  open, onClose, displayName: initName, currency: initCurrency, variant = 'sheet',
+  open,
+  onClose,
+  displayName: initName,
+  currency: initCurrency,
+  variant = 'sheet',
 }: ProfileSheetProps) {
   const isPage = variant === 'page'
   const { showToast } = useToast()
-  const [saving,   setSaving]   = useState(false)
-  const [name,     setName]     = useState('')
+  const [saving, setSaving] = useState(false)
+  const [name, setName] = useState('')
   const [currency, setCurrency] = useState('PHP')
   const [pickerOpen, setPickerOpen] = useState(false)
 
@@ -79,8 +82,8 @@ export function ProfileSheet({
 
   /* Whether leaving would lose something (shared/hooks/useBackGuard.ts): the name
      or the currency moved from what was saved. */
-  const dirty = open && !saving
-    && (name.trim() !== String(initName || '').trim() || currency !== (initCurrency || 'PHP'))
+  const dirty =
+    open && !saving && (name.trim() !== String(initName || '').trim() || currency !== (initCurrency || 'PHP'))
   const leaveGuard = useLeaveGuard(isPage && dirty, onClose)
 
   async function handleSave() {
@@ -90,7 +93,7 @@ export function ProfileSheet({
          the newer of the two sides and cannot do that without a time. */
       const now = new Date().toISOString()
       await db.meta.put({ key: 'displayName', value: name.trim(), updatedAt: now })
-      await db.meta.put({ key: 'currency',    value: currency,    updatedAt: now })
+      await db.meta.put({ key: 'currency', value: currency, updatedAt: now })
       /* Straight to onClose rather than through the old close(), which
          opened with `if (saving) return`. That guard only ever passed here
          because it read the pre-click `saving` out of a stale closure;
@@ -111,16 +114,16 @@ export function ProfileSheet({
 
   const body = (
     <div className="pt-2">
-        <SectionLabel>Display name</SectionLabel>
-        <input
-          value={name}
-          onChange={e => setName(e.target.value)}
-          placeholder="Your name"
-          maxLength={40}
-          className={inputClass()}
-        />
+      <SectionLabel>Display name</SectionLabel>
+      <input
+        value={name}
+        onChange={e => setName(e.target.value)}
+        placeholder="Your name"
+        maxLength={40}
+        className={inputClass()}
+      />
 
-        {/* The preference has existed since the first sync and nothing ever
+      {/* The preference has existed since the first sync and nothing ever
             offered a way to set it - every ledger in the wild says PHP because
             that is the literal the code wrote. This is that control.
 
@@ -128,38 +131,43 @@ export function ProfileSheet({
             same fieldFrame every other non-input "field" in this app wears
             (the account row, the date row, the category row), so it reads as
             part of the form and not as a button stuck under it. */}
-        <SectionLabel className="mt-5">Currency</SectionLabel>
-        <button
-          type="button"
-          onClick={() => setPickerOpen(true)}
-          disabled={saving}
-          className={`${fieldFrame()} press press-fade w-full text-left active:bg-slate-50 dark:active:bg-primary/[0.12]`}
+      <SectionLabel className="mt-5">Currency</SectionLabel>
+      <button
+        type="button"
+        onClick={() => setPickerOpen(true)}
+        disabled={saving}
+        className={`${fieldFrame()} press press-fade w-full text-left active:bg-slate-50 dark:active:bg-primary/[0.12]`}
+      >
+        <span className="w-7 shrink-0 text-15 font-semibold text-slate-700 dark:text-white" aria-hidden="true">
+          {symbolOf(currency)}
+        </span>
+        <span className="flex-1 min-w-0 text-sm font-medium text-slate-800 dark:text-white truncate">
+          {currencyOf(currency).name}
+        </span>
+        <span className="shrink-0 text-xs font-medium text-slate-400 dark:text-slate-500">{currency}</span>
+        <svg
+          className="shrink-0 text-slate-300 dark:text-slate-600"
+          width="14"
+          height="14"
+          viewBox="0 0 14 14"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          <span
-            className="w-7 shrink-0 text-15 font-semibold text-slate-700 dark:text-white"
-            aria-hidden="true"
-          >
-            {symbolOf(currency)}
-          </span>
-          <span className="flex-1 min-w-0 text-sm font-medium text-slate-800 dark:text-white truncate">
-            {currencyOf(currency).name}
-          </span>
-          <span className="shrink-0 text-xs font-medium text-slate-400 dark:text-slate-500">
-            {currency}
-          </span>
-          <svg className="shrink-0 text-slate-300 dark:text-slate-600" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="5,2 9,7 5,12" />
-          </svg>
-        </button>
+          <polyline points="5,2 9,7 5,12" />
+        </svg>
+      </button>
 
-        {/* What changing it does and does not do. Somebody switching to
+      {/* What changing it does and does not do. Somebody switching to
             dollars is entitled to know their 1,036 rows are not being
             converted behind their back - the figures are the figures, and
             this is the mark drawn in front of them. */}
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-snug">
-          The mark shown on every figure that is not tied to a particular
-          account. It does not convert anything you have already recorded.
-        </p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-snug">
+        The mark shown on every figure that is not tied to a particular account. It does not convert anything you have
+        already recorded.
+      </p>
     </div>
   )
 
@@ -176,57 +184,57 @@ export function ProfileSheet({
 
   return (
     <>
-    {isPage ? (
-      <SubPage title="Edit profile" onBack={saving ? () => {} : leaveGuard.tryLeave}>
-        <div className="px-5">
-          {body}
-          {/* On the page the actions are the last thing in the flow rather
+      {isPage ? (
+        <SubPage title="Edit profile" onBack={saving ? () => {} : leaveGuard.tryLeave}>
+          <div className="px-5">
+            {body}
+            {/* On the page the actions are the last thing in the flow rather
               than pinned: there is one screenful here, so a fixed bar would
               reserve height for a scroll that never happens. */}
-          <div className="mt-8">{footer}</div>
-        </div>
-      </SubPage>
-    ) : (
-      <Sheet
-        open={open}
-        onClose={onClose}
-        z={100}
-        scrim={45}
-        title="Edit profile"
-        /* The header's Cancel, in the slot built for it - outside the <h3>,
+            <div className="mt-8">{footer}</div>
+          </div>
+        </SubPage>
+      ) : (
+        <Sheet
+          open={open}
+          onClose={onClose}
+          z={100}
+          scrim={45}
+          title="Edit profile"
+          /* The header's Cancel, in the slot built for it - outside the <h3>,
            so the word does not become part of the dialog's accessible name. */
-        titleAction={(
-          <button
-            onClick={onClose}
-            disabled={saving}
-            className="text-xs font-medium text-slate-500 dark:text-slate-400 active:opacity-60"
-          >
-            Cancel
-          </button>
-        )}
-        /* The other half of the old close()'s `if (saving) return`: a sheet
+          titleAction={
+            <button
+              onClick={onClose}
+              disabled={saving}
+              className="text-xs font-medium text-slate-500 dark:text-slate-400 active:opacity-60"
+            >
+              Cancel
+            </button>
+          }
+          /* The other half of the old close()'s `if (saving) return`: a sheet
            that is writing the profile must not be dismissed by the scrim or
            by Escape out from under the write. */
-        dismissible={!saving}
-        unsaved={dirty}
-        footer={footer}
-      >
-        {body}
-      </Sheet>
-    )}
-    {isPage && <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />}
+          dismissible={!saving}
+          unsaved={dirty}
+          footer={footer}
+        >
+          {body}
+        </Sheet>
+      )}
+      {isPage && <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />}
 
-    {/* Outside both shells, so it is a sheet over a PAGE on the phone and the
+      {/* Outside both shells, so it is a sheet over a PAGE on the phone and the
         only stacked sheet on the desktop, where a centred modal over a
         centred modal is the layout that actually works. */}
-    <CurrencyPickerSheet
-      open={pickerOpen}
-      onClose={() => setPickerOpen(false)}
-      selected={currency}
-      onSelect={setCurrency}
-      z={isPage ? 100 : 140}
-      hint="Your ledger's own currency. An account held in another one carries its own, set on the account."
-    />
+      <CurrencyPickerSheet
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        selected={currency}
+        onSelect={setCurrency}
+        z={isPage ? 100 : 140}
+        hint="Your ledger's own currency. An account held in another one carries its own, set on the account."
+      />
     </>
   )
 }
@@ -249,13 +257,5 @@ export function ProfilePage() {
   const displayName = (meta.find(m => m.key === 'displayName')?.value ?? '') as string
   const currency = (meta.find(m => m.key === 'currency')?.value ?? 'PHP') as string
 
-  return (
-    <ProfileSheet
-      variant="page"
-      open
-      onClose={back}
-      displayName={displayName}
-      currency={currency}
-    />
-  )
+  return <ProfileSheet variant="page" open onClose={back} displayName={displayName} currency={currency} />
 }

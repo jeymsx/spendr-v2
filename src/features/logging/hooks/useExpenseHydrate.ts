@@ -14,7 +14,17 @@ import type { Account, Category, Transaction } from '@/types'
  * the note or zeroing the amount is not undone on the next render by a
  * hydration that thinks it has not run.
  */
-export function useExpenseHydrate({ isEdit, editTx, categories, accounts, setAmountStr, setDescription, setDate, setCategory, setAccount }: {
+export function useExpenseHydrate({
+  isEdit,
+  editTx,
+  categories,
+  accounts,
+  setAmountStr,
+  setDescription,
+  setDate,
+  setCategory,
+  setAccount,
+}: {
   isEdit: boolean
   editTx: Transaction | null
   categories: Category[] | undefined
@@ -36,6 +46,6 @@ export function useExpenseHydrate({ isEdit, editTx, categories, accounts, setAmo
     if (editTx!.date) setDate(isoToDateInput(editTx!.date))
     setCategory(categories!.find(c => c.name === editTx!.category) ?? null)
     setAccount(accounts!.find(a => a.name === editTx!.account) ?? null)
-  // The setters are React's own, which never change, so listing them adds no re-runs.
+    // The setters are React's own, which never change, so listing them adds no re-runs.
   }, [isEdit, editTx, categories, accounts, setAmountStr, setDescription, setDate, setCategory, setAccount])
 }

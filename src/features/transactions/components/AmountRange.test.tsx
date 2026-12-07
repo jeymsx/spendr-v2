@@ -17,16 +17,30 @@ import { AmountRangeFilter } from './AmountRange'
 
 beforeAll(() => {
   // Radix's slider measures its thumbs; jsdom has no ResizeObserver.
-  globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} }
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
 })
 
-afterEach(() => { cleanup(); setBaseCurrency('PHP') })
+afterEach(() => {
+  cleanup()
+  setBaseCurrency('PHP')
+})
 
 const txs = [100, 900, 4000, 12000].map((amount, id) => ({ id, amount }))
 
-const show = (amountMin: number | null, amountMax: number | null) => render(
-  <AmountRangeFilter allTxs={txs} amountMin={amountMin} amountMax={amountMax}
-    onAmountMin={() => {}} onAmountMax={() => {}} />)
+const show = (amountMin: number | null, amountMax: number | null) =>
+  render(
+    <AmountRangeFilter
+      allTxs={txs}
+      amountMin={amountMin}
+      amountMax={amountMax}
+      onAmountMin={() => {}}
+      onAmountMax={() => {}}
+    />,
+  )
 
 describe('the amount range labels', () => {
   it('write K the way every other figure does, without a bare .0', () => {

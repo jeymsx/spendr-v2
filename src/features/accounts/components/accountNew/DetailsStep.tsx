@@ -24,7 +24,15 @@ export interface DetailsStepProps {
 }
 
 /** The new-account flow's details step: kind, role, opening figure. Part of ../AccountNew.tsx. */
-export function DetailsStep({ draft, set, isCredit, isLoan, isInvestment, isHolding, setCurrencyOpen }: DetailsStepProps) {
+export function DetailsStep({
+  draft,
+  set,
+  isCredit,
+  isLoan,
+  isInvestment,
+  isHolding,
+  setCurrencyOpen,
+}: DetailsStepProps) {
   return (
     <div className="px-5 mt-4 space-y-7">
       <div>
@@ -66,12 +74,17 @@ export function DetailsStep({ draft, set, isCredit, isLoan, isInvestment, isHold
               [color-scheme:light] dark:[color-scheme:dark]"
             options={TYPE_OPTIONS.map(t => ({ value: t.value, label: t.label }))}
           />
-          <span
-            className="shrink-0 pointer-events-none text-slate-400 dark:text-slate-500"
-            aria-hidden="true"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <span className="shrink-0 pointer-events-none text-slate-400 dark:text-slate-500" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M6 9l6 6 6-6" />
             </svg>
           </span>
@@ -118,7 +131,15 @@ export function DetailsStep({ draft, set, isCredit, isLoan, isInvestment, isHold
 
       {!isCredit && (
         <div>
-          <SectionLabel hint={isLoan ? 'What you still owe on it.' : isInvestment ? 'What it is worth today.' : 'What is in it right now.'}>
+          <SectionLabel
+            hint={
+              isLoan
+                ? 'What you still owe on it.'
+                : isInvestment
+                  ? 'What it is worth today.'
+                  : 'What is in it right now.'
+            }
+          >
             {isLoan ? 'Amount owed' : isInvestment ? 'Value now' : 'Opening balance'}
           </SectionLabel>
           {/* The edit page's field, currency mark and all. This was the
@@ -147,7 +168,17 @@ export function DetailsStep({ draft, set, isCredit, isLoan, isInvestment, isHold
             <span className="text-12 text-slate-400 dark:text-slate-500 truncate">
               {currencyOf(draft.currency).name}
             </span>
-            <svg className="shrink-0 text-slate-300 dark:text-slate-600" width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              className="shrink-0 text-slate-300 dark:text-slate-600"
+              width="12"
+              height="12"
+              viewBox="0 0 14 14"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <polyline points="5,2 9,7 5,12" />
             </svg>
           </button>

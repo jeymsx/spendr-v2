@@ -1,5 +1,20 @@
 import { LOGO_LARGE, artSvg } from '@/features/recap/lib/assets'
-import { H, W, ellipseGlow, fit, font, loadFonts, loadGlass, loadImage, makeCanvas, rgba, roundRect, toPng, clip, wrap } from '@/features/recap/lib/canvasKit'
+import {
+  H,
+  W,
+  ellipseGlow,
+  fit,
+  font,
+  loadFonts,
+  loadGlass,
+  loadImage,
+  makeCanvas,
+  rgba,
+  roundRect,
+  toPng,
+  clip,
+  wrap,
+} from '@/features/recap/lib/canvasKit'
 import { heroAmount, percent } from '@/features/recap/lib/recapCopy'
 import { fmtHidden } from '@/shared/lib/money/money'
 
@@ -43,7 +58,11 @@ interface CardInput {
  * and keeps its own spacing). Figures get more, words a little.
  */
 function track(g: CanvasRenderingContext2D, px: number) {
-  try { if ('letterSpacing' in g) g.letterSpacing = `${px}px` } catch { /* keeps its own spacing */ }
+  try {
+    if ('letterSpacing' in g) g.letterSpacing = `${px}px`
+  } catch {
+    /* keeps its own spacing */
+  }
 }
 
 /**
@@ -64,14 +83,18 @@ function softBlur(c: HTMLCanvasElement, passes: number) {
     // Across, from a into b; then down, from b back into a. Edges repeat.
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        const l = (y * w + Math.max(0, x - 1)) * 4, m = (y * w + x) * 4, r = (y * w + Math.min(w - 1, x + 1)) * 4
+        const l = (y * w + Math.max(0, x - 1)) * 4,
+          m = (y * w + x) * 4,
+          r = (y * w + Math.min(w - 1, x + 1)) * 4
         for (let k = 0; k < 3; k++) b[m + k] = (a[l + k] + a[m + k] + a[r + k]) / 3
         b[m + 3] = 255
       }
     }
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        const u = (Math.max(0, y - 1) * w + x) * 4, m = (y * w + x) * 4, d = (Math.min(h - 1, y + 1) * w + x) * 4
+        const u = (Math.max(0, y - 1) * w + x) * 4,
+          m = (y * w + x) * 4,
+          d = (Math.min(h - 1, y + 1) * w + x) * 4
         for (let k = 0; k < 3; k++) a[m + k] = (b[u + k] + b[m + k] + b[d + k]) / 3
       }
     }
@@ -116,12 +139,22 @@ function makeGround(): HTMLCanvasElement | null {
     // More colour than the story's last slide: soft blue washes through the
     // middle, deep enough that white words still read on them. The owner
     // wanted a card's gradient to show more than the slide's.
-    const wash = (hex: string, a: number) => ([[0, rgba(hex, a)], [0.6, rgba(hex, a * 0.4)], [1, rgba(hex, 0)]] as Array<[number, string]>)
+    const wash = (hex: string, a: number) =>
+      [
+        [0, rgba(hex, a)],
+        [0.6, rgba(hex, a * 0.4)],
+        [1, rgba(hex, 0)],
+      ] as Array<[number, string]>
     ellipseGlow(g, W * 1.0, H * 0.42, W * 0.8, H * 0.28, wash(BLUE.ramp[1], 0.38))
     ellipseGlow(g, W * 0.0, H * 0.7, W * 0.7, H * 0.24, wash(BLUE.ramp[1], 0.3))
     ellipseGlow(g, W * 0.35, H * 0.2, W * 0.6, H * 0.14, wash(BLUE.ramp[2], 0.18))
   } else {
-    const pool = (hex: string, a: number) => ([[0, rgba(hex, a)], [0.55, rgba(hex, a * 0.45)], [1, rgba(hex, 0)]] as Array<[number, string]>)
+    const pool = (hex: string, a: number) =>
+      [
+        [0, rgba(hex, a)],
+        [0.55, rgba(hex, a * 0.45)],
+        [1, rgba(hex, 0)],
+      ] as Array<[number, string]>
     ellipseGlow(g, W * 0.6, -H * 0.06, W * 0.95, H * 0.22, pool(BLUE.ramp[3], 0.9))
     ellipseGlow(g, W * 1.05, H * 1.02, W * 0.75, H * 0.3, pool(BLUE.ramp[5], 0.9))
   }
@@ -211,11 +244,13 @@ let queue: Promise<unknown> = Promise.resolve()
  * One card at a time. The last slide draws every card at once, and the share
  * sheet one more, which on an iPhone is more canvas memory than it allows.
  */
-const oneAtATime = <A extends unknown[]>(draw: (...args: A) => Promise<Blob>): (...args: A) => Promise<Blob> => (...args) => {
-  const next = queue.then(() => draw(...args))
-  queue = next.catch(() => {})
-  return next
-}
+const oneAtATime =
+  <A extends unknown[]>(draw: (...args: A) => Promise<Blob>): ((...args: A) => Promise<Blob>) =>
+  (...args) => {
+    const next = queue.then(() => draw(...args))
+    queue = next.catch(() => {})
+    return next
+  }
 
 export const renderYearPicture = oneAtATime((input: CardInput) => drawYearPicture(input))
 export const renderPersonalityPicture = oneAtATime((input: CardInput) => drawPersonalityPicture(input))
@@ -226,18 +261,27 @@ async function drawYearPicture({ y, currency, hideAmounts = false }: CardInput):
   const kept = r.net > 0
   const rows = [
     { label: 'I was', value: y.personality.top.name },
-    r.categories[0] ? { label: 'Top category', value: `${r.categories[0].name}, ${percent(r.categories[0].share)}` } : null,
+    r.categories[0]
+      ? { label: 'Top category', value: `${r.categories[0].name}, ${percent(r.categories[0].share)}` }
+      : null,
     r.goTo ? { label: 'Go-to place', value: `${r.goTo.label}, ${r.goTo.count} visits` } : null,
     { label: 'Days logged', value: `${r.daysLogged} of ${r.trackedDays}` },
   ].filter(x => x !== null)
 
   // Hidden, the amount becomes its share of what came in; with nothing in, dots.
   const share = r.income > 0 ? (kept ? r.net : r.spent) / r.income : null
-  const hero = !hideAmounts ? heroAmount(kept ? r.net : r.spent, currency)
-    : share != null ? percent(share) : fmtHidden(currency)
+  const hero = !hideAmounts
+    ? heroAmount(kept ? r.net : r.spent, currency)
+    : share != null
+      ? percent(share)
+      : fmtHidden(currency)
   const under = !hideAmounts
-    ? (kept && r.savingsRate != null ? `${percent(r.savingsRate)} of what came in` : '')
-    : (share != null ? 'of what came in' : '')
+    ? kept && r.savingsRate != null
+      ? `${percent(r.savingsRate)} of what came in`
+      : ''
+    : share != null
+      ? 'of what came in'
+      : ''
   const head = `My ${r.year} in Spendr`
   const label = kept ? `Kept in ${r.year}` : `Spent in ${r.year}`
   const words = [head, SITE, label, hero, under, ...rows.map(x => `${x.label}${x.value}`)].join(' ')
@@ -280,7 +324,16 @@ async function drawPersonalityPicture({ y }: CardInput): Promise<Blob> {
   const ART = 400
   const { canvas, g } = makeCanvas()
   const [, logo, art] = await Promise.all([
-    loadFonts([head, SITE, 'My money personality', p.top.name, p.top.line, p.runnerUp ? `A close second: ${p.runnerUp.name}` : ''].join(' ')),
+    loadFonts(
+      [
+        head,
+        SITE,
+        'My money personality',
+        p.top.name,
+        p.top.line,
+        p.runnerUp ? `A close second: ${p.runnerUp.name}` : '',
+      ].join(' '),
+    ),
     loadImage(LOGO_LARGE),
     loadGlass(artSvg(p.top.art, BLUE.art, 0, ART), ART),
     paintGround(g),

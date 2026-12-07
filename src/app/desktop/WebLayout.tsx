@@ -73,7 +73,9 @@ function Chrome() {
 
 export default function WebLayout() {
   // As on the phone (app/phone/AppLayout.tsx): keep the ledger from being cleared.
-  useEffect(() => { keepStorage() }, [])
+  useEffect(() => {
+    keepStorage()
+  }, [])
   // The providers wrap the chrome so both the sidebar and any page can open
   // the add overlay through useAddFlow(), and so the one achievement
   // evaluation - the same as the phone's, in AppLayout - is shared by every

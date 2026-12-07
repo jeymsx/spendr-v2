@@ -10,9 +10,15 @@ import { getAvatarColor } from './Shared'
  * now, and this test is what stops someone restoring the brighter values
  * because they look nicer in isolation.
  */
-const srgb = (c: number) => { const x = c / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }
+const srgb = (c: number) => {
+  const x = c / 255
+  return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4
+}
 const lum = ([r, g, b]: number[]) => 0.2126 * srgb(r) + 0.7152 * srgb(g) + 0.0722 * srgb(b)
-const hex = (h: string) => { const s = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16)) }
+const hex = (h: string) => {
+  const s = h.replace('#', '')
+  return [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16))
+}
 const onWhite = (h: string) => 1.05 / (lum(hex(h)) + 0.05)
 
 describe('getAvatarColor', () => {
@@ -21,8 +27,20 @@ describe('getAvatarColor', () => {
   })
 
   it('clears 4.5:1 for white initials, for any name', () => {
-    const names = ['Kuya Ramon', 'Nica', 'Ate Lyn', 'Jem', 'Marco', 'A', 'Zzz',
-                   'Maria Clara', 'Jose', 'X Y', '', 'Ñoño']
+    const names = [
+      'Kuya Ramon',
+      'Nica',
+      'Ate Lyn',
+      'Jem',
+      'Marco',
+      'A',
+      'Zzz',
+      'Maria Clara',
+      'Jose',
+      'X Y',
+      '',
+      'Ñoño',
+    ]
     for (const n of names) {
       const c = getAvatarColor(n)
       expect(onWhite(c), `${n} -> ${c}`).toBeGreaterThanOrEqual(4.5)

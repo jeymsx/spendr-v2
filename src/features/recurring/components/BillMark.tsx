@@ -1,7 +1,6 @@
 import CategoryGlyph, { type GlyphCat } from '@/features/categories/components/CategoryGlyph'
 import { billBrandKey, BILL_BRAND_COLORS } from '@/features/recurring/lib/billBrands'
 
-
 /**
  * A bill's own logo, where one is known, and its category glyph otherwise.
  *
@@ -24,7 +23,10 @@ const LOGOS = import.meta.glob<string>('@/assets/bill-logos/*.svg', {
 
 const BY_SLUG = Object.fromEntries(
   Object.entries(LOGOS).map(([path, svg]) => [
-    path.split('/').pop()!.replace(/\.svg$/, ''),
+    path
+      .split('/')
+      .pop()!
+      .replace(/\.svg$/, ''),
     svg,
   ]),
 )
@@ -48,11 +50,7 @@ export default function BillMark({ name, cat, size = 20, boxClass = '', dim = fa
           bg-white border border-slate-200/70 dark:border-white/10 ${boxClass}`}
         style={{ color: BILL_BRAND_COLORS[key!] ?? '#0f172a', opacity: dim ? 0.55 : 1 }}
       >
-        <span
-          className="block"
-          style={{ width: size, height: size }}
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
+        <span className="block" style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: svg }} />
       </span>
     )
   }

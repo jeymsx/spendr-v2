@@ -24,15 +24,21 @@ import { matchPath } from 'react-router-dom'
  */
 const NO_PULL = [
   // Adding and editing money
-  '/expense', '/inflow', '/transfer', '/transactions/:id/edit',
+  '/expense',
+  '/inflow',
+  '/transfer',
+  '/transactions/:id/edit',
   // Adding and editing things that hold it
-  '/accounts/new', '/accounts/:id/edit',
-  '/recurring/new', '/recurring/:id/edit',
+  '/accounts/new',
+  '/accounts/:id/edit',
+  '/recurring/new',
+  '/recurring/:id/edit',
   // Writing a note
   '/notes/:id',
   // Wizards and settings
   '/import',
-  '/settings', '/settings/*',
+  '/settings',
+  '/settings/*',
   '/insights/forecast/settings',
   '/insights/trend/settings',
 ]

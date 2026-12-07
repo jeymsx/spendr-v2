@@ -92,13 +92,17 @@ export default function NoteEditor() {
   const fresh = !!(location.state as { fresh?: boolean } | null)?.fresh
   // null: looked, and it is not there. undefined: still looking.
   const note = useLiveQuery(
-    async () => (Number.isFinite(noteId) ? (await db.notes.get(noteId)) ?? null : null),
+    async () => (Number.isFinite(noteId) ? ((await db.notes.get(noteId)) ?? null) : null),
     [noteId],
     undefined,
   )
 
   if (note === undefined) {
-    return <div className="pb-page"><PageHeader title="" backLabel="Back to notes" onBack={back} /></div>
+    return (
+      <div className="pb-page">
+        <PageHeader title="" backLabel="Back to notes" onBack={back} />
+      </div>
+    )
   }
   if (note === null) {
     return (
@@ -109,7 +113,11 @@ export default function NoteEditor() {
             art="notFound"
             title="Note not found"
             body="It may have been deleted for good."
-            action={<Button variant="tint" size="sm" className="px-4" onClick={back}>Back to notes</Button>}
+            action={
+              <Button variant="tint" size="sm" className="px-4" onClick={back}>
+                Back to notes
+              </Button>
+            }
           />
         </div>
       </div>
@@ -139,11 +147,11 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
   const [filing, setFiling] = useState<'folder' | 'tags' | null>(null)
   const folders = useFolders()
   const allNotes = useLiveQuery(() => db.notes.toArray(), [], [] as NoteRow[])
-  const folderName = note.folder ? (folders ?? []).find(f => f.syncId === note.folder)?.name ?? null : null
+  const folderName = note.folder ? ((folders ?? []).find(f => f.syncId === note.folder)?.name ?? null) : null
 
   /* Where the last touch on the note landed. The caret is going there, but
      the focus arrives before the selection has moved (keyboardRoom.ts). */
-  const tap = useRef<{ x: number, y: number, at: number } | null>(null)
+  const tap = useRef<{ x: number; y: number; at: number } | null>(null)
 
   /* What the last save wrote, the document as it stands, whether anything
      is waiting to be written, and the write in flight. */
@@ -158,7 +166,9 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
      device out of space, the commonest reason - used to fail without a word,
      and the text was gone once the note was left. */
   const toastRef = useRef(showToast)
-  useEffect(() => { toastRef.current = showToast })
+  useEffect(() => {
+    toastRef.current = showToast
+  })
   const warned = useRef(false)
 
   const save = useCallback(async () => {
@@ -178,12 +188,17 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
   }, [noteId])
 
   const flush = useCallback(() => {
-    if (timer.current) { clearTimeout(timer.current); timer.current = null }
+    if (timer.current) {
+      clearTimeout(timer.current)
+      timer.current = null
+    }
     inFlight.current = inFlight.current.then(save)
     return inFlight.current
   }, [save])
   const flushRef = useRef(flush)
-  useEffect(() => { flushRef.current = flush }, [flush])
+  useEffect(() => {
+    flushRef.current = flush
+  }, [flush])
 
   const editor = useEditor({
     extensions: NOTE_EXTENSIONS,
@@ -204,7 +219,7 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
          scrolling the window, and on an iPhone that slides the whole page
          (keyboardRoom.ts). On a computer, ProseMirror's way, clear of the bar
          above the note. */
-      handleScrollToSelection: (view) => !desktop && keepCaretClear(view),
+      handleScrollToSelection: view => !desktop && keepCaretClear(view),
       scrollMargin: { top: 90, bottom: 80, left: 0, right: 0 },
       scrollThreshold: { top: 90, bottom: 80, left: 0, right: 0 },
     },
@@ -218,7 +233,9 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
       latest.current = e.getJSON() as NoteDoc
       dirty.current = true
       if (timer.current) clearTimeout(timer.current)
-      timer.current = setTimeout(() => { flushRef.current() }, SAVE_AFTER)
+      timer.current = setTimeout(() => {
+        flushRef.current()
+      }, SAVE_AFTER)
     },
     onFocus: ({ editor: e }) => {
       setFocused(true)
@@ -230,19 +247,27 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
       tap.current = null
       keepCaretClear(e.view, touched)
     },
-    onBlur: () => { setFocused(false); flushRef.current() },
+    onBlur: () => {
+      setFocused(false)
+      flushRef.current()
+    },
   })
 
   // Just made: write in it straight away. The pencil held the keyboard up (shared/lib/keyboardHold.ts).
   useEffect(() => {
-    if (!editor || readOnly) { releaseKeyboard(); return }
+    if (!editor || readOnly) {
+      releaseKeyboard()
+      return
+    }
     if (fresh) editor.commands.focus('end')
     releaseKeyboard()
   }, [editor]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Put in Recently deleted, or put back, while open.
   // false: no update event, which would read as an edit (see onUpdate).
-  useEffect(() => { editor?.setEditable(!readOnly, false) }, [editor, readOnly])
+  useEffect(() => {
+    editor?.setEditable(!readOnly, false)
+  }, [editor, readOnly])
 
   // A newer copy from another device, taken when nothing here is waiting.
   useEffect(() => {
@@ -256,8 +281,12 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
 
   // Leaving the app mid-sentence: write it now, not in 400ms that may never come.
   useEffect(() => {
-    const now = () => { flushRef.current() }
-    const onHide = () => { if (document.visibilityState === 'hidden') now() }
+    const now = () => {
+      flushRef.current()
+    }
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') now()
+    }
     document.addEventListener('visibilitychange', onHide)
     window.addEventListener('pagehide', now)
     return () => {
@@ -274,7 +303,8 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
       const saved = flushRef.current()
       setTimeout(() => {
         saved.finally(() => {
-          if (!openEditors.get(noteId)) discardIfBlank(noteId).catch(e => console.error('[NoteEditor] discard failed:', e))
+          if (!openEditors.get(noteId))
+            discardIfBlank(noteId).catch(e => console.error('[NoteEditor] discard failed:', e))
         })
       }, 0)
     }
@@ -313,7 +343,9 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
     const saved = await db.notes.get(noteId)
     try {
       await navigator.share({ title: saved?.title || 'Note', text: saved?.text ?? '' })
-    } catch { /* closed without sharing */ }
+    } catch {
+      /* closed without sharing */
+    }
   }
 
   /* Aa: the keyboard down, the panel up. The note keeps its selection, and
@@ -379,27 +411,41 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
         title={<span className="sr-only">{note.title || 'New note'}</span>}
         backLabel="Back to notes"
         onBack={back}
-        action={writing && editor ? (
-          <WritingActions
-            editor={editor}
-            focused={focused}
-            formatOpen={formatOpen}
-            onFormat={formatOpen ? closeFormat : openFormat}
-            onDone={done}
-          />
-        ) : desktop ? (
-          <NoteMenu open={menuOpen} onOpen={() => setMenuOpen(true)} onClose={() => setMenuOpen(false)}>
-            <NoteMenuItem onPress={togglePin} label={note.pinned ? 'Unpin note' : 'Pin note'}><IconPin size={17} /></NoteMenuItem>
-            <NoteMenuItem onPress={() => openFiling('folder')} label="Move to folder"><IconFolder size={17} /></NoteMenuItem>
-            <NoteMenuItem onPress={() => openFiling('tags')} label="Tags"><IconTag size={17} /></NoteMenuItem>
-            {canShare && <NoteMenuItem onPress={share} label="Share"><IconShare size={17} /></NoteMenuItem>}
-            <NoteMenuItem onPress={remove} label="Delete note" danger><IconBin size={17} /></NoteMenuItem>
-          </NoteMenu>
-        ) : (
-          <IconButton label="Note options" onClick={() => setMenuOpen(true)}>
-            <IconMore size={19} />
-          </IconButton>
-        )}
+        action={
+          writing && editor ? (
+            <WritingActions
+              editor={editor}
+              focused={focused}
+              formatOpen={formatOpen}
+              onFormat={formatOpen ? closeFormat : openFormat}
+              onDone={done}
+            />
+          ) : desktop ? (
+            <NoteMenu open={menuOpen} onOpen={() => setMenuOpen(true)} onClose={() => setMenuOpen(false)}>
+              <NoteMenuItem onPress={togglePin} label={note.pinned ? 'Unpin note' : 'Pin note'}>
+                <IconPin size={17} />
+              </NoteMenuItem>
+              <NoteMenuItem onPress={() => openFiling('folder')} label="Move to folder">
+                <IconFolder size={17} />
+              </NoteMenuItem>
+              <NoteMenuItem onPress={() => openFiling('tags')} label="Tags">
+                <IconTag size={17} />
+              </NoteMenuItem>
+              {canShare && (
+                <NoteMenuItem onPress={share} label="Share">
+                  <IconShare size={17} />
+                </NoteMenuItem>
+              )}
+              <NoteMenuItem onPress={remove} label="Delete note" danger>
+                <IconBin size={17} />
+              </NoteMenuItem>
+            </NoteMenu>
+          ) : (
+            <IconButton label="Note options" onClick={() => setMenuOpen(true)}>
+              <IconMore size={19} />
+            </IconButton>
+          )
+        }
       />
 
       {readOnly && (
@@ -408,7 +454,9 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
             <p className="flex-1 text-13 text-slate-600 dark:text-slate-300">
               In Recently deleted. It goes for good in {daysLeft(note.deletedAt as string)} days.
             </p>
-            <Button size="sm" className="px-4 shrink-0" onClick={() => restoreNote(noteId)}>Put back</Button>
+            <Button size="sm" className="px-4 shrink-0" onClick={() => restoreNote(noteId)}>
+              Put back
+            </Button>
           </Card>
         </div>
       )}
@@ -423,14 +471,19 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
         {noteStamp(note.editedAt)}
       </p>
 
-      <FilingPills folderName={folderName} tags={note.tags ?? []} onFolder={() => setFiling('folder')} onTags={() => setFiling('tags')} />
+      <FilingPills
+        folderName={folderName}
+        tags={note.tags ?? []}
+        onFolder={() => setFiling('folder')}
+        onTags={() => setFiling('tags')}
+      />
 
       <div
         className="px-5"
-        onPointerDownCapture={(e) => {
+        onPointerDownCapture={e => {
           if (e.pointerType !== 'mouse') tap.current = { x: e.clientX, y: e.clientY, at: performance.now() }
         }}
-        onClick={(e) => {
+        onClick={e => {
           // A tap under the last line: the caret at the end, as on an iPhone.
           if (!editor || readOnly || e.target !== e.currentTarget) return
           editor.commands.focus('end')
@@ -439,9 +492,7 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
         <EditorContent editor={editor} />
       </div>
 
-      {formatOpen && editor && !desktop && (
-        <FormatPanel editor={editor} onClose={closeFormat} />
-      )}
+      {formatOpen && editor && !desktop && <FormatPanel editor={editor} onClose={closeFormat} />}
 
       {/* The phone's options rise from the bottom; the desktop's drop from
           the button (NoteMenu, in the header). */}
@@ -473,7 +524,12 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
         </Card>
       </Sheet>
 
-      <MoveToFolderSheet open={filing === 'folder'} onClose={() => setFiling(null)} note={note} folders={folders ?? []} />
+      <MoveToFolderSheet
+        open={filing === 'folder'}
+        onClose={() => setFiling(null)}
+        note={note}
+        folders={folders ?? []}
+      />
       <TagsSheet open={filing === 'tags'} onClose={() => setFiling(null)} note={note} all={allNotes!} />
     </div>
   )
@@ -504,7 +560,11 @@ function NoteMenu({ open, onOpen, onClose, children }: NoteMenuProps) {
       if (el && !el.contains(e.target as Node)) onClose()
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); onClose(); return }
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+        return
+      }
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
       e.preventDefault()
       const rows = [...(el?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])]
@@ -522,16 +582,15 @@ function NoteMenu({ open, onOpen, onClose, children }: NoteMenuProps) {
 
   return (
     <div ref={box} className="relative">
-      <IconButton
-        label="Note options"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={open ? onClose : onOpen}
-      >
+      <IconButton label="Note options" aria-haspopup="menu" aria-expanded={open} onClick={open ? onClose : onOpen}>
         <IconMore size={19} />
       </IconButton>
       {open && (
-        <div role="menu" aria-label="Note options" className="note-menu card-solid absolute right-0 top-full mt-2 z-30 w-[208px] p-1.5 rounded-xl">
+        <div
+          role="menu"
+          aria-label="Note options"
+          className="note-menu card-solid absolute right-0 top-full mt-2 z-30 w-[208px] p-1.5 rounded-xl"
+        >
           {children}
         </div>
       )}
@@ -616,7 +675,9 @@ function WritingActions({ editor, focused, formatOpen, onFormat, onDone }: Writi
         onMouseDown={keepFocus}
         onClick={onFormat}
       >
-        <span aria-hidden="true" className="text-15 font-semibold leading-none">Aa</span>
+        <span aria-hidden="true" className="text-15 font-semibold leading-none">
+          Aa
+        </span>
       </IconButton>
       <IconButton
         label="Checklist"
@@ -627,7 +688,9 @@ function WritingActions({ editor, focused, formatOpen, onFormat, onDone }: Writi
       >
         <IconChecklist size={18} />
       </IconButton>
-      <Button variant="tint" size="xs" className="px-4" onClick={onDone}>Done</Button>
+      <Button variant="tint" size="xs" className="px-4" onClick={onDone}>
+        Done
+      </Button>
     </>
   )
 }
@@ -643,7 +706,16 @@ function FormatPanel({ editor, onClose }: FormatPanelProps) {
       <div className="flex items-center justify-between mb-3">
         <p className="text-15 font-semibold text-slate-800 dark:text-white">Format</p>
         <IconButton label="Close format" size="sm" variant="tint" onClick={onClose}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </IconButton>

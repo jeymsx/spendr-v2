@@ -11,7 +11,6 @@ import Sheet from '@/shared/ui/Sheet'
 import Switch from '@/shared/ui/Switch'
 import { useSwap } from '@/shared/ui/useSwap'
 
-
 import type { Recap } from '@/features/recap/lib/recap'
 import type { RecapPalette, CardTone } from '@/features/recap/lib/theme'
 
@@ -42,22 +41,36 @@ function stepOf(rail: HTMLElement) {
 }
 
 function readHide() {
-  try { return localStorage.getItem(HIDE_KEY) === '1' } catch { return false }
+  try {
+    return localStorage.getItem(HIDE_KEY) === '1'
+  } catch {
+    return false
+  }
 }
 
 function writeHide(on: boolean) {
-  try { localStorage.setItem(HIDE_KEY, on ? '1' : '0') } catch { /* a private window: fine, just not remembered */ }
+  try {
+    localStorage.setItem(HIDE_KEY, on ? '1' : '0')
+  } catch {
+    /* a private window: fine, just not remembered */
+  }
 }
 
 function readLook() {
   try {
     const v = localStorage.getItem(LOOK_KEY)
     return v && SUMMARY_IDS.includes(v) ? v : SUMMARY_IDS[0]
-  } catch { return SUMMARY_IDS[0] }
+  } catch {
+    return SUMMARY_IDS[0]
+  }
 }
 
 function writeLook(look: string) {
-  try { localStorage.setItem(LOOK_KEY, look) } catch { /* as above */ }
+  try {
+    localStorage.setItem(LOOK_KEY, look)
+  } catch {
+    /* as above */
+  }
 }
 
 type Drawn = {
@@ -120,7 +133,21 @@ export interface ShareSheetProps {
  *        draws its own (year/yearPicture.ts). It has one look; `drawKey` says
  *        when it must be drawn again, `fileName` what it is saved as.
  */
-export default function ShareSheet({ open, onClose, id, recap, currency, pal, tone, name, z = 100, draw, drawKey, fileName, title }: ShareSheetProps) {
+export default function ShareSheet({
+  open,
+  onClose,
+  id,
+  recap,
+  currency,
+  pal,
+  tone,
+  name,
+  z = 100,
+  draw,
+  drawKey,
+  fileName,
+  title,
+}: ShareSheetProps) {
   const { showToast } = useToast()
   const [hide, setHide] = useState(readHide)
   const [sends] = useState(canSendFiles)
@@ -134,7 +161,9 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
   const [failures, setFailures] = useState<Record<string, string>>({})
   const base = draw
     ? [drawKey ?? id, hide ? 'hidden' : 'shown'].join('|')
-    : recap ? [recap.month, id, hide ? 'hidden' : 'shown', pal.accent, currency, name ?? ''].join('|') : ''
+    : recap
+      ? [recap.month, id, hide ? 'hidden' : 'shown', pal.accent, currency, name ?? ''].join('|')
+      : ''
   const keyOf = (l: string) => `${base}|${l}`
   const readyOf = (l: string) => (base && pictures[l]?.key === keyOf(l) ? pictures[l] : null)
   const failedOf = (l: string) => !!base && failures[l] === keyOf(l)
@@ -144,7 +173,9 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
      ref, not a dependency: swiping must not restart the drawing, only the
      sheet opening or what the pictures show changing should. */
   const lookNow = useRef(look)
-  useEffect(() => { lookNow.current = look })
+  useEffect(() => {
+    lookNow.current = look
+  })
 
   /* Each preview is a blob URL: let one go when its look is drawn again,
      and the rest when the sheet goes. Also what the drawing checks to skip
@@ -157,9 +188,12 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
       if (pictures[l]?.url !== p.url) URL.revokeObjectURL(p.url)
     }
   }, [pictures])
-  useEffect(() => () => {
-    for (const p of Object.values(drawn.current)) URL.revokeObjectURL(p.url)
-  }, [])
+  useEffect(
+    () => () => {
+      for (const p of Object.values(drawn.current)) URL.revokeObjectURL(p.url)
+    },
+    [],
+  )
 
   useEffect(() => {
     if (!open || (!recap && !draw)) return
@@ -183,7 +217,9 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
         }
       }
     })()
-    return () => { live = false }
+    return () => {
+      live = false
+    }
   }, [open, base, looks, id, recap, currency, pal, tone, name, hide, draw])
 
   // ── The rail ──────────────────────────────────────────────────────────
@@ -200,7 +236,7 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
   const paint = useCallback((el: HTMLDivElement) => {
     const mid = el.scrollLeft + el.clientWidth / 2
     const step = stepOf(el)
-    for (const card of (el.querySelectorAll('[data-look]') as NodeListOf<HTMLElement>)) {
+    for (const card of el.querySelectorAll('[data-look]') as NodeListOf<HTMLElement>) {
       const off = Math.min(1, Math.abs(card.offsetLeft + card.offsetWidth / 2 - mid) / step)
       card.style.scale = String(1 - 0.08 * off)
       card.style.opacity = String(1 - 0.25 * off)
@@ -209,12 +245,15 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
 
   /* Mounted each time the sheet opens: start on the chosen look, already in
      the middle rather than scrolling there. */
-  const placeRail = useCallback((el: HTMLDivElement | null) => {
-    rail.current = el
-    if (!el) return
-    el.scrollLeft = Math.max(0, SUMMARY_IDS.indexOf(lookNow.current)) * stepOf(el)
-    paint(el)
-  }, [paint])
+  const placeRail = useCallback(
+    (el: HTMLDivElement | null) => {
+      rail.current = el
+      if (!el) return
+      el.scrollLeft = Math.max(0, SUMMARY_IDS.indexOf(lookNow.current)) * stepOf(el)
+      paint(el)
+    },
+    [paint],
+  )
 
   function onScroll() {
     cancelAnimationFrame(frame.current)
@@ -251,7 +290,14 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
   /** Arrow keys move between the looks, as they do in any radio group. */
   function onKey(e: React.KeyboardEvent) {
     const i = looks.indexOf(look)
-    const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: looks.length - 1 }[e.key]
+    const to = {
+      ArrowRight: i + 1,
+      ArrowDown: i + 1,
+      ArrowLeft: i - 1,
+      ArrowUp: i - 1,
+      Home: 0,
+      End: looks.length - 1,
+    }[e.key]
     if (to === undefined) return
     e.preventDefault()
     choose(Math.max(0, Math.min(looks.length - 1, to)), true)
@@ -286,11 +332,24 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
   const footer = (
     <div className="flex gap-3">
       {sends && !isIos() && (
-        <Button variant="secondary" size="lg" className="flex-1" disabled={!ready} loading={busy} onClick={() => hand('save')}>
+        <Button
+          variant="secondary"
+          size="lg"
+          className="flex-1"
+          disabled={!ready}
+          loading={busy}
+          onClick={() => hand('save')}
+        >
           Save
         </Button>
       )}
-      <Button size="lg" className="flex-[1.6]" disabled={!ready} loading={busy} onClick={() => hand(sends ? 'send' : 'save')}>
+      <Button
+        size="lg"
+        className="flex-[1.6]"
+        disabled={!ready}
+        loading={busy}
+        onClick={() => hand(sends ? 'send' : 'save')}
+      >
         {sends ? 'Share' : 'Save image'}
       </Button>
     </div>
@@ -299,7 +358,13 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
   const lookName = SUMMARY_LOOKS.find(l => l.id === look)?.name ?? ''
 
   return (
-    <Sheet open={open} onClose={onClose} title={title ?? (summary ? 'Share your Wrapped' : 'Share this slide')} footer={footer} z={z}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={title ?? (summary ? 'Share your Wrapped' : 'Share this slide')}
+      footer={footer}
+      z={z}
+    >
       <div className="flex flex-col items-center gap-5 pb-1">
         {summary ? (
           <div className="w-full flex flex-col items-center">
@@ -308,8 +373,12 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
               role="radiogroup"
               aria-label="Design"
               onScroll={onScroll}
-              onPointerDown={() => { heading.current = -1 }}
-              onWheel={() => { heading.current = -1 }}
+              onPointerDown={() => {
+                heading.current = -1
+              }}
+              onWheel={() => {
+                heading.current = -1
+              }}
               className="-mx-5 self-stretch flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pt-2 pb-6"
               style={RAIL_TOUCH}
             >
@@ -333,7 +402,11 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
               ))}
               <span aria-hidden="true" className="shrink-0" style={{ width: `calc(50% - ${LOOK_W} / 2 - ${GAP}px)` }} />
             </div>
-            <p key={look} aria-hidden="true" className={`-mt-2 text-15 font-semibold text-slate-900 dark:text-white ${swap}`}>
+            <p
+              key={look}
+              aria-hidden="true"
+              className={`-mt-2 text-15 font-semibold text-slate-900 dark:text-white ${swap}`}
+            >
               {lookName}
             </p>
             <div aria-hidden="true" className="mt-2 flex gap-1.5">
@@ -344,7 +417,9 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
                 />
               ))}
             </div>
-            <p className="sr-only" role="status">{ready || failedOf(look) ? '' : 'Drawing the picture'}</p>
+            <p className="sr-only" role="status">
+              {ready || failedOf(look) ? '' : 'Drawing the picture'}
+            </p>
           </div>
         ) : (
           <div className="relative w-40 aspect-[9/16] rounded-2xl overflow-hidden bg-slate-100 dark:bg-white/[0.06] shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
@@ -362,7 +437,14 @@ export default function ShareSheet({ open, onClose, id, recap, currency, pal, to
             <p className="text-15 font-semibold text-slate-900 dark:text-white">Hide amounts</p>
             <p className="text-13 text-slate-500 dark:text-slate-400">Keeps the story, leaves out every amount</p>
           </div>
-          <Switch on={hide} onChange={(v: boolean) => { setHide(v); writeHide(v) }} label="Hide amounts" />
+          <Switch
+            on={hide}
+            onChange={(v: boolean) => {
+              setHide(v)
+              writeHide(v)
+            }}
+            label="Hide amounts"
+          />
         </div>
       </div>
     </Sheet>
@@ -399,7 +481,10 @@ function Preview({ picture, ready, failed, alt = '', status = false }: PreviewPr
           className="absolute inset-0 flex items-center justify-center"
           {...(status ? { role: 'status', 'aria-label': 'Drawing the picture' } : { 'aria-hidden': true })}
         >
-          <span className="w-6 h-6 rounded-full border-2 border-slate-300 border-t-primary animate-spin" aria-hidden="true" />
+          <span
+            className="w-6 h-6 rounded-full border-2 border-slate-300 border-t-primary animate-spin"
+            aria-hidden="true"
+          />
         </span>
       )}
       {failed && (

@@ -98,9 +98,7 @@ export function SkeletonList({ rows = 3, lines = 2, className = '' }: SkeletonLi
       {Array.from({ length: rows }, (_, i) => (
         <div key={i}>
           <SkeletonRow lines={lines} />
-          {i < rows - 1 && (
-            <div className="h-px bg-slate-100 dark:bg-white/[0.07] mx-4" aria-hidden="true" />
-          )}
+          {i < rows - 1 && <div className="h-px bg-slate-100 dark:bg-white/[0.07] mx-4" aria-hidden="true" />}
         </div>
       ))}
     </div>

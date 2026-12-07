@@ -15,8 +15,8 @@ export default {
         /* The app's three surfaces. Defined in index.css and swapped under
            html.dark, so `bg-page` is correct in both themes and a call site
            never spells a light/dark pair again. See the note there. */
-        page:   'var(--surface-page, #f8fafc)',
-        panel:  'var(--surface-panel, #ffffff)',
+        page: 'var(--surface-page, #f8fafc)',
+        panel: 'var(--surface-panel, #ffffff)',
         lifted: 'var(--surface-lifted, #ffffff)',
         /* The dark lifted surface, unconditionally. Onboarding is drawn in the
            dark palette whatever the theme setting - 28 unconditional
@@ -91,10 +91,10 @@ export default {
   plugins: [
     plugin(({ addUtilities }) => {
       addUtilities({
-        '.pb-safe':           { paddingBottom: 'env(safe-area-inset-bottom, 0px)' },
-        '.pt-safe':           { paddingTop:    'env(safe-area-inset-top,    0px)' },
-        '.mb-safe':           { marginBottom:  'env(safe-area-inset-bottom, 0px)' },
-        '.min-h-screen-safe': { minHeight:     '100dvh' },
+        '.pb-safe': { paddingBottom: 'env(safe-area-inset-bottom, 0px)' },
+        '.pt-safe': { paddingTop: 'env(safe-area-inset-top,    0px)' },
+        '.mb-safe': { marginBottom: 'env(safe-area-inset-bottom, 0px)' },
+        '.min-h-screen-safe': { minHeight: '100dvh' },
       })
     }),
   ],

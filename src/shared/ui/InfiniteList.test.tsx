@@ -21,23 +21,36 @@ beforeEach(() => {
   // A test stand-in, with only what the list calls.
   window.IntersectionObserver = class {
     declare rec: Observed
-    constructor(cb: Observed['cb']) { this.rec = { cb, disconnected: false }; observers.push(this.rec) }
+    constructor(cb: Observed['cb']) {
+      this.rec = { cb, disconnected: false }
+      observers.push(this.rec)
+    }
     observe() {}
-    disconnect() { this.rec.disconnected = true }
+    disconnect() {
+      this.rec.disconnected = true
+    }
   } as unknown as typeof IntersectionObserver
 })
 afterEach(cleanup)
 
 /** The live observer, told the marker is in view. */
-const scrollToEnd = () => act(() => { observers.filter(o => !o.disconnected).at(-1)?.cb([{ isIntersecting: true }]) })
+const scrollToEnd = () =>
+  act(() => {
+    observers
+      .filter(o => !o.disconnected)
+      .at(-1)
+      ?.cb([{ isIntersecting: true }])
+  })
 
 const rows = (n: number) => Array.from({ length: n }, (_, i) => `Row ${i + 1}`)
 
-function List({ items, resetKey = 'a' }: { items: string[], resetKey?: string }) {
+function List({ items, resetKey = 'a' }: { items: string[]; resetKey?: string }) {
   const list = useInfiniteList(items, { page: 10, resetKey })
   return (
     <div>
-      {list.visible.map(r => <p key={r}>{r}</p>)}
+      {list.visible.map(r => (
+        <p key={r}>{r}</p>
+      ))}
       <ListEnd list={list} done={`All ${items.length}`} />
     </div>
   )

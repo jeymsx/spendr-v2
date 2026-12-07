@@ -14,11 +14,11 @@ type DateOrder = import('./csv').DateOrder
  * `problem` on its row, and a value that can is read the way it was meant.
  */
 
-const ZWSP = String.fromCodePoint(0x200B)
-const ZWJ = String.fromCodePoint(0x200D)
-const BOM = String.fromCodePoint(0xFEFF)
-const RLO = String.fromCodePoint(0x202E)
-const NBSP = String.fromCodePoint(0x00A0)
+const ZWSP = String.fromCodePoint(0x200b)
+const ZWJ = String.fromCodePoint(0x200d)
+const BOM = String.fromCodePoint(0xfeff)
+const RLO = String.fromCodePoint(0x202e)
+const NBSP = String.fromCodePoint(0x00a0)
 const MINUS = String.fromCodePoint(0x2212)
 
 const amount = (raw: unknown) => {
@@ -123,7 +123,7 @@ describe('amounts as a person writes them', () => {
     ['5-'],
     ['₱500 PHP'],
     ['1 2'],
-  ])('rejects %j', (raw) => {
+  ])('rejects %j', raw => {
     expect(amount(raw)).toMatch(/^problem/)
   })
 
@@ -156,9 +156,17 @@ describe('amounts as a person writes them', () => {
 
 describe('types', () => {
   it.each([
-    ['expense', 'expense'], ['Expense', 'expense'], ['debit', 'expense'], ['DEBIT', 'expense'], ['withdrawal', 'expense'],
-    ['inflow', 'inflow'], ['income', 'inflow'], ['credit', 'inflow'], ['Deposit', 'inflow'],
-    ['transfer', 'transfer'], [' Transfer ', 'transfer'],
+    ['expense', 'expense'],
+    ['Expense', 'expense'],
+    ['debit', 'expense'],
+    ['DEBIT', 'expense'],
+    ['withdrawal', 'expense'],
+    ['inflow', 'inflow'],
+    ['income', 'inflow'],
+    ['credit', 'inflow'],
+    ['Deposit', 'inflow'],
+    ['transfer', 'transfer'],
+    [' Transfer ', 'transfer'],
   ])('reads %j as %s', (raw, expected) => {
     expect(readType(raw)).toEqual({ value: expected })
   })
@@ -280,7 +288,9 @@ describe('dates', () => {
   })
 
   it('refuses an unclear date in a file that contradicts itself', () => {
-    expect(readDate('12/03/2026', 'mixed')).toMatchObject({ problem: expect.stringContaining("Can't tell the day from the month") })
+    expect(readDate('12/03/2026', 'mixed')).toMatchObject({
+      problem: expect.stringContaining("Can't tell the day from the month"),
+    })
     // The ones that are clear are still read.
     expect(day('31/12/2026', 'mixed')).toEqual([2026, 12, 31])
     expect(day('12/31/2026', 'mixed')).toEqual([2026, 12, 31])
@@ -311,18 +321,20 @@ describe('dates', () => {
 const TABLE_HEAD = 'tx_id,type,transaction_date,description,category,from_account,to_account,amount'
 
 describe('rows in a file with mistakes in it', () => {
-  const amounts = parseCSV([
-    TABLE_HEAD,
-    ',expense,2026-10-01,"AMT thousands, quoted",Food,Cash,,"1,234.50"',
-    ',expense,2026-10-01,AMT peso sign,Food,Cash,,₱500',
-    ',expense,2026-10-01,AMT negative expense,Food,Cash,,-250',
-    ',expense,2026-10-01,AMT tiny,Food,Cash,,0.005',
-    ',expense,2026-10-01,AMT huge,Food,Cash,,1e15',
-    ',expense,2026-10-01,AMT words,Food,Cash,,abc',
-    ',Expense,2026-10-01,AMT capital type,Food,Cash,,100',
-    ',debit,2026-10-01,AMT unknown type,Food,Cash,,100',
-    ',expense,2026-10-01,AMT many decimals,Food,Cash,,12.345678',
-  ].join('\r\n')).rows
+  const amounts = parseCSV(
+    [
+      TABLE_HEAD,
+      ',expense,2026-10-01,"AMT thousands, quoted",Food,Cash,,"1,234.50"',
+      ',expense,2026-10-01,AMT peso sign,Food,Cash,,₱500',
+      ',expense,2026-10-01,AMT negative expense,Food,Cash,,-250',
+      ',expense,2026-10-01,AMT tiny,Food,Cash,,0.005',
+      ',expense,2026-10-01,AMT huge,Food,Cash,,1e15',
+      ',expense,2026-10-01,AMT words,Food,Cash,,abc',
+      ',Expense,2026-10-01,AMT capital type,Food,Cash,,100',
+      ',debit,2026-10-01,AMT unknown type,Food,Cash,,100',
+      ',expense,2026-10-01,AMT many decimals,Food,Cash,,12.345678',
+    ].join('\r\n'),
+  ).rows
   const byDesc = (d: string) => amounts.find(r => r.description === d)
 
   it('reads the amounts that are amounts', () => {
@@ -340,7 +352,14 @@ describe('rows in a file with mistakes in it', () => {
     expect(byDesc('AMT words')?.problem).toBe('"abc" is not an amount')
     // 'debit' is a word a bank uses and is read as an expense, with its account.
     expect(byDesc('AMT unknown type')).toMatchObject({ type: 'expense', account: 'Cash', amount: 100 })
-    for (const good of ['AMT thousands, quoted', 'AMT peso sign', 'AMT tiny', 'AMT capital type', 'AMT many decimals', 'AMT unknown type']) {
+    for (const good of [
+      'AMT thousands, quoted',
+      'AMT peso sign',
+      'AMT tiny',
+      'AMT capital type',
+      'AMT many decimals',
+      'AMT unknown type',
+    ]) {
       expect(byDesc(good)).not.toHaveProperty('problem')
     }
   })
@@ -352,30 +371,38 @@ describe('rows in a file with mistakes in it', () => {
   })
 
   it('reads a bank file: debit and credit, with the account on the right side', () => {
-    const { rows } = parseCSV([
-      TABLE_HEAD,
-      ',debit,2026-10-01,Coffee,Food,Cash,,120',
-      ',Credit,2026-10-02,Pay,Salary,,BPI,5000',
-      ',Withdrawal,2026-10-03,ATM,Cash out,BPI,,1000',
-      ',Deposit,2026-10-04,Top up,Salary,,GCash,300',
-      ',income,2026-10-05,Gift,Salary,,GCash,200',
-    ].join('\n'))
+    const { rows } = parseCSV(
+      [
+        TABLE_HEAD,
+        ',debit,2026-10-01,Coffee,Food,Cash,,120',
+        ',Credit,2026-10-02,Pay,Salary,,BPI,5000',
+        ',Withdrawal,2026-10-03,ATM,Cash out,BPI,,1000',
+        ',Deposit,2026-10-04,Top up,Salary,,GCash,300',
+        ',income,2026-10-05,Gift,Salary,,GCash,200',
+      ].join('\n'),
+    )
     expect(rows.map(r => [r.type, r.account])).toEqual([
-      ['expense', 'Cash'], ['inflow', 'BPI'], ['expense', 'BPI'], ['inflow', 'GCash'], ['inflow', 'GCash'],
+      ['expense', 'Cash'],
+      ['inflow', 'BPI'],
+      ['expense', 'BPI'],
+      ['inflow', 'GCash'],
+      ['inflow', 'GCash'],
     ])
     expect(rows.some(r => r.problem)).toBe(false)
   })
 
-  const dates = parseCSV([
-    TABLE_HEAD,
-    ',expense,31/12/2026,DATE day first,Food,Cash,,111',
-    ',expense,2026-02-30,DATE feb 30,Food,Cash,,222',
-    ',expense,12/03/2026,DATE ambiguous,Food,Cash,,333',
-    ',expense,,DATE none,Food,Cash,,444',
-    ',expense,2026-13-01,DATE month 13,Food,Cash,,555',
-    ',expense,2026-10-03T23:30:00+08:00,DATE with offset,Food,Cash,,666',
-    ',expense,03 Oct 2026,DATE words,Food,Cash,,777',
-  ].join('\r\n')).rows
+  const dates = parseCSV(
+    [
+      TABLE_HEAD,
+      ',expense,31/12/2026,DATE day first,Food,Cash,,111',
+      ',expense,2026-02-30,DATE feb 30,Food,Cash,,222',
+      ',expense,12/03/2026,DATE ambiguous,Food,Cash,,333',
+      ',expense,,DATE none,Food,Cash,,444',
+      ',expense,2026-13-01,DATE month 13,Food,Cash,,555',
+      ',expense,2026-10-03T23:30:00+08:00,DATE with offset,Food,Cash,,666',
+      ',expense,03 Oct 2026,DATE words,Food,Cash,,777',
+    ].join('\r\n'),
+  ).rows
   const dateOf = (d: string) => dates.find(r => r.description === d)
 
   it('reads the dates that are dates, the slash ones the way the file shows', () => {
@@ -396,12 +423,14 @@ describe('rows in a file with mistakes in it', () => {
   })
 
   it('reads day first when the whole file is unclear, and flags those rows', () => {
-    const { rows } = parseCSV([
-      TABLE_HEAD,
-      ',expense,12/03/2026,Unclear,Food,Cash,,1',
-      ',expense,05/05/2026,Same either way,Food,Cash,,2',
-      ',expense,2026-09-30,Plain,Food,Cash,,3',
-    ].join('\n'))
+    const { rows } = parseCSV(
+      [
+        TABLE_HEAD,
+        ',expense,12/03/2026,Unclear,Food,Cash,,1',
+        ',expense,05/05/2026,Same either way,Food,Cash,,2',
+        ',expense,2026-09-30,Plain,Food,Cash,,3',
+      ].join('\n'),
+    )
     expect(localDay(rows[0].date)).toEqual([2026, 3, 12])
     expect(rows[0].dateGuess).toBe(true)
     expect(rows[1]).not.toHaveProperty('dateGuess')
@@ -409,33 +438,37 @@ describe('rows in a file with mistakes in it', () => {
   })
 
   it('reads month first when the file shows it', () => {
-    const { rows } = parseCSV([
-      TABLE_HEAD,
-      ',expense,12/03/2026,Unclear,Food,Cash,,1',
-      ',expense,12/31/2026,Month first,Food,Cash,,2',
-    ].join('\n'))
+    const { rows } = parseCSV(
+      [TABLE_HEAD, ',expense,12/03/2026,Unclear,Food,Cash,,1', ',expense,12/31/2026,Month first,Food,Cash,,2'].join(
+        '\n',
+      ),
+    )
     expect(localDay(rows[0].date)).toEqual([2026, 12, 3])
     expect(rows[0]).not.toHaveProperty('dateGuess')
   })
 
   it('refuses the unclear rows of a file that says both', () => {
-    const { rows } = parseCSV([
-      TABLE_HEAD,
-      ',expense,31/12/2026,Day first,Food,Cash,,1',
-      ',expense,12/31/2026,Month first,Food,Cash,,2',
-      ',expense,12/03/2026,Unclear,Food,Cash,,3',
-    ].join('\n'))
+    const { rows } = parseCSV(
+      [
+        TABLE_HEAD,
+        ',expense,31/12/2026,Day first,Food,Cash,,1',
+        ',expense,12/31/2026,Month first,Food,Cash,,2',
+        ',expense,12/03/2026,Unclear,Food,Cash,,3',
+      ].join('\n'),
+    )
     expect(rows[0]).not.toHaveProperty('problem')
     expect(rows[1]).not.toHaveProperty('problem')
     expect(rows[2].problem).toContain("Can't tell the day from the month")
   })
 
   it('reads the same in Spendr s own layout', () => {
-    const { rows, format } = parseCSV([
-      'txId,type,date,description,category,payment,account,fromAccount,toAccount,amount',
-      '"a","Debit","31/12/2026","x","Food","","Cash","","","1,234.50"',
-      '"b","expense","2026-02-30","y","Food","","Cash","","","abc"',
-    ].join('\r\n'))
+    const { rows, format } = parseCSV(
+      [
+        'txId,type,date,description,category,payment,account,fromAccount,toAccount,amount',
+        '"a","Debit","31/12/2026","x","Food","","Cash","","","1,234.50"',
+        '"b","expense","2026-02-30","y","Food","","Cash","","","abc"',
+      ].join('\r\n'),
+    )
     expect(format).toBe('spendr')
     expect(rows[0]).toMatchObject({ type: 'expense', amount: 1234.5 })
     expect(localDay(rows[0].date)).toEqual([2026, 12, 31])
@@ -443,21 +476,26 @@ describe('rows in a file with mistakes in it', () => {
   })
 
   it('reads a file with a byte-order mark and semicolons, and its 1.234,50', () => {
-    const { rows } = parseCSV(BOM + [
-      TABLE_HEAD.replace(/,/g, ';'),
-      ';expense;2026-10-02;SEMI one;Food;Cash;;150',
-      ';expense;2026-10-02;"SEMI; quoted";Food;Cash;;"1.234,50"',
-    ].join('\r\n'))
+    const { rows } = parseCSV(
+      BOM +
+        [
+          TABLE_HEAD.replace(/,/g, ';'),
+          ';expense;2026-10-02;SEMI one;Food;Cash;;150',
+          ';expense;2026-10-02;"SEMI; quoted";Food;Cash;;"1.234,50"',
+        ].join('\r\n'),
+    )
     expect(rows.map(r => r.amount)).toEqual([150, 1234.5])
     expect(rows.some(r => r.problem)).toBe(false)
   })
 
   it('does not take a received or base amount of a size no wallet has', () => {
-    const { rows } = parseCSV([
-      `${TABLE_HEAD},to_amount,to_currency,base_amount,base_currency`,
-      ',transfer,2026-10-01,Big,,Cash,BPI,10,1e15,PHP,5000000000000,PHP',
-      ',transfer,2026-10-01,Fine,,Cash,BPI,10,580,PHP,-580,PHP',
-    ].join('\n'))
+    const { rows } = parseCSV(
+      [
+        `${TABLE_HEAD},to_amount,to_currency,base_amount,base_currency`,
+        ',transfer,2026-10-01,Big,,Cash,BPI,10,1e15,PHP,5000000000000,PHP',
+        ',transfer,2026-10-01,Fine,,Cash,BPI,10,580,PHP,-580,PHP',
+      ].join('\n'),
+    )
     expect(rows[0]).not.toHaveProperty('toAmount')
     expect(rows[0]).not.toHaveProperty('baseAmount')
     expect(rows[1]).toMatchObject({ toAmount: 580, baseAmount: -580 })
@@ -476,17 +514,19 @@ describe('text from a file', () => {
   })
 
   it('cuts the far end of a transfer too, and the account read from its description', () => {
-    const { rows } = parseCSV([
-      TABLE_HEAD,
-      `,transfer,2026-10-04,Move,,${'A'.repeat(90)},${'B'.repeat(90)},10`,
-      `,transfer,2026-10-04,Transfer: ${'X'.repeat(80)} → ${'Y'.repeat(80)},,,,10`,
-    ].join('\n'))
+    const { rows } = parseCSV(
+      [
+        TABLE_HEAD,
+        `,transfer,2026-10-04,Move,,${'A'.repeat(90)},${'B'.repeat(90)},10`,
+        `,transfer,2026-10-04,Transfer: ${'X'.repeat(80)} → ${'Y'.repeat(80)},,,,10`,
+      ].join('\n'),
+    )
     expect([rows[0].fromAccount!.length, rows[0].toAccount!.length]).toEqual([40, 40])
     expect(rows[1].fromAccount!.length).toBe(40)
   })
 
   it('does not cut an emoji in half, and does not leave a space at the cut', () => {
-    const emoji = String.fromCodePoint(0x1F45B)
+    const emoji = String.fromCodePoint(0x1f45b)
     const row = one(`x,y,${'a'.repeat(39)}${emoji}`)
     expect(row.account).toBe('a'.repeat(39))
     expect(one(`x,y,${'a'.repeat(39)} bbb`).account).toBe('a'.repeat(39))
@@ -502,7 +542,9 @@ describe('text from a file', () => {
   })
 
   it('takes every invisible character from the list out of a name', () => {
-    const codes = [0x200B, 0x200C, 0x200D, 0xFEFF, 0x2060, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069]
+    const codes = [
+      0x200b, 0x200c, 0x200d, 0xfeff, 0x2060, 0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067, 0x2068, 0x2069,
+    ]
     for (const code of codes) {
       expect(one(`x,y,Ca${String.fromCodePoint(code)}sh`).account).toBe('Cash')
     }

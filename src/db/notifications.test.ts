@@ -11,20 +11,29 @@ import { beforeEach, describe, it, expect, vi } from 'vitest'
 /** A stored row: the store's rules read its fields, not its shape. */
 type Row = Record<string, unknown>
 
-const store: {meta: Map<string, Row>, notifications: Map<string, Row>} = { meta: new Map(), notifications: new Map() }
+const store: { meta: Map<string, Row>; notifications: Map<string, Row> } = { meta: new Map(), notifications: new Map() }
 
-const table = (name: 'meta'|'notifications', pk: string) => ({
+const table = (name: 'meta' | 'notifications', pk: string) => ({
   get: async (k: string) => store[name].get(k),
-  put: async (row: Row) => { store[name].set(row[pk] as string, row) },
-  bulkPut: async (rows: Row[]) => { for (const r of rows) store[name].set(r[pk] as string, r) },
+  put: async (row: Row) => {
+    store[name].set(row[pk] as string, row)
+  },
+  bulkPut: async (rows: Row[]) => {
+    for (const r of rows) store[name].set(r[pk] as string, r)
+  },
   toCollection: () => ({ primaryKeys: async () => [...store[name].keys()] }),
   where: (field: string) => ({
     below: (v: string) => ({
-      delete: async () => { for (const [k, r] of store[name]) if ((r[field] as string) < v) store[name].delete(k) },
+      delete: async () => {
+        for (const [k, r] of store[name]) if ((r[field] as string) < v) store[name].delete(k)
+      },
     }),
     anyOf: (list: string[]) => ({
       modify: async (patch: Row) => {
-        for (const k of list) { const r = store[name].get(k); if (r) store[name].set(k, { ...r, ...patch }) }
+        for (const k of list) {
+          const r = store[name].get(k)
+          if (r) store[name].set(k, { ...r, ...patch })
+        }
       },
     }),
   }),
@@ -43,12 +52,20 @@ const { recordNotifications, markRead, releaseSeenAt, KEEP_DAYS } = await import
 const NOW = new Date(2026, 8, 25, 14)
 const HOUR = 36e5
 const item = (id: string, hoursAgo: number, more: { quiet?: boolean } = {}) => ({
-  id, kind: ('badge' as const), at: new Date(NOW.getTime() - hoursAgo * HOUR).toISOString(),
-  title: id, body: '', url: (null as string|null), ...more,
+  id,
+  kind: 'badge' as const,
+  at: new Date(NOW.getTime() - hoursAgo * HOUR).toISOString(),
+  title: id,
+  body: '',
+  url: null as string | null,
+  ...more,
 })
 const readOf = (id: string) => store.notifications.get(id)?.read
 
-beforeEach(() => { store.meta.clear(); store.notifications.clear() })
+beforeEach(() => {
+  store.meta.clear()
+  store.notifications.clear()
+})
 
 describe('what is news', () => {
   it('on a first run, calls the last three days news and the rest history', async () => {

@@ -31,7 +31,22 @@ export interface AddExpenseCategoryProps {
 }
 
 /** The expense form's category: one row that opens the picker, and the suggestion beside it. Part of ../AddExpense.tsx. */
-export default function AddExpenseCategory({ catError, category, guessed, guess, splitLegs, setDivideOpen, categories, setCategory, setCatChosen, setCatError, amount, isInstallment, isEdit, divideSummary }: AddExpenseCategoryProps) {
+export default function AddExpenseCategory({
+  catError,
+  category,
+  guessed,
+  guess,
+  splitLegs,
+  setDivideOpen,
+  categories,
+  setCategory,
+  setCatChosen,
+  setCatError,
+  amount,
+  isInstallment,
+  isEdit,
+  divideSummary,
+}: AddExpenseCategoryProps) {
   return (
     <>
       {/* ── Category ──
@@ -49,9 +64,7 @@ export default function AddExpenseCategory({ catError, category, guessed, guess,
           {catError && !category && (
             <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">Pick one</p>
           )}
-          {guessed && (
-            <p className="text-xs text-slate-400 dark:text-slate-500 mb-1.5">{guessLabel(guess)}</p>
-          )}
+          {guessed && <p className="text-xs text-slate-400 dark:text-slate-500 mb-1.5">{guessLabel(guess)}</p>}
         </div>
         {splitLegs ? (
           /* Once it is split there is no single category to highlight, so
@@ -62,9 +75,7 @@ export default function AddExpenseCategory({ catError, category, guessed, guess,
             className={`${fieldFrame()} press press-fade w-full text-left active:bg-slate-50 dark:active:bg-primary/[0.12]`}
           >
             <span className="flex-1 min-w-0">
-              <span className="block text-11 text-slate-400 dark:text-slate-500">
-                Split {splitLegs.length} ways
-              </span>
+              <span className="block text-11 text-slate-400 dark:text-slate-500">Split {splitLegs.length} ways</span>
               <span className="block text-sm font-medium text-slate-800 dark:text-white truncate">
                 {splitLegs.map(l => l.category).join(' · ')}
               </span>
@@ -77,8 +88,11 @@ export default function AddExpenseCategory({ catError, category, guessed, guess,
           <CategoryRail
             categories={categories ?? []}
             selected={category}
-            onSelect={(cat: Category) => { setCategory(cat); setCatChosen(true); setCatError(false) }}
-
+            onSelect={(cat: Category) => {
+              setCategory(cat)
+              setCatChosen(true)
+              setCatError(false)
+            }}
           />
         )}
 

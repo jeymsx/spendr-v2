@@ -1,13 +1,18 @@
 import { ColorRail, PreviewCard, SchemeRail } from '@/features/accounts/components/CardStyle'
 import { HoldingTile } from '@/features/accounts/components/HoldingTile'
 import { inputClass, chipClass } from '@/features/accounts/components/Shared'
-import { TYPE_LABEL, TYPE_OPTIONS, defaultRole, INVESTMENT_KINDS, ROLE_OPTIONS } from '@/features/accounts/lib/accountMeta'
+import {
+  TYPE_LABEL,
+  TYPE_OPTIONS,
+  defaultRole,
+  INVESTMENT_KINDS,
+  ROLE_OPTIONS,
+} from '@/features/accounts/lib/accountMeta'
 import { onDesktop } from '@/features/accounts/lib/accountRow'
 import { IconCard } from '@/shared/components/Icons'
 import Rail from '@/shared/ui/Rail'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Segmented from '@/shared/ui/Segmented'
-
 
 import type { CardStyleDraft, CardStylePatch } from '@/features/accounts/components/CardStyleSheet'
 import type { Account } from '@/types'
@@ -45,7 +50,37 @@ export interface AccountFormIdentityProps {
 }
 
 /** The top of the account form: the card, name, type, network, kind, role and parent. Part of ../AccountForm.tsx. */
-export default function AccountFormIdentity({ isInvestmentType, isLoanType, account, name, type, kind, color, customColor, presetColor, currency, isEdit, balanceFromField, startingBal, draft, setDraft, setStyleOpen, setName, setNameError, nameError, setType, setRole, scheme, setScheme, setKind, role, isParentItself, potentialParents, setParentName, parentName }: AccountFormIdentityProps) {
+export default function AccountFormIdentity({
+  isInvestmentType,
+  isLoanType,
+  account,
+  name,
+  type,
+  kind,
+  color,
+  customColor,
+  presetColor,
+  currency,
+  isEdit,
+  balanceFromField,
+  startingBal,
+  draft,
+  setDraft,
+  setStyleOpen,
+  setName,
+  setNameError,
+  nameError,
+  setType,
+  setRole,
+  scheme,
+  setScheme,
+  setKind,
+  role,
+  isParentItself,
+  potentialParents,
+  setParentName,
+  parentName,
+}: AccountFormIdentityProps) {
   return (
     <>
       {/* The card, lying flat, at the top.
@@ -62,40 +97,49 @@ export default function AccountFormIdentity({ isInvestmentType, isLoanType, acco
       {/* An investment or a loan is not drawn as a card, so it has no
           card to design: its tile, and the one thing of the card's
           style it keeps - the colour on its logo square. */}
-      {(isInvestmentType || isLoanType) ? (
-      <div className="pt-1 pb-1">
-        <div className="mx-auto max-w-[184px]">
-          <HoldingTile
-            acct={{ ...(account ?? {}), name, type, kind, color, customColor, presetColor, currency,
-              balance: isEdit ? account?.balance : balanceFromField(startingBal) }}
-            preview
-          />
+      {isInvestmentType || isLoanType ? (
+        <div className="pt-1 pb-1">
+          <div className="mx-auto max-w-[184px]">
+            <HoldingTile
+              acct={{
+                ...(account ?? {}),
+                name,
+                type,
+                kind,
+                color,
+                customColor,
+                presetColor,
+                currency,
+                balance: isEdit ? account?.balance : balanceFromField(startingBal),
+              }}
+              preview
+            />
+          </div>
+          <div className="mt-4">
+            <SectionLabel>Colour</SectionLabel>
+            <ColorRail draft={draft} set={setDraft} />
+          </div>
         </div>
-        <div className="mt-4">
-          <SectionLabel>Colour</SectionLabel>
-          <ColorRail draft={draft} set={setDraft} />
-        </div>
-      </div>
       ) : (
-      <div className="pt-1 pb-1">
-        <PreviewCard draft={draft} large />
+        <div className="pt-1 pb-1">
+          <PreviewCard draft={draft} large />
 
-        {/* One button rather than a design row inline. The gallery is
+          {/* One button rather than a design row inline. The gallery is
             six full card faces and a colour row; opening it in place
             would push every field on this page below the fold. */}
-        <button
-          type="button"
-          onClick={() => setStyleOpen(true)}
-          className="mx-auto mt-4 flex items-center gap-2 px-4 py-2 rounded-full
+          <button
+            type="button"
+            onClick={() => setStyleOpen(true)}
+            className="mx-auto mt-4 flex items-center gap-2 px-4 py-2 rounded-full
             text-xs font-semibold text-primary
             bg-primary/[0.08] dark:bg-primary/[0.14]
             border border-primary/20 dark:border-primary/25
             press press-chip"
-        >
-          <IconCard size={14} />
-          Customise card
-        </button>
-      </div>
+          >
+            <IconCard size={14} />
+            Customise card
+          </button>
+        </div>
       )}
 
       {/* Name */}
@@ -103,7 +147,10 @@ export default function AccountFormIdentity({ isInvestmentType, isLoanType, acco
         <SectionLabel>Account name</SectionLabel>
         <input
           value={name}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setName(e.target.value); setNameError(false) }}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+            setName(e.target.value)
+            setNameError(false)
+          }}
           placeholder="e.g. BDO Savings"
           maxLength={40}
           className={inputClass(nameError !== false)}
@@ -119,8 +166,10 @@ export default function AccountFormIdentity({ isInvestmentType, isLoanType, acco
       <div>
         <SectionLabel>Account type</SectionLabel>
         {isEdit ? (
-          <p className="h-[48px] flex items-center px-4 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-300
-            bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.09]">
+          <p
+            className="h-[48px] flex items-center px-4 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-300
+            bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.09]"
+          >
             {TYPE_LABEL[type]}
             <span className="ml-2 text-xs text-slate-400 dark:text-slate-500 font-normal">(cannot change)</span>
           </p>
@@ -132,7 +181,10 @@ export default function AccountFormIdentity({ isInvestmentType, isLoanType, acco
             {TYPE_OPTIONS.filter(o => !(onDesktop() && (o.value === 'investment' || o.value === 'loan'))).map(o => (
               <button
                 key={o.value}
-                onClick={() => { setType(o.value); setRole(defaultRole(o.value)) }}
+                onClick={() => {
+                  setType(o.value)
+                  setRole(defaultRole(o.value))
+                }}
                 className={chipClass(type === o.value)}
               >
                 {o.shortLabel}
@@ -153,7 +205,6 @@ export default function AccountFormIdentity({ isInvestmentType, isLoanType, acco
         <div>
           <SectionLabel>Card network</SectionLabel>
           <SchemeRail value={scheme} onChange={(v: string) => setScheme(v)} />
-
         </div>
       )}
 
@@ -226,10 +277,7 @@ export default function AccountFormIdentity({ isInvestmentType, isLoanType, acco
               screen, 20px left of its own label. Chips are not pages;
               there is nothing here worth snapping to. */}
           <Rail className="items-center gap-2 px-5 -mx-5 py-0.5">
-            <button
-              onClick={() => setParentName(null)}
-              className={chipClass(parentName === null)}
-            >
+            <button onClick={() => setParentName(null)} className={chipClass(parentName === null)}>
               None
             </button>
             {potentialParents.map(acct => (

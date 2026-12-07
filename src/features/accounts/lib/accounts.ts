@@ -72,14 +72,25 @@ export function useAccountsView() {
     return map
   }, [accounts, txAll])
 
-  const breakdown = useMemo(() => netWorthBreakdown({
-    accounts: accounts ?? [], transactions: txAll ?? [], view: base, ledger: base, rates,
-    creditStatus: credit, debts: nwDebts.debts, includeDebts: nwDebts.include,
-  }), [accounts, txAll, base, rates, credit, nwDebts.debts, nwDebts.include])
+  const breakdown = useMemo(
+    () =>
+      netWorthBreakdown({
+        accounts: accounts ?? [],
+        transactions: txAll ?? [],
+        view: base,
+        ledger: base,
+        rates,
+        creditStatus: credit,
+        debts: nwDebts.debts,
+        includeDebts: nwDebts.include,
+      }),
+    [accounts, txAll, base, rates, credit, nwDebts.debts, nwDebts.include],
+  )
 
   const groups = useMemo(() => {
     const all = (accounts ?? []).filter(a => !a.archived)
-    const order = (a: Account, b: Account) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || String(a.name).localeCompare(String(b.name))
+    const order = (a: Account, b: Account) =>
+      (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || String(a.name).localeCompare(String(b.name))
     const children = new Map<string, Account[]>()
     for (const a of all) {
       if (!a.parentName) continue
@@ -95,14 +106,26 @@ export function useAccountsView() {
       const rows: AccountRow[] = []
       const members: Account[] = []
       for (const a of top) {
-        rows.push({ acct: a, value: accountValue(a, credit), currency: a.currency || base, depth: 0, credit: credit[a.name] })
+        rows.push({
+          acct: a,
+          value: accountValue(a, credit),
+          currency: a.currency || base,
+          depth: 0,
+          credit: credit[a.name],
+        })
         members.push(a)
         for (const c of (children.get(a.name) ?? []).sort(order)) {
-          rows.push({ acct: c, value: accountValue(c, credit), currency: c.currency || base, depth: 1, credit: credit[c.name] })
+          rows.push({
+            acct: c,
+            value: accountValue(c, credit),
+            currency: c.currency || base,
+            depth: 1,
+            credit: credit[c.name],
+          })
           members.push(c)
         }
       }
-      const total = sumInBase(members, base, rates, (a) => accountValue(a, credit)).total
+      const total = sumInBase(members, base, rates, a => accountValue(a, credit)).total
       out.push({ ...g, rows, total })
     }
     return out
@@ -110,6 +133,12 @@ export function useAccountsView() {
 
   return {
     loading: accounts === undefined || txAll === undefined || !nwDebts.ready,
-    accounts: accounts ?? [], txAll: txAll ?? [], credit, breakdown, groups, base, rates,
+    accounts: accounts ?? [],
+    txAll: txAll ?? [],
+    credit,
+    breakdown,
+    groups,
+    base,
+    rates,
   }
 }

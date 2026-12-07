@@ -23,7 +23,7 @@ interface TxTableRowsInput {
   accounts: Account[] | undefined
   q: string
   filters: Filters
-  sort: { key: string, dir: 'asc' | 'desc' }
+  sort: { key: string; dir: 'asc' | 'desc' }
 }
 
 /**
@@ -46,7 +46,13 @@ export function useTxTableRows({ txAll, categories, accounts, q, filters, sort }
       if (!q && (tx.date ?? '') > cutoff) return false
       if (q && !txMatches(tx, q)) return false
       if (f.type !== 'all' && tx.type !== f.type) return false
-      if (f.accounts.length && !f.accounts.includes(tx.account as string) && !f.accounts.includes(tx.fromAccount as string) && !f.accounts.includes(tx.toAccount as string)) return false
+      if (
+        f.accounts.length &&
+        !f.accounts.includes(tx.account as string) &&
+        !f.accounts.includes(tx.fromAccount as string) &&
+        !f.accounts.includes(tx.toAccount as string)
+      )
+        return false
       if (f.category && tx.category !== f.category) return false
       if (!inDateRange(tx, f.range, f.from, f.to)) return false
       return true
@@ -58,11 +64,16 @@ export function useTxTableRows({ txAll, categories, accounts, q, filters, sort }
   const totals = useMemo(() => totalsOf(filtered), [filtered])
 
   const rows = useMemo(() => {
-    const value = sort.key === 'date' ? (t: Row) => t.date
-      : sort.key === 'amount' ? (t: Row) => Math.abs(txBase(unfoldLoanPayment(t))) * planFactor(t) + interestCarried(t)
-      : sort.key === 'category' ? (t: Row) => t.type === 'transfer' ? null : (t.category || null)
-      : sort.key === 'account' ? (t: Row) => t.account ?? t.fromAccount
-      : (t: Row) => txRowWords(t, catMap[t.category as string]).title
+    const value =
+      sort.key === 'date'
+        ? (t: Row) => t.date
+        : sort.key === 'amount'
+          ? (t: Row) => Math.abs(txBase(unfoldLoanPayment(t))) * planFactor(t) + interestCarried(t)
+          : sort.key === 'category'
+            ? (t: Row) => (t.type === 'transfer' ? null : t.category || null)
+            : sort.key === 'account'
+              ? (t: Row) => t.account ?? t.fromAccount
+              : (t: Row) => txRowWords(t, catMap[t.category as string]).title
     const sorted = sort.key === 'date' && sort.dir === 'desc' ? shown : sortRows(shown, value, sort.dir)
     if (sort.key !== 'date') return sorted
     // By date: a heading for each day, with what it spent and brought in.

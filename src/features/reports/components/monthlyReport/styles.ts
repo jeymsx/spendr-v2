@@ -2,13 +2,13 @@ import { StyleSheet } from '@react-pdf/renderer'
 
 // ── Design tokens ──────────────────────────────────────────────────────────────
 
-export const BORDER         = '#e2e8f0'
-export const RED            = '#ef4444'
-export const GREEN          = '#22c55e'
-export const GRAY_TEXT      = '#64748b'
-export const MUTED          = '#94a3b8'
-export const WHITE          = '#ffffff'
-export const DARK_TEXT      = '#1e293b'
+export const BORDER = '#e2e8f0'
+export const RED = '#ef4444'
+export const GREEN = '#22c55e'
+export const GRAY_TEXT = '#64748b'
+export const MUTED = '#94a3b8'
+export const WHITE = '#ffffff'
+export const DARK_TEXT = '#1e293b'
 
 // ── Styles ─────────────────────────────────────────────────────────────────────
 

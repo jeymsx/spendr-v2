@@ -29,11 +29,11 @@ export default function FeedbackSheet({ f }: FeedbackSheetProps) {
       title={feedbackTitle(f.kind)}
       unsaved="typed"
       dismissible={!f.sending}
-      footer={(
+      footer={
         <Button block onClick={f.send} loading={f.sending} disabled={!f.message.trim()}>
           {f.canSend ? 'Send' : 'Email it'}
         </Button>
-      )}
+      }
     >
       <div className="pt-1 pb-2 flex flex-col gap-4">
         <Segmented
@@ -70,7 +70,11 @@ export default function FeedbackSheet({ f }: FeedbackSheetProps) {
           </Card>
         )}
 
-        {f.error && <p role="alert" className="px-1 text-13 font-medium text-red-600 dark:text-red-400">{f.error}</p>}
+        {f.error && (
+          <p role="alert" className="px-1 text-13 font-medium text-red-600 dark:text-red-400">
+            {f.error}
+          </p>
+        )}
 
         <p className="px-1 text-12 leading-relaxed text-slate-500 dark:text-slate-400">
           {f.canSend

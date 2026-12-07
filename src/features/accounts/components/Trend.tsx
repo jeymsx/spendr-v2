@@ -1,6 +1,4 @@
-import {
-  LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
-} from 'recharts'
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 
 import { TREND_RANGES } from '@/features/insights/lib/trend'
 import { fmt } from '@/shared/lib/money/money'
@@ -11,9 +9,19 @@ import { EASE_OUT, prefersReducedMotion } from '@/shared/ui/motion'
    `buildSpendTrend` beside `buildTrend`. Re-exported, not redefined, so every
    `from './accounts/Trend'` import still resolves - see the note there. */
 export {
-  forwardDelta, DAY_MS, HOUR_MS, TREND_RANGES, RANGE_TITLE,
-  trendLabeller, buildTrend, buildSpendTrend, SPEND_TREND_RANGES,
-  spendSpan, spendBaseline, BASELINE_MIN_DAYS, BASELINE_MIN_ROWS,
+  forwardDelta,
+  DAY_MS,
+  HOUR_MS,
+  TREND_RANGES,
+  RANGE_TITLE,
+  trendLabeller,
+  buildTrend,
+  buildSpendTrend,
+  SPEND_TREND_RANGES,
+  spendSpan,
+  spendBaseline,
+  BASELINE_MIN_DAYS,
+  BASELINE_MIN_ROWS,
 } from '@/features/insights/lib/trend'
 
 /**
@@ -27,7 +35,7 @@ export {
 export interface TrendRangeChipsProps {
   range: string
   onRange: (key: string) => void
-  ranges?: ReadonlyArray<{ key: string, label: string }>
+  ranges?: ReadonlyArray<{ key: string; label: string }>
 }
 
 export function TrendRangeChips({ range, onRange, ranges = TREND_RANGES }: TrendRangeChipsProps) {
@@ -55,7 +63,9 @@ export function TrendRangeChips({ range, onRange, ranges = TREND_RANGES }: Trend
               transition-colors duration-200 ${
                 range === r.key ? 'text-primary' : 'text-slate-400 dark:text-slate-500'
               }`}
-          >{r.label}</button>
+          >
+            {r.label}
+          </button>
         ))}
       </div>
     </div>
@@ -82,7 +92,11 @@ export interface BalanceTrendProps {
 }
 
 export function BalanceTrend({
-  data, color, isCredit, rangeKey, rangeTitle,
+  data,
+  color,
+  isCredit,
+  rangeKey,
+  rangeTitle,
   /* Whose money this is. The category page draws the same chart from a
      figure already converted to the ledger's currency and passes none,
      which is correct for it; the account page passes the account's. */
@@ -126,9 +140,7 @@ export function BalanceTrend({
           <p className="text-13 font-medium text-slate-500 dark:text-slate-400 mt-2">
             {emptyTitle ?? `Flat · ${rangeTitle.toLowerCase()}`}
           </p>
-          <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5">
-            {emptyBody}
-          </p>
+          <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5">{emptyBody}</p>
         </div>
       </div>
     )
@@ -161,23 +173,20 @@ export function BalanceTrend({
                  payload[0] would have printed the dashed line's figure as
                  the headline on every category page. */
               const main = payload.find(p => p.dataKey === 'value') ?? payload[0]
-              const base = baselineKey
-                ? payload.find(p => p.dataKey === baselineKey)
-                : null
+              const base = baselineKey ? payload.find(p => p.dataKey === baselineKey) : null
               return (
                 <div className="bg-lifted border border-slate-200 dark:border-white/10 rounded-2xl px-3 py-2 shadow-lg text-xs">
-                  <p className="font-semibold mb-0.5" style={{ color }}>{label}</p>
+                  <p className="font-semibold mb-0.5" style={{ color }}>
+                    {label}
+                  </p>
                   <p className="font-medium text-slate-700 dark:text-white tabular-nums">
                     {/* recharts types a value as number or string; these series are numbers. */}
                     {fmt(main.value as number, currency)}
                   </p>
-                  <p className="text-10 text-slate-400 dark:text-slate-500 mt-0.5">
-                    {valueLabel}
-                  </p>
+                  <p className="text-10 text-slate-400 dark:text-slate-500 mt-0.5">{valueLabel}</p>
                   {base && (
                     <p className="text-10 text-slate-400 dark:text-slate-500 mt-1 tabular-nums">
                       {baselineLabel} {fmt(base.value as number, currency)}
-
                     </p>
                   )}
                 </div>
@@ -224,8 +233,17 @@ export function BalanceTrend({
 
 export function IconChevronLeft() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M15 18l-6-6 6-6" />
     </svg>
   )
@@ -233,8 +251,17 @@ export function IconChevronLeft() {
 
 export function IconQr() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <rect x="3" y="3" width="7" height="7" rx="1" />
       <rect x="14" y="3" width="7" height="7" rx="1" />
       <rect x="3" y="14" width="7" height="7" rx="1" />

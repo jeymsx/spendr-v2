@@ -110,11 +110,11 @@ const TYPE_LEAD = 3
  * away for being under the length floor - so the one thing you would actually
  * type was the one thing it could not learn.
  */
-function phrasesOf(desc: string): Array<{ key: string, strong: boolean }> {
+function phrasesOf(desc: string): Array<{ key: string; strong: boolean }> {
   const words = norm(desc).split(' ').filter(Boolean)
   if (!words.length) return []
 
-  const out: Array<{ key: string, strong: boolean }> = []
+  const out: Array<{ key: string; strong: boolean }> = []
   // The full description, as long as it is not made entirely of noise.
   if (words.some(w => !isNoise(w))) out.push({ key: words.join(' '), strong: true })
 
@@ -132,7 +132,7 @@ function phrasesOf(desc: string): Array<{ key: string, strong: boolean }> {
 
   // One entry per key, preferring the strong reading. "Grab" is both a full
   // description and a word; it should be believed on one transaction.
-  const best = new Map<string, { key: string, strong: boolean }>()
+  const best = new Map<string, { key: string; strong: boolean }>()
   for (const p of out) {
     const cur = best.get(p.key)
     if (!cur || (p.strong && !cur.strong)) best.set(p.key, p)
@@ -146,7 +146,7 @@ function ageWeight(dateStr: string | undefined, nowMs: number, halfLife: number 
   const t = Date.parse(dateStr)
   if (!Number.isFinite(t)) return 1
   const days = (nowMs - t) / 86_400_000
-  if (!(days > 0)) return 1          // today, or dated forward
+  if (!(days > 0)) return 1 // today, or dated forward
   return Math.pow(0.5, days / halfLife)
 }
 
@@ -203,21 +203,24 @@ export function learnLedger(transactions: Array<Partial<Transaction>> = [], opts
   // Overridable so the thresholds can be swept against a real ledger rather
   // than argued about. The defaults above are what shipped; every override
   // here exists because holdout measurement moved it.
-  const halfLife    = opts.halfLifeDays   ?? HALF_LIFE_DAYS
-  const minRows     = opts.minRowsForWord ?? MIN_ROWS_FOR_WORD
-  const catLead     = opts.categoryLead   ?? CLEAR_FAVOURITE
-  const acctLead    = opts.accountLead    ?? ACCOUNT_LEAD
+  const halfLife = opts.halfLifeDays ?? HALF_LIFE_DAYS
+  const minRows = opts.minRowsForWord ?? MIN_ROWS_FOR_WORD
+  const catLead = opts.categoryLead ?? CLEAR_FAVOURITE
+  const acctLead = opts.accountLead ?? ACCOUNT_LEAD
   const acctMinRows = opts.accountMinRows ?? ACCOUNT_MIN_ROWS
-  const typeLead    = opts.typeLead       ?? TYPE_LEAD
+  const typeLead = opts.typeLead ?? TYPE_LEAD
 
-  const stats = new Map<string, {
-    rows: number,
-    strong: boolean,
-    cat: Map<string, number>,
-    acct: Map<string, number>,
-    kind: Map<string, number>,
-    amounts: number[],
-  }>()
+  const stats = new Map<
+    string,
+    {
+      rows: number
+      strong: boolean
+      cat: Map<string, number>
+      acct: Map<string, number>
+      kind: Map<string, number>
+      amounts: number[]
+    }
+  >()
   for (const tx of transactions) {
     if (!tx?.description) continue
     const w = ageWeight(tx.date, nowMs, halfLife)
@@ -237,9 +240,9 @@ export function learnLedger(transactions: Array<Partial<Transaction>> = [], opts
   }
 
   const category: Record<string, string> = {}
-  const account: Record<string, string>  = {}
-  const type: Record<string, string>     = {}
-  const amount: Record<string, { median: number, n: number }> = {}
+  const account: Record<string, string> = {}
+  const type: Record<string, string> = {}
+  const amount: Record<string, { median: number; n: number }> = {}
   for (const [key, s] of stats) {
     if (!s.strong && s.rows < minRows) continue
     const c = winner(s.cat, catLead)
@@ -254,9 +257,7 @@ export function learnLedger(transactions: Array<Partial<Transaction>> = [], opts
     }
   }
 
-  const keys = [...new Set([
-    ...Object.keys(category), ...Object.keys(account), ...Object.keys(type),
-  ])]
+  const keys = [...new Set([...Object.keys(category), ...Object.keys(account), ...Object.keys(type)])]
 
   /*
     What a typo is allowed to reach, as [token, the key it stands for].
@@ -275,9 +276,7 @@ export function learnLedger(transactions: Array<Partial<Transaction>> = [], opts
   // Fewest words first, so the token "grab" is claimed by the key "grab"
   // rather than by "grab airport" - a token should stand for the narrowest
   // key that contains it, not the first one encountered.
-  const byWordCount = [...keys].sort(
-    (a, b) => a.split(' ').length - b.split(' ').length || a.length - b.length,
-  )
+  const byWordCount = [...keys].sort((a, b) => a.split(' ').length - b.split(' ').length || a.length - b.length)
   for (const key of byWordCount) {
     for (const token of key.split(' ')) {
       if (isNoise(token) || token.length < 5) continue

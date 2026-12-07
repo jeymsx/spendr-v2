@@ -7,17 +7,34 @@ import type { WishRow } from '@/types'
 
 describe('a wish whose wait ends', () => {
   const now = new Date(2026, 9, 13, 12)
-  const wish: WishRow = { syncId: 'w-1', name: 'Earbuds', price: 8990, currency: 'PHP', status: 'waiting', coolUntil: '2026-10-20', createdAt: new Date(2026, 9, 13, 10).toISOString() }
+  const wish: WishRow = {
+    syncId: 'w-1',
+    name: 'Earbuds',
+    price: 8990,
+    currency: 'PHP',
+    status: 'waiting',
+    coolUntil: '2026-10-20',
+    createdAt: new Date(2026, 9, 13, 10).toISOString(),
+  }
 
   it('is asked about at 9 on its day, with its price and how long it waited', () => {
     const r = buildReminders({ wishes: [wish], now }).find(x => x.tag.startsWith('wish:'))
-    expect(r).toMatchObject({ tag: 'wish:w-1:2026-10-20', title: 'Still want Earbuds?', body: '₱8,990.00, parked 7 days ago', url: '/wishlist' })
+    expect(r).toMatchObject({
+      tag: 'wish:w-1:2026-10-20',
+      title: 'Still want Earbuds?',
+      body: '₱8,990.00, parked 7 days ago',
+      url: '/wishlist',
+    })
     expect(new Date(r?.fireAt ?? 0).getHours()).toBe(9)
   })
 
   it('is not asked about once decided, or once its day has passed', () => {
-    expect(buildReminders({ wishes: [{ ...wish, status: 'skipped' }], now }).some(x => x.tag.startsWith('wish:'))).toBe(false)
-    expect(buildReminders({ wishes: [{ ...wish, coolUntil: '2026-10-10' }], now }).some(x => x.tag.startsWith('wish:'))).toBe(false)
+    expect(buildReminders({ wishes: [{ ...wish, status: 'skipped' }], now }).some(x => x.tag.startsWith('wish:'))).toBe(
+      false,
+    )
+    expect(
+      buildReminders({ wishes: [{ ...wish, coolUntil: '2026-10-10' }], now }).some(x => x.tag.startsWith('wish:')),
+    ).toBe(false)
   })
 })
 
@@ -38,8 +55,14 @@ const local = (iso: string) => {
 
 // Closes on the 4th (cutoff day 5), due the 25th - the same-month case.
 const CARD = {
-  id: 7, syncId: 'aaaa-1111', name: 'BPI Credit', type: 'credit', currency: 'PHP',
-  cutoffDate: 5, dueDate: 25, creditLimit: 50000,
+  id: 7,
+  syncId: 'aaaa-1111',
+  name: 'BPI Credit',
+  type: 'credit',
+  currency: 'PHP',
+  cutoffDate: 5,
+  dueDate: 25,
+  creditLimit: 50000,
 }
 
 /** The card reminders alone; a month with spending also gets its recap. */
@@ -119,16 +142,19 @@ describe('card payments', () => {
 
 describe('bills', () => {
   const NETFLIX = {
-    id: 3, syncId: 'bbbb-2222', name: 'Netflix', amount: 549, account: 'BPI',
-    frequency: 'monthly', nextDate: '2026-09-28', active: true,
+    id: 3,
+    syncId: 'bbbb-2222',
+    name: 'Netflix',
+    amount: 549,
+    account: 'BPI',
+    frequency: 'monthly',
+    nextDate: '2026-09-28',
+    active: true,
   }
 
   it('reminds on the day each one is due, inside the horizon', () => {
     const list = buildReminders({ recurring: [NETFLIX], now: NOW })
-    expect(list.map(r => r.tag)).toEqual([
-      'bill:bbbb-2222:2026-09-28',
-      'bill:bbbb-2222:2026-10-28',
-    ])
+    expect(list.map(r => r.tag)).toEqual(['bill:bbbb-2222:2026-09-28', 'bill:bbbb-2222:2026-10-28'])
     expect(list[0]).toMatchObject({ title: 'Netflix due today', url: '/recurring' })
     expect(list[0].body).toMatch(/549\.00 from BPI$/)
     expect(local(list[0].fireAt)).toBe('9/28 9:00')
@@ -145,7 +171,12 @@ describe('bills', () => {
 
   it('caps a ledger full of daily bills', () => {
     const daily = Array.from({ length: 3 }, (_, i) => ({
-      ...NETFLIX, id: i, syncId: `d-${i}`, name: `Daily ${i}`, frequency: 'daily', nextDate: '2026-09-26',
+      ...NETFLIX,
+      id: i,
+      syncId: `d-${i}`,
+      name: `Daily ${i}`,
+      frequency: 'daily',
+      nextDate: '2026-09-26',
     }))
     expect(buildReminders({ recurring: daily, now: NOW })).toHaveLength(MAX_REMINDERS)
   })
@@ -175,11 +206,31 @@ describe('bills', () => {
 
 describe('income and loans', () => {
   it('never reminds about pay arriving', () => {
-    const pay = { id: 9, syncId: 'pay-1', name: 'Salary', type: 'inflow', amount: 25000, account: 'BPI', frequency: 'semimonthly', nextDate: '2026-09-30', active: true }
+    const pay = {
+      id: 9,
+      syncId: 'pay-1',
+      name: 'Salary',
+      type: 'inflow',
+      amount: 25000,
+      account: 'BPI',
+      frequency: 'semimonthly',
+      nextDate: '2026-09-30',
+      active: true,
+    }
     expect(buildReminders({ recurring: [pay], now: NOW })).toEqual([])
   })
 
-  const LOAN = { id: 4, syncId: 'cccc-3333', name: 'Car Loan', type: 'loan', currency: 'PHP', balance: -100000, minimumPayment: 5000, dueDate: 28, interestRate: 1 }
+  const LOAN = {
+    id: 4,
+    syncId: 'cccc-3333',
+    name: 'Car Loan',
+    type: 'loan',
+    currency: 'PHP',
+    balance: -100000,
+    minimumPayment: 5000,
+    dueDate: 28,
+    interestRate: 1,
+  }
 
   it('reminds three days before a loan payment and on the day', () => {
     // At 8am on the 25th the early one (9am today) is still ahead, so both are kept.
@@ -209,7 +260,11 @@ describe('the monthly recap', () => {
     const txs = [{ type: 'expense', account: 'BPI', amount: 120, date: at(9, 3) }]
     const recap = buildReminders({ transactions: txs, now: NOW }).find(r => r.tag === 'recap:2026-09')
     // Worded as the bell words it (notifications.test.ts asserts the same title).
-    expect(recap).toMatchObject({ title: 'Your September Wrapped is ready', body: 'See how your month went', url: '/recap/2026-09' })
+    expect(recap).toMatchObject({
+      title: 'Your September Wrapped is ready',
+      body: 'See how your month went',
+      url: '/recap/2026-09',
+    })
     expect(local(recap!.fireAt)).toBe('10/1 9:00')
   })
 
@@ -221,7 +276,7 @@ describe('the monthly recap', () => {
   /* Opening the app at 7 on the 1st rebuilds the list. September's recap is
      two hours from going out, and a list without it would have the upload
      withdraw it from the server. */
-  it('keeps last month\'s recap on the list until 9 on the 1st', () => {
+  it("keeps last month's recap on the list until 9 on the 1st", () => {
     const txs = [{ type: 'expense', account: 'BPI', amount: 120, date: at(9, 3) }]
     const early = buildReminders({ transactions: txs, now: new Date(2026, 9, 1, 7) })
     expect(early.map(r => r.tag)).toContain('recap:2026-09')
@@ -232,7 +287,12 @@ describe('the monthly recap', () => {
   it('is never crowded out by a ledger of daily bills', () => {
     const txs = [{ type: 'expense', account: 'BPI', amount: 120, date: at(9, 3) }]
     const bills = [1, 2, 3].map(i => ({
-      name: `Daily ${i}`, amount: 10, account: 'BPI', frequency: 'daily', nextDate: '2026-09-26', active: true,
+      name: `Daily ${i}`,
+      amount: 10,
+      account: 'BPI',
+      frequency: 'daily',
+      nextDate: '2026-09-26',
+      active: true,
     }))
     const list = buildReminders({ transactions: txs, recurring: bills, now: NOW })
     expect(list).toHaveLength(MAX_REMINDERS)
@@ -247,9 +307,18 @@ describe('tags and digests', () => {
   })
 
   it('gives the same list the same digest, and a changed one another', () => {
-    const a = buildReminders({ recurring: [{ name: 'Rent', amount: 9000, frequency: 'monthly', nextDate: '2026-10-01' }], now: NOW })
-    const b = buildReminders({ recurring: [{ name: 'Rent', amount: 9000, frequency: 'monthly', nextDate: '2026-10-01' }], now: NOW })
-    const c = buildReminders({ recurring: [{ name: 'Rent', amount: 9500, frequency: 'monthly', nextDate: '2026-10-01' }], now: NOW })
+    const a = buildReminders({
+      recurring: [{ name: 'Rent', amount: 9000, frequency: 'monthly', nextDate: '2026-10-01' }],
+      now: NOW,
+    })
+    const b = buildReminders({
+      recurring: [{ name: 'Rent', amount: 9000, frequency: 'monthly', nextDate: '2026-10-01' }],
+      now: NOW,
+    })
+    const c = buildReminders({
+      recurring: [{ name: 'Rent', amount: 9500, frequency: 'monthly', nextDate: '2026-10-01' }],
+      now: NOW,
+    })
     expect(reminderDigest(a)).toBe(reminderDigest(b))
     expect(reminderDigest(a)).not.toBe(reminderDigest(c))
   })

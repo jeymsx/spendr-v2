@@ -47,20 +47,34 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
     let live = true
     let timer = 0
     let seen: string[] = []
-    const mark = () => { clearTimeout(timer); if (seen.length) markRead(seen).catch(() => {}); seen = [] }
-    db.notifications.where('read').equals(0).primaryKeys().then(keys => {
-      if (!live) return
-      seen = keys as string[]
-      setNewIds(new Set(seen))
-      timer = window.setTimeout(mark, MARK_READ_AFTER_MS)
-    })
-    return () => { live = false; mark() }
+    const mark = () => {
+      clearTimeout(timer)
+      if (seen.length) markRead(seen).catch(() => {})
+      seen = []
+    }
+    db.notifications
+      .where('read')
+      .equals(0)
+      .primaryKeys()
+      .then(keys => {
+        if (!live) return
+        seen = keys as string[]
+        setNewIds(new Set(seen))
+        timer = window.setTimeout(mark, MARK_READ_AFTER_MS)
+      })
+    return () => {
+      live = false
+      mark()
+    }
   }, [])
 
   const groups = useMemo(() => groupByDay(rows ?? [], new Date()), [rows])
 
   const open = (n: NotificationRow) => {
-    if (n.kind === 'whats-new') { onWhatsNew(); return }
+    if (n.kind === 'whats-new') {
+      onWhatsNew()
+      return
+    }
     onClose()
     if (n.url) navigate(n.url)
   }
@@ -72,7 +86,7 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
     if (!items.length) return
     e.preventDefault()
     const at = items.indexOf(document.activeElement as HTMLElement)
-    const next = e.key === 'ArrowDown' ? (at + 1) % items.length : (at <= 0 ? items.length - 1 : at - 1)
+    const next = e.key === 'ArrowDown' ? (at + 1) % items.length : at <= 0 ? items.length - 1 : at - 1
     items[next].focus()
     items[next].scrollIntoView({ block: 'nearest' })
   }
@@ -84,7 +98,10 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
         {total > 0 && (
           <button
             type="button"
-            onClick={() => { onClose(); navigate('/notifications') }}
+            onClick={() => {
+              onClose()
+              navigate('/notifications')
+            }}
             className="d-link text-13 rounded-md outline-none focus-visible:shadow-[var(--d-ring)]"
           >
             See all{total > SHOWN ? ` ${total}` : ''}
@@ -99,20 +116,29 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
         <div className="px-1.5 pt-1.5">
           <button
             type="button"
-            onClick={() => { onClose(); navigate('/notifications') }}
+            onClick={() => {
+              onClose()
+              navigate('/notifications')
+            }}
             className="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-[14px] text-left bg-[var(--d-selected)]
               hover:bg-[var(--d-hover)] focus-visible:bg-[var(--d-hover)] outline-none transition-colors duration-100"
           >
             <GoalRing pct={(gettingStarted.doneCount / gettingStarted.total) * 100} size={40} stroke={4}>
-              <span className="text-10 font-bold tabular-nums text-[var(--d-text)]">{gettingStarted.doneCount}/{gettingStarted.total}</span>
+              <span className="text-10 font-bold tabular-nums text-[var(--d-text)]">
+                {gettingStarted.doneCount}/{gettingStarted.total}
+              </span>
             </GoalRing>
             <span className="flex-1 min-w-0">
               <span className="block text-13 font-semibold text-[var(--d-text)]">Getting started</span>
               <span className="block mt-0.5 text-12 text-[var(--d-text-3)] truncate">
-                {gettingStarted.next ? `Next: ${gettingStarted.next.title}` : `${gettingStarted.doneCount} of ${gettingStarted.total} done`}
+                {gettingStarted.next
+                  ? `Next: ${gettingStarted.next.title}`
+                  : `${gettingStarted.doneCount} of ${gettingStarted.total} done`}
               </span>
             </span>
-            <span className="text-[var(--d-text-3)] shrink-0"><IconChevronRight size={16} /></span>
+            <span className="text-[var(--d-text-3)] shrink-0">
+              <IconChevronRight size={16} />
+            </span>
           </button>
         </div>
       )}
@@ -121,7 +147,9 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
         {rows && rows.length === 0 && (
           <div className="px-6 py-10 text-center">
             <p className="text-13 font-semibold text-[var(--d-text)]">You&rsquo;re all caught up</p>
-            <p className="mt-1 text-12 text-[var(--d-text-3)] text-balance">Due dates, bills, budget alerts, badges and your monthly Wrapped show up here.</p>
+            <p className="mt-1 text-12 text-[var(--d-text-3)] text-balance">
+              Due dates, bills, budget alerts, badges and your monthly Wrapped show up here.
+            </p>
           </div>
         )}
         {groups.map(g => (
@@ -141,7 +169,9 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
                       <NotificationIcon kind={n.kind} />
                       <span className={`flex-1 min-w-0 ${n.body ? 'pt-0.5' : 'self-center'}`}>
                         <span className="flex items-start justify-between gap-3">
-                          <span className={`min-w-0 break-words text-13 leading-snug text-[var(--d-text)] ${isNew ? 'font-semibold' : 'font-medium'}`}>
+                          <span
+                            className={`min-w-0 break-words text-13 leading-snug text-[var(--d-text)] ${isNew ? 'font-semibold' : 'font-medium'}`}
+                          >
                             {n.title}
                           </span>
                           <span className="shrink-0 flex items-center gap-1.5 h-[18px] text-10 text-[var(--d-text-3)] tabular-nums">
@@ -181,7 +211,7 @@ export interface NotificationsPopoverProps {
 }
 
 export default function NotificationsPopover({ onClose }: NotificationsPopoverProps) {
-  const panel = useRef<HTMLDivElement|null>(null)
+  const panel = useRef<HTMLDivElement | null>(null)
   const [whatsNew, setWhatsNew] = useState(false)
 
   useEffect(() => {
@@ -193,7 +223,12 @@ export default function NotificationsPopover({ onClose }: NotificationsPopoverPr
       if (panel.current?.contains(t) || t.closest?.('[data-bell]')) return
       onClose()
     }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose() } }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+      }
+    }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     return () => {

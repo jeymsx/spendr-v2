@@ -26,7 +26,7 @@ html.web {
   --d-subtle: #f8fafc;
   --d-hover: rgba(var(--color-primary-rgb), 0.05);
   --d-press: rgba(var(--color-primary-rgb), 0.09);
-  --d-selected: rgba(var(--color-primary-rgb), 0.10);
+  --d-selected: rgba(var(--color-primary-rgb), 0.1);
   --d-border: rgba(15, 23, 42, 0.075);
   --d-border-strong: rgba(15, 23, 42, 0.14);
   --d-text: #0f172a;
@@ -40,7 +40,8 @@ html.web {
   --d-ink: color-mix(in srgb, var(--color-primary) 72%, black);
   --d-ring: 0 0 0 3px rgba(var(--color-primary-rgb), 0.28);
   --d-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --d-shadow-pop: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 16px 40px -12px rgba(15, 23, 42, 0.22), 0 2px 6px -2px rgba(15, 23, 42, 0.08);
+  --d-shadow-pop:
+    0 0 0 1px rgba(15, 23, 42, 0.06), 0 16px 40px -12px rgba(15, 23, 42, 0.22), 0 2px 6px -2px rgba(15, 23, 42, 0.08);
   --d-r-sm: 10px;
   --d-r: 14px;
   --d-r-lg: 24px;
@@ -81,8 +82,14 @@ html.web {
   --surface-lifted: var(--d-panel);
   background-color: #f6f8fb;
 }
-html.web.dark { background-color: #0b0f14; --surface-page: #0b0f14; }
-html.web body { background: var(--d-bg); color: var(--d-text); }
+html.web.dark {
+  background-color: #0b0f14;
+  --surface-page: #0b0f14;
+}
+html.web body {
+  background: var(--d-bg);
+  color: var(--d-text);
+}
 /* In dark the accent glow (index.css html.dark::before) lights the page from
    behind; the shell and pages leave their ground clear for it. */
 
@@ -114,13 +121,22 @@ html.web .sheet-panel,
 html.web .sheet-panel-exit {
   border-radius: 28px;
   background: var(--d-panel);
-  box-shadow: var(--d-shadow-pop), 0 30px 80px -20px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    var(--d-shadow-pop),
+    0 30px 80px -20px rgba(0, 0, 0, 0.35);
 }
 
-html.web * { scrollbar-width: thin; scrollbar-color: var(--d-border-strong) transparent; }
+html.web * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--d-border-strong) transparent;
+}
 /* ...except where the phone hides one on purpose (a rail, the notes bar). */
-html.web .no-scrollbar { scrollbar-width: none; }
-html.web .d-num { font-variant-numeric: tabular-nums; }
+html.web .no-scrollbar {
+  scrollbar-width: none;
+}
+html.web .d-num {
+  font-variant-numeric: tabular-nums;
+}
 /* A figure read on its own - a figure card's, the net worth, a donut's
    middle - in Inter's own proportional digits. Tabular digits are for
    columns that have to line up (.d-num, in tables); set alone they leave a
@@ -129,16 +145,24 @@ html.web .d-num { font-variant-numeric: tabular-nums; }
 html.web .d-figure,
 html.web .d-figure .d-num,
 html.web .d-stat-value .d-num,
-html.web .acct-card .tabular-nums { font-variant-numeric: normal; }
-html.web .acct-card .font-bold.tabular-nums { font-weight: 600; }
+html.web .acct-card .tabular-nums {
+  font-variant-numeric: normal;
+}
+html.web .acct-card .font-bold.tabular-nums {
+  font-weight: 600;
+}
 
 /* ── 3. Shell ──────────────────────────────────────────────────────────── */
 
-html.web .d-shell { background: var(--d-bg); }
+html.web .d-shell {
+  background: var(--d-bg);
+}
 /* A new section on a computer appears at once: the phone's rise into place
    (index.css `.page-enter`) replayed on every sidebar click, and a desktop
    is navigated far more often than it is watched. */
-html.web .page-enter { animation: none; }
+html.web .page-enter {
+  animation: none;
+}
 
 /* The sidebar and the top bar stand on the page's own ground - no panel of
    their own, no line between them and the page - so the window reads as
@@ -154,7 +178,9 @@ html.web .d-sidebar {
   width: var(--d-sidebar);
   background: transparent;
 }
-html.web .d-sidebar.is-collapsed { width: 72px; }
+html.web .d-sidebar.is-collapsed {
+  width: 72px;
+}
 html.web .d-sidebar:not(.is-collapsed) :is(.d-nav-label, .d-nav-count, .d-brand-name, .d-nav-heading) {
   animation: d-fade 0.16s var(--ease-out);
 }
@@ -167,12 +193,35 @@ html.web .d-brand {
   padding: 0 14px 0 20px;
   flex-shrink: 0;
 }
-html.web .d-sidebar.is-collapsed .d-brand { padding: 0; justify-content: center; }
-html.web .d-brand-logo { width: 32px; height: 32px; object-fit: contain; flex-shrink: 0; user-select: none; -webkit-user-drag: none; }
-html.web .d-brand-name { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--d-text); }
+html.web .d-sidebar.is-collapsed .d-brand {
+  padding: 0;
+  justify-content: center;
+}
+html.web .d-brand-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+html.web .d-brand-name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--d-text);
+}
 
-html.web .d-nav { padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 2px; }
-html.web .d-sidebar.is-collapsed .d-nav { padding: 8px 12px; align-items: stretch; }
+html.web .d-nav {
+  padding: 8px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+html.web .d-sidebar.is-collapsed .d-nav {
+  padding: 8px 12px;
+  align-items: stretch;
+}
 /* Headings in sentence case, as every label in the app is: capitals shout,
    and in a column of them every heading weighs the same. */
 html.web .d-nav-heading {
@@ -181,7 +230,13 @@ html.web .d-nav-heading {
   font-weight: 600;
   color: var(--d-text-3);
 }
-html.web .d-sidebar.is-collapsed .d-nav-heading { height: 1px; margin: 12px 8px; overflow: hidden; color: transparent; background: var(--d-border); }
+html.web .d-sidebar.is-collapsed .d-nav-heading {
+  height: 1px;
+  margin: 12px 8px;
+  overflow: hidden;
+  color: transparent;
+  background: var(--d-border);
+}
 html.web .d-nav-item {
   position: relative;
   display: flex;
@@ -193,18 +248,46 @@ html.web .d-nav-item {
   font-size: 14.5px;
   font-weight: 500;
   color: var(--d-text-2);
-  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+  transition:
+    background-color 0.15s var(--ease-out),
+    color 0.15s var(--ease-out);
 }
-html.web .d-nav-item:hover { background: var(--d-hover); color: var(--d-text); }
-html.web .d-nav-item.is-active { background: rgba(var(--color-primary-rgb), 0.12); color: var(--d-ink); font-weight: 600; }
-html.web.dark .d-nav-item.is-active { background: rgba(var(--color-primary-rgb), 0.18); }
-html.web .d-nav-item.is-active .d-nav-icon { color: var(--d-accent); }
-html.web .d-nav-item:focus-visible { outline: none; box-shadow: var(--d-ring); }
-html.web .d-nav-icon { width: 18px; display: inline-flex; justify-content: center; color: var(--d-text-3); }
-html.web .d-nav-item:hover .d-nav-icon { color: var(--d-text-2); }
-html.web .d-sidebar.is-collapsed .d-nav-item { justify-content: center; padding: 0; }
+html.web .d-nav-item:hover {
+  background: var(--d-hover);
+  color: var(--d-text);
+}
+html.web .d-nav-item.is-active {
+  background: rgba(var(--color-primary-rgb), 0.12);
+  color: var(--d-ink);
+  font-weight: 600;
+}
+html.web.dark .d-nav-item.is-active {
+  background: rgba(var(--color-primary-rgb), 0.18);
+}
+html.web .d-nav-item.is-active .d-nav-icon {
+  color: var(--d-accent);
+}
+html.web .d-nav-item:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
+html.web .d-nav-icon {
+  width: 18px;
+  display: inline-flex;
+  justify-content: center;
+  color: var(--d-text-3);
+}
+html.web .d-nav-item:hover .d-nav-icon {
+  color: var(--d-text-2);
+}
+html.web .d-sidebar.is-collapsed .d-nav-item {
+  justify-content: center;
+  padding: 0;
+}
 html.web .d-sidebar.is-collapsed .d-nav-label,
-html.web .d-sidebar.is-collapsed .d-nav-count { display: none; }
+html.web .d-sidebar.is-collapsed .d-nav-count {
+  display: none;
+}
 html.web .d-nav-count {
   margin-left: auto;
   min-width: 20px;
@@ -219,9 +302,22 @@ html.web .d-nav-count {
   color: #fff;
   background: #ef4444;
 }
-html.web .d-nav-dot { display: none; width: 8px; height: 8px; border-radius: 999px; background: #ef4444; }
-html.web .d-sidebar.is-collapsed .d-nav-dot { display: block; position: absolute; top: 8px; right: 12px; }
-html.web .d-sidebar-foot { padding: 10px 12px; }
+html.web .d-nav-dot {
+  display: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ef4444;
+}
+html.web .d-sidebar.is-collapsed .d-nav-dot {
+  display: block;
+  position: absolute;
+  top: 8px;
+  right: 12px;
+}
+html.web .d-sidebar-foot {
+  padding: 10px 12px;
+}
 
 html.web .d-topbar {
   height: var(--d-topbar);
@@ -248,19 +344,38 @@ html.web .d-search-trigger {
   border: 1px solid var(--d-border);
   color: var(--d-text-3);
   font-size: 14px;
-  transition: border-color 0.15s, background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
 }
-html.web .d-search-trigger:hover { border-color: var(--d-border-strong); }
-html.web .d-search-trigger:focus-visible { outline: none; box-shadow: var(--d-ring); }
+html.web .d-search-trigger:hover {
+  border-color: var(--d-border-strong);
+}
+html.web .d-search-trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
 /* The desktop layout chosen on a narrow screen (Preferences, Layout - a
    tablet, or a phone): the bar keeps every control on screen, your menu
    most of all, since it holds the way back to the phone's layout. Search
    is its icon, the sync state its dot. */
 @media (max-width: 760px) {
-  html.web .d-topbar { gap: 6px; padding: 0 12px; }
-  html.web .d-search-trigger { width: 42px; flex-shrink: 0; justify-content: center; padding: 0; }
-  html.web .d-search-trigger > :not(svg) { display: none; }
-  html.web .d-topbar .d-sync-label { display: none; }
+  html.web .d-topbar {
+    gap: 6px;
+    padding: 0 12px;
+  }
+  html.web .d-search-trigger {
+    width: 42px;
+    flex-shrink: 0;
+    justify-content: center;
+    padding: 0;
+  }
+  html.web .d-search-trigger > :not(svg) {
+    display: none;
+  }
+  html.web .d-topbar .d-sync-label {
+    display: none;
+  }
 }
 
 /* ── 4. Primitives ─────────────────────────────────────────────────────── */
@@ -269,7 +384,12 @@ html.web .d-search-trigger:focus-visible { outline: none; box-shadow: var(--d-ri
 /* The scrollbar's room is kept whether or not the page is long enough to
    need one, so a long page (What's new, the terms) is no narrower than a
    short one and nothing shifts sideways going between them. */
-html.web .d-page { height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; }
+html.web .d-page {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
 /* Where a page scrolls up under the top bar it softens and fades into the
    ground rather than stopping at a hard line - the bar has no panel of its
    own to hide the cut. Two strips over the top of the page: one blurs what
@@ -289,9 +409,15 @@ html.web .d-page { height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar
    animation with no effect at all: without a base of its own the strips sat
    at full strength over a short page (Notes, Goals, Recurring, Debts) and
    blurred its New button and its title. */
-html.web { --d-ground: #f6f8fb; }
-html.web.dark { --d-ground: var(--glow, linear-gradient(transparent, transparent)), #0b0f14; }
-html.web.flat.dark { --d-ground: #0b0f14; }
+html.web {
+  --d-ground: #f6f8fb;
+}
+html.web.dark {
+  --d-ground: var(--glow, linear-gradient(transparent, transparent)), #0b0f14;
+}
+html.web.flat.dark {
+  --d-ground: #0b0f14;
+}
 html.web .web-main::before,
 html.web .web-main::after {
   content: '';
@@ -316,8 +442,12 @@ html.web .web-main::after {
   mask-image: linear-gradient(to bottom, #000 20%, transparent 85%);
 }
 @supports (animation-timeline: scroll()) {
-  html.web .web-main { timeline-scope: --d-page-scroll; }
-  html.web .d-page { scroll-timeline: --d-page-scroll block; }
+  html.web .web-main {
+    timeline-scope: --d-page-scroll;
+  }
+  html.web .d-page {
+    scroll-timeline: --d-page-scroll block;
+  }
   html.web .web-main::before,
   html.web .web-main::after {
     height: 56px;
@@ -326,11 +456,24 @@ html.web .web-main::after {
     animation-timeline: --d-page-scroll;
     animation-range: 0 56px;
   }
-  html.web .web-main::before { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  html.web .web-main::before {
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
 }
-@keyframes d-top-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes d-top-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 /* Centred in the main area, the same width on every page. */
-html.web .d-page-inner { margin: 0 auto; padding: 32px var(--d-gutter) 56px; }
+html.web .d-page-inner {
+  margin: 0 auto;
+  padding: 32px var(--d-gutter) 56px;
+}
 html.web .d-page-head {
   display: flex;
   align-items: flex-end;
@@ -340,9 +483,22 @@ html.web .d-page-head {
   min-height: 40px;
 }
 /* The phone's and the website's titles: big, tight, with the weight on the word that matters. */
-html.web .d-title { font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.03em; color: var(--d-text); }
-html.web .d-title .d-light { font-weight: 400; color: var(--d-text-2); }
-html.web .d-subtitle { margin-top: 6px; font-size: 15px; color: var(--d-text-2); }
+html.web .d-title {
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--d-text);
+}
+html.web .d-title .d-light {
+  font-weight: 400;
+  color: var(--d-text-2);
+}
+html.web .d-subtitle {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--d-text-2);
+}
 html.web .d-eyebrow {
   font-size: 14px;
   line-height: 1.2;
@@ -367,17 +523,45 @@ html.web .d-panel-head {
   min-height: 64px;
   padding: 0 24px;
 }
-html.web .d-panel-head.is-bare { min-height: 56px; }
+html.web .d-panel-head.is-bare {
+  min-height: 56px;
+}
 /* The title keeps its width and the meta line beside it gives way first;
    the title only truncates when it alone is wider than the head. */
-html.web .d-panel-title { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; color: var(--d-text); flex-shrink: 0; max-width: 100%; }
-html.web .d-panel-meta { font-size: 13px; color: var(--d-text-3); }
-html.web .d-panel-body { padding: 4px 24px 24px; }
-html.web .d-panel-foot { padding: 14px 24px; border-top: 1px solid var(--d-border); }
+html.web .d-panel-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--d-text);
+  flex-shrink: 0;
+  max-width: 100%;
+}
+html.web .d-panel-meta {
+  font-size: 13px;
+  color: var(--d-text-3);
+}
+html.web .d-panel-body {
+  padding: 4px 24px 24px;
+}
+html.web .d-panel-foot {
+  padding: 14px 24px;
+  border-top: 1px solid var(--d-border);
+}
 
 /* Section: a heading over something, outside a panel. */
-html.web .d-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-html.web .d-section-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--d-text); }
+html.web .d-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+html.web .d-section-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--d-text);
+}
 
 /* Buttons: pills, as the website's. */
 html.web .d-btn {
@@ -392,36 +576,114 @@ html.web .d-btn {
   font-weight: 600;
   white-space: nowrap;
   border: 1px solid transparent;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, scale 0.32s var(--ease-out);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s,
+    scale 0.32s var(--ease-out);
 }
-html.web .d-btn:active:not(:disabled):not([aria-disabled='true']) { scale: 0.97; transition-duration: 0.09s; }
-html.web .d-btn:focus-visible { outline: none; box-shadow: var(--d-ring); }
-html.web .d-btn:disabled { opacity: 0.5; }
+html.web .d-btn:active:not(:disabled):not([aria-disabled='true']) {
+  scale: 0.97;
+  transition-duration: 0.09s;
+}
+html.web .d-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
+html.web .d-btn:disabled {
+  opacity: 0.5;
+}
 /* Busy, not off (the sync button while it syncs): it keeps its look and its focus, and a press does nothing. */
-html.web .d-btn[aria-disabled='true'] { cursor: default; }
+html.web .d-btn[aria-disabled='true'] {
+  cursor: default;
+}
 /* The account button in the top bar: the buttons' press, and a little brighter under the mouse. */
-html.web .d-avatar { transition: filter 0.15s, box-shadow 0.15s, scale 0.32s var(--ease-out); }
-html.web .d-avatar:hover { filter: brightness(1.08); }
-html.web .d-avatar:active { scale: 0.97; transition-duration: 0.09s; }
-html.web .d-btn-sm { height: 34px; padding: 0 14px; font-size: 13px; }
-html.web .d-btn-lg { height: 46px; padding: 0 22px; font-size: 15px; }
-html.web .d-btn-icon { width: var(--d-control); padding: 0; }
-html.web .d-btn-sm.d-btn-icon { width: 34px; }
+html.web .d-avatar {
+  transition:
+    filter 0.15s,
+    box-shadow 0.15s,
+    scale 0.32s var(--ease-out);
+}
+html.web .d-avatar:hover {
+  filter: brightness(1.08);
+}
+html.web .d-avatar:active {
+  scale: 0.97;
+  transition-duration: 0.09s;
+}
+html.web .d-btn-sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+html.web .d-btn-lg {
+  height: 46px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+html.web .d-btn-icon {
+  width: var(--d-control);
+  padding: 0;
+}
+html.web .d-btn-sm.d-btn-icon {
+  width: 34px;
+}
 /* Flat, as the cards are, in dark as in light: no glow under it. */
-html.web .d-btn-primary { background: var(--d-accent); color: var(--color-on-primary, #fff); }
-html.web .d-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--d-accent) 90%, #000); }
-html.web .d-btn-secondary { background: var(--d-panel); border-color: var(--d-border-strong); color: var(--d-text); }
-html.web .d-btn-secondary:hover:not(:disabled) { background: var(--d-hover); border-color: rgba(var(--color-primary-rgb), 0.35); }
-html.web.dark .d-btn-secondary { background: rgba(255, 255, 255, 0.04); }
-html.web .d-btn-ghost { background: transparent; color: var(--d-text-2); }
-html.web .d-btn-ghost:hover:not(:disabled) { background: var(--d-hover); color: var(--d-text); }
-html.web .d-btn-ghost[aria-expanded='true'] { background: var(--d-press); color: var(--d-text); }
-html.web .d-btn-tint { background: rgba(var(--color-primary-rgb), 0.12); color: var(--d-ink); }
-html.web .d-btn-tint:hover:not(:disabled) { background: rgba(var(--color-primary-rgb), 0.18); }
-html.web .d-btn-danger { background: var(--d-panel); border-color: var(--d-border-strong); color: var(--d-neg); }
-html.web .d-btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--d-neg) 8%, var(--d-panel)); border-color: color-mix(in srgb, var(--d-neg) 40%, var(--d-border-strong)); }
-html.web.dark .d-btn-danger { background: rgba(255, 255, 255, 0.04); }
-html.web .d-btn-danger-solid { background: var(--d-neg); color: #fff; }
+html.web .d-btn-primary {
+  background: var(--d-accent);
+  color: var(--color-on-primary, #fff);
+}
+html.web .d-btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--d-accent) 90%, #000);
+}
+html.web .d-btn-secondary {
+  background: var(--d-panel);
+  border-color: var(--d-border-strong);
+  color: var(--d-text);
+}
+html.web .d-btn-secondary:hover:not(:disabled) {
+  background: var(--d-hover);
+  border-color: rgba(var(--color-primary-rgb), 0.35);
+}
+html.web.dark .d-btn-secondary {
+  background: rgba(255, 255, 255, 0.04);
+}
+html.web .d-btn-ghost {
+  background: transparent;
+  color: var(--d-text-2);
+}
+html.web .d-btn-ghost:hover:not(:disabled) {
+  background: var(--d-hover);
+  color: var(--d-text);
+}
+html.web .d-btn-ghost[aria-expanded='true'] {
+  background: var(--d-press);
+  color: var(--d-text);
+}
+html.web .d-btn-tint {
+  background: rgba(var(--color-primary-rgb), 0.12);
+  color: var(--d-ink);
+}
+html.web .d-btn-tint:hover:not(:disabled) {
+  background: rgba(var(--color-primary-rgb), 0.18);
+}
+html.web .d-btn-danger {
+  background: var(--d-panel);
+  border-color: var(--d-border-strong);
+  color: var(--d-neg);
+}
+html.web .d-btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--d-neg) 8%, var(--d-panel));
+  border-color: color-mix(in srgb, var(--d-neg) 40%, var(--d-border-strong));
+}
+html.web.dark .d-btn-danger {
+  background: rgba(255, 255, 255, 0.04);
+}
+html.web .d-btn-danger-solid {
+  background: var(--d-neg);
+  color: #fff;
+}
 
 /* Inputs. */
 html.web .d-input {
@@ -432,27 +694,68 @@ html.web .d-input {
   border: 1px solid var(--d-border-strong);
   background: var(--d-panel);
   color: var(--d-text);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
-html.web.dark .d-input { background: rgba(255, 255, 255, 0.04); }
+html.web.dark .d-input {
+  background: rgba(255, 255, 255, 0.04);
+}
 /* The phone sets every field to 16px so iOS does not zoom into it; a desktop has no such zoom. */
-html.web .d-input { font-size: 14px !important; }
+html.web .d-input {
+  font-size: 14px !important;
+}
 /* ...but an iPad in landscape gets the desktop layout and does zoom. A
    touch screen keeps the phone's 16px. */
 @media (pointer: coarse) {
-  html.web .d-input { font-size: 16px !important; }
+  html.web .d-input {
+    font-size: 16px !important;
+  }
 }
-html.web .d-palette-input { font-size: 17px !important; }
-html.web .d-input::placeholder { color: var(--d-text-3); }
-html.web .d-input:focus { outline: none; border-color: var(--d-accent); box-shadow: var(--d-ring); }
+html.web .d-palette-input {
+  font-size: 17px !important;
+}
+html.web .d-input::placeholder {
+  color: var(--d-text-3);
+}
+html.web .d-input:focus {
+  outline: none;
+  border-color: var(--d-accent);
+  box-shadow: var(--d-ring);
+}
 /* A field to write more than a line in: the input's frame, its own height. */
-html.web .d-textarea { height: auto; min-height: 140px; padding: 10px 14px; line-height: 1.5; resize: vertical; }
-html.web .d-input-wrap { position: relative; display: flex; align-items: center; }
-html.web .d-input-wrap > svg { position: absolute; left: 14px; color: var(--d-text-3); pointer-events: none; }
-html.web .d-input-wrap > .d-input { padding-left: 40px; border-radius: 999px; }
+html.web .d-textarea {
+  height: auto;
+  min-height: 140px;
+  padding: 10px 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+html.web .d-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+html.web .d-input-wrap > svg {
+  position: absolute;
+  left: 14px;
+  color: var(--d-text-3);
+  pointer-events: none;
+}
+html.web .d-input-wrap > .d-input {
+  padding-left: 40px;
+  border-radius: 999px;
+}
 /* The search field draws its own clear button (ui/controls SearchInput); Chrome's ✕ would sit beside it. */
-html.web .d-input-wrap > .d-input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
-html.web .d-search-clear:focus-visible { outline: none; box-shadow: var(--d-ring); }
+html.web .d-input-wrap > .d-input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+html.web .d-search-clear:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
 
 html.web .d-kbd {
   display: inline-flex;
@@ -469,12 +772,20 @@ html.web .d-kbd {
   color: var(--d-text-3);
   font-family: inherit;
 }
-html.web.dark .d-kbd { background: rgba(255, 255, 255, 0.05); }
+html.web.dark .d-kbd {
+  background: rgba(255, 255, 255, 0.05);
+}
 
 /* Segmented control: the phone's pill switch. The height and type of a
    button (--d-control, 14px), so beside one - Accounts' Cards and List by
    New account, Insights' periods by its arrows - the two line up. */
-html.web .d-seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px; background: var(--d-sunken); }
+html.web .d-seg {
+  display: inline-flex;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--d-sunken);
+}
 /* A flex box, so a label with an icon in it sits in the middle: an inline
    label rides the line's baseline, which leaves it high. */
 html.web .d-seg-item {
@@ -488,17 +799,37 @@ html.web .d-seg-item {
   font-size: 14px;
   font-weight: 600;
   color: var(--d-text-2);
-  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+  transition:
+    background-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
 }
-html.web .d-seg-item:hover { color: var(--d-text); }
+html.web .d-seg-item:hover {
+  color: var(--d-text);
+}
 html.web .d-seg-item[aria-pressed='true'],
-html.web .d-seg-item[aria-selected='true'] { background: var(--d-panel); color: var(--d-ink); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+html.web .d-seg-item[aria-selected='true'] {
+  background: var(--d-panel);
+  color: var(--d-ink);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
 html.web.dark .d-seg-item[aria-pressed='true'],
-html.web.dark .d-seg-item[aria-selected='true'] { background: rgba(var(--color-primary-rgb), 0.2); color: #fff; box-shadow: none; }
-html.web .d-seg-item:focus-visible { outline: none; box-shadow: var(--d-ring); }
+html.web.dark .d-seg-item[aria-selected='true'] {
+  background: rgba(var(--color-primary-rgb), 0.2);
+  color: #fff;
+  box-shadow: none;
+}
+html.web .d-seg-item:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
 
 /* Tabs: pills under a page's header. */
-html.web .d-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+html.web .d-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 html.web .d-tab {
   height: 38px;
   padding: 0 16px;
@@ -506,14 +837,30 @@ html.web .d-tab {
   font-size: 14px;
   font-weight: 600;
   color: var(--d-text-2);
-  transition: background-color 0.15s, color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
-html.web .d-tab:hover { background: var(--d-hover); color: var(--d-text); }
-html.web .d-tab[aria-selected='true'] { background: rgba(var(--color-primary-rgb), 0.12); color: var(--d-ink); }
-html.web .d-tab:focus-visible { outline: none; box-shadow: var(--d-ring); }
+html.web .d-tab:hover {
+  background: var(--d-hover);
+  color: var(--d-text);
+}
+html.web .d-tab[aria-selected='true'] {
+  background: rgba(var(--color-primary-rgb), 0.12);
+  color: var(--d-ink);
+}
+html.web .d-tab:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
 
 /* Table: rows as roomy as the phone's lists, inside a rounded card. */
-html.web .d-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+html.web .d-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
 html.web .d-table th {
   position: sticky;
   top: 0;
@@ -529,9 +876,17 @@ html.web .d-table th {
   white-space: nowrap;
   user-select: none;
 }
-html.web .d-table th:first-child { padding-left: 24px; }
-html.web .d-table th:last-child { padding-right: 24px; }
-html.web .d-table th.is-num, html.web .d-table td.is-num { text-align: right; font-variant-numeric: tabular-nums; }
+html.web .d-table th:first-child {
+  padding-left: 24px;
+}
+html.web .d-table th:last-child {
+  padding-right: 24px;
+}
+html.web .d-table th.is-num,
+html.web .d-table td.is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 /* A sortable header's words are a button (ui/DataTable), so Tab reaches it
    and Enter or Space sorts. It wears the header's own type. */
 html.web .d-th-sort {
@@ -546,10 +901,19 @@ html.web .d-th-sort {
   cursor: pointer;
   transition: color 0.15s;
 }
-html.web .d-th-sort:hover { color: var(--d-text-2); }
-html.web .d-th-sort:focus-visible { outline: none; box-shadow: var(--d-ring); }
-html.web .d-table th.is-num .d-th-sort { flex-direction: row-reverse; }
-html.web .d-table th.is-sorted { color: var(--d-ink); }
+html.web .d-th-sort:hover {
+  color: var(--d-text-2);
+}
+html.web .d-th-sort:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
+html.web .d-table th.is-num .d-th-sort {
+  flex-direction: row-reverse;
+}
+html.web .d-table th.is-sorted {
+  color: var(--d-ink);
+}
 html.web .d-table td {
   height: var(--d-row);
   padding: 0 14px;
@@ -557,17 +921,37 @@ html.web .d-table td {
   color: var(--d-text);
   vertical-align: middle;
 }
-html.web .d-table td:first-child { padding-left: 24px; }
-html.web .d-table td:last-child { padding-right: 24px; }
-html.web .d-table tbody tr:last-child td { border-bottom: 0; }
-html.web .d-table tbody tr.is-clickable { cursor: pointer; }
-html.web .d-table tbody tr:hover td { background: var(--d-hover); }
+html.web .d-table td:first-child {
+  padding-left: 24px;
+}
+html.web .d-table td:last-child {
+  padding-right: 24px;
+}
+html.web .d-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+html.web .d-table tbody tr.is-clickable {
+  cursor: pointer;
+}
+html.web .d-table tbody tr:hover td {
+  background: var(--d-hover);
+}
 html.web .d-table tbody tr.is-selected td,
-html.web .d-table tbody tr.is-active td { background: var(--d-selected); }
-html.web .d-table tbody tr.is-active td:first-child { box-shadow: inset 3px 0 0 var(--d-accent); }
-html.web .d-table tbody tr:focus-visible { outline: none; }
-html.web .d-table tbody tr:focus-visible td { background: var(--d-hover); }
-html.web .d-table tbody tr:focus-visible td:first-child { box-shadow: inset 3px 0 0 var(--d-accent); }
+html.web .d-table tbody tr.is-active td {
+  background: var(--d-selected);
+}
+html.web .d-table tbody tr.is-active td:first-child {
+  box-shadow: inset 3px 0 0 var(--d-accent);
+}
+html.web .d-table tbody tr:focus-visible {
+  outline: none;
+}
+html.web .d-table tbody tr:focus-visible td {
+  background: var(--d-hover);
+}
+html.web .d-table tbody tr:focus-visible td:first-child {
+  box-shadow: inset 3px 0 0 var(--d-accent);
+}
 html.web .d-table .d-group-row td {
   height: 40px;
   background: var(--d-subtle);
@@ -575,9 +959,15 @@ html.web .d-table .d-group-row td {
   font-weight: 600;
   color: var(--d-text-2);
 }
-html.web.dark .d-table .d-group-row td { background: rgba(var(--color-primary-rgb), 0.05); }
-html.web .d-table tbody tr.d-group-row:hover td { background: var(--d-subtle); }
-html.web.dark .d-table tbody tr.d-group-row:hover td { background: rgba(var(--color-primary-rgb), 0.05); }
+html.web.dark .d-table .d-group-row td {
+  background: rgba(var(--color-primary-rgb), 0.05);
+}
+html.web .d-table tbody tr.d-group-row:hover td {
+  background: var(--d-subtle);
+}
+html.web.dark .d-table tbody tr.d-group-row:hover td {
+  background: rgba(var(--color-primary-rgb), 0.05);
+}
 html.web .d-table tfoot td {
   height: 52px;
   padding: 0 14px;
@@ -587,15 +977,29 @@ html.web .d-table tfoot td {
   position: sticky;
   bottom: 0;
 }
-html.web .d-table tfoot td:first-child { padding-left: 24px; border-bottom-left-radius: var(--d-r-lg); }
-html.web .d-table tfoot td:last-child { padding-right: 24px; border-bottom-right-radius: var(--d-r-lg); }
+html.web .d-table tfoot td:first-child {
+  padding-left: 24px;
+  border-bottom-left-radius: var(--d-r-lg);
+}
+html.web .d-table tfoot td:last-child {
+  padding-right: 24px;
+  border-bottom-right-radius: var(--d-r-lg);
+}
 /* The header's top corners follow the card's. */
 html.web .d-panel > div > .d-table th:first-child,
-html.web .d-panel > .d-table th:first-child { border-top-left-radius: var(--d-r-lg); }
+html.web .d-panel > .d-table th:first-child {
+  border-top-left-radius: var(--d-r-lg);
+}
 html.web .d-panel > div > .d-table th:last-child,
-html.web .d-panel > .d-table th:last-child { border-top-right-radius: var(--d-r-lg); }
-html.web .d-cell-muted { color: var(--d-text-2); }
-html.web .d-cell-faint { color: var(--d-text-3); }
+html.web .d-panel > .d-table th:last-child {
+  border-top-right-radius: var(--d-r-lg);
+}
+html.web .d-cell-muted {
+  color: var(--d-text-2);
+}
+html.web .d-cell-faint {
+  color: var(--d-text-3);
+}
 /* The checkbox, drawn rather than the browser's: a rounded square in the
    card's hairline, filled with the accent and a white tick (or a dash, for
    "some of these") when on. The browser's own was a sharp grey box that got
@@ -612,10 +1016,18 @@ html.web .d-check {
   background: var(--d-panel) center / 12px 12px no-repeat;
   vertical-align: middle;
   cursor: pointer;
-  transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s,
+    box-shadow 0.12s;
 }
-html.web.dark .d-check { border-color: rgba(255, 255, 255, 0.22); background-color: rgba(255, 255, 255, 0.03); }
-html.web .d-check:hover { border-color: rgba(var(--color-primary-rgb), 0.65); }
+html.web.dark .d-check {
+  border-color: rgba(255, 255, 255, 0.22);
+  background-color: rgba(255, 255, 255, 0.03);
+}
+html.web .d-check:hover {
+  border-color: rgba(var(--color-primary-rgb), 0.65);
+}
 html.web .d-check:checked,
 html.web .d-check:indeterminate {
   border-color: var(--d-accent);
@@ -627,8 +1039,12 @@ html.web .d-check:checked {
 html.web .d-check:indeterminate {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
 }
-html.web .d-check:focus { outline: none; }
-html.web .d-check:focus-visible { box-shadow: var(--d-ring); }
+html.web .d-check:focus {
+  outline: none;
+}
+html.web .d-check:focus-visible {
+  box-shadow: var(--d-ring);
+}
 
 /* The bar over a table - its filters, or what to do with the rows picked -
    one height whichever is showing, so the table does not jump. */
@@ -644,17 +1060,35 @@ html.web .d-toolbar {
 /* On a narrower window the filters tighten rather than wrap to a second
    row - which would make the bar taller than the selection bar. */
 @media (max-width: 1279px) {
-  html.web .d-toolbar { flex-wrap: nowrap; gap: 8px; padding: 14px 16px; }
-  html.web .d-toolbar .d-seg-item { padding: 0 10px; }
-  html.web .d-toolbar .d-btn-sm { padding: 0 10px; }
-  html.web .d-toolbar .d-btn-sm > span.truncate { max-width: 110px; }
+  html.web .d-toolbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 14px 16px;
+  }
+  html.web .d-toolbar .d-seg-item {
+    padding: 0 10px;
+  }
+  html.web .d-toolbar .d-btn-sm {
+    padding: 0 10px;
+  }
+  html.web .d-toolbar .d-btn-sm > span.truncate {
+    max-width: 110px;
+  }
 }
 
 /* Money. */
-html.web .d-pos { color: var(--d-pos); }
-html.web .d-neg { color: var(--d-neg); }
-html.web .d-warn { color: var(--d-warn); }
-html.web .d-ink { color: var(--d-ink); }
+html.web .d-pos {
+  color: var(--d-pos);
+}
+html.web .d-neg {
+  color: var(--d-neg);
+}
+html.web .d-warn {
+  color: var(--d-warn);
+}
+html.web .d-ink {
+  color: var(--d-ink);
+}
 
 /* Badge and chip. */
 html.web .d-badge {
@@ -670,12 +1104,29 @@ html.web .d-badge {
   background: var(--d-sunken);
   color: var(--d-text-2);
 }
-html.web .d-badge-pos { background: color-mix(in srgb, var(--d-pos) 13%, transparent); color: var(--d-pos); }
-html.web .d-badge-neg { background: color-mix(in srgb, var(--d-neg) 13%, transparent); color: var(--d-neg); }
-html.web .d-badge-warn { background: color-mix(in srgb, var(--d-warn) 15%, transparent); color: var(--d-warn); }
-html.web .d-badge-accent { background: rgba(var(--color-primary-rgb), 0.12); color: var(--d-ink); }
+html.web .d-badge-pos {
+  background: color-mix(in srgb, var(--d-pos) 13%, transparent);
+  color: var(--d-pos);
+}
+html.web .d-badge-neg {
+  background: color-mix(in srgb, var(--d-neg) 13%, transparent);
+  color: var(--d-neg);
+}
+html.web .d-badge-warn {
+  background: color-mix(in srgb, var(--d-warn) 15%, transparent);
+  color: var(--d-warn);
+}
+html.web .d-badge-accent {
+  background: rgba(var(--color-primary-rgb), 0.12);
+  color: var(--d-ink);
+}
 /* A chip under a page's title: the line's size, a little more room. */
-html.web .d-badge-lg { height: 28px; padding: 0 12px; gap: 6px; font-size: 13px; }
+html.web .d-badge-lg {
+  height: 28px;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 13px;
+}
 
 /* Menus and popovers. */
 /* A popover grows from the corner of it nearest its trigger, and comes
@@ -689,37 +1140,107 @@ html.web .d-pop {
   box-shadow: var(--d-shadow-pop);
   animation: d-pop-in 0.16s var(--ease-out);
 }
-html.web .d-pop[data-side='top'] { --d-pop-rise: 4px; }
-html.web .d-pop[data-side='bottom'][data-align='start'] { transform-origin: top left; }
-html.web .d-pop[data-side='bottom'][data-align='end'] { transform-origin: top right; }
-html.web .d-pop[data-side='top'][data-align='start'] { transform-origin: bottom left; }
-html.web .d-pop[data-side='top'][data-align='end'] { transform-origin: bottom right; }
+html.web .d-pop[data-side='top'] {
+  --d-pop-rise: 4px;
+}
+html.web .d-pop[data-side='bottom'][data-align='start'] {
+  transform-origin: top left;
+}
+html.web .d-pop[data-side='bottom'][data-align='end'] {
+  transform-origin: top right;
+}
+html.web .d-pop[data-side='top'][data-align='start'] {
+  transform-origin: bottom left;
+}
+html.web .d-pop[data-side='top'][data-align='end'] {
+  transform-origin: bottom right;
+}
 /* The command palette opens on every Ctrl+K and /: at that rate an entrance is only a wait. */
-html.web .d-pop.d-palette { animation: none; }
+html.web .d-pop.d-palette {
+  animation: none;
+}
 /* A centred dialog (ui/Dialog) arrives as a phone sheet shown as a dialog
    does: the scale and curve of webModalIn in index.css, without the centring
    translate that keyframe carries for the sheet's own positioning. */
-html.web .d-pop.d-modal { animation: d-modal-in 0.18s var(--ease-sheet); }
+html.web .d-pop.d-modal {
+  animation: d-modal-in 0.18s var(--ease-sheet);
+}
 @keyframes d-modal-in {
-  from { opacity: 0; transform: scale(0.965); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 /* Every desktop scrim fades in the same way; a class may set its own colour. */
-html.web .d-scrim { animation: d-fade 0.15s var(--ease-out); }
+html.web .d-scrim {
+  animation: d-fade 0.15s var(--ease-out);
+}
 @layer components {
-  html.web .d-scrim { background: rgba(15, 23, 42, 0.24); }
-  html.web.dark .d-scrim { background: rgba(0, 0, 0, 0.55); }
+  html.web .d-scrim {
+    background: rgba(15, 23, 42, 0.24);
+  }
+  html.web.dark .d-scrim {
+    background: rgba(0, 0, 0, 0.55);
+  }
 }
 /* A date field's calendar (ui/DatePanel). */
-html.web .d-cal { width: 300px; padding: 14px 14px 10px; }
-html.web .d-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-html.web .d-cal-title { font-size: 15px; font-weight: 600; color: var(--d-text); }
-html.web .d-cal-step { width: 32px; height: 32px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: var(--d-text-2); transition: background-color 0.12s, color 0.12s; }
-html.web .d-cal-step:hover:not(:disabled) { background: var(--d-hover); color: var(--d-text); }
-html.web .d-cal-step:disabled { opacity: 0.35; }
-html.web .d-cal-step:focus-visible { outline: none; box-shadow: var(--d-ring); }
-html.web .d-cal-grid { display: grid; grid-template-columns: repeat(7, 36px); justify-content: space-between; row-gap: 2px; }
-html.web .d-cal-dow { height: 30px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--d-text-3); }
+html.web .d-cal {
+  width: 300px;
+  padding: 14px 14px 10px;
+}
+html.web .d-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+html.web .d-cal-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--d-text);
+}
+html.web .d-cal-step {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--d-text-2);
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+html.web .d-cal-step:hover:not(:disabled) {
+  background: var(--d-hover);
+  color: var(--d-text);
+}
+html.web .d-cal-step:disabled {
+  opacity: 0.35;
+}
+html.web .d-cal-step:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
+html.web .d-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 36px);
+  justify-content: space-between;
+  row-gap: 2px;
+}
+html.web .d-cal-dow {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--d-text-3);
+}
 html.web .d-cal-day {
   width: 36px;
   height: 36px;
@@ -731,35 +1252,109 @@ html.web .d-cal-day {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--d-text);
-  transition: background-color 0.12s, color 0.12s;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
 }
-html.web .d-cal-day:hover:not(:disabled) { background: var(--d-hover); }
-html.web .d-cal-day.is-out { color: var(--d-text-3); }
-html.web .d-cal-day.is-today { color: var(--d-ink); font-weight: 600; box-shadow: inset 0 0 0 1.5px rgba(var(--color-primary-rgb), 0.45); }
+html.web .d-cal-day:hover:not(:disabled) {
+  background: var(--d-hover);
+}
+html.web .d-cal-day.is-out {
+  color: var(--d-text-3);
+}
+html.web .d-cal-day.is-today {
+  color: var(--d-ink);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px rgba(var(--color-primary-rgb), 0.45);
+}
 html.web .d-cal-day.is-on,
-html.web .d-cal-day.is-on:hover { background: var(--d-accent); color: var(--color-on-primary, #fff); font-weight: 600; box-shadow: none; }
-html.web .d-cal-day:disabled { opacity: 0.3; }
-html.web .d-cal-day:focus-visible { outline: none; box-shadow: var(--d-ring); }
-html.web .d-cal-foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--d-border); }
+html.web .d-cal-day.is-on:hover {
+  background: var(--d-accent);
+  color: var(--color-on-primary, #fff);
+  font-weight: 600;
+  box-shadow: none;
+}
+html.web .d-cal-day:disabled {
+  opacity: 0.3;
+}
+html.web .d-cal-day:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
+html.web .d-cal-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--d-border);
+}
 @keyframes d-pop-in {
-  from { opacity: 0; transform: translateY(var(--d-pop-rise, -4px)) scale(0.98); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(var(--d-pop-rise, -4px)) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 /* The cash-flow chart (pages/CashFlow, ui/Sankey): what is under the mouse,
    named above it; and the panel a pressed band opens, listing what is in it. */
-html.web .d-flow-readout { display: flex; align-items: center; gap: 8px; min-height: 24px; margin-bottom: 4px; font-size: 13.5px; }
+html.web .d-flow-readout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin-bottom: 4px;
+  font-size: 13.5px;
+}
 /* Charts (ui/charts): a click into one drew the browser's box round the
    whole chart, so the outline goes for the mouse - but a keyboard still
    sees where it is. */
-html.web .d-chart :focus:not(:focus-visible) { outline: none; }
-html.web .d-chart :focus-visible { outline: 2px solid rgba(var(--color-primary-rgb), 0.5); outline-offset: 2px; border-radius: 8px; }
-html.web .d-sankey .d-sankey-hit { cursor: pointer; outline: none; }
-html.web .d-sankey g.d-sankey-hit:focus-visible .d-sankey-bar { stroke: var(--d-accent); stroke-width: 2.5px; }
-html.web .d-flow-pop { padding: 6px; max-width: calc(100vw - 16px); }
-html.web .d-flow-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
-html.web .d-flow-head .d-swatch { width: 12px; height: 12px; border-radius: 999px; }
-html.web .d-flow-note { margin: 0 12px 10px; font-size: 13px; line-height: 1.45; color: var(--d-text-2); }
-html.web .d-flow-list { max-height: 312px; overflow-y: auto; margin: 0 -6px; padding: 4px 6px 0; border-top: 1px solid var(--d-border); }
+html.web .d-chart :focus:not(:focus-visible) {
+  outline: none;
+}
+html.web .d-chart :focus-visible {
+  outline: 2px solid rgba(var(--color-primary-rgb), 0.5);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+html.web .d-sankey .d-sankey-hit {
+  cursor: pointer;
+  outline: none;
+}
+html.web .d-sankey g.d-sankey-hit:focus-visible .d-sankey-bar {
+  stroke: var(--d-accent);
+  stroke-width: 2.5px;
+}
+html.web .d-flow-pop {
+  padding: 6px;
+  max-width: calc(100vw - 16px);
+}
+html.web .d-flow-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+html.web .d-flow-head .d-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+}
+html.web .d-flow-note {
+  margin: 0 12px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--d-text-2);
+}
+html.web .d-flow-list {
+  max-height: 312px;
+  overflow-y: auto;
+  margin: 0 -6px;
+  padding: 4px 6px 0;
+  border-top: 1px solid var(--d-border);
+}
 html.web .d-flow-row {
   display: flex;
   align-items: center;
@@ -773,14 +1368,46 @@ html.web .d-flow-row {
   color: var(--d-text);
   transition: background-color 0.12s;
 }
-html.web .d-flow-row:hover { background: var(--d-hover); }
-html.web .d-flow-row:focus-visible { outline: none; box-shadow: var(--d-ring); }
-html.web .d-flow-date { width: 46px; flex-shrink: 0; font-size: 12px; color: var(--d-text-3); }
-html.web .d-flow-more { padding: 10px 12px; font-size: 12.5px; color: var(--d-text-3); }
-html.web .d-flow-foot { display: flex; justify-content: flex-end; margin-top: 4px; padding: 6px 2px 0; border-top: 1px solid var(--d-border); }
-html.web .d-flow-sums { padding: 0 12px 8px; }
-html.web .d-flow-sum { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--d-border); font-size: 14px; }
-html.web .d-menu { padding: 6px; min-width: 220px; }
+html.web .d-flow-row:hover {
+  background: var(--d-hover);
+}
+html.web .d-flow-row:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
+html.web .d-flow-date {
+  width: 46px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--d-text-3);
+}
+html.web .d-flow-more {
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: var(--d-text-3);
+}
+html.web .d-flow-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+  padding: 6px 2px 0;
+  border-top: 1px solid var(--d-border);
+}
+html.web .d-flow-sums {
+  padding: 0 12px 8px;
+}
+html.web .d-flow-sum {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--d-border);
+  font-size: 14px;
+}
+html.web .d-menu {
+  padding: 6px;
+  min-width: 220px;
+}
 html.web .d-menu-item {
   width: 100%;
   display: flex;
@@ -793,14 +1420,30 @@ html.web .d-menu-item {
   color: var(--d-text);
   text-align: left;
 }
-html.web .d-menu-item > svg { color: var(--d-text-3); }
+html.web .d-menu-item > svg {
+  color: var(--d-text-3);
+}
 html.web .d-menu-item:hover,
 html.web .d-menu-item:focus-visible,
-html.web .d-menu-item[data-active='true'] { background: var(--d-hover); outline: none; }
-html.web .d-menu-item.is-danger { color: var(--d-neg); }
-html.web .d-menu-item.is-danger > svg { color: var(--d-neg); }
-html.web .d-menu-item[aria-checked='true'] { font-weight: 600; color: var(--d-ink); }
-html.web .d-menu-sep { height: 1px; margin: 6px 8px; background: var(--d-border); }
+html.web .d-menu-item[data-active='true'] {
+  background: var(--d-hover);
+  outline: none;
+}
+html.web .d-menu-item.is-danger {
+  color: var(--d-neg);
+}
+html.web .d-menu-item.is-danger > svg {
+  color: var(--d-neg);
+}
+html.web .d-menu-item[aria-checked='true'] {
+  font-weight: 600;
+  color: var(--d-ink);
+}
+html.web .d-menu-sep {
+  height: 1px;
+  margin: 6px 8px;
+  background: var(--d-border);
+}
 /* An account to pick (ui/AccountMenu): its card face, name and kind, its balance. */
 html.web .d-acct-item {
   width: 100%;
@@ -813,35 +1456,114 @@ html.web .d-acct-item {
   color: var(--d-text);
   transition: background-color 0.12s;
 }
-html.web .d-acct-item.is-child { padding-left: 34px; }
+html.web .d-acct-item.is-child {
+  padding-left: 34px;
+}
 html.web .d-acct-item:hover,
-html.web .d-acct-item:focus-visible { background: var(--d-hover); outline: none; }
-html.web .d-acct-item[aria-checked='true'] { background: var(--d-selected); }
-html.web .d-acct-name { display: block; font-size: 14px; font-weight: 600; line-height: 20px; }
-html.web .d-acct-item.is-child .d-acct-name { font-weight: 500; }
-html.web .d-acct-sub { display: block; font-size: 12px; line-height: 16px; color: var(--d-text-3); }
-html.web .d-acct-bal { display: block; font-size: 14px; font-weight: 600; line-height: 20px; text-align: right; font-variant-numeric: tabular-nums; }
-html.web .d-menu-label { padding: 10px 12px 4px; font-size: 13px; font-weight: 600; color: var(--d-text-3); }
+html.web .d-acct-item:focus-visible {
+  background: var(--d-hover);
+  outline: none;
+}
+html.web .d-acct-item[aria-checked='true'] {
+  background: var(--d-selected);
+}
+html.web .d-acct-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+html.web .d-acct-item.is-child .d-acct-name {
+  font-weight: 500;
+}
+html.web .d-acct-sub {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--d-text-3);
+}
+html.web .d-acct-bal {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+html.web .d-menu-label {
+  padding: 10px 12px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--d-text-3);
+}
 
 /* Stat: a figure in a card - big, bold, the phone's hero numbers. */
-html.web .d-stat-label { font-size: 13.5px; font-weight: 500; color: var(--d-text-2); }
-html.web .d-stat-value.d-neg { color: var(--d-neg); }
-html.web .d-stat-value.d-pos { color: var(--d-pos); }
-html.web .d-stat-value.d-warn { color: var(--d-warn); }
-html.web .d-stat-value { margin-top: 6px; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; color: var(--d-text); }
+html.web .d-stat-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--d-text-2);
+}
+html.web .d-stat-value.d-neg {
+  color: var(--d-neg);
+}
+html.web .d-stat-value.d-pos {
+  color: var(--d-pos);
+}
+html.web .d-stat-value.d-warn {
+  color: var(--d-warn);
+}
+html.web .d-stat-value {
+  margin-top: 6px;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--d-text);
+}
 /* Two lines before it gives up, rather than one: on a narrow card the
    line under a figure was cut mid-word ("Spending, savings and investme…"). */
-html.web .d-stat-note.is-one { display: block; white-space: nowrap; text-overflow: ellipsis; }
-html.web .d-stat-note { margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--d-text-3); white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+html.web .d-stat-note.is-one {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+html.web .d-stat-note {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--d-text-3);
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 
 /* Progress: the phone's rounded bar. */
-html.web .d-progress { height: 8px; border-radius: 999px; background: var(--d-sunken); overflow: hidden; }
-html.web .d-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--d-accent); }
+html.web .d-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--d-sunken);
+  overflow: hidden;
+}
+html.web .d-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--d-accent);
+}
 
 /* Drawer: a detail panel docked to the right of the page. */
 /* Lighter than a dialog's scrim: the page beside the drawer is still the context. It fades in with .d-scrim. */
-html.web .d-drawer-scrim { position: fixed; inset: 0; z-index: 180; background: rgba(15, 23, 42, 0.18); }
-html.web.dark .d-drawer-scrim { background: rgba(0, 0, 0, 0.45); }
+html.web .d-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  background: rgba(15, 23, 42, 0.18);
+}
+html.web.dark .d-drawer-scrim {
+  background: rgba(0, 0, 0, 0.45);
+}
 html.web .d-drawer {
   position: fixed;
   top: 12px;
@@ -853,36 +1575,118 @@ html.web .d-drawer {
   flex-direction: column;
   background: var(--d-panel);
   border-radius: 28px;
-  box-shadow: var(--d-shadow-pop), 0 30px 80px -20px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    var(--d-shadow-pop),
+    0 30px 80px -20px rgba(0, 0, 0, 0.3);
   animation: d-drawer-in 0.22s var(--ease-out);
   /* Clip to the corners: a phone page's pinned header paints the panel's
      colour edge to edge, and squared the top corners off. */
   overflow: hidden;
 }
-@keyframes d-drawer-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
-@keyframes d-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes d-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes d-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 /* Leaving (ui/Drawer keeps it mounted for this): quicker than the entrance,
    a shorter slide, and nothing in it takes a click on the way out. */
-html.web .d-drawer.is-exiting { animation: d-drawer-out 0.15s var(--ease-out) forwards; pointer-events: none; }
-html.web .d-drawer-scrim.is-exiting { animation: d-fade-out 0.15s var(--ease-out) forwards; pointer-events: none; }
-@keyframes d-drawer-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(12px); } }
-@keyframes d-fade-out { from { opacity: 1; } to { opacity: 0; } }
-html.web .d-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; padding: 0 16px 0 28px; border-bottom: 1px solid var(--d-border); flex-shrink: 0; }
-html.web .d-drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 28px; }
-html.web .d-drawer-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 28px; border-top: 1px solid var(--d-border); flex-shrink: 0; }
+html.web .d-drawer.is-exiting {
+  animation: d-drawer-out 0.15s var(--ease-out) forwards;
+  pointer-events: none;
+}
+html.web .d-drawer-scrim.is-exiting {
+  animation: d-fade-out 0.15s var(--ease-out) forwards;
+  pointer-events: none;
+}
+@keyframes d-drawer-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@keyframes d-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+html.web .d-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 64px;
+  padding: 0 16px 0 28px;
+  border-bottom: 1px solid var(--d-border);
+  flex-shrink: 0;
+}
+html.web .d-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px;
+}
+html.web .d-drawer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 28px;
+  border-top: 1px solid var(--d-border);
+  flex-shrink: 0;
+}
 
 /* A phone page opened as a panel (ui/RouteDrawer): the panel's own head
    shrinks to its × in the corner, and the phone page's header becomes the
    panel's title row under it - title at the left, its action (a Delete)
    beside the ×, its back button gone (the × is the way out, and goes back
    the same way). The phone's full-height roots and pinned tops let go. */
-html.web .d-drawer:has(.d-drawer-phone) .d-drawer-head { position: absolute; top: 0; right: 0; height: 64px; padding: 0 12px; border: 0; background: transparent; z-index: 3; }
-html.web .d-drawer:has(.d-drawer-phone) .d-drawer-body { padding: 0 0 20px; }
-html.web .d-drawer-phone .pinned-top { position: sticky; top: 0; z-index: 2; background: var(--d-panel); }
+html.web .d-drawer:has(.d-drawer-phone) .d-drawer-head {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 64px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  z-index: 3;
+}
+html.web .d-drawer:has(.d-drawer-phone) .d-drawer-body {
+  padding: 0 0 20px;
+}
+html.web .d-drawer-phone .pinned-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--d-panel);
+}
 html.web .d-drawer-phone [class*='min-h-[calc(100dvh'],
-html.web .d-drawer-phone .min-h-screen { min-height: 0 !important; }
+html.web .d-drawer-phone .min-h-screen {
+  min-height: 0 !important;
+}
 html.web .d-drawer-phone .pb-nav,
-html.web .d-drawer-phone .pb-page { padding-bottom: 8px; }
+html.web .d-drawer-phone .pb-page {
+  padding-bottom: 8px;
+}
 html.web .d-drawer-phone .page-header {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
@@ -891,35 +1695,97 @@ html.web .d-drawer-phone .page-header {
   margin-bottom: 16px;
   border-bottom: 1px solid var(--d-border);
 }
-html.web .d-drawer-phone .page-header > .subpage-back { display: none; }
-html.web .d-drawer-phone .page-header-title { text-align: left; padding: 0; font-size: 17px; line-height: 24px; font-weight: 700; letter-spacing: -0.015em; color: var(--d-text); }
+html.web .d-drawer-phone .page-header > .subpage-back {
+  display: none;
+}
+html.web .d-drawer-phone .page-header-title {
+  text-align: left;
+  padding: 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--d-text);
+}
 /* The new-account wizard's own step header (back a step, the count): kept,
    its title at the left, clear of the ×. */
-html.web .d-drawer-phone .pinned-top > header { padding-top: 14px; padding-right: 64px; }
-html.web .d-drawer-phone .pinned-top > header h1 { text-align: left; font-size: 17px; font-weight: 700; }
+html.web .d-drawer-phone .pinned-top > header {
+  padding-top: 14px;
+  padding-right: 64px;
+}
+html.web .d-drawer-phone .pinned-top > header h1 {
+  text-align: left;
+  font-size: 17px;
+  font-weight: 700;
+}
 /* The add forms' header (back | title | templates, a grid): the × is the way
    out, so its back button goes and the title moves to the left. */
-html.web .d-drawer-phone .pinned-top > header.grid { grid-template-columns: minmax(0, 1fr) auto; padding-left: 28px; }
-html.web .d-drawer-phone .pinned-top > header.grid > :first-child { display: none; }
+html.web .d-drawer-phone .pinned-top > header.grid {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-left: 28px;
+}
+html.web .d-drawer-phone .pinned-top > header.grid > :first-child {
+  display: none;
+}
 
 /* Definition rows in a drawer or panel: label left, value right. */
 /* Every row the same height, whatever is in it - a word, a tile, a pill -
    so the gaps between them are even; a long value grows from the top. */
-html.web .d-dl { display: grid; grid-template-columns: 120px 1fr; row-gap: 6px; column-gap: 16px; align-items: start; font-size: 14px; }
-html.web .d-dl dt { color: var(--d-text-3); min-height: 36px; display: flex; align-items: center; }
-html.web .d-dl dd { color: var(--d-text); min-width: 0; min-height: 36px; display: flex; align-items: center; gap: 8px; }
+html.web .d-dl {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  row-gap: 6px;
+  column-gap: 16px;
+  align-items: start;
+  font-size: 14px;
+}
+html.web .d-dl dt {
+  color: var(--d-text-3);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+html.web .d-dl dd {
+  color: var(--d-text);
+  min-width: 0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
 /* Empty state. */
 /* Nothing here yet (ui/display Empty): the glass picture, then its two
    lines, centred. The picture's subject fills the middle of its box, so
    the title sits close under it and the gap you see is the usual one. */
-html.web .d-empty { padding: 36px 24px 44px; text-align: center; }
-html.web .d-empty.is-sm { padding: 20px 20px 28px; }
-html.web .d-empty-art { display: flex; justify-content: center; margin-bottom: 4px; }
-html.web .d-empty-title { font-size: 16px; font-weight: 600; color: var(--d-text); }
-html.web .d-empty.is-sm .d-empty-title { font-size: 15px; }
-html.web .d-empty-body { margin-top: 6px; font-size: 14px; color: var(--d-text-2); }
-html.web .d-empty.is-sm .d-empty-body { font-size: 13px; }
+html.web .d-empty {
+  padding: 36px 24px 44px;
+  text-align: center;
+}
+html.web .d-empty.is-sm {
+  padding: 20px 20px 28px;
+}
+html.web .d-empty-art {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+html.web .d-empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--d-text);
+}
+html.web .d-empty.is-sm .d-empty-title {
+  font-size: 15px;
+}
+html.web .d-empty-body {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--d-text-2);
+}
+html.web .d-empty.is-sm .d-empty-body {
+  font-size: 13px;
+}
 
 /* Tiles: a brand or category mark in a rounded square, as the phone's rows have them. */
 html.web .d-tile {
@@ -932,28 +1798,74 @@ html.web .d-tile {
   justify-content: center;
   color: #fff;
 }
-html.web .d-tile-sm { width: 30px; height: 30px; border-radius: 10px; }
-html.web .d-tile-lg { width: 48px; height: 48px; border-radius: 15px; }
-html.web .d-tile-xl { width: 64px; height: 64px; border-radius: 20px; }
+html.web .d-tile-sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
+html.web .d-tile-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+}
+html.web .d-tile-xl {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+}
 
-html.web .d-divider { height: 1px; background: var(--d-border); }
-html.web .d-link { color: var(--d-ink); font-weight: 600; }
-html.web .d-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+html.web .d-divider {
+  height: 1px;
+  background: var(--d-border);
+}
+html.web .d-link {
+  color: var(--d-ink);
+  font-weight: 600;
+}
+html.web .d-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
-html.web .d-swatch { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+html.web .d-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
 
 /* Skeleton. */
 /* A flat sunken fill that breathes slowly, not a gradient sweeping across:
    it says "on its way" without drawing the eye to every grey shape. */
-html.web .d-skel { background: var(--d-sunken); animation: d-skel 1.6s ease-in-out infinite alternate; }
+html.web .d-skel {
+  background: var(--d-sunken);
+  animation: d-skel 1.6s ease-in-out infinite alternate;
+}
 /* The corner a shape has unless it says otherwise. In Tailwind's
    components layer, so any rounded-* it is given (the utilities layer,
    after it) wins, and a pill, a ring or a card can be drawn as one: a rule
    outside the layers here would beat every utility, whatever its weight. */
-@layer components { html.web .d-skel { border-radius: 10px; } }
-@keyframes d-skel { from { opacity: 1; } to { opacity: 0.55; } }
-html.web.reduce-motion .d-skel { animation: none; }
-@media (prefers-reduced-motion: reduce) { html.web .d-skel { animation: none; } }
+@layer components {
+  html.web .d-skel {
+    border-radius: 10px;
+  }
+}
+@keyframes d-skel {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+html.web.reduce-motion .d-skel {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.web .d-skel {
+    animation: none;
+  }
+}
 
 /* A hero card in the accent: the net worth, as the phone's wallet is. */
 html.web .d-hero {
@@ -961,16 +1873,20 @@ html.web .d-hero {
   overflow: hidden;
   border-radius: var(--d-r-xl);
   color: #fff;
-  background: linear-gradient(135deg,
+  background: linear-gradient(
+    135deg,
     color-mix(in srgb, var(--color-primary) 52%, black) 0%,
     color-mix(in srgb, var(--color-primary) 80%, black) 50%,
-    var(--color-primary) 100%);
+    var(--color-primary) 100%
+  );
 }
 html.web.dark .d-hero {
-  background: linear-gradient(135deg,
+  background: linear-gradient(
+    135deg,
     color-mix(in srgb, var(--color-primary) 28%, black) 0%,
     color-mix(in srgb, var(--color-primary) 48%, black) 40%,
-    color-mix(in srgb, var(--color-primary) 75%, black) 100%);
+    color-mix(in srgb, var(--color-primary) 75%, black) 100%
+  );
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 html.web .d-hero::after {
@@ -980,14 +1896,23 @@ html.web .d-hero::after {
   pointer-events: none;
   background: radial-gradient(120% 80% at 50% -20%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 60%);
 }
-html.web .d-hero > * { position: relative; z-index: 1; }
+html.web .d-hero > * {
+  position: relative;
+  z-index: 1;
+}
 
 /* The account cards in a grid (the phone's card faces, filling their column). */
-html.web .d-card-grid { display: grid; gap: 16px; }
+html.web .d-card-grid {
+  display: grid;
+  gap: 16px;
+}
 /* A real card's shape on a computer - ID-1, 85.6 x 54mm, 1.586 - where
    the phone's is a little taller (1.45) to give a narrow card's balance room
    (features/home/components/Tiles AccountCard). Over its inline ratio, hence !important. */
-html.web .d-card-grid > .acct-card { width: auto !important; aspect-ratio: 1.586 !important; }
+html.web .d-card-grid > .acct-card {
+  width: auto !important;
+  aspect-ratio: 1.586 !important;
+}
 html.web .d-card-more {
   display: flex;
   flex-direction: column;
@@ -999,9 +1924,16 @@ html.web .d-card-more {
   color: var(--d-text-2);
   font-size: 14px;
   font-weight: 600;
-  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background-color 0.15s;
 }
-html.web .d-card-more:hover { border-color: rgba(var(--color-primary-rgb), 0.6); color: var(--d-ink); background: var(--d-hover); }
+html.web .d-card-more:hover {
+  border-color: rgba(var(--color-primary-rgb), 0.6);
+  color: var(--d-ink);
+  background: var(--d-hover);
+}
 /* "View all accounts": a card in the row, not a slot left empty. The accounts
    that did not fit are stacked at the top of it, the way in at the foot. */
 html.web .d-card-all {
@@ -1014,15 +1946,33 @@ html.web .d-card-all {
   border: 1px solid var(--d-border);
   background: var(--d-panel);
   box-shadow: var(--d-card-shadow);
-  transition: border-color 0.15s, translate 0.2s var(--ease-out);
+  transition:
+    border-color 0.15s,
+    translate 0.2s var(--ease-out);
 }
-html.web .d-card-all:hover { border-color: rgba(var(--color-primary-rgb), 0.5); }
+html.web .d-card-all:hover {
+  border-color: rgba(var(--color-primary-rgb), 0.5);
+}
 /* Movement only under a real mouse: after a tap on a touchscreen laptop a lift would stay stuck. */
-@media (hover: hover) and (pointer: fine) { html.web .d-card-all:hover { translate: 0 -2px; } }
-html.web .d-card-all:focus-visible { outline: none; box-shadow: var(--d-ring); }
-html.web .d-card-all-stack { display: flex; align-items: center; }
-html.web .d-card-all-stack > * { box-shadow: 0 0 0 2.5px var(--d-panel); }
-html.web .d-card-all-stack > * + * { margin-left: -8px; }
+@media (hover: hover) and (pointer: fine) {
+  html.web .d-card-all:hover {
+    translate: 0 -2px;
+  }
+}
+html.web .d-card-all:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
+html.web .d-card-all-stack {
+  display: flex;
+  align-items: center;
+}
+html.web .d-card-all-stack > * {
+  box-shadow: 0 0 0 2.5px var(--d-panel);
+}
+html.web .d-card-all-stack > * + * {
+  margin-left: -8px;
+}
 html.web .d-card-all-rest {
   background: var(--d-hover);
   color: var(--d-ink);
@@ -1030,9 +1980,26 @@ html.web .d-card-all-rest {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-html.web .d-card-all-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
-html.web .d-card-all-title { display: block; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--d-text); }
-html.web .d-card-all-sub { display: block; font-size: 12.5px; line-height: 18px; font-weight: 500; color: var(--d-text-3); }
+html.web .d-card-all-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+html.web .d-card-all-title {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--d-text);
+}
+html.web .d-card-all-sub {
+  display: block;
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--d-text-3);
+}
 html.web .d-card-all-go {
   flex-shrink: 0;
   width: 30px;
@@ -1043,23 +2010,45 @@ html.web .d-card-all-go {
   justify-content: center;
   background: var(--d-hover);
   color: var(--d-ink);
-  transition: background-color 0.15s, translate 0.2s var(--ease-out);
+  transition:
+    background-color 0.15s,
+    translate 0.2s var(--ease-out);
 }
-html.web .d-card-all:hover .d-card-all-go { background: rgba(var(--color-primary-rgb), 0.14); }
-@media (hover: hover) and (pointer: fine) { html.web .d-card-all:hover .d-card-all-go { translate: 2px 0; } }
+html.web .d-card-all:hover .d-card-all-go {
+  background: rgba(var(--color-primary-rgb), 0.14);
+}
+@media (hover: hover) and (pointer: fine) {
+  html.web .d-card-all:hover .d-card-all-go {
+    translate: 2px 0;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  html.web .d-pop, html.web .d-pop.d-modal, html.web .d-drawer, html.web .d-drawer-scrim, html.web .d-scrim { animation: none; }
+  html.web .d-pop,
+  html.web .d-pop.d-modal,
+  html.web .d-drawer,
+  html.web .d-drawer-scrim,
+  html.web .d-scrim {
+    animation: none;
+  }
   /* Leaving still has to end hidden: over at once rather than not at all. */
-  html.web .d-drawer.is-exiting, html.web .d-drawer-scrim.is-exiting { animation-duration: 0.01ms; }
+  html.web .d-drawer.is-exiting,
+  html.web .d-drawer-scrim.is-exiting {
+    animation-duration: 0.01ms;
+  }
 }
 
 /* ── A phone page in the desktop's frame (ui/PhonePage.tsx) ───────────────
    Its own header becomes a desktop header: the title at the left, big, the
    back button a round bordered button beside it. The phone pads its content
    20px; the frame pads 12px, so together they make the 32px gutter. */
-html.web .d-phone { padding-left: 12px; padding-right: 12px; }
-html.web .d-phone .pinned-top { position: static; }
+html.web .d-phone {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+html.web .d-phone .pinned-top {
+  position: static;
+}
 html.web .d-phone .page-header {
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 14px;
@@ -1084,18 +2073,33 @@ html.web .d-phone .page-header > .subpage-back {
   box-shadow: none;
   color: var(--d-text-2);
 }
-html.web .d-phone .page-header > .subpage-back:hover { background: var(--d-hover); color: var(--d-text); }
+html.web .d-phone .page-header > .subpage-back:hover {
+  background: var(--d-hover);
+  color: var(--d-text);
+}
 
 /* The phone's card faces at a desktop column's width read a size too loud:
    a step down on the figure and the name. */
-html.web .d-card-grid .acct-card[data-compact] .text-17 { font-size: 15.5px; }
-html.web .d-card-grid .acct-card[data-compact] .text-13 { font-size: 12.5px; }
-html.web .d-phone.is-top .page-header { grid-template-columns: minmax(0, 1fr) auto; }
-html.web .d-phone.is-top .page-header > .subpage-back { display: none; }
+html.web .d-card-grid .acct-card[data-compact] .text-17 {
+  font-size: 15.5px;
+}
+html.web .d-card-grid .acct-card[data-compact] .text-13 {
+  font-size: 12.5px;
+}
+html.web .d-phone.is-top .page-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+html.web .d-phone.is-top .page-header > .subpage-back {
+  display: none;
+}
 
 /* The right half of a split view (Settings, Notes): its phone header's
    title at the left at 22px, like the list's beside it. */
-html.web .web-pane-detail .page-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; padding-bottom: 18px; }
+html.web .web-pane-detail .page-header {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  padding-bottom: 18px;
+}
 html.web .web-pane-detail .page-header-title {
   text-align: left;
   padding: 0;
@@ -1105,13 +2109,22 @@ html.web .web-pane-detail .page-header-title {
   letter-spacing: -0.02em;
   color: var(--d-text);
 }
-html.web .web-pane-detail[data-root='true'] .page-header > .subpage-back { display: none; }
-html.web .web-pane-detail[data-root='true'] .page-header { grid-template-columns: minmax(0, 1fr) auto; }
+html.web .web-pane-detail[data-root='true'] .page-header > .subpage-back {
+  display: none;
+}
+html.web .web-pane-detail[data-root='true'] .page-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 
 /* A narrower window: the figures a size smaller, so four still fit across. */
 @media (max-width: 1279px) {
-  html.web .d-stat-value { font-size: 22px; line-height: 28px; }
-  html.web .d-stat-note { font-size: 12px; }
+  html.web .d-stat-value {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  html.web .d-stat-note {
+    font-size: 12px;
+  }
 }
 /* A narrow window with the sidebar open (under 1280px, the page about
    800px across): a row of four figures becomes two by two, and a page's
@@ -1119,58 +2132,112 @@ html.web .web-pane-detail[data-root='true'] .page-header { grid-template-columns
    side panels have room for their titles and figures. With the sidebar
    folded the page has its width back, and the four stay four. */
 @media (max-width: 1279px) {
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-stats > .col-span-2 { grid-column: span 2 / span 2; }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-main { grid-column: span 7 / span 7; }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-side { grid-column: span 5 / span 5; }
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-stats > .col-span-2 {
+    grid-column: span 2 / span 2;
+  }
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-main {
+    grid-column: span 7 / span 7;
+  }
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-side {
+    grid-column: span 5 / span 5;
+  }
   /* A table too wide for seven columns (Budget's) takes the row, and the
      side panels go under it, side by side. */
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-stack { grid-column: span 12 / span 12; }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-stack-side { grid-column: span 12 / span 12; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; padding-top: 0; }
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-stack {
+    grid-column: span 12 / span 12;
+  }
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-stack-side {
+    grid-column: span 12 / span 12;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    padding-top: 0;
+  }
   /* The range switch beside a chart's title, and Transactions' filters,
      tighter: the filters drop their leading icons, which their labels
      already say. */
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-panel-head .d-seg-item { padding: 0 9px; }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-btn-sm:not(.d-btn-icon) > svg:first-child { display: none; }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-btn-sm > span.truncate { max-width: 92px; }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-input-wrap { min-width: 120px; }
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-panel-head .d-seg-item {
+    padding: 0 9px;
+  }
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-btn-sm:not(.d-btn-icon) > svg:first-child {
+    display: none;
+  }
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-btn-sm > span.truncate {
+    max-width: 92px;
+  }
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-input-wrap {
+    min-width: 120px;
+  }
   /* A table's optional columns (DataTable `optional`) step out - the
      account or category a row's description already shows - so the rest
      fit their panel rather than running under the one beside it. */
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-col-opt { display: none; }
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-col-opt {
+    display: none;
+  }
 }
 /* Recurring's table is wide for its column even with the sidebar folded. */
 @media (max-width: 1179px) {
-  html.web .d-recurring .d-col-opt { display: none; }
+  html.web .d-recurring .d-col-opt {
+    display: none;
+  }
 }
 
 /* ── Two panes in a page: Settings' sections and the one open, Notes' list
    and the note (pages/WebSettings, pages/WebNotes). The phone page shown in
    the main pane has its header made the pane's title; in the side pane the
    page's own title already says it, so the phone's goes. */
-html.web .d-twopane { display: grid; grid-template-columns: var(--side, 300px) minmax(0, 1fr); gap: 24px; align-items: start; }
+html.web .d-twopane {
+  display: grid;
+  grid-template-columns: var(--side, 300px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
 /* Stuck, it keeps the page's own gap below the top bar rather than meeting it -
    and below the fade over a scrolled page (.web-main::before), where there is one. */
-html.web .d-twopane-side { position: sticky; top: 24px; max-height: calc(100dvh - var(--d-topbar) - 48px); overflow-y: auto; }
+html.web .d-twopane-side {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100dvh - var(--d-topbar) - 48px);
+  overflow-y: auto;
+}
 @supports (animation-timeline: scroll()) {
-  html.web .d-twopane-side { top: 64px; max-height: calc(100dvh - var(--d-topbar) - 88px); }
+  html.web .d-twopane-side {
+    top: 64px;
+    max-height: calc(100dvh - var(--d-topbar) - 88px);
+  }
 }
 /* Stuck, the side column is a stacking context of its own, and a sheet opened
    inside it (Notes' New folder) is only as high as the column - under the
    page beside it, whose toolbar and text then showed through the scrim. While
    a sheet is open the column takes the height the other sheets have. */
-html.web .d-twopane-side:has(.sheet-overlay) { z-index: 100; }
-html.web .d-twopane-side .d-nav-item { height: 40px; font-size: 14px; }
-html.web .d-twopane-list { margin: 0 -20px; }
-html.web .d-twopane-list .page-header { display: none; }
-html.web .d-twopane-main .pinned-top { position: static; }
+html.web .d-twopane-side:has(.sheet-overlay) {
+  z-index: 100;
+}
+html.web .d-twopane-side .d-nav-item {
+  height: 40px;
+  font-size: 14px;
+}
+html.web .d-twopane-list {
+  margin: 0 -20px;
+}
+html.web .d-twopane-list .page-header {
+  display: none;
+}
+html.web .d-twopane-main .pinned-top {
+  position: static;
+}
 html.web .d-twopane-main .page-header {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   padding: 0 20px 18px;
   min-height: 40px;
 }
-html.web .d-twopane-main .page-header > .subpage-back { display: none; }
+html.web .d-twopane-main .page-header > .subpage-back {
+  display: none;
+}
 html.web .d-twopane-main .page-header-title {
   text-align: left;
   padding: 0;
@@ -1181,18 +2248,37 @@ html.web .d-twopane-main .page-header-title {
   color: var(--d-text);
 }
 html.web .d-twopane-main .pb-page,
-html.web .d-twopane-main .pb-nav { padding-bottom: 8px; }
+html.web .d-twopane-main .pb-nav {
+  padding-bottom: 8px;
+}
 /* The desktop layout on a narrow screen (see the top bar's): the two
    halves stack, so the right one is under the left rather than off the
    screen - Preferences, and its Layout row, can be reached. */
 @media (max-width: 760px) {
-  html.web .d-twopane { grid-template-columns: minmax(0, 1fr); }
-  html.web .d-twopane-side { position: static; max-height: none; }
+  html.web .d-twopane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html.web .d-twopane-side {
+    position: static;
+    max-height: none;
+  }
 }
 /* A desktop page in the right half has the same title the phone's get above. */
-html.web .d-pane-head { padding: 0 20px 18px; }
-html.web .d-pane-title { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--d-text); }
-html.web .d-pane-sub { margin-top: 4px; font-size: 14px; color: var(--d-text-2); }
+html.web .d-pane-head {
+  padding: 0 20px 18px;
+}
+html.web .d-pane-title {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--d-text);
+}
+html.web .d-pane-sub {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--d-text-2);
+}
 
 /* ── Settings' overview (pages/WebSettingsOverview): your profile, then one
    list - each section's name at the left, its settings down the right, each
@@ -1200,14 +2286,37 @@ html.web .d-pane-sub { margin-top: 4px; font-size: 14px; color: var(--d-text-2);
 /* The profile: your initial, your name, and its buttons at the end - or,
    in a narrow pane, under your name. Container queries here, since it is
    the pane's width that decides, not the window's. */
-html.web .d-set-profile { container-type: inline-size; }
-html.web .d-set-profile-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 20px; row-gap: 16px; padding: 24px; }
-html.web .d-set-profile-actions { display: flex; align-items: center; gap: 8px; }
-@container (max-width: 560px) {
-  html.web .d-set-profile-row { grid-template-columns: auto minmax(0, 1fr); }
-  html.web .d-set-profile-actions { grid-column: 2; }
+html.web .d-set-profile {
+  container-type: inline-size;
 }
-html.web .d-set-name { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -0.025em; color: var(--d-text); }
+html.web .d-set-profile-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 20px;
+  row-gap: 16px;
+  padding: 24px;
+}
+html.web .d-set-profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@container (max-width: 560px) {
+  html.web .d-set-profile-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  html.web .d-set-profile-actions {
+    grid-column: 2;
+  }
+}
+html.web .d-set-name {
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--d-text);
+}
 html.web .d-set-ach {
   display: flex;
   align-items: center;
@@ -1218,18 +2327,49 @@ html.web .d-set-ach {
   text-align: left;
   transition: background-color 0.15s;
 }
-html.web .d-set-ach:hover { background: var(--d-hover); }
-html.web .d-set-ach:focus-visible { outline: none; box-shadow: inset var(--d-ring); }
+html.web .d-set-ach:hover {
+  background: var(--d-hover);
+}
+html.web .d-set-ach:focus-visible {
+  outline: none;
+  box-shadow: inset var(--d-ring);
+}
 
-html.web .d-set-list { container-type: inline-size; }
-html.web .d-set-section { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 24px; padding: 18px 16px 18px 24px; }
-html.web .d-set-section + .d-set-section { border-top: 1px solid var(--d-border); }
-html.web .d-set-section-head { padding-top: 13px; }
-html.web .d-set-section-title { font-size: 15px; font-weight: 650; color: var(--d-text); }
-html.web .d-set-section-note { margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--d-text-3); }
+html.web .d-set-list {
+  container-type: inline-size;
+}
+html.web .d-set-section {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  column-gap: 24px;
+  padding: 18px 16px 18px 24px;
+}
+html.web .d-set-section + .d-set-section {
+  border-top: 1px solid var(--d-border);
+}
+html.web .d-set-section-head {
+  padding-top: 13px;
+}
+html.web .d-set-section-title {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--d-text);
+}
+html.web .d-set-section-note {
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--d-text-3);
+}
 @container (max-width: 600px) {
-  html.web .d-set-section { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 18px 12px; }
-  html.web .d-set-section-head { padding: 0 12px; }
+  html.web .d-set-section {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    padding: 18px 12px;
+  }
+  html.web .d-set-section-head {
+    padding: 0 12px;
+  }
 }
 /* A line: icon, name, where it stands, and a chevron when it opens a page;
    rounded under the pointer, a hairline between - which gives way beside
@@ -1246,64 +2386,243 @@ html.web .d-set-line {
   text-align: left;
   transition: background-color 0.15s;
 }
-html.web .d-set-line + .d-set-line::before { content: ''; position: absolute; top: 0; left: 41px; right: 12px; height: 1px; background: var(--d-border); transition: opacity 0.15s; }
-html.web button.d-set-line:hover { background: var(--d-hover); }
+html.web .d-set-line + .d-set-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 41px;
+  right: 12px;
+  height: 1px;
+  background: var(--d-border);
+  transition: opacity 0.15s;
+}
+html.web button.d-set-line:hover {
+  background: var(--d-hover);
+}
 html.web button.d-set-line:hover::before,
-html.web button.d-set-line:hover + .d-set-line::before { opacity: 0; }
-html.web button.d-set-line:focus-visible { outline: none; box-shadow: var(--d-ring); }
-html.web .d-set-line-icon { display: inline-flex; color: var(--d-text-3); }
-html.web .d-set-line-label { flex: 1; min-width: 0; font-size: 14px; font-weight: 550; color: var(--d-text); }
-html.web .d-set-line-sub { margin-top: 1px; font-size: 13px; color: var(--d-text-3); }
-html.web .d-set-line-value { display: flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; max-width: 58%; font-size: 14px; color: var(--d-text-2); }
-html.web .d-set-line-value.d-warn { color: var(--d-warn); }
-html.web .d-set-line-value.d-neg { color: var(--d-neg); }
-html.web .d-set-line-go { color: var(--d-text-3); }
-html.web .d-set-swatch { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; }
+html.web button.d-set-line:hover + .d-set-line::before {
+  opacity: 0;
+}
+html.web button.d-set-line:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
+html.web .d-set-line-icon {
+  display: inline-flex;
+  color: var(--d-text-3);
+}
+html.web .d-set-line-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--d-text);
+}
+html.web .d-set-line-sub {
+  margin-top: 1px;
+  font-size: 13px;
+  color: var(--d-text-3);
+}
+html.web .d-set-line-value {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  min-width: 0;
+  max-width: 58%;
+  font-size: 14px;
+  color: var(--d-text-2);
+}
+html.web .d-set-line-value.d-warn {
+  color: var(--d-warn);
+}
+html.web .d-set-line-value.d-neg {
+  color: var(--d-neg);
+}
+html.web .d-set-line-go {
+  color: var(--d-text-3);
+}
+html.web .d-set-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
 
 /* Rows that spread to fill their panel when it is stretched to the height
    of the one beside it - each growing to 64px at most, so a short list
    does not come apart. Grid's own sizing does the spreading: a track with a
    fixed maximum takes free space up to it. */
-html.web .d-fill-rows { display: grid; grid-auto-rows: minmax(min-content, 64px); align-content: start; row-gap: 12px; height: 100%; }
-html.web .d-fill-rows > * { display: flex; flex-direction: column; justify-content: center; }
+html.web .d-fill-rows {
+  display: grid;
+  grid-auto-rows: minmax(min-content, 64px);
+  align-content: start;
+  row-gap: 12px;
+  height: 100%;
+}
+html.web .d-fill-rows > * {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 
 /* ── Signing in (pages/WebLogin): Spendr at the left, on a deep ground in
    the accent whatever the theme, points drifting across it (a canvas); the
    sign-in at the right, on the theme's own panel. */
-html.web .d-login { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100dvh; background: var(--d-panel); }
-html.web .d-login-brand { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 48px; color: #fff; background: color-mix(in srgb, var(--color-primary) 16%, #0b0f14); }
-html.web .d-login-particles { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
-html.web .d-login-stage { position: relative; height: 320px; flex: none; }
-html.web .d-login-art { position: absolute; left: 50%; top: 50%; }
-html.web .d-login-art.is-front { margin: -130px 0 0 -118px; z-index: 2; }
-html.web .d-login-art.is-back { margin: -170px 0 0 52px; z-index: 1; --gx-float-delay: -1.6s; }
-html.web .d-login-art.is-side { margin: 26px 0 0 -196px; z-index: 3; --gx-float-delay: -2.9s; }
-html.web .d-login-copy { max-width: 440px; margin: 8px auto 0; text-align: center; }
-html.web .d-login-wordmark { font-size: 56px; line-height: 1; font-weight: 600; letter-spacing: -0.035em; }
-html.web .d-login-lede { margin-top: 16px; font-size: 18px; line-height: 1.5; font-weight: 400; color: rgba(255, 255, 255, 0.66); }
-html.web .d-login-side { display: flex; align-items: center; justify-content: center; padding: 48px; }
-html.web .d-login-form { width: 100%; max-width: 400px; }
-html.web .d-login-h1 { margin-top: 4px; font-size: 36px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; color: var(--d-text); }
-html.web .d-login-sub { margin-top: 12px; font-size: 15px; line-height: 1.55; color: var(--d-text-2); }
-html.web .d-login-google { height: 52px; font-size: 15px; gap: 10px; }
-html.web .d-login-or { display: flex; align-items: center; gap: 12px; margin: 22px 0; font-size: 13px; color: var(--d-text-3); }
+html.web .d-login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--d-panel);
+}
+html.web .d-login-brand {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px;
+  color: #fff;
+  background: color-mix(in srgb, var(--color-primary) 16%, #0b0f14);
+}
+html.web .d-login-particles {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+html.web .d-login-stage {
+  position: relative;
+  height: 320px;
+  flex: none;
+}
+html.web .d-login-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+html.web .d-login-art.is-front {
+  margin: -130px 0 0 -118px;
+  z-index: 2;
+}
+html.web .d-login-art.is-back {
+  margin: -170px 0 0 52px;
+  z-index: 1;
+  --gx-float-delay: -1.6s;
+}
+html.web .d-login-art.is-side {
+  margin: 26px 0 0 -196px;
+  z-index: 3;
+  --gx-float-delay: -2.9s;
+}
+html.web .d-login-copy {
+  max-width: 440px;
+  margin: 8px auto 0;
+  text-align: center;
+}
+html.web .d-login-wordmark {
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+html.web .d-login-lede {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.66);
+}
+html.web .d-login-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+}
+html.web .d-login-form {
+  width: 100%;
+  max-width: 400px;
+}
+html.web .d-login-h1 {
+  margin-top: 4px;
+  font-size: 36px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--d-text);
+}
+html.web .d-login-sub {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--d-text-2);
+}
+html.web .d-login-google {
+  height: 52px;
+  font-size: 15px;
+  gap: 10px;
+}
+html.web .d-login-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  font-size: 13px;
+  color: var(--d-text-3);
+}
 html.web .d-login-or::before,
-html.web .d-login-or::after { content: ''; flex: 1; height: 1px; background: var(--d-border); }
+html.web .d-login-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--d-border);
+}
 
 /* ── Achievements' four cards (pages/WebAchievements AchCard): one shape,
    the bar at the foot of each, level across the row. */
-html.web .d-ach-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 168px; padding: 20px 24px 22px; text-align: left; }
-html.web .d-ach-card .d-progress { margin-top: auto; }
-html.web .d-ach-card .d-stat-note { margin-bottom: 16px; }
-html.web .d-ach-card.is-button { transition: border-color 0.15s; }
-html.web .d-ach-card.is-button:hover { border-color: rgba(var(--color-primary-rgb), 0.35); }
-html.web .d-ach-card.is-button:focus-visible { outline: none; box-shadow: var(--d-ring); }
+html.web .d-ach-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-height: 168px;
+  padding: 20px 24px 22px;
+  text-align: left;
+}
+html.web .d-ach-card .d-progress {
+  margin-top: auto;
+}
+html.web .d-ach-card .d-stat-note {
+  margin-bottom: 16px;
+}
+html.web .d-ach-card.is-button {
+  transition: border-color 0.15s;
+}
+html.web .d-ach-card.is-button:hover {
+  border-color: rgba(var(--color-primary-rgb), 0.35);
+}
+html.web .d-ach-card.is-button:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
 
 /* A goal's "Funded by" accounts (features/goals/components/Shared AccountPickRail): the
    phone's swipeable rail ran off the dialog's right edge here, so on a
    computer it wraps, as many across as fit. */
-html.web .account-pick-rail { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); overflow: visible; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
-html.web .account-pick-rail > button { width: auto; }
+html.web .account-pick-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  overflow: visible;
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+html.web .account-pick-rail > button {
+  width: auto;
+}
 
 /* Insights' Wrapped card (pages/WebInsights WrappedTile): a figure card in
    the wallet's gradient, Wrapped's gift tucked into its corner. */
@@ -1317,58 +2636,213 @@ html.web .d-wrapped-tile {
   padding: 20px 24px;
   border-radius: var(--d-r-lg);
   color: #fff;
-  transition: translate 0.2s var(--ease-out), box-shadow 0.2s;
+  transition:
+    translate 0.2s var(--ease-out),
+    box-shadow 0.2s;
 }
-@media (hover: hover) and (pointer: fine) { html.web .d-wrapped-tile:hover { translate: 0 -2px; } }
-html.web .d-wrapped-tile:focus-visible { outline: none; box-shadow: var(--d-ring); }
-html.web .d-wrapped-label { font-size: 13.5px; font-weight: 500; color: rgba(255, 255, 255, 0.78); }
+@media (hover: hover) and (pointer: fine) {
+  html.web .d-wrapped-tile:hover {
+    translate: 0 -2px;
+  }
+}
+html.web .d-wrapped-tile:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
+html.web .d-wrapped-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+}
 /* The words stay clear of the gift in the corner. */
-html.web .d-wrapped-tile > span { padding-right: 68px; }
-html.web .d-wrapped-value { margin-top: 10px; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
-html.web .d-wrapped-note { margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.86); }
-html.web .d-wrapped-art { position: absolute; right: -4px; bottom: -8px; z-index: -1; width: 80px; height: 80px; rotate: -8deg; }
+html.web .d-wrapped-tile > span {
+  padding-right: 68px;
+}
+html.web .d-wrapped-value {
+  margin-top: 10px;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+html.web .d-wrapped-note {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+}
+html.web .d-wrapped-art {
+  position: absolute;
+  right: -4px;
+  bottom: -8px;
+  z-index: -1;
+  width: 80px;
+  height: 80px;
+  rotate: -8deg;
+}
 @media (max-width: 1279px) {
-  html.web .d-wrapped-value { font-size: 22px; line-height: 28px; }
+  html.web .d-wrapped-value {
+    font-size: 22px;
+    line-height: 28px;
+  }
 }
 
 /* ── Notifications (pages/WebNotifications): a day's heading, then its rows. */
-html.web .d-notif-day { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px 8px; font-size: 13px; font-weight: 600; color: var(--d-text-3); }
-html.web .d-notif-row { width: 100%; display: flex; align-items: flex-start; gap: 14px; padding: 12px 24px; text-align: left; transition: background-color 0.15s; }
-html.web .d-notif-row:not(:disabled):hover { background: var(--d-hover); }
-html.web .d-notif-row:focus-visible { outline: none; box-shadow: inset var(--d-ring); }
-html.web .d-notif-row:disabled { cursor: default; }
-html.web section:last-child > ul > li:last-child > .d-notif-row { padding-bottom: 18px; }
+html.web .d-notif-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--d-text-3);
+}
+html.web .d-notif-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 24px;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+html.web .d-notif-row:not(:disabled):hover {
+  background: var(--d-hover);
+}
+html.web .d-notif-row:focus-visible {
+  outline: none;
+  box-shadow: inset var(--d-ring);
+}
+html.web .d-notif-row:disabled {
+  cursor: default;
+}
+html.web section:last-child > ul > li:last-child > .d-notif-row {
+  padding-bottom: 18px;
+}
 
 /* ── The privacy policy and the terms (pages/WebSettingsPolicy): numbered
    sections, a hairline between. */
-html.web .d-policy-section { display: flex; gap: 14px; align-items: flex-start; padding: 18px 0; }
-html.web .d-policy-section + .d-policy-section { border-top: 1px solid var(--d-border); }
-html.web .d-policy-num { width: 26px; height: 26px; flex-shrink: 0; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: rgba(var(--color-primary-rgb), 0.12); color: var(--d-ink); }
-html.web .d-policy-head { font-size: 15px; font-weight: 650; color: var(--d-text); line-height: 26px; }
-html.web .d-policy-body { margin-top: 4px; max-width: 68ch; font-size: 14px; line-height: 1.6; color: var(--d-text-2); }
+html.web .d-policy-section {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px 0;
+}
+html.web .d-policy-section + .d-policy-section {
+  border-top: 1px solid var(--d-border);
+}
+html.web .d-policy-num {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(var(--color-primary-rgb), 0.12);
+  color: var(--d-ink);
+}
+html.web .d-policy-head {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--d-text);
+  line-height: 26px;
+}
+html.web .d-policy-body {
+  margin-top: 4px;
+  max-width: 68ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--d-text-2);
+}
 
 /* ── Accent colour (pages/WebSettingsAccent): the accents in one line, each
    a miniature of the app; the one in use is ringed in its own colour. The
    line's padding is room for that ring and the lift on hover, which an
    overflow-x box would otherwise clip. */
-html.web .d-accent-line { position: relative; display: flex; gap: 18px; padding: 22px 24px 24px; }
-html.web .d-accent { flex: 0 0 156px; display: flex; flex-direction: column; align-items: stretch; min-width: 0; text-align: left; border-radius: 26px; }
-html.web .d-accent:focus-visible { outline: none; }
-html.web .d-accent .accent-frame { transition: box-shadow 0.18s var(--ease-out), translate 0.25s var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { html.web .d-accent:hover .accent-frame { translate: 0 -2px; } }
-html.web .d-accent.is-on .accent-frame { box-shadow: 0 0 0 3px var(--d-panel), 0 0 0 5px var(--swatch); }
-html.web .d-accent:focus-visible .accent-frame { box-shadow: 0 0 0 3px var(--d-panel), 0 0 0 5px var(--swatch), 0 0 0 9px rgba(var(--color-primary-rgb), 0.22); }
-html.web .d-accent-name { margin-top: 14px; padding: 0 4px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 650; color: var(--d-text); }
-html.web .d-accent.is-on .d-accent-name { color: var(--d-ink); }
-html.web .d-accent-hint { margin-top: 2px; padding: 0 4px; font-size: 12.5px; line-height: 1.4; color: var(--d-text-3); }
+html.web .d-accent-line {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  padding: 22px 24px 24px;
+}
+html.web .d-accent {
+  flex: 0 0 156px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  text-align: left;
+  border-radius: 26px;
+}
+html.web .d-accent:focus-visible {
+  outline: none;
+}
+html.web .d-accent .accent-frame {
+  transition:
+    box-shadow 0.18s var(--ease-out),
+    translate 0.25s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  html.web .d-accent:hover .accent-frame {
+    translate: 0 -2px;
+  }
+}
+html.web .d-accent.is-on .accent-frame {
+  box-shadow:
+    0 0 0 3px var(--d-panel),
+    0 0 0 5px var(--swatch);
+}
+html.web .d-accent:focus-visible .accent-frame {
+  box-shadow:
+    0 0 0 3px var(--d-panel),
+    0 0 0 5px var(--swatch),
+    0 0 0 9px rgba(var(--color-primary-rgb), 0.22);
+}
+html.web .d-accent-name {
+  margin-top: 14px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--d-text);
+}
+html.web .d-accent.is-on .d-accent-name {
+  color: var(--d-ink);
+}
+html.web .d-accent-hint {
+  margin-top: 2px;
+  padding: 0 4px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--d-text-3);
+}
 /* The note: its card is the page, so it runs the height of the window. */
-html.web .d-note-card { min-height: calc(100dvh - var(--d-topbar) - 200px); padding-top: 18px; }
-html.web .d-note-card .page-header { padding-top: 0; }
+html.web .d-note-card {
+  min-height: calc(100dvh - var(--d-topbar) - 200px);
+  padding-top: 18px;
+}
+html.web .d-note-card .page-header {
+  padding-top: 0;
+}
 /* One line, not two: the note's options button at the end of its formatting
    bar. The header (with the ⋯) keeps its place in the page but takes no
    height, and rides along when the bar sticks to the top. Only with a bar -
    a note in Recently deleted has none, and keeps its header row. */
-html.web .d-note-card:has(.note-desk-bar) .pinned-top { position: sticky; top: 0; height: 0; z-index: 12; }
+html.web .d-note-card:has(.note-desk-bar) .pinned-top {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 12;
+}
 html.web .d-note-card:has(.note-desk-bar) .page-header {
   position: absolute;
   top: 3px;
@@ -1378,36 +2852,80 @@ html.web .d-note-card:has(.note-desk-bar) .page-header {
   padding: 0;
   min-height: 0;
 }
-html.web .d-note-card:has(.note-desk-bar) .note-desk-bar { margin-right: 60px; }
+html.web .d-note-card:has(.note-desk-bar) .note-desk-bar {
+  margin-right: 60px;
+}
 
 /* A rail's soft edges (ui/Feather): the end with more to scroll to fades
    out, an end at its limit is left sharp. Registered so the fade eases in
    rather than snapping as you reach an end. */
-@property --d-fl { syntax: '<length>'; inherits: true; initial-value: 0px; }
-@property --d-fr { syntax: '<length>'; inherits: true; initial-value: 0px; }
-html.web .d-feather { transition: --d-fl 0.2s var(--ease-out), --d-fr 0.2s var(--ease-out); }
-html.web .d-feather[data-start='false'] { --d-fl: var(--feather, 64px); }
-html.web .d-feather[data-end='false'] { --d-fr: var(--feather, 64px); }
+@property --d-fl {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --d-fr {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+html.web .d-feather {
+  transition:
+    --d-fl 0.2s var(--ease-out),
+    --d-fr 0.2s var(--ease-out);
+}
+html.web .d-feather[data-start='false'] {
+  --d-fl: var(--feather, 64px);
+}
+html.web .d-feather[data-end='false'] {
+  --d-fr: var(--feather, 64px);
+}
 html.web .d-feather .overflow-x-auto {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--d-fl), #000 calc(100% - var(--d-fr)), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 var(--d-fl), #000 calc(100% - var(--d-fr)), transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--d-fl),
+    #000 calc(100% - var(--d-fr)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--d-fl),
+    #000 calc(100% - var(--d-fr)),
+    transparent 100%
+  );
 }
 
 /* Home's Budget gauge (features/budget/components/BudgetGauge): its figure sized to the
    panel it is in rather than fixed at the phone's 32px. */
-html.web .d-gauge { container-type: inline-size; }
-html.web .d-gauge .text-32 { font-size: clamp(22px, 10.5cqw, 32px); }
-html.web .d-gauge .tabular-nums { white-space: nowrap; }
+html.web .d-gauge {
+  container-type: inline-size;
+}
+html.web .d-gauge .text-32 {
+  font-size: clamp(22px, 10.5cqw, 32px);
+}
+html.web .d-gauge .tabular-nums {
+  white-space: nowrap;
+}
 
 /* Home's wallet (pages/WebHome): the desktop cards' 24px corners, its
    stitching 10px inside them. */
-html.web .d-home-wallet .wallet-card { border-radius: 24px; }
-html.web .d-home-wallet .wallet-stitch { border-radius: 14px; }
+html.web .d-home-wallet .wallet-card {
+  border-radius: 24px;
+}
+html.web .d-home-wallet .wallet-stitch {
+  border-radius: 14px;
+}
 
 /* Getting started on a computer (pages/GettingStartedPanel): the six steps
    as tiles, three across, each opening where it is done. A tile that is done
    stays, ticked and quiet, so the count reads against what it counts. */
-html.web .d-gs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+html.web .d-gs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
 html.web .d-gs-step {
   display: flex;
   align-items: center;
@@ -1418,16 +2936,41 @@ html.web .d-gs-step {
   background: var(--d-subtle);
   border: 1px solid var(--d-border);
   text-align: left;
-  transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
+  transition:
+    background-color 0.15s var(--ease-out),
+    border-color 0.15s var(--ease-out);
 }
-html.web .d-gs-step:not(.is-done):hover { background: var(--d-hover); border-color: var(--d-border-strong); }
-html.web .d-gs-step:focus-visible { outline: none; box-shadow: var(--d-ring); }
-html.web .d-gs-step.is-done { cursor: default; }
-html.web .d-gs-step-title { display: block; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--d-text); }
-html.web .d-gs-step.is-done .d-gs-step-title { color: var(--d-text-3); }
-html.web .d-gs-step-hint { display: block; font-size: 12.5px; line-height: 18px; color: var(--d-text-3); }
+html.web .d-gs-step:not(.is-done):hover {
+  background: var(--d-hover);
+  border-color: var(--d-border-strong);
+}
+html.web .d-gs-step:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
+html.web .d-gs-step.is-done {
+  cursor: default;
+}
+html.web .d-gs-step-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--d-text);
+}
+html.web .d-gs-step.is-done .d-gs-step-title {
+  color: var(--d-text-3);
+}
+html.web .d-gs-step-hint {
+  display: block;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--d-text-3);
+}
 @media (max-width: 1179px) {
-  html.web .d-gs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.web .d-gs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ── The help centre (pages/WebHelp) ─────────────────────────────────────────
@@ -1442,17 +2985,61 @@ html.web .d-help-hero {
   color: var(--color-on-primary, #fff);
   text-align: center;
 }
-html.web .d-help-hero-title { font-size: 40px; line-height: 46px; font-weight: 700; letter-spacing: -0.035em; }
-html.web .d-help-hero-sub { margin-top: 8px; font-size: 15px; opacity: 0.82; }
-html.web .d-help-hero-search { max-width: 620px; margin: 28px auto 0; height: 56px; padding: 0 20px; }
-html.web .d-help-hero-search input { font-size: 16px; }
-html.web .d-help-quick { margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px; font-size: 13.5px; }
-html.web .d-help-quick span { font-weight: 700; }
-html.web .d-help-quick a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; opacity: 0.92; }
-html.web .d-help-quick a:hover { opacity: 1; }
+html.web .d-help-hero-title {
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+html.web .d-help-hero-sub {
+  margin-top: 8px;
+  font-size: 15px;
+  opacity: 0.82;
+}
+html.web .d-help-hero-search {
+  max-width: 620px;
+  margin: 28px auto 0;
+  height: 56px;
+  padding: 0 20px;
+}
+html.web .d-help-hero-search input {
+  font-size: 16px;
+}
+html.web .d-help-quick {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 18px;
+  font-size: 13.5px;
+}
+html.web .d-help-quick span {
+  font-weight: 700;
+}
+html.web .d-help-quick a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  opacity: 0.92;
+}
+html.web .d-help-quick a:hover {
+  opacity: 1;
+}
 
-html.web .d-help-h2 { margin: 40px 0 14px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--d-text); }
-html.web .d-help-topics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+html.web .d-help-h2 {
+  margin: 40px 0 14px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--d-text);
+}
+html.web .d-help-topics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
 html.web .d-help-topic {
   display: flex;
   flex-direction: column;
@@ -1464,16 +3051,42 @@ html.web .d-help-topic {
   background: var(--d-panel);
   border: 1px solid var(--d-border);
   box-shadow: var(--d-card-shadow);
-  transition: border-color 0.15s var(--ease-out), translate 0.2s var(--ease-out);
+  transition:
+    border-color 0.15s var(--ease-out),
+    translate 0.2s var(--ease-out);
 }
-html.web .d-help-topic:hover { border-color: rgba(var(--color-primary-rgb), 0.35); }
-@media (hover: hover) and (pointer: fine) { html.web .d-help-topic:hover { translate: 0 -2px; } }
-html.web .d-help-topic:focus-visible { outline: none; box-shadow: var(--d-ring); }
-html.web .d-help-topic-title { font-size: 14.5px; font-weight: 650; line-height: 20px; color: var(--d-text); }
-html.web .d-help-topic-blurb { font-size: 12.5px; line-height: 18px; color: var(--d-text-3); }
-@media (max-width: 1279px) { html.web .d-help-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+html.web .d-help-topic:hover {
+  border-color: rgba(var(--color-primary-rgb), 0.35);
+}
+@media (hover: hover) and (pointer: fine) {
+  html.web .d-help-topic:hover {
+    translate: 0 -2px;
+  }
+}
+html.web .d-help-topic:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
+html.web .d-help-topic-title {
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 20px;
+  color: var(--d-text);
+}
+html.web .d-help-topic-blurb {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--d-text-3);
+}
+@media (max-width: 1279px) {
+  html.web .d-help-topics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 
-html.web .d-help-rows > li + li { border-top: 1px solid var(--d-border); }
+html.web .d-help-rows > li + li {
+  border-top: 1px solid var(--d-border);
+}
 html.web .d-help-row {
   display: flex;
   align-items: center;
@@ -1482,18 +3095,69 @@ html.web .d-help-row {
   color: var(--d-text-3);
   transition: background-color 0.15s var(--ease-out);
 }
-html.web .d-help-row:hover { background: var(--d-hover); }
-html.web .d-help-row:focus-visible { outline: none; box-shadow: inset var(--d-ring); }
-html.web .d-help-row-topic { display: block; margin-bottom: 2px; font-size: 11.5px; font-weight: 650; color: var(--d-ink); }
-html.web .d-help-row-title { display: block; font-size: 14.5px; font-weight: 600; line-height: 20px; color: var(--d-text); }
-html.web .d-help-row-summary { display: block; margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--d-text-3); }
+html.web .d-help-row:hover {
+  background: var(--d-hover);
+}
+html.web .d-help-row:focus-visible {
+  outline: none;
+  box-shadow: inset var(--d-ring);
+}
+html.web .d-help-row-topic {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--d-ink);
+}
+html.web .d-help-row-title {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--d-text);
+}
+html.web .d-help-row-summary {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--d-text-3);
+}
 
-html.web .d-help-crumbs { display: flex; align-items: center; gap: 8px; margin: 8px 0 20px; font-size: 13px; color: var(--d-text-3); }
-html.web .d-help-crumbs a { font-weight: 600; color: var(--d-ink); }
-html.web .d-help-crumbs a:hover { text-decoration: underline; text-underline-offset: 3px; }
-html.web .d-help-shelf { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px; align-items: start; }
-html.web .d-help-side { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 16px; }
-html.web .d-help-nav { display: flex; flex-direction: column; gap: 2px; }
+html.web .d-help-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 20px;
+  font-size: 13px;
+  color: var(--d-text-3);
+}
+html.web .d-help-crumbs a {
+  font-weight: 600;
+  color: var(--d-ink);
+}
+html.web .d-help-crumbs a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html.web .d-help-shelf {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+html.web .d-help-side {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+html.web .d-help-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 html.web .d-help-nav-topic {
   display: block;
   padding: 8px 12px;
@@ -1501,11 +3165,25 @@ html.web .d-help-nav-topic {
   font-size: 13.5px;
   font-weight: 600;
   color: var(--d-text-2);
-  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+  transition:
+    background-color 0.15s var(--ease-out),
+    color 0.15s var(--ease-out);
 }
-html.web .d-help-nav-topic:hover { background: var(--d-hover); color: var(--d-text); }
-html.web .d-help-nav-topic.is-open { color: var(--d-text); }
-html.web .d-help-nav-list { margin: 2px 0 8px 12px; padding-left: 10px; border-left: 1px solid var(--d-border); display: flex; flex-direction: column; gap: 1px; }
+html.web .d-help-nav-topic:hover {
+  background: var(--d-hover);
+  color: var(--d-text);
+}
+html.web .d-help-nav-topic.is-open {
+  color: var(--d-text);
+}
+html.web .d-help-nav-list {
+  margin: 2px 0 8px 12px;
+  padding-left: 10px;
+  border-left: 1px solid var(--d-border);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
 html.web .d-help-nav-item {
   display: block;
   padding: 6px 10px;
@@ -1513,17 +3191,64 @@ html.web .d-help-nav-item {
   font-size: 13px;
   line-height: 18px;
   color: var(--d-text-3);
-  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+  transition:
+    background-color 0.15s var(--ease-out),
+    color 0.15s var(--ease-out);
 }
-html.web .d-help-nav-item:hover { background: var(--d-hover); color: var(--d-text); }
-html.web .d-help-nav-item.is-on { background: var(--d-selected); color: var(--d-ink); font-weight: 600; }
+html.web .d-help-nav-item:hover {
+  background: var(--d-hover);
+  color: var(--d-text);
+}
+html.web .d-help-nav-item.is-on {
+  background: var(--d-selected);
+  color: var(--d-ink);
+  font-weight: 600;
+}
 
-html.web .d-help-article { padding: 36px 44px 40px; }
-html.web .d-help-article-title { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.03em; color: var(--d-text); }
-html.web .d-help-article-lead { margin-top: 10px; font-size: 16px; line-height: 24px; color: var(--d-text-2); }
-html.web .d-help-article-body { margin-top: 28px; max-width: 680px; }
-html.web .d-help-article-body .help-shot.is-phone img { max-width: 260px; }
-html.web .d-help-topic-head { display: flex; align-items: center; gap: 16px; padding: 24px 24px 18px; border-bottom: 1px solid var(--d-border); }
-html.web .d-help-topic-head-title { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--d-text); }
-html.web .d-help-topic-head-blurb { margin-top: 2px; font-size: 14px; color: var(--d-text-3); }
-html.web .d-help-foot { margin: 18px 4px 0; font-size: 13px; color: var(--d-text-3); }
+html.web .d-help-article {
+  padding: 36px 44px 40px;
+}
+html.web .d-help-article-title {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--d-text);
+}
+html.web .d-help-article-lead {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--d-text-2);
+}
+html.web .d-help-article-body {
+  margin-top: 28px;
+  max-width: 680px;
+}
+html.web .d-help-article-body .help-shot.is-phone img {
+  max-width: 260px;
+}
+html.web .d-help-topic-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 24px 18px;
+  border-bottom: 1px solid var(--d-border);
+}
+html.web .d-help-topic-head-title {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--d-text);
+}
+html.web .d-help-topic-head-blurb {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--d-text-3);
+}
+html.web .d-help-foot {
+  margin: 18px 4px 0;
+  font-size: 13px;
+  color: var(--d-text-3);
+}

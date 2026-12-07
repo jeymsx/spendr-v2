@@ -4,7 +4,6 @@ import { titleOf, achievementFileName, earnedDate } from './achievementPicture'
 import { ACHIEVEMENTS } from './achievements'
 import { CHALLENGES } from './challenges'
 
-
 describe('titleOf', () => {
   it('puts the closer on its own line after a name that needs one', () => {
     expect(titleOf({ name: '7-Day Streak', kind: 'milestone' })).toEqual({ name: '7-Day Streak', closer: 'Reached.' })

@@ -10,7 +10,10 @@ import { deleteTxGroup } from './deleteRestore'
 import type { Transaction } from '@/types'
 
 /** A row and the category it was filed under, for an undo. */
-export interface Filed { id: number, category: Transaction['category'] }
+export interface Filed {
+  id: number
+  category: Transaction['category']
+}
 
 /**
  * Change a transaction that already exists, and move the balance by the
@@ -34,7 +37,12 @@ export async function updateTransaction(tx: Transaction, patch: Partial<Transact
   const id = tx.id
   /* With its pricing refreshed: the totals read baseAmount first, and an edit
      that left it at the old figure went on counting the old amount. */
-  const next: Partial<Transaction> = { ...patch, ...repriceForEdit(tx, patch), updatedAt: new Date().toISOString(), synced: UNSYNCED }
+  const next: Partial<Transaction> = {
+    ...patch,
+    ...repriceForEdit(tx, patch),
+    updatedAt: new Date().toISOString(),
+    synced: UNSYNCED,
+  }
 
   await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
     await reverseBalanceEffect(tx)
@@ -61,7 +69,7 @@ export async function updateTransaction(tx: Transaction, patch: Partial<Transact
  */
 export async function syncTransferFee(
   fee: Transaction | null,
-  transfer: Transaction & { fromAccount: string, toAccount: string },
+  transfer: Transaction & { fromAccount: string; toAccount: string },
   amount: number,
 ) {
   const description = feeDescription(transfer.fromAccount, transfer.toAccount)
@@ -82,8 +90,15 @@ export async function syncTransferFee(
   if (!(amount > 0)) return null
   const now = new Date().toISOString()
   const row: Transaction = {
-    txId: crypto.randomUUID(), type: 'expense', amount, description, category: TRANSFER_FEE,
-    account: transfer.fromAccount, date: transfer.date, synced: UNSYNCED, updatedAt: now,
+    txId: crypto.randomUUID(),
+    type: 'expense',
+    amount,
+    description,
+    category: TRANSFER_FEE,
+    account: transfer.fromAccount,
+    date: transfer.date,
+    synced: UNSYNCED,
+    updatedAt: now,
   }
   await db.transaction('rw', [db.transactions, db.accounts, db.balances, db.categories], async () => {
     if (!(await db.categories.where('name').equals(TRANSFER_FEE).first())) {
@@ -115,6 +130,7 @@ export async function recategorize(txs: Transaction[], category: string): Promis
 export async function refile(before: Filed[]) {
   const stamp = new Date().toISOString()
   await db.transaction('rw', db.transactions, async () => {
-    for (const { id, category } of before) await db.transactions.update(id, { category, updatedAt: stamp, synced: UNSYNCED })
+    for (const { id, category } of before)
+      await db.transactions.update(id, { category, updatedAt: stamp, synced: UNSYNCED })
   })
 }

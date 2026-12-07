@@ -8,7 +8,16 @@ import type { Dispatch, SetStateAction } from 'react'
  * Puts the guessed category in place while the category is still the app's
  * to choose, and takes it back out once the guess stops fitting.
  */
-export function useGuessAutoPick({ guess, guessedId, catChosen, isEdit, splitLegs, setCategory, setGuessedId, setCatError }: {
+export function useGuessAutoPick({
+  guess,
+  guessedId,
+  catChosen,
+  isEdit,
+  splitLegs,
+  setCategory,
+  setGuessedId,
+  setCatError,
+}: {
   guess: CategoryGuess | null
   guessedId: number | null | undefined
   catChosen: boolean
@@ -28,6 +37,6 @@ export function useGuessAutoPick({ guess, guessedId, catChosen, isEdit, splitLeg
       setCategory(prev => (prev?.id === guessedId ? null : prev))
       setGuessedId(null)
     }
-  // The setters are React's own, which never change, so listing them adds no re-runs.
+    // The setters are React's own, which never change, so listing them adds no re-runs.
   }, [guess, guessedId, catChosen, isEdit, splitLegs, setCategory, setGuessedId, setCatError])
 }

@@ -47,13 +47,13 @@ for (const file of files) {
   traverse(ast, {
     ReferencedIdentifier(path) {
       const binding = path.scope.getBinding(path.node.name)
-      if (!binding) return                                   // the other check's job
+      if (!binding) return // the other check's job
       if (!['let', 'const', 'class'].includes(binding.kind)) return
 
       const decl = binding.identifier
       if (decl === path.node) return
       if (typeof decl.start !== 'number' || typeof path.node.start !== 'number') return
-      if (decl.start <= path.node.start) return              // declared first: fine
+      if (decl.start <= path.node.start) return // declared first: fine
 
       // Is a function boundary crossed between the reference and the scope
       // that owns the binding? If so the reference is inside a closure and
@@ -71,9 +71,7 @@ for (const file of files) {
 
       const line = path.node.loc?.start.line ?? '?'
       const declLine = decl.loc?.start.line ?? '?'
-      console.log(
-        `${file}:${line}  reads '${path.node.name}' but it is ${binding.kind}-declared at line ${declLine}`
-      )
+      console.log(`${file}:${line}  reads '${path.node.name}' but it is ${binding.kind}-declared at line ${declLine}`)
       problems++
     },
   })
@@ -82,6 +80,6 @@ for (const file of files) {
 console.log(
   problems
     ? `\n${problems} temporal-dead-zone problem(s) across ${files.length} files`
-    : `OK - no use-before-declaration across ${files.length} files`
+    : `OK - no use-before-declaration across ${files.length} files`,
 )
 process.exit(problems ? 1 : 0)

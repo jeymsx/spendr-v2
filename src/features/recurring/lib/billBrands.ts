@@ -30,39 +30,39 @@
 
 /* slug -> the brand's own hex, from simple-icons' published data. */
 export const BILL_BRAND_COLORS: Partial<Record<string, string>> = {
-  netflix:       '#e50914',
-  spotify:       '#1ed760',
-  youtube:       '#ff0000',
-  youtubemusic:  '#ff0000',
-  applemusic:    '#fa243c',
-  icloud:        '#3693f3',
-  apple:         '#000000',
-  claude:        '#d97757',
-  chatgpt:       '#000000',
-  gemini:        '#8e75b2',
-  google:        '#4285f4',
+  netflix: '#e50914',
+  spotify: '#1ed760',
+  youtube: '#ff0000',
+  youtubemusic: '#ff0000',
+  applemusic: '#fa243c',
+  icloud: '#3693f3',
+  apple: '#000000',
+  claude: '#d97757',
+  chatgpt: '#000000',
+  gemini: '#8e75b2',
+  google: '#4285f4',
   /* Meralco's own orange. The mark is two-tone at source - a dark spark
      behind an orange one - and flattens to the orange, which is the half
      that carries the brand. */
-  meralco:       '#ef924f',
-  hbo:           '#000000',
-  max:           '#525252',
-  crunchyroll:   '#ff5e00',
-  steam:         '#000000',
-  playstation:   '#0070d1',
-  figma:         '#f24e1e',
-  notion:        '#000000',
-  github:        '#181717',
-  dropbox:       '#0061ff',
-  zoom:          '#0b5cff',
-  duolingo:      '#58cc02',
-  coursera:      '#0056d2',
-  udemy:         '#a435f0',
-  grab:          '#00b14f',
-  shopee:        '#ee4d2d',
-  tiktok:        '#000000',
-  discord:       '#5865f2',
-  audible:       '#f8991c',
+  meralco: '#ef924f',
+  hbo: '#000000',
+  max: '#525252',
+  crunchyroll: '#ff5e00',
+  steam: '#000000',
+  playstation: '#0070d1',
+  figma: '#f24e1e',
+  notion: '#000000',
+  github: '#181717',
+  dropbox: '#0061ff',
+  zoom: '#0b5cff',
+  duolingo: '#58cc02',
+  coursera: '#0056d2',
+  udemy: '#a435f0',
+  grab: '#00b14f',
+  shopee: '#ee4d2d',
+  tiktok: '#000000',
+  discord: '#5865f2',
+  audible: '#f8991c',
 }
 
 /**
@@ -74,40 +74,63 @@ export const BILL_BRAND_COLORS: Partial<Record<string, string>> = {
 const ALIASES: Record<string, string> = {
   netflix: 'netflix',
   spotify: 'spotify',
-  youtubemusic: 'youtubemusic', ytmusic: 'youtubemusic',
-  youtubepremium: 'youtube', youtube: 'youtube',
+  youtubemusic: 'youtubemusic',
+  ytmusic: 'youtubemusic',
+  youtubepremium: 'youtube',
+  youtube: 'youtube',
   applemusic: 'applemusic',
-  appletv: 'apple', applecare: 'apple', applestorage: 'apple',
-  icloud: 'icloud', icloudplus: 'icloud',
-  hbogo: 'hbo', hbo: 'hbo',
+  appletv: 'apple',
+  applecare: 'apple',
+  applestorage: 'apple',
+  icloud: 'icloud',
+  icloudplus: 'icloud',
+  hbogo: 'hbo',
+  hbo: 'hbo',
   hbomax: 'max',
   crunchyroll: 'crunchyroll',
   steam: 'steam',
-  playstation: 'playstation', psplus: 'playstation', psn: 'playstation',
+  playstation: 'playstation',
+  psplus: 'playstation',
+  psn: 'playstation',
   figma: 'figma',
   notion: 'notion',
-  github: 'github', githubcopilot: 'github', copilot: 'github',
+  github: 'github',
+  githubcopilot: 'github',
+  copilot: 'github',
   dropbox: 'dropbox',
   zoom: 'zoom',
   duolingo: 'duolingo',
   coursera: 'coursera',
   udemy: 'udemy',
-  grabunlimited: 'grab', grab: 'grab',
+  grabunlimited: 'grab',
+  grab: 'grab',
   shopee: 'shopee',
   tiktok: 'tiktok',
-  discord: 'discord', discordnitro: 'discord', nitro: 'discord',
+  discord: 'discord',
+  discordnitro: 'discord',
+  nitro: 'discord',
   audible: 'audible',
   apple: 'apple',
   /* The AI subscriptions. "Claude Pro", "ChatGPT Plus", "Gemini
      Advanced", "Google One" - the plan word is what people actually
      type, so each maps from the product rather than the company. */
-  claudepro: 'claude', claudeai: 'claude', claude: 'claude',
-  chatgptplus: 'chatgpt', chatgptpro: 'chatgpt', chatgpt: 'chatgpt',
+  claudepro: 'claude',
+  claudeai: 'claude',
+  claude: 'claude',
+  chatgptplus: 'chatgpt',
+  chatgptpro: 'chatgpt',
+  chatgpt: 'chatgpt',
   openai: 'chatgpt',
-  geminiadvanced: 'gemini', googlegemini: 'gemini', gemini: 'gemini',
-  googleone: 'google', googlestorage: 'google', google: 'google',
+  geminiadvanced: 'gemini',
+  googlegemini: 'gemini',
+  gemini: 'gemini',
+  googleone: 'google',
+  googlestorage: 'google',
+  google: 'google',
   /* Philippine utilities. The electricity bill is called all of these. */
-  meralco: 'meralco', meralcobill: 'meralco', kuryente: 'meralco',
+  meralco: 'meralco',
+  meralcobill: 'meralco',
+  kuryente: 'meralco',
 }
 
 /* Longest first, so "applemusic" is tested before "apple". */
@@ -117,7 +140,10 @@ const KEYS = Object.keys(ALIASES).sort((a, b) => b.length - a.length)
    "Maxicare" is a health card, not HBO. */
 const WHOLE_WORD_BELOW = 6
 
-const squash = (s: unknown): string => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+const squash = (s: unknown): string =>
+  String(s ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '')
 
 /**
  * The brand slug for a bill name, or null.
@@ -127,7 +153,10 @@ const squash = (s: unknown): string => String(s ?? '').toLowerCase().replace(/[^
 export function billBrandKey(name?: string | null): string | null {
   const flat = squash(name)
   if (!flat) return null
-  const words = String(name).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+  const words = String(name)
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
 
   for (const key of KEYS) {
     if (key.length < WHOLE_WORD_BELOW) {

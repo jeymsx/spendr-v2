@@ -42,10 +42,19 @@ import { OverdrawError, checkOverdraw } from './overdraw'
  *
  * @returns the new row's id, for an undo
  */
-export async function postCardPayment(
-  { cardName, fromName, amount, sourceAmount = null, allowOverdraw = false }:
-    { cardName: string, fromName: string, amount: number, sourceAmount?: number | null, allowOverdraw?: boolean },
-): Promise<number | null> {
+export async function postCardPayment({
+  cardName,
+  fromName,
+  amount,
+  sourceAmount = null,
+  allowOverdraw = false,
+}: {
+  cardName: string
+  fromName: string
+  amount: number
+  sourceAmount?: number | null
+  allowOverdraw?: boolean
+}): Promise<number | null> {
   if (!cardName || !fromName) throw new Error('A payment needs an account on both ends.')
   if (!(amount > 0)) throw new Error('A payment needs an amount.')
   if (cardName === fromName) throw new Error('A card cannot pay itself.')
@@ -54,7 +63,9 @@ export async function postCardPayment(
   const fromCur = currencyOfAccountName(fromName)
   const crosses = cardCur !== fromCur
   const sent = crosses
-    ? (sourceAmount != null && sourceAmount > 0 ? sourceAmount : estimateConversion(amount, cardCur, fromCur))
+    ? sourceAmount != null && sourceAmount > 0
+      ? sourceAmount
+      : estimateConversion(amount, cardCur, fromCur)
     : amount
   if (sent == null) throw new Error(`There is no exchange rate for ${fromCur} to ${cardCur} yet.`)
   const leg = crosses ? { toAmount: amount, toCurrency: cardCur } : {}
@@ -69,15 +80,15 @@ export async function postCardPayment(
 
   await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
     addedId = await db.transactions.add({
-      txId:        crypto.randomUUID(),
-      type:        'transfer',
-      amount:      sent,
+      txId: crypto.randomUUID(),
+      type: 'transfer',
+      amount: sent,
       ...leg,
       fromAccount: fromName,
-      toAccount:   cardName,
-      date:        nowISO,
-      synced:      UNSYNCED,
-      updatedAt:   nowISO,
+      toAccount: cardName,
+      date: nowISO,
+      synced: UNSYNCED,
+      updatedAt: nowISO,
     })
     await applyBalanceEffect({ type: 'transfer', amount: sent, ...leg, fromAccount: fromName, toAccount: cardName })
   })

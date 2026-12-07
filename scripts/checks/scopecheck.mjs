@@ -12,32 +12,132 @@ import _traverse from '@babel/traverse'
 
 import { pluginsFor } from './source.mjs'
 
-
 const traverse = _traverse.default ?? _traverse
 
 const GLOBALS = new Set([
-  'window', 'document', 'navigator', 'location', 'history', 'localStorage',
-  'sessionStorage', 'indexedDB', 'console', 'fetch', 'URL', 'URLSearchParams',
-  'Blob', 'File', 'FileReader', 'FormData', 'Image', 'Audio', 'Intl', 'Math',
-  'JSON', 'Date', 'Number', 'String', 'Boolean', 'Array', 'Object', 'Set',
-  'Map', 'WeakMap', 'WeakSet', 'Symbol', 'Promise', 'Error', 'TypeError',
-  'RangeError', 'RegExp', 'Function', 'Proxy', 'Reflect', 'BigInt',
-  'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval',
-  'requestAnimationFrame', 'cancelAnimationFrame', 'queueMicrotask',
-  'requestIdleCallback', 'structuredClone', 'crypto', 'performance',
-  'parseInt', 'parseFloat', 'isNaN', 'isFinite', 'encodeURIComponent',
-  'decodeURIComponent', 'encodeURI', 'decodeURI', 'atob', 'btoa',
-  'MutationObserver', 'ResizeObserver', 'IntersectionObserver',
-  'KeyboardEvent', 'MouseEvent', 'CustomEvent', 'Event', 'AbortController',
-  'matchMedia', 'getComputedStyle', 'alert', 'confirm', 'prompt',
-  'globalThis', 'undefined', 'NaN', 'Infinity', 'process', 'import',
-  'HTMLElement', 'Node', 'Text', 'DOMParser', 'XMLHttpRequest', 'WebSocket',
-  'Worker', 'caches', 'Notification', 'ClipboardItem', 'DataTransfer',
-  'Uint8Array', 'Uint8ClampedArray', 'Int8Array', 'Float32Array', 'Float64Array', 'ArrayBuffer',
-  'DataView', 'DOMException', 'Path2D', 'Request', 'Response', 'Headers',
-  'TextEncoder', 'TextDecoder', 'AggregateError', 'FinalizationRegistry',
-  'screen', 'frames', 'top', 'self', 'parent', 'name', 'status', 'open',
-  'close', 'focus', 'blur', 'scroll', 'scrollTo', 'scrollBy', 'print',
+  'window',
+  'document',
+  'navigator',
+  'location',
+  'history',
+  'localStorage',
+  'sessionStorage',
+  'indexedDB',
+  'console',
+  'fetch',
+  'URL',
+  'URLSearchParams',
+  'Blob',
+  'File',
+  'FileReader',
+  'FormData',
+  'Image',
+  'Audio',
+  'Intl',
+  'Math',
+  'JSON',
+  'Date',
+  'Number',
+  'String',
+  'Boolean',
+  'Array',
+  'Object',
+  'Set',
+  'Map',
+  'WeakMap',
+  'WeakSet',
+  'Symbol',
+  'Promise',
+  'Error',
+  'TypeError',
+  'RangeError',
+  'RegExp',
+  'Function',
+  'Proxy',
+  'Reflect',
+  'BigInt',
+  'setTimeout',
+  'clearTimeout',
+  'setInterval',
+  'clearInterval',
+  'requestAnimationFrame',
+  'cancelAnimationFrame',
+  'queueMicrotask',
+  'requestIdleCallback',
+  'structuredClone',
+  'crypto',
+  'performance',
+  'parseInt',
+  'parseFloat',
+  'isNaN',
+  'isFinite',
+  'encodeURIComponent',
+  'decodeURIComponent',
+  'encodeURI',
+  'decodeURI',
+  'atob',
+  'btoa',
+  'MutationObserver',
+  'ResizeObserver',
+  'IntersectionObserver',
+  'KeyboardEvent',
+  'MouseEvent',
+  'CustomEvent',
+  'Event',
+  'AbortController',
+  'matchMedia',
+  'getComputedStyle',
+  'alert',
+  'confirm',
+  'prompt',
+  'globalThis',
+  'undefined',
+  'NaN',
+  'Infinity',
+  'process',
+  'import',
+  'HTMLElement',
+  'Node',
+  'Text',
+  'DOMParser',
+  'XMLHttpRequest',
+  'WebSocket',
+  'Worker',
+  'caches',
+  'Notification',
+  'ClipboardItem',
+  'DataTransfer',
+  'Uint8Array',
+  'Uint8ClampedArray',
+  'Int8Array',
+  'Float32Array',
+  'Float64Array',
+  'ArrayBuffer',
+  'DataView',
+  'DOMException',
+  'Path2D',
+  'Request',
+  'Response',
+  'Headers',
+  'TextEncoder',
+  'TextDecoder',
+  'AggregateError',
+  'FinalizationRegistry',
+  'screen',
+  'frames',
+  'top',
+  'self',
+  'parent',
+  'name',
+  'status',
+  'open',
+  'close',
+  'focus',
+  'blur',
+  'scroll',
+  'scrollTo',
+  'scrollBy',
+  'print',
 ])
 
 /**
@@ -63,13 +163,16 @@ const SUSPECT_CALLS = new Set(['close', 'open', 'print', 'stop', 'focus', 'blur'
    resolves and checks itself - and type names are not bindings this checker
    can see, so it would report every one of them. */
 const TS_VALUE_WRAPPERS = new Set([
-  'TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression',
-  'TSTypeAssertion', 'TSInstantiationExpression', 'TSParameterProperty',
+  'TSAsExpression',
+  'TSSatisfiesExpression',
+  'TSNonNullExpression',
+  'TSTypeAssertion',
+  'TSInstantiationExpression',
+  'TSParameterProperty',
   'TSExportAssignment',
 ])
 
-const inTypePosition = (path) =>
-  !!path.findParent(p => p.type.startsWith('TS') && !TS_VALUE_WRAPPERS.has(p.type))
+const inTypePosition = path => !!path.findParent(p => p.type.startsWith('TS') && !TS_VALUE_WRAPPERS.has(p.type))
 
 const files = process.argv.slice(2)
 let problems = 0
@@ -95,10 +198,12 @@ for (const file of files) {
 
       /* A bare call to one of these, with nothing local by that name. See
          SUSPECT_CALLS - this is the one bug class the globals list hides. */
-      if (SUSPECT_CALLS.has(name)
-        && path.parent.type === 'CallExpression'
-        && path.parent.callee === path.node
-        && !path.scope.hasBinding(name, true)) {
+      if (
+        SUSPECT_CALLS.has(name) &&
+        path.parent.type === 'CallExpression' &&
+        path.parent.callee === path.node &&
+        !path.scope.hasBinding(name, true)
+      ) {
         const line = path.node.loc?.start.line
         console.log(`SUSPECT  ${file}:${line}  ${name}() resolves to window.${name}`)
         problems++
@@ -120,7 +225,5 @@ for (const file of files) {
   })
 }
 
-console.log(problems === 0
-  ? `\nOK - no unbound identifiers across ${files.length} files`
-  : `\n${problems} problem(s)`)
+console.log(problems === 0 ? `\nOK - no unbound identifiers across ${files.length} files` : `\n${problems} problem(s)`)
 process.exit(problems === 0 ? 0 : 1)

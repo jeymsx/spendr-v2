@@ -40,7 +40,9 @@ function tap(btn: HTMLElement, { drift = 0, holdMs = 60 } = {}) {
   if (drift) {
     fireEvent.pointerMove(btn, { pointerType: 'touch', clientX: 100 + drift, clientY: 800 })
   }
-  act(() => { vi.advanceTimersByTime(holdMs) })
+  act(() => {
+    vi.advanceTimersByTime(holdMs)
+  })
   fireEvent.pointerUp(btn, { pointerType: 'touch', clientX: 100 + drift, clientY: 800 })
   // The browser's own verdict. It fires for a tap however much the contact
   // wandered, which is the whole point of deferring to it.
@@ -48,7 +50,10 @@ function tap(btn: HTMLElement, { drift = 0, holdMs = 60 } = {}) {
 }
 
 beforeEach(() => vi.useFakeTimers())
-afterEach(() => { vi.useRealTimers(); cleanup() })
+afterEach(() => {
+  vi.useRealTimers()
+  cleanup()
+})
 
 describe('Navbar +', () => {
   it('opens the add sheet on a clean tap', () => {
@@ -76,7 +81,9 @@ describe('Navbar +', () => {
   it('quick logs on a hold, and the trailing click does not also add', () => {
     const { btn, onAddClick, onQuickLog } = setup()
     fireEvent.pointerDown(btn, { pointerType: 'touch', clientX: 100, clientY: 800 })
-    act(() => { vi.advanceTimersByTime(HOLD_MS + 10) })
+    act(() => {
+      vi.advanceTimersByTime(HOLD_MS + 10)
+    })
     expect(onQuickLog).toHaveBeenCalledTimes(1)
     fireEvent.pointerUp(btn, { pointerType: 'touch', clientX: 100, clientY: 800 })
     fireEvent.click(btn)
@@ -86,7 +93,9 @@ describe('Navbar +', () => {
   it('a tap after a hold adds again', () => {
     const { btn, onAddClick, onQuickLog } = setup()
     fireEvent.pointerDown(btn, { pointerType: 'touch', clientX: 100, clientY: 800 })
-    act(() => { vi.advanceTimersByTime(HOLD_MS + 10) })
+    act(() => {
+      vi.advanceTimersByTime(HOLD_MS + 10)
+    })
     fireEvent.pointerUp(btn, { pointerType: 'touch', clientX: 100, clientY: 800 })
     fireEvent.click(btn)
     tap(btn)
@@ -98,7 +107,9 @@ describe('Navbar +', () => {
     const { btn, onQuickLog } = setup()
     fireEvent.pointerDown(btn, { pointerType: 'touch', clientX: 100, clientY: 800 })
     fireEvent.pointerMove(btn, { pointerType: 'touch', clientX: 160, clientY: 800 })
-    act(() => { vi.advanceTimersByTime(HOLD_MS + 50) })
+    act(() => {
+      vi.advanceTimersByTime(HOLD_MS + 50)
+    })
     expect(onQuickLog).not.toHaveBeenCalled()
   })
 
@@ -106,7 +117,9 @@ describe('Navbar +', () => {
     const { btn, onQuickLog } = setup()
     fireEvent.pointerDown(btn, { pointerType: 'touch', clientX: 100, clientY: 800 })
     fireEvent.pointerCancel(btn, { pointerType: 'touch' })
-    act(() => { vi.advanceTimersByTime(HOLD_MS + 50) })
+    act(() => {
+      vi.advanceTimersByTime(HOLD_MS + 50)
+    })
     expect(onQuickLog).not.toHaveBeenCalled()
   })
 })

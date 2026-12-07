@@ -19,7 +19,7 @@ import { glassSvg, svgUrl } from '@/shared/lib/glass'
  */
 
 /** What each illustration the recap asks for is drawn as. */
-export const GLASS_FOR: Record<string, string> = ({
+export const GLASS_FOR: Record<string, string> = {
   'wrapped-gift': 'gift',
   sparkles: 'sparkles',
   'money-with-wings': 'cash',
@@ -39,22 +39,37 @@ export const GLASS_FOR: Record<string, string> = ({
   hamburger: 'food',
   seedling: 'seedling',
   'hot-beverage': 'coffee',
-})
+}
 
 /**
  * The small marks on a slide's chip and on its paper tiles, which were emoji,
  * as glass. Only the app's own decoration is swapped: a category's emoji is
  * something you chose, and it stays as you chose it.
  */
-export const EMOJI_GLASS: Record<string, string> = ({
-  '💸': 'cash', '🐷': 'piggy', '🏆': 'trophy', '👉': 'star', '🔥': 'flame', '📅': 'calendar',
-  '🛍️': 'bag', '📍': 'pin', '🎯': 'target', '📈': 'chartUp', '📉': 'chartDown', '🏅': 'medal',
-  '✨': 'sparkles', '🎉': 'party', '🌱': 'seedling', '⚖️': 'scale', '💰': 'moneyBag', '🌿': 'leaf',
-})
+export const EMOJI_GLASS: Record<string, string> = {
+  '💸': 'cash',
+  '🐷': 'piggy',
+  '🏆': 'trophy',
+  '👉': 'star',
+  '🔥': 'flame',
+  '📅': 'calendar',
+  '🛍️': 'bag',
+  '📍': 'pin',
+  '🎯': 'target',
+  '📈': 'chartUp',
+  '📉': 'chartDown',
+  '🏅': 'medal',
+  '✨': 'sparkles',
+  '🎉': 'party',
+  '🌱': 'seedling',
+  '⚖️': 'scale',
+  '💰': 'moneyBag',
+  '🌿': 'leaf',
+}
 
 /** The glass picture standing in for one of the app's own emoji, if there is one. */
 export function glassForEmoji(emoji: string | null | undefined) {
-  return emoji ? EMOJI_GLASS[emoji] ?? null : null
+  return emoji ? (EMOJI_GLASS[emoji] ?? null) : null
 }
 
 /** How far the recap's glass is lifted off the accent it sits on. */
@@ -65,11 +80,11 @@ const LIFT = 0.1
  * month's accent, so a slide reads as one colour - but a flame drawn in blue
  * read as a drop of water, and a blue leaf as nothing at all.
  */
-const HUE_FOR: Record<string, string> = ({
+const HUE_FOR: Record<string, string> = {
   flame: '#F76707',
   leaf: '#66A80F',
   seedling: '#66A80F',
-})
+}
 
 /** Drawn once per picture, colour and lift. */
 const urls = new Map<string, string>()
@@ -130,7 +145,7 @@ export const CONFETTI = ['#FFFFFF', '#FDE68A', '#F9A8D4', '#A7F3D0', '#BAE6FD', 
 export function seeded(seed: number): () => number {
   let a = seed >>> 0
   return () => {
-    a = (a + 0x6D2B79F5) >>> 0
+    a = (a + 0x6d2b79f5) >>> 0
     let t = a
     t = Math.imul(t ^ (t >>> 15), t | 1)
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
@@ -140,7 +155,6 @@ export function seeded(seed: number): () => number {
 
 /** A seed from a string - "2026-08" - so a month always scatters the same way. */
 export function seedOf(text: string) {
-
   let h = 2166136261
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
   return h >>> 0

@@ -29,22 +29,23 @@ const FILES = import.meta.glob<string>('@/assets/scheme-logos/*.svg', {
 
 const BY_KEY = Object.fromEntries(
   Object.entries(FILES).map(([path, svg]) => [
-    path.split('/').pop()!.replace(/\.svg$/, ''),
+    path
+      .split('/')
+      .pop()!
+      .replace(/\.svg$/, ''),
     svg,
   ]),
 )
 
 export const SCHEME_OPTIONS = [
-  { value: '',           label: 'None' },
-  { value: 'visa',       label: 'Visa' },
+  { value: '', label: 'None' },
+  { value: 'visa', label: 'Visa' },
   { value: 'mastercard', label: 'Mastercard' },
-  { value: 'amex',       label: 'Amex' },
-  { value: 'jcb',        label: 'JCB' },
+  { value: 'amex', label: 'Amex' },
+  { value: 'jcb', label: 'JCB' },
 ]
 
-export const SCHEME_LABEL = Object.fromEntries(
-  SCHEME_OPTIONS.filter(o => o.value).map(o => [o.value, o.label]),
-)
+export const SCHEME_LABEL = Object.fromEntries(SCHEME_OPTIONS.filter(o => o.value).map(o => [o.value, o.label]))
 
 /**
  * A file that declares its own hex fills is painting a brand palette and must
@@ -52,9 +53,7 @@ export const SCHEME_LABEL = Object.fromEntries(
  * waiting to be told what colour to be. Read from the file rather than kept
  * as a per-scheme list, so dropping in a new asset needs no code change.
  */
-const IS_BRAND_COLOURED = Object.fromEntries(
-  Object.entries(BY_KEY).map(([key, svg]) => [key, /fill="#/i.test(svg)]),
-)
+const IS_BRAND_COLOURED = Object.fromEntries(Object.entries(BY_KEY).map(([key, svg]) => [key, /fill="#/i.test(svg)]))
 
 export interface SchemeMarkProps {
   scheme?: string | null

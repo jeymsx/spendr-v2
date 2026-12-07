@@ -140,9 +140,24 @@ export interface MarkProps {
 export function Mark({ emoji, art = null, px, hue, text = 'text-15' }: MarkProps) {
   const glass = art ?? glassForEmoji(emoji)
   if (glass) {
-    return <img src={artUrl(glass, hue, 0)} alt="" aria-hidden="true" width={px} height={px} draggable={false} className="shrink-0 -my-1" style={{ width: px, height: px }} />
+    return (
+      <img
+        src={artUrl(glass, hue, 0)}
+        alt=""
+        aria-hidden="true"
+        width={px}
+        height={px}
+        draggable={false}
+        className="shrink-0 -my-1"
+        style={{ width: px, height: px }}
+      />
+    )
   }
-  return emoji ? <span className={`${text} leading-none shrink-0`} aria-hidden="true">{emoji}</span> : null
+  return emoji ? (
+    <span className={`${text} leading-none shrink-0`} aria-hidden="true">
+      {emoji}
+    </span>
+  ) : null
 }
 
 /**
@@ -170,7 +185,12 @@ export function Line({ children, tone = 'muted', clamp = false }: LineProps) {
   const { pal } = useSlide()
   return (
     <Piece>
-      <p className={`text-15 leading-snug ${clamp ? 'line-clamp-3 break-words' : ''}`} style={{ color: pal[tone] ?? pal.muted }}>{children}</p>
+      <p
+        className={`text-15 leading-snug ${clamp ? 'line-clamp-3 break-words' : ''}`}
+        style={{ color: pal[tone] ?? pal.muted }}
+      >
+        {children}
+      </p>
     </Piece>
   )
 }
@@ -217,7 +237,14 @@ export function Sticker({ emoji, size = 48, rotate = 0, delay = 0, className = '
     <motion.span
       aria-hidden="true"
       className={`absolute flex items-center justify-center rounded-full shadow-[0_6px_16px_rgba(0,0,0,0.2)] select-none ${className}`}
-      style={{ width: size, height: size, backgroundColor: pal.paper, fontSize: Math.round(size * 0.52), lineHeight: 1, ...style }}
+      style={{
+        width: size,
+        height: size,
+        backgroundColor: pal.paper,
+        fontSize: Math.round(size * 0.52),
+        lineHeight: 1,
+        ...style,
+      }}
       initial={{ opacity: 0, scale: 1.5, rotate: rotate - 14 }}
       animate={{ opacity: 1, scale: 1, rotate }}
       exit={{ opacity: 0, scale: 0.5, rotate: rotate + 20, transition: { duration: 0.15 } }}
@@ -297,7 +324,9 @@ export function Tile({ emoji, art = null, label, value, tone, height, delay = 0,
     >
       <Mark emoji={emoji} art={art} px={30} hue={pal.accent} text="text-20" />
       <span className="min-w-0 flex flex-col">
-        <span className="text-12 font-medium truncate" style={{ color: pal.paperMuted }}>{label}</span>
+        <span className="text-12 font-medium truncate" style={{ color: pal.paperMuted }}>
+          {label}
+        </span>
         <span
           className={`${value.length > 10 ? 'text-12' : value.length > 8 ? 'text-13' : 'text-15'} font-semibold tabular-nums truncate`}
           style={{ color: tone === 'good' ? pal.paperGood : tone === 'soft' ? pal.paperSoft : pal.paperInk }}
@@ -321,13 +350,14 @@ export function CardTexture() {
  * Nothing that sets the element's size may depend on what is measured, or
  * the two would chase each other a frame at a time.
  */
-export function useBox<T extends HTMLElement = HTMLDivElement>(): readonly [RefObject<T>, { w: number, h: number }] {
+export function useBox<T extends HTMLElement = HTMLDivElement>(): readonly [RefObject<T>, { w: number; h: number }] {
   const ref = useRef<T>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const measure = () => setBox(b => (b.w === el.clientWidth && b.h === el.clientHeight ? b : { w: el.clientWidth, h: el.clientHeight }))
+    const measure = () =>
+      setBox(b => (b.w === el.clientWidth && b.h === el.clientHeight ? b : { w: el.clientWidth, h: el.clientHeight }))
     measure()
     if (typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(measure)
@@ -346,7 +376,11 @@ export function useBox<T extends HTMLElement = HTMLDivElement>(): readonly [RefO
  * Before the first measurement it says `max`, and the first measurement is
  * taken before the first paint, so no frame shows rows that do not fit.
  */
-export function useRowsThatFit<T extends HTMLElement = HTMLDivElement>(rowPx: number, gapPx: number, max: number): readonly [RefObject<T>, number] {
+export function useRowsThatFit<T extends HTMLElement = HTMLDivElement>(
+  rowPx: number,
+  gapPx: number,
+  max: number,
+): readonly [RefObject<T>, number] {
   const [ref, box] = useBox<T>()
   const count = box.h > 0 ? Math.min(max, Math.max(1, Math.floor((box.h + gapPx) / (rowPx + gapPx)))) : max
   return [ref, count] as const

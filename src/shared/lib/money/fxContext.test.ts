@@ -2,8 +2,15 @@ import { describe, it, expect, afterEach } from 'vitest'
 
 import { parseRates } from './fx'
 import {
-  accountOf, currencyOfTx, getFxContext, resetFxContext, setFxContext,
-  stampTxCurrency, sumTxIn, txAmountIn, txBase,
+  accountOf,
+  currencyOfTx,
+  getFxContext,
+  resetFxContext,
+  setFxContext,
+  stampTxCurrency,
+  sumTxIn,
+  txAmountIn,
+  txBase,
 } from './fxContext'
 
 import type { TxMoneyRow } from './fxContext'
@@ -17,12 +24,15 @@ import type { TxMoneyRow } from './fxContext'
  * single-currency, and 1,137 rows are riding on that being true.
  */
 
-const RATES = parseRates({
-  result: 'success',
-  base_code: 'PHP',
-  time_last_update_unix: 1789000000,
-  rates: { PHP: 1, USD: 0.016, EUR: 0.015 },
-}, '2026-09-16T00:00:00.000Z')
+const RATES = parseRates(
+  {
+    result: 'success',
+    base_code: 'PHP',
+    time_last_update_unix: 1789000000,
+    rates: { PHP: 1, USD: 0.016, EUR: 0.015 },
+  },
+  '2026-09-16T00:00:00.000Z',
+)
 
 /** A ledger in pesos, holding one dollar account. */
 const MIXED = {
@@ -31,7 +41,7 @@ const MIXED = {
   accounts: [
     { name: 'Cash', currency: 'PHP' },
     { name: 'BDO Dollar', currency: 'USD' },
-    { name: 'Old Account' },   // written before the column existed
+    { name: 'Old Account' }, // written before the column existed
   ],
 }
 
@@ -196,7 +206,13 @@ describe('sumTxIn', () => {
   it('names what it had to leave out', () => {
     setFxContext({ base: 'PHP', rates: RATES, accounts: [{ name: 'Krone', currency: 'NOK' }] })
     const { total, missing } = sumTxIn(
-      [{ amount: 500, currency: 'PHP' }, { amount: 100, account: 'Krone' }], 'PHP', RATES)
+      [
+        { amount: 500, currency: 'PHP' },
+        { amount: 100, account: 'Krone' },
+      ],
+      'PHP',
+      RATES,
+    )
     expect(total).toBe(500)
     expect(missing).toEqual(['NOK'])
   })

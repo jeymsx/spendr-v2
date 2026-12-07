@@ -36,7 +36,16 @@ export interface ArtProps {
  * that shrinks as it rises, which is what makes it read as floating rather
  * than pasted on.
  */
-export function Art({ name, size, className = '', style = undefined, delay = 0, rotate = 0, float = true, shadow = false }: ArtProps) {
+export function Art({
+  name,
+  size,
+  className = '',
+  style = undefined,
+  delay = 0,
+  rotate = 0,
+  float = true,
+  shadow = false,
+}: ArtProps) {
   const { pal } = useSlide()
   const src = artUrl(name, pal.accent)
   return (
@@ -56,7 +65,10 @@ export function Art({ name, size, className = '', style = undefined, delay = 0, 
       )}
       {/* Each illustration bobs out of step with the others: the delay that
           staggers its entrance also offsets its place in the loop. */}
-      <span className={`block w-full h-full ${float ? 'recap-float' : ''}`} style={float ? { animationDelay: `${-Math.round(delay * 1400)}ms` } : undefined}>
+      <span
+        className={`block w-full h-full ${float ? 'recap-float' : ''}`}
+        style={float ? { animationDelay: `${-Math.round(delay * 1400)}ms` } : undefined}
+      >
         <img
           src={src}
           alt=""
@@ -86,7 +98,12 @@ export function Glow({ color, size, className = '', style = undefined }: GlowPro
     <span
       aria-hidden="true"
       className={`absolute rounded-full pointer-events-none ${className}`}
-      style={{ width: size, height: size, background: `radial-gradient(closest-side, ${color}99, ${color}00)`, ...style }}
+      style={{
+        width: size,
+        height: size,
+        background: `radial-gradient(closest-side, ${color}99, ${color}00)`,
+        ...style,
+      }}
     />
   )
 }

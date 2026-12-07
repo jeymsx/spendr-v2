@@ -41,7 +41,11 @@ type DismissedRow = MetaRow<string[]>
 export default function BillSpots({ transactions, recurring, categories, className = '' }: BillSpotsProps) {
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const dismissed = useLiveQuery(async () => ((await db.meta.get(DISMISSED_BILLS_KEY)) as DismissedRow | undefined)?.value ?? [], [], null)
+  const dismissed = useLiveQuery(
+    async () => ((await db.meta.get(DISMISSED_BILLS_KEY)) as DismissedRow | undefined)?.value ?? [],
+    [],
+    null,
+  )
   const spots = useMemo(
     () => (dismissed ? spotBills({ transactions, recurring, dismissed }) : []),
     [transactions, recurring, dismissed],
@@ -65,7 +69,9 @@ export default function BillSpots({ transactions, recurring, categories, classNa
 
   return (
     <section className={className}>
-      <SectionLabel inset="gutter" gap="tight">Spotted in your history</SectionLabel>
+      <SectionLabel inset="gutter" gap="tight">
+        Spotted in your history
+      </SectionLabel>
       <div className="px-5">
         <Card clip>
           {spots.map((s, i) => {
@@ -83,15 +89,24 @@ export default function BillSpots({ transactions, recurring, categories, classNa
                   </span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline gap-2">
-                      <p className="flex-1 min-w-0 truncate text-sm font-semibold text-slate-800 dark:text-white">{s.name}</p>
-                      <p className="shrink-0 text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">{fmt(s.amount)}</p>
+                      <p className="flex-1 min-w-0 truncate text-sm font-semibold text-slate-800 dark:text-white">
+                        {s.name}
+                      </p>
+                      <p className="shrink-0 text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+                        {fmt(s.amount)}
+                      </p>
                     </div>
                     <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                      {s.label}{s.account ? ` · ${s.account}` : ''}
+                      {s.label}
+                      {s.account ? ` · ${s.account}` : ''}
                     </p>
                     <div className="mt-2.5 flex gap-2">
-                      <Button size="xs" variant="tint" className="px-3.5"
-                        onClick={() => navigate(`/recurring/new?${billFormQuery(s, toDateInput)}`)}>
+                      <Button
+                        size="xs"
+                        variant="tint"
+                        className="px-3.5"
+                        onClick={() => navigate(`/recurring/new?${billFormQuery(s, toDateInput)}`)}
+                      >
                         Add to Recurring
                       </Button>
                       <Button size="xs" variant="quiet" className="px-3" onClick={() => notABill(s)}>

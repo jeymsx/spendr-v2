@@ -40,7 +40,13 @@ export interface CategoryRailProps {
   gutter?: number
 }
 
-export default function CategoryRail({ categories = [], selected, onSelect, className = '', gutter = 16 }: CategoryRailProps) {
+export default function CategoryRail({
+  categories = [],
+  selected,
+  onSelect,
+  className = '',
+  gutter = 16,
+}: CategoryRailProps) {
   const railRef = useRef<HTMLDivElement>(null)
   /* Whether the rail has already centred itself, and whether the person has
      taken over. Refs, not state: neither should cause a render. */
@@ -139,7 +145,10 @@ export default function CategoryRail({ categories = [], selected, onSelect, clas
             key={cat.id}
             type="button"
             data-on={on}
-            onClick={() => { touched.current = true; onSelect(cat) }}
+            onClick={() => {
+              touched.current = true
+              onSelect(cat)
+            }}
             role="radio"
             aria-checked={on}
             className="shrink-0 snap-start w-[54px] flex flex-col items-center gap-1.5

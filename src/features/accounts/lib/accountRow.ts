@@ -57,12 +57,25 @@ export interface AccountRowInput {
 }
 
 export function buildAccountRow({
-  name, type, role, color, creditLimit,
-  statementDay, dueDay, cutoffDay, minPayment, interestRate, lateFee,
-  qrImage = null, parentName = null, scheme = '',
-  design, customColor,
+  name,
+  type,
+  role,
+  color,
+  creditLimit,
+  statementDay,
+  dueDay,
+  cutoffDay,
+  minPayment,
+  interestRate,
+  lateFee,
+  qrImage = null,
+  parentName = null,
+  scheme = '',
+  design,
+  customColor,
   currency = getBaseCurrency(),
-  kind = null, investedStart = null,
+  kind = null,
+  investedStart = null,
 }: AccountRowInput): Account {
   const isCredit = type === 'credit'
   /* A loan borrows three of a card's columns rather than adding its own -
@@ -70,33 +83,33 @@ export function buildAccountRow({
   const isLoan = type === 'loan'
   const isInvestment = type === 'investment'
   return {
-    name:           String(name ?? '').trim(),
+    name: String(name ?? '').trim(),
     type,
-    role:           isCredit ? 'credit' : isLoan ? 'loan' : isInvestment ? 'invested' : role,
+    role: isCredit ? 'credit' : isLoan ? 'loan' : isInvestment ? 'invested' : role,
     color,
     currency,
-    creditLimit:    isCredit ? (parseMoney(creditLimit) || 0)   : null,
-    statementDate:  isCredit ? dayOfMonth(statementDay) : null,
+    creditLimit: isCredit ? parseMoney(creditLimit) || 0 : null,
+    statementDate: isCredit ? dayOfMonth(statementDay) : null,
     // A day of the month: "45" is a typo for a day that exists, not a date to store.
-    dueDate:        isCredit || isLoan ? dayOfMonth(dueDay) : null,
-    cutoffDate:     isCredit ? dayOfMonth(cutoffDay) : null,
-    minimumPayment: isCredit || isLoan ? (parseMoney(minPayment) || 0) : null,
+    dueDate: isCredit || isLoan ? dayOfMonth(dueDay) : null,
+    cutoffDate: isCredit ? dayOfMonth(cutoffDay) : null,
+    minimumPayment: isCredit || isLoan ? parseMoney(minPayment) || 0 : null,
     /* What the bank charges for paying late. Both optional: a card carrying
        neither cannot be estimated for, and financeCharge.ts says so rather
        than showing a confident zero. Null on an asset account, like every
        other credit-only column. */
-    interestRate:   isCredit || isLoan ? (parseFloat(interestRate) || null) : null,
-    lateFee:        isCredit ? (parseMoney(lateFee) || 0)          : null,
+    interestRate: isCredit || isLoan ? parseFloat(interestRate) || null : null,
+    lateFee: isCredit ? parseMoney(lateFee) || 0 : null,
     /* An investment's kind, and what had gone into it before it was added
        here - the start of "Paid in". Null on everything else. */
-    kind:           isInvestment ? (kind || 'other') : null,
-    investedStart:  isInvestment ? (parseMoney(investedStart ?? '') || 0) : null,
-    qrImage:        qrImage ?? null,
-    updatedAt:      new Date().toISOString(),
-    parentName:     parentName ?? null,
+    kind: isInvestment ? kind || 'other' : null,
+    investedStart: isInvestment ? parseMoney(investedStart ?? '') || 0 : null,
+    qrImage: qrImage ?? null,
+    updatedAt: new Date().toISOString(),
+    parentName: parentName ?? null,
     // Unindexed on purpose: nothing queries by network, so this needed no
     // db.version() bump.
-    scheme:         scheme || null,
+    scheme: scheme || null,
     // Same - unindexed, no version bump. Spread conditionally rather than
     // written as `design: design ?? null`, because this row is also the patch
     // for db.accounts.update() when editing: an explicit key would overwrite

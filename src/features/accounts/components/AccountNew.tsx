@@ -46,11 +46,36 @@ import { StyleStep, CreatedStep } from './NewCardStyleStep'
 
 export default function AccountNew() {
   const {
-    navigate, step, saving, created, touchedName, setTouchedName, filter, setFilter,
-    currencyOpen, setCurrencyOpen, draft, set, leaveGuard,
-    isCredit, isLoan, isInvestment, isHolding, loanRate, loanMonthsLeft,
-    steps, current, trimmed, nameProblem, canAdvance, visiblePresets,
-    pickPreset, nameRef, next, back, save,
+    navigate,
+    step,
+    saving,
+    created,
+    touchedName,
+    setTouchedName,
+    filter,
+    setFilter,
+    currencyOpen,
+    setCurrencyOpen,
+    draft,
+    set,
+    leaveGuard,
+    isCredit,
+    isLoan,
+    isInvestment,
+    isHolding,
+    loanRate,
+    loanMonthsLeft,
+    steps,
+    current,
+    trimmed,
+    nameProblem,
+    canAdvance,
+    visiblePresets,
+    pickPreset,
+    nameRef,
+    next,
+    back,
+    save,
   } = useAccountNew()
 
   // One button, two homes: see accountNew/NewAccountAction.tsx.
@@ -99,9 +124,14 @@ export default function AccountNew() {
           /* A loan is paid from its own page, where the payment is split into
              principal and interest; a plain transfer would put all of it on
              the principal. So a loan offers no second step here. */
-          onAddTransaction={isLoan ? undefined : () => (isInvestment
-            ? navigate('/transfer', { replace: true, state: { prefill: { toAccount: draft.name.trim() } } })
-            : navigate('/expense', { replace: true }))}
+          onAddTransaction={
+            isLoan
+              ? undefined
+              : () =>
+                  isInvestment
+                    ? navigate('/transfer', { replace: true, state: { prefill: { toAccount: draft.name.trim() } } })
+                    : navigate('/expense', { replace: true })
+          }
         />
       </div>
     )
@@ -164,9 +194,7 @@ export default function AccountNew() {
       {current === 'credit' && <CreditStep draft={draft} set={set} />}
 
       {/* ── Step: loan ── */}
-      {current === 'loan' && (
-        <LoanStep draft={draft} set={set} loanRate={loanRate} loanMonthsLeft={loanMonthsLeft} />
-      )}
+      {current === 'loan' && <LoanStep draft={draft} set={set} loanRate={loanRate} loanMonthsLeft={loanMonthsLeft} />}
 
       {/* ── The action, in the flow of each step ──
 
@@ -194,8 +222,10 @@ export default function AccountNew() {
           renders the same button inside its own centred group, because it is
           the one step that fits on a screen. */}
       {current !== 'style' && (
-        <div className="mt-auto flex flex-col items-center gap-2 px-5 pt-4
-          pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
+        <div
+          className="mt-auto flex flex-col items-center gap-2 px-5 pt-4
+          pb-[calc(5rem+env(safe-area-inset-bottom,0px))]"
+        >
           {actionButton}
         </div>
       )}

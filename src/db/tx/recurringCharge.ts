@@ -27,7 +27,7 @@ import type { Recurring, Transaction } from '@/types'
 export async function postRecurringCharge(
   rec: Recurring,
   { allowOverdraw = false }: { allowOverdraw?: boolean } = {},
-): Promise<{ nextDate: string, tx: Transaction | null | undefined, alreadyPaid?: boolean }> {
+): Promise<{ nextDate: string; tx: Transaction | null | undefined; alreadyPaid?: boolean }> {
   /* Income that arrives on a schedule - a salary - posts as an inflow, and
      has nothing to overdraw and nobody to split it with. */
   const income = rec?.type === 'inflow'
@@ -53,7 +53,7 @@ export async function postRecurringCharge(
     if (over) throw new OverdrawError(over.name, over.balance ?? 0, rec.amount)
   }
 
-  const nowISO      = new Date().toISOString()
+  const nowISO = new Date().toISOString()
   /* dueDay, so a bill due on the 31st goes Feb 28, then Mar 31 - not 28 for
      good after its first short month. */
   const newNextDate = advanceNextDate(rec.nextDate, rec.frequency, rec.dueDay)
@@ -67,24 +67,28 @@ export async function postRecurringCharge(
   let alreadyPaid = false
   await db.transaction('rw', [db.transactions, db.accounts, db.balances, db.recurring], async () => {
     // Again, inside the write: a double tap must not post twice.
-    if (await chargeFor(rec)) { alreadyPaid = true; await db.recurring.update(rec.id!, { nextDate: newNextDate }); return }
+    if (await chargeFor(rec)) {
+      alreadyPaid = true
+      await db.recurring.update(rec.id!, { nextDate: newNextDate })
+      return
+    }
     addedId = await db.transactions.add({
-      txId:              crypto.randomUUID(),
-      type:              kind,
-      amount:            rec.amount,
-      description:       rec.name,
-      category:          rec.category,
-      payment:           rec.account,
-      account:           rec.account,
-      date:              nowISO,
-      synced:            UNSYNCED,
-      updatedAt:         nowISO,
-      recurringId:       rec.id,
+      txId: crypto.randomUUID(),
+      type: kind,
+      amount: rec.amount,
+      description: rec.name,
+      category: rec.category,
+      payment: rec.account,
+      account: rec.account,
+      date: nowISO,
+      synced: UNSYNCED,
+      updatedAt: nowISO,
+      recurringId: rec.id,
       /* And the bill's STABLE id, which is the one that survives.
          recurringId is a local Dexie key: it changes if the bill is deleted
          and re-made, and it is never sent to Supabase - so on any device that
          got its transactions from a pull, it is simply absent. See 017. */
-      recurringSyncId:   rec.syncId ?? null,
+      recurringSyncId: rec.syncId ?? null,
       recurringPrevDate: rec.nextDate,
     })
     await applyBalanceEffect({ type: kind, amount: rec.amount, account: rec.account, date: nowISO })
@@ -110,18 +114,18 @@ export async function postRecurringCharge(
     const owed = resolveBillShares(rec, rec.amount)
     for (const person of owed) {
       await db.debts.add({
-        name:           person.name,
-        contact:        person.name,
-        amount:         person.amount,
-        amountPaid:     0,
-        type:           'owed_to_me',
-        dueDate:        null,
-        notes:          rec.name,
-        createdAt:      nowISO,
-        sourceTxId:     tx.txId,
+        name: person.name,
+        contact: person.name,
+        amount: person.amount,
+        amountPaid: 0,
+        type: 'owed_to_me',
+        dueDate: null,
+        notes: rec.name,
+        createdAt: nowISO,
+        sourceTxId: tx.txId,
         sourceCategory: rec.category,
-        synced:         UNSYNCED,
-        updatedAt:      nowISO,
+        synced: UNSYNCED,
+        updatedAt: nowISO,
       })
     }
   }

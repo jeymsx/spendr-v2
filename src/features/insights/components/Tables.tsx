@@ -29,8 +29,13 @@ export function AccountBreakdown({ data, total, animKey }: AccountBreakdownProps
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(false)
     let t = 0
-    const raf = requestAnimationFrame(() => { t = window.setTimeout(() => setReady(true), 60) })
-    return () => { cancelAnimationFrame(raf); clearTimeout(t) }
+    const raf = requestAnimationFrame(() => {
+      t = window.setTimeout(() => setReady(true), 60)
+    })
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(t)
+    }
   }, [animKey])
 
   if (!data.length) return null
@@ -44,31 +49,41 @@ export function AccountBreakdown({ data, total, animKey }: AccountBreakdownProps
           <div className="flex items-center gap-3">
             {/* The account as its card, the way the picker and every
                 transaction sheet draw it. */}
-            {d.acct
-              ? <AccountChip acct={d.acct} size="sm" />
-              : (
-                /* An account that has since been deleted still has spending
+            {d.acct ? (
+              <AccountChip acct={d.acct} size="sm" />
+            ) : (
+              /* An account that has since been deleted still has spending
                    against it, and no card to draw. */
-                <span
-                  className="w-[40px] h-[28px] rounded-[8px] shrink-0 border border-dashed border-slate-300 dark:border-white/20"
-                  aria-hidden="true"
-                />
-              )}
+              <span
+                className="w-[40px] h-[28px] rounded-[8px] shrink-0 border border-dashed border-slate-300 dark:border-white/20"
+                aria-hidden="true"
+              />
+            )}
             <div className="flex-1 min-w-0">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-13 font-semibold text-slate-800 dark:text-white truncate">{d.name}</span>
-                <span className="text-13 font-semibold text-slate-700 dark:text-slate-200 tabular-nums shrink-0">{fmt(d.value)}</span>
+                <span className="text-13 font-semibold text-slate-700 dark:text-slate-200 tabular-nums shrink-0">
+                  {fmt(d.value)}
+                </span>
               </div>
               <div className="mt-2 flex items-center gap-2.5">
                 <ProgressBar className="flex-1" value={ready ? (d.value / max) * 100 : 0} color={d.color} />
-                <span className="w-9 text-right text-11 font-semibold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">{share}%</span>
+                <span className="w-9 text-right text-11 font-semibold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                  {share}%
+                </span>
               </div>
             </div>
           </div>
         )
-        return d.acct?.id != null
-          ? <Card key={i} as={Link} to={`/accounts/${d.acct.id}`} interactive padding="sm">{body}</Card>
-          : <Card key={i} padding="sm">{body}</Card>
+        return d.acct?.id != null ? (
+          <Card key={i} as={Link} to={`/accounts/${d.acct.id}`} interactive padding="sm">
+            {body}
+          </Card>
+        ) : (
+          <Card key={i} padding="sm">
+            {body}
+          </Card>
+        )
       })}
     </div>
   )

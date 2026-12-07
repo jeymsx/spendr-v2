@@ -58,24 +58,13 @@ export default function MonthlyReport(props: MonthlyReportProps) {
         totalOwed={totalOwed}
         netWorth={netWorth}
         generatedAt={generatedAt}
-        asOfLabel={asOf
-          ? new Date(asOf).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
-          : ''}
+        asOfLabel={
+          asOf ? new Date(asOf).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : ''
+        }
         colors={colors}
       />
-      <SpendingPage
-        year={year}
-        month={month}
-        summary={summary}
-        categoryBreakdown={categoryBreakdown}
-        colors={colors}
-      />
-      <TransactionsPage
-        year={year}
-        month={month}
-        transactions={transactions}
-        colors={colors}
-      />
+      <SpendingPage year={year} month={month} summary={summary} categoryBreakdown={categoryBreakdown} colors={colors} />
+      <TransactionsPage year={year} month={month} transactions={transactions} colors={colors} />
     </Document>
   )
 }

@@ -16,7 +16,15 @@ export interface AccountDetailTrendProps {
 }
 
 /** An account's balance over time. Part of ../AccountDetail.tsx. */
-export default function AccountDetailTrend({ range, trend, isOwed, account, trendColor, isInvestment, setTrendRange }: AccountDetailTrendProps) {
+export default function AccountDetailTrend({
+  range,
+  trend,
+  isOwed,
+  account,
+  trendColor,
+  isInvestment,
+  setTrendRange,
+}: AccountDetailTrendProps) {
   return (
     <>
       {/* ── Balance over time ──────────────────────────────────────────────

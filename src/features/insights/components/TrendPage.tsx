@@ -63,13 +63,15 @@ function CompareRow({ label, now, before, goodWhenUp, signed = false }: CompareR
     const diff = now - before
     if (Math.abs(diff) >= 0.5) {
       text = `${diff > 0 ? '↑' : '↓'} ${fmtCompact(Math.abs(diff))}`
-      tone = (diff > 0) === goodWhenUp ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+      tone = diff > 0 === goodWhenUp ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
     } else text = 'Same'
   } else {
     const change = changeOf(now, before)
     if (change) {
       text = change.same ? 'Same' : `${change.up ? '↑' : '↓'} ${change.pct}%`
-      if (!change.same) tone = change.up === goodWhenUp ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+      if (!change.same)
+        tone =
+          change.up === goodWhenUp ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
     }
   }
   return (
@@ -149,7 +151,9 @@ export default function TrendPage() {
       <div className={arrival}>
         <PeriodControls className="mb-6" />
 
-        {data.loading || !ready ? <TrendSkeleton /> : (
+        {data.loading || !ready ? (
+          <TrendSkeleton />
+        ) : (
           <SpendingTrend
             trend={trend}
             series={series}
@@ -177,23 +181,36 @@ export default function TrendPage() {
           <section className="mt-8">
             <SectionHeading>The shape of it</SectionHeading>
             <div className="px-5 grid grid-cols-2 gap-3">
-              {facts.map(f => <Fact key={f.label} label={f.label} value={f.value} />)}
+              {facts.map(f => (
+                <Fact key={f.label} label={f.label} value={f.value} />
+              ))}
             </div>
           </section>
         )}
 
         {!data.loading && !isArea && data.multiBarData.length > 0 && (
           <section className="mt-8">
-            <SectionHeading>{period.range === 'all' && !/\s/.test(data.multiBarData[0]?.label ?? '') ? 'Year by year' : 'Month by month'}</SectionHeading>
+            <SectionHeading>
+              {period.range === 'all' && !/\s/.test(data.multiBarData[0]?.label ?? '')
+                ? 'Year by year'
+                : 'Month by month'}
+            </SectionHeading>
             <Card clip className="mx-5">
               {[...data.multiBarData].reverse().map((m, i, all) => (
                 <div key={m.label}>
                   <div className="flex items-center gap-3 px-4 py-3">
-                    <span className="flex-1 min-w-0 text-13 font-medium text-slate-800 dark:text-white truncate">{m.label}</span>
+                    <span className="flex-1 min-w-0 text-13 font-medium text-slate-800 dark:text-white truncate">
+                      {m.label}
+                    </span>
                     <span className="text-right shrink-0">
-                      <span className="block text-13 font-semibold text-slate-900 dark:text-white tabular-nums">{fmtCompact(m.expense)} spent</span>
-                      <span className={`block text-11 tabular-nums ${m.income - m.expense >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                        {m.income - m.expense >= 0 ? '+' : '−'}{fmtCompact(Math.abs(m.income - m.expense))} net
+                      <span className="block text-13 font-semibold text-slate-900 dark:text-white tabular-nums">
+                        {fmtCompact(m.expense)} spent
+                      </span>
+                      <span
+                        className={`block text-11 tabular-nums ${m.income - m.expense >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}
+                      >
+                        {m.income - m.expense >= 0 ? '+' : '−'}
+                        {fmtCompact(Math.abs(m.income - m.expense))} net
                       </span>
                     </span>
                   </div>
@@ -202,7 +219,9 @@ export default function TrendPage() {
               ))}
             </Card>
             <div className="mt-2">
-              <SectionLabel inset="gutter" gap="none">Net is what came in, less what went out.</SectionLabel>
+              <SectionLabel inset="gutter" gap="none">
+                Net is what came in, less what went out.
+              </SectionLabel>
             </div>
           </section>
         )}

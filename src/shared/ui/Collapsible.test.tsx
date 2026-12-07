@@ -9,9 +9,12 @@ import Collapsible, { useOpenState } from './Collapsible'
  * names what it opens, and the body is there only while open.
  */
 
-afterEach(() => { cleanup(); sessionStorage.clear() })
+afterEach(() => {
+  cleanup()
+  sessionStorage.clear()
+})
 
-function Harness({ storageKey, fallback }: { storageKey: string, fallback: boolean }) {
+function Harness({ storageKey, fallback }: { storageKey: string; fallback: boolean }) {
   const [open, toggle] = useOpenState(storageKey, fallback)
   return (
     <Collapsible open={open} onToggle={toggle} header={<span>Last statement</span>} top={<p>Remaining due</p>}>
@@ -29,13 +32,17 @@ describe('Collapsible', () => {
     // What sits above the row is always there.
     expect(screen.getByText('Remaining due')).toBeTruthy()
 
-    await act(async () => { fireEvent.click(row) })
+    await act(async () => {
+      fireEvent.click(row)
+    })
     expect(row.getAttribute('aria-expanded')).toBe('true')
     const body = document.getElementById(row.getAttribute('aria-controls') as string)
     expect(body?.textContent).toBe('Shopee')
     expect(body?.getAttribute('role')).toBe('region')
 
-    await act(async () => { fireEvent.click(row) })
+    await act(async () => {
+      fireEvent.click(row)
+    })
     expect(row.getAttribute('aria-expanded')).toBe('false')
     // jsdom has no element.animate, so it goes at once.
     expect(screen.queryByText('Shopee')).toBeNull()
@@ -44,7 +51,9 @@ describe('Collapsible', () => {
   it('opens on its default, and remembers a choice for the visit', async () => {
     const { unmount } = render(<Harness storageKey="t2" fallback={true} />)
     expect(screen.getByText('Shopee')).toBeTruthy()
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Last statement' })) })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Last statement' }))
+    })
     unmount()
     render(<Harness storageKey="t2" fallback={true} />)
     expect(screen.queryByText('Shopee')).toBeNull()

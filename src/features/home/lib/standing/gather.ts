@@ -52,8 +52,19 @@ const isBillKind = (k: string | undefined): k is BillFact['kind'] => {
  * currency.
  */
 export function gatherFacts({
-  now, name = '', base, txs, accounts, categories, recurring = [], goals = [], debts = [],
-  includeDebts = true, rates = null, forecast = null, worthChange = null,
+  now,
+  name = '',
+  base,
+  txs,
+  accounts,
+  categories,
+  recurring = [],
+  goals = [],
+  debts = [],
+  includeDebts = true,
+  rates = null,
+  forecast = null,
+  worthChange = null,
 }: {
   now: Date
   name?: string
@@ -103,10 +114,16 @@ export function gatherFacts({
   const dayAmount = (d: Date): number => byDay.get(isoOf(d)) ?? 0
   const back = (n: number): Date => new Date(y, m, day - n)
 
-  const dates = txs.map(t => isoToDateInput(t.date)).filter(Boolean).sort()
+  const dates = txs
+    .map(t => isoToDateInput(t.date))
+    .filter(Boolean)
+    .sort()
   const since = dates[0] ?? null
 
-  const prevSpend = spendRows.filter(t => { const k = isoToDateInput(t.date); return k >= `${prevKey}-01` && k <= prevUpTo })
+  const prevSpend = spendRows.filter(t => {
+    const k = isoToDateInput(t.date)
+    return k >= `${prevKey}-01` && k <= prevUpTo
+  })
   const lastSpend = spendRows.filter(t => txMonthKey(t.date) === prevKey)
   const lastIncome = incomeRows.filter(t => txMonthKey(t.date) === prevKey)
   const hasLast = since != null && since < `${monthKey}-01`
@@ -116,18 +133,32 @@ export function gatherFacts({
      without one is keyed by its null, as it always was, and reads as that. */
   const byCat = new Map<string, number>()
   for (const t of monthSpend) byCat.set(t.category as string, (byCat.get(t.category as string) ?? 0) + txBase(t))
-  const byCategory = [...byCat.entries()].map(([n, value]) => ({ name: n, value })).filter(c => c.value > 0).sort((a, b) => b.value - a.value)
+  const byCategory = [...byCat.entries()]
+    .map(([n, value]) => ({ name: n, value }))
+    .filter(c => c.value > 0)
+    .sort((a, b) => b.value - a.value)
 
-  const billCats = new Set((recurring ?? []).filter(r => r?.active !== false && r?.type !== 'inflow' && r?.category).map(r => r.category))
-  const limitOf = new Map<string | null | undefined, number>((categories ?? []).filter(c => num(c.budget) > 0).map(c => [c.name, num(c.budget)]))
+  const billCats = new Set(
+    (recurring ?? []).filter(r => r?.active !== false && r?.type !== 'inflow' && r?.category).map(r => r.category),
+  )
+  const limitOf = new Map<string | null | undefined, number>(
+    (categories ?? []).filter(c => num(c.budget) > 0).map(c => [c.name, num(c.budget)]),
+  )
   // The biggest single purchase that is not a bill: not from Recurring, not most of a category's limit.
   const buys = monthSpend
-    .filter(t => t.recurringId == null && !billCats.has(t.category) && txBase(t) > 0 && !(limitOf.has(t.category) && txBase(t) >= limitOf.get(t.category)! * 0.8))
+    .filter(
+      t =>
+        t.recurringId == null &&
+        !billCats.has(t.category) &&
+        txBase(t) > 0 &&
+        !(limitOf.has(t.category) && txBase(t) >= limitOf.get(t.category)! * 0.8),
+    )
     .sort((a, b) => txBase(b) - txBase(a))
   const buy = buys[0]
-  let biggestDay: { label: string, amount: number } | null = null
+  let biggestDay: { label: string; amount: number } | null = null
   for (const [k, v] of byDay) {
-    if (k.startsWith(monthKey) && v > (biggestDay?.amount ?? 0)) biggestDay = { label: shortDate(new Date(`${k}T12:00:00`)), amount: v }
+    if (k.startsWith(monthKey) && v > (biggestDay?.amount ?? 0))
+      biggestDay = { label: shortDate(new Date(`${k}T12:00:00`)), amount: v }
   }
 
   // ── The budget ──
@@ -139,7 +170,9 @@ export function gatherFacts({
   let plan: PlanFact | null = null
   if (forecast) {
     const events = forecast.events ?? []
-    const pay = events.filter(e => e.sign === 1 && e.kind === 'income' && e.date >= new Date(y, m, day)).sort((a, b) => +a.date - +b.date)[0]
+    const pay = events
+      .filter(e => e.sign === 1 && e.kind === 'income' && e.date >= new Date(y, m, day))
+      .sort((a, b) => +a.date - +b.date)[0]
     plan = {
       safe: typeof forecast.safeToSpend === 'number' ? forecast.safeToSpend : null,
       payDate: forecast.safeUntil ?? pay?.date ?? null,
@@ -148,7 +181,14 @@ export function gatherFacts({
       bills: events
         .filter((e): e is ForecastEventLike & { kind: BillFact['kind'] } => e.sign === -1 && isBillKind(e.kind))
         .sort((a, b) => +a.date - +b.date)
-        .map(e => ({ name: String(e.name ?? ''), amount: num(e.amount), date: e.date, kind: e.kind, account: e.account ?? null, overdue: !!e.overdue })),
+        .map(e => ({
+          name: String(e.name ?? ''),
+          amount: num(e.amount),
+          date: e.date,
+          kind: e.kind,
+          account: e.account ?? null,
+          overdue: !!e.overdue,
+        })),
       shortOn: forecast.firstNegative?.date ?? null,
       belowFloorOn: forecast.firstBelowFloor?.date ?? null,
       floor: num(forecast.floor),
@@ -159,15 +199,27 @@ export function gatherFacts({
   // ── What it is all worth ──
   const nw = netWorthBreakdown({ accounts, transactions: txs, view: base, ledger: base, rates, debts, includeDebts })
   const worth = {
-    total: nw.total, spending: nw.spending, savings: nw.savings, invested: nw.invested,
-    owed: nw.credit + nw.loans + nw.youOwe, owedToYou: nw.owedToYou, changeMonth: worthChange,
+    total: nw.total,
+    spending: nw.spending,
+    savings: nw.savings,
+    invested: nw.invested,
+    owed: nw.credit + nw.loans + nw.youOwe,
+    owedToYou: nw.owedToYou,
+    changeMonth: worthChange,
   }
 
-  const cards = (accounts ?? []).filter(a => a.type === 'credit').map(a => {
-    const st = getCreditStatus(a, txs)
-    const limit = num(a.creditLimit) > 0 ? num(a.creditLimit) : null
-    return { name: a.name, owed: Math.max(0, num(st.currentBalance)), limit, free: limit != null ? Math.max(0, num(st.availableCredit)) : null }
-  })
+  const cards = (accounts ?? [])
+    .filter(a => a.type === 'credit')
+    .map(a => {
+      const st = getCreditStatus(a, txs)
+      const limit = num(a.creditLimit) > 0 ? num(a.creditLimit) : null
+      return {
+        name: a.name,
+        owed: Math.max(0, num(st.currentBalance)),
+        limit,
+        free: limit != null ? Math.max(0, num(st.availableCredit)) : null,
+      }
+    })
 
   // The goal closest to done, or - when every one is - one that is.
   const alloc = allocateGoals({ goals: goals ?? [], accounts: accounts ?? [], base, rates })
@@ -182,7 +234,8 @@ export function gatherFacts({
     txCount: txs.length,
     loggedToday: txs.filter(t => isoToDateInput(t.date) === todayKey).length,
     month: {
-      day, days,
+      day,
+      days,
       spent: sum(monthSpend),
       earned: sum(monthIncome),
       spentToday: dayAmount(now),
@@ -191,7 +244,13 @@ export function gatherFacts({
       quietRun: quietRunOf(spendByDay, now, since),
       biggestDay,
       byCategory,
-      biggestBuy: buy ? { name: String(buy.description || buy.category || '').trim(), amount: txBase(buy), category: buy.category ?? null } : null,
+      biggestBuy: buy
+        ? {
+            name: String(buy.description || buy.category || '').trim(),
+            amount: txBase(buy),
+            category: buy.category ?? null,
+          }
+        : null,
       last7: Array.from({ length: 7 }, (_, i) => dayAmount(back(6 - i))),
       weekday: weekdayPatternOf(spendByDay, now, since),
     },

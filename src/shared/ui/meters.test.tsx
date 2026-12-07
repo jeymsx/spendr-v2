@@ -30,9 +30,7 @@ const shareOf = (el: HTMLElement) => {
   return m ? `${+(100 - Number(m[1])).toFixed(4)}%` : null
 }
 const fillWidth = (container: HTMLElement) =>
-  [...container.querySelectorAll<HTMLElement>('[style]')]
-    .map(shareOf)
-    .find(Boolean)
+  [...container.querySelectorAll<HTMLElement>('[style]')].map(shareOf).find(Boolean)
 
 describe('ProgressBar', () => {
   it('fills to the value it is given', () => {
@@ -74,8 +72,8 @@ describe('ProgressBar', () => {
   it('at a scale under 100, the fill sits on the same origin as the track', () => {
     const { container } = render(<ProgressBar value={50} scale={60} marker />)
     const els = [...container.querySelectorAll<HTMLElement>('[style]')]
-    expect(els.map(el => el.style.width)).toContain('60%')   // the track
-    expect(els.map(shareOf)).toContain('50%')                 // the fill, on the same origin
+    expect(els.map(el => el.style.width)).toContain('60%') // the track
+    expect(els.map(shareOf)).toContain('50%') // the fill, on the same origin
   })
 })
 
@@ -134,11 +132,13 @@ describe('LimitMeter', () => {
 describe('StatTrio', () => {
   it('leads with the figure and puts the label under it', () => {
     const { container } = render(
-      <StatTrio items={[
-        { label: 'Funded', value: '2 / 4' },
-        { label: 'Still to save', value: '₱203.2K' },
-        { label: 'Unassigned', value: '₱11.3K' },
-      ]} />,
+      <StatTrio
+        items={[
+          { label: 'Funded', value: '2 / 4' },
+          { label: 'Still to save', value: '₱203.2K' },
+          { label: 'Unassigned', value: '₱11.3K' },
+        ]}
+      />,
     )
     const first = container.firstChild!.firstChild as HTMLElement
     // Figure first in the DOM, which is the reading order the row exists for.
@@ -148,7 +148,13 @@ describe('StatTrio', () => {
 
   it('renders one column per item', () => {
     const { container } = render(
-      <StatTrio items={[{ label: 'a', value: '1' }, { label: 'b', value: '2' }]} />)
+      <StatTrio
+        items={[
+          { label: 'a', value: '1' },
+          { label: 'b', value: '2' },
+        ]}
+      />,
+    )
     expect((container.firstChild as HTMLElement).children.length).toBe(2)
   })
 })
@@ -160,7 +166,11 @@ describe('AmountHero', () => {
   })
 
   it('shows the quieter sub-line when there is one', () => {
-    render(<AmountHero color="#000" sub="3 of 12 instalments">₱4,000.00</AmountHero>)
+    render(
+      <AmountHero color="#000" sub="3 of 12 instalments">
+        ₱4,000.00
+      </AmountHero>,
+    )
     expect(screen.getByText('3 of 12 instalments')).toBeTruthy()
   })
 
@@ -199,7 +209,8 @@ describe('Skeleton', () => {
   /* Not a tautology: the default used to ride along with the caller's own
      radius, and .rounded-xl comes later in the stylesheet, so it won. */
   it('drops its default radius when the caller gives one', () => {
-    const cls = (className: string) => (render(<Skeleton className={className} />).container.firstChild as HTMLElement).className
+    const cls = (className: string) =>
+      (render(<Skeleton className={className} />).container.firstChild as HTMLElement).className
     expect(cls('h-4 w-24')).toContain('rounded-xl')
     expect(cls('h-9 w-9 rounded-full')).not.toContain('rounded-xl')
     expect(cls('h-3 rounded')).not.toContain('rounded-xl')

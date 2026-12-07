@@ -23,7 +23,6 @@ import Sheet from '@/shared/ui/Sheet'
 
 import type { Category } from '@/types'
 
-
 // ── Budget summary card (inside category manager) ──────────────────────────────
 
 /* BudgetSummaryCard lived here: a headline total with a progress bar,
@@ -31,7 +30,6 @@ import type { Category } from '@/types'
    the same figure inside its gauge, and the limit editor now hangs off
    that page - so it was the same number three times. Deleted with its
    last caller rather than left for someone to find and reuse. */
-
 
 // ── Budget manager sheet ───────────────────────────────────────────────────────
 
@@ -64,7 +62,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
      stayed grey as though nothing had happened. One page, one moment of
      saving. */
   const [localRollover, setLocalRollover] = useState<Record<string, boolean>>({})
-  const [saving,       setSaving]       = useState(false)
+  const [saving, setSaving] = useState(false)
   /* No `closing` flag and no scroll lock any more: the sheet variant is a
      <Sheet>, and it owns the overlay, the panel, the grab handle, the scroll
      lock, Escape, the focus trap and the 240ms exit. `open` decides all of
@@ -78,24 +76,26 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
   /* The default a category with no opinion of its own falls back to. */
   const meta = useLiveQuery(() => db.meta.toArray(), [], [])
   const globalRollover = useMemo(
-    () => ((meta ?? []).find(m => m.key === 'budgetRollover')?.value ?? false) as boolean, [meta])
+    () => ((meta ?? []).find(m => m.key === 'budgetRollover')?.value ?? false) as boolean,
+    [meta],
+  )
   const thisMonth = monthKey(new Date())
 
-  const expenseCats = useMemo(() =>
-    (categories ?? [])
-      .filter(c => c.type === 'expense')
-      .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name)),
+  const expenseCats = useMemo(
+    () =>
+      (categories ?? [])
+        .filter(c => c.type === 'expense')
+        .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name)),
     [categories],
   )
 
   /* What the carry flag reads as right now: the pending value if one was
      tapped, otherwise whatever the category resolves to against the global
      default. One place, so the button and the save agree. */
-  const carriesOver = (cat: Category) => (
+  const carriesOver = (cat: Category) =>
     Object.prototype.hasOwnProperty.call(localRollover, cat.id!)
       ? localRollover[cat.id!]
       : rollsOver(cat, globalRollover)
-  )
 
   const hasPendingChanges = useMemo(() => {
     const budgetsMoved = Object.entries(localBudgets).some(([id, str]) => {
@@ -140,8 +140,11 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
       const budgets: Record<string, number> = {}
       for (const [id, str] of Object.entries(localBudgets)) budgets[id] = parseMoney(str) || 0
       const plan = planLimitSave({
-        categories: categories ?? [], budgets, carry: localRollover,
-        globalDefault: globalRollover, month: thisMonth,
+        categories: categories ?? [],
+        budgets,
+        carry: localRollover,
+        globalDefault: globalRollover,
+        month: thisMonth,
       })
       await db.transaction('rw', db.categories, async () => {
         for (const { id, patch } of plan) await db.categories.update(id!, patch)
@@ -156,7 +159,6 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
       setSaving(false)
     }
   }
-
 
   /* Only the page may bail out on !open. The sheet has to keep rendering
      while it slides away, and Sheet stops itself once the exit is over -
@@ -174,143 +176,166 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
      which opens with the same figure in its gauge. */
   const listBody = (
     <>
-            <Card surface="list" clip className="mx-5 mb-6">
-              {categories === undefined ? null : expenseCats.length === 0 ? (
-                <EmptyState size="sm" art="tiles" title="No expense categories yet" />
-              ) : expenseCats.map((cat, i) => {
-                /* The field's text: whatever has been typed, else the saved
+      <Card surface="list" clip className="mx-5 mb-6">
+        {categories === undefined ? null : expenseCats.length === 0 ? (
+          <EmptyState size="sm" art="tiles" title="No expense categories yet" />
+        ) : (
+          expenseCats.map((cat, i) => {
+            /* The field's text: whatever has been typed, else the saved
                    limit, and an empty string for zero - a category with no
                    limit shows the placeholder rather than "0", because 0 is
                    not a limit anyone set. */
-                const localStr = localBudgets[cat.id!]
-                const saved    = cat.budget ?? 0
-                const text     = localStr !== undefined
-                  ? (localStr === '0' ? '' : localStr)
-                  : (saved > 0 ? numToMoneyStr(saved) : '')
-                const isDirty  = localStr !== undefined && (parseMoney(localStr) || 0) !== saved
+            const localStr = localBudgets[cat.id!]
+            const saved = cat.budget ?? 0
+            const text =
+              localStr !== undefined ? (localStr === '0' ? '' : localStr) : saved > 0 ? numToMoneyStr(saved) : ''
+            const isDirty = localStr !== undefined && (parseMoney(localStr) || 0) !== saved
 
-                return (
-                  /* A <label>, so the whole row is the field's target: tapping
+            return (
+              /* A <label>, so the whole row is the field's target: tapping
                      anywhere on it - the glyph, the name, the empty space -
                      puts the caret in the amount, which is how a row like this
                      behaves on this platform. */
-                  <label
-                    key={cat.id}
-                    className={[
-                      'flex items-center gap-3 px-4 h-[58px] cursor-text',
-                      i > 0 ? 'border-t border-slate-100 dark:border-white/[0.06]' : '',
-                      isDirty ? 'bg-primary/[0.04] dark:bg-primary/[0.07]' : '',
-                    ].join(' ')}
-                  >
-                    <span
-                      className="cat-tile w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ '--cat-color': cat.color ?? '#64748b' } as React.CSSProperties}
-                    >
-                      <CategoryGlyph cat={cat} size={19} />
-                    </span>
+              <label
+                key={cat.id}
+                className={[
+                  'flex items-center gap-3 px-4 h-[58px] cursor-text',
+                  i > 0 ? 'border-t border-slate-100 dark:border-white/[0.06]' : '',
+                  isDirty ? 'bg-primary/[0.04] dark:bg-primary/[0.07]' : '',
+                ].join(' ')}
+              >
+                <span
+                  className="cat-tile w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                  style={{ '--cat-color': cat.color ?? '#64748b' } as React.CSSProperties}
+                >
+                  <CategoryGlyph cat={cat} size={19} />
+                </span>
 
-                    <span className="flex-1 min-w-0 text-sm font-semibold text-slate-800 dark:text-white truncate">
-                      {cat.name}
-                    </span>
+                <span className="flex-1 min-w-0 text-sm font-semibold text-slate-800 dark:text-white truncate">
+                  {cat.name}
+                </span>
 
-                    {/* Sign and number are one unit with a hair of space, not
+                {/* Sign and number are one unit with a hair of space, not
                         two items in the row's 12px rhythm. The sign appears
                         only once there is a number for it to belong to; in
                         front of the placeholder it reads as a value of
                         nothing. */}
-                    <span className="flex items-baseline gap-1 shrink-0">
-                      {text !== '' && (
-                        <span className="text-sm font-medium text-slate-400 dark:text-slate-500">{baseSymbol()}</span>
-                      )}
-                    {/* Sized in `ch` from its own contents, so the field is
+                <span className="flex items-baseline gap-1 shrink-0">
+                  {text !== '' && (
+                    <span className="text-sm font-medium text-slate-400 dark:text-slate-500">{baseSymbol()}</span>
+                  )}
+                  {/* Sized in `ch` from its own contents, so the field is
                         exactly as wide as the number and the peso sign sits
                         against it. A fixed width right-aligns the digits but
                         strands the sign at the far end of the box. `ch` is
                         exact here because the figures are tabular. */}
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={text}
-                      onChange={moneyChangeHandler(str => handleLocalChange(cat.id!, str))}
-                      placeholder="No limit"
-                      aria-label={`${cat.name} monthly limit`}
-                      style={{ width: text ? `${text.length + 0.5}ch` : '7.5ch' }}
-                      className="shrink-0 bg-transparent text-right outline-none
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={text}
+                    onChange={moneyChangeHandler(str => handleLocalChange(cat.id!, str))}
+                    placeholder="No limit"
+                    aria-label={`${cat.name} monthly limit`}
+                    style={{ width: text ? `${text.length + 0.5}ch` : '7.5ch' }}
+                    className="shrink-0 bg-transparent text-right outline-none
                         text-sm font-semibold tabular-nums
                         text-slate-800 dark:text-white
                         placeholder:font-normal placeholder:text-slate-400 dark:placeholder:text-slate-600"
-                      />
-                    </span>
+                  />
+                </span>
 
-                    {/* Outside the <label>, so tapping it toggles rather than
+                {/* Outside the <label>, so tapping it toggles rather than
                         putting the caret in the amount. Only offered once
                         there is a limit: carrying nothing forward is nothing.
 
                         Stamps rolloverFrom on the way ON so the carry starts
                         here rather than crediting every unspent peso back to
                         whenever the category was created. */}
-                    {saved > 0 && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault()
-                          setLocalRollover(prev => ({ ...prev, [cat.id!]: !carriesOver(cat) }))
-                        }}
-                        aria-pressed={carriesOver(cat)}
-                        aria-label={`Carry ${cat.name} over`}
-                        title="Carry unspent, and overspending, into next month"
-                        className={[
-                          'shrink-0 w-8 h-8 rounded-full flex items-center justify-center tap-44 [--tap-gap:6px]',
-                          'transition-colors',
-                          carriesOver(cat)
-                            ? 'bg-primary/[0.12] text-primary dark:bg-primary/[0.18]'
-                            : 'text-slate-300 dark:text-slate-600 active:bg-slate-100 dark:active:bg-white/[0.06]',
-                        ].join(' ')}
-                      >
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <polyline points="17 1 21 5 17 9" />
-                          <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-                          <polyline points="7 23 3 19 7 15" />
-                          <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-                        </svg>
-                      </button>
-                    )}
-                  </label>
-                )
-              })}
-            </Card>
+                {saved > 0 && (
+                  <button
+                    type="button"
+                    onClick={e => {
+                      e.preventDefault()
+                      setLocalRollover(prev => ({ ...prev, [cat.id!]: !carriesOver(cat) }))
+                    }}
+                    aria-pressed={carriesOver(cat)}
+                    aria-label={`Carry ${cat.name} over`}
+                    title="Carry unspent, and overspending, into next month"
+                    className={[
+                      'shrink-0 w-8 h-8 rounded-full flex items-center justify-center tap-44 [--tap-gap:6px]',
+                      'transition-colors',
+                      carriesOver(cat)
+                        ? 'bg-primary/[0.12] text-primary dark:bg-primary/[0.18]'
+                        : 'text-slate-300 dark:text-slate-600 active:bg-slate-100 dark:active:bg-white/[0.06]',
+                    ].join(' ')}
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="17 1 21 5 17 9" />
+                      <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                      <polyline points="7 23 3 19 7 15" />
+                      <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                    </svg>
+                  </button>
+                )}
+              </label>
+            )
+          })
+        )}
+      </Card>
 
-            {/* The ⟲ toggle's full meaning, said once where the decision is
+      {/* The ⟲ toggle's full meaning, said once where the decision is
                 made. Settings carries the same switch as a global default, but
                 its sublabel truncates at 200px, so the half that can REDUCE a
                 limit would never have been readable there. */}
-            {expenseCats.some(c => (c.budget ?? 0) > 0) && (
-              <p className="mx-5 -mt-4 mb-6 text-11 leading-snug text-slate-400 dark:text-slate-500">
-                {/* The button's own glyph, not a lookalike character. "⟲"
+      {expenseCats.some(c => (c.budget ?? 0) > 0) && (
+        <p className="mx-5 -mt-4 mb-6 text-11 leading-snug text-slate-400 dark:text-slate-500">
+          {/* The button's own glyph, not a lookalike character. "⟲"
                     renders as a different arrow in most faces, so the note
                     would be pointing at a control the reader cannot find. */}
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
-                  className="inline-block -mt-px mr-1" aria-hidden="true">
-                  <polyline points="17 1 21 5 17 9" />
-                  <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-                  <polyline points="7 23 3 19 7 15" />
-                  <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-                </svg>
-                carries a category over: what you did not spend is added to next
-                month, and what you went over by is taken off it.
-              </p>
-            )}
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="inline-block -mt-px mr-1"
+            aria-hidden="true"
+          >
+            <polyline points="17 1 21 5 17 9" />
+            <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+            <polyline points="7 23 3 19 7 15" />
+            <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+          </svg>
+          carries a category over: what you did not spend is added to next month, and what you went over by is taken off
+          it.
+        </p>
+      )}
     </>
   )
 
   const saveButton = (
-            <Button block onClick={saveAll} disabled={!hasPendingChanges || saving}>
-              {saving
-                ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Saving…</>
-                : 'Save changes'}
-            </Button>
+    <Button block onClick={saveAll} disabled={!hasPendingChanges || saving}>
+      {saving ? (
+        <>
+          <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Saving…
+        </>
+      ) : (
+        'Save changes'
+      )}
+    </Button>
   )
 
   /* No line under the title. "Tap a category to set its monthly limit"
@@ -346,11 +371,11 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
       // Its own Discard says what it does; the scrim, a drag or Back ask.
       unsaved={hasPendingChanges}
       title="Budget limits"
-      titleAction={(
+      titleAction={
         <button onClick={close} className="text-xs font-medium text-slate-500 dark:text-slate-400 active:opacity-60">
           {hasPendingChanges ? 'Discard' : 'Done'}
         </button>
-      )}
+      }
       footer={saveButton}
     >
       {/* -mx-5 cancels Sheet's gutter, and has to: `listBody` is the page's
@@ -360,9 +385,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
           beside it - Sheet's title slot holds text only, so a second
           paragraph there would leak into the dialog's accessible name. */}
       <div className="-mx-5">
-        <p className="px-5 text-xs text-slate-400 dark:text-slate-500">
-          Tap a category to set its monthly limit
-        </p>
+        <p className="px-5 text-xs text-slate-400 dark:text-slate-500">Tap a category to set its monthly limit</p>
         <div className="pt-4">{listBody}</div>
       </div>
     </Sheet>

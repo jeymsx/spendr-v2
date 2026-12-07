@@ -10,7 +10,12 @@ export function useDropTargets(onDropNote: (noteId: number, folder: string | nul
   const [over, setOver] = useState<string | null>(null)
   /** key: 'all' or a folder's syncId. folder: where a drop files the note. */
   return (key: string, folder: string | null) => ({
-    onDragOver: (e: React.DragEvent) => { if (carriesNote(e)) { e.preventDefault(); setOver(key) } },
+    onDragOver: (e: React.DragEvent) => {
+      if (carriesNote(e)) {
+        e.preventDefault()
+        setOver(key)
+      }
+    },
     onDragLeave: () => setOver(o => (o === key ? null : o)),
     onDrop: (e: React.DragEvent) => {
       if (!carriesNote(e)) return

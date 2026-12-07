@@ -87,7 +87,7 @@ export interface SwipeRowProps {
   children?: React.ReactNode
   /** Resolve false when nothing was deleted (it went to a confirmation
    *  instead), and the row comes back. */
-  onDelete: () => (boolean | void | Promise<boolean | void>)
+  onDelete: () => boolean | void | Promise<boolean | void>
   /** The button's name, "Delete Lunch". */
   label: string
   disabled?: boolean
@@ -141,7 +141,9 @@ export default function SwipeRow({ children, onDelete, label, disabled = false, 
 
   function paint(v: number) {
     x.current = v
-    const el = face.current, b = bin.current, r = root.current
+    const el = face.current,
+      b = bin.current,
+      r = root.current
     if (el) el.style.translate = v ? `${v}px 0` : ''
     const gap = Math.max(0, -v)
     if (b) {
@@ -160,8 +162,16 @@ export default function SwipeRow({ children, onDelete, label, disabled = false, 
   function settle(to: number, velocity = 0, then?: () => void) {
     stop.current?.()
     stop.current = null
-    const done = () => { stop.current = null; if (to === 0) land(); then?.() }
-    if (prefersReducedMotion()) { paint(to); done(); return }
+    const done = () => {
+      stop.current = null
+      if (to === 0) land()
+      then?.()
+    }
+    if (prefersReducedMotion()) {
+      paint(to)
+      done()
+      return
+    }
     stop.current = spring({ from: x.current, to, velocity, duration: 0.3, onUpdate: paint, onComplete: done })
   }
 
@@ -171,7 +181,9 @@ export default function SwipeRow({ children, onDelete, label, disabled = false, 
     settle(0)
   }
   // What another row calls to close this one: the latest close, not the first render's.
-  useEffect(() => { self.current.close = close })
+  useEffect(() => {
+    self.current.close = close
+  })
 
   function openUp(velocity = 0) {
     if (openRow && openRow !== self.current) openRow.close()
@@ -213,19 +225,34 @@ export default function SwipeRow({ children, onDelete, label, disabled = false, 
     if (disabled || drag.current || (e.pointerType === 'mouse' && e.button !== 0)) return
     stop.current?.()
     stop.current = null
-    drag.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, from: x.current, live: false, pts: [[e.timeStamp, e.clientX]] }
+    drag.current = {
+      id: e.pointerId,
+      x0: e.clientX,
+      y0: e.clientY,
+      from: x.current,
+      live: false,
+      pts: [[e.timeStamp, e.clientX]],
+    }
   }
 
   function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
     const d = drag.current
     if (!d || e.pointerId !== d.id) return
     if (!d.live) {
-      const dx = e.clientX - d.x0, dy = e.clientY - d.y0
-      if (Math.abs(dy) > SLOP && Math.abs(dy) > Math.abs(dx)) { drag.current = null; return } // the list scrolling
+      const dx = e.clientX - d.x0,
+        dy = e.clientY - d.y0
+      if (Math.abs(dy) > SLOP && Math.abs(dy) > Math.abs(dx)) {
+        drag.current = null
+        return
+      } // the list scrolling
       if (Math.abs(dx) < SLOP) return
       d.live = true
       d.x0 = e.clientX
-      try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* already released */ }
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId)
+      } catch {
+        /* already released */
+      }
       if (openRow && openRow !== self.current) openRow.close()
       lift()
     }
@@ -242,19 +269,33 @@ export default function SwipeRow({ children, onDelete, label, disabled = false, 
     drag.current = null
     if (!d.live) {
       // A tap on an open row closes it; it does not also open the row.
-      if (open) { swallow.current = true; setTimeout(() => { swallow.current = false }, 0); close() }
+      if (open) {
+        swallow.current = true
+        setTimeout(() => {
+          swallow.current = false
+        }, 0)
+        close()
+      }
       return
     }
     swallow.current = true
-    setTimeout(() => { swallow.current = false }, 0)
+    setTimeout(() => {
+      swallow.current = false
+    }, 0)
     const recent = d.pts.filter(([t]) => e.timeStamp - t < 80)
     const [t0, x0] = (recent.length >= 2 ? recent : d.pts.slice(-2))[0] ?? [0, 0]
     const [t1, x1] = (recent.length >= 2 ? recent : d.pts.slice(-2)).at(-1) ?? [0, 0]
     const v = cancelled || t1 <= t0 ? 0 : ((x1 - x0) / (t1 - t0)) * 1000
     const w = root.current?.offsetWidth ?? 320
     const at = x.current
-    if (!cancelled && (-at > w * FAR_ENOUGH || (v < -FLICK * 3 && -at > ACTION_W))) { remove(v); return }
-    if (!cancelled && (-at > ACTION_W / 2 || v < -FLICK) && v < FLICK) { openUp(v); return }
+    if (!cancelled && (-at > w * FAR_ENOUGH || (v < -FLICK * 3 && -at > ACTION_W))) {
+      remove(v)
+      return
+    }
+    if (!cancelled && (-at > ACTION_W / 2 || v < -FLICK) && v < FLICK) {
+      openUp(v)
+      return
+    }
     close()
   }
 
@@ -283,7 +324,12 @@ export default function SwipeRow({ children, onDelete, label, disabled = false, 
       className={cx('swipe-row relative', className)}
       data-lifted="false"
       onKeyDown={onKeyDown}
-      onClickCapture={(e) => { if (swallow.current) { e.preventDefault(); e.stopPropagation() } }}
+      onClickCapture={e => {
+        if (swallow.current) {
+          e.preventDefault()
+          e.stopPropagation()
+        }
+      }}
     >
       {/* The gap the row leaves: a softened red, shown only while the row is
           lifted and opaque, so a see-through card at rest never shows it; the
@@ -308,8 +354,8 @@ export default function SwipeRow({ children, onDelete, label, disabled = false, 
         style={{ touchAction: 'pan-y' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
-        onPointerUp={(e) => release(e, false)}
-        onPointerCancel={(e) => release(e, true)}
+        onPointerUp={e => release(e, false)}
+        onPointerCancel={e => release(e, true)}
       >
         {children}
       </div>

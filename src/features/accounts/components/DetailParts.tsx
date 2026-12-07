@@ -44,20 +44,28 @@ export interface CreditTxSectionProps {
   catMap?: Record<string, GlyphCategory>
 }
 
-export function CreditTxSection({ title, dateRange, txs, total, accountName, emptyLabel, totalColor, totalSign = '', onSelect, catMap = {} }: CreditTxSectionProps) {
+export function CreditTxSection({
+  title,
+  dateRange,
+  txs,
+  total,
+  accountName,
+  emptyLabel,
+  totalColor,
+  totalSign = '',
+  onSelect,
+  catMap = {},
+}: CreditTxSectionProps) {
   return (
     <div className="mb-5">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">
-            {title}
-          </p>
-          {dateRange && (
-            <p className="text-10 text-slate-400 dark:text-slate-600 mt-0.5">{dateRange}</p>
-          )}
+          <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">{title}</p>
+          {dateRange && <p className="text-10 text-slate-400 dark:text-slate-600 mt-0.5">{dateRange}</p>}
         </div>
         <p className={`text-sm font-bold tabular-nums ${totalColor}`}>
-          {totalSign}{fmt(total, currencyOfAccountName(accountName))}
+          {totalSign}
+          {fmt(total, currencyOfAccountName(accountName))}
         </p>
       </div>
 
@@ -79,9 +87,7 @@ export function CreditTxSection({ title, dateRange, txs, total, accountName, emp
           {txs.map((tx, i) => (
             <div key={tx.id ?? i}>
               <DetailTxRow tx={tx} accountName={accountName} onSelect={onSelect} catMap={catMap} />
-              {i < txs.length - 1 && (
-                <Divider inset="glyph" />
-              )}
+              {i < txs.length - 1 && <Divider inset="glyph" />}
             </div>
           ))}
         </Card>
@@ -106,7 +112,10 @@ export interface DetailTxRowProps {
 }
 
 export function DetailTxRow({
-  tx: row, accountName, onSelect, catMap = {},
+  tx: row,
+  accountName,
+  onSelect,
+  catMap = {},
   label: labelOverride = null,
   meta: metaOverride = null,
 }: DetailTxRowProps) {
@@ -143,9 +152,19 @@ export function DetailTxRow({
   /* A loan payment is titled with the loan, from the account that paid it,
      and simply "Loan payment" on the loan's own page - its note, "Loan
      payment · Car Loan", named the loan a second time on both. */
-  const label = labelOverride ?? plan?.title ?? (loan ? (onLoanPage ? 'Loan payment' : tx.toAccount) : tx.description || (isTransfer
-    ? (tx.fromAccount === accountName ? `To ${tx.toAccount ?? ''}` : `From ${tx.fromAccount ?? ''}`)
-    : (tx.category ?? '—')))
+  const label =
+    labelOverride ??
+    plan?.title ??
+    (loan
+      ? onLoanPage
+        ? 'Loan payment'
+        : tx.toAccount
+      : tx.description ||
+        (isTransfer
+          ? tx.fromAccount === accountName
+            ? `To ${tx.toAccount ?? ''}`
+            : `From ${tx.fromAccount ?? ''}`
+          : (tx.category ?? '—')))
 
   // The second line does not repeat the account - you are on its page - so it
   // carries the DATE, which the Transactions page can leave out because its
@@ -155,14 +174,20 @@ export function DetailTxRow({
      Maya Savings" - so repeating it here as "← Maya Savings" printed the same
      account twice on one row. It earns its place only when a description took
      the label instead. */
-  const meta = metaOverride ?? (loan
-    ? (onLoanPage ? `From ${tx.fromAccount ?? ''}` : 'Loan payment')
-    : isTransfer
-      ? (tx.description
-        ? (tx.fromAccount === accountName ? `To ${tx.toAccount ?? ''}` : `From ${tx.fromAccount ?? ''}`)
-        : '')
-      // "Adjustment" and "Debt" for the rows the app writes itself (features/transactions/lib/txRow).
-      : txKindLabel(tx, cat))
+  const meta =
+    metaOverride ??
+    (loan
+      ? onLoanPage
+        ? `From ${tx.fromAccount ?? ''}`
+        : 'Loan payment'
+      : isTransfer
+        ? tx.description
+          ? tx.fromAccount === accountName
+            ? `To ${tx.toAccount ?? ''}`
+            : `From ${tx.fromAccount ?? ''}`
+          : ''
+        : // "Adjustment" and "Debt" for the rows the app writes itself (features/transactions/lib/txRow).
+          txKindLabel(tx, cat))
 
   // Tappable so charges reachable only from here can still be edited or
   // deleted — scheduled installments are filtered out of the Transactions
@@ -206,17 +231,17 @@ export function DetailTxRow({
         </span>
         <span className="block text-11 text-slate-500 dark:text-slate-400 truncate mt-0.5">
           {/* One tone, a space either side of the dot - as Home's Recent has it. */}
-          {fmtTxDate(tx.date)}{meta ? ` · ${meta}` : ''}
+          {fmtTxDate(tx.date)}
+          {meta ? ` · ${meta}` : ''}
         </span>
       </span>
 
       <span className="text-right shrink-0">
         <span className={`block text-13 font-bold tabular-nums ${color}`}>
-          {sign}{fmt(magnitude, currency)}
+          {sign}
+          {fmt(magnitude, currency)}
         </span>
-        <span className="block text-10 text-slate-500 dark:text-slate-400 mt-0.5">
-          {fmtTxTime(tx.date)}
-        </span>
+        <span className="block text-10 text-slate-500 dark:text-slate-400 mt-0.5">{fmtTxTime(tx.date)}</span>
       </span>
     </button>
   )

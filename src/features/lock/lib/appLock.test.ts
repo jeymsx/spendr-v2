@@ -1,9 +1,29 @@
 import { describe, it, expect } from 'vitest'
 
 import {
-  DELAYS, LOCK_KEY, RELOAD_GRACE, arrivalKind, awayTooLong, clearAway, clearLock, clearTries, locksOnLaunch,
-  noteAway, noteReload, noteWrongPin, pauseAfter, pinWait, readAway, readLock, readTries,
-  recoveryOutcome, recoveryPending, saveLock, spendReload, startRecovery, validPin,
+  DELAYS,
+  LOCK_KEY,
+  RELOAD_GRACE,
+  arrivalKind,
+  awayTooLong,
+  clearAway,
+  clearLock,
+  clearTries,
+  locksOnLaunch,
+  noteAway,
+  noteReload,
+  noteWrongPin,
+  pauseAfter,
+  pinWait,
+  readAway,
+  readLock,
+  readTries,
+  recoveryOutcome,
+  recoveryPending,
+  saveLock,
+  spendReload,
+  startRecovery,
+  validPin,
 } from './appLock'
 import { hashPin, pinMatches, tryLockPin } from './unlock'
 
@@ -20,13 +40,23 @@ function memory(): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> & { map: 
   return {
     map,
     getItem: (k: string) => (map.has(k) ? map.get(k)! : null),
-    setItem: (k: string, v: string) => { map.set(k, String(v)) },
-    removeItem: (k: string) => { map.delete(k) },
+    setItem: (k: string, v: string) => {
+      map.set(k, String(v))
+    },
+    removeItem: (k: string) => {
+      map.delete(k)
+    },
   }
 }
 
 const lock = (o: Partial<LockConfig> = {}): LockConfig => ({
-  credentialId: 'cred', publicKey: 'spki', delay: 0, pin: null, accountId: null, since: '2026-09-27T00:00:00Z', ...o,
+  credentialId: 'cred',
+  publicKey: 'spki',
+  delay: 0,
+  pin: null,
+  accountId: null,
+  since: '2026-09-27T00:00:00Z',
+  ...o,
 })
 
 // Cheap rounds in tests: the count is stored with the hash, so checking follows it.
@@ -194,7 +224,12 @@ describe('wrong PINs slow down', () => {
   })
 
   it('keeps counting on this page when storage will not take a write', () => {
-    const full = { ...memory(), setItem: () => { throw new Error('QuotaExceededError') } }
+    const full = {
+      ...memory(),
+      setItem: () => {
+        throw new Error('QuotaExceededError')
+      },
+    }
     for (let i = 0; i < 5; i++) noteWrongPin(1000, full)
     expect(readTries(full).fails).toBe(5)
     expect(pinWait(1000, full)).toBeGreaterThan(25_000)
@@ -224,8 +259,9 @@ describe('wrong PINs slow down', () => {
 describe('signing in again', () => {
   const T = Date.parse('2026-09-27T10:00:00Z')
   const DAYS_AGO = new Date(T - 3 * 86_400_000).toISOString()
-  const session = (id: string, at: number | string) =>
-    ({ user: { id, last_sign_in_at: typeof at === 'string' ? at : new Date(at).toISOString() } })
+  const session = (id: string, at: number | string) => ({
+    user: { id, last_sign_in_at: typeof at === 'string' ? at : new Date(at).toISOString() },
+  })
 
   it('turns the lock off for its own account, signed in again since the tap', () => {
     const s = memory()
@@ -271,7 +307,12 @@ describe('signing in again', () => {
 
 describe('keeping the lock', () => {
   it('says so when the lock could not be saved, rather than claiming it is on', () => {
-    const full = { ...memory(), setItem: () => { throw new Error('QuotaExceededError') } }
+    const full = {
+      ...memory(),
+      setItem: () => {
+        throw new Error('QuotaExceededError')
+      },
+    }
     expect(() => saveLock(lock(), full)).toThrow(/Couldn't save/)
   })
 })

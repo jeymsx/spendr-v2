@@ -25,7 +25,7 @@ export interface HintCategory {
 /** The line under the greeting (getContextHint). */
 export interface ContextHintValue {
   cat?: HintCategory
-  Icon?: React.ComponentType<{ size?: number, className?: string }>
+  Icon?: React.ComponentType<{ size?: number; className?: string }>
   text: string
 }
 
@@ -33,10 +33,11 @@ export interface ContextHintValue {
 
 export function fmtDate(dateStr: string | null | undefined) {
   if (!dateStr) return ''
-  const d    = new Date(dateStr)
-  const now  = new Date()
-  const yest = new Date(now); yest.setDate(now.getDate() - 1)
-  if (d.toDateString() === now.toDateString())  return 'Today'
+  const d = new Date(dateStr)
+  const now = new Date()
+  const yest = new Date(now)
+  yest.setDate(now.getDate() - 1)
+  if (d.toDateString() === now.toDateString()) return 'Today'
   if (d.toDateString() === yest.toDateString()) return 'Yesterday'
   return d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
 }
@@ -90,9 +91,9 @@ export function getContextHint(
   budgetCategories: HintCategory[] | null | undefined,
   upcomingRecurring: Array<Pick<Recurring, 'name' | 'nextDate' | 'type'>> | null | undefined,
 ): ContextHintValue {
-  const _d    = new Date()
-  const today = `${_d.getFullYear()}-${String(_d.getMonth()+1).padStart(2,'0')}-${String(_d.getDate()).padStart(2,'0')}`
-  const dow   = new Date().getDay() // 0=Sun, 6=Sat
+  const _d = new Date()
+  const today = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, '0')}-${String(_d.getDate()).padStart(2, '0')}`
+  const dow = new Date().getDay() // 0=Sun, 6=Sat
 
   /* Budget warnings take top priority. Spending only - an inflow category's
      stray budget is not a limit - and "near" is the shared 80%, the same line
@@ -102,7 +103,8 @@ export function getContextHint(
   if (overBudget) return { cat: overBudget, Icon: IconWarning, text: `Over budget on ${overBudget.name.toLowerCase()}` }
 
   const nearBudget = limited.find(c => budgetLevel(c.spent, c.budget) === 'near')
-  if (nearBudget) return { cat: nearBudget, Icon: IconWarning, text: `${nearBudget.name.toLowerCase()} budget almost full` }
+  if (nearBudget)
+    return { cat: nearBudget, Icon: IconWarning, text: `${nearBudget.name.toLowerCase()} budget almost full` }
 
   // Overdue bills first, then ones due today or tomorrow. The previous check
   // was `diff <= 1`, which is also true for anything long overdue — so a bill
@@ -111,13 +113,15 @@ export function getContextHint(
   const bills = (upcomingRecurring ?? []).filter(r => r.nextDate && r.type !== 'inflow')
   const daysAway = (r: Pick<Recurring, 'nextDate'>) => {
     const [y, mo, d] = String(r.nextDate).slice(0, 10).split('-').map(Number)
-    const start = new Date(); start.setHours(0, 0, 0, 0)
+    const start = new Date()
+    start.setHours(0, 0, 0, 0)
     return Math.round((new Date(y, mo - 1, d).getTime() - start.getTime()) / 864e5)
   }
   const overdue = bills.find(r => daysAway(r) < 0)
   if (overdue) return { Icon: IconWarning, text: `${overdue.name} is overdue` }
   const urgentBill = bills.find(r => daysAway(r) <= 1)
-  if (urgentBill) return { Icon: IconBell, text: `${urgentBill.name} due ${daysAway(urgentBill) === 0 ? 'today' : 'tomorrow'}` }
+  if (urgentBill)
+    return { Icon: IconBell, text: `${urgentBill.name} due ${daysAway(urgentBill) === 0 ? 'today' : 'tomorrow'}` }
 
   // Today's spending
   const todayTotal = spendingRows(txAll ?? [])
@@ -146,9 +150,11 @@ export function ContextHint({ hint }: ContextHintProps) {
           type on the home screen disagreeing with the rest of the app about
           what Food looks like. CategoryGlyph still falls back to the emoji for
           a category with no mapped icon. */}
-      {cat
-        ? <CategoryGlyph cat={cat} size={13} className="shrink-0" />
-        : Icon ? <Icon size={12} className="shrink-0" /> : null}
+      {cat ? (
+        <CategoryGlyph cat={cat} size={13} className="shrink-0" />
+      ) : Icon ? (
+        <Icon size={12} className="shrink-0" />
+      ) : null}
       <span className="truncate">{text}</span>
     </p>
   )
@@ -156,14 +162,14 @@ export function ContextHint({ hint }: ContextHintProps) {
 
 // ── Account type meta ──────────────────────────────────────────────────────────
 
-export const ACCOUNT_ICON: Record<string, { icon: React.ReactNode, label: string }> = {
-  cash:    { icon: <IconWallet />,  label: 'Cash'     },
-  savings: { icon: <IconBank />,    label: 'Savings'  },
-  credit:  { icon: <IconCard />,    label: 'Credit'   },
-  ewallet: { icon: <IconPhone />,   label: 'E-wallet' },
-  bank:    { icon: <IconBank />,    label: 'Bank'     },
+export const ACCOUNT_ICON: Record<string, { icon: React.ReactNode; label: string }> = {
+  cash: { icon: <IconWallet />, label: 'Cash' },
+  savings: { icon: <IconBank />, label: 'Savings' },
+  credit: { icon: <IconCard />, label: 'Credit' },
+  ewallet: { icon: <IconPhone />, label: 'E-wallet' },
+  bank: { icon: <IconBank />, label: 'Bank' },
   investment: { icon: <IconBank />, label: 'Investment' },
-  loan:    { icon: <IconBank />,    label: 'Loan'     },
+  loan: { icon: <IconBank />, label: 'Loan' },
 }
 
 // ── Date helpers ───────────────────────────────────────────────────────────────
@@ -208,8 +214,14 @@ export const DUE_SOON_DAYS = 7
  *   foreign account. Omitted, no conversion happens - see allocateGoals.
  */
 export function quickActionCounts({
-  recurring = [], debts = [], goals = [], accounts = [], wishes = [], today = new Date(),
-  base = '', rates = null,
+  recurring = [],
+  debts = [],
+  goals = [],
+  accounts = [],
+  wishes = [],
+  today = new Date(),
+  base = '',
+  rates = null,
 }: {
   recurring?: Array<Partial<Recurring>>
   debts?: Array<Partial<Debt>>
@@ -219,7 +231,7 @@ export function quickActionCounts({
   today?: Date
   base?: string
   rates?: RateTable | null
-} = {}): { bills: number, debts: number, goals: number, wishes: number } {
+} = {}): { bills: number; debts: number; goals: number; wishes: number } {
   const start = new Date(today)
   start.setHours(0, 0, 0, 0)
   const horizon = new Date(start)
@@ -240,13 +252,20 @@ export function quickActionCounts({
     const d = new Date(`${String(iso).slice(0, 10)}T00:00:00`)
     return !Number.isNaN(d.getTime()) && d < start
   }
-  const bills = recurring.filter(r => r.active
-    && (r.type === 'inflow' ? passed(r.nextDate) : dueSoon(r.nextDate))).length
+  const bills = recurring.filter(
+    r => r.active && (r.type === 'inflow' ? passed(r.nextDate) : dueSoon(r.nextDate)),
+  ).length
 
-  const debtCount = debts.filter(d =>
-    Math.max(0, (d.amount ?? 0) - (d.amountPaid ?? 0)) > 0 && dueSoon(d.dueDate)).length
+  const debtCount = debts.filter(
+    d => Math.max(0, (d.amount ?? 0) - (d.amountPaid ?? 0)) > 0 && dueSoon(d.dueDate),
+  ).length
 
   const alloc = allocateGoals({ goals, accounts, base, rates })
 
-  return { bills, debts: debtCount, goals: alloc.active.filter(g => g.complete).length, wishes: readyCount(wishes, today) }
+  return {
+    bills,
+    debts: debtCount,
+    goals: alloc.active.filter(g => g.complete).length,
+    wishes: readyCount(wishes, today),
+  }
 }

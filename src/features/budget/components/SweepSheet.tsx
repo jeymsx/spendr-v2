@@ -57,8 +57,15 @@ export interface SweepSheetProps {
 }
 
 export default function SweepSheet({
-  open, onClose, rows = [], total = 0, monthLabel, goals = [], accounts = [],
-  onSweep, saving = false,
+  open,
+  onClose,
+  rows = [],
+  total = 0,
+  monthLabel,
+  goals = [],
+  accounts = [],
+  onSweep,
+  saving = false,
 }: SweepSheetProps) {
   const [goal, setGoal] = useState<Goal | null>(null)
   const [from, setFrom] = useState<Account | null>(null)
@@ -66,8 +73,7 @@ export default function SweepSheet({
 
   /* A goal that names no funding account cannot receive anything, so it is
      not offered - picking it would be a dead end with no way to say why. */
-  const fundable = useMemo(
-    () => goals.filter(g => !g.archivedAt && (g.accounts ?? []).length > 0), [goals])
+  const fundable = useMemo(() => goals.filter(g => !g.archivedAt && (g.accounts ?? []).length > 0), [goals])
 
   const target = useMemo(() => {
     const name = (goal?.accounts ?? [])[0]
@@ -75,7 +81,9 @@ export default function SweepSheet({
   }, [goal, accounts])
 
   const spendable = useMemo(
-    () => accounts.filter(a => a.type !== 'credit' && a.name !== target?.name), [accounts, target])
+    () => accounts.filter(a => a.type !== 'credit' && a.name !== target?.name),
+    [accounts, target],
+  )
 
   useEffect(() => {
     if (!open) return
@@ -96,7 +104,7 @@ export default function SweepSheet({
         scrim={55}
         dismissible={!saving}
         title="Keep what you did not spend"
-        footer={(
+        footer={
           <div className="flex gap-2.5">
             <Button variant="secondary" className="flex-1" onClick={onClose} disabled={saving}>
               Not this time
@@ -109,13 +117,12 @@ export default function SweepSheet({
               {saving ? 'Moving…' : `Move ${fmt(total)}`}
             </Button>
           </div>
-        )}
+        }
       >
         <div className="pb-1">
           <p className="text-13 leading-snug text-slate-500 dark:text-slate-400">
-            You came in under on {rows.length} categor{rows.length === 1 ? 'y' : 'ies'} in
-            {' '}{monthLabel}. Moving it puts the money somewhere it counts, instead of
-            quietly becoming next month&apos;s spending.
+            You came in under on {rows.length} categor{rows.length === 1 ? 'y' : 'ies'} in {monthLabel}. Moving it puts
+            the money somewhere it counts, instead of quietly becoming next month&apos;s spending.
           </p>
 
           <div className="mt-4 mb-5">
@@ -162,7 +169,9 @@ export default function SweepSheet({
                       : 'active:bg-slate-50 dark:active:bg-white/[0.04]',
                   ].join(' ')}
                 >
-                  <span className="text-18 shrink-0" aria-hidden="true">{g.icon ?? '🎯'}</span>
+                  <span className="text-18 shrink-0" aria-hidden="true">
+                    {g.icon ?? '🎯'}
+                  </span>
                   <span className="flex-1 min-w-0">
                     <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">
                       {g.name}
@@ -182,9 +191,7 @@ export default function SweepSheet({
               >
                 {from ? <AccountChip acct={from} size="sm" /> : null}
                 <span className="flex-1 min-w-0 text-left">
-                  <span className="block text-11 text-slate-400 dark:text-slate-500">
-                    Moving from
-                  </span>
+                  <span className="block text-11 text-slate-400 dark:text-slate-500">Moving from</span>
                   <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">
                     {from?.name ?? 'Choose an account'}
                   </span>

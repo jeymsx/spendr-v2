@@ -54,8 +54,7 @@ describe('validateRecurring', () => {
 
   it('reports every problem at once, not the first one', () => {
     const errs = validateRecurring({})
-    expect(Object.keys(errs).sort()).toEqual(
-      ['account', 'amount', 'category', 'name', 'nextDate'])
+    expect(Object.keys(errs).sort()).toEqual(['account', 'amount', 'category', 'name', 'nextDate'])
   })
 })
 
@@ -174,7 +173,10 @@ describe('the due day a bill keeps', () => {
     const row = toRecurringRow({ ...filled, nextDate: '2026-01-31' })
     let next = row.nextDate
     const seen = []
-    for (let i = 0; i < 4; i++) { next = advanceNextDate(next, row.frequency, row.dueDay); seen.push(next) }
+    for (let i = 0; i < 4; i++) {
+      next = advanceNextDate(next, row.frequency, row.dueDay)
+      seen.push(next)
+    }
     expect(seen).toEqual(['2026-02-28', '2026-03-31', '2026-04-30', '2026-05-31'])
   })
 })

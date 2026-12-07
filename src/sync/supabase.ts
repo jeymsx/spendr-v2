@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL  ?? ''
+const url = import.meta.env.VITE_SUPABASE_URL ?? ''
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY ?? ''
 
 /** False when the env vars are missing — sync and auth can't work. */
@@ -9,7 +9,7 @@ export const isSupabaseConfigured = Boolean(url && key)
 if (!isSupabaseConfigured) {
   console.warn(
     '[Supabase] VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY is not set. ' +
-    'Sync and sign-in are unavailable; the app runs offline-only against IndexedDB.',
+      'Sync and sign-in are unavailable; the app runs offline-only against IndexedDB.',
   )
 }
 
@@ -22,11 +22,9 @@ if (!isSupabaseConfigured) {
 // localStorage and resolves to null without touching the network, so the app
 // mounts and every local feature works; only requests that genuinely need a
 // backend fail, and those are already gated behind a signed-in user.
-export const supabase = createClient(
-  url || 'http://localhost/unconfigured',
-  key || 'unconfigured',
-  { global: { fetch: fetchWithTimeout } },
-)
+export const supabase = createClient(url || 'http://localhost/unconfigured', key || 'unconfigured', {
+  global: { fetch: fetchWithTimeout },
+})
 
 /** How long one request to the cloud may take before it is given up on. */
 export const REQUEST_TIMEOUT_MS = 20_000

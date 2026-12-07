@@ -48,7 +48,11 @@ const BIG_PHP = 10000
  *
  * @param code  the price's currency, the ledger's by default
  */
-export function coolDaysFor(price: number, code: string = getBaseCurrency(), rates: RateTable | null = getFxContext().rates): number {
+export function coolDaysFor(
+  price: number,
+  code: string = getBaseCurrency(),
+  rates: RateTable | null = getFxContext().rates,
+): number {
   const n = Number(price) || 0
   const php = String(code || 'PHP').toUpperCase() === 'PHP' ? n : (convert(n, code, 'PHP', rates) ?? n)
   if (php < SMALL_PHP) return 1
@@ -79,7 +83,10 @@ export function coolUntilFrom(days: number, now: Date = new Date()): string {
  */
 export function readyAt(wish: Pick<WishRow, 'coolUntil' | 'createdAt'>): Date {
   const day = fromDayKey(wish?.coolUntil)
-  if (day) { day.setHours(ASK_HOUR, 0, 0, 0); return day }
+  if (day) {
+    day.setHours(ASK_HOUR, 0, 0, 0)
+    return day
+  }
   const made = wish?.createdAt ? new Date(wish.createdAt) : null
   return made && !Number.isNaN(made.getTime()) ? made : new Date(0)
 }
@@ -116,12 +123,16 @@ export function daysWaited(wish: WishRow, now: Date = new Date()): number {
  * The list as the page shows it: ready to decide (the longest-waiting first),
  * still cooling off (the soonest first), and decided (the latest first).
  */
-export function sortWishes(wishes: WishRow[] | null | undefined, now: Date = new Date()): { ready: WishRow[], cooling: WishRow[], decided: WishRow[] } {
+export function sortWishes(
+  wishes: WishRow[] | null | undefined,
+  now: Date = new Date(),
+): { ready: WishRow[]; cooling: WishRow[]; decided: WishRow[] } {
   const list = (wishes ?? []).filter(Boolean)
   const at = (w: WishRow): number => readyAt(w).getTime()
   const ready = list.filter(w => isReady(w, now)).sort((a, b) => at(a) - at(b))
   const cooling = list.filter(w => waiting(w) && !isReady(w, now)).sort((a, b) => at(a) - at(b))
-  const decided = list.filter(w => !waiting(w))
+  const decided = list
+    .filter(w => !waiting(w))
     .sort((a, b) => String(b.decidedAt ?? '').localeCompare(String(a.decidedAt ?? '')))
   return { ready, cooling, decided }
 }
@@ -132,7 +143,11 @@ export function readyCount(wishes: WishRow[] | null | undefined, now: Date = new
 }
 
 /** What waiting kept: every skipped wish's price, in the ledger's currency. */
-export function keptTotal(wishes: WishRow[] | null | undefined, base: string = getBaseCurrency(), rates: RateTable | null = getFxContext().rates): number {
+export function keptTotal(
+  wishes: WishRow[] | null | undefined,
+  base: string = getBaseCurrency(),
+  rates: RateTable | null = getFxContext().rates,
+): number {
   let total = 0
   for (const w of wishes ?? []) {
     if (w?.status !== 'skipped') continue
@@ -186,7 +201,7 @@ export function cleanLink(raw: unknown): string | null {
  * Nothing is fetched: a shop's page is not this app's to read (the CSP keeps
  * it to its own servers), so a short link alone gives no name - you type it.
  */
-export function readShared(raw: unknown): { link: string | null, name: string, price: number | null } {
+export function readShared(raw: unknown): { link: string | null; name: string; price: number | null } {
   const text = String(raw ?? '')
   const link = cleanLink(text)
 
@@ -211,9 +226,13 @@ export function readShared(raw: unknown): { link: string | null, name: string, p
 function wordsBefore(text: string): string {
   const at = text.search(/https?:\/\//i)
   if (at <= 0) return ''
-  const words = text.slice(0, at)
+  const words = text
+    .slice(0, at)
     .replace(/(?:₱|PHP)\s?[\d,]+(?:\.\d{1,2})?/gi, ' ')
-    .replace(/\b(?:i found (?:this|it) on \w+|check (?:this|it) out|get it on \w+(?: now)?|buy (?:it )?now|shop now|on (?:shopee|lazada|tiktok shop))\b/gi, ' ')
+    .replace(
+      /\b(?:i found (?:this|it) on \w+|check (?:this|it) out|get it on \w+(?: now)?|buy (?:it )?now|shop now|on (?:shopee|lazada|tiktok shop))\b/gi,
+      ' ',
+    )
     .replace(/[!:|"“”]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -225,15 +244,26 @@ function wordsBefore(text: string): string {
 /** The most word-like part of a shop address, as words. */
 function nameFromPath(url: string): string {
   let path: string
-  try { path = new URL(url).pathname } catch { return '' }
+  try {
+    path = new URL(url).pathname
+  } catch {
+    return ''
+  }
   let best = ''
   for (const part of path.split('/').filter(Boolean)) {
     let s = part
-    try { s = decodeURIComponent(part) } catch { /* left as it is */ }
-    s = s.replace(/\.(html?|php|aspx?)$/i, '')
-      .replace(/-i\.\d+\.\d+$/i, '')        // Shopee: name-i.<shop>.<item>
-      .replace(/-i\d+(-s\d+)?$/i, '')       // Lazada: name-i<item>-s<sku>
-      .replace(/[-_+]+/g, ' ').replace(/\s+/g, ' ').trim()
+    try {
+      s = decodeURIComponent(part)
+    } catch {
+      /* left as it is */
+    }
+    s = s
+      .replace(/\.(html?|php|aspx?)$/i, '')
+      .replace(/-i\.\d+\.\d+$/i, '') // Shopee: name-i.<shop>.<item>
+      .replace(/-i\d+(-s\d+)?$/i, '') // Lazada: name-i<item>-s<sku>
+      .replace(/[-_+]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
     const words = s.split(' ').filter(w => /\p{L}/u.test(w))
     if (words.length >= 2 && s.length > best.length) best = s
   }

@@ -37,29 +37,54 @@ export default function PlanCheckSlide({ recap, plan }: PlanCheckSlideProps) {
       </Piece>
       <Piece className="mt-2">
         <p className="text-15" style={{ color: pal.muted }}>
-          {measured.length ? `moves on track in ${monthName(recap.month)}` : `Your plan for ${plan.year}, still in play`}
+          {measured.length
+            ? `moves on track in ${monthName(recap.month)}`
+            : `Your plan for ${plan.year}, still in play`}
         </p>
       </Piece>
       <Piece className="mt-6 rounded-3xl overflow-hidden" style={{ backgroundColor: pal.paper }}>
         {rows.map((r, i) => (
           <div key={r.kind}>
-          {i > 0 && <Divider inset="row" />}
-          <div className="flex items-center gap-3 px-4 py-3.5">
-            <span
-              className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: r.ok ? pal.paperGood : 'transparent', border: r.ok ? 'none' : `1.5px dashed ${pal.paperMuted}`, color: r.ok ? '#ffffff' : pal.paperMuted }}
-              aria-hidden="true"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                {r.ok ? <path d="M20 6 9 17l-5-5" /> : r.ok === false ? <path d="M12 7v5l3 2" /> : <path d="M5 12h14" />}
-              </svg>
-            </span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-14 font-semibold leading-snug" style={{ color: pal.paperInk }}>{r.title}</span>
-              <span className="block text-13" style={{ color: r.ok ? pal.paperGood : pal.paperMuted }}>{r.detail}</span>
-            </span>
-            <span className="sr-only">{r.ok ? 'On track' : r.ok === false ? 'Not yet' : 'To look at'}</span>
-          </div>
+            {i > 0 && <Divider inset="row" />}
+            <div className="flex items-center gap-3 px-4 py-3.5">
+              <span
+                className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center"
+                style={{
+                  backgroundColor: r.ok ? pal.paperGood : 'transparent',
+                  border: r.ok ? 'none' : `1.5px dashed ${pal.paperMuted}`,
+                  color: r.ok ? '#ffffff' : pal.paperMuted,
+                }}
+                aria-hidden="true"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  {r.ok ? (
+                    <path d="M20 6 9 17l-5-5" />
+                  ) : r.ok === false ? (
+                    <path d="M12 7v5l3 2" />
+                  ) : (
+                    <path d="M5 12h14" />
+                  )}
+                </svg>
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-14 font-semibold leading-snug" style={{ color: pal.paperInk }}>
+                  {r.title}
+                </span>
+                <span className="block text-13" style={{ color: r.ok ? pal.paperGood : pal.paperMuted }}>
+                  {r.detail}
+                </span>
+              </span>
+              <span className="sr-only">{r.ok ? 'On track' : r.ok === false ? 'Not yet' : 'To look at'}</span>
+            </div>
           </div>
         ))}
       </Piece>

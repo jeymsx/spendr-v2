@@ -75,7 +75,9 @@ export function isSettled(debt?: DebtLike | null) {
  * balances that never meet.
  */
 export function personKey(debt?: DebtLike | null) {
-  return String(debt?.contact ?? debt?.name ?? '').trim().toLowerCase()
+  return String(debt?.contact ?? debt?.name ?? '')
+    .trim()
+    .toLowerCase()
 }
 
 /** The name to SHOW, which is whatever they last typed. */
@@ -102,7 +104,12 @@ export function byPerson<D extends DebtLike>(debts: readonly D[] | null | undefi
     const signed = d.type === 'i_owe' ? -left : left
 
     const at: PersonGroup<D> = map.get(key) ?? {
-      key, label: personLabel(d), net: 0, rows: [], open: 0, settled: 0,
+      key,
+      label: personLabel(d),
+      net: 0,
+      rows: [],
+      open: 0,
+      settled: 0,
     }
     at.net = round2(at.net + signed)
     at.rows.push(d)
@@ -160,7 +167,7 @@ export function applyPayment(
   direction: 'owed_to_me' | 'i_owe' = 'owed_to_me',
 ) {
   let left = round2(amount)
-  const updates: Array<{ id: number, amountPaid: number }> = []
+  const updates: Array<{ id: number; amountPaid: number }> = []
 
   const open = (rows ?? [])
     .filter(d => d.type === direction && !isSettled(d))

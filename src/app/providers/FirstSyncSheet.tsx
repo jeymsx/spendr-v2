@@ -1,4 +1,3 @@
-
 import { IconCloud } from '@/shared/components/Icons'
 import Button from '@/shared/ui/Button'
 import Sheet from '@/shared/ui/Sheet'
@@ -35,32 +34,42 @@ export default function FirstSyncSheet({ info, busy, onChoose, onSignOut }: Firs
       z={450}
       scrim={60}
       ariaLabel={copy?.title ?? 'This account already has data'}
-      footer={copy && (
-        <div className="space-y-3">
-          <div>
-            <Button block loading={busy === 'account'} disabled={!!busy} onClick={() => onChoose('account')}>
-              {copy.accountLabel}
-            </Button>
-            <p className="mt-1.5 text-center text-12 text-slate-500 dark:text-slate-400">{copy.account}</p>
-          </div>
-          {copy.both && (
+      footer={
+        copy && (
+          <div className="space-y-3">
             <div>
-              <Button block variant="secondary" loading={busy === 'both'} disabled={!!busy} onClick={() => onChoose('both')}>
-                {copy.bothLabel}
+              <Button block loading={busy === 'account'} disabled={!!busy} onClick={() => onChoose('account')}>
+                {copy.accountLabel}
               </Button>
-              <p className="mt-1.5 text-center text-12 text-slate-500 dark:text-slate-400">{copy.both}</p>
+              <p className="mt-1.5 text-center text-12 text-slate-500 dark:text-slate-400">{copy.account}</p>
             </div>
-          )}
-          <Button block variant="quiet" size="sm" disabled={!!busy} onClick={onSignOut}>
-            Sign out
-          </Button>
-        </div>
-      )}
+            {copy.both && (
+              <div>
+                <Button
+                  block
+                  variant="secondary"
+                  loading={busy === 'both'}
+                  disabled={!!busy}
+                  onClick={() => onChoose('both')}
+                >
+                  {copy.bothLabel}
+                </Button>
+                <p className="mt-1.5 text-center text-12 text-slate-500 dark:text-slate-400">{copy.both}</p>
+              </div>
+            )}
+            <Button block variant="quiet" size="sm" disabled={!!busy} onClick={onSignOut}>
+              Sign out
+            </Button>
+          </div>
+        )
+      }
     >
       {copy && (
         <div className="pt-6 space-y-4 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-primary/10 dark:bg-primary/15
-            flex items-center justify-center mx-auto text-primary">
+          <div
+            className="w-14 h-14 rounded-2xl bg-primary/10 dark:bg-primary/15
+            flex items-center justify-center mx-auto text-primary"
+          >
             <IconCloud size={26} />
           </div>
           <div>

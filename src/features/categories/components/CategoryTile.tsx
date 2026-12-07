@@ -37,10 +37,12 @@ export default function CategoryTile({ cat, on = false }: CategoryTileProps) {
         data-on={on}
         className="cat-tile w-[50px] h-[50px] rounded-[15px] flex items-center
           justify-center text-[23px] leading-none"
-        style={{
-          '--cat-color': cat?.color ?? '#64748b',
-          '--cat-ink': readableInk(cat?.color ?? '#64748b'),
-        } as React.CSSProperties}
+        style={
+          {
+            '--cat-color': cat?.color ?? '#64748b',
+            '--cat-ink': readableInk(cat?.color ?? '#64748b'),
+          } as React.CSSProperties
+        }
       >
         <CategoryGlyph cat={cat} size={23} emoji="🏷️" />
       </span>
@@ -57,12 +59,12 @@ export default function CategoryTile({ cat, on = false }: CategoryTileProps) {
           A rail of tiles is scanned by glyph and colour - the word is
           confirmation, not identification - so a clipped tail costs less than
           a row that changes height depending on which categories exist. */}
-      <span className={[
-        'text-10 leading-tight text-center w-full truncate',
-        on
-          ? 'font-semibold text-slate-900 dark:text-white'
-          : 'font-medium text-slate-500 dark:text-slate-400',
-      ].join(' ')}>
+      <span
+        className={[
+          'text-10 leading-tight text-center w-full truncate',
+          on ? 'font-semibold text-slate-900 dark:text-white' : 'font-medium text-slate-500 dark:text-slate-400',
+        ].join(' ')}
+      >
         {cat?.name}
       </span>
     </>

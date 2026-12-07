@@ -7,7 +7,8 @@ const HOLD_MS = 480
 const HOLD_SLOP = 10
 
 /** Whether a press is a finger's, whose menu is a sheet and not a pop-up. */
-const touchy = (e?: { pointerType?: string } | null) => e?.pointerType === 'touch' || (typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches)
+const touchy = (e?: { pointerType?: string } | null) =>
+  e?.pointerType === 'touch' || (typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches)
 
 /**
  * A folder's menu - Rename, Delete - and every way to reach it: a right click,
@@ -18,12 +19,15 @@ const touchy = (e?: { pointerType?: string } | null) => e?.pointerType === 'touc
  * is for a button; `open` is what <FolderMenu> draws.
  */
 export function useFolderMenu() {
-  const [open, setOpen] = useState<{ folder: NoteFolderRow, x: number, y: number, sheet: boolean } | null>(null)
-  const hold = useRef<{ x: number, y: number, timer: ReturnType<typeof setTimeout> } | null>(null)
+  const [open, setOpen] = useState<{ folder: NoteFolderRow; x: number; y: number; sheet: boolean } | null>(null)
+  const hold = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null)
   /** A hold that opened the menu: the click that may follow its release is not a tap on the folder. */
   const held = useRef(false)
 
-  const stop = () => { if (hold.current) clearTimeout(hold.current.timer); hold.current = null }
+  const stop = () => {
+    if (hold.current) clearTimeout(hold.current.timer)
+    hold.current = null
+  }
 
   const bind = (folder: NoteFolderRow) => ({
     onContextMenu: (e: React.MouseEvent) => {
@@ -50,7 +54,13 @@ export function useFolderMenu() {
       const h = hold.current
       if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > HOLD_SLOP) stop()
     },
-    onPointerUp: () => { stop(); if (held.current) setTimeout(() => { held.current = false }, 450) },
+    onPointerUp: () => {
+      stop()
+      if (held.current)
+        setTimeout(() => {
+          held.current = false
+        }, 450)
+    },
     onPointerCancel: stop,
     onPointerLeave: stop,
     onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {

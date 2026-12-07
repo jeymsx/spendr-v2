@@ -29,4 +29,6 @@ try {
     console.log('\n' + r)
     for (const line of small) console.log('  ' + line)
   }
-} finally { await s.close() }
+} finally {
+  await s.close()
+}

@@ -7,8 +7,6 @@ import { useAuth } from '@/shared/providers/AuthContext'
 import Button from '@/shared/ui/Button'
 import Sheet from '@/shared/ui/Sheet'
 
-
-
 export interface DeleteAccountSheetProps {
   open: boolean
   onClose: () => void
@@ -35,7 +33,10 @@ export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
     if (!open) return
     // Fresh each time it opens - reset on the way in, as ResetConfirmModal does.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStep(1); setInput(''); setBusy(false); setError('')
+    setStep(1)
+    setInput('')
+    setBusy(false)
+    setError('')
   }, [open])
 
   async function remove() {
@@ -51,8 +52,16 @@ export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
     /* The account is gone; what is left is this device. Signing out after the
        account has gone can itself fail (the session it would end is gone too),
        and that is no reason to stop. */
-    try { await eraseThisDevice() } catch (e) { console.error('[DeleteAccount] erase failed:', e) }
-    try { await signOut() } catch { /* already gone */ }
+    try {
+      await eraseThisDevice()
+    } catch (e) {
+      console.error('[DeleteAccount] erase failed:', e)
+    }
+    try {
+      await signOut()
+    } catch {
+      /* already gone */
+    }
     window.location.replace('/')
   }
 
@@ -65,7 +74,7 @@ export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
       handle={false}
       dismissible={!busy}
       ariaLabel="Delete my account"
-      footer={(
+      footer={
         <div className="flex gap-3">
           <Button variant="secondary" size="sm" className="flex-1" onClick={onClose} disabled={busy}>
             Cancel
@@ -75,12 +84,19 @@ export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
               Continue
             </Button>
           ) : (
-            <Button variant="danger" size="sm" className="flex-1" loading={busy} disabled={input !== 'DELETE'} onClick={remove}>
+            <Button
+              variant="danger"
+              size="sm"
+              className="flex-1"
+              loading={busy}
+              disabled={input !== 'DELETE'}
+              onClick={remove}
+            >
               Delete for good
             </Button>
           )}
         </div>
-      )}
+      }
     >
       <div className="pt-6 space-y-4">
         <div className="w-14 h-14 rounded-2xl bg-red-100 dark:bg-red-500/15 flex items-center justify-center mx-auto text-red-500 dark:text-red-400">
@@ -91,11 +107,16 @@ export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
           <div className="text-center">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Delete your account?</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Your Spendr account and everything synced to it are deleted from the cloud: transactions, accounts, budgets, bills, goals, debts and reminders. This device is erased too, and your other devices stop syncing. It can&apos;t be undone.
+              Your Spendr account and everything synced to it are deleted from the cloud: transactions, accounts,
+              budgets, bills, goals, debts and reminders. This device is erased too, and your other devices stop
+              syncing. It can&apos;t be undone.
             </p>
             <button
               type="button"
-              onClick={() => { onClose(); navigate('/settings/backup') }}
+              onClick={() => {
+                onClose()
+                navigate('/settings/backup')
+              }}
               className="mt-3 text-13 font-semibold accent-ink"
             >
               Save a backup first
@@ -115,7 +136,11 @@ export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
               className={inputClass()}
               autoFocus
             />
-            {error && <p role="alert" className="mt-3 text-13 font-medium text-red-600 dark:text-red-400">{error}</p>}
+            {error && (
+              <p role="alert" className="mt-3 text-13 font-medium text-red-600 dark:text-red-400">
+                {error}
+              </p>
+            )}
           </div>
         )}
       </div>

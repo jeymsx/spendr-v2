@@ -11,7 +11,11 @@ import type { MetaRow } from '@/types'
  * the database is still being read.
  */
 export function useNudge(): string | null | undefined {
-  return useLiveQuery(async () => ((await db.meta.get(NUDGE_KEY)) as MetaRow<string> | undefined)?.value ?? null, [], undefined)
+  return useLiveQuery(
+    async () => ((await db.meta.get(NUDGE_KEY)) as MetaRow<string> | undefined)?.value ?? null,
+    [],
+    undefined,
+  )
 }
 
 /**

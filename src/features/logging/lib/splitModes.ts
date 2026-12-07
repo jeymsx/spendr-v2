@@ -54,11 +54,11 @@ const cents = (n: number) => Math.round(n * 100)
 
 /** The modes, in the order they are offered. */
 export const SPLIT_MODES = [
-  { value: 'equal',   label: 'Evenly',  hint: 'Same share each' },
-  { value: 'exact',   label: 'Exact',   hint: 'Type each amount' },
-  { value: 'percent', label: '%',       hint: 'Percent each' },
-  { value: 'shares',  label: 'Shares',  hint: 'Proportional, by portions' },
-  { value: 'adjust',  label: '+/−',     hint: 'Even, plus extras' },
+  { value: 'equal', label: 'Evenly', hint: 'Same share each' },
+  { value: 'exact', label: 'Exact', hint: 'Type each amount' },
+  { value: 'percent', label: '%', hint: 'Percent each' },
+  { value: 'shares', label: 'Shares', hint: 'Proportional, by portions' },
+  { value: 'adjust', label: '+/−', hint: 'Even, plus extras' },
 ]
 
 /**
@@ -93,10 +93,14 @@ export function distribute(totalCents: number, weights: number[]): number[] {
  * `value` means whatever the mode says it means: pesos, a percent, a count of
  * shares, or a plus-or-minus adjustment.
  */
-export function resolveSplit({ mode, total, participants }: {
-  mode: string,
-  total: number,
-  participants: SplitParticipant[],
+export function resolveSplit({
+  mode,
+  total,
+  participants,
+}: {
+  mode: string
+  total: number
+  participants: SplitParticipant[]
 }): SplitResult {
   const live = participants.filter(p => p.included !== false)
   const T = cents(total)
@@ -104,7 +108,9 @@ export function resolveSplit({ mode, total, participants }: {
   const byWeight = (weights: number[]) => {
     const got = distribute(T, weights)
     const shares: Record<string, number> = {}
-    live.forEach((p, i) => { shares[p.id] = got[i] / 100 })
+    live.forEach((p, i) => {
+      shares[p.id] = got[i] / 100
+    })
     return shares
   }
 
@@ -116,7 +122,10 @@ export function resolveSplit({ mode, total, participants }: {
   if (mode === 'equal') {
     return {
       shares: byWeight(live.map(() => 1)),
-      valid: true, message: null, allocated: total, remaining: 0,
+      valid: true,
+      message: null,
+      allocated: total,
+      remaining: 0,
     }
   }
 
@@ -143,10 +152,14 @@ export function resolveSplit({ mode, total, participants }: {
       /* With the mark. Every other figure in the app carries one, and a
          bare "150.00 left to assign" beside a column of marked amounts reads as a
          different kind of number. */
-      message: remaining > 0 ? `${baseSymbol()}${remaining.toFixed(2)} left to assign`
-             : remaining < 0 ? `${baseSymbol()}${Math.abs(remaining).toFixed(2)} over`
-             : null,
-      allocated: sum, remaining,
+      message:
+        remaining > 0
+          ? `${baseSymbol()}${remaining.toFixed(2)} left to assign`
+          : remaining < 0
+            ? `${baseSymbol()}${Math.abs(remaining).toFixed(2)} over`
+            : null,
+      allocated: sum,
+      remaining,
     }
   }
 
@@ -155,9 +168,11 @@ export function resolveSplit({ mode, total, participants }: {
     const sum = round2(pct.reduce((s, n) => s + n, 0))
     if (Math.abs(sum - 100) >= 0.005) {
       return {
-        shares: {}, valid: false,
+        shares: {},
+        valid: false,
         message: sum < 100 ? `${round2(100 - sum)}% left` : `${round2(sum - 100)}% over`,
-        allocated: round2((total * sum) / 100), remaining: round2(total - (total * sum) / 100),
+        allocated: round2((total * sum) / 100),
+        remaining: round2(total - (total * sum) / 100),
       }
     }
     /* Weighted rather than multiplied out: 33.33% of 100 three times is
@@ -173,14 +188,21 @@ export function resolveSplit({ mode, total, participants }: {
     const base = round2(total - extraTotal)
     if (base < -0.005) {
       return {
-        shares: {}, valid: false,
+        shares: {},
+        valid: false,
         message: `Extras come to more than ${baseSymbol()}${total.toFixed(2)}`,
-        allocated: extraTotal, remaining: base,
+        allocated: extraTotal,
+        remaining: base,
       }
     }
-    const baseCents = distribute(cents(base), live.map(() => 1))
+    const baseCents = distribute(
+      cents(base),
+      live.map(() => 1),
+    )
     const shares: Record<string, number> = {}
-    live.forEach((p, i) => { shares[p.id] = round2(baseCents[i] / 100 + extra[i]) })
+    live.forEach((p, i) => {
+      shares[p.id] = round2(baseCents[i] / 100 + extra[i])
+    })
     return { shares, valid: true, message: null, allocated: total, remaining: 0 }
   }
 
@@ -195,14 +217,26 @@ export function resolveSplit({ mode, total, participants }: {
  * of bug nobody spots by reading either file on its own.
  */
 export const MODE_FIELD = {
-  equal:   { kind: 'none' },
+  equal: { kind: 'none' },
   /* A getter, not a string. The mark depends on the ledger's currency, and
      this table is a module constant that would otherwise be built once, in
      pesos, before anybody had read the preference. */
-  exact:   { kind: 'money',   get prefix() { return baseSymbol() }, placeholder: '0.00' },
-  percent: { kind: 'number',  suffix: '%', placeholder: '0' },
-  shares:  { kind: 'integer', suffix: '×', placeholder: '1' },
-  adjust:  { kind: 'money',   get prefix() { return '+' + baseSymbol() }, placeholder: '0.00' },
+  exact: {
+    kind: 'money',
+    get prefix() {
+      return baseSymbol()
+    },
+    placeholder: '0.00',
+  },
+  percent: { kind: 'number', suffix: '%', placeholder: '0' },
+  shares: { kind: 'integer', suffix: '×', placeholder: '1' },
+  adjust: {
+    kind: 'money',
+    get prefix() {
+      return '+' + baseSymbol()
+    },
+    placeholder: '0.00',
+  },
 }
 
 /**
@@ -219,7 +253,7 @@ export const MODE_FIELD = {
 export function resolveBillShares(
   rec: Partial<Recurring> | null | undefined,
   total: number,
-): Array<{ name: string, amount: number }> {
+): Array<{ name: string; amount: number }> {
   const split = rec?.split
   const people = split?.people ?? []
   if (!people.length || !(total > 0)) return []
@@ -237,13 +271,14 @@ export function resolveBillShares(
     participants: [
       { id: 'you', included: stored.you?.included !== false, value: num(stored.you?.value) },
       ...people.map((p, i) => ({
-        id: `p${i}`, included: p.included !== false, value: num(p.value),
+        id: `p${i}`,
+        included: p.included !== false,
+        value: num(p.value),
       })),
     ],
   })
 
   return people
-    .map((p, i) =>
-      ({ name: String(p.name ?? '').trim(), amount: shares[`p${i}`] ?? 0 }))
+    .map((p, i) => ({ name: String(p.name ?? '').trim(), amount: shares[`p${i}`] ?? 0 }))
     .filter(p => p.name && p.amount > 0)
 }

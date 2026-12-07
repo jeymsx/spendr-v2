@@ -2,7 +2,6 @@
 
 import db, { SYNCED } from '@/db/db'
 
-
 import { isPendingDelete } from './deletes'
 import { fetchAllRows } from './pull'
 import { accountPatch, pulledMark, sendOpeningsTheCloudLacks, updateIfUnchanged } from './pullTxs'
@@ -59,26 +58,27 @@ export async function pullSimpleTable<R extends RemoteSyncedRow>(
   /* Remote rows that have no stable id, paired with the local row that turns
      out to be them. See the note by the push below: this is what stops the
      first sync after an upgrade duplicating the entire table. */
-  const toStamp: Array<{ id: string, sync_id: string }> = []
+  const toStamp: Array<{ id: string; sync_id: string }> = []
 
   for (const row of data) {
     if (isPendingDelete(pending, tableName, row)) continue
 
     /* Identity first. A stamped row is found by its stamp and nothing else,
        because being findable is the entire job of having one. */
-    const bySync = row.sync_id
-      ? await dexieTable.where('syncId').equals(row.sync_id).first()
-      : null
+    const bySync = row.sync_id ? await dexieTable.where('syncId').equals(row.sync_id).first() : null
 
     const localId = first ? null : row.local_id
     const existing = bySync ? null : localId ? await dexieTable.get(localId) : null
 
     // Prefer a custom finder (compound key), fall back to single nameKey
-    const byName = (bySync || existing) ? null
-      : findFn ? await findFn(row)
-      : nameKey && row.name
-        ? await dexieTable.where(nameKey).equals(row.name).first()
-        : null
+    const byName =
+      bySync || existing
+        ? null
+        : findFn
+          ? await findFn(row)
+          : nameKey && row.name
+            ? await dexieTable.where(nameKey).equals(row.name).first()
+            : null
 
     /* A weaker key matched a row that already carries a DIFFERENT stable id.
        Whether that is a collision turns on one question: is the local row's
@@ -98,10 +98,7 @@ export async function pullSimpleTable<R extends RemoteSyncedRow>(
        into a duplicate the first time a second device syncs - the exact
        failure this whole change exists to prevent. */
     const weak = existing ?? byName
-    const collides = !!(
-      row.sync_id && weak?.syncId && weak.syncId !== row.sync_id
-      && remoteSyncIds.has(weak.syncId)
-    )
+    const collides = !!(row.sync_id && weak?.syncId && weak.syncId !== row.sync_id && remoteSyncIds.has(weak.syncId))
 
     /* The same question for a remote row with no stable id at all. If what it
        matched is in the cloud already under its own id, this row is a stale
@@ -113,9 +110,9 @@ export async function pullSimpleTable<R extends RemoteSyncedRow>(
        else still reads it is not this device's to know. */
     if (!row.sync_id && weak?.syncId && remoteSyncIds.has(weak.syncId)) continue
 
-    const target   = bySync ?? (collides ? null : weak)
+    const target = bySync ?? (collides ? null : weak)
     const remotets = row.updated_at ? new Date(row.updated_at).getTime() : 0
-    const localts  = target?.updatedAt ? new Date(target.updatedAt).getTime() : 0
+    const localts = target?.updatedAt ? new Date(target.updatedAt).getTime() : 0
 
     if (!target) {
       /* New to this device. If the remote row carries no stable id, the row
@@ -171,7 +168,11 @@ export async function pullSimpleTable<R extends RemoteSyncedRow>(
            about here. That edit stays, and stays unsent. */
         const patch = { ...fromRow(row), ...pulledMark(tableName, row) }
         // The table's name says whose row this is.
-        const wrote = await updateIfUnchanged(dexieTable, target, tableName === 'accounts' ? accountPatch(patch, target, row as unknown as RemoteAccount, first) : patch)
+        const wrote = await updateIfUnchanged(
+          dexieTable,
+          target,
+          tableName === 'accounts' ? accountPatch(patch, target, row as unknown as RemoteAccount, first) : patch,
+        )
         if (wrote && tableName === 'accounts' && target.name && row.name && target.name !== row.name) {
           await followRename(target.name, row.name)
         }
@@ -208,8 +209,8 @@ export async function pullSimpleTable<R extends RemoteSyncedRow>(
  */
 export function needsStamping(
   remote: Pick<RemoteSyncedRow, 'id' | 'sync_id' | 'name'> | null | undefined,
-  local?: { id?: number, syncId?: string | null } | null,
-): { id: string, sync_id: string } | null {
+  local?: { id?: number; syncId?: string | null } | null,
+): { id: string; sync_id: string } | null {
   if (!remote || remote.sync_id) return null
   if (!remote.id || !local?.syncId) return null
   return { id: remote.id, sync_id: local.syncId }
@@ -226,15 +227,11 @@ export function needsStamping(
  * does not land, the push behaves exactly as it did before it existed, and
  * the next pull tries again.
  */
-async function stampRemote(tableName: string, rows: Array<{ id: string, sync_id: string }>) {
+async function stampRemote(tableName: string, rows: Array<{ id: string; sync_id: string }>) {
   if (!rows.length) return
   let done = 0
   for (const r of rows) {
-    const { error } = await supabase
-      .from(tableName)
-      .update({ sync_id: r.sync_id })
-      .eq('id', r.id)
-      .is('sync_id', null)      // never overwrite an id somebody else set
+    const { error } = await supabase.from(tableName).update({ sync_id: r.sync_id }).eq('id', r.id).is('sync_id', null) // never overwrite an id somebody else set
     if (error) {
       console.warn('[sync] %s: could not stamp a row:', tableName, error.message)
       return
@@ -271,15 +268,25 @@ export async function pullBadges(userId: string) {
     /* Quiet: it was celebrated, and announced, on the device that earned
        it. Here it is news only in the sense of arriving. */
     if (!local) {
-      await db.badges.put({ key: row.key, earnedAt: remoteAt, synced: SYNCED, silent: true, ...pulledMark('badges', row) })
+      await db.badges.put({
+        key: row.key,
+        earnedAt: remoteAt,
+        synced: SYNCED,
+        silent: true,
+        ...pulledMark('badges', row),
+      })
       continue
     }
 
     // Earlier wins. A missing date on either side loses to a real one.
     const localAt = local.earnedAt ?? null
-    const earliest = !localAt ? remoteAt
-      : !remoteAt ? localAt
-      : (new Date(remoteAt) < new Date(localAt) ? remoteAt : localAt)
+    const earliest = !localAt
+      ? remoteAt
+      : !remoteAt
+        ? localAt
+        : new Date(remoteAt) < new Date(localAt)
+          ? remoteAt
+          : localAt
 
     if (earliest !== localAt) {
       await db.badges.put({ ...local, earnedAt: earliest, synced: SYNCED, ...pulledMark('badges', row) })
@@ -290,8 +297,12 @@ export async function pullBadges(userId: string) {
          whole-table push this used to be did it without being asked.
          Compared as instants, not as text: the cloud writes the same moment
          in another format, and that must not read as a difference. */
-      await db.badges.where('key').equals(row.key).modify(b => { delete b.syncedAt })
-
+      await db.badges
+        .where('key')
+        .equals(row.key)
+        .modify(b => {
+          delete b.syncedAt
+        })
     }
   }
 }

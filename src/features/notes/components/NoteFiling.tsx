@@ -47,7 +47,14 @@ function FeatherRail({ label, gap = 'gap-2', children }: FeatherRailProps) {
   const ref = useRef<HTMLDivElement>(null)
   useWheelAcross(ref)
   return (
-    <FadeScroller ref={ref} axis="x" fade={32} aria-label={label} className={`flex ${gap} px-5 py-1`} style={RAIL_TOUCH}>
+    <FadeScroller
+      ref={ref}
+      axis="x"
+      fade={32}
+      aria-label={label}
+      className={`flex ${gap} px-5 py-1`}
+      style={RAIL_TOUCH}
+    >
       {children}
       <span className="shrink-0 w-3" aria-hidden="true" />
     </FadeScroller>
@@ -104,7 +111,16 @@ export interface FolderChipsProps {
  * The folders as a row of chips above the notes: All notes, each folder, and
  * a way to make one.
  */
-export function FolderChips({ folders, counts, total, active, onOpen, onNewFolder, onDropNote, bind }: FolderChipsProps) {
+export function FolderChips({
+  folders,
+  counts,
+  total,
+  active,
+  onOpen,
+  onNewFolder,
+  onDropNote,
+  bind,
+}: FolderChipsProps) {
   const target = useDropTargets(onDropNote)
   return (
     <div className="note-filing mb-1">
@@ -113,7 +129,13 @@ export function FolderChips({ folders, counts, total, active, onOpen, onNewFolde
           All notes <Count n={total} />
         </Chip>
         {folders.map(f => (
-          <Chip key={f.syncId} on={active === f.syncId} onClick={() => onOpen(String(f.syncId))} {...target(String(f.syncId), f.syncId ?? null)} {...bind(f)}>
+          <Chip
+            key={f.syncId}
+            on={active === f.syncId}
+            onClick={() => onOpen(String(f.syncId))}
+            {...target(String(f.syncId), f.syncId ?? null)}
+            {...bind(f)}
+          >
             <IconFolder size={15} /> {f.name} <Count n={counts.get(String(f.syncId)) ?? 0} />
           </Chip>
         ))}
@@ -126,7 +148,7 @@ export function FolderChips({ folders, counts, total, active, onOpen, onNewFolde
 }
 
 export interface TagRailProps {
-  tags: Array<{ tag: string, count: number }>
+  tags: Array<{ tag: string; count: number }>
   active: string | null
   onPick: (tag: string | null) => void
 }
@@ -172,8 +194,14 @@ function NavRow({ icon, label, count, accent = false, onPress, className = '', .
     >
       <span className={accent ? '' : 'text-primary'}>{icon}</span>
       <span className="flex-1 min-w-0 truncate">{label}</span>
-      {count != null && <span className="text-13 font-medium tabular-nums text-slate-400 dark:text-slate-500">{count}</span>}
-      {!accent && <span className="text-slate-300 dark:text-slate-600"><IconChevronRight size={16} /></span>}
+      {count != null && (
+        <span className="text-13 font-medium tabular-nums text-slate-400 dark:text-slate-500">{count}</span>
+      )}
+      {!accent && (
+        <span className="text-slate-300 dark:text-slate-600">
+          <IconChevronRight size={16} />
+        </span>
+      )}
     </button>
   )
 }
@@ -190,12 +218,24 @@ export function FolderList({ folders, counts, total, onOpen, onNewFolder, onDrop
   return (
     <section className="note-filing px-5 mb-3" aria-label="Folders">
       <Card clip>
-        <NavRow icon={<IconNotes size={20} />} label="All notes" count={total} onPress={() => onOpen('all')} {...target('all', null)} />
+        <NavRow
+          icon={<IconNotes size={20} />}
+          label="All notes"
+          count={total}
+          onPress={() => onOpen('all')}
+          {...target('all', null)}
+        />
         {folders.map(f => (
           <div key={f.syncId}>
             <Divider inset="row" />
-            <NavRow icon={<IconFolder size={20} />} label={f.name} count={counts.get(String(f.syncId)) ?? 0}
-              onPress={() => onOpen(String(f.syncId))} {...target(String(f.syncId), f.syncId ?? null)} {...bind(f)} />
+            <NavRow
+              icon={<IconFolder size={20} />}
+              label={f.name}
+              count={counts.get(String(f.syncId)) ?? 0}
+              onPress={() => onOpen(String(f.syncId))}
+              {...target(String(f.syncId), f.syncId ?? null)}
+              {...bind(f)}
+            />
           </div>
         ))}
         <Divider inset="row" />
@@ -221,14 +261,20 @@ export function FolderHeader({ name, count, onBack, onMore = null }: FolderHeade
   return (
     <div className="px-5 mb-2">
       <div className="flex items-center gap-3 -ml-1.5">
-        <button type="button" onClick={onBack} className="press press-fade inline-flex items-center gap-0.5 h-8 pl-1 pr-2 rounded-full text-14 font-semibold text-primary">
+        <button
+          type="button"
+          onClick={onBack}
+          className="press press-fade inline-flex items-center gap-0.5 h-8 pl-1 pr-2 rounded-full text-14 font-semibold text-primary"
+        >
           <IconChevronLeft size={18} /> Folders
         </button>
         <span className="flex-1" />
         {onMore && <FolderOptionsButton onPress={onMore} />}
       </div>
       <h2 className="mt-1 text-22 font-bold tracking-tight text-slate-900 dark:text-white truncate">{name}</h2>
-      <p className="text-13 text-slate-500 dark:text-slate-400 tabular-nums">{count} {count === 1 ? 'note' : 'notes'}</p>
+      <p className="text-13 text-slate-500 dark:text-slate-400 tabular-nums">
+        {count} {count === 1 ? 'note' : 'notes'}
+      </p>
     </div>
   )
 }
@@ -240,7 +286,12 @@ export interface FolderOptionsButtonProps {
 /** The button beside an open folder that opens its menu. */
 export function FolderOptionsButton({ onPress }: FolderOptionsButtonProps) {
   return (
-    <IconButton label="Folder options" size="sm" aria-haspopup="menu" onClick={(e: React.MouseEvent<HTMLElement>) => onPress(e.currentTarget)}>
+    <IconButton
+      label="Folder options"
+      size="sm"
+      aria-haspopup="menu"
+      onClick={(e: React.MouseEvent<HTMLElement>) => onPress(e.currentTarget)}
+    >
       <IconMore size={17} />
     </IconButton>
   )

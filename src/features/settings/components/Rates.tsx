@@ -17,7 +17,6 @@ import Sheet from '@/shared/ui/Sheet'
 
 import type { RateTable } from '@/shared/lib/money/fx'
 
-
 /**
  * What the rates are, and what a given amount comes to.
  *
@@ -68,7 +67,9 @@ function RateRow({ code, base, table, held = false, last = false }: RateRowProps
         'flex items-center gap-3 px-4 py-3',
         last ? '' : 'border-b border-slate-100 dark:border-white/[0.06]',
         held ? 'bg-primary/[0.05] dark:bg-primary/[0.10]' : '',
-      ].filter(Boolean).join(' ')}
+      ]
+        .filter(Boolean)
+        .join(' ')}
     >
       <CurrencyFlag code={code} size={28} />
 
@@ -85,7 +86,8 @@ function RateRow({ code, base, table, held = false, last = false }: RateRowProps
         </p>
         {inverse != null && (
           <p className="text-10 text-slate-400 dark:text-slate-500 tabular-nums">
-            {symbolOf(base)}1 = {symbolOf(code)}{quote(inverse)}
+            {symbolOf(base)}1 = {symbolOf(code)}
+            {quote(inverse)}
           </p>
         )}
       </div>
@@ -119,14 +121,21 @@ function Converter({ base, table, onPick, code, amount, onAmount }: ConverterPro
       <SectionLabel>When you spend</SectionLabel>
 
       <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/[0.04]">
-        <button
-          type="button"
-          onClick={onPick}
-          className="flex items-center gap-2 shrink-0 active:opacity-60"
-        >
+        <button type="button" onClick={onPick} className="flex items-center gap-2 shrink-0 active:opacity-60">
           <CurrencyFlag code={code} size={24} />
           <span className="text-15 font-semibold text-slate-800 dark:text-white">{code}</span>
-          <svg className="text-slate-400 dark:text-slate-500" width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            className="text-slate-400 dark:text-slate-500"
+            width="12"
+            height="12"
+            viewBox="0 0 14 14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <polyline points="5,2 9,7 5,12" />
           </svg>
         </button>
@@ -147,15 +156,15 @@ function Converter({ base, table, onPick, code, amount, onAmount }: ConverterPro
       <div className="flex items-baseline justify-between gap-3 mt-4">
         <span className="text-13 text-slate-500 dark:text-slate-400">Exchange rate</span>
         <span className="text-13 font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
-          {rate == null
-            ? 'unavailable'
-            : `${symbolOf(code)}1 = ${symbolOf(base)}${quote(rate)}`}
+          {rate == null ? 'unavailable' : `${symbolOf(code)}1 = ${symbolOf(base)}${quote(rate)}`}
         </span>
       </div>
 
       <SectionLabel className="mt-4">Estimated {base} amount</SectionLabel>
-      <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl
-        border border-slate-100 dark:border-white/[0.07]">
+      <div
+        className="flex items-center gap-3 px-3 py-2.5 rounded-2xl
+        border border-slate-100 dark:border-white/[0.07]"
+      >
         <CurrencyFlag code={base} size={24} />
         <span className="text-15 font-semibold text-slate-800 dark:text-white">{base}</span>
         <span className="flex-1 text-right text-xl font-bold tabular-nums text-slate-900 dark:text-white">
@@ -249,29 +258,27 @@ export default function RatesPage() {
           <EmptyState
             art="globe"
             title="No rates yet"
-            body={canRetry
-              ? 'Connect to the internet, then tap Retry.'
-              : 'Rates download once an account holds another currency.'}
+            body={
+              canRetry
+                ? 'Connect to the internet, then tap Retry.'
+                : 'Rates download once an account holds another currency.'
+            }
           />
         ) : (
           <>
             <Card padding="none" clip>
               {/* The column headings. They are what make a bare number on the
                   right readable without a label on every row. */}
-              <div className="flex items-center justify-between gap-3 px-4 py-3
-                border-b border-slate-100 dark:border-white/[0.06]">
+              <div
+                className="flex items-center justify-between gap-3 px-4 py-3
+                border-b border-slate-100 dark:border-white/[0.06]"
+              >
                 <p className="text-13 font-bold text-slate-800 dark:text-white">Per 1 unit</p>
                 <p className="text-13 font-bold text-slate-800 dark:text-white">{base}</p>
               </div>
 
               {shortlist.map(code => (
-                <RateRow
-                  key={code}
-                  code={code}
-                  base={base}
-                  table={table}
-                  held={foreign.includes(code)}
-                />
+                <RateRow key={code} code={code} base={base} table={table} held={foreign.includes(code)} />
               ))}
 
               <button
@@ -282,7 +289,17 @@ export default function RatesPage() {
                   active:bg-slate-50 dark:active:bg-white/[0.04]"
               >
                 Explore more currencies
-                <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <polyline points="5,2 9,7 5,12" />
                 </svg>
               </button>
@@ -301,8 +318,7 @@ export default function RatesPage() {
                 fifth place, but somebody holding this up against a remittance
                 app should know which number they are looking at. */}
             <p className="text-10 text-slate-400 dark:text-slate-500 leading-snug px-1">
-              Your bank will give you slightly less than the mid-market rate
-              when you actually convert.
+              Your bank will give you slightly less than the mid-market rate when you actually convert.
             </p>
           </>
         )}
@@ -311,7 +327,10 @@ export default function RatesPage() {
       {/* Every currency, for reading. */}
       <Sheet
         open={allOpen}
-        onClose={() => { setAllOpen(false); setQuery('') }}
+        onClose={() => {
+          setAllOpen(false)
+          setQuery('')
+        }}
         maxHeight="82dvh"
         title={`All currencies (${everything.length})`}
       >
@@ -326,9 +345,7 @@ export default function RatesPage() {
         />
 
         {found.length === 0 ? (
-          <p className="text-13 text-slate-400 dark:text-slate-500 py-6 text-center">
-            Nothing matches that.
-          </p>
+          <p className="text-13 text-slate-400 dark:text-slate-500 py-6 text-center">Nothing matches that.</p>
         ) : (
           <Card padding="none" clip surface="recessed">
             {found.map((code, i) => (
@@ -347,25 +364,20 @@ export default function RatesPage() {
 
       {/* And for choosing, which is a different job: this one closes on a pick
           and feeds the converter. */}
-      <Sheet
-        open={pickOpen}
-        onClose={() => setPickOpen(false)}
-        maxHeight="60dvh"
-        title="Convert from"
-        z={140}
-      >
+      <Sheet open={pickOpen} onClose={() => setPickOpen(false)} maxHeight="60dvh" title="Convert from" z={140}>
         <div className="flex flex-col gap-2">
           {everything.map(code => (
             <Card key={code} surface="recessed" clip>
               <button
                 type="button"
-                onClick={() => { setFrom(code); setPickOpen(false) }}
+                onClick={() => {
+                  setFrom(code)
+                  setPickOpen(false)
+                }}
                 className={[
                   'flex items-center gap-3 w-full px-4 py-3 text-left rounded-2xl',
                   'active:opacity-70 transition-opacity duration-75',
-                  code === fromCode
-                    ? 'bg-primary/[0.08] dark:bg-primary/[0.15]'
-                    : 'bg-slate-50 dark:bg-white/[0.04]',
+                  code === fromCode ? 'bg-primary/[0.08] dark:bg-primary/[0.15]' : 'bg-slate-50 dark:bg-white/[0.04]',
                 ].join(' ')}
               >
                 <CurrencyFlag code={code} size={26} />
@@ -376,7 +388,17 @@ export default function RatesPage() {
                   <span className="block text-xs text-slate-400 dark:text-slate-500">{code}</span>
                 </span>
                 {code === fromCode && (
-                  <svg className="text-primary shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    className="text-primary shrink-0"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 )}

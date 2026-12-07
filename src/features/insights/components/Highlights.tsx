@@ -79,8 +79,8 @@ export default function Highlights({ items }: HighlightsProps) {
   if (!shown.length) return null
   const shadow = dark
     ? '0 12px 28px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.16)'
-    // Flat on a light page: a drop shadow there read as a grey smudge under each card.
-    : 'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
+    : // Flat on a light page: a drop shadow there read as a grey smudge under each card.
+      'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
   return (
     <section>
       <SectionHeading>Highlights</SectionHeading>
@@ -103,7 +103,7 @@ export default function Highlights({ items }: HighlightsProps) {
 
 interface HighlightCardProps {
   item: TriviaItem
-  tone: { light: string, background: string }
+  tone: { light: string; background: string }
   ink: string
   flat: boolean
   accentColor: string
@@ -124,9 +124,15 @@ function HighlightCard({ item, tone, ink, flat, accentColor, shadow }: Highlight
   useEffect(() => {
     const el = ref.current
     if (seen || !el) return
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some(e => e.isIntersecting)) { setSeen(true); io.disconnect() }
-    }, { threshold: 0.5 })
+    const io = new IntersectionObserver(
+      entries => {
+        if (entries.some(e => e.isIntersecting)) {
+          setSeen(true)
+          io.disconnect()
+        }
+      },
+      { threshold: 0.5 },
+    )
     io.observe(el)
     return () => io.disconnect()
   }, [seen])
@@ -135,7 +141,10 @@ function HighlightCard({ item, tone, ink, flat, accentColor, shadow }: Highlight
     <div
       ref={ref}
       role="listitem"
-      onClick={() => { setSeen(true); setTaps(t => t + 1) }}
+      onClick={() => {
+        setSeen(true)
+        setTaps(t => t + 1)
+      }}
       className={`press relative isolate shrink-0 snap-start w-[264px] h-[104px] rounded-[22px] overflow-hidden flex items-center pl-4 cursor-pointer select-none [--press-scale:0.97]${flat ? ' card' : ''}`}
       style={flat ? undefined : { background: tone.background, boxShadow: shadow }}
     >
@@ -149,12 +158,7 @@ function HighlightCard({ item, tone, ink, flat, accentColor, shadow }: Highlight
         className={`pointer-events-none absolute -right-4 -bottom-5 block w-[116px] h-[116px]${taps ? ' highlight-lift' : ''}`}
       >
         {seen && (
-          <GlassArt
-            name={GLASS[item.icon] ?? 'chartUp'}
-            hue={flat ? accentColor : tone.light}
-            size={116}
-            animate
-          />
+          <GlassArt name={GLASS[item.icon] ?? 'chartUp'} hue={flat ? accentColor : tone.light} size={116} animate />
         )}
       </span>
       <p

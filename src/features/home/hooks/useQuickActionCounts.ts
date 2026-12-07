@@ -27,7 +27,13 @@ type CountsInput = NonNullable<Parameters<typeof quickActionCounts>[0]>
  * @param input The rows and rates quickActionCounts reads; a missing table counts as empty.
  */
 export default function useQuickActionCounts({
-  recurring, debts, goalRows, accounts, wishRows, baseCurrency, rates,
+  recurring,
+  debts,
+  goalRows,
+  accounts,
+  wishRows,
+  baseCurrency,
+  rates,
 }: {
   recurring: CountsInput['recurring']
   debts: CountsInput['debts']
@@ -38,11 +44,16 @@ export default function useQuickActionCounts({
   rates: CountsInput['rates']
 }) {
   return useMemo(
-    () => quickActionCounts({
-      recurring: recurring ?? [], debts: debts ?? [],
-      goals: goalRows ?? [], accounts: accounts ?? [], wishes: wishRows ?? [],
-      base: baseCurrency, rates,
-    }),
+    () =>
+      quickActionCounts({
+        recurring: recurring ?? [],
+        debts: debts ?? [],
+        goals: goalRows ?? [],
+        accounts: accounts ?? [],
+        wishes: wishRows ?? [],
+        base: baseCurrency,
+        rates,
+      }),
     [recurring, debts, goalRows, accounts, wishRows, baseCurrency, rates],
   )
 }

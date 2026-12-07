@@ -8,7 +8,7 @@ import { REALTIME_TABLES, startRealtime } from './realtime'
  */
 interface Binding {
   type: string
-  filter: { table?: string, [key: string]: unknown }
+  filter: { table?: string; [key: string]: unknown }
   cb: (event: unknown) => void
 }
 
@@ -26,13 +26,21 @@ function fakeClient() {
       const ch: FakeChannel = { name, bindings: [], status: null, removed: false }
       channels.push(ch)
       const api = {
-        on(type: string, filter: Binding['filter'], cb: Binding['cb']) { ch.bindings.push({ type, filter, cb }); return api },
-        subscribe(cb: FakeChannel['status']) { ch.status = cb; return api },
+        on(type: string, filter: Binding['filter'], cb: Binding['cb']) {
+          ch.bindings.push({ type, filter, cb })
+          return api
+        },
+        subscribe(cb: FakeChannel['status']) {
+          ch.status = cb
+          return api
+        },
         _ch: ch,
       }
       return api
     },
-    removeChannel(api: { _ch: FakeChannel }) { api._ch.removed = true },
+    removeChannel(api: { _ch: FakeChannel }) {
+      api._ch.removed = true
+    },
   }
   // Only the calls startRealtime makes, so it stands in for the whole client.
   return { client: client as unknown as Parameters<typeof startRealtime>[2], channels }
@@ -84,7 +92,9 @@ describe('startRealtime', () => {
     const { client, channels } = fakeClient()
     const onState = vi.fn()
     startRealtime('u1', { onChange: vi.fn(), onState }, client)
-    channels.find(c => c.bindings[0].filter.table === 'transactions')?.status?.('CHANNEL_ERROR', new Error('not in the publication'))
+    channels
+      .find(c => c.bindings[0].filter.table === 'transactions')
+      ?.status?.('CHANNEL_ERROR', new Error('not in the publication'))
     expect(onState).toHaveBeenLastCalledWith('off', 'not in the publication')
   })
 

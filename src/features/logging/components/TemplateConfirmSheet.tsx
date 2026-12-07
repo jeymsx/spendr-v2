@@ -20,10 +20,25 @@ import Sheet from '@/shared/ui/Sheet'
 
 import type { Template } from '@/types'
 
-const TYPE_CONFIG: Record<string, { label: string, sign: string, color: string, badge: string }> = {
-  expense:  { label: 'Expense',  sign: '−', color: '#ef4444', badge: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400' },
-  inflow:   { label: 'Income',   sign: '+', color: '#22c55e', badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400' },
-  transfer: { label: 'Transfer', sign: '',  color: 'var(--color-primary)', badge: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400' },
+const TYPE_CONFIG: Record<string, { label: string; sign: string; color: string; badge: string }> = {
+  expense: {
+    label: 'Expense',
+    sign: '−',
+    color: '#ef4444',
+    badge: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400',
+  },
+  inflow: {
+    label: 'Income',
+    sign: '+',
+    color: '#22c55e',
+    badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400',
+  },
+  transfer: {
+    label: 'Transfer',
+    sign: '',
+    color: 'var(--color-primary)',
+    badge: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',
+  },
 }
 
 export interface TemplateConfirmSheetProps {
@@ -34,11 +49,11 @@ export interface TemplateConfirmSheetProps {
 
 export default function TemplateConfirmSheet({ open, onClose, template }: TemplateConfirmSheetProps) {
   const { showToast } = useToast()
-  const [saving,      setSaving]      = useState(false)
-  const [amountStr,   setAmountStr]   = useState('')
+  const [saving, setSaving] = useState(false)
+  const [amountStr, setAmountStr] = useState('')
   const [description, setDescription] = useState('')
 
-  const accounts   = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
   const categories = useLiveQuery(() => db.categories.toArray(), [], [])
 
   useEffect(() => {
@@ -57,8 +72,8 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
      the focus trap and the exit animation. */
   if (!template) return null
 
-  const cfg         = TYPE_CONFIG[template.type] ?? TYPE_CONFIG.expense
-  const amount      = parseMoney(amountStr)
+  const cfg = TYPE_CONFIG[template.type] ?? TYPE_CONFIG.expense
+  const amount = parseMoney(amountStr)
   /* The hero's value carries the type's sign ahead of the mark, "−₱500" on
      an expense, and that minus is U+2212 - which moneyChangeHandler rightly
      refuses as a negative, so every key typed into an expense template's
@@ -66,19 +81,23 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
   const onAmount = (e: { target: { value: string } }) => {
     const raw = String(e.target.value)
     const value = cfg.sign && raw.startsWith(cfg.sign) ? raw.slice(cfg.sign.length) : raw
-    moneyChangeHandler(setAmountStr, baseDecimals(currencyOfAccountName(template?.account ?? template?.fromAccount)))({ target: { value } })
+    moneyChangeHandler(
+      setAmountStr,
+      baseDecimals(currencyOfAccountName(template?.account ?? template?.fromAccount)),
+    )({ target: { value } })
   }
-  const category    = (categories ?? []).find(c => c.name === template.category)
-  const account     = (accounts ?? []).find(a => a.name === template.account)
+  const category = (categories ?? []).find(c => c.name === template.category)
+  const account = (accounts ?? []).find(a => a.name === template.account)
   const fromAccount = (accounts ?? []).find(a => a.name === template.fromAccount)
-  const toAccount   = (accounts ?? []).find(a => a.name === template.toAccount)
+  const toAccount = (accounts ?? []).find(a => a.name === template.toAccount)
   /* A template cannot ask what arrived, so a transfer between two currencies
      is written at today's rate - and not at all when there is no rate, since
      the only other figure available is the same number in the wrong
      currency. See features/transactions/lib/transferLegs.ts. */
-  const leg = template.type === 'transfer'
-    ? receivedLeg({ fromAccount: template.fromAccount, toAccount: template.toAccount, amount })
-    : null
+  const leg =
+    template.type === 'transfer'
+      ? receivedLeg({ fromAccount: template.fromAccount, toAccount: template.toAccount, amount })
+      : null
   const blocked = !!leg && !leg.ok
 
   // Declared after the `if (!template) return null` above, so it always has one.
@@ -86,28 +105,44 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
     if (amount <= 0 || blocked) return
     setSaving(true)
     try {
-      const now    = new Date()
+      const now = new Date()
       const dateISO = now.toISOString()
-      const updISO  = now.toISOString()
+      const updISO = now.toISOString()
 
       if (template!.type === 'transfer') {
         await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
-          const received = leg?.toAmount != null
-            ? { toAmount: leg.toAmount, toCurrency: leg.toCurrency }
-            : {}
+          const received = leg?.toAmount != null ? { toAmount: leg.toAmount, toCurrency: leg.toCurrency } : {}
           await db.transactions.add({
-            txId: crypto.randomUUID(), type: 'transfer', amount, ...received,
-            fromAccount: template!.fromAccount, toAccount: template!.toAccount,
-            date: dateISO, synced: UNSYNCED, updatedAt: updISO,
+            txId: crypto.randomUUID(),
+            type: 'transfer',
+            amount,
+            ...received,
+            fromAccount: template!.fromAccount,
+            toAccount: template!.toAccount,
+            date: dateISO,
+            synced: UNSYNCED,
+            updatedAt: updISO,
           })
-          await applyBalanceEffect({ type: 'transfer', amount, ...received, fromAccount: template!.fromAccount, toAccount: template!.toAccount })
+          await applyBalanceEffect({
+            type: 'transfer',
+            amount,
+            ...received,
+            fromAccount: template!.fromAccount,
+            toAccount: template!.toAccount,
+          })
         })
       } else {
         await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
           await db.transactions.add({
-            txId: crypto.randomUUID(), type: template!.type, amount,
-            description: description.trim(), category: template!.category,
-            account: template!.account, date: dateISO, synced: UNSYNCED, updatedAt: updISO,
+            txId: crypto.randomUUID(),
+            type: template!.type,
+            amount,
+            description: description.trim(),
+            category: template!.category,
+            account: template!.account,
+            date: dateISO,
+            synced: UNSYNCED,
+            updatedAt: updISO,
           })
           await applyBalanceEffect({ type: template!.type, amount, account: template!.account })
         })
@@ -152,7 +187,7 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
         </span>
       ),
     },
-  ].filter((row): row is { label: string, value: React.JSX.Element } => !!row)
+  ].filter((row): row is { label: string; value: React.JSX.Element } => !!row)
 
   const actions = (
     <div className="flex gap-3">
@@ -229,13 +264,7 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
           )}
 
           {detailRows.map(row => (
-            <DetailRow
-              key={row.label}
-              label={row.label}
-              value={row.value}
-              padded={false}
-              isLast
-            />
+            <DetailRow key={row.label} label={row.label} value={row.value} padded={false} isLast />
           ))}
 
           {leg?.toCurrency && leg.toAmount != null && (
@@ -249,13 +278,12 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
           )}
           {blocked && (
             <p className="py-2 text-12 text-amber-600 dark:text-amber-400">
-              There is no exchange rate between these two accounts yet. Use Transfer to enter what left and what arrived.
+              There is no exchange rate between these two accounts yet. Use Transfer to enter what left and what
+              arrived.
             </p>
           )}
 
-          {(fromAccount || toAccount) && (
-            <TransferLegs from={fromAccount} to={toAccount} />
-          )}
+          {(fromAccount || toAccount) && <TransferLegs from={fromAccount} to={toAccount} />}
         </div>
       </div>
     </Sheet>

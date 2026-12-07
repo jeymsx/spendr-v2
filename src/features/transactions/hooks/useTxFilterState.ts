@@ -11,14 +11,21 @@ import type { Filters } from '@/features/transactions/lib/webTxTable'
 export function useTxFilterState(params: URLSearchParams) {
   const [search, setSearch] = useState(() => params.get('q') ?? '')
   const [seenQ, setSeenQ] = useState(params.get('q'))
-  if (params.get('q') !== seenQ) { setSeenQ(params.get('q')); setSearch(params.get('q') ?? '') }
+  if (params.get('q') !== seenQ) {
+    setSeenQ(params.get('q'))
+    setSearch(params.get('q') ?? '')
+  }
   const q = useDeferredValue(search).trim().toLowerCase()
 
   const [filters, setFiltersState] = useState(savedFilters)
   const setFilters = useCallback((patch: Partial<Filters>) => {
     setFiltersState(f => {
       const next = { ...f, ...patch }
-      try { sessionStorage.setItem(FILTER_KEY, JSON.stringify(next)) } catch { /* storage off */ }
+      try {
+        sessionStorage.setItem(FILTER_KEY, JSON.stringify(next))
+      } catch {
+        /* storage off */
+      }
       return next
     })
   }, [])

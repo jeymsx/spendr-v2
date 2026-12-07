@@ -83,7 +83,7 @@ export function validateRecurring({ name, amountStr, category, account, nextDate
 export function resolveDueDay(
   frequency: string,
   nextDate: string,
-  prev: { nextDate?: string | null, dueDay?: number | null } | null = null,
+  prev: { nextDate?: string | null; dueDay?: number | null } | null = null,
 ): number | null {
   if (!stepsByMonth(frequency)) return null
   const unchanged = !!prev && String(prev.nextDate ?? '').slice(0, 10) === String(nextDate ?? '').slice(0, 10)
@@ -96,7 +96,7 @@ export function resolveDueDay(
  */
 export function toRecurringRow(
   { name, amountStr, category, account, frequency, nextDate, active, split, type }: ValidRecurringDraft,
-  prev: { nextDate?: string | null, dueDay?: number | null } | null = null,
+  prev: { nextDate?: string | null; dueDay?: number | null } | null = null,
 ) {
   const income = type === 'inflow'
   // Twice a month lands on the cut-offs, whatever day was picked.

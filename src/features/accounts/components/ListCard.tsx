@@ -57,21 +57,32 @@ export function SummaryBar({ summary, hidden }: SummaryBarProps) {
   const k = hidden ? 'h' : 's'
   return (
     <section className="px-5 mb-6">
-      <SectionLabel inset="none" gap="none" className="text-center">Net worth</SectionLabel>
-      <p key={`net-${k}`} className={`${swap} mt-0.5 text-center text-38 leading-none font-semibold tracking-tight
-        tabular-nums text-slate-900 dark:text-white`}>
+      <SectionLabel inset="none" gap="none" className="text-center">
+        Net worth
+      </SectionLabel>
+      <p
+        key={`net-${k}`}
+        className={`${swap} mt-0.5 text-center text-38 leading-none font-semibold tracking-tight
+        tabular-nums text-slate-900 dark:text-white`}
+      >
         {/* Rolls from what you last saw - ui/RollingNumber. */}
         {hidden ? fmtHidden() : <RollingNumber id="accounts:net" value={summary.net} format={fmtCompact} />}
       </p>
       {/* "credit used" while cards are the only thing owed, as it always
           read; "owed" once a loan or a debt to someone is in it too. */}
-      <p key={`parts-${k}`} className={`${swap} mt-2 text-center text-13 text-slate-500 dark:text-slate-400 tabular-nums`}>
+      <p
+        key={`parts-${k}`}
+        className={`${swap} mt-2 text-center text-13 text-slate-500 dark:text-slate-400 tabular-nums`}
+      >
         {hidden ? '•••• assets' : `${fmtCompact(summary.assets)} assets`}
-        {(summary.owed ?? summary.creditUsed) > 0 && (() => {
-          const onlyCards = (summary.owed ?? summary.creditUsed) - summary.creditUsed < 0.005
-          const word = onlyCards ? 'credit used' : 'owed'
-          return hidden ? ` · •••• ${word}` : ` · ${fmtCompact(onlyCards ? summary.creditUsed : summary.owed)} ${word}`
-        })()}
+        {(summary.owed ?? summary.creditUsed) > 0 &&
+          (() => {
+            const onlyCards = (summary.owed ?? summary.creditUsed) - summary.creditUsed < 0.005
+            const word = onlyCards ? 'credit used' : 'owed'
+            return hidden
+              ? ` · •••• ${word}`
+              : ` · ${fmtCompact(onlyCards ? summary.creditUsed : summary.owed)} ${word}`
+          })()}
       </p>
     </section>
   )
@@ -132,28 +143,28 @@ export interface AccountCardProps {
   isSorting?: boolean
 }
 
-export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(function AccountCard({
-  acct, hidden, onTap, stmt, indent = false, depth = 0,
-  dragProps, dragStyle, isDragging = false, isSorting = false,
-}, ref) {
-  const isCredit       = acct.type === 'credit'
+export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(function AccountCard(
+  { acct, hidden, onTap, stmt, indent = false, depth = 0, dragProps, dragStyle, isDragging = false, isSorting = false },
+  ref,
+) {
+  const isCredit = acct.type === 'credit'
   /* A loan's balance is stored negative; the card reads what is owed. An
      investment reads its value, and says what kind it is. */
-  const isLoan         = acct.type === 'loan'
-  const isInvestment   = acct.type === 'investment'
+  const isLoan = acct.type === 'loan'
+  const isInvestment = acct.type === 'investment'
   const currentBalance = stmt?.currentBalance ?? 0
-  const limit          = acct.creditLimit ?? 0
-  const available      = isCredit ? limit - currentBalance : null
+  const limit = acct.creditLimit ?? 0
+  const available = isCredit ? limit - currentBalance : null
   /* The share of the limit in use. The label says the true figure, so a card
      over its limit reads 112%, not 100%; only the bar stops at full. */
-  const usedPct        = isCredit && limit > 0 ? (currentBalance / limit) * 100 : 0
-  const stmtPct        = Math.max(0, Math.min(usedPct, 100))
-  const overBy         = isCredit && limit > 0 && available !== null && available < 0 ? -available : 0
+  const usedPct = isCredit && limit > 0 ? (currentBalance / limit) * 100 : 0
+  const stmtPct = Math.max(0, Math.min(usedPct, 100))
+  const overBy = isCredit && limit > 0 && available !== null && available < 0 ? -available : 0
   /* The statement's due date, not the next 25th on the calendar - see
      upcomingDueDate for the day those two disagree. */
-  const dueOn          = isCredit ? upcomingDueDate(stmt, acct.dueDate) : null
-  const nextDue        = dueOn ? dueOn.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : null
-  const brand          = accountBrand(acct)
+  const dueOn = isCredit ? upcomingDueDate(stmt, acct.dueDate) : null
+  const nextDue = dueOn ? dueOn.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : null
+  const brand = accountBrand(acct)
 
   // An account named after its own type - "Cash" - would otherwise label
   // itself twice, reading "Cash" over "Cash".
@@ -162,12 +173,18 @@ export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(funct
     : TYPE_LABEL[acct.type]
   const subtitle = [
     isCredit
-      ? (nextDue ? `Due ${nextDue}` : 'Credit card')
+      ? nextDue
+        ? `Due ${nextDue}`
+        : 'Credit card'
       : isLoan && acct.dueDate
         ? `Due on the ${ordinal(acct.dueDate)}`
-        : (typeLabel && typeLabel.toLowerCase() !== (acct.name ?? '').trim().toLowerCase() ? typeLabel : ''),
+        : typeLabel && typeLabel.toLowerCase() !== (acct.name ?? '').trim().toLowerCase()
+          ? typeLabel
+          : '',
     indent ? 'sub-account' : '',
-  ].filter(Boolean).join(' · ')
+  ]
+    .filter(Boolean)
+    .join(' · ')
   const figure = isCredit ? currentBalance : isLoan ? -(acct.balance ?? 0) : (acct.balance ?? 0)
   const figureLabel = isLoan ? 'Owed' : isInvestment ? 'Value' : 'Balance'
 
@@ -185,21 +202,23 @@ export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(funct
       className={`acct-card w-full rounded-2xl px-4 pt-3.5 pb-4 flex flex-col text-left text-white${
         isDragging ? ' acct-card-dragging' : isSorting ? ' acct-card-sorting' : ''
       }`}
-      style={({
-        // The gradient goes in as custom properties, not `background`: the
-        // shorthand would beat the design patterns in index.css. See the
-        // comment on .acct-card there.
-        '--card-from': brand.from,
-        '--card-to': brand.to,
-        aspectRatio: String(CARD_RATIO),
-        marginTop: depth > 0 ? pullUp : 0,
-        // Later cards sit over earlier ones, so the strip you read belongs to
-        // the card it names.
-        zIndex: depth + 1,
-        // Spread last: while dragging, dnd-kit's transform and a raised
-        // z-index have to beat both of the above.
-        ...dragStyle,
-      }) as React.CSSProperties}
+      style={
+        {
+          // The gradient goes in as custom properties, not `background`: the
+          // shorthand would beat the design patterns in index.css. See the
+          // comment on .acct-card there.
+          '--card-from': brand.from,
+          '--card-to': brand.to,
+          aspectRatio: String(CARD_RATIO),
+          marginTop: depth > 0 ? pullUp : 0,
+          // Later cards sit over earlier ones, so the strip you read belongs to
+          // the card it names.
+          zIndex: depth + 1,
+          // Spread last: while dragging, dnd-kit's transform and a raised
+          // z-index have to beat both of the above.
+          ...dragStyle,
+        } as React.CSSProperties
+      }
       data-brand={brand.key}
       data-design={normalizeDesign(acct.design)}
       {...dragProps}
@@ -213,18 +232,16 @@ export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(funct
         <span className="flex items-center gap-2.5 min-w-0">
           <BrandMark mark={brand.mark} size={22} className="shrink-0" />
           <span className="min-w-0">
-            <span className="block text-14 font-semibold leading-tight truncate">
-              {acct.name}
-            </span>
-            {subtitle && (
-              <span className="block text-10 text-white/65 truncate">{subtitle}</span>
-            )}
+            <span className="block text-14 font-semibold leading-tight truncate">{acct.name}</span>
+            {subtitle && <span className="block text-10 text-white/65 truncate">{subtitle}</span>}
           </span>
         </span>
 
         <span className="text-right shrink-0">
           <span key={`bal-${k}`} className={`${swap} block text-16 font-bold tabular-nums leading-tight`}>
-            {hidden ? fmtHidden(acct.currency) : (
+            {hidden ? (
+              fmtHidden(acct.currency)
+            ) : (
               <RollingNumber
                 id={`card:${acct.id}:${acct.currency}`}
                 value={figure}
@@ -233,13 +250,16 @@ export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(funct
             )}
           </span>
           {/* Only a card's line holds a figure; "Balance" stays put. */}
-          <span key={isCredit ? `left-${k}` : 'label'} className={`${isCredit ? swap : ''} block text-10 text-white/65`}>
+          <span
+            key={isCredit ? `left-${k}` : 'label'}
+            className={`${isCredit ? swap : ''} block text-10 text-white/65`}
+          >
             {isCredit
-              ? (limit <= 0
-                  ? 'No limit set'
-                  : overBy > 0
-                    ? `${hidden ? '••••' : fmtCompact(overBy, acct.currency)} over`
-                    : `${hidden ? '••••' : fmtCompact(available ?? 0, acct.currency)} left`)
+              ? limit <= 0
+                ? 'No limit set'
+                : overBy > 0
+                  ? `${hidden ? '••••' : fmtCompact(overBy, acct.currency)} over`
+                  : `${hidden ? '••••' : fmtCompact(available ?? 0, acct.currency)} left`
               : figureLabel}
           </span>
         </span>
@@ -262,7 +282,11 @@ export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(funct
             </div>
             <div className="flex items-end justify-between mt-1.5 gap-2">
               <span key={`limit-${k}`} className={`${swap} text-10 text-white/60`}>
-                {limit > 0 && <>{Math.round(usedPct)}% of {hidden ? '••••' : fmtCompact(limit, acct.currency)} used</>}
+                {limit > 0 && (
+                  <>
+                    {Math.round(usedPct)}% of {hidden ? '••••' : fmtCompact(limit, acct.currency)} used
+                  </>
+                )}
               </span>
               <SchemeMark scheme={acct.scheme} className="h-[34px]" />
             </div>
@@ -271,7 +295,6 @@ export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(funct
           <div className="flex items-end justify-between gap-2">
             <span key={isLoan ? `pay-${k}` : 'cur'} className={`${isLoan ? swap : ''} text-10 text-white/50`}>
               {isLoan && acct.minimumPayment != null && acct.minimumPayment > 0
-
                 ? `${hidden ? '••••' : fmtCompact(acct.minimumPayment, acct.currency)} a month`
                 : (acct.currency ?? 'PHP')}
             </span>

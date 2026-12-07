@@ -52,14 +52,31 @@ export interface CashFlowImageInput {
   targets: FlowNode[]
 }
 
-export async function cashFlowImage({ title, subtitle, middle, currency, sources, targets, height = 400 }: CashFlowImageInput): Promise<Blob> {
+export async function cashFlowImage({
+  title,
+  subtitle,
+  middle,
+  currency,
+  sources,
+  targets,
+  height = 400,
+}: CashFlowImageInput): Promise<Blob> {
   const c = pageColours(['--d-panel', '--d-text', '--d-text-2', '--d-text-3', '--d-border'])
   const layout = flowLayout({ sources, targets, width: WIDTH - PAD * 2, height })
   const { total, midX, midY, midH, left, right } = layout
   const nodes = [...left, ...right]
   const rightText = `${middle} ${fmt(total, currency)}`
 
-  await loadFonts([title, subtitle, middle, rightText, 'Spendr', ...nodes.map(n => `${n.name} ${fmt(n.value, currency)} ${pctOf(n.pct)}%`)].join(' '))
+  await loadFonts(
+    [
+      title,
+      subtitle,
+      middle,
+      rightText,
+      'Spendr',
+      ...nodes.map(n => `${n.name} ${fmt(n.value, currency)} ${pctOf(n.pct)}%`),
+    ].join(' '),
+  )
 
   const heightPx = PAD + HEAD + layout.tall + FOOT + PAD / 2
   const canvas = document.createElement('canvas')
@@ -130,7 +147,11 @@ export async function cashFlowImage({ title, subtitle, middle, currency, sources
   g.fillText('Spendr', PAD, footY + 28)
   g.textAlign = 'right'
   g.font = font('400', 12)
-  g.fillText(new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }), WIDTH - PAD, footY + 28)
+  g.fillText(
+    new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }),
+    WIDTH - PAD,
+    footY + 28,
+  )
 
   return toPng(canvas)
 }

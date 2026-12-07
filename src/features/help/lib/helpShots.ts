@@ -16,7 +16,7 @@ const files: Record<string, string> = import.meta.glob<string>(
   { eager: true, query: '?url', import: 'default' },
 )
 
-const SHOTS: Record<string, { light?: string, dark?: string }> = {}
+const SHOTS: Record<string, { light?: string; dark?: string }> = {}
 for (const [path, url] of Object.entries(files)) {
   const m = path.match(/([\w-]+)-(dark|light)\.webp$/)
   if (!m) continue
@@ -33,4 +33,3 @@ export function shotUrl(name: string, theme: 'light' | 'dark'): string | null {
   if (!s) return null
   return s[theme] ?? s.dark ?? s.light ?? null
 }
-

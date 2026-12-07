@@ -39,7 +39,8 @@ import type { Category } from '@/types'
 const EPS = 0.005
 
 /** "Oct 15". */
-const fmtShort = (d: Date | null | undefined) => (d ? d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : '')
+const fmtShort = (d: Date | null | undefined) =>
+  d ? d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : ''
 
 export default function StatementHistory() {
   const { id } = useParams()
@@ -63,7 +64,7 @@ export default function StatementHistory() {
   /* By year, under the Transactions page's heading - a date, a hairline,
      a count - once the list runs past the one it started in. */
   const years = useMemo(() => {
-    const out: Array<{ year: number, list: typeof statements }> = []
+    const out: Array<{ year: number; list: typeof statements }> = []
     for (const s of statements) {
       const year = s.cycleEnd.getFullYear()
       if (out.at(-1)?.year !== year) out.push({ year, list: [] })
@@ -78,7 +79,9 @@ export default function StatementHistory() {
   return (
     <SubPage title="Statement history" onBack={back}>
       {loading ? (
-        <div className="px-5"><SkeletonList rows={4} /></div>
+        <div className="px-5">
+          <SkeletonList rows={4} />
+        </div>
       ) : gone ? (
         <div className="px-5">
           <EmptyState art="notFound" title="Card not found" body="It may have been deleted." />
@@ -151,19 +154,43 @@ interface StatementCardProps {
 /**
  * One statement, folded to a line.
  */
-function StatementCard({ statement: s, accountId, accountName, openFirst, money, onSelect, catMap }: StatementCardProps) {
+function StatementCard({
+  statement: s,
+  accountId,
+  accountName,
+  openFirst,
+  money,
+  onSelect,
+  catMap,
+}: StatementCardProps) {
   const [open, toggle] = useOpenState(`stmt:${accountId}:${s.key.slice(0, 10)}`, openFirst)
 
   /* What the line under the dates says, after the pill that already names
      the standing: "Paid" then "on Sep 27", not "Paid Paid Sep 27". */
-  const line = s.status === 'paid' ? (s.paidOn ? `on ${fmtShort(s.paidOn)}` : '')
-    : s.status === 'due' ? (s.due ? `by ${fmtShort(s.due)}` : 'Not paid yet')
-    : s.status === 'overdue' ? `was due ${fmtShort(s.due)}`
-    : s.status === 'carried' ? `${money(s.remaining)} carried over`
-    : s.balance < -EPS ? 'Covered by credit on the card'
-    : 'Nothing billed'
+  const line =
+    s.status === 'paid'
+      ? s.paidOn
+        ? `on ${fmtShort(s.paidOn)}`
+        : ''
+      : s.status === 'due'
+        ? s.due
+          ? `by ${fmtShort(s.due)}`
+          : 'Not paid yet'
+        : s.status === 'overdue'
+          ? `was due ${fmtShort(s.due)}`
+          : s.status === 'carried'
+            ? `${money(s.remaining)} carried over`
+            : s.balance < -EPS
+              ? 'Covered by credit on the card'
+              : 'Nothing billed'
   // And the whole of it, for a screen reader, which hears the pill and the line as one.
-  const standing = { paid: 'paid', due: 'due', overdue: 'overdue', carried: s.paid > EPS ? 'part paid' : 'unpaid', none: '' }[s.status]
+  const standing = {
+    paid: 'paid',
+    due: 'due',
+    overdue: 'overdue',
+    carried: s.paid > EPS ? 'part paid' : 'unpaid',
+    none: '',
+  }[s.status]
   const spoken = [standing, line].filter(Boolean).join(' ')
   // What it asked for; for one that asked nothing, what was charged.
   const figure = s.balance > EPS ? s.balance : s.total
@@ -173,7 +200,7 @@ function StatementCard({ statement: s, accountId, accountName, openFirst, money,
       open={open}
       onToggle={toggle}
       label={`${fmtCycleDate(s.cycleStart)} to ${fmtCycleDate(s.cycleEnd)} statement, ${money(figure)}, ${spoken}`}
-      header={(
+      header={
         <span className="flex items-center justify-between gap-3">
           <span className="min-w-0">
             <span className="block text-13 font-semibold text-slate-800 dark:text-slate-100 tabular-nums truncate">
@@ -181,17 +208,22 @@ function StatementCard({ statement: s, accountId, accountName, openFirst, money,
             </span>
             <span className="mt-1 flex items-center gap-1.5 min-w-0">
               <StatusPill status={s.status} partly={s.paid > EPS} />
-              <span className={`text-11 truncate ${s.status === 'overdue'
-                ? 'font-semibold text-red-500 dark:text-red-400'
-                : 'text-slate-500 dark:text-slate-400'}`}
+              <span
+                className={`text-11 truncate ${
+                  s.status === 'overdue'
+                    ? 'font-semibold text-red-500 dark:text-red-400'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
               >
                 {line}
               </span>
             </span>
           </span>
-          <span className="shrink-0 text-14 font-bold tabular-nums text-slate-800 dark:text-slate-100">{money(figure)}</span>
+          <span className="shrink-0 text-14 font-bold tabular-nums text-slate-800 dark:text-slate-100">
+            {money(figure)}
+          </span>
         </span>
-      )}
+      }
     >
       <Divider inset="row" />
       {/* How the figure came to be, when it is more than this cycle's charges. */}
@@ -203,7 +235,9 @@ function StatementCard({ statement: s, accountId, accountName, openFirst, money,
             value={s.carriedIn > 0 ? money(s.carriedIn) : `−${money(-s.carriedIn)}`}
           />
         )}
-        {s.paid > EPS && <SumRow label="Paid" value={`−${money(s.paid)}`} tone="text-emerald-600 dark:text-emerald-400" />}
+        {s.paid > EPS && (
+          <SumRow label="Paid" value={`−${money(s.paid)}`} tone="text-emerald-600 dark:text-emerald-400" />
+        )}
         {s.remaining > EPS && <SumRow label="Left to pay" value={money(s.remaining)} strong />}
       </div>
       <StatementBody
@@ -228,11 +262,14 @@ interface SumRowProps {
 }
 
 function SumRow({ label, value, tone = '', strong = false }: SumRowProps) {
-
   const valueColour = tone || (strong ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-200')
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <span className={`text-12 ${strong ? 'font-semibold text-slate-700 dark:text-slate-200' : 'text-slate-500 dark:text-slate-400'}`}>{label}</span>
+      <span
+        className={`text-12 ${strong ? 'font-semibold text-slate-700 dark:text-slate-200' : 'text-slate-500 dark:text-slate-400'}`}
+      >
+        {label}
+      </span>
       <span className={`text-12 tabular-nums ${strong ? 'font-bold' : 'font-semibold'} ${valueColour}`}>{value}</span>
     </div>
   )

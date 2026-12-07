@@ -22,7 +22,7 @@ export default function AccountFormOverlays({ f, isPage, draft, deleteBody }: Ac
   const { mode, setMode, saving } = f
   return (
     <>
-    {/* Over the page, with the form still behind it.
+      {/* Over the page, with the form still behind it.
 
         A bottom sheet rather than a centred dialog, for two reasons that
         both check out in this repo. Every other confirmation here is one -
@@ -38,47 +38,45 @@ export default function AccountFormOverlays({ f, isPage, draft, deleteBody }: Ac
         exit animation, Escape and the focus trap it never had as a static
         panel. `open` rather than a && , so the exit has something to play
         on; Sheet renders nothing when it is closed. */}
-    <Sheet
-      open={isPage && mode === 'confirm-delete'}
-      onClose={() => setMode('form')}
-      z={150}
-      scrim={55}
-      dismissible={!saving}
-      ariaLabel="Delete account"
-    >
-      {/* flex rather than text-center because Preflight sets
+      <Sheet
+        open={isPage && mode === 'confirm-delete'}
+        onClose={() => setMode('form')}
+        z={150}
+        scrim={55}
+        dismissible={!saving}
+        ariaLabel="Delete account"
+      >
+        {/* flex rather than text-center because Preflight sets
           `svg { display: block }`, so the icon was a block box inside a
           text-align container and sat against the left padding. */}
-      <div className="flex flex-col items-center">
-        <span className="text-red-500 dark:text-red-400"><IconTrash size={24} /></span>
-        <h3 className="text-base font-semibold text-slate-800 dark:text-white mt-2">
-          Delete account?
-        </h3>
-      </div>
-      <div className="pt-4">{deleteBody}</div>
-    </Sheet>
+        <div className="flex flex-col items-center">
+          <span className="text-red-500 dark:text-red-400">
+            <IconTrash size={24} />
+          </span>
+          <h3 className="text-base font-semibold text-slate-800 dark:text-white mt-2">Delete account?</h3>
+        </div>
+        <div className="pt-4">{deleteBody}</div>
+      </Sheet>
 
-    <CardStyleSheet
-      open={f.styleOpen}
-      onClose={() => f.setStyleOpen(false)}
-      draft={draft}
-      set={f.setDraft}
-    />
+      <CardStyleSheet open={f.styleOpen} onClose={() => f.setStyleOpen(false)} draft={draft} set={f.setDraft} />
 
-    <QrCropSheet
-      open={f.qrCropOpen}
-      initialSrc={f.qrSrc}
-      onClose={() => { f.setQrCropOpen(false); f.setQrSrc(null) }}
-      onConfirm={base64 => f.setQrImage(base64)}
-    />
+      <QrCropSheet
+        open={f.qrCropOpen}
+        initialSrc={f.qrSrc}
+        onClose={() => {
+          f.setQrCropOpen(false)
+          f.setQrSrc(null)
+        }}
+        onConfirm={base64 => f.setQrImage(base64)}
+      />
 
-    <CurrencyPickerSheet
-      open={f.currencyOpen}
-      onClose={() => f.setCurrencyOpen(false)}
-      selected={f.currency}
-      onSelect={f.setCurrency}
-      hint="What this account's balance and its transactions are in."
-    />
+      <CurrencyPickerSheet
+        open={f.currencyOpen}
+        onClose={() => f.setCurrencyOpen(false)}
+        selected={f.currency}
+        onSelect={f.setCurrency}
+        hint="What this account's balance and its transactions are in."
+      />
     </>
   )
 }

@@ -4,7 +4,7 @@ import { contrastRatio, parseHex } from '@/shared/lib/color'
 
 import { YEAR_GROUND, YEAR_SLIDES, YEAR_TEXT, YEAR_THEMES, YEAR_TONES, yearBackground } from './yearTheme'
 
-const rgb = (hex: string) => (parseHex(hex) as number[])
+const rgb = (hex: string) => parseHex(hex) as number[]
 
 describe('the year’s colours', () => {
   it('give words 4.5:1 on the ground', () => {

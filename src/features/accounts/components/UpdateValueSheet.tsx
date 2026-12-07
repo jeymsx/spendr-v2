@@ -36,7 +36,14 @@ export interface UpdateValueSheetProps {
   saving?: boolean
 }
 
-export default function UpdateValueSheet({ open, onClose, account, status, onSave, saving = false }: UpdateValueSheetProps) {
+export default function UpdateValueSheet({
+  open,
+  onClose,
+  account,
+  status,
+  onSave,
+  saving = false,
+}: UpdateValueSheetProps) {
   const [value, setValue] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const current = account?.balance ?? 0
@@ -55,7 +62,6 @@ export default function UpdateValueSheet({ open, onClose, account, status, onSav
   /* The raw string, so the caret stays put - typedAmount, the same rule
      CardPaymentSheet's hero uses. */
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-
     const v = typedAmount(e.target.value, baseDecimals(account?.currency))
     if (v !== null) setValue(v)
   }
@@ -72,11 +78,11 @@ export default function UpdateValueSheet({ open, onClose, account, status, onSav
     >
       <div className="pb-1">
         <div className="text-center">
-          <h3 className="text-17 font-semibold text-slate-900 dark:text-white">
-            Update value
-          </h3>
+          <h3 className="text-17 font-semibold text-slate-900 dark:text-white">Update value</h3>
           <p className="mt-1 mx-auto max-w-[268px] text-13 leading-snug text-slate-400 dark:text-slate-500">
-            What {account?.name} is worth today.<br />Not counted as income or spending.
+            What {account?.name} is worth today.
+            <br />
+            Not counted as income or spending.
           </p>
         </div>
 
@@ -109,13 +115,7 @@ export default function UpdateValueSheet({ open, onClose, account, status, onSav
           )}
         </div>
 
-        <Button
-          block
-          className="mt-5"
-          disabled={!valid || saving}
-          loading={saving}
-          onClick={() => onSave(typed)}
-        >
+        <Button block className="mt-5" disabled={!valid || saving} loading={saving} onClick={() => onSave(typed)}>
           {valid && Math.abs(delta) < 0.005 ? 'Same as before' : 'Save value'}
         </Button>
 

@@ -20,9 +20,13 @@ export default function UpcomingBills({ dueSections, upcoming, onOpen }: Upcomin
     <section className="mt-5">
       {dueSections}
 
-      <SectionLabel inset="gutter" gap="tight"
+      <SectionLabel
+        inset="gutter"
+        gap="tight"
         action={<span className="text-12 tabular-nums text-slate-500 dark:text-slate-400 shrink-0">Next 30 days</span>}
-      >Coming up</SectionLabel>
+      >
+        Coming up
+      </SectionLabel>
       <div className="px-5">
         <Card clip>
           {upcoming.length === 0 ? (
@@ -34,14 +38,7 @@ export default function UpcomingBills({ dueSections, upcoming, onOpen }: Upcomin
               body="Nothing due in the next 30 days."
             />
           ) : (
-            upcoming.map((r, i) => (
-              <BillRow
-                key={r.id}
-                rec={r}
-                onOpen={onOpen}
-                isLast={i === upcoming.length - 1}
-              />
-            ))
+            upcoming.map((r, i) => <BillRow key={r.id} rec={r} onOpen={onOpen} isLast={i === upcoming.length - 1} />)
           )}
         </Card>
       </div>

@@ -26,7 +26,11 @@ export interface RowGroupProps {
 }
 
 export function RowGroup({ children, className = '' }: RowGroupProps) {
-  return <Card clip className={className}>{children}</Card>
+  return (
+    <Card clip className={className}>
+      {children}
+    </Card>
+  )
 }
 
 export interface EditRowProps {
@@ -88,18 +92,24 @@ export interface RowDateProps {
 export function RowDate({ value, onChange, display }: RowDateProps) {
   return (
     <span className="relative flex-1 min-w-0 flex items-center justify-end gap-2">
-      <span className="text-15 font-medium text-slate-800 dark:text-white truncate">
-        {display || 'Pick a date'}
-      </span>
+      <span className="text-15 font-medium text-slate-800 dark:text-white truncate">{display || 'Pick a date'}</span>
       <IconChevron />
       {/* Chrome opens the calendar only from the indicator icon or a key
           press - clicking the field itself just focuses a segment, and the
           indicator is invisible here, so on desktop this row read as dead.
           iOS Safari opens on any tap, so it was a web-only hole. */}
-      <DateInput overlay align="end"
+      <DateInput
+        overlay
+        align="end"
         value={value}
         onChange={onChange}
-        onClick={(e: React.MouseEvent<HTMLInputElement>) => { try { e.currentTarget.showPicker?.() } catch { /* older engine */ } }}
+        onClick={(e: React.MouseEvent<HTMLInputElement>) => {
+          try {
+            e.currentTarget.showPicker?.()
+          } catch {
+            /* older engine */
+          }
+        }}
         aria-label="Date"
         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer
           [color-scheme:light] dark:[color-scheme:dark]"
@@ -110,9 +120,18 @@ export function RowDate({ value, onChange, display }: RowDateProps) {
 
 export function IconChevron() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-      className="text-slate-300 dark:text-slate-600 shrink-0" aria-hidden="true">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="text-slate-300 dark:text-slate-600 shrink-0"
+      aria-hidden="true"
+    >
       <path d="M9 18l6-6-6-6" />
     </svg>
   )
@@ -132,9 +151,11 @@ export function RowPicker({ label, dot, icon, placeholder, onClick }: RowPickerP
     <button onClick={onClick} className="flex-1 min-w-0 flex items-center justify-end gap-2 active:opacity-60">
       {dot && <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: dot }} />}
       {icon && <span className="text-15 leading-none shrink-0">{icon}</span>}
-      <span className={`text-15 font-medium truncate ${
-        label ? 'text-slate-800 dark:text-white' : 'text-slate-300 dark:text-slate-600'
-      }`}>
+      <span
+        className={`text-15 font-medium truncate ${
+          label ? 'text-slate-800 dark:text-white' : 'text-slate-300 dark:text-slate-600'
+        }`}
+      >
         {label ?? placeholder}
       </span>
       <IconChevron />

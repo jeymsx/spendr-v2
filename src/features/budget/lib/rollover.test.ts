@@ -1,14 +1,28 @@
 import { describe, it, expect } from 'vitest'
 
 import {
-  monthKey, prevMonth, rollsOver, spendByMonth, carryInto, effectiveLimit, sweepable,
-  keptLeftover, startsForGlobalOn, startForLimit, planLimitSave, sweepOutcome, sweptKey,
+  monthKey,
+  prevMonth,
+  rollsOver,
+  spendByMonth,
+  carryInto,
+  effectiveLimit,
+  sweepable,
+  keptLeftover,
+  startsForGlobalOn,
+  startForLimit,
+  planLimitSave,
+  sweepOutcome,
+  sweptKey,
 } from './rollover'
 
 import type { Category } from '@/types'
 
 const spend = (month: string, amount: number, category = 'Groceries') => ({
-  type: 'expense', category, amount, date: `${month}-15T08:00:00+08:00`,
+  type: 'expense',
+  category,
+  amount,
+  date: `${month}-15T08:00:00+08:00`,
 })
 
 describe('month keys', () => {
@@ -35,8 +49,7 @@ describe('rollsOver', () => {
 
 describe('spendByMonth', () => {
   it('buckets by month and ignores other categories', () => {
-    const txs = [spend('2026-08', 100), spend('2026-08', 50), spend('2026-09', 70),
-                 spend('2026-08', 999, 'Transpo')]
+    const txs = [spend('2026-08', 100), spend('2026-08', 50), spend('2026-09', 70), spend('2026-08', 999, 'Transpo')]
     expect(spendByMonth(txs, 'Groceries')).toEqual({ '2026-08': 150, '2026-09': 70 })
   })
 
@@ -65,7 +78,7 @@ describe('carryInto', () => {
    */
   it('carries an overspend forward too', () => {
     const spendMap = { '2026-07': 7000, '2026-08': 3000 }
-    expect(carryInto({ ...base, spend: spendMap })).toBe(0)   // -2000 +2000
+    expect(carryInto({ ...base, spend: spendMap })).toBe(0) // -2000 +2000
   })
 
   it('can end up negative overall', () => {
@@ -128,13 +141,11 @@ describe('effectiveLimit', () => {
 describe('sweepable', () => {
   const categories = [
     { name: 'Groceries', budget: 5000 },
-    { name: 'Transpo',   budget: 2000 },
-    { name: 'Bills',     budget: 1000 },
-    { name: 'Others',    budget: 0 },
+    { name: 'Transpo', budget: 2000 },
+    { name: 'Bills', budget: 1000 },
+    { name: 'Others', budget: 0 },
   ]
-  const txs = [spend('2026-08', 3000, 'Groceries'),
-               spend('2026-08', 2500, 'Transpo'),
-               spend('2026-08', 1000, 'Bills')]
+  const txs = [spend('2026-08', 3000, 'Groceries'), spend('2026-08', 2500, 'Transpo'), spend('2026-08', 1000, 'Bills')]
 
   it('reports only what came in under, biggest first', () => {
     const { rows, total } = sweepable({ categories, txs, month: '2026-08' })
@@ -146,7 +157,8 @@ describe('sweepable', () => {
   /** A rolling category already kept its leftover; sweeping would move it twice. */
   it('skips a category that rolls over', () => {
     const rolling = categories.map(c =>
-      (c.name === 'Groceries' ? { ...c, rollover: true, rolloverFrom: '2026-01' } : c))
+      c.name === 'Groceries' ? { ...c, rollover: true, rolloverFrom: '2026-01' } : c,
+    )
     expect(sweepable({ categories: rolling, txs, month: '2026-08' }).total).toBe(0)
   })
 
@@ -164,11 +176,9 @@ describe('sweepable', () => {
    * kept nothing either - so the money is still loose, and is still offered.
    */
   it('still offers a category that rolls but did not carry that month', () => {
-    const fresh = categories.map(c =>
-      (c.name === 'Groceries' ? { ...c, rollover: true, rolloverFrom: '2026-09' } : c))
+    const fresh = categories.map(c => (c.name === 'Groceries' ? { ...c, rollover: true, rolloverFrom: '2026-09' } : c))
     expect(sweepable({ categories: fresh, txs, month: '2026-08' }).total).toBe(2000)
-    const unstamped = categories.map(c =>
-      (c.name === 'Groceries' ? { ...c, rollover: true } : c))
+    const unstamped = categories.map(c => (c.name === 'Groceries' ? { ...c, rollover: true } : c))
     expect(sweepable({ categories: unstamped, txs, month: '2026-08' }).total).toBe(2000)
   })
 
@@ -180,7 +190,9 @@ describe('sweepable', () => {
 
   it('skips a category with no limit, which is not under anything', () => {
     const { rows } = sweepable({
-      categories, txs: [...txs, spend('2026-08', 10, 'Others')], month: '2026-08',
+      categories,
+      txs: [...txs, spend('2026-08', 10, 'Others')],
+      month: '2026-08',
     })
     expect(rows.some(r => r.name === 'Others')).toBe(false)
   })
@@ -189,8 +201,10 @@ describe('sweepable', () => {
   it('says nothing for a month with no spending logged', () => {
     expect(sweepable({ categories, txs: [], month: '2026-08' })).toEqual({ rows: [], total: 0 })
     // Spending in other months only.
-    expect(sweepable({ categories, txs: [spend('2026-07', 100), spend('2026-09', 100)], month: '2026-08' }))
-      .toEqual({ rows: [], total: 0 })
+    expect(sweepable({ categories, txs: [spend('2026-07', 100), spend('2026-09', 100)], month: '2026-08' })).toEqual({
+      rows: [],
+      total: 0,
+    })
   })
 
   it('counts a month spent in, even where it was all outside the limits', () => {
@@ -199,8 +213,11 @@ describe('sweepable', () => {
   })
 
   it('says nothing for a month where everything was spent', () => {
-    const all = [spend('2026-08', 5000, 'Groceries'), spend('2026-08', 2000, 'Transpo'),
-                 spend('2026-08', 1000, 'Bills')]
+    const all = [
+      spend('2026-08', 5000, 'Groceries'),
+      spend('2026-08', 2000, 'Transpo'),
+      spend('2026-08', 1000, 'Bills'),
+    ]
     expect(sweepable({ categories, txs: all, month: '2026-08' })).toEqual({ rows: [], total: 0 })
   })
 })
@@ -208,8 +225,12 @@ describe('sweepable', () => {
 /** An installment plan is spent in full the month it was bought (features/transactions/lib/installments). */
 describe('an installment plan in a budget', () => {
   const plan = Array.from({ length: 12 }, (_, i) => ({
-    type: 'expense', category: 'Gadgets', amount: 3000, installmentId: 'ph',
-    description: `Phone (${i + 1}/12)`, date: `2026-${String(1 + i).padStart(2, '0')}-10T08:00:00+08:00`,
+    type: 'expense',
+    category: 'Gadgets',
+    amount: 3000,
+    installmentId: 'ph',
+    description: `Phone (${i + 1}/12)`,
+    date: `2026-${String(1 + i).padStart(2, '0')}-10T08:00:00+08:00`,
   }))
 
   it('counts the whole price the month bought, and nothing in the months after', () => {
@@ -293,7 +314,9 @@ describe('startForLimit', () => {
   })
 
   it('keeps a start that stands when the limit was already there', () => {
-    expect(startForLimit({ cat: { budget: 4000, rolloverFrom: '2026-03' }, budget: 6000, rolls: true, month })).toBeUndefined()
+    expect(
+      startForLimit({ cat: { budget: 4000, rolloverFrom: '2026-03' }, budget: 6000, rolls: true, month }),
+    ).toBeUndefined()
   })
 
   it('writes nothing for a category that does not roll or has no limit', () => {
@@ -304,13 +327,21 @@ describe('startForLimit', () => {
 
 describe('planLimitSave', () => {
   const month = '2026-10'
-  const cat = (id: number, over: Partial<Category> = {}): Category =>
-    ({ id, name: `Cat ${id}`, type: 'expense', budget: 0, ...over })
+  const cat = (id: number, over: Partial<Category> = {}): Category => ({
+    id,
+    name: `Cat ${id}`,
+    type: 'expense',
+    budget: 0,
+    ...over,
+  })
 
   it('writes a changed limit and nothing for a limit left as it was', () => {
     const plan = planLimitSave({
       categories: [cat(1, { budget: 1000 }), cat(2, { budget: 500 })],
-      budgets: { 1: 1500, 2: 500 }, carry: {}, globalDefault: false, month,
+      budgets: { 1: 1500, 2: 500 },
+      carry: {},
+      globalDefault: false,
+      month,
     })
     expect(plan).toEqual([{ id: 1, patch: { budget: 1500 } }])
   })
@@ -318,7 +349,10 @@ describe('planLimitSave', () => {
   it('leaves the categories nobody touched out of the plan', () => {
     const plan = planLimitSave({
       categories: [cat(1, { budget: 1000 }), cat(2, { budget: 500 })],
-      budgets: { 1: 1500 }, carry: {}, globalDefault: true, month,
+      budgets: { 1: 1500 },
+      carry: {},
+      globalDefault: true,
+      month,
     })
     expect(plan.map(p => p.id)).toEqual([1])
   })
@@ -326,7 +360,11 @@ describe('planLimitSave', () => {
   /** The button, with the switch off: opt in, and start now. */
   it('opts a category in explicitly and stamps the start', () => {
     const plan = planLimitSave({
-      categories: [cat(1, { budget: 1000 })], budgets: {}, carry: { 1: true }, globalDefault: false, month,
+      categories: [cat(1, { budget: 1000 })],
+      budgets: {},
+      carry: { 1: true },
+      globalDefault: false,
+      month,
     })
     expect(plan).toEqual([{ id: 1, patch: { rollover: true, rolloverFrom: month } }])
   })
@@ -335,7 +373,10 @@ describe('planLimitSave', () => {
   it('keeps the old start when a category is opted in again', () => {
     const plan = planLimitSave({
       categories: [cat(1, { budget: 1000, rollover: false, rolloverFrom: '2026-06' })],
-      budgets: {}, carry: { 1: true }, globalDefault: false, month,
+      budgets: {},
+      carry: { 1: true },
+      globalDefault: false,
+      month,
     })
     expect(plan).toEqual([{ id: 1, patch: { rollover: true } }])
   })
@@ -344,7 +385,10 @@ describe('planLimitSave', () => {
   it('opts a category out against a global that is on, explicitly', () => {
     const plan = planLimitSave({
       categories: [cat(1, { budget: 1000, rolloverFrom: '2026-10' })],
-      budgets: {}, carry: { 1: false }, globalDefault: true, month,
+      budgets: {},
+      carry: { 1: false },
+      globalDefault: true,
+      month,
     })
     expect(plan).toEqual([{ id: 1, patch: { rollover: false } }])
   })
@@ -352,7 +396,10 @@ describe('planLimitSave', () => {
   it('opts a category back in against a global that is on, when it was held out', () => {
     const plan = planLimitSave({
       categories: [cat(1, { budget: 1000, rollover: false })],
-      budgets: {}, carry: { 1: true }, globalDefault: true, month,
+      budgets: {},
+      carry: { 1: true },
+      globalDefault: true,
+      month,
     })
     expect(plan).toEqual([{ id: 1, patch: { rollover: true, rolloverFrom: month } }])
   })
@@ -361,7 +408,10 @@ describe('planLimitSave', () => {
   it('writes nothing when the button ends where it began', () => {
     const plan = planLimitSave({
       categories: [cat(1, { budget: 1000, rolloverFrom: '2026-10' })],
-      budgets: {}, carry: { 1: true }, globalDefault: true, month,
+      budgets: {},
+      carry: { 1: true },
+      globalDefault: true,
+      month,
     })
     expect(plan).toEqual([])
   })
@@ -369,24 +419,44 @@ describe('planLimitSave', () => {
   /** The category created, or restored, with the switch already on. */
   it('starts the carry for a rolling category that is given its first limit', () => {
     const plan = planLimitSave({
-      categories: [cat(1)], budgets: { 1: 3000 }, carry: {}, globalDefault: true, month,
+      categories: [cat(1)],
+      budgets: { 1: 3000 },
+      carry: {},
+      globalDefault: true,
+      month,
     })
     expect(plan).toEqual([{ id: 1, patch: { budget: 3000, rolloverFrom: month } }])
   })
 
   it('does not stamp a category that does not roll, or one left with no limit', () => {
-    expect(planLimitSave({
-      categories: [cat(1)], budgets: { 1: 3000 }, carry: {}, globalDefault: false, month,
-    })).toEqual([{ id: 1, patch: { budget: 3000 } }])
-    expect(planLimitSave({
-      categories: [cat(1, { budget: 3000 })], budgets: { 1: 0 }, carry: { 1: true }, globalDefault: false, month,
-    })).toEqual([{ id: 1, patch: { budget: 0, rollover: true } }])
+    expect(
+      planLimitSave({
+        categories: [cat(1)],
+        budgets: { 1: 3000 },
+        carry: {},
+        globalDefault: false,
+        month,
+      }),
+    ).toEqual([{ id: 1, patch: { budget: 3000 } }])
+    expect(
+      planLimitSave({
+        categories: [cat(1, { budget: 3000 })],
+        budgets: { 1: 0 },
+        carry: { 1: true },
+        globalDefault: false,
+        month,
+      }),
+    ).toEqual([{ id: 1, patch: { budget: 0, rollover: true } }])
   })
 
   /** ids reach the editor as numbers and its state as object keys, i.e. strings. */
   it('matches a category by its id whether the key is a string or a number', () => {
     const plan = planLimitSave({
-      categories: [cat(7, { budget: 100 })], budgets: { '7': 200 }, carry: {}, globalDefault: false, month,
+      categories: [cat(7, { budget: 100 })],
+      budgets: { '7': 200 },
+      carry: {},
+      globalDefault: false,
+      month,
     })
     expect(plan).toEqual([{ id: 7, patch: { budget: 200 } }])
   })

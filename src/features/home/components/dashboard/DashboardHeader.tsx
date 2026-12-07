@@ -14,7 +14,13 @@ export interface DashboardHeaderProps {
 }
 
 /** Home's greeting, its hint, and the bell and Settings discs. */
-export default function DashboardHeader({ userMetaLoaded, userName, hint, onGreeting, onSettings }: DashboardHeaderProps) {
+export default function DashboardHeader({
+  userMetaLoaded,
+  userName,
+  hint,
+  onGreeting,
+  onSettings,
+}: DashboardHeaderProps) {
   return (
     <>
       {/* ── Header ──────────────────────────────────────────────────────────── */}
@@ -27,11 +33,19 @@ export default function DashboardHeader({ userMetaLoaded, userName, hint, onGree
         <div>
           <h1 className="text-xl tracking-tight text-slate-500 dark:text-slate-400">
             {/* Nothing says it is a button, on purpose: it is a thing to find. */}
-            <button type="button" onClick={onGreeting} className="text-left cursor-default select-none" style={{ cursor: 'default' }}>
+            <button
+              type="button"
+              onClick={onGreeting}
+              className="text-left cursor-default select-none"
+              style={{ cursor: 'default' }}
+            >
               {getGreeting()},{' '}
-              <span className={`font-semibold text-slate-900 dark:text-white transition-opacity duration-150 ${userMetaLoaded ? 'opacity-100' : 'opacity-0'}`}>
+              <span
+                className={`font-semibold text-slate-900 dark:text-white transition-opacity duration-150 ${userMetaLoaded ? 'opacity-100' : 'opacity-0'}`}
+              >
                 {userName}
-              </span>!
+              </span>
+              !
             </button>
           </h1>
           <ContextHint hint={hint} />

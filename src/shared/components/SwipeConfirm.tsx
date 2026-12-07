@@ -62,7 +62,7 @@ const THRESHOLD = 0.82
  * suddenly spin in the accent colour. */
 const TONE = {
   primary: { track: 'bg-primary', ink: 'var(--color-primary)' },
-  danger:  { track: 'bg-red-500', ink: '#ef4444' },
+  danger: { track: 'bg-red-500', ink: '#ef4444' },
 }
 
 export interface SwipeConfirmProps {
@@ -88,7 +88,7 @@ export default function SwipeConfirm({
 }: SwipeConfirmProps) {
   const skin = TONE[tone] ?? TONE.primary
   const trackRef = useRef<HTMLDivElement>(null)
-  const [x, setX] = useState(0)          // knob offset in px
+  const [x, setX] = useState(0) // knob offset in px
   const [dragging, setDragging] = useState(false)
   /* State, not a ref. The fill width and the label's fade are computed from
      x/travel during render, and a ref read there does not make the component
@@ -114,9 +114,15 @@ export default function SwipeConfirm({
 
   const maxX = () => Math.max(0, (trackRef.current?.clientWidth ?? 0) - KNOB - PAD * 2)
 
-  const reset = useCallback(() => { active.current = false; setX(0); setDragging(false) }, [])
+  const reset = useCallback(() => {
+    active.current = false
+    setX(0)
+    setDragging(false)
+  }, [])
 
-  useEffect(() => { if (!busy) done.current = false }, [busy])
+  useEffect(() => {
+    if (!busy) done.current = false
+  }, [busy])
 
   /* Where the finger landed and where the knob is now, as refs, so `end` reads
      this gesture's values rather than the ones its render closed over. */
@@ -131,7 +137,11 @@ export default function SwipeConfirm({
     setTravel(maxX())
     setDragging(true)
     // Mice need this; touch pointers already have it implicitly.
-    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* not captureable */ }
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      /* not captureable */
+    }
     move(e)
   }
 
@@ -154,10 +164,10 @@ export default function SwipeConfirm({
     /* The knob jumps to the finger on contact, so a tap near the right end
        already sits past the threshold. Only a real drag commits: the finger
        has to have travelled a good part of the track from where it landed. */
-    const dragged = span > 0 && (e.clientX - landed.current) >= span * 0.4
+    const dragged = span > 0 && e.clientX - landed.current >= span * 0.4
     if (t >= THRESHOLD && dragged && !done.current) {
       done.current = true
-      setX(span)                // stay at the end while the work happens
+      setX(span) // stay at the end while the work happens
       setDragging(false)
       onConfirm?.()
       return
@@ -172,16 +182,22 @@ export default function SwipeConfirm({
     <div
       ref={trackRef}
       onPointerDown={begin}
-      onPointerMove={(e) => { if (active.current) move(e) }}
+      onPointerMove={e => {
+        if (active.current) move(e)
+      }}
       onPointerUp={end}
       onPointerCancel={reset}
       role="button"
       tabIndex={disabled || busy ? -1 : 0}
       aria-label={showLabel}
       aria-disabled={disabled || busy}
-      onKeyDown={(e) => {
+      onKeyDown={e => {
         if (disabled || busy || done.current) return
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); done.current = true; onConfirm?.() }
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          done.current = true
+          onConfirm?.()
+        }
       }}
       className={`relative h-[52px] rounded-full overflow-hidden select-none
         ${skin.track} ${disabled ? 'opacity-40' : ''} ${className}`}
@@ -237,9 +253,17 @@ export default function SwipeConfirm({
             style={{ borderColor: `${skin.ink}4d`, borderTopColor: skin.ink }}
           />
         ) : (
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-            stroke={skin.ink} strokeWidth="2.4"
-            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke={skin.ink}
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M5 12h13M13 6l6 6-6 6" />
           </svg>
         )}

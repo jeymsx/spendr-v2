@@ -10,7 +10,20 @@ import type { Account, Category, Transaction } from '@/types'
  * anything changed from the row. Asked before Back, the edge swipe or
  * system Back throws it away (shared/hooks/useBackGuard.ts).
  */
-export function useExpenseLeaveGuard({ isEdit, editTx, account, category, amountStr, description, date, catChosen, splitLegs, people, installMonths, goBack }: {
+export function useExpenseLeaveGuard({
+  isEdit,
+  editTx,
+  account,
+  category,
+  amountStr,
+  description,
+  date,
+  catChosen,
+  splitLegs,
+  people,
+  installMonths,
+  goBack,
+}: {
   isEdit: boolean
   editTx: Transaction | null
   account: Account | null
@@ -25,13 +38,17 @@ export function useExpenseLeaveGuard({ isEdit, editTx, account, category, amount
   goBack: () => void
 }) {
   const dirty = isEdit
-    ? !!account && (
-      parseMoney(amountStr) !== Math.abs(editTx!.amount ?? 0)
-      || description.trim() !== String(editTx!.description ?? '').trim()
-      || (!!category && category.name !== editTx!.category)
-      || account.name !== editTx!.account
-      || date !== isoToDateInput(editTx!.date))
-    : parseMoney(amountStr) > 0 || description.trim() !== '' || catChosen
-      || !!splitLegs?.length || !!people?.length || installMonths > 0
+    ? !!account &&
+      (parseMoney(amountStr) !== Math.abs(editTx!.amount ?? 0) ||
+        description.trim() !== String(editTx!.description ?? '').trim() ||
+        (!!category && category.name !== editTx!.category) ||
+        account.name !== editTx!.account ||
+        date !== isoToDateInput(editTx!.date))
+    : parseMoney(amountStr) > 0 ||
+      description.trim() !== '' ||
+      catChosen ||
+      !!splitLegs?.length ||
+      !!people?.length ||
+      installMonths > 0
   return useLeaveGuard(dirty, goBack)
 }

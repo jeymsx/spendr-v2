@@ -19,20 +19,24 @@ export function fmtCycleDate(date: Date | null | undefined) {
 
 export function fmtTxDate(isoStr: string | null | undefined) {
   if (!isoStr) return ''
-  const d    = new Date(isoStr)
-  const now  = new Date(); now.setHours(0, 0, 0, 0)
-  const tmrw = new Date(now); tmrw.setDate(now.getDate() + 1)
-  const yest = new Date(now); yest.setDate(now.getDate() - 1)
+  const d = new Date(isoStr)
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+  const tmrw = new Date(now)
+  tmrw.setDate(now.getDate() + 1)
+  const yest = new Date(now)
+  yest.setDate(now.getDate() - 1)
   // Both bounds matter. `d >= now` alone labelled every future date "Today",
   // which went unnoticed while nothing could be dated ahead — installments
   // schedule charges months out, so the whole plan read as "Today".
-  if (d >= now  && d < tmrw) return 'Today'
-  if (d >= yest && d < now)  return 'Yesterday'
+  if (d >= now && d < tmrw) return 'Today'
+  if (d >= yest && d < now) return 'Yesterday'
   // Include the year once it differs: a 24- or 36-month plan runs past it.
   const sameYear = d.getFullYear() === new Date().getFullYear()
-  return d.toLocaleDateString('en-PH',
-    sameYear ? { month: 'short', day: 'numeric' }
-             : { month: 'short', day: 'numeric', year: 'numeric' })
+  return d.toLocaleDateString(
+    'en-PH',
+    sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' },
+  )
 }
 
 export function fmtTxTime(isoStr: string | null | undefined) {

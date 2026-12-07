@@ -5,7 +5,16 @@ import Sheet from '@/shared/ui/Sheet'
 
 function IconArrowUp() {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <line x1="10" y1="15" x2="10" y2="5" />
       <polyline points="5,9 10,4 15,9" />
     </svg>
@@ -14,7 +23,16 @@ function IconArrowUp() {
 
 function IconArrowDown() {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <line x1="10" y1="5" x2="10" y2="15" />
       <polyline points="5,11 10,16 15,11" />
     </svg>
@@ -23,7 +41,16 @@ function IconArrowDown() {
 
 function IconTransfer() {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <line x1="3" y1="7" x2="15" y2="7" />
       <polyline points="12,4 16,7 12,10" />
       <line x1="17" y1="13" x2="5" y2="13" />
@@ -41,19 +68,22 @@ const ACTIONS = [
     label: 'Expense',
     path: '/expense',
     Icon: IconArrowUp,
-    iconBg: 'bg-red-500/[0.10] border border-red-500/[0.20] text-red-500 dark:text-red-400 shadow-sm dark:shadow-[inset_0_1px_0_rgba(239,68,68,0.12)]',
+    iconBg:
+      'bg-red-500/[0.10] border border-red-500/[0.20] text-red-500 dark:text-red-400 shadow-sm dark:shadow-[inset_0_1px_0_rgba(239,68,68,0.12)]',
   },
   {
     label: 'Income',
     path: '/inflow',
     Icon: IconArrowDown,
-    iconBg: 'bg-emerald-500/[0.10] border border-emerald-500/[0.20] text-emerald-600 dark:text-emerald-400 shadow-sm dark:shadow-[inset_0_1px_0_rgba(16,185,129,0.12)]',
+    iconBg:
+      'bg-emerald-500/[0.10] border border-emerald-500/[0.20] text-emerald-600 dark:text-emerald-400 shadow-sm dark:shadow-[inset_0_1px_0_rgba(16,185,129,0.12)]',
   },
   {
     label: 'Transfer',
     path: '/transfer',
     Icon: IconTransfer,
-    iconBg: 'bg-primary/[0.10] border border-primary/[0.20] text-primary shadow-sm dark:shadow-[inset_0_1px_0_rgba(var(--color-primary-rgb),0.12)]',
+    iconBg:
+      'bg-primary/[0.10] border border-primary/[0.20] text-primary shadow-sm dark:shadow-[inset_0_1px_0_rgba(var(--color-primary-rgb),0.12)]',
   },
 ]
 
@@ -94,10 +124,18 @@ export default function AddActionSheet({ open, onClose }: AddActionSheetProps) {
               <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${iconBg}`}>
                 <Icon />
               </div>
-              <p className="flex-1 min-w-0 font-semibold text-15 text-slate-900 dark:text-white">
-                {label}
-              </p>
-              <svg className="text-slate-300 dark:text-slate-600 shrink-0" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <p className="flex-1 min-w-0 font-semibold text-15 text-slate-900 dark:text-white">{label}</p>
+              <svg
+                className="text-slate-300 dark:text-slate-600 shrink-0"
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <polyline points="5,2 9,7 5,12" />
               </svg>
             </Card>

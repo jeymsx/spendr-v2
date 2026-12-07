@@ -18,7 +18,17 @@ export interface LineIconProps {
 
 export function IconChevronRight({ size = 16, strokeWidth = '1.8', stroke = 'currentColor' }: LineIconProps) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <polyline points="9 18 15 12 9 6" />
     </svg>
   )
@@ -26,7 +36,17 @@ export function IconChevronRight({ size = 16, strokeWidth = '1.8', stroke = 'cur
 
 export function IconChevronLeft({ size = 18, strokeWidth = '2', stroke = 'currentColor' }: LineIconProps) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <polyline points="15 18 9 12 15 6" />
     </svg>
   )
@@ -43,7 +63,17 @@ export function IconChevronLeft({ size = 18, strokeWidth = '2', stroke = 'curren
  */
 export function IconArrowDown({ size = 16, strokeWidth = '2', stroke = 'currentColor' }: LineIconProps) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <line x1="12" y1="5" x2="12" y2="19" />
       <polyline points="19 12 12 19 5 12" />
     </svg>
@@ -52,7 +82,17 @@ export function IconArrowDown({ size = 16, strokeWidth = '2', stroke = 'currentC
 
 export function IconCalendar({ size = 16, strokeWidth = '1.8', stroke = 'currentColor' }: LineIconProps) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <rect x="3" y="4" width="18" height="18" rx="2" />
       <line x1="16" y1="2" x2="16" y2="6" />
       <line x1="8" y1="2" x2="8" y2="6" />
@@ -63,15 +103,35 @@ export function IconCalendar({ size = 16, strokeWidth = '1.8', stroke = 'current
 
 export function IconPlus({ size = 18, strokeWidth = '2.5', stroke = 'currentColor' }: LineIconProps) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round">
-      <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+    >
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
     </svg>
   )
 }
 
 export function IconCheck({ size = 14, strokeWidth = '2.5', stroke = 'currentColor' }: LineIconProps) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <polyline points="20 6 9 17 4 12" />
     </svg>
   )
@@ -84,7 +144,17 @@ export function IconCheck({ size = 14, strokeWidth = '2.5', stroke = 'currentCol
 
 export function IconInfo({ size = 18, strokeWidth = '1.8', stroke = 'currentColor' }: LineIconProps) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <circle cx="12" cy="12" r="10" />
       <line x1="12" y1="16" x2="12" y2="12" />
       <line x1="12" y1="8" x2="12.01" y2="8" />
@@ -94,7 +164,17 @@ export function IconInfo({ size = 18, strokeWidth = '1.8', stroke = 'currentColo
 
 export function IconUpload({ size = 18, strokeWidth = '1.8', stroke = 'currentColor' }: LineIconProps) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
       <polyline points="17 8 12 3 7 8" />
       <line x1="12" y1="3" x2="12" y2="15" />
@@ -104,7 +184,17 @@ export function IconUpload({ size = 18, strokeWidth = '1.8', stroke = 'currentCo
 
 export function IconBank({ size = 16, strokeWidth = '2', stroke = 'currentColor' }: LineIconProps) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <line x1="3" y1="22" x2="21" y2="22" />
       <line x1="6" y1="18" x2="6" y2="11" />
       <line x1="10" y1="18" x2="10" y2="11" />
@@ -117,7 +207,17 @@ export function IconBank({ size = 16, strokeWidth = '2', stroke = 'currentColor'
 
 export function IconCard({ size = 16, strokeWidth = '2', stroke = 'currentColor' }: LineIconProps) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <rect x="1" y="4" width="22" height="16" rx="3" />
       <line x1="1" y1="10" x2="23" y2="10" />
     </svg>
@@ -126,7 +226,17 @@ export function IconCard({ size = 16, strokeWidth = '2', stroke = 'currentColor'
 
 export function IconPhone({ size = 16, strokeWidth = '2', stroke = 'currentColor' }: LineIconProps) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <rect x="5" y="2" width="14" height="20" rx="3" />
       <line x1="12" y1="18" x2="12.01" y2="18" strokeWidth="2.5" />
     </svg>
@@ -135,7 +245,17 @@ export function IconPhone({ size = 16, strokeWidth = '2', stroke = 'currentColor
 
 export function IconWallet({ size = 16, strokeWidth = '2', stroke = 'currentColor' }: LineIconProps) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" />
       <path d="M16 13a1 1 0 100 2 1 1 0 000-2z" fill="currentColor" />
       <path d="M20 7V5a2 2 0 00-2-2H6a2 2 0 00-2 2v2" />
@@ -212,43 +332,41 @@ type UuiIcon = typeof Bell01
 type UuiProps = React.ComponentPropsWithoutRef<UuiIcon>
 
 function uui(Cmp: UuiIcon, defaultSize = 18) {
-  const Wrapped = ({ size = defaultSize, ...rest }: UuiProps) => (
-    <Cmp size={size} strokeWidth={1.8} {...rest} />
-  )
+  const Wrapped = ({ size = defaultSize, ...rest }: UuiProps) => <Cmp size={size} strokeWidth={1.8} {...rest} />
   Wrapped.displayName = `Icon(${Cmp.displayName ?? 'uui'})`
   return Wrapped
 }
 
-export const IconWarning   = uui(AlertTriangle)  // overdue, over budget, overdrawn
-export const IconLock      = uui(Lock01)         // the app lock, in What's New
-export const IconMotion    = uui(PauseCircle)    // Reduce motion, in What's New
-export const IconX         = uui(XClose)         // dismiss, and the error toast
-export const IconTick      = uui(Check)          // distinct from IconCheck above, hand-drawn
-export const IconTrash     = uui(Trash01)
-export const IconCloud     = uui(Cloud01)        // an account's data, when a device first meets it
-export const IconImport    = uui(Download01)     // the import wizard's own affordance
-export const IconBalance   = uui(Scales02)       // reconciling two sides, in the import wizard
-export const IconSparkle   = uui(Stars01)        // "this row is new / unmatched", and celebrate
-export const IconBell      = uui(Bell01)         // a bill falling due
-export const IconTemplate  = uui(Zap)            // templates
-export const IconBankUI    = uui(Bank)           // account types, replacing the emoji map
-export const IconWalletUI  = uui(Wallet01)
-export const IconCardUI    = uui(CreditCard01)
-export const IconPhoneUI   = uui(Phone01)
-export const IconCashUI    = uui(BankNote01)
-export const IconReceipt   = uui(Receipt)            // loans on the Net worth page
+export const IconWarning = uui(AlertTriangle) // overdue, over budget, overdrawn
+export const IconLock = uui(Lock01) // the app lock, in What's New
+export const IconMotion = uui(PauseCircle) // Reduce motion, in What's New
+export const IconX = uui(XClose) // dismiss, and the error toast
+export const IconTick = uui(Check) // distinct from IconCheck above, hand-drawn
+export const IconTrash = uui(Trash01)
+export const IconCloud = uui(Cloud01) // an account's data, when a device first meets it
+export const IconImport = uui(Download01) // the import wizard's own affordance
+export const IconBalance = uui(Scales02) // reconciling two sides, in the import wizard
+export const IconSparkle = uui(Stars01) // "this row is new / unmatched", and celebrate
+export const IconBell = uui(Bell01) // a bill falling due
+export const IconTemplate = uui(Zap) // templates
+export const IconBankUI = uui(Bank) // account types, replacing the emoji map
+export const IconWalletUI = uui(Wallet01)
+export const IconCardUI = uui(CreditCard01)
+export const IconPhoneUI = uui(Phone01)
+export const IconCashUI = uui(BankNote01)
+export const IconReceipt = uui(Receipt) // loans on the Net worth page
 export const IconTransferUI = uui(SwitchHorizontal01) // a transfer template
-export const IconNotes     = uui(File06)         // Notes, from Home and the desktop's sidebar
-export const IconCompose   = uui(Edit05)         // a new note, as iOS Notes draws it
-export const IconGiftUI    = uui(Gift01)           // a bill and its posted charges
-export const IconDebt        = uui(CoinsHand)        // money owed, in either direction
-export const IconCategories  = uui(Grid01)
-          // the icon set replacing the emoji
-export const IconPalette     = uui(Palette)          // accent colour
-export const IconSettings    = uui(Settings01)
-export const IconContrast    = uui(Contrast01)                  // an account in another currency
-export const IconRates       = uui(CoinsSwap01)                         // the + that would not respond
-export const IconDesktop     = uui(Monitor01)        // the desktop layout
+export const IconNotes = uui(File06) // Notes, from Home and the desktop's sidebar
+export const IconCompose = uui(Edit05) // a new note, as iOS Notes draws it
+export const IconGiftUI = uui(Gift01) // a bill and its posted charges
+export const IconDebt = uui(CoinsHand) // money owed, in either direction
+export const IconCategories = uui(Grid01)
+// the icon set replacing the emoji
+export const IconPalette = uui(Palette) // accent colour
+export const IconSettings = uui(Settings01)
+export const IconContrast = uui(Contrast01) // an account in another currency
+export const IconRates = uui(CoinsSwap01) // the + that would not respond
+export const IconDesktop = uui(Monitor01) // the desktop layout
 
 /**
  * An account type's icon.
@@ -264,13 +382,13 @@ export const IconDesktop     = uui(Monitor01)        // the desktop layout
  * second building would imply a difference the app does not model.
  */
 export const ACCOUNT_TYPE_ICON: Partial<Record<string, typeof IconBankUI>> = {
-  cash:    IconCashUI,
+  cash: IconCashUI,
   ewallet: IconPhoneUI,
-  bank:    IconBankUI,
+  bank: IconBankUI,
   savings: IconBankUI,
-  credit:  IconCardUI,
+  credit: IconCardUI,
   investment: IconBankUI,
-  loan:    IconBankUI,
+  loan: IconBankUI,
 }
 
 /* Insight watermarks.
@@ -284,8 +402,8 @@ export const ACCOUNT_TYPE_ICON: Partial<Record<string, typeof IconBankUI>> = {
  * and a different level of detail on every platform, which is fine at 20px
  * beside text and falls apart at 96px behind it - and there is no way to make
  * one white. */
-export const IconTrophy    = uui(Trophy01)
-export const IconTarget    = uui(Target04)
-export const IconTrendUp   = uui(TrendUp01)
-export const IconBarChart  = uui(BarChart10)
+export const IconTrophy = uui(Trophy01)
+export const IconTarget = uui(Target04)
+export const IconTrendUp = uui(TrendUp01)
+export const IconBarChart = uui(BarChart10)
 export const IconCheckCircle = uui(CheckCircle)

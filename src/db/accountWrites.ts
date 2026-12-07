@@ -1,6 +1,12 @@
 import { FINANCE_CHARGE_CATEGORY, financeChargeCategory, financeChargeRow } from '@/features/accounts/lib/financeCharge'
 import { valueRow } from '@/features/accounts/lib/investments'
-import { LOAN_INTEREST, loanInterestNote, loanPaymentNote, loanStatus, splitLoanPayment } from '@/features/accounts/lib/loans'
+import {
+  LOAN_INTEREST,
+  loanInterestNote,
+  loanPaymentNote,
+  loanStatus,
+  splitLoanPayment,
+} from '@/features/accounts/lib/loans'
 import { CORRECTION_DESC } from '@/features/transactions/lib/flows'
 import { roundMoney } from '@/shared/lib/money/currency'
 import { getFxContext, stampTxCurrency } from '@/shared/lib/money/fxContext'
@@ -75,7 +81,12 @@ export async function recordValue(account: Account, value: number, dateIso: stri
 export async function createInvestment(row: Account, value: number) {
   const nowIso = new Date().toISOString()
   await db.transaction('rw', [db.accounts, db.balances, db.transactions], async () => {
-    const id = await db.accounts.add({ ...row, balance: 0, opening: await openingFor(row.name, 0, row.currency), valuedAt: value > 0 ? nowIso : null })
+    const id = await db.accounts.add({
+      ...row,
+      balance: 0,
+      opening: await openingFor(row.name, 0, row.currency),
+      valuedAt: value > 0 ? nowIso : null,
+    })
     await db.balances.put({ account: row.name, balance: 0 })
     const vr = valueRow({ account: row.name, current: 0, value: Number(value) || 0, dateIso: nowIso })
     if (vr) {
@@ -105,9 +116,17 @@ export async function createInvestment(row: Account, value: number) {
  * @param input.from    the account paying
  * @param input.amount  the whole payment
  */
-export async function payLoan(
-  { loan, from, amount, dateIso }: { loan: Account, from: string, amount: number, dateIso: string },
-): Promise<{ principal: number, interest: number }> {
+export async function payLoan({
+  loan,
+  from,
+  amount,
+  dateIso,
+}: {
+  loan: Account
+  from: string
+  amount: number
+  dateIso: string
+}): Promise<{ principal: number; interest: number }> {
   if (!loan?.id) throw new Error('Which loan is this?')
   const loanId = loan.id
   if (!from) throw new Error('Pay from which account?')
@@ -130,7 +149,10 @@ export async function payLoan(
     const nowIso = new Date().toISOString()
     if (toLoan > 0.005) {
       const t = {
-        type: 'transfer', amount: toLoan, fromAccount: from, toAccount: fresh.name,
+        type: 'transfer',
+        amount: toLoan,
+        fromAccount: from,
+        toAccount: fresh.name,
         description: loanPaymentNote(fresh.name),
       }
       await db.transactions.add({ ...t, txId: crypto.randomUUID(), date: dateIso, synced: UNSYNCED, updatedAt: nowIso })
@@ -143,7 +165,10 @@ export async function payLoan(
         await db.categories.add(category)
       }
       const e = {
-        type: 'expense', amount: interest, account: from, category: LOAN_INTEREST,
+        type: 'expense',
+        amount: interest,
+        account: from,
+        category: LOAN_INTEREST,
         description: loanInterestNote(fresh.name),
       }
       await db.transactions.add({ ...e, txId: crypto.randomUUID(), date: dateIso, synced: UNSYNCED, updatedAt: nowIso })
@@ -169,9 +194,15 @@ export async function payLoan(
  * @param input.want    what the card should owe
  * @param input.status  getCreditStatus; none for a card with no history
  */
-export function cardOwedChange(
-  { want, status = null, currency }: { want: number, status?: { signedBalance?: number } | null, currency?: string },
-): number {
+export function cardOwedChange({
+  want,
+  status = null,
+  currency,
+}: {
+  want: number
+  status?: { signedBalance?: number } | null
+  currency?: string
+}): number {
   const signed = Number(status?.signedBalance) || 0
   const target = Math.max(0, Number(want) || 0)
   if (roundMoney(target - Math.max(0, signed), currency) === 0) return 0
@@ -192,24 +223,31 @@ export function cardOwedChange(
  * @param input.change  signed: positive owes more, negative owes less
  * @returns null when there is nothing to write
  */
-export function cardOwedRow(
-  { accountName, change, currency, nowIso = new Date().toISOString() }:
-    { accountName: string, change: number, currency?: string, nowIso?: string },
-): Transaction | null {
+export function cardOwedRow({
+  accountName,
+  change,
+  currency,
+  nowIso = new Date().toISOString(),
+}: {
+  accountName: string
+  change: number
+  currency?: string
+  nowIso?: string
+}): Transaction | null {
   const amount = roundMoney(Math.abs(Number(change) || 0), currency)
   if (!(amount > 0)) return null
   const owes = change > 0
   return {
-    txId:        crypto.randomUUID(),
-    type:        owes ? 'expense' : 'inflow',
-    date:        nowIso,
+    txId: crypto.randomUUID(),
+    type: owes ? 'expense' : 'inflow',
+    date: nowIso,
     description: CORRECTION_DESC,
-    category:    owes ? 'Others' : 'Income',
-    account:     accountName,
+    category: owes ? 'Others' : 'Income',
+    account: accountName,
     amount,
-    adjust:      'correction',
-    synced:      UNSYNCED,
-    updatedAt:   nowIso,
+    adjust: 'correction',
+    synced: UNSYNCED,
+    updatedAt: nowIso,
   }
 }
 
@@ -223,7 +261,11 @@ export function cardOwedRow(
  * @param change  signed - see cardOwedRow
  * @returns the row, or null when there was nothing to write
  */
-export async function recordCardOwed(accountName: string, change: number, currency?: string): Promise<Transaction | null> {
+export async function recordCardOwed(
+  accountName: string,
+  change: number,
+  currency?: string,
+): Promise<Transaction | null> {
   const row = cardOwedRow({ accountName, change, currency })
   if (!row) return null
   await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
@@ -280,10 +322,17 @@ export async function renameAccountInTransactions(oldName: string, newName: stri
  *
  * @returns the row as written
  */
-export async function postFinanceCharge(
-  { accountName, amount, description, now = new Date() }:
-    { accountName: string, amount: number, description?: string, now?: Date },
-) {
+export async function postFinanceCharge({
+  accountName,
+  amount,
+  description,
+  now = new Date(),
+}: {
+  accountName: string
+  amount: number
+  description?: string
+  now?: Date
+}) {
   if (!accountName) throw new Error('Which card is this?')
   if (!(amount > 0)) throw new Error('A charge needs an amount.')
   const row = financeChargeRow({ accountName, amount, description, now })

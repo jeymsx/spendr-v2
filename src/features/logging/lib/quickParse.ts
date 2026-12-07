@@ -42,12 +42,7 @@
    ./quickParse/: learn (what the ledger teaches), text (amounts, fees and
    words), match (names, typos and dates) and parse (quickParse itself). */
 
-export {
-  learnLedger,
-  learnMerchants,
-} from './quickParse/learn'
-export {
-  quickParse,
-} from './quickParse/parse'
+export { learnLedger, learnMerchants } from './quickParse/learn'
+export { quickParse } from './quickParse/parse'
 
 export type { Knowledge, LearnOpts, ParseCtx } from './quickParse/text'

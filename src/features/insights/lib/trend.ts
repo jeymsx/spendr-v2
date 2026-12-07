@@ -64,16 +64,16 @@ export function forwardDelta(tx: Partial<Transaction>, name: string, isCredit: b
      when the two accounts hold different currencies. */
   const got = receivedAmount(tx)
   if (isCredit) {
-    if (tx.type === 'expense'  && tx.account === name)     return  amt  // charge
-    if (tx.type === 'inflow'   && tx.account === name)     return -amt  // refund
-    if (tx.type === 'transfer' && tx.toAccount === name)   return -got  // payment
-    if (tx.type === 'transfer' && tx.fromAccount === name) return  amt  // cash advance
+    if (tx.type === 'expense' && tx.account === name) return amt // charge
+    if (tx.type === 'inflow' && tx.account === name) return -amt // refund
+    if (tx.type === 'transfer' && tx.toAccount === name) return -got // payment
+    if (tx.type === 'transfer' && tx.fromAccount === name) return amt // cash advance
     return 0
   }
-  if (tx.type === 'expense'  && tx.account === name)     return -amt
-  if (tx.type === 'inflow'   && tx.account === name)     return  amt
+  if (tx.type === 'expense' && tx.account === name) return -amt
+  if (tx.type === 'inflow' && tx.account === name) return amt
   if (tx.type === 'transfer' && tx.fromAccount === name) return -amt
-  if (tx.type === 'transfer' && tx.toAccount === name)   return  got
+  if (tx.type === 'transfer' && tx.toAccount === name) return got
   return 0
 }
 
@@ -95,21 +95,26 @@ export const HOUR_MS = 36e5
  * they are genuinely useful on the day you are watching a transfer land.
  */
 export const TREND_RANGES: TrendRange[] = [
-  { key: '1h',  label: '1H',  span: HOUR_MS,          points: 13 },
-  { key: '1d',  label: '1D',  span: 24 * HOUR_MS,     points: 25 },
-  { key: '7d',  label: '7D',  span: 7 * DAY_MS,       points: 29 },
-  { key: '1m',  label: '1M',  span: 30 * DAY_MS,      points: 31 },
-  { key: '3m',  label: '3M',  span: 90 * DAY_MS,      points: 46 },
-  { key: '6m',  label: '6M',  span: 180 * DAY_MS,     points: 61 },
-  { key: '1y',  label: '1Y',  span: 365 * DAY_MS,     points: 53 },
+  { key: '1h', label: '1H', span: HOUR_MS, points: 13 },
+  { key: '1d', label: '1D', span: 24 * HOUR_MS, points: 25 },
+  { key: '7d', label: '7D', span: 7 * DAY_MS, points: 29 },
+  { key: '1m', label: '1M', span: 30 * DAY_MS, points: 31 },
+  { key: '3m', label: '3M', span: 90 * DAY_MS, points: 46 },
+  { key: '6m', label: '6M', span: 180 * DAY_MS, points: 61 },
+  { key: '1y', label: '1Y', span: 365 * DAY_MS, points: 53 },
   // Span is worked out from the oldest transaction on the account.
-  { key: 'all', label: 'All', span: null,             points: 60 },
+  { key: 'all', label: 'All', span: null, points: 60 },
 ]
 
 export const RANGE_TITLE: Record<string, string> = {
-  '1h': 'Last hour', '1d': 'Last 24 hours', '7d': 'Last 7 days',
-  '1m': 'Last 30 days', '3m': 'Last 3 months', '6m': 'Last 6 months',
-  '1y': 'Last year', all: 'All time',
+  '1h': 'Last hour',
+  '1d': 'Last 24 hours',
+  '7d': 'Last 7 days',
+  '1m': 'Last 30 days',
+  '3m': 'Last 3 months',
+  '6m': 'Last 6 months',
+  '1y': 'Last year',
+  all: 'All time',
 }
 
 /**
@@ -151,15 +156,27 @@ export function trendLabeller(span: number): Intl.DateTimeFormat {
  *
  * @param current  the figure the page is already showing
  */
-export function buildTrend(txs: Transaction[], name: string, isCredit: boolean, current: number, range: TrendSpan, now = Date.now()): TrendPoint[] {
-  return sweepBack(collectMoves(txs, tx => forwardDelta(tx, name, isCredit)), current, range, now)
+export function buildTrend(
+  txs: Transaction[],
+  name: string,
+  isCredit: boolean,
+  current: number,
+  range: TrendSpan,
+  now = Date.now(),
+): TrendPoint[] {
+  return sweepBack(
+    collectMoves(txs, tx => forwardDelta(tx, name, isCredit)),
+    current,
+    range,
+    now,
+  )
 }
 
 /**
  * Every transaction as a timed movement, newest first, dropping the ones that
  * move nothing.
  */
-function collectMoves(txs: Transaction[], deltaOf: (tx: Transaction) => number): { moves: Move[], oldest: number } {
+function collectMoves(txs: Transaction[], deltaOf: (tx: Transaction) => number): { moves: Move[]; oldest: number } {
   const moves: Move[] = []
   let oldest = Infinity
   for (const tx of txs) {
@@ -170,7 +187,7 @@ function collectMoves(txs: Transaction[], deltaOf: (tx: Transaction) => number):
     moves.push({ t, delta })
     if (t < oldest) oldest = t
   }
-  moves.sort((a, b) => b.t - a.t)   // newest first
+  moves.sort((a, b) => b.t - a.t) // newest first
   return { moves, oldest }
 }
 
@@ -215,7 +232,12 @@ export function netWorthDelta<T extends Pick<Transaction, 'type'>>(tx: T, valueO
  *
  * What counts as a settlement, and what a debt opens at, is debtBook's job.
  */
-export function netWorthMoves({ txs = [], debts = [], includeDebts = false, priceOf = txBase }: {
+export function netWorthMoves({
+  txs = [],
+  debts = [],
+  includeDebts = false,
+  priceOf = txBase,
+}: {
   txs?: Transaction[]
   debts?: Debt[]
   includeDebts?: boolean
@@ -244,7 +266,12 @@ export function netWorthMoves({ txs = [], debts = [], includeDebts = false, pric
  * half of netWorthMoves, summed up to `at`. For a snapshot of a past moment
  * (the monthly PDF), where today's outstanding figures would be wrong.
  */
-export function debtsNetAt({ debts = [], txs = [], at, priceOf = txBase }: {
+export function debtsNetAt({
+  debts = [],
+  txs = [],
+  at,
+  priceOf = txBase,
+}: {
   debts?: Debt[]
   txs?: Transaction[]
   /** Epoch ms. */
@@ -291,7 +318,11 @@ export function debtsNetAt({ debts = [], txs = [], at, priceOf = txBase }: {
  * moment it was saved, so a back-dated bill does not draw a dip between the
  * two.
  */
-function debtBook(debts: Array<Debt | null | undefined> | null | undefined, txs: Transaction[] | null | undefined, priceOf: PriceOf): { openings: Move[], offsetOf: (tx: Transaction) => number } {
+function debtBook(
+  debts: Array<Debt | null | undefined> | null | undefined,
+  txs: Transaction[] | null | undefined,
+  priceOf: PriceOf,
+): { openings: Move[]; offsetOf: (tx: Transaction) => number } {
   const bySync = new Map<string, Debt>()
   const byId = new Map<number | null | undefined, Debt>()
   const bySource = new Map<string | null | undefined, Debt>()
@@ -303,7 +334,8 @@ function debtBook(debts: Array<Debt | null | undefined> | null | undefined, txs:
     if (d.sourceTxId && d.type !== 'i_owe') bySource.set(d.sourceTxId, d)
     seen.set(d, 0)
   }
-  const find = (e: SettlePart | null | undefined): Debt | undefined => (e?.syncId && bySync.get(e.syncId)) || byId.get(e?.id)
+  const find = (e: SettlePart | null | undefined): Debt | undefined =>
+    (e?.syncId && bySync.get(e.syncId)) || byId.get(e?.id)
 
   const txDate = new Map<string, number>()
   let legacyOwe = 0
@@ -322,7 +354,14 @@ function debtBook(debts: Array<Debt | null | undefined> | null | undefined, txs:
   // Refunds of a shared bill's purchase, oldest first, up to what is unexplained.
   const refundOffset = new Map<Transaction, number>()
   const refunds = (txs ?? [])
-    .filter(t => t?.refundOf && bySource.has(t.refundOf) && t.type === 'expense' && (t.amount ?? 0) < 0 && !Array.isArray(t.settles))
+    .filter(
+      t =>
+        t?.refundOf &&
+        bySource.has(t.refundOf) &&
+        t.type === 'expense' &&
+        (t.amount ?? 0) < 0 &&
+        !Array.isArray(t.settles),
+    )
     .sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')))
   for (const tx of refunds) {
     // The filter above kept only rows whose refundOf is in bySource.
@@ -389,7 +428,13 @@ function debtBook(debts: Array<Debt | null | undefined> | null | undefined, txs:
  * number on the home screen.
  */
 export function buildNetWorthTrend({
-  txs = [], debts = [], includeDebts = false, current, range, priceOf = txBase, now = Date.now(),
+  txs = [],
+  debts = [],
+  includeDebts = false,
+  current,
+  range,
+  priceOf = txBase,
+  now = Date.now(),
 }: {
   txs?: Transaction[]
   /** With includeDebts, see netWorthMoves. */
@@ -407,7 +452,7 @@ export function buildNetWorthTrend({
   const moves = netWorthMoves({ txs, debts, includeDebts, priceOf })
   let oldest = Infinity
   for (const m of moves) if (m.t < oldest) oldest = m.t
-  moves.sort((a, b) => b.t - a.t)   // newest first
+  moves.sort((a, b) => b.t - a.t) // newest first
   return sweepBack({ moves, oldest }, current, range, now)
 }
 
@@ -416,8 +461,12 @@ export function buildNetWorthTrend({
  * figure. Shared by the balance and net-worth trends, which differ only in
  * what they count as a movement.
  */
-function sweepBack({ moves, oldest }: { moves: Move[], oldest: number }, current: number, range: TrendSpan, now: number): TrendPoint[] {
-
+function sweepBack(
+  { moves, oldest }: { moves: Move[]; oldest: number },
+  current: number,
+  range: TrendSpan,
+  now: number,
+): TrendPoint[] {
   // ALL spans back to the oldest movement - plus exactly one sample step, so
   // the first point sits BEFORE that movement rather than on it.
   //
@@ -434,7 +483,7 @@ function sweepBack({ moves, oldest }: { moves: Move[], oldest: number }, current
   //
   // The floor stops a day-old account rendering "all time" as a few hours.
   const rawSpan = Number.isFinite(oldest) ? now - oldest : 30 * DAY_MS
-  const padded = rawSpan * (range.points - 1) / (range.points - 2)
+  const padded = (rawSpan * (range.points - 1)) / (range.points - 2)
   const span = range.span ?? Math.max(7 * DAY_MS, padded)
   const step = span / (range.points - 1)
 
@@ -442,13 +491,19 @@ function sweepBack({ moves, oldest }: { moves: Move[], oldest: number }, current
   // so take those back off before the sweep starts.
   let running = current
   let i = 0
-  while (i < moves.length && moves[i].t > now) { running -= moves[i].delta; i++ }
+  while (i < moves.length && moves[i].t > now) {
+    running -= moves[i].delta
+    i++
+  }
 
-  const out: Array<{ t: number, value: number }> = []
+  const out: Array<{ t: number; value: number }> = []
   for (let k = 0; k < range.points; k++) {
     const t = now - k * step
     // Everything more recent than this sample has to come back off.
-    while (i < moves.length && moves[i].t > t) { running -= moves[i].delta; i++ }
+    while (i < moves.length && moves[i].t > t) {
+      running -= moves[i].delta
+      i++
+    }
     out.push({ t, value: running })
   }
   out.reverse()
@@ -485,7 +540,12 @@ function sweepBack({ moves, oldest }: { moves: Move[], oldest: number }, current
  * above the dashed one means you are spending faster than you usually do,
  * and the gap between them is by how much.
  */
-export function buildSpendTrend({ txs = [], range, now = Date.now(), usualPerDay = null }: {
+export function buildSpendTrend({
+  txs = [],
+  range,
+  now = Date.now(),
+  usualPerDay = null,
+}: {
   txs?: Transaction[]
   range: TrendSpan
   now?: number
@@ -502,13 +562,15 @@ export function buildSpendTrend({ txs = [], range, now = Date.now(), usualPerDay
   // Anything older than the window is not part of the window's total.
   while (i < moves.length && moves[i].t < start) i++
 
-  const out: Array<{ t: number, value: number, usual?: number }> = []
+  const out: Array<{ t: number; value: number; usual?: number }> = []
   for (let k = 0; k < range.points; k++) {
     const t = start + k * step
-    while (i < moves.length && moves[i].t <= t) { running += moves[i].amt; i++ }
-    const pt = usualPerDay == null
-      ? { t, value: running }
-      : { t, value: running, usual: usualPerDay * ((t - start) / DAY_MS) }
+    while (i < moves.length && moves[i].t <= t) {
+      running += moves[i].amt
+      i++
+    }
+    const pt =
+      usualPerDay == null ? { t, value: running } : { t, value: running, usual: usualPerDay * ((t - start) / DAY_MS) }
     out.push(pt)
   }
 
@@ -517,8 +579,8 @@ export function buildSpendTrend({ txs = [], range, now = Date.now(), usualPerDay
 }
 
 /** The spend rows worth plotting, oldest first. */
-function collectSpend(txs: Transaction[], now: number): Array<{ t: number, amt: number }> {
-  const moves: Array<{ t: number, amt: number }> = []
+function collectSpend(txs: Transaction[], now: number): Array<{ t: number; amt: number }> {
+  const moves: Array<{ t: number; amt: number }> = []
   for (const tx of txs) {
     const t = new Date(tx.date ?? 0).getTime()
     if (Number.isNaN(t) || t > now) continue
@@ -545,7 +607,11 @@ function collectSpend(txs: Transaction[], now: number): Array<{ t: number, amt: 
  * so two spans that drift apart would compare a month against a slightly
  * different month.
  */
-export function spendSpan({ txs = [], range, now = Date.now() }: {
+export function spendSpan({
+  txs = [],
+  range,
+  now = Date.now(),
+}: {
   txs?: Transaction[]
   range: TrendSpan
   now?: number
@@ -559,7 +625,7 @@ export function spendSpan({ txs = [], range, now = Date.now() }: {
     if (t < oldest) oldest = t
   }
   const rawSpan = Number.isFinite(oldest) ? now - oldest : 30 * DAY_MS
-  return Math.max(7 * DAY_MS, rawSpan * (range.points - 1) / (range.points - 2))
+  return Math.max(7 * DAY_MS, (rawSpan * (range.points - 1)) / (range.points - 2))
 }
 
 /** A baseline needs this many days of history behind it to mean anything. */
@@ -595,12 +661,16 @@ export const BASELINE_MIN_ROWS = 3
  * A rate off three days and two rows is noise wearing a dashed line. A
  * reference the reader trusts and should not is worse than no reference.
  */
-export function spendBaseline({ txs = [], span, now = Date.now() }: {
+export function spendBaseline({
+  txs = [],
+  span,
+  now = Date.now(),
+}: {
   txs?: Transaction[]
   /** The charted window, from spendSpan. */
   span: number
   now?: number
-}): { dailyRate: number, days: number, total: number } | null {
+}): { dailyRate: number; days: number; total: number } | null {
   const start = now - span
   const prior = collectSpend(txs, now).filter(m => m.t < start)
   if (prior.length < BASELINE_MIN_ROWS) return null

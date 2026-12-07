@@ -5,22 +5,38 @@ import { DEFAULT_TREND_SETTINGS, readTrendSettings } from './trendSettings'
 describe('readTrendSettings', () => {
   it('is a line chart of spending, curved, by day then month, with no dots and no average, until it is set', () => {
     expect(readTrendSettings(undefined)).toEqual(DEFAULT_TREND_SETTINGS)
-    expect(DEFAULT_TREND_SETTINGS).toEqual({ chart: 'line', series: ['expenses'], grain: 'auto', smooth: true, points: false, average: false })
+    expect(DEFAULT_TREND_SETTINGS).toEqual({
+      chart: 'line',
+      series: ['expenses'],
+      grain: 'auto',
+      smooth: true,
+      points: false,
+      average: false,
+    })
   })
 
   it('keeps what is valid', () => {
-    const s = { chart: 'bars', series: ['income', 'netflow'], grain: 'week', smooth: false, points: true, average: true }
+    const s = {
+      chart: 'bars',
+      series: ['income', 'netflow'],
+      grain: 'week',
+      smooth: false,
+      points: true,
+      average: true,
+    }
     expect(readTrendSettings(s)).toEqual(s)
   })
 
   it('puts back to its default anything missing, unknown or of the wrong kind', () => {
-    expect(readTrendSettings({ chart: 'pie', series: 'both', grain: 'decade', smooth: 'yes', points: 1, average: null }))
-      .toEqual(DEFAULT_TREND_SETTINGS)
+    expect(
+      readTrendSettings({ chart: 'pie', series: 'both', grain: 'decade', smooth: 'yes', points: 1, average: null }),
+    ).toEqual(DEFAULT_TREND_SETTINGS)
     expect(readTrendSettings({ chart: 'area' })).toEqual({ ...DEFAULT_TREND_SETTINGS, chart: 'area' })
   })
 
   it('reads anything that is not an object as nothing at all', () => {
-    for (const bad of [null, 'line', 7, [], true] as unknown[]) expect(readTrendSettings(bad)).toEqual(DEFAULT_TREND_SETTINGS)
+    for (const bad of [null, 'line', 7, [], true] as unknown[])
+      expect(readTrendSettings(bad)).toEqual(DEFAULT_TREND_SETTINGS)
   })
 
   describe('series', () => {

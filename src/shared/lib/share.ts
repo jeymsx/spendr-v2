@@ -32,7 +32,10 @@ import { isAndroid, isIos } from './platform'
  * Any other refusal - a type the sheet will not take - is worth trying the
  * anchor for.
  */
-export async function saveFile(blob: Blob, filename: string): Promise<'shared' | 'downloaded' | 'cancelled' | 'blocked'> {
+export async function saveFile(
+  blob: Blob,
+  filename: string,
+): Promise<'shared' | 'downloaded' | 'cancelled' | 'blocked'> {
   const file = typeof File === 'function' ? new File([blob], filename, { type: blob.type }) : null
   if (file && isIos() && navigator.canShare?.({ files: [file] })) {
     try {
@@ -65,7 +68,8 @@ export async function saveFile(blob: Blob, filename: string): Promise<'shared' |
  */
 export function canSendFiles(): boolean {
   if (!(isIos() || isAndroid())) return false
-  if (typeof navigator === 'undefined' || typeof navigator.canShare !== 'function' || typeof File !== 'function') return false
+  if (typeof navigator === 'undefined' || typeof navigator.canShare !== 'function' || typeof File !== 'function')
+    return false
   try {
     return navigator.canShare({ files: [new File([new Uint8Array(1)], 'probe.png', { type: 'image/png' })] })
   } catch {
@@ -84,7 +88,10 @@ export function canSendFiles(): boolean {
  * the apps to send it to are. Same answers, same 'blocked' when the tap that
  * asked has lapsed - see saveFile.
  */
-export async function sendFile(blob: Blob, filename: string): Promise<'shared' | 'downloaded' | 'cancelled' | 'blocked'> {
+export async function sendFile(
+  blob: Blob,
+  filename: string,
+): Promise<'shared' | 'downloaded' | 'cancelled' | 'blocked'> {
   const file = typeof File === 'function' ? new File([blob], filename, { type: blob.type }) : null
   if (file && (isIos() || isAndroid()) && navigator.canShare?.({ files: [file] })) {
     try {
@@ -113,7 +120,6 @@ export async function sendFile(blob: Blob, filename: string): Promise<'shared' |
  * would be doing something they just declined.
  */
 export async function shareOrCopy(title: string, text: string): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
-
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
       await navigator.share({ title, text })

@@ -64,11 +64,20 @@ export default function TrendSettings() {
       <section className="px-5">
         <Card className="pt-4 pb-3">
           <p className="px-5 mb-2 text-12 font-semibold text-slate-500 dark:text-slate-400">{trendTitle(period)}</p>
-          {data.loading || !ready
-            ? <div className="px-5"><Skeleton className="rounded-2xl" style={{ height: TREND_HEIGHT }} /></div>
-            : drawn
-              ? <TrendChart trend={trend} series={settings.series} settings={settings} animKey={`${period.range}|${settings.series.join()}|${settings.chart}|${settings.grain}`} />
-              : <TrendEmpty kind={settings.series.length === 1 ? settings.series[0] : 'netflow'} height={TREND_HEIGHT} />}
+          {data.loading || !ready ? (
+            <div className="px-5">
+              <Skeleton className="rounded-2xl" style={{ height: TREND_HEIGHT }} />
+            </div>
+          ) : drawn ? (
+            <TrendChart
+              trend={trend}
+              series={settings.series}
+              settings={settings}
+              animKey={`${period.range}|${settings.series.join()}|${settings.chart}|${settings.grain}`}
+            />
+          ) : (
+            <TrendEmpty kind={settings.series.length === 1 ? settings.series[0] : 'netflow'} height={TREND_HEIGHT} />
+          )}
         </Card>
       </section>
 
@@ -102,7 +111,14 @@ export default function TrendSettings() {
                   iconEl={<RowIcon color={line.color}>{ico(line.icon)}</RowIcon>}
                   label={TREND_NAMES[key]}
                   sublabel={line.note}
-                  right={<Switch on={on} disabled={on && settings.series.length === 1} onChange={v => lineOn(key, v)} label={TREND_NAMES[key]} />}
+                  right={
+                    <Switch
+                      on={on}
+                      disabled={on && settings.series.length === 1}
+                      onChange={v => lineOn(key, v)}
+                      label={TREND_NAMES[key]}
+                    />
+                  }
                 />
               </div>
             )
@@ -158,9 +174,7 @@ export default function TrendSettings() {
             right={<Switch on={settings.average} onChange={v => set({ average: v })} label="Average" />}
           />
         </SectionCard>
-        <p className="mt-3 px-5 text-12 text-slate-500 dark:text-slate-400">
-          These follow you to your other devices.
-        </p>
+        <p className="mt-3 px-5 text-12 text-slate-500 dark:text-slate-400">These follow you to your other devices.</p>
       </div>
     </SubPage>
   )

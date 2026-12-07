@@ -8,7 +8,6 @@ import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '@/features/settings/lib/policy
 import Divider from '@/shared/ui/Divider'
 import Sheet from '@/shared/ui/Sheet'
 
-
 // ── Policy sheet ──────────────────────────────────────────────────────────────
 
 export interface PolicySheetProps {
@@ -28,11 +27,11 @@ export function PolicySheet({ open, type, onClose }: PolicySheetProps) {
      showing for the length of the exit, so the sheet slides away still
      reading "Privacy policy" rather than flipping to the terms on the way
      out. */
-  const title    = type === 'privacy' ? 'Privacy policy' : 'Terms of use'
-  const badge    = type === 'privacy' ? 'Privacy' : 'Legal'
+  const title = type === 'privacy' ? 'Privacy policy' : 'Terms of use'
+  const badge = type === 'privacy' ? 'Privacy' : 'Legal'
   const sections = type === 'privacy' ? PRIVACY_SECTIONS : TERMS_SECTIONS
-  const intro    = sections.find(s => s.h === null)
-  const body     = sections.filter(s => s.h !== null)
+  const intro = sections.find(s => s.h === null)
+  const body = sections.filter(s => s.h !== null)
 
   return (
     /* The same z 100 and the same 45% scrim the hand-rolled overlay drew, and
@@ -56,7 +55,7 @@ export function PolicySheet({ open, type, onClose }: PolicySheetProps) {
       scrim={45}
       maxHeight="88vh"
       title={title}
-      titleAction={(
+      titleAction={
         <button
           onClick={onClose}
           className="shrink-0 text-xs font-semibold
@@ -67,73 +66,75 @@ export function PolicySheet({ open, type, onClose }: PolicySheetProps) {
         >
           Done
         </button>
-      )}
+      }
     >
-        <div className="pt-2">
-          <span className="inline-block text-xs font-bold
+      <div className="pt-2">
+        <span
+          className="inline-block text-xs font-bold
             px-2 py-0.5 rounded-full mb-4
-            bg-primary/10 dark:bg-primary/20 text-primary">
-            {badge}
-          </span>
+            bg-primary/10 dark:bg-primary/20 text-primary"
+        >
+          {badge}
+        </span>
 
-          {/* Intro callout */}
-          {intro && (
-            <div className="mb-6 px-4 py-3.5 rounded-2xl
+        {/* Intro callout */}
+        {intro && (
+          <div
+            className="mb-6 px-4 py-3.5 rounded-2xl
               bg-slate-50 dark:bg-white/[0.04]
-              border border-slate-200/60 dark:border-white/[0.07]">
-              <p className="text-13 italic leading-relaxed text-slate-500 dark:text-slate-400">
-                {intro.b}
-              </p>
-            </div>
-          )}
+              border border-slate-200/60 dark:border-white/[0.07]"
+          >
+            <p className="text-13 italic leading-relaxed text-slate-500 dark:text-slate-400">{intro.b}</p>
+          </div>
+        )}
 
-          {/* Sections */}
-          <div className="flex flex-col">
-            {body.map((s, i) => {
-              const isContact  = s.h === 'Contact'
-              const emailMatch = s.b.match(/[\w.-]+@[\w.-]+\.\w+/)
-              const beforeEmail = emailMatch ? s.b.slice(0, s.b.indexOf(emailMatch[0])) : s.b
-              const afterEmail  = emailMatch ? s.b.slice(s.b.indexOf(emailMatch[0]) + emailMatch[0].length) : ''
+        {/* Sections */}
+        <div className="flex flex-col">
+          {body.map((s, i) => {
+            const isContact = s.h === 'Contact'
+            const emailMatch = s.b.match(/[\w.-]+@[\w.-]+\.\w+/)
+            const beforeEmail = emailMatch ? s.b.slice(0, s.b.indexOf(emailMatch[0])) : s.b
+            const afterEmail = emailMatch ? s.b.slice(s.b.indexOf(emailMatch[0]) + emailMatch[0].length) : ''
 
-              return (
-                <div key={i}>
-                  {i > 0 && <Divider className="my-4" />}
-                  <div className="flex gap-3 items-start">
-                    {/* Index badge */}
-                    <div
-                      className="w-[26px] h-[26px] rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                      style={{ backgroundColor: 'rgba(var(--color-primary-rgb), 0.12)' }}
-                    >
-                      <span className="text-11 font-bold tabular-nums text-primary">{i + 1}</span>
-                    </div>
+            return (
+              <div key={i}>
+                {i > 0 && <Divider className="my-4" />}
+                <div className="flex gap-3 items-start">
+                  {/* Index badge */}
+                  <div
+                    className="w-[26px] h-[26px] rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                    style={{ backgroundColor: 'rgba(var(--color-primary-rgb), 0.12)' }}
+                  >
+                    <span className="text-11 font-bold tabular-nums text-primary">{i + 1}</span>
+                  </div>
 
-                    {/* Content */}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-slate-800 dark:text-white mb-1.5 leading-snug">
-                        {s.h}
-                      </p>
-                      <p className="text-13 text-slate-500 dark:text-slate-400 leading-relaxed">
-                        {isContact && emailMatch ? (
-                          <>
-                            {beforeEmail}
-                            <a
-                              href={`mailto:${emailMatch[0]}`}
-                              className="font-semibold text-primary underline underline-offset-2 decoration-primary/40"
-                            >
-                              {emailMatch[0]}
-                            </a>
-                            {afterEmail}
-                          </>
-                        ) : s.b}
-                      </p>
-                    </div>
+                  {/* Content */}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-slate-800 dark:text-white mb-1.5 leading-snug">{s.h}</p>
+                    <p className="text-13 text-slate-500 dark:text-slate-400 leading-relaxed">
+                      {isContact && emailMatch ? (
+                        <>
+                          {beforeEmail}
+                          <a
+                            href={`mailto:${emailMatch[0]}`}
+                            className="font-semibold text-primary underline underline-offset-2 decoration-primary/40"
+                          >
+                            {emailMatch[0]}
+                          </a>
+                          {afterEmail}
+                        </>
+                      ) : (
+                        s.b
+                      )}
+                    </p>
                   </div>
                 </div>
-              )
-            })}
-          </div>
-          <div className="h-8 shrink-0" />
+              </div>
+            )
+          })}
         </div>
+        <div className="h-8 shrink-0" />
+      </div>
     </Sheet>
   )
 }

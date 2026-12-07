@@ -27,18 +27,18 @@ import './pro.css'
 
 // Public routes are full-screen flows in both UIs, used unchanged.
 /* The desktop's own sign-in (two halves); the phone's is centred. */
-const Login      = lazy(() => import('@/features/auth/components/desktop/WebLogin'))
+const Login = lazy(() => import('@/features/auth/components/desktop/WebLogin'))
 const Onboarding = lazy(() => import('@/features/onboarding/components/Onboarding'))
 
-const WebHome      = lazy(() => import('@/features/home/components/desktop/WebHome'))
-const WebImport    = lazy(() => import('@/features/import/components/desktop/WebImport'))
+const WebHome = lazy(() => import('@/features/home/components/desktop/WebHome'))
+const WebImport = lazy(() => import('@/features/import/components/desktop/WebImport'))
 
 const WebTransactions = lazy(() => import('@/features/transactions/components/desktop/WebTransactions'))
 const RecentlyDeleted = lazy(() => import('@/features/transactions/components/desktop/WebRecentlyDeleted'))
 const EditTransaction = lazy(() => import('@/features/transactions/components/EditTransaction'))
-const AddExpense   = lazy(() => import('@/features/logging/components/AddExpense'))
-const AddInflow    = lazy(() => import('@/features/logging/components/AddInflow'))
-const Transfer     = lazy(() => import('@/features/logging/components/Transfer'))
+const AddExpense = lazy(() => import('@/features/logging/components/AddExpense'))
+const AddInflow = lazy(() => import('@/features/logging/components/AddInflow'))
+const Transfer = lazy(() => import('@/features/logging/components/Transfer'))
 
 const WebInsights = lazy(() => import('@/features/insights/components/desktop/WebInsights'))
 /* A phone form or list as a panel over the page it belongs to. */
@@ -48,8 +48,8 @@ const TrendSettings = lazy(() => import('@/features/insights/components/TrendSet
 
 const WebAccounts = lazy(() => import('@/features/accounts/components/desktop/WebAccounts'))
 const WebAccountDetail = lazy(() => import('@/features/accounts/components/desktop/WebAccountDetail'))
-const AccountNew    = lazy(() => import('@/features/accounts/components/AccountNew'))
-const AccountEdit   = lazy(() => import('@/features/accounts/components/AccountEdit'))
+const AccountNew = lazy(() => import('@/features/accounts/components/AccountNew'))
+const AccountEdit = lazy(() => import('@/features/accounts/components/AccountEdit'))
 const StatementHistory = lazy(() => import('@/features/accounts/components/StatementHistory'))
 const WebBudget = lazy(() => import('@/features/budget/components/desktop/WebBudget'))
 const WebCategory = lazy(() => import('@/features/categories/components/desktop/WebCategory'))
@@ -61,14 +61,14 @@ const WishForm = lazy(() => import('@/features/wishlist/components/WishForm'))
 const WebRecurring = lazy(() => import('@/features/recurring/components/desktop/WebRecurring'))
 const WebDebts = lazy(() => import('@/features/debts/components/desktop/WebDebts'))
 const WebRecurringItem = lazy(() => import('@/features/recurring/components/desktop/WebRecurringItem'))
-const RecurringForm   = lazy(() => import('@/features/recurring/components/RecurringForm'))
+const RecurringForm = lazy(() => import('@/features/recurring/components/RecurringForm'))
 
 const WebNotifications = lazy(() => import('@/features/notifications/components/desktop/WebNotifications'))
-const NoteEditor    = lazy(() => import('@/features/notes/components/NoteEditor'))
-const NotesDeleted  = lazy(() => import('@/features/notes/components/NotesDeleted'))
+const NoteEditor = lazy(() => import('@/features/notes/components/NoteEditor'))
+const NotesDeleted = lazy(() => import('@/features/notes/components/NotesDeleted'))
 const WebAchievements = lazy(() => import('@/features/achievements/components/desktop/WebAchievements'))
-const Recap         = lazy(() => import('@/features/recap/components/RecapPage'))
-const YearWrapped   = lazy(() => import('@/features/recap/components/year/YearPage'))
+const Recap = lazy(() => import('@/features/recap/components/RecapPage'))
+const YearWrapped = lazy(() => import('@/features/recap/components/year/YearPage'))
 
 const WebSettings = lazy(() => import('@/features/settings/components/desktop/WebSettings'))
 const WebHelp = lazy(() => import('@/features/help/components/desktop/WebHelp'))
@@ -78,16 +78,24 @@ const SettingsOverview = lazy(() => import('@/features/settings/components/deskt
 const SettingsAccent = lazy(() => import('@/features/settings/components/desktop/WebSettingsAccent'))
 const SettingsPolicy = lazy(() => import('@/features/settings/components/desktop/WebSettingsPolicy'))
 const SettingsPrefsDesk = lazy(() => import('@/features/settings/components/desktop/WebSettingsPreferences'))
-const SettingsCategories = lazy(() => import('@/features/settings/components/Settings').then(m => ({ default: m.CategoriesPage })))
-const SettingsBudgets    = lazy(() => import('@/features/settings/components/Settings').then(m => ({ default: m.BudgetsPage })))
-const SettingsTemplates  = lazy(() => import('@/features/settings/components/Settings').then(m => ({ default: m.TemplatesPage })))
-const SettingsRates      = lazy(() => import('@/features/settings/components/Rates'))
-const SettingsSync       = lazy(() => import('@/features/settings/components/Sync'))
-const SettingsReports    = lazy(() => import('@/features/reports/components/Reports'))
-const SettingsBackup     = lazy(() => import('@/features/backup/components/BackupRestore'))
-const SettingsChangelog  = lazy(() => import('@/features/settings/components/Changelog'))
-const SettingsFeedback   = lazy(() => import('@/features/feedback/components/Feedback'))
-const SettingsProfile    = lazy(() => import('@/features/settings/components/Profile').then(m => ({ default: m.ProfilePage })))
+const SettingsCategories = lazy(() =>
+  import('@/features/settings/components/Settings').then(m => ({ default: m.CategoriesPage })),
+)
+const SettingsBudgets = lazy(() =>
+  import('@/features/settings/components/Settings').then(m => ({ default: m.BudgetsPage })),
+)
+const SettingsTemplates = lazy(() =>
+  import('@/features/settings/components/Settings').then(m => ({ default: m.TemplatesPage })),
+)
+const SettingsRates = lazy(() => import('@/features/settings/components/Rates'))
+const SettingsSync = lazy(() => import('@/features/settings/components/Sync'))
+const SettingsReports = lazy(() => import('@/features/reports/components/Reports'))
+const SettingsBackup = lazy(() => import('@/features/backup/components/BackupRestore'))
+const SettingsChangelog = lazy(() => import('@/features/settings/components/Changelog'))
+const SettingsFeedback = lazy(() => import('@/features/feedback/components/Feedback'))
+const SettingsProfile = lazy(() =>
+  import('@/features/settings/components/Profile').then(m => ({ default: m.ProfilePage })),
+)
 
 function LoadingScreen() {
   return (
@@ -125,7 +133,7 @@ export default function WebApp() {
      renders over its fallback page instead (its own route, below). */
   const location = useLocation()
   const onForm = FORM_ROUTES.some(r => matchPath(r.path, location.pathname))
-  const [page, setPage] = useState<ReturnType<typeof useLocation>|null>(null)
+  const [page, setPage] = useState<ReturnType<typeof useLocation> | null>(null)
   if (!onForm && page?.key !== location.key) setPage(location)
   const under = onForm && page ? page : null
 
@@ -133,7 +141,7 @@ export default function WebApp() {
     <Suspense fallback={<LoadingScreen />}>
       <WebToaster />
       <Routes location={under ?? location}>
-        <Route path="/login"      element={<Login />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
 
         {/* Same guards as the mobile tree — sync and the onboarding redirect
@@ -146,20 +154,83 @@ export default function WebApp() {
               {/* ── Money ── */}
               <Route path="/transactions" element={<WebTransactions />} />
               <Route path="/transactions/deleted" element={<RecentlyDeleted />} />
-              <Route path="/transactions/:id/edit" element={<RouteDrawer label="Edit transaction" fallback="/transactions" under={<WebTransactions />}><EditTransaction /></RouteDrawer>} />
-              <Route path="/expense"  element={<RouteDrawer label="Add expense" fallback="/" under={<WebHome />}><AddExpense /></RouteDrawer>} />
-              <Route path="/inflow"   element={<RouteDrawer label="Add income" fallback="/" under={<WebHome />}><AddInflow /></RouteDrawer>} />
-              <Route path="/transfer" element={<RouteDrawer label="Transfer" fallback="/" under={<WebHome />}><Transfer /></RouteDrawer>} />
+              <Route
+                path="/transactions/:id/edit"
+                element={
+                  <RouteDrawer label="Edit transaction" fallback="/transactions" under={<WebTransactions />}>
+                    <EditTransaction />
+                  </RouteDrawer>
+                }
+              />
+              <Route
+                path="/expense"
+                element={
+                  <RouteDrawer label="Add expense" fallback="/" under={<WebHome />}>
+                    <AddExpense />
+                  </RouteDrawer>
+                }
+              />
+              <Route
+                path="/inflow"
+                element={
+                  <RouteDrawer label="Add income" fallback="/" under={<WebHome />}>
+                    <AddInflow />
+                  </RouteDrawer>
+                }
+              />
+              <Route
+                path="/transfer"
+                element={
+                  <RouteDrawer label="Transfer" fallback="/" under={<WebHome />}>
+                    <Transfer />
+                  </RouteDrawer>
+                }
+              />
 
               <Route path="/accounts" element={<WebAccounts />} />
-              <Route path="/accounts/new" element={<RouteDrawer label="New account" fallback="/accounts" width={600} under={<WebAccounts />}><AccountNew /></RouteDrawer>} />
+              <Route
+                path="/accounts/new"
+                element={
+                  <RouteDrawer label="New account" fallback="/accounts" width={600} under={<WebAccounts />}>
+                    <AccountNew />
+                  </RouteDrawer>
+                }
+              />
               <Route path="/accounts/:id" element={<WebAccountDetail />} />
-              <Route path="/accounts/:id/edit" element={<RouteDrawer label="Edit account" under={<WebAccountDetail />}><AccountEdit /></RouteDrawer>} />
-              <Route path="/accounts/:id/statements" element={<RouteDrawer label="Statement history" under={<WebAccountDetail />}><StatementHistory /></RouteDrawer>} />
+              <Route
+                path="/accounts/:id/edit"
+                element={
+                  <RouteDrawer label="Edit account" under={<WebAccountDetail />}>
+                    <AccountEdit />
+                  </RouteDrawer>
+                }
+              />
+              <Route
+                path="/accounts/:id/statements"
+                element={
+                  <RouteDrawer label="Statement history" under={<WebAccountDetail />}>
+                    <StatementHistory />
+                  </RouteDrawer>
+                }
+              />
 
               <Route path="/insights" element={<WebInsights />} />
-              <Route path="/insights/forecast/settings" element={<RouteDrawer label="Forecast settings" fallback="/insights/forecast" under={<WebInsights />}><ForecastSettings /></RouteDrawer>} />
-              <Route path="/insights/trend/settings" element={<RouteDrawer label="Trend settings" fallback="/insights/trend" under={<WebInsights />}><TrendSettings /></RouteDrawer>} />
+              <Route
+                path="/insights/forecast/settings"
+                element={
+                  <RouteDrawer label="Forecast settings" fallback="/insights/forecast" under={<WebInsights />}>
+                    <ForecastSettings />
+                  </RouteDrawer>
+                }
+              />
+              <Route
+                path="/insights/trend/settings"
+                element={
+                  <RouteDrawer label="Trend settings" fallback="/insights/trend" under={<WebInsights />}>
+                    <TrendSettings />
+                  </RouteDrawer>
+                }
+              />
               {/* The phone's Insights pages, each a view of the desktop's one page. */}
               <Route path="/insights/trend" element={<WebInsights />} />
               <Route path="/insights/expenses" element={<WebInsights />} />
@@ -173,12 +244,33 @@ export default function WebApp() {
               <Route path="/categories/:name" element={<WebCategory />} />
               <Route path="/goals" element={<WebGoals />} />
               <Route path="/wishlist" element={<WebWishlist />} />
-              <Route path="/wishlist/:id" element={<RouteDrawer label="Wish" fallback="/wishlist" under={<WebWishlist />}><WishForm /></RouteDrawer>} />
+              <Route
+                path="/wishlist/:id"
+                element={
+                  <RouteDrawer label="Wish" fallback="/wishlist" under={<WebWishlist />}>
+                    <WishForm />
+                  </RouteDrawer>
+                }
+              />
               <Route path="/goals/:id" element={<WebGoal />} />
               <Route path="/recurring" element={<WebRecurring />} />
-              <Route path="/recurring/new" element={<RouteDrawer label="New recurring" fallback="/recurring" under={<WebRecurring />}><RecurringForm /></RouteDrawer>} />
+              <Route
+                path="/recurring/new"
+                element={
+                  <RouteDrawer label="New recurring" fallback="/recurring" under={<WebRecurring />}>
+                    <RecurringForm />
+                  </RouteDrawer>
+                }
+              />
               <Route path="/recurring/:id" element={<WebRecurringItem />} />
-              <Route path="/recurring/:id/edit" element={<RouteDrawer label="Edit recurring" under={<WebRecurringItem />}><RecurringForm /></RouteDrawer>} />
+              <Route
+                path="/recurring/:id/edit"
+                element={
+                  <RouteDrawer label="Edit recurring" under={<WebRecurringItem />}>
+                    <RecurringForm />
+                  </RouteDrawer>
+                }
+              />
               <Route path="/debts" element={<WebDebts />} />
               <Route path="/debts/person/:key" element={<WebDebtPerson />} />
               <Route path="/notes" element={<WebNotes />}>
@@ -191,11 +283,46 @@ export default function WebApp() {
               <Route path="/notifications" element={<WebNotifications />} />
               <Route path="/achievements" element={<WebAchievements />} />
               <Route path="/badges" element={<Navigate to="/achievements?tab=badges" replace />} />
-              <Route path="/recap" element={<PhonePage width={880}><Recap /></PhonePage>} />
-              <Route path="/recap/:month" element={<PhonePage width={880}><Recap /></PhonePage>} />
-              <Route path="/wrapped" element={<PhonePage width={880}><YearWrapped /></PhonePage>} />
-              <Route path="/wrapped/:year" element={<PhonePage width={880}><YearWrapped /></PhonePage>} />
-              <Route path="/import" element={<Page><WebImport /></Page>} />
+              <Route
+                path="/recap"
+                element={
+                  <PhonePage width={880}>
+                    <Recap />
+                  </PhonePage>
+                }
+              />
+              <Route
+                path="/recap/:month"
+                element={
+                  <PhonePage width={880}>
+                    <Recap />
+                  </PhonePage>
+                }
+              />
+              <Route
+                path="/wrapped"
+                element={
+                  <PhonePage width={880}>
+                    <YearWrapped />
+                  </PhonePage>
+                }
+              />
+              <Route
+                path="/wrapped/:year"
+                element={
+                  <PhonePage width={880}>
+                    <YearWrapped />
+                  </PhonePage>
+                }
+              />
+              <Route
+                path="/import"
+                element={
+                  <Page>
+                    <WebImport />
+                  </Page>
+                }
+              />
               {/* The help centre (features/help/lib/help.ts): /help/<id> is an answer, the same
                   address the website gives it. */}
               <Route path="/help" element={<WebHelp />} />
@@ -235,7 +362,17 @@ export default function WebApp() {
       {/* The form itself, at the address actually open, over the page. */}
       {under && (
         <Routes location={location}>
-          {FORM_ROUTES.map(r => <Route key={r.path} path={r.path} element={<RouteDrawer label={r.label} width={r.width}>{r.el}</RouteDrawer>} />)}
+          {FORM_ROUTES.map(r => (
+            <Route
+              key={r.path}
+              path={r.path}
+              element={
+                <RouteDrawer label={r.label} width={r.width}>
+                  {r.el}
+                </RouteDrawer>
+              }
+            />
+          ))}
         </Routes>
       )}
     </Suspense>

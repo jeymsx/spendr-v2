@@ -36,11 +36,11 @@ export interface ReminderSyncProps {
 }
 
 export default function ReminderSync({ userId }: ReminderSyncProps) {
-  const accounts  = useLiveQuery(() => db.accounts.toArray(), [], undefined)
-  const txs       = useLiveQuery(() => db.transactions.toArray(), [], undefined)
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
+  const txs = useLiveQuery(() => db.transactions.toArray(), [], undefined)
   const recurring = useLiveQuery(() => db.recurring.toArray(), [], undefined)
-  const wishes    = useLiveQuery(() => db.wishes.toArray(), [], undefined)
-  const nudge     = useNudge()
+  const wishes = useLiveQuery(() => db.wishes.toArray(), [], undefined)
+  const nudge = useNudge()
   const { caughtUp } = useSyncState()
   /* Bumped when the connection comes back, so an upload that failed offline
      is tried again without waiting for the next edit - and when reminders are

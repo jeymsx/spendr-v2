@@ -60,10 +60,26 @@ export const YEAR_TEXT = '#FFFFFF'
  * of the hue, the hue, then away through teal and green to a pale and gold.
  */
 export const YEAR_THEMES = {
-  lilac: { key: '#968EF1', art: '#8B7CF6', ramp: ['#2B234B', '#5138C7', '#6A82DF', '#6BA584', '#568320', '#6F9B41', '#BDEFE8', '#E3C976'] },
-  coral: { key: '#EB7D81', art: '#FF6F61', ramp: ['#4F262A', '#A03936', '#B76038', '#849B3D', '#3AD457', '#2EAF9B', '#4891EE', '#A9FFFA'] },
-  lime: { key: '#C9F56C', art: '#8BC34A', ramp: ['#2C4423', '#4E792A', '#856A3D', '#C34D5F', '#A85597', '#7E69F0', '#A1BCF8', '#B5E4FB'] },
-  blue: { key: '#8DB8FF', art: '#3B82F6', ramp: ['#1B2A4A', '#2C55C9', '#3D8BE6', '#3FB6C9', '#4FC98F', '#9BD86A', '#CDEFFF', '#F2D98A'] },
+  lilac: {
+    key: '#968EF1',
+    art: '#8B7CF6',
+    ramp: ['#2B234B', '#5138C7', '#6A82DF', '#6BA584', '#568320', '#6F9B41', '#BDEFE8', '#E3C976'],
+  },
+  coral: {
+    key: '#EB7D81',
+    art: '#FF6F61',
+    ramp: ['#4F262A', '#A03936', '#B76038', '#849B3D', '#3AD457', '#2EAF9B', '#4891EE', '#A9FFFA'],
+  },
+  lime: {
+    key: '#C9F56C',
+    art: '#8BC34A',
+    ramp: ['#2C4423', '#4E792A', '#856A3D', '#C34D5F', '#A85597', '#7E69F0', '#A1BCF8', '#B5E4FB'],
+  },
+  blue: {
+    key: '#8DB8FF',
+    art: '#3B82F6',
+    ramp: ['#1B2A4A', '#2C55C9', '#3D8BE6', '#3FB6C9', '#4FC98F', '#9BD86A', '#CDEFFF', '#F2D98A'],
+  },
 }
 
 /**
@@ -71,7 +87,7 @@ export const YEAR_THEMES = {
  * time. A slide with a count waits for the count before its time starts
  * (useCountUp.ts); the last slide waits for you.
  */
-export const YEAR_SLIDES: Record<string, { theme: keyof typeof YEAR_THEMES; field: FieldKind; ms: number}> = {
+export const YEAR_SLIDES: Record<string, { theme: keyof typeof YEAR_THEMES; field: FieldKind; ms: number }> = {
   intro: { theme: 'blue', field: 'arcs', ms: 5000 },
   money: { theme: 'coral', field: 'arcs', ms: 3200 },
   spent: { theme: 'coral', field: 'rings', ms: 6500 },
@@ -95,8 +111,16 @@ export function toneOf(id: string): YearTone {
   const s = YEAR_SLIDES[id] ?? YEAR_SLIDES.cards
   const t = YEAR_THEMES[s.theme]
   return {
-    base: YEAR_GROUND, tint: t.key, key: t.key, ramp: t.ramp, field: s.field,
-    light: t.ramp[1], deep: t.ramp[3], art: t.art, ink: YEAR_GROUND, ms: s.ms,
+    base: YEAR_GROUND,
+    tint: t.key,
+    key: t.key,
+    ramp: t.ramp,
+    field: s.field,
+    light: t.ramp[1],
+    deep: t.ramp[3],
+    art: t.art,
+    ink: YEAR_GROUND,
+    ms: s.ms,
   }
 }
 
@@ -115,8 +139,10 @@ export function fade(hex: string, a: number) {
  * the story falls back to it where WebGL is missing (YearGlow.tsx).
  */
 export function yearBackground(t: YearTone) {
-  return `radial-gradient(80% 26% at 50% 0%, ${fade(t.light, 0.9)} 0%, ${fade(t.light, 0)} 100%), ` +
+  return (
+    `radial-gradient(80% 26% at 50% 0%, ${fade(t.light, 0.9)} 0%, ${fade(t.light, 0)} 100%), ` +
     `radial-gradient(80% 26% at 50% 100%, ${fade(t.deep, 0.9)} 0%, ${fade(t.deep, 0)} 100%), ${t.base}`
+  )
 }
 
 /** Behind the story on a wide screen. */

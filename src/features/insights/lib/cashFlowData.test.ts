@@ -2,19 +2,39 @@ import { describe, it, expect } from 'vitest'
 
 import { buildCashFlow } from './cashFlowData'
 
-const inflow = (description: string, amount: number, extra = {}) => ({ type: 'inflow', description, category: 'Income', amount, account: 'BPI', ...extra })
-const spend = (category: string, amount: number, account = 'Cash', extra = {}) => ({ type: 'expense', description: category, category, amount, account, ...extra })
+const inflow = (description: string, amount: number, extra = {}) => ({
+  type: 'inflow',
+  description,
+  category: 'Income',
+  amount,
+  account: 'BPI',
+  ...extra,
+})
+const spend = (category: string, amount: number, account = 'Cash', extra = {}) => ({
+  type: 'expense',
+  description: category,
+  category,
+  amount,
+  account,
+  ...extra,
+})
 const catMap = { Food: { color: '#f90' }, Rent: { color: '#80f' } }
 const acctMap = { Cash: { id: 1, color: '#0a0' }, BPI: { id: 2, color: '#a00' } }
-const sum = (list: Array<{value: number}>) => list.reduce((s, n) => s + n.value, 0)
+const sum = (list: Array<{ value: number }>) => list.reduce((s, n) => s + n.value, 0)
 
 describe('buildCashFlow', () => {
   it('groups money in by what it was and money out by category, each with its rows', () => {
     const inflows = [inflow('Salary', 1000), inflow('Salary', 1000), inflow('Gift', 300)]
     const expenses = [spend('Food', 200), spend('Food', 100), spend('Rent', 900)]
     const f = buildCashFlow({ inflows, expenses, catMap, acctMap })
-    expect(f.sources.map(s => [s.name, s.value, s.txs.length])).toEqual([['Salary', 2000, 2], ['Gift', 300, 1]])
-    expect(f.targets.filter(t => t.kind === 'category').map(t => [t.name, t.value, t.txs.length])).toEqual([['Rent', 900, 1], ['Food', 300, 2]])
+    expect(f.sources.map(s => [s.name, s.value, s.txs.length])).toEqual([
+      ['Salary', 2000, 2],
+      ['Gift', 300, 1],
+    ])
+    expect(f.targets.filter(t => t.kind === 'category').map(t => [t.name, t.value, t.txs.length])).toEqual([
+      ['Rent', 900, 1],
+      ['Food', 300, 2],
+    ])
     expect(f.targets[0].href).toBe('/categories/Rent')
     expect(f.targets[0].color).toBe('#80f')
   })
@@ -50,8 +70,17 @@ describe('buildCashFlow', () => {
   })
 
   it('can group money out by account instead, linking each to its page', () => {
-    const f = buildCashFlow({ inflows: [inflow('Salary', 1000)], expenses: [spend('Food', 200, 'Cash'), spend('Rent', 500, 'BPI')], catMap, acctMap, by: 'account' })
-    expect(f.targets.filter(t => t.kind === 'account').map(t => [t.name, t.value, t.color, t.href])).toEqual([['BPI', 500, '#a00', '/accounts/2'], ['Cash', 200, '#0a0', '/accounts/1']])
+    const f = buildCashFlow({
+      inflows: [inflow('Salary', 1000)],
+      expenses: [spend('Food', 200, 'Cash'), spend('Rent', 500, 'BPI')],
+      catMap,
+      acctMap,
+      by: 'account',
+    })
+    expect(f.targets.filter(t => t.kind === 'account').map(t => [t.name, t.value, t.color, t.href])).toEqual([
+      ['BPI', 500, '#a00', '/accounts/2'],
+      ['Cash', 200, '#0a0', '/accounts/1'],
+    ])
   })
 
   it('leaves out a group whose refunds outweigh its spending, but not its rows from the total', () => {

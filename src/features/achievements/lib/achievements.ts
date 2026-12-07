@@ -7,14 +7,10 @@ import { toBase } from '@/shared/lib/money/fx'
 import { getFxContext, txBase } from '@/shared/lib/money/fxContext'
 import { isoToDateInput } from '@/shared/lib/txDate'
 
-import {
-  BADGES, evaluateBadges, longestDayStreak, monthStats, nextMonth, inTheGreen, withinLimits,
-} from './badges'
+import { BADGES, evaluateBadges, longestDayStreak, monthStats, nextMonth, inTheGreen, withinLimits } from './badges'
 
 import type { MonthStat } from './badges'
-import type {
-  Account, AllocatedGoal, Category, ChallengeRow, Debt, Goal, Recurring, Transaction,
-} from '@/types'
+import type { Account, AllocatedGoal, Category, ChallengeRow, Debt, Goal, Recurring, Transaction } from '@/types'
 
 /**
  * Achievements: badges, milestones and challenges, under one roof.
@@ -103,7 +99,10 @@ export function loggingStreak(transactions: Transaction[], today: Date) {
   const days = new Set(past.map(t => isoToDateInput(t.date ?? '')))
   let cursor = days.has(now) ? now : addDays(now, -1)
   let current = 0
-  while (days.has(cursor)) { current++; cursor = addDays(cursor, -1) }
+  while (days.has(cursor)) {
+    current++
+    cursor = addDays(cursor, -1)
+  }
   return { current, best: Math.max(current, longestDayStreak(past)) }
 }
 
@@ -134,8 +133,12 @@ export function loggingStreak(transactions: Transaction[], today: Date) {
  *
  * Refunds are not spending, so a day with only a refund on it is quiet.
  */
-export function noSpendStreak({ transactions, activeDays = [], today }: {
-  transactions: Array<{ date?: string, type?: string, amount?: number }>
+export function noSpendStreak({
+  transactions,
+  activeDays = [],
+  today,
+}: {
+  transactions: Array<{ date?: string; type?: string; amount?: number }>
   activeDays?: string[]
   today: Date
 }) {
@@ -182,13 +185,20 @@ export function monthRuns(stats: Map<string, MonthStat>, passes: (m: MonthStat) 
   let best = 0
   for (const start of good) {
     if (good.has(prevMonth(start))) continue
-    let k = start, len = 1
-    while (good.has(nextMonth(k))) { k = nextMonth(k); len++ }
+    let k = start,
+      len = 1
+    while (good.has(nextMonth(k))) {
+      k = nextMonth(k)
+      len++
+    }
     if (len > best) best = len
   }
   let current = 0
   let k = prevMonth(dayKey(today).slice(0, 7))
-  while (good.has(k)) { current++; k = prevMonth(k) }
+  while (good.has(k)) {
+    current++
+    k = prevMonth(k)
+  }
   return { best, current }
 }
 
@@ -201,7 +211,11 @@ function prevMonth(key: string) {
 // ── Tracks ──────────────────────────────────────────────────────────────────
 
 /** One level on a track: its threshold, the legacy badge key it carries, its chip. */
-export interface TrackTier { n: number, key?: string, label?: string }
+export interface TrackTier {
+  n: number
+  key?: string
+  label?: string
+}
 
 export interface TrackDef {
   key: string
@@ -226,67 +240,135 @@ const count = (n: number) => n.toLocaleString('en-US')
 /** Every track, in the order the page lists them. */
 export const TRACKS: TrackDef[] = [
   {
-    key: 'logging', name: 'Logging streak', about: 'Days in a row with something logged', unit: 'days',
-    glyph: 'flame', tone: 'orange', streak: true,
-    tiers: [{ n: 3 }, { n: 7, key: 'seven-days' }, { n: 14 }, { n: 30, key: 'thirty-days' }, { n: 60 }, { n: 100 }, { n: 180 }, { n: 365 }],
+    key: 'logging',
+    name: 'Logging streak',
+    about: 'Days in a row with something logged',
+    unit: 'days',
+    glyph: 'flame',
+    tone: 'orange',
+    streak: true,
+    tiers: [
+      { n: 3 },
+      { n: 7, key: 'seven-days' },
+      { n: 14 },
+      { n: 30, key: 'thirty-days' },
+      { n: 60 },
+      { n: 100 },
+      { n: 180 },
+      { n: 365 },
+    ],
     title: n => `${n}-Day Streak`,
-    blurb: n => (n === 7 ? 'A full week of logging, day after day.'
-      : n === 30 ? 'A month of logging without missing a day.'
-        : `${count(n)} days in a row with something logged.`),
+    blurb: n =>
+      n === 7
+        ? 'A full week of logging, day after day.'
+        : n === 30
+          ? 'A month of logging without missing a day.'
+          : `${count(n)} days in a row with something logged.`,
     how: n => `Log something ${n} days in a row.`,
   },
   {
-    key: 'nospend', name: 'No-spend streak', about: 'Days in a row without spending', unit: 'days',
-    glyph: 'nospend', tone: 'lime', streak: true,
+    key: 'nospend',
+    name: 'No-spend streak',
+    about: 'Days in a row without spending',
+    unit: 'days',
+    glyph: 'nospend',
+    tone: 'lime',
+    streak: true,
     tiers: [{ n: 3 }, { n: 7, key: 'no-spend-week' }, { n: 14 }, { n: 30 }, { n: 60 }, { n: 100 }],
     title: n => `${n} No-Spend Days`,
     blurb: n => (n === 7 ? 'Seven days in a row without spending.' : `${count(n)} days in a row without spending.`),
     how: n => `Go ${n} days in a row without logging an expense.`,
   },
   {
-    key: 'entries', name: 'Entries logged', about: 'Transactions on the books', unit: 'entries',
-    glyph: 'stack', tone: 'steel',
-    tiers: [{ n: 1, key: 'first-peso' }, { n: 50 }, { n: 100, key: 'century' }, { n: 250 }, { n: 500, key: 'five-hundred' }, { n: 1000, label: '1K' }, { n: 2500, label: '2.5K' }, { n: 5000, label: '5K' }],
+    key: 'entries',
+    name: 'Entries logged',
+    about: 'Transactions on the books',
+    unit: 'entries',
+    glyph: 'stack',
+    tone: 'steel',
+    tiers: [
+      { n: 1, key: 'first-peso' },
+      { n: 50 },
+      { n: 100, key: 'century' },
+      { n: 250 },
+      { n: 500, key: 'five-hundred' },
+      { n: 1000, label: '1K' },
+      { n: 2500, label: '2.5K' },
+      { n: 5000, label: '5K' },
+    ],
     title: n => (n === 1 ? 'First Entry' : `${count(n)} Entries`),
     blurb: n => (n === 1 ? 'You logged your first transaction.' : `${count(n)} transactions on the books.`),
     how: n => (n === 1 ? 'Log any expense, income or transfer.' : `Log ${count(n)} transactions.`),
   },
   {
-    key: 'green', name: 'Green months', about: 'Months in a row earning more than you spent', unit: 'months',
-    glyph: 'trend', tone: 'teal', judgesMonth: true,
+    key: 'green',
+    name: 'Green months',
+    about: 'Months in a row earning more than you spent',
+    unit: 'months',
+    glyph: 'trend',
+    tone: 'teal',
+    judgesMonth: true,
     tiers: [{ n: 1, key: 'green-month' }, { n: 3, key: 'steady-three' }, { n: 6 }, { n: 12 }],
     title: n => (n === 1 ? 'Green Month' : `${n} Green Months`),
     blurb: n => (n === 1 ? 'You earned more than you spent.' : `${n} months running, you earned more than you spent.`),
     how: n => `Finish ${n === 1 ? 'a month' : `${n} months in a row`} with income above spending.`,
   },
   {
-    key: 'budget', name: 'On budget', about: 'Months in a row inside every limit', unit: 'months',
-    glyph: 'gauge', tone: 'green', judgesMonth: true,
+    key: 'budget',
+    name: 'On budget',
+    about: 'Months in a row inside every limit',
+    unit: 'months',
+    glyph: 'gauge',
+    tone: 'green',
+    judgesMonth: true,
     tiers: [{ n: 1, key: 'under-budget' }, { n: 3, key: 'budget-master' }, { n: 6 }, { n: 12 }],
     title: n => (n === 1 ? 'Under Budget' : `${n} Months on Budget`),
     blurb: n => (n === 1 ? 'A whole month inside every limit you set.' : `${n} months running, inside every limit.`),
     how: n => `Finish ${n === 1 ? 'a month' : `${n} months in a row`} without passing any category limit.`,
   },
   {
-    key: 'held', name: 'Money held', about: 'Across your accounts, outside of credit', unit: '',
-    glyph: 'crown', tone: 'gold',
-    tiers: [{ n: 100000, key: 'six-figures', label: '100K' }, { n: 250000, label: '250K' }, { n: 500000, label: '500K' }, { n: 1000000, key: 'seven-figures', label: '1M' }, { n: 2500000, label: '2.5M' }],
+    key: 'held',
+    name: 'Money held',
+    about: 'Across your accounts, outside of credit',
+    unit: '',
+    glyph: 'crown',
+    tone: 'gold',
+    tiers: [
+      { n: 100000, key: 'six-figures', label: '100K' },
+      { n: 250000, label: '250K' },
+      { n: 500000, label: '500K' },
+      { n: 1000000, key: 'seven-figures', label: '1M' },
+      { n: 2500000, label: '2.5M' },
+    ],
     title: (_n, label) => `${label} Held`,
-    blurb: (n, label) => (n === 100000 ? 'A hundred thousand across your accounts.'
-      : n === 1000000 ? 'A million across your accounts.' : `${label} across your accounts.`),
+    blurb: (n, label) =>
+      n === 100000
+        ? 'A hundred thousand across your accounts.'
+        : n === 1000000
+          ? 'A million across your accounts.'
+          : `${label} across your accounts.`,
     how: (_n, label) => `Hold ${label} outside of credit.`,
   },
   {
-    key: 'goals', name: 'Goals funded', about: 'Savings goals at their target at once', unit: 'goals',
-    glyph: 'flag', tone: 'amber',
+    key: 'goals',
+    name: 'Goals funded',
+    about: 'Savings goals at their target at once',
+    unit: 'goals',
+    glyph: 'flag',
+    tone: 'amber',
     tiers: [{ n: 1, key: 'goal-funded' }, { n: 3, key: 'three-goals' }, { n: 5 }],
     title: n => (n === 1 ? 'Goal Funded' : `${n} Goals Funded`),
     blurb: n => (n === 1 ? 'A savings goal reached its target.' : `${n} savings goals funded at the same time.`),
-    how: n => (n === 1 ? 'Save enough behind any goal to cover it.' : `Fund ${n} goals to their targets at the same time.`),
+    how: n =>
+      n === 1 ? 'Save enough behind any goal to cover it.' : `Fund ${n} goals to their targets at the same time.`,
   },
   {
-    key: 'challenges', name: 'Challenges won', about: 'Challenges you took on and finished', unit: 'won',
-    glyph: 'trophy', tone: 'violet',
+    key: 'challenges',
+    name: 'Challenges won',
+    about: 'Challenges you took on and finished',
+    unit: 'won',
+    glyph: 'trophy',
+    tone: 'violet',
     tiers: [{ n: 1 }, { n: 3 }, { n: 5 }, { n: 10 }, { n: 25 }],
     title: n => (n === 1 ? 'First Challenge' : `${n} Challenges Won`),
     blurb: n => (n === 1 ? 'You took one on and saw it through.' : `${n} challenges taken on and won.`),
@@ -295,12 +377,12 @@ export const TRACKS: TrackDef[] = [
 ]
 
 /** A tier's own key: the legacy badge's where it was one, else track-level. */
-export function tierKey(t: TrackDef, tier: { n: number, key?: string }) {
+export function tierKey(t: TrackDef, tier: { n: number; key?: string }) {
   return tier.key ?? `${t.key}-${tier.n}`
 }
 
 /** A tier's short label: its chip, "7", "100K". */
-export function tierLabel(tier: { n: number, label?: string }) {
+export function tierLabel(tier: { n: number; label?: string }) {
   return tier.label ?? count(tier.n)
 }
 
@@ -319,8 +401,14 @@ const IN_TRACKS = new Set(TRACKS.flatMap(t => t.tiers.map(tier => tier.key).filt
 type BadgeInput = AchievementCtx & { months: Map<string, MonthStat> }
 
 const NEW_BADGES: Array<{
-  key: string, name: string, blurb: string, how: string, tone: string, glyph: string,
-  judgesMonth?: boolean, test: (ctx: BadgeInput) => boolean
+  key: string
+  name: string
+  blurb: string
+  how: string
+  tone: string
+  glyph: string
+  judgesMonth?: boolean
+  test: (ctx: BadgeInput) => boolean
 }> = [
   {
     key: 'limits-set',
@@ -356,10 +444,12 @@ const NEW_BADGES: Array<{
        savings accounts is not setting anything aside. */
     test: ({ transactions, accounts }) => {
       // An investment counts: putting money into MP2 is setting it aside too.
-      const savings = new Set<string | null | undefined>((accounts ?? [])
-        .filter(a => a?.type === 'savings' || a?.type === 'investment').map(a => a.name))
-      return (transactions ?? []).some(t => t?.type === 'transfer' && (t.amount ?? 0) > 0
-        && savings.has(t.toAccount) && !savings.has(t.fromAccount))
+      const savings = new Set<string | null | undefined>(
+        (accounts ?? []).filter(a => a?.type === 'savings' || a?.type === 'investment').map(a => a.name),
+      )
+      return (transactions ?? []).some(
+        t => t?.type === 'transfer' && (t.amount ?? 0) > 0 && savings.has(t.toAccount) && !savings.has(t.fromAccount),
+      )
     },
   },
   {
@@ -424,7 +514,8 @@ const NEW_BADGES: Array<{
     how: 'Collect everything a person owed you.',
     tone: 'gold',
     glyph: 'checkCircle',
-    test: ({ debts }) => (debts ?? []).some(d => d?.type === 'owed_to_me' && (d.amount ?? 0) > 0 && (d.amountPaid ?? 0) >= d.amount),
+    test: ({ debts }) =>
+      (debts ?? []).some(d => d?.type === 'owed_to_me' && (d.amount ?? 0) > 0 && (d.amountPaid ?? 0) >= d.amount),
   },
   {
     key: 'two-currencies',
@@ -462,20 +553,42 @@ export interface AchievementDef {
 }
 
 export const ACHIEVEMENTS: AchievementDef[] = [
-  ...TRACKS.flatMap(t => t.tiers.map((tier): AchievementDef => {
-    const label = tierLabel(tier)
-    return ({
-      key: tierKey(t, tier), kind: 'milestone', track: t.key, n: tier.n, level: label,
-      name: t.title(tier.n, label), blurb: t.blurb(tier.n, label), how: t.how(tier.n, label),
-      tone: t.tone, glyph: t.glyph, judgesMonth: !!t.judgesMonth,
-    })
-  })),
+  ...TRACKS.flatMap(t =>
+    t.tiers.map((tier): AchievementDef => {
+      const label = tierLabel(tier)
+      return {
+        key: tierKey(t, tier),
+        kind: 'milestone',
+        track: t.key,
+        n: tier.n,
+        level: label,
+        name: t.title(tier.n, label),
+        blurb: t.blurb(tier.n, label),
+        how: t.how(tier.n, label),
+        tone: t.tone,
+        glyph: t.glyph,
+        judgesMonth: !!t.judgesMonth,
+      }
+    }),
+  ),
   ...BADGES.filter(b => !IN_TRACKS.has(b.key)).map((b): AchievementDef => ({
-    key: b.key, kind: 'badge', name: b.name, blurb: b.blurb, how: b.how, tone: b.tone, glyph: b.glyph,
+    key: b.key,
+    kind: 'badge',
+    name: b.name,
+    blurb: b.blurb,
+    how: b.how,
+    tone: b.tone,
+    glyph: b.glyph,
     judgesMonth: !!b.judgesMonth,
   })),
   ...NEW_BADGES.map((b): AchievementDef => ({
-    key: b.key, kind: 'badge', name: b.name, blurb: b.blurb, how: b.how, tone: b.tone, glyph: b.glyph,
+    key: b.key,
+    kind: 'badge',
+    name: b.name,
+    blurb: b.blurb,
+    how: b.how,
+    tone: b.tone,
+    glyph: b.glyph,
     judgesMonth: !!b.judgesMonth,
   })),
 ]
@@ -505,7 +618,11 @@ export interface AchievementCtx {
 }
 
 /** Where one track stands (trackProgress). */
-export interface TrackProgress { value: number, current?: number, spentToday?: boolean }
+export interface TrackProgress {
+  value: number
+  current?: number
+  spentToday?: boolean
+}
 
 /**
  * Where each track stands: `value` is what the tiers are judged against - a
@@ -517,12 +634,20 @@ export interface TrackProgress { value: number, current?: number, spentToday?: b
  * 1st, and a green month awarded before it would be awarded for good.
  */
 export function trackProgress({
-  transactions = [], accounts = [], categories = [], goals = [], challenges = [], activeDays = [], today = new Date(),
+  transactions = [],
+  accounts = [],
+  categories = [],
+  goals = [],
+  challenges = [],
+  activeDays = [],
+  today = new Date(),
   budgetFrom = null,
 }: AchievementCtx = {}): Record<string, TrackProgress> {
   const out: Record<string, TrackProgress> = {}
   const guard = (key: string, fn: () => TrackProgress) => {
-    try { out[key] = fn() } catch (e) {
+    try {
+      out[key] = fn()
+    } catch (e) {
       console.warn('[achievements] %s could not be worked out:', key, e)
       out[key] = { value: 0, current: 0 }
     }
@@ -557,7 +682,9 @@ export function trackProgress({
     return { value: r.best, current: r.current }
   })
   guard('held', () => ({ value: heldInBase(accounts) }))
-  guard('goals', () => ({ value: allocateGoals({ goals, accounts }).active.filter((g: AllocatedGoal) => g.complete).length }))
+  guard('goals', () => ({
+    value: allocateGoals({ goals, accounts }).active.filter((g: AllocatedGoal) => g.complete).length,
+  }))
   guard('challenges', () => ({ value: challenges.filter(c => c?.status === 'won').length }))
   return out
 }
@@ -613,7 +740,11 @@ export function evaluateAchievements(
   const graceDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 12)
   const ctx: BadgeInput = { ...input, transactions: posted, today, months: monthStats(posted, graceDay) }
   for (const b of NEW_BADGES) {
-    try { if (b.test(ctx)) earned.add(b.key) } catch { /* see evaluateBadges */ }
+    try {
+      if (b.test(ctx)) earned.add(b.key)
+    } catch {
+      /* see evaluateBadges */
+    }
   }
   return earned
 }
@@ -624,7 +755,7 @@ export function evaluateAchievements(
  *
  * @param have  keys earned
  */
-export function trackView(track: TrackDef, progress: { value: number, current?: number }, have: Set<string>) {
+export function trackView(track: TrackDef, progress: { value: number; current?: number }, have: Set<string>) {
   const tiers = track.tiers.map(tier => {
     const key = tierKey(track, tier)
     return { key, n: tier.n, label: tierLabel(tier), earned: have.has(key) }
@@ -645,10 +776,26 @@ export function trackView(track: TrackDef, progress: { value: number, current?: 
  * or a dark end of it.
  */
 export const TONE_HUE: Record<string, string> = {
-  blue: '#228BE6', violet: '#7048E8', slate: '#64748B', green: '#2F9E44', teal: '#0CA678',
-  amber: '#F59F00', rose: '#E64980', indigo: '#4263EB', cyan: '#1098AD', gold: '#E8A40C',
-  plum: '#9C36B5', steel: '#4C6EF5', sky: '#1C7ED6', emerald: '#099268', bronze: '#C2711D',
-  lime: '#66A80F', denim: '#3B5BDB', crimson: '#E03131', orange: '#F76707', platinum: '#74A5D6',
+  blue: '#228BE6',
+  violet: '#7048E8',
+  slate: '#64748B',
+  green: '#2F9E44',
+  teal: '#0CA678',
+  amber: '#F59F00',
+  rose: '#E64980',
+  indigo: '#4263EB',
+  cyan: '#1098AD',
+  gold: '#E8A40C',
+  plum: '#9C36B5',
+  steel: '#4C6EF5',
+  sky: '#1C7ED6',
+  emerald: '#099268',
+  bronze: '#C2711D',
+  lime: '#66A80F',
+  denim: '#3B5BDB',
+  crimson: '#E03131',
+  orange: '#F76707',
+  platinum: '#74A5D6',
 }
 
 export function toneHue(tone: string) {
@@ -659,10 +806,17 @@ export function toneHue(tone: string) {
  * How an achievement is drawn: its medallion's mark, hue, shape and level.
  * Null for a key this version does not know.
  */
-export function achievementArt(key: string): { glyph: string, hue: string, shape: 'hex' | 'circle', level?: string } | null {
+export function achievementArt(
+  key: string,
+): { glyph: string; hue: string; shape: 'hex' | 'circle'; level?: string } | null {
   const def = achievementDef(key)
   if (!def) return null
-  return { glyph: def.glyph, hue: toneHue(def.tone), shape: def.kind === 'milestone' ? 'circle' : 'hex', level: def.level }
+  return {
+    glyph: def.glyph,
+    hue: toneHue(def.tone),
+    shape: def.kind === 'milestone' ? 'circle' : 'hex',
+    level: def.level,
+  }
 }
 
 /**
@@ -673,5 +827,9 @@ export function earnedLabel(keys: string[]) {
   const kinds = new Set(keys.map(k => achievementDef(k)?.kind ?? 'badge'))
   const kind = kinds.size === 1 ? [...kinds][0] : null
   if (keys.length === 1) return kind === 'milestone' ? 'A new milestone' : 'A new badge'
-  return kind === 'milestone' ? `${keys.length} new milestones` : kind === 'badge' ? `${keys.length} new badges` : `${keys.length} achievements`
+  return kind === 'milestone'
+    ? `${keys.length} new milestones`
+    : kind === 'badge'
+      ? `${keys.length} new badges`
+      : `${keys.length} achievements`
 }

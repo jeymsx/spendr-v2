@@ -19,7 +19,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { Account, Transaction } from '@/types'
 import type { DependencyList } from 'react'
 
-const store: { accounts: Account[], transactions: Transaction[] } = { accounts: [], transactions: [] }
+const store: { accounts: Account[]; transactions: Transaction[] } = { accounts: [], transactions: [] }
 
 vi.mock('@/db/db', () => ({
   default: {
@@ -37,7 +37,7 @@ vi.mock('@/db/db', () => ({
 }))
 // The real arithmetic, and a stand-in for each write: only what the form
 // asks for is under test here, and db/accountWrites.test.ts has the rest.
-vi.mock('@/db/accountWrites', async (importActual) => ({
+vi.mock('@/db/accountWrites', async importActual => ({
   ...(await importActual()),
   createInvestment: vi.fn(),
   createCard: vi.fn(),
@@ -47,7 +47,9 @@ vi.mock('@/db/accountWrites', async (importActual) => ({
 vi.mock('@/shared/hooks/useLiveQuery', () => ({
   useLiveQuery: <T,>(fn: () => Promise<T> | T, deps: DependencyList, initial: T) => {
     const [v, setV] = useState(initial)
-    useEffect(() => { Promise.resolve(fn()).then(setV) }, deps) // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => {
+      Promise.resolve(fn()).then(setV)
+    }, deps) // eslint-disable-line react-hooks/exhaustive-deps
     return v
   },
 }))
@@ -56,9 +58,22 @@ vi.mock('@/shared/providers/ToastContext', () => ({ useToast: () => ({ showToast
 
 const { AccountFormSheet } = await import('./AccountForm')
 
-afterEach(() => { cleanup(); store.accounts = []; store.transactions = [] })
+afterEach(() => {
+  cleanup()
+  store.accounts = []
+  store.transactions = []
+})
 
-const visa = { id: 1, name: 'Visa', type: 'credit', cutoffDate: 15, dueDate: 5, creditLimit: 30000, balance: 0, currency: 'PHP' }
+const visa = {
+  id: 1,
+  name: 'Visa',
+  type: 'credit',
+  cutoffDate: 15,
+  dueDate: 5,
+  creditLimit: 30000,
+  balance: 0,
+  currency: 'PHP',
+}
 const day = (d: number) => new Date(2026, 8, d, 10).toISOString()
 
 function open(account: Account) {
@@ -71,11 +86,15 @@ function open(account: Account) {
 }
 
 /** The text field showing `value`, once the card's ledger has loaded and the figure is in. */
-const fieldShowing = (value: string) => waitFor(() => {
-  const f = screen.getAllByRole('textbox').find(i => (i as HTMLInputElement).value === value)
-  if (!f) throw new Error(`no field showing ${value} yet`)
-  return f
-}, { timeout: 4000 })
+const fieldShowing = (value: string) =>
+  waitFor(
+    () => {
+      const f = screen.getAllByRole('textbox').find(i => (i as HTMLInputElement).value === value)
+      if (!f) throw new Error(`no field showing ${value} yet`)
+      return f
+    },
+    { timeout: 4000 },
+  )
 
 describe('editing a credit card', () => {
   it('shows what the card owes now, from its ledger', async () => {
@@ -95,7 +114,9 @@ describe('editing a credit card', () => {
     open(visa)
     const field = await fieldShowing('12,000')
     fireEvent.change(field, { target: { value: '15000' } })
-    expect(screen.getByText(/Records a .*3,000.* correction to what you owe\. It won't count as spending\./)).toBeTruthy()
+    expect(
+      screen.getByText(/Records a .*3,000.* correction to what you owe\. It won't count as spending\./),
+    ).toBeTruthy()
     fireEvent.change(field, { target: { value: '9000' } })
     expect(screen.getByText(/Records a .*3,000.* correction to what you owe\. It won't count as income\./)).toBeTruthy()
   })
@@ -110,7 +131,9 @@ describe('editing a credit card', () => {
 describe('the cutoff and statement days', () => {
   it('say what the cutoff does', () => {
     open(visa)
-    expect(screen.getByText(/Cutoff is the day a new statement starts\. Spending from this day goes on the next bill\./)).toBeTruthy()
+    expect(
+      screen.getByText(/Cutoff is the day a new statement starts\. Spending from this day goes on the next bill\./),
+    ).toBeTruthy()
   })
 
   it('ask for the statement day only while there is no cutoff to say it', () => {
@@ -125,7 +148,9 @@ describe('the cutoff and statement days', () => {
   it('brings the statement day back when the cutoff is cleared', () => {
     open({ ...visa, statementDate: 14 })
     expect(screen.queryByText('Statement')).toBeNull()
-    const cutoff = screen.getAllByRole('spinbutton').find(i => (i as HTMLInputElement).value === '15') as HTMLInputElement
+    const cutoff = screen
+      .getAllByRole('spinbutton')
+      .find(i => (i as HTMLInputElement).value === '15') as HTMLInputElement
 
     fireEvent.change(cutoff, { target: { value: '' } })
     expect(screen.getByText('Statement')).toBeTruthy()

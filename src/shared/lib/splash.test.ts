@@ -5,7 +5,9 @@ import { showsRealScreen, dismissSplash } from './splash'
 
 describe('showsRealScreen', () => {
   let root: HTMLDivElement
-  beforeEach(() => { root = document.createElement('div') })
+  beforeEach(() => {
+    root = document.createElement('div')
+  })
 
   it('is false for an empty root', () => {
     expect(showsRealScreen(root)).toBe(false)

@@ -13,7 +13,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
  */
 
 /** A row as the restore wrote it. */
-type Row = { [field: string]: unknown, updatedAt?: string, name?: string }
+type Row = { [field: string]: unknown; updatedAt?: string; name?: string }
 
 /** What was written, by table: [method, rows]. */
 let writes: Record<string, Array<[string, Row[]]>> = {}
@@ -22,19 +22,32 @@ vi.mock('@/db/db', () => {
   const table = (name: string) => ({
     toArray: async (): Promise<Row[]> => [],
     clear: async () => {},
-    bulkAdd: async (rows: Row[]) => { (writes[name] ??= []).push(['bulkAdd', rows]); return rows.length },
-    bulkPut: async (rows: Row[]) => { (writes[name] ??= []).push(['bulkPut', rows]); return rows.length },
+    bulkAdd: async (rows: Row[]) => {
+      ;(writes[name] ??= []).push(['bulkAdd', rows])
+      return rows.length
+    },
+    bulkPut: async (rows: Row[]) => {
+      ;(writes[name] ??= []).push(['bulkPut', rows])
+      return rows.length
+    },
     put: async () => {},
     get: async (): Promise<Row | undefined> => undefined,
     delete: async () => {},
   })
   // Any table asked for is made on first use, so the stand-in needs no list of them.
-  const db = new Proxy<Record<string, unknown>>({
-    transaction: async (_mode: unknown, _tables: unknown, fn: () => Promise<unknown>) => fn(),
-  }, { get: (t, k) => (k in t ? t[k as string] : (t[k as string] = table(k as string))) })
+  const db = new Proxy<Record<string, unknown>>(
+    {
+      transaction: async (_mode: unknown, _tables: unknown, fn: () => Promise<unknown>) => fn(),
+    },
+    { get: (t, k) => (k in t ? t[k as string] : (t[k as string] = table(k as string))) },
+  )
   return { default: db, UNSYNCED: 0, SYNCED: 1 }
 })
-vi.mock('@/sync/sync', () => ({ queueRemoteDelete: vi.fn(), resetWatermarks: vi.fn(async () => {}), resetLedgerWatermark: vi.fn(async () => {}) }))
+vi.mock('@/sync/sync', () => ({
+  queueRemoteDelete: vi.fn(),
+  resetWatermarks: vi.fn(async () => {}),
+  resetLedgerWatermark: vi.fn(async () => {}),
+}))
 vi.mock('@/features/achievements/lib/achievements', () => ({ PRIMED_META: 'achievementsPrimed' }))
 
 const { restoreBackup } = await import('./backup')
@@ -56,12 +69,23 @@ const backup = () => ({
   transactions: [{ id: 1, txId: 'tx1', type: 'expense', amount: 5, updatedAt: MARK }],
 })
 
-beforeEach(() => { writes = {} })
+beforeEach(() => {
+  writes = {}
+})
 
 describe('restoreBackup', () => {
-  it('writes every small table\'s rows without the note of what the cloud last had, so each goes up once', async () => {
+  it("writes every small table's rows without the note of what the cloud last had, so each goes up once", async () => {
     await restoreBackup(backup())
-    for (const t of ['accounts', 'categories', 'debts', 'recurring', 'templates', 'goals', 'challenges', 'note_folders']) {
+    for (const t of [
+      'accounts',
+      'categories',
+      'debts',
+      'recurring',
+      'templates',
+      'goals',
+      'challenges',
+      'note_folders',
+    ]) {
       const rows = writes[t].flatMap(([, r]) => r)
       expect(rows, t).toHaveLength(1)
       expect(rows[0], t).not.toHaveProperty('syncedAt')
@@ -86,7 +110,8 @@ describe('restoreBackup', () => {
 
   it('reads a backup from before the mark existed as it always did', async () => {
     const old = backup()
-    for (const rows of [old.accounts, old.categories]) for (const r of rows as Array<{ syncedAt?: string }>) delete r.syncedAt
+    for (const rows of [old.accounts, old.categories])
+      for (const r of rows as Array<{ syncedAt?: string }>) delete r.syncedAt
     await restoreBackup(old)
     expect(writes.accounts[0][1][0]).not.toHaveProperty('syncedAt')
     expect(writes.accounts[0][1][0].name).toBe('Cash')

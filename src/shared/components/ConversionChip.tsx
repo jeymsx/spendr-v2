@@ -39,8 +39,15 @@ import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 function IconConvert() {
   return (
     <svg
-      width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
     >
       <polyline points="4 8 17 8" />
       <polyline points="13 4 17 8 13 12" />
@@ -53,8 +60,15 @@ function IconConvert() {
 function IconChevron() {
   return (
     <svg
-      width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+      width="11"
+      height="11"
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
     >
       <polyline points="5,2 9,7 5,12" />
     </svg>
@@ -88,14 +102,15 @@ export default function ConversionChip({ amount = 0, currency, at = null, classN
   /* No rate, and the chip says so rather than disappearing: somebody holding
      a foreign account whose figures are not being converted is entitled to
      know that, and the tap takes them to the button that fixes it. */
-  const label = priced == null && unit == null
-    ? `No ${code} rate yet`
-    /* Before anything is typed the conversion is zero and useless, so the
+  const label =
+    priced == null && unit == null
+      ? `No ${code} rate yet`
+      : /* Before anything is typed the conversion is zero and useless, so the
        rate itself is the useful half. It is also the thing somebody opens
        this form wanting to know. */
-    : (amount && priced != null) || at != null
-      ? `${fmt(priced ?? 0, base)}${unit == null ? '' : `  (${symbolOf(code)}1 = ${fmt(unit, base)})`}`
-      : `${symbolOf(code)}1 = ${fmt(unit ?? 0, base)}`
+        (amount && priced != null) || at != null
+        ? `${fmt(priced ?? 0, base)}${unit == null ? '' : `  (${symbolOf(code)}1 = ${fmt(unit, base)})`}`
+        : `${symbolOf(code)}1 = ${fmt(unit ?? 0, base)}`
 
   return (
     <button
@@ -108,7 +123,9 @@ export default function ConversionChip({ amount = 0, currency, at = null, classN
         'dark:bg-white/[0.08] dark:text-slate-300',
         'active:opacity-60 transition-opacity duration-75',
         className,
-      ].filter(Boolean).join(' ')}
+      ]
+        .filter(Boolean)
+        .join(' ')}
     >
       <IconConvert />
       <span>{label}</span>

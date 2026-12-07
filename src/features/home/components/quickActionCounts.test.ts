@@ -80,8 +80,12 @@ describe('what does not count', () => {
   })
 
   it('ignores a debt or bill with no due date at all', () => {
-    expect(count({ debts: [owed(null)], recurring: [bill(undefined)] }))
-      .toEqual({ bills: 0, debts: 0, goals: 0, wishes: 0 })
+    expect(count({ debts: [owed(null)], recurring: [bill(undefined)] })).toEqual({
+      bills: 0,
+      debts: 0,
+      goals: 0,
+      wishes: 0,
+    })
   })
 
   it('ignores an unparseable date rather than counting or throwing', () => {

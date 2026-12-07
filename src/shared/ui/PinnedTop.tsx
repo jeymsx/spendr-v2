@@ -51,10 +51,7 @@ export default function PinnedTop({ children, className = '' }: PinnedTopProps) 
     if (!el || typeof IntersectionObserver === 'undefined') return
     /* The sentinel is 4px tall, so the frost waits for a scroll you meant
        rather than a pixel of rubber band. */
-    const io = new IntersectionObserver(
-      ([e]) => setUnder(e.intersectionRatio === 0),
-      { root: scrollParent(el) },
-    )
+    const io = new IntersectionObserver(([e]) => setUnder(e.intersectionRatio === 0), { root: scrollParent(el) })
     io.observe(el)
     return () => io.disconnect()
   }, [])

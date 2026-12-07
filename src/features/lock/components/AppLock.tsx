@@ -5,7 +5,15 @@ import { clearTries, unlockName } from '@/features/lock/lib/appLock'
 import { PASSKEY_PROBLEMS } from '@/features/lock/lib/passkey'
 import { hashPin, makeLockPasskey, tryLockPin, unlockWithPasskey } from '@/features/lock/lib/unlock'
 import {
-  IconCloud, IconFaceId, IconPasscode, IconTrash, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow,
+  IconCloud,
+  IconFaceId,
+  IconPasscode,
+  IconTrash,
+  RowDivider,
+  RowIcon,
+  SectionCard,
+  SectionHeader,
+  SettingsRow,
 } from '@/features/settings/components/Shared'
 import SubPage from '@/shared/components/SubPage'
 import { useAuth } from '@/shared/providers/AuthContext'
@@ -19,7 +27,6 @@ import { useAppLock } from './LockGate'
 import PinPad from './PinPad'
 
 import type { LockConfig, PinHash } from '@/features/lock/lib/appLock'
-
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -64,14 +71,23 @@ export function AppLockSections() {
   /* Whether this device can make a passkey it unlocks with its own face or
      finger. Only asked where the API exists; elsewhere it cannot. */
   const [supported, setSupported] = useState(() =>
-    typeof window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable === 'function' ? null : false)
+    typeof window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable === 'function' ? null : false,
+  )
 
   useEffect(() => {
     if (supported !== null) return
     let live = true
-    window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
-      .then((v) => { if (live) setSupported(v) }, () => { if (live) setSupported(false) })
-    return () => { live = false }
+    window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(
+      v => {
+        if (live) setSupported(v)
+      },
+      () => {
+        if (live) setSupported(false)
+      },
+    )
+    return () => {
+      live = false
+    }
   }, [supported])
 
   return (
@@ -79,23 +95,32 @@ export function AppLockSections() {
       <div className="mt-2 mb-8">
         <SectionCard>
           <SettingsRow
-            iconEl={<RowIcon color="green"><IconFaceId /></RowIcon>}
+            iconEl={
+              <RowIcon color="green">
+                <IconFaceId />
+              </RowIcon>
+            }
             label="App lock"
-            sublabel={on
-              ? `On · ${cap(name)}${config.pin ? ' or PIN' : ''}`
-              : supported === false ? `${cap(name)} isn't available here` : 'Off'}
-            right={(
+            sublabel={
+              on
+                ? `On · ${cap(name)}${config.pin ? ' or PIN' : ''}`
+                : supported === false
+                  ? `${cap(name)} isn't available here`
+                  : 'Off'
+            }
+            right={
               <Switch
                 on={on}
                 label="App lock"
                 disabled={!on && supported === false}
                 onChange={(v: boolean) => setFlow(v ? 'on' : 'off')}
               />
-            )}
+            }
           />
         </SectionCard>
         <p className="mx-5 mt-2.5 text-12 leading-relaxed text-slate-500 dark:text-slate-400">
-          A lock on the screen, not encryption. It keeps Spendr closed to anyone holding your phone, but doesn&apos;t encrypt what&apos;s saved on it.
+          A lock on the screen, not encryption. It keeps Spendr closed to anyone holding your phone, but doesn&apos;t
+          encrypt what&apos;s saved on it.
         </p>
       </div>
 
@@ -108,7 +133,11 @@ export function AppLockSections() {
                 options={DELAY_OPTIONS}
                 value={config.delay}
                 onChange={(delay: number) => {
-                  try { lock.save({ ...config, delay }) } catch (e) { showToast((e as Error).message, 'error') }
+                  try {
+                    lock.save({ ...config, delay })
+                  } catch (e) {
+                    showToast((e as Error).message, 'error')
+                  }
                 }}
               />
             </div>
@@ -121,20 +150,28 @@ export function AppLockSections() {
             <SectionHeader>{`If ${name} can't`}</SectionHeader>
             <SectionCard>
               <SettingsRow
-                iconEl={<RowIcon color="violet"><IconPasscode /></RowIcon>}
+                iconEl={
+                  <RowIcon color="violet">
+                    <IconPasscode />
+                  </RowIcon>
+                }
                 label="Backup PIN"
                 sublabel={config.pin ? 'On' : 'Off'}
-                right={(
+                right={
                   <Button size="sm" variant="tint" className="px-4" onClick={() => setFlow('pin')}>
                     {config.pin ? 'Change' : 'Add'}
                   </Button>
-                )}
+                }
               />
               {config.pin && config.accountId && (
                 <>
                   <RowDivider />
                   <SettingsRow
-                    iconEl={<RowIcon color="red"><IconTrash /></RowIcon>}
+                    iconEl={
+                      <RowIcon color="red">
+                        <IconTrash />
+                      </RowIcon>
+                    }
                     label="Remove PIN"
                     destructive
                     onTap={() => setFlow('unpin')}
@@ -145,7 +182,11 @@ export function AppLockSections() {
                 <>
                   <RowDivider />
                   <SettingsRow
-                    iconEl={<RowIcon color="blue"><IconCloud /></RowIcon>}
+                    iconEl={
+                      <RowIcon color="blue">
+                        <IconCloud />
+                      </RowIcon>
+                    }
                     label="Sign in again"
                     sublabel="On the lock screen, turns it off"
                   />
@@ -196,7 +237,7 @@ function LockSheet({ flow, onClose }: LockSheetProps) {
   const [step, setStep] = useState<'start' | 'prove-pin' | 'choose' | 'confirm'>('start')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [made, setMade] = useState<{ credentialId: string, publicKey: string } | null>(null)
+  const [made, setMade] = useState<{ credentialId: string; publicKey: string } | null>(null)
   const [first, setFirst] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [wrong, setWrong] = useState(false)
@@ -218,7 +259,14 @@ function LockSheet({ flow, onClose }: LockSheetProps) {
     if (!flow) return
     clearTimeout(timer.current)
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setKind(flow); setStep('start'); setBusy(false); setError(''); setMade(null); setFirst(''); setAttempt(a => a + 1); setWrong(false)
+    setKind(flow)
+    setStep('start')
+    setBusy(false)
+    setError('')
+    setMade(null)
+    setFirst('')
+    setAttempt(a => a + 1)
+    setWrong(false)
   }, [flow])
 
   /* The app locked while the sheet was open: whatever it proved before goes
@@ -252,8 +300,10 @@ function LockSheet({ flow, onClose }: LockSheetProps) {
     setBusy(true)
     setError('')
     answer
-      .then((ok) => (ok ? proved() : setError("That wasn't this lock's passkey.")))
-      .catch((e) => { if (e?.name !== 'AbortError') setError(`${cap(name)} didn't confirm it.`) })
+      .then(ok => (ok ? proved() : setError("That wasn't this lock's passkey.")))
+      .catch(e => {
+        if (e?.name !== 'AbortError') setError(`${cap(name)} didn't confirm it.`)
+      })
       .finally(() => setBusy(false))
   }
 
@@ -268,7 +318,10 @@ function LockSheet({ flow, onClose }: LockSheetProps) {
     }
     setError(result.wait > 0 ? `Too many tries. Try again in ${Math.ceil(result.wait / 1000)} seconds.` : 'Wrong PIN.')
     setWrong(true)
-    later(() => { setWrong(false); setAttempt(a => a + 1) })
+    later(() => {
+      setWrong(false)
+      setAttempt(a => a + 1)
+    })
   }
 
   function proved() {
@@ -293,11 +346,19 @@ function LockSheet({ flow, onClose }: LockSheetProps) {
     setBusy(true)
     setError('')
     making
-      .then((m) => { setMade(m); setStep('choose'); setAttempt(a => a + 1) })
-      .catch((e) => {
-        setError(e?.name === 'NotAllowedError' ? `${cap(name)} was cancelled, so the lock is still off.`
-          : e?.name === 'PasskeyCheckError' ? `That passkey didn't check out. ${PASSKEY_PROBLEMS[e.reason] ?? ''}`
-            : `${cap(name)} isn't available here.`)
+      .then(m => {
+        setMade(m)
+        setStep('choose')
+        setAttempt(a => a + 1)
+      })
+      .catch(e => {
+        setError(
+          e?.name === 'NotAllowedError'
+            ? `${cap(name)} was cancelled, so the lock is still off.`
+            : e?.name === 'PasskeyCheckError'
+              ? `That passkey didn't check out. ${PASSKEY_PROBLEMS[e.reason] ?? ''}`
+              : `${cap(name)} isn't available here.`,
+        )
       })
       .finally(() => setBusy(false))
   }
@@ -305,8 +366,12 @@ function LockSheet({ flow, onClose }: LockSheetProps) {
   function saveNew(pin: PinHash | null) {
     if (!made) return
     const kept = keep({
-      credentialId: made.credentialId, publicKey: made.publicKey, delay: 0, pin,
-      accountId: user?.id ?? null, since: new Date().toISOString(),
+      credentialId: made.credentialId,
+      publicKey: made.publicKey,
+      delay: 0,
+      pin,
+      accountId: user?.id ?? null,
+      since: new Date().toISOString(),
     })
     if (kept) finish('App lock is on')
   }
@@ -324,7 +389,12 @@ function LockSheet({ flow, onClose }: LockSheetProps) {
     if (pin !== first) {
       setWrong(true)
       setError("Those didn't match. Choose a PIN again.")
-      later(() => { setWrong(false); setFirst(''); setStep('choose'); setAttempt(a => a + 1) })
+      later(() => {
+        setWrong(false)
+        setFirst('')
+        setStep('choose')
+        setAttempt(a => a + 1)
+      })
       return
     }
     setBusy(true)
@@ -337,13 +407,24 @@ function LockSheet({ flow, onClose }: LockSheetProps) {
 
   // ── What the sheet says, step by step ──
 
-  const title = step === 'choose' ? (kind === 'on' ? 'Add a backup PIN' : 'Choose a new PIN')
-    : step === 'confirm' ? 'Enter it again'
-      : step === 'prove-pin' ? 'Enter your PIN'
-        : kind === 'on' ? `Lock Spendr with ${name}`
-          : kind === 'off' ? 'Turn off App lock?'
-            : kind === 'unpin' ? 'Remove the backup PIN?'
-              : config?.pin ? 'Change the backup PIN' : 'Add a backup PIN'
+  const title =
+    step === 'choose'
+      ? kind === 'on'
+        ? 'Add a backup PIN'
+        : 'Choose a new PIN'
+      : step === 'confirm'
+        ? 'Enter it again'
+        : step === 'prove-pin'
+          ? 'Enter your PIN'
+          : kind === 'on'
+            ? `Lock Spendr with ${name}`
+            : kind === 'off'
+              ? 'Turn off App lock?'
+              : kind === 'unpin'
+                ? 'Remove the backup PIN?'
+                : config?.pin
+                  ? 'Change the backup PIN'
+                  : 'Add a backup PIN'
 
   const pinStep = step === 'choose' || step === 'confirm' || step === 'prove-pin'
   const canSkip = kind === 'on' && step === 'choose' && !!user
@@ -352,18 +433,31 @@ function LockSheet({ flow, onClose }: LockSheetProps) {
   if (step === 'start') {
     footer = (
       <div className="flex gap-3">
-        <Button variant="secondary" className="flex-1" onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button variant="secondary" className="flex-1" onClick={onClose} disabled={busy}>
+          Cancel
+        </Button>
         {kind === 'on' ? (
-          <Button className="flex-[2]" loading={busy} onClick={makePasskey}>Continue</Button>
+          <Button className="flex-[2]" loading={busy} onClick={makePasskey}>
+            Continue
+          </Button>
         ) : (
-          <Button className="flex-[2]" variant={kind === 'off' || kind === 'unpin' ? 'danger' : 'primary'} loading={busy} onClick={proveWithFaceId}>
+          <Button
+            className="flex-[2]"
+            variant={kind === 'off' || kind === 'unpin' ? 'danger' : 'primary'}
+            loading={busy}
+            onClick={proveWithFaceId}
+          >
             {kind === 'off' ? 'Turn off' : kind === 'unpin' ? 'Remove' : 'Continue'}
           </Button>
         )}
       </div>
     )
   } else if (canSkip) {
-    footer = <Button variant="quiet" block onClick={() => saveNew(null)} disabled={busy}>Skip for now</Button>
+    footer = (
+      <Button variant="quiet" block onClick={() => saveNew(null)} disabled={busy}>
+        Skip for now
+      </Button>
+    )
   }
 
   return (
@@ -374,30 +468,52 @@ function LockSheet({ flow, onClose }: LockSheetProps) {
             <FaceId size={28} strokeWidth={1.8} aria-hidden="true" />
           </span>
           <p className="mt-4 text-14 leading-relaxed text-slate-600 dark:text-slate-300 text-balance">
-            {kind === 'on' ? `Spendr will ask for ${name} when you open it, and when you come back to it.`
-              : kind === 'off' ? `Confirm it's you with ${name}, and Spendr will open without it.`
-                : kind === 'unpin' ? `Signing in again still turns the lock off from the lock screen. Confirm it's you with ${name}.`
+            {kind === 'on'
+              ? `Spendr will ask for ${name} when you open it, and when you come back to it.`
+              : kind === 'off'
+                ? `Confirm it's you with ${name}, and Spendr will open without it.`
+                : kind === 'unpin'
+                  ? `Signing in again still turns the lock off from the lock screen. Confirm it's you with ${name}.`
                   : `Confirm it's you with ${name} first.`}
           </p>
           {kind === 'on' && (
             <p className="mt-2 text-12 text-slate-500 dark:text-slate-400">A lock on the screen, not encryption.</p>
           )}
-          {error && <p role="alert" className="mt-3 text-13 font-medium text-red-600 dark:text-red-400 text-balance">{error}</p>}
+          {error && (
+            <p role="alert" className="mt-3 text-13 font-medium text-red-600 dark:text-red-400 text-balance">
+              {error}
+            </p>
+          )}
           {error && kind !== 'on' && config?.pin && (
-            <Button variant="quiet" size="sm" className="mt-2 px-4" onClick={() => { setError(''); setStep('prove-pin'); setAttempt(a => a + 1) }}>
+            <Button
+              variant="quiet"
+              size="sm"
+              className="mt-2 px-4"
+              onClick={() => {
+                setError('')
+                setStep('prove-pin')
+                setAttempt(a => a + 1)
+              }}
+            >
               Use PIN instead
             </Button>
           )}
         </div>
       ) : pinStep ? (
         <div className="flex flex-col items-center pb-2">
-          <p className={`min-h-[40px] text-13 leading-snug text-center text-balance ${error ? 'text-red-600 dark:text-red-400 font-medium' : 'text-slate-500 dark:text-slate-400'}`}>
-            {error || (step === 'choose'
-              ? (kind === 'on' && !user
-                ? `You're not signed in, so this PIN is your way back in if ${name} ever stops working.`
-                : `Six digits for when ${name} can't. Spendr keeps only a scrambled copy.`)
-              : step === 'confirm' ? 'The same six digits again.'
-                : busy ? 'Checking…' : `The PIN you use when ${name} can't.`)}
+          <p
+            className={`min-h-[40px] text-13 leading-snug text-center text-balance ${error ? 'text-red-600 dark:text-red-400 font-medium' : 'text-slate-500 dark:text-slate-400'}`}
+          >
+            {error ||
+              (step === 'choose'
+                ? kind === 'on' && !user
+                  ? `You're not signed in, so this PIN is your way back in if ${name} ever stops working.`
+                  : `Six digits for when ${name} can't. Spendr keeps only a scrambled copy.`
+                : step === 'confirm'
+                  ? 'The same six digits again.'
+                  : busy
+                    ? 'Checking…'
+                    : `The PIN you use when ${name} can't.`)}
           </p>
           <div className="mt-3">
             <PinPad

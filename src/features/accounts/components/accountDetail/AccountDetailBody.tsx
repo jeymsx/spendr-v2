@@ -54,7 +54,27 @@ export interface AccountDetailBodyProps {
 }
 
 /** An account page's detail: its figures, a loan's next payment, and its transactions. Part of ../AccountDetail.tsx. */
-export default function AccountDetailBody({ isCredit, creditData, account, statements, acctFmt, setPayOpen, setSelectedTx, catMap, isParent, children, navigate, setFormPrefill, setFormOpen, acctTxs, txsWithRunning, isLoan, loanInfo, setLoanPayOpen, isInvestment }: AccountDetailBodyProps) {
+export default function AccountDetailBody({
+  isCredit,
+  creditData,
+  account,
+  statements,
+  acctFmt,
+  setPayOpen,
+  setSelectedTx,
+  catMap,
+  isParent,
+  children,
+  navigate,
+  setFormPrefill,
+  setFormOpen,
+  acctTxs,
+  txsWithRunning,
+  isLoan,
+  loanInfo,
+  setLoanPayOpen,
+  isInvestment,
+}: AccountDetailBodyProps) {
   return (
     <>
       {/* ── Everything below is the detail, unchanged from the sheet ── */}
@@ -74,9 +94,7 @@ export default function AccountDetailBody({ isCredit, creditData, account, state
           />
         ) : isParent ? (
           <>
-            <SectionLabel gap="loose">
-              Sub-accounts · {children.length}
-            </SectionLabel>
+            <SectionLabel gap="loose">Sub-accounts · {children.length}</SectionLabel>
             <Card clip className="mb-3">
               {children.map((child, i) => (
                 <div key={child.id}>
@@ -88,7 +106,9 @@ export default function AccountDetailBody({ isCredit, creditData, account, state
                   >
                     <span
                       className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0"
-                      style={{ background: `linear-gradient(135deg, ${accountBrand(child).from}, ${accountBrand(child).to})` }}
+                      style={{
+                        background: `linear-gradient(135deg, ${accountBrand(child).from}, ${accountBrand(child).to})`,
+                      }}
                     >
                       <BrandMark mark={accountBrand(child).mark} size={16} />
                     </span>
@@ -112,16 +132,17 @@ export default function AccountDetailBody({ isCredit, creditData, account, state
               size="sm"
               block
               className="mb-5"
-              onClick={() => { setFormPrefill({ parentName: account.name }); setFormOpen(true) }}
+              onClick={() => {
+                setFormPrefill({ parentName: account.name })
+                setFormOpen(true)
+              }}
             >
               + Add sub-account
             </Button>
 
             {acctTxs.length > 0 && (
               <>
-                <SectionLabel gap="loose">
-                  Direct transactions · {acctTxs.length}
-                </SectionLabel>
+                <SectionLabel gap="loose">Direct transactions · {acctTxs.length}</SectionLabel>
                 <TxList txs={txsWithRunning} accountName={account.name} onSelect={setSelectedTx} catMap={catMap} />
               </>
             )}
@@ -134,7 +155,9 @@ export default function AccountDetailBody({ isCredit, creditData, account, state
             {isLoan && loanInfo && loanInfo.owed > 0.005 && (
               <Card padding="md" className="mb-5">
                 <div className="flex items-baseline justify-between gap-3">
-                  <SectionLabel inset="none" gap="none">Next payment</SectionLabel>
+                  <SectionLabel inset="none" gap="none">
+                    Next payment
+                  </SectionLabel>
                   {loanInfo.nextDue && (
                     <span className="text-11 tabular-nums text-slate-400 dark:text-slate-500">
                       {fmtDueDate(loanInfo.nextDue)}
@@ -183,16 +206,18 @@ export default function AccountDetailBody({ isCredit, creditData, account, state
               </Card>
             )}
 
-            <SectionLabel gap="loose">
-              Transactions · {acctTxs.length}
-            </SectionLabel>
+            <SectionLabel gap="loose">Transactions · {acctTxs.length}</SectionLabel>
             {acctTxs.length === 0 ? (
               <EmptyState
                 art="ledger"
                 title="No transactions yet"
-                body={isInvestment ? 'Money you move in, and each value you save, shows up here'
-                  : isLoan ? 'Payments you make show up here'
-                  : 'Anything you spend or receive here will show up'}
+                body={
+                  isInvestment
+                    ? 'Money you move in, and each value you save, shows up here'
+                    : isLoan
+                      ? 'Payments you make show up here'
+                      : 'Anything you spend or receive here will show up'
+                }
               />
             ) : (
               <TxList txs={txsWithRunning} accountName={account.name} onSelect={setSelectedTx} catMap={catMap} />

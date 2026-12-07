@@ -27,13 +27,17 @@ function fmtTime(isoStr: string | null | undefined) {
 function fmtGroupDate(dateKey: string | null | undefined) {
   if (!dateKey) return ''
   const d = new Date(dateKey + 'T00:00:00')
-  const now = new Date(); now.setHours(0, 0, 0, 0)
-  const yest = new Date(now); yest.setDate(now.getDate() - 1)
-  if (d.getTime() === now.getTime())  return 'Today'
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+  const yest = new Date(now)
+  yest.setDate(now.getDate() - 1)
+  if (d.getTime() === now.getTime()) return 'Today'
   if (d.getTime() === yest.getTime()) return 'Yesterday'
   const isThisYear = d.getFullYear() === new Date().getFullYear()
   return d.toLocaleDateString('en-PH', {
-    weekday: 'short', month: 'short', day: 'numeric',
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
     ...(isThisYear ? {} : { year: 'numeric' }),
   })
 }
@@ -46,13 +50,13 @@ function fmtGroupDate(dateKey: string | null | undefined) {
 const TONE_BY_NAME: Partial<Record<string, string>> = TONE_CLASS
 
 const DOT_COLOR: Partial<Record<string, string>> = {
-  expense:  'bg-red-400',
-  inflow:   'bg-emerald-400',
+  expense: 'bg-red-400',
+  inflow: 'bg-emerald-400',
   transfer: 'bg-blue-400',
 }
 
-const MONTH_NAMES_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-const DOW_LABELS = ['Mo','Tu','We','Th','Fr','Sa','Su']
+const MONTH_NAMES_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const DOW_LABELS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 
 interface TxRowProps {
   tx: LoanFolded<CalendarTx>
@@ -85,17 +89,17 @@ function TxRow({ tx: row, catMap, onClick }: TxRowProps) {
         <CategoryGlyph cat={glyph} size={16} emoji="💸" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-13 font-semibold text-slate-800 dark:text-slate-100 truncate leading-snug">
-          {title}
-        </p>
+        <p className="text-13 font-semibold text-slate-800 dark:text-slate-100 truncate leading-snug">{title}</p>
         <p className="text-11 text-slate-400 dark:text-slate-500 truncate mt-0.5">
           {/* One tone, a space either side of the dot - as Home's Recent has it. */}
-          {where}{kind ? ` · ${kind}` : ''}
+          {where}
+          {kind ? ` · ${kind}` : ''}
         </p>
       </div>
       <div className="text-right shrink-0">
         <p className={`text-13 font-bold tabular-nums ${cls}`}>
-          {sign}{fmt(magnitude * planFactor(row) + interestCarried(row), currency)}
+          {sign}
+          {fmt(magnitude * planFactor(row) + interestCarried(row), currency)}
         </p>
         <p className="text-10 text-slate-400 dark:text-slate-500 mt-0.5">{fmtTime(tx.date)}</p>
       </div>
@@ -119,9 +123,13 @@ export interface CalendarViewProps {
 
 export default function CalendarView({
   transactions,
-  year, month,
-  onPrevMonth, onNextMonth, onGoToNow,
-  selectedDate, onSelectDate,
+  year,
+  month,
+  onPrevMonth,
+  onNextMonth,
+  onGoToNow,
+  selectedDate,
+  onSelectDate,
   catMap,
   onTxClick,
 }: CalendarViewProps) {
@@ -143,7 +151,7 @@ export default function CalendarView({
     let startDow = firstDay.getDay()
     startDow = startDow === 0 ? 6 : startDow - 1 // Mon-first
     const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7
-    const result: Array<{ dayNum: number, dateKey: string, txs: CalendarTx[] } | null> = []
+    const result: Array<{ dayNum: number; dateKey: string; txs: CalendarTx[] } | null> = []
     for (let i = 0; i < totalCells; i++) {
       const dayNum = i - startDow + 1
       if (dayNum < 1 || dayNum > daysInMonth) {
@@ -172,7 +180,6 @@ export default function CalendarView({
     <div>
       {/* Calendar card — month nav lives inside */}
       <Card clip className="mx-4">
-
         {/* Month nav — matches Insights MonthNav style, inside the card */}
         <div className="flex items-center justify-center gap-3 pt-3 pb-3 border-b border-slate-100 dark:border-primary/[0.10]">
           <button
@@ -180,23 +187,30 @@ export default function CalendarView({
             className="p-1 text-slate-400 dark:text-slate-500 active:text-slate-700 dark:active:text-slate-200"
             aria-label="Previous month"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="15 18 9 12 15 6"/>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
 
           <button
-            onClick={() => { if (!isCurrentMonth) onGoToNow?.() }}
+            onClick={() => {
+              if (!isCurrentMonth) onGoToNow?.()
+            }}
             className="press press-fade active:opacity-60 flex items-center gap-1.5"
             style={isCurrentMonth ? { pointerEvents: 'none' } : {}}
           >
-            <span className="text-13 font-semibold text-slate-600 dark:text-slate-300">
-              {monthLabel}
-            </span>
+            <span className="text-13 font-semibold text-slate-600 dark:text-slate-300">{monthLabel}</span>
             {!isCurrentMonth && (
-              <span className="text-10 font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">
-                Now
-              </span>
+              <span className="text-10 font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">Now</span>
             )}
           </button>
 
@@ -206,8 +220,17 @@ export default function CalendarView({
             className="p-1 text-slate-400 dark:text-slate-500 active:text-slate-700 dark:active:text-slate-200 disabled:opacity-25"
             aria-label="Next month"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="9 18 15 12 9 6"/>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="9 18 15 12 9 6" />
             </svg>
           </button>
         </div>
@@ -215,10 +238,7 @@ export default function CalendarView({
         {/* Day of week header */}
         <div className="grid grid-cols-7 border-b border-slate-100 dark:border-primary/[0.10]">
           {DOW_LABELS.map(d => (
-            <div
-              key={d}
-              className="py-2.5 text-center text-11 font-semibold text-slate-400 dark:text-slate-500"
-            >
+            <div key={d} className="py-2.5 text-center text-11 font-semibold text-slate-400 dark:text-slate-500">
               {d}
             </div>
           ))}
@@ -230,10 +250,10 @@ export default function CalendarView({
             if (!cell) return <div key={i} className="h-12" />
 
             const { dayNum, dateKey, txs } = cell
-            const isToday    = dateKey === todayKey
+            const isToday = dateKey === todayKey
             const isSelected = dateKey === selectedDate
-            const typeSet    = [...new Set(txs.map(t => t.type))].slice(0, 3)
-            const hasTxs     = txs.length > 0
+            const typeSet = [...new Set(txs.map(t => t.type))].slice(0, 3)
+            const hasTxs = txs.length > 0
 
             return (
               <button
@@ -244,22 +264,24 @@ export default function CalendarView({
                   isSelected
                     ? 'bg-primary'
                     : isToday
-                    ? 'bg-primary/10 dark:bg-primary/[0.15]'
-                    : hasTxs
-                    ? 'hover:bg-slate-50 dark:hover:bg-white/[0.04]'
-                    : 'opacity-40',
+                      ? 'bg-primary/10 dark:bg-primary/[0.15]'
+                      : hasTxs
+                        ? 'hover:bg-slate-50 dark:hover:bg-white/[0.04]'
+                        : 'opacity-40',
                 ].join(' ')}
               >
-                <span className={[
-                  'text-14 leading-none',
-                  isSelected
-                    ? 'font-bold text-white'
-                    : isToday
-                    ? 'font-bold text-primary'
-                    : hasTxs
-                    ? 'font-semibold text-slate-800 dark:text-slate-100'
-                    : 'font-medium text-slate-400 dark:text-slate-600',
-                ].join(' ')}>
+                <span
+                  className={[
+                    'text-14 leading-none',
+                    isSelected
+                      ? 'font-bold text-white'
+                      : isToday
+                        ? 'font-bold text-primary'
+                        : hasTxs
+                          ? 'font-semibold text-slate-800 dark:text-slate-100'
+                          : 'font-medium text-slate-400 dark:text-slate-600',
+                  ].join(' ')}
+                >
                   {dayNum}
                 </span>
 
@@ -298,9 +320,7 @@ export default function CalendarView({
               {selectedTxs.map((tx, i) => (
                 <div key={tx.id}>
                   <TxRow tx={tx} catMap={catMap} onClick={onTxClick} />
-                  {i < selectedTxs.length - 1 && (
-                    <Divider inset="glyph" />
-                  )}
+                  {i < selectedTxs.length - 1 && <Divider inset="glyph" />}
                 </div>
               ))}
             </Card>

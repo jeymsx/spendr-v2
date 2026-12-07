@@ -82,11 +82,16 @@ const cache = new Map()
 
 function exportsOf(file, seen = new Set()) {
   if (cache.has(file)) return cache.get(file)
-  if (seen.has(file)) return new Set()   // cycle: contributes nothing, not unknown
+  if (seen.has(file)) return new Set() // cycle: contributes nothing, not unknown
   seen.add(file)
 
   let ast
-  try { ast = parseFile(file) } catch { cache.set(file, null); return null }
+  try {
+    ast = parseFile(file)
+  } catch {
+    cache.set(file, null)
+    return null
+  }
 
   const names = new Set()
   let complete = true
@@ -152,11 +157,12 @@ function collectPattern(id, out) {
  *  to look at the file anyway. Case-insensitive first, then anything. */
 function suggest(wanted, available) {
   const lower = wanted.toLowerCase()
-  const near = [...available].filter(n => n.toLowerCase() === lower
-    || n.toLowerCase().includes(lower) || lower.includes(n.toLowerCase()))
+  const near = [...available].filter(
+    n => n.toLowerCase() === lower || n.toLowerCase().includes(lower) || lower.includes(n.toLowerCase()),
+  )
   const list = near.length ? near : [...available]
   const shown = list.slice(0, 6).join(', ')
-  return list.length > 6 ? `${shown}, …` : (shown || 'nothing')
+  return list.length > 6 ? `${shown}, …` : shown || 'nothing'
 }
 
 const files = process.argv.slice(2)
@@ -175,35 +181,32 @@ for (const file of files) {
   for (const node of ast.program.body) {
     if (node.type !== 'ImportDeclaration') continue
     const target = resolveSpecifier(file, node.source.value)
-    if (!target) continue                       // package, or a non-JS asset
+    if (!target) continue // package, or a non-JS asset
 
     const available = exportsOf(target)
-    if (!available) continue                    // unparseable, or an opaque star
+    if (!available) continue // unparseable, or an opaque star
 
     for (const s of node.specifiers) {
       // `import * as ns` takes the whole module - nothing to be wrong about.
       if (s.type === 'ImportNamespaceSpecifier') continue
 
-      const wanted = s.type === 'ImportDefaultSpecifier'
-        ? 'default'
-        : (s.imported.name ?? s.imported.value)
+      const wanted = s.type === 'ImportDefaultSpecifier' ? 'default' : (s.imported.name ?? s.imported.value)
 
       if (available.has(wanted)) continue
 
       const line = s.loc?.start.line ?? node.loc?.start.line
-      const what = wanted === 'default'
-        ? 'has no default export'
-        : `does not export '${wanted}'`
+      const what = wanted === 'default' ? 'has no default export' : `does not export '${wanted}'`
       console.log(
-        `IMPORT   ${file}:${line}  ${node.source.value} ${what}`
-        + `  (exports: ${suggest(wanted, available)})`,
+        `IMPORT   ${file}:${line}  ${node.source.value} ${what}` + `  (exports: ${suggest(wanted, available)})`,
       )
       problems++
     }
   }
 }
 
-console.log(problems === 0
-  ? `\nOK - every import resolves to a real export across ${files.length} files`
-  : `\n${problems} problem(s)`)
+console.log(
+  problems === 0
+    ? `\nOK - every import resolves to a real export across ${files.length} files`
+    : `\n${problems} problem(s)`,
+)
 process.exit(problems === 0 ? 0 : 1)

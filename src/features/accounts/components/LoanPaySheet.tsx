@@ -21,7 +21,7 @@ import type { Account } from '@/types'
 /** What the sheet reads of loanStatus. */
 export interface LoanPayStatus {
   owed?: number
-  next?: { amount: number, interest: number } | null
+  next?: { amount: number; interest: number } | null
   interestDue?: boolean
 }
 
@@ -31,7 +31,7 @@ export interface LoanPaySheetProps {
   loan?: Account | null
   accounts?: Account[]
   status?: LoanPayStatus | null
-  onPay: (payment: { amount: number, from: Account | null }) => void
+  onPay: (payment: { amount: number; from: Account | null }) => void
   saving?: boolean
 }
 
@@ -48,7 +48,15 @@ const PAY_COLOR = '#10b981'
  * you owe (which only moves your money). You never have to work that out;
  * seeing it is how the two lines in the ledger make sense afterwards.
  */
-export default function LoanPaySheet({ open, onClose, loan, accounts = [], status, onPay, saving = false }: LoanPaySheetProps) {
+export default function LoanPaySheet({
+  open,
+  onClose,
+  loan,
+  accounts = [],
+  status,
+  onPay,
+  saving = false,
+}: LoanPaySheetProps) {
   const [amount, setAmount] = useState('')
   const [from, setFrom] = useState<Account | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -71,7 +79,7 @@ export default function LoanPaySheet({ open, onClose, loan, accounts = [], statu
   const payoff = owed > 0 ? owed + (interestDue ? (status?.next?.interest ?? 0) : 0) : 0
 
   const presets = useMemo(() => {
-    const out: Array<{ label: string, value: number }> = []
+    const out: Array<{ label: string; value: number }> = []
     const add = (label: string, value: number) => {
       if (value > 0 && !out.some(p => Math.abs(p.value - value) < 0.005)) out.push({ label, value })
     }
@@ -89,13 +97,13 @@ export default function LoanPaySheet({ open, onClose, loan, accounts = [], statu
   }, [open, monthly, payable])
 
   const value = parseMoney(amount)
-  const split = value > 0 ? splitLoanPayment(owed, value, loan?.interestRate, interestDue) : { interest: 0, principal: 0 }
+  const split =
+    value > 0 ? splitLoanPayment(owed, value, loan?.interestRate, interestDue) : { interest: 0, principal: 0 }
   const short = from ? value - (from.balance ?? 0) : 0
   const ready = value > 0 && !!from && !saving
 
   // Ungrouped as typed, like CardPaymentSheet's hero; see typedAmount.
   const onAmount = (e: React.ChangeEvent<HTMLInputElement>) => {
-
     const v = typedAmount(e.target.value, baseDecimals(cur))
     if (v !== null) setAmount(v)
   }
@@ -112,9 +120,7 @@ export default function LoanPaySheet({ open, onClose, loan, accounts = [], statu
       >
         <div className="pb-1">
           <div className="text-center">
-            <h3 className="text-17 font-semibold text-slate-900 dark:text-white">
-              Pay {loan?.name}
-            </h3>
+            <h3 className="text-17 font-semibold text-slate-900 dark:text-white">Pay {loan?.name}</h3>
             <p className="mt-1 mx-auto max-w-[268px] text-13 leading-snug text-slate-400 dark:text-slate-500">
               Only the interest counts as spending.
             </p>
@@ -132,11 +138,7 @@ export default function LoanPaySheet({ open, onClose, loan, accounts = [], statu
           </AmountHero>
 
           {presets.length > 1 && (
-            <FadeScroller
-              axis="x"
-              style={RAIL_TOUCH}
-              className="flex items-center gap-2 mb-5 -mx-5 px-5 pb-0.5"
-            >
+            <FadeScroller axis="x" style={RAIL_TOUCH} className="flex items-center gap-2 mb-5 -mx-5 px-5 pb-0.5">
               {presets.map(p => (
                 <button
                   key={p.label}
@@ -151,12 +153,22 @@ export default function LoanPaySheet({ open, onClose, loan, accounts = [], statu
           )}
 
           <div className="flex flex-col mb-2">
-            <DetailRow label="Off what you owe" value={fmt(Math.max(0, value - split.interest), cur)} padded={false} isLast />
+            <DetailRow
+              label="Off what you owe"
+              value={fmt(Math.max(0, value - split.interest), cur)}
+              padded={false}
+              isLast
+            />
             <DetailRow
               label="Interest"
               value={fmt(split.interest, cur)}
-              sub={!interestDue ? "Paid with this month's payment"
-                : loan?.interestRate ? `${rateLabel(loan.interestRate)}% a month` : 'No rate set'}
+              sub={
+                !interestDue
+                  ? "Paid with this month's payment"
+                  : loan?.interestRate
+                    ? `${rateLabel(loan.interestRate)}% a month`
+                    : 'No rate set'
+              }
               padded={false}
               isLast
             />

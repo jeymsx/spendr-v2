@@ -13,7 +13,10 @@ import type { Account, Transaction } from '@/types'
  * as the accounts, the ledger, the debts and the rates change. Null until
  * everything it needs has loaded.
  */
-export default function useNetWorthNow(accounts: Account[] | undefined, transactions: Transaction[] | undefined): number | null {
+export default function useNetWorthNow(
+  accounts: Account[] | undefined,
+  transactions: Transaction[] | undefined,
+): number | null {
   const base = useBaseCurrency()
   const { table: rates } = useRates()
   const { include, debts, ready } = useNetWorthDebts()

@@ -26,9 +26,12 @@ interface BulkBarProps {
 export function TxBulkBar({ rows, categories, onClear, onRefile, onDelete }: BulkBarProps) {
   const refilable = rows.filter(canRecategorize)
   const types = [...new Set(refilable.map(t => (t.type === 'inflow' ? 'inflow' : 'expense')))]
-  const options = types.length === 1
-    ? categories.filter(c => c.type === types[0]).sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999) || a.name.localeCompare(b.name))
-    : []
+  const options =
+    types.length === 1
+      ? categories
+          .filter(c => c.type === types[0])
+          .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999) || a.name.localeCompare(b.name))
+      : []
   const { spent, earned } = totalsOf(rows.flatMap(r => (isLoanPayment(r) ? [unfoldLoanPayment(r)] : [r])))
   return (
     <div className="d-toolbar bg-[var(--d-selected)]" style={{ borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
@@ -45,16 +48,36 @@ export function TxBulkBar({ rows, categories, onClear, onRefile, onDelete }: Bul
         label="File under"
         align="end"
         width={240}
-        trigger={<Btn size="sm" icon={<ITag size={14} />} iconRight={<IChevronDown size={13} />} disabled={!options.length} title={!refilable.length ? 'None of these can be refiled' : types.length > 1 ? 'Pick expenses or income, not both' : undefined}>Change category</Btn>}
+        trigger={
+          <Btn
+            size="sm"
+            icon={<ITag size={14} />}
+            iconRight={<IChevronDown size={13} />}
+            disabled={!options.length}
+            title={
+              !refilable.length
+                ? 'None of these can be refiled'
+                : types.length > 1
+                  ? 'Pick expenses or income, not both'
+                  : undefined
+            }
+          >
+            Change category
+          </Btn>
+        }
       >
         <div className="max-h-[320px] overflow-y-auto">
           <MenuLabel>File {refilable.length} under</MenuLabel>
           {options.map(c => (
-            <MenuItem key={c.id} icon={<CategoryTile cat={c} size="sm" />} onSelect={() => onRefile(c)}>{c.name}</MenuItem>
+            <MenuItem key={c.id} icon={<CategoryTile cat={c} size="sm" />} onSelect={() => onRefile(c)}>
+              {c.name}
+            </MenuItem>
           ))}
         </div>
       </Popover>
-      <Btn size="sm" variant="danger" icon={<ITrash size={14} />} onClick={onDelete}>Delete</Btn>
+      <Btn size="sm" variant="danger" icon={<ITrash size={14} />} onClick={onDelete}>
+        Delete
+      </Btn>
     </div>
   )
 }

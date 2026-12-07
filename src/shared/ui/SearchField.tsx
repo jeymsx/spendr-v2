@@ -46,13 +46,13 @@ export type SearchFieldTone = 'default' | 'onDark'
 const TONE: Record<SearchFieldTone, SearchTone> = {
   default: {
     input: 'text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500',
-    icon:  'text-slate-400',
+    icon: 'text-slate-400',
     clear: 'text-slate-400 dark:text-slate-500',
   },
   onDark: {
     frame: 'bg-primary/[0.07] border border-primary/[0.14] transition-colors duration-150',
     input: 'text-white placeholder-slate-500',
-    icon:  'text-slate-500',
+    icon: 'text-slate-500',
     clear: 'text-slate-500',
   },
 }
@@ -66,30 +66,46 @@ export interface SearchFieldProps extends Omit<React.InputHTMLAttributes<HTMLInp
   className?: string
 }
 
-const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField({
-  value,
-  onChange,
-  /** Show a clear button, and call this when it is pressed. */
-  onClear = null,
-  placeholder = 'Search',
-  /** Turns the hairline red, the same as Field's `error`. */
-  invalid = false,
-  /** `onDark` for a surface that is dark whatever the theme. */
-  tone = 'default',
-  /** Layout only - margins, width. */
-  className = '',
-  ...rest
-}, ref) {
+const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
+  {
+    value,
+    onChange,
+    /** Show a clear button, and call this when it is pressed. */
+    onClear = null,
+    placeholder = 'Search',
+    /** Turns the hairline red, the same as Field's `error`. */
+    invalid = false,
+    /** `onDark` for a surface that is dark whatever the theme. */
+    tone = 'default',
+    /** Layout only - margins, width. */
+    className = '',
+    ...rest
+  },
+  ref,
+) {
   const t = TONE[tone] ?? TONE.default
   return (
-    <div className={cx('flex items-center gap-2.5 px-4 h-[38px] rounded-full',
-      t.frame ?? fieldSurface(invalid), className)}
+    <div
+      className={cx(
+        'flex items-center gap-2.5 px-4 h-[38px] rounded-full',
+        t.frame ?? fieldSurface(invalid),
+        className,
+      )}
     >
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-        className={cx(t.icon, 'shrink-0')} aria-hidden="true"
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={cx(t.icon, 'shrink-0')}
+        aria-hidden="true"
       >
-        <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
       </svg>
       <input
         ref={ref}
@@ -107,10 +123,18 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function Sear
           aria-label="Clear search"
           className={cx(t.clear, 'press press-icon tap-44 [--tap-gap:16px]')}
         >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            aria-hidden="true"
           >
-            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
       )}

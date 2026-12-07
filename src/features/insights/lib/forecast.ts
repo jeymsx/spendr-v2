@@ -93,7 +93,8 @@ export const PAYDAY_LOOKAHEAD_DAYS = 45
 
 const round2 = (n: number): number => Math.round(n * 100) / 100
 const startOfDay = (d: Date): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate())
-const isoDay = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const isoDay = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 export interface ForecastEvent {
   key: string
@@ -158,10 +159,24 @@ export interface ForecastInput {
 }
 
 export function buildForecast({
-  accounts, transactions, recurring = [], debts = [], base, rates = null,
-  horizonDays = 30, floor = 0, now = new Date(), priceOf = txBase, historyDays = 0,
-  income = 'recurring', incomeLookbackDays = 183, occasional = false,
-  spend = 'typical', customDaily = 0, countSavings = true, ignoredStreams = [],
+  accounts,
+  transactions,
+  recurring = [],
+  debts = [],
+  base,
+  rates = null,
+  horizonDays = 30,
+  floor = 0,
+  now = new Date(),
+  priceOf = txBase,
+  historyDays = 0,
+  income = 'recurring',
+  incomeLookbackDays = 183,
+  occasional = false,
+  spend = 'typical',
+  customDaily = 0,
+  countSavings = true,
+  ignoredStreams = [],
 }: ForecastInput) {
   const today = startOfDay(now)
   /* The walk runs at least as far as the payday lookahead, so safe to spend
@@ -170,8 +185,7 @@ export function buildForecast({
   const walkDays = Math.max(horizonDays, PAYDAY_LOOKAHEAD_DAYS)
   const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + walkDays)
   const shownEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + horizonDays)
-  const toBase = (v: number, cur: string | undefined | null): number =>
-    convert(v, cur || base, base, rates) ?? v
+  const toBase = (v: number, cur: string | undefined | null): number => convert(v, cur || base, base, rates) ?? v
   const curOf = (name: string | null | undefined): string =>
     (accounts ?? []).find(a => a.name === name)?.currency || base
 
@@ -186,7 +200,8 @@ export function buildForecast({
   const events: ForecastEvent[] = []
   /** Every payday Recurring pay is expected on, late ones on their own date:
    *  what found pay is checked against, so the same money is not counted twice. */
-  const recPay: Array<{ date: Date, amount: number, name: string, account: string | null, category: string | null }> = []
+  const recPay: Array<{ date: Date; amount: number; name: string; account: string | null; category: string | null }> =
+    []
 
   // ── Recurring bills and income ──
   for (const r of recurring ?? []) {
@@ -198,27 +213,37 @@ export function buildForecast({
     let date = String(r.nextDate).slice(0, 10)
     let d = parseDateLocal(date)
     if (!d) continue
-    const base_: Pick<ForecastEvent, 'name' | 'amount' | 'sign' | 'kind' | 'category' | 'account' | 'to' | 'repeats'> = {
-      name: r.name || r.category || (income ? 'Income' : 'Bill'),
-      amount, sign: income ? 1 : -1,
-      kind: income ? 'income' : 'bill',
-      category: r.category ?? null, account: r.account ?? null,
-      to: r.id != null ? `/recurring/${r.id}` : '/recurring', repeats: true,
-    }
+    const base_: Pick<ForecastEvent, 'name' | 'amount' | 'sign' | 'kind' | 'category' | 'account' | 'to' | 'repeats'> =
+      {
+        name: r.name || r.category || (income ? 'Income' : 'Bill'),
+        amount,
+        sign: income ? 1 : -1,
+        kind: income ? 'income' : 'bill',
+        category: r.category ?? null,
+        account: r.account ?? null,
+        to: r.id != null ? `/recurring/${r.id}` : '/recurring',
+        repeats: true,
+      }
     const pay = (on: Date): void => {
       if (income) recPay.push({ date: on, amount, name: base_.name, account: base_.account, category: base_.category })
     }
     if (d < today) {
       pay(d)
       events.push({
-        ...base_, key: `rec:${r.id}:${date}:late`, date: today,
-        counted: !income, overdue: true,
+        ...base_,
+        key: `rec:${r.id}:${date}:late`,
+        date: today,
+        counted: !income,
+        overdue: true,
       })
       // Walk past the missed dates to the first one ahead, without counting them.
       // Stepping from the bill's own due day, so a 31st does not slip to the 28th.
       for (let i = 0; i < 400 && d && d < today; i++) {
         const next = advanceNextDate(date, r.frequency, r.dueDay)
-        if (!next || next <= date) { d = null; break }
+        if (!next || next <= date) {
+          d = null
+          break
+        }
         date = next
         d = parseDateLocal(date)
       }
@@ -241,10 +266,13 @@ export function buildForecast({
   let occasionalPerDay = 0
   if (payFromHistory) {
     const found = findIncomeStreams({
-      transactions: transactions ?? [], now, lookbackDays: incomeLookbackDays, priceOf,
+      transactions: transactions ?? [],
+      now,
+      lookbackDays: incomeLookbackDays,
+      priceOf,
       /* Pay a Recurring item posted belongs to that item, which is projected
          already - with both on, reading it here too would count it twice. */
-      skip: payFromRecurring ? (t => t.recurringId != null || !!t.recurringSyncId) : undefined,
+      skip: payFromRecurring ? t => t.recurringId != null || !!t.recurringSyncId : undefined,
     })
     /* And pay logged by hand whose Recurring item exists anyway: the item
        wins, as the one you told the app about. Payday by payday, not stream
@@ -253,30 +281,40 @@ export function buildForecast({
        money: the same name, or about the same amount into the same account
        or under the same category. A category alone took "Allowance,
        ₱5,000, Income" for the ₱21,000 salary, and the salary vanished. */
-    const onRecurring = (st: IncomeStream, x: { date: Date, amount: number }): boolean =>
+    const onRecurring = (st: IncomeStream, x: { date: Date; amount: number }): boolean =>
       recPay.some(r => {
         if (Math.abs(r.date.getTime() - x.date.getTime()) > 4 * DAY_MS) return false
         const n = payName(r.name)
         if (n && n === payName(st.name)) return true
         if (Math.abs(r.amount - x.amount) > Math.max(r.amount, x.amount) * 0.25) return false
-        return (!!r.account && r.account === st.account)
-          || (!!r.category && !!st.category && r.category.toLowerCase() === st.category.toLowerCase())
+        return (
+          (!!r.account && r.account === st.account) ||
+          (!!r.category && !!st.category && r.category.toLowerCase() === st.category.toLowerCase())
+        )
       })
     /* And a payday whose pay is in already, filed somewhere else - the
        salary logged under Others is still the salary, and counting its
        payday as well took it twice. About the same amount, around the day,
        into the same account or under the same name. */
     const inflows = (transactions ?? []).filter(t => isIncome(t) && !Array.isArray(t.settles) && !!t.date)
-    const inAlready = (st: IncomeStream, x: { date: Date, amount: number }): boolean =>
-      x.date.getTime() <= today.getTime() + 3 * DAY_MS && inflows.some(t => {
+    const inAlready = (st: IncomeStream, x: { date: Date; amount: number }): boolean =>
+      x.date.getTime() <= today.getTime() + 3 * DAY_MS &&
+      inflows.some(t => {
         const at = Date.parse(t.date)
-        if (!(at <= now.getTime()) || Math.abs(startOfDay(new Date(at)).getTime() - x.date.getTime()) > 3 * DAY_MS) return false
+        if (!(at <= now.getTime()) || Math.abs(startOfDay(new Date(at)).getTime() - x.date.getTime()) > 3 * DAY_MS)
+          return false
         if (Math.abs(priceOf(t) - x.amount) > x.amount * 0.25) return false
-        return (!!st.account && t.account === st.account) || (!!payName(t.description) && payName(t.description) === payName(st.name))
+        return (
+          (!!st.account && t.account === st.account) ||
+          (!!payName(t.description) && payName(t.description) === payName(st.name))
+        )
       })
-    const datesOf = new Map<string, Array<{ date: Date, amount: number }>>()
+    const datesOf = new Map<string, Array<{ date: Date; amount: number }>>()
     for (const st of found.streams) {
-      datesOf.set(st.key, streamDates(st, end).filter(x => !onRecurring(st, x) && !inAlready(st, x)))
+      datesOf.set(
+        st.key,
+        streamDates(st, end).filter(x => !onRecurring(st, x) && !inAlready(st, x)),
+      )
     }
     // A stream Recurring stands for on every payday is Recurring's.
     for (const st of found.streams) {
@@ -292,9 +330,18 @@ export function buildForecast({
     streams = streams.filter(s => !notPay.has(s.key))
 
     for (const s of streams) {
-      const common: Pick<ForecastEvent, 'name' | 'sign' | 'kind' | 'category' | 'account' | 'to' | 'repeats' | 'learned'> = {
-        name: s.name, sign: 1, kind: 'income',
-        category: s.category, account: s.account, to: FORECAST_SETTINGS_PATH, repeats: true, learned: true,
+      const common: Pick<
+        ForecastEvent,
+        'name' | 'sign' | 'kind' | 'category' | 'account' | 'to' | 'repeats' | 'learned'
+      > = {
+        name: s.name,
+        sign: 1,
+        kind: 'income',
+        category: s.category,
+        account: s.account,
+        to: FORECAST_SETTINGS_PATH,
+        repeats: true,
+        learned: true,
       }
       const dates = datesOf.get(s.key) ?? []
       /* A payday that has passed without the pay showing up: listed today as
@@ -304,13 +351,24 @@ export function buildForecast({
       const missed = dates.filter(x => x.date < today).at(-1)
       if (missed && (today.getTime() - missed.date.getTime()) / DAY_MS <= STREAM_CYCLE_DAYS[s.frequency]) {
         events.push({
-          ...common, key: `${s.key}:${isoDay(missed.date)}:late`, date: today,
-          amount: round2(missed.amount), counted: false, overdue: true,
+          ...common,
+          key: `${s.key}:${isoDay(missed.date)}:late`,
+          date: today,
+          amount: round2(missed.amount),
+          counted: false,
+          overdue: true,
         })
       }
       for (const x of dates) {
         if (x.date < today) continue
-        events.push({ ...common, key: `${s.key}:${isoDay(x.date)}`, date: x.date, amount: round2(x.amount), counted: true, overdue: false })
+        events.push({
+          ...common,
+          key: `${s.key}:${isoDay(x.date)}`,
+          date: x.date,
+          amount: round2(x.amount),
+          counted: true,
+          overdue: false,
+        })
       }
     }
   }
@@ -319,9 +377,16 @@ export function buildForecast({
   for (const a of (accounts ?? []).filter(isLoan)) {
     for (const p of upcomingLoanPayments(a, transactions ?? [], now, end)) {
       events.push({
-        key: `loan:${a.id ?? a.name}:${isoDay(p.date)}`, date: p.date < today ? today : p.date,
-        name: a.name, amount: round2(toBase(p.amount, a.currency)), sign: -1, kind: 'loan',
-        counted: true, overdue: p.overdue, category: null, account: a.name,
+        key: `loan:${a.id ?? a.name}:${isoDay(p.date)}`,
+        date: p.date < today ? today : p.date,
+        name: a.name,
+        amount: round2(toBase(p.amount, a.currency)),
+        sign: -1,
+        kind: 'loan',
+        counted: true,
+        overdue: p.overdue,
+        category: null,
+        account: a.name,
         to: a.id != null ? `/accounts/${a.id}` : null,
       })
     }
@@ -334,9 +399,17 @@ export function buildForecast({
     const d = parseDateLocal(String(dbt.dueDate).slice(0, 10))
     if (!d || d > end) continue
     events.push({
-      key: `debt:${dbt.syncId ?? dbt.id}`, date: d < today ? today : d,
-      name: dbt.name || dbt.contact || 'Debt', amount: round2(left), sign: -1, kind: 'debt',
-      counted: true, overdue: d < today, category: null, account: null, to: '/debts?tab=i_owe',
+      key: `debt:${dbt.syncId ?? dbt.id}`,
+      date: d < today ? today : d,
+      name: dbt.name || dbt.contact || 'Debt',
+      amount: round2(left),
+      sign: -1,
+      kind: 'debt',
+      counted: true,
+      overdue: d < today,
+      category: null,
+      account: null,
+      to: '/debts?tab=i_owe',
     })
   }
 
@@ -346,15 +419,24 @@ export function buildForecast({
     const d = startOfDay(new Date(b.dueDate))
     if (d > end) continue
     events.push({
-      key: `card:${b.account.id ?? b.name}`, date: d < today ? today : d,
-      name: b.name, amount: round2(toBase(b.amount, b.account.currency)), sign: -1, kind: 'card',
-      counted: false, overdue: !!b.overdue, category: null, account: b.name,
+      key: `card:${b.account.id ?? b.name}`,
+      date: d < today ? today : d,
+      name: b.name,
+      amount: round2(toBase(b.amount, b.account.currency)),
+      sign: -1,
+      kind: 'card',
+      counted: false,
+      overdue: !!b.overdue,
+      category: null,
+      account: b.name,
       to: b.account.id != null ? `/accounts/${b.account.id}` : null,
     })
   }
 
-  events.sort((x, y) => x.date.getTime() - y.date.getTime()
-    || (y.counted ? 1 : 0) - (x.counted ? 1 : 0) || x.name.localeCompare(y.name))
+  events.sort(
+    (x, y) =>
+      x.date.getTime() - y.date.getTime() || (y.counted ? 1 : 0) - (x.counted ? 1 : 0) || x.name.localeCompare(y.name),
+  )
 
   /* Everyday spending: your usual week (the median), a busier one (the
      75th percentile, for a forecast that would rather be pessimistic), or
@@ -367,21 +449,33 @@ export function buildForecast({
      at about the price, or the same category at the price. */
   const bills = (recurring ?? [])
     .filter(r => r && r.active !== false && r.type !== 'inflow' && r.amount > 0)
-    .map(r => ({ name: payName(r.name), category: String(r.category ?? '').toLowerCase(), amount: toBase(r.amount, curOf(r.account)) }))
+    .map(r => ({
+      name: payName(r.name),
+      category: String(r.category ?? '').toLowerCase(),
+      amount: toBase(r.amount, curOf(r.account)),
+    }))
   const billByHand = bills.length
     ? (t: Transaction): boolean => {
         const n = payName(t.description)
         const cat = String(t.category ?? '').toLowerCase()
         const price = priceOf(t)
-        return bills.some(b => (!!n && n === b.name && Math.abs(price - b.amount) <= b.amount * 0.35)
-          || (!!b.category && cat === b.category && Math.abs(price - b.amount) <= b.amount * 0.1))
+        return bills.some(
+          b =>
+            (!!n && n === b.name && Math.abs(price - b.amount) <= b.amount * 0.35) ||
+            (!!b.category && cat === b.category && Math.abs(price - b.amount) <= b.amount * 0.1),
+        )
       }
     : undefined
   const typicalSpend = everydaySpend(transactions ?? [], now, priceOf, billByHand)
   const cautiousDaily = cautiousSpend(transactions ?? [], now, priceOf, billByHand)
-  const dailySpend = spend === 'custom'
-    ? (customDaily > 0 ? round2(customDaily) : null)
-    : spend === 'cautious' ? (cautiousDaily ?? typicalSpend) : typicalSpend
+  const dailySpend =
+    spend === 'custom'
+      ? customDaily > 0
+        ? round2(customDaily)
+        : null
+      : spend === 'cautious'
+        ? (cautiousDaily ?? typicalSpend)
+        : typicalSpend
   const range = spend === 'custom' ? null : spendRange(transactions ?? [], now, priceOf, billByHand)
   // Income that keeps no rhythm, spread over the days - only when asked for.
   const dailyIncome = payFromHistory && occasional ? occasionalPerDay : 0
@@ -433,7 +527,18 @@ export function buildForecast({
     start,
     days: shown,
     /** What actually happened, before today, oldest first - empty unless asked for. */
-    past: historyDays > 0 ? liquidHistory({ accounts, transactions, current: start, days: historyDays, now, priceOf, includeSavings: countSavings }) : [],
+    past:
+      historyDays > 0
+        ? liquidHistory({
+            accounts,
+            transactions,
+            current: start,
+            days: historyDays,
+            now,
+            priceOf,
+            includeSavings: countSavings,
+          })
+        : [],
     events: events.filter(e => e.date <= shownEnd),
     lowest,
     firstNegative,
@@ -453,8 +558,9 @@ export function buildForecast({
     /** Found pay Recurring already has, counted from Recurring. */
     coveredStreams,
     occasionalPerDay,
-    hasIncome: (payFromRecurring && (recurring ?? []).some(r => r?.active !== false && r?.type === 'inflow'))
-      || streams.length > 0,
+    hasIncome:
+      (payFromRecurring && (recurring ?? []).some(r => r?.active !== false && r?.type === 'inflow')) ||
+      streams.length > 0,
     income,
     spend,
     countSavings,
@@ -472,7 +578,12 @@ export function buildForecast({
  *
  * @param skip  rows that are something else - a bill paid by hand
  */
-export function everydaySpend(transactions: Transaction[], now: Date, priceOf: PriceOf = txBase, skip?: Skip): number | null {
+export function everydaySpend(
+  transactions: Transaction[],
+  now: Date,
+  priceOf: PriceOf = txBase,
+  skip?: Skip,
+): number | null {
   const sorted = weeklySpend(transactions, now, priceOf, skip)
   if (!sorted) return null
   const mid = Math.floor(sorted.length / 2)
@@ -484,7 +595,12 @@ export function everydaySpend(transactions: Transaction[], now: Date, priceOf: P
  * A busier day than usual: the 75th percentile week of the same twelve,
  * over seven. For a forecast that would rather be wrong on the safe side.
  */
-export function cautiousSpend(transactions: Transaction[], now: Date, priceOf: PriceOf = txBase, skip?: Skip): number | null {
+export function cautiousSpend(
+  transactions: Transaction[],
+  now: Date,
+  priceOf: PriceOf = txBase,
+  skip?: Skip,
+): number | null {
   const sorted = weeklySpend(transactions, now, priceOf, skip)
   if (!sorted) return null
   const at = (sorted.length - 1) * 0.75
@@ -499,7 +615,12 @@ export function cautiousSpend(transactions: Transaction[], now: Date, priceOf: P
  * range is drawn from - eight weeks in ten of yours cost between the two.
  * Null without enough history, or when every week cost the same.
  */
-export function spendRange(transactions: Transaction[], now: Date, priceOf: PriceOf = txBase, skip?: Skip): { low: number, high: number } | null {
+export function spendRange(
+  transactions: Transaction[],
+  now: Date,
+  priceOf: PriceOf = txBase,
+  skip?: Skip,
+): { low: number; high: number } | null {
   const sorted = weeklySpend(transactions, now, priceOf, skip)
   if (!sorted) return null
   const q = (p: number): number => {
@@ -524,7 +645,15 @@ export function spendRange(transactions: Transaction[], now: Date, priceOf: Pric
  * investment or a loan is money leaving, out of one is money arriving, and
  * between two of your own spendable accounts nothing changes.
  */
-export function liquidHistory({ accounts, transactions, current, days, now = new Date(), priceOf = txBase, includeSavings = true }: {
+export function liquidHistory({
+  accounts,
+  transactions,
+  current,
+  days,
+  now = new Date(),
+  priceOf = txBase,
+  includeSavings = true,
+}: {
   accounts: Account[] | null | undefined
   transactions: Transaction[] | null | undefined
   current: number
@@ -534,13 +663,13 @@ export function liquidHistory({ accounts, transactions, current, days, now = new
   /** False when the forecast leaves savings out: money moved into savings
    *  then leaves the line, as it leaves the start. */
   includeSavings?: boolean
-}): Array<{ date: Date, iso: string, balance: number }> {
+}): Array<{ date: Date; iso: string; balance: number }> {
   const buckets: string[] = includeSavings ? ['spending', 'savings', 'credit'] : ['spending', 'credit']
-  const spendable = new Set<string | null | undefined>((accounts ?? [])
-    .filter(a => buckets.includes(bucketOf(a)))
-    .map(a => a.name))
+  const spendable = new Set<string | null | undefined>(
+    (accounts ?? []).filter(a => buckets.includes(bucketOf(a))).map(a => a.name),
+  )
   const nowMs = now.getTime()
-  const moves: Array<{ t: number, delta: number }> = []
+  const moves: Array<{ t: number; delta: number }> = []
   for (const tx of transactions ?? []) {
     const t = tx?.date ? Date.parse(tx.date) : NaN
     if (!Number.isFinite(t) || t > nowMs) continue
@@ -548,7 +677,8 @@ export function liquidHistory({ accounts, transactions, current, days, now = new
     if (tx.type === 'expense' && spendable.has(tx.account)) delta = -priceOf(tx)
     else if (tx.type === 'inflow' && spendable.has(tx.account)) delta = priceOf(tx)
     else if (tx.type === 'transfer') {
-      const out = spendable.has(tx.fromAccount), into = spendable.has(tx.toAccount)
+      const out = spendable.has(tx.fromAccount),
+        into = spendable.has(tx.toAccount)
       if (out && !into) delta = -priceOf(tx)
       else if (into && !out) delta = priceOf(tx)
     }
@@ -564,7 +694,10 @@ export function liquidHistory({ accounts, transactions, current, days, now = new
     // The end of day (today - i): undo everything after it.
     const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i)
     const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i + 1).getTime()
-    while (m < moves.length && moves[m].t >= endOfDay) { running -= moves[m].delta; m++ }
+    while (m < moves.length && moves[m].t >= endOfDay) {
+      running -= moves[m].delta
+      m++
+    }
     out.push({ date, iso: isoDay(date), balance: round2(running) })
   }
   return out.reverse()
@@ -603,9 +736,9 @@ function weeklySpend(transactions: Transaction[], now: Date, priceOf: PriceOf, s
 /** A row that is day-to-day spending, not something the forecast lays out on its own. */
 function isEverydaySpend(t: Transaction): boolean {
   if (!isSpend(t)) return false
-  if (t.recurringId != null || t.recurringSyncId) return false   // a bill, projected as one
-  if (isInstallmentRow(t)) return false                         // on the card already
+  if (t.recurringId != null || t.recurringSyncId) return false // a bill, projected as one
+  if (isInstallmentRow(t)) return false // on the card already
   if (Array.isArray(t.settles) || t.category === 'Debt Payment') return false
-  if (t.category === LOAN_INTEREST) return false              // part of a loan payment
+  if (t.category === LOAN_INTEREST) return false // part of a loan payment
   return true
 }

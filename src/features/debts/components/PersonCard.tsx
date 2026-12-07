@@ -55,25 +55,28 @@ export default function PersonCard({ person, onOpen }: PersonCardProps) {
         </span>
 
         <span className="flex-1 min-w-0">
-          <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">
-            {person.label}
-          </span>
+          <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">{person.label}</span>
           <span className="block text-11 text-slate-400 dark:text-slate-500 truncate">
             {square
               ? `All square · ${person.rows.length} ${person.rows.length === 1 ? 'entry' : 'entries'}`
-              : owed ? 'Owes you'
-              /* Not "Paid ahead": below zero is anything you owe them, which
+              : owed
+                ? 'Owes you'
+                : /* Not "Paid ahead": below zero is anything you owe them, which
                  is almost always a plain debt. Their page says the same. */
-              : 'You owe them'}
+                  'You owe them'}
           </span>
         </span>
 
         <span className="shrink-0 text-right">
-          <span className={`block text-15 font-bold tabular-nums ${
-            owed  ? 'text-emerald-600 dark:text-emerald-400'
-          : ahead ? 'text-amber-600 dark:text-amber-400'
-          : 'text-slate-400 dark:text-slate-500'
-          }`}>
+          <span
+            className={`block text-15 font-bold tabular-nums ${
+              owed
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : ahead
+                  ? 'text-amber-600 dark:text-amber-400'
+                  : 'text-slate-400 dark:text-slate-500'
+            }`}
+          >
             {square ? '—' : fmt(Math.abs(person.net))}
           </span>
         </span>

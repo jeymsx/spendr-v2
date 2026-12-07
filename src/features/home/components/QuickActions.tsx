@@ -13,8 +13,17 @@ import { RAIL_TOUCH } from '@/shared/ui/Rail'
 
 export function IconTarget() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       {/* Concentric at r=10/6/2. The outer ring overshoots an 18x18 square on
           purpose: a circle drawn to the same box reads smaller than one. */}
       <circle cx="12" cy="12" r="10" />
@@ -26,8 +35,17 @@ export function IconTarget() {
 
 export function IconBanknote() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <rect x="2" y="6" width="20" height="12" rx="2" />
       <circle cx="12" cy="12" r="2" />
       <path d="M6 12h.01M18 12h.01" />
@@ -37,8 +55,17 @@ export function IconBanknote() {
 
 export function IconRepeat() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M17 2l4 4-4 4" />
       <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
       <path d="M7 22l-4-4 4-4" />
@@ -50,8 +77,17 @@ export function IconRepeat() {
 /** A flag on its pole: a challenge taken on. */
 export function IconFlag() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M5 21V4" />
       <path d="M5 4h13l-3 4.5 3 4.5H5" />
     </svg>
@@ -61,8 +97,17 @@ export function IconFlag() {
 /** A bolt: the quick log, as the add form's own button draws it. */
 export function IconBolt() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
     </svg>
   )
@@ -71,8 +116,17 @@ export function IconBolt() {
 /** A line running on past today's mark: the forecast. */
 export function IconForecast() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M3 17l5-5 4 3 4-5" />
       <path d="M16 10l5-4" strokeDasharray="2 3" />
       <path d="M3 21h18" />
@@ -83,8 +137,17 @@ export function IconForecast() {
 /** A page with lines: notes. */
 export function IconNote() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
       <path d="M14 3v5h5" />
       <path d="M9 13h6M9 17h4" />
@@ -135,8 +198,10 @@ export function QuickAction({ to, icon, label, badge = 0, className = '' }: Quic
           all: 4.76:1 on the light card, 3.74:1 on the dark one, which is
           exactly the navbar's own dark weight. Same softness, no failure. */}
       <span className="relative">
-        <span className="card w-11 h-11 rounded-full flex items-center justify-center
-          text-slate-500">
+        <span
+          className="card w-11 h-11 rounded-full flex items-center justify-center
+          text-slate-500"
+        >
           {icon}
         </span>
         {/* Straddling the disc's edge rather than tucked inside it. Inside, an
@@ -159,9 +224,7 @@ export function QuickAction({ to, icon, label, badge = 0, className = '' }: Quic
           </span>
         )}
       </span>
-      <span className="text-10 font-medium text-slate-600 dark:text-slate-300 text-center leading-tight">
-        {label}
-      </span>
+      <span className="text-10 font-medium text-slate-600 dark:text-slate-300 text-center leading-tight">{label}</span>
     </Link>
   )
 }
@@ -207,7 +270,7 @@ export function QuickAction({ to, icon, label, badge = 0, className = '' }: Quic
  * destination pages carry the semantics.
  */
 export interface QuickActionsProps {
-  counts?: { bills?: number, debts?: number, goals?: number, wishes?: number }
+  counts?: { bills?: number; debts?: number; goals?: number; wishes?: number }
 }
 
 export default function QuickActions({ counts = {} }: QuickActionsProps) {
@@ -218,21 +281,15 @@ export default function QuickActions({ counts = {} }: QuickActionsProps) {
        above it, with the top 8px inside the rail - room for a count that sits
        on a disc's corner, which a scrolling row would otherwise clip. */
     <section className="mt-6">
-      <FadeScroller
-        axis="x"
-        fade={20}
-        style={RAIL_TOUCH}
-        className="flex gap-1 px-5 pt-2 pb-1"
-        aria-label="Shortcuts"
-      >
-        <QuickAction className={door} to="/goals"     icon={<IconTarget />}   label="Goals"     badge={counts.goals} />
-        <QuickAction className={door} to="/debts"     icon={<IconBanknote />} label="Debts"     badge={counts.debts} />
-        <QuickAction className={door} to="/recurring" icon={<IconRepeat />}   label="Recurring" badge={counts.bills} />
-        <QuickAction className={door} to="/wishlist"  icon={<IconGift />}     label="Wishlist"  badge={counts.wishes} />
+      <FadeScroller axis="x" fade={20} style={RAIL_TOUCH} className="flex gap-1 px-5 pt-2 pb-1" aria-label="Shortcuts">
+        <QuickAction className={door} to="/goals" icon={<IconTarget />} label="Goals" badge={counts.goals} />
+        <QuickAction className={door} to="/debts" icon={<IconBanknote />} label="Debts" badge={counts.debts} />
+        <QuickAction className={door} to="/recurring" icon={<IconRepeat />} label="Recurring" badge={counts.bills} />
+        <QuickAction className={door} to="/wishlist" icon={<IconGift />} label="Wishlist" badge={counts.wishes} />
         <QuickAction className={door} to="/achievements?tab=challenges" icon={<IconFlag />} label="Challenges" />
-        <QuickAction className={door} to="/?log=quick" icon={<IconBolt />}    label="Quick log" />
+        <QuickAction className={door} to="/?log=quick" icon={<IconBolt />} label="Quick log" />
         <QuickAction className={door} to="/insights/forecast" icon={<IconForecast />} label="Forecast" />
-        <QuickAction className={door} to="/notes"     icon={<IconNote />}     label="Notes" />
+        <QuickAction className={door} to="/notes" icon={<IconNote />} label="Notes" />
       </FadeScroller>
     </section>
   )

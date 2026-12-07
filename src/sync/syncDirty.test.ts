@@ -27,21 +27,33 @@ import type { Account, RemoteAccount, RemoteTransaction } from '@/types'
 
 let ticks = 0
 /** A new stamp, later than every one before it. */
-const stamp = () => new Date(Date.UTC(2026, 9, 8, 10, 0, 0) + (++ticks) * 1000).toISOString()
+const stamp = () => new Date(Date.UTC(2026, 9, 8, 10, 0, 0) + ++ticks * 1000).toISOString()
 /** A stamp from the past, earlier than any stamp() will be. */
 const earlier = (n: number) => new Date(Date.UTC(2026, 9, 1, 10, 0, 0) + n * 1000).toISOString()
 
 // ── An in-memory Dexie, as far as sync.ts uses it ───────────────────────────
 
 const BOOKKEEPING = new Set(['syncId', 'synced', 'pushed', 'syncedAt', 'balance', 'opening', 'balanceSent'])
-const SYNCED_TABLES = ['accounts', 'categories', 'debts', 'recurring', 'templates', 'goals', 'challenges', 'trash', 'notes', 'note_folders', 'wishes']
+const SYNCED_TABLES = [
+  'accounts',
+  'categories',
+  'debts',
+  'recurring',
+  'templates',
+  'goals',
+  'challenges',
+  'trash',
+  'notes',
+  'note_folders',
+  'wishes',
+]
 
 /** A row of any table, as the stand-in keeps it: the marks sync.ts reads, and whatever else the table has. */
 type Row = LocalSyncedRow & Record<string, unknown>
 /** A row as the cloud holds it. */
 type Cloud = Record<string, unknown>
 /** An answer from the cloud, as the query builder hands it to `then`. */
-type Answer = { data: unknown, count?: number, error: unknown }
+type Answer = { data: unknown; count?: number; error: unknown }
 /** A stand-in method: whatever it is called with, it answers. */
 type Method = (...args: never[]) => unknown
 
@@ -79,17 +91,37 @@ class MemTable {
     return r[this.pk]
   }
 
-  async bulkAdd(rows: Row[]) { for (const r of rows) await this.add(r); return rows.length }
-  async bulkPut(rows: Row[]) { for (const r of rows) await this.put(r); return rows.length }
-  async bulkDelete(keys: unknown[]) { for (const k of keys) this.rows.delete(k) }
+  async bulkAdd(rows: Row[]) {
+    for (const r of rows) await this.add(r)
+    return rows.length
+  }
+  async bulkPut(rows: Row[]) {
+    for (const r of rows) await this.put(r)
+    return rows.length
+  }
+  async bulkDelete(keys: unknown[]) {
+    for (const k of keys) this.rows.delete(k)
+  }
 
   // A test asks only for rows it has put there; a miss reads as undefined, as Dexie's does.
-  async get(key: unknown) { return copy(this.rows.get(key)) as Row }
-  async bulkGet(keys: unknown[]) { return keys.map(k => copy(this.rows.get(k))) }
-  async toArray() { return [...this.rows.values()].map(copy) }
-  async count() { return this.rows.size }
-  async clear() { this.rows.clear() }
-  async delete(key: unknown) { this.rows.delete(key) }
+  async get(key: unknown) {
+    return copy(this.rows.get(key)) as Row
+  }
+  async bulkGet(keys: unknown[]) {
+    return keys.map(k => copy(this.rows.get(k)))
+  }
+  async toArray() {
+    return [...this.rows.values()].map(copy)
+  }
+  async count() {
+    return this.rows.size
+  }
+  async clear() {
+    this.rows.clear()
+  }
+  async delete(key: unknown) {
+    this.rows.delete(key)
+  }
 
   /**
    * db.ts's updating hook, as it behaves: an edit moves updatedAt unless the
@@ -99,20 +131,30 @@ class MemTable {
     const row = this.rows.get(key)
     if (!row) return 0
     const keys = Object.keys(mods)
-    const stamped = SYNCED_TABLES.includes(this.name) && !('updatedAt' in mods) && keys.length && !keys.every(k => BOOKKEEPING.has(k))
-    for (const k of keys) { if (mods[k] === undefined) delete row[k]; else row[k] = copy(mods[k]) }
+    const stamped =
+      SYNCED_TABLES.includes(this.name) && !('updatedAt' in mods) && keys.length && !keys.every(k => BOOKKEEPING.has(k))
+    for (const k of keys) {
+      if (mods[k] === undefined) delete row[k]
+      else row[k] = copy(mods[k])
+    }
     if (stamped) row.updatedAt = stamp()
     return 1
   }
 
-  filter(fn: (row: Row) => boolean) { return new MemCollection(this, () => [...this.rows.values()].filter(fn)) }
-  toCollection() { return new MemCollection(this, () => [...this.rows.values()]) }
+  filter(fn: (row: Row) => boolean) {
+    return new MemCollection(this, () => [...this.rows.values()].filter(fn))
+  }
+  toCollection() {
+    return new MemCollection(this, () => [...this.rows.values()])
+  }
   where(index: string) {
     return {
       equals: (v: unknown) => new MemCollection(this, () => [...this.rows.values()].filter(r => r[index] === v)),
-      anyOf: (vs: unknown[]) => new MemCollection(this, () => [...this.rows.values()].filter(r => vs.includes(r[index]))),
+      anyOf: (vs: unknown[]) =>
+        new MemCollection(this, () => [...this.rows.values()].filter(r => vs.includes(r[index]))),
       // Only ever asked of a stamp, which compares as text.
-      below: (v: string) => new MemCollection(this, () => [...this.rows.values()].filter(r => (r[index] as string) < v)),
+      below: (v: string) =>
+        new MemCollection(this, () => [...this.rows.values()].filter(r => (r[index] as string) < v)),
     }
   }
 }
@@ -121,8 +163,13 @@ class MemCollection {
   table: MemTable
   read: () => Row[]
 
-  constructor(table: MemTable, read: () => Row[]) { this.table = table; this.read = read }
-  and(fn: (row: Row) => boolean) { return new MemCollection(this.table, () => this.read().filter(fn)) }
+  constructor(table: MemTable, read: () => Row[]) {
+    this.table = table
+    this.read = read
+  }
+  and(fn: (row: Row) => boolean) {
+    return new MemCollection(this.table, () => this.read().filter(fn))
+  }
   async first() {
     // As get: undefined when nothing matches, which the code under test checks for.
     const row = copy(this.read()[0]) as Row
@@ -130,21 +177,44 @@ class MemCollection {
     await afterFirst?.(this.table.name)
     return row
   }
-  async toArray() { return this.read().map(copy) }
-  async count() { return this.read().length }
+  async toArray() {
+    return this.read().map(copy)
+  }
+  async count() {
+    return this.read().length
+  }
   async modify(changes: Row | ((row: Row) => void)) {
     for (const row of this.read()) {
       if (typeof changes === 'function') changes(row)
-      else for (const [k, v] of Object.entries(changes)) { if (v === undefined) delete row[k]; else row[k] = v }
+      else
+        for (const [k, v] of Object.entries(changes)) {
+          if (v === undefined) delete row[k]
+          else row[k] = v
+        }
     }
   }
 }
 
 /** Called after a table hands over the first row of a lookup: how a test acts between a pull's read and its write. */
-let afterFirst: ((table: string) => unknown)|null = null
+let afterFirst: ((table: string) => unknown) | null = null
 
 let tables: Record<string, MemTable> = {}
-const NAMES = ['transactions', 'accounts', 'categories', 'debts', 'recurring', 'templates', 'goals', 'challenges', 'trash', 'notes', 'note_folders', 'wishes', 'balances', 'notifications']
+const NAMES = [
+  'transactions',
+  'accounts',
+  'categories',
+  'debts',
+  'recurring',
+  'templates',
+  'goals',
+  'challenges',
+  'trash',
+  'notes',
+  'note_folders',
+  'wishes',
+  'balances',
+  'notifications',
+]
 function freshTables() {
   tables = Object.fromEntries(NAMES.map(n => [n, new MemTable(n, n === 'balances' ? 'account' : 'id')]))
   tables.badges = new MemTable('badges', 'key')
@@ -154,12 +224,21 @@ freshTables()
 
 vi.mock('@/db/db', () => {
   // Every other name is a table, looked up when it is asked for.
-  const db = new Proxy<Record<string, unknown>>({
-    table: (n: string) => tables[n],
-    transaction: async (_mode: unknown, _tables: unknown, fn: () => Promise<unknown>) => fn(),
-  }, { get: (t, k) => (k in t ? t[k as string] : tables[k as string]) })
+  const db = new Proxy<Record<string, unknown>>(
+    {
+      table: (n: string) => tables[n],
+      transaction: async (_mode: unknown, _tables: unknown, fn: () => Promise<unknown>) => fn(),
+    },
+    { get: (t, k) => (k in t ? t[k as string] : tables[k as string]) },
+  )
   return {
-    default: db, dbReady: Promise.resolve(), SYNCED: 1, UNSYNCED: 0, TRASH_DAYS: 30, BOOKKEEPING, SYNCED_TABLES,
+    default: db,
+    dbReady: Promise.resolve(),
+    SYNCED: 1,
+    UNSYNCED: 0,
+    TRASH_DAYS: 30,
+    BOOKKEEPING,
+    SYNCED_TABLES,
     getUnsyncedTxs: async () => (await tables.transactions.toArray()).filter(t => !t.synced),
   }
 })
@@ -169,22 +248,30 @@ vi.mock('@/db/db', () => {
 /** What the cloud holds, by table. */
 let server: Record<string, Cloud[]> = {}
 /** Every upsert it was sent. */
-let upserts: Array<{table: string, onConflict: string, rows: Cloud[]}> = []
+let upserts: Array<{ table: string; onConflict: string; rows: Cloud[] }> = []
 /** Every update of chosen columns, with what it was filtered by. */
-let updates: Array<{table: string, patch: Cloud, match: Cloud}> = []
+let updates: Array<{ table: string; patch: Cloud; match: Cloud }> = []
 /** Called with each upsert before it is answered: how a test acts in the middle of a push. */
-let duringPush: ((table: string, rows: Cloud[]) => unknown)|null = null
+let duringPush: ((table: string, rows: Cloud[]) => unknown) | null = null
 /** Called whenever a table is read: how a test acts in the middle of a pull. */
-let duringRead: ((table: string) => unknown)|null = null
+let duringRead: ((table: string) => unknown) | null = null
 /** Called when rows are asked for without being paged - by their ids, or counted: the second request of a note pull. */
-let duringBody: ((table: string) => unknown)|null = null
+let duringBody: ((table: string) => unknown) | null = null
 /** What the cloud answers an upsert with; null is success. */
-let refuse: ((table: string, rows: Cloud[], opts: {onConflict: string}) => ({message: string}|null))|null = null
+let refuse: ((table: string, rows: Cloud[], opts: { onConflict: string }) => { message: string } | null) | null = null
 
 vi.mock('./supabase', () => {
   const from = (table: string) => {
     const builder: Record<string, Method> = {
-      select: () => builder, eq: () => builder, gt: () => builder, gte: () => builder, in: () => builder, order: () => builder, limit: () => builder, is: () => builder, not: () => builder,
+      select: () => builder,
+      eq: () => builder,
+      gt: () => builder,
+      gte: () => builder,
+      in: () => builder,
+      order: () => builder,
+      limit: () => builder,
+      is: () => builder,
+      not: () => builder,
       range: (a: number, z: number) => ({
         then: async (res: (a: Answer) => unknown) => {
           await duringRead?.(table)
@@ -192,7 +279,7 @@ vi.mock('./supabase', () => {
         },
       }),
       single: async () => ({ data: none, error: { code: 'PGRST116' } }),
-      upsert: async (rows: Cloud[], opts: {onConflict: string}) => {
+      upsert: async (rows: Cloud[], opts: { onConflict: string }) => {
         upserts.push({ table, onConflict: opts.onConflict, rows })
         await duringPush?.(table, rows)
         return { error: refuse?.(table, rows, opts) ?? undefined }
@@ -200,7 +287,13 @@ vi.mock('./supabase', () => {
       update: (patch: Cloud) => {
         const u = { table, patch, match: {} as Cloud }
         updates.push(u)
-        const filtered: Record<string, Method> = { ...builder, eq: (col: string, val: unknown) => { u.match[col] = val; return filtered } }
+        const filtered: Record<string, Method> = {
+          ...builder,
+          eq: (col: string, val: unknown) => {
+            u.match[col] = val
+            return filtered
+          },
+        }
         return filtered
       },
       delete: () => builder,
@@ -211,10 +304,26 @@ vi.mock('./supabase', () => {
     }
     return builder
   }
-  return { supabase: { from, auth: { getSession: async () => ({ data: { session: {} }, error: none }) } }, isSupabaseConfigured: true }
+  return {
+    supabase: { from, auth: { getSession: async () => ({ data: { session: {} }, error: none }) } },
+    isSupabaseConfigured: true,
+  }
 })
 
-const { syncToSupabase, pullChanges, fullSync, unsentTables, isUnsent, isSyncIdConflict, applyRemoteTransaction, accountPatch, accountToRow, rowToAccount, resetLedgerWatermark, FirstSyncChoiceNeeded } = await import('./sync')
+const {
+  syncToSupabase,
+  pullChanges,
+  fullSync,
+  unsentTables,
+  isUnsent,
+  isSyncIdConflict,
+  applyRemoteTransaction,
+  accountPatch,
+  accountToRow,
+  rowToAccount,
+  resetLedgerWatermark,
+  FirstSyncChoiceNeeded,
+} = await import('./sync')
 const { isWritingRemote } = await import('./syncSignal')
 
 const ERR_NAME = 'duplicate key value violates unique constraint "accounts_user_sync_id_key"'
@@ -238,7 +347,10 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   vi.spyOn(console, 'info').mockImplementation(() => {})
 })
-afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
 
 /** An account as the app writes one. */
 const account = (over: Row = {}) => {
@@ -247,7 +359,18 @@ const account = (over: Row = {}) => {
   return { balanceSent: row.balance, ...row }
 }
 /** A remote account row. */
-const remoteAccount = (over: Cloud = {}) => ({ id: 1, user_id: 'u1', sync_id: 'a-cash', name: 'Cash', type: 'cash', balance: 100, currency: 'PHP', color: '#10b981', updated_at: earlier(5), ...over })
+const remoteAccount = (over: Cloud = {}) => ({
+  id: 1,
+  user_id: 'u1',
+  sync_id: 'a-cash',
+  name: 'Cash',
+  type: 'cash',
+  balance: 100,
+  currency: 'PHP',
+  color: '#10b981',
+  updated_at: earlier(5),
+  ...over,
+})
 
 /** The upserts to one table. */
 const sentTo = (table: string) => upserts.filter(u => u.table === table)
@@ -280,7 +403,9 @@ describe('isSyncIdConflict', () => {
 
   it('leaves every other unique violation alone: a duplicate name is a refusal the person has to see', () => {
     expect(isSyncIdConflict('duplicate key value violates unique constraint "accounts_user_id_name_key"')).toBe(false)
-    expect(isSyncIdConflict('duplicate key value violates unique constraint "accounts_user_id_local_id_key"')).toBe(false)
+    expect(isSyncIdConflict('duplicate key value violates unique constraint "accounts_user_id_local_id_key"')).toBe(
+      false,
+    )
     expect(isSyncIdConflict('23505')).toBe(false)
     expect(isSyncIdConflict(undefined)).toBe(false)
   })
@@ -297,7 +422,14 @@ describe('what a push of a small table sends', () => {
 
   it('is no request at all when nothing has changed', async () => {
     await tables.accounts.add(account({ syncId: 'a1', updatedAt: earlier(1), syncedAt: earlier(1) }))
-    await tables.categories.add({ name: 'Food', type: 'expense', budget: 1, syncId: 'c1', updatedAt: earlier(1), syncedAt: earlier(1) })
+    await tables.categories.add({
+      name: 'Food',
+      type: 'expense',
+      budget: 1,
+      syncId: 'c1',
+      updatedAt: earlier(1),
+      syncedAt: earlier(1),
+    })
     await syncToSupabase('u1', { only: new Set(['accounts', 'categories']) })
     expect(upserts).toEqual([])
   })
@@ -322,7 +454,9 @@ describe('what a push of a small table sends', () => {
   })
 
   it('still sends only one of two rows that share a name, and the same one as ever: the first', async () => {
-    await tables.accounts.add(account({ name: 'Cash', syncId: 'first', balance: 1, updatedAt: earlier(1), syncedAt: earlier(1) }))
+    await tables.accounts.add(
+      account({ name: 'Cash', syncId: 'first', balance: 1, updatedAt: earlier(1), syncedAt: earlier(1) }),
+    )
     await tables.accounts.add(account({ name: 'Cash', syncId: 'second', balance: 2 }))
     await syncToSupabase('u1', { only: new Set(['accounts']) })
     // The first is the row the cloud holds and it has not changed; the duplicate must not go up in its place.
@@ -348,7 +482,9 @@ describe('what a push of a small table sends', () => {
   it('leaves a row unmarked when the push fails, so the next one sends it', async () => {
     const id = await tables.accounts.add(account({ syncId: 'a1' }))
     refuse = () => ({ message: 'Failed to fetch' })
-    await expect(syncToSupabase('u1', { only: new Set(['accounts']) })).rejects.toThrow('accounts push: Failed to fetch')
+    await expect(syncToSupabase('u1', { only: new Set(['accounts']) })).rejects.toThrow(
+      'accounts push: Failed to fetch',
+    )
     expect((await tables.accounts.get(id)).syncedAt).toBeUndefined()
     refuse = null
     await syncToSupabase('u1', { only: new Set(['accounts']) })
@@ -359,7 +495,9 @@ describe('what a push of a small table sends', () => {
     const edited = await tables.accounts.add(account({ name: 'Cash', syncId: 'a1' }))
     const quiet = await tables.accounts.add(account({ name: 'BPI', syncId: 'a2' }))
     // The person changes Cash's colour after the request left and before the answer came.
-    duringPush = async () => { await tables.accounts.update(edited, { color: '#999999' }) }
+    duringPush = async () => {
+      await tables.accounts.update(edited, { color: '#999999' })
+    }
     await syncToSupabase('u1', { only: new Set(['accounts']) })
     const cash = await tables.accounts.get(edited)
     expect(cash.color).toBe('#999999')
@@ -407,7 +545,9 @@ describe('a rename', () => {
   }
 
   it('is pushed on the stable id when the name finds no row, and the push does not throw', async () => {
-    const id = await tables.accounts.add(account({ name: 'GCash', syncId: 'a-gcash', updatedAt: earlier(1), syncedAt: earlier(1) }))
+    const id = await tables.accounts.add(
+      account({ name: 'GCash', syncId: 'a-gcash', updatedAt: earlier(1), syncedAt: earlier(1) }),
+    )
     await tables.accounts.update(id, { name: 'GCash Main' })
     refusesByName('accounts', ERR_NAME)
     await syncToSupabase('u1', { only: new Set(['accounts']) })
@@ -417,7 +557,9 @@ describe('a rename', () => {
   })
 
   it('does not stop the tables after it: they still go up', async () => {
-    const id = await tables.accounts.add(account({ name: 'GCash', syncId: 'a-gcash', updatedAt: earlier(1), syncedAt: earlier(1) }))
+    const id = await tables.accounts.add(
+      account({ name: 'GCash', syncId: 'a-gcash', updatedAt: earlier(1), syncedAt: earlier(1) }),
+    )
     await tables.accounts.update(id, { name: 'GCash Main' })
     await tables.categories.add({ name: 'Food', type: 'expense', budget: 5, syncId: 'c1' })
     await tables.goals.add({ name: 'Trip', target: 5, syncId: 'g1' })
@@ -428,7 +570,14 @@ describe('a rename', () => {
   })
 
   it('works the same for a category, whose conflict target is its name and type', async () => {
-    const id = await tables.categories.add({ name: 'Food', type: 'expense', budget: 5, syncId: 'c1', updatedAt: earlier(1), syncedAt: earlier(1) })
+    const id = await tables.categories.add({
+      name: 'Food',
+      type: 'expense',
+      budget: 5,
+      syncId: 'c1',
+      updatedAt: earlier(1),
+      syncedAt: earlier(1),
+    })
     await tables.categories.update(id, { name: 'Groceries' })
     refusesByName('categories', ERR_CATEGORY)
     await syncToSupabase('u1', { only: new Set(['categories']) })
@@ -437,7 +586,13 @@ describe('a rename', () => {
   })
 
   it('works the same for a goal', async () => {
-    const id = await tables.goals.add({ name: 'Trip', target: 5, syncId: 'g1', updatedAt: earlier(1), syncedAt: earlier(1) })
+    const id = await tables.goals.add({
+      name: 'Trip',
+      target: 5,
+      syncId: 'g1',
+      updatedAt: earlier(1),
+      syncedAt: earlier(1),
+    })
     await tables.goals.update(id, { name: 'Japan trip' })
     refusesByName('goals', ERR_GOAL)
     await syncToSupabase('u1', { only: new Set(['goals']) })
@@ -447,8 +602,12 @@ describe('a rename', () => {
 
   it('throws, as before, when the retry on the stable id is refused too', async () => {
     await tables.accounts.add(account({ name: 'GCash Main', syncId: 'a-gcash' }))
-    refuse = (_t, _rows, opts) => ({ message: opts.onConflict === 'user_id,sync_id' ? 'permission denied for table accounts' : ERR_NAME })
-    await expect(syncToSupabase('u1', { only: new Set(['accounts']) })).rejects.toThrow('accounts push: permission denied for table accounts')
+    refuse = (_t, _rows, opts) => ({
+      message: opts.onConflict === 'user_id,sync_id' ? 'permission denied for table accounts' : ERR_NAME,
+    })
+    await expect(syncToSupabase('u1', { only: new Set(['accounts']) })).rejects.toThrow(
+      'accounts push: permission denied for table accounts',
+    )
   })
 
   it('leaves the row unmarked when it throws, so it is not forgotten', async () => {
@@ -508,7 +667,8 @@ describe('a rename', () => {
   it('gets there through an unknown column first, on a database a migration behind', async () => {
     const id = await tables.accounts.add(account({ name: 'GCash Main', syncId: 'a-gcash', design: 'mosaic' }))
     refuse = (_t, rows, opts) => {
-      if ('design' in rows[0]) return { message: "Could not find the 'design' column of 'accounts' in the schema cache" }
+      if ('design' in rows[0])
+        return { message: "Could not find the 'design' column of 'accounts' in the schema cache" }
       return opts.onConflict === 'user_id,sync_id' ? null : { message: ERR_NAME }
     }
     await syncToSupabase('u1', { only: new Set(['accounts']) })
@@ -522,8 +682,25 @@ describe('a rename', () => {
 
 describe('a push that meets a column the table does not have yet', () => {
   it('leaves out the category and bill columns of 032 and sends the rest, and marks the rows sent', async () => {
-    const cat = await tables.categories.add({ name: 'Food', type: 'expense', budget: 5, syncId: 'c1', rollover: true, rolloverFrom: '2026-09' })
-    const bill = await tables.recurring.add({ name: 'Rent', amount: 9, category: 'Bills', account: 'Cash', frequency: 'monthly', nextDate: '2026-10-31', active: true, syncId: 'r1', dueDay: 31 })
+    const cat = await tables.categories.add({
+      name: 'Food',
+      type: 'expense',
+      budget: 5,
+      syncId: 'c1',
+      rollover: true,
+      rolloverFrom: '2026-09',
+    })
+    const bill = await tables.recurring.add({
+      name: 'Rent',
+      amount: 9,
+      category: 'Bills',
+      account: 'Cash',
+      frequency: 'monthly',
+      nextDate: '2026-10-31',
+      active: true,
+      syncId: 'r1',
+      dueDay: 31,
+    })
     refuse = (_t, rows) => {
       for (const col of ['rollover', 'rollover_from', 'due_day']) {
         if (col in rows[0]) return { message: `Could not find the '${col}' column of '${_t}' in the schema cache` }
@@ -542,8 +719,25 @@ describe('a push that meets a column the table does not have yet', () => {
   })
 
   it('sends the columns of 032 when the table has them', async () => {
-    await tables.categories.add({ name: 'Food', type: 'expense', budget: 5, syncId: 'c1', rollover: true, rolloverFrom: '2026-09' })
-    await tables.recurring.add({ name: 'Rent', amount: 9, category: 'Bills', account: 'Cash', frequency: 'monthly', nextDate: '2026-10-31', active: true, syncId: 'r1', dueDay: 31 })
+    await tables.categories.add({
+      name: 'Food',
+      type: 'expense',
+      budget: 5,
+      syncId: 'c1',
+      rollover: true,
+      rolloverFrom: '2026-09',
+    })
+    await tables.recurring.add({
+      name: 'Rent',
+      amount: 9,
+      category: 'Bills',
+      account: 'Cash',
+      frequency: 'monthly',
+      nextDate: '2026-10-31',
+      active: true,
+      syncId: 'r1',
+      dueDay: 31,
+    })
     await syncToSupabase('u1', { only: new Set(['categories', 'recurring']) })
     expect(sentTo('categories')[0].rows[0]).toMatchObject({ rollover: true, rollover_from: '2026-09' })
     expect(sentTo('recurring')[0].rows[0]).toMatchObject({ due_day: 31 })
@@ -551,9 +745,21 @@ describe('a push that meets a column the table does not have yet', () => {
 })
 
 describe('what a pull writes', () => {
-  it('arrives as the cloud\'s own: not sent straight back', async () => {
+  it("arrives as the cloud's own: not sent straight back", async () => {
     server.accounts = [remoteAccount({ sync_id: 'a-cash', name: 'Cash', balance: 250, updated_at: earlier(5) })]
-    server.categories = [{ id: 1, user_id: 'u1', sync_id: 'c1', name: 'Food', type: 'expense', icon: 'x', color: 'y', budget: 8, updated_at: earlier(6) }]
+    server.categories = [
+      {
+        id: 1,
+        user_id: 'u1',
+        sync_id: 'c1',
+        name: 'Food',
+        type: 'expense',
+        icon: 'x',
+        color: 'y',
+        budget: 8,
+        updated_at: earlier(6),
+      },
+    ]
     await pullChanges('u1', { only: new Set(['accounts', 'categories']) })
     const [cash] = await tables.accounts.toArray()
     expect(cash).toMatchObject({ name: 'Cash', balance: 250, updatedAt: earlier(5), syncedAt: earlier(5) })
@@ -563,7 +769,7 @@ describe('what a pull writes', () => {
     expect(upserts).toEqual([])
   })
 
-  it('marks a row it updates, when the cloud\'s copy is the newer', async () => {
+  it("marks a row it updates, when the cloud's copy is the newer", async () => {
     const id = await tables.accounts.add(account({ balance: 100, updatedAt: earlier(2), syncedAt: earlier(2) }))
     server.accounts = [remoteAccount({ balance: 175, updated_at: earlier(9) })]
     await pullChanges('u1', { only: new Set(['accounts']) })
@@ -572,7 +778,7 @@ describe('what a pull writes', () => {
     expect(isUnsent(row)).toBe(false)
   })
 
-  it('leaves a row alone that this device changed since, and still unsent: the cloud\'s copy is older', async () => {
+  it("leaves a row alone that this device changed since, and still unsent: the cloud's copy is older", async () => {
     const id = await tables.accounts.add(account({ balance: 100, updatedAt: earlier(2), syncedAt: earlier(2) }))
     await tables.accounts.update(id, { color: '#321321' })
     server.accounts = [remoteAccount({ balance: 100, updated_at: earlier(2) })]
@@ -584,8 +790,23 @@ describe('what a pull writes', () => {
 
   it('marks a template, a bill, a debt and a folder it brings in, as it does an account', async () => {
     server.templates = [{ id: 1, user_id: 'u1', sync_id: 't1', name: 'Rent', type: 'expense', updated_at: earlier(3) }]
-    server.recurring = [{ id: 1, user_id: 'u1', sync_id: 'r1', name: 'Netflix', amount: 5, frequency: 'monthly', next_date: '2026-10-05', active: true, updated_at: earlier(3), due_day: 5 }]
-    server.debts = [{ id: 1, user_id: 'u1', sync_id: 'd1', name: 'Gelo', amount: 5, type: 'i_owe', updated_at: earlier(3) }]
+    server.recurring = [
+      {
+        id: 1,
+        user_id: 'u1',
+        sync_id: 'r1',
+        name: 'Netflix',
+        amount: 5,
+        frequency: 'monthly',
+        next_date: '2026-10-05',
+        active: true,
+        updated_at: earlier(3),
+        due_day: 5,
+      },
+    ]
+    server.debts = [
+      { id: 1, user_id: 'u1', sync_id: 'd1', name: 'Gelo', amount: 5, type: 'i_owe', updated_at: earlier(3) },
+    ]
     server.note_folders = [{ id: 1, user_id: 'u1', sync_id: 'f1', name: 'Work', updated_at: earlier(3) }]
     await pullChanges('u1', { only: new Set(['templates', 'recurring', 'debts', 'note_folders']) })
     for (const t of ['templates', 'recurring', 'debts', 'note_folders']) {
@@ -599,10 +820,14 @@ describe('what a pull writes', () => {
   it('marks a badge it brings in, quietly: it was celebrated where it was earned', async () => {
     server.badges = [{ id: 1, user_id: 'u1', key: 'first-peso', earned_at: earlier(1), updated_at: earlier(1) }]
     await pullChanges('u1', { only: new Set(['badges']) })
-    expect(await tables.badges.get('first-peso')).toMatchObject({ earnedAt: earlier(1), silent: true, syncedAt: earlier(1) })
+    expect(await tables.badges.get('first-peso')).toMatchObject({
+      earnedAt: earlier(1),
+      silent: true,
+      syncedAt: earlier(1),
+    })
   })
 
-  it('takes the cloud\'s day when it is the earlier, and is then the cloud\'s own', async () => {
+  it("takes the cloud's day when it is the earlier, and is then the cloud's own", async () => {
     server.badges = [{ id: 1, user_id: 'u1', key: 'green-month', earned_at: earlier(1), updated_at: earlier(1) }]
     await tables.badges.put({ key: 'green-month', earnedAt: earlier(5), synced: 1, syncedAt: earlier(5) })
     await pullChanges('u1', { only: new Set(['badges']) })
@@ -611,7 +836,7 @@ describe('what a pull writes', () => {
     expect(isUnsent(green)).toBe(false)
   })
 
-  it('keeps its own day when it is the earlier, and puts the badge back to unsent so the cloud\'s later one is corrected', async () => {
+  it("keeps its own day when it is the earlier, and puts the badge back to unsent so the cloud's later one is corrected", async () => {
     server.badges = [{ id: 1, user_id: 'u1', key: 'green-month', earned_at: earlier(50), updated_at: earlier(50) }]
     await tables.badges.put({ key: 'green-month', earnedAt: earlier(5), synced: 1, syncedAt: earlier(5) })
     await pullChanges('u1', { only: new Set(['badges']) })
@@ -622,15 +847,23 @@ describe('what a pull writes', () => {
     expect(sentTo('badges')[0].rows[0]).toMatchObject({ key: 'green-month', earned_at: earlier(5) })
   })
 
-  it('does not read the same moment in the cloud\'s format as a difference: that would send every badge after every pull', async () => {
+  it("does not read the same moment in the cloud's format as a difference: that would send every badge after every pull", async () => {
     const at = earlier(5)
-    server.badges = [{ id: 1, user_id: 'u1', key: 'green-month', earned_at: at.replace('.000Z', '+00:00'), updated_at: at.replace('.000Z', '+00:00') }]
+    server.badges = [
+      {
+        id: 1,
+        user_id: 'u1',
+        key: 'green-month',
+        earned_at: at.replace('.000Z', '+00:00'),
+        updated_at: at.replace('.000Z', '+00:00'),
+      },
+    ]
     await tables.badges.put({ key: 'green-month', earnedAt: at, synced: 1, syncedAt: at })
     await pullChanges('u1', { only: new Set(['badges']) })
     expect(isUnsent(await tables.badges.get('green-month'))).toBe(false)
   })
 
-  it('is not the cloud\'s mark on a row the cloud has no stamp for: that one still goes up', async () => {
+  it("is not the cloud's mark on a row the cloud has no stamp for: that one still goes up", async () => {
     server.accounts = [remoteAccount({ updated_at: null })]
     await pullChanges('u1', { only: new Set(['accounts']) })
     const [row] = await tables.accounts.toArray()
@@ -648,11 +881,11 @@ describe('what a pull writes', () => {
  * What is left is the row itself: changed, and marked as changed.
  */
 describe('a save made while a pull is writing', () => {
-  it('is made while the cloud\'s writes are open - which is why nobody was told', async () => {
+  it("is made while the cloud's writes are open - which is why nobody was told", async () => {
     const id = await tables.accounts.add(account({ balance: 100, updatedAt: earlier(2), syncedAt: earlier(2) }))
     server.accounts = [remoteAccount({ balance: 100, updated_at: earlier(2) })]
-    let open: boolean|null = null
-    duringRead = async (table) => {
+    let open: boolean | null = null
+    duringRead = async table => {
       if (table !== 'accounts') return
       open = isWritingRemote()
       await tables.accounts.update(id, { color: '#555555' })
@@ -663,9 +896,18 @@ describe('a save made while a pull is writing', () => {
 
   it('leaves the row marked unsent, which is what the look at the end of the pull finds', async () => {
     const id = await tables.accounts.add(account({ balance: 100, updatedAt: earlier(2), syncedAt: earlier(2) }))
-    await tables.categories.add({ name: 'Food', type: 'expense', budget: 5, syncId: 'c1', updatedAt: earlier(2), syncedAt: earlier(2) })
+    await tables.categories.add({
+      name: 'Food',
+      type: 'expense',
+      budget: 5,
+      syncId: 'c1',
+      updatedAt: earlier(2),
+      syncedAt: earlier(2),
+    })
     server.accounts = [remoteAccount({ balance: 100, updated_at: earlier(2) })]
-    duringRead = async (table) => { if (table === 'accounts') await tables.accounts.update(id, { color: '#555555' }) }
+    duringRead = async table => {
+      if (table === 'accounts') await tables.accounts.update(id, { color: '#555555' })
+    }
     await pullChanges('u1', { only: new Set(['accounts']) })
     duringRead = null
     expect(await unsentTables('u1')).toEqual(new Set(['accounts']))
@@ -674,7 +916,9 @@ describe('a save made while a pull is writing', () => {
   it('goes up in the push that follows, and nothing is left after it', async () => {
     const id = await tables.accounts.add(account({ balance: 100, updatedAt: earlier(2), syncedAt: earlier(2) }))
     server.accounts = [remoteAccount({ balance: 100, updated_at: earlier(2) })]
-    duringRead = async (table) => { if (table === 'accounts') await tables.accounts.update(id, { color: '#555555' }) }
+    duringRead = async table => {
+      if (table === 'accounts') await tables.accounts.update(id, { color: '#555555' })
+    }
     await pullChanges('u1', { only: new Set(['accounts']) })
     duringRead = null
     // What SyncManager does: ask which tables are unsent and push those.
@@ -683,12 +927,12 @@ describe('a save made while a pull is writing', () => {
     expect((await unsentTables('u1')).size).toBe(0)
   })
 
-  it('is not overwritten by the cloud\'s newer copy that was decided on before it: the pull checks the row again as it writes', async () => {
+  it("is not overwritten by the cloud's newer copy that was decided on before it: the pull checks the row again as it writes", async () => {
     const id = await tables.accounts.add(account({ balance: 100, updatedAt: earlier(2), syncedAt: earlier(2) }))
     server.accounts = [remoteAccount({ balance: 175, updated_at: earlier(9) })]
     // After the pull has read this row and found the cloud's copy newer, and before it writes.
     let saved = false
-    afterFirst = async (table) => {
+    afterFirst = async table => {
       if (table !== 'accounts' || saved) return
       saved = true
       await tables.accounts.update(id, { color: '#555555' })
@@ -704,13 +948,28 @@ describe('a save made while a pull is writing', () => {
 
   it('does the same for a note, which the pull reads a whole request before it writes', async () => {
     const doc: Cloud = { type: 'doc', content: [] }
-    const id = await tables.notes.add({ syncId: 'n1', title: 'Payday', text: 'Payday', doc, updatedAt: earlier(2), synced: 1, pushed: true })
-    server.notes = [{ id: 1, user_id: 'u1', sync_id: 'n1', title: 'Payday', content: doc, pinned: false, updated_at: earlier(9) }]
+    const id = await tables.notes.add({
+      syncId: 'n1',
+      title: 'Payday',
+      text: 'Payday',
+      doc,
+      updatedAt: earlier(2),
+      synced: 1,
+      pushed: true,
+    })
+    server.notes = [
+      { id: 1, user_id: 'u1', sync_id: 'n1', title: 'Payday', content: doc, pinned: false, updated_at: earlier(9) },
+    ]
     // The note is typed in while the request for the newer copy is out.
-    duringBody = async (table) => {
+    duringBody = async table => {
       if (table !== 'notes') return
       duringBody = null
-      await tables.notes.update(id, { text: 'Payday, then rent', title: 'Payday, then rent', updatedAt: stamp(), synced: 0 })
+      await tables.notes.update(id, {
+        text: 'Payday, then rent',
+        title: 'Payday, then rent',
+        updatedAt: stamp(),
+        synced: 0,
+      })
     }
     await pullChanges('u1', { only: new Set(['notes']) })
     duringBody = null
@@ -720,7 +979,7 @@ describe('a save made while a pull is writing', () => {
     expect(await unsentTables('u1')).toEqual(new Set(['notes']))
   })
 
-  it('applies the cloud\'s copy as ever when nothing was written in between', async () => {
+  it("applies the cloud's copy as ever when nothing was written in between", async () => {
     const id = await tables.accounts.add(account({ balance: 100, updatedAt: earlier(2), syncedAt: earlier(2) }))
     server.accounts = [remoteAccount({ balance: 175, updated_at: earlier(9) })]
     await pullChanges('u1', { only: new Set(['accounts']) })
@@ -729,7 +988,9 @@ describe('a save made while a pull is writing', () => {
 
   it('finds a row made in that moment too: it has no mark at all', async () => {
     server.accounts = [remoteAccount({ updated_at: earlier(2) })]
-    duringRead = async (table) => { if (table === 'accounts') await tables.goals.add({ name: 'Trip', target: 1 }) }
+    duringRead = async table => {
+      if (table === 'accounts') await tables.goals.add({ name: 'Trip', target: 1 })
+    }
     await pullChanges('u1', { only: new Set(['accounts']) })
     duringRead = null
     expect(await unsentTables('u1')).toEqual(new Set(['goals']))
@@ -744,7 +1005,14 @@ describe('unsentTables', () => {
 
   it('names each table that has something to send, and only those', async () => {
     await tables.accounts.add(account({ updatedAt: earlier(2), syncedAt: earlier(1) }))
-    await tables.categories.add({ name: 'Food', type: 'expense', budget: 5, syncId: 'c1', updatedAt: earlier(1), syncedAt: earlier(1) })
+    await tables.categories.add({
+      name: 'Food',
+      type: 'expense',
+      budget: 5,
+      syncId: 'c1',
+      updatedAt: earlier(1),
+      syncedAt: earlier(1),
+    })
     await tables.badges.put({ key: 'first-peso', earnedAt: earlier(1) })
     expect(await unsentTables('u1')).toEqual(new Set(['accounts', 'badges']))
   })
@@ -758,7 +1026,13 @@ describe('unsentTables', () => {
   })
 
   it('names the two tables that keep their own marks', async () => {
-    await tables.notes.add({ syncId: 'n1', text: 'Payday', synced: 0, doc: { type: 'doc', content: [] }, title: 'Payday' })
+    await tables.notes.add({
+      syncId: 'n1',
+      text: 'Payday',
+      synced: 0,
+      doc: { type: 'doc', content: [] },
+      title: 'Payday',
+    })
     await tables.trash.add({ syncId: 't1', deletedAt: earlier(1), synced: 0 })
     expect(await unsentTables('u1')).toEqual(new Set(['notes', 'trash']))
   })
@@ -796,10 +1070,27 @@ describe('a first sync', () => {
       remoteAccount({ id: 1, sync_id: 's-maya', name: 'Maya', balance: 500, updated_at: earlier(3) }),
       remoteAccount({ id: 2, sync_id: 's-bpi', name: 'BPI', balance: 900, updated_at: earlier(3) }),
     ]
-    server.transactions = [{ id: 1, user_id: 'u1', tx_id: 't1', type: 'expense', transaction_date: '2026-09-01T00:00:00.000Z', description: 'x', category: 'Food', from_account: 'Maya', amount: 5, updated_at: earlier(3) }]
+    server.transactions = [
+      {
+        id: 1,
+        user_id: 'u1',
+        tx_id: 't1',
+        type: 'expense',
+        transaction_date: '2026-09-01T00:00:00.000Z',
+        description: 'x',
+        category: 'Food',
+        from_account: 'Maya',
+        amount: 5,
+        updated_at: earlier(3),
+      },
+    ]
     // This device: a Cash of its own and a Maya the account also has, both marked sent - to somebody else's account.
-    await tables.accounts.add(account({ name: 'Cash', syncId: 'l-cash', updatedAt: earlier(40), syncedAt: earlier(40) }))
-    await tables.accounts.add(account({ name: 'Maya', syncId: 'l-maya', balance: 7, updatedAt: earlier(41), syncedAt: earlier(41) }))
+    await tables.accounts.add(
+      account({ name: 'Cash', syncId: 'l-cash', updatedAt: earlier(40), syncedAt: earlier(40) }),
+    )
+    await tables.accounts.add(
+      account({ name: 'Maya', syncId: 'l-maya', balance: 7, updatedAt: earlier(41), syncedAt: earlier(41) }),
+    )
     await tables.meta.put({ key: 'syncedWith', value: 'somebody-else' })
     await tables.meta.put({ key: 'lastSync', value: earlier(40) })
   }
@@ -876,7 +1167,10 @@ describe('a delete that landed', () => {
     const client = supabase as unknown as { from: (t: string) => Record<string, Method> }
     const real = client.from
     // The delete cannot be made: every answer to it is an error.
-    const refused: Record<string, Method> = { eq: () => refused, then: (res: (a: { error: unknown }) => unknown) => res({ error: { message: 'offline' } }) }
+    const refused: Record<string, Method> = {
+      eq: () => refused,
+      then: (res: (a: { error: unknown }) => unknown) => res({ error: { message: 'offline' } }),
+    }
     client.from = (t: string) => {
       const b = real(t)
       return t === 'accounts' ? { ...b, delete: () => refused } : b
@@ -913,12 +1207,31 @@ describe('a pull is still a pull', () => {
 describe('balances, worked out from the ledger', () => {
   const clean = { updatedAt: earlier(1), syncedAt: earlier(1) }
   /** A transaction on this device. */
-  const localTx = (over: Row) => tables.transactions.add({ type: 'expense', category: 'Food', account: 'Cash', date: '2026-10-08T00:00:00.000Z', synced: 1, updatedAt: earlier(2), ...over })
+  const localTx = (over: Row) =>
+    tables.transactions.add({
+      type: 'expense',
+      category: 'Food',
+      account: 'Cash',
+      date: '2026-10-08T00:00:00.000Z',
+      synced: 1,
+      updatedAt: earlier(2),
+      ...over,
+    })
   /** A transaction as the cloud has it. */
-  const remoteTx = (over: Cloud) => ({ id: 1, user_id: 'u1', type: 'expense', transaction_date: '2026-10-08T00:00:00.000Z', description: 'x', category: 'Food', from_account: 'Cash', updated_at: earlier(4), ...over })
+  const remoteTx = (over: Cloud) => ({
+    id: 1,
+    user_id: 'u1',
+    type: 'expense',
+    transaction_date: '2026-10-08T00:00:00.000Z',
+    description: 'x',
+    category: 'Food',
+    from_account: 'Cash',
+    updated_at: earlier(4),
+    ...over,
+  })
   const cash = async () => (await tables.accounts.toArray()).find(a => a.name === 'Cash')!
 
-  it('takes a deletion off once, when the deleting device\'s account row arrives first', async () => {
+  it("takes a deletion off once, when the deleting device's account row arrives first", async () => {
     await tables.accounts.add(account({ opening: 1000, balance: 900, ...clean }))
     await localTx({ txId: 't1', amount: 100 })
     // The device that deleted it sends its account row, which already has it taken off...
@@ -952,7 +1265,7 @@ describe('balances, worked out from the ledger', () => {
     expect((await cash()).balance).toBe(850)
   })
 
-  it('moves the balance the moment a transaction is heard, without waiting for the account\'s row', async () => {
+  it("moves the balance the moment a transaction is heard, without waiting for the account's row", async () => {
     await tables.accounts.add(account({ opening: 1000, balance: 1000, ...clean }))
     await applyRemoteTransaction(remoteTx({ tx_id: 'live', amount: 40 }) as unknown as RemoteTransaction)
     const row = await cash()
@@ -971,7 +1284,7 @@ describe('balances, worked out from the ledger', () => {
     expect(upserts).toEqual([])
   })
 
-  it('takes the cloud\'s opening over its own, and the balance follows from it', async () => {
+  it("takes the cloud's opening over its own, and the balance follows from it", async () => {
     await tables.accounts.add(account({ opening: 1000, balance: 900, ...clean }))
     await localTx({ txId: 't1', amount: 100 })
     server.accounts = [remoteAccount({ balance: 1234, opening_balance: 1200, updated_at: earlier(6) })]
@@ -995,7 +1308,7 @@ describe('balances, worked out from the ledger', () => {
     expect(isUnsent(await cash())).toBe(false)
   })
 
-  it('works the opening out on a first sync from the account\'s balance and the account\'s ledger', async () => {
+  it("works the opening out on a first sync from the account's balance and the account's ledger", async () => {
     await tables.meta.put({ key: 'syncedWith', value: 'somebody-else' })
     await tables.meta.put({ key: 'lastSync', value: earlier(40) })
     await tables.accounts.add(account({ opening: 7, balance: 7, ...clean }))
@@ -1010,12 +1323,19 @@ describe('accountPatch', () => {
   const patch = { name: 'Cash', balance: 950, opening: 1000, syncedAt: earlier(6) }
 
   it('drops the balance when the cloud has the opening: the balance is worked out here', () => {
-    expect(accountPatch(patch, { opening: 900 }, { opening_balance: 1000 })).toEqual({ name: 'Cash', opening: 1000, syncedAt: earlier(6) })
+    expect(accountPatch(patch, { opening: 900 }, { opening_balance: 1000 })).toEqual({
+      name: 'Cash',
+      opening: 1000,
+      syncedAt: earlier(6),
+    })
   })
 
   it('drops the balance when this device has an opening and the cloud has none', () => {
     const { opening: _none, ...noOpening } = patch
-    expect(accountPatch(noOpening, { opening: 900 }, { opening_balance: null })).toEqual({ name: 'Cash', syncedAt: earlier(6) })
+    expect(accountPatch(noOpening, { opening: 900 }, { opening_balance: null })).toEqual({
+      name: 'Cash',
+      syncedAt: earlier(6),
+    })
   })
 
   it('takes the balance when neither has one: it is what an opening is worked out from', () => {
@@ -1023,7 +1343,7 @@ describe('accountPatch', () => {
     expect(accountPatch(noOpening, {}, {})).toEqual(noOpening)
   })
 
-  it('on a first sync with no opening in the cloud, clears this device\'s, to be worked out again', () => {
+  it("on a first sync with no opening in the cloud, clears this device's, to be worked out again", () => {
     const { opening: _none, ...noOpening } = patch
     expect(accountPatch(noOpening, { opening: 7 }, {}, true)).toEqual({ ...noOpening, opening: null })
   })
@@ -1035,7 +1355,7 @@ describe('the opening, between here and the cloud', () => {
     expect(accountToRow(account() as unknown as Account, 'u1').opening_balance).toBeNull()
   })
 
-  it('comes down only when the cloud has one, so a null never blanks this device\'s', () => {
+  it("comes down only when the cloud has one, so a null never blanks this device's", () => {
     expect(rowToAccount(remoteAccount({ opening_balance: '1000.50' }) as unknown as RemoteAccount).opening).toBe(1000.5)
     expect('opening' in rowToAccount(remoteAccount({ opening_balance: null }) as unknown as RemoteAccount)).toBe(false)
     expect('opening' in rowToAccount(remoteAccount() as unknown as RemoteAccount)).toBe(false)
@@ -1048,11 +1368,22 @@ describe('the opening, between here and the cloud', () => {
  */
 describe('a change made while the ledger is being sent', () => {
   /** A transaction on this device. */
-  const tx = (over: Row) => tables.transactions.add({ txId: 't1', type: 'expense', category: 'Food', account: 'Cash', amount: 10, date: '2026-10-08T00:00:00.000Z', synced: 0, updatedAt: earlier(1), ...over })
+  const tx = (over: Row) =>
+    tables.transactions.add({
+      txId: 't1',
+      type: 'expense',
+      category: 'Food',
+      account: 'Cash',
+      amount: 10,
+      date: '2026-10-08T00:00:00.000Z',
+      synced: 0,
+      updatedAt: earlier(1),
+      ...over,
+    })
 
   it('an edit made while the push is on its way stays unsent, and goes next time', async () => {
     await tx({})
-    duringPush = async (table) => {
+    duringPush = async table => {
       if (table !== 'transactions') return
       const [row] = await tables.transactions.toArray()
       await tables.transactions.update(row.id, { amount: 99, updatedAt: earlier(2), synced: 0 })
@@ -1071,7 +1402,7 @@ describe('a change made while the ledger is being sent', () => {
   it('a transaction deleted while another delete is on its way is not forgotten', async () => {
     await tables.meta.put({ key: 'deletedTxIds', value: ['gone-1'] })
     let once = false
-    duringBody = async (table) => {
+    duringBody = async table => {
       if (table !== 'transactions' || once) return
       once = true
       await tables.meta.put({ key: 'deletedTxIds', value: ['gone-1', 'gone-2'] })
@@ -1084,11 +1415,14 @@ describe('a change made while the ledger is being sent', () => {
     await tables.meta.put({ key: 'syncedWith', value: 'u1' })
     await tables.meta.put({ key: 'pendingDeletes', value: [{ table: 'categories', match: { sync_id: 'c1' } }] })
     let once = false
-    duringBody = async (table) => {
+    duringBody = async table => {
       if (table !== 'categories' || once) return
       once = true
       const now = (await tables.meta.get('pendingDeletes')).value as unknown[]
-      await tables.meta.put({ key: 'pendingDeletes', value: [...now, { table: 'categories', match: { sync_id: 'c2' } }] })
+      await tables.meta.put({
+        key: 'pendingDeletes',
+        value: [...now, { table: 'categories', match: { sync_id: 'c2' } }],
+      })
     }
     await fullSync('u1')
     expect((await tables.meta.get('pendingDeletes')).value).toEqual([{ table: 'categories', match: { sync_id: 'c2' } }])
@@ -1096,23 +1430,62 @@ describe('a change made while the ledger is being sent', () => {
 })
 
 describe('a pull never lands on a change not yet sent', () => {
-  const remote = (over = {}) => ({ id: 1, user_id: 'u1', tx_id: 't1', type: 'expense', transaction_date: '2026-10-08T00:00:00.000Z', description: 'x', category: 'Food', from_account: 'Cash', amount: 10, updated_at: earlier(9), ...over })
+  const remote = (over = {}) => ({
+    id: 1,
+    user_id: 'u1',
+    tx_id: 't1',
+    type: 'expense',
+    transaction_date: '2026-10-08T00:00:00.000Z',
+    description: 'x',
+    category: 'Food',
+    from_account: 'Cash',
+    amount: 10,
+    updated_at: earlier(9),
+    ...over,
+  })
 
-  it('keeps an unsent edit over the cloud\'s newer copy, wherever the clocks stand', async () => {
-    await tables.transactions.add({ txId: 't1', type: 'expense', category: 'Food', account: 'Cash', amount: 99, date: '2026-10-08T00:00:00.000Z', synced: 0, updatedAt: earlier(1) })
+  it("keeps an unsent edit over the cloud's newer copy, wherever the clocks stand", async () => {
+    await tables.transactions.add({
+      txId: 't1',
+      type: 'expense',
+      category: 'Food',
+      account: 'Cash',
+      amount: 99,
+      date: '2026-10-08T00:00:00.000Z',
+      synced: 0,
+      updatedAt: earlier(1),
+    })
     server.transactions = [remote()]
     await pullChanges('u1', { only: new Set(['transactions']) })
     expect((await tables.transactions.toArray())[0].amount).toBe(99)
   })
 
   it('and so does a row heard live', async () => {
-    await tables.transactions.add({ txId: 't1', type: 'expense', category: 'Food', account: 'Cash', amount: 99, date: '2026-10-08T00:00:00.000Z', synced: 0, updatedAt: earlier(1) })
+    await tables.transactions.add({
+      txId: 't1',
+      type: 'expense',
+      category: 'Food',
+      account: 'Cash',
+      amount: 99,
+      date: '2026-10-08T00:00:00.000Z',
+      synced: 0,
+      updatedAt: earlier(1),
+    })
     await applyRemoteTransaction(remote() as unknown as RemoteTransaction)
     expect((await tables.transactions.toArray())[0].amount).toBe(99)
   })
 
-  it('takes the cloud\'s newer copy over one already sent', async () => {
-    await tables.transactions.add({ txId: 't1', type: 'expense', category: 'Food', account: 'Cash', amount: 99, date: '2026-10-08T00:00:00.000Z', synced: 1, updatedAt: earlier(1) })
+  it("takes the cloud's newer copy over one already sent", async () => {
+    await tables.transactions.add({
+      txId: 't1',
+      type: 'expense',
+      category: 'Food',
+      account: 'Cash',
+      amount: 99,
+      date: '2026-10-08T00:00:00.000Z',
+      synced: 1,
+      updatedAt: earlier(1),
+    })
     server.transactions = [remote()]
     await pullChanges('u1', { only: new Set(['transactions']) })
     expect((await tables.transactions.toArray())[0].amount).toBe(10)
@@ -1124,16 +1497,29 @@ describe('a device that changes hands', () => {
     await tables.meta.put({ key: 'syncedWith', value: 'somebody-else' })
     await tables.meta.put({ key: 'lastSync', value: earlier(40) })
     await tables.meta.put({ key: 'displayName', value: 'Xena' })
-    await tables.transactions.add({ txId: 'x1', type: 'expense', category: 'Food', account: 'Cash', amount: 5, date: '2026-10-08T00:00:00.000Z', synced: 1, updatedAt: earlier(1) })
+    await tables.transactions.add({
+      txId: 'x1',
+      type: 'expense',
+      category: 'Food',
+      account: 'Cash',
+      amount: 5,
+      date: '2026-10-08T00:00:00.000Z',
+      synced: 1,
+      updatedAt: earlier(1),
+    })
     await tables.notes.add({ syncId: 'n1', text: 'Owe Ben 4,200', updatedAt: earlier(1) })
     // The bell's rows are keyed by a string, not a row number.
     await tables.notifications.put({ id: 'budget:Therapy', at: earlier(1), read: 0 } as unknown as Row)
   })
 
-  it('asks a new, empty account before taking the last person\'s ledger as its own', async () => {
+  it("asks a new, empty account before taking the last person's ledger as its own", async () => {
     const err = await fullSync('u1').catch(e => e)
     expect(err).toBeInstanceOf(FirstSyncChoiceNeeded)
-    expect(err.info).toMatchObject({ previousUser: true, remote: { transactions: 0, accounts: 0 }, local: { transactions: 1 } })
+    expect(err.info).toMatchObject({
+      previousUser: true,
+      remote: { transactions: 0, accounts: 0 },
+      local: { transactions: 1 },
+    })
     expect(upserts).toEqual([])
   })
 
@@ -1161,7 +1547,9 @@ describe('a balance, on its own', () => {
   const patches = () => updates.filter(u => u.table === 'accounts').map(u => [u.match.sync_id, u.patch.balance])
 
   it('sends a balance that moved as that one column, and nothing of the rest of the row', async () => {
-    await tables.accounts.add(account({ syncId: 'a1', balance: 850, balanceSent: 1000, updatedAt: earlier(1), syncedAt: earlier(1) }))
+    await tables.accounts.add(
+      account({ syncId: 'a1', balance: 850, balanceSent: 1000, updatedAt: earlier(1), syncedAt: earlier(1) }),
+    )
     await syncToSupabase('u1', { only: new Set(['transactions']) })
     expect(patches()).toEqual([['a1', 850]])
     expect(sentTo('accounts')).toEqual([])
@@ -1171,27 +1559,49 @@ describe('a balance, on its own', () => {
   })
 
   it('sends nothing when the balance has not moved', async () => {
-    await tables.accounts.add(account({ syncId: 'a1', balance: 850, balanceSent: 850, updatedAt: earlier(1), syncedAt: earlier(1) }))
+    await tables.accounts.add(
+      account({ syncId: 'a1', balance: 850, balanceSent: 850, updatedAt: earlier(1), syncedAt: earlier(1) }),
+    )
     await syncToSupabase('u1', { only: new Set(['transactions']) })
     expect(patches()).toEqual([])
   })
 
   it('counts a balance a pull worked out, and has not yet sent, as something left to send', async () => {
-    await tables.accounts.add(account({ syncId: 'a1', balance: 850, balanceSent: 1000, updatedAt: earlier(1), syncedAt: earlier(1) }))
+    await tables.accounts.add(
+      account({ syncId: 'a1', balance: 850, balanceSent: 1000, updatedAt: earlier(1), syncedAt: earlier(1) }),
+    )
     expect(await unsentTables('u1')).toEqual(new Set(['accounts']))
   })
 })
 
 describe('a deletion that arrives after an Undo', () => {
   it('does not take back a row put back here and not yet sent', async () => {
-    await tables.transactions.add({ txId: 't1', type: 'expense', category: 'Food', account: 'Cash', amount: 150, date: '2026-10-08T00:00:00.000Z', synced: 0, updatedAt: earlier(3) })
+    await tables.transactions.add({
+      txId: 't1',
+      type: 'expense',
+      category: 'Food',
+      account: 'Cash',
+      amount: 150,
+      date: '2026-10-08T00:00:00.000Z',
+      synced: 0,
+      updatedAt: earlier(3),
+    })
     server.deletions = [{ id: 1, user_id: 'u1', table_name: 'transactions', row_key: 't1', deleted_at: earlier(2) }]
     await pullChanges('u1', { only: new Set(['deletions']) })
     expect(await tables.transactions.count()).toBe(1)
   })
 
   it('still removes a row this device has nothing unsent about', async () => {
-    await tables.transactions.add({ txId: 't1', type: 'expense', category: 'Food', account: 'Cash', amount: 150, date: '2026-10-08T00:00:00.000Z', synced: 1, updatedAt: earlier(1) })
+    await tables.transactions.add({
+      txId: 't1',
+      type: 'expense',
+      category: 'Food',
+      account: 'Cash',
+      amount: 150,
+      date: '2026-10-08T00:00:00.000Z',
+      synced: 1,
+      updatedAt: earlier(1),
+    })
     server.deletions = [{ id: 1, user_id: 'u1', table_name: 'transactions', row_key: 't1', deleted_at: earlier(2) }]
     await pullChanges('u1', { only: new Set(['deletions']) })
     expect(await tables.transactions.count()).toBe(0)

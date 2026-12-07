@@ -36,35 +36,65 @@ export function Buttons() {
       </Lead>
       <DsSection title="Button" note="ui/Button">
         <Specimen label="Variants">
-          {BUTTON_VARIANTS.map(v => <Button key={v} variant={v} className="px-5">{v}</Button>)}
+          {BUTTON_VARIANTS.map(v => (
+            <Button key={v} variant={v} className="px-5">
+              {v}
+            </Button>
+          ))}
         </Specimen>
         <Specimen label="Sizes" note="36, 40, 44 and 48px tall. md is the default and the minimum touch target.">
-          {BUTTON_SIZES.map(s => <Button key={s} size={s} className="px-5">{s}</Button>)}
+          {BUTTON_SIZES.map(s => (
+            <Button key={s} size={s} className="px-5">
+              {s}
+            </Button>
+          ))}
         </Specimen>
         <Specimen label="States">
-          <Button loading className="px-5">Saving</Button>
-          <Button disabled className="px-5">Disabled</Button>
+          <Button loading className="px-5">
+            Saving
+          </Button>
+          <Button disabled className="px-5">
+            Disabled
+          </Button>
         </Specimen>
         <Specimen label="A pair" note="The page’s action and its companion, side by side, block.">
           <div className="flex gap-3 w-full">
-            <Button variant="secondary" className="flex-1">Cancel</Button>
+            <Button variant="secondary" className="flex-1">
+              Cancel
+            </Button>
             <Button className="flex-[2]">Save</Button>
           </div>
         </Specimen>
       </DsSection>
       <DsSection title="IconButton" note="ui/IconButton">
         <Specimen label="Variants" note="label is required: it is the name a screen reader says.">
-          <IconButton label="Back"><IconChevronLeft /></IconButton>
-          <IconButton label="Add" variant="primary"><IconPlus /></IconButton>
-          <IconButton label="Done" variant="tint"><IconCheck /></IconButton>
-          <IconButton label="Add" variant="plain"><IconPlus /></IconButton>
+          <IconButton label="Back">
+            <IconChevronLeft />
+          </IconButton>
+          <IconButton label="Add" variant="primary">
+            <IconPlus />
+          </IconButton>
+          <IconButton label="Done" variant="tint">
+            <IconCheck />
+          </IconButton>
+          <IconButton label="Add" variant="plain">
+            <IconPlus />
+          </IconButton>
         </Specimen>
       </DsSection>
       <DsSection title="Rules">
-        <Rules items={[
-          { rule: 'One primary per screen', why: 'The accent says “this is what the screen is for”. Two of them say nothing.' },
-          { rule: 'Delete is dangerTint beside something more important', why: 'The full red is for the confirm step, not the first tap.' },
-        ]} />
+        <Rules
+          items={[
+            {
+              rule: 'One primary per screen',
+              why: 'The accent says “this is what the screen is for”. Two of them say nothing.',
+            },
+            {
+              rule: 'Delete is dangerTint beside something more important',
+              why: 'The full red is for the confirm step, not the first tap.',
+            },
+          ]}
+        />
       </DsSection>
     </>
   )
@@ -75,7 +105,9 @@ export function Cards() {
     <>
       <Lead>Lists are cards: a heading, then one card with hairline-separated rows. Never a flat full-bleed list.</Lead>
       <div className="mb-8">
-        <SectionHeading subtitle="This month" actionLabel="See all" actionTo="/design-system/cards">Recent</SectionHeading>
+        <SectionHeading subtitle="This month" actionLabel="See all" actionTo="/design-system/cards">
+          Recent
+        </SectionHeading>
         <Card clip className="mx-5">
           <DetailRow label="Groceries" value="₱2,480.00" />
           <Divider inset="row" />
@@ -86,27 +118,42 @@ export function Cards() {
       </div>
       <DsSection title="Card" note="ui/Card">
         <Specimen label="Surfaces and radii" className="grid grid-cols-2 gap-3">
-          <Card padding="md"><p className="text-13 font-semibold">raised, 2xl</p></Card>
-          <Card padding="md" radius="3xl"><p className="text-13 font-semibold">raised, 3xl</p></Card>
-          <Card padding="md" surface="recessed"><p className="text-13 font-semibold">recessed</p></Card>
-          <Card as="button" padding="md" interactive><p className="text-13 font-semibold">interactive</p></Card>
+          <Card padding="md">
+            <p className="text-13 font-semibold">raised, 2xl</p>
+          </Card>
+          <Card padding="md" radius="3xl">
+            <p className="text-13 font-semibold">raised, 3xl</p>
+          </Card>
+          <Card padding="md" surface="recessed">
+            <p className="text-13 font-semibold">recessed</p>
+          </Card>
+          <Card as="button" padding="md" interactive>
+            <p className="text-13 font-semibold">interactive</p>
+          </Card>
         </Specimen>
       </DsSection>
       <DsSection title="Headings">
-        <Specimen label="SectionHeading and SectionLabel" note="A 16px h2 names a part of the screen; the 12px label captions a field or card.">
+        <Specimen
+          label="SectionHeading and SectionLabel"
+          note="A 16px h2 names a part of the screen; the 12px label captions a field or card."
+        >
           <div className="w-full">
             <SectionHeading inset="none">Budget</SectionHeading>
-            <SectionLabel inset="none" hint="One sentence for what the screen does not show.">Monthly limit</SectionLabel>
+            <SectionLabel inset="none" hint="One sentence for what the screen does not show.">
+              Monthly limit
+            </SectionLabel>
           </div>
         </Specimen>
       </DsSection>
       <DsSection title="Stat trio" note="ui/StatTrio">
         <Card padding="md">
-          <StatTrio items={[
-            { label: 'Spent', value: '₱18,240' },
-            { label: 'Left', value: '₱6,760', tone: 'text-emerald-600 dark:text-emerald-400' },
-            { label: 'Days', value: '12' },
-          ]} />
+          <StatTrio
+            items={[
+              { label: 'Spent', value: '₱18,240' },
+              { label: 'Left', value: '₱6,760', tone: 'text-emerald-600 dark:text-emerald-400' },
+              { label: 'Days', value: '12' },
+            ]}
+          />
         </Card>
       </DsSection>
     </>
@@ -130,7 +177,11 @@ export function Inputs() {
       <DsSection title="Segmented" note="ui/Segmented">
         <Specimen label="Three options" className="block">
           <Segmented
-            options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]}
+            options={[
+              { value: 'week', label: 'Week' },
+              { value: 'month', label: 'Month' },
+              { value: 'year', label: 'Year' },
+            ]}
             value={seg}
             onChange={(v: string) => setSeg(v)}
           />
@@ -145,10 +196,12 @@ export function Inputs() {
         </Specimen>
       </DsSection>
       <DsSection title="Where the code disagrees">
-        <Unsettled items={[
-          'Five switches, two segmented controls (plus the computer’s), two search fields.',
-          'Three different selected-chip styles, and both a text tick and an SVG tick.',
-        ]} />
+        <Unsettled
+          items={[
+            'Five switches, two segmented controls (plus the computer’s), two search fields.',
+            'Three different selected-chip styles, and both a text tick and an SVG tick.',
+          ]}
+        />
       </DsSection>
     </>
   )
@@ -160,7 +213,12 @@ export function Feedback() {
       <Lead>Loading looks like what is coming. Empty says what to do next. Progress reveals, it does not jump.</Lead>
       <DsSection title="Empty state" note="ui/EmptyState">
         <Specimen label="A first-time empty, and a done empty" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <EmptyState art="receipt" title="No transactions yet" body="Log your first one with the plus button." size="sm" />
+          <EmptyState
+            art="receipt"
+            title="No transactions yet"
+            body="Log your first one with the plus button."
+            size="sm"
+          />
           <EmptyState art="trophy" tone="good" title="All caught up" size="sm" />
         </Specimen>
       </DsSection>
@@ -177,9 +235,14 @@ export function Feedback() {
           <Divider inset="row" />
           <SkeletonRow lines={1} />
         </Card>
-        <Rules items={[
-          { rule: 'Skeletons are the size of what they replace', why: 'Same row heights, same card sizes, so nothing moves when the data lands.' },
-        ]} />
+        <Rules
+          items={[
+            {
+              rule: 'Skeletons are the size of what they replace',
+              why: 'Same row heights, same card sizes, so nothing moves when the data lands.',
+            },
+          ]}
+        />
       </DsSection>
     </>
   )
@@ -190,28 +253,42 @@ export function Sheets() {
   return (
     <>
       <Lead>
-        Short tasks open in a sheet, never a new page. On the computer the same sheet becomes a centred dialog.
-        Sheet owns the dialog role, Escape, the focus trap, scroll lock and dragging it away.
+        Short tasks open in a sheet, never a new page. On the computer the same sheet becomes a centred dialog. Sheet
+        owns the dialog role, Escape, the focus trap, scroll lock and dragging it away.
       </Lead>
       <DsSection title="Sheet" note="ui/Sheet">
         <Specimen label="Open one">
-          <Button className="px-5" onClick={() => setOpen(true)}>Open a sheet</Button>
+          <Button className="px-5" onClick={() => setOpen(true)}>
+            Open a sheet
+          </Button>
         </Specimen>
-        <Rules items={[
-          { rule: 'A sheet with unsaved input resists being dismissed', why: 'unsavedChanges asks “Discard changes?” before a drag, the scrim or Back can lose what was typed.' },
-          { rule: 'Not dismissible while saving', why: 'A sheet writing a transaction must not vanish from under the write.' },
-        ]} />
+        <Rules
+          items={[
+            {
+              rule: 'A sheet with unsaved input resists being dismissed',
+              why: 'unsavedChanges asks “Discard changes?” before a drag, the scrim or Back can lose what was typed.',
+            },
+            {
+              rule: 'Not dismissible while saving',
+              why: 'A sheet writing a transaction must not vanish from under the write.',
+            },
+          ]}
+        />
       </DsSection>
       <Sheet
         open={open}
         onClose={() => setOpen(false)}
         title="Rename category"
-        footer={(
+        footer={
           <div className="flex gap-3">
-            <Button variant="secondary" className="flex-1" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button className="flex-[2]" onClick={() => setOpen(false)}>Save</Button>
+            <Button variant="secondary" className="flex-1" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button className="flex-[2]" onClick={() => setOpen(false)}>
+              Save
+            </Button>
           </div>
-        )}
+        }
       >
         <Field label="Name" defaultValue="Groceries" />
       </Sheet>

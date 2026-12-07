@@ -26,7 +26,10 @@ import { useSyncExternalStore } from 'react'
  * `caughtUp` is true from the start and nothing waits.
  */
 
-export interface SyncState { syncing: boolean, caughtUp: boolean }
+export interface SyncState {
+  syncing: boolean
+  caughtUp: boolean
+}
 
 let state: SyncState = { syncing: false, caughtUp: true }
 const listeners = new Set<() => void>()
@@ -44,7 +47,9 @@ export function getSyncState(): SyncState {
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
-  return () => { listeners.delete(listener) }
+  return () => {
+    listeners.delete(listener)
+  }
 }
 
 export function useSyncState(): SyncState {

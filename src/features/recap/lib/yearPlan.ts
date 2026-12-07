@@ -47,7 +47,7 @@ export interface PlanMove {
   target?: number
   goalName?: string
   /** repeats */
-  charges?: Array<{ label: string, usual: number }>
+  charges?: Array<{ label: string; usual: number }>
 }
 
 /** The meta key a taken plan is kept under (features/recap/lib/yearPlanStore.ts). */
@@ -56,7 +56,7 @@ export const YEAR_PLAN_KEY = 'yearPlan'
 const KINDS: unknown[] = ['cap', 'fund', 'repeats', 'save']
 
 /** A move as it may come back from storage: the fields checked are the kind and the title. */
-const isStoredMove = (m: unknown): m is PlanMove & { on?: boolean, goalId?: number | null } =>
+const isStoredMove = (m: unknown): m is PlanMove & { on?: boolean; goalId?: number | null } =>
   !!m && KINDS.includes((m as { kind?: unknown }).kind) && typeof (m as { title?: unknown }).title === 'string'
 
 /**
@@ -64,7 +64,7 @@ const isStoredMove = (m: unknown): m is PlanMove & { on?: boolean, goalId?: numb
  * written by hand, cannot break the monthly Wrapped.
  */
 export function readYearPlan(value: unknown): YearPlan | null {
-  const v: { year?: unknown, moves?: unknown, acceptedAt?: unknown } = value && typeof value === 'object' ? value : {}
+  const v: { year?: unknown; moves?: unknown; acceptedAt?: unknown } = value && typeof value === 'object' ? value : {}
   if (!Number.isInteger(v.year) || !Array.isArray(v.moves)) return null
   const moves = (v.moves as unknown[])
     .filter(isStoredMove)
@@ -83,7 +83,11 @@ const roundUp = (v: number, step: number) => Math.ceil(v / step) * step
  *
  * opts.budgets: categories' current monthly budgets, by name
  */
-export function planCandidates(y: YearRecap, fmt: (v: number) => string, { budgets = {} }: PlanOptions = {}): Array<PlanMove & { score: number }> {
+export function planCandidates(
+  y: YearRecap,
+  fmt: (v: number) => string,
+  { budgets = {} }: PlanOptions = {},
+): Array<PlanMove & { score: number }> {
   const money = (v: number) => roundMoney(v, 'PHP')
   const out: Array<PlanMove & { score: number }> = []
   const next = y.year + 1
@@ -107,10 +111,14 @@ export function planCandidates(y: YearRecap, fmt: (v: number) => string, { budge
     const worth = money((b - limit) * 12)
     if (!(worth > 0)) continue
     out.push({
-      kind: 'cap', category: c.name, limit, art: 'target',
+      kind: 'cap',
+      category: c.name,
+      limit,
+      art: 'target',
       title: `Keep ${c.name} under ${fmt(limit)} a month`,
       why: `A usual month ran ${fmt(usual)}, and it grew ${Math.round(growth * 100)}% after June.`,
-      worth, worthLabel: `About ${fmt(roundDown(worth, 100))} a year`,
+      worth,
+      worthLabel: `About ${fmt(roundDown(worth, 100))} a year`,
       score: worth * 0.8,
     })
   }
@@ -119,13 +127,18 @@ export function planCandidates(y: YearRecap, fmt: (v: number) => string, { budge
   const charges = y.repeats.slice(0, 8)
   if (charges.length >= 3) {
     const total = money(charges.reduce((s, c) => s + c.yearly, 0))
-    const names = charges.slice(0, 2).map(c => c.label).join(', ')
+    const names = charges
+      .slice(0, 2)
+      .map(c => c.label)
+      .join(', ')
     out.push({
-      kind: 'repeats', art: 'repeat',
+      kind: 'repeats',
+      art: 'repeat',
       charges: charges.map(c => ({ label: c.label, usual: c.usual })),
       title: `Look again at ${charges.length} repeat charges`,
       why: `${names} and ${charges.length - 2} more came to ${fmt(total)} this year.`,
-      worth: total, worthLabel: `Up to ${fmt(total)} a year`,
+      worth: total,
+      worthLabel: `Up to ${fmt(total)} a year`,
       // People keep most of what they review; a third is a fair guess at what goes.
       score: total * 0.35,
     })
@@ -136,11 +149,15 @@ export function planCandidates(y: YearRecap, fmt: (v: number) => string, { budge
     const extra = money(y.peak.spent - y.usualMonth)
     const monthly = roundUp(extra / 12, 100)
     out.push({
-      kind: 'fund', art: 'piggy',
-      monthly, target: roundUp(extra, 100), goalName: `${y.peak.label} fund`,
+      kind: 'fund',
+      art: 'piggy',
+      monthly,
+      target: roundUp(extra, 100),
+      goalName: `${y.peak.label} fund`,
       title: `Put ${fmt(monthly)} aside a month for ${y.peak.label}`,
       why: `${y.peak.label} ran ${fmt(extra)} over a usual month.`,
-      worth: extra, worthLabel: `A calmer ${y.peak.label}`,
+      worth: extra,
+      worthLabel: `A calmer ${y.peak.label}`,
       score: extra * 0.7,
     })
   }
@@ -150,11 +167,14 @@ export function planCandidates(y: YearRecap, fmt: (v: number) => string, { budge
     const perMonthIncome = y.income / y.activeMonths
     const monthly = roundUp(perMonthIncome * 0.05, 100)
     out.push({
-      kind: 'save', art: 'seedling',
-      monthly, goalName: `Kept in ${next}`,
+      kind: 'save',
+      art: 'seedling',
+      monthly,
+      goalName: `Kept in ${next}`,
       title: `Keep ${fmt(monthly)} more each month`,
       why: `You kept ${Math.round(Math.max(0, y.savingsRate ?? 0) * 100)}% of what came in. Five points more is ${fmt(monthly)} a month.`,
-      worth: money(monthly * 12), worthLabel: `${fmt(monthly * 12)} by next December`,
+      worth: money(monthly * 12),
+      worthLabel: `${fmt(monthly * 12)} by next December`,
       score: monthly * 12 * 0.5,
     })
   }
@@ -197,23 +217,36 @@ export function gamePlan(y: YearRecap, fmt: (v: number) => string, opts?: PlanOp
  */
 export function planProgress(
   moves: Array<PlanMove & { on?: boolean }>,
-  month: { categories: Array<{ name: string, amount: number }>, net: number },
+  month: { categories: Array<{ name: string; amount: number }>; net: number },
   fmt: (v: number) => string,
-): Array<{ kind: MoveKind, title: string, ok: boolean | null, detail: string }> {
-  return moves.filter(m => m.on !== false).map(m => {
-    if (m.kind === 'cap') {
-      const spent = month.categories.find(c => c.name === m.category)?.amount ?? 0
-      const limit = m.limit ?? 0
-      const ok = spent <= limit
-      return { kind: m.kind, title: m.title, ok, detail: ok ? `${fmt(spent)} spent, ${fmt(limit - spent)} to spare` : `${fmt(spent)} spent, ${fmt(spent - limit)} over` }
-    }
-    if (m.kind === 'fund' || m.kind === 'save') {
-      const need = m.monthly ?? 0
-      const kept = Math.max(0, month.net)
-      const ok = kept >= need
-      return { kind: m.kind, title: m.title, ok, detail: ok ? `Kept ${fmt(kept)}, enough for ${fmt(need)}` : `Kept ${fmt(kept)} of ${fmt(need)}` }
-    }
-    return { kind: m.kind, title: m.title, ok: null, detail: 'A reminder to look again' }
-
-  })
+): Array<{ kind: MoveKind; title: string; ok: boolean | null; detail: string }> {
+  return moves
+    .filter(m => m.on !== false)
+    .map(m => {
+      if (m.kind === 'cap') {
+        const spent = month.categories.find(c => c.name === m.category)?.amount ?? 0
+        const limit = m.limit ?? 0
+        const ok = spent <= limit
+        return {
+          kind: m.kind,
+          title: m.title,
+          ok,
+          detail: ok
+            ? `${fmt(spent)} spent, ${fmt(limit - spent)} to spare`
+            : `${fmt(spent)} spent, ${fmt(spent - limit)} over`,
+        }
+      }
+      if (m.kind === 'fund' || m.kind === 'save') {
+        const need = m.monthly ?? 0
+        const kept = Math.max(0, month.net)
+        const ok = kept >= need
+        return {
+          kind: m.kind,
+          title: m.title,
+          ok,
+          detail: ok ? `Kept ${fmt(kept)}, enough for ${fmt(need)}` : `Kept ${fmt(kept)} of ${fmt(need)}`,
+        }
+      }
+      return { kind: m.kind, title: m.title, ok: null, detail: 'A reminder to look again' }
+    })
 }

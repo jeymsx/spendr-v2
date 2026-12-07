@@ -19,8 +19,6 @@ import type { Account } from '@/types'
 
 // ── Money and dates ──────────────────────────────────────────────────────────
 
-
-
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /** "Jun 2027". A goal's date is a month you are aiming at, not a day. */
@@ -37,7 +35,10 @@ export function fmtDateFull(iso: string | null | undefined) {
   const d = new Date(`${iso}T00:00:00`)
   if (Number.isNaN(d.getTime())) return null
   return d.toLocaleDateString('en-PH', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
   })
 }
 
@@ -45,8 +46,17 @@ export function fmtDateFull(iso: string | null | undefined) {
 
 export function IconPlus() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M12 5v14M5 12h14" />
     </svg>
   )
@@ -58,8 +68,17 @@ export interface IconCheckProps {
 
 export function IconCheck({ size = 12 }: IconCheckProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M20 6L9 17l-5-5" />
     </svg>
   )
@@ -68,9 +87,12 @@ export function IconCheck({ size = 12 }: IconCheckProps) {
 export function IconGrip() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <circle cx="9" cy="5" r="1.5" /><circle cx="15" cy="5" r="1.5" />
-      <circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" />
-      <circle cx="9" cy="19" r="1.5" /><circle cx="15" cy="19" r="1.5" />
+      <circle cx="9" cy="5" r="1.5" />
+      <circle cx="15" cy="5" r="1.5" />
+      <circle cx="9" cy="12" r="1.5" />
+      <circle cx="15" cy="12" r="1.5" />
+      <circle cx="9" cy="19" r="1.5" />
+      <circle cx="15" cy="19" r="1.5" />
     </svg>
   )
 }
@@ -78,8 +100,17 @@ export function IconGrip() {
 /** Two stacked arrows: the verb is "reorder", not "sort A-Z". */
 export function IconReorder() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" />
     </svg>
   )
@@ -146,9 +177,7 @@ export function GoalRing({
   const over = raw > 100
   const lap = over ? (raw % 100 === 0 ? 100 : raw % 100) : raw
   const mid = size / 2
-  const tone = muted ? 'text-slate-300 dark:text-slate-600'
-    : complete ? 'text-emerald-500'
-    : 'text-primary'
+  const tone = muted ? 'text-slate-300 dark:text-slate-600' : complete ? 'text-emerald-500' : 'text-primary'
 
   /* Where the arc ends, and which way it is travelling (clockwise from
      twelve), for the shadow that shows the second lap lying on top of the
@@ -167,15 +196,17 @@ export function GoalRing({
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="block" aria-hidden="true">
         <circle
-          cx={mid} cy={mid} r={r} fill="none" strokeWidth={stroke} stroke="currentColor"
+          cx={mid}
+          cy={mid}
+          r={r}
+          fill="none"
+          strokeWidth={stroke}
+          stroke="currentColor"
           className="text-slate-200/90 dark:text-white/[0.07]"
         />
         {/* The first lap, full, once the goal is past it. */}
         {over && (
-          <circle
-            cx={mid} cy={mid} r={r} fill="none" strokeWidth={stroke} stroke="currentColor"
-            className={tone}
-          />
+          <circle cx={mid} cy={mid} r={r} fill="none" strokeWidth={stroke} stroke="currentColor" className={tone} />
         )}
         {/* The shadow under the second lap's leading end, kept inside the
             ring's band so it darkens the lap beneath and nothing outside it.
@@ -190,8 +221,11 @@ export function GoalRing({
             </defs>
             <g mask={`url(#${maskId})`}>
               <circle
-                cx={shadowX} cy={shadowY} r={stroke / 2}
-                fill="black" opacity="0.45"
+                cx={shadowX}
+                cy={shadowY}
+                r={stroke / 2}
+                fill="black"
+                opacity="0.45"
                 style={{ filter: `blur(${Math.max(1, stroke * 0.22)}px)` }}
               />
             </g>
@@ -202,7 +236,12 @@ export function GoalRing({
             started" on a goal that has not. */}
         {lap > 0 && (
           <circle
-            cx={mid} cy={mid} r={r} fill="none" strokeWidth={stroke} stroke="currentColor"
+            cx={mid}
+            cy={mid}
+            r={r}
+            fill="none"
+            strokeWidth={stroke}
+            stroke="currentColor"
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={circumference * (1 - lap / 100)}
@@ -218,9 +257,7 @@ export function GoalRing({
         )}
       </svg>
 
-      <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-        {children}
-      </span>
+      <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">{children}</span>
     </span>
   )
 }
@@ -255,7 +292,9 @@ export interface AccountPickRailProps {
 }
 
 export function AccountPickRail({
-  accounts, picked, onToggle,
+  accounts,
+  picked,
+  onToggle,
   /**
    * Changes when the rail becomes visible - the form passes the goal's id on
    * open. Without it the rail opens at Cash while the two accounts the goal
@@ -281,7 +320,10 @@ export function AccountPickRail({
   const revealedFor = useRef<number | string | null>(null)
 
   useEffect(() => {
-    if (!revealOn) { revealedFor.current = null; return }
+    if (!revealOn) {
+      revealedFor.current = null
+      return
+    }
     if (revealedFor.current === revealOn) return
     const rail = railRef.current
     const first = rail?.querySelector('[data-picked="true"]')
@@ -291,8 +333,7 @@ export function AccountPickRail({
        revealing a card in here would also scroll the sheet body it sits in -
        the form would open somewhere down its own middle. 20px lands the tile
        on the rail's own gutter rather than flush against the screen. */
-    rail.scrollLeft +=
-      first.getBoundingClientRect().left - rail.getBoundingClientRect().left - 20
+    rail.scrollLeft += first.getBoundingClientRect().left - rail.getBoundingClientRect().left - 20
   }, [revealOn, picked])
 
   return (
@@ -325,18 +366,14 @@ export function AccountPickRail({
               className={cx(
                 'absolute top-2.5 right-2.5 w-[18px] h-[18px] rounded-full',
                 'flex items-center justify-center transition-colors duration-100',
-                on
-                  ? 'bg-primary text-on-primary'
-                  : 'border border-slate-200 dark:border-white/[0.12]',
+                on ? 'bg-primary text-on-primary' : 'border border-slate-200 dark:border-white/[0.12]',
               )}
               aria-hidden="true"
             >
               {on && <IconCheck size={10} />}
             </span>
 
-            <span className="mt-2 block truncate text-12 font-semibold text-slate-800 dark:text-white">
-              {a.name}
-            </span>
+            <span className="mt-2 block truncate text-12 font-semibold text-slate-800 dark:text-white">{a.name}</span>
             <span className="mt-0.5 block truncate text-11 tabular-nums text-slate-400 dark:text-slate-500">
               {fmtCompact(a.balance ?? 0)}
             </span>

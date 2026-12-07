@@ -22,13 +22,19 @@ import type { MetaRow, Transaction } from '@/types'
  */
 
 const metaStore = new Map<string, MetaRow>()
-const remote: {row: Record<string, unknown> | null, error: {code: string, message?: string}|null} = { row: null, error: null }
+const remote: { row: Record<string, unknown> | null; error: { code: string; message?: string } | null } = {
+  row: null,
+  error: null,
+}
 
 vi.mock('@/db/db', () => ({
   default: {
     meta: {
       get: async (k: string) => metaStore.get(k),
-      put: async (r: MetaRow) => { metaStore.set(r.key, r); return r.key },
+      put: async (r: MetaRow) => {
+        metaStore.set(r.key, r)
+        return r.key
+      },
     },
   },
   UNSYNCED: 0,
@@ -152,7 +158,11 @@ describe('pullPreferences', () => {
      laptop forecast the same way - checked on the way in, so a row from a
      newer version cannot break the forecast. */
   it('brings the forecast settings and the floor across, cleaned up', async () => {
-    remote.row = { forecast_settings: { income: 'history', lookback: '12m', bogus: 1, ignored: ['pay:Income:', 7] }, forecast_floor: '2500', updated_at: NEW }
+    remote.row = {
+      forecast_settings: { income: 'history', lookback: '12m', bogus: 1, ignored: ['pay:Income:', 7] },
+      forecast_floor: '2500',
+      updated_at: NEW,
+    }
     await pullPreferences('u1')
     const s = metaStore.get('forecastSettings')!.value as Record<string, unknown>
     expect(s.income).toBe('history')
@@ -171,9 +181,19 @@ describe('pullPreferences', () => {
 
   /* 029: the Trend chart's settings travel the same way. */
   it('brings the trend settings across, cleaned up', async () => {
-    remote.row = { trend_settings: { chart: 'bars', series: 'netflow', average: true, bogus: 1, smooth: 'yes' }, updated_at: NEW }
+    remote.row = {
+      trend_settings: { chart: 'bars', series: 'netflow', average: true, bogus: 1, smooth: 'yes' },
+      updated_at: NEW,
+    }
     await pullPreferences('u1')
-    expect(metaStore.get('trendSettings')!.value).toEqual({ chart: 'bars', series: ['netflow'], grain: 'auto', smooth: true, points: false, average: true })
+    expect(metaStore.get('trendSettings')!.value).toEqual({
+      chart: 'bars',
+      series: ['netflow'],
+      grain: 'auto',
+      smooth: true,
+      points: false,
+      average: true,
+    })
   })
 
   it('keeps a trend chart set up here that the server has not heard about', async () => {

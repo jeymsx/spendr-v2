@@ -70,22 +70,41 @@ function isGroup<T>(r: T | GroupRow): r is GroupRow {
 }
 
 export default function DataTable<T>({
-  columns, rows, rowKey, sort = null, onSort, selected, onSelectedChange, onRowClick,
-  activeKey = null, empty = null, footer = null, pageSize = 150, stickyTop = 0, label,
-  rowClassName, resetKey,
+  columns,
+  rows,
+  rowKey,
+  sort = null,
+  onSort,
+  selected,
+  onSelectedChange,
+  onRowClick,
+  activeKey = null,
+  empty = null,
+  footer = null,
+  pageSize = 150,
+  stickyTop = 0,
+  label,
+  rowClassName,
+  resetKey,
 }: DataTableProps<T>) {
   const selectable = !!onSelectedChange
   const [limit, setLimit] = useState(pageSize)
   const [seenReset, setSeenReset] = useState(resetKey)
-  if (resetKey !== seenReset) { setSeenReset(resetKey); setLimit(pageSize) }
-  const sentinel = useRef<HTMLTableRowElement|null>(null)
-  const bodyRef = useRef<HTMLTableSectionElement|null>(null)
+  if (resetKey !== seenReset) {
+    setSeenReset(resetKey)
+    setLimit(pageSize)
+  }
+  const sentinel = useRef<HTMLTableRowElement | null>(null)
+  const bodyRef = useRef<HTMLTableSectionElement | null>(null)
 
   const shown = useMemo(() => {
     let n = 0
     const out: Array<T | GroupRow> = []
     for (const r of rows) {
-      if (!isGroup(r)) { if (n >= limit) break; n++ }
+      if (!isGroup(r)) {
+        if (n >= limit) break
+        n++
+      }
       out.push(r)
     }
     return out
@@ -96,9 +115,12 @@ export default function DataTable<T>({
   useEffect(() => {
     const el = sentinel.current
     if (!more || !el || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some(e => e.isIntersecting)) setLimit(l => l + pageSize)
-    }, { root: el.closest('.d-page'), rootMargin: '0px 0px 600px 0px' })
+    const io = new IntersectionObserver(
+      entries => {
+        if (entries.some(e => e.isIntersecting)) setLimit(l => l + pageSize)
+      },
+      { root: el.closest('.d-page'), rootMargin: '0px 0px 600px 0px' },
+    )
     io.observe(el)
     return () => io.disconnect()
   }, [more, pageSize, shown.length])
@@ -136,7 +158,9 @@ export default function DataTable<T>({
     <table className="d-table" aria-label={label} onKeyDown={onKey}>
       <colgroup>
         {selectable && <col style={{ width: 44 }} />}
-        {columns.map(c => <col key={c.key} style={{ width: c.width }} className={c.optional ? 'd-col-opt' : undefined} />)}
+        {columns.map(c => (
+          <col key={c.key} style={{ width: c.width }} className={c.optional ? 'd-col-opt' : undefined} />
+        ))}
       </colgroup>
       <thead>
         <tr>
@@ -147,7 +171,9 @@ export default function DataTable<T>({
                 className="d-check"
                 aria-label="Select all"
                 checked={allOn}
-                ref={el => { if (el) el.indeterminate = someOn }}
+                ref={el => {
+                  if (el) el.indeterminate = someOn
+                }}
                 onChange={() => onSelectedChange?.(allOn ? new Set() : new Set(allKeys))}
               />
             </th>
@@ -182,9 +208,13 @@ export default function DataTable<T>({
       </thead>
       <tbody ref={bodyRef}>
         {shown.length === 0 && (
-          <tr><td colSpan={colCount} style={{ height: 'auto', padding: 0 }}>{empty}</td></tr>
+          <tr>
+            <td colSpan={colCount} style={{ height: 'auto', padding: 0 }}>
+              {empty}
+            </td>
+          </tr>
         )}
-        {shown.map((r) => {
+        {shown.map(r => {
           if (!isGroup(r)) dataIndex++
           if (isGroup(r)) {
             const g = r
@@ -215,23 +245,40 @@ export default function DataTable<T>({
                 activeKey != null && activeKey === k ? 'is-active' : '',
                 rowClassName?.(row) ?? '',
               ].join(' ')}
-              onClick={(e) => {
-                if ((e.target instanceof HTMLElement) && e.target.closest('input,button,a,[data-stop]')) return
-                if (selectable && (e.metaKey || e.ctrlKey)) { toggle(k); return }
+              onClick={e => {
+                if (e.target instanceof HTMLElement && e.target.closest('input,button,a,[data-stop]')) return
+                if (selectable && (e.metaKey || e.ctrlKey)) {
+                  toggle(k)
+                  return
+                }
                 onRowClick?.(row)
               }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && onRowClick) { e.preventDefault(); onRowClick(row) }
-                else if ((e.key === ' ' || e.key.toLowerCase() === 'x') && selectable) { e.preventDefault(); toggle(k) }
+              onKeyDown={e => {
+                if (e.key === 'Enter' && onRowClick) {
+                  e.preventDefault()
+                  onRowClick(row)
+                } else if ((e.key === ' ' || e.key.toLowerCase() === 'x') && selectable) {
+                  e.preventDefault()
+                  toggle(k)
+                }
               }}
             >
               {selectable && (
                 <td data-stop>
-                  <input type="checkbox" className="d-check" aria-label="Select row" checked={!!on} onChange={() => toggle(k)} />
+                  <input
+                    type="checkbox"
+                    className="d-check"
+                    aria-label="Select row"
+                    checked={!!on}
+                    onChange={() => toggle(k)}
+                  />
                 </td>
               )}
               {columns.map(c => (
-                <td key={c.key} className={`${c.align === 'right' ? 'is-num' : ''} ${c.optional ? 'd-col-opt' : ''} ${c.className ?? ''}`}>
+                <td
+                  key={c.key}
+                  className={`${c.align === 'right' ? 'is-num' : ''} ${c.optional ? 'd-col-opt' : ''} ${c.className ?? ''}`}
+                >
                   {c.render(row)}
                 </td>
               ))}
@@ -239,7 +286,11 @@ export default function DataTable<T>({
           )
         })}
         {more && (
-          <tr ref={sentinel}><td colSpan={colCount} className="d-cell-faint text-center text-12">Loading more…</td></tr>
+          <tr ref={sentinel}>
+            <td colSpan={colCount} className="d-cell-faint text-center text-12">
+              Loading more…
+            </td>
+          </tr>
         )}
       </tbody>
       {footer && <tfoot>{footer}</tfoot>}

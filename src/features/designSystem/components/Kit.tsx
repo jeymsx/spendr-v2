@@ -4,7 +4,6 @@ import { cx } from '@/shared/ui/cx'
 import Divider from '@/shared/ui/Divider'
 import SectionHeading from '@/shared/ui/SectionHeading'
 
-
 /*
  * The pieces every design-system page is built from, and the only ones it
  * may use: a page that frames an example by hand drifts, which is the very
@@ -83,7 +82,9 @@ export function TokenList({ rows }: TokenListProps) {
               <p className="text-13 font-semibold text-slate-800 dark:text-white truncate">{r.name}</p>
               {r.note && <p className="text-12 text-slate-400 dark:text-slate-500 mt-0.5">{r.note}</p>}
             </div>
-            <div className="shrink-0 text-12 font-mono text-slate-500 dark:text-slate-400 text-right max-w-[55%] break-all">{r.value}</div>
+            <div className="shrink-0 text-12 font-mono text-slate-500 dark:text-slate-400 text-right max-w-[55%] break-all">
+              {r.value}
+            </div>
           </div>
         </div>
       ))}
@@ -118,7 +119,7 @@ export function Chip({ color, ring = false }: ChipProps) {
 }
 
 export interface RulesProps {
-  items: Array<{ rule: string, why?: string }>
+  items: Array<{ rule: string; why?: string }>
 }
 
 /**
@@ -156,7 +157,9 @@ export function Unsettled({ items }: UnsettledProps) {
       <p className="text-12 font-semibold text-amber-700 dark:text-amber-300">Not settled yet</p>
       <ul className="mt-1.5 flex flex-col gap-1.5">
         {items.map(t => (
-          <li key={t} className="text-13 text-amber-900/80 dark:text-amber-100/80">{t}</li>
+          <li key={t} className="text-13 text-amber-900/80 dark:text-amber-100/80">
+            {t}
+          </li>
         ))}
       </ul>
     </div>

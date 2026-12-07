@@ -34,8 +34,12 @@ export function YearPlanSlide({ y, taken, onUse }: YearPlanSlideProps) {
       className={`flex items-baseline justify-center gap-[0.3em] leading-none ${big ? 'text-28 font-semibold tracking-tighter' : 'text-17 font-medium tracking-tight'}`}
       style={{ color: key, opacity: big ? 1 : 0.8 }}
     >
-      <motion.span layoutId="plan-for" transition={MORPH} className="inline-block">Your game plan for</motion.span>
-      <motion.span layoutId="plan-year" transition={MORPH} className="inline-block tabular-nums">{next}</motion.span>
+      <motion.span layoutId="plan-for" transition={MORPH} className="inline-block">
+        Your game plan for
+      </motion.span>
+      <motion.span layoutId="plan-year" transition={MORPH} className="inline-block tabular-nums">
+        {next}
+      </motion.span>
     </p>
   )
 
@@ -45,12 +49,30 @@ export function YearPlanSlide({ y, taken, onUse }: YearPlanSlideProps) {
         {/* The year, big in the middle, then up into the title. */}
         {step === 0 ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6">
-            <motion.p layoutId="plan-for" transition={MORPH} initial={RISE.hidden} animate={RISE.shown}
-              className="text-22 font-semibold tracking-tight" style={{ color: key }}>Your game plan for</motion.p>
-            <motion.p layoutId="plan-year" transition={MORPH} initial={RISE.hidden} animate={{ ...RISE.shown, transition: { ...RISE.shown.transition, delay: 0.15 } }}
-              className="text-112 font-semibold leading-[0.9] tracking-[-0.05em] tabular-nums" style={{ color: key }}>{next}</motion.p>
+            <motion.p
+              layoutId="plan-for"
+              transition={MORPH}
+              initial={RISE.hidden}
+              animate={RISE.shown}
+              className="text-22 font-semibold tracking-tight"
+              style={{ color: key }}
+            >
+              Your game plan for
+            </motion.p>
+            <motion.p
+              layoutId="plan-year"
+              transition={MORPH}
+              initial={RISE.hidden}
+              animate={{ ...RISE.shown, transition: { ...RISE.shown.transition, delay: 0.15 } }}
+              className="text-112 font-semibold leading-[0.9] tracking-[-0.05em] tabular-nums"
+              style={{ color: key }}
+            >
+              {next}
+            </motion.p>
           </div>
-        ) : step < end && title(false)}
+        ) : (
+          step < end && title(false)
+        )}
 
         {/* Each move on its own: its picture, then what to do. */}
         <AnimatePresence mode="wait">
@@ -59,14 +81,29 @@ export function YearPlanSlide({ y, taken, onUse }: YearPlanSlideProps) {
               key={move.kind}
               className="absolute inset-x-6 top-[29%] flex flex-col items-center gap-4"
               initial={{ opacity: 0, y: 36, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: EASE_OUT, delay: step === 1 ? 0.5 : 0 } }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                filter: 'blur(0px)',
+                transition: { duration: 0.6, ease: EASE_OUT, delay: step === 1 ? 0.5 : 0 },
+              }}
               exit={{ opacity: 0, y: -28, filter: 'blur(8px)', transition: { duration: 0.4, ease: 'easeIn' } }}
             >
               <div className="relative w-full h-[26cqh]">
-                <Art name={move.art} size="min(44cqw, 24cqh)" className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" shadow />
+                <Art
+                  name={move.art}
+                  size="min(44cqw, 24cqh)"
+                  className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                  shadow
+                />
               </div>
-              <p className="text-15 font-medium tabular-nums" style={{ color: key, opacity: 0.75 }}>{`Move ${step} of ${moves.length}`}</p>
-              <p className="text-34 font-semibold leading-[1.08] tracking-tighter text-balance" style={{ color: key }}>{move.title}</p>
+              <p
+                className="text-15 font-medium tabular-nums"
+                style={{ color: key, opacity: 0.75 }}
+              >{`Move ${step} of ${moves.length}`}</p>
+              <p className="text-34 font-semibold leading-[1.08] tracking-tighter text-balance" style={{ color: key }}>
+                {move.title}
+              </p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -84,9 +121,17 @@ export function YearPlanSlide({ y, taken, onUse }: YearPlanSlideProps) {
             {title(true)}
             <div className="w-full mt-5 flex flex-col text-left">
               {moves.map((m, i) => (
-                <Beat key={m.kind} className="grid items-baseline gap-4 py-4" style={{ gridTemplateColumns: '18px 1fr', ...(i ? RULE(key) : {}) }}>
-                  <span className="text-15 font-medium text-center tabular-nums" style={{ color: key, opacity: 0.7 }}>{i + 1}</span>
-                  <span className="text-20 font-semibold tracking-tight leading-snug" style={{ color: key }}>{m.title}</span>
+                <Beat
+                  key={m.kind}
+                  className="grid items-baseline gap-4 py-4"
+                  style={{ gridTemplateColumns: '18px 1fr', ...(i ? RULE(key) : {}) }}
+                >
+                  <span className="text-15 font-medium text-center tabular-nums" style={{ color: key, opacity: 0.7 }}>
+                    {i + 1}
+                  </span>
+                  <span className="text-20 font-semibold tracking-tight leading-snug" style={{ color: key }}>
+                    {m.title}
+                  </span>
                 </Beat>
               ))}
             </div>
@@ -107,4 +152,3 @@ export function YearPlanSlide({ y, taken, onUse }: YearPlanSlideProps) {
     </LayoutGroup>
   )
 }
-

@@ -20,11 +20,7 @@ const DEFAULT_ACCENT = '#2D9DFF'
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace('#', '')
-  return [
-    parseInt(h.slice(0, 2), 16),
-    parseInt(h.slice(2, 4), 16),
-    parseInt(h.slice(4, 6), 16),
-  ]
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]
 }
 
 /**
@@ -36,7 +32,10 @@ function hexToRgb(hex: string): [number, number, number] {
  * pale accents that were genuinely hard to read.
  */
 export function onAccent([r, g, b]: [number, number, number]) {
-  const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
+  const lin = (c: number) => {
+    const v = c / 255
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  }
   const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
   return 1.05 / (L + 0.05) >= 2.5 ? '#ffffff' : '#0f172a'
 }
@@ -116,9 +115,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
      same colour, so a light theme no longer gets a near-black bar on top. */
   useEffect(() => {
     const flat = style === 'flat'
-    const ground = theme === 'dark'
-      ? (flat ? '#000000' : '#0b0f14')
-      : (flat ? '#f2f2f7' : '#f8fafc')
+    const ground = theme === 'dark' ? (flat ? '#000000' : '#0b0f14') : flat ? '#f2f2f7' : '#f8fafc'
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) meta.setAttribute('content', ground)
     document.documentElement.style.background = ground

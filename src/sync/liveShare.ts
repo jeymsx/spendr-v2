@@ -43,14 +43,14 @@ export function startShare(
   userId: string,
   { onTransaction }: { onTransaction: (row: RemoteTransaction) => void },
   client: typeof defaultClient = defaultClient,
-): { share: (row: RemoteTransaction | null | undefined) => boolean, stop: () => void } {
+): { share: (row: RemoteTransaction | null | undefined) => boolean; stop: () => void } {
   let stopped = false
   let joined = false
 
   const channel = client
     .channel(shareTopic(userId), { config: { private: true, broadcast: { self: false, ack: false } } })
     // What another device sends is a transaction row, as the table holds it.
-    .on<RemoteTransaction>('broadcast', { event: SHARE_EVENT }, (message) => {
+    .on<RemoteTransaction>('broadcast', { event: SHARE_EVENT }, message => {
       const row = message?.payload
       if (!stopped && row?.tx_id) onTransaction(row)
     })

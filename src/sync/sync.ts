@@ -31,14 +31,7 @@ export {
   deleteCategoryRemote,
   deleteTemplateRemote,
 } from './deletes'
-export {
-  toShareRow,
-  toSupabaseRow,
-  accountToRow,
-  categoryToRow,
-  debtToRow,
-  recurringToRow,
-} from './toRemote'
+export { toShareRow, toSupabaseRow, accountToRow, categoryToRow, debtToRow, recurringToRow } from './toRemote'
 export {
   goalToRow,
   badgeToRow,
@@ -63,50 +56,13 @@ export {
   rowToWish,
   rowToTrash,
 } from './fromRemote'
-export {
-  pullPreferences,
-} from './preferences'
-export {
-  pushLedger,
-  syncToSupabase,
-  unsentTables,
-  balancesToSend,
-} from './push'
-export {
-  unknownColumnOf,
-  columnsToDrop,
-  isLocalIdConflict,
-  isSyncIdConflict,
-} from './columns'
-export {
-  isUnsent,
-} from './pushTable'
-export {
-  resetWatermarks,
-  resetLedgerWatermark,
-  newest,
-} from './watermarks'
-export {
-  fetchAllRows,
-  syncFromSupabase,
-  pullChanges,
-  applyRemoteTransaction,
-  settleBalances,
-  pullScope,
-} from './pull'
-export {
-  accountPatch,
-} from './pullTxs'
-export {
-  needsStamping,
-} from './pullSimple'
-export {
-  FirstSyncChoiceNeeded,
-  checkFirstSync,
-  fullSync,
-} from './fullSync'
-export type {
-  FirstSyncInfo,
-  FirstSyncChoice,
-} from './fullSync'
-
+export { pullPreferences } from './preferences'
+export { pushLedger, syncToSupabase, unsentTables, balancesToSend } from './push'
+export { unknownColumnOf, columnsToDrop, isLocalIdConflict, isSyncIdConflict } from './columns'
+export { isUnsent } from './pushTable'
+export { resetWatermarks, resetLedgerWatermark, newest } from './watermarks'
+export { fetchAllRows, syncFromSupabase, pullChanges, applyRemoteTransaction, settleBalances, pullScope } from './pull'
+export { accountPatch } from './pullTxs'
+export { needsStamping } from './pullSimple'
+export { FirstSyncChoiceNeeded, checkFirstSync, fullSync } from './fullSync'
+export type { FirstSyncInfo, FirstSyncChoice } from './fullSync'

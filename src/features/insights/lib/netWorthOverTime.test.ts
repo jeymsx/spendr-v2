@@ -17,8 +17,10 @@ const tx = (type: string, m: number, d: number, amount: number) => ({ type, amou
 
 describe('monthEnds', () => {
   const txs = [
-    tx('inflow', 9, 5, 3000), tx('expense', 9, 10, 1000),
-    tx('expense', 8, 20, 500), tx('inflow', 8, 3, 2000),
+    tx('inflow', 9, 5, 3000),
+    tx('expense', 9, 10, 1000),
+    tx('expense', 8, 20, 500),
+    tx('inflow', 8, 3, 2000),
     tx('inflow', 7, 15, 1000),
     // Money moving between your own accounts is not money made or lost.
     { type: 'transfer', amount: 4000, date: at(8, 12) },
@@ -38,7 +40,11 @@ describe('monthEnds', () => {
 
   it('takes back a charge dated after today: it is in the figure, not yet in the month', () => {
     const scheduled = [...txs, tx('expense', 10, 3, 700)]
-    expect(monthEnds({ txs: scheduled, current: 9300, now: NOW, priceOf: face })[0]).toEqual({ key: '2026-09', value: 10000, change: 2000 })
+    expect(monthEnds({ txs: scheduled, current: 9300, now: NOW, priceOf: face })[0]).toEqual({
+      key: '2026-09',
+      value: 10000,
+      change: 2000,
+    })
   })
 
   it('a row on the 1st at midnight belongs to the month it starts', () => {

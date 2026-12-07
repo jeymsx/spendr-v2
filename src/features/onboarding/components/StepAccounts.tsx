@@ -11,7 +11,6 @@ import Sheet from '@/shared/ui/Sheet'
 
 import { Heading, Overlay, StepBody, StepFooter } from './Parts'
 
-
 /**
  * Which accounts do you use?
  *
@@ -39,132 +38,161 @@ export interface StepAccountsProps {
   currency?: string
 }
 
-export const StepAccounts = forwardRef<HTMLHeadingElement, StepAccountsProps>(
-  function StepAccounts({ selectedNames, onToggle, customAccounts, onAddCustom, onRemoveCustom, onNext, currency = 'PHP' }, ref) {
-    const [more, setMore] = useState(false)
-    const [query, setQuery] = useState('')
-    const [adding, setAdding] = useState(false)
+export const StepAccounts = forwardRef<HTMLHeadingElement, StepAccountsProps>(function StepAccounts(
+  { selectedNames, onToggle, customAccounts, onAddCustom, onRemoveCustom, onNext, currency = 'PHP' },
+  ref,
+) {
+  const [more, setMore] = useState(false)
+  const [query, setQuery] = useState('')
+  const [adding, setAdding] = useState(false)
 
-    const q = query.toLowerCase().trim()
-    const popular = new Set(POPULAR_ACCOUNTS.map(a => a.name))
-    const rest = PH_ACCOUNTS.filter(a => !popular.has(a.name))
-    const found = q ? PH_ACCOUNTS.filter(a => a.name.toLowerCase().includes(q)) : null
-    const count = 1 + selectedNames.size + customAccounts.length
+  const q = query.toLowerCase().trim()
+  const popular = new Set(POPULAR_ACCOUNTS.map(a => a.name))
+  const rest = PH_ACCOUNTS.filter(a => !popular.has(a.name))
+  const found = q ? PH_ACCOUNTS.filter(a => a.name.toLowerCase().includes(q)) : null
+  const count = 1 + selectedNames.size + customAccounts.length
 
-    return (
-      <>
-        <StepBody>
-          <Heading ref={ref} title="Where do you keep your money?" sub="Pick all that apply. Cash is already in." />
+  return (
+    <>
+      <StepBody>
+        <Heading ref={ref} title="Where do you keep your money?" sub="Pick all that apply. Cash is already in." />
 
-          <div className="grid grid-cols-2 gap-3">
-            {POPULAR_ACCOUNTS.map(acct => {
-              const on = selectedNames.has(acct.name)
-              return (
-                <button
-                  key={acct.name}
-                  type="button"
-                  aria-pressed={on}
-                  aria-label={acct.name}
-                  onClick={() => onToggle(acct.name)}
-                  className={`press relative rounded-2xl transition-shadow duration-300 ${on
-                    ? 'ring-2 ring-primary ring-offset-2 ring-offset-navy'
-                    : ''}`}
-                >
-                  {/* In the currency setup keeps it in: a yen profile's GCash said PHP. */}
-                  <PreviewCard draft={{ ...acct, currency }} />
-                  <span
-                    className={`absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center
+        <div className="grid grid-cols-2 gap-3">
+          {POPULAR_ACCOUNTS.map(acct => {
+            const on = selectedNames.has(acct.name)
+            return (
+              <button
+                key={acct.name}
+                type="button"
+                aria-pressed={on}
+                aria-label={acct.name}
+                onClick={() => onToggle(acct.name)}
+                className={`press relative rounded-2xl transition-shadow duration-300 ${
+                  on ? 'ring-2 ring-primary ring-offset-2 ring-offset-navy' : ''
+                }`}
+              >
+                {/* In the currency setup keeps it in: a yen profile's GCash said PHP. */}
+                <PreviewCard draft={{ ...acct, currency }} />
+                <span
+                  className={`absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center
                       bg-primary text-on-primary shadow-md transition-[opacity,scale] duration-200 ease-[var(--ease-out)] ${on ? 'opacity-100 scale-100' : 'opacity-0 scale-90 motion-reduce:scale-100'}`}
-                    aria-hidden="true"
-                  >
-                    <IconTick size={12} />
-                  </span>
-                </button>
-              )
-            })}
+                  aria-hidden="true"
+                >
+                  <IconTick size={12} />
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        {!more ? (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setMore(true)}>
+              More banks and wallets
+            </Button>
+            <Button variant="quiet" onClick={() => setAdding(true)}>
+              Add your own
+            </Button>
           </div>
-
-          {!more ? (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={() => setMore(true)}>More banks and wallets</Button>
-              <Button variant="quiet" onClick={() => setAdding(true)}>Add your own</Button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-4">
-              <SearchField
-                tone="onDark"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                onClear={() => setQuery('')}
-                placeholder="Search banks and wallets"
-              />
-              {found ? (
-                found.length ? <Chips list={found} selected={selectedNames} onToggle={onToggle} /> : (
-                  <p className="text-14 text-slate-400">
-                    Nothing called “{query}”. <button type="button" className="text-primary font-semibold" onClick={() => setAdding(true)}>Add it yourself</button>
-                  </p>
-                )
+        ) : (
+          <div className="flex flex-col gap-4">
+            <SearchField
+              tone="onDark"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              onClear={() => setQuery('')}
+              placeholder="Search banks and wallets"
+            />
+            {found ? (
+              found.length ? (
+                <Chips list={found} selected={selectedNames} onToggle={onToggle} />
               ) : (
-                PH_GROUPS.map(group => {
-                  const list = rest.filter(a => a.group === group)
-                  return list.length ? (
-                    <div key={group}>
-                      <SectionLabel>{group}</SectionLabel>
-                      <Chips list={list} selected={selectedNames} onToggle={onToggle} />
-                    </div>
-                  ) : null
-                })
-              )}
-              {!found && (
-                <Button variant="quiet" onClick={() => setAdding(true)} className="self-start">Add your own</Button>
-              )}
-            </div>
-          )}
+                <p className="text-14 text-slate-400">
+                  Nothing called “{query}”.{' '}
+                  <button type="button" className="text-primary font-semibold" onClick={() => setAdding(true)}>
+                    Add it yourself
+                  </button>
+                </p>
+              )
+            ) : (
+              PH_GROUPS.map(group => {
+                const list = rest.filter(a => a.group === group)
+                return list.length ? (
+                  <div key={group}>
+                    <SectionLabel>{group}</SectionLabel>
+                    <Chips list={list} selected={selectedNames} onToggle={onToggle} />
+                  </div>
+                ) : null
+              })
+            )}
+            {!found && (
+              <Button variant="quiet" onClick={() => setAdding(true)} className="self-start">
+                Add your own
+              </Button>
+            )}
+          </div>
+        )}
 
-          {customAccounts.length > 0 && (
-            <div>
-              <SectionLabel>Your own</SectionLabel>
-              <div className="flex flex-wrap gap-2">
-                {customAccounts.map(a => (
-                  <span key={a.name} data-on="" className="onb-choice flex items-center gap-2 rounded-full pl-3.5 pr-1.5 py-1.5 text-14 font-medium text-white">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: a.color }} />
-                    {a.name}
-                    <button
-                      type="button"
-                      onClick={() => onRemoveCustom(a.name)}
-                      aria-label={`Remove ${a.name}`}
-                      className="relative hit-slop [--hit-y:-10px] [--hit-x:-10px] w-6 h-6 rounded-full flex items-center justify-center text-white/70 active:bg-white/10"
+        {customAccounts.length > 0 && (
+          <div>
+            <SectionLabel>Your own</SectionLabel>
+            <div className="flex flex-wrap gap-2">
+              {customAccounts.map(a => (
+                <span
+                  key={a.name}
+                  data-on=""
+                  className="onb-choice flex items-center gap-2 rounded-full pl-3.5 pr-1.5 py-1.5 text-14 font-medium text-white"
+                >
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: a.color }} />
+                  {a.name}
+                  <button
+                    type="button"
+                    onClick={() => onRemoveCustom(a.name)}
+                    aria-label={`Remove ${a.name}`}
+                    className="relative hit-slop [--hit-y:-10px] [--hit-x:-10px] w-6 h-6 rounded-full flex items-center justify-center text-white/70 active:bg-white/10"
+                  >
+                    <svg
+                      width="9"
+                      height="9"
+                      viewBox="0 0 10 10"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      aria-hidden="true"
                     >
-                      <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                        <path d="M2 2l6 6M8 2L2 8" />
-                      </svg>
-                    </button>
-                  </span>
-                ))}
-              </div>
+                      <path d="M2 2l6 6M8 2L2 8" />
+                    </svg>
+                  </button>
+                </span>
+              ))}
             </div>
-          )}
-        </StepBody>
+          </div>
+        )}
+      </StepBody>
 
-        <StepFooter>
-          <Button size="lg" block onClick={onNext}>
-            Continue with {count} {count === 1 ? 'account' : 'accounts'}
-          </Button>
-        </StepFooter>
+      <StepFooter>
+        <Button size="lg" block onClick={onNext}>
+          Continue with {count} {count === 1 ? 'account' : 'accounts'}
+        </Button>
+      </StepFooter>
 
-        <Overlay>
-          <CustomAccountSheet
-            open={adding}
-            initialName={found && !found.length ? query.trim() : ''}
-            onClose={() => setAdding(false)}
-            onAdd={a => { onAddCustom(a); setAdding(false); setQuery('') }}
-            taken={[...PH_ACCOUNTS.map(x => x.name), ...customAccounts.map(x => x.name), 'Cash']}
-          />
-        </Overlay>
-      </>
-    )
-  },
-)
+      <Overlay>
+        <CustomAccountSheet
+          open={adding}
+          initialName={found && !found.length ? query.trim() : ''}
+          onClose={() => setAdding(false)}
+          onAdd={a => {
+            onAddCustom(a)
+            setAdding(false)
+            setQuery('')
+          }}
+          taken={[...PH_ACCOUNTS.map(x => x.name), ...customAccounts.map(x => x.name), 'Cash']}
+        />
+      </Overlay>
+    </>
+  )
+})
 
 interface ChipsProps {
   list: Acct[]
@@ -187,7 +215,11 @@ function Chips({ list, selected, onToggle }: ChipsProps) {
           >
             <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: a.color }} />
             {a.name}
-            {on && <span className="text-primary" aria-hidden="true"><IconTick size={12} /></span>}
+            {on && (
+              <span className="text-primary" aria-hidden="true">
+                <IconTick size={12} />
+              </span>
+            )}
           </button>
         )
       })}
@@ -212,7 +244,11 @@ function CustomAccountSheet({ open, initialName, onClose, onAdd, taken }: Custom
   /* Fresh each time it opens, with whatever was just searched for. */
   if (open !== wasOpen) {
     setWasOpen(open)
-    if (open) { setName(initialName); setType('bank'); setColor(COLOR_SWATCHES[0]) }
+    if (open) {
+      setName(initialName)
+      setType('bank')
+      setColor(COLOR_SWATCHES[0])
+    }
   }
   const trimmed = name.trim()
   const clash = taken.some(t => t.toLowerCase() === trimmed.toLowerCase())
@@ -224,7 +260,9 @@ function CustomAccountSheet({ open, initialName, onClose, onAdd, taken }: Custom
           type="text"
           value={name}
           onChange={e => setName(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && trimmed && !clash) onAdd({ name: trimmed, type, color }) }}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && trimmed && !clash) onAdd({ name: trimmed, type, color })
+          }}
           placeholder="Account name"
           aria-label="Account name"
           maxLength={40}
