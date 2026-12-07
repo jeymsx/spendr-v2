@@ -13,7 +13,7 @@ import type { MetaRow } from '@/types'
  * ── Two stores, on purpose ──
  *
  * `db.meta.currency` is the truth, because it is the one that syncs - see
- * pullPreferences in lib/sync.ts, which has carried this key since before
+ * pullPreferences in sync/sync.ts, which has carried this key since before
  * anything read it. But Dexie is asynchronous, and money is on screen in the
  * first frame, so a user whose ledger is in dollars would watch every figure
  * repaint from ₱ to $ on every cold start.
@@ -27,7 +27,7 @@ import type { MetaRow } from '@/types'
  *
  * ── Why the setter is the module's and not the context's ──
  *
- * `fmt(v)` is called in 55 files and takes no context. lib/money.ts keeps the
+ * `fmt(v)` is called in 55 files and takes no context. shared/lib/money/money.ts keeps the
  * base as module state for it; this provider is the only thing allowed to
  * write it.
  *

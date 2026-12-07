@@ -13,7 +13,7 @@
  * failure that actually happens when editing a long component - inserting a
  * useMemo next to the constants it reads, which are below the guard clauses.
  *
- *   node hookcheck.mjs src/pages/*.jsx
+ *   node hookcheck.mjs src/features/budget/components/Budget.tsx
  */
 import { readFileSync } from 'node:fs'
 

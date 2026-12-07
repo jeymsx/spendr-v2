@@ -28,7 +28,7 @@ import Switch from '@/shared/ui/Switch'
  * card. So Settings puts the row in the card and the sheet with its others.
  *
  * The sheet is two switches - notifications on this device, and the daily
- * check-in, which is a choice for every device (lib/nudge.ts) - their times,
+ * check-in, which is a choice for every device (features/notifications/lib/nudge.ts) - their times,
  * and a test. Everything a phone can be before reminders are possible at all
  * - signed out, a Safari tab on an iPhone, notifications refused - disables
  * the switches and says, in a line, what to do about it, rather than
@@ -114,7 +114,7 @@ export function useReminderSettings(user: { id?: string } | null | undefined) {
       : { tone: 'error', text: r.message || 'Couldn’t send a test.' })
   }
 
-  /* The daily check-in (lib/nudge.ts). A choice for every device, where the
+  /* The daily check-in (features/notifications/lib/nudge.ts). A choice for every device, where the
      switch above is this device's: turning the check-in on here also turns
      notifications on here, since a nudge nothing can show is no nudge. */
   const nudge = useNudge()
@@ -279,7 +279,7 @@ export function RemindersSheet({ r }: RemindersSheetProps) {
                 <span className="flex-1 text-14 text-slate-600 dark:text-slate-300">Check-in time</span>
                 {/* A native select: the phone's own wheel on an iPhone, its
                     own list on Android, and quarter hours only - the sender
-                    runs every fifteen minutes (lib/nudge.ts). */}
+                    runs every fifteen minutes (features/notifications/lib/nudge.ts). */}
                 <PickSelect
                   value={r.checkIn}
                   onChange={e => setNudge(e.target.value)}

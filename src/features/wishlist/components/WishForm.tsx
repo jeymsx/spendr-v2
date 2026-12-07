@@ -34,7 +34,7 @@ import type { WishRow } from '@/types'
  *   Price             the hero, typed first
  *   What do you want  its name
  *   Link              where it is sold; paste a shop's whole share text and
- *                     the name and price come with it (lib/wishes.ts readShared)
+ *                     the name and price come with it (features/wishlist/lib/wishes.ts readShared)
  *   Ask me again on   a day: set by the price until you pick one
  *                     (coolDaysFor), and yours to change any time
  *

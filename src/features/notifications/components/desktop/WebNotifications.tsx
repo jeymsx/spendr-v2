@@ -26,7 +26,7 @@ const MARK_READ_AFTER_MS = 1200
  * bell's panel (NotificationsPopover) opens with "See all". A row opens what
  * it is about; What's new opens its modal.
  *
- * As the phone's page (pages/Notifications): what was unread on arrival keeps
+ * As the phone's page (features/notifications/components/Notifications): what was unread on arrival keeps
  * its dot and weight for the visit and is marked read after a moment, or on
  * leaving. "Mark all read" does it at once.
  */
@@ -71,7 +71,7 @@ export default function WebNotifications() {
       width={980}
       actions={unread > 0 ? <Btn icon={<ICheck size={14} />} onClick={markAll}>Mark all read</Btn> : null}
     >
-      {/* The Getting started list lives here, pinned above the news (lib/gettingStarted.ts);
+      {/* The Getting started list lives here, pinned above the news (features/onboarding/lib/gettingStarted.ts);
           done, it says so until it is put away. */}
       {gettingStarted.ready && <GettingStartedPanel gs={gettingStarted} className="mb-5" />}
       {rows && rows.length === 0 ? (

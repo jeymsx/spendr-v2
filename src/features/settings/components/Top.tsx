@@ -61,7 +61,7 @@ export function ProfileHero({ name, email, currency, onOpen }: ProfileHeroProps)
   )
 }
 
-/** What the card reads of the achievement state (context/AchievementContext). */
+/** What the card reads of the achievement state (features/achievements/components/AchievementContext). */
 export interface AchievementsCardState {
   loading?: boolean
   earnedCount?: number

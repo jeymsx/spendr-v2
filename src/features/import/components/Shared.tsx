@@ -39,7 +39,7 @@ export const LIMITS = { description: 100, account: 40, category: 30 }
  * another and is not equal to it - "Cash" and "Cash" with a zero-width space
  * were two accounts - and a bidi override can make a name read backwards.
  */
-// One list of them for the whole app (lib/nameKey.ts), so the forms and the importer agree on what is invisible.
+// One list of them for the whole app (shared/lib/nameKey.ts), so the forms and the importer agree on what is invisible.
 
 export function stripInvisible(s: string) {
   return s.replace(INVISIBLE, '')

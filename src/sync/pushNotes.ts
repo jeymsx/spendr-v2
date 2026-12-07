@@ -1,4 +1,4 @@
-/** Notes and trash, which push and pull on their own terms. Part of lib/sync.ts. */
+/** Notes and trash, which push and pull on their own terms. Part of sync/sync.ts. */
 
 import db, { SYNCED, TRASH_DAYS } from '@/db/db'
 
@@ -48,7 +48,7 @@ export async function forgetSent(only?: string) {
  * all cost - so each goes when it has changed, and is marked when it has.
  *
  * Blank notes stay behind. A note is made the moment you tap the pencil, and
- * one opened and left without a word is thrown away (lib/notes.ts); until it
+ * one opened and left without a word is thrown away (features/notes/lib/notes.ts); until it
  * has something in it, it is nobody's business but this device's.
  *
  * An edit made while the push was on its way keeps its mark: the row is

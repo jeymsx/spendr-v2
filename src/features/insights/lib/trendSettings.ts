@@ -3,7 +3,7 @@
  * these, and the phone's Trend page and the desktop's Trend tab both read
  * them, so the two draw the same chart.
  *
- * Kept in meta as one object, carried by backups (lib/backup.ts), and synced
+ * Kept in meta as one object, carried by backups (features/backup/lib/backup.ts), and synced
  * through user_preferences (029), as the forecast's settings are, so a chart
  * set up on the laptop is the same on the phone.
  */

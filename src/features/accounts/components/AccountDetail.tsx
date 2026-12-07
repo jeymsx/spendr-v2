@@ -152,7 +152,7 @@ export default function AccountDetail() {
   /* Back to where you came from - Home's card, the list scrolled halfway -
      not always to the list: going there by a new navigation dropped the
      list's scroll and grew the history, so the system Back reopened this
-     page. The list when there is nothing behind (hooks/useBack.ts). */
+     page. The list when there is nothing behind (shared/hooks/useBack.ts). */
   const back = useBack('/accounts')
 
   // Deleting from the edit sheet leaves this page pointing at a row that is
@@ -345,7 +345,7 @@ export default function AccountDetail() {
   }, [account, txsWithRunning])
 
   /* Every statement the card has closed, for the link to their history and
-     for when the last one was paid (lib/creditStatements.ts). */
+     for when the last one was paid (features/accounts/lib/creditStatements.ts). */
   const statements = useMemo(
     () => (account?.type === 'credit' ? creditStatements(account, txsWithRunning) : []),
     [account, txsWithRunning],
@@ -424,7 +424,7 @@ export default function AccountDetail() {
   // What this balance is already promised to. Every goal is passed in, not
   // just this account's: a higher-ranked goal can drain the balance before the
   // ones shown here see any of it, so allocating from a filtered set would
-  // overstate them. See lib/goals.ts.
+  // overstate them. See features/goals/lib/goals.ts.
   //
   // Above the early returns with the rest of the hooks, and guarded inside the
   // callback like its neighbours - a useMemo below them runs on the loaded
@@ -480,7 +480,7 @@ export default function AccountDetail() {
 
   return (
     <div className="pb-10">
-      {/* ── Header: back, centred title, edit, pinned (components/PageHeader.tsx) ── */}
+      {/* ── Header: back, centred title, edit, pinned (shared/components/PageHeader.tsx) ── */}
       <PageHeader
         title={account.name}
         backLabel="Back to accounts"
@@ -639,7 +639,7 @@ export default function AccountDetail() {
 
       <TxDetailSheet
         /* Editing opens the form that created it, not five rows in a
-           panel. See components/TxDetailSheet.tsx onEdit. */
+           panel. See features/transactions/components/TxDetailSheet.tsx onEdit. */
         onEdit={(t: { id?: number }) => editTransaction(navigate, t, () => setSelectedTx(null))}
 
         open={!!selectedTx}

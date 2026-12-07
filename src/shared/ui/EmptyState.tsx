@@ -63,7 +63,7 @@ const TONE = {
   good: 'bg-emerald-50 dark:bg-emerald-500/[0.12] text-emerald-600 dark:text-emerald-400',
 }
 
-/** The emerald the achievements draw good news in (TONE_HUE in lib/achievements.ts). */
+/** The emerald the achievements draw good news in (TONE_HUE in features/achievements/lib/achievements.ts). */
 const GOOD_HUE = '#099268'
 
 export type EmptyStateTone = keyof typeof TONE
@@ -81,7 +81,7 @@ export interface EmptyStateProps {
 }
 
 export default function EmptyState({
-  /** A glass picture, by name - one of GLASS_NAMES in components/glass/glass.ts. */
+  /** A glass picture, by name - one of GLASS_NAMES in shared/lib/glass.ts. */
   art = null,
   /** The picture's colour, as #rrggbb, when it should not follow `tone`. */
   hue = null,

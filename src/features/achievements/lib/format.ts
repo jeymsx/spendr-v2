@@ -4,7 +4,7 @@ import { fmt } from '@/shared/lib/money/money'
 import type { AchievementDef, TrackDef, TrackProgress, trackView } from './achievements'
 import type { ChallengeCtx, ChallengeDef, ChallengeParams, ChallengeRow, Judged } from './challenges'
 
-/* The shapes useAchievements() hands the pages (context/AchievementContext),
+/* The shapes useAchievements() hands the pages (features/achievements/components/AchievementContext),
    as far as the pages read them. */
 
 /** An achievement as the pages list it: its definition, and whether it is yours. */

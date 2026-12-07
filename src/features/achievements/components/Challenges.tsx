@@ -190,7 +190,7 @@ function StartSheet({ entry, categories, state, onClose }: StartSheetProps) {
   const key = def?.key
   const defaults = entry?.defaults ?? {}
   /* The settings are untyped (ChallengeParams); these two challenges' defaults
-     are a category name, and a cap or an amount (lib/challenges.ts). */
+     are a category name, and a cap or an amount (features/achievements/lib/challenges.ts). */
   const cat = category ?? (defaults.category as string | undefined) ?? ''
   const amt = amount ?? (key === 'category-cap' ? numToMoneyStr((defaults.cap as number | undefined) ?? 0) : key === 'keep-month' ? numToMoneyStr((defaults.amount as number | undefined) ?? 0) : '')
   const params = key === 'category-cap' ? { category: cat, cap: parseMoney(amt) }

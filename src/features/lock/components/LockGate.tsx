@@ -57,7 +57,7 @@ function uncover() {
 
 /**
  * What stands between opening Spendr and seeing your money, when the lock
- * is on (lib/appLock.ts has the rules).
+ * is on (features/lock/lib/appLock.ts has the rules).
  *
  * ── Nothing renders first ──
  *
@@ -130,7 +130,7 @@ export default function LockGate({ children }: LockGateProps) {
     mark.decode?.().catch(() => {})
   }, [hasLock])
 
-  // The class index.css hides the app by, following the state - and the tab's title with it (lib/pageTitle.ts).
+  // The class index.css hides the app by, following the state - and the tab's title with it (shared/lib/pageTitle.ts).
   useLayoutEffect(() => {
     const root = document.documentElement
     const locked = !!s.config && s.locked

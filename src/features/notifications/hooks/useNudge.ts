@@ -5,7 +5,7 @@ import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import type { MetaRow } from '@/types'
 
 /**
- * The daily check-in's setting, read and written. The rules are lib/nudge.ts.
+ * The daily check-in's setting, read and written. The rules are features/notifications/lib/nudge.ts.
  *
  * The stored value: 'HH:MM', 'off', null when never set, or undefined while
  * the database is still being read.

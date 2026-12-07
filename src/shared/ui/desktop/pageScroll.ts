@@ -4,7 +4,7 @@ import { useLocation, useNavigationType } from 'react-router-dom'
 /**
  * Where each desktop page was scrolled to, so Back lands where you left it.
  *
- * The phone has had this since 0.12.0 (layouts/AppLayout): scroll a long
+ * The phone has had this since 0.12.0 (app/phone/AppLayout): scroll a long
  * Transactions list, open a row's account, come back, and you are still at
  * the row. The desktop reset every page to its top on every address change,
  * Back included. Each desktop page is its own scroller (ui/Page, ui/PhonePage),

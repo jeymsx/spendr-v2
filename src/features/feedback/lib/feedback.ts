@@ -13,7 +13,7 @@ import type { CrashEntry } from './crashLog'
  * else's phone reached the developer only if they also knew where to send it,
  * and an idea had nowhere to go at all. Now it goes to the cloud's `feedback`
  * table (034_feedback.sql), and the developer reads every one in Settings on
- * their own account (pages/settings/Feedback.tsx).
+ * their own account (features/feedback/components/Feedback.tsx).
  *
  * ── What goes with it ──
  *

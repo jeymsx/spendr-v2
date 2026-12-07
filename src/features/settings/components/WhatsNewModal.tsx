@@ -10,11 +10,11 @@ import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
 import Sheet from '@/shared/ui/Sheet'
 
-/* The version is package.json's, through lib/release.ts - one number for the
+/* The version is package.json's, through features/settings/lib/release.ts - one number for the
    whole app. */
 const CURRENT_VERSION = APP_VERSION
 
-/* ONE RELEASE AT A TIME. The notes are this release's (lib/release.ts),
+/* ONE RELEASE AT A TIME. The notes are this release's (features/settings/lib/release.ts),
    shown once per version: somebody opening the app today is told what
    changed today. The whole history is the Changelog page in Settings, for
    whoever wants it - which is where a list that only grows belongs.

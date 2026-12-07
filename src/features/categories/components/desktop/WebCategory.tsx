@@ -36,8 +36,8 @@ const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'O
  *
  * The phone's rules: matched on the category's NAME (the join key the
  * ledger uses, so a deleted category still has its history); an inflow
- * category counts money in, an expense category money out (lib/flows); the
- * limit is the effective one, rollover included (lib/rollover), so this and
+ * category counts money in, an expense category money out (features/transactions/lib/flows); the
+ * limit is the effective one, rollover included (features/budget/lib/rollover), so this and
  * the Budget row that opened it agree; nothing dated after today.
  */
 export default function WebCategory() {
@@ -55,7 +55,7 @@ export default function WebCategory() {
   const counts = isInflow ? isIncome : isSpend
   const thisMonth = monthKey(new Date())
 
-  // The list: an installment plan as its purchase, once (utils/installments).
+  // The list: an installment plan as its purchase, once (features/transactions/lib/installments).
   const catTxs = useMemo(() => {
     const cutoff = scheduledCutoff()
     return foldPlans((transactions ?? []).filter(t => t.category === name && (t.date ?? '') <= cutoff)
@@ -95,7 +95,7 @@ export default function WebCategory() {
   const rows = useMemo(() => foldLoanPayments(catTxs), [catTxs])
   const verb = isInflow ? 'Received' : 'Spent'
   const pct = limit ? (monthTotal / limit) * 100 : 0
-  // Amber from where "near" starts for every surface (lib/budgetLevels.ts), red once over.
+  // Amber from where "near" starts for every surface (features/budget/lib/budgetLevels.ts), red once over.
   const level = levelOfPct(pct)
   const left = limit - monthTotal
 

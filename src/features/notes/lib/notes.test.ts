@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { NoteDoc } from '@/types'
 
 /**
- * Writing notes (lib/notes.ts): what a save stores, what is thrown away, and
+ * Writing notes (features/notes/lib/notes.ts): what a save stores, what is thrown away, and
  * what a deletion asks the server to do.
  *
  * `db` is a small in-memory stand-in for the one table these calls touch,

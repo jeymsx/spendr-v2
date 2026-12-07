@@ -1,4 +1,4 @@
-/** Supabase rows to Dexie rows. Part of lib/sync.ts. */
+/** Supabase rows to Dexie rows. Part of sync/sync.ts. */
 
 import { SYNCED } from '@/db/db'
 import { noteTitle, docText } from '@/features/notes/lib/noteText'
@@ -231,7 +231,7 @@ export function rowToChallenge(row: RemoteChallenge): ChallengeRow {
  * document itself, rather than taken from the row.
  *
  * `pushed`: it is on the server, so deleting it for good has to delete it
- * there too (lib/notes.ts deleteNoteForever).
+ * there too (features/notes/lib/notes.ts deleteNoteForever).
  *
  * @param row  a row as Supabase returned it
  */

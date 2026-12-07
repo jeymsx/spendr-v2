@@ -8,20 +8,20 @@ import type { NoteDoc } from '@/types'
 
 /**
  * Writing notes: made, saved as you type, pinned, put in Recently deleted,
- * put back, and gone for good (pages/Notes.tsx, pages/notes/NoteEditor.tsx).
+ * put back, and gone for good (features/notes/components/Notes.tsx, features/notes/components/NoteEditor.tsx).
  *
  * ── Saved, never "saved" ──
  *
  * There is no Save button, as there is none in iOS Notes: the editor writes
  * the note a moment after each change (saveNote). What is stored is the
- * editor's document, with the title and text read off it (lib/noteText.ts) so
+ * editor's document, with the title and text read off it (features/notes/lib/noteText.ts) so
  * the list and search never open a document to show a row.
  *
  * ── An empty note is not kept ──
  *
  * Opening a new note and leaving it blank leaves nothing behind (discardIfBlank)
  * - iOS does the same - and a blank note is never sent to another device
- * (lib/sync.ts pushNotes), so a note started on the phone does not appear on
+ * (sync/sync.ts pushNotes), so a note started on the phone does not appear on
  * the laptop as "New note" before it has a word in it.
  *
  * ── Deleting ──
@@ -91,7 +91,7 @@ export async function moveNote(id: number, folder: string | null) {
 
 /**
  * Its tags, replaced - each tidied, none twice, as many as a note may hold
- * (lib/noteFiling.ts). Returns what was kept.
+ * (features/notes/lib/noteFiling.ts). Returns what was kept.
  */
 export async function setNoteTags(id: number, tags: string[]) {
   const kept = cleanTags(tags)

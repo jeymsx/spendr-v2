@@ -65,7 +65,7 @@ export default function LoanPaySheet({ open, onClose, loan, accounts = [], statu
 
   const owed = status?.owed ?? 0
   const monthly = status?.next?.amount ?? 0
-  /* Interest is a month's, once per installment (lib/loans.ts). Once this
+  /* Interest is a month's, once per installment (features/accounts/lib/loans.ts). Once this
      month's is paid, anything more is extra and all of it comes off. */
   const interestDue = status?.interestDue !== false
   const payoff = owed > 0 ? owed + (interestDue ? (status?.next?.interest ?? 0) : 0) : 0

@@ -1,4 +1,4 @@
-/** Sending one table's unsent rows. Part of lib/sync.ts. */
+/** Sending one table's unsent rows. Part of sync/sync.ts. */
 
 import db from '@/db/db'
 

@@ -1,13 +1,13 @@
 /**
  * The phone's keyboard, as far as a page can know it: whether it is up, the
  * part of the screen it leaves, and how much it will leave the next time it
- * opens. Shared by the notes editor (pages/notes/keyboardRoom.ts) and every
- * page's fields (hooks/useKeyboardGuard.ts).
+ * opens. Shared by the notes editor (features/notes/lib/keyboardRoom.ts) and every
+ * page's fields (shared/hooks/useKeyboardGuard.ts).
  *
  * ── Why a page cares ──
  *
  * The keyboard does not shrink a web page on an iPhone
- * (hooks/useKeyboardInset.ts). When a field takes the focus, WebKit scrolls
+ * (shared/hooks/useKeyboardInset.ts). When a field takes the focus, WebKit scrolls
  * the page itself instead, to put the field in the room above the keyboard:
  * it centres the field's box there when the box fits, and otherwise leaves
  * the box where it is and only makes sure the caret shows. On a phone it

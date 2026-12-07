@@ -91,7 +91,7 @@ export function scoreAny(fields: Array<string | null | undefined>, q: string) {
  */
 export function scoreAmount(amount: number | null | undefined, q: string) {
   /* Built with String.raw so the backslash survives interpolation - the
-     same trap lib/quickParse.ts documents at length. */
+     same trap features/logging/lib/quickParse.ts documents at length. */
   const digits = q.replace(new RegExp(String.raw`[,\s${SINGLE_MARKS}]`, 'g'), '')
   if (!digits || !/^[0-9]*\.?[0-9]*$/.test(digits)) return 0
   const abs = Math.abs(amount ?? 0)

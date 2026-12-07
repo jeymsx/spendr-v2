@@ -18,7 +18,7 @@ const Notes = lazy(() => import('@/features/notes/components/Notes'))
  * card of its own, as the Mac's Notes has them - in the frame every other
  * page has, its title and New note at the top.
  *
- * The list and the editor are the phone's own (pages/Notes, notes/NoteEditor):
+ * The list and the editor are the phone's own (features/notes/components/Notes, notes/NoteEditor):
  * the list's own header gives way to the page's (pro.css `.d-twopane-side`),
  * and the note open in it is ringed as a table's open row is.
  */

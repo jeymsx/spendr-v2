@@ -55,13 +55,13 @@ export async function fetchReportData(year: number, month: number, base = '', ra
   const allTxs    = await db.transactions.toArray()
 
   // A charge dated after today is committed, not spent - the rule in
-  // utils/scheduled, which names budgets among the surfaces that must hide it.
+  // features/transactions/lib/scheduled, which names budgets among the surfaces that must hide it.
   // This report carries a Budget column per category and a spend total, and
   // the current month is the default selection, so an installment dated later
   // this month was being reported as money already gone and could flag a
   // category over budget.
   const cutoff    = scheduledCutoff()
-  // An installment plan is spent in full the month it was bought (utils/installments).
+  // An installment plan is spent in full the month it was bought (features/transactions/lib/installments).
   const monthTxs  = spendingRows(allTxs).filter(tx => {
     if ((tx.date ?? '') > cutoff) return false
     const d = new Date(tx.date)
@@ -91,7 +91,7 @@ export async function fetchReportData(year: number, month: number, base = '', ra
 
   const catMap = Object.fromEntries(categories.map(c => [c.name, c]))
 
-  // Income and spending as lib/flows.ts defines them - a balance correction
+  // Income and spending as features/transactions/lib/flows.ts defines them - a balance correction
   // or an investment's value moving is neither.
   const expenses = monthTxs.filter(isSpend)
   const inflows  = monthTxs.filter(isIncome)
@@ -162,7 +162,7 @@ export async function fetchReportData(year: number, month: number, base = '', ra
        the month after the close, and no clamping - so a due day of 31 in a
        30-day month rolled over to the 1st of the month after. See
        statementDueDate for the case that put the PDF a month late. */
-    // lib/creditBills types the day as a number; a card without one has always been passed as it is.
+    // features/accounts/lib/creditBills types the day as a number; a card without one has always been passed as it is.
     const dueDateObj = statementDueDate(cycleEnd, acct.dueDate as number | undefined)
 
     creditDetailMap[acct.name] = {

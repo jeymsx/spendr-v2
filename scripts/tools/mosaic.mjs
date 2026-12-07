@@ -1,5 +1,5 @@
 /**
- * Regenerate the `mosaic` card pattern in src/index.css.
+ * Regenerate the `mosaic` card pattern in src/app/index.css.
  *
  *   node scripts/mosaic.mjs [fill] [stroke] [blur] [rx] [gap] [strokeWidth]
  *

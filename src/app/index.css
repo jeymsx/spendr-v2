@@ -58,7 +58,7 @@ html.dark {
 /* ── Reduce motion, from Spendr's own switch ──────────────
    The phone's Reduce Motion reaches every rule in this file written for
    prefers-reduced-motion. The switch in Preferences cannot be a media query,
-   so it marks <html> instead (components/ui/motion.ts), and this stops the
+   so it marks <html> instead (shared/ui/motion.ts), and this stops the
    rest: every animation and transition finishes the moment it starts,
    landing where it would have ended, so nothing is left half-way. Spinners
    keep turning - they say something is still happening, which is not
@@ -102,7 +102,7 @@ html.dark {
 /* Fixed gradient layer — always viewport-pinned, never scrolls or clips.
    The gradients are a property of their own (--glow) so the desktop can
    paint the same ground again where it needs it: the fade under its top
-   bar (web/pro.css .web-main::after). */
+   bar (app/desktop/pro.css .web-main::after). */
 html.dark.accent-blue {
   --glow:
     radial-gradient(130% 90% at 50% -10%,
@@ -150,7 +150,7 @@ body {
   @apply bg-slate-50 text-slate-900;
 }
 
-/* The frame a theme changes in (lib/themeSwitch.ts): nothing fades, so the
+/* The frame a theme changes in (shared/lib/themeSwitch.ts): nothing fades, so the
    whole screen turns at once rather than each part at its own speed. */
 html.theme-switching *,
 html.theme-switching *::before,
@@ -248,7 +248,7 @@ html.dark body {
    Makes a brand-coloured panel read as a physical card, with no image
    assets: the whole treatment is three stacked layers plus a rim.
 
-   The gradient itself is set inline per account (see lib/accountBrands.ts),
+   The gradient itself is set inline per account (see features/accounts/lib/accountBrands.ts),
    because it is data, not style. What lives here is the material.
 
    Layer 1, ::before — film grain. An feTurbulence data URI, ~230 bytes, is
@@ -285,7 +285,7 @@ html.dark body {
   background-position: var(--card-pattern-pos, center), center;
   background-repeat: var(--card-pattern-repeat, no-repeat), no-repeat;
   /* The card is picked up by a 500ms press-and-hold (see cardSensors in
-     pages/Accounts.tsx), which is exactly the gesture iOS answers with its
+     features/accounts/components/Accounts.tsx), which is exactly the gesture iOS answers with its
      own callout menu. Suppress it, or the drag begins under a share sheet.
      `manipulation` keeps vertical panning - so the list still scrolls, which
      is the whole reason the sensor waits - while dropping double-tap-to-zoom
@@ -308,7 +308,7 @@ html.dark body {
 }
 
 /* ── Card face designs ───────────────────────────────────────────────────────
-   Decoration over the brand gradient, never a replacement - lib/cardDesigns.ts
+   Decoration over the brand gradient, never a replacement - features/accounts/lib/cardDesigns.ts
    says why.
 
    ── The constraint that shaped all of these ──
@@ -1259,7 +1259,7 @@ html.dark body {
    --cat-ink is solved in JS, per colour, and this is why: white clears
    4.26:1 on the violet and 1.78:1 on the light orange. There is no single
    ink for a palette that spans both, and no CSS function that picks one
-   (contrast-color() is Safari-only). lib/color.ts takes whichever of white
+   (contrast-color() is Safari-only). shared/lib/color.ts takes whichever of white
    or a near-black tint of the hue reads better, worst case 4.0:1 across the
    thirteen category colours.
 
@@ -1388,7 +1388,7 @@ html.dark body {
 }
 
 /* ── Motion: the timings every surface shares ──────────────────────────────
-   Three curves and two durations, and components/ui/motion.ts holds the same
+   Three curves and two durations, and shared/ui/motion.ts holds the same
    numbers for what a finger drives. Zero bounce anywhere: things settle, they
    do not overshoot.
 
@@ -1777,7 +1777,7 @@ html { overscroll-behavior-x: none; }
   padding-top: max(1rem, calc(env(safe-area-inset-top, 0px) + 1rem));
 }
 
-/* ── A page's top, pinned (components/ui/PinnedTop.tsx) ────────────────
+/* ── A page's top, pinned (shared/ui/PinnedTop.tsx) ────────────────
    Sticky in whatever scrolls the page, above what slides beneath it, and
    clear until something does. Then it frosts the way an iPhone's Settings
    does: no edge and no hairline, the blur thinning out into the page over
@@ -1848,7 +1848,7 @@ html { overscroll-behavior-x: none; }
   translate: 0 -6px;
 }
 
-/* ── The status bar's ground (layouts/AppLayout.tsx) ───────────────────
+/* ── The status bar's ground (app/phone/AppLayout.tsx) ───────────────────
    The installed app draws under the status bar (viewport-fit=cover with a
    translucent bar), so a list scrolled up ran beneath the clock with nothing
    behind it. A page with a pinned top covers that strip itself; for the
@@ -1886,7 +1886,7 @@ html { overscroll-behavior-x: none; }
 /* own-top: a page that pins a top of its own, New account and the importer. */
 #app-main:has(.pinned-top, .own-top) ~ .status-frost { display: none; }
 
-/* ── Pull to sync, in the installed app (layouts/AppLayout.tsx) ──
+/* ── Pull to sync, in the installed app (app/phone/AppLayout.tsx) ──
    The strip that opens as you pull is at most 56px, and under a 59px
    status bar all of it is behind the clock: the words were never seen. So
    there they sit just below the inset instead, over the page's own top
@@ -1905,7 +1905,7 @@ html { overscroll-behavior-x: none; }
   .pull-hint-label[data-pulling] { opacity: 1; }
 }
 
-/* ── The page behind, during the edge swipe (layouts/AppLayout.tsx) ──
+/* ── The page behind, during the edge swipe (app/phone/AppLayout.tsx) ──
    A copy of the page you came from, shown only while a swipe back is
    uncovering it: the same box as the page's own scroller, scrolled to where
    you left it, clipped to the strip the page has moved off. */
@@ -1964,7 +1964,7 @@ html.web .pinned-top > * { translate: none; }
   inset: calc(var(--tap-gap, 0px) * -1);
 }
 
-/* A note dragged over a folder that will take it (pages/notes/NoteFiling). */
+/* A note dragged over a folder that will take it (features/notes/components/NoteFiling). */
 .note-filing [data-drop='true'] { box-shadow: inset 0 0 0 2px var(--color-primary); }
 
 /* ── Prevent iOS zoom on input focus ─────────────────── */
@@ -2404,7 +2404,7 @@ html.web.dark input[type="date"] {
 /* ── The flip and the burst ───────────────────────────────────────────────────
 
    What is left of the old unlock card: a badge landing face-up (the Wrapped
-   badges slide) and paper thrown out from it (components/Confetti). The
+   badges slide) and paper thrown out from it (shared/components/Confetti). The
    full-screen celebration that replaced the card has its own block, further
    down, as does the glass art.
 
@@ -2465,7 +2465,7 @@ html.web.dark input[type="date"] {
    cannot round its corners, and the tips are the most recognisable part of the
    shape - a hexagon with sharp points reads as a warning sign. The same
    point-up hexagon as a badge's glass medallion (HEX_OUTER in
-   components/glass/glass.ts), rounded by painting fill and stroke at once with
+   shared/lib/glass.ts), rounded by painting fill and stroke at once with
    a round linejoin. */
 .skeleton-hex {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 56,18.4 56,45.6 32,60 8,45.6 8,18.4' fill='%23000' stroke='%23000' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -2586,7 +2586,7 @@ html.web.dark input[type="date"] {
   .recap-drop { animation: none; opacity: 0; }
 }
 
-/* The yearly Wrapped's edge glows (pages/recap/year/YearGlow.tsx): two soft
+/* The yearly Wrapped's edge glows (features/recap/components/year/YearGlow.tsx): two soft
    colour fields at the top and bottom edges, each drifting on its own slow
    loop, out of step, so the light breathes rather than pulses. Transform
    only, so it never repaints the words over it. Reduce motion holds them
@@ -2605,7 +2605,7 @@ html.web.dark input[type="date"] {
   .year-drift-top, .year-drift-bottom { animation: none; }
 }
 
-/* A row dragged left to delete (components/ui/SwipeRow.tsx).
+/* A row dragged left to delete (shared/ui/SwipeRow.tsx).
 
    Lifted: the moment it moves, the row becomes its own card - rounded,
    opaque, shadowed - over the gap it leaves in its group. Opaque because the
@@ -2662,7 +2662,7 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
 .swipe-row[data-removing='true'] .swipe-bin { opacity: 0 !important; transition: opacity 0.12s var(--ease-out); }
 
 /* An Insights card opening into its page, and closing back into it
-   (pages/insights/zoom.ts), where the browser has no View Transitions -
+   (features/insights/lib/zoom.ts), where the browser has no View Transitions -
    those rules follow. The surface sits over the page and under the tab bar
    (z-50), is drawn by script, and takes no taps. The page it opens
    resolves out of a short blur as the surface fades off it. */
@@ -2851,7 +2851,7 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   .highlight-lift, .grow-x, .grow-y, .balance-short { animation: none; }
 }
 
-/* ── Setup (pages/Onboarding.tsx) ────────────────────────────────────
+/* ── Setup (features/onboarding/components/Onboarding.tsx) ────────────────────────────────────
    Drawn in the dark palette whatever the theme: the shell carries `dark`,
    which turns on every dark: variant inside it, and here it swaps the three
    surface tokens the same way html.dark does - so a Sheet opened during
@@ -2907,7 +2907,7 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
 }
 
 /* ── The celebration screen ──────────────────────────────────────────
-   components/achievements/Celebration.tsx. The medallion arrives turning
+   features/achievements/components/Celebration.tsx. The medallion arrives turning
    over to face you, the words rise in after it, and paper drifts down the
    whole time. Eased to a stop, never past it. */
 .celebrate { animation: celebrateFade 0.35s ease-out both; }
@@ -2946,7 +2946,7 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
 }
 
 /* ── The achievements guide ──────────────────────────────────────────────────
-   A centred card of four steps (pages/achievements/Guide.tsx). The card rises
+   A centred card of four steps (features/achievements/components/Guide.tsx). The card rises
    and sharpens in; each step's content comes a little from the side it was
    turned from and sharpens - the app's morph-and-blur swap, with no bounce.
    Inside a step, levels light up in turn and a progress bar fills, so the
@@ -3232,7 +3232,7 @@ html.flat:not(.dark) .wallet-card [class~="text-amber-200/90"] { color: #b45309;
 html.flat:not(.dark) .wallet-card > .wallet-tab { color: #64748b; }
 html.flat:not(.dark) .wallet-card > .wallet-tab:active { color: #0f172a; }
 
-/* ── A note (pages/notes/NoteEditor.tsx) ───────────────────────────────────
+/* ── A note (features/notes/components/NoteEditor.tsx) ───────────────────────────────────
    Plain, like iOS Notes: no card, no field - the words on the page, set a
    little larger than the rest of the app because reading them is the point.
    Title, Heading and Subheading step down from 28 to 18; Body is 17, as it
@@ -3327,7 +3327,7 @@ html.flat:not(.dark) .wallet-card > .wallet-tab:active { color: #0f172a; }
    the whole of what is being edited in that room when it fits, sliding the
    page and its header up with it, and leaves it where it is when it does
    not. The room under the last line is where that line scrolls to, clear of
-   the keyboard (pages/notes/keyboardRoom.ts). On focus as well as with the
+   the keyboard (features/notes/lib/keyboardRoom.ts). On focus as well as with the
    class, because iOS measures the note before the class is on. */
 html:not(.web) .note-doc:focus,
 html.note-writing .note-doc {
@@ -3338,7 +3338,7 @@ html.note-writing .note-doc {
    which the keyboard leaves scrollable by its own height. */
 html.note-writing #app-main { overscroll-behavior-y: contain; }
 
-/* ── A field on a page has the keyboard, on a phone (hooks/useKeyboardGuard.ts)
+/* ── A field on a page has the keyboard, on a phone (shared/hooks/useKeyboardGuard.ts)
    Room under the page to scroll the field up into. iOS centres a focused
    field in the room above the keyboard by moving the whole page, so the
    page moves the field there itself - and a short form has no scroll to do
@@ -3374,7 +3374,7 @@ html.field-typing #app-main { overscroll-behavior-y: contain; }
 }
 html.web .note-format { position: static; animation: none; box-shadow: none; padding: 0; border-radius: 0; }
 
-/* ── Notes, coming in from the right edge (layouts/AppLayout.tsx) ──────
+/* ── Notes, coming in from the right edge (app/phone/AppLayout.tsx) ──────
    The Notes page drawn over the page it is opening from while the finger
    drags it in, opaque, on the same ground the app sits on - so the real page
    can take its place under it without a seam. */

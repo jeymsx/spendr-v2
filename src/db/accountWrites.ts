@@ -14,7 +14,7 @@ import type { Account, Category, Transaction } from '@/types'
  * The writes an investment and a loan need, each one all-or-nothing.
  *
  * Both compose ordinary rows rather than inventing a kind of their own - see
- * lib/flows.ts for why - so every balance, trend, sync and trash path already
+ * features/transactions/lib/flows.ts for why - so every balance, trend, sync and trash path already
  * knows what to do with what they write.
  */
 
@@ -122,7 +122,7 @@ export async function payLoan(
        installment turns on the payments already in (matchInstallments). */
     const paidInto = await db.transactions.where('toAccount').equals(fresh.name).toArray()
     const { interestDue } = loanStatus(fresh, paidInto, new Date(dateIso))
-    // lib/loans types the rate as a number; a loan without one has always been passed as it is.
+    // features/accounts/lib/loans types the rate as a number; a loan without one has always been passed as it is.
     const { interest, principal } = splitLoanPayment(owed, amount, fresh.interestRate as number, interestDue)
     // Anything past what is owed and its interest still goes to the loan -
     // an overpayment is money the lender holds for you.
@@ -183,11 +183,11 @@ export function cardOwedChange(
  * balance typed over on any other account is.
  *
  * A card's balance is not stored for it to be set - it is its charges against
- * its payments (utils/creditCycle.ts) - so the only honest way to say "it owes
+ * its payments (features/accounts/lib/creditCycle.ts) - so the only honest way to say "it owes
  * 12,000 already" is a movement that explains it. Owing more is an expense on
  * the card; owing less is an inflow (a payment would be a transfer, and this
  * is not money that moved). `adjust: 'correction'` keeps both out of spending
- * and income (lib/flows.ts) while the card and net worth still pick them up.
+ * and income (features/transactions/lib/flows.ts) while the card and net worth still pick them up.
  *
  * @param input.change  signed: positive owes more, negative owes less
  * @returns null when there is nothing to write

@@ -4,7 +4,7 @@ import type { HelpArticle } from './help'
 
 /**
  * Searching the help centre: the app's search box and the website's read the
- * same articles (lib/help.ts) through this, so the same words find the same
+ * same articles (features/help/lib/help.ts) through this, so the same words find the same
  * answers in both. Pure, and it imports only help.ts, so the site can use it.
  *
  * ── How a match is scored ──

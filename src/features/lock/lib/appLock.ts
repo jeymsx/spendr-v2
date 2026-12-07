@@ -34,7 +34,7 @@
  *
  * Face ID, checked properly, or a 6-digit PIN, kept only as a salted PBKDF2
  * hash, with a pause that grows after repeated wrong tries - both in
- * lib/unlock.ts, which comes with the lock screen rather than the first
+ * features/lock/lib/unlock.ts, which comes with the lock screen rather than the first
  * screen. Or, for someone with an account, signing in again with it, which
  * turns the lock off.
  */

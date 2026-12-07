@@ -28,7 +28,7 @@ export interface DedupeSheetProps {
  * This deletes financial records, and "trust me, they were duplicates" is not
  * something an app gets to say about somebody's money. So it counts first,
  * names every group, and does nothing until the drag. The count and the
- * deletion come from one planner - see lib/dedupe.ts - so what is promised
+ * deletion come from one planner - see features/transactions/lib/dedupe.ts - so what is promised
  * here and what happens cannot drift.
  *
  * The rule is strict on purpose: rows have to match on every meaningful

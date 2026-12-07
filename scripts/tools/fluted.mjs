@@ -1,5 +1,5 @@
 /**
- * Regenerate the `fluted` card pattern in src/index.css.
+ * Regenerate the `fluted` card pattern in src/app/index.css.
  *
  *   node scripts/fluted.mjs [light] [dark] [ribs] [angle]
  *

@@ -9,7 +9,7 @@ import { APP_VERSION, RELEASE_DATE, RELEASE_NOTES } from './release'
  * something the person using the app wants to read. That is what the commit
  * messages are for.
  *
- * The newest entry is this release's own notes (lib/release.ts), so What's
+ * The newest entry is this release's own notes (features/settings/lib/release.ts), so What's
  * New and the changelog can never tell two different stories.
  */
 export interface ChangelogItem { title: string, desc: string }

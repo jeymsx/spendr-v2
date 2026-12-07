@@ -39,7 +39,7 @@ function deletedWhen(iso: string, now: Date) {
  * Delete all has no Undo, as on the phone.
  *
  * The same thirty days and the same writes as the phone's
- * (pages/transactions/RecentlyDeleted, db/trash.ts): a deletion is one row
+ * (features/transactions/components/RecentlyDeleted, db/trash.ts): a deletion is one row
  * here even when it took several transactions with it (a split, a plan, a
  * transfer with its fee), and puts all of them back together.
  *

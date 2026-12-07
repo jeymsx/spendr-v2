@@ -8,7 +8,7 @@ import type { LookbackKey } from './incomeStreams'
  * (Home's "Next 30 days", the Insights tile, the Forecast page and the
  * running-short notifications), so none of them can disagree.
  *
- * Kept in meta as one object, carried by backups (lib/backup.ts), and synced
+ * Kept in meta as one object, carried by backups (features/backup/lib/backup.ts), and synced
  * with the floor through user_preferences (025), so the phone and the laptop
  * forecast the same way.
  */
@@ -101,7 +101,7 @@ export function readForecastSettings(value: unknown): ForecastSettings {
 }
 
 /**
- * The part of the settings the forecast itself takes (lib/forecast.ts
+ * The part of the settings the forecast itself takes (features/insights/lib/forecast.ts
  * buildForecast); `band` and `past` are only about how the page draws it.
  */
 export function forecastOptions(s: ForecastSettings) {

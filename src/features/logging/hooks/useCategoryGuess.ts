@@ -53,7 +53,7 @@ export function guessCategory(
  * Type "Jollibee" in the expense form and Food is picked, because that is
  * what Jollibee has been every time you logged it - or, the first time, what
  * the quick log's merchant list already knows it is. The same reading quick
- * log does (lib/quickParse.ts learnLedger), so the two cannot disagree about
+ * log does (features/logging/lib/quickParse.ts learnLedger), so the two cannot disagree about
  * what a word means.
  *
  * Returns a suggestion only. The form decides whether to take it: a category

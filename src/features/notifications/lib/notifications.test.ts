@@ -126,7 +126,7 @@ describe('budget alerts', () => {
     expect(crossings([food(3, 4000), food(4, 1000)]).map(e => e.kind)).toEqual(['budget-warn'])
   })
 
-  /* One line for every surface (lib/budgetLevels.ts): 75% was amber on the
+  /* One line for every surface (features/budget/lib/budgetLevels.ts): 75% was amber on the
      phone's meter and 85% on Home and the desktop, and neither warned here. */
   it('does not warn below 80%, where the meter is not amber either', () => {
     expect(crossings([food(3, 3900)])).toEqual([])

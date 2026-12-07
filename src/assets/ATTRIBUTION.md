@@ -34,7 +34,7 @@ netflix, spotify, youtube, youtubemusic, applemusic, icloud, apple, hbo, max,
 crunchyroll, steam, playstation, figma, notion, github, dropbox, zoom,
 duolingo, coursera, udemy, grab, shopee, tiktok, discord, audible.
 
-Brand hexes in `src/lib/billBrands.js` are from simple-icons' published
+Brand hexes in `src/features/recurring/lib/billBrands.ts` are from simple-icons' published
 `simple-icons.json`, not sampled by eye.
 
 ### Philippine utilities
@@ -231,7 +231,7 @@ their marks. They render at the wide tier instead, and in the picker's square
 tiles a wide mark is inset to 76% rather than run edge to edge.
 
 Files are matched to accounts by filename, not by a per-bank rule — see
-`logoCandidates` in `lib/accountBrands.js` — so "BDO Credit" finds `bdo.svg`
+`logoCandidates` in `features/accounts/lib/accountBrands.ts` — so "BDO Credit" finds `bdo.svg`
 and dropping a new file into this directory needs no code change.
 
 ## The trademark position

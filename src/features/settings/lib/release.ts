@@ -15,7 +15,7 @@ import { version } from '../../../../package.json'
  * ── Small on purpose ──
  *
  * What's New is on the first screen of the app, so it imports only this.
- * The full history is lib/changelog.ts, which only the changelog page loads.
+ * The full history is features/settings/lib/changelog.ts, which only the changelog page loads.
  */
 export const APP_VERSION = version
 

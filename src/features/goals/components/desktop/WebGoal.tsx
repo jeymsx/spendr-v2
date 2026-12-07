@@ -23,10 +23,10 @@ import { DetailSkeleton } from '@/shared/ui/desktop/Skeletons'
 /**
  * One goal on a computer: its name and where it stands at the top, its
  * figures in a row, the ring beside the accounts that fund it - the phone's
- * page (pages/GoalDetail) laid out across the width rather than down a
+ * page (features/goals/components/GoalDetail) laid out across the width rather than down a
  * column.
  *
- * The same allocation as everywhere (lib/goals allocateGoals): what a goal
+ * The same allocation as everywhere (features/goals/lib/goals allocateGoals): what a goal
  * has depends on every goal ranked above it, so the page computes all of
  * them and explains a zero ("Claimed by Japan trip") rather than leaving it.
  * Editing is the phone's form (now a dialog here); archiving and deleting

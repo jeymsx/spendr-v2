@@ -23,7 +23,7 @@ import { RowsSkeleton, StatsSkeleton } from '@/shared/ui/desktop/Skeletons'
  * way it runs and how much, how many debts are open, the nearest due date -
  * and the figures over them.
  *
- * The phone's reading: one running number per person (lib/people byPerson),
+ * The phone's reading: one running number per person (features/logging/lib/people byPerson),
  * so the order things happened in stops mattering; archived people filed,
  * not counted; every figure over the rows shown, so the tiles agree with the
  * list. Adding is the phone's form; a person's page is the phone's.

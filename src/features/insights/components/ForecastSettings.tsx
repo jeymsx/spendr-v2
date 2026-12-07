@@ -52,7 +52,7 @@ const INCOME_HINT: Record<ForecastSettingsValue['income'], string> = {
  * at the top, which are the forecast itself, worked out with these settings -
  * so a switch is never a promise you have to go back to the chart to check.
  * The same settings drive Home's "Next 30 days" and the reminders that warn
- * you are running short (lib/forecastSettings.ts).
+ * you are running short (features/insights/lib/forecastSettings.ts).
  */
 export default function ForecastSettings() {
   const back = useBack('/insights/forecast')

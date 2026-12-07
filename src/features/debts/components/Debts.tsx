@@ -130,7 +130,7 @@ export default function Debts() {
 
   /* One running number per person, which is what makes the ORDER of events
      stop mattering - somebody can pay before the thing they are paying for
-     exists, and it simply lands on their balance. See lib/people.ts. */
+     exists, and it simply lands on their balance. See features/logging/lib/people.ts. */
   const people = useMemo(() => byPerson(visible), [visible])
 
   /**

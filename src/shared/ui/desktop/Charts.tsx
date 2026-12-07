@@ -143,7 +143,7 @@ export const TREND_WORDS: Record<TrendSeriesKey, string> = { expenses: 'Spent', 
 /**
  * The Trend chart: one or more series of money over time, drawn over each
  * other as lines, lines with a fill, or bars - as the Trend settings say
- * (lib/trendSettings.ts), the same ones the phone's Trend page reads. A point
+ * (features/insights/lib/trendSettings.ts), the same ones the phone's Trend page reads. A point
  * of null is a day that has not happened yet, and is left empty.
  */
 export interface TrendPlotProps {

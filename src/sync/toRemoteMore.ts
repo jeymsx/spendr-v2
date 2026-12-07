@@ -1,4 +1,4 @@
-/** Dexie rows to Supabase rows: goals, badges, challenges, trash, notes, folders, wishes, templates. Part of lib/sync.ts. */
+/** Dexie rows to Supabase rows: goals, badges, challenges, trash, notes, folders, wishes, templates. Part of sync/sync.ts. */
 
 import type {
   BadgeRow, ChallengeRow, Goal, NoteFolderRow, NoteRow, Template, TrashRow, WishRow,
@@ -146,7 +146,7 @@ export function folderToRow(r: NoteFolderRow, userId: string): RemoteNoteFolder 
 }
 
 /**
- * A wish (lib/wishes.ts, migrations/037_wishes.sql). No local_id: a wish is
+ * A wish (features/wishlist/lib/wishes.ts, migrations/037_wishes.sql). No local_id: a wish is
  * known by its stable id alone, so a pull can never take another device's
  * numbering for a match.
  */

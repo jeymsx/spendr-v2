@@ -34,7 +34,7 @@ import type { Account, Recurring } from '@/types'
  * loan payments that are bills too beside it.
  *
  * The phone's figures and writes: monthly totals with bills and income kept
- * apart (utils/recurring toMonthlyAmount), "due now" the home badge's own
+ * apart (features/recurring/lib/recurring toMonthlyAmount), "due now" the home badge's own
  * rule, postRecurringCharge (with Undo, and the overdraw warning when an
  * account would go below zero), creditCardBills, loanStatus and payLoan. A
  * bill's page and its form are the phone's.

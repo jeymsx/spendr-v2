@@ -153,7 +153,7 @@ export default function AccountNew() {
 
   /* Leaving the flow - Back on the first step, the edge swipe, system Back -
      asks once a name is typed or a step is behind you. Up to Accounts when
-     it was opened cold, back to where you were otherwise (hooks/useBack). */
+     it was opened cold, back to where you were otherwise (shared/hooks/useBack). */
   const leavePage = useBack('/accounts')
   const leaveGuard = useLeaveGuard(!created && (draft.name.trim() !== '' || step > 0), leavePage)
   // System Back on a later step is the step back, as the header's button is.
@@ -168,7 +168,7 @@ export default function AccountNew() {
   const isInvestment = draft.type === 'investment'
 
   /* A loan's monthly rate: typed, or worked out from the months left - the
-     way a lender quotes it. See lib/loans.ts. */
+     way a lender quotes it. See features/accounts/lib/loans.ts. */
   const loanOwed = isLoan ? (parseMoney(draft.startingBal) || 0) : 0
   const loanPayment = isLoan ? (parseMoney(draft.minPayment) || 0) : 0
   const loanRate = (() => {
@@ -202,7 +202,7 @@ export default function AccountNew() {
   // Changing type away from credit can strand the index past the end.
   const current = steps[Math.min(step, steps.length - 1)]
 
-  /* Compared as the name reads (lib/nameKey.ts): case, spaces and characters
+  /* Compared as the name reads (shared/lib/nameKey.ts): case, spaces and characters
      nobody can see do not make a name with a zero-width space in it a different account from Cash. */
   const taken = useMemo(
     () => new Set((accounts ?? []).map(a => nameKey(a.name ?? ''))),
@@ -293,7 +293,7 @@ export default function AccountNew() {
    * Instant, not smooth. This is a new page rather than a movement within
    * one, and animating it would read as the old page sliding away.
    *
-   * <main> is the scroller, not the window - see layouts/AppLayout.tsx - so
+   * <main> is the scroller, not the window - see app/phone/AppLayout.tsx - so
    * window.scrollTo would do nothing here.
    */
   useEffect(() => {
@@ -920,7 +920,7 @@ export default function AccountNew() {
 
         hint="What this account's balance and its transactions are in."
       />
-      {/* Before what you set up is thrown away (hooks/useBackGuard.ts). */}
+      {/* Before what you set up is thrown away (shared/hooks/useBackGuard.ts). */}
       <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
     </div>
   )

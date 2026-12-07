@@ -101,7 +101,7 @@ export interface AccentScreenProps {
  * net-worth card, the budget bar, two rows, the primary button, the tab bar.
  * Inert and aria-hidden; whatever holds it is the control. AccentPreview
  * holds it in the swiped deck here, and the desktop's accent page
- * (web/pages/WebSettingsAccent) in a grid.
+ * (features/settings/components/desktop/WebSettingsAccent) in a grid.
  */
 export function AccentScreen({ hex, theme }: AccentScreenProps) {
   const isDark = theme === 'dark'

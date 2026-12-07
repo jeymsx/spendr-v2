@@ -127,7 +127,7 @@ export default function App() {
               <Route path="/transactions/deleted" element={<RecentlyDeleted />} />
               <Route path="/insights"     element={<Insights />} />
               {/* What the Insights cards open. They share its period
-                  (pages/insights/period.ts), so each opens on the month
+                  (features/insights/lib/period.ts), so each opens on the month
                   the overview was showing. */}
               <Route path="/insights/trend"     element={<InsightsTrend />} />
               <Route path="/insights/expenses"  element={<InsightsExpenses />} />
@@ -187,7 +187,7 @@ export default function App() {
               <Route path="/settings/profile"    element={<SettingsProfile />} />
               <Route path="/settings/templates"  element={<SettingsTemplates />} />
               <Route path="/import"       element={<ImportWizard />} />
-              {/* The help centre (lib/help.ts). /help/<id> is an answer: the same
+              {/* The help centre (features/help/lib/help.ts). /help/<id> is an answer: the same
                   address the website gives it. */}
               <Route path="/help"                 element={<HelpHome />} />
               <Route path="/help/topic/:topicId"  element={<HelpTopic />} />

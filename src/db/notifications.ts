@@ -7,7 +7,7 @@ import type { MetaRow } from '@/types'
 /**
  * The notifications list, as stored.
  *
- * lib/notifications.ts works out which events exist; this records each one
+ * features/notifications/lib/notifications.ts works out which events exist; this records each one
  * the first time it is seen and keeps it, so the list has a history rather
  * than being whatever is true this minute. Nothing here decides what an
  * event is - it only remembers, and decides what is news.

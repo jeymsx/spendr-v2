@@ -52,7 +52,7 @@ function fmtStatement({ cycleStart, cycleEnd }: { cycleStart: Date, cycleEnd: Da
   return `${day(cycleStart)} – ${day(cycleEnd)}`
 }
 
-/** Someone who owes you part of a purchase (components/PeopleSplit). */
+/** Someone who owes you part of a purchase (features/logging/components/PeopleSplit). */
 export interface PersonShare {
   name: string
   amount: number
@@ -89,7 +89,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
   const back = useBack()
   const { showToast } = useToast()
 
-  /* Opened from the wishlist's Buy (pages/Wishlist.tsx): the wish it buys,
+  /* Opened from the wishlist's Buy (features/wishlist/components/Wishlist.tsx): the wish it buys,
      by its stable id, marked as bought once this expense is saved - not
      before, so backing out of the form leaves the wish where it was. */
   const location = useLocation()
@@ -180,7 +180,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
     setAccount(accounts!.find(a => a.name === editTx!.account) ?? null)
   }, [isEdit, editTx, categories, accounts])
 
-  /* The category this description has meant before (hooks/useCategoryGuess):
+  /* The category this description has meant before (features/logging/hooks/useCategoryGuess):
      "Jollibee" is Food because that is what it has always been. Only while
      the category is still the app's to choose - one you picked, or one a
      template, a quick log or the row being edited brought, is never replaced
@@ -198,7 +198,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
   /* Whether leaving would lose something: on a new entry anything typed or
      picked (a quick log or a template counts - you asked for it), on an edit
      anything changed from the row. Asked before Back, the edge swipe or
-     system Back throws it away (hooks/useBackGuard.ts). */
+     system Back throws it away (shared/hooks/useBackGuard.ts). */
   const dirty = isEdit
     ? !!account && (
       parseMoney(amountStr) !== Math.abs(editTx!.amount ?? 0)
@@ -609,7 +609,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
         {/* The primitive, not a raw input, and the reason is the mark: it is
             glued to the first digit rather than sitting beside it, so a
             dollar expense reads "$40" while you type instead of a bare "40".
-            See components/ui/AmountInput.tsx - this is the `page` size. */}
+            See shared/ui/AmountInput.tsx - this is the `page` size. */}
         <AmountInput
           ref={amountInputRef}
           size="page"
@@ -786,7 +786,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
         type="expense"
         date={date}
       />
-      {/* Before what you typed is thrown away (hooks/useBackGuard.ts). */}
+      {/* Before what you typed is thrown away (shared/hooks/useBackGuard.ts). */}
       <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
     </div>
   )

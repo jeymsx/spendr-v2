@@ -45,7 +45,7 @@ import type { Debt } from '@/types'
  *
  * ── Keyed by the person, not by a row id ──
  *
- * The URL carries lib/people.personKey - a trimmed, lowercased name - because
+ * The URL carries features/logging/lib/people.personKey - a trimmed, lowercased name - because
  * a person is not a row. Their balance is made of many rows and any one of
  * them can be deleted, so keying the page on an id would mean a page that
  * disappears when you delete the entry you came here to delete.
@@ -84,7 +84,7 @@ export default function PersonDetail() {
   /* Back to where you came from - Home's card, the list scrolled halfway -
      not always to the list: going there by a new navigation dropped the
      list's scroll and grew the history, so the system Back reopened this
-     page. The list when there is nothing behind (hooks/useBack.ts). */
+     page. The list when there is nothing behind (shared/hooks/useBack.ts). */
   const back = useBack('/debts')
 
   async function handleDelete(debt: Debt) {

@@ -10,7 +10,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
  * one WebSocket. All this does is listen: a change to any row of yours, on any
  * device, calls `onChange` with the table and the event, and what to do about
  * it - apply it, pull, announce - is the sync's business
- * (components/SyncManager.tsx). Only the ledger's rows are used from the
+ * (app/providers/SyncManager.tsx). Only the ledger's rows are used from the
  * event; for every other table it is a nudge to pull that table, which is why
  * one that changes in unknown ways (a new column, a note's body) needs no
  * special case: the pull finds out.

@@ -1,4 +1,4 @@
-/** Reading Supabase's refusals: columns it does not have yet, and id conflicts. Part of lib/sync.ts. */
+/** Reading Supabase's refusals: columns it does not have yet, and id conflicts. Part of sync/sync.ts. */
 
 import { supabase } from './supabase'
 
@@ -25,7 +25,7 @@ import { supabase } from './supabase'
 /* 023's four are here too. Until it runs, an investment's value updates still
    sync and still move its balance - they are ordinary rows - but another
    device counts them as income until the column arrives (unless they carry
-   the description the app gives them, which lib/flows.ts also matches), and a
+   the description the app gives them, which features/transactions/lib/flows.ts also matches), and a
    salary pulled from the server reads as a bill. */
 const OPTIONAL_COLS: Record<string, string[]> = {
   /* 033's opening_balance too. Until it runs, each device keeps the opening

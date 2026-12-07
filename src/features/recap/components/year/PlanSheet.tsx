@@ -34,7 +34,7 @@ export interface PlanSheetProps {
 
 /**
  * "Use this plan?": the plan's moves, each with a switch, and one button that
- * sets up every move left on (lib/yearPlanStore.ts takeYearPlan). A plan
+ * sets up every move left on (features/recap/lib/yearPlanStore.ts takeYearPlan). A plan
  * already taken shows what was taken instead, with nothing to change here -
  * its budget and goals are changed where they live.
  *

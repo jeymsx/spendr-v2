@@ -388,7 +388,7 @@ export interface StatementBodyProps {
  */
 export function StatementBody({ charges, payments = [], accountName, onSelect, catMap, money, empty }: StatementBodyProps) {
 
-  // What reached the card: a transfer's received leg (lib/transferLegs.ts).
+  // What reached the card: a transfer's received leg (features/transactions/lib/transferLegs.ts).
   const paid = payments.reduce((s, tx) => s + (tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0)), 0)
   return (
     <>

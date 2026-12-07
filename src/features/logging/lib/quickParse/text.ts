@@ -1,4 +1,4 @@
-/** Reading a quick entry's text: amounts, fees and words. Part of lib/quickParse.ts. */
+/** Reading a quick entry's text: amounts, fees and words. Part of features/logging/lib/quickParse.ts. */
 
 import { STOPWORDS } from '@/features/logging/lib/quickParseSeed'
 import { SINGLE_MARKS } from '@/shared/lib/money/currency'

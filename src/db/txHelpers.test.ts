@@ -1074,7 +1074,7 @@ describe('recategorize', () => {
 
 /*
  * A transfer's fee is an expense of its own, written beside the transfer at
- * the same moment on the account the money left (lib/transferFee.ts). Found
+ * the same moment on the account the money left (features/transactions/lib/transferFee.ts). Found
  * in QA: deleting or re-routing the transfer left the fee behind.
  */
 describe("a transfer's fee", () => {

@@ -64,7 +64,7 @@ export async function saveTemplate(row: Template) {
  * ── The shape ──
  *
  * An ordinary expense with a NEGATIVE amount, carrying `refundOf`. See
- * lib/txMoney.ts for why that beats a fourth transaction type: every existing
+ * features/transactions/lib/txMoney.ts for why that beats a fourth transaction type: every existing
  * sum-by-category is already right about it, because they all add.
  *
  * It inherits the original's category on purpose - a refund that landed
@@ -95,7 +95,7 @@ export async function postRefund(
     addedId = await db.transactions.add({
       txId:        crypto.randomUUID(),
       type:        'expense',
-      // Negative: this is the whole mechanism. See lib/txMoney.ts.
+      // Negative: this is the whole mechanism. See features/transactions/lib/txMoney.ts.
       amount:      -Math.abs(amount),
       description: description || `Refund · ${original.description || original.category || 'purchase'}`,
       category:    original.category,

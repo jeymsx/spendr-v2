@@ -57,15 +57,15 @@ import type { RateTable } from '@/shared/lib/money/fx'
 import type { Account } from '@/types'
 import type { UniqueIdentifier } from '@dnd-kit/core'
 
-/* Re-exported, not redefined. They moved to lib/accountMeta.ts so that
-   components/CardStyle.tsx can have them without importing a page - see the
+/* Re-exported, not redefined. They moved to features/accounts/lib/accountMeta.ts so that
+   features/accounts/components/CardStyle.tsx can have them without importing a page - see the
    note there. Every `from './Accounts'` import in the app still resolves. */
 export { fmt, PALETTE, TYPE_OPTIONS, TYPE_LABEL, ROLE_OPTIONS, defaultRole }
 
 /* ── The rest of the public surface ──────────────────────────────────────────
    The form, the QR viewer and the three detail pieces moved to ./accounts/,
    and four files import them from here: AccountDetail, AccountEdit,
-   AccountNew and web/pages/WebAccounts. Re-exported rather than re-pointed -
+   AccountNew and features/accounts/components/desktop/WebAccounts. Re-exported rather than re-pointed -
    moving an import is a change to a file that did not need one. */
 export { AccountFormSheet, QrViewerModal, buildAccountRow, createAccount }
 export { CreditTxSection, DetailTxRow }
@@ -85,7 +85,7 @@ export { CreditTxSection, DetailTxRow }
  * costing a whole header, and the split honours the form's own "Counts as"
  * field - so moving GCash to Savings actually moves it.
  */
-/* Investments and Loans are groups of their own, filled by lib/accountMeta's
+/* Investments and Loans are groups of their own, filled by features/accounts/lib/accountMeta's
    bucketOf - which is what decides the piles on Home too, so the subtotals
    here still tie back to the wallet. A group with nothing in it is not drawn,
    so a ledger with no loan never sees a Loans header. */
@@ -134,7 +134,7 @@ function groupTotalInBase(accounts: Account[], creditStmtMap: Record<string, Cre
 export { nextOccurrence } from './Shared'
 
 // Kept as a named export because AccountDetail imports it; the rule itself
-// now lives in utils/creditCycle.ts so the Dashboard can use it without
+// now lives in features/accounts/lib/creditCycle.ts so the Dashboard can use it without
 // importing this module.
 export const nextOccurrenceDate = nextDueDate
 
@@ -226,7 +226,7 @@ export default function Accounts() {
     [accounts, parentNames],
   )
 
-  /* The same net worth Home shows - lib/netWorth.ts - converted into the
+  /* The same net worth Home shows - features/insights/lib/netWorth.ts - converted into the
      ledger's currency. It used to add every balance at face value, so a
      dollar account counted its dollars as pesos here and nowhere else. */
   const summary = useMemo(() => {
@@ -294,7 +294,7 @@ export default function Accounts() {
 
   // Adding an account is its own page now - it shows the card you are making
   // as you make it, and skips the credit fields for accounts that cannot have
-  // a statement. See pages/AccountNew.tsx.
+  // a statement. See features/accounts/components/AccountNew.tsx.
   function openAdd() {
     navigate('/accounts/new')
   }
@@ -312,7 +312,7 @@ export default function Accounts() {
   }
 
   // A route, not a sheet: the detail view is its own page, so the hardware
-  // back button and a direct link both work. See pages/AccountDetail.tsx.
+  // back button and a direct link both work. See features/accounts/components/AccountDetail.tsx.
   /* MouseSensor, NOT PointerSensor - and that is the whole fix for touch.
      PointerSensor handles mouse, touch and pen alike, so on a phone it took
      the gesture first and activated after 8px of finger travel, which is

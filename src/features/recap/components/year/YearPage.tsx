@@ -23,7 +23,7 @@ import YearStory from './YearStory'
  * opens on the 1st of the next month. Before that it is still going, and the
  * page says so. ?preview shows the year so far, for whoever builds Spendr:
  * on a dev server, or signed in as the developer on the live app
- * (lib/developer.ts), so the story can be tried on real data in December.
+ * (shared/lib/developer.ts), so the story can be tried on real data in December.
  * In a preview, taking the plan writes nothing.
  */
 export default function YearPage() {

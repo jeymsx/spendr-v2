@@ -10,7 +10,7 @@ import type { RateTable } from '@/shared/lib/money/fx'
 import type { MetaRow } from '@/types'
 
 /**
- * Keeps lib/fxContext's snapshot current. Renders nothing.
+ * Keeps shared/lib/money/fxContext's snapshot current. Renders nothing.
  *
  * ── Why it is a component and not a hook somewhere useful ──
  *

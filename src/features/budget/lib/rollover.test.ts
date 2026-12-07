@@ -205,7 +205,7 @@ describe('sweepable', () => {
   })
 })
 
-/** An installment plan is spent in full the month it was bought (utils/installments). */
+/** An installment plan is spent in full the month it was bought (features/transactions/lib/installments). */
 describe('an installment plan in a budget', () => {
   const plan = Array.from({ length: 12 }, (_, i) => ({
     type: 'expense', category: 'Gadgets', amount: 3000, installmentId: 'ph',

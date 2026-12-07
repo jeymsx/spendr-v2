@@ -28,7 +28,7 @@ function monthBounds(year: number, month: number) {
   return { start: localMonthStartIso(year, month), end: localMonthStartIso(year, month + 1) }
 }
 
-/* Income and spending, as lib/flows.ts defines them: a balance correction or
+/* Income and spending, as features/transactions/lib/flows.ts defines them: a balance correction or
    an investment's value moving is neither, and would otherwise read as a
    windfall or a splurge. */
 const sumOf = (txs: Transaction[], type: 'expense' | 'inflow') => txs.filter(type === 'expense' ? isSpend : isIncome).reduce((s, t) => s + txBase(t), 0)
@@ -71,7 +71,7 @@ export function useInsightsData(period: Period) {
   const posted = useMemo(() => {
     const cutoff = scheduledCutoff()
     /* An installment plan is spent in full the month it was bought
-       (utils/installments). The rows are a window of dates, so a plan is
+       (features/transactions/lib/installments). The rows are a window of dates, so a plan is
        read by its labels: its "(1/N)" in the month bought, nothing later. */
     return spendingRows(rangeTxs ?? [], { complete: false }).filter(t => (t.date ?? '') <= cutoff)
   }, [rangeTxs])

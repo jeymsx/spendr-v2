@@ -9,7 +9,7 @@ import type { FeedbackForm } from '@/features/feedback/hooks/useFeedback'
 /**
  * Report a bug, on a computer: the phone's form (components/feedback/
  * FeedbackSheet) as a dialog, over the same state and sending
- * (components/feedback/useFeedback.ts).
+ * (features/feedback/hooks/useFeedback.ts).
  */
 export interface FeedbackDialogProps {
   f: FeedbackForm

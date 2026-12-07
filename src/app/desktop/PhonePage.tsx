@@ -8,7 +8,7 @@ import { usePageScroll } from '@/shared/ui/desktop/pageScroll'
  * detail the desktop has no page of its own for.
  *
  * Same scroller and gutters as a desktop Page, and the phone page's own
- * header (components/PageHeader) restyled into a desktop one - its title at
+ * header (shared/components/PageHeader) restyled into a desktop one - its title at
  * the left at 22px, its back button a small bordered square (pro.css,
  * `.d-phone`). Its cards are already on the desktop's ground.
  *

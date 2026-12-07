@@ -1,4 +1,4 @@
-/** Where the last pull got to, and deletions pulled since. Part of lib/sync.ts. */
+/** Where the last pull got to, and deletions pulled since. Part of sync/sync.ts. */
 
 import { reconcileBalances } from '@/db/balances'
 import db, { UNSYNCED, SYNCED_TABLES } from '@/db/db'

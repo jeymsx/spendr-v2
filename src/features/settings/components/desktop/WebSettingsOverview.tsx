@@ -49,7 +49,7 @@ import { isSupabaseConfigured } from '@/sync/supabase'
  * button - what this device can do, and help and the fine print. One panel
  * read down, as a form is, rather than a card per setting.
  *
- * The phone's Settings page (pages/Settings) holds the same things as rows;
+ * The phone's Settings page (features/settings/components/Settings) holds the same things as rows;
  * the hooks and sheets are its own (settings/Install, settings/Reminders,
  * settings/Dedupe, settings/Policy), so the two cannot drift on what a
  * setting does - only on how it is shown. Report a bug, the error log and
@@ -66,9 +66,9 @@ export default function WebSettingsOverview() {
   const appLock = useAppLock()
   const fx = useRates()
   const achievements = useAchievements()
-  // The error log, and the reports people send, are for the developer (lib/developer.ts).
+  // The error log, and the reports people send, are for the developer (shared/lib/developer.ts).
   const developer = useIsDeveloper()
-  // Report a bug, for everyone (lib/feedback.ts); and how many are waiting, for the developer.
+  // Report a bug, for everyone (features/feedback/lib/feedback.ts); and how many are waiting, for the developer.
   const feedback = useFeedback()
   const newReports = useNewFeedback()
 
@@ -234,7 +234,7 @@ export default function WebSettingsOverview() {
 
         <Section title="Help & about" note="Answers, bugs and ideas, and the fine print.">
           <LinkRow icon={<IHelp size={17} />} label="Help centre" to="/help" value="Search every question" />
-          {/* Everyone's: it reaches the developer's inbox below (lib/feedback.ts). */}
+          {/* Everyone's: it reaches the developer's inbox below (features/feedback/lib/feedback.ts). */}
           <ActionRow icon={<IMessage size={17} />} label="Report a bug" sub="Or suggest an idea">
             <Btn size="sm" onClick={() => feedback.show('bug')}>Report</Btn>
           </ActionRow>

@@ -11,7 +11,7 @@ import type { GettingStartedState } from '@/features/onboarding/lib/gettingStart
 import type { MetaRow } from '@/types'
 
 /**
- * What the ledger shows, for the Getting started list (lib/gettingStarted.ts).
+ * What the ledger shows, for the Getting started list (features/onboarding/lib/gettingStarted.ts).
  *
  * Six questions, each answered by the first row that fits rather than by
  * reading a table: six booleans do not need the whole ledger read, and the
@@ -35,7 +35,7 @@ async function patchState(patch: Partial<GettingStartedState>) {
   await db.meta.put({ key: GETTING_STARTED_KEY, value: { since: prev.since ?? now, ...prev, ...patch, updatedAt: now } })
 }
 
-/** Start the list on this device: the last step of setup calls this (pages/Onboarding.tsx). */
+/** Start the list on this device: the last step of setup calls this (features/onboarding/components/Onboarding.tsx). */
 export const startGettingStarted = () => patchState({ since: new Date().toISOString(), hidden: false })
 
 /** Bring it back - from the help centre, or for someone who never had one. */

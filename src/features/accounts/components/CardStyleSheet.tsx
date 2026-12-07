@@ -2,7 +2,7 @@ import Sheet from '@/shared/ui/Sheet'
 
 import { CardDesignGallery, ColorRail } from './CardStyle'
 
-/** The card being styled, as components/CardStyle.tsx reads it. */
+/** The card being styled, as features/accounts/components/CardStyle.tsx reads it. */
 export interface CardStyleDraft {
   name: string
   type: string

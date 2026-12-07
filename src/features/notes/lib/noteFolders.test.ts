@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 /**
- * Folders for notes (lib/noteFolders.ts): unique names, a rename that moves
+ * Folders for notes (features/notes/lib/noteFolders.ts): unique names, a rename that moves
  * nothing, and a delete that keeps the notes in it. `db` is a small in-memory
  * stand-in for the two tables these calls touch, with Dexie's semantics for
  * the handful of calls they make.

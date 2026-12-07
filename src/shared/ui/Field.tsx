@@ -83,7 +83,7 @@ export function fieldSurface(invalid = false) {
  *
  * `block w-full` replaces the frame's flex row: there is no glyph beside the
  * text, so there is nothing to lay out. Was `inputClass` in
- * pages/accounts/shared.tsx, private to the account form, until the create
+ * features/accounts/components/Shared.tsx, private to the account form, until the create
  * flow needed the same thing - which is the whole reason the two screens
  * looked different.
  */

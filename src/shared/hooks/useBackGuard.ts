@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createGuard, leaveThen } from '@/shared/lib/backGuard'
 
 /**
- * Answer system Back while `active` (lib/backGuard.ts). `onBack` runs when
+ * Answer system Back while `active` (shared/lib/backGuard.ts). `onBack` runs when
  * Back is pressed with this on top; return 'stay' to keep answering it - a
  * sheet that cannot be dismissed while it saves.
  *

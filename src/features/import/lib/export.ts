@@ -30,8 +30,8 @@
  *
  * currency, baseAmount and baseCurrency say what the amount is in and what it
  * was worth in the ledger's currency that day, priced once at write time
- * (lib/fxContext.ts), and adjust marks a row that moved a balance without
- * being income or spending (lib/flows.ts). Without them a dollar charge came
+ * (shared/lib/money/fxContext.ts), and adjust marks a row that moved a balance without
+ * being income or spending (features/transactions/lib/flows.ts). Without them a dollar charge came
  * back as a peso one, priced at today's rate, and a balance correction came
  * back as income.
  *

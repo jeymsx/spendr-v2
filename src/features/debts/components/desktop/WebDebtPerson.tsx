@@ -27,9 +27,9 @@ import type { Debt } from '@/types'
 /**
  * One person in Debts on a computer: who they are and where you stand at the
  * top, their figures in a row, and every entry their balance is made of in a
- * table - the phone's page (pages/debts/PersonDetail) across the width.
+ * table - the phone's page (features/debts/components/PersonDetail) across the width.
  *
- * Keyed by the person (lib/people personKey), not a row, as the phone's is:
+ * Keyed by the person (features/logging/lib/people personKey), not a row, as the phone's is:
  * a balance is many rows, and deleting the one you came to delete must not
  * take the page with it. Settling up is the phone's sheet (PersonSheet), an
  * entry's form the phone's (DebtFormSheet) - dialogs here; deleting an entry

@@ -158,7 +158,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
   }, [name])
 
   /**
-   * The shape components/CardStyle.tsx speaks.
+   * The shape features/accounts/components/CardStyle.tsx speaks.
    *
    * The form keeps one useState per field, which is right for a form; the
    * card components came from the create flow's reducer and take a draft
@@ -252,7 +252,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
      run here belongs to Sheet. */
   const close = () => { if (!saving) onClose() }
 
-  /* Whether leaving would lose something (hooks/useBackGuard.ts): any field
+  /* Whether leaving would lose something (shared/hooks/useBackGuard.ts): any field
      moved since the form was filled in. The QR image by its size and start,
      not its whole data URL, which would be a long string to compare on
      every keystroke. */
@@ -292,7 +292,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
   async function handleSave() {
     /* Without the characters you cannot see. "Ca" + a zero-width space +
        "sh" prints as Cash, and was saved beside the real one: two accounts
-       that look identical and are two different keys (lib/nameKey.ts). */
+       that look identical and are two different keys (shared/lib/nameKey.ts). */
     const cleanName = stripInvisible(name)
     if (!cleanName) { setNameError('required'); return }
     /* One name, one account. The New account flow always refused a name
@@ -385,7 +385,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
              the balance IS the ledger, so the only honest way to change it is
              to add the movement that explains the difference. `adjust` says
              it is a correction, which keeps it out of income and spending
-             (lib/flows.ts) while it still moves the balance and net worth. */
+             (features/transactions/lib/flows.ts) while it still moves the balance and net worth. */
           if (adjustDiff !== 0) {
             const now = new Date()
             const nowISO = now.toISOString()

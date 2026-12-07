@@ -21,7 +21,7 @@ import type {
  *
  * ── Three kinds, one rule ──
  *
- * lib/badges.ts set the rule, and it still holds for everything here: each
+ * features/achievements/lib/badges.ts set the rule, and it still holds for everything here: each
  * one means something you did with your money, and the app proves it from
  * the ledger rather than taking your word for it.
  *
@@ -33,7 +33,7 @@ import type {
  *              of badges could not do once you had them all.
  *   challenge  something you choose to take on, for a set time: a weekend
  *              without spending, a week under a cap on one category. Won or
- *              missed, then yours to try again. See lib/challenges.ts.
+ *              missed, then yours to try again. See features/achievements/lib/challenges.ts.
  *
  * ── The first twenty badges live on ──
  *
@@ -143,7 +143,7 @@ export function noSpendStreak({ transactions, activeDays = [], today }: {
   const spent = new Set<string>()
   const logged = new Set<string>()
   let first = ''
-  // A plan's later payments are the card's doing, not a day you logged or spent (utils/installments).
+  // A plan's later payments are the card's doing, not a day you logged or spent (features/transactions/lib/installments).
   for (const t of spendingRows(transactions ?? [])) {
     const d = isoToDateInput(t.date ?? '')
     if (!d || d > now) continue
@@ -587,7 +587,7 @@ function heldInBase(accounts: Account[]) {
  * badges - the original twenty's that are not levels, and the new ones.
  *
  * The seven original badges that became levels are decided by their track
- * alone. Their old tests still exist, in lib/badges.ts, and disagree with the
+ * alone. Their old tests still exist, in features/achievements/lib/badges.ts, and disagree with the
  * tracks at the edges - an eight-day gap between purchases as a no-spend week,
  * scheduled installments counted as entries - so asking them too would award
  * a level the track does not reach. The one-offs are asked about posted rows

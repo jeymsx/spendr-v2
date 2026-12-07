@@ -9,7 +9,7 @@ import type { Reminder } from './reminders'
  * ── It rides on the reminders ──
  *
  * Nothing new on the server. Each day's check-in is one more row in the list
- * the device already uploads (lib/reminders.ts), tagged `nudge:<local date>`,
+ * the device already uploads (features/notifications/lib/reminders.ts), tagged `nudge:<local date>`,
  * so the cron that sends bills sends these too and the server still never
  * reads a transaction. "Not on a day you have logged" is the device leaving
  * today's row out once there is a row dated today; the upload that follows
@@ -23,7 +23,7 @@ import type { Reminder } from './reminders'
  * would have the laptop's next upload quietly delete the phone's nudges. So
  * it is a preference like the currency - db.meta, stamped, and pushed through
  * user_preferences.daily_nudge (migration 024) - and every device builds the
- * same list. Reading and writing it is hooks/useNudge.ts; this file is the
+ * same list. Reading and writing it is features/notifications/hooks/useNudge.ts; this file is the
  * rules, with no database in it, so the reminder builder stays pure.
  *
  * ── Quarter hours only ──

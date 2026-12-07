@@ -80,7 +80,7 @@ export function getGreeting() {
  * @param txAll
  * @param budgetCategories  each with `spent` and `budget`,
  *   where `budget` is the limit IN FORCE this month - what was set plus what
- *   rollover carried in (lib/rollover effectiveLimit), as the Budget page
+ *   rollover carried in (features/budget/lib/rollover effectiveLimit), as the Budget page
  *   shows it. The greeting used to read the bare limit, so a category with a
  *   carried-in allowance was "over budget" here and comfortably within it there.
  * @param upcomingRecurring
@@ -96,7 +96,7 @@ export function getContextHint(
 
   /* Budget warnings take top priority. Spending only - an inflow category's
      stray budget is not a limit - and "near" is the shared 80%, the same line
-     as the meter, the Budget page and the bell (lib/budgetLevels.ts). */
+     as the meter, the Budget page and the bell (features/budget/lib/budgetLevels.ts). */
   const limited = (budgetCategories ?? []).filter(canHaveBudget)
   const overBudget = limited.find(c => budgetLevel(c.spent, c.budget) === 'over')
   if (overBudget) return { cat: overBudget, Icon: IconWarning, text: `Over budget on ${overBudget.name.toLowerCase()}` }
@@ -179,7 +179,7 @@ export function monthPrefix() {
  * How many days ahead a badge starts warning.
  *
  * Seven, because that is what the rest of the app already means by "soon":
- * `dueStatus()` in utils/recurring tones 1-7 days amber, and the Debts page
+ * `dueStatus()` in features/recurring/lib/recurring tones 1-7 days amber, and the Debts page
  * has a "Due this week" stat counting exactly this window.
  *
  * It used to be zero - overdue and due-today only - which made the badge mean

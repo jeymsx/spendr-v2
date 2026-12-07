@@ -10,7 +10,7 @@ import { ICheck, IChevronLeft, IChevronRight } from '@/shared/ui/desktop/Icons'
 
 /**
  * Accent colour on a computer: the accents in one line, each a miniature of
- * the app in it - the phone's selector (pages/SettingsAccent), laid flat.
+ * the app in it - the phone's selector (features/settings/components/SettingsAccent), laid flat.
  * Click one and the whole app takes it; the one in use is ringed in its own
  * colour.
  *

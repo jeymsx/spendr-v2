@@ -31,7 +31,7 @@ function lastTwelveMonths() {
  * transaction as a CSV.
  *
  * The spreadsheet is a file to open in Excel, or upload to Google Drive and
- * open with Google Sheets (utils/workbook.ts) - there is no connection to
+ * open with Google Sheets (features/reports/lib/workbook.ts) - there is no connection to
  * set up, and nothing leaves the device unless you carry the file away.
  *
  * The PDF and the CSV were on Settings' first screen - the report as the only row with a

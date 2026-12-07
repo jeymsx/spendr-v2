@@ -12,7 +12,7 @@ import Drawer from '@/shared/ui/desktop/Drawer'
  * `.d-drawer-phone`), so a field added to the phone's form is here too.
  * Closing it - the corner's ×, the scrim, Escape - goes back, the way the
  * phone's Back does, so a form with unsaved changes asks first through its
- * own guard (hooks/useBackGuard). Saving navigates as the phone's form
+ * own guard (shared/hooks/useBackGuard). Saving navigates as the phone's form
  * does, which closes the panel by changing the address.
  */
 export interface RouteDrawerProps {

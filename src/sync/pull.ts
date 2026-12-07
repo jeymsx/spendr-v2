@@ -1,4 +1,4 @@
-/** The pull from Supabase: whole tables, and the changes since the watermark. Part of lib/sync.ts. */
+/** The pull from Supabase: whole tables, and the changes since the watermark. Part of sync/sync.ts. */
 
 import { reconcileBalances } from '@/db/balances'
 import { settlePaidBills } from '@/db/bills'
@@ -187,7 +187,7 @@ export async function syncFromSupabase(userId: string, { onAdded, only = null, .
     pullSimpleTable('challenges', db.challenges, rowToChallenge, null, userId, null, pending, opts))
   if (wants('trash')) await optionalSync('trash pull', () => pullTrash(userId, pending, opts))
   /* Found by name, ignoring case - the rule a folder's name is unique by
-     (lib/noteFolders.ts) - but not with `where('name')`: the table indexes
+     (features/notes/lib/noteFolders.ts) - but not with `where('name')`: the table indexes
      only syncId, and asking for an index it has does not return nothing, it
      throws. That took the whole sync down on any device meeting a folder it
      had not got, which is the first thing a second device does. */
@@ -210,7 +210,7 @@ export async function syncFromSupabase(userId: string, { onAdded, only = null, .
 /**
  * Everything the cloud has that this device does not, and nothing sent back.
  *
- * What the live stream (lib/realtime.ts) calls when another device has
+ * What the live stream (sync/realtime.ts) calls when another device has
  * changed something. A pull and no push, on purpose: a full sync pushes every
  * row of the small tables, the cloud streams every one of those writes to every
  * device, and each device would answer with a sync of its own - two devices
@@ -225,7 +225,7 @@ export async function syncFromSupabase(userId: string, { onAdded, only = null, .
  * finds a row still unsent (unsentTables).
  *
  * For a device that has already had its first sync - the question a new
- * device is asked (lib/firstSync.ts) is fullSync's to put.
+ * device is asked (sync/firstSync.ts) is fullSync's to put.
  *
  * @param opts  see syncFromSupabase; `deletions` among the tables is the tombstones
  * @returns  the transactions it brought

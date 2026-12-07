@@ -11,7 +11,7 @@ import GettingStartedSheet from './GettingStartedSheet'
 import type useGettingStarted from '@/features/onboarding/hooks/useGettingStarted'
 
 /**
- * The Getting started list (lib/gettingStarted.ts), pinned at the top of the
+ * The Getting started list (features/onboarding/lib/gettingStarted.ts), pinned at the top of the
  * notifications - the one place it lives, because the notifications are where
  * someone looks for "what should I do next", and Home is for their money.
  *

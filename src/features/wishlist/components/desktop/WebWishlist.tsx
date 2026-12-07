@@ -25,9 +25,9 @@ import type { WishRow } from '@/types'
  * ready to decide and those still cooling off in the main column, and what was
  * decided beside them.
  *
- * Everything a wish can do is the phone's (pages/wishlist/useWishActions.ts):
+ * Everything a wish can do is the phone's (features/wishlist/hooks/useWishActions.ts):
  * a wish opens the phone's details sheet, and its form is the phone's page
- * (pages/WishForm.tsx), in a drawer over this one as Add expense is.
+ * (features/wishlist/components/WishForm.tsx), in a drawer over this one as Add expense is.
  */
 export default function WebWishlist() {
   const base = useBaseCurrency()

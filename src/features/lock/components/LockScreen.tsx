@@ -32,7 +32,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
  * Going off screen mid-prompt calls it off.
  *
  * An answer opens Spendr only when its signature checks out against the
- * passkey saved on this device (lib/unlock.ts unlockWithPasskey). The prompt
+ * passkey saved on this device (features/lock/lib/unlock.ts unlockWithPasskey). The prompt
  * closing is not enough, and never was.
  *
  * ── The other ways in ──

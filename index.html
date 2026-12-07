@@ -41,11 +41,11 @@
     <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/750x1334-light.png" />
     <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/750x1334-dark.png" />
     <link rel="dns-prefetch" href="https://supabase.co" />
-    <!-- No font link: Inter is bundled with the app now (see src/main.jsx),
+    <!-- No font link: Inter is bundled with the app now (see src/app/main.tsx),
          so opening Spendr no longer asks Google for anything. -->
     <title>Spendr</title>
     <!-- The in-app splash: the icon on the page colour, from the first paint
-         until the first real screen, then a short fade (src/lib/splash.js).
+         until the first real screen, then a short fade (src/shared/lib/splash.ts).
          Inline, because it has to be there before any stylesheet loads. -->
     <style>
       #boot-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:var(--boot-bg,#0b0f14);transition:opacity 200ms cubic-bezier(0.22,1,0.36,1)}

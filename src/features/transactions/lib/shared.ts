@@ -83,9 +83,9 @@ export function groupByDate<T extends { date?: string | null }>(txs: T[]): Array
 
 export const PAGE_SIZE = 50
 
-/** Categories the app files its own rows under - lib/recap.ts has the same four.
+/** Categories the app files its own rows under - features/recap/lib/recap.ts has the same four.
  *  A loan's interest is one: refiled, it would no longer be found as its
- *  payment's other half (lib/loans.ts loanPairOf). */
+ *  payment's other half (features/accounts/lib/loans.ts loanPairOf). */
 const MACHINE_CATEGORIES = new Set<string | null | undefined>(['Transfer Fee', 'Debt Payment', 'Debt Collection', LOAN_INTEREST])
 
 /**
@@ -122,7 +122,7 @@ export const DATE_OPTS = [
  *
  * The magnitude matters: a refund is stored at -500 so every sum-by-category
  * in the app stays right about it without being told refunds exist (see
- * lib/txMoney.ts). Printing sign + amount straight would give a double
+ * features/transactions/lib/txMoney.ts). Printing sign + amount straight would give a double
  * negative, so callers get an already-absolute number to format.
  */
 export function txRowTone(tx: Partial<Transaction> | null | undefined, ctx?: { account?: string | null }) {

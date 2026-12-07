@@ -26,7 +26,7 @@ import type { Transaction } from '@/types'
 // ── Constants ──────────────────────────────────────────────────────────────────
 
 /* The version in the Settings footer is the app's own, from package.json by
-   way of lib/release.ts. It was typed in here, and read 0.4.0 while the app
+   way of features/settings/lib/release.ts. It was typed in here, and read 0.4.0 while the app
    was on 0.5.0 - the one version people can actually see was the stalest. */
 export { APP_VERSION } from '@/features/settings/lib/release'
 
@@ -83,7 +83,7 @@ export function syncedLabel(isoStr: string | null) {
 /**
  * The ledger as a CSV file, saved to the device.
  *
- * The columns, and why each one is there, are in pages/import/export.ts, which
+ * The columns, and why each one is there, are in features/import/lib/export.ts, which
  * writes the text - beside the importer that reads it back, so a file made
  * here can be imported without editing. This is only the download.
  */
@@ -172,7 +172,7 @@ export function IconTarget() {
 }
 
 // ── Settings' own icons ──────────────────────────────────────────────────────
-/* Imported here rather than added to components/icons.tsx: that module is in
+/* Imported here rather than added to shared/components/Icons.tsx: that module is in
    the first bundle, and a Settings-only icon has no business riding in it.
    Same size and stroke as its uui() wrapper, so they sit with the rest. */
 type UiIcon = typeof LogOut01

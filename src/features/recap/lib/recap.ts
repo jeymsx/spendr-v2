@@ -117,7 +117,7 @@ export function monthLabel(key: string, now: Date = new Date()) {
 }
 
 /** Money that actually came or went - not a balance correction or an
- *  investment's value moving (lib/flows.ts). */
+ *  investment's value moving (features/transactions/lib/flows.ts). */
 const isFlow = (tx: Transaction) => isFlowRow(tx)
 
 /** The local day of the month a row falls on; 0 for a row with no usable date. */
@@ -251,7 +251,7 @@ export function buildRecap({
      Object.prototype.valueOf on every object, so its default never applied. */
   const money = (v: number) => roundMoney(v, currency)
   const nowIso = now.toISOString()
-  // An installment plan is spent in full the month it was bought (utils/installments).
+  // An installment plan is spent in full the month it was bought (features/transactions/lib/installments).
   const posted = spendingRows(transactions).filter(t => t && (t.date ?? '') <= nowIso)
   const inMonth = (key: string) => posted.filter(t => isFlow(t) && txMonthKey(t.date) === key)
   const total = (list: Transaction[]) => money(list.reduce((s, t) => s + priceOf(t), 0))
@@ -532,7 +532,7 @@ function budgetSummary({ categories, posted, month, byCat, globalRollover, money
  * point of the month would sit lower by their sum.
  *
  * With "Count debts" on, the same debt movements the Insights chart uses:
- * see netWorthMoves in lib/trend.ts.
+ * see netWorthMoves in features/insights/lib/trend.ts.
  */
 function netWorthOver({ month, transactions, netWorthNow, priceOf, money, debts = [], includeDebts = false }: {
   month: string

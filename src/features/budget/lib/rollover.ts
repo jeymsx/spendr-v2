@@ -94,7 +94,7 @@ export function rollsOver(cat: RolloverFlag | null | undefined, globalDefault = 
  */
 export function spendByMonth(txs: Transaction[] | null | undefined, categoryName: string): Record<string, number> {
   const out: Record<string, number> = {}
-  // An installment plan is spent in full the month it was bought (utils/installments).
+  // An installment plan is spent in full the month it was bought (features/transactions/lib/installments).
   for (const tx of spendingRows(txs ?? [])) {
     if (!isSpend(tx) || tx.category !== categoryName) continue
     const k = monthKey(tx.date)

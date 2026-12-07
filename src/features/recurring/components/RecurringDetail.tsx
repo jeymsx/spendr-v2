@@ -252,7 +252,7 @@ export default function RecurringDetail() {
   /* Back to where you came from - Home's card, the list scrolled halfway -
      not always to the list: going there by a new navigation dropped the
      list's scroll and grew the history, so the system Back reopened this
-     page. The list when there is nothing behind (hooks/useBack.ts). */
+     page. The list when there is nothing behind (shared/hooks/useBack.ts). */
   const back = useBack('/recurring')
 
   async function handlePost({ force = false } = {}) {

@@ -39,7 +39,7 @@ const TYPE_CFG: Record<string, { label: string, color: string, badge: string, si
 /* Was `isoStr.slice(0, 10)`, which is the UTC date. The row two lines down
    renders with toLocaleDateString, so the sheet SHOWED one day and offered a
    different one to edit for anybody east of Greenwich in the evening. See
-   utils/txDate.ts. */
+   shared/lib/txDate.ts. */
 const toLocalDateStr = isoToDateInput
 
 // ── Edit rows ──────────────────────────────────────────────────────────────────
@@ -93,7 +93,7 @@ export default function TxDetailSheet({
   startWith = 'detail',
 }: TxDetailSheetProps) {
   /* The row as stored: a list hands over an installment plan drawn whole
-     (utils/installments), and nothing drawn may be edited or written back. */
+     (features/transactions/lib/installments), and nothing drawn may be edited or written back. */
   const tx = useMemo(() => (txGiven ? storedRow(txGiven) : txGiven), [txGiven])
   /* The record the panel keeps showing while it slides away - see the note
      above `rec`. State rather than a ref, because a ref read during render is
@@ -125,14 +125,14 @@ export default function TxDetailSheet({
   const canRefund = tx?.type === 'expense' && !!tx?.txId && !isRefund(tx) && !adjustment
   /* Also when this is a leg of a split, which needs its siblings to say what
      the whole purchase came to. */
-  // And for a transfer, whose fee is a row of its own (lib/transferFee.ts).
+  // And for a transfer, whose fee is a row of its own (features/transactions/lib/transferFee.ts).
   const needsAll = canRefund || !!tx?.splitId || tx?.type === 'transfer'
   const allTxs = useLiveQuery(
     async (): Promise<Transaction[]> => (needsAll ? db.transactions.toArray() : []),
     [needsAll, tx?.txId, tx?.splitId], [])!
 
   /* A loan payment is two rows - what went to the loan, and its interest
-     (lib/loans.ts) - and the lists show them as one. Opened on either half,
+     (features/accounts/lib/loans.ts) - and the lists show them as one. Opened on either half,
      this shows the payment: the whole, and its two parts. Keyed on the
      record still on screen rather than `tx`, which goes null the moment the
      sheet starts to close: the payment would turn back into half of itself
@@ -272,7 +272,7 @@ export default function TxDetailSheet({
         /* The received leg follows the edit: scaled at the rate the transfer
            actually got when only the amount moved, re-estimated when an end
            changed, cleared when both ends now share a currency. See
-           lib/transferLegs.ts. */
+           features/transactions/lib/transferLegs.ts. */
         const leg = rederiveReceived(tx!, { ...tx!, ...patch })
         patch.toAmount   = leg.toAmount
         patch.toCurrency = leg.toCurrency

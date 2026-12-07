@@ -39,7 +39,7 @@ interface ToastState {
 const ToastContext = createContext<ToastValue | null>(null)
 
 /**
- * Somewhere else to show toasts: the desktop registers one (src/web
+ * Somewhere else to show toasts: the desktop registers one (src/app/desktop
  * WebToaster), so a toast there is a stacked card in the bottom corner
  * rather than the phone's bar over its tab bar. Every caller keeps calling
  * showToast() and never knows which it got.

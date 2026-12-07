@@ -10,7 +10,7 @@ import type { Transaction } from '@/types'
 
 /**
  * What the Trend chart draws, from the period's rows: one point per day, per
- * week or per month, as the Trend settings ask (lib/trendSettings.ts), and
+ * week or per month, as the Trend settings ask (features/insights/lib/trendSettings.ts), and
  * the three series - what went out, what came in, and the difference - over
  * those points.
  *

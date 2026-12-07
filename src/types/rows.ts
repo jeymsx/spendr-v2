@@ -65,7 +65,7 @@ export interface Transaction {
   creditSyncId?: string | null
   /** The local id of the credit row a settlement's overpayment opened. */
   creditDebtId?: number
-  /** Shared by every month of an installment plan (utils/installments.ts). */
+  /** Shared by every month of an installment plan (features/transactions/lib/installments.ts). */
   installmentId?: string | null
   /** A balance adjustment rather than real money moving; what kind. */
   adjust?: string
@@ -80,11 +80,11 @@ export interface Transaction {
   /** 019. A transfer between two currencies: what ARRIVED, in the
    *  destination's currency, and which currency that is. Absent on every
    *  other row, and absent means the destination moved by `amount`. See
-   *  lib/transferLegs.ts. */
+   *  features/transactions/lib/transferLegs.ts. */
   toAmount?: number | null
   toCurrency?: string | null
   /** Set on a card's finance charge when it is logged, so it is still known
-   *  as one after its category is changed. See lib/financeCharge.ts. */
+   *  as one after its category is changed. See features/accounts/lib/financeCharge.ts. */
   financeCharge?: boolean
 }
 
@@ -139,7 +139,7 @@ export interface Account {
   kind?: string | null
   /** An investment's amount put in, for its gain; null on everything else. */
   investedStart?: number | null
-  /** Read by the workbook's Archived column (utils/workbook.ts); nothing in
+  /** Read by the workbook's Archived column (features/reports/lib/workbook.ts); nothing in
    *  the app writes it today. */
   archived?: boolean
   /** When an investment's value was last set by hand; null when it never was
@@ -148,7 +148,7 @@ export interface Account {
   updatedAt?: string
   synced?: SyncedFlag
   /** The updatedAt the cloud and this device last agreed on: a row whose
-   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+   *  updatedAt is not this is unsent (sync/pushTable.ts isUnsent). */
   syncedAt?: string
 }
 
@@ -175,7 +175,7 @@ export interface Category {
   updatedAt?: string
   synced?: SyncedFlag
   /** The updatedAt the cloud and this device last agreed on: a row whose
-   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+   *  updatedAt is not this is unsent (sync/pushTable.ts isUnsent). */
   syncedAt?: string
 }
 
@@ -190,7 +190,7 @@ export interface Debt {
   /** Which way the money goes. */
   type: 'i_owe' | 'owed_to_me' | (string & {})
   notes?: string | null
-  /** Null when the cloud's copy has none (lib/sync/fromRemote.ts rowToDebt). */
+  /** Null when the cloud's copy has none (sync/fromRemote.ts rowToDebt). */
   createdAt?: string | null
   settledAt?: string | null
   archivedAt?: string | null
@@ -202,16 +202,16 @@ export interface Debt {
   updatedAt?: string
   synced?: SyncedFlag
   /** The updatedAt the cloud and this device last agreed on: a row whose
-   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+   *  updatedAt is not this is unsent (sync/pushTable.ts isUnsent). */
   syncedAt?: string
 }
 
 /** A standing division between people, as TYPED rather than resolved, so it
  *  re-resolves against whatever the bill charges this month. See
- *  lib/splitModes.ts resolveBillShares. */
+ *  features/logging/lib/splitModes.ts resolveBillShares. */
 export interface BillSplit {
   mode?: string
-  /** Your own row of the split (components/PeopleSplit.tsx writes
+  /** Your own row of the split (features/logging/components/PeopleSplit.tsx writes
    *  `{ included, value }`), not a number. */
   you?: BillSplitPerson | null
   people?: BillSplitPerson[]
@@ -246,7 +246,7 @@ export interface Recurring {
   updatedAt?: string
   synced?: SyncedFlag
   /** The updatedAt the cloud and this device last agreed on: a row whose
-   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+   *  updatedAt is not this is unsent (sync/pushTable.ts isUnsent). */
   syncedAt?: string
 }
 
@@ -266,7 +266,7 @@ export interface Template {
   updatedAt?: string
   synced?: SyncedFlag
   /** The updatedAt the cloud and this device last agreed on: a row whose
-   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+   *  updatedAt is not this is unsent (sync/pushTable.ts isUnsent). */
   syncedAt?: string
 }
 
@@ -275,7 +275,7 @@ export interface Template {
  *
  * There is no `saved` field, on purpose: progress is derived from real
  * balances every time it is read, so there is nothing to top up and nothing
- * that can drift. lib/goals.ts explains the waterfall that splits a shared
+ * that can drift. features/goals/lib/goals.ts explains the waterfall that splits a shared
  * balance between several goals without counting a peso twice.
  */
 export interface Goal {
@@ -296,7 +296,7 @@ export interface Goal {
   archivedAt?: string | null
   synced?: SyncedFlag
   /** The updatedAt the cloud and this device last agreed on: a row whose
-   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+   *  updatedAt is not this is unsent (sync/pushTable.ts isUnsent). */
   syncedAt?: string
 }
 
@@ -347,16 +347,16 @@ export interface BadgeRow {
   /** Null when neither the cloud nor this device knows the day (pullBadges). */
   earnedAt: string | null
   /** Written without a celebration: already true when first seen, or pulled
-   *  from the device that earned it (lib/sync/pullSimple.ts pullBadges). */
+   *  from the device that earned it (sync/pullSimple.ts pullBadges). */
   silent?: boolean
   updatedAt?: string
   synced?: SyncedFlag
   /** The updatedAt the cloud and this device last agreed on: a row whose
-   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+   *  updatedAt is not this is unsent (sync/pushTable.ts isUnsent). */
   syncedAt?: string
 }
 
-/** One attempt at a challenge. See lib/challenges.ts. */
+/** One attempt at a challenge. See features/achievements/lib/challenges.ts. */
 export interface ChallengeRow {
   id?: number
   syncId?: string
@@ -371,7 +371,7 @@ export interface ChallengeRow {
   updatedAt?: string
   synced?: SyncedFlag
   /** The updatedAt the cloud and this device last agreed on: a row whose
-   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+   *  updatedAt is not this is unsent (sync/pushTable.ts isUnsent). */
   syncedAt?: string
 }
 
@@ -386,7 +386,7 @@ export interface NoteDoc {
   text?: string
 }
 
-/** A note (lib/notes.ts): its document, and what is read off it on save. */
+/** A note (features/notes/lib/notes.ts): its document, and what is read off it on save. */
 export interface NoteRow {
   id?: number
   syncId?: string
@@ -406,13 +406,13 @@ export interface NoteRow {
   synced?: SyncedFlag
   /** Set once the note has been on the server at least once. */
   pushed?: boolean
-  /** The syncId of the folder it is filed in; none when it is not (lib/notes.ts). */
+  /** The syncId of the folder it is filed in; none when it is not (features/notes/lib/notes.ts). */
   folder?: string | null
   /** Its tags, lower case, without the #. */
   tags?: string[]
 }
 
-/** A folder of notes (lib/notes.ts). */
+/** A folder of notes (features/notes/lib/notes.ts). */
 export interface NoteFolderRow {
   id?: number
   syncId?: string
@@ -421,13 +421,13 @@ export interface NoteFolderRow {
   updatedAt?: string
   synced?: SyncedFlag
   /** The updatedAt the cloud and this device last agreed on: a row whose
-   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+   *  updatedAt is not this is unsent (sync/pushTable.ts isUnsent). */
   syncedAt?: string
 }
 
 export type WishStatus = 'waiting' | 'bought' | 'skipped' | 'saving'
 
-/** Something wanted, parked to cool off before it is bought (lib/wishes.ts). */
+/** Something wanted, parked to cool off before it is bought (features/wishlist/lib/wishes.ts). */
 export interface WishRow {
   id?: number
   syncId?: string
@@ -486,12 +486,12 @@ export interface TrashRow extends DeletionJournal {
   syncId?: string
   deletedAt: string
   updatedAt?: string
-  /** The updatedAt the cloud last had of it (lib/sync isUnsent). */
+  /** The updatedAt the cloud last had of it (sync/sync isUnsent). */
   syncedAt?: string
   synced?: SyncedFlag
 }
 
-/** One entry in the notifications list. See lib/notifications.ts. */
+/** One entry in the notifications list. See features/notifications/lib/notifications.ts. */
 export interface NotificationRow {
   /** The event's own id, e.g. 'budget:<category>:2026-09:80'. */
   id: string

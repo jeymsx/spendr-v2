@@ -440,7 +440,7 @@ export interface TemplateManagerProps {
  *
  * `variant="page"` is the mobile route at /settings/templates, with the
  * app's back disc; `variant="sheet"` is the desktop modal that
- * src/web/pages/WebSettings.tsx still uses. Same split as Categories and
+ * src/features/settings/components/desktop/WebSettings.tsx still uses. Same split as Categories and
  * Monthly budgets, and for the same reason: editing a template opens a form
  * sheet, and a sheet on top of a sheet is a stack the phone has no way to
  * explain. On a page the form is the only sheet on screen.
@@ -577,7 +577,7 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateMa
   )
 }
 
-/** The desktop modal. Imported by src/web/pages/WebSettings.tsx. */
+/** The desktop modal. Imported by src/features/settings/components/desktop/WebSettings.tsx. */
 export function TemplateManagerSheet(props: TemplateManagerProps) {
   return <TemplateManager {...props} variant="sheet" />
 }

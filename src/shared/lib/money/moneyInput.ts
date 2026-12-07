@@ -93,7 +93,7 @@ export function typedMoneyDigits(raw: string): string | null {
  * strip to `[0-9.]` by hand, which turned "-500" into 500 and "1e5" into 15,
  * let a yen take centavos, and let a stuck key grow the figure without end.
  *
- * `decimals`: how many places the amount's currency has (lib/money.ts
+ * `decimals`: how many places the amount's currency has (shared/lib/money/money.ts
  * baseDecimals) - the ledger's, unless the field is in an account's own
  * currency. A yen or a won has none: "1,500.75" was accepted, stored, and
  * shown back as ¥1,501. A point typed into one stays, and takes nothing

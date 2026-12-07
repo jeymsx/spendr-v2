@@ -32,7 +32,7 @@ import type { Account, AllocatedGoal, Category, Debt, Goal, Recurring, Transacti
  * question as "has this ever been true" - a green month stops being the
  * current month, a goal can be edited upward after it was funded, a debt can
  * be re-opened. So the caller unions the result with what is already stored
- * and never removes (see context/AchievementContext.tsx). Earning is a one-way door,
+ * and never removes (see features/achievements/components/AchievementContext.tsx). Earning is a one-way door,
  * which is the only thing that makes a badge worth having.
  *
  * ── Completed months only ──
@@ -103,7 +103,7 @@ function ymd(d: Date) {
  * month green" is a silent wrong answer rather than a visible one.
  *
  * Same mistake as the day grouping on the transactions list; see
- * utils/txDate.ts.
+ * shared/lib/txDate.ts.
  */
 function monthKey(iso: string) {
   return isoToDateInput(iso).slice(0, 7)
@@ -177,12 +177,12 @@ export function monthStats(transactions: Transaction[], today: Date): Map<string
      Math.abs, which counted a returned ₱2,000 order as ₱4,000 of spending -
      so a month the Budget page showed inside every limit could fail Under
      Budget, and one the recap called green could miss Green Month. */
-  // An installment plan is spent in full the month it was bought (utils/installments).
+  // An installment plan is spent in full the month it was bought (features/transactions/lib/installments).
   for (const t of spendingRows(transactions)) {
     const row = stats.get(monthKey(t.date))
     if (!row) continue
     const amt = txBase(t)
-    // A balance correction or an investment's value moving is neither (lib/flows.ts).
+    // A balance correction or an investment's value moving is neither (features/transactions/lib/flows.ts).
     if (isIncome(t)) row.inflow += amt
     else if (isSpend(t)) {
       row.expense += amt
@@ -334,7 +334,7 @@ export const BADGES: BadgeDef[] = [
     tone: 'rose',
     glyph: 'check',
     /* Debts you owe only. Someone paying YOU back is All Squared's
-       (lib/achievements.ts), and used to earn this one as well. A row with no
+       (features/achievements/lib/achievements.ts), and used to earn this one as well. A row with no
        type is an old `i_owe`, which is what the form defaults to. */
     test: ({ debts }) =>
       (debts ?? []).some(d => d.type !== 'owed_to_me' && (d.amount ?? 0) > 0 && (d.amountPaid ?? 0) >= d.amount),

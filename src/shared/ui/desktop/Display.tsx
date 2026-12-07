@@ -69,7 +69,7 @@ export function Amount({ value, currency, kind = 'neutral', sign = true, classNa
 
 /**
  * A figure that rolls to its new value, the way the phone's do
- * (components/ui/RollingNumber): from what this `id` last showed, and only
+ * (shared/ui/RollingNumber): from what this `id` last showed, and only
  * when it has changed - so a figure counts the difference when you switch the
  * period or when another device adds a transaction, and a page you open with
  * nothing new on it is simply its numbers.
@@ -114,7 +114,7 @@ export function Money({ value, currency, className = '', colour = false, roll }:
 }
 
 /**
- * Nothing here yet, as the phone says it (components/ui/EmptyState): a
+ * Nothing here yet, as the phone says it (shared/ui/EmptyState): a
  * glass picture, a line saying what is empty, one saying what to do, and
  * the way on - centred, in a page's panel and a table's slot alike. `art`
  * names the picture (components/glass); `size="sm"` is the smaller one, for

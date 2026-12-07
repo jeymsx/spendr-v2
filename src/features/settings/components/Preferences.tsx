@@ -51,7 +51,7 @@ export default function Preferences() {
     (meta ?? []).find(m => m.key === key)?.value ?? fallback
   const skipConfirm = !!read('skipConfirm', false)
   const budgetRollover = !!read('budgetRollover', false)
-  // On unless it was turned off - lib/netWorth.ts debtsCountFrom.
+  // On unless it was turned off - features/insights/lib/netWorth.ts debtsCountFrom.
   const countDebts = read('netWorthDebts', true) !== false
   const netWorthMode = read('netWorthMode', 'converted') === 'separated' ? 'separated' : 'converted'
   const put = (key: string, value: unknown) =>
@@ -117,9 +117,9 @@ export default function Preferences() {
           <RowDivider />
           {/* The default for a category that has not been decided on its own.
               Turning it off here does not turn off a category you switched on
-              deliberately - see lib/rollover.ts. Turning it ON also gives
+              deliberately - see features/budget/lib/rollover.ts. Turning it ON also gives
               every category the month it starts carrying from
-              (lib/rolloverSettings.ts); the flag alone carried nothing. */}
+              (features/budget/lib/rolloverSettings.ts); the flag alone carried nothing. */}
           <SettingsRow
             iconEl={
               <RowIcon color="violet">
@@ -142,7 +142,7 @@ export default function Preferences() {
           {/* Money between you and other people - the Debts page - as part
               of net worth: what they owe you adds, what you owe them takes
               off. On unless turned off. Every net-worth figure reads it,
-              through lib/netWorth.ts. */}
+              through features/insights/lib/netWorth.ts. */}
           <SettingsRow
             iconEl={
               <RowIcon color="amber">
@@ -194,7 +194,7 @@ export default function Preferences() {
           )}
 
           <RowDivider />
-          {/* Which layout this device shows (web/useViewMode, kept per device).
+          {/* Which layout this device shows (shared/hooks/useViewMode, kept per device).
               A choice of three rather than a switch: the switch only ever
               went one way from where you stood - a phone set to the desktop
               layout had no row that would bring the phone's back. */}

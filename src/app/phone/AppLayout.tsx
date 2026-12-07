@@ -103,7 +103,7 @@ export default function AppLayout() {
     useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen: openNotes })
 
   /* `?log=quick` opens the quick log: where the daily check-in's notification
-     points (lib/nudge.ts), so a tap on "Anything to log today?" lands on the
+     points (features/notifications/lib/nudge.ts), so a tap on "Anything to log today?" lands on the
      one field that logs it. The parameter comes off at once, so Back or a
      reload does not open it again. */
   useEffect(() => {
@@ -117,7 +117,7 @@ export default function AppLayout() {
   }, [location.search, location.pathname, navigate])
 
   /* Past setup, so the ledger is worth keeping: ask the browser not to clear
-     it when space runs low (lib/keepStorage.ts). Once a session; the browser
+     it when space runs low (shared/lib/keepStorage.ts). Once a session; the browser
      remembers the answer. */
   useEffect(() => { keepStorage() }, [])
 
@@ -143,7 +143,7 @@ export default function AppLayout() {
      screen. So as a page leaves, a copy of it is kept - its DOM, cloned as it
      goes, and the scroll it was left at - and the swipe shows the copy of the
      entry behind. Which entry that is comes from the history's own order
-     (lib/navTrail.ts); a few back is as far as a swipe ever reaches. */
+     (shared/lib/navTrail.ts); a few back is as far as a swipe ever reaches. */
   const pictures = useRef<Map<string, { node: HTMLElement, scroll: number }>>(new Map())
   const behindRef = useRef<HTMLDivElement | null>(null)
   useEffect(() => { if (behindRef.current) behindRef.current.inert = true }, [])
@@ -196,7 +196,7 @@ export default function AppLayout() {
      there, a swipe that starts at the left edge drags the page with the
      finger and, let go past a third of the way (or flicked), finishes the
      slide and goes back - to the page behind, or the one above when the
-     page was opened cold (hooks/useBack.ts). Android has the system's back
+     page was opened cold (shared/hooks/useBack.ts). Android has the system's back
      gesture, and a browser tab has its own, so neither gets a second one.
      Not on the tabs' own pages, which have nothing to go back to, and not
      while a sheet is up. */
@@ -318,7 +318,7 @@ export default function AppLayout() {
       const width = el.clientWidth || window.innerWidth
       if (dx > width / 3 || (speed > 0.5 && dx > 40)) {
         /* A form with something typed into it: the page springs back and its
-           Back button asks first, as it does when pressed (hooks/useBackGuard). */
+           Back button asks first, as it does when pressed (shared/hooks/useBackGuard). */
         if (formGuarded()) { slide(0, true); putAway(); pageBack(); return }
         leaving = true
         slide(width, true)
@@ -375,7 +375,7 @@ export default function AppLayout() {
   useLayoutEffect(() => {
     const el = mainRef.current
     shownKey.current = location.key
-    // Which entries are behind this one (lib/navTrail.ts): a push adds one, Back drops to it.
+    // Which entries are behind this one (shared/lib/navTrail.ts): a push adds one, Back drops to it.
     recordNav(navType, location)
     /* Before the first paint, so the fade never starts (index.css .page-enter).
        The picture the swipe uncovered stays over the real page for a moment,
@@ -394,7 +394,7 @@ export default function AppLayout() {
     /* Back to a page you had scrolled: put it back as soon as there is enough
        page to put it back on - a lazy page and its live queries arrive a few
        frames after the route does. Insights keeps its own place, with its own
-       zoom back into the card (pages/Insights.tsx). A touch or a wheel in the
+       zoom back into the card (features/insights/components/Insights.tsx). A touch or a wheel in the
        meantime wins: never fight the thumb. */
     if (!el || !saved || location.pathname === '/insights') return
     let gaveUp = false
@@ -446,7 +446,7 @@ export default function AppLayout() {
 
     const onTouchStart = (e: TouchEvent) => {
       axis = null
-      /* Not on a form, an editor or a settings page (lib/pullToSync.ts), and
+      /* Not on a form, an editor or a settings page (app/phone/pullToSync.ts), and
          not while anything modal is up - a sheet, the QR lightbox - whose own
          drags are not a pull on the page behind. */
       if (!canPullToSync(pathnameRef.current)
@@ -610,7 +610,7 @@ export default function AppLayout() {
       <Moments />
 
       {/* The screen's numbers, for a screenshot - hidden until switched on
-          from Settings (components/ViewportProbe.tsx). */}
+          from Settings (shared/components/ViewportProbe.tsx). */}
       <ViewportProbeGate />
     </div>
     </AchievementProvider>

@@ -1,6 +1,6 @@
 /**
  * The app's glass illustrations, as SVG strings built at build time by the
- * app's own drawing code (src/components/glass/glass.js).
+ * app's own drawing code (src/shared/lib/glass.ts).
  *
  * Inline pictures share one document, and two with the same ids would draw
  * each other's gradients, so every call gets its own prefix.

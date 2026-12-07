@@ -80,7 +80,7 @@ export interface CategoryManagerProps {
  *
  * `variant="page"` is the mobile route at /settings/categories, with the
  * app's standard sub-page header. `variant="sheet"` is the modal the DESKTOP
- * settings uses - src/web/pages/WebSettings.tsx imports CategoryManagerSheet
+ * settings uses - src/features/settings/components/desktop/WebSettings.tsx imports CategoryManagerSheet
  * and presents it over a two-pane layout, where a route would be wrong.
  *
  * A variant rather than two components, because what matters here is the
@@ -343,7 +343,7 @@ export function CategoryManager({ open, onClose, variant = 'sheet' }: CategoryMa
   )
 }
 
-/** The desktop modal. Imported by src/web/pages/WebSettings.tsx. */
+/** The desktop modal. Imported by src/features/settings/components/desktop/WebSettings.tsx. */
 export function CategoryManagerSheet(props: CategoryManagerProps) {
   return <CategoryManager {...props} variant="sheet" />
 }

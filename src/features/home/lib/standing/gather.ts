@@ -22,7 +22,7 @@ export type ForecastEventLike = Partial<Pick<ForecastEvent, 'name' | 'amount' | 
   kind?: string
 }
 
-/** The forecast, as much of it as the note reads (lib/forecast.ts buildForecast). */
+/** The forecast, as much of it as the note reads (features/insights/lib/forecast.ts buildForecast). */
 export interface ForecastLike {
   events?: ForecastEventLike[]
   safeToSpend?: number | null
@@ -69,7 +69,7 @@ export function gatherFacts({
   /** Whether "Count debts" is on. */
   includeDebts?: boolean
   rates?: RateTable | null
-  /** lib/forecast.ts buildForecast, or null while it is being worked out. */
+  /** features/insights/lib/forecast.ts buildForecast, or null while it is being worked out. */
   forecast?: ForecastLike | null
   /** How net worth has moved since the 1st. */
   worthChange?: number | null

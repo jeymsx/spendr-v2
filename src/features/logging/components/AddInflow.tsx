@@ -108,7 +108,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
     setAccount(accounts!.find(a => a.name === editTx!.account) ?? null)
   }, [isEdit, editTx, categories, accounts])
 
-  /* The category this description has meant before (hooks/useCategoryGuess):
+  /* The category this description has meant before (features/logging/hooks/useCategoryGuess):
      "Jollibee" is Food because that is what it has always been. Only while
      the category is still the app's to choose - one you picked, or one a
      template, a quick log or the row being edited brought, is never replaced
@@ -302,7 +302,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
         {/* The primitive, not a raw input, and the reason is the mark: it is
             glued to the first digit rather than sitting beside it, so a
             dollar expense reads "$40" while you type instead of a bare "40".
-            See components/ui/AmountInput.tsx - this is the `page` size. */}
+            See shared/ui/AmountInput.tsx - this is the `page` size. */}
         <AmountInput
           ref={amountInputRef}
           size="page"
@@ -346,7 +346,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
             A row you swipe, not a field that opens a sheet. The sheet was
             three interactions for one choice - tap the field, tap the
             category, watch it dismiss - and it covered the amount you had
-            just typed while you made it. See components/CategoryRail.tsx.
+            just typed while you made it. See features/categories/components/CategoryRail.tsx.
 
             The error moved up beside the label: the rail has no empty box to
             put "Required" inside, and next to the heading is where it is
@@ -438,7 +438,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
         type="inflow"
         date={date}
       />
-      {/* Before what you typed is thrown away (hooks/useBackGuard.ts). */}
+      {/* Before what you typed is thrown away (shared/hooks/useBackGuard.ts). */}
       <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
     </div>
   )

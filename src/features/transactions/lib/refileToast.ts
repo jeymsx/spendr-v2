@@ -4,7 +4,7 @@ import { recategorize, refile } from '@/db/txHelpers'
 import type { Filed } from '@/db/tx/edits'
 import type { Transaction } from '@/types'
 
-/** The toast's options, as the toast takes them (context/ToastContext). */
+/** The toast's options, as the toast takes them (shared/providers/ToastContext). */
 export interface RefileToastOptions {
   actionLabel?: string
   onAction?: () => void

@@ -24,7 +24,7 @@ import type { AllocatedGoal } from '@/types'
  * what, when it is for and what that takes a month - in a grid, beside where
  * the money for them sits.
  *
- * The phone's allocation (lib/goals allocateGoals): balances fill goals in
+ * The phone's allocation (features/goals/lib/goals allocateGoals): balances fill goals in
  * rank order, so a goal's progress is the money in the accounts pointed at
  * it, after the goals ranked above it. Creating and reordering are the
  * phone's sheets; a goal's page is the phone's.

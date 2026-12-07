@@ -16,7 +16,7 @@ import type { HelpArticle } from '@/features/help/lib/help'
 
 /**
  * The help centre on the phone: every question about Spendr and its answer
- * (lib/help.ts - the same articles the website publishes at /help).
+ * (features/help/lib/help.ts - the same articles the website publishes at /help).
  *
  *   /help                    search, the topics, the questions asked most
  *   /help/topic/:topicId     a topic's questions
@@ -34,7 +34,7 @@ interface ContactProps {
 
 /**
  * Still stuck: a message to the person who makes Spendr, from the app when it
- * can send one (lib/feedback.ts), by email when it cannot.
+ * can send one (features/feedback/lib/feedback.ts), by email when it cannot.
  */
 function Contact({ className = '' }: ContactProps) {
   const f = useFeedback()

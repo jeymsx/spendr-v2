@@ -65,7 +65,7 @@ const StandingNote = lazy(() => import('./standing/StandingNote'))
 
 export interface DashboardProps {
   /** Where the sections go: one column on the phone, two on the desktop
-   *  (src/web/pages/WebHome.tsx). */
+   *  (src/features/home/components/desktop/WebHome.tsx). */
   layout?: 'phone' | 'desktop'
 }
 
@@ -122,7 +122,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
   // has to go through the allocator, the same one the Goals page uses.
   const goalRows   = useLiveQuery(() => db.goals.toArray(),      [], [])
   const wishRows   = useLiveQuery(() => db.wishes.toArray(),     [], [])
-  // The default a category with no opinion of its own carries by (lib/rollover.ts); undefined until read.
+  // The default a category with no opinion of its own carries by (features/budget/lib/rollover.ts); undefined until read.
   const rolloverDefault = useLiveQuery(async () => !!(await db.meta.get('budgetRollover'))?.value, [], undefined)
   /* 'converted' or 'separated' - set in Settings, and only offered to a
      ledger that holds more than one currency. See the block below. */
@@ -159,7 +159,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
 
      sumInBase reports what it could not convert rather than dropping it, so
      a missing rate becomes a line of text under the figure instead of an
-     account quietly worth nothing. See lib/fx.ts. */
+     account quietly worth nothing. See shared/lib/money/fx.ts. */
   const baseCurrency = useBaseCurrency()
   const { table: rates, foreign } = useRates()
 
@@ -234,8 +234,8 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
   // Without this they'd sort to the top of Recent and sit there for months.
   const recentTx = useMemo(() => {
     const cutoff = scheduledCutoff()
-    // A loan payment is one of the five, not two (lib/loans.ts).
-    // An installment plan as its purchase, once (utils/installments).
+    // A loan payment is one of the five, not two (features/accounts/lib/loans.ts).
+    // An installment plan as its purchase, once (features/transactions/lib/installments).
     return foldLoanPayments(foldPlans((txAll || [])
       .filter(t => (t.date ?? '') <= cutoff)
       .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')), txAll || []))
@@ -245,7 +245,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
       .slice(0, layout === 'desktop' ? 8 : 5)
   }, [txAll, layout])
 
-  /* Rows that arrive and leave - see components/ui/Presence.tsx. The scope is
+  /* Rows that arrive and leave - see shared/ui/Presence.tsx. The scope is
      shared with Transactions: a row seen arriving here has been seen, and
      does not arrive again there. Above the skeleton's early return, as hooks
      have to be. */
@@ -364,7 +364,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
   )
 
   /* Net worth and its piles, from the one definition every screen uses -
-     lib/netWorth.ts. Investments, loans and (when Preferences says so) money
+     features/insights/lib/netWorth.ts. Investments, loans and (when Preferences says so) money
      between you and other people are in it; separated mode narrows it to the
      accounts held in the currency on display. */
   const nwDebts = useNetWorthDebts()
@@ -451,7 +451,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
 
   // ── Render ────────────────────────────────────────────────────────────────────
   /* Each section on its own, so the desktop can place them in two columns
-     (src/web/pages/WebHome.tsx). The phone draws them in this order, one
+     (src/features/home/components/desktop/WebHome.tsx). The phone draws them in this order, one
      under the other, exactly as it always has. */
   const header = (
     <>
@@ -478,7 +478,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
             row. The bell took the badges trophy's place - see BellButton. */}
         {/* No way into Notes here, on purpose: for now it is found by a swipe
             in from the right edge, in the installed iPhone app
-            (layouts/useNotesEdge.ts). */}
+            (app/phone/useNotesEdge.ts). */}
         <div className="flex items-center gap-1.5 shrink-0">
           <BellButton />
           <IconButton label="Settings" onClick={() => navigate('/settings')}>

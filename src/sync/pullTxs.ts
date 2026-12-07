@@ -1,4 +1,4 @@
-/** Transactions and accounts coming down. Part of lib/sync.ts. */
+/** Transactions and accounts coming down. Part of sync/sync.ts. */
 
 import db, { UNSYNCED } from '@/db/db'
 

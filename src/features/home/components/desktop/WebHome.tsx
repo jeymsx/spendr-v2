@@ -47,7 +47,7 @@ import type { Account, MetaRow } from '@/types'
  * just happened beside what is coming and the budget.
  *
  * Every figure is the phone's own reading: the wallet's net worth
- * (lib/netWorth via data/accounts), Insights' month (useInsightsData),
+ * (features/insights/lib/netWorth via data/accounts), Insights' month (useInsightsData),
  * the forecast's safe to spend and next 30 days (useForecast), Home's
  * budget and Recent rules.
  */
@@ -66,7 +66,7 @@ export default function WebHome() {
   const name = nameMeta?.value?.trim() || ''
   const { loading, breakdown, groups, txAll, base, credit } = useAccountsView()
   const categories = useLiveQuery(() => db.categories.toArray(), [], [])
-  // The default a category with no opinion of its own carries by (lib/rollover.ts).
+  // The default a category with no opinion of its own carries by (features/budget/lib/rollover.ts).
   const rolloverDefault = useLiveQuery(async () => !!(await db.meta.get('budgetRollover'))?.value, [], false)
   const period = useMemo(() => ({ range: '1m', month: null }), [])
   const month = useInsightsData(period)
@@ -93,7 +93,7 @@ export default function WebHome() {
 
   const recent = useMemo(() => {
     const cutoff = scheduledCutoff()
-    // An installment plan as its purchase, once (utils/installments).
+    // An installment plan as its purchase, once (features/transactions/lib/installments).
     return foldLoanPayments(foldPlans(txAll.filter(t => (t.date ?? '') <= cutoff).sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')), txAll)).slice(0, 8)
   }, [txAll])
 
@@ -150,7 +150,7 @@ export default function WebHome() {
     >
       <div className="grid grid-cols-12 gap-5 mb-8">
         {/* The phone's wallet: its silhouette (the tab hanging off the foot,
-            pages/dashboard/wallet.tsx), its stitching and its pocket, in the
+            features/home/components/Wallet.tsx), its stitching and its pocket, in the
             accent - the one card on the page that is a thing rather than a
             figure. The tab folds the piles away, as on the phone. */}
         {/* The body ends level with the cards beside it; the tab hangs below,

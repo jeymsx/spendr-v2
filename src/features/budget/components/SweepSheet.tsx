@@ -30,7 +30,7 @@ export interface SweepRequest {
  * became savings, which is a different thing entirely - and the one people
  * usually mean when they say "if I did not spend it, I want to keep it".
  *
- * So the two are exclusive by construction: lib/rollover.ts leaves a category
+ * So the two are exclusive by construction: features/budget/lib/rollover.ts leaves a category
  * whose carry has already taken last month's leftover out of `sweepable`,
  * because that leftover has been kept and moving it again would move the same
  * money twice. (A category that rolls but only started this month kept

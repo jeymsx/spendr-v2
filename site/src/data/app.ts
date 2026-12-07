@@ -85,7 +85,7 @@ export function splitEmail(text: string): [string, string | null, string] {
 
 /**
  * The accent colours in Settings. Mirrors ACCENT_COLORS in
- * src/pages/settings/shared.jsx, which is a React module the site cannot load.
+ * src/features/settings/components/Shared.tsx, which is a React module the site cannot load.
  */
 export const accents = [
   { hex: '#2D9DFF', name: 'Azure' },

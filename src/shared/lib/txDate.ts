@@ -89,7 +89,7 @@ export function toDateInput(d = new Date()) {
  *
  * Carrying it is not enough on its own. A row at 23:55 moved onto today lands
  * later today, and anything after the end of today is hidden as scheduled -
- * see utils/scheduled.ts - so a correction would make the row disappear
+ * see features/transactions/lib/scheduled.ts - so a correction would make the row disappear
  * again, for a different reason.
  *
  * Never later than this moment, then. That also matches what the add form

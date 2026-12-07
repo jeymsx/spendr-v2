@@ -10,7 +10,7 @@ vi.mock('@/shared/lib/share', () => ({ saveFile: vi.fn() }))
 const { workbookSheets } = await import('./workbook')
 
 /**
- * The spreadsheet of everything (utils/workbook.ts): what each sheet holds,
+ * The spreadsheet of everything (features/reports/lib/workbook.ts): what each sheet holds,
  * that money is a number and a day is a day, that what the sheet can work out
  * is a formula, and that the whole thing is a file a spreadsheet will open.
  */

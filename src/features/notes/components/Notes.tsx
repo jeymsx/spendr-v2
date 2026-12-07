@@ -39,7 +39,7 @@ import type { NoteFolderRow, NoteRow } from '@/types'
  *
  * Reached from the page icon on Home, from the sidebar on a computer, and -
  * in the installed app on an iPhone - by swiping in from the right edge of a
- * tab, the way the left edge goes back (layouts/AppLayout.tsx).
+ * tab, the way the left edge goes back (app/phone/AppLayout.tsx).
  *
  * The list is the app's: a day heading with a hairline, each section's notes
  * in one card. A note itself is plain, like iOS Notes (notes/NoteEditor.tsx).
@@ -50,7 +50,7 @@ import type { NoteFolderRow, NoteRow } from '@/types'
  * Swipe a note left to put it in Recently deleted, where it waits thirty
  * days; the toast has Undo.
  *
- * Notes are organised in folders and with tags (pages/notes/NoteFiling.tsx):
+ * Notes are organised in folders and with tags (features/notes/components/NoteFiling.tsx):
  * a row of folders above the list, the tags in use under it. Either narrows
  * the list - and a new note starts in the folder that is open. A note is
  * filed from its own menu, or by dragging its row onto a folder with a mouse.
@@ -126,7 +126,7 @@ export default function Notes({ peek = false }: NotesProps) {
   const folderName = useMemo(() => new Map((folders ?? []).map(f => [f.syncId, f.name])), [folders])
 
   async function compose() {
-    // Inside the tap, so the keyboard comes up for the note (lib/keyboardHold.ts).
+    // Inside the tap, so the keyboard comes up for the note (shared/lib/keyboardHold.ts).
     holdKeyboard()
     try {
       const id = await createNote(undefined, filingOf({ folder: folderKey, tag }, screen))

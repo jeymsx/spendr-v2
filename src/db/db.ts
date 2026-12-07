@@ -110,7 +110,7 @@ db.version(8).stores({
 // the only table with a different convention.
 //
 // `target` is the only figure stored. There is no `saved` column on purpose:
-// progress is derived from real balances (see lib/goals.ts), so there is
+// progress is derived from real balances (see features/goals/lib/goals.ts), so there is
 // nothing to top up and nothing that can drift.
 db.version(9).stores({
   goals: '++id, name, priority, *accounts, archivedAt',
@@ -124,7 +124,7 @@ db.version(9).stores({
 // rather than a read-then-insert that two tabs can race.
 //
 // Nothing about the badge itself is stored - no name, no description, no
-// artwork path. Those live in lib/badges.ts, which means copy can be reworded
+// artwork path. Those live in features/achievements/lib/badges.ts, which means copy can be reworded
 // and art replaced without a migration, and a key that no longer exists in
 // the table of definitions simply stops rendering instead of becoming a row
 // nobody can explain. What IS stored is the one fact the code cannot
@@ -210,7 +210,7 @@ db.version(12).stores({
 
 /* v13 - challenges.
  *
- * One row per attempt at a challenge (lib/challenges.ts): which one, its
+ * One row per attempt at a challenge (features/achievements/lib/challenges.ts): which one, its
  * window as two local days, any settings it was started with, and how it
  * ended. Never deleted - giving up is a status, not a removal - so the
  * history of every attempt is kept and nothing has to sync a deletion.
@@ -238,7 +238,7 @@ db.version(15).stores({
   trash: '++id, deletedAt, syncId',
 })
 
-/* v16 - Notes (pages/Notes.tsx, lib/notes.ts).
+/* v16 - Notes (features/notes/components/Notes.tsx, features/notes/lib/notes.ts).
  *
  * One row per note: its body as the editor's own document (ProseMirror
  * JSON), with the title and plain text worked out from it on every save - the
@@ -254,7 +254,7 @@ db.version(16).stores({
   notes: '++id, syncId, editedAt, deletedAt',
 })
 
-/* v17 - Folders for notes (lib/notes.ts).
+/* v17 - Folders for notes (features/notes/lib/notes.ts).
  *
  * One row per folder: its name, and the syncId a note names it by. A note
  * holds `folder` (that syncId, or null) and `tags` (a list of words) as plain
@@ -268,7 +268,7 @@ db.version(17).stores({
   note_folders: '++id, syncId',
 })
 
-/* v18 - The wishlist (lib/wishes.ts).
+/* v18 - The wishlist (features/wishlist/lib/wishes.ts).
  *
  * One row per wish: a name, a price, the day to ask again, and what was
  * decided. Indexed by syncId like every synced table, and by status, since the
@@ -296,13 +296,13 @@ export const SYNCED_TABLES: string[] = [
  *  edited, and the stale copy that stamp made newest overwrote a rename or a
  *  colour made a moment before on another device, and took the account's whole
  *  history away with the name. An opening travels when the account is new, or
- *  is sent on purpose (lib/sync.ts sendOpeningsTheCloudLacks). The balance
- *  still reaches the cloud, as a column of its own (lib/sync.ts pushBalances),
+ *  is sent on purpose (sync/sync.ts sendOpeningsTheCloudLacks). The balance
+ *  still reaches the cloud, as a column of its own (sync/sync.ts pushBalances),
  *  marked by `balanceSent`.
- *  `pushed`: a note that has been on the server at least once (lib/notes.ts).
+ *  `pushed`: a note that has been on the server at least once (features/notes/lib/notes.ts).
  *  `syncedAt`: the updatedAt this row had the last time the cloud and this
  *  device agreed on it - written by a pull for a row it brought in, and by a
- *  push for a row it sent (lib/sync.ts isUnsent). A row whose updatedAt is not
+ *  push for a row it sent (sync/sync.ts isUnsent). A row whose updatedAt is not
  *  its syncedAt has been changed since, and is the only kind a push sends.
  *  Stamping it as an edit would move updatedAt, which is the very thing it is
  *  compared with: every push would make the row look changed again. */
@@ -375,7 +375,7 @@ for (const name of SYNCED_TABLES) {
 /* And the one hook that is NOT about the six synced tables.
  *
  * A transaction records what currency its amount is in and what that was
- * worth in the ledger's currency on the day - see 018 and lib/fxContext.ts
+ * worth in the ledger's currency on the day - see 018 and shared/lib/money/fxContext.ts
  * for why that is stored rather than derived.
  *
  * A hook, for exactly the reason the two above are hooks: seventeen places in

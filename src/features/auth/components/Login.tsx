@@ -19,7 +19,7 @@ export function GoogleIcon() {
 /**
  * Signing in with Google, and leaving for Home once there is a session - the
  * sign-in screen's logic without its looks, so the desktop's own screen
- * (web/pages/WebLogin) signs in the same way.
+ * (features/auth/components/desktop/WebLogin) signs in the same way.
  */
 export function useGoogleLogin() {
   const navigate = useNavigate()

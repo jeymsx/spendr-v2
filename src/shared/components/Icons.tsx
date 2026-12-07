@@ -265,7 +265,7 @@ export const IconDesktop     = uui(Monitor01)        // the desktop layout
 /**
  * An account type's icon.
  *
- * This lived in lib/phAccounts.ts as a map of emoji strings, next to the bank
+ * This lived in features/accounts/lib/phAccounts.ts as a map of emoji strings, next to the bank
  * lists and the colour palette. It has moved here because which glyph stands
  * for "savings" is a presentation decision and phAccounts.ts is data - and
  * because a component map cannot live in a .js file without dragging

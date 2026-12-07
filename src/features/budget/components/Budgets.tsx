@@ -46,7 +46,7 @@ export interface BudgetManagerProps {
  *
  * `variant="page"` is the mobile route at /settings/budgets, with the app's
  * standard sub-page header. `variant="sheet"` is the modal the DESKTOP
- * settings uses - src/web/pages/WebSettings.tsx imports BudgetManagerSheet and
+ * settings uses - src/features/settings/components/desktop/WebSettings.tsx imports BudgetManagerSheet and
  * presents it over a two-pane layout, where a full-page route would be wrong.
  *
  * A variant rather than two components, because everything that matters here
@@ -118,7 +118,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
     onClose()
   }
 
-  // The page asks before limits you typed are thrown away (hooks/useBackGuard.ts).
+  // The page asks before limits you typed are thrown away (shared/hooks/useBackGuard.ts).
   const leaveGuard = useLeaveGuard(asPage && open && hasPendingChanges && !saving, close)
 
   function handleLocalChange(catId: number, str: string) {
@@ -128,7 +128,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
   async function saveAll() {
     setSaving(true)
     try {
-      /* One patch per category, worked out in lib/rollover.ts: the limit, the
+      /* One patch per category, worked out in features/budget/lib/rollover.ts: the limit, the
          carry flag and the month the carry starts from, together. They were
          two writes that each had to guess what the other would do, and the
          second skipped whenever the state the button showed equalled the
@@ -369,7 +369,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
   )
 }
 
-/** The desktop modal. Imported by src/web/pages/WebSettings.tsx. */
+/** The desktop modal. Imported by src/features/settings/components/desktop/WebSettings.tsx. */
 export function BudgetManagerSheet(props: BudgetManagerProps) {
   return <BudgetManager {...props} variant="sheet" />
 }

@@ -49,7 +49,7 @@ describe('budgetLevel', () => {
     expect(budgetLevel(1000.0000000001, 1000)).toBe('near')
   })
 
-  /** What a carried overspend does to a limit: lib/rollover clamps it at zero. */
+  /** What a carried overspend does to a limit: features/budget/lib/rollover clamps it at zero. */
   it('calls any spending against a limit of nothing over, and no spending ok', () => {
     expect(budgetLevel(1, 0)).toBe('over')
     expect(budgetLevel(0, 0)).toBe('ok')

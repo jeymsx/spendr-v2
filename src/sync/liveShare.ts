@@ -8,7 +8,7 @@ import type { RemoteTransaction } from '@/types'
  * Saving on the phone has always reached the laptop by way of the database:
  * the phone sends the row, the database stores it, announces it, and the laptop
  * hears. That is the part this skips. Over the same socket the app already
- * keeps open (lib/realtime.ts), the phone says it to the other devices
+ * keeps open (sync/realtime.ts), the phone says it to the other devices
  * directly - Supabase Broadcast - and the laptop puts it in its ledger as the
  * message arrives. The database still gets the row by the usual push, and
  * still announces it; the laptop meets the same transaction a moment later and

@@ -15,12 +15,12 @@ import type { Account, Transaction } from '@/types'
 
 /**
  * The accounts as the desktop lists them: in the phone's five piles
- * (lib/accountMeta bucketOf - the rule Home's wallet and the Accounts page
+ * (features/accounts/lib/accountMeta bucketOf - the rule Home's wallet and the Accounts page
  * both use), each with its figure and its pile's total in the ledger's
- * currency, and the net worth they add up to (lib/netWorth).
+ * currency, and the net worth they add up to (features/insights/lib/netWorth).
  *
  * An account's figure is what it means: a card's is what it owes (from its
- * statement, utils/creditCycle - its stored balance is stale), a loan's what
+ * statement, features/accounts/lib/creditCycle - its stored balance is stale), a loan's what
  * is left to pay (stored negative), anything else its balance. A
  * sub-account sits under its parent.
  */
@@ -33,7 +33,7 @@ export const GROUPS = [
   { key: 'loan', label: 'Loans', owed: true },
 ] as const
 
-/** A card's standing, as utils/creditCycle works it out. */
+/** A card's standing, as features/accounts/lib/creditCycle works it out. */
 export type CreditStatus = ReturnType<typeof getCreditStatus<Transaction>>
 
 export interface AccountRow {

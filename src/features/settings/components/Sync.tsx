@@ -42,7 +42,7 @@ export default function SyncPage() {
   }, [status, lastSync])
 
   /* Whether the cloud is telling this device what changes elsewhere
-     (lib/realtime.ts) - and, when it is not, how soon it hears anyway. */
+     (sync/realtime.ts) - and, when it is not, how soon it hears anyway. */
   const liveText = live === 'on' ? 'Changes arrive as they happen'
     : live === 'connecting' ? 'Connecting for live updates…'
       : 'Live updates are off. Changes arrive about every minute'

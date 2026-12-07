@@ -102,7 +102,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
   const [overdraw,       setOverdraw]       = useState<{ accountName: string, balance: number, amount: number } | null>(null)
   /* What arrived, when the two accounts hold different currencies. Follows
      today's estimate until it is typed into, and from then on is whatever
-     was typed - see lib/transferLegs.ts for why the typed figure wins. */
+     was typed - see features/transactions/lib/transferLegs.ts for why the typed figure wins. */
   const [receivedStr,     setReceivedStr]     = useState('')
   const [receivedTouched, setReceivedTouched] = useState(false)
 
@@ -206,7 +206,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
   }, [isEdit, editTx, accounts])
 
   /* The fee this transfer was saved with, found by the old moment and the
-     old account, so it is known before either changes (lib/transferFee.ts).
+     old account, so it is known before either changes (features/transactions/lib/transferFee.ts).
      Filled into the fee field once the rows have loaded. */
   const editFee = useMemo(() => (isEdit ? feeOf(editTx, transactions) : null), [isEdit, editTx, transactions])
   const feeHydrated = useRef(false)
@@ -401,7 +401,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
         {/* The primitive, not a raw input, and the reason is the mark: it is
             glued to the first digit rather than sitting beside it, so a
             dollar expense reads "$40" while you type instead of a bare "40".
-            See components/ui/AmountInput.tsx - this is the `page` size. */}
+            See shared/ui/AmountInput.tsx - this is the `page` size. */}
         <AmountInput
           ref={amountInputRef}
           size="page"
@@ -627,7 +627,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
         type="transfer"
         date={date}
       />
-      {/* Before what you typed is thrown away (hooks/useBackGuard.ts). */}
+      {/* Before what you typed is thrown away (shared/hooks/useBackGuard.ts). */}
       <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
     </div>
   )

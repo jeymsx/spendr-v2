@@ -1,7 +1,7 @@
 /**
  * The privacy policy and terms sheet in Settings.
  *
- * The text itself is lib/policy.ts, which the website reads too, so the app
+ * The text itself is features/settings/lib/policy.ts, which the website reads too, so the app
  * and the site can never tell two different stories.
  */
 import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '@/features/settings/lib/policy'

@@ -53,7 +53,7 @@ const short = (d: Date) => DAY_LABEL.format(d)
  *
  * Nothing on it is typed in here except the floor - everything comes from
  * Recurring, your loans, your debts, your cards and the pay your history
- * shows (lib/forecast.ts), which is what keeps it honest: there is no second
+ * shows (features/insights/lib/forecast.ts), which is what keeps it honest: there is no second
  * list to forget to update. How it is worked out and drawn is the settings
  * page behind the sliders at the top right (ForecastSettings.tsx).
  */

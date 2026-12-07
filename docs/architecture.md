@@ -19,7 +19,7 @@ network to save. Supabase is the copy that other devices sync from.
   its opening plus its transactions (`src/db/balances.ts`). A direct balance
   write gets undone on the next reconcile.
 
-## Sync (`src/lib/sync.ts`, `src/components/SyncManager.tsx`)
+## Sync (`src/sync/sync.ts`, `src/app/providers/SyncManager.tsx`)
 
 - **Transactions** sync by a watermark: the cloud stamps `updated_at`, and
   each device pulls rows newer than the last one it saw.
@@ -29,10 +29,10 @@ network to save. Supabase is the copy that other devices sync from.
 - **Deletes** go through a tombstone log (`deletions`), so other devices
   remove the row too.
 - **Live:** Supabase Realtime tells devices a table changed
-  (`src/lib/realtime.ts`), and a new transaction is also sent device to device
-  directly (`src/lib/liveShare.ts`).
+  (`src/sync/realtime.ts`), and a new transaction is also sent device to device
+  directly (`src/sync/liveShare.ts`).
 - **First sync** on a device that already has data asks whether to keep this
-  device's data, the account's, or both (`src/lib/firstSync.ts`).
+  device's data, the account's, or both (`src/sync/firstSync.ts`).
 - **Optional steps:** a table or column added by a migration that hasn't been
   run yet is skipped, not fatal (`optionalSync`, `OPTIONAL_COLS`), so an
   update can ship before its migration runs.
@@ -47,31 +47,34 @@ network to save. Supabase is the copy that other devices sync from.
 
 ## Phone and computer
 
-- **Phone:** pages in `src/pages`, routes in `src/App.tsx`, shell in
-  `src/layouts/AppLayout.tsx`.
-- **Computer:** `src/web`. Some pages are desktop pages of their own
-  (`src/web/pages`, laid out by `src/web/ui/Page.tsx`); the rest reuse the
+- **Phone:** pages in each feature's `src/features/<feature>/components`, routes in `src/app/phone/App.tsx`, shell in
+  `src/app/phone/AppLayout.tsx`.
+- **Computer:** `src/app/desktop`. Some pages are desktop pages of their own
+  (a feature's `components/desktop`, laid out by `src/shared/ui/desktop/Page.tsx`); the rest reuse the
   phone's page inside the desktop frame (`PhonePage`, `RouteDrawer`). Routes
-  are in `src/web/WebApp.tsx`.
-- **Shared UI:** `src/components/ui` holds the primitives (Button, Sheet,
+  are in `src/app/desktop/WebApp.tsx`.
+- **Shared UI:** `src/shared/ui` holds the primitives (Button, Sheet,
   Field and the rest). `npm run check` flags hand-rolled versions of them.
 
 ## Logic
 
-- `src/lib`: domain rules, mostly pure functions with tests beside them
-  (budgets, goals, forecast, recap, quick log, wishes, help centre text).
-- `src/utils`: small helpers (dates, money input, installments, credit cycles).
-- `src/hooks`, `src/context`: React glue.
+- `src/features/<feature>/lib`: domain rules, mostly pure functions with tests
+  beside them (budgets, goals, forecast, recap, quick log, wishes, help centre
+  text); `hooks/` beside it is the React glue.
+- `src/shared`: what more than one feature uses: `ui`, `components`, `hooks`,
+  `providers` (theme, auth, toast, currency) and `lib` (money, dates, colour,
+  platform helpers).
+- `src/sync`: the sync engine; `src/db`: Dexie and its writes.
 
 ## Words people read
 
-- **Help centre:** `src/lib/help.ts`, shared with the website in `site/`.
-- **What's New and the changelog:** `src/lib/release.ts` and
-  `src/lib/changelog.ts`. See [releasing.md](releasing.md).
-- **Privacy policy and terms:** `src/lib/policy.ts`.
+- **Help centre:** `src/features/help/lib/help.ts`, shared with the website in `site/`.
+- **What's New and the changelog:** `src/features/settings/lib/release.ts` and
+  `src/features/settings/lib/changelog.ts`. See [releasing.md](releasing.md).
+- **Privacy policy and terms:** `src/features/settings/lib/policy.ts`.
 
 ## The website (`site/`)
 
 A separate Astro project for the landing page. It reads the help centre from
-`src/lib/help.ts`, and its screenshots are captured from the real app by
+`src/features/help/lib/help.ts`, and its screenshots are captured from the real app by
 `site/scripts/capture.mjs`.

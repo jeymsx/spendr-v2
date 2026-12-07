@@ -1,10 +1,10 @@
 /**
  * The glyphs of the help centre and the Getting started list.
  *
- * Drawn in the notifications' family (components/NotificationIcon.tsx): a
+ * Drawn in the notifications' family (features/notifications/components/NotificationIcon.tsx): a
  * 24px grid, 2px round strokes, currentColor - so a topic tile, a step and a
  * notification sit on the same screens as one set. The names are the ones
- * lib/help.ts gives its topics and lib/gettingStarted.ts its steps; the
+ * features/help/lib/help.ts gives its topics and features/onboarding/lib/gettingStarted.ts its steps; the
  * website maps the same names onto Tabler.
  */
 

@@ -17,7 +17,7 @@
  * has no way to remove an entry that is no longer on top. Landing on one
  * later steps straight past it, so it costs nothing.
  *
- * Nothing here is React: the hooks in hooks/useBackGuard.ts drive it.
+ * Nothing here is React: the hooks in shared/hooks/useBackGuard.ts drive it.
  */
 
 const MARK = 'spendrGuard'

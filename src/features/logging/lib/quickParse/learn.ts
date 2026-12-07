@@ -1,4 +1,4 @@
-/** What the ledger teaches the quick parser: usual categories, accounts and amounts. Part of lib/quickParse.ts. */
+/** What the ledger teaches the quick parser: usual categories, accounts and amounts. Part of features/logging/lib/quickParse.ts. */
 
 import { isNoise, norm } from './text'
 

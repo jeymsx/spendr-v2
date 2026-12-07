@@ -23,7 +23,7 @@ import type { Transaction } from '@/types'
  *
  * Hence a snapshot. FxContextSync keeps it current from the same live queries
  * everything else uses, and the hook reads it without awaiting anything. It
- * is the same shape as the base currency in lib/money.ts, for the same
+ * is the same shape as the base currency in shared/lib/money/money.ts, for the same
  * reason, and with the same rule: exactly one writer.
  *
  * ── What happens when it is stale or empty ──
@@ -273,7 +273,7 @@ export function txBase(tx: TxMoneyRow | null | undefined): number {
 /**
  * Sum transactions in one currency, reporting what could not be priced.
  *
- * Same contract as sumInBase in lib/fx.ts and for the same reason: a total
+ * Same contract as sumInBase in shared/lib/money/fx.ts and for the same reason: a total
  * that silently omits a row is a wrong total that looks right.
  */
 export function sumTxIn(

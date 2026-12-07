@@ -31,7 +31,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 
 /**
  * A bar's colour for where a budget stands: red once over, amber from where
- * "near" starts (lib/budgetLevels.ts - the phone's line, not its own),
+ * "near" starts (features/budget/lib/budgetLevels.ts - the phone's line, not its own),
  * otherwise `fallback`.
  */
 function barColor(level: BudgetLevel, fallback?: string) {
@@ -73,7 +73,7 @@ function monthLabel(key: string, withYear = true) {
  * it is used - with the months before it a step away.
  *
  * The phone's rules throughout: a limit is the EFFECTIVE limit, with any
- * rollover carried in (lib/rollover effectiveLimit); spending is isSpend in
+ * rollover carried in (features/budget/lib/rollover effectiveLimit); spending is isSpend in
  * the ledger's currency up to the end of today; last month's leftovers are
  * offered to a goal (SweepSheet, the phone's own) until kept or dismissed.
  */
@@ -91,7 +91,7 @@ export default function WebBudget() {
   const globalRollover = useMemo(() => ((meta ?? []).find(m => m.key === 'budgetRollover')?.value ?? false) as boolean, [meta])
 
   const lastMonth = prevMonth(thisMonth)
-  // What was done about last month's leftovers: null while the offer is open (lib/rollover.ts sweepOutcome).
+  // What was done about last month's leftovers: null while the offer is open (features/budget/lib/rollover.ts sweepOutcome).
   const stampKey = sweptKey(lastMonth)
   const swept = sweepOutcome((meta ?? []).find(m => m.key === stampKey)?.value)
   const leftovers = useMemo(() => sweepable({
@@ -103,7 +103,7 @@ export default function WebBudget() {
   const spentByCat = useMemo(() => {
     const cutoff = scheduledCutoff()
     const m: Record<string, number> = {}
-    // An installment plan is spent in full the month it was bought (utils/installments).
+    // An installment plan is spent in full the month it was bought (features/transactions/lib/installments).
     for (const t of spendingRows(transactions ?? [])) {
       if (!isSpend(t) || monthKey(t.date) !== month || (t.date ?? '') > cutoff) continue
       m[t.category as string] = (m[t.category as string] ?? 0) + txBase(t)

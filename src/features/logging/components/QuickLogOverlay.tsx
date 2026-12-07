@@ -236,7 +236,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
     setClosing(true)
     exitTimer.current = setTimeout(onClose, exitDelay())
   }, [onClose])
-  // System Back closes it, as it closes a sheet (lib/backGuard.ts).
+  // System Back closes it, as it closes a sheet (shared/lib/backGuard.ts).
   useBackGuard(true, () => { dismiss() })
 
   // Mounted only while open (AppLayout guards it), so the field starts empty
@@ -388,7 +388,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
         scrim and close.
       */}
       {/* quick-log, quick-log-go: inert hooks for the desktop, which centres
-          this in a column (src/web/web.css). */}
+          this in a column (src/app/desktop/web.css). */}
       <div className="quick-in quick-log relative h-full pointer-events-none flex flex-col justify-center px-6">
         {/* pointer-events-none by default, with only the parts you actually
             touch turning them back on. Text is not one of those: the heading

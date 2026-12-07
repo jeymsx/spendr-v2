@@ -42,7 +42,7 @@ import type { Account, Category, Recurring as RecurringRow } from '@/types'
 /** A recurring row with its category attached, which is all a row needs of it. */
 type EnrichedRecurring = RecurringRow & { _cat: Category | null, _catColor: string }
 
-/** A loan with a payment set, and where it stands (lib/loans loanStatus). */
+/** A loan with a payment set, and where it stands (features/accounts/lib/loans loanStatus). */
 interface LoanDue {
   account: Account
   status: ReturnType<typeof loanStatus>
@@ -183,7 +183,7 @@ function BillRow({ rec, onOpen, isLast }: BillRowProps) {
  *
  * The action is Pay rather than a tap-through, and it opens the transfer form
  * with the card and the amount already in it. A statement is paid by moving
- * money, not by posting an expense - lib/creditBills has why that distinction
+ * money, not by posting an expense - features/accounts/lib/creditBills has why that distinction
  * is the whole reason this is not a real bill.
  */
 interface CardBillRowProps {
@@ -280,7 +280,7 @@ function CardBillRow({ bill, onPay, onOpen, isLast }: CardBillRowProps) {
  * Not a recurring bill, though it recurs: a bill posts its whole amount as
  * spending, and a loan payment is mostly your own money paying down what you
  * owe - only the interest is spending. So it is listed here the way a card
- * statement is, derived from the loan (lib/loans loanStatus) rather than
+ * statement is, derived from the loan (features/accounts/lib/loans loanStatus) rather than
  * stored, and Pay opens the loan's own sheet, which splits it.
  *
  * The loan's logo square rather than a card face: a loan is not drawn as a
@@ -397,7 +397,7 @@ export default function Recurring() {
   /**
    * Credit card statements, as bills.
    *
-   * Derived on read rather than stored - see lib/creditBills. They are kept
+   * Derived on read rather than stored - see features/accounts/lib/creditBills. They are kept
    * apart from `upcoming` rather than merged into it because everything below
    * that counts, totals or groups bills is about RECURRING records: a card
    * statement has no frequency to group by and no monthly figure to add to

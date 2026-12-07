@@ -32,7 +32,7 @@ const DUE_BADGE: Record<string, string> = { late: 'd-badge-neg', soon: 'd-badge-
 /**
  * One bill, or one income on a schedule, on a computer: what it is and when
  * it next falls at the top, its figures in a row, its details beside every
- * charge it has posted - the phone's page (pages/RecurringDetail) across the
+ * charge it has posted - the phone's page (features/recurring/components/RecurringDetail) across the
  * width.
  *
  * The same writes as the phone's: posting a charge (postRecurringCharge)

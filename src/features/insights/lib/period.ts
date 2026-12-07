@@ -72,7 +72,7 @@ export function monthOfPeriod(period: Period, now = new Date()) {
 
 /**
  * The instants a period covers - local midnights, as the ledger's `date`
- * index is compared against them (utils/txDate.ts says why not dates).
+ * index is compared against them (shared/lib/txDate.ts says why not dates).
  */
 export function periodWindow(period: Period, now = new Date()): Window {
   const y = now.getFullYear(), m = now.getMonth(), d = now.getDate()

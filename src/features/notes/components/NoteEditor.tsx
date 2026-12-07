@@ -29,7 +29,7 @@ import type { Editor, JSONContent } from '@tiptap/react'
 
 /**
  * One note, open: the words on the page and nothing else, as iOS Notes has
- * it. No Save - it writes itself a moment after each change (lib/notes.ts) -
+ * it. No Save - it writes itself a moment after each change (features/notes/lib/notes.ts) -
  * and no title field: the first line is the title.
  *
  * ── On a phone ──
@@ -230,7 +230,7 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
     onBlur: () => { setFocused(false); flushRef.current() },
   })
 
-  // Just made: write in it straight away. The pencil held the keyboard up (lib/keyboardHold.ts).
+  // Just made: write in it straight away. The pencil held the keyboard up (shared/lib/keyboardHold.ts).
   useEffect(() => {
     if (!editor || readOnly) { releaseKeyboard(); return }
     if (fresh) editor.commands.focus('end')

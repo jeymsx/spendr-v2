@@ -6,8 +6,8 @@ import { normalizeFolderName } from './noteFiling'
 import type { NoteFolderRow } from '@/types'
 
 /**
- * Folders for notes: made, renamed and deleted (pages/Notes.tsx). A note is
- * filed in one by holding its syncId (lib/notes.ts moveNote), so a folder
+ * Folders for notes: made, renamed and deleted (features/notes/components/Notes.tsx). A note is
+ * filed in one by holding its syncId (features/notes/lib/notes.ts moveNote), so a folder
  * keeps its name on every device and a rename moves nothing.
  *
  * Names are unique, ignoring case - two "Work" folders would be one choice in

@@ -13,7 +13,7 @@ import { isAndroid, isIos, isStandalone } from '@/shared/lib/platform'
  * when it chooses. Safari never does. On an iPhone the only way in is Share,
  * then Add to Home Screen, so all an app can do there is show the way. The
  * answer to "what kind of phone is this?" is therefore what the browser
- * fires first, and what the device is (utils/platform.ts) second.
+ * fires first, and what the device is (shared/lib/platform.ts) second.
  *
  * The event fires once, early - usually before any screen that wants it has
  * mounted - so it is caught here, when main.tsx imports this, and kept.

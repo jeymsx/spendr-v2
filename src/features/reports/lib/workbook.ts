@@ -113,7 +113,7 @@ function noteOf(t: Transaction) {
  * The sheets of a workbook, from the ledger's tables.
  *
  * @param input.base  the ledger's currency
- * @param input.rates  a RateTable (lib/fx.ts)
+ * @param input.rates  a RateTable (shared/lib/money/fx.ts)
  * @param input.includeDebts  whether "Count debts" is on
  */
 export function workbookSheets({
@@ -126,7 +126,7 @@ export function workbookSheets({
   const nowKey = txMonthKey(now.toISOString())
 
   /* ── Money by month and category: what the app counts as income and as
-     spending (lib/flows), a plan on installments as its whole price the day
+     spending (features/transactions/lib/flows), a plan on installments as its whole price the day
      it was bought, nothing dated after today. ── */
   const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).toISOString()
   const posted = spendingRows(transactions).filter(t => (t.date ?? '') <= cutoff)
@@ -327,7 +327,7 @@ export function workbookSheets({
 /**
  * Make the workbook from what this device holds, and hand it over: a
  * download on a computer or an Android phone, the share sheet on an iPhone
- * (lib/share.ts saveFile).
+ * (shared/lib/share.ts saveFile).
  */
 export async function downloadWorkbook(): Promise<{ how: Awaited<ReturnType<typeof saveFile>>, name: string, again: () => ReturnType<typeof saveFile> }> {
   const [accounts, transactions, categories, recurring, debts, goals, debtsPref] = await Promise.all([

@@ -22,7 +22,7 @@
  *
  * It was `'₱' + _php.format(…)` until somebody needed a dollar account, and
  * then every one of the 55 files importing this was showing a peso sign in
- * front of a dollar figure. The glyph now comes from lib/currency.ts, and
+ * front of a dollar figure. The glyph now comes from shared/lib/money/currency.ts, and
  * WHICH currency comes from one of two places:
  *
  *   the base currency   the app-wide default, set from the preference at
@@ -44,12 +44,12 @@
  *
  * ── The two exceptions, kept local on purpose ──
  *
- * components/pdf/MonthlyReport.tsx writes "PHP 1,200.00" rather than
+ * features/reports/components/MonthlyReport.tsx writes "PHP 1,200.00" rather than
  * "₱1,200.00". That is not drift: the PDF renders with Helvetica, which has
  * no peso glyph, so importing this would put a blank box in every row of a
  * document people print.
  *
- * pages/Budget.tsx keeps a whole-unit formatter for its chart axis, where two
+ * features/budget/components/Budget.tsx keeps a whole-unit formatter for its chart axis, where two
  * decimals on every tick is noise rather than precision.
  */
 
@@ -106,7 +106,7 @@ export const fmtHidden = (code?: string | null, dots = 4) => maskedAmount(code ?
  * A function rather than a constant because the base currency can change
  * under it. It is safe to call during a render of a component that does not
  * consume CurrencyContext: the provider remounts the tree when the currency
- * changes, precisely so that this is true. See context/CurrencyContext.tsx.
+ * changes, precisely so that this is true. See shared/providers/CurrencyContext.tsx.
  */
 export const baseSymbol = (code?: string | null) => symbolOf(code ?? base)
 

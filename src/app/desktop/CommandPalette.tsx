@@ -33,7 +33,7 @@ import { PaletteContext } from './paletteContext'
  *
  * Empty, it lists the pages and the things you can start. Typed into, it
  * finds pages and actions by name, then accounts, categories, bills, goals
- * and people (lib/search.ts, the phone's own search), then the newest
+ * and people (features/transactions/lib/search.ts, the phone's own search), then the newest
  * transactions that match - by what they say, their category, account or
  * amount - and the way to all of them in Transactions.
  */
@@ -181,7 +181,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
       const catByName = new Map(data.categories.map(c => [c.name, c]))
       for (const g of searchEverything(query, data, 4)) {
         for (const it of g.items) {
-          // Every row lib/search hands back has a label; the type leaves it optional.
+          // Every row features/transactions/lib/search hands back has a label; the type leaves it optional.
           const label = it.label as string
           const icon = g.group === 'Accounts' ? <AccountTile account={acctByName.get(label)} size="sm" />
             : g.group === 'Categories' ? <CategoryTile cat={catByName.get(label)} size="sm" />
@@ -192,7 +192,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
         }
       }
       if (query.length >= 2) {
-        // An installment plan as its purchase, once (utils/installments).
+        // An installment plan as its purchase, once (features/transactions/lib/installments).
         const txs = foldPlans(data.txs).filter(t => txMatches(t, query)).slice(0, 8)
         for (const t of txs) {
           const cat = t.category ? catByName.get(t.category) : null
@@ -213,7 +213,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
         })
       }
     }
-    // A question, not a thing in the ledger: the help centre's answers to it (lib/help.ts).
+    // A question, not a thing in the ledger: the help centre's answers to it (features/help/lib/help.ts).
     if (query.length >= 3) {
       for (const a of searchHelp(query, { limit: 3 })) {
         out.push({ id: `help-${a.id}`, group: 'Help', label: a.title, meta: helpTopic(a.topic)?.title, icon: <IHelp />, run: () => go(`/help/${a.id}`) })

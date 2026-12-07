@@ -9,7 +9,7 @@ import type { PhAccountPreset } from '@/features/accounts/lib/phAccounts'
 
 /* The section header used to be defined here - a 13px semibold in slate-700,
    which is the size and weight of the content it labels. It is
-   components/ui/SectionLabel now, along with the other 64 captions in the app.
+   shared/ui/SectionLabel now, along with the other 64 captions in the app.
 
    Its `hint` prop did not come along: SectionLabel has no hint, so the three
    labels that carry one spell out the line beneath them. */
@@ -20,7 +20,7 @@ import type { PhAccountPreset } from '@/features/accounts/lib/phAccounts'
    the money fields take MoneyField. */
 
 /* Segmented used to be defined here, beside its only caller. The edit form
-   asks the same question now, so it is components/ui/Segmented.tsx - see the
+   asks the same question now, so it is shared/ui/Segmented.tsx - see the
    note at the top of it. */
 
 /**

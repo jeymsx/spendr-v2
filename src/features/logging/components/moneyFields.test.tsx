@@ -11,7 +11,7 @@ import type { Transaction } from '@/types'
  *
  * Each one turned "-500" into 500 and "1e5" into 15, took any number of
  * places whatever the currency, and let a stuck key grow the figure without
- * end. They now go through utils/moneyInput.ts (typedAmount, typedMoneyDigits)
+ * end. They now go through shared/lib/money/moneyInput.ts (typedAmount, typedMoneyDigits)
  * and these pin it at the field: what the input SHOWS after a keystroke or a
  * paste, which is the thing a person sees.
  *

@@ -13,10 +13,10 @@ import { DS_CONTENT } from './DsContent'
  * Spendr's design system, on the phone: the contents at /design-system, a
  * page at /design-system/<slug>.
  *
- * The developer's alone (lib/developer.ts), like the bug inbox: it is a tool
+ * The developer's alone (shared/lib/developer.ts), like the bug inbox: it is a tool
  * for building the app, not part of using it. Anyone else is sent to
  * Settings. The computer has its own frame for the same pages
- * (web/pages/WebDesignSystem.tsx).
+ * (features/designSystem/components/desktop/WebDesignSystem.tsx).
  */
 export default function DesignSystem() {
   const developer = useIsDeveloper()

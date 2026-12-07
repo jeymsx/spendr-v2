@@ -7,7 +7,7 @@ change is needed — `BrandWatermark` picks the folder up at build time.
     gcash.svg   maya.svg   maya-savings.svg   gotyme.svg   maribank.svg
     metrobank.svg   bpi.svg   maya-credit.svg   spaylater.svg   cash.svg
 
-The keys are whatever `accountBrand()` in `src/lib/accountBrands.js` returns,
+The keys are whatever `accountBrand()` in `src/features/accounts/lib/accountBrands.ts` returns,
 so `Maya Savings` resolves to `maya-savings.svg`.
 
 Notes worth knowing before you add any:

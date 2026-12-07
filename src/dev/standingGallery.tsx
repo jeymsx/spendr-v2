@@ -19,7 +19,7 @@ import type { LevelId } from '@/features/home/lib/standing/level'
 /**
  * Dev only: every way the note can read, drawn as the note itself.
  *
- * One card per situation (lib/standing/scenarios.ts), each written by the
+ * One card per situation (features/home/lib/standing/scenarios.ts), each written by the
  * real composer from facts - not mock-ups - so what is on this page is what
  * the phone and the desktop would say in that situation. The first card is
  * this device's own ledger, read live: seed the sample data first

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 /**
- * Chooses between the mobile UI (src/pages) and the desktop UI (src/web).
+ * Chooses between the mobile UI (src/app/phone) and the desktop UI (src/app/desktop).
  *
  * Auto by default: wide viewport gets desktop, narrow gets mobile, so opening
  * the app on a laptop or a phone just works with no setup.

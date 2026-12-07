@@ -2,7 +2,7 @@
  * The help centre's search field: answers drop down under it as you type,
  * and Enter (or "Show all results") opens the full list at /help/search.
  *
- * The answers come from the app's own search (src/lib/helpSearch.ts), so the
+ * The answers come from the app's own search (src/features/help/lib/helpSearch.ts), so the
  * website and the app find the same answers for the same words. It carries
  * every article's text, so it's fetched only once someone reaches for the
  * field: on hover, focus or a tap, well before the first letter lands.

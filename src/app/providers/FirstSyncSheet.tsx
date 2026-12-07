@@ -8,7 +8,7 @@ import type { FirstSyncChoice, FirstSyncInfo } from '@/sync/sync'
 
 /**
  * The question a device's first sync with an account asks - see
- * lib/firstSync.ts for why it asks at all.
+ * sync/firstSync.ts for why it asks at all.
  *
  * Not dismissible: until it is answered nothing syncs, and a scrim tap that
  * quietly left it that way would look like sync working. Signing out is the

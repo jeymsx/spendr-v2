@@ -27,7 +27,7 @@ import { countryOf, symbolOf } from '@/shared/lib/money/currency'
  *
  * ── Which flag ──
  *
- * lib/currency.ts decides, and refuses rather than guesses - BTC does not fly
+ * shared/lib/money/currency.ts decides, and refuses rather than guesses - BTC does not fly
  * the flag of Bhutan. See countryOf.
  */
 

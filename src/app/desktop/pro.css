@@ -13,7 +13,7 @@
    2. The phone's surfaces, re-pointed at the tokens, so a phone page still
       shown here (a form, a settings page) sits on the same ground.
    3. Shell: sidebar, top bar.
-   4. Primitives (src/web/ui): page, panel, button, input, table, menu...
+   4. Primitives (src/shared/ui/desktop): page, panel, button, input, table, menu...
 
    Every class here starts `d-`, so nothing collides with the phone's. */
 
@@ -125,7 +125,7 @@ html.web .d-num { font-variant-numeric: tabular-nums; }
    middle - in Inter's own proportional digits. Tabular digits are for
    columns that have to line up (.d-num, in tables); set alone they leave a
    gap at every 1 and read loose. The account cards' rolling balances
-   (components/ui/RollingNumber) are figures of this kind too. */
+   (shared/ui/RollingNumber) are figures of this kind too. */
 html.web .d-figure,
 html.web .d-figure .d-num,
 html.web .d-stat-value .d-num,
@@ -986,7 +986,7 @@ html.web .d-hero > * { position: relative; z-index: 1; }
 html.web .d-card-grid { display: grid; gap: 16px; }
 /* A real card's shape on a computer - ID-1, 85.6 x 54mm, 1.586 - where
    the phone's is a little taller (1.45) to give a narrow card's balance room
-   (pages/dashboard/Tiles AccountCard). Over its inline ratio, hence !important. */
+   (features/home/components/Tiles AccountCard). Over its inline ratio, hence !important. */
 html.web .d-card-grid > .acct-card { width: auto !important; aspect-ratio: 1.586 !important; }
 html.web .d-card-more {
   display: flex;
@@ -1299,7 +1299,7 @@ html.web .d-ach-card.is-button { transition: border-color 0.15s; }
 html.web .d-ach-card.is-button:hover { border-color: rgba(var(--color-primary-rgb), 0.35); }
 html.web .d-ach-card.is-button:focus-visible { outline: none; box-shadow: var(--d-ring); }
 
-/* A goal's "Funded by" accounts (pages/goals/shared AccountPickRail): the
+/* A goal's "Funded by" accounts (features/goals/components/Shared AccountPickRail): the
    phone's swipeable rail ran off the dialog's right edge here, so on a
    computer it wraps, as many across as fit. */
 html.web .account-pick-rail { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); overflow: visible; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
@@ -1393,7 +1393,7 @@ html.web .d-feather .overflow-x-auto {
   mask-image: linear-gradient(to right, transparent 0, #000 var(--d-fl), #000 calc(100% - var(--d-fr)), transparent 100%);
 }
 
-/* Home's Budget gauge (components/BudgetGauge): its figure sized to the
+/* Home's Budget gauge (features/budget/components/BudgetGauge): its figure sized to the
    panel it is in rather than fixed at the phone's 32px. */
 html.web .d-gauge { container-type: inline-size; }
 html.web .d-gauge .text-32 { font-size: clamp(22px, 10.5cqw, 32px); }

@@ -90,7 +90,7 @@ interface StatusLike {
  * On purpose. `nextDueDate()` always answers with a future occurrence, which
  * would make an overdue card look punctual - the reason this is separate.
  *
- * utils/reportData.ts had its own copy of the old rule, with no clamping at
+ * features/reports/lib/reportData.ts had its own copy of the old rule, with no clamping at
  * all; it calls this now, so the PDF and the app cannot disagree again.
  */
 export function statementDueDate(cycleEnd: Date, dueDay?: number | null): Date | null {

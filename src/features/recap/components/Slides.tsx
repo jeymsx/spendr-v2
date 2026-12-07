@@ -24,8 +24,8 @@ import type { ReactNode } from 'react'
 
 /**
  * One component per slide. Each is handed the whole recap and draws only its
- * own part of it; which slides a month gets is decided in lib/recapCopy.ts,
- * and what the numbers are, in lib/recap.ts. Nothing here does arithmetic
+ * own part of it; which slides a month gets is decided in features/recap/lib/recapCopy.ts,
+ * and what the numbers are, in features/recap/lib/recap.ts. Nothing here does arithmetic
  * beyond choosing which of the recap's figures to show.
  *
  * ── Words at the top, pictures below ──
@@ -491,7 +491,7 @@ export function BudgetsSlide({ recap }: BudgetsSlideProps) {
   const { exact } = useMoney()
   const copy = budgetsCopy(recap)!
   const b = recap.budgets!
-  // The ones that went over come first (lib/recap.ts), so they are the ones kept.
+  // The ones that went over come first (features/recap/lib/recap.ts), so they are the ones kept.
   const [listRef, room] = useRowsThatFit<HTMLUListElement>(BUDGET_ROW_PX, BUDGET_GAP_PX, BUDGET_ROWS_MAX)
   const rows = b.rows.slice(0, room)
   return (
@@ -647,7 +647,7 @@ export interface PersonalitySlideProps {
 
 /**
  * The reveal before the summary: the month's money personality - a name, the
- * figure behind it, and three facts to back it (lib/recapCopy.ts). Centred,
+ * figure behind it, and three facts to back it (features/recap/lib/recapCopy.ts). Centred,
  * unlike the rest: this one is announced, not read.
  */
 export function PersonalitySlide({ recap }: PersonalitySlideProps) {

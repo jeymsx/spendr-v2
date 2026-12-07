@@ -23,8 +23,8 @@ function Booting() {
  * Picks which UI to mount: the existing mobile app, or the desktop one.
  *
  * This is the only integration point between the two — everything below it is
- * either untouched (src/pages, src/components, src/layouts) or entirely new
- * (src/web). Both trees sit inside the same providers, so contexts, Dexie and
+ * either untouched (the phone views: src/app/phone and the features' components)
+ * or entirely new (src/app/desktop and the features' components/desktop). Both trees sit inside the same providers, so contexts, Dexie and
  * sync are shared rather than duplicated.
  */
 export default function Shell() {
@@ -45,7 +45,7 @@ export default function Shell() {
 
   if (blocked) return <StorageBlocked />
 
-  // The browser tab names the page, in either layout (lib/pageTitle.ts).
+  // The browser tab names the page, in either layout (shared/lib/pageTitle.ts).
   if (mode === 'desktop') {
     return (
       <>

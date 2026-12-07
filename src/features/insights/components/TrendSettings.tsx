@@ -40,7 +40,7 @@ const LINES = {
  * The chart at the top is the Trend chart itself, for the period Insights is
  * on, so every change shows at once and nothing is a promise to go and check.
  * Each change saves as it is made, and travels to the other devices
- * (lib/trendSettings.ts).
+ * (features/insights/lib/trendSettings.ts).
  */
 export default function TrendSettings() {
   const back = useBack('/insights/trend')

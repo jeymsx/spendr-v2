@@ -129,7 +129,7 @@ type TrendChartRow = { tick: string, label: string } & Partial<Record<TrendSerie
 
 /**
  * The period's money over time, as a line, a line with a fill, or bars -
- * whichever the Trend settings say (lib/trendSettings.ts) - for one or more
+ * whichever the Trend settings say (features/insights/lib/trendSettings.ts) - for one or more
  * of the three series, drawn over each other on one scale. One chart for every
  * range, so the same toggle and the same settings work for a week of days and
  * for six months.
@@ -404,7 +404,7 @@ export interface ForecastChartProps {
  * Solid up to today - the money as it actually was, from the ledger - then
  * dashed from today on, because a forecast is a guess and should look like
  * one. Around the dashed line, a band: where it lands with a quieter week's
- * spending and with a busier one (lib/forecast spendRange). The bills, pay
+ * spending and with a busier one (features/insights/lib/forecast spendRange). The bills, pay
  * and loan payments are fixed, so the band is narrow near today and opens up
  * the further out it looks - which is exactly how sure the forecast is.
  *

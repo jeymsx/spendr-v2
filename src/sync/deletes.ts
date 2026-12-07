@@ -1,4 +1,4 @@
-/** Deletes the server still has to hear about, and the delete helpers callers use beside db.delete. Part of lib/sync.ts. */
+/** Deletes the server still has to hear about, and the delete helpers callers use beside db.delete. Part of sync/sync.ts. */
 
 import db from '@/db/db'
 

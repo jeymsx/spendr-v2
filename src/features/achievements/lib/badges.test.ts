@@ -204,7 +204,7 @@ describe('debt-cleared', () => {
   })
 
   it('counts a debt you owe, and not one a friend paid back to you', () => {
-    // Being paid back is All Squared's (lib/achievements.ts).
+    // Being paid back is All Squared's (features/achievements/lib/achievements.ts).
     expect(earned({ debts: [{ type: 'i_owe', amount: 1000, amountPaid: 1000 }] }).has('debt-cleared')).toBe(true)
     expect(earned({ debts: [{ type: 'owed_to_me', amount: 1000, amountPaid: 1000 }] }).has('debt-cleared')).toBe(false)
   })

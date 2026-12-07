@@ -37,7 +37,7 @@ export interface AccountCardProps {
   acct: Account
   hidden: boolean
   onClick: () => void
-  /** A credit card's standing (utils/creditCycle getCreditStatus); none for other accounts. */
+  /** A credit card's standing (features/accounts/lib/creditCycle getCreditStatus); none for other accounts. */
   stmt?: { currentBalance?: number } | null
 }
 
@@ -194,12 +194,12 @@ export interface TxRowProps {
 
 export function TxRow({ tx, cat, glyph = cat, isLast }: TxRowProps) {
   const words = txRowWords(tx, cat)
-  // An installment plan's purchase: its name, its term, its whole price (utils/installments).
+  // An installment plan's purchase: its name, its term, its whole price (features/transactions/lib/installments).
   const plan = planWords(tx)
   const title = plan?.title ?? words.title
   const { where } = words
   const kind = plan ? `${fmt(plan.each, currencyOfTx(tx))} × ${plan.count}` : words.kind
-  /* A refund is a negative expense (lib/txMoney.ts): money back, so it reads
+  /* A refund is a negative expense (features/transactions/lib/txMoney.ts): money back, so it reads
      as the Transactions list reads it - green, with a plus - not as "-−". */
   const refund     = isRefund(tx)
   const isExpense  = tx.type === 'expense' && !refund

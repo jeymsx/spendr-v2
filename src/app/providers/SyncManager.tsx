@@ -176,7 +176,7 @@ export default function SyncManager() {
   const [status,   setStatus]   = useState<SyncStatus>('idle')
   const [errMsg,   setErrMsg]   = useState('')
   /* This device meeting an account that already has data: the question, and
-     the answer being carried out. See lib/firstSync.ts. */
+     the answer being carried out. See sync/firstSync.ts. */
   const [firstSync, setFirstSync] = useState<FirstSyncInfo | null>(null)
   const [choosing,  setChoosing]  = useState<FirstSyncChoice | null>(null)
   const syncingRef = useRef(false)
@@ -186,7 +186,7 @@ export default function SyncManager() {
   const { showToast } = useToast()
   const showToastRef = useRef(showToast)
   useEffect(() => { showToastRef.current = showToast })
-  /* Whether the cloud is telling this device what changes (lib/realtime.ts):
+  /* Whether the cloud is telling this device what changes (sync/realtime.ts):
      'on' when it is, 'connecting' while it finds out, 'off' when it cannot -
      in which case a slow pull on a timer stands in. */
   const [live, setLive] = useState<LiveState>('off')
@@ -196,7 +196,7 @@ export default function SyncManager() {
   // Set below, once the things it runs exist; read when a sync ends.
   const followUpRef = useRef<() => void>(() => {})
   /* The tables this device has written to since it last sent them, so a push
-     started by a change sends those and not every table (lib/localChanges.ts
+     started by a change sends those and not every table (sync/localChanges.ts
      says which write counts). */
   const dirty = useRef(new Set<string>())
   /* Transactions heard from another device that are waiting to go into the
@@ -205,7 +205,7 @@ export default function SyncManager() {
   const draining = useRef(false)
   // Set below, once the drain exists; read when a sync ends.
   const drainRef = useRef<() => void>(() => {})
-  // The channel this device tells its other devices on, once it is joined (lib/liveShare.ts).
+  // The channel this device tells its other devices on, once it is joined (sync/liveShare.ts).
   const sharing = useRef<ReturnType<typeof startShare> | null>(null)
   /* The tables other devices have changed since this one last read them, by
      their names in the cloud - `*` for any - so a pull reads those and not
@@ -214,14 +214,14 @@ export default function SyncManager() {
   const timers = useRef<{ pull: ReturnType<typeof setTimeout> | null, push: ReturnType<typeof setTimeout> | null }>({ pull: null, push: null })
 
   /* Where this session stands with the cloud, for the readers that must not
-     act on a ledger that has not caught up - see hooks/useSyncState.ts. A
+     act on a ledger that has not caught up - see shared/hooks/useSyncState.ts. A
      layout effect, so it is in place before any child's effect reads it. */
   useLayoutEffect(() => {
     const signedIn = !!user?.id && isSupabaseConfigured
     setSyncState({ caughtUp: !signedIn || syncedFor.current === user?.id })
   }, [user?.id])
 
-  /** Say so when another device has added to the ledger (lib/remoteToast.ts). */
+  /** Say so when another device has added to the ledger (sync/remoteToast.ts). */
   const announce = useCallback((added: ToastTx[]) => {
     const message = remoteToastMessage(added)
     if (message) showToastRef.current(message, 'success', { ifIdle: true })
@@ -305,7 +305,7 @@ export default function SyncManager() {
   }, [user?.id, announce])
 
   /**
-   * Pull what another device did, and push nothing (lib/sync.ts pullChanges
+   * Pull what another device did, and push nothing (sync/sync.ts pullChanges
    * says why). Waits its turn behind a sync that is running, and runs once it
    * has ended.
    */
@@ -404,7 +404,7 @@ export default function SyncManager() {
   }, [runPull])
 
   /* A transaction another device has just saved - told to this one directly
-     (lib/liveShare.ts) or announced by the database - goes into the ledger from
+     (sync/liveShare.ts) or announced by the database - goes into the ledger from
      the message itself, with no trip back to the cloud: what makes it show up
      the moment it is saved.
 

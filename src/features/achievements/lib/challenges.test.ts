@@ -1,7 +1,7 @@
 /**
  * Challenges: each one's window, and the moment it is won or missed.
  *
- * Two rules run through all of them (see the header of lib/challenges.ts): a
+ * Two rules run through all of them (see the header of features/achievements/lib/challenges.ts): a
  * day settles only once the day after it is over, and a day nobody kept track
  * of does not count as a quiet one. Most tests here open the app every day -
  * OPEN - so they can be about timing; the untracked cases say so.

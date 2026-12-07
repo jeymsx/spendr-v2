@@ -4,7 +4,7 @@ Spendr uses semantic versioning, `MAJOR.MINOR.PATCH`, starting at **1.0.0**
 for the public launch. Everything before that (0.x) was the beta.
 
 The version lives in one place, `package.json`. The app reads it from there
-(`src/lib/release.js`), so What's New, the changelog, the Settings footer,
+(`src/features/settings/lib/release.ts`), so What's New, the changelog, the Settings footer,
 bug reports and crash logs all agree.
 
 ## Which number goes up
@@ -36,10 +36,10 @@ Spendr deploys from `main` on every push, so a push is a release.
 
 1. `npm version X.Y.Z --no-git-tag-version` (updates `package.json` and the
    lockfile).
-2. In `src/lib/release.js`, set `RELEASE_DATE` and write `RELEASE_NOTES`: what
+2. In `src/features/settings/lib/release.ts`, set `RELEASE_DATE` and write `RELEASE_NOTES`: what
    changed, in a person's words, one or two sentences each, eight at most.
    Every release has at least one note, a PATCH included.
-3. In `src/lib/changelog.js`, add the previous release's notes as a static
+3. In `src/features/settings/lib/changelog.ts`, add the previous release's notes as a static
    entry under the current one (`release.test.js` checks the order).
 4. Check: `npm run check`, `npm test`, `npm run lint`, `npm run build`, and look
    at anything visual in a browser.

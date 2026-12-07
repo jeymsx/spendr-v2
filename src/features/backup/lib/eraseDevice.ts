@@ -25,7 +25,7 @@ export async function eraseThisDevice() {
     for (const table of db.tables) await table.clear()
   })
   clearLock()
-  // And any copy of the cloud an old service worker kept (lib/staleCaches.ts).
+  // And any copy of the cloud an old service worker kept (shared/lib/staleCaches.ts).
   await dropStaleCaches()
   try {
     localStorage.removeItem('spendr-theme')

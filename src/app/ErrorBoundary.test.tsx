@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * The crash screen: plain words for everybody, and the error's own message
- * and the way to send it only on the developer's device (lib/developer.ts).
+ * and the way to send it only on the developer's device (shared/lib/developer.ts).
  */
 import { render, screen, cleanup } from '@testing-library/react'
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'

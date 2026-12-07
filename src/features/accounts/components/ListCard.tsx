@@ -17,7 +17,7 @@ import SchemeMark from './SchemeMark'
 import type { getCreditStatus } from '@/features/accounts/lib/creditCycle'
 import type { Account, Transaction } from '@/types'
 
-/** A credit card's standing, as utils/creditCycle works it out. */
+/** A credit card's standing, as features/accounts/lib/creditCycle works it out. */
 export type CreditStatus = ReturnType<typeof getCreditStatus<Transaction>>
 
 /** Net worth and its two halves, as the Accounts page works them out. */
@@ -104,7 +104,7 @@ export const STACK_STRIP = 50
 /**
  * One account, as a card face.
  *
- * The brand gradient and mark come from lib/accountBrands; text is white
+ * The brand gradient and mark come from features/accounts/lib/accountBrands; text is white
  * throughout, which is why every gradient stop there is darkened until white
  * clears 5:1. `.acct-card` supplies the grain, sheen and moulded rim.
  *

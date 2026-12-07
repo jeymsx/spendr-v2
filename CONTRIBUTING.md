@@ -39,16 +39,16 @@ Node 22 or newer. See the [README](README.md#getting-started) for Supabase.
 
 ## UI
 
-- **Use the design system.** Primitives from `src/components/ui` (Button,
+- **Use the design system.** Primitives from `src/shared/ui` (Button,
   Sheet, Field, Card and the rest), named tokens, and the shared motion in
-  `ui/motion`. The rules and their reasons are in [DESIGN.md](DESIGN.md); the
+  `src/shared/ui/motion`. The rules and their reasons are in [DESIGN.md](DESIGN.md); the
   live components are at `/design-system` in any dev server. A rule the
   system lacks gets added there first. `npm run check` flags hand-rolled
   versions.
-- **Both layouts, always.** The phone page in `src/pages`, and the
-  computer's route in `src/web/WebApp` (its own page, or the phone's page in
+- **Both layouts, always.** The phone page in `src/features/<feature>/components`, and the
+  computer's route in `src/app/desktop/WebApp` (its own page, or the phone's page in
   `PhonePage` or `RouteDrawer`). The phone must not change for the
-  computer's sake: see `src/web/CLAUDE.md`.
+  computer's sake: see `src/app/desktop/CLAUDE.md`.
 - **Lists are cards:** a heading, then one card with hairline-separated rows.
 - **Motion:** smooth, no bounce, no glows or gradients.
 - **Check it in a real browser** at phone (393px) and desktop (1440px)
@@ -59,7 +59,7 @@ Node 22 or newer. See the [README](README.md#getting-started) for Supabase.
 - Sentence case, no all caps.
 - No em dashes. `npm run check` enforces this.
 - Short: "vs last week", not "vs the week before".
-- Help centre articles live in `src/lib/help` and are shared with the
+- Help centre articles live in `src/features/help/lib/help` and are shared with the
   website, so keep them true when behaviour changes.
 
 ## Checks
@@ -121,8 +121,8 @@ bumped **once per push**, by the biggest change since the last one:
 | MINOR | Anything new a person can see or use |
 | PATCH | Fixes and polish only |
 
-Each release updates What's New in `src/lib/release` and moves the previous
-release into `src/lib/changelog`. The full steps are in
+Each release updates What's New in `src/features/settings/lib/release` and moves the previous
+release into `src/features/settings/lib/changelog`. The full steps are in
 [docs/releasing.md](docs/releasing.md).
 
 ## Database changes
@@ -134,9 +134,9 @@ release into `src/lib/changelog`. The full steps are in
   running, and whether it must run before the push.
 - **The app must keep working before a migration runs:** new tables sync
   through `optionalSync`, new columns go in `OPTIONAL_COLS`
-  (`src/lib/sync/columns`).
+  (`src/sync/columns`).
 - A new synced table needs: a Dexie version (`src/db/db`), `SYNCED_TABLES`,
   `SMALL_TABLES` with row mappers, the pull, `REALTIME_TABLES`, backups
-  (`src/lib/backup`) and `clearLocalLedger`. `wishes` is a recent example.
+  (`src/features/backup/lib/backup`) and `clearLocalLedger`. `wishes` is a recent example.
   The SQL side is in `supabase/CLAUDE.md`.
 - Never drop or rewrite a column that holds people's rows.

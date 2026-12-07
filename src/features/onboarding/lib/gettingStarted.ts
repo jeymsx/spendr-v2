@@ -3,7 +3,7 @@
  * ticks itself off.
  *
  * Shown to someone who has just set Spendr up, pinned at the top of their
- * notifications (components/gettingStarted/GettingStartedPin; on a computer
+ * notifications (features/onboarding/components/GettingStartedPin; on a computer
  * a panel on the Notifications page and a row in the bell) until every step
  * is done or they hide it. Only there: Home is for their money.
  *
@@ -21,7 +21,7 @@
  *                         the ones you added
  *   a balance correction  setup writes one for a card that is owed on, and
  *                         a value update is the same kind of row: neither is
- *                         money you spent or earned (lib/flows.ts)
+ *                         money you spent or earned (features/transactions/lib/flows.ts)
  *   an income bill        a recurring row of type 'inflow' is payday, not a
  *                         bill (the same test Home and the notifications use)
  *

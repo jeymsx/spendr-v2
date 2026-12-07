@@ -6,7 +6,7 @@ import { Skeleton } from './Display'
  * Grey shapes where a desktop page's content is about to be - the same
  * figures, rows, cards and panels it will have, so the page arrives into its
  * own outline instead of flashing empty. The phone has had these all along
- * (components/ui/Skeleton); these are the desktop's, drawn with its tokens
+ * (shared/ui/Skeleton); these are the desktop's, drawn with its tokens
  * (pro.css `.d-skel`), and still under Reduce motion.
  *
  * Each page has its own: Notes is a list and an editor, Settings a column of

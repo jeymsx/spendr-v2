@@ -14,7 +14,7 @@ function fmtDay(day: string) {
  * what changed in it in one card - the way Transactions lays out a day and
  * Notifications lays out its list, so it reads as the same app.
  *
- * The words are lib/changelog.ts's, written for someone using Spendr rather
+ * The words are features/settings/lib/changelog.ts's, written for someone using Spendr rather
  * than someone building it.
  */
 export default function ChangelogPage() {

@@ -12,7 +12,7 @@ import type { Account } from '@/types'
  * Picking an account on a computer: a menu dropping from the field that
  * opened it, as every other choice on the desktop is (PickSelect, the date
  * fields), rather than the phone's sheet in the middle of the window
- * (components/AccountPickerSheet, which hands over to this on a computer).
+ * (features/accounts/components/AccountPickerSheet, which hands over to this on a computer).
  *
  * The same list as the sheet's: each account's card face, its name and
  * kind, what it holds (what is available, on a card), parents with their
@@ -90,7 +90,7 @@ function Item({ acct, selected, creditAvailMap, onPick, child = false }: ItemPro
 /**
  * The accounts to list, in order: each top-level account (a parent, or one
  * with none) with its sub-accounts under it - the sheet's own grouping
- * (components/AccountPickerSheet).
+ * (features/accounts/components/AccountPickerSheet).
  */
 export function pickerItems(accounts: Account[] | null | undefined, exclude: Array<string | number | undefined>) {
   const all = accounts ?? []

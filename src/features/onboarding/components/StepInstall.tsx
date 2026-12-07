@@ -15,7 +15,7 @@ import { Heading, StepBody, StepFooter } from './Parts'
  *   StepOpenInBrowser  inside Messenger's or Facebook's browser: out first
  *   StepInstall        Android, at the end: the browser's own install
  *
- * The how-to itself is components/InstallGuide.tsx, the same one Settings
+ * The how-to itself is features/onboarding/components/InstallGuide.tsx, the same one Settings
  * shows.
  */
 

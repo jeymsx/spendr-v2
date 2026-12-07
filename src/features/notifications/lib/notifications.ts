@@ -43,7 +43,7 @@ import type { Account, Category, ChallengeRow, Recurring, Transaction, WishRow }
  *
  * ── The same words and dates as the push reminders ──
  *
- * Card and bill wording matches lib/reminders.ts, and the dates come from the
+ * Card and bill wording matches features/notifications/lib/reminders.ts, and the dates come from the
  * same cardStatements over the same rows, scheduled ones included - a
  * payment set for tomorrow silences both - so the lock screen and this list
  * never disagree.
@@ -316,7 +316,7 @@ export function collectNotifications({
     })
   }
 
-  // ── A wish whose wait is over: "Still want it?", worded as the push is (lib/reminders.ts) ──
+  // ── A wish whose wait is over: "Still want it?", worded as the push is (features/notifications/lib/reminders.ts) ──
   for (const w of wishes) {
     if (!w || !isReady(w, now)) continue
     // wishes.ts asks for both dates, and reads each with ?. so either may be missing.
@@ -352,7 +352,7 @@ export function collectNotifications({
 
 /**
  * The moment each budgeted category reached "near" its limit (80%, from
- * lib/budgetLevels.ts - the line every surface shares), or went over it, in
+ * features/budget/lib/budgetLevels.ts - the line every surface shares), or went over it, in
  * each of `months` - the latest of the two, for each.
  *
  * The limit is the EFFECTIVE one, rollover included, exactly as the Budget
@@ -383,7 +383,7 @@ export function budgetCrossings({ categories, transactions, months, globalRollov
 
   /** every expense, by category */
   const byCategory = new Map<string | null | undefined, Transaction[]>()
-  // An installment plan is spent in full the day it was bought (utils/installments).
+  // An installment plan is spent in full the day it was bought (features/transactions/lib/installments).
   for (const t of spendingRows(transactions)) {
     if (!isSpend(t) || !names.has(t.category)) continue
     const list = byCategory.get(t.category) ?? []

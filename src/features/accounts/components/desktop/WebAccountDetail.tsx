@@ -64,7 +64,7 @@ interface PayOverdraw {
  * when it is due, paying it, a late statement's likely charge. A loan: what
  * is left, the next payment, when it ends, paying it. An investment: its
  * value, what went in, the gain, updating the value. Every figure and every
- * write is the phone's (utils/creditCycle, lib/loans, lib/investments,
+ * write is the phone's (features/accounts/lib/creditCycle, features/accounts/lib/loans, features/accounts/lib/investments,
  * db/txHelpers, db/accountWrites); the pay, value and edit forms are the
  * phone's own, shown as dialogs.
  */

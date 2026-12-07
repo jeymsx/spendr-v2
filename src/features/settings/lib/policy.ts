@@ -1,7 +1,7 @@
 /**
  * The privacy policy and the terms of use, as text.
  *
- * Two readers: the sheet in Settings (pages/settings/Policy.tsx) and the
+ * Two readers: the sheet in Settings (features/settings/components/Policy.tsx) and the
  * website's /privacy and /terms pages (site/), which import this file at build
  * time. One copy, so the app and the site can never say two different things.
  * Nothing here imports anything, which is what lets the site read it.

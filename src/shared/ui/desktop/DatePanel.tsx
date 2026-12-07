@@ -4,9 +4,9 @@ import { IChevronLeft, IChevronRight } from './Icons'
 
 /**
  * A month of days to pick one from: the desktop's calendar, in place of the
- * browser's grey one (components/ui/DateInput opens it from a date field).
+ * browser's grey one (shared/ui/DateInput opens it from a date field).
  *
- * Monday first, as the Transactions calendar is (components/CalendarView).
+ * Monday first, as the Transactions calendar is (features/transactions/components/CalendarView).
  * Always six weeks tall, so stepping between months never resizes it under
  * the pointer. Today is ringed, the chosen day filled in the accent, days
  * outside `min`/`max` greyed and not pickable, days of the months either

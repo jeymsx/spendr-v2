@@ -53,7 +53,7 @@ export async function updateTransaction(tx: Transaction, patch: Partial<Transact
  * route, and the edit form had no way to reach it.
  *
  * Found BEFORE the transfer is updated: the link is the old moment and the
- * old account (lib/transferFee.ts).
+ * old account (features/transactions/lib/transferFee.ts).
  *
  * @param fee       the fee row as it was, or null
  * @param transfer  the transfer as it is now
@@ -71,7 +71,7 @@ export async function syncTransferFee(
       account: transfer.fromAccount,
       date: transfer.date,
       // A fee you renamed yourself keeps your words.
-      // lib/transferFee types it as a string; a fee with no description has always been passed as it is.
+      // features/transactions/lib/transferFee types it as a string; a fee with no description has always been passed as it is.
       ...(isFormFeeDescription(fee.description as string) ? { description } : {}),
     })
   }

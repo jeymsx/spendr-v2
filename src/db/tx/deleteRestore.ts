@@ -245,7 +245,7 @@ async function expandDeletion(list: Transaction[]): Promise<Transaction[]> {
     // A loan payment's principal and its interest: one payment, two rows.
     const pair = loanPairOf(tx, all)
     if (pair && !byId.has(pair.id)) byId.set(pair.id, pair)
-    /* A transfer's fee, which the form wrote beside it (lib/transferFee.ts):
+    /* A transfer's fee, which the form wrote beside it (features/transactions/lib/transferFee.ts):
        deleting the transfer left the fee behind, still spent, on an account
        the money no longer came from. */
     if (tx.type === 'transfer') {

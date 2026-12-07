@@ -6,7 +6,7 @@ import { planDedupe } from './dedupe'
 /**
  * Reading and repairing the duplicate rows.
  *
- * Split from lib/dedupe.ts so the rule that decides what a duplicate IS stays
+ * Split from features/transactions/lib/dedupe.ts so the rule that decides what a duplicate IS stays
  * a pure function with tests, and only the part that touches Dexie lives
  * here. The screen and the repair call the same planner, so the count you
  * agree to and the rows that go are the same set by construction.

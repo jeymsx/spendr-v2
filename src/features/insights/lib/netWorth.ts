@@ -7,7 +7,7 @@ import type { Bucket } from '@/features/accounts/lib/accountMeta'
 import type { RateTable } from '@/shared/lib/money/fx'
 import type { Account, Debt, Transaction } from '@/types'
 
-/** The two figures of a card's status this reads (utils/creditCycle's
+/** The two figures of a card's status this reads (features/accounts/lib/creditCycle's
  *  getCreditStatus), signed first: an overpaid card holds a credit. */
 export interface CreditFigures {
   signedBalance?: number | null
@@ -51,7 +51,7 @@ export interface NetWorthBreakdown {
  *
  * `view` is the currency the answer is expressed in; accounts are converted
  * into it at today's rate and anything that cannot be priced is reported in
- * `missing` rather than quietly valued at nothing (see lib/fx.ts). Debts carry
+ * `missing` rather than quietly valued at nothing (see shared/lib/money/fx.ts). Debts carry
  * no currency of their own and are in the ledger's, `ledger`.
  *
  * `scope` narrows the accounts first - the Home wallet's "separated" mode,

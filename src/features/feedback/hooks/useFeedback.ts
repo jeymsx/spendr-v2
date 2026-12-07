@@ -9,10 +9,10 @@ import { useToast } from '@/shared/providers/ToastContext'
 /**
  * Report a bug: whether the form is open, what is in it, and sending it - for
  * the phone's sheet (FeedbackSheet, beside this) and the computer's
- * dialog (web/ui/FeedbackDialog) alike, so the two cannot disagree about what
+ * dialog (features/feedback/components/desktop/FeedbackDialog) alike, so the two cannot disagree about what
  * a report holds.
  *
- * Signed in, it goes to the cloud (lib/feedback.ts). Signed out, or with no
+ * Signed in, it goes to the cloud (features/feedback/lib/feedback.ts). Signed out, or with no
  * cloud set up, there is no account to send it as, so the same words open in
  * an email instead.
  */

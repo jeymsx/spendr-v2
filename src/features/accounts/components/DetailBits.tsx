@@ -14,7 +14,7 @@ import type { GlyphCategory } from '@/features/transactions/lib/txRow'
 // ── Bits ───────────────────────────────────────────────────────────────────────
 
 /** An account's history, a page at a time as you scroll (ui/InfiniteList),
- *  with each loan payment as one row (lib/loans.ts foldLoanPayments). */
+ *  with each loan payment as one row (features/accounts/lib/loans.ts foldLoanPayments). */
 export interface TxListProps {
   txs: DetailTx[]
   accountName: string

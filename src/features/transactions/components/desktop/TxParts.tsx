@@ -37,7 +37,7 @@ export function moneyOf(row: TxRow, account: string | null = null) {
   const tx = unfoldLoanPayment(row)
   const { magnitude, tone, currency } = amountDisplay(tx, { account })
   const kind = tone as 'out' | 'in' | 'refund' | 'transfer'
-  // An installment plan's purchase: its whole price, not its first payment (utils/installments).
+  // An installment plan's purchase: its whole price, not its first payment (features/transactions/lib/installments).
   return { value: magnitude * planFactor(row) + interestCarried(row), currency, kind }
 }
 

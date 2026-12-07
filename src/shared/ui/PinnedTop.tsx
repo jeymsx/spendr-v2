@@ -31,7 +31,7 @@ import { scrollParent } from '@/shared/lib/scrollParent'
  *
  * It watches the sentinel against whatever scrolls the page, never the
  * window. Against the window, an iPhone that the keyboard had left moved by
- * a few pixels (hooks/useKeyboardGuard.ts) put the 4px sentinel above the
+ * a few pixels (shared/hooks/useKeyboardGuard.ts) put the 4px sentinel above the
  * screen, and the bar sat frosted over a page nobody had scrolled.
  *
  * The desktop keeps its own chrome: html.web leaves the bar in the flow and

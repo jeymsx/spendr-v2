@@ -34,7 +34,7 @@ import type { Account, AccountSplit, AllocatedGoal } from '@/types'
  *
  * Nothing on this page is typed in except the target. Progress is worked out
  * from what is actually sitting in the accounts a goal draws on - see
- * lib/goals.ts for the waterfall that splits a shared balance between several
+ * features/goals/lib/goals.ts for the waterfall that splits a shared balance between several
  * goals without counting the same peso twice.
  *
  * ── A grid of rings, not a list of bars ──

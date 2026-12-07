@@ -12,7 +12,7 @@ import { version as APP_VERSION } from '../../package.json'
  * Catches render-time errors so one failure doesn't blank the whole app.
  *
  * This matters more here than in most apps: useLiveQuery rethrows any Dexie
- * error during render (hooks/useLiveQuery.ts), so a single malformed record or
+ * error during render (shared/hooks/useLiveQuery.ts), so a single malformed record or
  * a failed IndexedDB read would otherwise take out everything.
  *
  * `resetKeys` — when any value in the array changes, the boundary clears itself.
@@ -23,9 +23,9 @@ import { version as APP_VERSION } from '../../package.json'
  *
  * It used to log to the console and nowhere else, which on a phone means
  * nowhere at all: nobody reads the console of a home-screen app. Now each one
- * goes to the on-device log (lib/crashLog.ts). The screen shows the error's
+ * goes to the on-device log (features/feedback/lib/crashLog.ts). The screen shows the error's
  * own words and offers to share the log only on the developer's device
- * (lib/developer.ts): to anyone else a stack message and a "send error
+ * (shared/lib/developer.ts): to anyone else a stack message and a "send error
  * details" link are noise, and they have nobody to send it to. They get the
  * two things that help - Try again and Reload app.
  */

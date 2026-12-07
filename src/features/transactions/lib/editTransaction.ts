@@ -3,7 +3,7 @@
  *
  * On the phone that is a page of its own, /transactions/:id/edit, the full
  * form. On the desktop it opens over the page you were on, as adding one
- * does (src/web/AddFlow.tsx), so the account or the list you were reading
+ * does (src/app/desktop/AddFlow.tsx), so the account or the list you were reading
  * stays where it was behind it. The desktop says so by registering a
  * handler; with none registered - the phone - this navigates, exactly as
  * every caller did before.

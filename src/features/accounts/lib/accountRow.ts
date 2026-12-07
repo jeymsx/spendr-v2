@@ -66,7 +66,7 @@ export function buildAccountRow({
 }: AccountRowInput): Account {
   const isCredit = type === 'credit'
   /* A loan borrows three of a card's columns rather than adding its own -
-     the monthly payment, the due day and the monthly rate. See lib/loans.ts. */
+     the monthly payment, the due day and the monthly rate. See features/accounts/lib/loans.ts. */
   const isLoan = type === 'loan'
   const isInvestment = type === 'investment'
   return {

@@ -1,4 +1,4 @@
-/** The push to Supabase: the ledger, the small tables, balances. Part of lib/sync.ts. */
+/** The push to Supabase: the ledger, the small tables, balances. Part of sync/sync.ts. */
 
 import db, { getUnsyncedTxs, SYNCED, UNSYNCED, dbReady } from '@/db/db'
 

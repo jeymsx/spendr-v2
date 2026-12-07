@@ -355,7 +355,7 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
 // Credit limits are the exception that is not a balance: a card that is
 // already there can have its limit set here, as before.
 
-// Account glyphs come from ACCOUNT_TYPE_ICON in components/icons.tsx, so
+// Account glyphs come from ACCOUNT_TYPE_ICON in shared/components/Icons.tsx, so
 // the wizard and the rest of the app cannot drift apart.
 
 interface AccountFigureRowProps {

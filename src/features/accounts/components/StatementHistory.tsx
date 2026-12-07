@@ -24,7 +24,7 @@ import type { Category } from '@/types'
 /**
  * Every statement a card has closed, newest first, each folded to its dates,
  * what it asked for and whether it was paid - and opening to its charges and
- * the payments that settled it (lib/creditStatements.ts).
+ * the payments that settled it (features/accounts/lib/creditStatements.ts).
  *
  * Reached from the card's own page, under its current cycle. That page shows
  * the statement that matters now; this is for going back to one that does

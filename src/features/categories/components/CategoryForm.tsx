@@ -166,7 +166,7 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
       const data = { name: cleanName, type, icon, color, budget: limit }
 
       /* A category that rolls over needs a start month the moment it has a
-         limit, or it carries nothing (lib/rollover.ts startForLimit). The
+         limit, or it carries nothing (features/budget/lib/rollover.ts startForLimit). The
          switch stamps the ones that exist when it goes on; this is the one
          made, or given its first limit, after. */
       const globalRollover = !!(await db.meta.get('budgetRollover'))?.value
@@ -179,7 +179,7 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
       const row = from ? { ...data, rolloverFrom: from } : data
 
       if (isEdit) {
-        // A rename carries to every bill, template and debt that names it (lib/categoryRefs.ts).
+        // A rename carries to every bill, template and debt that names it (features/categories/lib/categoryRefs.ts).
         await saveCategoryEdit(category!.id!, category!.name, row)
       } else {
         await db.categories.add(row)
@@ -198,7 +198,7 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
       await db.categories.delete(category!.id!)
       /* Without this the next pull re-adds the category from Supabase. By its
          own sync id when it has one: by name alone, deleting a twin deleted
-         the original (lib/sync.ts deleteCategoryRemote). */
+         the original (sync/sync.ts deleteCategoryRemote). */
       await deleteCategoryRemote(category!.name, category!.type as string, category!.syncId ?? null)
       close()
     } catch (e) {

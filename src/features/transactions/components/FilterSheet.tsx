@@ -20,8 +20,8 @@ import { DateRow } from './QuickFilter'
 import type { PlanTx } from '@/features/transactions/lib/installments'
 import type { Account, Category } from '@/types'
 
-/** A row as a list hands it over: maybe a plan's purchase (utils/installments
- *  foldPlans), maybe a loan payment folded with its interest (lib/loans). */
+/** A row as a list hands it over: maybe a plan's purchase (features/transactions/lib/installments
+ *  foldPlans), maybe a loan payment folded with its interest (features/accounts/lib/loans). */
 export type TxRowRow = PlanTx & { loanInterest?: PlanTx | null }
 
 type Setter<T> = React.Dispatch<React.SetStateAction<T>>
@@ -294,17 +294,17 @@ export interface TxRowProps<T extends TxRowRow = TxRowRow> {
  * Rows whose category cannot be changed here (canRecategorize) stay one
  * button.
  *
- * A loan payment folded into one row (lib/loans.ts foldLoanPayments) shows
+ * A loan payment folded into one row (features/accounts/lib/loans.ts foldLoanPayments) shows
  * the whole payment, and hands its handlers the transaction it stands for.
  */
 export function TxRow<T extends TxRowRow>({ tx: row, catMap, onClick, onCategory }: TxRowProps<T>) {
   const tx = unfoldLoanPayment(row)
   // String(): the key a missing category was always looked up under.
   const cat = catMap[String(tx.category)]
-  // A transfer, a loan payment or a correction has a tile of its own (lib/txRow).
+  // A transfer, a loan payment or a correction has a tile of its own (features/transactions/lib/txRow).
   const glyph = txGlyphCat(tx, catMap)
   const { cls, sign, magnitude: own, currency } = txRowTone(tx)
-  // An installment plan's purchase: its whole price (utils/installments).
+  // An installment plan's purchase: its whole price (features/transactions/lib/installments).
   const magnitude = own * planFactor(row) + interestCarried(row)
   const plan = planWords(row)
   const tile = (

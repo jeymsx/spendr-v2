@@ -9,7 +9,7 @@ import type { WishRow } from '@/types'
 
 /**
  * What can be done to a wish, the same on the phone and the computer
- * (pages/Wishlist.tsx, web/pages/WebWishlist.tsx, pages/WishForm.tsx):
+ * (features/wishlist/components/Wishlist.tsx, features/wishlist/components/desktop/WebWishlist.tsx, features/wishlist/components/WishForm.tsx):
  *
  *   buy      Add expense with the price and name filled in; the wish is marked
  *            when that expense is saved (AddExpense), not before

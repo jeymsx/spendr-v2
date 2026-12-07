@@ -8,7 +8,7 @@
  * against the window then reads as scrolled away when it is not.
  *
  * Hidden counts: <main> is overflow hidden while a sheet locks it
- * (hooks/useScrollLock.ts), and it is still what the page scrolls in.
+ * (shared/hooks/useScrollLock.ts), and it is still what the page scrolls in.
  */
 export function scrollParent(el: HTMLElement): HTMLElement | null {
   for (let p = el.parentElement; p; p = p.parentElement) {

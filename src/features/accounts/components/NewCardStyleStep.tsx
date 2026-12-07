@@ -6,7 +6,7 @@ import { HoldingTile, holdingFromDraft } from './HoldingTile'
 
 import type { CardStyleDraft, CardStylePatch } from './CardStyleSheet'
 
-/** The new-account flow's draft (pages/AccountNew): every field as typed. */
+/** The new-account flow's draft (features/accounts/components/AccountNew): every field as typed. */
 export interface NewAccountDraft extends CardStyleDraft {
   role: string
   startingBal: string
@@ -43,7 +43,7 @@ export interface NewAccountDraft extends CardStyleDraft {
  * Choosing how the card looks.
  *
  * Everything on this step - the coverflow gallery, the dots, the colour row -
- * is in components/CardStyle.tsx, because the edit screen shows the same
+ * is in features/accounts/components/CardStyle.tsx, because the edit screen shows the same
  * three controls and two copies of a hand-tuned coverflow rail would not stay
  * the same for long.
  */

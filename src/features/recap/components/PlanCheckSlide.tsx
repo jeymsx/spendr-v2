@@ -15,7 +15,7 @@ export interface PlanCheckSlideProps {
 
 /**
  * The plan, one month in: how each move taken at the end of last year's
- * Wrapped is going this month (lib/yearPlan.ts planProgress). It ends every
+ * Wrapped is going this month (features/recap/lib/yearPlan.ts planProgress). It ends every
  * monthly Wrapped of the plan's year, just before the summary, so the plan is
  * something you come back to rather than a slide you saw once.
  *

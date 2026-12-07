@@ -185,7 +185,7 @@ function AchCard({ label, art, hue, value, unit, note, bar, barColor, tone = '',
 
 /**
  * A streak as one of those cards: today's run, the best, and the way to the
- * next level - the phone's streak card (pages/achievements/Streaks) in the
+ * next level - the phone's streak card (features/achievements/components/Streaks) in the
  * desktop's shape. Opening it shows the track's next medal.
  */
 interface StreakCardProps {

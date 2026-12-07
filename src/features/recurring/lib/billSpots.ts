@@ -10,7 +10,7 @@ import type { Recurring, Transaction } from '@/types'
 /**
  * Bills the ledger already shows, that Recurring does not have yet.
  *
- * The same reading the forecast does for pay (lib/incomeStreams.ts), turned
+ * The same reading the forecast does for pay (features/insights/lib/incomeStreams.ts), turned
  * on what goes out: a Netflix that has cost ₱549 around the 20th for four
  * months is a subscription, whether or not anyone set it up as one. Offered
  * on the Recurring page as a one-tap "Add", never added on its own - the app

@@ -1,7 +1,7 @@
 /**
  * The arithmetic behind the two trend charts.
  *
- * These were defined in pages/accounts/Trend.tsx, beside the components that
+ * These were defined in features/accounts/components/Trend.tsx, beside the components that
  * draw them. They are pure - no React, no recharts, no DOM - and a second
  * chart needed them: the category page draws the same line from a different
  * number, so `buildSpendTrend` belongs beside `buildTrend` rather than in a
@@ -10,7 +10,7 @@
  * STMT_TONE did NOT come along: it is a table of Tailwind classes, which is a
  * look rather than a fact, and lib/ is where the facts live.
  *
- * pages/accounts/Trend.tsx re-exports all of it, so `from './accounts/Trend'`
+ * features/accounts/components/Trend.tsx re-exports all of it, so `from './accounts/Trend'`
  * keeps working where it already did.
  */
 

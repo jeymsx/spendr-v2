@@ -1,4 +1,4 @@
-/** A device's first sync with an account, and the full sync. Part of lib/sync.ts. */
+/** A device's first sync with an account, and the full sync. Part of sync/sync.ts. */
 
 import { reconcileBalances } from '@/db/balances'
 import db, { SYNCED, UNSYNCED, dbReady } from '@/db/db'
@@ -40,7 +40,7 @@ async function deduplicateLocalAccounts() {
 
 // ── A device's first sync with an account ────────────────────────────────────
 //
-// See lib/firstSync.ts for the night that made this necessary.
+// See sync/firstSync.ts for the night that made this necessary.
 
 /** What each side holds, for the question a device's first sync asks. */
 export interface FirstSyncInfo {
@@ -229,7 +229,7 @@ export async function fullSync(
   await dbReady
 
   /* Before anything touches the server: a device meeting an account that
-     already has data is not merged by timestamp. See lib/firstSync.ts. */
+     already has data is not merged by timestamp. See sync/firstSync.ts. */
   const first = await checkFirstSync(userId)
   if (first && choice !== 'account' && choice !== 'both') throw new FirstSyncChoiceNeeded(first)
   if (first) {

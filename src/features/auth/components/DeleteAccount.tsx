@@ -16,7 +16,7 @@ export interface DeleteAccountSheetProps {
 
 /**
  * Delete my account: the cloud copy and the sign-in, for good, and this device
- * with them (035_public_readiness.sql delete_my_account, lib/eraseDevice.ts).
+ * with them (035_public_readiness.sql delete_my_account, features/backup/lib/eraseDevice.ts).
  *
  * Two steps, as Reset app has, because nothing brings it back: what goes, then
  * the word typed. Erasing the device too is not a choice offered: an account

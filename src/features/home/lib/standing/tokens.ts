@@ -5,7 +5,7 @@
  * category's tile where its name would be, a date as a chip, a bar for how
  * much of the budget is gone. So the composer (compose.ts) builds lists of
  * tokens and says nothing about how they look - the overlay draws them in the
- * page, and the picture of the note (components/standing/noteImage.ts) draws
+ * page, and the picture of the note (features/home/lib/standing/noteImage.ts) draws
  * the same tokens on a canvas. Plain data, so a note can be tested, compared
  * and kept without a browser.
  *

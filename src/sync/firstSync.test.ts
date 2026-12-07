@@ -11,7 +11,7 @@ import type { Transaction } from '@/types'
  * signed in to an account with four months of history, and because every row
  * setup had just written was "newer", the laptop's zeros replaced the
  * account's balances and budgets. These pin the decisions that now stand in
- * the way of that. See lib/firstSync.ts.
+ * the way of that. See sync/firstSync.ts.
  */
 
 describe('deviceStanding', () => {

@@ -46,9 +46,9 @@ import type { Account, Category, Transaction } from '@/types'
 /**
  * Transactions on a computer: the ledger as a table.
  *
- * Every row the phone lists, with the phone's own rules (lib/search.ts for
- * the search, pages/transactions/shared.ts for the date ranges and what may
- * be refiled, lib/loans.ts to show a loan payment as the one row it was,
+ * Every row the phone lists, with the phone's own rules (features/transactions/lib/search.ts for
+ * the search, features/transactions/lib/shared.ts for the date ranges and what may
+ * be refiled, features/accounts/lib/loans.ts to show a loan payment as the one row it was,
  * db/trash.ts to delete with Undo). What the desktop adds is what a table
  * is for: columns to sort by, filters in a bar, totals of whatever the
  * filters leave, many rows at once (refile, delete), a row's details in a
@@ -130,7 +130,7 @@ export default function WebTransactions() {
   const acctMap = useMemo(() => Object.fromEntries((accounts ?? []).map(a => [a.name, a])), [accounts])
 
   /* An installment plan as its purchase, once, its whole price - and its
-     later payments, the card's, not listed (utils/installments). */
+     later payments, the card's, not listed (features/transactions/lib/installments). */
   const folded = useMemo(() => foldPlans(txAll ?? []), [txAll])
 
   const filtered = useMemo(() => {

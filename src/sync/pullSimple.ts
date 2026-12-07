@@ -1,4 +1,4 @@
-/** Every other table coming down, the server stamps, and badges. Part of lib/sync.ts. */
+/** Every other table coming down, the server stamps, and badges. Part of sync/sync.ts. */
 
 import db, { SYNCED } from '@/db/db'
 
@@ -34,7 +34,7 @@ type Found = LocalSyncedRow | null | undefined
  *   an account that already has data. The remote copy wins every match,
  *   whatever the timestamps say, and local_id is not a match at all - it is
  *   this device's own numbering, and the server's local_ids were written by
- *   other devices. See lib/firstSync.ts.
+ *   other devices. See sync/firstSync.ts.
  */
 export async function pullSimpleTable<R extends RemoteSyncedRow>(
   tableName: string,

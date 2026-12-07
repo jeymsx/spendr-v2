@@ -24,7 +24,7 @@ npm run build
 - **Every push bumps the version** in `package.json`, once, by semantic
   versioning: MAJOR (relearn / removed / migration must run first), MINOR
   (anything new), PATCH (fixes only). Update What's New in
-  `src/lib/release.ts` and move the last release into `src/lib/changelog.ts`.
+  `src/features/settings/lib/release.ts` and move the last release into `src/features/settings/lib/changelog.ts`.
   Steps in [docs/releasing.md](docs/releasing.md).
 - Work on a branch, merge to `main` fast-forward, then push both.
 - No attribution lines in commit messages.
@@ -36,23 +36,23 @@ npm run build
 - **The owner runs migrations** in the Supabase SQL editor. Don't apply them
   to the live project yourself; read-only queries are fine when asked.
 - The app must keep working before a migration runs: new tables sync through
-  `optionalSync`, new columns go in `OPTIONAL_COLS` (`src/lib/sync.ts`).
+  `optionalSync`, new columns go in `OPTIONAL_COLS` (`src/sync/sync.ts`).
 - A new synced table needs: Dexie version (`src/db/db.ts`), `SYNCED_TABLES`,
   `SMALL_TABLES` with row mappers, the pull, `REALTIME_TABLES`, backups
-  (`src/lib/backup.ts`) and `clearLocalLedger`. `wishes` is a recent example.
+  (`src/features/backup/lib/backup.ts`) and `clearLocalLedger`. `wishes` is a recent example.
 - The SQL side of a new table is in `supabase/CLAUDE.md`.
 
 ## Writing UI
 
-- Use the primitives in `src/components/ui` (Button, Sheet, Field, Card ...).
+- Use the primitives in `src/shared/ui` (Button, Sheet, Field, Card ...).
   `npm run check` flags hand-rolled versions.
 - Start from the design system: `DESIGN.md` for the rules, `/design-system`
   in the app (developer only, or any dev server) for the live components and
   values. New and changed code uses its primitives, named tokens and the
-  shared motion in `ui/motion.ts`; a rule it lacks gets added there first.
+  shared motion in `shared/ui/motion.ts`; a rule it lacks gets added there first.
   Old code is not migrated just for tokens: it moves when a change touches it.
-- Every feature needs both layouts: the phone page in `src/pages`, and the
-  computer's route in `src/web/WebApp.tsx` (its own page or the phone's page
+- Every feature needs both layouts: the phone page in `src/features/<feature>/components`, and the
+  computer's route in `src/app/desktop/WebApp.tsx` (its own page or the phone's page
   in `PhonePage` / `RouteDrawer`).
 - Lists are cards: a heading, then one card with hairline-separated rows.
 - Motion: smooth, no bounce, no glows or gradients.
@@ -64,16 +64,17 @@ npm run build
 
 - Sentence case, no all caps, no em dashes (the check enforces dashes).
 - Short: "vs last week", not "vs the week before".
-- Help centre articles live in `src/lib/help.ts` and are shared with the
+- Help centre articles live in `src/features/help/lib/help.ts` and are shared with the
   website, so keep them true when behaviour changes.
 - Notes stay out of What's New for now.
 
 ## Code style
 
 - Comments explain why, in plain sentences, above the code they're about.
-- `src/lib`, `src/db`, `src/utils` and `src/hooks` are type-checked from
-  JSDoc: give new functions `@param` types.
-- Tests sit beside the file they test (`thing.test.js`).
+- `src` is strict TypeScript: give new functions typed parameters.
+- An import that leaves its folder uses `@/` (`@/db/db`); one in the same
+  folder stays `./thing`. Imports are kept in one order by lint.
+- Tests sit beside the file they test (`thing.test.ts`).
 - A hook exported next to components breaks Fast Refresh: give hooks and
   contexts their own module.
 
@@ -83,7 +84,7 @@ npm run build
   logic modules distinctly from components.
 - React StrictMode runs effects twice in dev; a cleanup that flips module
   state breaks things only in dev.
-- `src/web/pro.css` is unlayered, so it beats Tailwind utilities; put desktop
+- `src/app/desktop/pro.css` is unlayered, so it beats Tailwind utilities; put desktop
   defaults in `@layer components`.
 - Never write `balance` directly; it's worked out from the ledger
   (`src/db/balances.ts`).
@@ -93,12 +94,14 @@ npm run build
 
 | Need | Look in |
 |---|---|
-| A phone page | `src/pages/*.jsx`, routes in `src/App.tsx` |
-| A desktop page | `src/web/pages`, routes in `src/web/WebApp.tsx` (see `src/web/CLAUDE.md`) |
-| Sync | `src/lib/sync.ts`, `src/components/SyncManager.tsx` |
-| Notifications and push reminders | `src/lib/notifications.ts`, `src/lib/reminders.ts` |
-| What's New | `src/lib/release.ts`, `src/lib/changelog.ts` |
-| Help centre | `src/lib/help.ts` |
+| A feature (logic, hooks, both layouts) | `src/features/<feature>`, see ARCHITECTURE.md |
+| A phone page | `src/features/<feature>/components`, routes in `src/app/phone/App.tsx` |
+| A desktop page | `src/features/<feature>/components/desktop`, routes in `src/app/desktop/WebApp.tsx` (see `src/app/desktop/CLAUDE.md`) |
+| Shared UI, hooks and helpers | `src/shared/ui` (desktop ones in `ui/desktop`), `src/shared/hooks`, `src/shared/lib` (money in `lib/money`) |
+| Sync | `src/sync/sync.ts`, `src/app/providers/SyncManager.tsx` |
+| Notifications and push reminders | `src/features/notifications/lib/notifications.ts`, `src/features/notifications/lib/reminders.ts` |
+| What's New | `src/features/settings/lib/release.ts`, `src/features/settings/lib/changelog.ts` |
+| Help centre | `src/features/help/lib/help.ts` |
 | Dev-only pages | `dev/` (see `dev/README.md`) |
 | Browser checks | `dev/qa` (see `dev/qa/README.md`) |
 | The website | `site/` (see `site/CLAUDE.md`) |

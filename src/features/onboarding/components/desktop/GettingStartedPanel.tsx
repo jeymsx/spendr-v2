@@ -10,10 +10,10 @@ import type useGettingStarted from '@/features/onboarding/hooks/useGettingStarte
 type GS = ReturnType<typeof useGettingStarted>
 
 /**
- * Getting started on a computer (lib/gettingStarted.ts): every step at once,
+ * Getting started on a computer (features/onboarding/lib/gettingStarted.ts): every step at once,
  * as tiles across the panel, because a desk has the width the phone's card
  * does not. A step that is not done opens where it is done - a form opens in
- * the panel at the right, over Home (web/ui/RouteDrawer) - and ticks itself
+ * the panel at the right, over Home (app/desktop/RouteDrawer) - and ticks itself
  * off when you come back.
  *
  * Above the news on the Notifications page, the one place the list lives.

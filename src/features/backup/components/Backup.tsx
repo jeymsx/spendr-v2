@@ -107,7 +107,7 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
      the restore could not clear them. Now the sheet says so before you tap. */
   const untouched = (info?.missing ?? []).map(t => (t === 'trash' ? 'Recently deleted' : t)).join(' and ')
 
-  /* Settings arrived in version 2 (lib/backup.ts): a file with `meta` or
+  /* Settings arrived in version 2 (features/backup/lib/backup.ts): a file with `meta` or
      `prefs` brings its own name, currency, theme and the rest, and one
      without leaves the current ones alone. */
   const hasSettings = Array.isArray(info?.data?.meta) || !!info?.data?.prefs
@@ -263,7 +263,7 @@ export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
   async function handleReset() {
     setLoading(true)
     try {
-      // Every table, the app lock and the look (lib/eraseDevice.ts).
+      // Every table, the app lock and the look (features/backup/lib/eraseDevice.ts).
       await eraseThisDevice()
       // Sign out so the Onboarding auto-sign-in effect doesn't fire on reload
       await signOut()

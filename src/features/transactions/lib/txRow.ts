@@ -11,7 +11,7 @@ type ListTx = Partial<Transaction>
 export type GlyphCategory = Partial<Category> & { name: string }
 
 /** The plan a list folds onto an installment purchase's lead row
- *  (utils/installments foldPlans). */
+ *  (features/transactions/lib/installments foldPlans). */
 export type PlanInfo =
   | { lead: true, count: number, each: number, total: number, billed: number | null, name: string }
   | { lead: false }
@@ -23,7 +23,7 @@ export type PlanInfo =
  * for itself.
  */
 
-/** The Transfer system category as the app seeds it (lib/phCategories.ts). */
+/** The Transfer system category as the app seeds it (features/categories/lib/phCategories.ts). */
 const TRANSFER: GlyphCategory = { name: 'Transfer', icon: '🔄', color: '#2D9DFF' }
 const NEUTRAL = '#64748b'
 /** The categories the app files a row under without making one for it, in
@@ -112,7 +112,7 @@ export function txRowWords(tx: ListTx, cat?: { name?: string } | null): { title:
 }
 
 /**
- * An installment plan's purchase as a list names it (utils/installments
+ * An installment plan's purchase as a list names it (features/transactions/lib/installments
  * foldPlans, spendingRows): its name without the "(1/12)" its first payment
  * carries, its monthly payment and its term. Null for any other row - a
  * card's own page lists each payment, and those keep their "(2/12)".

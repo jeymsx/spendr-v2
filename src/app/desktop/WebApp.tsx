@@ -16,7 +16,7 @@ import './pro.css'
 
 /**
  * The desktop app: every route the phone has, as a desktop page of its own
- * (web/pages, laid out by web/ui/Page) or as the phone's page in the
+ * (web/pages, laid out by shared/ui/desktop/Page) or as the phone's page in the
  * desktop's frame (PhonePage, RouteDrawer). Either way it reads the same
  * tables and syncs through the same SyncManager, so there is never a second
  * version of what a page does - only of where it sits.
@@ -196,7 +196,7 @@ export default function WebApp() {
               <Route path="/wrapped" element={<PhonePage width={880}><YearWrapped /></PhonePage>} />
               <Route path="/wrapped/:year" element={<PhonePage width={880}><YearWrapped /></PhonePage>} />
               <Route path="/import" element={<Page><WebImport /></Page>} />
-              {/* The help centre (lib/help.ts): /help/<id> is an answer, the same
+              {/* The help centre (features/help/lib/help.ts): /help/<id> is an answer, the same
                   address the website gives it. */}
               <Route path="/help" element={<WebHelp />} />
               {/* The developer's design system; anyone else is sent back to Settings. */}

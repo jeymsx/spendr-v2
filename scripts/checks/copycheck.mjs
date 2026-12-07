@@ -38,7 +38,7 @@
  * same convention designcheck.mjs uses.
  *
  *   node scripts/copycheck.mjs
- *   node scripts/copycheck.mjs src/pages/Foo.jsx
+ *   node scripts/copycheck.mjs src/features/budget/components/Budget.tsx
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, dirname } from 'node:path'

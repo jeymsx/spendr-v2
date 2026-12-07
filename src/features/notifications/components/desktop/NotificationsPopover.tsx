@@ -94,7 +94,7 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
       <div className="d-divider" />
 
       {/* Getting started, pinned above the news while it is unfinished
-          (lib/gettingStarted.ts). In full on the Notifications page, so this goes there. */}
+          (features/onboarding/lib/gettingStarted.ts). In full on the Notifications page, so this goes there. */}
       {gettingStarted.on && !gettingStarted.complete && (
         <div className="px-1.5 pt-1.5">
           <button
@@ -170,7 +170,7 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
 
 /**
  * The same panel standing on its own, for the phone's bell when a computer
- * shows a phone page (components/BellButton.tsx): dropped from the bell's
+ * shows a phone page (features/notifications/components/BellButton.tsx): dropped from the bell's
  * wrapper, closed on Escape and on a click outside it - the bell's own click
  * toggles it, so that is not outside (`data-bell`) - and handing the focus
  * back to the bell as it closes. The top bar's bell uses NotificationsPanel

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
  * A horizontal rail with soft edges instead of a scrollbar: the side that
  * has more to scroll to fades out, and a side at its end does not.
  *
- * Wraps a phone rail (components/ui/Rail, `overflow-x-auto no-scrollbar`)
+ * Wraps a phone rail (shared/ui/Rail, `overflow-x-auto no-scrollbar`)
  * and watches it - its scroll and its size - to say which ends have more;
  * pro.css draws the fade as a mask (`.d-feather`).
  */

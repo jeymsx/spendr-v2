@@ -45,7 +45,7 @@
  * It is in CHECKERS in check.mjs now, so `npm run check` fails on new drift.
  *
  *   npm run design
- *   node scripts/designcheck.mjs src/pages/Foo.jsx
+ *   node scripts/designcheck.mjs src/features/budget/components/Budget.tsx
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, dirname } from 'node:path'

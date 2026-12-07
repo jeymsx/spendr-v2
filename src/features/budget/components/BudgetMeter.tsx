@@ -33,14 +33,14 @@ import { levelOfPct } from '@/features/budget/lib/budgetLevels'
  * so the class shifts it darker in light mode and lighter in dark, which
  * measures 5.1:1 and 7.1:1.
  *
- * Where amber starts and red starts is lib/budgetLevels.ts, the one definition
+ * Where amber starts and red starts is features/budget/lib/budgetLevels.ts, the one definition
  * every surface reads.
  *
  * @param pct  share of the limit used; may exceed 100
  * @param accentHex  the app's accent, for the on-track tone
  */
 export function budgetTone(pct: number, accentHex?: string | null) {
-  // Where amber starts and red starts is lib/budgetLevels.ts, for every surface.
+  // Where amber starts and red starts is features/budget/lib/budgetLevels.ts, for every surface.
   const level = levelOfPct(pct)
   if (level === 'over') {
     return { key: 'over', color: '#ef4444', svgColor: '#ef4444', textClass: 'text-red-500 dark:text-red-400' }

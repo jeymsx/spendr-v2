@@ -16,7 +16,7 @@ import { IMonitor } from '@/shared/ui/desktop/Icons'
  * is. At the right, the sign-in itself: Google, or carrying on without an
  * account, which the app has always allowed.
  *
- * The phone keeps its centred screen (pages/Login); both sign in through the
+ * The phone keeps its centred screen (features/auth/components/Login); both sign in through the
  * same hook (useGoogleLogin), so they cannot drift on what signing in does.
  */
 export default function WebLogin() {

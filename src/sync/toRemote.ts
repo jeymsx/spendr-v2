@@ -1,4 +1,4 @@
-/** Dexie rows to Supabase rows: the ledger, accounts, categories, debts, recurring. Part of lib/sync.ts. */
+/** Dexie rows to Supabase rows: the ledger, accounts, categories, debts, recurring. Part of sync/sync.ts. */
 
 import type {
   Account, Category, Debt, Recurring, Transaction,
@@ -18,7 +18,7 @@ import type {
 
 /**
  * A transaction as the other devices are told of it the moment it is saved
- * (lib/liveShare.ts): the row the cloud will hold, so applyRemoteTransaction
+ * (sync/liveShare.ts): the row the cloud will hold, so applyRemoteTransaction
  * takes it as it takes one from the stream, with this device's own stamp where
  * the cloud's is not written yet. The cloud's replaces it a moment later.
  */
@@ -74,11 +74,11 @@ export function toSupabaseRow(r: Transaction, userId: string): RemoteTransaction
     base_currency:    r.baseCurrency ?? null,
     /* 019. What ARRIVED at the destination of a transfer between two
        currencies, and in which one. Null on every other row - a same-currency
-       transfer lands as `amount` - see lib/transferLegs.ts. */
+       transfer lands as `amount` - see features/transactions/lib/transferLegs.ts. */
     to_amount:        r.toAmount ?? null,
     to_currency:      r.toCurrency ?? null,
     /* 023. A row the app wrote to move a balance rather than money you earned
-       or spent - 'correction' or 'value'. See lib/flows.ts. Null on every
+       or spent - 'correction' or 'value'. See features/transactions/lib/flows.ts. Null on every
        other row. */
     adjust:           r.adjust ?? null,
     synced:           true,
@@ -116,7 +116,7 @@ export function accountToRow(r: Account, userId: string): RemoteAccount {
     sort_order:      r.sort_order     ?? 0,
     /* 023. An investment's kind, what had gone into it before Spendr was
        keeping track, and the day its value was last confirmed - see
-       lib/investments.ts. Null on everything else. */
+       features/accounts/lib/investments.ts. Null on everything else. */
     kind:            r.kind           ?? null,
     invested_start:  r.investedStart  ?? null,
     valued_at:       r.valuedAt       ?? null,
@@ -136,7 +136,7 @@ export function categoryToRow(r: Category, userId: string): RemoteCategory {
     sort_order: r.sort_order ?? 0,
     /* 032. Whether this category carries its unspent budget into the next
        month - true, false, or null for "follow the setting for all of them" -
-       and the month it started carrying from (lib/rollover.ts). Until 032 has
+       and the month it started carrying from (features/budget/lib/rollover.ts). Until 032 has
        run the push leaves both out and retries (OPTIONAL_COLS), so they stay
        on the device that set them. */
     rollover:      r.rollover ?? null,

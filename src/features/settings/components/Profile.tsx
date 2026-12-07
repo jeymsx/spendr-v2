@@ -77,7 +77,7 @@ export function ProfileSheet({
     setPickerOpen(false)
   }, [open, initName, initCurrency])
 
-  /* Whether leaving would lose something (hooks/useBackGuard.ts): the name
+  /* Whether leaving would lose something (shared/hooks/useBackGuard.ts): the name
      or the currency moved from what was saved. */
   const dirty = open && !saving
     && (name.trim() !== String(initName || '').trim() || currency !== (initCurrency || 'PHP'))

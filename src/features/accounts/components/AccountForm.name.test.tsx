@@ -5,7 +5,7 @@
  * "Ca" + a zero-width space + "sh" prints as Cash. It was accepted beside the
  * real one - two accounts that look identical and are two different keys, and
  * every transaction, bill and balance finds its account BY NAME. The check
- * compares names the way lib/nameKey.ts does, and what is saved has the
+ * compares names the way shared/lib/nameKey.ts does, and what is saved has the
  * invisible characters taken out.
  *
  * Shallow, like AccountForm.card.test.tsx: the database is a stand-in, and the

@@ -178,7 +178,7 @@ const spendPartial = new WeakMap<object, PlanTx[]>()
  * The plan's row is a copy, its `amount` (and `baseAmount`) the whole price,
  * carrying `plan` for drawing and `planOf`, the stored row it stands for.
  * Never write it back: hand a sheet the row through `storedRow`
- * (lib/loans.ts unfoldLoanPayment does it too). Rows that are not part of a
+ * (features/accounts/lib/loans.ts unfoldLoanPayment does it too). Rows that are not part of a
  * plan come back as they are, and with no plan in it the array itself does.
  *
  * @param opts.complete false when `txs` is a window of dates (see planMap)

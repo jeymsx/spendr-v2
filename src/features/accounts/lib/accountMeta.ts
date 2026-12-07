@@ -1,13 +1,13 @@
 /**
  * The small, pure facts about an account that every screen needs.
  *
- * These lived in pages/Accounts.tsx, which was fine while only pages imported
- * them. components/CardStyle.tsx needs them too, and a component importing a
+ * These lived in features/accounts/components/Accounts.tsx, which was fine while only pages imported
+ * them. features/accounts/components/CardStyle.tsx needs them too, and a component importing a
  * page to get a colour list is both backwards and a real import cycle the
  * moment that page renders the component. Nothing here touches Dexie, React
  * or the DOM, so it belongs in lib.
  *
- * pages/Accounts.tsx re-exports all of it, so `from './Accounts'` keeps
+ * features/accounts/components/Accounts.tsx re-exports all of it, so `from './Accounts'` keeps
  * working everywhere it already did.
  */
 
@@ -45,7 +45,7 @@ export const TYPE_LABEL = Object.fromEntries(TYPE_OPTIONS.map(t => [t.value, t.l
 /* What an investment is, for its label and its glyph. Deliberately a short
    list of the things people in the Philippines actually hold, and nothing
    that needs a price feed: every one of these is valued by typing the figure
-   the provider shows you. See lib/investments.ts. */
+   the provider shows you. See features/accounts/lib/investments.ts. */
 export const INVESTMENT_KINDS = [
   { value: 'fund',     label: 'UITF / fund' },
   { value: 'mp2',      label: 'MP2 / Pag-IBIG' },

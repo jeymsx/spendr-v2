@@ -8,7 +8,7 @@ import type { StandingFacts } from './facts'
 
 /**
  * What the note's metrics say is "close to full" is the app's one near-the-limit
- * line (lib/budgetLevels.ts), not a number of its own: the note had its own 0.75
+ * line (features/budget/lib/budgetLevels.ts), not a number of its own: the note had its own 0.75
  * and named a category close that the meter, the bell and Home called calm.
  */
 

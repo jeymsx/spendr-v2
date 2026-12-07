@@ -37,7 +37,7 @@ export default defineConfig({
           'vendor-dexie':    ['dexie'],
           'vendor-dnd':      ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
         },
-        /* The help centre's screenshots (pages/help/helpShots.js) are the
+        /* The help centre's screenshots (features/help/lib/helpShots.ts) are the
            website's captures. Filed apart, under assets/help/, so the precache
            below can leave them out by folder. */
         assetFileNames: (info) => {
@@ -103,7 +103,7 @@ export default defineConfig({
         // Precache all static build output
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}'],
         // …except the PDF renderer. It is ~1.4 MB — nearly half the precache —
-        // and is already dynamically imported (see utils/reportData.js), so
+        // and is already dynamically imported (see features/reports/lib/reportData.ts), so
         // precaching it forces every install to pay for a feature most sessions
         // never touch. The runtimeCaching rule below picks it up on first use.
         // …and except the flag set. 265 SVGs from country-flag-icons, of
@@ -173,7 +173,7 @@ export default defineConfig({
              limit, a new entry for every incremental pull, and a stale answer
              handed to a pull that took over ten seconds. The offline copy is
              IndexedDB (Dexie); the cloud is asked live or not at all. The old
-             cache is deleted on start (lib/staleCaches.js). */
+             cache is deleted on start (shared/lib/staleCaches.ts). */
           {
             /* The Inter subsets left out of the precache above. Served from
                this origin now rather than Google Fonts - see main.jsx - and

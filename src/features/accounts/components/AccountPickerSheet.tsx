@@ -10,7 +10,7 @@ import BrandMark from './BrandMark'
 import AccountMenu, { useOpener } from './desktop/AccountMenu'
 
 /* On a computer the picker is a menu under the field that opened it, not a
-   sheet in the middle of the window (web/ui/AccountMenu). The phone never
+   sheet in the middle of the window (features/accounts/components/desktop/AccountMenu). The phone never
    draws it. */
 import type { Account } from '@/types'
 

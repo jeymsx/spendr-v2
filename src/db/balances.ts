@@ -75,7 +75,7 @@ export function balanceMoves(tx: Partial<Transaction>): BalanceMove[] {
     return [
       { account: tx.fromAccount, delta: -a },
       /* What ARRIVED, which is `a` unless the two accounts hold different
-         currencies - see lib/transferLegs.ts. A row with no received leg is
+         currencies - see features/transactions/lib/transferLegs.ts. A row with no received leg is
          read as `a`, which is what was applied to it when it was written, so
          reversing an old transfer still takes off exactly what it put on. */
       { account: tx.toAccount, delta: +receivedAmount(tx) },
@@ -184,7 +184,7 @@ export function settleAccount(
  * are bookkeeping (BOOKKEEPING in db/db.ts), so the row keeps its stamp and is
  * not pushed back - a balance is worked out the same way on every device, and
  * an opening worked out here for an account that had none is the figure it
- * already had. That one is sent once the cloud has a place for it (lib/sync.ts
+ * already had. That one is sent once the cloud has a place for it (sync/sync.ts
  * sendOpeningsTheCloudLacks). Stamping these as edits is what once let a
  * device's stale copy of an account overwrite a rename made on another.
  *

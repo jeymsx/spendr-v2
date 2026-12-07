@@ -98,7 +98,7 @@ export function DebtFormSheet({ open, onClose, editDebt, defaultTab, defaultCont
         showToast('Debt updated')
       } else {
         /* Debt types `name` as required, but this form has only ever written
-           `contact`; lib/people reads either. Cast rather than invent a name. */
+           `contact`; features/logging/lib/people reads either. Cast rather than invent a name. */
         await db.debts.add({ ...data, createdAt: new Date().toISOString() } as Debt)
         showToast('Debt saved')
       }

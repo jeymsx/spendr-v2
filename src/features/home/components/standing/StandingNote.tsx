@@ -23,7 +23,7 @@ import NoteView from './NoteView'
  * now (useStandingFacts); this only draws it and offers the picture. The
  * camera button saves the note as it stands - figures and all, it is for you
  * - as a PNG, through the share sheet on an iPhone and as a download
- * elsewhere (lib/share.ts). The picture is drawn as soon as the note is
+ * elsewhere (shared/lib/share.ts). The picture is drawn as soon as the note is
  * ready, not when the button is pressed: iOS only opens its share sheet from
  * inside the tap that asked for it, and drawing first can use that tap up.
  */

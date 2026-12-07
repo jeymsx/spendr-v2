@@ -38,7 +38,7 @@ const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour
  * makes Spendr: what they wrote, who they are, the version and device, and the
  * errors their device had noticed when they chose to send them.
  *
- * The developer's alone (lib/developer.ts) - in the app as in the database,
+ * The developer's alone (shared/lib/developer.ts) - in the app as in the database,
  * where nobody else's account can read a row that is not their own
  * (034_feedback.sql). New until marked done; deleting one waits a moment for
  * Undo, the way Recently deleted's Delete does.

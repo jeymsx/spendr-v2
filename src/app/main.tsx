@@ -57,7 +57,7 @@ function recoverFromStaleChunk(event?: Event | null) {
 // Vite fires this for a failed module preload.
 window.addEventListener('vite:preloadError', recoverFromStaleChunk)
 
-// A copy of the cloud an old service worker kept, and nothing else ever cleared (lib/staleCaches.ts).
+// A copy of the cloud an old service worker kept, and nothing else ever cleared (shared/lib/staleCaches.ts).
 dropStaleCaches()
 
 // A dynamic import that fails outright surfaces as an unhandled rejection.

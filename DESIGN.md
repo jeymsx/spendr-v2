@@ -2,8 +2,8 @@
 
 The live design system is in the app at `/design-system` (developer only:
 Settings, then Design system). It draws the real components and reads its
-numbers from `src/index.css`, `src/web/pro.css` and
-`src/components/ui/motion.ts`, so it cannot drift from the code. This file
+numbers from `src/app/index.css`, `src/app/desktop/pro.css` and
+`src/shared/ui/motion.ts`, so it cannot drift from the code. This file
 holds the rules and the reason for each. Add a rule here when the owner
 corrects something, with its *why*.
 
@@ -24,10 +24,10 @@ corrects something, with its *why*.
   `surface="recessed"`. Never the classes by hand.
 - **One component per job.** A switch picture inside a row that is itself the
   button is `SwitchTrack`; the control is `Switch`. A big file is a folder
-  behind a front door (`lib/sync.ts`, `AccountForm.tsx`): callers import the
-  front door, the work lives in the folder beside it.
-- **Both layouts, always.** The phone page in `src/pages`, the computer's
-  route in `src/web/WebApp.tsx`.
+  behind a front door (`src/sync/sync.ts`, `AccountForm.tsx`): callers import the
+  front door, the work lives in the modules beside it.
+- **Both layouts, always.** The phone page in `src/features/<feature>/components`, the computer's
+  route in `src/app/desktop/WebApp.tsx`.
 - **The phone must not change for the computer's sake.** Desktop styling
   goes in `web.css` or `pro.css`. *Why: the computer renders the phone's own
   pages.*
@@ -130,7 +130,7 @@ and grain are allowed here, and only here.*
 - Sentence case, never all caps (only Wrapped's receipts and the PDF).
 - No em dashes; the check enforces it.
 - Short in tight spots: "vs last week", not "vs the week before".
-- Plain words. Help lives in `src/lib/help.ts`, shared with the website.
+- Plain words. Help lives in `src/features/help/lib/help.ts`, shared with the website.
 
 ## Not settled yet
 The December 2026 polish pass found these; the design system's "To settle"

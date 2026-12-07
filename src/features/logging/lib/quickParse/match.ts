@@ -1,4 +1,4 @@
-/** Matching a quick entry to names, allowing for typos, and reading its date. Part of lib/quickParse.ts. */
+/** Matching a quick entry to names, allowing for typos, and reading its date. Part of features/logging/lib/quickParse.ts. */
 
 import { isNoise, norm } from './text'
 

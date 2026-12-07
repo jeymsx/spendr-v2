@@ -14,9 +14,9 @@ import type { HelpArticle } from '@/features/help/lib/help'
 
 /**
  * The pieces the help centre is built from, shared by the phone's pages
- * (pages/help) and the computer's (web/pages/WebHelp): the search box, the
+ * (pages/help) and the computer's (features/help/components/desktop/WebHelp): the search box, the
  * topics, a list of questions, and an answer drawn from its blocks
- * (lib/help.ts says what each block is).
+ * (features/help/lib/help.ts says what each block is).
  */
 
 export interface HelpSearchBoxProps {
@@ -115,7 +115,7 @@ export interface ContactCardProps {
 
 /**
  * Still stuck: the person who makes Spendr. From the app when it can send
- * (`onSend`: the Report a bug form, lib/feedback.ts), and by email when it
+ * (`onSend`: the Report a bug form, features/feedback/lib/feedback.ts), and by email when it
  * cannot - signed out, or no cloud.
  */
 export function ContactCard({ className = '', onSend = null }: ContactCardProps) {

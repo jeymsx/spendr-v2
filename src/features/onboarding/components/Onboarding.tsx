@@ -282,7 +282,7 @@ export default function Onboarding() {
   const next = () => go(1)
   /* System Back (Android's, a browser's) steps back through setup as the
      header's Back does, instead of leaving it for whatever page was behind
-     (lib/backGuard.ts). Not from the first step, and not while it saves. */
+     (shared/lib/backGuard.ts). Not from the first step, and not while it saves. */
   useBackGuard(index > 0 && !saving && !following, () => {
     go(-1)
     return index - 1 > 0 ? 'stay' : undefined
@@ -351,7 +351,7 @@ export default function Onboarding() {
           type: acct.type,
           color: acct.color,
           currency,
-          // A card's balance is its charges (utils/creditCycle.ts); what it owes today is one, below.
+          // A card's balance is its charges (features/accounts/lib/creditCycle.ts); what it owes today is one, below.
           balance: credit ? 0 : bal,
           // What its balance is worked out from from now on (db/balances.ts).
           opening: await openingFor(acct.name, credit ? 0 : bal, currency),
@@ -382,7 +382,7 @@ export default function Onboarding() {
          What's New over their first Home was a list of changes to an app
          they had never used. */
       await db.meta.put({ key: 'whatsNewSeen', value: APP_VERSION })
-      // A fresh setup, so the first-week list on Home (lib/gettingStarted.ts).
+      // A fresh setup, so the first-week list on Home (features/onboarding/lib/gettingStarted.ts).
       await startGettingStarted()
       await db.meta.put({ key: 'onboarded', value: true })
       clearDraft()

@@ -47,7 +47,7 @@ export interface ChallengeCtx {
   transactions: Transaction[]
   categories?: Category[]
   globalRollover?: boolean
-  /** days the app was open - see lib/achievements.ts */
+  /** days the app was open - see features/achievements/lib/achievements.ts */
   activeDays?: string[]
   today: Date
 }
@@ -123,14 +123,14 @@ export function ledgerByDay(transactions: Transaction[]): Ledger {
   const spend: Ledger['spend'] = new Map()
   const logged = new Set<string>()
   const months: Ledger['months'] = new Map()
-  // An installment plan is spent in full the day it was bought (utils/installments).
+  // An installment plan is spent in full the day it was bought (features/transactions/lib/installments).
   for (const t of spendingRows(list)) {
     const d = isoToDateInput(t?.date ?? '')
     if (!d) continue
     logged.add(d)
     const m = months.get(d.slice(0, 7)) ?? { inflow: 0, expense: 0 }
     const amt = txBase(t)
-    // A balance correction or an investment's value moving is neither (lib/flows.ts).
+    // A balance correction or an investment's value moving is neither (features/transactions/lib/flows.ts).
     if (isIncome(t)) m.inflow += amt
     else if (isSpend(t)) m.expense += amt
     months.set(d.slice(0, 7), m)

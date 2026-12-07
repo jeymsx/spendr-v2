@@ -107,7 +107,7 @@ export function useMonthIcons(month: string | null | undefined, count = 3): stri
     ])
     const icon = new Map<string | null | undefined, string | undefined>(categories.map(c => [c.name, c.icon]))
     const spent = new Map<string | null | undefined, number>()
-    // A month's window: an installment plan read by its labels (utils/installments).
+    // A month's window: an installment plan read by its labels (features/transactions/lib/installments).
     for (const t of spendingRows(rows, { complete: false })) spent.set(t.category, (spent.get(t.category) ?? 0) + txBase(t))
     return [...spent].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])
       .map(([n]) => icon.get(n)).filter((x): x is string => Boolean(x)).slice(0, count)

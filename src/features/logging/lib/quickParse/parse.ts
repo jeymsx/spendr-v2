@@ -1,4 +1,4 @@
-/** quickParse: "150 jollibee" to a transaction. Part of lib/quickParse.ts. */
+/** quickParse: "150 jollibee" to a transaction. Part of features/logging/lib/quickParse.ts. */
 
 import { INFLOW_WORDS, SEED_MERCHANTS } from '@/features/logging/lib/quickParseSeed'
 

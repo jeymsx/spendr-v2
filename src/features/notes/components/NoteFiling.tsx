@@ -25,7 +25,7 @@ import type { NoteFolderRow, NoteRow } from '@/types'
 
 /**
  * How notes are organised, on the page that lists them and in the note that
- * is open (lib/noteFiling.ts says what a folder and a tag are).
+ * is open (features/notes/lib/noteFiling.ts says what a folder and a tag are).
  *
  * The list is set up to open one of two ways (notesPrefs.ts, the sliders
  * beside New note). On the notes, newest first, it has a row of folders above
@@ -104,7 +104,7 @@ interface FeatherRailProps {
 
 /**
  * A row of chips that scrolls sideways, its edges softened where there is
- * more to scroll to (components/FadeScroller) - not wrapped, so a column of
+ * more to scroll to (shared/components/FadeScroller) - not wrapped, so a column of
  * any width keeps one line of them.
  */
 function FeatherRail({ label, gap = 'gap-2', children }: FeatherRailProps) {

@@ -16,8 +16,10 @@ npm run check    # astro check
 ## It reads the app
 
 - The changelog, What's New, privacy and terms, achievements, challenges, the
-  bank list, help articles and the glass art are imported from `../src/lib`
-  and `../src/components/glass/glass.ts` at build time. Editing those changes
+  bank list, help articles and the glass art are imported from `../src/features/*/lib`
+  (settings, achievements, accounts, help) and `../src/shared/lib/glass.ts` at
+  build time; the app's own imports go through `@/`, which `astro.config.mjs`
+  and `tsconfig.json` map to `../src`. Editing those changes
   the site too, so keep them free of React and browser-only code.
 - Feature copy is in `src/data/features.ts`, the FAQ in `src/data/faq.ts`, the
   home page's sections in `src/components/home/`. When a release adds

@@ -140,7 +140,7 @@ export function interestCarried(row: { loanInterest?: { amount?: unknown } | nul
  * transfer - for a sheet to open, or a delete to take (which takes its
  * interest with it: db/txHelpers.ts expandDeletion).
  *
- * An installment plan's drawn row too (utils/installments: foldPlans,
+ * An installment plan's drawn row too (features/transactions/lib/installments: foldPlans,
  * spendingRows): the stored payment it stands for, without the `plan` it
  * was drawn with, so nothing drawn is ever written back.
  */

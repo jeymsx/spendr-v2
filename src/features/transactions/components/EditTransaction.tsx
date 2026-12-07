@@ -54,8 +54,8 @@ import IconButton from '@/shared/ui/IconButton'
  * re-enter, which is one gesture more and no ambiguity.
  */
 /**
- * The desktop opens it over a page (src/web/AddFlow.tsx,
- * lib/editTransaction.ts): the row by id rather than the address, and
+ * The desktop opens it over a page (src/app/desktop/AddFlow.tsx,
+ * features/transactions/lib/editTransaction.ts): the row by id rather than the address, and
  * closing rather than going back.
  */
 export interface EditTransactionProps {

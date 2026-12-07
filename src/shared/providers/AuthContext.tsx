@@ -40,7 +40,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => subscription.unsubscribe()
   }, [])
 
-  // A device signed in as the developer is the developer's from then on (lib/developer.ts).
+  // A device signed in as the developer is the developer's from then on (shared/lib/developer.ts).
   useEffect(() => { rememberDeveloper(session?.user?.email) }, [session])
 
   /**
@@ -80,7 +80,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         console.warn('[auth] could not turn reminders off before signing out:', (e as { message?: unknown } | null)?.message ?? e)
       }
     }
-    // A copy of the cloud an old service worker kept goes with the session (lib/staleCaches.ts).
+    // A copy of the cloud an old service worker kept goes with the session (shared/lib/staleCaches.ts).
     await dropStaleCaches()
     return supabase.auth.signOut({ scope: 'local' })
   }

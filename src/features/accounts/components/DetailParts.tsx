@@ -23,8 +23,8 @@ import type { GlyphCategory } from '@/features/transactions/lib/txRow'
 import type { Transaction } from '@/types'
 
 /** A row as an account's history hands it in: a transaction, maybe with its
- *  installment plan folded on (utils/installments) or a loan payment's
- *  interest (lib/loans). */
+ *  installment plan folded on (features/transactions/lib/installments) or a loan payment's
+ *  interest (features/accounts/lib/loans). */
 export type DetailTx = Transaction & PlanTx & { loanInterest?: Partial<Transaction> }
 
 // ── Account detail sheet ───────────────────────────────────────────────────────
@@ -110,7 +110,7 @@ export function DetailTxRow({
   label: labelOverride = null,
   meta: metaOverride = null,
 }: DetailTxRowProps) {
-  // A loan payment folded into one row (lib/loans.ts) is its transfer, carrying its interest.
+  // A loan payment folded into one row (features/accounts/lib/loans.ts) is its transfer, carrying its interest.
   const tx = unfoldLoanPayment(row)
   const cat = catMap[String(tx.category)]
   const glyph = txGlyphCat(tx, catMap)
@@ -131,7 +131,7 @@ export function DetailTxRow({
      looked at. */
   const { sign, magnitude: own, tone, currency } = amountDisplay(tx, { account: accountName })
   // The whole payment: what left the account, interest and all - or, in a
-  // category's list, an installment plan's whole price (utils/installments).
+  // category's list, an installment plan's whole price (features/transactions/lib/installments).
   const magnitude = own * planFactor(row) + interestCarried(row)
   const plan = planWords(row)
   const isOneSided = tx.type !== 'transfer' && tx.account !== accountName
@@ -161,7 +161,7 @@ export function DetailTxRow({
       ? (tx.description
         ? (tx.fromAccount === accountName ? `To ${tx.toAccount ?? ''}` : `From ${tx.fromAccount ?? ''}`)
         : '')
-      // "Adjustment" and "Debt" for the rows the app writes itself (lib/txRow).
+      // "Adjustment" and "Debt" for the rows the app writes itself (features/transactions/lib/txRow).
       : txKindLabel(tx, cat))
 
   // Tappable so charges reachable only from here can still be edited or

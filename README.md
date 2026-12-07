@@ -109,19 +109,17 @@ request (`.github/workflows/ci.yml`). A green build alone proves nothing: run
 
 ## Project structure
 
-<!-- structure: updated after the feature-layout move -->
-
 ```text
 src/
-  App.jsx       the phone's routes
-  Shell.jsx     picks the phone or the computer layout
-  pages/        the phone's pages; a folder when a page has parts
-  web/          the computer's layout, its routes and its own pages
-  components/   shared components; ui/ is the design system
-  lib/          domain rules (sync, budgets, forecast, help centre, ...)
+  app/          the shell: main, Shell, phone/ and desktop/ routes and layouts
+  features/     one folder per feature (accounts, budget, insights, ...):
+                components/ (desktop-only in components/desktop), hooks/, lib/
+  shared/       what several features use: ui/ (the design system),
+                components/, hooks/, providers/, lib/ (money in lib/money)
   db/           the local database (Dexie) and the writes to it
+  sync/         the sync engine, Realtime, Broadcast, the Supabase client
   types/        shared types, including the row shapes
-  utils/  hooks/  context/  layouts/
+  assets/       logos read at build time
 supabase/
   migrations/   numbered SQL, run by hand in order
   functions/    the push reminder function
@@ -131,8 +129,8 @@ docs/           releases, reviews and old plans
 dev/            dev-only pages and the browser checks in dev/qa
 ```
 
-A move to a feature-based layout is proposed in
-[ARCHITECTURE.md](ARCHITECTURE.md#proposed-target-layout).
+Imports that leave their folder use `@/` for `src/`. The layout and the
+feature list are in [ARCHITECTURE.md](ARCHITECTURE.md#the-layout).
 
 ## Documentation
 

@@ -6,7 +6,7 @@ import { glassBadgeSvg, glassSvg } from './glass'
  * The size a glass picture claims. On the page it is 128 and CSS sizes it;
  * on a canvas it has to be the size it is drawn at, or WebKit renders its
  * filters soft and cuts the shadow off in a box (see loadGlass in
- * pages/recap/canvasKit.ts). Same drawing either way - only the claim moves.
+ * features/recap/lib/canvasKit.ts). Same drawing either way - only the claim moves.
  */
 describe('the size a glass picture claims', () => {
   it('is 128 unless something asks for more', () => {

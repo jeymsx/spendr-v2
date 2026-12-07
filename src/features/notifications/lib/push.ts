@@ -25,7 +25,7 @@ import type { Reminder } from './reminders'
  *
  * ── What the server gets ──
  *
- * The device's push address, and the reminder list lib/reminders.ts makes:
+ * The device's push address, and the reminder list features/notifications/lib/reminders.ts makes:
  * a time, a title and a line of text each. Never the ledger.
  */
 

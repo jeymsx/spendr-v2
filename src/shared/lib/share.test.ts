@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
  * on an iPhone, where "Save Image" lives in the sheet - and sendFile sends it
  * on, through the sheet on any phone that has one for files, because on
  * Android that is exactly where Instagram and the chats are. What the device
- * IS decides it (utils/platform), so that is what these vary.
+ * IS decides it (shared/lib/platform), so that is what these vary.
  */
 
 const platform = { ios: false, android: false }

@@ -128,7 +128,7 @@ function withoutSyncedAt<T extends object>(row: T): T {
  *    against whatever is currently in Supabase. Keeping the file's original
  *    timestamps would let the cloud overwrite the restore on the next pull.
  *  - `syncedAt` is dropped. It is the device's note of which version of a row
- *    the cloud last agreed on (lib/sync.ts isUnsent), and a backup carries the
+ *    the cloud last agreed on (sync/sync.ts isUnsent), and a backup carries the
  *    note of the device that made it: restored, it would read as "already
  *    sent" for rows the cloud has never seen in this form, and the small
  *    tables only send rows that are not. Without it every restored row goes
@@ -202,14 +202,14 @@ export async function restoreBackup(raw: string | object) {
   const challenges = stamp(data.challenges as ChallengeRow[] | undefined)
   // Recently deleted, as it was when the backup was made (db/trash.ts).
   const trash      = stamp(data.trash as TrashRow[] | undefined)
-  /* Notes (lib/notes.ts). Marked as having been on the server when they have
+  /* Notes (features/notes/lib/notes.ts). Marked as having been on the server when they have
      an id it could know them by: deleting one for good then deletes the
      server's copy too, and a delete aimed at a copy that is not there costs
      nothing. */
   const notes      = stamp(data.notes as NoteRow[] | undefined).map(n => ({ ...n, pushed: !!n.syncId }))
   // The folders they are filed in, and the same reason to name them.
   const folders    = stamp(data.note_folders as NoteFolderRow[] | undefined)
-  // The wishlist (lib/wishes.ts), from a file made since it existed.
+  // The wishlist (features/wishlist/lib/wishes.ts), from a file made since it existed.
   const wishes     = stamp(data.wishes as WishRow[] | undefined)
 
   const keptTxIds  = new Set(transactions.map(t => t.txId).filter(Boolean))
@@ -348,7 +348,7 @@ export async function restoreBackup(raw: string | object) {
   /* Bills and debts too, which were missing here: a bill added after the
      backup was made was left in the cloud, and the next pull brought it back
      onto the restored phone. By the stable id, never the name (see
-     deleteRecurringRemote in lib/sync.ts). */
+     deleteRecurringRemote in sync/sync.ts). */
   if (Array.isArray(data.recurring)) {
     for (const r of oldRecurring) {
       if (r.syncId && !keptRecurringIds.has(r.syncId)) await queueRemoteDelete('recurring', { sync_id: r.syncId })

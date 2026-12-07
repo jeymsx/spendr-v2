@@ -69,7 +69,7 @@ export function validateRecurring({ name, amountStr, category, account, nextDate
 /**
  * The day of the month a bill is really due on: the `dueDay` a row keeps so a
  * bill due on the 31st does not settle on the 28th after its first February
- * (utils/recurring.ts, advanceNextDate). Null for a frequency that does not
+ * (features/recurring/lib/recurring.ts, advanceNextDate). Null for a frequency that does not
  * step by months - a weekly bill has no day of the month to protect.
  *
  * Set from the date when a bill is made or its date is changed. Saving a bill

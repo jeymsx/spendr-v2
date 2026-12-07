@@ -38,7 +38,7 @@ function fmtGroupDate(dateKey: string | null | undefined) {
   })
 }
 
-/* Sign and colour come from lib/txMoney, which sees the row rather than just
+/* Sign and colour come from features/transactions/lib/txMoney, which sees the row rather than just
    its type: a refund is an expense stored at a negative amount, and a table
    keyed on type alone prints the minus twice. */
 
@@ -66,7 +66,7 @@ function TxRow({ tx: row, catMap, onClick }: TxRowProps) {
   const glyph = txGlyphCat(tx, catMap)
   const words = txRowWords(tx, cat)
   const { sign, magnitude, tone, currency } = amountDisplay(tx)
-  // An installment plan's purchase: its name, its term, its whole price (utils/installments).
+  // An installment plan's purchase: its name, its term, its whole price (features/transactions/lib/installments).
   const plan = planWords(row)
   const title = plan?.title ?? words.title
   const { where } = words
@@ -128,7 +128,7 @@ export default function CalendarView({
   const dayMap = useMemo(() => {
     const map: Record<string, CalendarTx[]> = {}
     transactions.forEach(tx => {
-      // Local, not UTC - see groupByDate in pages/transactions/shared.ts.
+      // Local, not UTC - see groupByDate in features/transactions/lib/shared.ts.
       const key = isoToDateInput(tx.date)
       if (!key) return
       if (!map[key]) map[key] = []

@@ -1,5 +1,5 @@
 /**
- * Help articles for the 'sync' topic. Part of lib/help.ts: the shape of an
+ * Help articles for the 'sync' topic. Part of features/help/lib/help.ts: the shape of an
  * article and how one is written are documented there. Imports nothing, so
  * the website can read it (the one import below is a type, gone once built).
  */

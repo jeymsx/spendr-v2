@@ -8,7 +8,7 @@ import Popover from './desktop/Popover'
 /**
  * A date field: the phone's own <input type="date"> on a phone - an iPhone's
  * wheel, Android's calendar, which nothing drawn in a page beats there - and
- * the desktop's calendar on a computer (web/ui/DatePanel), where the native
+ * the desktop's calendar on a computer (shared/ui/desktop/DatePanel), where the native
  * one is the browser's grey popup rather than Spendr's. PickSelect does the
  * same for a dropdown.
  *

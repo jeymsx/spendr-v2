@@ -2,11 +2,11 @@
  * The help centre: every question about Spendr, and its answer.
  *
  * Two readers, one copy. The app draws it at /help (pages/help, and the
- * desktop's web/pages/WebHelp), and the website publishes it at /help
+ * desktop's features/help/components/desktop/WebHelp), and the website publishes it at /help
  * (site/src/pages/help), importing this file at build time - so a question
  * answered here is answered the same way in both, and an answer corrected
  * once is corrected everywhere. Nothing here imports anything but its own
- * articles (./help/, one file per topic), which is what lets the site read it (the same rule as lib/policy.ts and lib/changelog.ts).
+ * articles (./help/, one file per topic), which is what lets the site read it (the same rule as features/settings/lib/policy.ts and features/settings/lib/changelog.ts).
  *
  * ── How an answer is written ──
  *

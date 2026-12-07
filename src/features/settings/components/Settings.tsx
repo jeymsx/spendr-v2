@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 /* Everything below used to live in this file. It moved to ./settings/shared so
    the feature modules extracted alongside it could share one SettingsRow
    rather than each growing its own. Re-exported at the bottom, because
-   web/pages/WebSettings.tsx imports ACCENT_COLORS and buildAndDownloadCSV from
+   features/settings/components/desktop/WebSettings.tsx imports ACCENT_COLORS and buildAndDownloadCSV from
    here and there is no reason to make it care where they went. */
 import { useSyncManager } from '@/app/providers/SyncManager'
 import db from '@/db/db'
@@ -86,12 +86,12 @@ export default function Settings() {
   const { theme, style, accentColor } = useTheme()
   const { showToast } = useToast()
 
-  // The error log and the way to send it, and the keyboard readout, are for the developer (lib/developer.ts).
+  // The error log and the way to send it, and the keyboard readout, are for the developer (shared/lib/developer.ts).
   const developer = useIsDeveloper()
   /* The version, tapped five times inside two seconds. */
   const versionTaps = useRef<number[]>([])
   function tapVersion() {
-    // A tool for whoever builds the app (lib/developer.ts); nothing happens for anyone else.
+    // A tool for whoever builds the app (shared/lib/developer.ts); nothing happens for anyone else.
     if (!developer) return
     const now = Date.now()
     versionTaps.current = [...versionTaps.current.filter(t => now - t < 2000), now]
@@ -114,7 +114,7 @@ export default function Settings() {
   const [crashesOpen, setCrashesOpen] = useState(false)
   const [crashNote, setCrashNote] = useState('')
   const [legalOpen, setLegalOpen] = useState(false)
-  // Report a bug, for everyone; and for the developer, how many are waiting (lib/feedback.ts).
+  // Report a bug, for everyone; and for the developer, how many are waiting (features/feedback/lib/feedback.ts).
   const feedback = useFeedback()
   const newReports = useNewFeedback()
   const [loggingOut, setLoggingOut] = useState(false)
@@ -125,7 +125,7 @@ export default function Settings() {
   const currency = useMemo(() => ((meta ?? []).find(m => m.key === 'currency')?.value ?? 'PHP') as string, [meta])
   const lastSync = useMemo(() => ((meta ?? []).find(m => m.key === 'lastSync')?.value ?? null) as string | null, [meta])
 
-  /* Rates, and whether this ledger needs any. See hooks/useRates.ts. */
+  /* Rates, and whether this ledger needs any. See shared/hooks/useRates.ts. */
   const fx = useRates()
 
   /* The count the Achievements page shows, from the one evaluation the
@@ -343,7 +343,7 @@ export default function Settings() {
             onTap={() => navigate('/help')}
           />
           <RowDivider />
-          {/* Everyone's: it reaches the developer's inbox below (lib/feedback.ts). */}
+          {/* Everyone's: it reaches the developer's inbox below (features/feedback/lib/feedback.ts). */}
           <SettingsRow
             iconEl={<RowIcon color="amber"><IconFeedback /></RowIcon>}
             label="Report a bug"
@@ -354,7 +354,7 @@ export default function Settings() {
           <RowDivider />
           {/* The developer's: what people have sent, and this device's own
               error log. To anyone else a log of stack frames is homework
-              (lib/developer.ts). */}
+              (shared/lib/developer.ts). */}
           {developer && (
             <>
               <SettingsRow
@@ -424,7 +424,7 @@ export default function Settings() {
         </p>
         <p className="text-11 text-slate-400 dark:text-slate-500">
           {/* Five taps on the version: the keyboard readout, on or off
-              (components/ViewportProbe.tsx). Not a control, on purpose. */}
+              (shared/components/ViewportProbe.tsx). Not a control, on purpose. */}
           © {new Date().getFullYear()} James Sablay · <span onClick={tapVersion}>v{APP_VERSION}</span>
           {' · '}
           <button
@@ -567,7 +567,7 @@ export default function Settings() {
 
 /* ── The public surface ──────────────────────────────────────────────────────
    Unchanged by the reorganisation, on purpose. Two files import from
-   './pages/Settings' - web/pages/WebSettings.tsx for the managers it reuses,
+   './pages/Settings' - features/settings/components/desktop/WebSettings.tsx for the managers it reuses,
    and App.tsx for the route pages - and neither has any business knowing that
    this file stopped being where the code lives. */
 export { ACCENT_COLORS, buildAndDownloadCSV }

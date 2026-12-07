@@ -15,7 +15,7 @@ import type { Transaction } from '@/types'
  * transactions of its own.
  *
  * Both sides are useInsightsData's own rows (income and spending by
- * lib/flows, in the ledger's currency), so they add up to the Spent and
+ * features/transactions/lib/flows, in the ledger's currency), so they add up to the Spent and
  * Came in figures above the chart.
  */
 export type FlowKind = 'income' | 'other-income' | 'savings' | 'category' | 'account' | 'rest' | 'kept'

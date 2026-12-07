@@ -40,7 +40,7 @@ export interface AddFlowProviderProps {
 export function AddFlowProvider({ children }: AddFlowProviderProps) {
   const [flow, setFlow] = useState<AddFlowKind | null>(null)   // null | 'expense' | 'inflow' | 'transfer' | 'quick' | 'edit'
   /* The transaction open to edit, for 'edit': editing opens over the page
-     too, rather than as the phone's page of its own (lib/editTransaction.ts). */
+     too, rather than as the phone's page of its own (features/transactions/lib/editTransaction.ts). */
   const [editId, setEditId] = useState<number|null>(null)
   const location = useLocation()
   const navigate = useNavigate()
@@ -60,7 +60,7 @@ export function AddFlowProvider({ children }: AddFlowProviderProps) {
   // Reacts to a navigation, which is an external event rather than
   // anything this component can derive.
   /* Except the navigation that asks for it: `?log=quick` opens the quick
-     log, where the daily check-in's notification points (lib/nudge.ts), as
+     log, where the daily check-in's notification points (features/notifications/lib/nudge.ts), as
      the phone's AppLayout does. The parameter comes off at once, so Back or
      a reload does not open it again - and taking it off is itself a
      navigation, so the page it lands on is the one that opens it. */

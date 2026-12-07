@@ -1,11 +1,11 @@
 /**
- * The shapes Supabase holds, one interface per table, as lib/sync reads and
+ * The shapes Supabase holds, one interface per table, as sync/sync reads and
  * writes them.
  *
  * ── Why they are typed at all ──
  *
  * The client is created without a generated schema, so every row it returns
- * is untyped. The mappers in lib/sync/fromRemote.ts and toRemote*.ts are the
+ * is untyped. The mappers in sync/fromRemote.ts and toRemote*.ts are the
  * one place the two schemas meet - Dexie's camelCase rows on one side, these
  * snake_case columns on the other - and a column misspelt on either side used
  * to be an `undefined` that synced silently. Typed here, the mapping is
@@ -15,7 +15,7 @@
  * ── Why so many columns are optional ──
  *
  * For the reason rows.ts gives, and one more: a column that arrives with a
- * migration (OPTIONAL_COLS in lib/sync/columns.ts) is absent from every row
+ * migration (OPTIONAL_COLS in sync/columns.ts) is absent from every row
  * of a database that has not run it yet, and the readers are written to cope.
  * Optional here means "may be missing from a row the cloud sends"; the
  * mappers that write rows still write every column they know.
@@ -26,7 +26,7 @@
  * ── Why type aliases and not interfaces ──
  *
  * A row on its way up is also handled as plain columns - dropped one at a
- * time when the cloud does not know one (lib/sync/columns.ts), matched by
+ * time when the cloud does not know one (sync/columns.ts), matched by
  * whichever columns a queued delete names - and only an object type written
  * as an alias can be read as a Record<string, unknown> without a cast.
  */

@@ -36,7 +36,7 @@ import type { CreatingHookContext, IndexableType, Transaction as DexieTransactio
  * stays quiet for both. The row itself does not forget - it is marked as
  * changed (a small table's updatedAt is no longer its syncedAt, a note's
  * `synced` is not set) - so SyncManager asks for a push when a sync or a pull
- * ends and finds one (lib/sync.ts unsentTables).
+ * ends and finds one (sync/sync.ts unsentTables).
  *
  * ── Hooks, not a poll ──
  *
@@ -51,7 +51,7 @@ import type { CreatingHookContext, IndexableType, Transaction as DexieTransactio
  * keys that sync are watched there.
  */
 
-/** The `meta` rows that are a preference the cloud keeps (lib/sync.ts pushPreferences). */
+/** The `meta` rows that are a preference the cloud keeps (sync/sync.ts pushPreferences). */
 export const SYNCED_META_KEYS = new Set([
   'displayName', 'currency', 'skipConfirm', 'budgetRollover',
   NUDGE_KEY, FORECAST_SETTINGS_KEY, FORECAST_FLOOR_KEY, TREND_SETTINGS_KEY, YEAR_PLAN_KEY,
@@ -66,7 +66,7 @@ export const SYNCED_META_KEYS = new Set([
  * transaction's key once the write has been committed - not when it is made,
  * which is before it is certain, a write that is rolled back would otherwise
  * have been announced - so a transaction can be handed to the other devices
- * the moment it is saved (lib/liveShare.ts) rather than when the next push
+ * the moment it is saved (sync/liveShare.ts) rather than when the next push
  * has got it to the cloud.
  *
  * @returns stop watching

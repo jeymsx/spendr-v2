@@ -1,5 +1,5 @@
 // The top blurs are off at rest: Home's status bar frost, and a page's
-// pinned header (components/ui/PinnedTop.jsx), which is clear at rest and
+// pinned header (shared/ui/PinnedTop.tsx), which is clear at rest and
 // frosted only once the page scrolls under it, even with the window left a
 // few pixels down, as an iPhone leaves it after the keyboard. Watched against
 // the window, that offset frosted the bar on a page nobody had scrolled.

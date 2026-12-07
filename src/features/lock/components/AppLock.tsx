@@ -30,7 +30,7 @@ const DELAY_OPTIONS = [
 ]
 
 /**
- * App lock: Face ID in front of Spendr (lib/appLock.ts, components/lock/).
+ * App lock: Face ID in front of Spendr (features/lock/lib/appLock.ts, components/lock/).
  *
  * The switch, and under it, in plain words, what the lock is not: it keeps
  * the app's screens closed, and encrypts nothing. Then, once it is on, how
@@ -51,7 +51,7 @@ export default function AppLockPage() {
 
 /**
  * The page's body without its page: the switch, Lock after and the ways back
- * in. The desktop shows it inside Preferences (web/pages/WebSettingsPreferences),
+ * in. The desktop shows it inside Preferences (features/settings/components/desktop/WebSettingsPreferences),
  * where a lock that is mostly one switch does not need a page of its own.
  */
 export function AppLockSections() {

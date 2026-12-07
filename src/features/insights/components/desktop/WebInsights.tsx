@@ -48,7 +48,7 @@ import type { Transaction } from '@/types'
 /**
  * Insights on a computer: the phone's Insights, read across a wide screen.
  *
- * One period for the whole page - the phone's own (pages/insights/period,
+ * One period for the whole page - the phone's own (features/insights/lib/period,
  * kept in the same session store, so the phone and the desktop show the
  * same month) - and five views of it: an overview, where the money went,
  * how it moved day by day or month by month, net worth over time, and the
@@ -162,9 +162,9 @@ function Figures({ data, period }: FiguresProps) {
 
 /**
  * The month's Wrapped, as the fourth figure: a card in the accent - the
- * wallet's own gradient (lib/accentTheme) - with Wrapped's gift on it,
+ * wallet's own gradient (shared/lib/accentTheme) - with Wrapped's gift on it,
  * opening the story. The phone has it as a row under its Insights figures
- * (pages/insights/WrappedLink); this is the desktop's way in, beside the
+ * (features/insights/components/WrappedLink); this is the desktop's way in, beside the
  * bell's monthly notification.
  */
 interface WrappedTileProps {

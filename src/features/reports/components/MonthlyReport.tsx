@@ -8,7 +8,7 @@ import type { Transaction } from '@/types'
 
 // ── Color helpers ──────────────────────────────────────────────────────────────
 
-/** What utils/reportData.ts fetchReportData gathers for the report. */
+/** What features/reports/lib/reportData.ts fetchReportData gathers for the report. */
 type ReportData = Awaited<ReturnType<typeof fetchReportData>>
 
 /**
@@ -88,7 +88,7 @@ const DARK_TEXT      = '#1e293b'
 
 // ── Formatters ─────────────────────────────────────────────────────────────────
 
-/* The CODE, not the symbol, and that is not drift from lib/money.ts - the
+/* The CODE, not the symbol, and that is not drift from shared/lib/money/money.ts - the
    note there says why. This renders with Helvetica, which has no peso glyph
    and no won, dong, baht or rupee one either, so a symbol would be a blank
    box in every row of a document people print.

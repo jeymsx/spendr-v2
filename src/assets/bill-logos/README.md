@@ -63,7 +63,7 @@ glyph meanwhile, which is what this seam is for.
 
 This folder is still the seam. A bill whose name resolves to no file keeps
 its category glyph, which is what Maynilad and Globe look like today. Add an
-alias in `src/lib/billBrands.js` if the name you use is not the slug.
+alias in `src/features/recurring/lib/billBrands.ts` if the name you use is not the slug.
 
 ## Adding one
 
@@ -73,5 +73,5 @@ alias in `src/lib/billBrands.js` if the name you use is not the slug.
    document, so a `<style>` inside one leaks globally.
 3. Remove `fill`/`stroke` so `currentColor` can drive it.
 4. Crop the `viewBox` to the mark if the file ships as a wide lockup.
-5. Add the brand's hex to `BILL_BRAND_COLORS` in `src/lib/billBrands.js`.
+5. Add the brand's hex to `BILL_BRAND_COLORS` in `src/features/recurring/lib/billBrands.ts`.
 6. Record where it came from and under what licence in `../ATTRIBUTION.md`.

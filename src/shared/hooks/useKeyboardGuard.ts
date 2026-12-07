@@ -11,7 +11,7 @@ export { typing }
  * ── A field on a page ──
  *
  * iOS centres a focused field in the room above the keyboard by scrolling
- * the whole page, header and tab bar with it (lib/keyboard.ts). So as the
+ * the whole page, header and tab bar with it (shared/lib/keyboard.ts). So as the
  * focus lands, before iOS looks, the page scrolls its own content to put
  * the field there itself, and iOS finds nothing to do. That is every focus,
  * the keyboard up or not: moving from the amount to the description centres
@@ -26,7 +26,7 @@ export { typing }
  * Fields in a sheet are left alone: a sheet sizes itself to the room above
  * the keyboard (ui/Sheet.tsx). So is the notes editor, which marks itself
  * data-own-keyboard and keeps its caret clear itself
- * (pages/notes/keyboardRoom.ts).
+ * (features/notes/lib/keyboardRoom.ts).
  *
  * ── After the keyboard ──
  *

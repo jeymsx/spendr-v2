@@ -7,7 +7,7 @@ import IconButton from '@/shared/ui/IconButton'
 
 import { BellGlyph } from './NotificationIcon'
 
-// The desktop's panel (web/NotificationsPopover.tsx): a phone never loads it.
+// The desktop's panel (features/notifications/components/desktop/NotificationsPopover.tsx): a phone never loads it.
 const loadPopover = () => import('./desktop/NotificationsPopover')
 const NotificationsPopover = lazy(loadPopover)
 const onDesktop = () => typeof document !== 'undefined' && document.documentElement.classList.contains('web')
