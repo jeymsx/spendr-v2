@@ -79,7 +79,7 @@ try {
   // 5. Nothing on Recurring or in the forecast asks for it.
   const bills = await ev(`(async () => {
     const db = (await import('/src/db/db.js')).default
-    const { creditCardBills } = await import('/src/lib/creditBills.js')
+    const { creditCardBills } = await import('/src/lib/creditBills.ts')
     return creditCardBills({ accounts: await db.accounts.toArray(), transactions: await db.transactions.toArray() }).filter(b => b.name === 'SPayLater').length
   })()`)
   s.check('no card bill for it', bills === 0, `${bills} bills`)

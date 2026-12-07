@@ -77,6 +77,9 @@ export interface Transaction {
    *  lib/transferLegs.ts. */
   toAmount?: number | null
   toCurrency?: string | null
+  /** Set on a card's finance charge when it is logged, so it is still known
+   *  as one after its category is changed. See lib/financeCharge.ts. */
+  financeCharge?: boolean
 }
 
 /** A wallet, bank account, e-wallet or credit card. */
@@ -179,8 +182,18 @@ export interface Debt {
  *  lib/splitModes.ts resolveBillShares. */
 export interface BillSplit {
   mode?: string
-  you?: number | null
-  people?: unknown[]
+  /** Your own row of the split (components/PeopleSplit.jsx writes
+   *  `{ included, value }`), not a number. */
+  you?: BillSplitPerson | null
+  people?: BillSplitPerson[]
+}
+
+/** One person on a standing split, as typed: `value` is the field's text,
+ *  or a number. */
+export interface BillSplitPerson {
+  name?: string | null
+  value?: string | number | null
+  included?: boolean
 }
 
 /** A bill that posts itself on a schedule. */
