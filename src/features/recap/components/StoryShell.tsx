@@ -13,7 +13,7 @@ import { LogoChip } from './Art'
 import { CardTexture, SlideContext } from './Parts'
 
 import type { SlideContextValue } from './Parts'
-import type { Variants } from 'motion/react'
+import type { Transition, Variants } from 'motion/react'
 import type { ReactNode, PointerEvent } from 'react'
 
 /**
@@ -67,16 +67,30 @@ const OWNS_KEYS = 'button, a[href], input, select, textarea'
 const TOP = 'calc(max(10px, env(safe-area-inset-top)) + 60px)'
 const BOTTOM = 'calc(max(16px, env(safe-area-inset-bottom)) + 64px)'
 
+/* The swap's two timings, shared by the slide and by its reduced-motion
+   dissolve, so the two cannot drift apart. */
+const ARRIVE: Transition = { duration: 0.34, ease: EASE_OUT_ARR }
+const DEPART: Transition = { duration: 0.18, ease: EASE_EXIT_ARR }
+
 /** The slide leaves a little the way the story is going, and the next arrives from the other side. */
 const SWAP: Variants = {
   enter: (d: number) => ({ opacity: 0, x: d >= 0 ? 28 : -28, filter: 'blur(8px)' }),
-  shown: { opacity: 1, x: 0, filter: 'blur(0px)', transition: { duration: 0.34, ease: EASE_OUT_ARR } },
+  shown: { opacity: 1, x: 0, filter: 'blur(0px)', transition: ARRIVE },
   leave: (d: number) => ({
     opacity: 0,
     x: d >= 0 ? -28 : 28,
     filter: 'blur(8px)',
-    transition: { duration: 0.18, ease: EASE_EXIT_ARR },
+    transition: DEPART,
   }),
+}
+
+/* With reduced motion, the same swap as a plain dissolve. MotionConfig
+   already stops the sideways step, but it leaves filters alone, and the
+   blur is movement of its own. */
+const FADE: Variants = {
+  enter: { opacity: 0 },
+  shown: { opacity: 1, transition: ARRIVE },
+  leave: { opacity: 0, transition: DEPART },
 }
 
 export interface StoryBackdropProps {
@@ -97,6 +111,7 @@ export function StoryBackdrop({ background }: StoryBackdropProps) {
 
 interface FaceProps {
   dir: number
+  reduce: boolean
   children: ReactNode
 }
 
@@ -106,14 +121,14 @@ interface FaceProps {
  * hidden from a screen reader - which would otherwise read two slides at
  * once - closed to taps, and no longer marked as the current slide.
  */
-function Face({ dir, children }: FaceProps) {
+function Face({ dir, reduce, children }: FaceProps) {
   const present = useIsPresent()
   return (
     <motion.div
       className="absolute inset-0"
       style={{ containerType: 'size', pointerEvents: present ? undefined : 'none' }}
       custom={dir}
-      variants={SWAP}
+      variants={reduce ? FADE : SWAP}
       initial="enter"
       animate="shown"
       exit="leave"
@@ -635,7 +650,7 @@ export default function StoryShell({
             onPointerCancel={onPointerCancel}
           >
             <AnimatePresence initial={false} custom={nav.dir}>
-              <Face key={id} dir={nav.dir}>
+              <Face key={id} dir={nav.dir} reduce={reduce}>
                 <SlideContext.Provider value={contexts[at]}>{renderSlide(id)}</SlideContext.Provider>
               </Face>
             </AnimatePresence>
