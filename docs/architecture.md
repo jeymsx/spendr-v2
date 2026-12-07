@@ -1,3 +1,5 @@
+> The fuller, current map is [ARCHITECTURE.md](../ARCHITECTURE.md) at the repo root.
+
 # How Spendr is built
 
 A short map of the moving parts. The reasons live next to the code, in the
