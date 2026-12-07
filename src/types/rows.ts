@@ -125,6 +125,9 @@ export interface Account {
   valuedAt?: string
   updatedAt?: string
   synced?: SyncedFlag
+  /** The updatedAt the cloud and this device last agreed on: a row whose
+   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+  syncedAt?: string
 }
 
 /** What the ledger actually reads. Kept in step with `accounts.balance`. */
@@ -149,6 +152,9 @@ export interface Category {
   sort_order?: number
   updatedAt?: string
   synced?: SyncedFlag
+  /** The updatedAt the cloud and this device last agreed on: a row whose
+   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+  syncedAt?: string
 }
 
 export interface Debt {
@@ -162,7 +168,8 @@ export interface Debt {
   /** Which way the money goes. */
   type: 'i_owe' | 'owed_to_me' | (string & {})
   notes?: string | null
-  createdAt?: string
+  /** Null when the cloud's copy has none (lib/sync/fromRemote.ts rowToDebt). */
+  createdAt?: string | null
   settledAt?: string | null
   archivedAt?: string | null
   /** The purchase that opened this receivable, when it came from a shared
@@ -172,6 +179,9 @@ export interface Debt {
   sourceCategory?: string | null
   updatedAt?: string
   synced?: SyncedFlag
+  /** The updatedAt the cloud and this device last agreed on: a row whose
+   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+  syncedAt?: string
 }
 
 /** A standing division between people, as TYPED rather than resolved, so it
@@ -201,6 +211,9 @@ export interface Recurring {
   split?: BillSplit | null
   updatedAt?: string
   synced?: SyncedFlag
+  /** The updatedAt the cloud and this device last agreed on: a row whose
+   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+  syncedAt?: string
 }
 
 export interface Template {
@@ -208,8 +221,9 @@ export interface Template {
   syncId?: string
   name: string
   type: string
-  amount?: number
-  description?: string
+  /** Null, like description, when the cloud's copy has none (rowToTemplate). */
+  amount?: number | null
+  description?: string | null
   category?: string | null
   account?: string | null
   fromAccount?: string | null
@@ -217,6 +231,9 @@ export interface Template {
   createdAt?: string
   updatedAt?: string
   synced?: SyncedFlag
+  /** The updatedAt the cloud and this device last agreed on: a row whose
+   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+  syncedAt?: string
 }
 
 /**
@@ -231,7 +248,8 @@ export interface Goal {
   id?: number
   syncId?: string
   name: string
-  icon?: string
+  /** Null, like createdAt, when the cloud's copy has none (rowToGoal). */
+  icon?: string | null
   target: number
   /** Funding accounts, by name. A multi-entry index, so "which goals does
    *  this account fund?" is answered straight from the index. */
@@ -239,10 +257,13 @@ export interface Goal {
   targetDate?: string | null
   /** Rank, in steps of GOAL_RANK_STEP. Lower fills first. */
   priority?: number
-  createdAt?: string
+  createdAt?: string | null
   updatedAt?: string
   archivedAt?: string | null
   synced?: SyncedFlag
+  /** The updatedAt the cloud and this device last agreed on: a row whose
+   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+  syncedAt?: string
 }
 
 /** A goal with its derived progress attached - what allocateGoals returns. */
@@ -289,9 +310,16 @@ export interface GoalAllocation {
 /** One row per EARNED badge, keyed by the definition's own string key. */
 export interface BadgeRow {
   key: string
-  earnedAt: string
+  /** Null when neither the cloud nor this device knows the day (pullBadges). */
+  earnedAt: string | null
+  /** Written without a celebration: already true when first seen, or pulled
+   *  from the device that earned it (lib/sync/pullSimple.ts pullBadges). */
+  silent?: boolean
   updatedAt?: string
   synced?: SyncedFlag
+  /** The updatedAt the cloud and this device last agreed on: a row whose
+   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+  syncedAt?: string
 }
 
 /** One attempt at a challenge. See lib/challenges.ts. */
@@ -308,6 +336,9 @@ export interface ChallengeRow {
   finishedAt?: string | null
   updatedAt?: string
   synced?: SyncedFlag
+  /** The updatedAt the cloud and this device last agreed on: a row whose
+   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+  syncedAt?: string
 }
 
 /** A ProseMirror document as JSON: what the notes editor reads and writes. */
@@ -353,6 +384,9 @@ export interface NoteFolderRow {
   createdAt?: string | null
   updatedAt?: string
   synced?: SyncedFlag
+  /** The updatedAt the cloud and this device last agreed on: a row whose
+   *  updatedAt is not this is unsent (lib/sync/pushTable.ts isUnsent). */
+  syncedAt?: string
 }
 
 export type WishStatus = 'waiting' | 'bought' | 'skipped' | 'saving'
@@ -378,6 +412,22 @@ export interface WishRow {
   createdAt?: string | null
   updatedAt?: string
   syncedAt?: string
+  synced?: SyncedFlag
+}
+
+/** One deletion in Recently deleted (db/trash.js): the rows it took, kept
+ *  whole so putting it back puts back all of them. The copies are whatever the
+ *  rows were, and come back from backups and the cloud as JSON, so they are
+ *  read loosely. */
+export interface TrashRow {
+  id?: number
+  syncId?: string
+  deletedAt: string
+  txs?: Array<Record<string, unknown>>
+  debts?: Array<Record<string, unknown>>
+  unhooked?: Array<Record<string, unknown>>
+  paid?: Array<Record<string, unknown>>
+  updatedAt?: string
   synced?: SyncedFlag
 }
 
