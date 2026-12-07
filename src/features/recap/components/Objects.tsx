@@ -2,8 +2,9 @@ import { motion } from 'motion/react'
 import { useId, useMemo } from 'react'
 
 import { seeded, seedOf } from '@/features/recap/lib/assets'
-import { SPRING } from '@/features/recap/lib/theme'
+import { EASE_PRINT, SPRING } from '@/features/recap/lib/theme'
 import { useReduceMotion } from '@/shared/hooks/useReduceMotion'
+import { EASE_OUT_ARR } from '@/shared/ui/motion'
 
 import { Logo } from './Art'
 import { useBox, useSlide } from './Parts'
@@ -113,7 +114,7 @@ export function Receipt({ items, fallback, total, title, sub, seed, stamp = null
             className="relative"
             initial={{ y: '-101%' }}
             animate={{ y: 0 }}
-            transition={{ duration: 1.2, ease: [0.25, 0.8, 0.3, 1], delay: 0.35 }}
+            transition={{ duration: 1.2, ease: EASE_PRINT, delay: 0.35 }}
           >
             <div
               className="rounded-b-sm px-4 shadow-[0_10px_24px_rgba(0,0,0,0.22)]"
@@ -394,7 +395,7 @@ export function SavingsRing({ share, tone = 'good', label, children }: SavingsRi
             initial={reduce ? false : { pathLength: 0, opacity: 0 }}
             animate={{ pathLength: fill, opacity: 1 }}
             transition={{
-              pathLength: { duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.35 },
+              pathLength: { duration: 1.2, ease: EASE_OUT_ARR, delay: 0.35 },
               opacity: { duration: 0.15, delay: 0.35 },
             }}
           />

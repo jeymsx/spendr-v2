@@ -1,4 +1,7 @@
 import { contrastRatio, parseHex, toHex } from '@/shared/lib/color'
+import { EASE_EXIT_ARR } from '@/shared/ui/motion'
+
+import type { Bezier } from '@/shared/ui/motion'
 
 /**
  * The recap's look and motion, in one place.
@@ -42,7 +45,14 @@ import { contrastRatio, parseHex, toHex } from '@/shared/lib/color'
 /** The spring every morph and entrance uses. */
 export const SPRING = { type: 'spring', bounce: 0, visualDuration: 0.5 } as const
 /** Leaving is quicker than arriving, and accelerates away rather than settling. */
-export const EXIT = { duration: 0.22, ease: [0.4, 0, 1, 1] as [number, number, number, number] }
+export const EXIT = { duration: 0.22, ease: EASE_EXIT_ARR }
+/**
+ * The recap's own two curves, for one thing each. A figure counting up: off
+ * the mark harder than the app's ease-out, so most of the number is there at
+ * once. The receipt printing out of its slot: a softer start, paper being fed.
+ */
+export const EASE_COUNT_UP: Bezier = [0.16, 1, 0.3, 1]
+export const EASE_PRINT: Bezier = [0.25, 0.8, 0.3, 1]
 /** How long a slide stays before moving on by itself. */
 export const SLIDE_MS = 7000
 /** A tap is short and still; anything else is a hold, a swipe or a drag. */

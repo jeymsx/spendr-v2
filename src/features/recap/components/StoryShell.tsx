@@ -3,9 +3,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from 'react-dom'
 
 import { EXIT, SLIDE_MS, SPRING, TAP_MS, TAP_SLOP } from '@/features/recap/lib/theme'
+import { EASE_OUT as EASE_RISE } from '@/features/recap/lib/year/yearSlideKit'
 import { useReduceMotion } from '@/shared/hooks/useReduceMotion'
 import { useScrollLock } from '@/shared/hooks/useScrollLock'
 import { keepTabInside } from '@/shared/ui/focus'
+import { EASE_EXIT_ARR, EASE_OUT_ARR } from '@/shared/ui/motion'
 
 import { LogoChip } from './Art'
 import { CardTexture, SlideContext } from './Parts'
@@ -68,12 +70,12 @@ const BOTTOM = 'calc(max(16px, env(safe-area-inset-bottom)) + 64px)'
 /** The slide leaves a little the way the story is going, and the next arrives from the other side. */
 const SWAP: Variants = {
   enter: (d: number) => ({ opacity: 0, x: d >= 0 ? 28 : -28, filter: 'blur(8px)' }),
-  shown: { opacity: 1, x: 0, filter: 'blur(0px)', transition: { duration: 0.34, ease: [0.22, 1, 0.36, 1] } },
+  shown: { opacity: 1, x: 0, filter: 'blur(0px)', transition: { duration: 0.34, ease: EASE_OUT_ARR } },
   leave: (d: number) => ({
     opacity: 0,
     x: d >= 0 ? -28 : 28,
     filter: 'blur(8px)',
-    transition: { duration: 0.18, ease: [0.4, 0, 1, 1] },
+    transition: { duration: 0.18, ease: EASE_EXIT_ARR },
   }),
 }
 
@@ -551,7 +553,7 @@ export default function StoryShell({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, zIndex: 1 }}
               exit={{ opacity: 0, zIndex: 0, transition: { duration: 0.01, delay: 0.45 } }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.45, ease: EASE_OUT_ARR }}
               aria-hidden="true"
             >
               {texture && <CardTexture />}
@@ -686,7 +688,7 @@ export default function StoryShell({
                 className="flex-none w-12 h-12 rounded-full flex items-center justify-center text-white bg-white/20 hover:bg-white/30 active:scale-95 transition-[transform,background-color]"
                 initial={shareDelay > 0 && !isLast ? { opacity: 0, scale: 0.8 } : false}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: shareDelay / 1000, duration: 0.6, ease: [0.3, 0.95, 0.85, 1] }}
+                transition={{ delay: shareDelay / 1000, duration: 0.6, ease: EASE_RISE }}
               >
                 <svg
                   width="20"
@@ -717,7 +719,7 @@ export default function StoryShell({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.4, ease: [0.3, 0.95, 0.85, 1] }}
+                transition={{ duration: 0.4, ease: EASE_RISE }}
               >
                 {hint?.text}
               </motion.p>

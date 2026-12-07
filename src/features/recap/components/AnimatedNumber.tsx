@@ -1,6 +1,7 @@
 import { animate } from 'motion/react'
 import { useLayoutEffect, useRef } from 'react'
 
+import { EASE_COUNT_UP } from '@/features/recap/lib/theme'
 import { useReduceMotion } from '@/shared/hooks/useReduceMotion'
 
 export interface AnimatedNumberProps {
@@ -43,7 +44,7 @@ export default function AnimatedNumber({ value, format, className = '', delay = 
        same and lands exactly. */
     const controls = animate(0, value, {
       duration: 1.1,
-      ease: [0.16, 1, 0.3, 1],
+      ease: EASE_COUNT_UP,
       delay,
       onUpdate: v => {
         node.textContent = formatRef.current(v)
