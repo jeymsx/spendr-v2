@@ -3,8 +3,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, cleanup, screen, act } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import type { IndexableType } from 'dexie'
-import type { ChangeEvent, LiveState } from '../lib/realtime'
-import type { RemoteTransaction, Transaction } from '../types'
+import type { ChangeEvent, LiveState } from '@/lib/realtime'
+import type { RemoteTransaction, Transaction } from '@/types'
 
 /** What the stand-ins hand around: as much of a transaction as each test needs. */
 type TestTx = Partial<Transaction>
@@ -43,19 +43,19 @@ const h = vi.hoisted(() => ({
   unsentTables: vi.fn(async () => new Set<string>()),
 }))
 
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: h.user, signOut: async () => {} }) }))
-vi.mock('../context/ToastContext', () => ({ useToast: () => ({ showToast: h.showToast }) }))
-vi.mock('../lib/supabase', () => ({ supabase: { auth: { getSession: h.getSession, refreshSession: h.refreshSession } }, isSupabaseConfigured: true }))
-vi.mock('../lib/sync', () => ({
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: h.user, signOut: async () => {} }) }))
+vi.mock('@/context/ToastContext', () => ({ useToast: () => ({ showToast: h.showToast }) }))
+vi.mock('@/lib/supabase', () => ({ supabase: { auth: { getSession: h.getSession, refreshSession: h.refreshSession } }, isSupabaseConfigured: true }))
+vi.mock('@/lib/sync', () => ({
   fullSync: h.fullSync, pullChanges: h.pullChanges, applyRemoteTransaction: h.applyRemoteTransaction, settleBalances: async () => 0, balancesToSend: async () => false,
   unsentTables: h.unsentTables,
   toShareRow: (tx: TestTx, userId: string) => ({ tx_id: tx.txId, user_id: userId, amount: tx.amount }),
   FirstSyncChoiceNeeded: class extends Error { info: unknown; constructor(info: unknown) { super('first'); this.info = info } },
 }))
-vi.mock('../lib/realtime', () => ({ startRealtime: (_id: string, handlers: StreamHandlers) => { h.stream = handlers; return () => { h.stream = null } } }))
-vi.mock('../lib/localChanges', () => ({ watchLocalChanges: (cb: (table?: string) => void, onTransaction: (key: IndexableType) => void) => { h.local = cb; h.localTx = onTransaction; return () => { h.local = null; h.localTx = null } } }))
-vi.mock('../lib/liveShare', () => ({ startShare: (_id: string, handlers: { onTransaction: (row: Partial<RemoteTransaction>) => void }) => { h.toldOfTransaction = handlers.onTransaction; return { share: h.share, stop: () => { h.toldOfTransaction = null } } } }))
-vi.mock('../db/db', () => ({ default: { meta: { put: async () => {} }, transactions: { get: async (key: string | number) => h.ledger[key] } }, getUnsyncedTxs: async () => h.unsynced }))
+vi.mock('@/lib/realtime', () => ({ startRealtime: (_id: string, handlers: StreamHandlers) => { h.stream = handlers; return () => { h.stream = null } } }))
+vi.mock('@/lib/localChanges', () => ({ watchLocalChanges: (cb: (table?: string) => void, onTransaction: (key: IndexableType) => void) => { h.local = cb; h.localTx = onTransaction; return () => { h.local = null; h.localTx = null } } }))
+vi.mock('@/lib/liveShare', () => ({ startShare: (_id: string, handlers: { onTransaction: (row: Partial<RemoteTransaction>) => void }) => { h.toldOfTransaction = handlers.onTransaction; return { share: h.share, stop: () => { h.toldOfTransaction = null } } } }))
+vi.mock('@/db/db', () => ({ default: { meta: { put: async () => {} }, transactions: { get: async (key: string | number) => h.ledger[key] } }, getUnsyncedTxs: async () => h.unsynced }))
 vi.mock('./ReminderSync', () => ({ default: () => null }))
 vi.mock('./NotificationSync', () => ({ default: () => null }))
 vi.mock('./FirstSyncSheet', () => ({ default: () => null }))

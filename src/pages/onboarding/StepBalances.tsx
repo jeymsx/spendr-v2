@@ -1,10 +1,10 @@
 import { forwardRef } from 'react'
-import Button from '../../components/ui/Button'
-import MoneyField from '../../components/ui/MoneyField'
-import { accountBrand } from '../../lib/accountBrands'
-import { TYPE_LABEL } from '../../lib/accountMeta'
-import { moneyChangeHandler } from '../../utils/moneyInput'
-import { baseDecimals } from '../../lib/money'
+import Button from '@/components/ui/Button'
+import MoneyField from '@/components/ui/MoneyField'
+import { accountBrand } from '@/lib/accountBrands'
+import { TYPE_LABEL } from '@/lib/accountMeta'
+import { moneyChangeHandler } from '@/utils/moneyInput'
+import { baseDecimals } from '@/lib/money'
 import { Heading, StepBody, StepFooter } from './parts'
 
 

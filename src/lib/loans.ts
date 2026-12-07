@@ -31,8 +31,8 @@
  * db/accountWrites.ts (payLoan). Nothing here writes anything.
  */
 
-import type { Account, Transaction } from '../types'
-import { storedRow } from '../utils/installments'
+import type { Account, Transaction } from '@/types'
+import { storedRow } from '@/utils/installments'
 
 /** A transaction as these read it: any row, or a copy a sheet is handed. */
 type LoanTx = Partial<Transaction>

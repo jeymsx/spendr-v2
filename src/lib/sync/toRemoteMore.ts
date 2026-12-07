@@ -3,7 +3,7 @@
 import type {
   BadgeRow, ChallengeRow, Goal, NoteFolderRow, NoteRow, Template, TrashRow, WishRow,
   RemoteBadge, RemoteChallenge, RemoteGoal, RemoteNote, RemoteNoteFolder, RemoteTemplate, RemoteTrash, RemoteWish,
-} from '../../types'
+} from '@/types'
 
 export function goalToRow(r: Goal, userId: string): RemoteGoal {
   return {

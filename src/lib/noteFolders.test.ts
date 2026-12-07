@@ -24,7 +24,7 @@ const folderRows = new Map<number | undefined, Row>()
 const noteRows = new Map<number | undefined, Row>()
 const folderSeq = { n: 1 }
 const noteSeq = { n: 1 }
-vi.mock('../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {
     note_folders: fakeTable(folderRows, folderSeq),
     notes: fakeTable(noteRows, noteSeq),

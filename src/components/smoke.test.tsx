@@ -25,22 +25,22 @@ import { render, screen, cleanup } from '@testing-library/react'
  * anything about whether the markup is sound.
  */
 
-vi.mock('../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {},
   UNSYNCED: 0,
   SYNCED: 1,
   SYNCED_TABLES: [],
 }))
-vi.mock('../context/ThemeContext', () => ({
+vi.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({ theme: 'dark', toggleTheme: () => {}, accentColor: '#2D9DFF' }),
   useIsDark: () => true,
 }))
-vi.mock('../context/ToastContext', () => ({
+vi.mock('@/context/ToastContext', () => ({
   useToast: () => ({ showToast: () => {}, dismiss: () => {} }),
 }))
 /* The dedupe sheet surveys on open. Stubbed rather than given a fake Dexie:
    what is being checked is that it renders what the planner hands it. */
-vi.mock('../lib/dedupeWrite', () => ({
+vi.mock('@/lib/dedupeWrite', () => ({
   surveyDuplicates: async () => ({
     total: 3,
     debts: {
@@ -64,7 +64,7 @@ const { default: SwipeConfirm } = await import('./SwipeConfirm')
 const { default: AmountInput } = await import('./ui/AmountInput')
 const { default: DeleteConfirmSheet } = await import('./DeleteConfirmSheet')
 const { default: PeopleSplit, EMPTY_SPLIT } = await import('./PeopleSplit')
-const { DedupeSheet } = await import('../pages/settings/Dedupe')
+const { DedupeSheet } = await import('@/pages/settings/Dedupe')
 
 afterEach(cleanup)
 

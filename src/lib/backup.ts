@@ -1,11 +1,11 @@
-import db, { SYNCED, UNSYNCED } from '../db/db'
+import db, { SYNCED, UNSYNCED } from '@/db/db'
 import { queueRemoteDelete, resetLedgerWatermark } from './sync'
-import { toDateInput } from '../utils/txDate'
+import { toDateInput } from '@/utils/txDate'
 import { PRIMED_META } from './achievements'
-import { ledgerMoves, settleAccount } from '../db/balances'
+import { ledgerMoves, settleAccount } from '@/db/balances'
 import type {
   Account, BadgeRow, Category, ChallengeRow, Debt, Goal, NoteFolderRow, NoteRow, Recurring, Template, Transaction, TrashRow, WishRow,
-} from '../types'
+} from '@/types'
 
 /**
  * A backup file once inspectBackup has looked at it: an object, whose

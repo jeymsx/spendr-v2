@@ -9,7 +9,7 @@
  *
  * Pure: no database, no clock beyond the `now` a caller passes.
  */
-import type { NoteDoc } from '../types'
+import type { NoteDoc } from '@/types'
 
 /** The document a new note starts as: one empty title line, as iOS Notes starts one. */
 export const NEW_NOTE_DOC = Object.freeze({

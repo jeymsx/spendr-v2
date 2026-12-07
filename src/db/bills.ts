@@ -1,6 +1,6 @@
 import db from './db'
-import type { Transaction } from '../types'
-import { advanceNextDate } from '../utils/recurring'
+import type { Transaction } from '@/types'
+import { advanceNextDate } from '@/utils/recurring'
 
 /**
  * Which due date of a bill has been paid, from the charges themselves.

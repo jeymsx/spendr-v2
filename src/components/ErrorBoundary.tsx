@@ -1,8 +1,8 @@
 import { Component, type ErrorInfo } from 'react'
 import Button from './ui/Button'
-import { crashReport, readCrashes, recordCrash } from '../lib/crashLog'
-import { shareOrCopy } from '../lib/share'
-import { deviceIsDeveloper } from '../lib/developer'
+import { crashReport, readCrashes, recordCrash } from '@/lib/crashLog'
+import { shareOrCopy } from '@/lib/share'
+import { deviceIsDeveloper } from '@/lib/developer'
 import { version as APP_VERSION } from '../../package.json'
 
 /**

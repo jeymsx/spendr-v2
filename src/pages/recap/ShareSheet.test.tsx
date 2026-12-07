@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
-import type { Recap } from '../../lib/recap'
+import type { Recap } from '@/lib/recap'
 import type { RecapPalette } from './theme'
 import type { PictureInput } from './pictures'
 import type { ShareSheetProps } from './ShareSheet'
@@ -39,17 +39,17 @@ vi.mock('./pictures', async (importOriginal) => {
     }),
   }
 })
-vi.mock('../../lib/share', () => ({
+vi.mock('@/lib/share', () => ({
   canSendFiles: () => false,
   saveFile: vi.fn(async () => 'downloaded'),
   sendFile: vi.fn(async () => 'shared'),
 }))
-vi.mock('../../context/ToastContext', () => ({ useToast: () => ({ showToast: () => {}, dismiss: () => {} }) }))
-vi.mock('../../hooks/useScrollLock', () => ({ useScrollLock: () => {} }))
+vi.mock('@/context/ToastContext', () => ({ useToast: () => ({ showToast: () => {}, dismiss: () => {} }) }))
+vi.mock('@/hooks/useScrollLock', () => ({ useScrollLock: () => {} }))
 
 const { default: ShareSheet } = await import('./ShareSheet')
 const { pictureName, SUMMARY_LOOKS } = await import('./pictures')
-const { saveFile } = await import('../../lib/share')
+const { saveFile } = await import('@/lib/share')
 
 let urls = 0
 const made: string[] = []

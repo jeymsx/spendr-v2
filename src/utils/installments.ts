@@ -30,7 +30,7 @@
  */
 
 import { scheduledCutoff } from './scheduled'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 const LABEL_RE = /^(.*)\s\((\d+)\/(\d+)\)$/
 

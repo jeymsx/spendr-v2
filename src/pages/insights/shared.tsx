@@ -9,4 +9,4 @@
    components/ui/SectionHeading.tsx now - Dashboard had the same heading with
    a different prop list and a different row alignment. Re-exported under the
    name this module's three callers already import. */
-export { default as SectionHeading } from '../../components/ui/SectionHeading'
+export { default as SectionHeading } from '@/components/ui/SectionHeading'

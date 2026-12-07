@@ -1,5 +1,5 @@
 import Papa from 'papaparse'
-import { UNSYNCED } from '../../db/db'
+import { UNSYNCED } from '@/db/db'
 import { SPENDR_REQUIRED_COLS, TABLE_REQUIRED_COLS, TRANSFER_RE, LIMITS, cleanText, cleanName, stripInvisible } from './shared'
 
 /**

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { Transaction } from '../../types'
+import type { Transaction } from '@/types'
 import type { RefileToastOptions } from './refileToast'
 
 /** The ledger as the offer finds it when taken, by id. */
@@ -9,10 +9,10 @@ const h = vi.hoisted(() => ({
   refile: vi.fn(async () => {}),
 }))
 
-vi.mock('../../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: { transactions: { bulkGet: async (ids: number[]) => ids.map(id => h.rows.get(id)) } },
 }))
-vi.mock('../../db/txHelpers', () => ({ recategorize: h.recategorize, refile: h.refile }))
+vi.mock('@/db/txHelpers', () => ({ recategorize: h.recategorize, refile: h.refile }))
 
 const { announceRefile } = await import('./refileToast')
 

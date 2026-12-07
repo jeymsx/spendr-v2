@@ -6,13 +6,13 @@ import Divider from './ui/Divider'
 import CategoryGlyph from './CategoryGlyph'
 import IconButton from './ui/IconButton'
 import { IconChevronLeft } from './icons'
-import { moneyChangeHandler, parseMoney } from '../utils/moneyInput'
-import { fmt, baseSymbol, baseDecimals, zeroAmount } from '../lib/money'
+import { moneyChangeHandler, parseMoney } from '@/utils/moneyInput'
+import { fmt, baseSymbol, baseDecimals, zeroAmount } from '@/lib/money'
 import PeopleSplit, { EMPTY_SPLIT, resolveSplitValue } from './PeopleSplit'
 import type { ResolvedSplit, SplitValue } from './PeopleSplit'
-import { useTheme } from '../context/ThemeContext'
-import { useBackGuard } from '../hooks/useBackGuard'
-import type { Category } from '../types'
+import { useTheme } from '@/context/ThemeContext'
+import { useBackGuard } from '@/hooks/useBackGuard'
+import type { Category } from '@/types'
 
 /**
  * Dividing one expense, on a screen of its own.

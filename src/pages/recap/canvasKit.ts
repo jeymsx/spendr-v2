@@ -1,4 +1,4 @@
-import { svgUrl } from '../../components/glass/glass'
+import { svgUrl } from '@/components/glass/glass'
 import { CONFETTI } from './assets'
 import type { RecapPalette, CardTone } from './theme'
 

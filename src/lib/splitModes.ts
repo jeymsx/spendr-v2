@@ -29,7 +29,7 @@
  * sums to the total, exactly, in every mode.
  */
 
-import type { Recurring } from '../types'
+import type { Recurring } from '@/types'
 import { baseSymbol } from './money'
 
 /** One person sharing, as resolveSplit takes them. */

@@ -30,7 +30,7 @@
  * back from FIXTURE_NOW, so the recency tests assert a fixed answer.
  */
 
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 /** The "today" every fixture date is measured back from. */
 export const FIXTURE_NOW = '2026-09-11T10:00:00'

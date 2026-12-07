@@ -12,7 +12,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import ProgressBar from './ProgressBar'
-import LimitMeter, { limitTone } from '../LimitMeter'
+import LimitMeter, { limitTone } from '@/components/LimitMeter'
 import StatTrio from './StatTrio'
 import AmountHero from './AmountHero'
 import SwatchRail from './SwatchRail'

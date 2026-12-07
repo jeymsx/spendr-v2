@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useRef } from 'react'
-import { IconTick, IconWarning, IconX } from '../components/icons'
+import { IconTick, IconWarning, IconX } from '@/components/icons'
 
 export interface ToastPresenter {
   show: (t: {

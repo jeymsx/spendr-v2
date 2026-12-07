@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
-import db from '../../db/db'
-import { useLiveQuery } from '../../hooks/useLiveQuery'
-import useNetWorthNow from '../../hooks/useNetWorthNow'
-import useNetWorthDebts from '../../hooks/useNetWorthDebts'
-import { txBase } from '../../lib/fxContext'
-import { TREND_RANGES, buildNetWorthTrend, netWorthMoves } from '../../lib/trend'
-import { monthKeyOf } from '../../lib/recap'
-import type { Debt, Transaction } from '../../types'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import useNetWorthNow from '@/hooks/useNetWorthNow'
+import useNetWorthDebts from '@/hooks/useNetWorthDebts'
+import { txBase } from '@/lib/fxContext'
+import { TREND_RANGES, buildNetWorthTrend, netWorthMoves } from '@/lib/trend'
+import { monthKeyOf } from '@/lib/recap'
+import type { Debt, Transaction } from '@/types'
 
 /**
  * Net worth over time, for the Net worth card on Insights and the page it

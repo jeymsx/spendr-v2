@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { isAndroid, isIos, isStandalone } from '../utils/platform'
+import { isAndroid, isIos, isStandalone } from '@/utils/platform'
 
 /**
  * Putting Spendr on the Home Screen.

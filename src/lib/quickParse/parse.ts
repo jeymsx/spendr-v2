@@ -1,7 +1,7 @@
 /** quickParse: "150 jollibee" to a transaction. Part of lib/quickParse.ts. */
 
-import type { Recurring, Template } from '../../types'
-import { INFLOW_WORDS, SEED_MERCHANTS } from '../quickParseSeed'
+import type { Recurring, Template } from '@/types'
+import { INFLOW_WORDS, SEED_MERCHANTS } from '@/lib/quickParseSeed'
 import { norm, readAmount, readFee } from './text'
 import type { Knowledge, ParseCtx } from './text'
 import { matchName, nearestMiss, readDate } from './match'

@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
  * can take.
  */
 
-import type { Account, BalanceRow, Category, Transaction } from '../types'
+import type { Account, BalanceRow, Category, Transaction } from '@/types'
 
 let store: { accounts: Account[], transactions: Transaction[], categories: Category[], balances: BalanceRow[] }
 

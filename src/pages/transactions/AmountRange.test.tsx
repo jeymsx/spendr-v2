@@ -2,7 +2,7 @@
 import { describe, it, expect, afterEach, beforeAll } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import { AmountRangeFilter } from './AmountRange'
-import { setBaseCurrency } from '../../lib/money'
+import { setBaseCurrency } from '@/lib/money'
 
 /**
  * The two ends of the amount filter's slider, as text.

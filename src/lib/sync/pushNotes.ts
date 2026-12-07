@@ -1,7 +1,7 @@
 /** Notes and trash, which push and pull on their own terms. Part of lib/sync.ts. */
 
-import db, { SYNCED, TRASH_DAYS } from '../../db/db'
-import { supabase } from '../supabase'
+import db, { SYNCED, TRASH_DAYS } from '@/db/db'
+import { supabase } from '@/lib/supabase'
 import { SMALL_TABLES, noteIsUnsent, trashIsUnsent } from './push'
 import { noteToRow, trashToRow } from './toRemoteMore'
 import { upsertWithoutUnknown } from './columns'
@@ -11,7 +11,7 @@ import { updateIfUnchanged } from './pullTxs'
 import { rowToNote, rowToTrash } from './fromRemote'
 import { pullSimpleTable } from './pullSimple'
 import type { PendingDelete } from './deletes'
-import type { NoteRow, RemoteNote, TrashRow } from '../../types'
+import type { NoteRow, RemoteNote, TrashRow } from '@/types'
 
 /**
  * Every row of the small tables - or of one - put down as not sent.

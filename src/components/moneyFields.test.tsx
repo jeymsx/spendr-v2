@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { useState } from 'react'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 import type { SplitValue } from './PeopleSplit'
 
 /**
@@ -18,19 +18,19 @@ import type { SplitValue } from './PeopleSplit'
  * them says anything about what a field does with a keystroke.
  */
 
-vi.mock('../db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
-vi.mock('../db/txHelpers', () => ({
+vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
+vi.mock('@/db/txHelpers', () => ({
   postRefund: vi.fn(), reverseBalanceEffect: vi.fn(), applyBalanceEffect: vi.fn(),
 }))
-vi.mock('../db/trash', () => ({ moveToTrash: vi.fn(), restoreFromTrash: vi.fn() }))
-vi.mock('../hooks/useLiveQuery', () => ({
+vi.mock('@/db/trash', () => ({ moveToTrash: vi.fn(), restoreFromTrash: vi.fn() }))
+vi.mock('@/hooks/useLiveQuery', () => ({
   useLiveQuery: (_q: unknown, _d: unknown, fallback: unknown) => fallback,
 }))
-vi.mock('../context/ThemeContext', () => ({
+vi.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({ theme: 'light', toggleTheme: () => {}, accentColor: '#2D9DFF' }),
   useIsDark: () => false,
 }))
-vi.mock('../context/ToastContext', () => ({
+vi.mock('@/context/ToastContext', () => ({
   useToast: () => ({ showToast: () => {}, dismiss: () => {} }),
 }))
 

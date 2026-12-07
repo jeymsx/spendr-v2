@@ -1,6 +1,6 @@
-import { accountBrand } from '../lib/accountBrands'
+import { accountBrand } from '@/lib/accountBrands'
 import BrandMark from './BrandMark'
-import type { Account } from '../types'
+import type { Account } from '@/types'
 
 /**
  * An account, as the card you already recognise.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildNetWorthTrend, debtsNetAt, netWorthMoves } from './trend'
-import type { Debt, SettlePart, Transaction } from '../types'
+import type { Debt, SettlePart, Transaction } from '@/types'
 
 const face = (t: Transaction) => t.amount ?? 0
 const d = (day: number) => new Date(2026, 8, day, 12).toISOString()

@@ -2,7 +2,7 @@ import { getBaseCurrency, fmt } from './money'
 import { convert } from './fx'
 import { getFxContext } from './fxContext'
 import type { RateTable } from './fx'
-import type { WishRow } from '../types'
+import type { WishRow } from '@/types'
 
 /**
  * The wishlist: something you want, parked for a while before you buy it.

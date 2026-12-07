@@ -1,5 +1,5 @@
 import { receivedAmount } from './transferLegs'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 /**
  * A device's first sync with an account, and what it has to decide.

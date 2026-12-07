@@ -1,5 +1,5 @@
-import type { Account, Transaction } from '../types'
-import { getCycleRange, cutoffDayOf } from '../utils/creditCycle'
+import type { Account, Transaction } from '@/types'
+import { getCycleRange, cutoffDayOf } from '@/utils/creditCycle'
 import { receivedAmount } from './transferLegs'
 import { statementDueDate } from './creditBills'
 

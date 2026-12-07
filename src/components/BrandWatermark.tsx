@@ -1,6 +1,6 @@
 import BrandMark from './BrandMark'
-import { baseSymbol } from '../lib/money'
-import type { AccountBrand } from '../lib/accountBrands'
+import { baseSymbol } from '@/lib/money'
+import type { AccountBrand } from '@/lib/accountBrands'
 
 /**
  * The big faint mark in a card's bottom-right corner, where a real card puts

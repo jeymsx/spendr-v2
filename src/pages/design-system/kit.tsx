@@ -1,7 +1,7 @@
-import Card from '../../components/ui/Card'
-import SectionHeading from '../../components/ui/SectionHeading'
-import Divider from '../../components/ui/Divider'
-import { cx } from '../../components/ui/cx'
+import Card from '@/components/ui/Card'
+import SectionHeading from '@/components/ui/SectionHeading'
+import Divider from '@/components/ui/Divider'
+import { cx } from '@/components/ui/cx'
 import { useCssVar } from './useCssVar'
 
 /*

@@ -1,6 +1,6 @@
-import Card from '../../components/ui/Card'
-import Divider from '../../components/ui/Divider'
-import Skeleton from '../../components/ui/Skeleton'
+import Card from '@/components/ui/Card'
+import Divider from '@/components/ui/Divider'
+import Skeleton from '@/components/ui/Skeleton'
 import { useWalletClip, rememberedWalletHeight } from './wallet'
 
 // ── Skeleton loader ────────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { scrollParent } from '../../utils/scrollParent'
+import { scrollParent } from '@/utils/scrollParent'
 
 /**
  * A long list that grows as you scroll, instead of a "Load more" button.

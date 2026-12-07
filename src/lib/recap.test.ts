@@ -5,7 +5,7 @@ import {
   personalityOf, signedAmount, spentComparison, spentCopy, summaryHero, summaryTiles, weeksOf, wrappedOnHome, wrappedTitle,
 } from './recapCopy'
 import type { Recap, RecapInput } from './recap'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 /**
  * The monthly recap's figures.

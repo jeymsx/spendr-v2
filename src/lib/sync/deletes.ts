@@ -1,7 +1,7 @@
 /** Deletes the server still has to hear about, and the delete helpers callers use beside db.delete. Part of lib/sync.ts. */
 
-import db from '../../db/db'
-import { supabase } from '../supabase'
+import db from '@/db/db'
+import { supabase } from '@/lib/supabase'
 import { forgetSent } from './pushNotes'
 
 // ── Pending remote deletes ────────────────────────────────────────────────────

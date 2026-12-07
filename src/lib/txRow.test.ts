@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { txGlyphCat, txKindLabel, txRowWords } from './txRow'
-import { categoryIcon } from '../components/CategoryGlyph'
+import { categoryIcon } from '@/components/CategoryGlyph'
 import { loanPaymentNote, loanInterestNote, LOAN_INTEREST } from './loans'
 
 /* Every row a list draws should come out as a line icon. These are the rows

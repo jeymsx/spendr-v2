@@ -1,5 +1,5 @@
 import { supabase as defaultClient } from './supabase'
-import type { RemoteTransaction } from '../types'
+import type { RemoteTransaction } from '@/types'
 
 /**
  * Your devices telling each other about a transaction the moment it is saved.

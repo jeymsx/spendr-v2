@@ -1,10 +1,10 @@
 /** Settling up with a person. Part of db/txHelpers.ts. */
 
-import db, { UNSYNCED } from '../db'
-import { applyBalanceEffect } from '../balances'
-import { applyPayment } from '../../lib/people'
+import db, { UNSYNCED } from '@/db/db'
+import { applyBalanceEffect } from '@/db/balances'
+import { applyPayment } from '@/lib/people'
 import { postRefund } from './special'
-import type { Debt, SettlePart, Transaction } from '../../types'
+import type { Debt, SettlePart, Transaction } from '@/types'
 
 /**
  * Money moving between you and one person, whatever they owed at the time.

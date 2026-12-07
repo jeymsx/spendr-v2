@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { creditStatements } from './creditStatements'
-import { getCreditStatus } from '../utils/creditCycle'
-import type { Account } from '../types'
+import { getCreditStatus } from '@/utils/creditCycle'
+import type { Account } from '@/types'
 
 /**
  * A card's statements, one by one: what each asked for, what paid it, and

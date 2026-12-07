@@ -13,11 +13,11 @@ import { MemoryRouter } from 'react-router-dom'
  * come first. The rest of the hint depends on the clock and is not tested.
  */
 
-vi.mock('../../db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
+vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
 
 const { getContextHint, shortAmount } = await import('./shared')
 const { BudgetSummaryTile } = await import('./Tiles')
-const { setBaseCurrency } = await import('../../lib/money')
+const { setBaseCurrency } = await import('@/lib/money')
 
 afterEach(() => { cleanup(); setBaseCurrency('PHP') })
 

@@ -1,10 +1,10 @@
-import db, { UNSYNCED } from '../../db/db'
-import { roundMoney } from '../../lib/currency'
-import { applyBalanceEffects, openingFor } from '../../db/balances'
-import { PRIMED_META } from '../../lib/achievements'
+import db, { UNSYNCED } from '@/db/db'
+import { roundMoney } from '@/lib/currency'
+import { applyBalanceEffects, openingFor } from '@/db/balances'
+import { PRIMED_META } from '@/lib/achievements'
 import { LIMITS, VALID_TYPES, canImport, cleanText, nameIndex, nameKey } from './shared'
 import type { CarriedFields, ImportRow } from './csv'
-import type { Transaction } from '../../types'
+import type { Transaction } from '@/types'
 
 /**
  * Writing an import: the rows, the accounts and categories they need, and what

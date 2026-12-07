@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { Recurring, Template, Transaction, TrashRow } from '../types'
+import type { Recurring, Template, Transaction, TrashRow } from '@/types'
 
 /**
  * postCardPayment — the write behind "Swipe to pay" on a card's own page.
@@ -169,7 +169,7 @@ const {
   updateTransaction, settleWithPerson, saveTemplate, recategorize, refile, syncTransferFee,
   postRecurringCharge, restoreDeletedTx,
 } = await import('./txHelpers')
-const { isFeeOf } = await import('../lib/transferFee')
+const { isFeeOf } = await import('@/lib/transferFee')
 const { moveToTrash, restoreFromTrash, purgeTrash, describeEntry, deleteForever, MissingAccountError } = await import('./trash')
 
 /* The fake stores loose rows; each is handed to the module as the row it

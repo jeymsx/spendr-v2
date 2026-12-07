@@ -23,6 +23,8 @@ Node 22 or newer. See the [README](README.md#getting-started) for Supabase.
   comment on that line. `@typescript-eslint/no-explicit-any` is an error.
 - **Comments explain why,** in plain sentences, above the code they're about.
 - **Tests sit beside the file they test** (`thing.test.ts`).
+- **Imports that leave their folder use `@/`,** which is `src/`
+  (`@/db/db`, not `../../db/db`). A file in the same folder stays `./thing`.
 - **A hook or context gets its own module.** A hook exported beside
   components breaks Fast Refresh.
 - **Name logic modules apart from components.** Windows paths are

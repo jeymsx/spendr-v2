@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { countryOf, symbolOf } from '../lib/currency'
+import { countryOf, symbolOf } from '@/lib/currency'
 
 /**
  * The flag behind a currency, as a disc.

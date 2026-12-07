@@ -1,11 +1,11 @@
 /** Editing a transaction: the row, a transfer's fee, its category, its account. Part of db/txHelpers.ts. */
 
-import db, { UNSYNCED } from '../db'
-import { reverseBalanceEffect, applyBalanceEffect } from '../balances'
-import { repriceForEdit } from '../../lib/fxContext'
-import { feeDescription, isFormFeeDescription, TRANSFER_FEE } from '../../lib/transferFee'
+import db, { UNSYNCED } from '@/db/db'
+import { reverseBalanceEffect, applyBalanceEffect } from '@/db/balances'
+import { repriceForEdit } from '@/lib/fxContext'
+import { feeDescription, isFormFeeDescription, TRANSFER_FEE } from '@/lib/transferFee'
 import { deleteTxGroup } from './deleteRestore'
-import type { Transaction } from '../../types'
+import type { Transaction } from '@/types'
 
 /** A row and the category it was filed under, for an undo. */
 export interface Filed { id: number, category: Transaction['category'] }

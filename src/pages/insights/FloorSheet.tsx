@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import Sheet from '../../components/ui/Sheet'
-import { useToast } from '../../context/ToastContext'
-import Button from '../../components/ui/Button'
-import MoneyField from '../../components/ui/MoneyField'
-import { saveFloor } from '../../hooks/useForecast'
-import { moneyChangeHandler, numToMoneyStr, parseMoney } from '../../utils/moneyInput'
-import { baseDecimals } from '../../lib/money'
+import Sheet from '@/components/ui/Sheet'
+import { useToast } from '@/context/ToastContext'
+import Button from '@/components/ui/Button'
+import MoneyField from '@/components/ui/MoneyField'
+import { saveFloor } from '@/hooks/useForecast'
+import { moneyChangeHandler, numToMoneyStr, parseMoney } from '@/utils/moneyInput'
+import { baseDecimals } from '@/lib/money'
 
 export interface FloorSheetProps {
   open: boolean

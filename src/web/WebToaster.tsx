@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { Toaster, toast } from 'sonner'
-import { setToastPresenter } from '../context/ToastContext'
-import { useTheme } from '../context/ThemeContext'
-import { IconTick, IconWarning, IconX } from '../components/icons'
+import { setToastPresenter } from '@/context/ToastContext'
+import { useTheme } from '@/context/ThemeContext'
+import { IconTick, IconWarning, IconX } from '@/components/icons'
 
 /**
  * Toasts on the desktop: cards in the bottom right corner, the way a web app

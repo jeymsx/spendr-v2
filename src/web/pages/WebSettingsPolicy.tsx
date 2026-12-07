@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
-import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '../../lib/policy'
-import { Segmented } from '../ui/controls'
+import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '@/lib/policy'
+import { Segmented } from '@/web/ui/controls'
 
 /**
  * The privacy policy and the terms on a computer: one row in Settings'

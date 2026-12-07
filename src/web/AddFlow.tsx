@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef, lazy, Suspense, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { handleEditTransaction } from '../lib/editTransaction'
+import { handleEditTransaction } from '@/lib/editTransaction'
 import Drawer from './ui/Drawer'
 import { AddFlowContext, type AddFlowKind } from './addFlowContext'
 
-const AddExpense = lazy(() => import('../pages/AddExpense'))
-const AddInflow  = lazy(() => import('../pages/AddInflow'))
-const Transfer   = lazy(() => import('../pages/Transfer'))
-const EditTransaction = lazy(() => import('../pages/EditTransaction'))
-const QuickLogOverlay = lazy(() => import('../components/QuickLogOverlay'))
+const AddExpense = lazy(() => import('@/pages/AddExpense'))
+const AddInflow  = lazy(() => import('@/pages/AddInflow'))
+const Transfer   = lazy(() => import('@/pages/Transfer'))
+const EditTransaction = lazy(() => import('@/pages/EditTransaction'))
+const QuickLogOverlay = lazy(() => import('@/components/QuickLogOverlay'))
 
 /**
  * Adding a transaction is an overlay on desktop, not a page.

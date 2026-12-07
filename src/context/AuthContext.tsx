@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
-import { supabase } from '../lib/supabase'
-import { rememberDeveloper } from '../lib/developer'
-import { dropStaleCaches } from '../lib/staleCaches'
+import { supabase } from '@/lib/supabase'
+import { rememberDeveloper } from '@/lib/developer'
+import { dropStaleCaches } from '@/lib/staleCaches'
 
 /** What useAuth() hands out. */
 export interface AuthValue {
@@ -67,7 +67,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const uid = session?.user?.id
     if (uid) {
       try {
-        const push = await import('../lib/push')
+        const push = await import('@/lib/push')
         if (await push.remindersOn()) {
           await Promise.race([
             push.disableReminders(uid),

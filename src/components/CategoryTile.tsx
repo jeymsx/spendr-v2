@@ -1,5 +1,5 @@
 import CategoryGlyph, { type GlyphCat } from './CategoryGlyph'
-import { readableInk } from '../lib/color'
+import { readableInk } from '@/lib/color'
 
 /**
  * A category as a tile: its glyph on its own colour, its name underneath.

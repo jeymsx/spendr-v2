@@ -1,4 +1,4 @@
-import { glassSvg, svgUrl } from '../../components/glass/glass'
+import { glassSvg, svgUrl } from '@/components/glass/glass'
 
 /**
  * What the recap is decorated with, in one place: the glass illustrations,

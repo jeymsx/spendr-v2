@@ -3,7 +3,7 @@
  * article and how one is written are documented there. Imports nothing, so
  * the website can read it (the one import below is a type, gone once built).
  */
-import type { HelpArticle } from '../help'
+import type { HelpArticle } from '@/lib/help'
 
 export const SYNC: HelpArticle[] = [
   // ── Sync, backup and devices ────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Delete } from '@untitledui/icons'
-import { PIN_LENGTH } from '../../lib/appLock'
+import { PIN_LENGTH } from '@/lib/appLock'
 
 /**
  * Six digits on a keypad, the way a phone asks for its own passcode: dots

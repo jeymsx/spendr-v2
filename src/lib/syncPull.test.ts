@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import type { RemoteTransaction } from '../types'
+import type { RemoteTransaction } from '@/types'
 
 /**
  * What another device's change does on this one.
@@ -66,7 +66,7 @@ let localGoals: Row[] = []
 /** The transactions not yet sent. */
 let unsyncedTxs: Row[] = []
 
-vi.mock('../db/db', () => {
+vi.mock('@/db/db', () => {
   const base: Record<string, unknown> = {
     /* Indexed by syncId alone, like the real one (db.ts): asking for any other
        key does not come back empty, it throws. */

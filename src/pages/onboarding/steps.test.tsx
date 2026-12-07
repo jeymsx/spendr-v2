@@ -18,7 +18,7 @@ import { StepName, StepCurrency, StepWelcome } from './StepsIntro'
 import { StepBalances } from './StepBalances'
 import { StepStayOnTrack } from './StepStayOnTrack'
 import { StepDone } from './StepDone'
-import InstallGuide from '../../components/InstallGuide'
+import InstallGuide from '@/components/InstallGuide'
 import { CURRENCIES, CUSTOM_TYPES, CASH } from './shared'
 
 afterEach(cleanup)

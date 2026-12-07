@@ -25,7 +25,7 @@
    many. */
 import { parseHex, toHex, relativeLuminance } from './color'
 import { symbolOf } from './currency'
-import type { Account } from '../types'
+import type { Account } from '@/types'
 
 /** A pair of gradient stops, lighter first. */
 export interface GradientStops {

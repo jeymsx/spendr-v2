@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { scrollParent } from '../../utils/scrollParent'
+import { scrollParent } from '@/utils/scrollParent'
 
 /**
  * What stays at the top of a page while the page scrolls under it: the back

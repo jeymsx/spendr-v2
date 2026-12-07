@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createGuard, leaveThen } from '../lib/backGuard'
+import { createGuard, leaveThen } from '@/lib/backGuard'
 
 /**
  * Answer system Back while `active` (lib/backGuard.ts). `onBack` runs when

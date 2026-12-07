@@ -20,7 +20,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
  * balances.ts - see the note at the bottom.
  */
 
-import type { Account, BalanceRow, Transaction } from '../types'
+import type { Account, BalanceRow, Transaction } from '@/types'
 
 let store: { accounts: Account[], balances: BalanceRow[] }
 

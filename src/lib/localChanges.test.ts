@@ -42,7 +42,7 @@ function fakeWrite() {
   }
 }
 
-vi.mock('../db/db', () => {
+vi.mock('@/db/db', () => {
   const names = ['transactions', 'accounts', 'categories', 'debts', 'recurring', 'templates', 'goals', 'badges', 'challenges', 'trash', 'notes', 'note_folders', 'meta']
   for (const n of names) tables.set(n, fakeTable())
   return {

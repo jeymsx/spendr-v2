@@ -16,7 +16,7 @@
 
 import { txBase } from './fxContext'
 import { receivedAmount } from './transferLegs'
-import type { Debt, SettlePart, Transaction } from '../types'
+import type { Debt, SettlePart, Transaction } from '@/types'
 
 /** One row's move in the charted figure, at the row's instant. */
 export interface Move {

@@ -12,7 +12,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
  */
 
 const platform = { ios: false, android: false }
-vi.mock('../utils/platform', () => ({
+vi.mock('@/utils/platform', () => ({
   isIos: () => platform.ios,
   isAndroid: () => platform.android,
 }))

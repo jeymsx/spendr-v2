@@ -11,7 +11,7 @@
  * working everywhere it already did.
  */
 
-import type { Account } from '../types'
+import type { Account } from '@/types'
 
 /** The fields these questions read; a whole Account fits. */
 export type AccountLike = Partial<Pick<Account, 'type' | 'role'>>

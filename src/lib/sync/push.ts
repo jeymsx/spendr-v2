@@ -1,7 +1,7 @@
 /** The push to Supabase: the ledger, the small tables, balances. Part of lib/sync.ts. */
 
-import db, { getUnsyncedTxs, SYNCED, UNSYNCED, dbReady } from '../../db/db'
-import { supabase } from '../supabase'
+import db, { getUnsyncedTxs, SYNCED, UNSYNCED, dbReady } from '@/db/db'
+import { supabase } from '@/lib/supabase'
 import { accountToRow, categoryToRow, debtToRow, recurringToRow, toSupabaseRow } from './toRemote'
 import { upsertWithoutUnknown } from './columns'
 import { WATERMARK_KEY, getWatermarks } from './watermarks'
@@ -10,7 +10,7 @@ import { pushTable, unsentRows } from './pushTable'
 import type { SyncedTable, ToCloudRow } from './pushTable'
 import { pushNotes, pushTrash } from './pushNotes'
 import { pushPreferences } from './preferences'
-import type { Account, NoteRow, Transaction, TrashRow } from '../../types'
+import type { Account, NoteRow, Transaction, TrashRow } from '@/types'
 
 // ── Tables that may not exist remotely yet ───────────────────────────────────
 //

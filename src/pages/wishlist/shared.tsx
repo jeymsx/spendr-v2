@@ -1,5 +1,5 @@
-import { daysToGo, daysWaited, daysLabel } from '../../lib/wishes'
-import type { WishRow } from '../../types'
+import { daysToGo, daysWaited, daysLabel } from '@/lib/wishes'
+import type { WishRow } from '@/types'
 
 /**
  * What the wishlist's screens share: the gift a wish wears, and the few words

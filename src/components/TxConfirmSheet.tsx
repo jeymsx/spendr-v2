@@ -8,8 +8,8 @@ import { SwitchTrack } from './ui/Switch'
 import CategoryGlyph from './CategoryGlyph'
 import AmountHero from './ui/AmountHero'
 import AccountLine, { TransferLegs } from './AccountLine'
-import { fmt } from '../lib/money'
-import type { Account, Category } from '../types'
+import { fmt } from '@/lib/money'
+import type { Account, Category } from '@/types'
 
 /* The type chip is gone. It sat above the amount saying "Expense" while the
    amount directly under it was already red with a minus in front of it, and

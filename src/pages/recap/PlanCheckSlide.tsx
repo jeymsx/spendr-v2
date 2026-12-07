@@ -1,10 +1,10 @@
-import { fmt } from '../../lib/money'
-import { planProgress } from '../../lib/yearPlan'
-import { monthName } from '../../lib/recap'
-import Divider from '../../components/ui/Divider'
+import { fmt } from '@/lib/money'
+import { planProgress } from '@/lib/yearPlan'
+import { monthName } from '@/lib/recap'
+import Divider from '@/components/ui/Divider'
 import { Eyebrow, Piece, Stack, useSlide } from './parts'
-import type { Recap } from '../../lib/recap'
-import type { YearPlan } from '../../lib/yearPlanStore'
+import type { Recap } from '@/lib/recap'
+import type { YearPlan } from '@/lib/yearPlanStore'
 
 export interface PlanCheckSlideProps {
   recap: Recap

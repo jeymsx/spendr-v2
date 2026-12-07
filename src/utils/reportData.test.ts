@@ -30,7 +30,7 @@ const db = {
   debts:        listTable(() => store.debts),
 }
 
-vi.mock('../db/db', () => ({ default: db, UNSYNCED: 0, SYNCED: 1 }))
+vi.mock('@/db/db', () => ({ default: db, UNSYNCED: 0, SYNCED: 1 }))
 
 const { fetchReportData } = await import('./reportData')
 

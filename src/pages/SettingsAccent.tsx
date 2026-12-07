@@ -1,10 +1,10 @@
 import { useRef, useEffect, useCallback, useState, memo } from 'react'
-import { useTheme } from '../context/ThemeContext'
-import { cardGradient } from '../lib/accentTheme'
+import { useTheme } from '@/context/ThemeContext'
+import { cardGradient } from '@/lib/accentTheme'
 import { ACCENT_COLORS } from './Settings'
-import SubPage from '../components/SubPage'
-import Rail from '../components/ui/Rail'
-import { baseSymbol } from '../lib/money'
+import SubPage from '@/components/SubPage'
+import Rail from '@/components/ui/Rail'
+import { baseSymbol } from '@/lib/money'
 
 
 /** U+2212, the same minus every figure in the app uses. */

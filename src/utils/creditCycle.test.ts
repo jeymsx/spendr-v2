@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { getCycleRange, getNextCycleRange, getCreditStatus, nextDueDate, cutoffDayOf } from './creditCycle'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 /* Local dates throughout: the cycle boundaries are built with `new Date(y, m, d)`,
    so comparing them against UTC strings is how you get an off-by-one. */

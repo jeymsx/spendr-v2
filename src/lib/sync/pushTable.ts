@@ -1,8 +1,8 @@
 /** Sending one table's unsent rows. Part of lib/sync.ts. */
 
 import type { Table } from 'dexie'
-import db from '../../db/db'
-import { supabase } from '../supabase'
+import db from '@/db/db'
+import { supabase } from '@/lib/supabase'
 import { isLocalIdConflict, isSyncIdConflict, upsertWithoutUnknown, versionOf } from './columns'
 import type { CloudError } from './columns'
 

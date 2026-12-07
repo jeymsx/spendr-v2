@@ -12,7 +12,7 @@
  * Motion, and it is removed so it can never sit over the app. A ceiling of a
  * few seconds stops a slow or broken start from hiding behind it.
  */
-import { prefersReducedMotion } from '../components/ui/motion'
+import { prefersReducedMotion } from '@/components/ui/motion'
 
 const CEILING_MS = 6000
 const FADE_MS = 200

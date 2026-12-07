@@ -1,6 +1,6 @@
-import { fmtCompact } from '../../lib/money'
-import { txBase } from '../../lib/fxContext'
-import type { Transaction } from '../../types'
+import { fmtCompact } from '@/lib/money'
+import { txBase } from '@/lib/fxContext'
+import type { Transaction } from '@/types'
 
 // ── Trivia ─────────────────────────────────────────────────────────────────────
 

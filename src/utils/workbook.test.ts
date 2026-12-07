@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
 import writeXlsxFile from 'write-excel-file/node'
 import { unzipSync, strFromU8 } from 'fflate'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
-vi.mock('../db/db', () => ({ default: {} }))
-vi.mock('../lib/share', () => ({ saveFile: vi.fn() }))
+vi.mock('@/db/db', () => ({ default: {} }))
+vi.mock('@/lib/share', () => ({ saveFile: vi.fn() }))
 
 const { workbookSheets } = await import('./workbook')
 

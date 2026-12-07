@@ -1,4 +1,4 @@
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 /**
  * What counts as income and what counts as spending - one definition.

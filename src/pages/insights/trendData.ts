@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
-import { isoToDateInput } from '../../utils/txDate'
-import { txBase } from '../../lib/fxContext'
+import { isoToDateInput } from '@/utils/txDate'
+import { txBase } from '@/lib/fxContext'
 import { MONTHS_SHORT } from './period'
-import type { Transaction } from '../../types'
+import type { Transaction } from '@/types'
 import type { useInsightsData } from './useInsightsData'
 
 /**

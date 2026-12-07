@@ -1,10 +1,10 @@
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
 } from 'recharts'
-import { fmt } from '../../lib/money'
-import { EASE_OUT, prefersReducedMotion } from '../../components/ui/motion'
-import { EmptyArt } from '../../components/ui/EmptyState'
-import { TREND_RANGES } from '../../lib/trend'
+import { fmt } from '@/lib/money'
+import { EASE_OUT, prefersReducedMotion } from '@/components/ui/motion'
+import { EmptyArt } from '@/components/ui/EmptyState'
+import { TREND_RANGES } from '@/lib/trend'
 
 /* The arithmetic moved to lib/trend.ts when the category page needed
    `buildSpendTrend` beside `buildTrend`. Re-exported, not redefined, so every
@@ -13,7 +13,7 @@ export {
   forwardDelta, DAY_MS, HOUR_MS, TREND_RANGES, RANGE_TITLE,
   trendLabeller, buildTrend, buildSpendTrend, SPEND_TREND_RANGES,
   spendSpan, spendBaseline, BASELINE_MIN_DAYS, BASELINE_MIN_ROWS,
-} from '../../lib/trend'
+} from '@/lib/trend'
 
 /**
  * The Insights page's chip row, at eight options instead of five.

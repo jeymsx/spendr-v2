@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import type { Account, RemoteAccount, RemoteTransaction } from '../types'
+import type { Account, RemoteAccount, RemoteTransaction } from '@/types'
 import type { LocalSyncedRow } from './sync/pushTable'
 
 /**
@@ -151,7 +151,7 @@ function freshTables() {
 }
 freshTables()
 
-vi.mock('../db/db', () => {
+vi.mock('@/db/db', () => {
   // Every other name is a table, looked up when it is asked for.
   const db = new Proxy<Record<string, unknown>>({
     table: (n: string) => tables[n],

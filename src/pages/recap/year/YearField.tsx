@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useReduceMotion } from '../../../hooks/useReduceMotion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import YearGlow from './YearGlow'
 import { FIELD_KINDS, createFieldRenderer, grainTile, rampData } from './fieldGl'
 import { YEAR_GROUND } from './yearTheme'

@@ -1,4 +1,4 @@
-import type { Account, Transaction } from '../types'
+import type { Account, Transaction } from '@/types'
 import { EXPENSE_PRESETS } from './phCategories'
 
 /**

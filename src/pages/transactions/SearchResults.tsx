@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
-import SectionLabel from '../../components/ui/SectionLabel'
-import Card from '../../components/ui/Card'
-import Divider from '../../components/ui/Divider'
-import { IconChevronRight } from '../../components/icons'
-import type { SearchItem } from '../../lib/search'
+import SectionLabel from '@/components/ui/SectionLabel'
+import Card from '@/components/ui/Card'
+import Divider from '@/components/ui/Divider'
+import { IconChevronRight } from '@/components/icons'
+import type { SearchItem } from '@/lib/search'
 
 export interface SearchResultsProps {
   groups: Array<{ group: string, items: SearchItem[] }> | null | undefined

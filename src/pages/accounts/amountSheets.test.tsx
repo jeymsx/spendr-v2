@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
-import type { Account } from '../../types'
+import type { Account } from '@/types'
 
 /**
  * The three heroes on an account's page that you type a figure into: paying
@@ -13,15 +13,15 @@ import type { Account } from '../../types'
  * caret stays put - and these pin what the field shows after a keystroke.
  */
 
-vi.mock('../../db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
-vi.mock('../../hooks/useLiveQuery', () => ({
+vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
+vi.mock('@/hooks/useLiveQuery', () => ({
   useLiveQuery: <T,>(_q: unknown, _d: unknown, fallback: T) => fallback,
 }))
 
 const { default: CardPaymentSheet } = await import('./CardPaymentSheet')
 const { default: LoanPaySheet } = await import('./LoanPaySheet')
 const { default: UpdateValueSheet } = await import('./UpdateValueSheet')
-const { setFxContext, resetFxContext } = await import('../../lib/fxContext')
+const { setFxContext, resetFxContext } = await import('@/lib/fxContext')
 
 afterEach(() => { cleanup(); resetFxContext() })
 

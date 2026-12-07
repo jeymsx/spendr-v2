@@ -1,7 +1,7 @@
 import { supabase, isSupabaseConfigured } from './supabase'
 import { reminderDigest } from './reminders'
 import type { Reminder } from './reminders'
-import { isIos, isStandalone } from '../utils/platform'
+import { isIos, isStandalone } from '@/utils/platform'
 
 /**
  * Push reminders, from the device's side: permission, the subscription, and

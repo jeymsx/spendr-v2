@@ -1,4 +1,4 @@
-import { isoToDateInput, toDateInput } from '../utils/txDate'
+import { isoToDateInput, toDateInput } from '@/utils/txDate'
 import type { Reminder } from './reminders'
 
 /**

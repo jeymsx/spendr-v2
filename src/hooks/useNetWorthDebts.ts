@@ -1,7 +1,7 @@
-import db from '../db/db'
+import db from '@/db/db'
 import { useLiveQuery } from './useLiveQuery'
-import { debtsCountFrom } from '../lib/netWorth'
-import type { Debt } from '../types'
+import { debtsCountFrom } from '@/lib/netWorth'
+import type { Debt } from '@/types'
 
 /* One empty list, not a new one each render: the memos downstream (Home's
    breakdown, the Accounts summary, useNetWorthNow) key on this identity. */

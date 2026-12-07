@@ -11,10 +11,10 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react'
  * so the strip was doing nothing else.
  */
 
-vi.mock('../../db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
-vi.mock('../../lib/sync', () => ({ deleteDebtRemote: vi.fn() }))
-vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: null }) }))
-vi.mock('../../context/ToastContext', () => ({
+vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
+vi.mock('@/lib/sync', () => ({ deleteDebtRemote: vi.fn() }))
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: null }) }))
+vi.mock('@/context/ToastContext', () => ({
   useToast: () => ({ showToast: () => {}, dismiss: () => {} }),
 }))
 

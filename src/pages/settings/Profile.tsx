@@ -4,20 +4,20 @@
  * Lifted out of Settings.tsx unchanged.
  */
 import { useState, useEffect } from 'react'
-import { useBack } from '../../hooks/useBack'
-import { useLiveQuery } from '../../hooks/useLiveQuery'
-import db from '../../db/db'
-import { useToast } from '../../context/ToastContext'
-import Button from '../../components/ui/Button'
-import Sheet from '../../components/ui/Sheet'
-import SectionLabel from '../../components/ui/SectionLabel'
+import { useBack } from '@/hooks/useBack'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import db from '@/db/db'
+import { useToast } from '@/context/ToastContext'
+import Button from '@/components/ui/Button'
+import Sheet from '@/components/ui/Sheet'
+import SectionLabel from '@/components/ui/SectionLabel'
 import { inputClass } from './shared'
-import { fieldFrame } from '../../components/ui/Field'
-import CurrencyPickerSheet from '../../components/CurrencyPickerSheet'
-import { currencyOf, symbolOf } from '../../lib/currency'
-import SubPage from '../../components/SubPage'
-import { useLeaveGuard } from '../../hooks/useBackGuard'
-import DiscardSheet from '../../components/DiscardSheet'
+import { fieldFrame } from '@/components/ui/Field'
+import CurrencyPickerSheet from '@/components/CurrencyPickerSheet'
+import { currencyOf, symbolOf } from '@/lib/currency'
+import SubPage from '@/components/SubPage'
+import { useLeaveGuard } from '@/hooks/useBackGuard'
+import DiscardSheet from '@/components/DiscardSheet'
 
 
 // ── Profile sheet ──────────────────────────────────────────────────────────────

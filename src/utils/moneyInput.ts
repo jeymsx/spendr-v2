@@ -1,5 +1,5 @@
-import { roundMoney } from '../lib/currency'
-import { baseDecimals, getBaseCurrency } from '../lib/money'
+import { roundMoney } from '@/lib/currency'
+import { baseDecimals, getBaseCurrency } from '@/lib/money'
 
 // Parse a display string (may contain commas) → number
 export const parseMoney = (str?: string | number | null) =>

@@ -1,12 +1,12 @@
 import db, { UNSYNCED } from './db'
 import { applyBalanceEffect, openingFor } from './balances'
-import { valueRow } from '../lib/investments'
-import { getFxContext, stampTxCurrency } from '../lib/fxContext'
-import { LOAN_INTEREST, loanInterestNote, loanPaymentNote, loanStatus, splitLoanPayment } from '../lib/loans'
-import { CORRECTION_DESC } from '../lib/flows'
-import { roundMoney } from '../lib/currency'
-import { FINANCE_CHARGE_CATEGORY, financeChargeCategory, financeChargeRow } from '../lib/financeCharge'
-import type { Account, Category, Transaction } from '../types'
+import { valueRow } from '@/lib/investments'
+import { getFxContext, stampTxCurrency } from '@/lib/fxContext'
+import { LOAN_INTEREST, loanInterestNote, loanPaymentNote, loanStatus, splitLoanPayment } from '@/lib/loans'
+import { CORRECTION_DESC } from '@/lib/flows'
+import { roundMoney } from '@/lib/currency'
+import { FINANCE_CHARGE_CATEGORY, financeChargeCategory, financeChargeRow } from '@/lib/financeCharge'
+import type { Account, Category, Transaction } from '@/types'
 
 /**
  * The writes an investment and a loan need, each one all-or-nothing.

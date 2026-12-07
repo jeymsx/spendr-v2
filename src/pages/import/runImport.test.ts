@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { Account, BalanceRow, Category, MetaRow, Transaction } from '../../types'
+import type { Account, BalanceRow, Category, MetaRow, Transaction } from '@/types'
 import type { ImportRow } from './csv'
 
 /**
@@ -90,9 +90,9 @@ const db = {
   },
 }
 
-vi.mock('../../db/db', () => ({ default: db, UNSYNCED: 0 }))
+vi.mock('@/db/db', () => ({ default: db, UNSYNCED: 0 }))
 // A flag name and nothing else: the real module reaches a good deal of the app.
-vi.mock('../../lib/achievements', () => ({ PRIMED_META: 'achievementsPrimedFor' }))
+vi.mock('@/lib/achievements', () => ({ PRIMED_META: 'achievementsPrimedFor' }))
 
 const { runImport, planImport, recordOf } = await import('./runImport')
 const { parseCSV } = await import('./csv')

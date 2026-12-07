@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { Routes, Route, Navigate, useLocation, matchPath } from 'react-router-dom'
-import { OnboardingGuard } from '../App'
-import SyncManager from '../components/SyncManager'
+import { OnboardingGuard } from '@/App'
+import SyncManager from '@/components/SyncManager'
 import WebLayout from './WebLayout'
 import WebToaster from './WebToaster'
 import PhonePage from './ui/PhonePage'
@@ -26,47 +26,47 @@ import './pro.css'
 // Public routes are full-screen flows in both UIs, used unchanged.
 /* The desktop's own sign-in (two halves); the phone's is centred. */
 const Login      = lazy(() => import('./pages/WebLogin'))
-const Onboarding = lazy(() => import('../pages/Onboarding'))
+const Onboarding = lazy(() => import('@/pages/Onboarding'))
 
 const WebHome      = lazy(() => import('./pages/WebHome'))
 const WebImport    = lazy(() => import('./pages/WebImport'))
 
 const WebTransactions = lazy(() => import('./pages/WebTransactions'))
 const RecentlyDeleted = lazy(() => import('./pages/WebRecentlyDeleted'))
-const EditTransaction = lazy(() => import('../pages/EditTransaction'))
-const AddExpense   = lazy(() => import('../pages/AddExpense'))
-const AddInflow    = lazy(() => import('../pages/AddInflow'))
-const Transfer     = lazy(() => import('../pages/Transfer'))
+const EditTransaction = lazy(() => import('@/pages/EditTransaction'))
+const AddExpense   = lazy(() => import('@/pages/AddExpense'))
+const AddInflow    = lazy(() => import('@/pages/AddInflow'))
+const Transfer     = lazy(() => import('@/pages/Transfer'))
 
 const WebInsights = lazy(() => import('./pages/WebInsights'))
 /* A phone form or list as a panel over the page it belongs to. */
 const RouteDrawer = lazy(() => import('./ui/RouteDrawer'))
-const ForecastSettings = lazy(() => import('../pages/insights/ForecastSettings'))
-const TrendSettings = lazy(() => import('../pages/insights/TrendSettings'))
+const ForecastSettings = lazy(() => import('@/pages/insights/ForecastSettings'))
+const TrendSettings = lazy(() => import('@/pages/insights/TrendSettings'))
 
 const WebAccounts = lazy(() => import('./pages/WebAccounts'))
 const WebAccountDetail = lazy(() => import('./pages/WebAccountDetail'))
-const AccountNew    = lazy(() => import('../pages/AccountNew'))
-const AccountEdit   = lazy(() => import('../pages/AccountEdit'))
-const StatementHistory = lazy(() => import('../pages/accounts/StatementHistory'))
+const AccountNew    = lazy(() => import('@/pages/AccountNew'))
+const AccountEdit   = lazy(() => import('@/pages/AccountEdit'))
+const StatementHistory = lazy(() => import('@/pages/accounts/StatementHistory'))
 const WebBudget = lazy(() => import('./pages/WebBudget'))
 const WebCategory = lazy(() => import('./pages/WebCategory'))
 const WebDebtPerson = lazy(() => import('./pages/WebDebtPerson'))
 const WebGoal = lazy(() => import('./pages/WebGoal'))
 const WebGoals = lazy(() => import('./pages/WebGoals'))
 const WebWishlist = lazy(() => import('./pages/WebWishlist'))
-const WishForm = lazy(() => import('../pages/WishForm'))
+const WishForm = lazy(() => import('@/pages/WishForm'))
 const WebRecurring = lazy(() => import('./pages/WebRecurring'))
 const WebDebts = lazy(() => import('./pages/WebDebts'))
 const WebRecurringItem = lazy(() => import('./pages/WebRecurringItem'))
-const RecurringForm   = lazy(() => import('../pages/RecurringForm'))
+const RecurringForm   = lazy(() => import('@/pages/RecurringForm'))
 
 const WebNotifications = lazy(() => import('./pages/WebNotifications'))
-const NoteEditor    = lazy(() => import('../pages/notes/NoteEditor'))
-const NotesDeleted  = lazy(() => import('../pages/notes/NotesDeleted'))
+const NoteEditor    = lazy(() => import('@/pages/notes/NoteEditor'))
+const NotesDeleted  = lazy(() => import('@/pages/notes/NotesDeleted'))
 const WebAchievements = lazy(() => import('./pages/WebAchievements'))
-const Recap         = lazy(() => import('../pages/recap/RecapPage'))
-const YearWrapped   = lazy(() => import('../pages/recap/year/YearPage'))
+const Recap         = lazy(() => import('@/pages/recap/RecapPage'))
+const YearWrapped   = lazy(() => import('@/pages/recap/year/YearPage'))
 
 const WebSettings = lazy(() => import('./pages/WebSettings'))
 const WebHelp = lazy(() => import('./pages/WebHelp'))
@@ -76,16 +76,16 @@ const SettingsOverview = lazy(() => import('./pages/WebSettingsOverview'))
 const SettingsAccent = lazy(() => import('./pages/WebSettingsAccent'))
 const SettingsPolicy = lazy(() => import('./pages/WebSettingsPolicy'))
 const SettingsPrefsDesk = lazy(() => import('./pages/WebSettingsPreferences'))
-const SettingsCategories = lazy(() => import('../pages/Settings').then(m => ({ default: m.CategoriesPage })))
-const SettingsBudgets    = lazy(() => import('../pages/Settings').then(m => ({ default: m.BudgetsPage })))
-const SettingsTemplates  = lazy(() => import('../pages/Settings').then(m => ({ default: m.TemplatesPage })))
-const SettingsRates      = lazy(() => import('../pages/settings/Rates'))
-const SettingsSync       = lazy(() => import('../pages/settings/Sync'))
-const SettingsReports    = lazy(() => import('../pages/settings/Reports'))
-const SettingsBackup     = lazy(() => import('../pages/settings/BackupRestore'))
-const SettingsChangelog  = lazy(() => import('../pages/settings/Changelog'))
-const SettingsFeedback   = lazy(() => import('../pages/settings/Feedback'))
-const SettingsProfile    = lazy(() => import('../pages/settings/Profile').then(m => ({ default: m.ProfilePage })))
+const SettingsCategories = lazy(() => import('@/pages/Settings').then(m => ({ default: m.CategoriesPage })))
+const SettingsBudgets    = lazy(() => import('@/pages/Settings').then(m => ({ default: m.BudgetsPage })))
+const SettingsTemplates  = lazy(() => import('@/pages/Settings').then(m => ({ default: m.TemplatesPage })))
+const SettingsRates      = lazy(() => import('@/pages/settings/Rates'))
+const SettingsSync       = lazy(() => import('@/pages/settings/Sync'))
+const SettingsReports    = lazy(() => import('@/pages/settings/Reports'))
+const SettingsBackup     = lazy(() => import('@/pages/settings/BackupRestore'))
+const SettingsChangelog  = lazy(() => import('@/pages/settings/Changelog'))
+const SettingsFeedback   = lazy(() => import('@/pages/settings/Feedback'))
+const SettingsProfile    = lazy(() => import('@/pages/settings/Profile').then(m => ({ default: m.ProfilePage })))
 
 function LoadingScreen() {
   return (

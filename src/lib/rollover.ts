@@ -43,8 +43,8 @@
 import { txBase } from './fxContext'
 import { canHaveBudget } from './budgetLevels'
 import { isSpend } from './flows'
-import { spendingRows } from '../utils/installments'
-import type { Category, Transaction } from '../types'
+import { spendingRows } from '@/utils/installments'
+import type { Category, Transaction } from '@/types'
 
 /** The carry flag as stored: a boolean, or nothing on a category that never
  *  set one (null on some synced rows). */

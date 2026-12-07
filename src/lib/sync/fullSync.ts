@@ -1,17 +1,17 @@
 /** A device's first sync with an account, and the full sync. Part of lib/sync.ts. */
 
-import db, { SYNCED, UNSYNCED, dbReady } from '../../db/db'
-import { reconcileBalances } from '../../db/balances'
-import { supabase } from '../supabase'
-import { roundMoney } from '../currency'
-import { SYNCED_WITH_KEY, deviceStanding, accountHasData, localOnlyDeltas } from '../firstSync'
-import { asRemoteWrites } from '../syncSignal'
+import db, { SYNCED, UNSYNCED, dbReady } from '@/db/db'
+import { reconcileBalances } from '@/db/balances'
+import { supabase } from '@/lib/supabase'
+import { roundMoney } from '@/lib/currency'
+import { SYNCED_WITH_KEY, deviceStanding, accountHasData, localOnlyDeltas } from '@/lib/firstSync'
+import { asRemoteWrites } from '@/lib/syncSignal'
 import { pullDeletions, resetWatermarks } from './watermarks'
 import { PENDING_KEY, flushPendingDeletes } from './deletes'
 import { fetchAllRows, pullScope, syncFromSupabase } from './pull'
 import { forgetSent } from './pushNotes'
 import { optionalSync, pushLedger, recheckLedgerOnce, syncToSupabase } from './push'
-import type { Account, RemoteAccount, RemoteTransaction, Transaction } from '../../types'
+import type { Account, RemoteAccount, RemoteTransaction, Transaction } from '@/types'
 
 // ── Deduplicate local accounts ────────────────────────────────────────────────
 // Seed and pull can race on a fresh device, both creating a Cash record.

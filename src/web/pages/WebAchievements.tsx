@@ -1,20 +1,20 @@
 import { lazy, Suspense, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import InfoButton from '../../components/ui/InfoButton'
-import { useAchievements, challengeCelebration } from '../../context/AchievementContext'
-import Challenges from '../../pages/achievements/Challenges'
-import { Badges, Milestones } from '../../pages/achievements/Collection'
-import { viewerFor } from '../../pages/achievements/format'
-import Guide from '../../pages/achievements/Guide'
-import Page from '../ui/Page'
-import { Tabs } from '../ui/controls'
-import { useTheme } from '../../context/ThemeContext'
-import { GlassArt } from '../../components/glass/GlassArt'
-import { Progress } from '../ui/display'
-import { AchCardSkeleton, ChallengeCardsSkeleton } from '../ui/Skeletons'
-import type { AchievementItem, AchievementsState, ChallengeItem, TrackItem, Viewing } from '../../pages/achievements/format'
+import InfoButton from '@/components/ui/InfoButton'
+import { useAchievements, challengeCelebration } from '@/context/AchievementContext'
+import Challenges from '@/pages/achievements/Challenges'
+import { Badges, Milestones } from '@/pages/achievements/Collection'
+import { viewerFor } from '@/pages/achievements/format'
+import Guide from '@/pages/achievements/Guide'
+import Page from '@/web/ui/Page'
+import { Tabs } from '@/web/ui/controls'
+import { useTheme } from '@/context/ThemeContext'
+import { GlassArt } from '@/components/glass/GlassArt'
+import { Progress } from '@/web/ui/display'
+import { AchCardSkeleton, ChallengeCardsSkeleton } from '@/web/ui/Skeletons'
+import type { AchievementItem, AchievementsState, ChallengeItem, TrackItem, Viewing } from '@/pages/achievements/format'
 
-const Celebration = lazy(() => import('../../components/achievements/Celebration'))
+const Celebration = lazy(() => import('@/components/achievements/Celebration'))
 
 const SECTIONS = [
   { value: 'challenges', label: 'Challenges', about: 'Beat one, keep the medal.' },

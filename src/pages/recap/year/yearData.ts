@@ -1,12 +1,12 @@
-import { buildYearRecap } from '../../../lib/yearRecap'
-import { yearPersonality } from '../../../lib/yearPersonality'
-import { gamePlan } from '../../../lib/yearPlan'
-import { netWorthNow } from '../../../lib/netWorth'
-import { fmt } from '../../../lib/money'
-import type { YearRecap } from '../../../lib/yearRecap'
-import type { YearPersonality } from '../../../lib/yearPersonality'
-import type { PlanMove } from '../../../lib/yearPlan'
-import type { RecapInputs } from '../recapData'
+import { buildYearRecap } from '@/lib/yearRecap'
+import { yearPersonality } from '@/lib/yearPersonality'
+import { gamePlan } from '@/lib/yearPlan'
+import { netWorthNow } from '@/lib/netWorth'
+import { fmt } from '@/lib/money'
+import type { YearRecap } from '@/lib/yearRecap'
+import type { YearPersonality } from '@/lib/yearPersonality'
+import type { PlanMove } from '@/lib/yearPlan'
+import type { RecapInputs } from '@/pages/recap/recapData'
 
 /**
  * Everything the yearly Wrapped shows, worked out once from what the monthly

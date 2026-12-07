@@ -8,7 +8,7 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
  */
 
 // csv.ts reaches Dexie for one constant; there is no IndexedDB in a jsdom test.
-vi.mock('../../db/db', () => ({ default: {}, UNSYNCED: 0 }))
+vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0 }))
 
 const { StepFilePicker } = await import('./StepFilePicker')
 

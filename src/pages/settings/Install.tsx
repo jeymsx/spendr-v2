@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import Sheet from '../../components/ui/Sheet'
-import InstallGuide from '../../components/InstallGuide'
-import { GlassArt } from '../../components/glass/GlassArt'
-import { promptInstall, useInstall } from '../../lib/install'
+import Sheet from '@/components/ui/Sheet'
+import InstallGuide from '@/components/InstallGuide'
+import { GlassArt } from '@/components/glass/GlassArt'
+import { promptInstall, useInstall } from '@/lib/install'
 import { RowChevron, RowIcon, SettingsRow } from './shared'
 
 

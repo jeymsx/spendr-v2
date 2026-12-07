@@ -1,9 +1,9 @@
 import Dialog from './Dialog'
 import Btn from './Button'
 import { Segmented } from './controls'
-import Switch from '../../components/ui/Switch'
-import { FEEDBACK_KINDS, MAX_MESSAGE, feedbackTitle } from '../../lib/feedback'
-import type { FeedbackForm } from '../../components/feedback/useFeedback'
+import Switch from '@/components/ui/Switch'
+import { FEEDBACK_KINDS, MAX_MESSAGE, feedbackTitle } from '@/lib/feedback'
+import type { FeedbackForm } from '@/components/feedback/useFeedback'
 
 /**
  * Report a bug, on a computer: the phone's form (components/feedback/

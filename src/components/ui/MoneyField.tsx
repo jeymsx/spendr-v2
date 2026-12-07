@@ -1,6 +1,6 @@
 import { cx } from './cx'
 import { fieldFrame } from './Field'
-import { baseSymbol, zeroAmount, baseDecimals } from '../../lib/money'
+import { baseSymbol, zeroAmount, baseDecimals } from '@/lib/money'
 
 /**
  * A field that takes money, and says which before you type.

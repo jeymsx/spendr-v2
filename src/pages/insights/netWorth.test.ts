@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
-import type { Transaction } from '../../types'
+import type { Transaction } from '@/types'
 
-vi.mock('../../db/db', () => ({ default: {}, dbReady: Promise.resolve() }))
+vi.mock('@/db/db', () => ({ default: {}, dbReady: Promise.resolve() }))
 const { monthEnds } = await import('./netWorth')
 
 /**

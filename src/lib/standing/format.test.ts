@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { moneyK } from './format'
-import { setBaseCurrency } from '../money'
+import { setBaseCurrency } from '@/lib/money'
 
 /**
  * The note's short amount drops a bare ".0" from the shared compact form. Its

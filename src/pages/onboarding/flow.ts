@@ -27,8 +27,8 @@
  * only when the app has a server to back up to.
  */
 
-import { EXPENSE_PRESETS, INFLOW_PRESETS, LOCKED_EXPENSE, LOCKED_INFLOW, SYSTEM_CATS } from '../../lib/phCategories'
-import type { InstallContext } from '../../lib/install'
+import { EXPENSE_PRESETS, INFLOW_PRESETS, LOCKED_EXPENSE, LOCKED_INFLOW, SYSTEM_CATS } from '@/lib/phCategories'
+import type { InstallContext } from '@/lib/install'
 
 export type StepId = 'welcome' | 'openInBrowser' | 'installFirst' | 'name' | 'currency' | 'accounts' | 'balances' | 'stayOnTrack' | 'install' | 'done'
 

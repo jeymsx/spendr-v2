@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { MetaRow, Transaction } from '../types'
+import type { MetaRow, Transaction } from '@/types'
 
 /**
  * The bug this pins: a preference you changed was reverted by the next sync.
@@ -23,7 +23,7 @@ import type { MetaRow, Transaction } from '../types'
 const metaStore = new Map<string, MetaRow>()
 const remote: {row: Record<string, unknown> | null, error: {code: string, message?: string}|null} = { row: null, error: null }
 
-vi.mock('../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {
     meta: {
       get: async (k: string) => metaStore.get(k),

@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
-import db from '../db/db'
+import db from '@/db/db'
 import { useLiveQuery } from './useLiveQuery'
-import { TREND_SETTINGS_KEY, readTrendSettings } from '../lib/trendSettings'
+import { TREND_SETTINGS_KEY, readTrendSettings } from '@/lib/trendSettings'
 
-import type { TrendSettings } from '../lib/trendSettings'
+import type { TrendSettings } from '@/lib/trendSettings'
 
 /**
  * How the Trend chart is drawn, kept current as it is changed - on this

@@ -1,14 +1,14 @@
 import { Suspense } from 'react'
-import { PaneSkeleton } from '../ui/Skeletons'
+import { PaneSkeleton } from '@/web/ui/Skeletons'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { APP_VERSION } from '../../lib/release'
-import Page from '../ui/Page'
+import { APP_VERSION } from '@/lib/release'
+import Page from '@/web/ui/Page'
 import {
   ISettings, IUser, ISliders, IRefresh, ITag, IGauge, IZap, IGlobe, IDownload, IShield, ISparkle, ITrash, IFileText, IHelp, IInbox,
-} from '../ui/icons'
-import type { IconProps } from '../ui/icons'
-import { useIsDeveloper } from '../../hooks/useIsDeveloper'
-import { useNewFeedback } from '../../hooks/useNewFeedback'
+} from '@/web/ui/icons'
+import type { IconProps } from '@/web/ui/icons'
+import { useIsDeveloper } from '@/hooks/useIsDeveloper'
+import { useNewFeedback } from '@/hooks/useNewFeedback'
 
 /**
  * Settings on a computer: the sections in a column of their own at the left,

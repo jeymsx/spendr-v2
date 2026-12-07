@@ -16,11 +16,11 @@ const accounts = [
   { id: 2, name: 'Visa', type: 'credit', balance: 0, creditLimit: 50000 },
 ]
 
-vi.mock('../../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: { accounts: { toArray: async () => accounts } },
   dbReady: Promise.resolve(),
 }))
-vi.mock('../../hooks/useLiveQuery', async () => {
+vi.mock('@/hooks/useLiveQuery', async () => {
   const { useState, useEffect } = await import('react')
   return {
     useLiveQuery: <T,>(q: () => Promise<T>, _deps: unknown, initial: T) => {

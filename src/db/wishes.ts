@@ -1,8 +1,8 @@
 import db, { UNSYNCED } from './db'
-import { queueRemoteDelete, cancelRemoteDelete } from '../lib/sync'
-import { getBaseCurrency } from '../lib/money'
-import { cleanLink, coolDaysFor, coolUntilFrom } from '../lib/wishes'
-import type { WishRow, WishStatus } from '../types'
+import { queueRemoteDelete, cancelRemoteDelete } from '@/lib/sync'
+import { getBaseCurrency } from '@/lib/money'
+import { cleanLink, coolDaysFor, coolUntilFrom } from '@/lib/wishes'
+import type { WishRow, WishStatus } from '@/types'
 
 /**
  * The wishlist's writes. What a wish is, and the rules for how long it waits,

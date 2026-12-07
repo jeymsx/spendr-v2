@@ -1,11 +1,11 @@
 import { allocateGoals } from './goals'
-import { isoToDateInput } from '../utils/txDate'
+import { isoToDateInput } from '@/utils/txDate'
 import { txBase } from './fxContext'
 import { isIncome, isSpend } from './flows'
 import { isLiquid } from './accountMeta'
 import { isBudgeted } from './budgetLevels'
-import { spendingRows } from '../utils/installments'
-import type { Account, AllocatedGoal, Category, Debt, Goal, Recurring, Transaction } from '../types'
+import { spendingRows } from '@/utils/installments'
+import type { Account, AllocatedGoal, Category, Debt, Goal, Recurring, Transaction } from '@/types'
 
 /**
  * What the app is willing to call an achievement.

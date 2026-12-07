@@ -1,13 +1,13 @@
 import { forwardRef } from 'react'
-import Card from '../../components/ui/Card'
-import Divider from '../../components/ui/Divider'
-import HelpGlyph, { GlyphTile } from '../../components/help/HelpGlyph'
-import { IconChevronRight } from '../../components/icons'
-import { useTheme } from '../../context/ThemeContext'
-import { HELP_TOPICS, WIDE_SHOTS, helpTopic, articlesIn } from '../../lib/help'
+import Card from '@/components/ui/Card'
+import Divider from '@/components/ui/Divider'
+import HelpGlyph, { GlyphTile } from '@/components/help/HelpGlyph'
+import { IconChevronRight } from '@/components/icons'
+import { useTheme } from '@/context/ThemeContext'
+import { HELP_TOPICS, WIDE_SHOTS, helpTopic, articlesIn } from '@/lib/help'
 import { shotUrl } from './helpShots'
-import { CONTACT_EMAIL } from '../../lib/contact'
-import type { HelpArticle } from '../../lib/help'
+import { CONTACT_EMAIL } from '@/lib/contact'
+import type { HelpArticle } from '@/lib/help'
 
 /**
  * The pieces the help centre is built from, shared by the phone's pages

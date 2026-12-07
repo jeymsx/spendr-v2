@@ -1,10 +1,10 @@
 import { useLayoutEffect, useState } from 'react'
 import Popover from './Popover'
-import { AccountChip } from '../../components/AccountPickerSheet'
-import { TYPE_LABEL } from '../../lib/accountMeta'
-import { fmt } from '../../lib/money'
+import { AccountChip } from '@/components/AccountPickerSheet'
+import { TYPE_LABEL } from '@/lib/accountMeta'
+import { fmt } from '@/lib/money'
 import { ICheck } from './icons'
-import type { Account } from '../../types'
+import type { Account } from '@/types'
 
 /**
  * Picking an account on a computer: a menu dropping from the field that

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 /* The desktop's calendar, drawn on a computer only (html.web): the phone
    never opens it. */
-import Popover from '../../web/ui/Popover'
-import DatePanel from '../../web/ui/DatePanel'
+import Popover from '@/web/ui/Popover'
+import DatePanel from '@/web/ui/DatePanel'
 
 /**
  * A date field: the phone's own <input type="date"> on a phone - an iPhone's

@@ -1,12 +1,12 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { accountBrand } from '../../lib/accountBrands'
-import { categoryIcon, type Glyph } from '../CategoryGlyph'
-import { svgUrl } from '../glass/glass'
-import { H, SAFE_BOTTOM, SAFE_TOP, W, drawEmoji, font, loadFonts, loadImage, roundRect, toPng } from '../../pages/recap/canvasKit'
+import { accountBrand } from '@/lib/accountBrands'
+import { categoryIcon, type Glyph } from '@/components/CategoryGlyph'
+import { svgUrl } from '@/components/glass/glass'
+import { H, SAFE_BOTTOM, SAFE_TOP, W, drawEmoji, font, loadFonts, loadImage, roundRect, toPng } from '@/pages/recap/canvasKit'
 import { TONE_COLOR, type Lookups } from './NoteView'
-import type { Token, Tone } from '../../lib/standing/tokens'
-import type { Note } from '../../lib/standing/compose'
+import type { Token, Tone } from '@/lib/standing/tokens'
+import type { Note } from '@/lib/standing/compose'
 
 /**
  * The note as a picture to keep: the same sentences, figures, tiles, dates

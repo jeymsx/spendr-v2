@@ -10,7 +10,7 @@
 import { describe, it, expect } from 'vitest'
 import { evaluateBadges, longestDayStreak, liquidTotal, BADGES } from './badges'
 import type { BadgeCtx } from './badges'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 const TODAY = new Date('2026-06-15T10:00:00')
 

@@ -1,12 +1,12 @@
-import AmountHero from '../ui/AmountHero'
-import { fmt } from '../../lib/money'
-import DetailRow from '../ui/DetailRow'
-import CategoryGlyph from '../CategoryGlyph'
-import { CardThumb, TransferLegs } from '../AccountLine'
-import { isSettled, outstanding } from '../../lib/people'
-import { impliedRate } from '../../lib/transferLegs'
+import AmountHero from '@/components/ui/AmountHero'
+import { fmt } from '@/lib/money'
+import DetailRow from '@/components/ui/DetailRow'
+import CategoryGlyph from '@/components/CategoryGlyph'
+import { CardThumb, TransferLegs } from '@/components/AccountLine'
+import { isSettled, outstanding } from '@/lib/people'
+import { impliedRate } from '@/lib/transferLegs'
 import { fmtDisplayDate, fmtTime } from './format'
-import type { Account, Category, Debt, Transaction } from '../../types'
+import type { Account, Category, Debt, Transaction } from '@/types'
 
 /** How the sheet draws a kind of transaction: its name, colour, pill and sign. */
 export interface TxTypeConfig {

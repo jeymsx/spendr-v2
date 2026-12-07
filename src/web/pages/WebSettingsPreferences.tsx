@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import PreferencesPage from '../../pages/settings/Preferences'
-import { AppLockSections } from '../../pages/settings/AppLock'
-import { SectionHeader } from '../../pages/settings/shared'
+import PreferencesPage from '@/pages/settings/Preferences'
+import { AppLockSections } from '@/pages/settings/AppLock'
+import { SectionHeader } from '@/pages/settings/shared'
 
 /**
  * Preferences on a computer: the phone's page (settings/Preferences) with

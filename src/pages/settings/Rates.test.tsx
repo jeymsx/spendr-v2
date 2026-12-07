@@ -10,12 +10,12 @@ import { MemoryRouter } from 'react-router-dom'
  */
 
 const rates: { current: Record<string, unknown> } = { current: {} }
-vi.mock('../../hooks/useRates', () => ({ default: () => rates.current, useRates: () => rates.current }))
-vi.mock('../../context/CurrencyContext', () => ({ useBaseCurrency: () => 'PHP' }))
-vi.mock('../../hooks/useScrollLock', () => ({ useScrollLock: () => {} }))
+vi.mock('@/hooks/useRates', () => ({ default: () => rates.current, useRates: () => rates.current }))
+vi.mock('@/context/CurrencyContext', () => ({ useBaseCurrency: () => 'PHP' }))
+vi.mock('@/hooks/useScrollLock', () => ({ useScrollLock: () => {} }))
 
 const { default: RatesPage } = await import('./Rates')
-const { ThemeProvider } = await import('../../context/ThemeContext')
+const { ThemeProvider } = await import('@/context/ThemeContext')
 
 afterEach(cleanup)
 

@@ -33,7 +33,7 @@
  */
 
 import { VALUE_DESC } from './flows'
-import type { Account, Transaction } from '../types'
+import type { Account, Transaction } from '@/types'
 
 /** What investmentStatus reads off an investment and its rows. */
 export interface InvestmentStatus {

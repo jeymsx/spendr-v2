@@ -1,12 +1,12 @@
 import { describe, it, expect, vi } from 'vitest'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 // The hook reads Dexie; there is no IndexedDB in a node test, and the pure
 // guess under it is what these are about.
-vi.mock('../db/db', () => ({ default: {} }))
+vi.mock('@/db/db', () => ({ default: {} }))
 
 const { guessCategory, guessLabel } = await import('./useCategoryGuess')
-const { learnLedger } = await import('../lib/quickParse')
+const { learnLedger } = await import('@/lib/quickParse')
 
 /**
  * "From your history" was printed under every category the form guessed,

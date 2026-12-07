@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { tick } from './charts'
-import { setBaseCurrency } from '../../lib/money'
+import { setBaseCurrency } from '@/lib/money'
 
 /**
  * The desktop charts' y-axis figure. It drops a bare ".0" from the shared

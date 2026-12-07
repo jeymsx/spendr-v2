@@ -1,7 +1,7 @@
-import db from '../../db/db'
-import { recategorize, refile } from '../../db/txHelpers'
-import type { Filed } from '../../db/tx/edits'
-import type { Transaction } from '../../types'
+import db from '@/db/db'
+import { recategorize, refile } from '@/db/txHelpers'
+import type { Filed } from '@/db/tx/edits'
+import type { Transaction } from '@/types'
 
 /** The toast's options, as the toast takes them (context/ToastContext). */
 export interface RefileToastOptions {

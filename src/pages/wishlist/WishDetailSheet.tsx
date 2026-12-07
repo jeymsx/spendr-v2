@@ -1,11 +1,11 @@
-import Sheet from '../../components/ui/Sheet'
-import AmountHero from '../../components/ui/AmountHero'
-import DetailRow from '../../components/ui/DetailRow'
-import Button from '../../components/ui/Button'
-import { fmt } from '../../lib/money'
-import { isReady, cleanLink } from '../../lib/wishes'
+import Sheet from '@/components/ui/Sheet'
+import AmountHero from '@/components/ui/AmountHero'
+import DetailRow from '@/components/ui/DetailRow'
+import Button from '@/components/ui/Button'
+import { fmt } from '@/lib/money'
+import { isReady, cleanLink } from '@/lib/wishes'
 import { fmtDay } from './shared'
-import type { WishRow } from '../../types'
+import type { WishRow } from '@/types'
 
 /**
  * A wish, as the transaction sheet shows a transaction: what it is in a pill,

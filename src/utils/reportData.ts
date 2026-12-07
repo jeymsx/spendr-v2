@@ -1,23 +1,23 @@
 import { createElement, type ReactElement } from 'react'
 import type { DocumentProps } from '@react-pdf/renderer'
-import type { MetaRow } from '../types'
-import db from '../db/db'
+import type { MetaRow } from '@/types'
+import db from '@/db/db'
 import { getCreditStatus, getNextCycleRange, cutoffDayOf } from './creditCycle'
 import { scheduledCutoff } from './scheduled'
-import { RATES_META_KEY, sumInBase } from '../lib/fx'
-import { DEFAULT_CURRENCY } from '../lib/currency'
-import { txBase } from '../lib/fxContext'
-import { statementDueDate } from '../lib/creditBills'
-import { receivedAmount } from '../lib/transferLegs'
-import { saveFile } from '../lib/share'
-import { isIncome, isSpend } from '../lib/flows'
-import { bucketOf } from '../lib/accountMeta'
-import { isBudgeted } from '../lib/budgetLevels'
-import { debtsNetAt } from '../lib/trend'
-import { debtsCountFrom } from '../lib/netWorth'
+import { RATES_META_KEY, sumInBase } from '@/lib/fx'
+import { DEFAULT_CURRENCY } from '@/lib/currency'
+import { txBase } from '@/lib/fxContext'
+import { statementDueDate } from '@/lib/creditBills'
+import { receivedAmount } from '@/lib/transferLegs'
+import { saveFile } from '@/lib/share'
+import { isIncome, isSpend } from '@/lib/flows'
+import { bucketOf } from '@/lib/accountMeta'
+import { isBudgeted } from '@/lib/budgetLevels'
+import { debtsNetAt } from '@/lib/trend'
+import { debtsCountFrom } from '@/lib/netWorth'
 import { spendingRows } from './installments'
 
-import type { RateTable } from '../lib/fx'
+import type { RateTable } from '@/lib/fx'
 
 // ── Formatter ──────────────────────────────────────────────────────────────────
 
@@ -297,7 +297,7 @@ export async function downloadMonthlyReport(
     year, month, currencyMeta?.value ?? DEFAULT_CURRENCY, ratesMeta?.value ?? null,
   )
 
-  const { default: MonthlyReport } = await import('../components/pdf/MonthlyReport')
+  const { default: MonthlyReport } = await import('@/components/pdf/MonthlyReport')
   const { pdf }                    = await import('@react-pdf/renderer')
 
   const generatedAt = new Date().toLocaleString('en-PH', {

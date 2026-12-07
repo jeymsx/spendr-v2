@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react'
 import CategoryTile from './CategoryTile'
-import type { Category } from '../types'
+import type { Category } from '@/types'
 
 /**
  * Pick a category by swiping a row of them.

@@ -2,17 +2,17 @@ import {
   BADGES, evaluateBadges, longestDayStreak, monthStats, nextMonth, inTheGreen, withinLimits,
 } from './badges'
 import { allocateGoals } from './goals'
-import { isoToDateInput } from '../utils/txDate'
+import { isoToDateInput } from '@/utils/txDate'
 import { getFxContext, txBase } from './fxContext'
 import { toBase } from './fx'
 import { isSpend } from './flows'
 import { isLiquid } from './accountMeta'
 import { isBudgeted } from './budgetLevels'
-import { spendingRows } from '../utils/installments'
+import { spendingRows } from '@/utils/installments'
 import type { MonthStat } from './badges'
 import type {
   Account, AllocatedGoal, Category, ChallengeRow, Debt, Goal, Recurring, Transaction,
-} from '../types'
+} from '@/types'
 
 /**
  * Achievements: badges, milestones and challenges, under one roof.

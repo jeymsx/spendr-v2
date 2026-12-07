@@ -1,9 +1,9 @@
 import db, { SYNCED, TRASH_DAYS, UNSYNCED } from './db'
 import { deleteTxGroup, newJournal, restoreDeletedTxs } from './txHelpers'
-import { cancelRemoteDelete, queueRemoteDelete } from '../lib/sync'
-import { txBase } from '../lib/fxContext'
-import { isFeeOf } from '../lib/transferFee'
-import type { Debt, Transaction, TrashRow } from '../types'
+import { cancelRemoteDelete, queueRemoteDelete } from '@/lib/sync'
+import { txBase } from '@/lib/fxContext'
+import { isFeeOf } from '@/lib/transferFee'
+import type { Debt, Transaction, TrashRow } from '@/types'
 
 /**
  * Recently deleted: every deleted transaction, kept thirty days, to put back

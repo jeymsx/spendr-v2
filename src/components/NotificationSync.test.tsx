@@ -24,19 +24,19 @@ const alert = (category: string, kind: 'budget-warn' | 'budget-over') => ({
 const found: { fresh: Array<Record<string, unknown>> } = { fresh: [] }
 const showToast = vi.fn()
 
-vi.mock('../db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
-vi.mock('../context/ToastContext', () => ({ useToast: () => ({ showToast: (...a: unknown[]) => showToast(...a) }) }))
+vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
+vi.mock('@/context/ToastContext', () => ({ useToast: () => ({ showToast: (...a: unknown[]) => showToast(...a) }) }))
 // Every read is already there: an empty ledger, which is all the pass needs to run.
-vi.mock('../hooks/useLiveQuery', () => ({ useLiveQuery: (_q: unknown, _d: unknown, initial: unknown) => (initial === undefined ? [] : initial) }))
-vi.mock('../hooks/useForecast', () => ({ default: () => ({ forecast: { events: [] } }) }))
+vi.mock('@/hooks/useLiveQuery', () => ({ useLiveQuery: (_q: unknown, _d: unknown, initial: unknown) => (initial === undefined ? [] : initial) }))
+vi.mock('@/hooks/useForecast', () => ({ default: () => ({ forecast: { events: [] } }) }))
 vi.mock('./WhatsNewModal', () => ({ CURRENT_VERSION: '0.0.0', WHATS_NEW_HEADLINE: '' }))
-vi.mock('../lib/backup', () => ({ LAST_BACKUP_KEY: 'lastBackup' }))
-vi.mock('../db/notifications', () => ({
+vi.mock('@/lib/backup', () => ({ LAST_BACKUP_KEY: 'lastBackup' }))
+vi.mock('@/db/notifications', () => ({
   releaseSeenAt: async () => null,
   recordNotifications: async () => found.fresh,
 }))
 // The pass's candidates are beside the point; what it recorded is what matters.
-vi.mock('../lib/notifications', async (importOriginal) => ({
+vi.mock('@/lib/notifications', async (importOriginal) => ({
   ...(await importOriginal()),
   collectNotifications: () => [],
 }))

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { creditCardBills, statementDueDate, statementFor, daysToDue, upcomingDueDate, paidAhead, nextBillLeft } from './creditBills'
-import { getCreditStatus } from '../utils/creditCycle'
-import type { Account } from '../types'
+import { getCreditStatus } from '@/utils/creditCycle'
+import type { Account } from '@/types'
 
 const card = (over: Partial<Account> = {}): Account => ({
   name: 'Card', type: 'credit', creditLimit: 50000,

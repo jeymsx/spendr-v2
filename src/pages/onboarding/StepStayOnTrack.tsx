@@ -1,7 +1,7 @@
-import PickSelect from '../../components/ui/PickSelect'
+import PickSelect from '@/components/ui/PickSelect'
 import { forwardRef, useState } from 'react'
-import Button from '../../components/ui/Button'
-import { NUDGE_TIMES, nudgeLabel } from '../../lib/nudge'
+import Button from '@/components/ui/Button'
+import { NUDGE_TIMES, nudgeLabel } from '@/lib/nudge'
 import { GoogleG, Heading, StepBody, StepFooter } from './parts'
 
 

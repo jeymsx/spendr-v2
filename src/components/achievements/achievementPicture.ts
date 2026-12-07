@@ -1,9 +1,9 @@
-import { glassBadgeSvg, glassPalette, type GlassPalette } from '../glass/glass'
-import type { Celebration } from '../../context/AchievementContext'
-import { LOGO_LARGE, seeded, seedOf } from '../../pages/recap/assets'
+import { glassBadgeSvg, glassPalette, type GlassPalette } from '@/components/glass/glass'
+import type { Celebration } from '@/context/AchievementContext'
+import { LOGO_LARGE, seeded, seedOf } from '@/pages/recap/assets'
 import {
   H, INNER, P, W, clip, font, loadFonts, loadGlass, loadImage, makeCanvas, roundRect, shadowed, toPng, wrap,
-} from '../../pages/recap/canvasKit'
+} from '@/pages/recap/canvasKit'
 
 /**
  * An achievement as a picture to post: 1080 x 1920, a story's shape.

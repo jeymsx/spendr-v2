@@ -9,7 +9,7 @@
  *
  * Nothing here changed in the move.
  */
-import { fieldInputClass } from '../../components/ui/Field'
+import { fieldInputClass } from '@/components/ui/Field'
 
 /** A statement's day, "Sep 25": a cycle is recent enough to need no year. */
 export function fmtCycleDate(date: Date | null | undefined) {

@@ -1,5 +1,5 @@
 import { forwardRef } from 'react'
-import Button from '../../components/ui/Button'
+import Button from '@/components/ui/Button'
 import { CURRENCIES } from './shared'
 import { GoogleG, Heading, StepBody, StepFooter } from './parts'
 

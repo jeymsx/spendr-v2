@@ -3,7 +3,7 @@ import {
   monthKey, prevMonth, rollsOver, spendByMonth, carryInto, effectiveLimit, sweepable,
   keptLeftover, startsForGlobalOn, startForLimit, planLimitSave, sweepOutcome, sweptKey,
 } from './rollover'
-import type { Category } from '../types'
+import type { Category } from '@/types'
 
 const spend = (month: string, amount: number, category = 'Groceries') => ({
   type: 'expense', category, amount, date: `${month}-15T08:00:00+08:00`,

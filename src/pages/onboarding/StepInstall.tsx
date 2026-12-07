@@ -1,7 +1,7 @@
 import { forwardRef, useState } from 'react'
-import Button from '../../components/ui/Button'
-import InstallGuide from '../../components/InstallGuide'
-import { inAppBrowser, useInstall } from '../../lib/install'
+import Button from '@/components/ui/Button'
+import InstallGuide from '@/components/InstallGuide'
+import { inAppBrowser, useInstall } from '@/lib/install'
 import { Heading, StepBody, StepFooter } from './parts'
 
 

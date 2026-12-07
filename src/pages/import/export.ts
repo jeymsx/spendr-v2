@@ -40,7 +40,7 @@
  * belongs to. Those are in a backup.
  */
 
-import type { Transaction } from '../../types'
+import type { Transaction } from '@/types'
 
 export const CSV_HEADERS = [
   'txId', 'type', 'date', 'description', 'category',

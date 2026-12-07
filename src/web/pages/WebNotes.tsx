@@ -1,16 +1,16 @@
 import { lazy, Suspense, useState } from 'react'
-import { NoteListSkeleton, NoteEditorSkeleton } from '../ui/Skeletons'
+import { NoteListSkeleton, NoteEditorSkeleton } from '@/web/ui/Skeletons'
 import { Outlet, matchPath, useLocation, useNavigate } from 'react-router-dom'
-import { createNote } from '../../lib/notes'
-import { useFolders } from '../../pages/notes/NoteFiling'
-import { NotesViewSheet } from '../../pages/notes/NoteFiling'
-import { useNotesPrefs } from '../../pages/notes/notesPrefs'
-import { filingOf, screenOf, useNotesView } from '../../pages/notes/notesView'
-import Page from '../ui/Page'
-import Btn from '../ui/Button'
-import { IPlus, ISliders } from '../ui/icons'
+import { createNote } from '@/lib/notes'
+import { useFolders } from '@/pages/notes/NoteFiling'
+import { NotesViewSheet } from '@/pages/notes/NoteFiling'
+import { useNotesPrefs } from '@/pages/notes/notesPrefs'
+import { filingOf, screenOf, useNotesView } from '@/pages/notes/notesView'
+import Page from '@/web/ui/Page'
+import Btn from '@/web/ui/Button'
+import { IPlus, ISliders } from '@/web/ui/icons'
 
-const Notes = lazy(() => import('../../pages/Notes'))
+const Notes = lazy(() => import('@/pages/Notes'))
 
 /**
  * Notes on a computer: the list at the left, the note open beside it in a

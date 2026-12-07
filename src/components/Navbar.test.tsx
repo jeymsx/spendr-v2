@@ -16,7 +16,7 @@ import Navbar from './Navbar'
  * says so with a click; the pointer handlers only run the hold timer.
  */
 
-vi.mock('../hooks/useKeyboardInset', () => ({
+vi.mock('@/hooks/useKeyboardInset', () => ({
   useKeyboardInset: () => ({ top: 0, height: 800, inset: 0, open: false }),
 }))
 

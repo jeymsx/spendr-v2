@@ -1,7 +1,7 @@
 import { useState } from 'react'
 /* The desktop's menu, drawn on a computer only (html.web): the phone never
    opens it. */
-import Popover, { MenuItem } from '../../web/ui/Popover'
+import Popover, { MenuItem } from '@/web/ui/Popover'
 
 /**
  * A choice from a short list: the phone's own <select> on a phone - an

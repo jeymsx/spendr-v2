@@ -1,25 +1,25 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { fmt } from '../../lib/money'
-import { txBase } from '../../lib/fxContext'
-import { saveFile } from '../../lib/share'
-import { useToast } from '../../context/ToastContext'
-import { monthOfPeriod, periodName } from '../../pages/insights/period'
-import Panel from '../ui/Panel'
-import Btn from '../ui/Button'
-import Popover from '../ui/Popover'
-import type { PopoverAnchor } from '../ui/Popover'
-import Sankey from '../ui/Sankey'
-import type { PickedNode } from '../ui/Sankey'
-import { pctOf } from '../ui/sankeyLayout'
-import { Segmented } from '../ui/controls'
-import { ICamera, IChevronRight } from '../ui/icons'
+import { fmt } from '@/lib/money'
+import { txBase } from '@/lib/fxContext'
+import { saveFile } from '@/lib/share'
+import { useToast } from '@/context/ToastContext'
+import { monthOfPeriod, periodName } from '@/pages/insights/period'
+import Panel from '@/web/ui/Panel'
+import Btn from '@/web/ui/Button'
+import Popover from '@/web/ui/Popover'
+import type { PopoverAnchor } from '@/web/ui/Popover'
+import Sankey from '@/web/ui/Sankey'
+import type { PickedNode } from '@/web/ui/Sankey'
+import { pctOf } from '@/web/ui/sankeyLayout'
+import { Segmented } from '@/web/ui/controls'
+import { ICamera, IChevronRight } from '@/web/ui/icons'
 import { buildCashFlow } from './cashFlowData'
 import type { FlowSource } from './cashFlowData'
-import type { useInsightsData } from '../../pages/insights/useInsightsData'
-import type { Period } from '../../pages/insights/period'
-import type { GlyphCategory } from '../../lib/txRow'
-import type { Transaction } from '../../types'
+import type { useInsightsData } from '@/pages/insights/useInsightsData'
+import type { Period } from '@/pages/insights/period'
+import type { GlyphCategory } from '@/lib/txRow'
+import type { Transaction } from '@/types'
 import { shortDate, TxDescription, TxAmount } from './txParts'
 
 /**
@@ -88,7 +88,7 @@ export default function CashFlow({ data, period, onPick }: CashFlowProps) {
   const snapshot = async () => {
     setSaving(true)
     try {
-      const { cashFlowImage } = await import('../ui/sankeyImage')
+      const { cashFlowImage } = await import('@/web/ui/sankeyImage')
       const blob = await cashFlowImage({
         title: 'Cash flow',
         subtitle: `${periodLabel}: where the money came from, and where it went`,

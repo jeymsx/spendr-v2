@@ -1,4 +1,4 @@
-import Skeleton from '../../components/ui/Skeleton'
+import Skeleton from '@/components/ui/Skeleton'
 
 /**
  * Insights, before the period has been read.

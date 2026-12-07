@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
-import type { Category } from '../../types'
+import type { Category } from '@/types'
 
 /**
  * A category row says what its monthly limit is - for a category that can have
@@ -10,8 +10,8 @@ import type { Category } from '../../types'
  * number: it must not show on the row as if it were a limit.
  */
 
-vi.mock('../../db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1 }))
-vi.mock('../../components/CategoryGlyph', () => ({ default: () => null }))
+vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1 }))
+vi.mock('@/components/CategoryGlyph', () => ({ default: () => null }))
 
 const { CategoryRow } = await import('./Categories')
 

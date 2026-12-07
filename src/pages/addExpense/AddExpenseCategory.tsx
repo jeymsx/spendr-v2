@@ -1,10 +1,10 @@
-import SectionLabel from '../../components/ui/SectionLabel'
-import { guessLabel } from '../../hooks/useCategoryGuess'
-import { fieldFrame } from '../../components/ui/Field'
-import { IconChevronRight } from '../../components/icons'
-import CategoryRail from '../../components/CategoryRail'
-import type { CategoryGuess } from '../../hooks/useCategoryGuess'
-import type { Category } from '../../types'
+import SectionLabel from '@/components/ui/SectionLabel'
+import { guessLabel } from '@/hooks/useCategoryGuess'
+import { fieldFrame } from '@/components/ui/Field'
+import { IconChevronRight } from '@/components/icons'
+import CategoryRail from '@/components/CategoryRail'
+import type { CategoryGuess } from '@/hooks/useCategoryGuess'
+import type { Category } from '@/types'
 
 /** One leg of a purchase split across categories. */
 export interface SplitLeg {

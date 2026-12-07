@@ -6,7 +6,7 @@ import {
   receivedCurrency, receivedLeg, rederiveReceived,
 } from './transferLegs'
 import { forwardDelta } from './trend'
-import { getCreditStatus } from '../utils/creditCycle'
+import { getCreditStatus } from '@/utils/creditCycle'
 import { amountDisplay } from './txMoney'
 import { toDexieRecord, toSupabaseRow } from './sync'
 import type { KnownRemoteTransaction } from './sync/fromRemote'

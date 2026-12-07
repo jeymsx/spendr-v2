@@ -1,7 +1,7 @@
 import { cx } from './cx'
-import { GlassArt } from '../glass/GlassArt'
-import { useTheme } from '../../context/ThemeContext'
-import { useReduceMotion } from '../../hooks/useReduceMotion'
+import { GlassArt } from '@/components/glass/GlassArt'
+import { useTheme } from '@/context/ThemeContext'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 
 /**
  * Nothing here, in the app's own voice.

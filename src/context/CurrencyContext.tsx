@@ -1,9 +1,9 @@
 import { Fragment, createContext, useContext, useEffect, useState } from 'react'
-import { useLiveQuery } from '../hooks/useLiveQuery'
-import db from '../db/db'
-import { DEFAULT_CURRENCY, isCurrencyCode } from '../lib/currency'
-import { setBaseCurrency } from '../lib/money'
-import type { MetaRow } from '../types'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import db from '@/db/db'
+import { DEFAULT_CURRENCY, isCurrencyCode } from '@/lib/currency'
+import { setBaseCurrency } from '@/lib/money'
+import type { MetaRow } from '@/types'
 
 /**
  * Which currency the ledger is kept in.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { contrastRatio, parseHex } from '../../lib/color'
+import { contrastRatio, parseHex } from '@/lib/color'
 import { CARD_CONTRAST, TOP_LIGHT, recapPalette, rgbToHsl, tonesFor } from './theme'
 import { seeded, seedOf } from './assets'
 

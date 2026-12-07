@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { buildReminders, reminderDigest, stableKey, MAX_REMINDERS } from './reminders'
 import type { Reminder } from './reminders'
-import type { WishRow } from '../types'
+import type { WishRow } from '@/types'
 
 describe('a wish whose wait ends', () => {
   const now = new Date(2026, 9, 13, 12)

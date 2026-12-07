@@ -18,7 +18,7 @@ const month = (() => { const d = new Date(); return `${d.getFullYear()}-${String
 const store: { categories: Array<Record<string, unknown>>, meta: Array<Record<string, unknown>> } = { categories: [], meta: [] }
 const update = vi.fn(async (..._a: unknown[]) => 1)
 
-vi.mock('../../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {
     categories: {
       toArray: async () => store.categories,
@@ -31,14 +31,14 @@ vi.mock('../../db/db', () => ({
   SYNCED: 1,
   SYNCED_TABLES: [],
 }))
-vi.mock('../../context/ToastContext', () => ({
+vi.mock('@/context/ToastContext', () => ({
   useToast: () => ({ showToast: () => {}, dismiss: () => {} }),
 }))
-vi.mock('../../context/ThemeContext', () => ({
+vi.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({ theme: 'light', accentColor: '#2D9DFF' }),
   useIsDark: () => false,
 }))
-vi.mock('../../hooks/useLiveQuery', async () => {
+vi.mock('@/hooks/useLiveQuery', async () => {
   const { useEffect, useState } = await import('react')
   return {
     useLiveQuery: (querier: () => Promise<unknown>, _deps: unknown[], initial: unknown) => {

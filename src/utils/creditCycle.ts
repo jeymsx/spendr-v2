@@ -1,5 +1,5 @@
-import { receivedAmount } from '../lib/transferLegs'
-import type { Account, Transaction } from '../types'
+import { receivedAmount } from '@/lib/transferLegs'
+import type { Account, Transaction } from '@/types'
 
 function clampDay(year: number, month: number, day: number) {
   return Math.min(day, new Date(year, month + 1, 0).getDate())

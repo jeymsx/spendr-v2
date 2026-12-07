@@ -15,12 +15,12 @@ import {
   deleteRecurringRemote,
   fetchAllRows, newest, needsStamping,
 } from './sync'
-import { UNSYNCED, SYNCED } from '../db/db'
+import { UNSYNCED, SYNCED } from '@/db/db'
 import type { CloudClient } from './sync/pull'
 import type { KnownRemoteTransaction } from './sync/fromRemote'
 import type {
   Account, BillSplit, Debt, Goal, NoteRow, Recurring, TrashRow, RemoteAccount, RemoteCategory, RemoteDebt, RemoteGoal, RemoteRecurring, RemoteTemplate, Template,
-} from '../types'
+} from '@/types'
 
 /**
  * The sync mappers, which had no tests and are the scariest code in the app.

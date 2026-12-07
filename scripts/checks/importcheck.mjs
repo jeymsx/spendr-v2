@@ -20,7 +20,7 @@
  *
  * ── What it checks ──
  *
- * Relative imports that resolve to a .js/.jsx/.mjs file under src. Package
+ * Relative and `@/` imports that resolve to a source file under src. Package
  * imports are skipped: resolving them means walking node_modules and reading
  * package.json "exports" maps, which is a lot of surface for a class of bug
  * that npm install already catches.
@@ -38,8 +38,8 @@
  */
 import { parse } from '@babel/parser'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { dirname, extname, resolve as resolvePath, join } from 'node:path'
-import { pluginsFor, SOURCE_EXTS, candidatesFor } from './source.mjs'
+import { extname, join } from 'node:path'
+import { pluginsFor, SOURCE_EXTS, candidatesFor, localBase } from './source.mjs'
 
 const JS = new Set(SOURCE_EXTS)
 
@@ -55,11 +55,10 @@ function parseFile(file) {
  * order Vite uses.
  */
 function resolveSpecifier(fromFile, spec) {
-  if (!spec.startsWith('.')) return null
   // './styles.css?inline' and friends - the query is not part of the path, and
-  // a non-JS asset has no exports to check anyway.
-  const clean = spec.split('?')[0]
-  const base = resolvePath(dirname(fromFile), clean)
+  // a non-JS asset has no exports to check anyway. '@/x' is src/x.
+  const base = localBase(fromFile, spec)
+  if (!base) return null
 
   const candidates = candidatesFor(base, join)
   for (const c of candidates) {

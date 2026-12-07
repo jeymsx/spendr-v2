@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import SubPage from '../../components/SubPage'
-import Card from '../../components/ui/Card'
-import Divider from '../../components/ui/Divider'
-import Button from '../../components/ui/Button'
-import Segmented from '../../components/ui/Segmented'
-import EmptyState from '../../components/ui/EmptyState'
-import { useIsDeveloper } from '../../hooks/useIsDeveloper'
-import { useAuth } from '../../context/AuthContext'
-import { useToast } from '../../context/ToastContext'
+import SubPage from '@/components/SubPage'
+import Card from '@/components/ui/Card'
+import Divider from '@/components/ui/Divider'
+import Button from '@/components/ui/Button'
+import Segmented from '@/components/ui/Segmented'
+import EmptyState from '@/components/ui/EmptyState'
+import { useIsDeveloper } from '@/hooks/useIsDeveloper'
+import { useAuth } from '@/context/AuthContext'
+import { useToast } from '@/context/ToastContext'
 import {
   deleteFeedback, describeDevice, kindLabel, listFeedback, markFeedback, replyLink,
-} from '../../lib/feedback'
-import type { FeedbackRow } from '../../lib/feedback'
+} from '@/lib/feedback'
+import type { FeedbackRow } from '@/lib/feedback'
 
 
 /** How long a deleted report can be put back before it is gone for good. */

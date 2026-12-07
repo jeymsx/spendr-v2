@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
-import { useBaseCurrency } from '../context/CurrencyContext'
+import { useBaseCurrency } from '@/context/CurrencyContext'
 import useRates from './useRates'
 import useNetWorthDebts from './useNetWorthDebts'
-import { netWorthNow } from '../lib/netWorth'
-import type { Account, Transaction } from '../types'
+import { netWorthNow } from '@/lib/netWorth'
+import type { Account, Transaction } from '@/types'
 
 /**
  * Today's net worth in the ledger's currency - lib/netWorth.ts, kept current

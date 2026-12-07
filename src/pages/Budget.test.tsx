@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import type { Category, MetaRow, Transaction } from '../types'
+import type { Category, MetaRow, Transaction } from '@/types'
 
 /**
  * The Budget page's offer to keep last month's leftovers.
@@ -32,7 +32,7 @@ const TXS: Transaction[] = [
 ]
 const store: { rows: MetaRow[], categories: Category[], txs: Transaction[] } = { rows: [], categories: CATEGORIES, txs: TXS }
 
-vi.mock('../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {
     categories: { toArray: async () => store.categories },
     transactions: { toArray: async () => store.txs },
@@ -44,15 +44,15 @@ vi.mock('../db/db', () => ({
   SYNCED: 1,
   SYNCED_TABLES: [],
 }))
-vi.mock('../db/txHelpers', () => ({ postCardPayment: async () => {} }))
-vi.mock('../context/ThemeContext', () => ({
+vi.mock('@/db/txHelpers', () => ({ postCardPayment: async () => {} }))
+vi.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({ theme: 'light', accentColor: '#2D9DFF' }),
   useIsDark: () => false,
 }))
-vi.mock('../context/ToastContext', () => ({
+vi.mock('@/context/ToastContext', () => ({
   useToast: () => ({ showToast: () => {}, dismiss: () => {} }),
 }))
-vi.mock('../hooks/useLiveQuery', async () => {
+vi.mock('@/hooks/useLiveQuery', async () => {
   const { useEffect, useState } = await import('react')
   return {
     useLiveQuery: <T,>(querier: () => Promise<T>, _deps?: unknown, initial?: T) => {
@@ -66,7 +66,7 @@ vi.mock('../hooks/useLiveQuery', async () => {
 })
 
 const { default: Budget } = await import('./Budget')
-const { sweptKey, prevMonth, monthKey } = await import('../lib/rollover')
+const { sweptKey, prevMonth, monthKey } = await import('@/lib/rollover')
 
 const lastMonth = prevMonth(monthKey(now))
 /** @param value the stamp for last month, or none */

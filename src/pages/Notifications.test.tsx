@@ -31,7 +31,7 @@ const ROWS = [
   row('e', 'from-a-newer-version', 1, { body: '' }),
 ]
 
-vi.mock('../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {
     notifications: {
       orderBy: () => ({ reverse: () => ({ toArray: async () => [...ROWS].sort((x, y) => y.at.localeCompare(x.at)) }) }),
@@ -41,8 +41,8 @@ vi.mock('../db/db', () => ({
     meta: { get: async () => undefined },
   },
 }))
-vi.mock('../db/notifications', () => ({ markRead: async () => {} }))
-vi.mock('../hooks/useLiveQuery', async () => {
+vi.mock('@/db/notifications', () => ({ markRead: async () => {} }))
+vi.mock('@/hooks/useLiveQuery', async () => {
   const { useEffect, useState } = await import('react')
   return {
     useLiveQuery: <T,>(querier: () => Promise<T>, _deps: unknown, initial: T) => {

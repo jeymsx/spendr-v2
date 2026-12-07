@@ -1,9 +1,9 @@
 import { Navigate, NavLink, useParams } from 'react-router-dom'
-import Page from '../ui/Page'
-import { useIsDeveloper } from '../../hooks/useIsDeveloper'
-import { DS_GROUPS, dsPage } from '../../pages/design-system/dsPages'
-import { DS_CONTENT } from '../../pages/design-system/DsContent'
-import DesktopKit from '../../pages/design-system/DesktopComponents'
+import Page from '@/web/ui/Page'
+import { useIsDeveloper } from '@/hooks/useIsDeveloper'
+import { DS_GROUPS, dsPage } from '@/pages/design-system/dsPages'
+import { DS_CONTENT } from '@/pages/design-system/DsContent'
+import DesktopKit from '@/pages/design-system/DesktopComponents'
 
 /**
  * Spendr's design system on the computer: the same pages the phone shows,

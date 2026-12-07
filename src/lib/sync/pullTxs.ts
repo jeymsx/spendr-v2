@@ -1,9 +1,9 @@
 /** Transactions and accounts coming down. Part of lib/sync.ts. */
 
 import type { UpdateSpec } from 'dexie'
-import db, { UNSYNCED } from '../../db/db'
+import db, { UNSYNCED } from '@/db/db'
 
-import { supabase } from '../supabase'
+import { supabase } from '@/lib/supabase'
 import { advanceWatermark, getWatermarks, newest } from './watermarks'
 import { fetchAllRows } from './pull'
 import { hasTxId, toDexieRecord } from './fromRemote'
@@ -11,7 +11,7 @@ import { SMALL_TABLES } from './push'
 import { versionOf } from './columns'
 import { isUnsent } from './pushTable'
 import type { LocalSyncedRow, LooseTable } from './pushTable'
-import type { RemoteAccount, RemoteTransaction, Transaction } from '../../types'
+import type { RemoteAccount, RemoteTransaction, Transaction } from '@/types'
 
 /**
  * @param opts  see pullSimpleTable

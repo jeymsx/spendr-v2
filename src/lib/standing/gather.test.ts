@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { gatherFacts } from './gather'
 import { composeNote, noteText } from './compose'
 import { quietRunOf, weekdayPatternOf } from './facts'
-import type { Transaction } from '../../types'
+import type { Transaction } from '@/types'
 
 /** Local noon on a day, as the ledger stores it. */
 const at = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12).toISOString()

@@ -1,7 +1,7 @@
-import db from '../db/db'
+import db from '@/db/db'
 import { useLiveQuery } from './useLiveQuery'
-import { NUDGE_KEY, parseNudge } from '../lib/nudge'
-import type { MetaRow } from '../types'
+import { NUDGE_KEY, parseNudge } from '@/lib/nudge'
+import type { MetaRow } from '@/types'
 
 /**
  * The daily check-in's setting, read and written. The rules are lib/nudge.ts.

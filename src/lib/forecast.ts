@@ -52,8 +52,8 @@
  * defaults live with its settings (hooks/useForecast.ts).
  */
 
-import { advanceNextDate, parseDateLocal } from '../utils/recurring'
-import { isInstallmentRow } from '../utils/installments'
+import { advanceNextDate, parseDateLocal } from '@/utils/recurring'
+import { isInstallmentRow } from '@/utils/installments'
 import { creditCardBills } from './creditBills'
 import { netWorthBreakdown } from './netWorth'
 import { isIncome, isSpend } from './flows'
@@ -64,7 +64,7 @@ import { convert } from './fx'
 import { STREAM_CYCLE_DAYS, findIncomeStreams, payName, streamDates } from './incomeStreams'
 import type { IncomeStream } from './incomeStreams'
 import type { RateTable } from './fx'
-import type { Account, Debt, Recurring, Transaction } from '../types'
+import type { Account, Debt, Recurring, Transaction } from '@/types'
 
 /** Prices a row in the ledger's currency. */
 type PriceOf = (tx: Transaction) => number

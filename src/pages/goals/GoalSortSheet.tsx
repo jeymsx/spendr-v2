@@ -6,16 +6,16 @@ import {
   SortableContext, useSortable, verticalListSortingStrategy, arrayMove,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import db from '../../db/db'
-import { reRank } from '../../lib/goals'
-import { useToast } from '../../context/ToastContext'
-import Sheet from '../../components/ui/Sheet'
-import Card from '../../components/ui/Card'
-import Divider from '../../components/ui/Divider'
+import db from '@/db/db'
+import { reRank } from '@/lib/goals'
+import { useToast } from '@/context/ToastContext'
+import Sheet from '@/components/ui/Sheet'
+import Card from '@/components/ui/Card'
+import Divider from '@/components/ui/Divider'
 import { GoalRing, IconGrip } from './shared'
-import { fmtCompact } from '../../lib/money'
+import { fmtCompact } from '@/lib/money'
 import type { DragEndEvent } from '@dnd-kit/core'
-import type { AllocatedGoal } from '../../types'
+import type { AllocatedGoal } from '@/types'
 
 /**
  * Drag the goals into the order they are funded in.

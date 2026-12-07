@@ -5,22 +5,22 @@
  * were sharing that file, at nearly 900 lines on its own.
  */
 import { useState, useRef, useCallback } from 'react'
-import db from '../../db/db'
-import { useToast } from '../../context/ToastContext'
-import { EXPENSE_PRESETS, INFLOW_PRESETS } from '../../lib/phCategories'
-import CategoryGlyph from '../../components/CategoryGlyph'
+import db from '@/db/db'
+import { useToast } from '@/context/ToastContext'
+import { EXPENSE_PRESETS, INFLOW_PRESETS } from '@/lib/phCategories'
+import CategoryGlyph from '@/components/CategoryGlyph'
 import {
   IconChevronRight,
   IconTick,
-} from '../../components/icons'
-import Sheet from '../../components/ui/Sheet'
-import { fmt } from '../../lib/money'
-import { isBudgeted } from '../../lib/budgetLevels'
+} from '@/components/icons'
+import Sheet from '@/components/ui/Sheet'
+import { fmt } from '@/lib/money'
+import { isBudgeted } from '@/lib/budgetLevels'
 export {
   SortableCategoryRow, CategoryManager, CategoryManagerSheet, CategoriesPage,
 } from './CategoryManager'
 export { CategoryFormSheet } from './CategoryForm'
-import type { Category } from '../../types'
+import type { Category } from '@/types'
 
 
 // ── Category row ───────────────────────────────────────────────────────────────

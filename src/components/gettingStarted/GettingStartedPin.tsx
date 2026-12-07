@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import Card from '../ui/Card'
-import Button from '../ui/Button'
-import { GoalRing } from '../../pages/goals/shared'
-import { GlyphTile } from '../help/HelpGlyph'
-import { IconChevronRight } from '../icons'
+import Card from '@/components/ui/Card'
+import Button from '@/components/ui/Button'
+import { GoalRing } from '@/pages/goals/shared'
+import { GlyphTile } from '@/components/help/HelpGlyph'
+import { IconChevronRight } from '@/components/icons'
 import GettingStartedSheet from './GettingStartedSheet'
-import type useGettingStarted from '../../hooks/useGettingStarted'
+import type useGettingStarted from '@/hooks/useGettingStarted'
 
 /**
  * The Getting started list (lib/gettingStarted.ts), pinned at the top of the

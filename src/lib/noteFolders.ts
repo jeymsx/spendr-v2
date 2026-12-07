@@ -1,7 +1,7 @@
-import db, { UNSYNCED } from '../db/db'
+import db, { UNSYNCED } from '@/db/db'
 import { queueRemoteDelete } from './sync'
 import { normalizeFolderName } from './noteFiling'
-import type { NoteFolderRow } from '../types'
+import type { NoteFolderRow } from '@/types'
 
 /**
  * Folders for notes: made, renamed and deleted (pages/Notes.tsx). A note is

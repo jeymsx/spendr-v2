@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import { recapSlides, wrappedTitle } from '../../lib/recapCopy'
-import { parseMonth } from '../../lib/recap'
+import { recapSlides, wrappedTitle } from '@/lib/recapCopy'
+import { parseMonth } from '@/lib/recap'
 import { recapPalette, tonesFor } from './theme'
 import ShareSheet from './ShareSheet'
 import StoryShell, { StoryBackdrop } from './StoryShell'
@@ -11,8 +11,8 @@ import {
 import SummarySlide from './SummarySlide'
 import PlanCheckSlide from './PlanCheckSlide'
 import type { RecapPalette } from './theme'
-import type { Recap } from '../../lib/recap'
-import type { YearPlan } from '../../lib/yearPlanStore'
+import type { Recap } from '@/lib/recap'
+import type { YearPlan } from '@/lib/yearPlanStore'
 
 /**
  * The monthly recap, as a story: "August Wrapped", full screen, one slide at

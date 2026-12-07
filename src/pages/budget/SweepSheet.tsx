@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import Sheet from '../../components/ui/Sheet'
-import Button from '../../components/ui/Button'
-import Divider from '../../components/ui/Divider'
-import CategoryGlyph from '../../components/CategoryGlyph'
-import AccountPickerSheet, { AccountChip } from '../../components/AccountPickerSheet'
-import { IconChevronRight } from '../../components/icons'
-import { fmt } from '../../lib/money'
-import type { SweepRow } from '../../lib/rollover'
-import type { Account, Goal } from '../../types'
+import Sheet from '@/components/ui/Sheet'
+import Button from '@/components/ui/Button'
+import Divider from '@/components/ui/Divider'
+import CategoryGlyph from '@/components/CategoryGlyph'
+import AccountPickerSheet, { AccountChip } from '@/components/AccountPickerSheet'
+import { IconChevronRight } from '@/components/icons'
+import { fmt } from '@/lib/money'
+import type { SweepRow } from '@/lib/rollover'
+import type { Account, Goal } from '@/types'
 
 /** What a sweep moves, from where, to where, and which goal it is for. */
 export interface SweepRequest {

@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
-import db from '../db/db'
+import db from '@/db/db'
 import { useLiveQuery } from './useLiveQuery'
-import { useBaseCurrency } from '../context/CurrencyContext'
+import { useBaseCurrency } from '@/context/CurrencyContext'
 import useRates from './useRates'
-import { buildForecast } from '../lib/forecast'
-import { FORECAST_FLOOR_KEY, FORECAST_SETTINGS_KEY, forecastOptions, readForecastSettings } from '../lib/forecastSettings'
+import { buildForecast } from '@/lib/forecast'
+import { FORECAST_FLOOR_KEY, FORECAST_SETTINGS_KEY, forecastOptions, readForecastSettings } from '@/lib/forecastSettings'
 
-import type { ForecastSettings } from '../lib/forecastSettings'
+import type { ForecastSettings } from '@/lib/forecastSettings'
 
 /** The meta key the forecast's floor is kept under. */
 export const FLOOR_KEY = FORECAST_FLOOR_KEY

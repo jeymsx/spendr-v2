@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
-import { HELP_SHOTS, DARK_ONLY_SHOTS } from '../../lib/help'
+import { HELP_SHOTS, DARK_ONLY_SHOTS } from '@/lib/help'
 
 /**
  * An article names its picture (lib/help.ts HELP_SHOTS); the app finds it by

@@ -3,7 +3,7 @@
 import type {
   Account, Category, Debt, Recurring, Transaction,
   RemoteAccount, RemoteCategory, RemoteDebt, RemoteRecurring, RemoteTransaction,
-} from '../../types'
+} from '@/types'
 
 // ── Row mapping: Dexie → Supabase ─────────────────────────────────────────────
 

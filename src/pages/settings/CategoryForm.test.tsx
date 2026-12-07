@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
-import type { CategoryUsage } from '../../lib/categoryRefs'
+import type { CategoryUsage } from '@/lib/categoryRefs'
 import type { CategoryFormSheetProps } from './CategoryForm'
 
 /**
@@ -18,25 +18,25 @@ const add = vi.fn(async (..._a: Array<Record<string, unknown>>) => 1)
 const del = vi.fn(async (..._a: unknown[]) => {})
 const deleteCategoryRemote = vi.fn(async (..._a: unknown[]) => {})
 const metaGet = vi.fn(async (..._a: unknown[]): Promise<unknown> => undefined)
-vi.mock('../../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: { categories: { add: (...a: Parameters<typeof add>) => add(...a), delete: (...a: unknown[]) => del(...a) }, meta: { get: (...a: unknown[]) => metaGet(...a) } },
   UNSYNCED: 0,
   SYNCED: 1,
   SYNCED_TABLES: [],
 }))
-vi.mock('../../context/ToastContext', () => ({
+vi.mock('@/context/ToastContext', () => ({
   useToast: () => ({ showToast: () => {}, dismiss: () => {} }),
 }))
-vi.mock('../../context/ThemeContext', () => ({
+vi.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({ theme: 'light', accentColor: '#2D9DFF' }),
   useIsDark: () => false,
 }))
-vi.mock('../../lib/sync', () => ({ deleteCategoryRemote: (...a: unknown[]) => deleteCategoryRemote(...a) }))
+vi.mock('@/lib/sync', () => ({ deleteCategoryRemote: (...a: unknown[]) => deleteCategoryRemote(...a) }))
 
 const saveCategoryEdit = vi.fn(async (..._a: unknown[]) => {})
 const reassignAndDeleteCategory = vi.fn(async (..._a: unknown[]) => {})
 const usage: { current: CategoryUsage } = { current: { transactions: 0, bills: 0, templates: 0, debts: 0, total: 0 } }
-vi.mock('../../lib/categoryRefs', async (importOriginal) => ({
+vi.mock('@/lib/categoryRefs', async (importOriginal) => ({
   ...(await importOriginal()),
   categoryUsage: async () => usage.current,
   saveCategoryEdit: (...a: unknown[]) => saveCategoryEdit(...a),

@@ -1,6 +1,6 @@
 import { useRef, useCallback, useEffect } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { useKeyboardInset } from '../hooks/useKeyboardInset'
+import { useKeyboardInset } from '@/hooks/useKeyboardInset'
 import { prefersReducedMotion } from './ui/motion'
 import { quietTaps, tapsQuiet } from './ui/tapGuard'
 

@@ -1,11 +1,11 @@
 import { addDays, dayKey, daysBetween } from './achievements'
-import { isoToDateInput } from '../utils/txDate'
+import { isoToDateInput } from '@/utils/txDate'
 import { getFxContext, txBase } from './fxContext'
 import { effectiveLimit } from './rollover'
 import { fmt } from './money'
 import { isIncome, isSpend } from './flows'
-import { spendingRows } from '../utils/installments'
-import type { Category, ChallengeRow, Transaction } from '../types'
+import { spendingRows } from '@/utils/installments'
+import type { Category, ChallengeRow, Transaction } from '@/types'
 
 /**
  * Challenges: something you choose to take on, for a set time.

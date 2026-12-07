@@ -1,8 +1,8 @@
 import { Document, Page, View, Text, StyleSheet, Svg, Rect } from '@react-pdf/renderer'
-import { getBaseCurrency } from '../../lib/money'
-import { currencyOfTx } from '../../lib/fxContext'
-import type { Transaction } from '../../types'
-import type { fetchReportData } from '../../utils/reportData'
+import { getBaseCurrency } from '@/lib/money'
+import { currencyOfTx } from '@/lib/fxContext'
+import type { Transaction } from '@/types'
+import type { fetchReportData } from '@/utils/reportData'
 
 // ── Color helpers ──────────────────────────────────────────────────────────────
 

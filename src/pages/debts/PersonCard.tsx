@@ -1,9 +1,9 @@
-import Card from '../../components/ui/Card'
-import { IconChevronRight } from '../../components/icons'
+import Card from '@/components/ui/Card'
+import { IconChevronRight } from '@/components/icons'
 import { getInitials, getAvatarColor } from './shared'
-import { fmt } from '../../lib/money'
-import type { PersonGroup } from '../../lib/people'
-import type { Debt } from '../../types'
+import { fmt } from '@/lib/money'
+import type { PersonGroup } from '@/lib/people'
+import type { Debt } from '@/types'
 
 /**
  * One person, and what they come to.

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 
 // csv.ts reaches Dexie for one constant; there is no IndexedDB in a node test.
-vi.mock('../../db/db', () => ({ default: {}, UNSYNCED: 0 }))
+vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0 }))
 
 const { normalizeDate } = await import('./csv')
 

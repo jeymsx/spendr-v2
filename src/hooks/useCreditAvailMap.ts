@@ -1,7 +1,7 @@
 import { useLiveQuery } from './useLiveQuery'
-import { getCreditStatus } from '../utils/creditCycle'
-import db from '../db/db'
-import type { Account } from '../types'
+import { getCreditStatus } from '@/utils/creditCycle'
+import db from '@/db/db'
+import type { Account } from '@/types'
 
 /**
  * Returns a map of { [accountName]: availableCredit } for all credit accounts.

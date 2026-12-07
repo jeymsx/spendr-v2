@@ -20,8 +20,8 @@
 import { parse } from '@babel/parser'
 import _traverse from '@babel/traverse'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { dirname, extname, resolve as resolvePath, join } from 'node:path'
-import { pluginsFor, SOURCE_EXTS, candidatesFor } from './source.mjs'
+import { extname, resolve as resolvePath, join } from 'node:path'
+import { pluginsFor, SOURCE_EXTS, candidatesFor, localBase } from './source.mjs'
 
 const traverse = _traverse.default ?? _traverse
 const JS = new Set(SOURCE_EXTS)
@@ -43,8 +43,8 @@ function parseFile(file) {
 }
 
 function resolveSpecifier(fromFile, spec) {
-  if (!spec.startsWith('.')) return null
-  const base = resolvePath(dirname(fromFile), spec.split('?')[0])
+  const base = localBase(fromFile, spec)
+  if (!base) return null
   for (const c of candidatesFor(base, join)) {
     if (existsSync(c) && statSync(c).isFile() && JS.has(extname(c))) return c
   }

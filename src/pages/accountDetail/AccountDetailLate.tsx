@@ -1,6 +1,6 @@
-import Card from '../../components/ui/Card'
-import Button from '../../components/ui/Button'
-import type { AcctFmt, CreditData, LateInfo } from '../AccountDetail'
+import Card from '@/components/ui/Card'
+import Button from '@/components/ui/Button'
+import type { AcctFmt, CreditData, LateInfo } from '@/pages/AccountDetail'
 
 export interface AccountDetailLateProps {
   isCredit: boolean

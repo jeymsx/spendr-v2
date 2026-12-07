@@ -1,4 +1,4 @@
-import { expectedRoom, keyboardIsUp, touchScreen, visibleSlice } from '../../lib/keyboard'
+import { expectedRoom, keyboardIsUp, touchScreen, visibleSlice } from '@/lib/keyboard'
 import type { EditorView } from '@tiptap/pm/view'
 
 /**

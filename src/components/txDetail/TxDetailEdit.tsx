@@ -1,11 +1,11 @@
-import { EditRow, RowInput, RowDate, RowPicker } from '../FormRows'
-import { baseSymbol, baseDecimals, zeroAmount } from '../../lib/money'
-import { typedAmount } from '../../utils/moneyInput'
-import CategoryGlyph from '../CategoryGlyph'
-import Card from '../ui/Card'
+import { EditRow, RowInput, RowDate, RowPicker } from '@/components/FormRows'
+import { baseSymbol, baseDecimals, zeroAmount } from '@/lib/money'
+import { typedAmount } from '@/utils/moneyInput'
+import CategoryGlyph from '@/components/CategoryGlyph'
+import Card from '@/components/ui/Card'
 import { cloneElement } from 'react'
 import { fmtDisplayDate } from './format'
-import type { Account, Category, Transaction } from '../../types'
+import type { Account, Category, Transaction } from '@/types'
 
 export interface TxDetailEditProps {
   mode: string

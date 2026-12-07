@@ -4,7 +4,7 @@ import {
   FINANCE_CHARGE_CATEGORY, LEGACY_FINANCE_CHARGE_CATEGORY, FINANCE_CHARGE_DESCRIPTION,
 } from './financeCharge'
 import { EXPENSE_PRESETS } from './phCategories'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 const card = (over = {}) => ({ name: 'Card', type: 'credit', interestRate: 3, lateFee: 500, ...over })
 

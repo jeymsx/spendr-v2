@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildForecast, everydaySpend, liquidHistory, spendRange } from './forecast'
 import type { ForecastInput } from './forecast'
-import type { Recurring, Transaction } from '../types'
+import type { Recurring, Transaction } from '@/types'
 
 const NOW = new Date(2026, 8, 10, 12)   // Thu Sep 10, 2026
 const face = (t: Transaction) => t.amount ?? 0

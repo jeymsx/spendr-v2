@@ -1,4 +1,4 @@
-import db from '../db/db'
+import db from '@/db/db'
 import { planLimitSave } from './rollover'
 import { monthKeyOf } from './recap'
 import { nextRank } from './goals'

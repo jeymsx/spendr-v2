@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { parseMoney, numToMoneyStr, moneyChangeHandler, typedAmount } from './moneyInput'
-import { setBaseCurrency, zeroAmount } from '../lib/money'
+import { setBaseCurrency, zeroAmount } from '@/lib/money'
 
 /**
  * The money input, which every amount in the app is typed through.

@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import type { SettlePart } from '../../types'
+import type { SettlePart } from '@/types'
 
 /**
  * Grouping, which is the third face of the same bug.

@@ -1,7 +1,7 @@
-import { GlassBadge } from '../../components/glass/GlassArt'
-import { IconTrophy } from '../../components/icons'
-import { toneHue } from '../../lib/achievements'
-import { useTheme } from '../../context/ThemeContext'
+import { GlassBadge } from '@/components/glass/GlassArt'
+import { IconTrophy } from '@/components/icons'
+import { toneHue } from '@/lib/achievements'
+import { useTheme } from '@/context/ThemeContext'
 import { ProfileAvatar, RowIcon } from './shared'
 
 export interface ProfileHeroProps {

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { onReducedMotionChange, prefersReducedMotion, reduceMotionChosen } from '../components/ui/motion'
+import { onReducedMotionChange, prefersReducedMotion, reduceMotionChosen } from '@/components/ui/motion'
 
 /**
  * Whether motion should be reduced, live: the phone's Reduce Motion or the

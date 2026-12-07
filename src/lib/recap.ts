@@ -1,4 +1,4 @@
-import { isoToDateInput, txMonthKey } from '../utils/txDate'
+import { isoToDateInput, txMonthKey } from '@/utils/txDate'
 import { txBase } from './fxContext'
 import { roundMoney } from './currency'
 import { effectiveLimit } from './rollover'
@@ -6,8 +6,8 @@ import { netWorthMoves } from './trend'
 import { achievementDef } from './achievements'
 import { isAdjustment, isFlowRow, isIncome, isSpend } from './flows'
 import { LOAN_INTEREST } from './loans'
-import { spendingRows } from '../utils/installments'
-import type { Category, Debt, Transaction } from '../types'
+import { spendingRows } from '@/utils/installments'
+import type { Category, Debt, Transaction } from '@/types'
 
 /**
  * A month, looked back on: every figure the monthly recap shows.

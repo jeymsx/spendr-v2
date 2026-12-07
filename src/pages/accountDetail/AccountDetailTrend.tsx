@@ -1,8 +1,8 @@
-import SectionLabel from '../../components/ui/SectionLabel'
-import { RANGE_TITLE, BalanceTrend, TrendRangeChips } from '../accounts/Trend'
-import { TrendDelta } from '../accounts/DetailBits'
-import type { TrendPoint, TrendRange } from '../../lib/trend'
-import type { Account } from '../../types'
+import SectionLabel from '@/components/ui/SectionLabel'
+import { RANGE_TITLE, BalanceTrend, TrendRangeChips } from '@/pages/accounts/Trend'
+import { TrendDelta } from '@/pages/accounts/DetailBits'
+import type { TrendPoint, TrendRange } from '@/lib/trend'
+import type { Account } from '@/types'
 
 export interface AccountDetailTrendProps {
   range: TrendRange

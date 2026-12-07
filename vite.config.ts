@@ -3,8 +3,15 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { fileURLToPath } from 'node:url'
 
 export default defineConfig({
+  resolve: {
+    /* @/ is src/, for an import that leaves its own folder. The same alias is
+       in tsconfig.json (paths) and in the website's Astro config, which builds
+       some of the app's modules. Vitest reads it from here. */
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   server: {
     watch: {
       // scripts/ holds the AST checkers, which are run against src rather than

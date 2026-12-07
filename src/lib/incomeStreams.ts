@@ -1,6 +1,6 @@
 import { isIncome } from './flows'
 import { txBase } from './fxContext'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 /**
  * Pay the ledger already shows.

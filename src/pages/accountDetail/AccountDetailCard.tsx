@@ -1,9 +1,9 @@
-import { normalizeDesign } from '../../lib/cardDesigns'
-import BrandWatermark from '../../components/BrandWatermark'
-import BrandMark from '../../components/BrandMark'
-import SchemeMark from '../../components/SchemeMark'
-import type { AccountBrand } from '../../lib/accountBrands'
-import type { Account } from '../../types'
+import { normalizeDesign } from '@/lib/cardDesigns'
+import BrandWatermark from '@/components/BrandWatermark'
+import BrandMark from '@/components/BrandMark'
+import SchemeMark from '@/components/SchemeMark'
+import type { AccountBrand } from '@/lib/accountBrands'
+import type { Account } from '@/types'
 
 const CARD_RATIO = 1.586
 

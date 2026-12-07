@@ -1,8 +1,8 @@
-import AmountHero from '../ui/AmountHero'
-import { fmt } from '../../lib/money'
-import DetailRow from '../ui/DetailRow'
-import { CardThumb, TransferLegs } from '../AccountLine'
-import type { Account, Transaction } from '../../types'
+import AmountHero from '@/components/ui/AmountHero'
+import { fmt } from '@/lib/money'
+import DetailRow from '@/components/ui/DetailRow'
+import { CardThumb, TransferLegs } from '@/components/AccountLine'
+import type { Account, Transaction } from '@/types'
 import type { LoanPayment, TxTypeConfig } from './TxDetailView'
 
 export interface TxDetailConfirmDeleteProps {

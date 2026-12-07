@@ -12,7 +12,7 @@ import {
 } from './achievements'
 import type { AchievementCtx } from './achievements'
 import { BADGES } from './badges'
-import type { Account, ChallengeRow } from '../types'
+import type { Account, ChallengeRow } from '@/types'
 
 const TODAY = new Date(2026, 8, 20, 10)           // Sun 20 Sep 2026, 10:00 local
 /** Noon on the day `n` days before TODAY, as a stored timestamp. */

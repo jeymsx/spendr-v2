@@ -1,6 +1,6 @@
 /** Reading Supabase's refusals: columns it does not have yet, and id conflicts. Part of lib/sync.ts. */
 
-import { supabase } from '../supabase'
+import { supabase } from '@/lib/supabase'
 
 /**
  * Columns that may not exist remotely yet, per table.

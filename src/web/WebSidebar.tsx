@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { useLiveQuery } from '../hooks/useLiveQuery'
-import db from '../db/db'
-import { quickActionCounts } from '../pages/dashboard/shared'
-import { useBaseCurrency } from '../context/CurrencyContext'
-import useRates from '../hooks/useRates'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import db from '@/db/db'
+import { quickActionCounts } from '@/pages/dashboard/shared'
+import { useBaseCurrency } from '@/context/CurrencyContext'
+import useRates from '@/hooks/useRates'
 import {
   IHome, IList, IWallet, IChart, IGauge, ITarget, IGift, IRepeat, IUsers, INote, ITrophy, ISettings, ISidebar,
 } from './ui/icons'

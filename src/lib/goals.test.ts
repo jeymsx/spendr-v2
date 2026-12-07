@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { allocateGoals, monthsUntil, pace } from './goals'
-import type { Account, Goal } from '../types'
+import type { Account, Goal } from '@/types'
 
 /**
  * The goal allocator is the one piece of real arithmetic in the app that has

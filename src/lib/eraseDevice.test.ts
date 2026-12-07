@@ -12,7 +12,7 @@ vi.mock('./supabase', () => ({
 }))
 
 let cleared: string[] = []
-vi.mock('../db/db', () => {
+vi.mock('@/db/db', () => {
   const tables = ['transactions', 'accounts', 'notes', 'meta'].map(name => ({ name, clear: async () => { cleared.push(name) } }))
   return { default: { tables, transaction: async (_m: unknown, _t: unknown, fn: () => Promise<void>) => fn() } }
 })

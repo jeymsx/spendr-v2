@@ -1,12 +1,12 @@
-import { BrandSquare } from '../accounts/HoldingTile'
-import SectionLabel from '../../components/ui/SectionLabel'
-import RollingNumber from '../../components/ui/RollingNumber'
-import LimitMeter from '../../components/LimitMeter'
-import { valuedAgo } from '../../lib/investments'
-import Button from '../../components/ui/Button'
+import { BrandSquare } from '@/pages/accounts/HoldingTile'
+import SectionLabel from '@/components/ui/SectionLabel'
+import RollingNumber from '@/components/ui/RollingNumber'
+import LimitMeter from '@/components/LimitMeter'
+import { valuedAgo } from '@/lib/investments'
+import Button from '@/components/ui/Button'
 import type { NavigateFunction } from 'react-router-dom'
-import type { Account } from '../../types'
-import type { AcctFmt, CreditData, InvestmentStatus, LoanInfo } from '../AccountDetail'
+import type { Account } from '@/types'
+import type { AcctFmt, CreditData, InvestmentStatus, LoanInfo } from '@/pages/AccountDetail'
 
 export interface AccountDetailHeroProps {
   isInvestment: boolean

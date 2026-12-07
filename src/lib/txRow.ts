@@ -1,4 +1,4 @@
-import type { Category, Transaction } from '../types'
+import type { Category, Transaction } from '@/types'
 import { isLoanPayment } from './loans'
 import { CORRECTION_DESC } from './flows'
 

@@ -1,10 +1,10 @@
 import { isSpend } from './flows'
 import { txBase } from './fxContext'
 import { LOAN_INTEREST } from './loans'
-import { isInstallmentRow } from '../utils/installments'
+import { isInstallmentRow } from '@/utils/installments'
 import { payName, rhythmLabel, rhythmOf, streamDates } from './incomeStreams'
 import type { IncomeStream } from './incomeStreams'
-import type { Recurring, Transaction } from '../types'
+import type { Recurring, Transaction } from '@/types'
 
 /**
  * Bills the ledger already shows, that Recurring does not have yet.

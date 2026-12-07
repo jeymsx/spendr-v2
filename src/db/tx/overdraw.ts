@@ -1,6 +1,6 @@
 /** Overdraw: the error, and the check before a write. Part of db/txHelpers.ts. */
 
-import db from '../db'
+import db from '@/db/db'
 
 /** Thrown when a spend would take a non-credit account below zero. */
 export class OverdrawError extends Error {

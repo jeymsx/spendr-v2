@@ -1,10 +1,10 @@
 import { lazy, Suspense, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import SubPage from '../components/SubPage'
-import Segmented from '../components/ui/Segmented'
-import InfoButton from '../components/ui/InfoButton'
-import { SkeletonBadge } from '../components/ui/Skeleton'
-import { useAchievements, challengeCelebration } from '../context/AchievementContext'
+import SubPage from '@/components/SubPage'
+import Segmented from '@/components/ui/Segmented'
+import InfoButton from '@/components/ui/InfoButton'
+import { SkeletonBadge } from '@/components/ui/Skeleton'
+import { useAchievements, challengeCelebration } from '@/context/AchievementContext'
 import Streaks from './achievements/Streaks'
 import Challenges from './achievements/Challenges'
 import { Badges, Milestones } from './achievements/Collection'
@@ -12,7 +12,7 @@ import { viewerFor } from './achievements/format'
 import Guide from './achievements/Guide'
 import type { AchievementItem, AchievementsState, ChallengeItem, TrackItem, Viewing } from './achievements/format'
 
-const Celebration = lazy(() => import('../components/achievements/Celebration'))
+const Celebration = lazy(() => import('@/components/achievements/Celebration'))
 
 const TABS = [
   { value: 'challenges', label: 'Challenges' },

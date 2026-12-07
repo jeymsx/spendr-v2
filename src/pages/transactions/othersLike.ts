@@ -1,6 +1,6 @@
-import { nameKey } from '../../lib/nameKey'
+import { nameKey } from '@/lib/nameKey'
 import { canRecategorize } from './shared'
-import type { Transaction } from '../../types'
+import type { Transaction } from '@/types'
 
 /**
  * The rows "Change the others too?" offers to move with one you just filed

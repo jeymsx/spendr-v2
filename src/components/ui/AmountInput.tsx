@@ -1,6 +1,6 @@
 import { forwardRef } from 'react'
 import { cx } from './cx'
-import { baseSymbol, baseDecimals } from '../../lib/money'
+import { baseSymbol, baseDecimals } from '@/lib/money'
 
 /**
  * The big figure at the top of a sheet, when you can type into it.

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import type { Account, Category } from '../types'
+import type { Account, Category } from '@/types'
 
 /** What a quick-log parse carries in router state: names, not rows. */
 interface QuickParsed {

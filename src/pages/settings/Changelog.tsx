@@ -1,7 +1,7 @@
-import SubPage from '../../components/SubPage'
-import Card from '../../components/ui/Card'
-import Divider from '../../components/ui/Divider'
-import { CHANGELOG } from '../../lib/changelog'
+import SubPage from '@/components/SubPage'
+import Card from '@/components/ui/Card'
+import Divider from '@/components/ui/Divider'
+import { CHANGELOG } from '@/lib/changelog'
 
 
 /** "Sep 27, 2026". @param day 'YYYY-MM-DD' */

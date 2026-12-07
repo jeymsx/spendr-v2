@@ -1,4 +1,4 @@
-import { currencyOf, symbolOf } from '../../lib/currency'
+import { currencyOf, symbolOf } from '@/lib/currency'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 

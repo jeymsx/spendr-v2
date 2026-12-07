@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { animate } from 'motion/react'
-import { useReduceMotion } from '../../hooks/useReduceMotion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 
 export interface AnimatedNumberProps {
   value: number

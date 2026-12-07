@@ -1,12 +1,12 @@
 import {
   AlertCircle, AlertTriangle, Calendar, CheckCircle, Stars01, Sun,
 } from '@untitledui/icons'
-import CategoryGlyph from '../CategoryGlyph'
-import { CardThumb } from '../AccountLine'
-import type { Token, Tone } from '../../lib/standing/tokens'
-import type { Note } from '../../lib/standing/compose'
-import type { LevelId } from '../../lib/standing/level'
-import type { Account, Category } from '../../types'
+import CategoryGlyph from '@/components/CategoryGlyph'
+import { CardThumb } from '@/components/AccountLine'
+import type { Token, Tone } from '@/lib/standing/tokens'
+import type { Note } from '@/lib/standing/compose'
+import type { LevelId } from '@/lib/standing/level'
+import type { Account, Category } from '@/types'
 
 /**
  * A note, drawn: the greeting, where you stand in a word, and the paragraphs

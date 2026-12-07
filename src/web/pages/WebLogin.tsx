@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { useBack } from '../../hooks/useBack'
-import { useReduceMotion } from '../../hooks/useReduceMotion'
-import { useTheme } from '../../context/ThemeContext'
-import { GoogleIcon, useGoogleLogin } from '../../pages/Login'
-import { PolicySheet } from '../../pages/settings/Policy'
-import { GlassArt } from '../../components/glass/GlassArt'
-import Btn from '../ui/Button'
-import { IMonitor } from '../ui/icons'
+import { useBack } from '@/hooks/useBack'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
+import { useTheme } from '@/context/ThemeContext'
+import { GoogleIcon, useGoogleLogin } from '@/pages/Login'
+import { PolicySheet } from '@/pages/settings/Policy'
+import { GlassArt } from '@/components/glass/GlassArt'
+import Btn from '@/web/ui/Button'
+import { IMonitor } from '@/web/ui/icons'
 
 /**
  * Signing in on a computer: two halves, as a desktop app's sign-in is laid

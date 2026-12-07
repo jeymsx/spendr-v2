@@ -1,15 +1,15 @@
 import { useState } from 'react'
-import db from '../../db/db'
-import { useLiveQuery } from '../../hooks/useLiveQuery'
-import { useTheme } from '../../context/ThemeContext'
-import { useToast } from '../../context/ToastContext'
-import SubPage from '../../components/SubPage'
-import Button from '../../components/ui/Button'
-import IconButton from '../../components/ui/IconButton'
-import Sheet from '../../components/ui/Sheet'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { useTheme } from '@/context/ThemeContext'
+import { useToast } from '@/context/ToastContext'
+import SubPage from '@/components/SubPage'
+import Button from '@/components/ui/Button'
+import IconButton from '@/components/ui/IconButton'
+import Sheet from '@/components/ui/Sheet'
 /* The desktop's menu, for the month on a computer only: the phone keeps
    the native picker, which is the wheel an iPhone does best. */
-import Popover, { MenuItem } from '../../web/ui/Popover'
+import Popover, { MenuItem } from '@/web/ui/Popover'
 import {
   IconDownload, IconReport, RowChevron, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow, buildAndDownloadCSV,
 } from './shared'
@@ -54,7 +54,7 @@ export default function ReportsPage() {
     setMaking(true)
     try {
       const [year, month] = pick.split('-').map(Number)
-      const { downloadMonthlyReport } = await import('../../utils/reportData')
+      const { downloadMonthlyReport } = await import('@/utils/reportData')
       const { how, again } = await downloadMonthlyReport(year, month, accentColor)
       /* On an iPhone the file goes to the share sheet, and dismissing it is a
          decision rather than a failure; 'blocked' is the iPhone refusing a
@@ -76,7 +76,7 @@ export default function ReportsPage() {
     if (sheeting) return
     setSheeting(true)
     try {
-      const { downloadWorkbook } = await import('../../utils/workbook')
+      const { downloadWorkbook } = await import('@/utils/workbook')
       const { how, again } = await downloadWorkbook()
       // As the report: an iPhone's share sheet is a decision, and 'blocked' wants a fresh tap.
       if (how === 'shared') showToast('Spreadsheet ready to save')

@@ -3,7 +3,7 @@ import { buildYearRecap, median, repeatCharges, wrappedYear, yearWrappedOnHome }
 import { YEAR_PERSONALITY_KEYS, yearPersonality } from './yearPersonality'
 import { gamePlan, planCandidates, planProgress } from './yearPlan'
 import type { YearRecap } from './yearRecap'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 /**
  * The yearly Wrapped's figures, personality and plan.

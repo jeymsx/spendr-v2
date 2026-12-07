@@ -10,23 +10,23 @@
  *
  * Nothing here changed in the move. It is the same code at the same values.
  */
-import Divider from '../../components/ui/Divider'
-import { fieldFrame } from '../../components/ui/Field'
-import SectionLabel from '../../components/ui/SectionLabel'
-import { IconChevronRight } from '../../components/icons'
+import Divider from '@/components/ui/Divider'
+import { fieldFrame } from '@/components/ui/Field'
+import SectionLabel from '@/components/ui/SectionLabel'
+import { IconChevronRight } from '@/components/icons'
 import {
   Database01, FaceId, FileDownload02, Inbox01, LogOut01, MessageAlertCircle, Passcode, RefreshCw01, ShieldTick, Sliders04,
 } from '@untitledui/icons'
-import { toDateInput } from '../../utils/txDate'
-import { transactionsToCsv } from '../import/export'
-import type { Transaction } from '../../types'
+import { toDateInput } from '@/utils/txDate'
+import { transactionsToCsv } from '@/pages/import/export'
+import type { Transaction } from '@/types'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 
 /* The version in the Settings footer is the app's own, from package.json by
    way of lib/release.ts. It was typed in here, and read 0.4.0 while the app
    was on 0.5.0 - the one version people can actually see was the stalest. */
-export { APP_VERSION } from '../../lib/release'
+export { APP_VERSION } from '@/lib/release'
 
 export const EMOJI_OPTIONS = [
   '🍔', '🛍️', '🚗', '🎮', '💆', '🧾', '📦', '💰',

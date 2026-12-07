@@ -1,6 +1,6 @@
 import { useMemo, useCallback } from 'react'
 import * as RadixSlider from '@radix-ui/react-slider'
-import { baseSymbol, fmtCompact } from '../../lib/money'
+import { baseSymbol, fmtCompact } from '@/lib/money'
 
 // ── Amount range histogram + slider ───────────────────────────────────────────
 

@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { useTheme } from '../../context/ThemeContext'
-import { wrappedTitle } from '../../lib/recapCopy'
-import { IconChevronRight } from '../../components/icons'
-import { artUrl } from '../recap/assets'
-import { recapPalette } from '../recap/theme'
+import { useTheme } from '@/context/ThemeContext'
+import { wrappedTitle } from '@/lib/recapCopy'
+import { IconChevronRight } from '@/components/icons'
+import { artUrl } from '@/pages/recap/assets'
+import { recapPalette } from '@/pages/recap/theme'
 
 export interface WrappedLinkProps {
   /** "2026-08" - a finished month with something in it */

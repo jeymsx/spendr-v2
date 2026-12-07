@@ -2,10 +2,10 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { buildRecap } from '../../lib/recap'
-import { recapSlides } from '../../lib/recapCopy'
-import type { Recap } from '../../lib/recap'
-import type { Transaction } from '../../types'
+import { buildRecap } from '@/lib/recap'
+import { recapSlides } from '@/lib/recapCopy'
+import type { Recap } from '@/lib/recap'
+import type { Transaction } from '@/types'
 
 /**
  * Does the recap render at all - every slide, for a month that has every
@@ -22,9 +22,9 @@ import type { Transaction } from '../../types'
  * pictures it draws, are the browser's to check.
  */
 
-vi.mock('../../db/db', () => ({ default: {}, dbReady: Promise.resolve() }))
-vi.mock('../../hooks/useScrollLock', () => ({ useScrollLock: () => {} }))
-vi.mock('../../context/ToastContext', () => ({ useToast: () => ({ showToast: () => {}, dismiss: () => {} }) }))
+vi.mock('@/db/db', () => ({ default: {}, dbReady: Promise.resolve() }))
+vi.mock('@/hooks/useScrollLock', () => ({ useScrollLock: () => {} }))
+vi.mock('@/context/ToastContext', () => ({ useToast: () => ({ showToast: () => {}, dismiss: () => {} }) }))
 
 const { recapPalette, tonesFor } = await import('./theme')
 const { SlideContext } = await import('./parts')

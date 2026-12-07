@@ -1,5 +1,5 @@
-import { parseDateLocal } from '../../utils/recurring'
-import type { Debt } from '../../types'
+import { parseDateLocal } from '@/utils/recurring'
+import type { Debt } from '@/types'
 
 /**
  * "Sep 12, 2026", or null when a debt carries no due date.

@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 
-const ImportWizard = lazy(() => import('../../pages/ImportWizard'))
+const ImportWizard = lazy(() => import('@/pages/ImportWizard'))
 
 /**
  * Desktop presentation of the CSV importer.

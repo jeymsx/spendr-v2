@@ -3,7 +3,7 @@ import {
   NEW_NOTE_DOC, docLines, docText, isBlankDoc, noteTitle, notePreview, noteWhen, noteStamp,
   noteGroups, noteMatches,
 } from './noteText'
-import type { NoteDoc } from '../types'
+import type { NoteDoc } from '@/types'
 
 /**
  * A note's words, read off its document without an editor: the list, search

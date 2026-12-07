@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router-dom'
-import { useToast } from '../../context/ToastContext'
-import { fmt } from '../../lib/money'
-import { coolDaysFor, coolUntilFrom } from '../../lib/wishes'
-import { decideWish, undoDecision, deleteWish, restoreWish, updateWish } from '../../db/wishes'
-import type { WishRow } from '../../types'
+import { useToast } from '@/context/ToastContext'
+import { fmt } from '@/lib/money'
+import { coolDaysFor, coolUntilFrom } from '@/lib/wishes'
+import { decideWish, undoDecision, deleteWish, restoreWish, updateWish } from '@/db/wishes'
+import type { WishRow } from '@/types'
 
 /**
  * What can be done to a wish, the same on the phone and the computer

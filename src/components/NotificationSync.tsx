@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import db from '../db/db'
-import { useLiveQuery } from '../hooks/useLiveQuery'
-import { useToast } from '../context/ToastContext'
-import { collectNotifications, freshBudgetToast } from '../lib/notifications'
-import { recordNotifications, releaseSeenAt } from '../db/notifications'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { useToast } from '@/context/ToastContext'
+import { collectNotifications, freshBudgetToast } from '@/lib/notifications'
+import { recordNotifications, releaseSeenAt } from '@/db/notifications'
 import { CURRENT_VERSION, WHATS_NEW_HEADLINE } from './WhatsNewModal'
-import useForecast from '../hooks/useForecast'
-import { LAST_BACKUP_KEY } from '../lib/backupKey'
-import type { MetaRow } from '../types'
+import useForecast from '@/hooks/useForecast'
+import { LAST_BACKUP_KEY } from '@/lib/backupKey'
+import type { MetaRow } from '@/types'
 
 /** How often to look again while the app stays open, for the 9am items. */
 const TICK_MS = 5 * 60 * 1000

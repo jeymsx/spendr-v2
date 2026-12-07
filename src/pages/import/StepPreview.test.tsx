@@ -9,14 +9,14 @@ import type { CsvFormat, ImportRow } from './csv'
  * is, and the table layout, which needs no remark, gets none.
  */
 
-vi.mock('../../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {
     accounts: { toArray: async () => [{ id: 1, name: 'BPI', type: 'bank' }] },
     categories: { toArray: async () => [{ id: 1, name: 'Food' }] },
   },
   dbReady: Promise.resolve(),
 }))
-vi.mock('../../hooks/useLiveQuery', async () => {
+vi.mock('@/hooks/useLiveQuery', async () => {
   const { useState, useEffect } = await import('react')
   return {
     useLiveQuery: <T,>(q: () => Promise<T>, _deps: unknown, initial: T) => {

@@ -1,7 +1,7 @@
-import type { BillSplit, Recurring } from '../types'
-import db from '../db/db'
-import { parseMoney } from '../utils/moneyInput'
-import { snapToCutoff, dueDayOf, stepsByMonth } from '../utils/recurring'
+import type { BillSplit, Recurring } from '@/types'
+import db from '@/db/db'
+import { parseMoney } from '@/utils/moneyInput'
+import { snapToCutoff, dueDayOf, stepsByMonth } from '@/utils/recurring'
 
 /**
  * Validating and writing a bill, in one place, for two very different screens.

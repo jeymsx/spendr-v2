@@ -5,7 +5,7 @@ import {
   buildNetWorthTrend, netWorthDelta,
 } from './trend'
 import type { TrendPoint } from './trend'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 /** A fixed "now" so nothing here depends on when it runs. */
 const NOW = new Date(2026, 8, 13, 12, 0, 0).getTime()

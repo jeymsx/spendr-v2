@@ -31,7 +31,7 @@
  * find it; the separators are stripped from both sides.
  */
 
-import type { Account, Category, Debt, Goal, Recurring, Transaction } from '../types'
+import type { Account, Category, Debt, Goal, Recurring, Transaction } from '@/types'
 import { SINGLE_MARKS } from './currency'
 
 /** One hit, as the search page lists it. */

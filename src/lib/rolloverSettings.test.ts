@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { Category, MetaRow } from '../types'
+import type { Category, MetaRow } from '@/types'
 
 /**
  * The "Carry budgets over" switch, end to end against a small in-memory
@@ -23,7 +23,7 @@ function fakeTable(rows: Map<number, Category>) {
 }
 const cats = new Map<number, Category>()
 const meta = new Map<string, MetaRow>()
-vi.mock('../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {
     categories: fakeTable(cats),
     meta: {

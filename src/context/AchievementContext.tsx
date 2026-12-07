@@ -1,16 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import db, { UNSYNCED } from '../db/db'
-import { useLiveQuery } from '../hooks/useLiveQuery'
-import { useSyncState } from '../hooks/useSyncState'
+import db, { UNSYNCED } from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { useSyncState } from '@/hooks/useSyncState'
 import { useAuth } from './AuthContext'
 import {
   ACHIEVEMENTS, BUDGET_FROM_META, PRIMED_META, TRACKS, achievementDef, dayKey, evaluateAchievements, toneHue,
   trackProgress, trackView,
-} from '../lib/achievements'
-import { CHALLENGES, MAX_ACTIVE, challengeDef, judgeChallenge } from '../lib/challenges'
-import type { AchievementDef, TrackDef, TrackProgress } from '../lib/achievements'
-import type { ChallengeCtx, ChallengeDef, ChallengeParams, Judged } from '../lib/challenges'
-import type { ChallengeRow, MetaRow } from '../types'
+} from '@/lib/achievements'
+import { CHALLENGES, MAX_ACTIVE, challengeDef, judgeChallenge } from '@/lib/challenges'
+import type { AchievementDef, TrackDef, TrackProgress } from '@/lib/achievements'
+import type { ChallengeCtx, ChallengeDef, ChallengeParams, Judged } from '@/lib/challenges'
+import type { ChallengeRow, MetaRow } from '@/types'
 
 export interface Celebration {
   id: string

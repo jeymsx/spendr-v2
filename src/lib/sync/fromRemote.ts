@@ -1,12 +1,12 @@
 /** Supabase rows to Dexie rows. Part of lib/sync.ts. */
 
-import { SYNCED } from '../../db/db'
-import { noteTitle, docText } from '../noteText'
+import { SYNCED } from '@/db/db'
+import { noteTitle, docText } from '@/lib/noteText'
 import type {
   Account, Category, ChallengeRow, Debt, Goal, NoteDoc, NoteFolderRow, NoteRow, Recurring, Template, Transaction, TrashRow, WishRow, WishStatus,
   RemoteAccount, RemoteCategory, RemoteChallenge, RemoteDebt, RemoteGoal, RemoteNote, RemoteNoteFolder, RemoteRecurring,
   RemoteTemplate, RemoteTransaction, RemoteTrash, RemoteWish,
-} from '../../types'
+} from '@/types'
 
 // ── Row mapping: Supabase → Dexie ─────────────────────────────────────────────
 

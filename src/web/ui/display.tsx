@@ -1,12 +1,12 @@
-import CategoryGlyph from '../../components/CategoryGlyph'
-import type { GlyphCat } from '../../components/CategoryGlyph'
-import { EmptyArt } from '../../components/ui/EmptyState'
-import BrandMark from '../../components/BrandMark'
-import { accountBrand } from '../../lib/accountBrands'
-import RollingNumber from '../../components/ui/RollingNumber'
-import { fmt } from '../../lib/money'
+import CategoryGlyph from '@/components/CategoryGlyph'
+import type { GlyphCat } from '@/components/CategoryGlyph'
+import { EmptyArt } from '@/components/ui/EmptyState'
+import BrandMark from '@/components/BrandMark'
+import { accountBrand } from '@/lib/accountBrands'
+import RollingNumber from '@/components/ui/RollingNumber'
+import { fmt } from '@/lib/money'
 import { useFitText } from './fitText'
-import type { Account } from '../../types'
+import type { Account } from '@/types'
 
 /**
  * Small display pieces every desktop page shares: a figure, an amount, an

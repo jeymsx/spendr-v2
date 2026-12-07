@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
+import { fileURLToPath } from 'node:url'
 
 /*
  * The website's own address. Vercel sets VERCEL_PROJECT_PRODUCTION_URL on every
@@ -25,6 +26,9 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // The app's modules import each other through @/ (its src/), so the
+    // site resolves it the same way to build the ones it reads.
+    resolve: { alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) } },
     // The changelog, the policy text, the badges and the glass art are the
     // app's own modules, one directory up.
     server: { fs: { allow: ['..'] } },

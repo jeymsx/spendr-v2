@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 /* This test reads the router's source. As a ?raw import, the file's text,
    so the test needs nothing of node's and the app's types stay without them. */
-import appSource from '../App.tsx?raw'
+import appSource from '@/App.tsx?raw'
 import { HELP_ARTICLES, HELP_TOPICS, HELP_SHOTS, HELP_POPULAR, HELP_QUICK, helpArticle, articlesIn } from './help'
 import type { HelpArticle } from './help'
 import { searchHelp, fold } from './helpSearch'

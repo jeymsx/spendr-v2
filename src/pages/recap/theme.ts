@@ -1,4 +1,4 @@
-import { contrastRatio, parseHex, toHex } from '../../lib/color'
+import { contrastRatio, parseHex, toHex } from '@/lib/color'
 
 /**
  * The recap's look and motion, in one place.

@@ -1,4 +1,4 @@
-import { isAndroid, isIos } from '../utils/platform'
+import { isAndroid, isIos } from '@/utils/platform'
 
 /**
  * Put a file where the person can keep it: a PDF report, a recap picture.

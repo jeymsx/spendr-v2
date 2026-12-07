@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { IconChevronRight } from '../../../components/icons'
-import { artUrl } from '../assets'
+import { IconChevronRight } from '@/components/icons'
+import { artUrl } from '@/pages/recap/assets'
 import { YEAR_TONES, yearBackground } from './yearTheme'
 import { primeYearMusic } from './yearMusic'
 

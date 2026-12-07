@@ -1,10 +1,10 @@
 import { useEditorState } from '@tiptap/react'
 import type { ChainedCommands, Editor } from '@tiptap/react'
-import { cx } from '../../components/ui/cx'
+import { cx } from '@/components/ui/cx'
 import { HIGHLIGHTS } from './extensions'
 /* The desktop's menu, for the desktop's bar only (layout 'bar'): the phone's
    panel never draws it. */
-import Popover, { MenuItem } from '../../web/ui/Popover'
+import Popover, { MenuItem } from '@/web/ui/Popover'
 import {
   IconBold, IconItalic, IconUnderline, IconStrike, IconBullets, IconDashes, IconNumbered,
   IconChecklist, IconIndent, IconOutdent, IconQuote,

@@ -12,7 +12,7 @@ import { describe, it, expect, vi } from 'vitest'
  * do not exist in a node test. Nothing here calls a db method: inspectBackup is
  * pure, which is exactly why it is the part worth pinning.
  */
-vi.mock('../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {},
   UNSYNCED: 0,
   SYNCED: 1,

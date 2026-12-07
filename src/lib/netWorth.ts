@@ -1,10 +1,10 @@
-import { getCreditStatus } from '../utils/creditCycle'
+import { getCreditStatus } from '@/utils/creditCycle'
 import { convert, sumInBase } from './fx'
 import { bucketOf } from './accountMeta'
 import { byPerson, totals as peopleTotals } from './people'
 import type { RateTable } from './fx'
 import type { Bucket } from './accountMeta'
-import type { Account, Debt, Transaction } from '../types'
+import type { Account, Debt, Transaction } from '@/types'
 
 /** The two figures of a card's status this reads (utils/creditCycle's
  *  getCreditStatus), signed first: an overpaid card holds a credit. */

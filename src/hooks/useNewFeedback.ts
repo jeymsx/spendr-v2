@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '@/context/AuthContext'
 import { useIsDeveloper } from './useIsDeveloper'
-import { countNewFeedback } from '../lib/feedback'
-import { isSupabaseConfigured } from '../lib/supabase'
+import { countNewFeedback } from '@/lib/feedback'
+import { isSupabaseConfigured } from '@/lib/supabase'
 
 /**
  * How many reports are waiting to be read, for the developer's Settings row -

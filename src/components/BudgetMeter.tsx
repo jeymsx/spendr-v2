@@ -13,7 +13,7 @@
  * between spending your last peso and spending twice your limit.
  */
 
-import { levelOfPct } from '../lib/budgetLevels'
+import { levelOfPct } from '@/lib/budgetLevels'
 
 /**
  * The tone for a given percentage.

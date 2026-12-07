@@ -4,7 +4,7 @@ import Papa from 'papaparse'
 import ts from 'typescript'
 
 // csv.ts reaches Dexie for one constant; there is no IndexedDB in a node test.
-vi.mock('../../db/db', () => ({ default: {}, UNSYNCED: 0 }))
+vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0 }))
 
 const { csvCell, transactionsToCsv } = await import('./export')
 const { parseCSV } = await import('./csv')
@@ -216,7 +216,7 @@ describe('desktop Transactions > Export CSV', () => {
   }))
 
   it('takes its cells from the shared helper, not a copy of it', () => {
-    expect(source).toMatch(/import \{ csvCell \} from '\.\.\/\.\.\/pages\/import\/export'/)
+    expect(source).toMatch(/import \{ csvCell \} from '@\/pages\/import\/export'/)
     expect(extract()).toContain('.map(csvCell)')
   })
 

@@ -10,10 +10,10 @@ import { describe, it, expect, vi } from 'vitest'
  * db is stubbed only because the module imports it for saveRecurring, which
  * nothing here calls.
  */
-vi.mock('../db/db', () => ({ default: { recurring: {} }, UNSYNCED: 0, SYNCED: 1 }))
+vi.mock('@/db/db', () => ({ default: { recurring: {} }, UNSYNCED: 0, SYNCED: 1 }))
 
 const { validateRecurring, toRecurringRow, isIncomeRecurring, resolveDueDay } = await import('./recurringWrite')
-const { advanceNextDate } = await import('../utils/recurring')
+const { advanceNextDate } = await import('@/utils/recurring')
 
 const filled = {
   name: 'Netflix',

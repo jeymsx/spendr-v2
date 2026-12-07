@@ -1,14 +1,14 @@
 /** Every other table coming down, the server stamps, and badges. Part of lib/sync.ts. */
 
-import db, { SYNCED } from '../../db/db'
-import { supabase } from '../supabase'
+import db, { SYNCED } from '@/db/db'
+import { supabase } from '@/lib/supabase'
 import { fetchAllRows } from './pull'
 import { isPendingDelete } from './deletes'
 import type { PendingDelete } from './deletes'
 import { accountPatch, pulledMark, sendOpeningsTheCloudLacks, updateIfUnchanged } from './pullTxs'
 import { followRename } from './push'
 import type { LocalSyncedRow, SyncedTable } from './pushTable'
-import type { RemoteAccount, RemoteBadge } from '../../types'
+import type { RemoteAccount, RemoteBadge } from '@/types'
 
 /** A row of one of the small tables as the cloud has it: what the pull reads of every one. */
 export interface RemoteSyncedRow {

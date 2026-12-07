@@ -18,7 +18,7 @@ type Row = { [field: string]: unknown, updatedAt?: string, name?: string }
 /** What was written, by table: [method, rows]. */
 let writes: Record<string, Array<[string, Row[]]>> = {}
 
-vi.mock('../db/db', () => {
+vi.mock('@/db/db', () => {
   const table = (name: string) => ({
     toArray: async (): Promise<Row[]> => [],
     clear: async () => {},

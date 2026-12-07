@@ -4,7 +4,7 @@ import {
   keptTotal, cleanLink, readShared, wishBody, ASK_HOUR,
 } from './wishes'
 import type { RateTable } from './fx'
-import type { WishRow } from '../types'
+import type { WishRow } from '@/types'
 
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h)
 

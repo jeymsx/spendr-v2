@@ -1,8 +1,8 @@
 import { useDeferredValue, useMemo } from 'react'
-import db from '../db/db'
+import db from '@/db/db'
 import { useLiveQuery } from './useLiveQuery'
-import { learnLedger, quickParse } from '../lib/quickParse'
-import type { Category, Transaction } from '../types'
+import { learnLedger, quickParse } from '@/lib/quickParse'
+import type { Category, Transaction } from '@/types'
 
 /**
  * A category guess, and how it was reached.

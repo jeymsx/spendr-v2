@@ -1,17 +1,17 @@
 import { useState, useCallback, useRef } from 'react'
-import db from '../db/db'
-import { useLiveQuery } from '../hooks/useLiveQuery'
-import { deleteTemplateRemote } from '../lib/sync'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { deleteTemplateRemote } from '@/lib/sync'
 import { IconTransferUI } from './icons'
 import CategoryGlyph from './CategoryGlyph'
 import Card from './ui/Card'
 import Divider from './ui/Divider'
 import EmptyState from './ui/EmptyState'
 import Sheet from './ui/Sheet'
-import { fmt } from '../lib/money'
-import { currencyOfAccountName } from '../lib/fxContext'
+import { fmt } from '@/lib/money'
+import { currencyOfAccountName } from '@/lib/fxContext'
 import type { GlyphCat } from './CategoryGlyph'
-import type { Template } from '../types'
+import type { Template } from '@/types'
 
 /** A template with its whole category attached, for the glyph. */
 export type PickedTemplate = Template & { category_: GlyphCat }

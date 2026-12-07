@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
-import db from '../db/db'
-import { useLiveQuery } from '../hooks/useLiveQuery'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
 import { useBaseCurrency } from './CurrencyContext'
-import { RATES_META_KEY } from '../lib/fx'
-import { setFxContext } from '../lib/fxContext'
-import type { RateTable } from '../lib/fx'
-import type { MetaRow } from '../types'
+import { RATES_META_KEY } from '@/lib/fx'
+import { setFxContext } from '@/lib/fxContext'
+import type { RateTable } from '@/lib/fx'
+import type { MetaRow } from '@/types'
 
 /**
  * Keeps lib/fxContext's snapshot current. Renders nothing.

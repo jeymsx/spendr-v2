@@ -1,8 +1,8 @@
-import db, { TRASH_DAYS, UNSYNCED } from '../db/db'
+import db, { TRASH_DAYS, UNSYNCED } from '@/db/db'
 import { queueRemoteDelete } from './sync'
 import { NEW_NOTE_DOC, docText, noteTitle } from './noteText'
 import { cleanTags } from './noteFiling'
-import type { NoteDoc } from '../types'
+import type { NoteDoc } from '@/types'
 
 /**
  * Writing notes: made, saved as you type, pinned, put in Recently deleted,

@@ -1,4 +1,4 @@
-import { INVISIBLE } from '../../lib/nameKey'
+import { INVISIBLE } from '@/lib/nameKey'
 // ── Constants ──────────────────────────────────────────────────────────────────
 
 /**

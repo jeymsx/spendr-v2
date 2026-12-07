@@ -3,14 +3,14 @@ import {
   AreaChart, Area, BarChart, Bar, ComposedChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
   PieChart, Pie, Cell,
 } from 'recharts'
-import { fmt, fmtCompact } from '../../lib/money'
-import { niceAxis, flatAxis, trendAxis } from '../../pages/insights/Charts'
-import { prefersReducedMotion } from '../../components/ui/motion'
-import { TREND_SERIES } from '../../lib/trendSettings'
+import { fmt, fmtCompact } from '@/lib/money'
+import { niceAxis, flatAxis, trendAxis } from '@/pages/insights/Charts'
+import { prefersReducedMotion } from '@/components/ui/motion'
+import { TREND_SERIES } from '@/lib/trendSettings'
 import { Empty } from './display'
 import type { XAxisTickContentProps } from 'recharts'
-import type { TrendPoint } from '../../pages/insights/trendData'
-import type { TrendSeriesKey, TrendSettings } from '../../lib/trendSettings'
+import type { TrendPoint } from '@/pages/insights/trendData'
+import type { TrendSeriesKey, TrendSettings } from '@/lib/trendSettings'
 
 /**
  * The desktop's charts: the phone's chart kinds (Recharts), drawn at a

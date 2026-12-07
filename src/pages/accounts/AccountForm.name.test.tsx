@@ -17,13 +17,13 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import type { DependencyList } from 'react'
-import type { Account } from '../../types'
+import type { Account } from '@/types'
 
 const store: { accounts: Account[] } = { accounts: [] }
 // Takes the id and the patch, as db.accounts.update does.
 const update = vi.fn(async (..._a: unknown[]) => 1)
 
-vi.mock('../../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {
     accounts: { toArray: async () => store.accounts, update: (...a: unknown[]) => update(...a) },
     meta: { get: async () => undefined, put: async () => {} },
@@ -32,22 +32,22 @@ vi.mock('../../db/db', () => ({
   },
   UNSYNCED: 0,
 }))
-vi.mock('../../db/accountWrites', async (importActual) => ({
+vi.mock('@/db/accountWrites', async (importActual) => ({
   ...(await importActual()),
   createInvestment: vi.fn(),
   createCard: vi.fn(),
   recordCardOwed: vi.fn(),
   renameAccountInTransactions: vi.fn(),
 }))
-vi.mock('../../hooks/useLiveQuery', () => ({
+vi.mock('@/hooks/useLiveQuery', () => ({
   useLiveQuery: <T,>(fn: () => Promise<T> | T, deps: DependencyList, initial: T) => {
     const [v, setV] = useState(initial)
     useEffect(() => { Promise.resolve(fn()).then(setV) }, deps) // eslint-disable-line react-hooks/exhaustive-deps
     return v
   },
 }))
-vi.mock('../../lib/sync', () => ({ deleteAccountRemote: vi.fn() }))
-vi.mock('../../context/ToastContext', () => ({ useToast: () => ({ showToast: vi.fn() }) }))
+vi.mock('@/lib/sync', () => ({ deleteAccountRemote: vi.fn() }))
+vi.mock('@/context/ToastContext', () => ({ useToast: () => ({ showToast: vi.fn() }) }))
 
 const { AccountFormSheet } = await import('./AccountForm')
 

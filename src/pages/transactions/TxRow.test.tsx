@@ -8,7 +8,7 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react'
  * changed from here stays one button.
  */
 
-vi.mock('../../db/db', () => ({ default: {}, dbReady: Promise.resolve() }))
+vi.mock('@/db/db', () => ({ default: {}, dbReady: Promise.resolve() }))
 const { TxRow } = await import('./FilterSheet')
 
 afterEach(cleanup)

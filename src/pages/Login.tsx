@@ -1,8 +1,8 @@
 ﻿import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useBack } from '../hooks/useBack'
-import { useAuth } from '../context/AuthContext'
-import Button from '../components/ui/Button'
+import { useBack } from '@/hooks/useBack'
+import { useAuth } from '@/context/AuthContext'
+import Button from '@/components/ui/Button'
 
 export function GoogleIcon() {
   return (

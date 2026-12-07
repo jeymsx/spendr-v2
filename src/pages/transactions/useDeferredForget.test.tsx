@@ -13,10 +13,10 @@ const deleteForever = vi.fn(async (_id: number) => {})
 const showToast = vi.fn()
 const dismiss = vi.fn()
 
-vi.mock('../../db/trash', () => ({
+vi.mock('@/db/trash', () => ({
   deleteForever: (id: number) => deleteForever(id),
 }))
-vi.mock('../../context/ToastContext', () => ({ useToast: () => ({ showToast, dismiss }) }))
+vi.mock('@/context/ToastContext', () => ({ useToast: () => ({ showToast, dismiss }) }))
 
 const { useDeferredForget, UNDO_MS } = await import('./useDeferredForget')
 

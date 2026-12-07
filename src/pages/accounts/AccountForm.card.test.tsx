@@ -16,11 +16,11 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import type { DependencyList } from 'react'
-import type { Account, Transaction } from '../../types'
+import type { Account, Transaction } from '@/types'
 
 const store: { accounts: Account[], transactions: Transaction[] } = { accounts: [], transactions: [] }
 
-vi.mock('../../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {
     accounts: { toArray: async () => store.accounts },
     // Read by the card preview's exchange rates, and nothing here cares.
@@ -36,22 +36,22 @@ vi.mock('../../db/db', () => ({
 }))
 // The real arithmetic, and a stand-in for each write: only what the form
 // asks for is under test here, and db/accountWrites.test.ts has the rest.
-vi.mock('../../db/accountWrites', async (importActual) => ({
+vi.mock('@/db/accountWrites', async (importActual) => ({
   ...(await importActual()),
   createInvestment: vi.fn(),
   createCard: vi.fn(),
   recordCardOwed: vi.fn(),
   renameAccountInTransactions: vi.fn(),
 }))
-vi.mock('../../hooks/useLiveQuery', () => ({
+vi.mock('@/hooks/useLiveQuery', () => ({
   useLiveQuery: <T,>(fn: () => Promise<T> | T, deps: DependencyList, initial: T) => {
     const [v, setV] = useState(initial)
     useEffect(() => { Promise.resolve(fn()).then(setV) }, deps) // eslint-disable-line react-hooks/exhaustive-deps
     return v
   },
 }))
-vi.mock('../../lib/sync', () => ({ deleteAccountRemote: vi.fn() }))
-vi.mock('../../context/ToastContext', () => ({ useToast: () => ({ showToast: vi.fn() }) }))
+vi.mock('@/lib/sync', () => ({ deleteAccountRemote: vi.fn() }))
+vi.mock('@/context/ToastContext', () => ({ useToast: () => ({ showToast: vi.fn() }) }))
 
 const { AccountFormSheet } = await import('./AccountForm')
 

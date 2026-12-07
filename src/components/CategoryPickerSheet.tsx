@@ -1,6 +1,6 @@
 import Sheet from './ui/Sheet'
 import CategoryTile from './CategoryTile'
-import type { Category } from '../types'
+import type { Category } from '@/types'
 
 export interface CategoryPickerSheetProps {
   open: boolean

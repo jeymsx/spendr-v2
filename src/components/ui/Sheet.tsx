@@ -1,13 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { useScrollLock } from '../../hooks/useScrollLock'
-import { useKeyboardInset } from '../../hooks/useKeyboardInset'
-import FadeScroller from '../FadeScroller'
+import { useScrollLock } from '@/hooks/useScrollLock'
+import { useKeyboardInset } from '@/hooks/useKeyboardInset'
+import FadeScroller from '@/components/FadeScroller'
 import { cx } from './cx'
 import { keepTabInside } from './focus'
 import { quietTaps } from './tapGuard'
 import { useSheetDrag } from './useSheetDrag'
 import Button from './Button'
-import { useBackGuard } from '../../hooks/useBackGuard'
+import { useBackGuard } from '@/hooks/useBackGuard'
 
 /**
  * The bottom sheet, once, instead of 28 times.

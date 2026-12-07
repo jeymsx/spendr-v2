@@ -59,7 +59,7 @@
 import { convert } from './fx'
 import { isLiquid } from './accountMeta'
 import type { RateTable } from './fx'
-import type { Account, AccountSplit, AllocatedGoal, Goal, GoalAllocation, GoalTotals } from '../types'
+import type { Account, AccountSplit, AllocatedGoal, Goal, GoalAllocation, GoalTotals } from '@/types'
 
 /** Rank step. Leaves room to insert between two goals without a full rewrite. */
 export const GOAL_RANK_STEP = 100

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { categoryIcon } from './CategoryGlyph'
-import { EXPENSE_PRESETS, INFLOW_PRESETS } from '../lib/phCategories'
+import { EXPENSE_PRESETS, INFLOW_PRESETS } from '@/lib/phCategories'
 
 /* The map is keyed on the category NAME, which makes it silently fall back to
    an emoji the moment a preset is renamed or added without touching it. These

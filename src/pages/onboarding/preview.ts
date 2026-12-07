@@ -1,5 +1,5 @@
-import { previewInstall } from '../../lib/install'
-import type { InstallContext } from '../../lib/install'
+import { previewInstall } from '@/lib/install'
+import type { InstallContext } from '@/lib/install'
 
 /**
  * Every version of setup, on one computer, in the dev server.

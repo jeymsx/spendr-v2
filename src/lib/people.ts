@@ -38,7 +38,7 @@
  * are holding their money. No migration, no new table, no column.
  */
 
-import type { Debt } from '../types'
+import type { Debt } from '@/types'
 
 /** A debt row, or as much of one as a form or a test has. */
 type DebtLike = Partial<Debt>

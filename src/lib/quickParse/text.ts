@@ -1,8 +1,8 @@
 /** Reading a quick entry's text: amounts, fees and words. Part of lib/quickParse.ts. */
 
-import type { Account, Category, Recurring, Template } from '../../types'
-import { STOPWORDS } from '../quickParseSeed'
-import { SINGLE_MARKS } from '../currency'
+import type { Account, Category, Recurring, Template } from '@/types'
+import { STOPWORDS } from '@/lib/quickParseSeed'
+import { SINGLE_MARKS } from '@/lib/currency'
 
 /**
  * What the ledger taught us, keyed by learned phrase.

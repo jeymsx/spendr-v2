@@ -1,9 +1,9 @@
 import { Navigate, useParams } from 'react-router-dom'
-import { useBack } from '../hooks/useBack'
-import db from '../db/db'
-import { useLiveQuery } from '../hooks/useLiveQuery'
+import { useBack } from '@/hooks/useBack'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
 import { AccountFormSheet } from './Accounts'
-import type { Account } from '../types'
+import type { Account } from '@/types'
 
 /**
  * Editing an account, as its own page.

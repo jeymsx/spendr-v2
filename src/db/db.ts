@@ -1,9 +1,9 @@
 import Dexie, { type Table } from 'dexie'
-import { stampTxCurrency } from '../lib/fxContext'
+import { stampTxCurrency } from '@/lib/fxContext'
 import type {
   Account, BadgeRow, BalanceRow, Category, ChallengeRow, Debt, Goal, MetaRow, NoteFolderRow, NoteRow,
   NotificationRow, Recurring, Template, Transaction, TrashRow, WishRow,
-} from '../types'
+} from '@/types'
 
 /**
  * Dexie builds its table properties at runtime from the schema strings below,

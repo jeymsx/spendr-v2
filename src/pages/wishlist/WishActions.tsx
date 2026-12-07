@@ -1,5 +1,5 @@
-import Button from '../../components/ui/Button'
-import type { WishRow } from '../../types'
+import Button from '@/components/ui/Button'
+import type { WishRow } from '@/types'
 
 /**
  * The two answers to "Still want it?", on a wish whose wait is over.

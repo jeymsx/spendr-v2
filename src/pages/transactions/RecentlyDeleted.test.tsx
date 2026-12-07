@@ -20,7 +20,7 @@ const emptyTrash = vi.fn(async () => {})
 const showToast = vi.fn()
 const dismiss = vi.fn()
 
-vi.mock('../../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {
     trash: { orderBy: () => ({ reverse: () => ({ toArray: async () => entries }) }) },
     categories: { toArray: async () => [] },
@@ -28,7 +28,7 @@ vi.mock('../../db/db', () => ({
   dbReady: Promise.resolve(),
   TRASH_DAYS: 30,
 }))
-vi.mock('../../db/trash', () => ({
+vi.mock('@/db/trash', () => ({
   MissingAccountError: class extends Error {},
   TRASH_DAYS: 30,
   deleteForever: (id: number) => deleteForever(id),
@@ -37,7 +37,7 @@ vi.mock('../../db/trash', () => ({
   restoreFromTrash: async () => 1,
   describeEntry: (e: (typeof entries)[number]) => ({ lead: e.lead, extra: '', total: e.lead.amount, daysLeft: 20, count: 1 }),
 }))
-vi.mock('../../hooks/useLiveQuery', async () => {
+vi.mock('@/hooks/useLiveQuery', async () => {
   const { useState, useEffect } = await import('react')
   return {
     useLiveQuery: <T,>(q: () => Promise<T>, _deps: unknown, initial: T) => {
@@ -48,25 +48,25 @@ vi.mock('../../hooks/useLiveQuery', async () => {
     },
   }
 })
-vi.mock('../../hooks/useBack', () => ({ useBack: () => () => {} }))
-vi.mock('../../context/ToastContext', () => ({ useToast: () => ({ showToast, dismiss }) }))
-vi.mock('../../components/SubPage', () => ({
+vi.mock('@/hooks/useBack', () => ({ useBack: () => () => {} }))
+vi.mock('@/context/ToastContext', () => ({ useToast: () => ({ showToast, dismiss }) }))
+vi.mock('@/components/SubPage', () => ({
   default: ({ children, action }: { children: React.ReactNode, action?: React.ReactNode }) => <div>{action}{children}</div>,
 }))
 // A flick, stood in for by a button: the gesture is SwipeRow's own business.
-vi.mock('../../components/ui/SwipeRow', () => ({
+vi.mock('@/components/ui/SwipeRow', () => ({
   default: ({ children, onDelete, label }: { children: React.ReactNode, onDelete: () => void, label: string }) => (
     <div>{children}<button type="button" aria-label={label} onClick={() => onDelete()}>flick</button></div>
   ),
 }))
-vi.mock('../../components/ui/Sheet', () => ({
+vi.mock('@/components/ui/Sheet', () => ({
   default: ({ open, children }: { open: boolean, children: React.ReactNode }) => (open ? <div>{children}</div> : null),
 }))
-vi.mock('../../components/SwipeConfirm', () => ({ default: () => null }))
-vi.mock('../../components/ui/Presence', () => ({ RowDivider: () => null }))
-vi.mock('../../components/CategoryGlyph', () => ({ default: () => null }))
+vi.mock('@/components/SwipeConfirm', () => ({ default: () => null }))
+vi.mock('@/components/ui/Presence', () => ({ RowDivider: () => null }))
+vi.mock('@/components/CategoryGlyph', () => ({ default: () => null }))
 // The empty state draws art that needs the theme; what it says is all that matters here.
-vi.mock('../../components/ui/EmptyState', () => ({ default: ({ title }: { title: string }) => <p>{title}</p> }))
+vi.mock('@/components/ui/EmptyState', () => ({ default: ({ title }: { title: string }) => <p>{title}</p> }))
 
 const { default: RecentlyDeleted } = await import('./RecentlyDeleted')
 

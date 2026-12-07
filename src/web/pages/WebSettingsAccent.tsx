@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useTheme } from '../../context/ThemeContext'
-import { ACCENT_COLORS } from '../../pages/settings/shared'
-import { AccentScreen } from '../../pages/SettingsAccent'
-import Btn from '../ui/Button'
-import Feather from '../ui/Feather'
-import { ICheck, IChevronLeft, IChevronRight } from '../ui/icons'
+import { useTheme } from '@/context/ThemeContext'
+import { ACCENT_COLORS } from '@/pages/settings/shared'
+import { AccentScreen } from '@/pages/SettingsAccent'
+import Btn from '@/web/ui/Button'
+import Feather from '@/web/ui/Feather'
+import { ICheck, IChevronLeft, IChevronRight } from '@/web/ui/icons'
 
 /**
  * Accent colour on a computer: the accents in one line, each a miniature of

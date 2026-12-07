@@ -1,5 +1,5 @@
-import { useAuth } from '../context/AuthContext'
-import { isDeveloper } from '../lib/developer'
+import { useAuth } from '@/context/AuthContext'
+import { isDeveloper } from '@/lib/developer'
 
 /** Whether what is for the developer alone is shown here (lib/developer.ts). */
 export function useIsDeveloper() {

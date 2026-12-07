@@ -1,9 +1,9 @@
-import SectionLabel from '../../components/ui/SectionLabel'
-import Rail from '../../components/ui/Rail'
-import { fmt } from '../../lib/money'
+import SectionLabel from '@/components/ui/SectionLabel'
+import Rail from '@/components/ui/Rail'
+import { fmt } from '@/lib/money'
 import { INSTALLMENT_TERMS, MIN_TERM, MAX_TERM, fmtShortDate, fmtDateLabel } from './terms'
-import type { statementFor } from '../../lib/creditBills'
-import type { Account } from '../../types'
+import type { statementFor } from '@/lib/creditBills'
+import type { Account } from '@/types'
 
 /** The statement a date is billed on, and when that is due. */
 export type StatementBill = ReturnType<typeof statementFor>

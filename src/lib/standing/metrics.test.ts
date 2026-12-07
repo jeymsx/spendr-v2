@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { metricsOf } from './metrics'
-import { BUDGET_NEAR_AT } from '../budgetLevels'
+import { BUDGET_NEAR_AT } from '@/lib/budgetLevels'
 import type { StandingFacts } from './facts'
 
 /**

@@ -1,8 +1,8 @@
-import Card from '../../components/ui/Card'
-import ProgressBar from '../../components/ui/ProgressBar'
-import Rail from '../../components/ui/Rail'
-import { GlassBadge } from '../../components/glass/GlassArt'
-import { glassPalette } from '../../components/glass/glass'
+import Card from '@/components/ui/Card'
+import ProgressBar from '@/components/ui/ProgressBar'
+import Rail from '@/components/ui/Rail'
+import { GlassBadge } from '@/components/glass/GlassArt'
+import { glassPalette } from '@/components/glass/glass'
 import { trackAmount } from './format'
 import type { AchievementItem, TrackItem } from './format'
 

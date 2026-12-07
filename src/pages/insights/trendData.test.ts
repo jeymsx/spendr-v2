@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { grainFor, grainTitle, trendRows, trendSeries } from './trendData'
 import { trendAxis } from './Charts'
 import type { TrendPoint } from './trendData'
-import type { Transaction } from '../../types'
+import type { Transaction } from '@/types'
 
 const DAYS = [
   { day: 1, label: 'Oct 1', expense: 100, income: 0 },

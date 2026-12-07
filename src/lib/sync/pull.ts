@@ -1,11 +1,11 @@
 /** The pull from Supabase: whole tables, and the changes since the watermark. Part of lib/sync.ts. */
 
-import db, { dbReady, UNSYNCED } from '../../db/db'
-import { reconcileBalances } from '../../db/balances'
-import { settlePaidBills } from '../../db/bills'
-import { supabase } from '../supabase'
-import { SYSTEM_CATS } from '../phCategories'
-import { asRemoteWrites } from '../syncSignal'
+import db, { dbReady, UNSYNCED } from '@/db/db'
+import { reconcileBalances } from '@/db/balances'
+import { settlePaidBills } from '@/db/bills'
+import { supabase } from '@/lib/supabase'
+import { SYSTEM_CATS } from '@/lib/phCategories'
+import { asRemoteWrites } from '@/lib/syncSignal'
 import { PAGE, pullDeletions } from './watermarks'
 import { getPendingDeletes } from './deletes'
 import { pullPreferences } from './preferences'
@@ -14,7 +14,7 @@ import { pullBadges, pullSimpleTable } from './pullSimple'
 import { hasTxId, rowToAccount, rowToCategory, rowToChallenge, rowToDebt, rowToFolder, rowToGoal, rowToRecurring, rowToTemplate, rowToWish, toDexieRecord } from './fromRemote'
 import { optionalSync } from './push'
 import { pullNotes, pullTrash } from './pushNotes'
-import type { RemoteTransaction, Transaction } from '../../types'
+import type { RemoteTransaction, Transaction } from '@/types'
 
 /** The cloud's client, or a stand-in for it in a test. */
 export type CloudClient = typeof supabase

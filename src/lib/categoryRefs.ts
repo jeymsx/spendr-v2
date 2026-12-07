@@ -1,5 +1,5 @@
-import type { Category } from '../types'
-import db, { UNSYNCED } from '../db/db'
+import type { Category } from '@/types'
+import db, { UNSYNCED } from '@/db/db'
 
 /** How many rows of each kind point at a category. */
 export interface CategoryUsage {

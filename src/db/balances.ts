@@ -1,7 +1,7 @@
 import db from './db'
-import type { Transaction } from '../types'
-import { roundMoney } from '../lib/currency'
-import { receivedAmount } from '../lib/transferLegs'
+import type { Transaction } from '@/types'
+import { roundMoney } from '@/lib/currency'
+import { receivedAmount } from '@/lib/transferLegs'
 
 /**
  * Moving an account's stored balance, and undoing it.

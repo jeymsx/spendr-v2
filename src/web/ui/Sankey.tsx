@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { fmt } from '../../lib/money'
+import { fmt } from '@/lib/money'
 import { NODE, bandOf, flowLayout, labelOf, pctOf } from './sankeyLayout'
 import type { FlowNode, PlacedNode } from './sankeyLayout'
 

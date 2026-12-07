@@ -1,4 +1,4 @@
-import { fmt, fmtCompact } from '../money'
+import { fmt, fmtCompact } from '@/lib/money'
 
 /**
  * How a note says money, dates and counts. Whole figures and plain words:

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { EASE_SWIPE, prefersReducedMotion } from '../components/ui/motion'
+import { EASE_SWIPE, prefersReducedMotion } from '@/components/ui/motion'
 
 /**
  * Whether Notes is being drawn under the finger - kept outside React state,
@@ -97,7 +97,7 @@ export function useNotesEdge({ mainRef, pageRef, pathnameRef, onOpen }: NotesEdg
   // The chunk ready before a finger needs it, so the page is drawn under the first swipe.
   useEffect(() => {
     if (!standalone) return
-    const t = setTimeout(() => { import('../pages/Notes').catch(() => { /* offline: the swipe draws it when it can */ }) }, 1500)
+    const t = setTimeout(() => { import('@/pages/Notes').catch(() => { /* offline: the swipe draws it when it can */ }) }, 1500)
     return () => clearTimeout(t)
   }, [standalone])
 

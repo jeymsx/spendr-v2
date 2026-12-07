@@ -1,11 +1,11 @@
-import Divider from '../../../components/ui/Divider'
-import SectionLabel from '../../../components/ui/SectionLabel'
-import MoneyField from '../../../components/ui/MoneyField'
-import { moneyChangeHandler } from '../../../utils/moneyInput'
-import { baseDecimals } from '../../../lib/money'
-import { inputClass } from '../shared'
-import Field from '../../../components/ui/Field'
-import { rateLabel } from '../../../lib/loans'
+import Divider from '@/components/ui/Divider'
+import SectionLabel from '@/components/ui/SectionLabel'
+import MoneyField from '@/components/ui/MoneyField'
+import { moneyChangeHandler } from '@/utils/moneyInput'
+import { baseDecimals } from '@/lib/money'
+import { inputClass } from '@/pages/accounts/shared'
+import Field from '@/components/ui/Field'
+import { rateLabel } from '@/lib/loans'
 
 export interface AccountFormTermsProps {
   isLoanType: boolean

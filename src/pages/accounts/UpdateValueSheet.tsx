@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import Sheet from '../../components/ui/Sheet'
-import Button from '../../components/ui/Button'
-import AmountHero from '../../components/ui/AmountHero'
-import AmountInput from '../../components/ui/AmountInput'
-import DetailRow from '../../components/ui/DetailRow'
-import { parseMoney, numToMoneyStr, typedAmount } from '../../utils/moneyInput'
-import { fmt, baseDecimals } from '../../lib/money'
-import { valuedAgo } from '../../lib/investments'
-import type { Account } from '../../types'
+import Sheet from '@/components/ui/Sheet'
+import Button from '@/components/ui/Button'
+import AmountHero from '@/components/ui/AmountHero'
+import AmountInput from '@/components/ui/AmountInput'
+import DetailRow from '@/components/ui/DetailRow'
+import { parseMoney, numToMoneyStr, typedAmount } from '@/utils/moneyInput'
+import { fmt, baseDecimals } from '@/lib/money'
+import { valuedAgo } from '@/lib/investments'
+import type { Account } from '@/types'
 
 /** The accent, the colour a transfer is drawn in: a value update is a move
  *  that is neither income nor spending, and red or green would say it was. */

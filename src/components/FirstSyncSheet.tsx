@@ -1,8 +1,8 @@
 import Sheet from './ui/Sheet'
 import Button from './ui/Button'
 import { IconCloud } from './icons'
-import { firstSyncCopy } from '../lib/firstSync'
-import type { FirstSyncChoice, FirstSyncInfo } from '../lib/sync'
+import { firstSyncCopy } from '@/lib/firstSync'
+import type { FirstSyncChoice, FirstSyncInfo } from '@/lib/sync'
 
 /**
  * The question a device's first sync with an account asks - see

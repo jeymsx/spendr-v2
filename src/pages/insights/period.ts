@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react'
-import { localMonthStartIso } from '../../utils/txDate'
-import { addMonths, monthKeyOf, parseMonth } from '../../lib/recap'
+import { localMonthStartIso } from '@/utils/txDate'
+import { addMonths, monthKeyOf, parseMonth } from '@/lib/recap'
 
 /**
  * What Insights is looking at: a stretch of time, the stretch before it, and

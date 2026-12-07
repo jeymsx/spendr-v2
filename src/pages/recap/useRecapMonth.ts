@@ -1,9 +1,9 @@
-import db from '../../db/db'
-import { useLiveQuery } from '../../hooks/useLiveQuery'
-import { localMonthStartIso, txMonthKey } from '../../utils/txDate'
-import { monthKeyOf, parseMonth } from '../../lib/recap'
-import { isFlowRow } from '../../lib/flows'
-import type { Transaction } from '../../types'
+import db from '@/db/db'
+import { useLiveQuery } from '@/hooks/useLiveQuery'
+import { localMonthStartIso, txMonthKey } from '@/utils/txDate'
+import { monthKeyOf, parseMonth } from '@/lib/recap'
+import { isFlowRow } from '@/lib/flows'
+import type { Transaction } from '@/types'
 
 /* Its own module, and a small one, because Home asks it on every load: kept
    in with the recap's inputs (recapData.ts), it brought all of them into

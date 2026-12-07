@@ -39,7 +39,7 @@ const data = {
 }
 const tables = Object.fromEntries(Object.entries(data).map(([k, rows]) => [k, fakeTable(k, rows)]))
 const opened: string[][] = []
-vi.mock('../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {
     ...tables,
     transaction: async (_mode: string, list: Array<{ name: string }>, fn: () => Promise<unknown>) => {

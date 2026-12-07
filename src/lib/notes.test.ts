@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { NoteDoc } from '../types'
+import type { NoteDoc } from '@/types'
 
 /**
  * Writing notes (lib/notes.ts): what a save stores, what is thrown away, and
@@ -26,7 +26,7 @@ const table = {
   }),
   filter: (fn: (r: Row) => boolean) => ({ toArray: async () => [...rows.values()].filter(fn) }),
 }
-vi.mock('../db/db', () => ({ default: { notes: table }, UNSYNCED: 0, SYNCED: 1, TRASH_DAYS: 30 }))
+vi.mock('@/db/db', () => ({ default: { notes: table }, UNSYNCED: 0, SYNCED: 1, TRASH_DAYS: 30 }))
 const queue = vi.fn()
 vi.mock('./sync', () => ({ queueRemoteDelete: (...a: unknown[]) => queue(...a) }))
 

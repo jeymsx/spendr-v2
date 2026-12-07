@@ -1,5 +1,5 @@
-import { monthKeyOf, addMonths, parseMonth } from '../../lib/recap'
-import { EASE_OUT } from '../../components/ui/motion'
+import { monthKeyOf, addMonths, parseMonth } from '@/lib/recap'
+import { EASE_OUT } from '@/components/ui/motion'
 import { MONTHS_SHORT, RANGES, monthOfPeriod, usePeriod } from './period'
 
 /**

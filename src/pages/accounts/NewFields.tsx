@@ -1,7 +1,7 @@
-import BrandWatermark from '../../components/BrandWatermark'
-import { accountBrand } from '../../lib/accountBrands'
-import { IconCheck } from '../../components/icons'
-import type { PhAccountPreset } from '../../lib/phAccounts'
+import BrandWatermark from '@/components/BrandWatermark'
+import { accountBrand } from '@/lib/accountBrands'
+import { IconCheck } from '@/components/icons'
+import type { PhAccountPreset } from '@/lib/phAccounts'
 
 // ── Field furniture ────────────────────────────────────────────────────────────
 

@@ -1,7 +1,7 @@
-import { fmt } from '../../lib/money'
-import { celebrationOf } from '../../context/AchievementContext'
-import type { AchievementDef, TrackDef, TrackProgress, trackView } from '../../lib/achievements'
-import type { ChallengeCtx, ChallengeDef, ChallengeParams, ChallengeRow, Judged } from '../../lib/challenges'
+import { fmt } from '@/lib/money'
+import { celebrationOf } from '@/context/AchievementContext'
+import type { AchievementDef, TrackDef, TrackProgress, trackView } from '@/lib/achievements'
+import type { ChallengeCtx, ChallengeDef, ChallengeParams, ChallengeRow, Judged } from '@/lib/challenges'
 
 /* The shapes useAchievements() hands the pages (context/AchievementContext),
    as far as the pages read them. */

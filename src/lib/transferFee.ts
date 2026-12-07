@@ -13,7 +13,7 @@
  * round the server comes back as "+00:00" where the other still says "Z".
  */
 
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 /** The category a transfer's fee is filed under. */
 export const TRANSFER_FEE = 'Transfer Fee'

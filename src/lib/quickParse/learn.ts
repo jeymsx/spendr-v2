@@ -1,6 +1,6 @@
 /** What the ledger teaches the quick parser: usual categories, accounts and amounts. Part of lib/quickParse.ts. */
 
-import type { Transaction } from '../../types'
+import type { Transaction } from '@/types'
 import { isNoise, norm } from './text'
 import type { Knowledge, LearnOpts } from './text'
 

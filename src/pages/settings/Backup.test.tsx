@@ -17,20 +17,20 @@ const tables = ['transactions', 'balances', 'accounts', 'categories', 'debts', '
   'goals', 'badges', 'notifications', 'challenges', 'trash', 'notes', 'note_folders', 'a_table_added_later']
   .map(name => ({ name, clear: vi.fn(async () => {}) }))
 
-vi.mock('../../db/db', () => ({
+vi.mock('@/db/db', () => ({
   default: {
     get tables() { return tables },
     transaction: async (_mode: unknown, _tables: unknown, fn: () => Promise<void>) => fn(),
   },
 }))
 const signOut = vi.fn(async () => {})
-vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ signOut }) }))
-vi.mock('../../context/ToastContext', () => ({ useToast: () => ({ showToast: () => {}, dismiss: () => {} }) }))
-vi.mock('../../hooks/useScrollLock', () => ({ useScrollLock: () => {} }))
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ signOut }) }))
+vi.mock('@/context/ToastContext', () => ({ useToast: () => ({ showToast: () => {}, dismiss: () => {} }) }))
+vi.mock('@/hooks/useScrollLock', () => ({ useScrollLock: () => {} }))
 const clearLock = vi.fn()
-vi.mock('../../lib/appLock', () => ({ clearLock: () => clearLock() }))
+vi.mock('@/lib/appLock', () => ({ clearLock: () => clearLock() }))
 const inspected: { current: unknown } = { current: null }
-vi.mock('../../lib/backup', () => ({
+vi.mock('@/lib/backup', () => ({
   inspectBackup: () => inspected.current,
   restoreBackup: vi.fn(),
 }))

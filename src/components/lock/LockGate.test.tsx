@@ -11,11 +11,11 @@ import { render, screen, act, cleanup, fireEvent } from '@testing-library/react'
  * coming back locks it only once the time away reaches "Lock after".
  */
 
-vi.mock('../../context/AuthContext', () => ({
+vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ loading: false, session: null, user: null, signInWithGoogle: () => Promise.resolve({}) }),
 }))
-vi.mock('../../context/ToastContext', () => ({ useToast: () => ({ showToast: () => {} }) }))
-vi.mock('../../lib/supabase', () => ({
+vi.mock('@/context/ToastContext', () => ({ useToast: () => ({ showToast: () => {} }) }))
+vi.mock('@/lib/supabase', () => ({
   supabase: { auth: { signOut: () => Promise.resolve({}) } },
   isSupabaseConfigured: false,
 }))
@@ -26,7 +26,7 @@ vi.mock('./LockScreen', () => ({
 }))
 
 const { default: LockGate } = await import('./LockGate')
-const { noteReload, saveLock } = await import('../../lib/appLock')
+const { noteReload, saveLock } = await import('@/lib/appLock')
 
 const lockWith = (delay: number) => saveLock({
   credentialId: 'cred', publicKey: 'spki', delay, pin: null, accountId: null, since: '2026-09-27T00:00:00Z',
@@ -140,7 +140,7 @@ describe('leaving and coming back', () => {
   })
 
   it('forgets wrong PINs once it is open again', async () => {
-    const { noteWrongPin, readTries } = await import('../../lib/appLock')
+    const { noteWrongPin, readTries } = await import('@/lib/appLock')
     lockWith(0)
     for (let i = 0; i < 3; i++) noteWrongPin(now)
     app()
@@ -163,7 +163,7 @@ describe('leaving and coming back', () => {
 
   it('covers a page that starts off screen, and locks it on its first return once the delay has passed', async () => {
     lockWith(60_000)
-    const { noteAway } = await import('../../lib/appLock')
+    const { noteAway } = await import('@/lib/appLock')
     noteAway(now - 30_000)
     visibility = 'hidden'
     app()
@@ -175,7 +175,7 @@ describe('leaving and coming back', () => {
   })
 
   it('spends the time away when it opens locked, so it cannot be tried again', async () => {
-    const { noteAway, readAway } = await import('../../lib/appLock')
+    const { noteAway, readAway } = await import('@/lib/appLock')
     lockWith(60_000)
     noteAway(now - 120_000)
     app()

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MONTH_END, findIncomeStreams, payName, rhythmLabel, rhythmOf, streamDates } from './incomeStreams'
 import { buildForecast, FORECAST_SETTINGS_PATH } from './forecast'
 import type { ForecastInput } from './forecast'
-import type { Transaction } from '../types'
+import type { Transaction } from '@/types'
 
 const NOW = new Date(2026, 8, 10, 12)   // Thu Sep 10, 2026
 const face = (t: Transaction) => t.amount ?? 0

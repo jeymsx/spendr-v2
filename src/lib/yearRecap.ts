@@ -1,13 +1,13 @@
-import { isoToDateInput, txMonthKey } from '../utils/txDate'
+import { isoToDateInput, txMonthKey } from '@/utils/txDate'
 import { txBase } from './fxContext'
 import { roundMoney } from './currency'
 import { isFlowRow, isSpend } from './flows'
-import { spendingRows } from '../utils/installments'
+import { spendingRows } from '@/utils/installments'
 import {
   MONTH_NAMES, biggestPurchase, buildRecap, foldLabel, goToPlace, isPurchase, monthKeyOf, purchasesIn,
 } from './recap'
 import type { EarnedBadge, PriceOf, Recap } from './recap'
-import type { Category, Debt, Transaction } from '../types'
+import type { Category, Debt, Transaction } from '@/types'
 
 /**
  * A year, looked back on: every figure the yearly Wrapped shows.

@@ -1,4 +1,4 @@
-import SectionLabel from '../../../components/ui/SectionLabel'
+import SectionLabel from '@/components/ui/SectionLabel'
 
 export interface AccountFormQrProps {
   isLoanType: boolean

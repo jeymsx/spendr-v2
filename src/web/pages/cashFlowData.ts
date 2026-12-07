@@ -1,5 +1,5 @@
-import { txBase } from '../../lib/fxContext'
-import type { Transaction } from '../../types'
+import { txBase } from '@/lib/fxContext'
+import type { Transaction } from '@/types'
 
 /**
  * What the cash-flow chart on Insights is made of: the period's money in,

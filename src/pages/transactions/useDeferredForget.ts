@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useToast } from '../../context/ToastContext'
-import { deleteForever } from '../../db/trash'
+import { useToast } from '@/context/ToastContext'
+import { deleteForever } from '@/db/trash'
 
 /**
  * Deleting out of Recently deleted for good, with an Undo - the phone's list

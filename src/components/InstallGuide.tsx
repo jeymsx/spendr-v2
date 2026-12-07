@@ -4,9 +4,9 @@ import { IconCheckCircle } from './icons'
 import { prefersReducedMotion } from './ui/motion'
 import {
   chromeIntentUrl, inAppBrowser, iosBrowser, isIpad, promptInstall, safariVersion, useInstall,
-} from '../lib/install'
-import type { InstallContext } from '../lib/install'
-import { isAndroid } from '../utils/platform'
+} from '@/lib/install'
+import type { InstallContext } from '@/lib/install'
+import { isAndroid } from '@/utils/platform'
 
 /**
  * How to put Spendr on this phone's Home Screen, whichever phone it is.

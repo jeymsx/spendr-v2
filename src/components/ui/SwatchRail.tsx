@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import FadeScroller from '../FadeScroller'
+import FadeScroller from '@/components/FadeScroller'
 import { cx } from './cx'
 
 /**

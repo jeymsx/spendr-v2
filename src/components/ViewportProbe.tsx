@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { keyboardIsUp, tallestSeen } from '../lib/keyboard'
+import { keyboardIsUp, tallestSeen } from '@/lib/keyboard'
 
 /**
  * The screen's numbers, live, over the app: for a screenshot on a phone
