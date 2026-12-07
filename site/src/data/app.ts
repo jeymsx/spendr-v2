@@ -17,7 +17,7 @@ import { CHALLENGES } from '../../../src/lib/challenges.js'
 // @ts-ignore
 import { toneHue, TRACKS, tierKey, tierLabel } from '../../../src/lib/achievements.js'
 // @ts-ignore
-import { PH_ACCOUNTS, PH_HOLDINGS } from '../../../src/lib/phAccounts.js'
+import { PH_ACCOUNTS, PH_HOLDINGS } from '../../../src/lib/phAccounts'
 
 export interface ChangelogItem { title: string; desc: string }
 export interface Release { version: string; date: string; items: ChangelogItem[] }
