@@ -16,3 +16,8 @@ dev/local/
 # Prose and SQL are written by hand; Prettier would rewrap them
 *.md
 *.sql
+
+# The CSP allows index.html's inline scripts by the hash of their exact bytes
+# (securityHeaders.test checks it), so reformatting one would block it. The
+# dev pages are left as written for the same reason.
+*.html
