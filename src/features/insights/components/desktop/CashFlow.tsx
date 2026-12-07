@@ -257,7 +257,8 @@ function Detail({ node, total, catMap, onPick, onOpen }: DetailProps) {
         <div className="min-w-0 flex-1">
           <div className="text-15 font-semibold text-[var(--d-text)] truncate">{node.name}</div>
           <div className="text-13 text-[var(--d-text-3)]">
-            <span className="d-num">{fmt(node.value)}</span> · {pctOf((node.value / total) * 100)}% of money{' '}
+            <span className="d-num">{fmt(node.value)}</span> · {pctOf((node.value / total) * 100)}
+            {'% of money '}
             {side === 'in' ? 'in' : 'out'}
             {txs.length > 0 && ` · ${txs.length} ${txs.length === 1 ? 'transaction' : 'transactions'}`}
           </div>

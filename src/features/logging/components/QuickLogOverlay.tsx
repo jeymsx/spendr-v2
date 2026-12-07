@@ -547,7 +547,8 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
           {parsed.amountFlag && (
             <p className="flex items-center gap-1.5 text-12 text-amber-800 dark:text-amber-300/80">
               <IconWarning size={13} />
-              {parsed.amountFlag.direction === 'high' ? 'Much more' : 'Much less'} than your usual{' '}
+              {parsed.amountFlag.direction === 'high' ? 'Much more' : 'Much less'}
+              {' than your usual '}
               {titleCase(parsed.amountFlag.phrase)} ({money(parsed.amountFlag.median, parsed.account)})
             </p>
           )}

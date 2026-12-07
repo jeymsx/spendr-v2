@@ -108,13 +108,14 @@ export default function WebImport() {
               text-slate-600 dark:text-slate-300"
             >
               <li>
-                <span className="font-semibold text-slate-800 dark:text-slate-100">A Spendr export.</span> Transactions
-                as CSV, under Reports &amp; exports in Settings, makes a file this reads back without any editing.
-                Refunds, splits, installment plans and transfers between currencies stay as they were.
+                <span className="font-semibold text-slate-800 dark:text-slate-100">A Spendr export.</span>{' '}
+                {
+                  'Transactions as CSV, under Reports & exports in Settings, makes a file this reads back without any editing. Refunds, splits, installment plans and transfers between currencies stay as they were.'
+                }
               </li>
               <li>
-                <span className="font-semibold text-slate-800 dark:text-slate-100">A spreadsheet you built.</span> Any
-                CSV with the columns below, in any order.
+                <span className="font-semibold text-slate-800 dark:text-slate-100">A spreadsheet you built.</span>{' '}
+                {'Any CSV with the columns below, in any order.'}
               </li>
               <li>
                 <span className="font-semibold text-slate-800 dark:text-slate-100">

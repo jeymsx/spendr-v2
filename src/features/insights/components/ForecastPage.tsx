@@ -198,7 +198,7 @@ export default function ForecastPage() {
           </div>
           <div className="mt-4 px-5 text-center">
             <p className="text-13 text-slate-600 dark:text-slate-300 tabular-nums">
-              Tightest day:{' '}
+              {'Tightest day: '}
               <span className="font-semibold">{low.iso === forecast.days[0]?.iso ? 'today' : short(low.date)}</span>
               {' at '}
               <span className="font-semibold">{fmt(low.balance, base)}</span>

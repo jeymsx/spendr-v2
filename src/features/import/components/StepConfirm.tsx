@@ -127,8 +127,8 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
                 <p className="text-xs text-amber-600/80 dark:text-amber-500 mt-0.5">
                   {[...missingAccounts]
                     .map(name => (openingBalances?.[name] ? `${name} (${fmt(openingBalances[name])})` : name))
-                    .join(', ')}{' '}
-                  · as Cash
+                    .join(', ')}
+                  {' · as Cash'}
                 </p>
               </div>
             </div>

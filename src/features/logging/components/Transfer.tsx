@@ -546,7 +546,8 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
             </p>
             {legacyCross && (
               <p className="text-11 text-amber-600 dark:text-amber-400 mt-1.5 px-1 leading-snug">
-                This transfer was saved before Spendr asked what arrived, so {toAccount!.name} was credited{' '}
+                This transfer was saved before Spendr asked what arrived, so {toAccount!.name}
+                {' was credited '}
                 {fmt(editTx!.amount ?? 0, toCur)}. Check the figure above and save to put its balance right.
               </p>
             )}
@@ -560,9 +561,10 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
               <IconWarning size={13} className="inline-block mr-1 -mt-px" /> Payment exceeds outstanding balance
             </p>
             <p className="text-xs text-amber-600 dark:text-amber-500 mt-0.5">
-              {fmt(creditOutstanding, toCur)} is currently owed on {toAccount!.name}. Paying {fmt(received, toCur)} will
-              overpay by {fmt(received - creditOutstanding!, toCur)}. The excess won't increase available credit beyond
-              the card limit.
+              {fmt(creditOutstanding, toCur)} is currently owed on {toAccount!.name}
+              {'.'} {'Paying '}
+              {fmt(received, toCur)} will overpay by {fmt(received - creditOutstanding!, toCur)}. The excess won't
+              increase available credit beyond the card limit.
             </p>
           </div>
         )}

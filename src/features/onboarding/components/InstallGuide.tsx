@@ -249,7 +249,8 @@ export default function InstallGuide({ context: forced, onInstalled, bare = fals
       <div className="flex flex-col gap-3">
         {!bare && (
           <p className="text-13 leading-snug text-slate-600 dark:text-slate-300">
-            {app ? `This is ${app}’s browser.` : 'This is another app’s browser.'} Open Spendr in{' '}
+            {app ? `This is ${app}’s browser.` : 'This is another app’s browser.'}
+            {' Open Spendr in '}
             {isAndroid() ? 'Chrome' : 'Safari'} so it can be installed, and so your data stays on your phone.
           </p>
         )}

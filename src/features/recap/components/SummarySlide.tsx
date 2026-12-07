@@ -76,7 +76,12 @@ export default function SummarySlide({ recap, name }: SummarySlideProps) {
             {persona.emoji}
           </span>
           {/* A long name gives way, not the personality: that is the news. */}
-          {name && <span className="truncate">{name}: </span>}
+          {name && (
+            <span className="truncate">
+              {name}
+              {':'}{' '}
+            </span>
+          )}
           <span className="shrink-0">{persona.name}</span>
         </span>
       </Piece>

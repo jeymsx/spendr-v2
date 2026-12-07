@@ -121,8 +121,9 @@ export default function SweepSheet({
       >
         <div className="pb-1">
           <p className="text-13 leading-snug text-slate-500 dark:text-slate-400">
-            You came in under on {rows.length} categor{rows.length === 1 ? 'y' : 'ies'} in {monthLabel}. Moving it puts
-            the money somewhere it counts, instead of quietly becoming next month&apos;s spending.
+            You came in under on {rows.length} categor{rows.length === 1 ? 'y' : 'ies'}
+            {' in'} {monthLabel}. Moving it puts the money somewhere it counts, instead of quietly becoming next
+            month&apos;s spending.
           </p>
 
           <div className="mt-4 mb-5">

@@ -205,7 +205,7 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
               <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Replace all data?</h3>
               {info?.exportedAt && (
                 <p className="text-xs text-slate-400 dark:text-slate-500 mb-2">
-                  Backup from{' '}
+                  {'Backup from '}
                   {new Date(info.exportedAt as string).toLocaleString('en-PH', {
                     dateStyle: 'medium',
                     timeStyle: 'short',

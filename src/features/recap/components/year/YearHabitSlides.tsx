@@ -143,7 +143,8 @@ export function YearNetWorth({ y }: YearNetWorthProps) {
       <Kicker>{`Your net worth ${up ? 'grew' : 'fell'}`}</Kicker>
       <Hero text={nw.pct != null ? `${up ? '+' : '−'}${Math.abs(nw.pct)}%` : money(Math.abs(nw.change), currency)} />
       <Body after={0.9}>
-        From <T>{money(nw.start, currency)}</T> to <T>{money(nw.end, currency)}</T>. Up in <T>{nw.monthsUp}</T> of{' '}
+        From <T>{money(nw.start, currency)}</T> to <T>{money(nw.end, currency)}</T>. Up in <T>{nw.monthsUp}</T>
+        {' of '}
         {y.recap.activeMonths} months.
       </Body>
       <NetWorthChart path={path} end={end} label={money(nw.end, currency)} color={key} />

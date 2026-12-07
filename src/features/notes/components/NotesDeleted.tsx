@@ -129,7 +129,8 @@ export default function NotesDeleted() {
                             <p className="mt-0.5 text-13 text-slate-500 dark:text-slate-400 truncate">{preview}</p>
                           )}
                           <p className="mt-0.5 text-11 text-slate-400 dark:text-slate-500">
-                            {deletedWhen(note.deletedAt as string, now)} ·{' '}
+                            {deletedWhen(note.deletedAt as string, now)}
+                            {' · '}
                             {left <= 1 ? 'Last day' : `${left} days left`}
                           </p>
                         </div>

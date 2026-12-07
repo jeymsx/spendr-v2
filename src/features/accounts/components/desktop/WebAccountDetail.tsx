@@ -672,7 +672,7 @@ export default function WebAccountDetail() {
                     .map(st => (
                       <div key={st.key} className="flex items-center gap-3 h-10 px-4 text-13">
                         <span className="flex-1 truncate text-[var(--d-text)]">
-                          Closed{' '}
+                          {'Closed '}
                           {new Date(st.cycleEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                         </span>
                         <span

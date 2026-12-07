@@ -193,8 +193,9 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
               is the number you actually want after typing a part payment. */}
           {!square && amount > 0.005 && amount < Math.abs(net) - 0.005 && (
             <p className="-mt-3 mb-4 text-center text-12 text-slate-400 dark:text-slate-500">
-              {fmt(Math.abs(net) - amount)} of {fmt(Math.abs(net))} still {theyOwe ? 'owed to you' : 'owed by you'}{' '}
-              after this.
+              {fmt(Math.abs(net) - amount)} of {fmt(Math.abs(net))}
+              {' still'} {theyOwe ? 'owed to you' : 'owed by you'}
+              {' after this.'}
             </p>
           )}
 

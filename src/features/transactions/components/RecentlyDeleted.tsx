@@ -217,7 +217,8 @@ export default function RecentlyDeleted() {
                     {[lead.category, lead.account ?? lead.fromAccount, extra].filter(Boolean).join(' · ')}
                   </p>
                   <p className="mt-1 text-12 text-slate-400 dark:text-slate-500">
-                    {deletedWhen(pickedEntry.deletedAt, now)}.{' '}
+                    {deletedWhen(pickedEntry.deletedAt, now)}
+                    {'. '}
                     {daysLeft <= 1 ? 'Gone for good tomorrow.' : `Gone for good in ${daysLeft} days.`}
                   </p>
                 </div>

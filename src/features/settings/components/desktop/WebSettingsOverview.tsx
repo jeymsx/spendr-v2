@@ -438,7 +438,8 @@ export default function WebSettingsOverview() {
       <footer className="mx-5 mt-10 mb-4 flex flex-col items-center gap-2 text-center">
         <img src="/icons/icon-192.png" alt="" width={40} height={40} className="w-10 h-10" />
         <p className="text-13 text-[var(--d-text-2)]">
-          <span className="font-semibold text-[var(--d-text)]">Spendr {APP_VERSION}</span> · ©{' '}
+          <span className="font-semibold text-[var(--d-text)]">Spendr {APP_VERSION}</span>
+          {' · © '}
           {new Date().getFullYear()} James Sablay
         </p>
         <p className="max-w-[420px] text-12 leading-relaxed text-[var(--d-text-3)]">

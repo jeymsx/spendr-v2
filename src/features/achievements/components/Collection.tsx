@@ -62,8 +62,8 @@ export function Milestones({ tracks, achievements, onOpen }: MilestonesProps) {
                   {trackAmount(track, shown)}
                   {track.streak && track.progress.value > shown && (
                     <span className="font-normal text-slate-500 dark:text-slate-400">
-                      {' '}
-                      · best {track.progress.value}
+                      {' · best '}
+                      {track.progress.value}
                     </span>
                   )}
                 </p>

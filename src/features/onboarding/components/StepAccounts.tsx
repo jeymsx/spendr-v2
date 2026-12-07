@@ -108,7 +108,8 @@ export const StepAccounts = forwardRef<HTMLHeadingElement, StepAccountsProps>(fu
                 <Chips list={found} selected={selectedNames} onToggle={onToggle} />
               ) : (
                 <p className="text-14 text-slate-400">
-                  Nothing called “{query}”.{' '}
+                  Nothing called “{query}
+                  {'”. '}
                   <button type="button" className="text-primary font-semibold" onClick={() => setAdding(true)}>
                     Add it yourself
                   </button>

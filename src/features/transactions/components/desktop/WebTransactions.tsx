@@ -234,7 +234,8 @@ export default function WebTransactions() {
                 <tr>
                   <td colSpan={columns.length}>
                     <span className="d-cell-muted font-medium">
-                      {shown.length.toLocaleString()} rows · <span className="d-neg">{fmt(totals.spent)}</span> spent ·{' '}
+                      {shown.length.toLocaleString()} rows · <span className="d-neg">{fmt(totals.spent)}</span>
+                      {' spent · '}
                       <span className="d-pos">{fmt(totals.earned)}</span> in
                     </span>
                   </td>

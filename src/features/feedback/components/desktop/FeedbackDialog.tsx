@@ -56,8 +56,8 @@ export default function FeedbackDialog({ f }: FeedbackDialogProps) {
             <span className="flex-1 min-w-0">
               Include the error log
               <span className="text-[var(--d-text-3)]">
-                {' '}
-                · {errors} error{errors === 1 ? '' : 's'} this device noticed
+                {' · '}
+                {errors} error{errors === 1 ? '' : 's'} this device noticed
               </span>
             </span>
             <Switch on={f.attachLog} onChange={f.setAttachLog} label="Include the error log" />

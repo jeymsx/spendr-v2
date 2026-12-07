@@ -315,7 +315,7 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
             caption={
               forecast.firstNegative ? (
                 <span className="text-red-500 dark:text-red-400">
-                  Runs short{' '}
+                  {'Runs short '}
                   {forecast.firstNegative.date.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}
                 </span>
               ) : (

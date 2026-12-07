@@ -143,8 +143,8 @@ export default function AddExpenseInstallment({
               {installMonths} × {fmt(amount, account?.currency)} ={' '}
               <span className="font-semibold text-slate-700 dark:text-slate-200">
                 {fmt(installTotal, account?.currency)}
-              </span>{' '}
-              total
+              </span>
+              {' total'}
               {' · '}
               {/* Due dates when the card has a due day; the billing dates otherwise. */}
               {dateBill?.due && lastBill?.due

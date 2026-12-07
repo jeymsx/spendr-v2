@@ -94,7 +94,7 @@ function HelpHub() {
             <Rows articles={results} showTopic />
           ) : (
             <p className="px-6 pb-6 text-13 text-[var(--d-text-3)]">
-              Try fewer words, or the name of the page you’re on, like Budget or Accounts. Or{' '}
+              {'Try fewer words, or the name of the page you’re on, like Budget or Accounts. Or '}
               <button type="button" className="d-link" onClick={contact}>
                 {f.canSend ? 'send us a message' : 'email us'}
               </button>
@@ -241,7 +241,7 @@ function HelpShelf({ topicId, articleId }: HelpShelfProps) {
             </Panel>
           )}
           <p className="d-help-foot">
-            Still stuck?{' '}
+            {'Still stuck? '}
             {f.canSend ? (
               <button type="button" className="d-link" onClick={() => f.show('other')}>
                 Send a message to the person who makes Spendr

@@ -1085,7 +1085,7 @@ function Forecast() {
         />
       </Panel>
       <p className="mt-4 text-13 text-[var(--d-text-3)]">
-        From Recurring, your loans, cards and debts, and the pay your history shows.{' '}
+        {'From Recurring, your loans, cards and debts, and the pay your history shows. '}
         <Link to={FORECAST_SETTINGS_PATH} className="d-link">
           How it is worked out
         </Link>

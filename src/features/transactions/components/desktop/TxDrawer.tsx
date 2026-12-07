@@ -154,8 +154,9 @@ export function TxDrawer({
                 month: 'long',
                 day: 'numeric',
                 year: 'numeric',
-              })}{' '}
-              · {fmtTime(tx.date)}
+              })}
+              {' · '}
+              {fmtTime(tx.date)}
             </dd>
             {row.description && !plan && (
               <>
@@ -195,11 +196,11 @@ export function TxDrawer({
             )}
           </dl>
           <p className="mt-6 text-12 d-cell-faint">
-            A deleted row stays in{' '}
+            {'A deleted row stays in '}
             <Link to="/transactions/deleted" className="d-link">
               Recently deleted
-            </Link>{' '}
-            for 30 days, with its balance put back.
+            </Link>
+            {' for 30 days, with its balance put back.'}
           </p>
         </div>
       )}

@@ -509,7 +509,7 @@ export function StepOpeningBalances({ rows, onBack, onNext }: StepOpeningBalance
       {created.length > 0 ? (
         <>
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">
-            How much was in each new account{' '}
+            {'How much was in each new account '}
             <span className="font-semibold text-slate-700 dark:text-slate-200">before your first transaction</span> in
             this file? Leave at 0 if you started from nothing.
           </p>

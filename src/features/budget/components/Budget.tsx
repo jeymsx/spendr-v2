@@ -462,7 +462,8 @@ export default function Budget() {
               reported while there are no limits to report against. */}
           {unbudgeted.length > 0 && (
             <p className="-mt-6 px-8 text-center text-12 text-slate-500 dark:text-slate-400">
-              You have spent {fmt(totals.other)} this month across {unbudgeted.length} categor
+              You have spent {fmt(totals.other)}
+              {' this month across'} {unbudgeted.length} categor
               {unbudgeted.length === 1 ? 'y' : 'ies'}.
             </p>
           )}
