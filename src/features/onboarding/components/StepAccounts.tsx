@@ -110,7 +110,11 @@ export const StepAccounts = forwardRef<HTMLHeadingElement, StepAccountsProps>(fu
                 <p className="text-14 text-slate-400">
                   Nothing called “{query}
                   {'”. '}
-                  <button type="button" className="text-primary font-semibold" onClick={() => setAdding(true)}>
+                  <button
+                    type="button"
+                    className="text-primary font-semibold press press-fade active:opacity-60"
+                    onClick={() => setAdding(true)}
+                  >
                     Add it yourself
                   </button>
                 </p>
@@ -150,7 +154,7 @@ export const StepAccounts = forwardRef<HTMLHeadingElement, StepAccountsProps>(fu
                     type="button"
                     onClick={() => onRemoveCustom(a.name)}
                     aria-label={`Remove ${a.name}`}
-                    className="relative hit-slop [--hit-y:-10px] [--hit-x:-10px] w-6 h-6 rounded-full flex items-center justify-center text-white/70 active:bg-white/10"
+                    className="relative hit-slop [--hit-y:-10px] [--hit-x:-10px] w-6 h-6 rounded-full flex items-center justify-center text-white/70 press press-fade active:bg-white/10"
                   >
                     <svg
                       width="9"

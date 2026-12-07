@@ -53,7 +53,7 @@ interface AccentPreviewProps {
  */
 const AccentPreview = memo(function AccentPreview({ hex, name, theme }: AccentPreviewProps) {
   return (
-    <button type="button" data-accent={hex} aria-label={`Use ${name}`} className="shrink-0 snap-center w-[228px]">
+    <button type="button" data-accent={hex} aria-label={`Use ${name}`} className="press shrink-0 snap-center w-[228px]">
       {/* The tilt goes on THIS layer, not on the snap child above it.
  
           Chrome computes a scroll-snap area from the element's TRANSFORMED

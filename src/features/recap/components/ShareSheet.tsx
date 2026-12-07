@@ -394,7 +394,7 @@ export default function ShareSheet({
                   data-look={l.id}
                   onClick={() => choose(i)}
                   onKeyDown={onKey}
-                  className="look-card snap-center shrink-0 relative aspect-[9/16] rounded-2xl overflow-hidden bg-slate-100 dark:bg-white/[0.06] shadow-[0_8px_20px_rgba(0,0,0,0.18)] select-none"
+                  className="look-card press snap-center shrink-0 relative aspect-[9/16] rounded-2xl overflow-hidden bg-slate-100 dark:bg-white/[0.06] shadow-[0_8px_20px_rgba(0,0,0,0.18)] select-none"
                   style={{ width: LOOK_W }}
                 >
                   <Preview picture={pictures[l.id] ?? null} ready={!!readyOf(l.id)} failed={failedOf(l.id)} />

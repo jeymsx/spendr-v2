@@ -53,12 +53,17 @@ export function YearCardsSlide({ cards, picked, onPick }: YearCardsSlideProps) {
               onClick={() => go(i)}
               aria-label={c.name}
               aria-current={i === picked ? 'true' : undefined}
-              className="snap-center shrink-0 rounded-[12px] overflow-hidden bg-white/[0.06] transition-[opacity,transform] duration-slow"
+              className="press snap-center shrink-0 rounded-[12px] overflow-hidden bg-white/[0.06]"
               style={{
                 width: 'min(50cqw, 30cqh)',
                 aspectRatio: '9 / 16',
                 opacity: i === picked ? 1 : 0.55,
                 transform: `scale(${i === picked ? 1 : 0.94})`,
+                /* The shared press, plus the picked card's own grow: .press
+                   lists `scale`, not `transform`, so it is named here too.
+                   Both are symmetric about the centre, so the snap point
+                   stays put. */
+                transitionProperty: 'scale, opacity, transform',
               }}
             >
               {urls[c.id] && <img src={urls[c.id]} alt="" className="w-full h-full object-cover" draggable={false} />}

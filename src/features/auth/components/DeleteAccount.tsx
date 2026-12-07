@@ -117,7 +117,7 @@ export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
                 onClose()
                 navigate('/settings/backup')
               }}
-              className="mt-3 text-13 font-semibold accent-ink"
+              className="mt-3 text-13 font-semibold accent-ink press press-fade active:opacity-60"
             >
               Save a backup first
             </button>

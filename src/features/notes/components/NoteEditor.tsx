@@ -617,7 +617,7 @@ function NoteMenuItem({ label, onPress, danger = false, children }: NoteMenuItem
       onClick={onPress}
       className={`w-full flex items-center gap-2.5 px-2.5 h-10 rounded-lg text-left text-13 font-medium
         hover:bg-slate-100 dark:hover:bg-white/[0.07] focus-visible:bg-slate-100 dark:focus-visible:bg-white/[0.07]
-        outline-none transition-colors duration-instant
+        active:bg-slate-200/70 dark:active:bg-white/[0.1] outline-none press press-fade
         ${danger ? 'text-red-600 dark:text-red-400' : 'text-slate-800 dark:text-slate-100'}`}
     >
       <span className={danger ? '' : 'text-slate-500 dark:text-slate-400'}>{children}</span>

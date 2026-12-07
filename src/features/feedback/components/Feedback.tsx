@@ -281,7 +281,7 @@ function Report({ r, first, onToggle, onDelete }: ReportProps) {
             type="button"
             onClick={() => setShowLog(s => !s)}
             aria-expanded={showLog}
-            className="text-12 font-semibold accent-ink"
+            className="text-12 font-semibold accent-ink press press-fade active:opacity-60"
           >
             {showLog ? 'Hide' : 'Show'} {log.length} error{log.length === 1 ? '' : 's'}
           </button>

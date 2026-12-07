@@ -264,7 +264,7 @@ export function FolderHeader({ name, count, onBack, onMore = null }: FolderHeade
         <button
           type="button"
           onClick={onBack}
-          className="press press-fade inline-flex items-center gap-0.5 h-8 pl-1 pr-2 rounded-full text-14 font-semibold text-primary"
+          className="press press-fade inline-flex items-center gap-0.5 h-8 pl-1 pr-2 rounded-full text-14 font-semibold text-primary active:opacity-60"
         >
           <IconChevronLeft size={18} /> Folders
         </button>
