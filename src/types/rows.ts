@@ -57,10 +57,16 @@ export interface Transaction {
   refundOf?: string | null
   /** Shared by the rows a split expense made. */
   splitId?: string | null
-  /** The debt (by syncId) a repayment settles. */
-  settles?: string | null
+  /** What a settlement paid off each debt (db/tx/settle.ts), so deleting it
+   *  can take the payments back off. A list, never a string: the readers
+   *  test it with Array.isArray. */
+  settles?: SettlePart[] | null
   /** The credit account (by syncId) a payment or charge belongs to. */
   creditSyncId?: string | null
+  /** The local id of the credit row a settlement's overpayment opened. */
+  creditDebtId?: number
+  /** Shared by every month of an installment plan (utils/installments.ts). */
+  installmentId?: string | null
   /** A balance adjustment rather than real money moving; what kind. */
   adjust?: string
   /** 018. What `amount` is denominated in - the account's currency when the
@@ -77,6 +83,14 @@ export interface Transaction {
    *  lib/transferLegs.ts. */
   toAmount?: number | null
   toCurrency?: string | null
+}
+
+/** One debt's share of a settlement: keyed on syncId, with the local id only
+ *  as a fast path, and how much the payment moved on it. */
+export interface SettlePart {
+  syncId: string | null
+  id?: number
+  delta: number
 }
 
 /** A wallet, bank account, e-wallet or credit card. */
@@ -121,8 +135,12 @@ export interface Account {
   kind?: string
   /** An investment's amount put in, for its gain. */
   investedStart?: number
-  /** When an investment's value was last set by hand. */
-  valuedAt?: string
+  /** Read by the workbook's Archived column (utils/workbook.ts); nothing in
+   *  the app writes it today. */
+  archived?: boolean
+  /** When an investment's value was last set by hand; null when it never was
+   *  (db/accountWrites.ts createInvestment writes that). */
+  valuedAt?: string | null
   updatedAt?: string
   synced?: SyncedFlag
 }
@@ -388,6 +406,37 @@ export interface MetaRow<V = unknown> {
    *  through a typed helper that narrows it for its own key. */
   value?: V
   updatedAt?: string
+  /** On the 'seeded' row only: when the first launch seeded the database. */
+  seededAt?: string
+}
+
+/**
+ * What a deletion did, for putting it back (db/tx/deleteRestore.ts).
+ *
+ * Ids are optional because an entry can come from another device, through
+ * the sync, where a local row number means nothing.
+ */
+export interface DeletionJournal {
+  /** Every row deleted, as it was. */
+  txs: Transaction[]
+  /** Debts deleted with them: a split's receivable nobody had paid into, an
+   *  overpayment's credit. */
+  debts: Debt[]
+  /** Receivables that had money against them, and were cut loose instead. */
+  unhooked: Array<{ id?: number, syncId: string | null, sourceTxId: string }>
+  /** What a deleted settlement had paid off each debt. */
+  paid: Array<{ id?: number, syncId: string | null, delta: number }>
+}
+
+/** One entry in Recently deleted (db/trash.ts): a deletion, kept whole. */
+export interface TrashRow extends DeletionJournal {
+  id?: number
+  syncId?: string
+  deletedAt: string
+  updatedAt?: string
+  /** The updatedAt the cloud last had of it (lib/sync isUnsent). */
+  syncedAt?: string
+  synced?: SyncedFlag
 }
 
 /** One entry in the notifications list. See lib/notifications.ts. */
