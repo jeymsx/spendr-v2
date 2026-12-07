@@ -56,7 +56,10 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      /* The registration script, deferred: as a plain script at the end of <head>
+         it held up the first paint. The worker itself, and autoUpdate, are as
+         before; it registers after the page has parsed instead of during. */
+      injectRegister: 'script-defer',
       includeAssets: ['icons/icon-512.png', 'apple-touch-icon.png', 'favicon.png'],
       devOptions: { enabled: true },
       manifest: {
