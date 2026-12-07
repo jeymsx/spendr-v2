@@ -39,7 +39,7 @@ export interface TxDetailViewProps {
   acct?: Account | null
   shares: Debt[]
   transferFee: Transaction | null
-  acctMap: Record<string, Account>
+  acctMap: Partial<Record<string, Account>>
   fromAcct?: Account | null
   toAcct?: Account | null
 }

@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { accountBrand } from '../../lib/accountBrands'
-import { categoryIcon } from '../CategoryGlyph'
+import { categoryIcon, type Glyph } from '../CategoryGlyph'
 import { svgUrl } from '../glass/glass'
 import { H, SAFE_BOTTOM, SAFE_TOP, W, drawEmoji, font, loadFonts, loadImage, roundRect, toPng } from '../../pages/recap/canvasKit'
 import { TONE_COLOR, type Lookups } from './NoteView'
@@ -87,7 +87,7 @@ function pageAccent() {
  * An icon component as an SVG string at one size and colour. Tabler's
  * glyphs take `color` for their stroke.
  */
-function iconSvg(Icon: React.ComponentType<{ size: number, stroke: number, color: string }>, size: number, color: string) {
+function iconSvg(Icon: Glyph, size: number, color: string) {
   const svg = renderToStaticMarkup(createElement(Icon, { size, stroke: 1.8, color }))
   return svg.includes('xmlns') ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
 }
