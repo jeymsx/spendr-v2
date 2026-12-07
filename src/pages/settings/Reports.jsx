@@ -53,7 +53,7 @@ export default function ReportsPage() {
     setMaking(true)
     try {
       const [year, month] = pick.split('-').map(Number)
-      const { downloadMonthlyReport } = await import('../../utils/reportData.js')
+      const { downloadMonthlyReport } = await import('../../utils/reportData')
       const { how, again } = await downloadMonthlyReport(year, month, accentColor)
       /* On an iPhone the file goes to the share sheet, and dismissing it is a
          decision rather than a failure; 'blocked' is the iPhone refusing a
@@ -75,7 +75,7 @@ export default function ReportsPage() {
     if (sheeting) return
     setSheeting(true)
     try {
-      const { downloadWorkbook } = await import('../../utils/workbook.js')
+      const { downloadWorkbook } = await import('../../utils/workbook')
       const { how, again } = await downloadWorkbook()
       // As the report: an iPhone's share sheet is a decision, and 'blocked' wants a fresh tap.
       if (how === 'shared') showToast('Spreadsheet ready to save')
