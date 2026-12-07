@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
 /**
- * Everything on the phone is on the desktop: every address App.jsx routes,
+ * Everything on the phone is on the desktop: every address App.tsx routes,
  * WebApp.tsx routes too - to a page, not to the catch-all that sends an
  * unknown address home. The desktop drifted for three weeks without Goals,
  * Budget or the Settings pages, and nothing said so; this says so.

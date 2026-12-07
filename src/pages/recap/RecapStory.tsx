@@ -18,7 +18,7 @@ import type { YearPlan } from '../../lib/yearPlanStore'
  * The monthly recap, as a story: "August Wrapped", full screen, one slide at
  * a time. The player - taps, swipes, keys, autoplay, closing - is StoryShell,
  * shared with the yearly Wrapped; this is the month's slides, in the month's
- * colours (theme.js): every card a gradient of the accent you chose, with the
+ * colours (theme.ts): every card a gradient of the accent you chose, with the
  * wallet card's grain and light.
  */
 

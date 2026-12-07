@@ -1,4 +1,4 @@
-/** Every other table coming down, the server stamps, and badges. Part of lib/sync.js. */
+/** Every other table coming down, the server stamps, and badges. Part of lib/sync.ts. */
 
 import db, { SYNCED } from '../../db/db'
 import { supabase } from '../supabase'
@@ -31,7 +31,7 @@ type Found = LocalSyncedRow | null | undefined
  *   an account that already has data. The remote copy wins every match,
  *   whatever the timestamps say, and local_id is not a match at all - it is
  *   this device's own numbering, and the server's local_ids were written by
- *   other devices. See lib/firstSync.js.
+ *   other devices. See lib/firstSync.ts.
  */
 export async function pullSimpleTable<R extends RemoteSyncedRow>(
   tableName: string,
@@ -149,7 +149,7 @@ export async function pullSimpleTable<R extends RemoteSyncedRow>(
       if (stamp) toStamp.push(stamp)
 
       if (row.sync_id && target.syncId !== row.sync_id) {
-        /* syncId alone, and that matters: db/db.js treats a bookkeeping-only
+        /* syncId alone, and that matters: db/db.ts treats a bookkeeping-only
            change as not an edit and leaves updatedAt where it is. Bumping it
            here would leave the row permanently newer than the copy it just
            synced from, so the real content could never arrive.
@@ -246,7 +246,7 @@ async function stampRemote(tableName: string, rows: Array<{ id: string, sync_id:
  *
  * pullSimpleTable cannot serve this table: it matches rows by `local_id` and
  * writes with `dexieTable.update(target.id, …)`, and badges have neither - the
- * badge's key is its primary key (see db/db.js v10).
+ * badge's key is its primary key (see db/db.ts v10).
  *
  * The merge rule is also different, and simpler than last-write-wins: a badge
  * is earned or it is not, so the union is what both sides want, and where the

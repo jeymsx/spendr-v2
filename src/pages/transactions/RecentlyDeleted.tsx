@@ -25,7 +25,7 @@ import { useDeferredForget } from './useDeferredForget'
 /**
  * Recently deleted: every transaction deleted in the last thirty days, to
  * put back or to be rid of for good - on every device you are signed in on,
- * and in backups (db/trash.js, 022_trash.sql).
+ * and in backups (db/trash.ts, 022_trash.sql).
  *
  * Reached from the foot of Transactions, where the deleting happens, and
  * from Settings under Data. A row puts back with its button, or opens to
@@ -33,7 +33,7 @@ import { useDeferredForget } from './useDeferredForget'
  * Emptying the lot asks for a swipe, as every delete that cannot be undone
  * does.
  *
- * db/trash.js has what is kept and why it is kept whole.
+ * db/trash.ts has what is kept and why it is kept whole.
  */
 
 /** "Today", "Yesterday", "3 days ago". */

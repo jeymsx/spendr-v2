@@ -12,19 +12,13 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import ProgressBar from './ProgressBar'
-import LimitMeterJs, { limitTone } from '../LimitMeter'
+import LimitMeter, { limitTone } from '../LimitMeter'
 import StatTrio from './StatTrio'
 import AmountHero from './AmountHero'
 import SwatchRail from './SwatchRail'
 import Skeleton from './Skeleton'
 
 afterEach(cleanup)
-
-/* LimitMeter is still JS, where every destructured prop reads as required:
-   these are the ones it takes. */
-const LimitMeter = LimitMeterJs as (p: {
-  pct: number, label?: string, used?: string, total?: string, tone?: string, measure?: string, className?: string,
-}) => React.JSX.Element
 
 /** The fill is the only child with an inline width. */
 /* The share the fill shows. It is drawn full width and clipped back from the

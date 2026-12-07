@@ -1,4 +1,4 @@
-/** Templates, refunds and split expenses. Part of db/txHelpers.js. */
+/** Templates, refunds and split expenses. Part of db/txHelpers.ts. */
 
 import db, { UNSYNCED } from '../db'
 import { applyBalanceEffect } from '../balances'
@@ -30,7 +30,7 @@ export async function saveTemplate(row: Template) {
      local_id - you saved an expense as a template, it appeared, and a reload
      replaced it with a stranger.
 
-     The creating hook in db/db.js stamps this too, and belt-and-braces is the
+     The creating hook in db/db.ts stamps this too, and belt-and-braces is the
      right call for the one function that shipped the bug: it makes this
      correct on its own rather than correct because of something two files
      away. */
@@ -62,7 +62,7 @@ export async function saveTemplate(row: Template) {
  * ── The shape ──
  *
  * An ordinary expense with a NEGATIVE amount, carrying `refundOf`. See
- * lib/txMoney.js for why that beats a fourth transaction type: every existing
+ * lib/txMoney.ts for why that beats a fourth transaction type: every existing
  * sum-by-category is already right about it, because they all add.
  *
  * It inherits the original's category on purpose - a refund that landed
@@ -93,7 +93,7 @@ export async function postRefund(
     addedId = await db.transactions.add({
       txId:        crypto.randomUUID(),
       type:        'expense',
-      // Negative: this is the whole mechanism. See lib/txMoney.js.
+      // Negative: this is the whole mechanism. See lib/txMoney.ts.
       amount:      -Math.abs(amount),
       description: description || `Refund · ${original.description || original.category || 'purchase'}`,
       category:    original.category,

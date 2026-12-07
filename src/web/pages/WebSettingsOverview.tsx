@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { Auth, SyncManager, Theme } from '../../pages/settings/untyped'
 import db from '../../db/db'
 import { useLiveQuery } from '../../hooks/useLiveQuery'
 import { useTheme } from '../../context/ThemeContext'
@@ -57,18 +56,18 @@ import {
  */
 export default function WebSettingsOverview() {
   const navigate = useNavigate()
-  const { theme, style, accentColor } = useTheme() as Theme
-  const { user, signOut } = useAuth() as Auth
+  const { theme, style, accentColor } = useTheme()
+  const { user, signOut } = useAuth()
   const { showToast } = useToast()
-  const { status: syncStatus } = useSyncManager() as SyncManager
+  const { status: syncStatus } = useSyncManager()
   const reminders = useReminderSettings(user)
   const install = useInstallSettings()
   const appLock = useAppLock()
   const fx = useRates()
   const achievements = useAchievements()
-  // The error log, and the reports people send, are for the developer (lib/developer.js).
+  // The error log, and the reports people send, are for the developer (lib/developer.ts).
   const developer = useIsDeveloper()
-  // Report a bug, for everyone (lib/feedback.js); and how many are waiting, for the developer.
+  // Report a bug, for everyone (lib/feedback.ts); and how many are waiting, for the developer.
   const feedback = useFeedback()
   const newReports = useNewFeedback()
 
@@ -234,7 +233,7 @@ export default function WebSettingsOverview() {
 
         <Section title="Help & about" note="Answers, bugs and ideas, and the fine print.">
           <LinkRow icon={<IHelp size={17} />} label="Help centre" to="/help" value="Search every question" />
-          {/* Everyone's: it reaches the developer's inbox below (lib/feedback.js). */}
+          {/* Everyone's: it reaches the developer's inbox below (lib/feedback.ts). */}
           <ActionRow icon={<IMessage size={17} />} label="Report a bug" sub="Or suggest an idea">
             <Btn size="sm" onClick={() => feedback.show('bug')}>Report</Btn>
           </ActionRow>

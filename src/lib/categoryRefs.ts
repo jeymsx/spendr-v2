@@ -72,7 +72,7 @@ export function usageWords(usage: Omit<CategoryUsage, 'total'>) {
  *
  * Transactions are marked for the next push (`synced`) and stamped, which is
  * what makes the change travel; the other three tables are pushed whole and
- * only need the stamp (db/db.js stamps it too, and an explicit one here is the
+ * only need the stamp (db/db.ts stamps it too, and an explicit one here is the
  * same value, so the four agree to the millisecond).
  *
  * @param at  the moment of the change, as an ISO string

@@ -276,7 +276,7 @@ function fill(tpl: string, pal: GlassPalette) {
  *
  * `size` is the width and height the SVG claims - 128 unless something
  * needs more. A canvas does: WebKit draws an SVG's filters right on a canvas
- * only at the SVG's own size (see loadGlass in pages/recap/canvasKit.js).
+ * only at the SVG's own size (see loadGlass in pages/recap/canvasKit.ts).
  *
  * `p` is an id prefix, unique among pictures in one document.
  */

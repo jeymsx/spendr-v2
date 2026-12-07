@@ -44,7 +44,7 @@ import type { Account, Recurring, Transaction, WishRow } from '../types'
  *   look back on.
  *
  *   The daily check-in, if it is on: at the time chosen, on each day nothing
- *   has been logged by then (lib/nudge.js).
+ *   has been logged by then (lib/nudge.ts).
  *
  * All at 9 in the morning, local time, except the check-in - stored as an
  * absolute instant, so the server needs no idea what time zone anybody is in.
@@ -247,17 +247,17 @@ export function buildReminders({ accounts = [], transactions = [], recurring = [
     recaps.push({
       tag: `recap:${month}`,
       fireAt: fireAt.toISOString(),
-      // Worded as the bell words it (lib/notifications.js): the two are one message.
+      // Worded as the bell words it (lib/notifications.ts): the two are one message.
       ...wrappedMessage(month),
     })
   }
 
-  /* A wish, the morning its wait ends (lib/wishes.js): the same words the
+  /* A wish, the morning its wait ends (lib/wishes.ts): the same words the
      bell has for it. Decided early, it is not in the list, and the upload
      withdraws it. */
   for (const w of wishes) {
     if (!w || (w.status ?? 'waiting') !== 'waiting' || !w.coolUntil) continue
-    // wishes.js asks for both dates, and reads each with ?. so either may be missing.
+    // wishes.ts asks for both dates, and reads each with ?. so either may be missing.
     const at = readyAt(w as Parameters<typeof readyAt>[0])
     push({
       tag: `wish:${w.syncId ?? w.id}:${w.coolUntil}`,
@@ -268,7 +268,7 @@ export function buildReminders({ accounts = [], transactions = [], recurring = [
     })
   }
 
-  /* The daily check-in, when it is on (lib/nudge.js): two weeks of them,
+  /* The daily check-in, when it is on (lib/nudge.ts): two weeks of them,
      today's left out once today has something logged. */
   const nudges = nudgeReminders({ nudge, transactions, now })
 

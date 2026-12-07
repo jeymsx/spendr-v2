@@ -1,4 +1,4 @@
-/** Posting a recurring bill's charge. Part of db/txHelpers.js. */
+/** Posting a recurring bill's charge. Part of db/txHelpers.ts. */
 
 import db, { UNSYNCED } from '../db'
 import { applyBalanceEffect } from '../balances'
@@ -32,7 +32,7 @@ export async function postRecurringCharge(
   const kind = income ? 'inflow' : 'expense'
 
   /* A due date already paid - here, or on another device whose charge has
-     arrived (db/bills.js) - is not paid again: the bill moves on instead, and
+     arrived (db/bills.ts) - is not paid again: the bill moves on instead, and
      the caller says so. Checked first, so an overdraw warning is never shown
      for a payment that would not be made. */
   const advanced = advanceNextDate(rec.nextDate, rec.frequency, rec.dueDay)

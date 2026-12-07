@@ -17,7 +17,7 @@ npm run check    # astro check
 
 - The changelog, What's New, privacy and terms, achievements, challenges, the
   bank list, help articles and the glass art are imported from `../src/lib`
-  and `../src/components/glass/glass.js` at build time. Editing those changes
+  and `../src/components/glass/glass.ts` at build time. Editing those changes
   the site too, so keep them free of React and browser-only code.
 - Feature copy is in `src/data/features.ts`, the FAQ in `src/data/faq.ts`, the
   home page's sections in `src/components/home/`. When a release adds

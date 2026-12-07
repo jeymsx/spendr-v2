@@ -7,7 +7,7 @@ import type { Account } from '../../types'
 
 const CARD_RATIO = 1.586
 
-/** An account's card, laid back. Part of ../AccountDetail.jsx. */
+/** An account's card, laid back. Part of ../AccountDetail.tsx. */
 export interface AccountDetailCardProps {
   isInvestment: boolean
   isLoan: boolean

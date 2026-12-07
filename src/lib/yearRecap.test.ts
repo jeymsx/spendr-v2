@@ -9,7 +9,7 @@ import type { Transaction } from '../types'
  * The yearly Wrapped's figures, personality and plan.
  *
  * Dates are LOCAL, built with new Date(y, m, d, h) and stored as ISO strings,
- * like recap.test.js. "Now" is 2 January 2027, so 2026 is the finished year.
+ * like recap.test.ts. "Now" is 2 January 2027, so 2026 is the finished year.
  */
 
 const NOW = new Date(2027, 0, 2, 10)

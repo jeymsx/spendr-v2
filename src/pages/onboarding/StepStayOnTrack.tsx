@@ -1,18 +1,15 @@
 import PickSelect from '../../components/ui/PickSelect'
 import { forwardRef, useState } from 'react'
-import ButtonJs from '../../components/ui/Button'
+import Button from '../../components/ui/Button'
 import { NUDGE_TIMES, nudgeLabel } from '../../lib/nudge'
 import { GoogleG, Heading, StepBody, StepFooter } from './parts'
-import type { Loose } from '../settings/untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
 
 /**
  * Keep it safe, then keep it up: a Google backup, and the daily check-in.
  *
  * One step, two halves, because the second needs the first. Reminders are
- * sent by the server to a signed-in account (lib/push.js), so the check-in
+ * sent by the server to a signed-in account (lib/push.ts), so the check-in
  * cannot be offered to someone who has not signed in - and signing in is
  * worth asking for on its own: without it, everything lives in this one
  * browser, and a phone cleaner or a lost phone takes it all.
@@ -121,7 +118,7 @@ export const StepStayOnTrack = forwardRef<HTMLHeadingElement, StepStayOnTrackPro
           <label className={`onb-choice rounded-2xl flex items-center gap-3 px-4 py-3 ${other ? '' : 'opacity-80'}`} data-on={other ? '' : undefined}>
             <span className="flex-1 text-14 text-slate-300">Another time</span>
             {/* The phone's own picker, quarter hours only: reminders go out
-                on the quarter (lib/nudge.js). */}
+                on the quarter (lib/nudge.ts). */}
             <PickSelect
               value={time}
               onChange={e => onTime(e.target.value)}

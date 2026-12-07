@@ -41,7 +41,7 @@ export interface NewAccountDraft extends CardStyleDraft {
  * Choosing how the card looks.
  *
  * Everything on this step - the coverflow gallery, the dots, the colour row -
- * is in components/CardStyle.jsx, because the edit screen shows the same
+ * is in components/CardStyle.tsx, because the edit screen shows the same
  * three controls and two copies of a hand-tuned coverflow rail would not stay
  * the same for long.
  */

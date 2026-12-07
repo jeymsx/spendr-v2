@@ -34,7 +34,7 @@ export {
 } from './tx/settle'
 
 /* Re-exported: they used to live here and ten files import them from
-   here. See db/balances.js for why they moved. */
+   here. See db/balances.ts for why they moved. */
 export { applyBalanceEffect, reverseBalanceEffect } from './balances'
 
 export type { DeletionJournal } from './tx/deleteRestore'

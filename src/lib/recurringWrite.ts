@@ -67,7 +67,7 @@ export function validateRecurring({ name, amountStr, category, account, nextDate
 /**
  * The day of the month a bill is really due on: the `dueDay` a row keeps so a
  * bill due on the 31st does not settle on the 28th after its first February
- * (utils/recurring.js, advanceNextDate). Null for a frequency that does not
+ * (utils/recurring.ts, advanceNextDate). Null for a frequency that does not
  * step by months - a weekly bill has no day of the month to protect.
  *
  * Set from the date when a bill is made or its date is changed. Saving a bill
@@ -107,7 +107,7 @@ export function toRecurringRow(
     frequency,
     nextDate: date,
     /* The intended day of the month, which advanceNextDate clamps from each
-       time. Only the Dexie field: sync.js carries it to the cloud. */
+       time. Only the Dexie field: sync.ts carries it to the cloud. */
     dueDay: resolveDueDay(frequency, date, prev),
     active,
     /* A standing division, stored as TYPED rather than resolved, so it

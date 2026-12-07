@@ -1,5 +1,5 @@
 import { forwardRef } from 'react'
-import { Card } from '../insights/jsBoundary'
+import Card from '../../components/ui/Card'
 import Divider from '../../components/ui/Divider'
 import HelpGlyph, { GlyphTile } from '../../components/help/HelpGlyph'
 import { IconChevronRight } from '../../components/icons'
@@ -13,7 +13,7 @@ import type { HelpArticle } from '../../lib/help'
  * The pieces the help centre is built from, shared by the phone's pages
  * (pages/help) and the computer's (web/pages/WebHelp): the search box, the
  * topics, a list of questions, and an answer drawn from its blocks
- * (lib/help.js says what each block is).
+ * (lib/help.ts says what each block is).
  */
 
 export interface HelpSearchBoxProps {
@@ -112,7 +112,7 @@ export interface ContactCardProps {
 
 /**
  * Still stuck: the person who makes Spendr. From the app when it can send
- * (`onSend`: the Report a bug form, lib/feedback.js), and by email when it
+ * (`onSend`: the Report a bug form, lib/feedback.ts), and by email when it
  * cannot - signed out, or no cloud.
  */
 export function ContactCard({ className = '', onSend = null }: ContactCardProps) {

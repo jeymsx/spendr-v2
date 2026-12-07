@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Sliders04 } from '@untitledui/icons'
-import { Card, SectionHeading, SectionLabel, SubPage } from './jsBoundary'
+import Card from '../../components/ui/Card'
+import SectionHeading from '../../components/ui/SectionHeading'
+import SectionLabel from '../../components/ui/SectionLabel'
+import SubPage from '../../components/SubPage'
 import IconButton from '../../components/ui/IconButton'
 import Divider from '../../components/ui/Divider'
 import { fmtCompact } from '../../lib/money'
@@ -106,7 +109,7 @@ export default function TrendPage() {
   const series = picked ?? (isSeriesKey(asked) ? [asked] : settings.series)
   const { period } = usePeriod()
   const data = useInsightsData(period)
-  // Grown out of its card once its figures are in (zoom.js).
+  // Grown out of its card once its figures are in (zoom.ts).
   const arrival = useArrival(!data.loading)
   const isArea = period.range === '1m' || period.range === '7d'
   const { series: trend } = useTrend(data, period, settings.grain)

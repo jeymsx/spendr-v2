@@ -1,7 +1,7 @@
 /**
  * The colour arithmetic more than one screen needs.
  *
- * These were private to lib/accountBrands.js, which is where they were first
+ * These were private to lib/accountBrands.ts, which is where they were first
  * needed - a card has to darken a custom colour until white text on it clears
  * AA. The category rail now needs the same three functions to answer a
  * different question (what ink is readable on this fill?), and a second copy

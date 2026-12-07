@@ -8,7 +8,7 @@ import DesktopKit from '../../pages/design-system/DesktopComponents'
 /**
  * Spendr's design system on the computer: the same pages the phone shows,
  * in Settings' two-pane frame, plus the desktop kit, which only this layout
- * can draw. The developer's alone, like the bug inbox (lib/developer.js).
+ * can draw. The developer's alone, like the bug inbox (lib/developer.ts).
  */
 export default function WebDesignSystem() {
   const developer = useIsDeveloper()

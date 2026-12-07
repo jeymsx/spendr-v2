@@ -28,7 +28,7 @@ describe('the budget hint under the greeting', () => {
     expect(getContextHint([], [row('Food', 1000, 1200)], []).text).toBe('Over budget on food')
   })
 
-  /** One line for every surface (lib/budgetLevels.js): 80%, as the bell has always warned. */
+  /** One line for every surface (lib/budgetLevels.ts): 80%, as the bell has always warned. */
   it('says almost full from 80%, not from 85', () => {
     expect(getContextHint([], [row('Food', 1000, 800)], []).text).toBe('food budget almost full')
     expect(getContextHint([], [row('Food', 1000, 820)], []).text).toBe('food budget almost full')

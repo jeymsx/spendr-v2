@@ -52,7 +52,7 @@ export function levelOfPct(pct: number): BudgetLevel {
  * Where an amount spent sits against a limit.
  *
  * A limit of nothing is over as soon as anything is spent: that is what a
- * carried overspend does to a limit (lib/rollover.js clamps it at zero), and
+ * carried overspend does to a limit (lib/rollover.ts clamps it at zero), and
  * "nothing left, money still going out" is the over-budget state, not the calm
  * one. With nothing spent either it is simply not in play.
  *

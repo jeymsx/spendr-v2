@@ -126,7 +126,7 @@ export default function CalendarView({
   const dayMap = useMemo(() => {
     const map: Record<string, CalendarTx[]> = {}
     transactions.forEach(tx => {
-      // Local, not UTC - see groupByDate in pages/transactions/shared.js.
+      // Local, not UTC - see groupByDate in pages/transactions/shared.ts.
       const key = isoToDateInput(tx.date)
       if (!key) return
       if (!map[key]) map[key] = []

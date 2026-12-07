@@ -25,7 +25,7 @@ const TODAY = new Date('2026-09-13T10:00:00')
  * Formatted by hand rather than through toISOString, which was this helper's
  * own first bug: in UTC+8 a LOCAL midnight converts to the previous day in
  * UTC, so day(8) produced day 7's string and the window looked one wider than
- * it is. badges.js carries the same warning over its own ymd().
+ * it is. badges.ts carries the same warning over its own ymd().
  */
 const day = (n: number) => {
   const d = new Date(TODAY)

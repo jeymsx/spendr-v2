@@ -19,7 +19,7 @@ import './pro.css'
  * tables and syncs through the same SyncManager, so there is never a second
  * version of what a page does - only of where it sits.
  *
- * Addresses mirror App.jsx exactly, so a notification's link, a bookmark, or
+ * Addresses mirror App.tsx exactly, so a notification's link, a bookmark, or
  * switching layouts mid-page lands on the same thing in either.
  */
 
@@ -194,7 +194,7 @@ export default function WebApp() {
               <Route path="/wrapped" element={<PhonePage width={880}><YearWrapped /></PhonePage>} />
               <Route path="/wrapped/:year" element={<PhonePage width={880}><YearWrapped /></PhonePage>} />
               <Route path="/import" element={<Page><WebImport /></Page>} />
-              {/* The help centre (lib/help.js): /help/<id> is an answer, the same
+              {/* The help centre (lib/help.ts): /help/<id> is an answer, the same
                   address the website gives it. */}
               <Route path="/help" element={<WebHelp />} />
               {/* The developer's design system; anyone else is sent back to Settings. */}

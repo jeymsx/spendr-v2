@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { ListEnd, useInfiniteList } from '../../components/ui/InfiniteList'
 import { useNavigate } from 'react-router-dom'
-import { Card, DetailTxRow, EmptyState, SectionLabel, SubPage, TxDetailSheet } from './jsBoundary'
+import Card from '../../components/ui/Card'
+import { DetailTxRow } from '../accounts/DetailParts'
+import EmptyState from '../../components/ui/EmptyState'
+import SectionLabel from '../../components/ui/SectionLabel'
+import SubPage from '../../components/SubPage'
+import TxDetailSheet from '../../components/TxDetailSheet'
 import Divider from '../../components/ui/Divider'
 import { SkeletonList } from '../../components/ui/Skeleton'
 import { fmtCompact } from '../../lib/money'
@@ -30,7 +35,7 @@ export default function ExpensesPage() {
   const navigate = useNavigate()
   const { period } = usePeriod()
   const data = useInsightsData(period)
-  // Grown out of its card once its figures are in (zoom.js).
+  // Grown out of its card once its figures are in (zoom.ts).
   const arrival = useArrival(!data.loading)
   const list = data.rankedExpenses
   const periodKey = `${period.range}-${period.month ?? ''}`

@@ -8,7 +8,7 @@ import { seeded, seedOf } from './assets'
  *
  * The recap puts white text on cards made from whatever accent was chosen,
  * and Honey - a pale yellow - is as hostile to white text as an accent gets.
- * These pin the promise theme.js makes: every card is dark enough for white,
+ * These pin the promise theme.ts makes: every card is dark enough for white,
  * and for the 90% white of secondary text, even under the card's light from
  * above; paper objects carry ink that reads on them; and the deck stays
  * inside the accent's family.

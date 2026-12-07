@@ -1,4 +1,6 @@
-import { EmptyState, SectionLabel, SubPage } from './jsBoundary'
+import EmptyState from '../../components/ui/EmptyState'
+import SectionLabel from '../../components/ui/SectionLabel'
+import SubPage from '../../components/SubPage'
 import { SkeletonList } from '../../components/ui/Skeleton'
 import { fmtCompact } from '../../lib/money'
 import { PeriodControls } from './PeriodBar'
@@ -15,7 +17,7 @@ export default function AccountsPage() {
   const back = useZoomBack('/insights')
   const { period } = usePeriod()
   const data = useInsightsData(period)
-  // Grown out of its card once its figures are in (zoom.js).
+  // Grown out of its card once its figures are in (zoom.ts).
   const arrival = useArrival(!data.loading)
   const rows = data.accountBreakdown
   const total = rows.reduce((s, a) => s + a.value, 0)

@@ -20,7 +20,7 @@ import type { MetaRow } from '../types'
  * ── What is not yours ──
  *
  *   the cloud's own writes      a pull puts rows into these same tables
- *                               (syncSignal.js says when)
+ *                               (syncSignal.ts says when)
  *   bookkeeping                 a row marked sent (synced, syncedAt), a row given
  *                               its stable id: how a row is filed, not what it
  *                               says. These are what a push itself writes, so
@@ -30,11 +30,11 @@ import type { MetaRow } from '../types'
  * ── What this cannot hear ──
  *
  * A write of yours made while a pull is writing too: the counter in
- * syncSignal.js is global, not per write, so it cannot tell the two apart and
+ * syncSignal.ts is global, not per write, so it cannot tell the two apart and
  * stays quiet for both. The row itself does not forget - it is marked as
  * changed (a small table's updatedAt is no longer its syncedAt, a note's
  * `synced` is not set) - so SyncManager asks for a push when a sync or a pull
- * ends and finds one (lib/sync.js unsentTables).
+ * ends and finds one (lib/sync.ts unsentTables).
  *
  * ── Hooks, not a poll ──
  *
@@ -49,7 +49,7 @@ import type { MetaRow } from '../types'
  * keys that sync are watched there.
  */
 
-/** The `meta` rows that are a preference the cloud keeps (lib/sync.js pushPreferences). */
+/** The `meta` rows that are a preference the cloud keeps (lib/sync.ts pushPreferences). */
 export const SYNCED_META_KEYS = new Set([
   'displayName', 'currency', 'skipConfirm', 'budgetRollover',
   NUDGE_KEY, FORECAST_SETTINGS_KEY, FORECAST_FLOOR_KEY, TREND_SETTINGS_KEY, YEAR_PLAN_KEY,
@@ -64,7 +64,7 @@ export const SYNCED_META_KEYS = new Set([
  * transaction's key once the write has been committed - not when it is made,
  * which is before it is certain, a write that is rolled back would otherwise
  * have been announced - so a transaction can be handed to the other devices
- * the moment it is saved (lib/liveShare.js) rather than when the next push
+ * the moment it is saved (lib/liveShare.ts) rather than when the next push
  * has got it to the cloud.
  *
  * @returns stop watching
@@ -87,7 +87,7 @@ export function watchLocalChanges(onChange: (table: string) => void, onTransacti
     const deleting = () => { tell(name) }
     const updating = (mods: unknown, key: IndexableType, row: AnyRow, transaction: DexieTransaction) => {
       if (!mods || typeof mods !== 'object') return
-      // Only what really changed (db/db.js changedKeys): a list that is the same list is not an edit.
+      // Only what really changed (db/db.ts changedKeys): a list that is the same list is not an edit.
       if (changedKeys(mods as Record<string, unknown>, row).every(k => BOOKKEEPING.has(k))) return
       tell(name)
       if (toLedger && !isWritingRemote()) transaction?.on?.('complete', () => toLedger(key))

@@ -1,4 +1,4 @@
-/** Settling up with a person. Part of db/txHelpers.js. */
+/** Settling up with a person. Part of db/txHelpers.ts. */
 
 import db, { UNSYNCED } from '../db'
 import { applyBalanceEffect } from '../balances'

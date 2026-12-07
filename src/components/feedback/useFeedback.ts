@@ -11,14 +11,13 @@ import { CONTACT_EMAIL } from '../../lib/contact'
  * dialog (web/ui/FeedbackDialog) alike, so the two cannot disagree about what
  * a report holds.
  *
- * Signed in, it goes to the cloud (lib/feedback.js). Signed out, or with no
+ * Signed in, it goes to the cloud (lib/feedback.ts). Signed out, or with no
  * cloud set up, there is no account to send it as, so the same words open in
  * an email instead.
  */
 export function useFeedback() {
-  // AuthContext and ToastContext are still JS, made with createContext(null): this is their shape.
-  const { user } = useAuth() as { user?: object | null }
-  const { showToast } = useToast() as unknown as { showToast: (text: string, type?: string) => void }
+  const { user } = useAuth()
+  const { showToast } = useToast()
   const [open, setOpen] = useState(false)
   const [kind, setKind] = useState<FeedbackKind>('bug')
   const [message, setMessage] = useState('')

@@ -14,7 +14,7 @@ if (!isSupabaseConfigured) {
 }
 
 // createClient throws outright on an empty URL, and this module sits on
-// main.jsx's import path via AuthContext. An unset env var therefore used to
+// main.tsx's import path via AuthContext. An unset env var therefore used to
 // take the entire app down to a blank screen instead of just disabling sync —
 // the opposite of the offline-first behaviour the warning above promises.
 //

@@ -211,7 +211,7 @@ export interface Debt {
  *  lib/splitModes.ts resolveBillShares. */
 export interface BillSplit {
   mode?: string
-  /** Your own row of the split (components/PeopleSplit.jsx writes
+  /** Your own row of the split (components/PeopleSplit.tsx writes
    *  `{ included, value }`), not a number. */
   you?: BillSplitPerson | null
   people?: BillSplitPerson[]

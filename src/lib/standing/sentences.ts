@@ -12,7 +12,7 @@ import type { Level } from './level'
 /**
  * Everything the note can say, as candidates: a sentence, what it is about
  * (its family - a note says one thing about the pace, not three), how much it
- * matters, and the figures it is made of. The composer (compose.js) picks
+ * matters, and the figures it is made of. The composer (compose.ts) picks
  * among them; nothing here picks, and nothing here prints a figure it was not
  * given or one that would read wrong - a builder that has not got what it
  * needs returns nothing.

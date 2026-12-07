@@ -13,7 +13,7 @@ import { getBaseCurrency } from '../lib/money'
 /**
  * The pieces that make an account look like a card.
  *
- * All of this began life inside pages/AccountNew.jsx, where it was the third
+ * All of this began life inside pages/AccountNew.tsx, where it was the third
  * step of the create flow. The edit screen needed the same gallery, the same
  * colour row and the same network logos, and a second copy of a coverflow
  * rail with hand-tuned angles in it would have drifted from the original

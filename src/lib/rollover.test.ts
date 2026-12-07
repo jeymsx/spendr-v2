@@ -237,7 +237,7 @@ describe('keptLeftover', () => {
 /**
  * The switch. It used to write the flag and nothing else, so a category with
  * no start month carried nothing and the switch did nothing. These are the
- * rules the screens now follow; rolloverSettings.test.js runs them against a
+ * rules the screens now follow; rolloverSettings.test.ts runs them against a
  * database.
  */
 describe('the global switch', () => {

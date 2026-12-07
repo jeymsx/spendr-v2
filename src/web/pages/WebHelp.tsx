@@ -16,7 +16,7 @@ import { useFeedback } from '../../components/feedback/useFeedback'
 import type { HelpArticle } from '../../lib/help'
 
 /**
- * The help centre on a computer (lib/help.js; the phone's is pages/help).
+ * The help centre on a computer (lib/help.ts; the phone's is pages/help).
  *
  * The front page is a help centre's: the question in the middle, the search
  * under it, a few answers to press without typing, then the topics and the
@@ -40,7 +40,7 @@ export default function WebHelp() {
 
 function HelpHub() {
   const navigate = useNavigate()
-  // Still stuck: a message from the app when it can send one, an email when it cannot (lib/feedback.js).
+  // Still stuck: a message from the app when it can send one, an email when it cannot (lib/feedback.ts).
   const f = useFeedback()
   const contact = () => { if (f.canSend) f.show('other'); else window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Spendr help')}` }
   const [params, setParams] = useSearchParams()

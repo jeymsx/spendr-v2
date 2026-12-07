@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import db from '../../db/db'
 import { useLiveQuery } from '../../hooks/useLiveQuery'
 import { useTheme } from '../../context/ThemeContext'
-import SubPageJs from '../../components/SubPage'
+import SubPage from '../../components/SubPage'
 import Segmented from '../../components/ui/Segmented'
 import { setViewMode, getViewPreference } from '../../web/useViewMode'
 import useRates from '../../hooks/useRates'
@@ -16,10 +16,7 @@ import { setBudgetRollover } from '../../lib/rolloverSettings'
 import {
   ACCENT_COLORS, IconPalette, RowChevron, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow,
 } from './shared'
-import type { Loose, Theme } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 /**
  * Preferences: how the app looks, and how it behaves.
@@ -43,7 +40,7 @@ const SubPage = SubPageJs as Loose<typeof SubPageJs>
  */
 export default function Preferences() {
   const navigate = useNavigate()
-  const { theme, setTheme, style, setStyle, accentColor } = useTheme() as Theme
+  const { theme, setTheme, style, setStyle, accentColor } = useTheme()
   const meta = useLiveQuery(() => db.meta.toArray(), [], [])
   const fx = useRates()
   const [view, setView] = useState(getViewPreference)
@@ -52,7 +49,7 @@ export default function Preferences() {
     (meta ?? []).find(m => m.key === key)?.value ?? fallback
   const skipConfirm = !!read('skipConfirm', false)
   const budgetRollover = !!read('budgetRollover', false)
-  // On unless it was turned off - lib/netWorth.js debtsCountFrom.
+  // On unless it was turned off - lib/netWorth.ts debtsCountFrom.
   const countDebts = read('netWorthDebts', true) !== false
   const netWorthMode = read('netWorthMode', 'converted') === 'separated' ? 'separated' : 'converted'
   const put = (key: string, value: unknown) =>
@@ -118,9 +115,9 @@ export default function Preferences() {
           <RowDivider />
           {/* The default for a category that has not been decided on its own.
               Turning it off here does not turn off a category you switched on
-              deliberately - see lib/rollover.js. Turning it ON also gives
+              deliberately - see lib/rollover.ts. Turning it ON also gives
               every category the month it starts carrying from
-              (lib/rolloverSettings.js); the flag alone carried nothing. */}
+              (lib/rolloverSettings.ts); the flag alone carried nothing. */}
           <SettingsRow
             iconEl={
               <RowIcon color="violet">
@@ -143,7 +140,7 @@ export default function Preferences() {
           {/* Money between you and other people - the Debts page - as part
               of net worth: what they owe you adds, what you owe them takes
               off. On unless turned off. Every net-worth figure reads it,
-              through lib/netWorth.js. */}
+              through lib/netWorth.ts. */}
           <SettingsRow
             iconEl={
               <RowIcon color="amber">

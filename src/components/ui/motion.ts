@@ -7,7 +7,7 @@
  * numbers live as custom properties in index.css (--ease-out, --ease-sheet,
  * --ease-settle, --press-in, --press-out) for the things CSS animates, and
  * here for the few things a finger drives. They are the recap's values too
- * (recap/theme.js): zero bounce, arrivals that settle rather than stop, and
+ * (recap/theme.ts): zero bounce, arrivals that settle rather than stop, and
  * nothing that overshoots. A shared spring is what makes separate movements
  * read as one gesture.
  *

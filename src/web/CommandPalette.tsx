@@ -24,7 +24,6 @@ import {
 import { foldPlans, planFactor } from '../utils/installments'
 import { searchHelp } from '../lib/helpSearch'
 import { helpTopic } from '../lib/help'
-import type { Auth, Theme } from '../pages/settings/untyped'
 
 /**
  * Search everything, go anywhere, do anything: Ctrl+K (⌘K on a Mac), or /,
@@ -32,7 +31,7 @@ import type { Auth, Theme } from '../pages/settings/untyped'
  *
  * Empty, it lists the pages and the things you can start. Typed into, it
  * finds pages and actions by name, then accounts, categories, bills, goals
- * and people (lib/search.js, the phone's own search), then the newest
+ * and people (lib/search.ts, the phone's own search), then the newest
  * transactions that match - by what they say, their category, account or
  * amount - and the way to all of them in Transactions.
  */
@@ -129,8 +128,8 @@ interface CommandPaletteProps {
 function CommandPalette({ initial, onClose }: CommandPaletteProps) {
   const navigate = useNavigate()
   const { openAdd } = useAddFlow()
-  const { theme, setTheme } = useTheme() as Theme
-  const { user } = useAuth() as Auth
+  const { theme, setTheme } = useTheme()
+  const { user } = useAuth()
   const { runSync } = useSyncManager()
   const [q, setQ] = useState(initial)
   const [active, setActive] = useState(0)
@@ -212,7 +211,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
         })
       }
     }
-    // A question, not a thing in the ledger: the help centre's answers to it (lib/help.js).
+    // A question, not a thing in the ledger: the help centre's answers to it (lib/help.ts).
     if (query.length >= 3) {
       for (const a of searchHelp(query, { limit: 3 })) {
         out.push({ id: `help-${a.id}`, group: 'Help', label: a.title, meta: helpTopic(a.topic)?.title, icon: <IHelp />, run: () => go(`/help/${a.id}`) })

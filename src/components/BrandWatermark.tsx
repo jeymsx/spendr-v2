@@ -150,7 +150,7 @@ export default function BrandWatermark({ brand, className = 'acct-card-watermark
   // joint pot) would otherwise drop through to the banknote glyph, which is
   // the placeholder-looking box this art exists to replace.
   const art = brand?.symbol
-    // Its own currency's sign in the cash art (lib/accountBrands.js), sized down when it is more than one letter.
+    // Its own currency's sign in the cash art (lib/accountBrands.ts), sized down when it is more than one letter.
     ? { ...BRAND_ART.cash, text: String(brand.symbol), fontSize: String(brand.symbol).length <= 1 ? 58 : fontSizeFor(String(brand.symbol)) }
     : (BRAND_ART[key ?? ''] ?? BRAND_ART[brand?.mark ?? ''])
 

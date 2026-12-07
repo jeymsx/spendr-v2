@@ -57,7 +57,7 @@ import type { PhAccountPreset } from '../lib/phAccounts'
  * credit step is skipped entirely for accounts that cannot have a statement,
  * so nobody is scrolled past four fields that do not apply to them.
  *
- * Saving goes through buildAccountRow/createAccount in Accounts.jsx, shared
+ * Saving goes through buildAccountRow/createAccount in Accounts.tsx, shared
  * with the edit sheet, so the two screens cannot drift on which fields a
  * credit card nulls or that currency is always PHP.
  */
@@ -165,7 +165,7 @@ export default function AccountNew() {
   const isInvestment = draft.type === 'investment'
 
   /* A loan's monthly rate: typed, or worked out from the months left - the
-     way a lender quotes it. See lib/loans.js. */
+     way a lender quotes it. See lib/loans.ts. */
   const loanOwed = isLoan ? (parseMoney(draft.startingBal) || 0) : 0
   const loanPayment = isLoan ? (parseMoney(draft.minPayment) || 0) : 0
   const loanRate = (() => {
@@ -199,7 +199,7 @@ export default function AccountNew() {
   // Changing type away from credit can strand the index past the end.
   const current = steps[Math.min(step, steps.length - 1)]
 
-  /* Compared as the name reads (lib/nameKey.js): case, spaces and characters
+  /* Compared as the name reads (lib/nameKey.ts): case, spaces and characters
      nobody can see do not make a name with a zero-width space in it a different account from Cash. */
   const taken = useMemo(
     () => new Set((accounts ?? []).map(a => nameKey(a.name ?? ''))),
@@ -290,7 +290,7 @@ export default function AccountNew() {
    * Instant, not smooth. This is a new page rather than a movement within
    * one, and animating it would read as the old page sliding away.
    *
-   * <main> is the scroller, not the window - see layouts/AppLayout.jsx - so
+   * <main> is the scroller, not the window - see layouts/AppLayout.tsx - so
    * window.scrollTo would do nothing here.
    */
   useEffect(() => {
@@ -346,7 +346,7 @@ export default function AccountNew() {
          the net-worth line steps on the day it was added; a loan's balance is
          what you owe, stored negative; a card has no balance to set - what it
          owes comes from its charges - so what it already owes is written as
-         its first one, a correction (db/accountWrites.js createCard), and it
+         its first one, a correction (db/accountWrites.ts createCard), and it
          fills in from there. */
       if (isInvestment) await createInvestment(row, parseMoney(draft.startingBal) || 0)
       else if (isCredit) await createCard(row, parseMoney(draft.owedNow) || 0)
@@ -446,7 +446,7 @@ export default function AccountNew() {
           step count with it. Halfway down the bank list there was nothing on
           screen saying where you were or how to get out.
 
-          The pinned top every page has (ui/PinnedTop.jsx): clear at rest,
+          The pinned top every page has (ui/PinnedTop.tsx): clear at rest,
           frosted once the bank grid or the card slides under it. It had a
           frost of its own, always on and fading out partway down the bar,
           which left bank logos showing sharp behind the title.
@@ -917,7 +917,7 @@ export default function AccountNew() {
 
         hint="What this account's balance and its transactions are in."
       />
-      {/* Before what you set up is thrown away (hooks/useBackGuard.js). */}
+      {/* Before what you set up is thrown away (hooks/useBackGuard.ts). */}
       <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
     </div>
   )

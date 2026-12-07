@@ -10,26 +10,20 @@ import { CSS } from '@dnd-kit/utilities'
 import { useBack } from '../../hooks/useBack'
 import db from '../../db/db'
 import { useLiveQuery } from '../../hooks/useLiveQuery'
-import SubPageJs from '../../components/SubPage'
+import SubPage from '../../components/SubPage'
 import SegTabs from '../../components/SegTabs'
-import ButtonJs from '../../components/ui/Button'
-import SheetJs from '../../components/ui/Sheet'
+import Button from '../../components/ui/Button'
+import Sheet from '../../components/ui/Sheet'
 import Divider from '../../components/ui/Divider'
 import IconButton from '../../components/ui/IconButton'
-import EmptyStateJs from '../../components/ui/EmptyState'
+import EmptyState from '../../components/ui/EmptyState'
 import { IconPlus } from '../../components/icons'
 import { CategoryRow, CategoryPresetsSheet } from './Categories'
 import { CategoryFormSheet } from './CategoryForm'
 import Card from '../../components/ui/Card'
 import type { Category } from '../../types'
 import type { CategoryRowProps } from './Categories'
-import type { Loose } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const EmptyState = EmptyStateJs as Loose<typeof EmptyStateJs>
-const Sheet = SheetJs as Loose<typeof SheetJs>
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 // ── Sortable category row (for drag-to-reorder) ────────────────────────────────
 
@@ -83,7 +77,7 @@ export interface CategoryManagerProps {
  *
  * `variant="page"` is the mobile route at /settings/categories, with the
  * app's standard sub-page header. `variant="sheet"` is the modal the DESKTOP
- * settings uses - src/web/pages/WebSettings.jsx imports CategoryManagerSheet
+ * settings uses - src/web/pages/WebSettings.tsx imports CategoryManagerSheet
  * and presents it over a two-pane layout, where a route would be wrong.
  *
  * A variant rather than two components, because what matters here is the
@@ -346,7 +340,7 @@ export function CategoryManager({ open, onClose, variant = 'sheet' }: CategoryMa
   )
 }
 
-/** The desktop modal. Imported by src/web/pages/WebSettings.jsx. */
+/** The desktop modal. Imported by src/web/pages/WebSettings.tsx. */
 export function CategoryManagerSheet(props: CategoryManagerProps) {
   return <CategoryManager {...props} variant="sheet" />
 }

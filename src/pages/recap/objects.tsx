@@ -14,7 +14,7 @@ import type { ReactNode } from 'react'
  * faster - a stamp for every visit, a receipt for what was bought.
  *
  * They are paper, so they are drawn in the palette's paper colours, never in
- * the card's white-on-colour: see parts.jsx.
+ * the card's white-on-colour: see parts.tsx.
  */
 
 type ReceiptRow = {

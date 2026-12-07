@@ -64,7 +64,7 @@ export interface NotesEdgeOptions {
  * ── What moves ──
  *
  * The page under the finger drifts left a third as fast, dimming, while
- * Notes - the real page, drawn inert (pages/Notes.jsx `peek`) - comes in over
+ * Notes - the real page, drawn inert (pages/Notes.tsx `peek`) - comes in over
  * it with the finger. Let go past a third of the way, or flick it, and it
  * finishes and the route changes under it; the drawn copy stays over the real
  * page for a moment, so the swap cannot be seen. Short of that it slides back

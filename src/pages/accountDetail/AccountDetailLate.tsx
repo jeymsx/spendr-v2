@@ -11,7 +11,7 @@ export interface AccountDetailLateProps {
   loggingCharge: boolean
 }
 
-/** A card that is late, and what that is about to cost. Part of ../AccountDetail.jsx. */
+/** A card that is late, and what that is about to cost. Part of ../AccountDetail.tsx. */
 export default function AccountDetailLate({ isCredit, lateInfo, acctFmt, creditData, logFinanceCharge, loggingCharge }: AccountDetailLateProps) {
   return (
     <>

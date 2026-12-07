@@ -32,7 +32,7 @@ import { symbolOf } from '../lib/currency'
  * `at` given is a figure already priced - a transaction's stored baseAmount,
  * from the day it happened. It is shown as it was recorded and never
  * re-derived, because re-deriving a past amount at today's rate would move a
- * month you had already closed. See lib/fx.js.
+ * month you had already closed. See lib/fx.ts.
  */
 
 function IconConvert() {

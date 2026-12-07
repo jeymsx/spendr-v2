@@ -5,10 +5,10 @@
  * "Ca" + a zero-width space + "sh" prints as Cash. It was accepted beside the
  * real one - two accounts that look identical and are two different keys, and
  * every transaction, bill and balance finds its account BY NAME. The check
- * compares names the way lib/nameKey.js does, and what is saved has the
+ * compares names the way lib/nameKey.ts does, and what is saved has the
  * invisible characters taken out.
  *
- * Shallow, like AccountForm.card.test.jsx: the database is a stand-in, and the
+ * Shallow, like AccountForm.card.test.tsx: the database is a stand-in, and the
  * rename's follow-on writes are not run - the account's own update is the
  * first thing the save does, and what it is handed is what is pinned here.
  */

@@ -10,7 +10,7 @@ export interface AccountDetailEarmarksProps {
   acctFmt: AcctFmt
 }
 
-/** What an account's balance is earmarked for. Part of ../AccountDetail.jsx. */
+/** What an account's balance is earmarked for. Part of ../AccountDetail.tsx. */
 export default function AccountDetailEarmarks({ goalSplit, acctFmt }: AccountDetailEarmarksProps) {
   return (
     <>

@@ -41,7 +41,7 @@
  *
  * Pay used to come from Recurring alone, so a salary logged as it arrived and
  * never set up there did not exist to the forecast. It can now read pay off
- * the ledger too (lib/incomeStreams.js): a salary that keeps landing on the
+ * the ledger too (lib/incomeStreams.ts): a salary that keeps landing on the
  * 15th and the 30th is expected on the next 15th. Which of the two it uses is
  * a setting - Recurring, history, or both, where both leaves out any found
  * pay that a Recurring item already covers, so nothing is counted twice.
@@ -49,7 +49,7 @@
  * counted, until it arrives.
  *
  * The defaults here are the forecast as it always was; the app's own
- * defaults live with its settings (hooks/useForecast.js).
+ * defaults live with its settings (hooks/useForecast.ts).
  */
 
 import { advanceNextDate, parseDateLocal } from '../utils/recurring'

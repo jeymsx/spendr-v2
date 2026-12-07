@@ -68,7 +68,7 @@ export default function WebNotifications() {
       width={980}
       actions={unread > 0 ? <Btn icon={<ICheck size={14} />} onClick={markAll}>Mark all read</Btn> : null}
     >
-      {/* The Getting started list lives here, pinned above the news (lib/gettingStarted.js);
+      {/* The Getting started list lives here, pinned above the news (lib/gettingStarted.ts);
           done, it says so until it is put away. */}
       {gettingStarted.ready && <GettingStartedPanel gs={gettingStarted} className="mb-5" />}
       {rows && rows.length === 0 ? (

@@ -40,7 +40,7 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
   function Heading({ title, sub }, ref) {
     return (
       <div className="shrink-0 pt-1">
-        {/* Focused when the step arrives (Onboarding.jsx), so a screen
+        {/* Focused when the step arrives (Onboarding.tsx), so a screen
             reader reads the question - which is also why it can take focus
             without being a control. */}
         <h2 ref={ref} tabIndex={-1} className="text-28 font-semibold leading-[1.15] tracking-tight text-white outline-none text-balance">

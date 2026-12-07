@@ -1,6 +1,5 @@
 import { glassBadgeSvg, glassPalette, type GlassPalette } from '../glass/glass'
-// A namespace import, because Celebration is a JSDoc typedef in that JS module and not one of its exports.
-import type * as Achievements from '../../context/AchievementContext'
+import type { Celebration } from '../../context/AchievementContext'
 import { LOGO_LARGE, seeded, seedOf } from '../../pages/recap/assets'
 import {
   H, INNER, P, W, clip, font, loadFonts, loadGlass, loadImage, makeCanvas, roundRect, shadowed, toPng, wrap,
@@ -14,10 +13,9 @@ import {
  * its name in two big lines and what it means under them - with Spendr's mark
  * at the top and "Made with Spendr" at the foot. Nothing that needs reading
  * goes above 250 or below 1640, where a story's app draws its own things
- * (see canvasKit.js).
+ * (see canvasKit.ts).
  */
 
-type Celebration = Achievements.Celebration
 type AchievementKind = Celebration['kind']
 
 /* The medallion's size on the picture, and so the size it is flattened at:

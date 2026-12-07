@@ -63,7 +63,7 @@ export default function WebHome() {
   const name = nameMeta?.value?.trim() || ''
   const { loading, breakdown, groups, txAll, base, credit } = useAccountsView()
   const categories = useLiveQuery(() => db.categories.toArray(), [], [])
-  // The default a category with no opinion of its own carries by (lib/rollover.js).
+  // The default a category with no opinion of its own carries by (lib/rollover.ts).
   const rolloverDefault = useLiveQuery(async () => !!(await db.meta.get('budgetRollover'))?.value, [], false)
   const period = useMemo(() => ({ range: '1m', month: null }), [])
   const month = useInsightsData(period)
@@ -147,7 +147,7 @@ export default function WebHome() {
     >
       <div className="grid grid-cols-12 gap-5 mb-8">
         {/* The phone's wallet: its silhouette (the tab hanging off the foot,
-            pages/dashboard/wallet.jsx), its stitching and its pocket, in the
+            pages/dashboard/wallet.tsx), its stitching and its pocket, in the
             accent - the one card on the page that is a thing rather than a
             figure. The tab folds the piles away, as on the phone. */}
         {/* The body ends level with the cards beside it; the tab hangs below,

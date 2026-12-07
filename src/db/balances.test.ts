@@ -13,11 +13,11 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
  *
  * `db` is a small in-memory stand-in for the three Dexie calls this module
  * makes - accounts looked up by name, updated by id, and the balances table
- * put by account name. The same shape txHelpers.test.js uses; not a Dexie
+ * put by account name. The same shape txHelpers.test.ts uses; not a Dexie
  * emulator and not trying to be.
  *
  * Every assertion below was checked against a deliberately broken copy of
- * balances.js - see the note at the bottom.
+ * balances.ts - see the note at the bottom.
  */
 
 import type { Account, BalanceRow, Transaction } from '../types'
@@ -348,7 +348,7 @@ describe('a balance worked out from the ledger', () => {
 })
 
 /*
- * Checked against broken copies of balances.js:
+ * Checked against broken copies of balances.ts:
  *
  *   reinstating `toCredit ? -a : +a` on the transfer destination
  *     -> fails "reduces the debt", "can overpay", and the round-trip of the

@@ -4,7 +4,7 @@
  * A note is stored as the editor's own document (ProseMirror JSON: blocks of
  * headings, paragraphs and lists, each holding runs of text). The list, search
  * and the synced copy's title only ever want its words, so they are worked out
- * here, from the JSON, without an editor: lib/sync.js does it for a note that
+ * here, from the JSON, without an editor: lib/sync.ts does it for a note that
  * arrives from another device, and it must not load the editor to do so.
  *
  * Pure: no database, no clock beyond the `now` a caller passes.

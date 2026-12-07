@@ -91,7 +91,7 @@ function safeDecode(s: string) {
 /** The title the page asked for, kept while the App lock shows plain "Spendr" instead. */
 let wanted = 'Spendr'
 
-/** Whether the App lock is up (components/lock/LockGate.jsx sets the class). */
+/** Whether the App lock is up (components/lock/LockGate.tsx sets the class). */
 const lockedNow = () => typeof document !== 'undefined' && document.documentElement.classList.contains('app-locked')
 
 /**

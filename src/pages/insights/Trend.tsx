@@ -1,4 +1,4 @@
-import { EmptyState } from './jsBoundary'
+import EmptyState from '../../components/ui/EmptyState'
 import { TREND_SERIES } from '../../lib/trendSettings'
 import { CHART_COLORS, TREND_HEIGHT, TREND_NAMES, TrendChart } from './Charts'
 import { SectionHeading } from './shared'

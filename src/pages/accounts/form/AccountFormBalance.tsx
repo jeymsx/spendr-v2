@@ -22,7 +22,7 @@ export interface AccountFormBalanceProps {
   setInvestedStart: (v: string) => void
 }
 
-/** The account form's balance, its correction, and what went into an investment. Part of ../AccountForm.jsx. */
+/** The account form's balance, its correction, and what went into an investment. Part of ../AccountForm.tsx. */
 export default function AccountFormBalance({ isEdit, isInvestmentType, isCardType, isLoanType, owedField, startingBal, setOwedNow, currency, setStartingBal, owedChange, adjustDiff, setCurrencyOpen, saving, investedStart, setInvestedStart }: AccountFormBalanceProps) {
 
   return (

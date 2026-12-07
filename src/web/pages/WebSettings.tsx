@@ -74,7 +74,7 @@ const GROUPS: Array<{ label: string, items: NavItem[] }> = [
   },
 ]
 
-/* The developer's alone (lib/developer.js): what people have sent from Report a bug. */
+/* The developer's alone (lib/developer.ts): what people have sent from Report a bug. */
 const INBOX: NavItem = { to: '/settings/feedback', label: 'Bug reports & ideas', Icon: IInbox }
 
 export default function WebSettings() {

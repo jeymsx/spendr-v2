@@ -1,16 +1,13 @@
 /**
  * The privacy policy and terms sheet in Settings.
  *
- * The text itself is lib/policy.js, which the website reads too, so the app
+ * The text itself is lib/policy.ts, which the website reads too, so the app
  * and the site can never tell two different stories.
  */
-import SheetJs from '../../components/ui/Sheet'
+import Sheet from '../../components/ui/Sheet'
 import Divider from '../../components/ui/Divider'
 import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '../../lib/policy'
-import type { Loose } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Sheet = SheetJs as Loose<typeof SheetJs>
 
 // ── Policy sheet ──────────────────────────────────────────────────────────────
 

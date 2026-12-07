@@ -25,7 +25,7 @@ import type { Account, Category, ChallengeRow, Recurring, Transaction, WishRow }
  * recomputed from data the app already has - a card's statement, a bill's
  * date, a category's spending - and given an id that names it for good:
  * "budget:<category>:2026-09:80" happens once, whatever recomputes it. The
- * store (db/notifications.js) records each id the first time it appears and
+ * store (db/notifications.ts) records each id the first time it appears and
  * never again, so the list keeps its history - a card paid off does not make
  * last week's "due in 3 days" vanish - without any of the thirty places that
  * write a transaction having to know notifications exist.
@@ -40,7 +40,7 @@ import type { Account, Category, ChallengeRow, Recurring, Transaction, WishRow }
  *
  * ── The same words and dates as the push reminders ──
  *
- * Card and bill wording matches lib/reminders.js, and the dates come from the
+ * Card and bill wording matches lib/reminders.ts, and the dates come from the
  * same cardStatements over the same rows, scheduled ones included - a
  * payment set for tomorrow silences both - so the lock screen and this list
  * never disagree.
@@ -253,7 +253,7 @@ export function collectNotifications({
       /* Dated when it is first said, which is what makes it news. Dated the
          day it went stale, or the 1st, it was filed under a day already
          looked at: no dot, and below everything newer in the list. The list
-         keeps the first date it was given (db/notifications.js). */
+         keeps the first date it was given (db/notifications.ts). */
       const sameYear = since.getFullYear() === now.getFullYear()
       offer({
         id: `backup:${lastBackup ? ymd(since) : 'never'}:${monthKeyOf(now)}`,
@@ -313,10 +313,10 @@ export function collectNotifications({
     })
   }
 
-  // ── A wish whose wait is over: "Still want it?", worded as the push is (lib/reminders.js) ──
+  // ── A wish whose wait is over: "Still want it?", worded as the push is (lib/reminders.ts) ──
   for (const w of wishes) {
     if (!w || !isReady(w, now)) continue
-    // wishes.js asks for both dates, and reads each with ?. so either may be missing.
+    // wishes.ts asks for both dates, and reads each with ?. so either may be missing.
     const at = readyAt(w as Parameters<typeof readyAt>[0])
     offer({
       id: `wish:${w.syncId ?? w.id}:${w.coolUntil ?? ''}`, kind: 'wish-ready', at: at.toISOString(),
@@ -349,7 +349,7 @@ export function collectNotifications({
 
 /**
  * The moment each budgeted category reached "near" its limit (80%, from
- * lib/budgetLevels.js - the line every surface shares), or went over it, in
+ * lib/budgetLevels.ts - the line every surface shares), or went over it, in
  * each of `months` - the latest of the two, for each.
  *
  * The limit is the EFFECTIVE one, rollover included, exactly as the Budget

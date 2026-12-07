@@ -22,7 +22,7 @@ import {
  * The editor's glyphs.
  *
  * Untitled UI's where it has one, at the app's 1.8 weight (components/
- * icons.jsx), and drawn here on the same 24 grid where it has none - a
+ * icons.tsx), and drawn here on the same 24 grid where it has none - a
  * numbered list, a dashed one, a checklist, indenting and a quote are not in
  * the pack. Stroke only, round caps and joins, `currentColor`, so they sit in
  * one row with the pack's without a seam.

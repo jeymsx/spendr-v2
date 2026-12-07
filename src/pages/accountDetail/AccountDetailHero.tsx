@@ -26,7 +26,7 @@ export interface AccountDetailHeroProps {
   loanInfo: LoanInfo | null
 }
 
-/** An account page's one number, and what qualifies it. Part of ../AccountDetail.jsx. */
+/** An account page's one number, and what qualifies it. Part of ../AccountDetail.tsx. */
 export default function AccountDetailHero({ isInvestment, isLoan, account, typeLabel, isCredit, isOwed, totalUsed, acctFmt, creditData, limit, usedPct, invStatus, setValueOpen, navigate, loanInfo }: AccountDetailHeroProps) {
   return (
     <>

@@ -5,7 +5,7 @@ import { INVISIBLE } from '../../lib/nameKey'
  * The two layouts a file can have.
  *
  * SPENDR is what Spendr itself writes - Settings > Reports & exports >
- * Transactions as CSV (settings/shared.jsx buildAndDownloadCSV). It was
+ * Transactions as CSV (settings/shared.tsx buildAndDownloadCSV). It was
  * called "legacy" and shown to people as "from an older version", which is
  * what a file Spendr made this morning looked like to the person importing it.
  *
@@ -39,7 +39,7 @@ export const LIMITS = { description: 100, account: 40, category: 30 }
  * another and is not equal to it - "Cash" and "Cash" with a zero-width space
  * were two accounts - and a bidi override can make a name read backwards.
  */
-// One list of them for the whole app (lib/nameKey.js), so the forms and the importer agree on what is invisible.
+// One list of them for the whole app (lib/nameKey.ts), so the forms and the importer agree on what is invisible.
 
 export function stripInvisible(s: string) {
   return s.replace(INVISIBLE, '')
@@ -125,7 +125,7 @@ export function nameIndex(existing: Iterable<string>, limit: number) {
 }
 
 /**
- * A row the importer can write. csv.js marks the ones it cannot with a
+ * A row the importer can write. csv.ts marks the ones it cannot with a
  * `problem`, and they travel with the rest so the preview can say which and why.
  */
 export function canImport(row: { problem?: string }) {

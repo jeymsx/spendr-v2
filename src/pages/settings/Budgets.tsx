@@ -1,7 +1,7 @@
 /**
  * Monthly limits: the manager, and the page it lives on.
  *
- * Lifted out of Settings.jsx unchanged.
+ * Lifted out of Settings.tsx unchanged.
  */
 import { useState, useMemo } from 'react'
 import db from '../../db/db'
@@ -10,23 +10,17 @@ import { useLiveQuery } from '../../hooks/useLiveQuery'
 import { useToast } from '../../context/ToastContext'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '../../utils/moneyInput'
 import { rollsOver, monthKey, planLimitSave } from '../../lib/rollover'
-import SubPageJs from '../../components/SubPage'
+import SubPage from '../../components/SubPage'
 import CategoryGlyph from '../../components/CategoryGlyph'
-import ButtonJs from '../../components/ui/Button'
-import EmptyStateJs from '../../components/ui/EmptyState'
-import SheetJs from '../../components/ui/Sheet'
+import Button from '../../components/ui/Button'
+import EmptyState from '../../components/ui/EmptyState'
+import Sheet from '../../components/ui/Sheet'
 import { baseSymbol } from '../../lib/money'
 import { useLeaveGuard } from '../../hooks/useBackGuard'
 import DiscardSheet from '../../components/DiscardSheet'
 import Card from '../../components/ui/Card'
 import type { Category } from '../../types'
-import type { Loose, Toast } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const EmptyState = EmptyStateJs as Loose<typeof EmptyStateJs>
-const Sheet = SheetJs as Loose<typeof SheetJs>
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 // ── Budget summary card (inside category manager) ──────────────────────────────
 
@@ -50,7 +44,7 @@ export interface BudgetManagerProps {
  *
  * `variant="page"` is the mobile route at /settings/budgets, with the app's
  * standard sub-page header. `variant="sheet"` is the modal the DESKTOP
- * settings uses - src/web/pages/WebSettings.jsx imports BudgetManagerSheet and
+ * settings uses - src/web/pages/WebSettings.tsx imports BudgetManagerSheet and
  * presents it over a two-pane layout, where a full-page route would be wrong.
  *
  * A variant rather than two components, because everything that matters here
@@ -60,7 +54,7 @@ export interface BudgetManagerProps {
  */
 export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManagerProps) {
   const asPage = variant === 'page'
-  const { showToast } = useToast() as unknown as Toast
+  const { showToast } = useToast()
   const [localBudgets, setLocalBudgets] = useState<Record<string, string>>({})
   /* Pending too, and that is the fix. The carry toggle used to write straight
      to the database while every other control on this page waited for Save -
@@ -122,7 +116,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
     onClose()
   }
 
-  // The page asks before limits you typed are thrown away (hooks/useBackGuard.js).
+  // The page asks before limits you typed are thrown away (hooks/useBackGuard.ts).
   const leaveGuard = useLeaveGuard(asPage && open && hasPendingChanges && !saving, close)
 
   function handleLocalChange(catId: number, str: string) {
@@ -132,7 +126,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
   async function saveAll() {
     setSaving(true)
     try {
-      /* One patch per category, worked out in lib/rollover.js: the limit, the
+      /* One patch per category, worked out in lib/rollover.ts: the limit, the
          carry flag and the month the carry starts from, together. They were
          two writes that each had to guess what the other would do, and the
          second skipped whenever the state the button showed equalled the
@@ -373,7 +367,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
   )
 }
 
-/** The desktop modal. Imported by src/web/pages/WebSettings.jsx. */
+/** The desktop modal. Imported by src/web/pages/WebSettings.tsx. */
 export function BudgetManagerSheet(props: BudgetManagerProps) {
   return <BudgetManager {...props} variant="sheet" />
 }

@@ -1,6 +1,11 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card, EmptyState, SectionHeading, SectionLabel, SubPage, TrendRangeChips } from './jsBoundary'
+import Card from '../../components/ui/Card'
+import EmptyState from '../../components/ui/EmptyState'
+import SectionHeading from '../../components/ui/SectionHeading'
+import SectionLabel from '../../components/ui/SectionLabel'
+import SubPage from '../../components/SubPage'
+import { TrendRangeChips } from '../accounts/Trend'
 import Divider from '../../components/ui/Divider'
 import { SkeletonHero } from '../../components/ui/Skeleton'
 import { IconBankUI, IconCardUI, IconDebt, IconReceipt, IconTrendUp, IconWalletUI } from '../../components/icons'
@@ -37,7 +42,7 @@ export default function NetWorthPage() {
   const base = useBaseCurrency()
   const kept = useInsightsState()
   const nw = useNetWorthSeries(kept.net)
-  // Grown out of its card once its figures are in (zoom.js).
+  // Grown out of its card once its figures are in (zoom.ts).
   const arrival = useArrival(!nw.loading)
   const { data, current, range } = nw
   const { table: rates } = useRates()

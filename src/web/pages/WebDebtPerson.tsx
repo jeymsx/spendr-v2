@@ -20,7 +20,6 @@ import DataTable from '../ui/DataTable'
 import Popover, { MenuItem } from '../ui/Popover'
 import { Stat, Empty } from '../ui/display'
 import { IChevronLeft, IPlus, ITrash, IMore, IRefresh } from '../ui/icons'
-import type { Auth } from '../../pages/settings/untyped'
 import type { Debt } from '../../types'
 
 /**
@@ -38,7 +37,7 @@ export default function WebDebtPerson() {
   const { key } = useParams()
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const { user } = useAuth() as Auth
+  const { user } = useAuth()
   const [editDebt, setEditDebt] = useState<Partial<Debt> | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [settleOpen, setSettleOpen] = useState(false)

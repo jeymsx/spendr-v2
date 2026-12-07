@@ -38,7 +38,7 @@ const h = vi.hoisted(() => ({
   share: vi.fn(() => true),
   toldOfTransaction: null as ((row: Partial<RemoteTransaction>) => void) | null,
   unsynced: [] as TestTx[],
-  /** The small tables with a row still unsent, as lib/sync.js unsentTables would say. */
+  /** The small tables with a row still unsent, as lib/sync.ts unsentTables would say. */
   unsent: new Set<string>(),
   unsentTables: vi.fn(async () => new Set<string>()),
 }))

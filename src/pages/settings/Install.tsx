@@ -1,13 +1,10 @@
 import { useState } from 'react'
-import SheetJs from '../../components/ui/Sheet'
+import Sheet from '../../components/ui/Sheet'
 import InstallGuide from '../../components/InstallGuide'
 import { GlassArt } from '../../components/glass/GlassArt'
 import { promptInstall, useInstall } from '../../lib/install'
 import { RowChevron, RowIcon, SettingsRow } from './shared'
-import type { Loose } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Sheet = SheetJs as Loose<typeof SheetJs>
 
 /**
  * Settings > App > Install Spendr: a row, and the sheet it opens.

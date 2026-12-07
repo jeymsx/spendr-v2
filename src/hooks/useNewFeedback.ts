@@ -11,7 +11,7 @@ import { isSupabaseConfigured } from '../lib/supabase'
  */
 export function useNewFeedback(): number | null {
   const developer = useIsDeveloper()
-  const { user } = useAuth() as { user?: object | null }
+  const { user } = useAuth()
   const [count, setCount] = useState<number | null>(null)
   const able = developer && !!user && isSupabaseConfigured
 

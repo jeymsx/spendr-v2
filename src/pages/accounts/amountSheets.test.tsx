@@ -9,7 +9,7 @@ import type { Account } from '../../types'
  *
  * Each stripped its own input to [0-9.], so "-500" became 500, "1e5" became
  * 15, a yen took centavos and the figure could grow without end. They now use
- * typedAmount (utils/moneyInput.js) - still ungrouped as you type, so the
+ * typedAmount (utils/moneyInput.ts) - still ungrouped as you type, so the
  * caret stays put - and these pin what the field shows after a keystroke.
  */
 

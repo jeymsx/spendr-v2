@@ -12,7 +12,7 @@
  *
  * Laid out on a 402-point-wide frame, as a phone is, whatever the canvas:
  * the height follows the canvas's shape. The field is drawn small and the
- * canvas is blurred and stretched in CSS (YearField.jsx), which is what makes
+ * canvas is blurred and stretched in CSS (YearField.tsx), which is what makes
  * it read as heat rather than drawn lines, and costs a phone very little.
  *
  * GLSL ES 1.0, so WebGL 1 and 2 both run it.

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 /**
- * Which due date of a bill is paid, read from the charges (db/bills.js): a
+ * Which due date of a bill is paid, read from the charges (db/bills.ts): a
  * bill sent back by another device's older copy puts itself right, and a due
  * date already paid is recognised wherever it was paid.
  */

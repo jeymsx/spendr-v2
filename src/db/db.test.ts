@@ -7,7 +7,7 @@ import db, { BOOKKEEPING, SYNCED_TABLES, changedKeys } from './db'
  * and what it returns is what Dexie would merge into the change.
  *
  * What is pinned here is which writes count as an EDIT. An edit moves
- * updatedAt, and updatedAt is what a row's syncedAt is compared with (lib/sync.js
+ * updatedAt, and updatedAt is what a row's syncedAt is compared with (lib/sync.ts
  * isUnsent) - so a write of syncedAt that counted as one would move the stamp
  * it had just been set to match, and every push would make its rows look
  * changed again, for ever.

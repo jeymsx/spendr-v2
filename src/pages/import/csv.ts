@@ -333,7 +333,7 @@ function problemOf(readings: Reading[]) {
 // ── Text ───────────────────────────────────────────────────────────────────────
 
 /**
- * Text as Spendr's own export wrote it: export.js csvCell puts an apostrophe
+ * Text as Spendr's own export wrote it: export.ts csvCell puts an apostrophe
  * before a cell that starts with = + - @ so a spreadsheet will not run it as a
  * formula. It is taken off again here, so "-5 coupon" is the same description
  * after a round trip.

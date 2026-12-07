@@ -39,7 +39,7 @@ export function money(n: number, cur?: string): string {
 
 /** A short amount for a list of piles: "₱47.6K", "₱2M", "₱1T". */
 export function moneyK(n: number, cur?: string): string {
-  // Every tier compactAmount writes (lib/currency.js), T included.
+  // Every tier compactAmount writes (lib/currency.ts), T included.
   return fmtCompact(Math.abs(num(n)), cur || undefined).replace(/\.0(?=[KMBT])/, '')
 }
 

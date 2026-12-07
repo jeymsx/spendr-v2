@@ -28,7 +28,7 @@
  *
  * A transfer of the principal into the loan (it moves money, it is not
  * spending) and an expense for the interest (which is). See
- * db/accountWrites.js (payLoan). Nothing here writes anything.
+ * db/accountWrites.ts (payLoan). Nothing here writes anything.
  */
 
 import type { Account, Transaction } from '../types'
@@ -137,7 +137,7 @@ export function interestCarried(row: { loanInterest?: { amount?: unknown } | nul
 /**
  * A row from foldLoanPayments as the transaction it stands for - the
  * transfer - for a sheet to open, or a delete to take (which takes its
- * interest with it: db/txHelpers.js expandDeletion).
+ * interest with it: db/txHelpers.ts expandDeletion).
  *
  * An installment plan's drawn row too (utils/installments: foldPlans,
  * spendingRows): the stored payment it stands for, without the `plan` it

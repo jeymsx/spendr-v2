@@ -6,7 +6,7 @@ import {
   ComposedChart, Line,
 } from 'recharts'
 import CategoryGlyph from '../../components/CategoryGlyph'
-import { SectionLabel } from './jsBoundary'
+import SectionLabel from '../../components/ui/SectionLabel'
 import { fmt, fmtCompact } from '../../lib/money'
 import { prefersReducedMotion } from '../../components/ui/motion'
 import { TREND_SERIES } from '../../lib/trendSettings'
@@ -100,7 +100,7 @@ export const TREND_HEIGHT = 180
  * and below it when a net figure went under. Nothing is drawn below zero for
  * a series that never went there, which niceAxis alone would add.
  *
- * Exported for Charts.test.js. `values` are the figures the chart draws,
+ * Exported for Charts.test.ts. `values` are the figures the chart draws,
  * and may be empty.
  */
 export function trendAxis(values: number[]) {
@@ -127,7 +127,7 @@ type TrendChartRow = { tick: string, label: string } & Partial<Record<TrendSerie
 
 /**
  * The period's money over time, as a line, a line with a fill, or bars -
- * whichever the Trend settings say (lib/trendSettings.js) - for one or more
+ * whichever the Trend settings say (lib/trendSettings.ts) - for one or more
  * of the three series, drawn over each other on one scale. One chart for every
  * range, so the same toggle and the same settings work for a week of days and
  * for six months.
@@ -261,7 +261,7 @@ function axisWidth(ticks: number[]) {
  * 2.5 or 5 times a power of ten, with the ends pushed out to the next step
  * so the line never touches the top or bottom.
  *
- * Exported for Charts.test.js.
+ * Exported for Charts.test.ts.
  */
 /**
  * An axis for a line that does not move: zero, and a round figure twice as

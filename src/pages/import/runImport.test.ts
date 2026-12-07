@@ -13,8 +13,8 @@ import type { ImportRow } from './csv'
  * by the arithmetic the transaction forms use, and nothing else moves.
  *
  * `db` is a small in-memory stand-in for the Dexie calls the importer and
- * db/balances.js make, with a transaction that rolls back when it throws -
- * the same kind of stand-in balances.test.js and txHelpers.test.js use.
+ * db/balances.ts make, with a transaction that rolls back when it throws -
+ * the same kind of stand-in balances.test.ts and txHelpers.test.ts use.
  */
 
 /** A row of any table, as loose as the stand-in that keeps it. */
@@ -102,7 +102,7 @@ const { transactionsToCsv } = await import('./export')
 const bal = (name: string) => store.accounts.find(a => a.name === name)?.balance
 const mirror = (name: string) => store.balances.find(b => b.account === name)?.balance
 
-/** A parsed file row, as csv.js hands it to the importer. Some are wrong on purpose. */
+/** A parsed file row, as csv.ts hands it to the importer. Some are wrong on purpose. */
 const row = (r: Row) => ({
   txId: null, description: '', category: 'Food', payment: null,
   account: null, fromAccount: null, toAccount: null,

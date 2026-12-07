@@ -30,7 +30,7 @@ export interface AnnounceRefileArgs {
 
 /**
  * What a list says after a row is filed under another category: Undo, or -
- * when more rows like it are still under the old one (othersLike.js) -
+ * when more rows like it are still under the old one (othersLike.ts) -
  * an offer to move them too. Taking it says how many moved, with an Undo
  * that puts every one of them back.
  *

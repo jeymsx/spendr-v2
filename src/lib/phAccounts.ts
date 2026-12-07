@@ -124,7 +124,7 @@ export const PH_HOLDINGS: PhAccountPreset[] = [
 
 export const POPULAR_ACCOUNTS = PH_ACCOUNTS.filter(a => a.popular)
 
-// TYPE_ICON moved to components/icons.jsx as ACCOUNT_TYPE_ICON. Which glyph
+// TYPE_ICON moved to components/icons.tsx as ACCOUNT_TYPE_ICON. Which glyph
 // stands for "savings" is presentation, and this file is data.
 
 export const CUSTOM_PALETTE = [

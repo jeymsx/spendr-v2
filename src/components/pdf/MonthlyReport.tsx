@@ -86,7 +86,7 @@ const DARK_TEXT      = '#1e293b'
 
 // ── Formatters ─────────────────────────────────────────────────────────────────
 
-/* The CODE, not the symbol, and that is not drift from lib/money.js - the
+/* The CODE, not the symbol, and that is not drift from lib/money.ts - the
    note there says why. This renders with Helvetica, which has no peso glyph
    and no won, dong, baht or rupee one either, so a symbol would be a blank
    box in every row of a document people print.

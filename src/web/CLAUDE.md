@@ -4,7 +4,7 @@ Notes for anything under `src/web`, and for desktop-only CSS anywhere.
 
 ## How it fits together
 
-- `WebApp.jsx` is the computer's router. Each route renders one of:
+- `WebApp.tsx` is the computer's router. Each route renders one of:
   - a desktop page from `pages/` (Home, Transactions, Insights, Settings ...);
   - a phone page inside `ui/PhonePage` (Wrapped, a few detail pages);
   - a phone form inside `ui/RouteDrawer`: a side panel over the page named in
@@ -15,7 +15,7 @@ Notes for anything under `src/web`, and for desktop-only CSS anywhere.
 - `pro.css` has the `--d-*` tokens and the `d-` classes. `web.css` restyles
   phone components for the computer, under `html.web`. Both load only with
   the desktop bundle.
-- `useViewMode.js` picks the layout. `localStorage['spendr-view-mode']`
+- `useViewMode.ts` picks the layout. `localStorage['spendr-view-mode']`
   (`auto`, `mobile` or `desktop`) forces it; the browser checks do this.
 
 ## Rules

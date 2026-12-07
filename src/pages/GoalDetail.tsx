@@ -31,7 +31,7 @@ import useRates from '../hooks/useRates'
  * of it is the part the old list could never show at all: WHERE the money is.
  *
  * A goal's progress is a claim on real balances, split between goals by rank
- * (lib/goals.js has the waterfall). So "84%" is the end of a sentence whose
+ * (lib/goals.ts has the waterfall). So "84%" is the end of a sentence whose
  * beginning is "₱64,906 of it is in BPI and ₱18,794 in Maya Savings" - and
  * when a goal is stuck at zero with two accounts attached, the only useful
  * thing the app can say is which goals took the money first. That is the

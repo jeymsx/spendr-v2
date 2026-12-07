@@ -52,7 +52,7 @@ export interface AccountDetailBodyProps {
   isInvestment: boolean
 }
 
-/** An account page's detail: its figures, a loan's next payment, and its transactions. Part of ../AccountDetail.jsx. */
+/** An account page's detail: its figures, a loan's next payment, and its transactions. Part of ../AccountDetail.tsx. */
 export default function AccountDetailBody({ isCredit, creditData, account, statements, acctFmt, setPayOpen, setSelectedTx, catMap, isParent, children, navigate, setFormPrefill, setFormOpen, acctTxs, txsWithRunning, isLoan, loanInfo, setLoanPayOpen, isInvestment }: AccountDetailBodyProps) {
   return (
     <>
@@ -61,7 +61,7 @@ export default function AccountDetailBody({ isCredit, creditData, account, state
         {isCredit && creditData ? (
           /* The cycle that wants something from you leads, the others fold
              away, and every statement before is a page of its own
-             (accounts/CreditSections.jsx). */
+             (accounts/CreditSections.tsx). */
           <CreditSections
             account={account}
             credit={creditData}

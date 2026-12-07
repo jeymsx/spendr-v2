@@ -12,7 +12,7 @@ import type { RateTable } from './fx'
  * worth, at the moment it is written. There are seventeen places in this app
  * that insert a transaction, and a convention that seventeen writers have to
  * remember is not a convention - it is the bug that shipped when 18 of 31
- * write sites forgot to move `updatedAt`, and the reason db.js stamps that in
+ * write sites forgot to move `updatedAt`, and the reason db.ts stamps that in
  * a Dexie hook instead.
  *
  * So the stamping is a hook too. But a Dexie `creating` hook is SYNCHRONOUS,
@@ -22,7 +22,7 @@ import type { RateTable } from './fx'
  *
  * Hence a snapshot. FxContextSync keeps it current from the same live queries
  * everything else uses, and the hook reads it without awaiting anything. It
- * is the same shape as the base currency in lib/money.js, for the same
+ * is the same shape as the base currency in lib/money.ts, for the same
  * reason, and with the same rule: exactly one writer.
  *
  * ── What happens when it is stale or empty ──
@@ -272,7 +272,7 @@ export function txBase(tx: TxMoneyRow | null | undefined): number {
 /**
  * Sum transactions in one currency, reporting what could not be priced.
  *
- * Same contract as sumInBase in lib/fx.js and for the same reason: a total
+ * Same contract as sumInBase in lib/fx.ts and for the same reason: a total
  * that silently omits a row is a wrong total that looks right.
  */
 export function sumTxIn(

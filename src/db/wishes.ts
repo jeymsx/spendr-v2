@@ -6,7 +6,7 @@ import type { WishRow, WishStatus } from '../types'
 
 /**
  * The wishlist's writes. What a wish is, and the rules for how long it waits,
- * are lib/wishes.js; this is only putting them in the database.
+ * are lib/wishes.ts; this is only putting them in the database.
  */
 
 /**

@@ -5,7 +5,7 @@ import { resolveSplitValue, EMPTY_SPLIT, type SplitPerson } from './PeopleSplit'
  * The bridge between what was TYPED into the people editor and the
  * receivables that come out of it.
  *
- * splitModes.test.js already covers the arithmetic of each mode. What is
+ * splitModes.test.ts already covers the arithmetic of each mode. What is
  * tested here is the part above it: who ends up owing, how much, and - since
  * a purchase can be filed under several categories - which part of it their
  * share is against.

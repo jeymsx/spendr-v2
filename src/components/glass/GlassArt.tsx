@@ -11,7 +11,7 @@ import { useIsDark } from '../../context/ThemeContext'
  *
  * Animated, it is inline, so its layers can move on their own - the solid set
  * back sliding in, the pane settling over it, the mark arriving last - with
- * the classes glass.js puts on each layer and the keyframes in index.css.
+ * the classes glass.ts puts on each layer and the keyframes in index.css.
  * Inline pictures share one document, so each gets its own id prefix.
  *
  * The soft shadow under each picture is drawn in dark mode only. On a light
@@ -99,7 +99,7 @@ function Picture({ svg, size, live, animate, float, className, style }: PictureP
       aria-hidden="true"
       className={`glass-live shrink-0 ${animate ? 'glass-enter' : ''} ${float ? 'glass-float glass-shine' : ''} ${className}`}
       style={{ width: size, height: size, ...style }}
-      // Built by glass.js from our own shapes and a checked colour - no user text in it.
+      // Built by glass.ts from our own shapes and a checked colour - no user text in it.
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   )

@@ -90,7 +90,7 @@ export function guessCurrency(offered: string[]) {
    rest of the presets are one tap away in Settings, Categories. */
 const START_EXPENSE = ['Food', 'Groceries', 'Transpo', 'Bills', 'Rent', 'Shopping', 'Health', 'Personal', 'Entertainment', 'Education', 'Gifts', 'Subscriptions']
 /* Investment is here because an investment account's value updates are
-   filed under it (lib/investments.js). */
+   filed under it (lib/investments.ts). */
 const START_INFLOW = ['Salary', 'Freelance', 'Allowance', 'Gift Money', 'Bonus', 'Refund', 'Interest', 'Investment']
 
 /** Every category a new ledger is given, system ones included. */

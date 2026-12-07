@@ -31,7 +31,7 @@ import type { Recurring, Template, Transaction, TrashRow } from '../types'
  *
  * A unit test would have caught it in a second, and there wasn't one. This is
  * that test. Each assertion here has been checked against a deliberately
- * broken copy of txHelpers.js — reinstating the sign bug fails three of them,
+ * broken copy of txHelpers.ts — reinstating the sign bug fails three of them,
  * removing the overdraw guard fails two, and moving the balance write outside
  * the transaction fails one.
  */
@@ -122,7 +122,7 @@ function table(rows: () => Row[], key: string) {
       }
     },
     async toArray() { return rows().slice() },
-    /** A Collection of the whole table, narrowed: db/bills.js chargeFor reads .filter().first(). */
+    /** A Collection of the whole table, narrowed: db/bills.ts chargeFor reads .filter().first(). */
     filter(fn: (r: Row) => boolean) {
       const hits = () => rows().filter(fn)
       return { async first() { return hits()[0] ?? undefined }, async toArray() { return hits() } }
@@ -523,7 +523,7 @@ describe('deleteTxGroup takes the rows that cannot stand alone', () => {
   })
 
   /* A loan payment is a principal transfer and an interest expense written
-     together (db/accountWrites.js payLoan). Either half alone is wrong: the
+     together (db/accountWrites.ts payLoan). Either half alone is wrong: the
      interest would stay counted as spending with the payment gone. */
   it('deletes both halves of a loan payment, whichever was tapped', async () => {
     const at = '2026-09-28T02:00:00.000Z'
@@ -785,7 +785,7 @@ describe('settleWithPerson, and reversing it', () => {
  * it with whatever remote row happened to share its local_id, of which there
  * were nine.
  *
- * The stamp lives in the creating hook in db/db.js now, which this fake db
+ * The stamp lives in the creating hook in db/db.ts now, which this fake db
  * does not run - so these assert the shape saveTemplate itself must produce
  * for the row to survive, whichever layer ends up putting it there.
  */
@@ -1073,7 +1073,7 @@ describe('recategorize', () => {
 
 /*
  * A transfer's fee is an expense of its own, written beside the transfer at
- * the same moment on the account the money left (lib/transferFee.js). Found
+ * the same moment on the account the money left (lib/transferFee.ts). Found
  * in QA: deleting or re-routing the transfer left the fee behind.
  */
 describe("a transfer's fee", () => {

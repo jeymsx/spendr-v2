@@ -1,10 +1,10 @@
 import { createContext, useContext } from 'react'
 
 /**
- * The add overlay's context, in a module of its own (AddFlow.jsx has the
+ * The add overlay's context, in a module of its own (AddFlow.tsx has the
  * provider).
  *
- * In AddFlow.jsx, beside its components, it broke the dev server: a module
+ * In AddFlow.tsx, beside its components, it broke the dev server: a module
  * that exports a hook as well as components cannot be Fast Refreshed, so an
  * edit there - or a pull that touched it - re-ran it, made a second context,
  * and left the top bar asking the new one while the provider still held the

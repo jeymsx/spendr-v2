@@ -26,7 +26,7 @@ import { FilingPills, MoveToFolderSheet, TagsSheet, useFolders } from './NoteFil
 
 /**
  * One note, open: the words on the page and nothing else, as iOS Notes has
- * it. No Save - it writes itself a moment after each change (lib/notes.js) -
+ * it. No Save - it writes itself a moment after each change (lib/notes.ts) -
  * and no title field: the first line is the title.
  *
  * ── On a phone ──
@@ -40,7 +40,7 @@ import { FilingPills, MoveToFolderSheet, TagsSheet, useFolders } from './NoteFil
  * cannot remove, and the installed app reports the screen short by the
  * status bar, so a bar placed from the screen's height landed behind iOS's.
  * The header is also the part of the page iOS can be kept from moving while
- * you type (keyboardRoom.js).
+ * you type (keyboardRoom.ts).
  *
  * ── On a computer ──
  *
@@ -49,7 +49,7 @@ import { FilingPills, MoveToFolderSheet, TagsSheet, useFolders } from './NoteFil
  *
  * ── Filed ──
  *
- * The note's menu has Move to folder and Tags, each a sheet (NoteFiling.jsx);
+ * The note's menu has Move to folder and Tags, each a sheet (NoteFiling.tsx);
  * where it is filed shows under its date, each opening the same sheet.
  *
  * ── Left blank, not kept ──
@@ -136,7 +136,7 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
   const folderName = note.folder ? (folders ?? []).find(f => f.syncId === note.folder)?.name ?? null : null
 
   /* Where the last touch on the note landed. The caret is going there, but
-     the focus arrives before the selection has moved (keyboardRoom.js). */
+     the focus arrives before the selection has moved (keyboardRoom.ts). */
   const tap = useRef<{ x: number, y: number, at: number } | null>(null)
 
   /* What the last save wrote, the document as it stands, whether anything
@@ -190,13 +190,13 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
         'aria-label': 'Note',
         autocapitalize: 'sentences',
         spellcheck: 'true',
-        // Its own caret, kept clear here (keyboardRoom.js), not by the pages' guard.
+        // Its own caret, kept clear here (keyboardRoom.ts), not by the pages' guard.
         'data-own-keyboard': '',
       },
       /* Keeping the caret in view. On a phone, clear of the header and the
          keyboard, by scrolling the note alone: ProseMirror's own way ends by
          scrolling the window, and on an iPhone that slides the whole page
-         (keyboardRoom.js). On a computer, ProseMirror's way, clear of the bar
+         (keyboardRoom.ts). On a computer, ProseMirror's way, clear of the bar
          above the note. */
       handleScrollToSelection: (view) => !desktop && keepCaretClear(view),
       scrollMargin: { top: 90, bottom: 80, left: 0, right: 0 },
@@ -219,7 +219,7 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
       setFormatOpen(false)
       if (desktop) return
       /* The caret above where the keyboard is about to be, before it is up,
-         so iOS finds nothing to scroll the page for (keyboardRoom.js). */
+         so iOS finds nothing to scroll the page for (keyboardRoom.ts). */
       const touched = tap.current && performance.now() - tap.current.at < TAP_FRESH ? tap.current : null
       tap.current = null
       keepCaretClear(e.view, touched)
@@ -227,7 +227,7 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
     onBlur: () => { setFocused(false); flushRef.current() },
   })
 
-  // Just made: write in it straight away. The pencil held the keyboard up (lib/keyboardHold.js).
+  // Just made: write in it straight away. The pencil held the keyboard up (lib/keyboardHold.ts).
   useEffect(() => {
     if (!editor || readOnly) { releaseKeyboard(); return }
     if (fresh) editor.commands.focus('end')
@@ -580,7 +580,7 @@ function MenuRow({ label, onPress, danger = false, children }: MenuRowProps) {
 /**
  * Refuses the mouse-down, which is what moves the focus - so a tap on a
  * header button leaves the caret and the keyboard where they are, as the
- * note's other buttons do (FormatControls.jsx NoteButton).
+ * note's other buttons do (FormatControls.tsx NoteButton).
  */
 const keepFocus = (e: React.MouseEvent) => e.preventDefault()
 

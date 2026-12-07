@@ -1,12 +1,9 @@
 import { forwardRef } from 'react'
-import ButtonJs from '../../components/ui/Button'
+import Button from '../../components/ui/Button'
 import { fmt } from '../../lib/money'
 import { nudgeLabel } from '../../lib/nudge'
 import { Heading, StepBody, StepFooter } from './parts'
-import type { Loose } from '../settings/untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
 
 /**
  * You're all set: what setup made, in a line, and the way in.

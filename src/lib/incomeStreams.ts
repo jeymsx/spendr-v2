@@ -25,7 +25,7 @@ import type { Transaction } from '../types'
  *
  * ── What does not ──
  *
- * Balance corrections and value updates (flows.js isIncome), money someone
+ * Balance corrections and value updates (flows.ts isIncome), money someone
  * paid back (a debt collection settles a debt; it is not pay), rows dated in
  * the future, and whatever the caller asks to skip - the forecast skips pay
  * posted from a Recurring item when that item is already projected, so the

@@ -42,7 +42,7 @@ export interface AccountFormIdentityProps {
   parentName: string | null
 }
 
-/** The top of the account form: the card, name, type, network, kind, role and parent. Part of ../AccountForm.jsx. */
+/** The top of the account form: the card, name, type, network, kind, role and parent. Part of ../AccountForm.tsx. */
 export default function AccountFormIdentity({ isInvestmentType, isLoanType, account, name, type, kind, color, customColor, presetColor, currency, isEdit, balanceFromField, startingBal, draft, setDraft, setStyleOpen, setName, setNameError, nameError, setType, setRole, scheme, setScheme, setKind, role, isParentItself, potentialParents, setParentName, parentName }: AccountFormIdentityProps) {
   return (
     <>

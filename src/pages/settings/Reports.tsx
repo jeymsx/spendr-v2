@@ -3,22 +3,17 @@ import db from '../../db/db'
 import { useLiveQuery } from '../../hooks/useLiveQuery'
 import { useTheme } from '../../context/ThemeContext'
 import { useToast } from '../../context/ToastContext'
-import SubPageJs from '../../components/SubPage'
-import ButtonJs from '../../components/ui/Button'
+import SubPage from '../../components/SubPage'
+import Button from '../../components/ui/Button'
 import IconButton from '../../components/ui/IconButton'
-import SheetJs from '../../components/ui/Sheet'
+import Sheet from '../../components/ui/Sheet'
 /* The desktop's menu, for the month on a computer only: the phone keeps
    the native picker, which is the wheel an iPhone does best. */
 import Popover, { MenuItem } from '../../web/ui/Popover'
 import {
   IconDownload, IconReport, RowChevron, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow, buildAndDownloadCSV,
 } from './shared'
-import type { Loose, Theme, Toast } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const Sheet = SheetJs as Loose<typeof SheetJs>
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 /** The twelve months ending with this one, newest first. */
 function lastTwelveMonths() {
@@ -34,7 +29,7 @@ function lastTwelveMonths() {
  * transaction as a CSV.
  *
  * The spreadsheet is a file to open in Excel, or upload to Google Drive and
- * open with Google Sheets (utils/workbook.js) - there is no connection to
+ * open with Google Sheets (utils/workbook.ts) - there is no connection to
  * set up, and nothing leaves the device unless you carry the file away.
  *
  * The PDF and the CSV were on Settings' first screen - the report as the only row with a
@@ -42,8 +37,8 @@ function lastTwelveMonths() {
  * they have room to say what they are, one tap in.
  */
 export default function ReportsPage() {
-  const { accentColor, theme } = useTheme() as Theme
-  const { showToast } = useToast() as unknown as Toast
+  const { accentColor, theme } = useTheme()
+  const { showToast } = useToast()
   const txCount = useLiveQuery(() => db.transactions.count(), [], 0)
   const [months] = useState(lastTwelveMonths)
   const [pick, setPick] = useState(() => `${months[0].year}-${months[0].month}`)

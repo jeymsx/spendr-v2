@@ -6,7 +6,6 @@ import { AccentScreen } from '../../pages/SettingsAccent'
 import Btn from '../ui/Button'
 import Feather from '../ui/Feather'
 import { ICheck, IChevronLeft, IChevronRight } from '../ui/icons'
-import type { Theme } from '../../pages/settings/untyped'
 
 /**
  * Accent colour on a computer: the accents in one line, each a miniature of
@@ -25,7 +24,7 @@ import type { Theme } from '../../pages/settings/untyped'
  * and choose, and the line follows.
  */
 export default function WebSettingsAccent() {
-  const { accentColor, setAccentColor, theme } = useTheme() as Theme
+  const { accentColor, setAccentColor, theme } = useTheme()
   const rail = useRef<HTMLDivElement|null>(null)
   const [ends, setEnds] = useState({ start: true, end: false })
   const current = String(accentColor).toLowerCase()

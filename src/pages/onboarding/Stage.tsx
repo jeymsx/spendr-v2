@@ -4,7 +4,6 @@ import { PreviewCard } from '../../components/CardStyle'
 import RollingNumber from '../../components/ui/RollingNumber'
 import { fmt } from '../../lib/money'
 import { SPRING, EXIT } from '../recap/theme'
-import type { Exit, Spring } from '../settings/untyped'
 import type { StepId } from './flow'
 
 /**
@@ -20,7 +19,7 @@ import type { StepId } from './flow'
  * shrinks into a corner while you type your name; the cards you pick fan out
  * one by one and are still there, closer together, while you give their
  * balances; the same cards come back at the end. What is new to a step
- * assembles - its layers slide into place, glass.js's own entrance - and what
+ * assembles - its layers slide into place, glass.ts's own entrance - and what
  * a step no longer needs fades back out of focus.
  *
  * Idle, each object bobs a little and catches the light now and then, each
@@ -91,7 +90,7 @@ export default function Stage({ actors, height, hue, reduce }: StageProps) {
       className="relative shrink-0 w-full pointer-events-none select-none"
       initial={false}
       animate={{ height }}
-      transition={reduce ? { duration: 0 } : SPRING as Spring}
+      transition={reduce ? { duration: 0 } : SPRING}
     >
       <AnimatePresence>
         {actors.map(a => <Piece key={a.key} a={a} u={height} hue={hue} reduce={reduce} />)}
@@ -127,8 +126,8 @@ function Piece({ a, u, hue, reduce }: PieceProps) {
       animate={place}
       exit={reduce
         ? { opacity: 0, transition: { duration: 0.15 } }
-        : { opacity: 0, scale: scale * 0.82, y: place.y - 0.04 * u, transition: EXIT as unknown as Exit }}
-      transition={reduce ? { duration: 0.2 } : SPRING as Spring}
+        : { opacity: 0, scale: scale * 0.82, y: place.y - 0.04 * u, transition: EXIT }}
+      transition={reduce ? { duration: 0.2 } : SPRING}
     >
       <div className="-translate-y-1/2">
         <Face a={a} drawn={drawn} hue={hue} reduce={reduce} />

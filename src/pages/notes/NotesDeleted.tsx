@@ -22,10 +22,10 @@ import type { NoteRow } from '../../types'
  * Notes put in Recently deleted, for thirty days: to put back, or to be rid
  * of for good. The transactions' Recently deleted, for notes - the same rows,
  * the same swipe, the same swipe-to-confirm for emptying the lot
- * (pages/transactions/RecentlyDeleted.jsx).
+ * (pages/transactions/RecentlyDeleted.tsx).
  *
  * On every device you are signed in on: deleting a note is a mark on it, and
- * the mark syncs (lib/notes.js).
+ * the mark syncs (lib/notes.ts).
  */
 
 /** "Deleted today", "Deleted 3 days ago". */

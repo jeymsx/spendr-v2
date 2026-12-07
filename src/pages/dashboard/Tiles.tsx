@@ -196,7 +196,7 @@ export function TxRow({ tx, cat, glyph = cat, isLast }: TxRowProps) {
   const title = plan?.title ?? words.title
   const { where } = words
   const kind = plan ? `${fmt(plan.each, currencyOfTx(tx))} × ${plan.count}` : words.kind
-  /* A refund is a negative expense (lib/txMoney.js): money back, so it reads
+  /* A refund is a negative expense (lib/txMoney.ts): money back, so it reads
      as the Transactions list reads it - green, with a plus - not as "-−". */
   const refund     = isRefund(tx)
   const isExpense  = tx.type === 'expense' && !refund
@@ -239,7 +239,7 @@ export function TxRow({ tx, cat, glyph = cat, isLast }: TxRowProps) {
       </div>
     </div>
     {/* A slot rather than a condition: when the last row leaves, the one
-        above it loses its line with the same motion - ui/Presence.jsx. */}
+        above it loses its line with the same motion - ui/Presence.tsx. */}
     <RowDivider hidden={isLast} />
     </>
   )

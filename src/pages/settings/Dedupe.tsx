@@ -1,20 +1,15 @@
 import { useState, useEffect } from 'react'
-import SheetJs from '../../components/ui/Sheet'
-import ButtonJs from '../../components/ui/Button'
+import Sheet from '../../components/ui/Sheet'
+import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Divider from '../../components/ui/Divider'
-import EmptyStateJs from '../../components/ui/EmptyState'
+import EmptyState from '../../components/ui/EmptyState'
 import SwipeConfirm from '../../components/SwipeConfirm'
 import { useToast } from '../../context/ToastContext'
 import { surveyDuplicates, applyDedupe } from '../../lib/dedupeWrite'
 import { fmt } from '../../lib/money'
 import type { DedupePlan, DedupeRow, DedupeTable } from '../../lib/dedupe'
-import type { Loose, Toast } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const EmptyState = EmptyStateJs as Loose<typeof EmptyStateJs>
-const Sheet = SheetJs as Loose<typeof SheetJs>
 
 const LABEL: Record<DedupeTable, string> = { debts: 'Debts', recurring: 'Recurring', templates: 'Templates' }
 
@@ -31,7 +26,7 @@ export interface DedupeSheetProps {
  * This deletes financial records, and "trust me, they were duplicates" is not
  * something an app gets to say about somebody's money. So it counts first,
  * names every group, and does nothing until the drag. The count and the
- * deletion come from one planner - see lib/dedupe.js - so what is promised
+ * deletion come from one planner - see lib/dedupe.ts - so what is promised
  * here and what happens cannot drift.
  *
  * The rule is strict on purpose: rows have to match on every meaningful
@@ -41,7 +36,7 @@ export interface DedupeSheetProps {
  * comparable risks.
  */
 export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
-  const { showToast } = useToast() as unknown as Toast
+  const { showToast } = useToast()
   const [plan, setPlan] = useState<DedupePlan | null>(null)
   const [busy, setBusy] = useState(false)
 

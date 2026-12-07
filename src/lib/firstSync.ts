@@ -22,7 +22,7 @@ import type { Transaction } from '../types'
  * merge by time. The person is asked, and the account's copy is the default.
  *
  * Pure, so the decisions can be pinned without a database or a network. The
- * reads and writes live in sync.js.
+ * reads and writes live in sync.ts.
  */
 
 /** meta: the user this device last finished a sync with. */
@@ -68,7 +68,7 @@ export function accountHasData(remote: { transactions: number, accounts: number 
  * account that exists only here keeps its own balance, and that balance
  * already counts them.
  *
- * The same legs as applyBalanceEffect in db/balances.js, so a transfer that
+ * The same legs as applyBalanceEffect in db/balances.ts, so a transfer that
  * arrived in another currency adds what arrived.
  *
  * @param txs  every transaction on this device

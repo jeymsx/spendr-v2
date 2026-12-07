@@ -347,12 +347,12 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
 // ── Step 3: Opening balances ───────────────────────────────────────────────────
 // Asked only for the accounts this import CREATES: an account already in the
 // wallet has a balance, and the import leaves it alone except for the rows it
-// adds (runImport.js). So a created account's opening balance is the one thing
+// adds (runImport.ts). So a created account's opening balance is the one thing
 // nothing else can say - what it held before the file's first row.
 // Credit limits are the exception that is not a balance: a card that is
 // already there can have its limit set here, as before.
 
-// Account glyphs come from ACCOUNT_TYPE_ICON in components/icons.jsx, so
+// Account glyphs come from ACCOUNT_TYPE_ICON in components/icons.tsx, so
 // the wizard and the rest of the app cannot drift apart.
 
 interface AccountFigureRowProps {

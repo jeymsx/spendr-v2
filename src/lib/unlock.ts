@@ -5,7 +5,7 @@ import type { LockConfig, PinHash, Store } from './appLock'
 /**
  * The ways into a lock: Face ID, checked, and the PIN.
  *
- * Apart from lib/appLock.js on purpose. The gate that decides whether to
+ * Apart from lib/appLock.ts on purpose. The gate that decides whether to
  * lock is in the first bundle, so it has to stay small; this - WebAuthn, the
  * signature check, PBKDF2 - is only ever needed by the lock screen and the
  * lock's own settings, and arrives with them.
@@ -89,7 +89,7 @@ export class PasskeyCheckError extends Error {
 /**
  * Make this device's lock passkey, verified with Face ID. Call it straight
  * from the tap: the browser is asked before anything is awaited. Resolves
- * with the passkey once it has been checked (lib/passkey.js readRegistration);
+ * with the passkey once it has been checked (lib/passkey.ts readRegistration);
  * rejects with the browser's own error, or a PasskeyCheckError.
  *
  * The same user handle every time on this device, so turning the lock on

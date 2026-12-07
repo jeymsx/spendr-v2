@@ -1,7 +1,7 @@
 /**
  * Quick templates: the list, the editor, and the page they live on.
  *
- * Lifted out of Settings.jsx unchanged. It is a self-contained feature - a row,
+ * Lifted out of Settings.tsx unchanged. It is a self-contained feature - a row,
  * a form sheet, a manager, and the two shells that present the manager as
  * either a sheet or a page - and it had no business sharing a file with the
  * accent picker and the privacy policy.
@@ -14,18 +14,18 @@ import { useToast } from '../../context/ToastContext'
 import { useCreditAvailMap } from '../../hooks/useCreditAvailMap'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '../../utils/moneyInput'
 import { deleteTemplateRemote } from '../../lib/sync'
-import SubPageJs from '../../components/SubPage'
-import AccountPickerSheetJs from '../../components/AccountPickerSheet'
-import AccountSelectRowJs from '../../components/AccountSelectRow'
+import SubPage from '../../components/SubPage'
+import AccountPickerSheet from '../../components/AccountPickerSheet'
+import AccountSelectRow from '../../components/AccountSelectRow'
 import CategoryPickerSheet from '../../components/CategoryPickerSheet'
-import CategoryRailJs from '../../components/CategoryRail'
+import CategoryRail from '../../components/CategoryRail'
 import CategoryGlyph from '../../components/CategoryGlyph'
 import {
   IconChevronRight, IconPlus, IconTransferUI, IconArrowDown,
 } from '../../components/icons'
-import ButtonJs from '../../components/ui/Button'
-import EmptyStateJs from '../../components/ui/EmptyState'
-import SheetJs from '../../components/ui/Sheet'
+import Button from '../../components/ui/Button'
+import EmptyState from '../../components/ui/EmptyState'
+import Sheet from '../../components/ui/Sheet'
 import Divider from '../../components/ui/Divider'
 import SectionLabel from '../../components/ui/SectionLabel'
 import IconButton from '../../components/ui/IconButton'
@@ -33,16 +33,7 @@ import { fieldFrame } from '../../components/ui/Field'
 import { fmt, baseSymbol, zeroAmount } from '../../lib/money'
 import Card from '../../components/ui/Card'
 import type { Account, Category, Template } from '../../types'
-import type { Loose, SheetFix, Toast } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const AccountPickerSheet = AccountPickerSheetJs as Loose<typeof AccountPickerSheetJs>
-const AccountSelectRow = AccountSelectRowJs as Loose<typeof AccountSelectRowJs>
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const CategoryRail = CategoryRailJs as Loose<typeof CategoryRailJs>
-const EmptyState = EmptyStateJs as Loose<typeof EmptyStateJs>
-const Sheet = SheetJs as Loose<typeof SheetJs, SheetFix>
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 // ── Template row ───────────────────────────────────────────────────────────────
 
@@ -111,7 +102,7 @@ export interface TemplateFormSheetProps {
 }
 
 export function TemplateFormSheet({ open, onClose, template, allAccounts, allCategories }: TemplateFormSheetProps) {
-  const { showToast } = useToast() as unknown as Toast
+  const { showToast } = useToast()
   /* No `closing` flag and no scroll lock: this is a <Sheet>, which owns the
      overlay, the panel, the grab handle, the scroll lock, Escape, the focus
      trap and the 240ms exit, and `open` is the only thing that decides any
@@ -228,7 +219,7 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
       <Sheet
         open={open}
         onClose={onClose}
-        // Typed into and dismissed by accident: asked first (ui/Sheet.jsx).
+        // Typed into and dismissed by accident: asked first (ui/Sheet.tsx).
         unsaved="typed"
         z={120}
         scrim={45}
@@ -447,14 +438,14 @@ export interface TemplateManagerProps {
  *
  * `variant="page"` is the mobile route at /settings/templates, with the
  * app's back disc; `variant="sheet"` is the desktop modal that
- * src/web/pages/WebSettings.jsx still uses. Same split as Categories and
+ * src/web/pages/WebSettings.tsx still uses. Same split as Categories and
  * Monthly budgets, and for the same reason: editing a template opens a form
  * sheet, and a sheet on top of a sheet is a stack the phone has no way to
  * explain. On a page the form is the only sheet on screen.
  */
 export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateManagerProps) {
   const asPage = variant === 'page'
-  const { showToast } = useToast() as unknown as Toast
+  const { showToast } = useToast()
   /* No `closing` flag and no scroll lock: the sheet variant is a <Sheet>,
      which owns the overlay, the panel, the grab handle, the scroll lock,
      Escape, the focus trap and the 240ms exit. The page never locked scroll
@@ -584,7 +575,7 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateMa
   )
 }
 
-/** The desktop modal. Imported by src/web/pages/WebSettings.jsx. */
+/** The desktop modal. Imported by src/web/pages/WebSettings.tsx. */
 export function TemplateManagerSheet(props: TemplateManagerProps) {
   return <TemplateManager {...props} variant="sheet" />
 }

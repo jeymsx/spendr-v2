@@ -16,7 +16,7 @@ import { readableInk } from '../lib/color'
  * colour and inks the glyph against it. --cat-ink has to be solved per colour
  * in JS - white clears 4.26:1 on the violet and 1.78:1 on the light orange -
  * which is why the style attribute carries two custom properties rather than
- * one. See lib/color.js.
+ * one. See lib/color.ts.
  *
  * Transaction ROWS use `.cat-tile` too, without data-on, and so keep the 14%
  * wash they have always had.

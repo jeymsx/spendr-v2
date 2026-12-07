@@ -52,12 +52,12 @@ export interface YearStoryProps {
 
 /**
  * The yearly Wrapped: the same story player as the month (StoryShell), the
- * year's own slides and colours (yearTheme.js), one moving field under them
- * all (YearField.jsx), and the game plan's sheet, which holds the story still
+ * year's own slides and colours (yearTheme.ts), one moving field under them
+ * all (YearField.tsx), and the game plan's sheet, which holds the story still
  * while it is open.
  *
  * It runs in chapters, each opened by a line of its own, and ends on cards
- * to share (yearPicture.js). Each slide stays as long as it takes to read;
+ * to share (yearPicture.ts). Each slide stays as long as it takes to read;
  * share comes in once it has been.
  *
  *        preview: the year so far, before it is over - the plan can be looked at but not taken.
@@ -82,7 +82,7 @@ export default function YearStory({ y: opened, currency, accent, globalRollover,
   const [picked, setPicked] = useState(0)
 
   /* The glass on each slide takes that slide's own hue: Art reads pal.accent
-     (art.jsx), so each slide is handed a palette with its hue as the accent. */
+     (art.tsx), so each slide is handed a palette with its hue as the accent. */
   const slideContext = useCallback((i: number) => ({
     pal: { ...pal, accent: toneOf(ids[i]).art },
     tone: toneOf(ids[i]),
@@ -91,7 +91,7 @@ export default function YearStory({ y: opened, currency, accent, globalRollover,
 
   const slideMs = useCallback((i: number) => toneOf(ids[i]).ms, [ids])
 
-  // ── The music: one track a chapter (yearMusic.js) ──
+  // ── The music: one track a chapter (yearMusic.ts) ──
   const [sound, setSound] = useState(() => { try { return localStorage.getItem(SOUND_KEY) !== 'off' } catch { return true } })
   const music = useRef<YearMusic | null>(null)
   const where = useRef({ index: 0, still: false })

@@ -1,30 +1,24 @@
 /**
  * Your name and currency.
  *
- * Lifted out of Settings.jsx unchanged.
+ * Lifted out of Settings.tsx unchanged.
  */
 import { useState, useEffect } from 'react'
 import { useBack } from '../../hooks/useBack'
 import { useLiveQuery } from '../../hooks/useLiveQuery'
 import db from '../../db/db'
 import { useToast } from '../../context/ToastContext'
-import ButtonJs from '../../components/ui/Button'
-import SheetJs from '../../components/ui/Sheet'
+import Button from '../../components/ui/Button'
+import Sheet from '../../components/ui/Sheet'
 import SectionLabel from '../../components/ui/SectionLabel'
 import { inputClass } from './shared'
 import { fieldFrame } from '../../components/ui/Field'
-import CurrencyPickerSheetJs from '../../components/CurrencyPickerSheet'
+import CurrencyPickerSheet from '../../components/CurrencyPickerSheet'
 import { currencyOf, symbolOf } from '../../lib/currency'
-import SubPageJs from '../../components/SubPage'
+import SubPage from '../../components/SubPage'
 import { useLeaveGuard } from '../../hooks/useBackGuard'
 import DiscardSheet from '../../components/DiscardSheet'
-import type { Loose, Toast } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const CurrencyPickerSheet = CurrencyPickerSheetJs as Loose<typeof CurrencyPickerSheetJs>
-const Sheet = SheetJs as Loose<typeof SheetJs>
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 // ── Profile sheet ──────────────────────────────────────────────────────────────
 
@@ -59,7 +53,7 @@ export function ProfileSheet({
   open, onClose, displayName: initName, currency: initCurrency, variant = 'sheet',
 }: ProfileSheetProps) {
   const isPage = variant === 'page'
-  const { showToast } = useToast() as unknown as Toast
+  const { showToast } = useToast()
   const [saving,   setSaving]   = useState(false)
   const [name,     setName]     = useState('')
   const [currency, setCurrency] = useState('PHP')
@@ -81,7 +75,7 @@ export function ProfileSheet({
     setPickerOpen(false)
   }, [open, initName, initCurrency])
 
-  /* Whether leaving would lose something (hooks/useBackGuard.js): the name
+  /* Whether leaving would lose something (hooks/useBackGuard.ts): the name
      or the currency moved from what was saved. */
   const dirty = open && !saving
     && (name.trim() !== String(initName || '').trim() || currency !== (initCurrency || 'PHP'))

@@ -92,7 +92,7 @@ export default function WebCategory() {
   const rows = useMemo(() => foldLoanPayments(catTxs), [catTxs])
   const verb = isInflow ? 'Received' : 'Spent'
   const pct = limit ? (monthTotal / limit) * 100 : 0
-  // Amber from where "near" starts for every surface (lib/budgetLevels.js), red once over.
+  // Amber from where "near" starts for every surface (lib/budgetLevels.ts), red once over.
   const level = levelOfPct(pct)
   const left = limit - monthTotal
 

@@ -206,7 +206,7 @@ describe('the monthly recap', () => {
   it('is announced at 9 on the 1st, once the month has anything in it', () => {
     const txs = [{ type: 'expense', account: 'BPI', amount: 120, date: at(9, 3) }]
     const recap = buildReminders({ transactions: txs, now: NOW }).find(r => r.tag === 'recap:2026-09')
-    // Worded as the bell words it (notifications.test.js asserts the same title).
+    // Worded as the bell words it (notifications.test.ts asserts the same title).
     expect(recap).toMatchObject({ title: 'Your September Wrapped is ready', body: 'See how your month went', url: '/recap/2026-09' })
     expect(local(recap!.fireAt)).toBe('10/1 9:00')
   })

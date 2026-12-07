@@ -1,4 +1,4 @@
-/** The pull from Supabase: whole tables, and the changes since the watermark. Part of lib/sync.js. */
+/** The pull from Supabase: whole tables, and the changes since the watermark. Part of lib/sync.ts. */
 
 import db, { dbReady, UNSYNCED } from '../../db/db'
 import { reconcileBalances } from '../../db/balances'
@@ -174,7 +174,7 @@ export async function syncFromSupabase(userId: string, { onAdded, only = null, .
     row => (row.name ? db.recurring.where('name').equals(row.name).first() : null),
     pending, opts)
   /* And a bill sent back by another device's older copy to a due date already
-     paid moves on again (db/bills.js). */
+     paid moves on again (db/bills.ts). */
   if (!opts.first && (wants('transactions') || wants('recurring'))) await settlePaidBills()
   if (wants('templates')) await pullSimpleTable('templates',  db.templates,  rowToTemplate,  'name', userId, null, pending, opts)
   if (wants('goals')) await optionalSync('goals pull', () =>
@@ -184,7 +184,7 @@ export async function syncFromSupabase(userId: string, { onAdded, only = null, .
     pullSimpleTable('challenges', db.challenges, rowToChallenge, null, userId, null, pending, opts))
   if (wants('trash')) await optionalSync('trash pull', () => pullTrash(userId, pending, opts))
   /* Found by name, ignoring case - the rule a folder's name is unique by
-     (lib/noteFolders.js) - but not with `where('name')`: the table indexes
+     (lib/noteFolders.ts) - but not with `where('name')`: the table indexes
      only syncId, and asking for an index it has does not return nothing, it
      throws. That took the whole sync down on any device meeting a folder it
      had not got, which is the first thing a second device does. */
@@ -207,7 +207,7 @@ export async function syncFromSupabase(userId: string, { onAdded, only = null, .
 /**
  * Everything the cloud has that this device does not, and nothing sent back.
  *
- * What the live stream (lib/realtime.js) calls when another device has
+ * What the live stream (lib/realtime.ts) calls when another device has
  * changed something. A pull and no push, on purpose: a full sync pushes every
  * row of the small tables, the cloud streams every one of those writes to every
  * device, and each device would answer with a sync of its own - two devices
@@ -217,12 +217,12 @@ export async function syncFromSupabase(userId: string, { onAdded, only = null, .
  * It does not merge in the other direction either. A pull compares each row's
  * stamp and keeps the newer, so this device's own unsent edits are left alone;
  * they go up with the next push, which they have already asked for
- * (localChanges.js) - or, for an edit made while the pull itself was writing,
+ * (localChanges.ts) - or, for an edit made while the pull itself was writing,
  * which that cannot hear, which SyncManager asks for when the pull ends and
  * finds a row still unsent (unsentTables).
  *
  * For a device that has already had its first sync - the question a new
- * device is asked (lib/firstSync.js) is fullSync's to put.
+ * device is asked (lib/firstSync.ts) is fullSync's to put.
  *
  * @param opts  see syncFromSupabase; `deletions` among the tables is the tombstones
  * @returns  the transactions it brought

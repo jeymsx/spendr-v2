@@ -6,7 +6,7 @@ import { isFlowRow } from '../../lib/flows'
 import type { Transaction } from '../../types'
 
 /* Its own module, and a small one, because Home asks it on every load: kept
-   in with the recap's inputs (recapData.js), it brought all of them into
+   in with the recap's inputs (recapData.ts), it brought all of them into
    Home's bundle as well. */
 
 /* The last answer for each month asked about. A page that mounts again -

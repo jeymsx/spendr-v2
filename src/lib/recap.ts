@@ -115,7 +115,7 @@ export function monthLabel(key: string, now: Date = new Date()) {
 }
 
 /** Money that actually came or went - not a balance correction or an
- *  investment's value moving (lib/flows.js). */
+ *  investment's value moving (lib/flows.ts). */
 const isFlow = (tx: Transaction) => isFlowRow(tx)
 
 /** The local day of the month a row falls on; 0 for a row with no usable date. */
@@ -530,7 +530,7 @@ function budgetSummary({ categories, posted, month, byCat, globalRollover, money
  * point of the month would sit lower by their sum.
  *
  * With "Count debts" on, the same debt movements the Insights chart uses:
- * see netWorthMoves in lib/trend.js.
+ * see netWorthMoves in lib/trend.ts.
  */
 function netWorthOver({ month, transactions, netWorthNow, priceOf, money, debts = [], includeDebts = false }: {
   month: string

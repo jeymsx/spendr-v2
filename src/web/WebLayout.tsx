@@ -30,7 +30,7 @@ const sectionOf = (pathname: string) => pathname.split('/')[1] || 'home'
 /**
  * Desktop shell: the sidebar, and the page beside it, filling the window.
  *
- * Each page lays itself out (web/ui/Page.jsx, PhonePage.jsx): its own
+ * Each page lays itself out (web/ui/Page.tsx, PhonePage.tsx): its own
  * scrolling column. So the shell does not scroll - it only holds them.
  *
  * Same ErrorBoundary and Suspense placement as the phone's AppLayout, so a
@@ -70,7 +70,7 @@ function Chrome() {
 }
 
 export default function WebLayout() {
-  // As on the phone (layouts/AppLayout.jsx): keep the ledger from being cleared.
+  // As on the phone (layouts/AppLayout.tsx): keep the ledger from being cleared.
   useEffect(() => { keepStorage() }, [])
   // The providers wrap the chrome so both the sidebar and any page can open
   // the add overlay through useAddFlow(), and so the one achievement

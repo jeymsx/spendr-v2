@@ -14,7 +14,7 @@ import type { Category, Debt, Transaction } from '../types'
  *
  * ── Twelve months, then the year ──
  *
- * The month is already worked out, carefully, in lib/recap.js: refunds,
+ * The month is already worked out, carefully, in lib/recap.ts: refunds,
  * splits, installments, scheduled rows, budgets with rollover, net worth
  * walked back from today. So the year does not do any of that again. It runs
  * buildRecap for each finished month and adds them up, which keeps every

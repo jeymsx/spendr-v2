@@ -9,7 +9,7 @@ import { MemoryRouter } from 'react-router-dom'
  * The button used to be unable to do anything while the global "Carry budgets
  * over" switch was on - its save skipped whenever the state it showed equalled
  * the switch's - and never wrote the month a carry starts from for a category
- * that was only rolling by default. lib/rollover.test.js pins the rules; this
+ * that was only rolling by default. lib/rollover.test.ts pins the rules; this
  * pins that the page hands its taps to them, and writes what comes back.
  */
 

@@ -244,7 +244,7 @@ export default function Navbar({ onAddClick, onQuickLog }: NavbarProps) {
      Following the visible viewport instead would leave a tab bar hovering on
      top of the keyboard, which is worse and is why no native app does it:
      nothing here is reachable while you are typing anyway.
-     See hooks/useKeyboardInset.js. */
+     See hooks/useKeyboardInset.ts. */
   const { open: keyboardOpen } = useKeyboardInset()
 
   return (

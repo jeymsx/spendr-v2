@@ -35,7 +35,6 @@ import { StepDone } from './onboarding/StepDone'
 import { startGettingStarted } from '../hooks/useGettingStarted'
 import type { StepId } from './onboarding/flow'
 import type { Acct } from './onboarding/StepAccounts'
-import type { Auth, Exit, Spring, Theme, Toast } from './settings/untyped'
 
 /**
  * Setup: the first thing anyone sees.
@@ -43,9 +42,9 @@ import type { Auth, Exit, Spring, Theme, Toast } from './settings/untyped'
  * ── What it is for ──
  *
  * To get from "what is this?" to a ledger with your accounts in it, with as
- * few questions as that takes and nothing that feels like a form. flow.js has
+ * few questions as that takes and nothing that feels like a form. flow.ts has
  * what is asked and why the order changes from phone to phone; each step is
- * its own file; Stage.jsx is the glass picture above them, which carries its
+ * its own file; Stage.tsx is the glass picture above them, which carries its
  * objects from one step to the next instead of swapping illustrations.
  *
  * ── How it moves ──
@@ -59,7 +58,7 @@ import type { Auth, Exit, Spring, Theme, Toast } from './settings/untyped'
  *
  * ── Leaving and coming back ──
  *
- * Everything answered is kept in the tab as it is answered (flow.js, the
+ * Everything answered is kept in the tab as it is answered (flow.ts, the
  * draft). Google's sign-in is a full redirect away and back; a phone short
  * of memory drops a backgrounded tab. Either way setup resumes at the step it
  * was on, and signing in partway through either finds an account that
@@ -110,7 +109,7 @@ const CONTENT_MIN: Record<StepId, number> = {
 const SWAP = {
   enter: (dir: number) => ({ opacity: 0, x: 36 * dir }),
   center: { opacity: 1, x: 0 },
-  exit: (dir: number) => ({ opacity: 0, x: -36 * dir, transition: EXIT as unknown as Exit }),
+  exit: (dir: number) => ({ opacity: 0, x: -36 * dir, transition: EXIT }),
 }
 const FADE = {
   enter: { opacity: 0 },
@@ -150,9 +149,9 @@ function followSignIn(userId: string) {
 
 export default function Onboarding() {
   const navigate = useNavigate()
-  const { showToast } = useToast() as unknown as Toast
-  const { user, signInWithGoogle } = useAuth() as Auth
-  const { accentColor } = useTheme() as Theme
+  const { showToast } = useToast()
+  const { user, signInWithGoogle } = useAuth()
+  const { accentColor } = useTheme()
   const reduce = useReduceMotion()
   const kb = useKeyboardInset()
 
@@ -280,7 +279,7 @@ export default function Onboarding() {
   const next = () => go(1)
   /* System Back (Android's, a browser's) steps back through setup as the
      header's Back does, instead of leaving it for whatever page was behind
-     (lib/backGuard.js). Not from the first step, and not while it saves. */
+     (lib/backGuard.ts). Not from the first step, and not while it saves. */
   useBackGuard(index > 0 && !saving && !following, () => {
     go(-1)
     return index - 1 > 0 ? 'stay' : undefined
@@ -323,13 +322,13 @@ export default function Onboarding() {
     try {
       const finalName = name.trim() || 'there'
       /* Stamped, so a sync that races this one cannot overwrite them with
-         the server's defaults (sync.js, pullPreferences). */
+         the server's defaults (sync.ts, pullPreferences). */
       const at = new Date().toISOString()
       await db.meta.put({ key: 'userName', value: finalName, updatedAt: at })
       await db.meta.put({ key: 'displayName', value: finalName, updatedAt: at })
       await db.meta.put({ key: 'currency', value: currency, updatedAt: at })
 
-      // Cash is seeded with the database (db.js); it gets its balance here.
+      // Cash is seeded with the database (db.ts); it gets its balance here.
       const cash = await db.accounts.where('name').equals('Cash').first()
       const cashBal = parseMoney(balances.Cash)
       if (cash) {
@@ -349,9 +348,9 @@ export default function Onboarding() {
           type: acct.type,
           color: acct.color,
           currency,
-          // A card's balance is its charges (utils/creditCycle.js); what it owes today is one, below.
+          // A card's balance is its charges (utils/creditCycle.ts); what it owes today is one, below.
           balance: credit ? 0 : bal,
-          // What its balance is worked out from from now on (db/balances.js).
+          // What its balance is worked out from from now on (db/balances.ts).
           opening: await openingFor(acct.name, credit ? 0 : bal, currency),
           ...(credit ? {
             creditLimit: parseMoney(limits[acct.name]),
@@ -367,7 +366,7 @@ export default function Onboarding() {
            limit was free, the card said nothing was used, and net worth left
            the debt out. As a correction it is the card's first charge - it
            moves the card and net worth, and is not spending. The row is the
-           same one New account and Edit write (db/accountWrites.js). */
+           same one New account and Edit write (db/accountWrites.ts). */
         if (credit && bal > 0) await recordCardOwed(acct.name, bal, currency)
       }
 
@@ -380,7 +379,7 @@ export default function Onboarding() {
          What's New over their first Home was a list of changes to an app
          they had never used. */
       await db.meta.put({ key: 'whatsNewSeen', value: APP_VERSION })
-      // A fresh setup, so the first-week list on Home (lib/gettingStarted.js).
+      // A fresh setup, so the first-week list on Home (lib/gettingStarted.ts).
       await startGettingStarted()
       await db.meta.put({ key: 'onboarded', value: true })
       clearDraft()
@@ -528,7 +527,7 @@ export default function Onboarding() {
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  transition={reduce ? { duration: 0.2 } : SPRING as Spring}
+                  transition={reduce ? { duration: 0.2 } : SPRING}
                   className="absolute inset-0 flex flex-col px-6"
                 >
                   {content()}
@@ -571,7 +570,7 @@ function Progress({ count, at }: ProgressProps) {
           key={i}
           initial={false}
           animate={{ width: i === at ? 22 : 6 }}
-          transition={SPRING as Spring}
+          transition={SPRING}
           className={`block h-1.5 rounded-full transition-colors duration-300 ${i === at ? 'bg-primary' : i < at ? 'bg-primary/55' : 'bg-white/20'}`}
         />
       ))}

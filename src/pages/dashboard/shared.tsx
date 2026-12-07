@@ -95,7 +95,7 @@ export function getContextHint(
 
   /* Budget warnings take top priority. Spending only - an inflow category's
      stray budget is not a limit - and "near" is the shared 80%, the same line
-     as the meter, the Budget page and the bell (lib/budgetLevels.js). */
+     as the meter, the Budget page and the bell (lib/budgetLevels.ts). */
   const limited = (budgetCategories ?? []).filter(canHaveBudget)
   const overBudget = limited.find(c => budgetLevel(c.spent, c.budget) === 'over')
   if (overBudget) return { cat: overBudget, Icon: IconWarning, text: `Over budget on ${overBudget.name.toLowerCase()}` }

@@ -10,7 +10,7 @@ import type { Facts } from '../lib/gettingStarted'
 import type { GettingStartedState } from '../lib/gettingStarted'
 
 /**
- * What the ledger shows, for the Getting started list (lib/gettingStarted.js).
+ * What the ledger shows, for the Getting started list (lib/gettingStarted.ts).
  *
  * Six questions, each answered by the first row that fits rather than by
  * reading a table: six booleans do not need the whole ledger read, and the
@@ -34,7 +34,7 @@ async function patchState(patch: Partial<GettingStartedState>) {
   await db.meta.put({ key: GETTING_STARTED_KEY, value: { since: prev.since ?? now, ...prev, ...patch, updatedAt: now } })
 }
 
-/** Start the list on this device: the last step of setup calls this (pages/Onboarding.jsx). */
+/** Start the list on this device: the last step of setup calls this (pages/Onboarding.tsx). */
 export const startGettingStarted = () => patchState({ since: new Date().toISOString(), hidden: false })
 
 /** Bring it back - from the help centre, or for someone who never had one. */

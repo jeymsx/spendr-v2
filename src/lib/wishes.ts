@@ -32,7 +32,7 @@ import type { WishRow } from '../types'
  * date, and the question is asked at 9 that morning, with the other reminders.
  */
 
-/** The hour the question is asked, with every other reminder (lib/reminders.js REMINDER_HOUR). */
+/** The hour the question is asked, with every other reminder (lib/reminders.ts REMINDER_HOUR). */
 export const ASK_HOUR = 9
 
 /* What counts as small and big, in pesos. A ledger in another currency has

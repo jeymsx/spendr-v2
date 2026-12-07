@@ -3,7 +3,7 @@ import { daysBetween, isoOf, num, startOfDay, weekdayName } from './format'
 /**
  * Everything the note is allowed to know, read once and handed to the
  * composer as plain data - so a note can be written for any situation by
- * writing the situation down, without a database (scenarios.js does exactly
+ * writing the situation down, without a database (scenarios.ts does exactly
  * that, for the tests and the gallery).
  *
  * Every part may be missing and none may be trusted to be tidy: the composer

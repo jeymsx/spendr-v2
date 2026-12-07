@@ -3,7 +3,7 @@
  *
  * One list that both layouts read, so the phone's index and the computer's
  * sidebar can never disagree about what exists. Content lives in
- * DsContent.jsx, keyed by the same slugs; dsPages.test.js fails if a slug
+ * DsContent.tsx, keyed by the same slugs; dsPages.test.ts fails if a slug
  * here has no page there.
  *
  * `desktopOnly` pages draw the computer's own primitives (src/web/ui), whose
@@ -55,7 +55,7 @@ export function dsPage(slug: string | undefined) {
 /**
  * The named text sizes in tailwind.config.js, in px. Written out rather than
  * imported because the config pulls in Tailwind's plugin API, which has no
- * place in the app's bundle; dsPages.test.js checks the two agree.
+ * place in the app's bundle; dsPages.test.ts checks the two agree.
  */
 export const TYPE_STEPS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 28, 32, 34, 38, 44, 56, 64, 88, 112]
 

@@ -11,7 +11,7 @@ import type { Debt, Transaction, TrashRow } from '../types'
  *
  * ── A deletion is kept whole ──
  *
- * Deleting one row often deletes several (txHelpers.js, expandDeletion): an
+ * Deleting one row often deletes several (txHelpers.ts, expandDeletion): an
  * installment plan goes with all its months, a split purchase with all its
  * legs, a purchase with its refunds. And it can change debts: a share of a
  * split nobody had paid into goes, one somebody had is cut loose, a

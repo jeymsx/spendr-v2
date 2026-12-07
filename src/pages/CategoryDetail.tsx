@@ -51,7 +51,7 @@ import type { Transaction } from '../types'
  *
  * An account's line ends at the balance the page shows. A category has no
  * balance - only a total over a window - so its line starts at zero on the
- * left and climbs to what the window cost. See lib/trend.js. The figure
+ * left and climbs to what the window cost. See lib/trend.ts. The figure
  * beside the range title is that line's right-hand end, which is the same
  * promise the account page makes about its own.
  *
@@ -131,7 +131,7 @@ export default function CategoryDetail() {
 
   /* What the chart and its "usual" line are drawn from: the same rows less
      balance corrections and investment value updates, which are filed under a
-     category but are neither income nor spending (lib/flows.js). They stay in
+     category but are neither income nor spending (lib/flows.ts). They stay in
      the list below, where they explain a balance. */
   const flowTxs = useMemo(() => (spendTxs ?? []).filter(t => !isAdjustment(t)), [spendTxs])
   // The list below, a page at a time as you scroll (ui/InfiniteList).
@@ -145,7 +145,7 @@ export default function CategoryDetail() {
   /* The dashed reference: what a window this long usually costs you, taken
      from the history BEFORE this one. Null when there is not enough of it -
      and null on ALL always, because a window that is your whole history has
-     nothing left over to be compared against. See lib/trend.js. */
+     nothing left over to be compared against. See lib/trend.ts. */
   const span = useMemo(
     () => spendSpan({ txs: flowTxs, range, now: now.getTime() }),
     [flowTxs, range, now],
@@ -338,7 +338,7 @@ export default function CategoryDetail() {
 
       <TxDetailSheet
         /* Editing opens the form that created it, not five rows in a
-           panel. See components/TxDetailSheet.jsx onEdit. */
+           panel. See components/TxDetailSheet.tsx onEdit. */
         onEdit={(t: Transaction) => editTransaction(navigate, t, () => setSelectedTx(null))}
         open={!!selectedTx}
         onClose={() => setSelectedTx(null)}

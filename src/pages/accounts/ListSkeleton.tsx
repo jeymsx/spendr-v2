@@ -19,7 +19,7 @@ import { CARD_RATIO, STACK_STRIP } from './ListCard'
  * is about twice the height of a group of two, and a skeleton of the wrong
  * shape moves everything under it the instant the real page lands. So the
  * page records how many cards each section held the last time it drew
- * (rememberStacks, called from Accounts.jsx) and this draws that, the way
+ * (rememberStacks, called from Accounts.tsx) and this draws that, the way
  * the dashboard remembers its wallet's height. A device that has never
  * drawn the page gets FALLBACK.
  *

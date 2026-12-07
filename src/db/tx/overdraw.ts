@@ -1,4 +1,4 @@
-/** Overdraw: the error, and the check before a write. Part of db/txHelpers.js. */
+/** Overdraw: the error, and the check before a write. Part of db/txHelpers.ts. */
 
 import db from '../db'
 

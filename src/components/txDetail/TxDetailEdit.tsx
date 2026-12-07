@@ -1,4 +1,4 @@
-import { EditRow as EditRowJs, RowInput as RowInputJs, RowDate as RowDateJs, RowPicker as RowPickerJs } from '../FormRows'
+import { EditRow, RowInput, RowDate, RowPicker } from '../FormRows'
 import { baseSymbol, baseDecimals, zeroAmount } from '../../lib/money'
 import { typedAmount } from '../../utils/moneyInput'
 import CategoryGlyph from '../CategoryGlyph'
@@ -6,13 +6,6 @@ import Card from '../ui/Card'
 import { cloneElement } from 'react'
 import { fmtDisplayDate } from './format'
 import type { Account, Category, Transaction } from '../../types'
-
-/* FormRows is still JS, where every destructured prop reads as required and
-   untyped: these are the props the rows take. */
-const EditRow = EditRowJs as (p: { label: string, isLast?: boolean, children: React.ReactNode }) => React.JSX.Element
-const RowInput = RowInputJs as (p: React.InputHTMLAttributes<HTMLInputElement>) => React.JSX.Element
-const RowDate = RowDateJs as (p: { value: string, onChange: (e: { target: { value: string } }) => void, display: string }) => React.JSX.Element
-const RowPicker = RowPickerJs as (p: { label?: string, dot?: string, icon?: React.ReactNode, placeholder: string, onClick: () => void }) => React.JSX.Element
 
 export interface TxDetailEditProps {
   mode: string
@@ -34,7 +27,7 @@ export interface TxDetailEditProps {
   setShowToPicker: (open: boolean) => void
 }
 
-/** A transaction sheet's inline edit. Part of ../TxDetailSheet.jsx. */
+/** A transaction sheet's inline edit. Part of ../TxDetailSheet.tsx. */
 export default function TxDetailEdit({ mode, editAmount, txCur, setEditAmount, editDescription, setEditDescription, editDate, setEditDate, rec, editCategory, setShowCatPicker, editAccount, setShowAcctPicker, editFrom, setShowFromPicker, editTo, setShowToPicker }: TxDetailEditProps) {
   return (
     <>

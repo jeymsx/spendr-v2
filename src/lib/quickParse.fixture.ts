@@ -146,7 +146,7 @@ for (let i = 0; i < 3; i++) add(19 + i * 26, 'Alfamart', 'Food', 'GCash', 120)
 for (let i = 0; i < 2; i++) add(13 + i * 40, 'Bookstore', 'Shopping', 'Maya', 340)
 
 // ── A row the app wrote, not the user ────────────────────────────────────────
-// Accounts.jsx writes this when you reconcile a balance. It is not a merchant
+// Accounts.tsx writes this when you reconcile a balance. It is not a merchant
 // and "balance" must not become a rule off the back of it.
 add(30, 'Balance adjustment', 'Others', 'Cash', 500)
 

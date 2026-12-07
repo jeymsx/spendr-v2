@@ -1,7 +1,7 @@
 /**
  * Drag accounts into the order they appear in.
  *
- * Lifted out of Accounts.jsx unchanged.
+ * Lifted out of Accounts.tsx unchanged.
  */
 import { useState, useMemo, useEffect, useRef } from 'react'
 import {

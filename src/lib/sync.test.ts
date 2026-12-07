@@ -143,7 +143,7 @@ describe('accounts', () => {
 
   /**
    * A pull from a table that predates the design/custom_color migration hands
-   * back a row with those columns absent. sync.js drops them from the push and
+   * back a row with those columns absent. sync.ts drops them from the push and
    * retries; the pull has to survive them being undefined, because
    * normalizeDesign turns null into 'classic' and a thrown error turns the
    * whole sync into a failure the user cannot act on.

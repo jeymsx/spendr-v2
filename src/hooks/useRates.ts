@@ -64,7 +64,7 @@ import type { RateTable } from '../lib/fx'
  */
 const fetchOnce = singleFlight(async (base: string) => {
   const next = await fetchRates(base)
-  /* Not in the synced meta set - see lib/backup.js. A rate table is a
+  /* Not in the synced meta set - see lib/backup.ts. A rate table is a
      device-local cache of somebody else's data, and pushing it through sync
      would have two phones overwriting each other's copy of a figure neither
      of them owns. */

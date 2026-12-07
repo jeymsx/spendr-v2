@@ -22,7 +22,7 @@
  * transfer (that moves the balance and is not income or spending), and a new
  * value is written as an ordinary inflow or expense for the difference,
  * marked `adjust: 'value'` so no total counts it as earned or spent - see
- * lib/flows.js. `valuedAt` on the account records the day the figure was
+ * lib/flows.ts. `valuedAt` on the account records the day the figure was
  * last confirmed, even when it had not moved.
  *
  * ── Kept out of what you can spend ──

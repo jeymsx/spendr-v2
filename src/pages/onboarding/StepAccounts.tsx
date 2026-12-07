@@ -2,18 +2,13 @@ import { forwardRef, useState } from 'react'
 import { PH_ACCOUNTS, PH_GROUPS, POPULAR_ACCOUNTS } from '../../lib/phAccounts'
 import { IconTick } from '../../components/icons'
 import { PreviewCard } from '../../components/CardStyle'
-import ButtonJs from '../../components/ui/Button'
-import SheetJs from '../../components/ui/Sheet'
+import Button from '../../components/ui/Button'
+import Sheet from '../../components/ui/Sheet'
 import SectionLabel from '../../components/ui/SectionLabel'
-import SearchFieldJs from '../../components/ui/SearchField'
+import SearchField from '../../components/ui/SearchField'
 import { CUSTOM_TYPES } from './shared'
 import { Heading, Overlay, StepBody, StepFooter } from './parts'
-import type { Loose, SearchFieldProps, Typed } from '../settings/untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const SearchField = SearchFieldJs as Typed<typeof SearchFieldJs, SearchFieldProps>
-const Sheet = SheetJs as Loose<typeof SheetJs>
 
 /**
  * Which accounts do you use?

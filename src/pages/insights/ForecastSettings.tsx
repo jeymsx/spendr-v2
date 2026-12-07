@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ClockRewind, CoinsHand, Flag05, LineChartUp01, PiggyBank01 } from '@untitledui/icons'
-import { Card, SettingsRow, Sheet, SubPage, Switch } from './jsBoundary'
+import Card from '../../components/ui/Card'
+import { SettingsRow } from '../settings/shared'
+import Sheet from '../../components/ui/Sheet'
+import SubPage from '../../components/SubPage'
+import Switch from '../../components/ui/Switch'
 import Button from '../../components/ui/Button'
 import Segmented from '../../components/ui/Segmented'
 import MoneyField from '../../components/ui/MoneyField'
@@ -45,7 +49,7 @@ const INCOME_HINT: Record<ForecastSettingsValue['income'], string> = {
  * at the top, which are the forecast itself, worked out with these settings -
  * so a switch is never a promise you have to go back to the chart to check.
  * The same settings drive Home's "Next 30 days" and the reminders that warn
- * you are running short (lib/forecastSettings.js).
+ * you are running short (lib/forecastSettings.ts).
  */
 export default function ForecastSettings() {
   const back = useBack('/insights/forecast')

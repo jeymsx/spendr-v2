@@ -16,7 +16,7 @@ import { advanceNextDate } from '../utils/recurring'
  * bill back with its old next date: every device then showed the bill due
  * today, beside today's charge for it, asking to be paid twice. And two
  * devices could each pay the same due date. A leaf module, importing nothing
- * but the database, so the sync can call it without a cycle (see balances.js).
+ * but the database, so the sync can call it without a cycle (see balances.ts).
  */
 export interface BillRef {
   id?: number

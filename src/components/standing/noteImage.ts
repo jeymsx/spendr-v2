@@ -15,7 +15,7 @@ import type { Note } from '../../lib/standing/compose'
  * picture - with Spendr's name under it.
  *
  * Drawn on a canvas rather than copied from the DOM, for the reason every
- * other picture in the app is (pages/recap/canvasKit.js): an SVG foreignObject
+ * other picture in the app is (pages/recap/canvasKit.ts): an SVG foreignObject
  * cannot see the page's fonts, and where it is least reliable - iOS Safari -
  * a missing font comes out as a blank rectangle with no error. A canvas draws
  * what it is told. The only thing borrowed from React is each category's

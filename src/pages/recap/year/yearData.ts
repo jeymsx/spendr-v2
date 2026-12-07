@@ -10,7 +10,7 @@ import type { RecapInputs } from '../recapData'
 
 /**
  * Everything the yearly Wrapped shows, worked out once from what the monthly
- * one already reads (../recapData.js readRecapInputs).
+ * one already reads (../recapData.ts readRecapInputs).
  */
 export interface YearWrapped {
   recap: YearRecap

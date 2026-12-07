@@ -82,7 +82,7 @@ export default function WebSidebar() {
     return next
   })
 
-  // The phone's quick-action badges, read the same way (dashboard/shared.js).
+  // The phone's quick-action badges, read the same way (dashboard/shared.tsx).
   const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
   const debts = useLiveQuery(() => db.debts.toArray(), [], [])
   const goals = useLiveQuery(() => db.goals.toArray(), [], [])

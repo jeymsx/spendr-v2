@@ -29,7 +29,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 
 /**
  * A bar's colour for where a budget stands: red once over, amber from where
- * "near" starts (lib/budgetLevels.js - the phone's line, not its own),
+ * "near" starts (lib/budgetLevels.ts - the phone's line, not its own),
  * otherwise `fallback`.
  */
 function barColor(level: BudgetLevel, fallback?: string) {
@@ -89,7 +89,7 @@ export default function WebBudget() {
   const globalRollover = useMemo(() => ((meta ?? []).find(m => m.key === 'budgetRollover')?.value ?? false) as boolean, [meta])
 
   const lastMonth = prevMonth(thisMonth)
-  // What was done about last month's leftovers: null while the offer is open (lib/rollover.js sweepOutcome).
+  // What was done about last month's leftovers: null while the offer is open (lib/rollover.ts sweepOutcome).
   const stampKey = sweptKey(lastMonth)
   const swept = sweepOutcome((meta ?? []).find(m => m.key === stampKey)?.value)
   const leftovers = useMemo(() => sweepable({

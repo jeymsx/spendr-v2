@@ -13,7 +13,6 @@ import { GlassArt } from '../../components/glass/GlassArt'
 import { Progress } from '../ui/display'
 import { AchCardSkeleton, ChallengeCardsSkeleton } from '../ui/Skeletons'
 import type { AchievementItem, AchievementsState, ChallengeItem, TrackItem, Viewing } from '../../pages/achievements/format'
-import type { Theme } from '../../pages/settings/untyped'
 
 const Celebration = lazy(() => import('../../components/achievements/Celebration'))
 
@@ -43,7 +42,7 @@ export default function WebAchievements() {
   const [params] = useSearchParams()
   const urlTab = params.get('tab')
   const [section, setSectionState] = useState(() => sectionOf(urlTab))
-  // A link landing while the page is open moves the section (see Achievements.jsx).
+  // A link landing while the page is open moves the section (see Achievements.tsx).
   const [seenTab, setSeenTab] = useState(urlTab)
   if (urlTab !== seenTab) {
     setSeenTab(urlTab)
@@ -77,7 +76,7 @@ export default function WebAchievements() {
   const levelsAll = state.tracks.reduce((s, t) => s + t.view.tiers.length, 0)
   const badgesEarned = state.badges.filter(b => b.earned).length
   const { active, won, finished } = state.challenges
-  const { accentColor } = useTheme() as Theme
+  const { accentColor } = useTheme()
   const logging = state.tracks.find(t => t.key === 'logging')
   const nospend = state.tracks.find(t => t.key === 'nospend')
   const current = SECTIONS.find(s => s.value === section) ?? SECTIONS[0]

@@ -6,7 +6,7 @@ import { EASE_OUT, prefersReducedMotion } from '../../components/ui/motion'
 import { EmptyArt } from '../../components/ui/EmptyState'
 import { TREND_RANGES } from '../../lib/trend'
 
-/* The arithmetic moved to lib/trend.js when the category page needed
+/* The arithmetic moved to lib/trend.ts when the category page needed
    `buildSpendTrend` beside `buildTrend`. Re-exported, not redefined, so every
    `from './accounts/Trend'` import still resolves - see the note there. */
 export {

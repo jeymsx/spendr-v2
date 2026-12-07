@@ -1,7 +1,7 @@
 /**
  * Categories: the row, the presets, the editor, the manager, and its page.
  *
- * Lifted out of Settings.jsx unchanged - the largest of the six features that
+ * Lifted out of Settings.tsx unchanged - the largest of the six features that
  * were sharing that file, at nearly 900 lines on its own.
  */
 import { useState, useRef, useCallback } from 'react'
@@ -13,7 +13,7 @@ import {
   IconChevronRight,
   IconTick,
 } from '../../components/icons'
-import SheetJs from '../../components/ui/Sheet'
+import Sheet from '../../components/ui/Sheet'
 import { fmt } from '../../lib/money'
 import { isBudgeted } from '../../lib/budgetLevels'
 export {
@@ -21,10 +21,7 @@ export {
 } from './CategoryManager'
 export { CategoryFormSheet } from './CategoryForm'
 import type { Category } from '../../types'
-import type { Loose, Toast } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Sheet = SheetJs as Loose<typeof SheetJs>
 
 // ── Category row ───────────────────────────────────────────────────────────────
 
@@ -109,7 +106,7 @@ export interface CategoryPresetsSheetProps {
 }
 
 export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategories }: CategoryPresetsSheetProps) {
-  const { showToast } = useToast() as unknown as Toast
+  const { showToast } = useToast()
   /* No `closing` flag, no scroll lock and no local close(): Sheet owns the
      overlay, the panel, the grab handle, the scroll lock, Escape, the focus
      trap and the exit animation, and `open` is the only thing that decides

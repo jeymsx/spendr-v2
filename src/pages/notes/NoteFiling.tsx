@@ -22,9 +22,9 @@ import type { NoteFolderRow, NoteRow } from '../../types'
 
 /**
  * How notes are organised, on the page that lists them and in the note that
- * is open (lib/noteFiling.js says what a folder and a tag are).
+ * is open (lib/noteFiling.ts says what a folder and a tag are).
  *
- * The list is set up to open one of two ways (notesPrefs.js, the sliders
+ * The list is set up to open one of two ways (notesPrefs.ts, the sliders
  * beside New note). On the notes, newest first, it has a row of folders above
  * it - All notes, then each folder, then a way to make one. On the folders,
  * they are the list: All notes, each folder with its count, and a way to make

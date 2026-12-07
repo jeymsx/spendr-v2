@@ -40,7 +40,7 @@ export interface DrawerProps {
 export default function Drawer({ open, onClose, title, actions, footer, children, width, label }: DrawerProps) {
   const ref = useRef<HTMLDivElement>(null)
   /* 'open' | 'exiting' | 'closed', a phase rather than a flag, as in
-     components/ui/Sheet.jsx: the render where `open` turns false must still
+     components/ui/Sheet.tsx: the render where `open` turns false must still
      draw the panel, or there is nothing left for the exit to animate. */
   const [phase, setPhase] = useState<'open' | 'exiting' | 'closed'>(open ? 'open' : 'closed')
   useEffect(() => {

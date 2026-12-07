@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import SubPageJs from '../../components/SubPage'
+import SubPage from '../../components/SubPage'
 import Card from '../../components/ui/Card'
 import Divider from '../../components/ui/Divider'
-import ButtonJs from '../../components/ui/Button'
+import Button from '../../components/ui/Button'
 import Segmented from '../../components/ui/Segmented'
-import EmptyStateJs from '../../components/ui/EmptyState'
+import EmptyState from '../../components/ui/EmptyState'
 import { useIsDeveloper } from '../../hooks/useIsDeveloper'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -13,12 +13,7 @@ import {
   deleteFeedback, describeDevice, kindLabel, listFeedback, markFeedback, replyLink,
 } from '../../lib/feedback'
 import type { FeedbackRow } from '../../lib/feedback'
-import type { Auth, Loose, Toast } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const EmptyState = EmptyStateJs as Loose<typeof EmptyStateJs>
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 /** How long a deleted report can be put back before it is gone for good. */
 const UNDO_MS = 6000
@@ -41,15 +36,15 @@ const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour
  * makes Spendr: what they wrote, who they are, the version and device, and the
  * errors their device had noticed when they chose to send them.
  *
- * The developer's alone (lib/developer.js) - in the app as in the database,
+ * The developer's alone (lib/developer.ts) - in the app as in the database,
  * where nobody else's account can read a row that is not their own
  * (034_feedback.sql). New until marked done; deleting one waits a moment for
  * Undo, the way Recently deleted's Delete does.
  */
 export default function FeedbackPage() {
   const developer = useIsDeveloper()
-  const { user } = useAuth() as Auth
-  const { showToast } = useToast() as unknown as Toast
+  const { user } = useAuth()
+  const { showToast } = useToast()
   const [rows, setRows] = useState<FeedbackRow[] | null>(null)
   const [loadError, setLoadError] = useState('')
   const [tab, setTab] = useState<'new' | 'done'>('new')

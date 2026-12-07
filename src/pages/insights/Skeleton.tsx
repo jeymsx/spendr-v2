@@ -1,4 +1,4 @@
-import { Skeleton } from './jsBoundary'
+import Skeleton from '../../components/ui/Skeleton'
 
 /**
  * Insights, before the period has been read.
@@ -12,7 +12,7 @@ import { Skeleton } from './jsBoundary'
  * figures land.
  */
 
-/* The Pie in Charts.jsx is 116 out and 90 in, centred in a 270px box. A
+/* The Pie in Charts.tsx is 116 out and 90 in, centred in a 270px box. A
    radial mask cuts the hole, so the sweep crosses the ring rather than a
    disc, and the ring the chart draws lands on the one that was shimmering. */
 const RING = 'radial-gradient(circle, transparent 89.5px, #000 90px)'

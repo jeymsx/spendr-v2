@@ -1,4 +1,4 @@
-/** Dexie rows to Supabase rows: goals, badges, challenges, trash, notes, folders, wishes, templates. Part of lib/sync.js. */
+/** Dexie rows to Supabase rows: goals, badges, challenges, trash, notes, folders, wishes, templates. Part of lib/sync.ts. */
 
 import type {
   BadgeRow, ChallengeRow, Goal, NoteFolderRow, NoteRow, Template, TrashRow, WishRow,
@@ -14,7 +14,7 @@ export function goalToRow(r: Goal, userId: string): RemoteGoal {
     icon:        r.icon        ?? null,
     target:      r.target      ?? 0,
     // A jsonb array, not a join table. The local schema keeps funding accounts
-    // inline for the reasons in db/db.js v9; mirroring that here keeps goals a
+    // inline for the reasons in db/db.ts v9; mirroring that here keeps goals a
     // single row remotely too, so a goal and its accounts can never arrive
     // half-synced.
     accounts:    r.accounts    ?? [],
@@ -146,7 +146,7 @@ export function folderToRow(r: NoteFolderRow, userId: string): RemoteNoteFolder 
 }
 
 /**
- * A wish (lib/wishes.js, migrations/037_wishes.sql). No local_id: a wish is
+ * A wish (lib/wishes.ts, migrations/037_wishes.sql). No local_id: a wish is
  * known by its stable id alone, so a pull can never take another device's
  * numbering for a match.
  */

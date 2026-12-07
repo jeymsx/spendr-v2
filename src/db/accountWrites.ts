@@ -12,7 +12,7 @@ import type { Account, Category, Transaction } from '../types'
  * The writes an investment and a loan need, each one all-or-nothing.
  *
  * Both compose ordinary rows rather than inventing a kind of their own - see
- * lib/flows.js for why - so every balance, trend, sync and trash path already
+ * lib/flows.ts for why - so every balance, trend, sync and trash path already
  * knows what to do with what they write.
  */
 
@@ -181,11 +181,11 @@ export function cardOwedChange(
  * balance typed over on any other account is.
  *
  * A card's balance is not stored for it to be set - it is its charges against
- * its payments (utils/creditCycle.js) - so the only honest way to say "it owes
+ * its payments (utils/creditCycle.ts) - so the only honest way to say "it owes
  * 12,000 already" is a movement that explains it. Owing more is an expense on
  * the card; owing less is an inflow (a payment would be a transfer, and this
  * is not money that moved). `adjust: 'correction'` keeps both out of spending
- * and income (lib/flows.js) while the card and net worth still pick them up.
+ * and income (lib/flows.ts) while the card and net worth still pick them up.
  *
  * @param input.change  signed: positive owes more, negative owes less
  * @returns null when there is nothing to write
@@ -255,7 +255,7 @@ export async function createCard(row: Account, owed = 0) {
  *
  * Each row is stamped as changed. Transactions carry no updating hook - they
  * are identified by txId rather than syncId, and only the synced tables get
- * one (db/db.js) - so a bare `{ account: newName }` update left the row marked
+ * one (db/db.ts) - so a bare `{ account: newName }` update left the row marked
  * as already pushed, and the rename never reached another device: they kept
  * the old name on every transaction and the account's history split in two.
  *

@@ -7,7 +7,6 @@ import { isSupabaseConfigured } from '../../lib/supabase'
 import { cancelRecovery, pinWait, startRecovery, unlockName } from '../../lib/appLock'
 import { tryLockPin, unlockWithPasskey } from '../../lib/unlock'
 import type { LockConfig } from '../../lib/appLock'
-import type { AuthError, Session } from '@supabase/supabase-js'
 
 /** "0:30", "14:59". */
 function clock(ms: number) {
@@ -30,7 +29,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
  * Going off screen mid-prompt calls it off.
  *
  * An answer opens Spendr only when its signature checks out against the
- * passkey saved on this device (lib/unlock.js unlockWithPasskey). The prompt
+ * passkey saved on this device (lib/unlock.ts unlockWithPasskey). The prompt
  * closing is not enough, and never was.
  *
  * ── The other ways in ──
@@ -52,11 +51,7 @@ export interface LockScreenProps {
 export default function LockScreen({ config, onUnlock, note = '', active = true }: LockScreenProps) {
   const name = unlockName()
   const titleId = useId()
-  // AuthContext is still JS, made with createContext(null): this is its shape.
-  const { signInWithGoogle, session } = useAuth() as {
-    signInWithGoogle: (opts?: { reauthenticate?: boolean }) => Promise<{ error: AuthError | null }>
-    session: Session | null | undefined
-  }
+  const { signInWithGoogle, session } = useAuth()
   const [view, setView] = useState<'faceid' | 'pin'>('faceid')
   const [asking, setAsking] = useState(false)
   const [message, setMessage] = useState('')

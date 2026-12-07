@@ -1,7 +1,7 @@
 /**
  * The net-worth card's gradient, for a given accent.
  *
- * This existed twice, byte-identical, in Dashboard.jsx and Accounts.jsx. It is
+ * This existed twice, byte-identical, in Dashboard.tsx and Accounts.tsx. It is
  * here once now because a third caller needed it and that third caller needed
  * something the other two never did: the ability to render an accent that is
  * NOT the active one.

@@ -25,7 +25,7 @@ function monthBounds(year: number, month: number) {
   return { start: localMonthStartIso(year, month), end: localMonthStartIso(year, month + 1) }
 }
 
-/* Income and spending, as lib/flows.js defines them: a balance correction or
+/* Income and spending, as lib/flows.ts defines them: a balance correction or
    an investment's value moving is neither, and would otherwise read as a
    windfall or a splurge. */
 const sumOf = (txs: Transaction[], type: 'expense' | 'inflow') => txs.filter(type === 'expense' ? isSpend : isIncome).reduce((s, t) => s + txBase(t), 0)

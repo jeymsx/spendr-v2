@@ -12,13 +12,13 @@ import type { ForecastSettings } from '../lib/forecastSettings'
 export const FLOOR_KEY = FORECAST_FLOOR_KEY
 
 /**
- * The forecast, kept current as the ledger changes - lib/forecast.js over
+ * The forecast, kept current as the ledger changes - lib/forecast.ts over
  * the live tables. Null until everything it reads has loaded, so a figure
  * never draws once without the bills and again with them.
  *
  * Home's "Next 30 days" and the Forecast page both read it, with their own
  * horizon, so the two cannot disagree about today. The Forecast settings
- * (lib/forecastSettings.js) are read here for the same reason: where pay
+ * (lib/forecastSettings.ts) are read here for the same reason: where pay
  * comes from and how spending is estimated change every forecast at once.
  *
  * @param historyDays  days of what already happened, for a chart

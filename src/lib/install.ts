@@ -12,10 +12,10 @@ import { isAndroid, isIos, isStandalone } from '../utils/platform'
  * when it chooses. Safari never does. On an iPhone the only way in is Share,
  * then Add to Home Screen, so all an app can do there is show the way. The
  * answer to "what kind of phone is this?" is therefore what the browser
- * fires first, and what the device is (utils/platform.js) second.
+ * fires first, and what the device is (utils/platform.ts) second.
  *
  * The event fires once, early - usually before any screen that wants it has
- * mounted - so it is caught here, when main.jsx imports this, and kept.
+ * mounted - so it is caught here, when main.tsx imports this, and kept.
  * preventDefault() keeps Chrome's own mini-infobar off the first screen
  * someone ever sees; the app offers the same install where it makes sense,
  * at the end of setup and in Settings.
@@ -167,7 +167,7 @@ export async function promptInstall(): Promise<'accepted' | 'dismissed' | 'unava
 
 /**
  * Force a context, for previewing each version of the install step and
- * guide in the dev server (see onboarding/preview.js) and for tests. Does
+ * guide in the dev server (see onboarding/preview.ts) and for tests. Does
  * nothing in a production build.
  */
 export function previewInstall(ctx: InstallContext | null) {

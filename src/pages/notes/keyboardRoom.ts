@@ -4,7 +4,7 @@ import type { EditorView } from '@tiptap/pm/view'
 /**
  * Where the caret may sit while a note is written on a phone, and keeping it
  * there: the notes half of stopping iOS from sliding the whole page up when
- * the keyboard opens (lib/keyboard.js has the other half, and why).
+ * the keyboard opens (lib/keyboard.ts has the other half, and why).
  *
  * A note is not a field WebKit can centre, so it keeps the two things that
  * leave the page where it is:
@@ -19,7 +19,7 @@ import type { EditorView } from '@tiptap/pm/view'
  * on an iPhone is the slide itself.
  *
  * The editor marks itself data-own-keyboard, so the guard every other
- * page's fields get (hooks/useKeyboardGuard.js) leaves it to this.
+ * page's fields get (hooks/useKeyboardGuard.ts) leaves it to this.
  */
 
 /** Space between the header's bottom edge and the caret, px. */

@@ -249,7 +249,7 @@ export default function RecurringDetail() {
   /* Back to where you came from - Home's card, the list scrolled halfway -
      not always to the list: going there by a new navigation dropped the
      list's scroll and grew the history, so the system Back reopened this
-     page. The list when there is nothing behind (hooks/useBack.js). */
+     page. The list when there is nothing behind (hooks/useBack.ts). */
   const back = useBack('/recurring')
 
   async function handlePost({ force = false } = {}) {
@@ -258,7 +258,7 @@ export default function RecurringDetail() {
     setPosting(true)
     try {
       const { tx, alreadyPaid } = await postRecurringCharge(rec, { allowOverdraw: force })
-      // Paid already, here or on another device (db/bills.js): the bill moved on, nothing was charged.
+      // Paid already, here or on another device (db/bills.ts): the bill moved on, nothing was charged.
       if (alreadyPaid) { showToast(`${rec.name} is already paid for that date`); return }
       /* Undo, because a posted bill moves three things at once - a
          transaction appears, the account balance drops, and the bill's due

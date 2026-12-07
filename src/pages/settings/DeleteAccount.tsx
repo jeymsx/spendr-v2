@@ -1,15 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import ButtonJs from '../../components/ui/Button'
-import SheetJs from '../../components/ui/Sheet'
+import Button from '../../components/ui/Button'
+import Sheet from '../../components/ui/Sheet'
 import { deleteMyAccount, eraseThisDevice } from '../../lib/eraseDevice'
 import { IconTrash, inputClass } from './shared'
-import type { Auth, Loose } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const Sheet = SheetJs as Loose<typeof SheetJs>
 
 export interface DeleteAccountSheetProps {
   open: boolean
@@ -18,7 +14,7 @@ export interface DeleteAccountSheetProps {
 
 /**
  * Delete my account: the cloud copy and the sign-in, for good, and this device
- * with them (035_public_readiness.sql delete_my_account, lib/eraseDevice.js).
+ * with them (035_public_readiness.sql delete_my_account, lib/eraseDevice.ts).
  *
  * Two steps, as Reset app has, because nothing brings it back: what goes, then
  * the word typed. Erasing the device too is not a choice offered: an account
@@ -27,7 +23,7 @@ export interface DeleteAccountSheetProps {
  */
 export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
   const navigate = useNavigate()
-  const { signOut } = useAuth() as Auth
+  const { signOut } = useAuth()
   const [step, setStep] = useState(1)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)

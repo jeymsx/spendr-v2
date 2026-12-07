@@ -14,7 +14,7 @@ export interface AccountDetailTrendProps {
   setTrendRange: (key: string) => void
 }
 
-/** An account's balance over time. Part of ../AccountDetail.jsx. */
+/** An account's balance over time. Part of ../AccountDetail.tsx. */
 export default function AccountDetailTrend({ range, trend, isOwed, account, trendColor, isInvestment, setTrendRange }: AccountDetailTrendProps) {
   return (
     <>

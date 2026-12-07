@@ -144,7 +144,7 @@ export function challengeCelebration(row: ChallengeRow): Celebration | null {
  * The first run of this version against months of history, a sign-in that
  * pulls an account down, a restore, an import: each satisfies many levels at
  * once, and none were just earned. Those passes write silently (PRIMED_META
- * in lib/achievements.js says which they are). Every other pass celebrates -
+ * in lib/achievements.ts says which they are). Every other pass celebrates -
  * including the first one after a launch, because the levels that move on
  * their own move while the app is closed: seven quiet days become a no-spend
  * week at midnight, a month turns green on the 2nd. A challenge that finished
@@ -160,7 +160,7 @@ export function challengeCelebration(row: ChallengeRow): Celebration | null {
  * ── Not on a ledger that has not caught up ──
  *
  * Signed in, nothing is written while a sync runs, and no challenge is
- * judged until one has finished this session - see hooks/useSyncState.js for
+ * judged until one has finished this session - see hooks/useSyncState.ts for
  * what goes wrong otherwise. Signed out, nothing waits.
  */
 export interface AchievementProviderProps {
@@ -191,7 +191,7 @@ export function AchievementProvider({ children }: AchievementProviderProps) {
   const identity = user?.id ?? 'local'
 
   /* The record of days the app was open, which is what vouches for a quiet
-     day in the no-spend streak (lib/achievements.js). Today, now and whenever
+     day in the no-spend streak (lib/achievements.ts). Today, now and whenever
      the app comes back to the front - a phone left open overnight is a new
      day by morning. */
   useEffect(() => {
@@ -258,7 +258,7 @@ export function AchievementProvider({ children }: AchievementProviderProps) {
   }, [loading, satisfied, stored, syncing, primedFor, identity])
 
   /* The month there were first two limits to be inside - see the budget
-     track in lib/achievements.js. Recorded once. On the pass that takes
+     track in lib/achievements.ts. Recorded once. On the pass that takes
      stock of a device for the first time the limits were already there, so
      the history counts; set later, only the months from then on do. */
   useEffect(() => {

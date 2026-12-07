@@ -83,7 +83,7 @@ export interface ShareSheetProps {
  * Sharing a slide of the story - or the whole of it - as a picture.
  *
  * Opens on a preview of exactly the picture that will be sent, and a switch
- * that takes every amount out of it (pictures.js) for posting somewhere
+ * that takes every amount out of it (pictures.ts) for posting somewhere
  * public. The picture is drawn when the sheet opens and again when the
  * switch changes; the buttons wait for it.
  *
@@ -114,7 +114,7 @@ export interface ShareSheetProps {
  *
  *        recap: null while it is still being read - the sheet waits with it.
  *        draw: a picture of something other than a month - the yearly Wrapped
- *        draws its own (year/yearPicture.js). It has one look; `drawKey` says
+ *        draws its own (year/yearPicture.ts). It has one look; `drawKey` says
  *        when it must be drawn again, `fileName` what it is saved as.
  */
 export default function ShareSheet({ open, onClose, id, recap, currency, pal, tone, name, z = 100, draw, drawKey, fileName, title }: ShareSheetProps) {

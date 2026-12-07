@@ -1,22 +1,19 @@
 import { forwardRef, useState } from 'react'
-import ButtonJs from '../../components/ui/Button'
+import Button from '../../components/ui/Button'
 import InstallGuide from '../../components/InstallGuide'
 import { inAppBrowser, useInstall } from '../../lib/install'
 import { Heading, StepBody, StepFooter } from './parts'
-import type { Loose } from '../settings/untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
 
 /**
- * The Home Screen, three ways - which one depends on the phone (flow.js):
+ * The Home Screen, three ways - which one depends on the phone (flow.ts):
  *
  *   StepInstallFirst   an iPhone in Safari, before anything is set up, since
  *                      the icon keeps storage of its own
  *   StepOpenInBrowser  inside Messenger's or Facebook's browser: out first
  *   StepInstall        Android, at the end: the browser's own install
  *
- * The how-to itself is components/InstallGuide.jsx, the same one Settings
+ * The how-to itself is components/InstallGuide.tsx, the same one Settings
  * shows.
  */
 

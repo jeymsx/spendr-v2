@@ -81,7 +81,7 @@ const urls = new Map<string, string>()
  * hue    the accent
  * lift   lifted for the card by default; 0 for glass on paper
  * size   the size it claims: a picture on a canvas needs the
- *        size it is drawn at (see loadGlass in canvasKit.js)
+ *        size it is drawn at (see loadGlass in canvasKit.ts)
  */
 export function artSvg(name: string, hue: string, lift: number = LIFT, size?: number) {
   const glass = GLASS_FOR[name] ?? name

@@ -2,10 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { NUDGE_DAYS, NUDGE_TIMES, nudgeLabel, nudgeReminders, parseNudge } from './nudge'
 import { buildReminders, MAX_REMINDERS } from './reminders'
 import type { Reminder } from './reminders'
-/* A type query rather than an import, while reminders.js is JavaScript: the
-   import check reads only its runtime exports, and a JSDoc typedef is none. */
 
-/* 2026-09-25, 08:00 local - the same fixed morning reminders.test.js uses. */
+/* 2026-09-25, 08:00 local - the same fixed morning reminders.test.ts uses. */
 const NOW = new Date(2026, 8, 25, 8, 0, 0)
 /** A transaction dated at local noon on the given day of September 2026. */
 const tx = (day: number, extra = {}) => ({

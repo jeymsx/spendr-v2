@@ -1,7 +1,7 @@
 /**
  * The pieces AccountDetail builds its page out of.
  *
- * Lifted out of Accounts.jsx unchanged. They were only ever there because the
+ * Lifted out of Accounts.tsx unchanged. They were only ever there because the
  * detail sheet used to live in that file too; it has been its own page for a
  * while, and these stayed behind.
  */
@@ -108,7 +108,7 @@ export function DetailTxRow({
   label: labelOverride = null,
   meta: metaOverride = null,
 }: DetailTxRowProps) {
-  // A loan payment folded into one row (lib/loans.js) is its transfer, carrying its interest.
+  // A loan payment folded into one row (lib/loans.ts) is its transfer, carrying its interest.
   const tx = unfoldLoanPayment(row)
   const cat = catMap[String(tx.category)]
   const glyph = txGlyphCat(tx, catMap)

@@ -1,7 +1,7 @@
 /**
  * The handful of helpers more than one Accounts module needs.
  *
- * Accounts.jsx was 2,547 lines with the account form alone accounting for
+ * Accounts.tsx was 2,547 lines with the account form alone accounting for
  * 1,216 of them. Splitting the form, the sort sheet and the detail rows out
  * left these three behind in the middle of the page, reached into from four
  * directions - so they have a file, rather than each new module growing its
@@ -49,7 +49,7 @@ export function fmtTxTime(isoStr: string | null | undefined) {
  * with it by hand. Then it was fieldFrame with the flex row swapped out, here
  * - still private, and the create flow had grown a THIRD recipe of its own.
  *
- * So the recipe is ui/Field.jsx now and this is the name the account modules
+ * So the recipe is ui/Field.tsx now and this is the name the account modules
  * already import it by. Both forms take it from there.
  */
 export const inputClass = fieldInputClass
@@ -83,7 +83,7 @@ export function chipClass(on: boolean) {
  * "Sep 15" for the next time a day-of-month comes round, or null if the day
  * is not a real one.
  *
- * Moved here from Accounts.jsx when the account card did: a card importing it
+ * Moved here from Accounts.tsx when the account card did: a card importing it
  * from the page that renders the card is a cycle, and ES modules only survive
  * one because nothing reads the binding during evaluation.
  */

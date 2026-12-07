@@ -55,8 +55,8 @@ import type { AccountPrefill } from './accounts/form/AccountFormSheet'
 import type { CreditStatus } from './accounts/ListCard'
 import type { HoldingStatus } from './accounts/HoldingTile'
 
-/* Re-exported, not redefined. They moved to lib/accountMeta.js so that
-   components/CardStyle.jsx can have them without importing a page - see the
+/* Re-exported, not redefined. They moved to lib/accountMeta.ts so that
+   components/CardStyle.tsx can have them without importing a page - see the
    note there. Every `from './Accounts'` import in the app still resolves. */
 export { fmt, PALETTE, TYPE_OPTIONS, TYPE_LABEL, ROLE_OPTIONS, defaultRole }
 
@@ -132,11 +132,11 @@ function groupTotalInBase(accounts: Account[], creditStmtMap: Record<string, Cre
 export { nextOccurrence } from './accounts/shared'
 
 // Kept as a named export because AccountDetail imports it; the rule itself
-// now lives in utils/creditCycle.js so the Dashboard can use it without
+// now lives in utils/creditCycle.ts so the Dashboard can use it without
 // importing this module.
 export const nextOccurrenceDate = nextDueDate
 
-// In accounts/shared.jsx now, where a card's statement pages can reach it
+// In accounts/shared.tsx now, where a card's statement pages can reach it
 // without loading this page's modules.
 export { fmtCycleDate } from './accounts/shared'
 
@@ -178,7 +178,7 @@ export default function Accounts() {
   /* undefined until read, not [], and the page waits for both: a card's
      balance owed comes from the transactions, so drawing the accounts first
      showed every credit card at nothing owed for a moment. See
-     accounts/ListSkeleton.jsx. */
+     accounts/ListSkeleton.tsx. */
   const accounts     = useLiveQuery(() => db.accounts.toArray(),     [], undefined)
   const baseCurrency = useBaseCurrency()
   const { table: rates } = useRates()
@@ -224,7 +224,7 @@ export default function Accounts() {
     [accounts, parentNames],
   )
 
-  /* The same net worth Home shows - lib/netWorth.js - converted into the
+  /* The same net worth Home shows - lib/netWorth.ts - converted into the
      ledger's currency. It used to add every balance at face value, so a
      dollar account counted its dollars as pesos here and nowhere else. */
   const summary = useMemo(() => {
@@ -292,7 +292,7 @@ export default function Accounts() {
 
   // Adding an account is its own page now - it shows the card you are making
   // as you make it, and skips the credit fields for accounts that cannot have
-  // a statement. See pages/AccountNew.jsx.
+  // a statement. See pages/AccountNew.tsx.
   function openAdd() {
     navigate('/accounts/new')
   }
@@ -310,7 +310,7 @@ export default function Accounts() {
   }
 
   // A route, not a sheet: the detail view is its own page, so the hardware
-  // back button and a direct link both work. See pages/AccountDetail.jsx.
+  // back button and a direct link both work. See pages/AccountDetail.tsx.
   /* MouseSensor, NOT PointerSensor - and that is the whole fix for touch.
      PointerSensor handles mouse, touch and pen alike, so on a phone it took
      the gesture first and activated after 8px of finger travel, which is

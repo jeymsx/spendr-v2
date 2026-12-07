@@ -15,14 +15,14 @@ import { IconTemplate, IconInfo, IconWarning, IconRates, IconTrash, IconPalette,
 import HelpGlyph from '../components/help/HelpGlyph'
 import { TRASH_DAYS } from '../db/trash'
 import { useAchievements } from '../context/AchievementContext'
-import ButtonJs from '../components/ui/Button'
-import SheetJs from '../components/ui/Sheet'
+import Button from '../components/ui/Button'
+import Sheet from '../components/ui/Sheet'
 import SectionLabel from '../components/ui/SectionLabel'
 
 /* Everything below used to live in this file. It moved to ./settings/shared so
    the feature modules extracted alongside it could share one SettingsRow
    rather than each growing its own. Re-exported at the bottom, because
-   web/pages/WebSettings.jsx imports ACCENT_COLORS and buildAndDownloadCSV from
+   web/pages/WebSettings.tsx imports ACCENT_COLORS and buildAndDownloadCSV from
    here and there is no reason to make it care where they went. */
 import {
   APP_VERSION, ACCENT_COLORS, buildAndDownloadCSV, syncedLabel,
@@ -51,11 +51,6 @@ import { RemindersRow, RemindersSheet, useReminderSettings } from './settings/Re
 import { InstallRow, InstallSheet, useInstallSettings } from './settings/Install'
 import { useAppLock } from '../components/lock/LockGate'
 import { lockSummary } from '../lib/appLock'
-import type { Auth, Loose, SyncManager, Theme, Toast } from './settings/untyped'
-
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const Sheet = SheetJs as Loose<typeof SheetJs>
 
 // ── Main Settings page ─────────────────────────────────────────────────────────
 
@@ -87,15 +82,15 @@ const Sheet = SheetJs as Loose<typeof SheetJs>
 export default function Settings() {
   const navigate = useNavigate()
   const back = useBack('/')
-  const { theme, style, accentColor } = useTheme() as Theme
-  const { showToast } = useToast() as unknown as Toast
+  const { theme, style, accentColor } = useTheme()
+  const { showToast } = useToast()
 
-  // The error log and the way to send it, and the keyboard readout, are for the developer (lib/developer.js).
+  // The error log and the way to send it, and the keyboard readout, are for the developer (lib/developer.ts).
   const developer = useIsDeveloper()
   /* The version, tapped five times inside two seconds. */
   const versionTaps = useRef<number[]>([])
   function tapVersion() {
-    // A tool for whoever builds the app (lib/developer.js); nothing happens for anyone else.
+    // A tool for whoever builds the app (lib/developer.ts); nothing happens for anyone else.
     if (!developer) return
     const now = Date.now()
     versionTaps.current = [...versionTaps.current.filter(t => now - t < 2000), now]
@@ -103,8 +98,8 @@ export default function Settings() {
     versionTaps.current = []
     showToast(toggleProbe() ? 'Viewport readout on' : 'Viewport readout off')
   }
-  const { user, signOut } = useAuth() as Auth
-  const { status: syncStatus } = useSyncManager() as SyncManager
+  const { user, signOut } = useAuth()
+  const { status: syncStatus } = useSyncManager()
   const reminders = useReminderSettings(user)
   const install = useInstallSettings()
   const appLock = useAppLock()
@@ -118,7 +113,7 @@ export default function Settings() {
   const [crashesOpen, setCrashesOpen] = useState(false)
   const [crashNote, setCrashNote] = useState('')
   const [legalOpen, setLegalOpen] = useState(false)
-  // Report a bug, for everyone; and for the developer, how many are waiting (lib/feedback.js).
+  // Report a bug, for everyone; and for the developer, how many are waiting (lib/feedback.ts).
   const feedback = useFeedback()
   const newReports = useNewFeedback()
   const [loggingOut, setLoggingOut] = useState(false)
@@ -129,7 +124,7 @@ export default function Settings() {
   const currency = useMemo(() => ((meta ?? []).find(m => m.key === 'currency')?.value ?? 'PHP') as string, [meta])
   const lastSync = useMemo(() => ((meta ?? []).find(m => m.key === 'lastSync')?.value ?? null) as string | null, [meta])
 
-  /* Rates, and whether this ledger needs any. See hooks/useRates.js. */
+  /* Rates, and whether this ledger needs any. See hooks/useRates.ts. */
   const fx = useRates()
 
   /* The count the Achievements page shows, from the one evaluation the
@@ -347,7 +342,7 @@ export default function Settings() {
             onTap={() => navigate('/help')}
           />
           <RowDivider />
-          {/* Everyone's: it reaches the developer's inbox below (lib/feedback.js). */}
+          {/* Everyone's: it reaches the developer's inbox below (lib/feedback.ts). */}
           <SettingsRow
             iconEl={<RowIcon color="amber"><IconFeedback /></RowIcon>}
             label="Report a bug"
@@ -358,7 +353,7 @@ export default function Settings() {
           <RowDivider />
           {/* The developer's: what people have sent, and this device's own
               error log. To anyone else a log of stack frames is homework
-              (lib/developer.js). */}
+              (lib/developer.ts). */}
           {developer && (
             <>
               <SettingsRow
@@ -386,7 +381,7 @@ export default function Settings() {
               />
               <RowDivider />
               {/* The year so far as its Wrapped, on real data, before January 1:
-                  for trying it out. Taking its plan saves nothing (year/YearPage.jsx). */}
+                  for trying it out. Taking its plan saves nothing (year/YearPage.tsx). */}
               <SettingsRow
                 iconEl={<RowIcon color="amber"><IconGiftUI /></RowIcon>}
                 label={`${new Date().getFullYear()} Wrapped preview`}
@@ -428,7 +423,7 @@ export default function Settings() {
         </p>
         <p className="text-11 text-slate-400 dark:text-slate-500">
           {/* Five taps on the version: the keyboard readout, on or off
-              (components/ViewportProbe.jsx). Not a control, on purpose. */}
+              (components/ViewportProbe.tsx). Not a control, on purpose. */}
           © {new Date().getFullYear()} James Sablay · <span onClick={tapVersion}>v{APP_VERSION}</span>
           {' · '}
           <button
@@ -571,8 +566,8 @@ export default function Settings() {
 
 /* ── The public surface ──────────────────────────────────────────────────────
    Unchanged by the reorganisation, on purpose. Two files import from
-   './pages/Settings' - web/pages/WebSettings.jsx for the managers it reuses,
-   and App.jsx for the route pages - and neither has any business knowing that
+   './pages/Settings' - web/pages/WebSettings.tsx for the managers it reuses,
+   and App.tsx for the route pages - and neither has any business knowing that
    this file stopped being where the code lives. */
 export { ACCENT_COLORS, buildAndDownloadCSV }
 export { CategoriesPage, CategoryManagerSheet }

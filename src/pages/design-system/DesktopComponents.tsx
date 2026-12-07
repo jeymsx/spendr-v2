@@ -4,7 +4,7 @@ import Panel from '../../web/ui/Panel'
 import Dialog from '../../web/ui/Dialog'
 import Popover, { MenuItem, MenuSep } from '../../web/ui/Popover'
 import { Segmented, Tabs } from '../../web/ui/controls'
-import { Empty } from '../insights/jsBoundary'
+import { Empty } from '../../web/ui/display'
 import { Progress, Stat } from '../../web/ui/display'
 import { DsSection, Lead, Rules, Unsettled } from './kit'
 

@@ -39,7 +39,7 @@ function preloadPages() {
  *   2. Highlights - small true things about the period, to swipe through.
  *   3. Explore - Trend, Top expenses, By account and Net worth as four
  *      cards, each with its one figure worth knowing, each opening a page
- *      with room for the rest (insights/*Page.jsx).
+ *      with room for the rest (insights/*Page.tsx).
  *   4. The month's Wrapped, as one slim way in at the foot.
  *
  * It was eight sections of equal weight under one another, three screens
@@ -50,10 +50,10 @@ function preloadPages() {
  *
  * ── Back puts you where you were ──
  *
- * The period is shared with the pages the cards open (insights/period.js),
+ * The period is shared with the pages the cards open (insights/period.ts),
  * and so is how far down this page was: Back from Trend lands on the same
  * month, scrolled to the same place, and the page closes back into the card
- * you left through (insights/zoom.js).
+ * you left through (insights/zoom.ts).
  */
 export default function Insights() {
   const { period, setRange, setMonth } = usePeriod()

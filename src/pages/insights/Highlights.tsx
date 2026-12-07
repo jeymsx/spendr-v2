@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Rail, SectionHeading } from './jsBoundary'
+import Rail from '../../components/ui/Rail'
+import SectionHeading from '../../components/ui/SectionHeading'
 import { GlassArt } from '../../components/glass/GlassArt'
 import { useTheme } from '../../context/ThemeContext'
 import { recapPalette } from '../recap/theme'

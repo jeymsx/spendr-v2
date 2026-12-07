@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
  *
  * Accounts, categories, debts, bills, templates, goals, badges, challenges and
  * folders send only the rows that have changed since the cloud last held them:
- * a row whose updatedAt is not its syncedAt (lib/sync.js isUnsent). A backup is
+ * a row whose updatedAt is not its syncedAt (lib/sync.ts isUnsent). A backup is
  * a dump of the rows as they sat on the device that made it, syncedAt and all -
  * so a restore that left the note in place would mark every row as already
  * sent, to a cloud that has never seen the restored copy, and nothing would

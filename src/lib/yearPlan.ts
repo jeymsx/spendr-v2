@@ -21,7 +21,7 @@ import type { YearPlan } from './yearPlanStore'
  *   repeats  nothing written: the charges are listed to look at
  *   save     starts a goal to keep a set amount each month
  *
- * The plan is stored (lib/yearPlanStore.js) so each month of the new year
+ * The plan is stored (lib/yearPlanStore.ts) so each month of the new year
  * can say how it is going (planProgress).
  */
 
@@ -49,7 +49,7 @@ export interface PlanMove {
   charges?: Array<{ label: string, usual: number }>
 }
 
-/** The meta key a taken plan is kept under (lib/yearPlanStore.js). */
+/** The meta key a taken plan is kept under (lib/yearPlanStore.ts). */
 export const YEAR_PLAN_KEY = 'yearPlan'
 
 const KINDS: unknown[] = ['cap', 'fund', 'repeats', 'save']

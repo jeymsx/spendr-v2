@@ -1,19 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useScrollLock } from '../../hooks/useScrollLock'
 import { useKeyboardInset } from '../../hooks/useKeyboardInset'
-import FadeScrollerJs from '../FadeScroller'
+import FadeScroller from '../FadeScroller'
 import { cx } from './cx'
 import { keepTabInside } from './focus'
 import { quietTaps } from './tapGuard'
 import { useSheetDrag } from './useSheetDrag'
 import Button from './Button'
 import { useBackGuard } from '../../hooks/useBackGuard'
-
-/* FadeScroller is still JS, and a JS forwardRef's props read as none at all:
-   these are the ones it takes. */
-const FadeScroller = FadeScrollerJs as React.ForwardRefExoticComponent<
-  React.HTMLAttributes<HTMLDivElement> & { fade?: number, axis?: 'x' | 'y' } & React.RefAttributes<HTMLDivElement>
->
 
 /**
  * The bottom sheet, once, instead of 28 times.
@@ -271,7 +265,7 @@ export default function Sheet({
     onAttempt: dismissible && isUnsaved ? () => setAsking(true) : undefined,
   })
 
-  /* System Back closes it - or, unsaved, asks (lib/backGuard.js). A sheet
+  /* System Back closes it - or, unsaved, asks (lib/backGuard.ts). A sheet
      that is saving stays put, and keeps answering Back. */
   useBackGuard(open, () => {
     if (!dismissible) return 'stay'
@@ -281,7 +275,7 @@ export default function Sheet({
   })
 
   /* A second tap on the button that closed it must not land on what the
-     sheet was covering (ui/tapGuard.js). */
+     sheet was covering (ui/tapGuard.ts). */
   const wasOpen = useRef(open)
   useEffect(() => {
     if (wasOpen.current && !open) quietTaps()
@@ -436,7 +430,7 @@ export default function Sheet({
   /* The container is sized to the VISIBLE screen while a keyboard is up, not
      to the layout viewport - which iOS does not shrink, so `inset-0` alone
      puts the panel's bottom edge behind the keyboard and lets iOS drag the
-     whole thing upward to compensate. See hooks/useKeyboardInset.js.
+     whole thing upward to compensate. See hooks/useKeyboardInset.ts.
 
      On the container, never on the panel. `html.web .sheet-panel` sets the
      desktop modal's geometry as a class, and an inline style on the panel
@@ -543,7 +537,7 @@ export default function Sheet({
 /**
  * "Discard changes?" - asked before a form's unsaved input is thrown away:
  * by its Back button, the edge swipe, system Back, or dismissing a sheet form
- * (`unsaved` above, hooks/useBackGuard.js). Here rather than in a file of its
+ * (`unsaved` above, hooks/useBackGuard.ts). Here rather than in a file of its
  * own so Sheet can use it without the two importing each other.
  *
  * Keep editing is the safe answer and the easy one; Back, Escape and the scrim

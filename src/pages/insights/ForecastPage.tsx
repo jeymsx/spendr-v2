@@ -1,7 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Sliders04 } from '@untitledui/icons'
-import { Card, DetailRow, EmptyState, SectionHeading, SectionLabel, SubPage, TrendRangeChips } from './jsBoundary'
+import Card from '../../components/ui/Card'
+import DetailRow from '../../components/ui/DetailRow'
+import EmptyState from '../../components/ui/EmptyState'
+import SectionHeading from '../../components/ui/SectionHeading'
+import SectionLabel from '../../components/ui/SectionLabel'
+import SubPage from '../../components/SubPage'
+import { TrendRangeChips } from '../accounts/Trend'
 import Divider from '../../components/ui/Divider'
 import Button from '../../components/ui/Button'
 import IconButton from '../../components/ui/IconButton'
@@ -44,9 +50,9 @@ const short = (d: Date) => DAY_LABEL.format(d)
  *
  * Nothing on it is typed in here except the floor - everything comes from
  * Recurring, your loans, your debts, your cards and the pay your history
- * shows (lib/forecast.js), which is what keeps it honest: there is no second
+ * shows (lib/forecast.ts), which is what keeps it honest: there is no second
  * list to forget to update. How it is worked out and drawn is the settings
- * page behind the sliders at the top right (ForecastSettings.jsx).
+ * page behind the sliders at the top right (ForecastSettings.tsx).
  */
 export default function ForecastPage() {
   const back = useZoomBack('/insights')
@@ -60,7 +66,7 @@ export default function ForecastPage() {
   /* The likely range is a setting, and has nothing to draw around a figure
      you set yourself - that is what you said, not a guess from weeks that vary. */
   const showBand = settings.band && settings.spend !== 'custom'
-  // Grown out of its card once its figures are in (zoom.js).
+  // Grown out of its card once its figures are in (zoom.ts).
   const arrival = useArrival(!!forecast)
   const [floorOpen, setFloorOpen] = useState(false)
 

@@ -64,7 +64,7 @@ interface UnbudgetedRow {
  * plans write every future month's charge at purchase, and those rows are
  * real for available credit but are not money spent - counting them would
  * report a budget blown by a plan that has barely started. See
- * utils/scheduled.js; this is the same cutoff every other spend surface uses.
+ * utils/scheduled.ts; this is the same cutoff every other spend surface uses.
  */
 /* Whole units. A budget limit is a round number somebody typed - there are
    no centavos in "15,000" - and the two zeroes made the longest string on
@@ -109,7 +109,7 @@ function CategoryRow({ cat }: CategoryRowProps) {
      limit is already gone; near means it will be if nothing changes. The
      percentage beside them says which by colour, but a percentage has to be
      read - a badge on the tile is caught while scanning. Where near starts is
-     lib/budgetLevels.js, the same line the meter, the bell and Home use. */
+     lib/budgetLevels.ts, the same line the meter, the bell and Home use. */
   const level = budgetLevel(cat.spent, cat.budget)
   const over = level === 'over'
   const near = level === 'near'
@@ -394,7 +394,7 @@ export default function Budget() {
       {/* ── Header ── */}
       {/* Back to wherever you came from - the dashboard card or Settings -
           with a fallback for the case where this page IS the first entry
-          (hooks/useBack.js). The month is the title: "Budget" named the page
+          (hooks/useBack.ts). The month is the title: "Budget" named the page
           you had just tapped to get to, and the month was a second line
           under it saying the thing the page is actually about. "Edit limits"
           is the way to the limits: this page reports the month, and setting
@@ -523,7 +523,7 @@ export default function Budget() {
  
               A rolling category is deliberately absent from `leftovers` - its
               leftover has already been kept, and sweeping it would move the
-              same money twice. See lib/rollover.js. */}
+              same money twice. See lib/rollover.ts. */}
           {leftovers.total > 0 && swept === SWEPT_DISMISSED && (
             <div className="px-5 mt-6">
               <button

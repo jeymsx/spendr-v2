@@ -16,7 +16,7 @@ import PageHeader from './PageHeader'
  * the actual centre. The spacer restores the symmetry.
  *
  * pb-page, not pb-nav: the layout's page wrapper already keeps the fixed
- * tab bar's height clear under every page (layouts/AppLayout.jsx), and this
+ * tab bar's height clear under every page (layouts/AppLayout.tsx), and this
  * adding it a second time left 80px of nothing above the bar at the end of
  * every subpage, where 24 is the page's own breathing room.
  *

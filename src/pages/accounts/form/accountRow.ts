@@ -1,4 +1,4 @@
-/** Form values to an accounts row, and creating one. Part of the account form (../AccountForm.jsx). */
+/** Form values to an accounts row, and creating one. Part of the account form (../AccountForm.tsx). */
 
 import db from '../../../db/db'
 import { parseMoney } from '../../../utils/moneyInput'
@@ -65,7 +65,7 @@ export function buildAccountRow({
 }: AccountRowInput): Account {
   const isCredit = type === 'credit'
   /* A loan borrows three of a card's columns rather than adding its own -
-     the monthly payment, the due day and the monthly rate. See lib/loans.js. */
+     the monthly payment, the due day and the monthly rate. See lib/loans.ts. */
   const isLoan = type === 'loan'
   const isInvestment = type === 'investment'
   return {
@@ -81,7 +81,7 @@ export function buildAccountRow({
     cutoffDate:     isCredit ? dayOfMonth(cutoffDay) : null,
     minimumPayment: isCredit || isLoan ? (parseMoney(minPayment) || 0) : null,
     /* What the bank charges for paying late. Both optional: a card carrying
-       neither cannot be estimated for, and financeCharge.js says so rather
+       neither cannot be estimated for, and financeCharge.ts says so rather
        than showing a confident zero. Null on an asset account, like every
        other credit-only column. */
     interestRate:   isCredit || isLoan ? (parseFloat(interestRate) || null) : null,
@@ -117,7 +117,7 @@ export function buildAccountRow({
 export async function createAccount(row: Account, balance: number) {
   const opening = Number.isFinite(balance) ? balance : 0
   await db.transaction('rw', [db.accounts, db.balances, db.transactions], async () => {
-    // What it opens with, which its balance is worked out from from now on (db/balances.js).
+    // What it opens with, which its balance is worked out from from now on (db/balances.ts).
     await db.accounts.add({ ...row, balance: opening, opening: await openingFor(row.name, opening, row.currency) })
     await db.balances.put({ account: row.name, balance: opening })
   })

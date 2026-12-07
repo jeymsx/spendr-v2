@@ -1,6 +1,6 @@
 /**
  * The yearly Wrapped's music: one track a chapter, by the chapter's colour,
- * crossfaded as the story moves between chapters (yearTheme.js YEAR_SLIDES).
+ * crossfaded as the story moves between chapters (yearTheme.ts YEAR_SLIDES).
  *
  *   blue   the opening, the plan, the close and the cards  Light on Still Water
  *   coral  the money                                       Monday Morning Ledger

@@ -8,7 +8,7 @@ import { statementDueDate } from './creditBills'
  *
  * ── The same arithmetic as getCreditStatus, kept per statement ──
  *
- * getCreditStatus (utils/creditCycle.js) answers one question - where the
+ * getCreditStatus (utils/creditCycle.ts) answers one question - where the
  * card stands now - from two running totals: everything ever billed and
  * everything ever paid. This keeps those totals as they stood at every
  * statement close, so each old statement can say what it asked for and
@@ -93,7 +93,7 @@ export function creditStatements(
       || (tx.type === 'transfer' && tx.toAccount === name)
     const at = new Date(tx.date).getTime()
     if (!Number.isFinite(at)) continue
-    // What reached the card, for a transfer from another currency (lib/transferLegs.js).
+    // What reached the card, for a transfer from another currency (lib/transferLegs.ts).
     if (isCharge) charges.push({ tx, at, amount: tx.amount ?? 0 })
     else if (isPayment) payments.push({ tx, at, amount: tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0) })
   }

@@ -1,4 +1,4 @@
-/** Reading Supabase's refusals: columns it does not have yet, and id conflicts. Part of lib/sync.js. */
+/** Reading Supabase's refusals: columns it does not have yet, and id conflicts. Part of lib/sync.ts. */
 
 import { supabase } from '../supabase'
 
@@ -25,11 +25,11 @@ import { supabase } from '../supabase'
 /* 023's four are here too. Until it runs, an investment's value updates still
    sync and still move its balance - they are ordinary rows - but another
    device counts them as income until the column arrives (unless they carry
-   the description the app gives them, which lib/flows.js also matches), and a
+   the description the app gives them, which lib/flows.ts also matches), and a
    salary pulled from the server reads as a bill. */
 const OPTIONAL_COLS: Record<string, string[]> = {
   /* 033's opening_balance too. Until it runs, each device keeps the opening
-     it worked out for itself (db/balances.js), and the first push after it
+     it worked out for itself (db/balances.ts), and the first push after it
      runs sends it (pullSimpleTable). */
   accounts: ['design', 'custom_color', 'interest_rate', 'late_fee', 'sync_id', 'kind', 'invested_start', 'valued_at', 'opening_balance'],
   /* 032's two. Until it runs, a category's carry-over setting stays on the

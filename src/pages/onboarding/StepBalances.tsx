@@ -1,15 +1,12 @@
 import { forwardRef } from 'react'
-import ButtonJs from '../../components/ui/Button'
+import Button from '../../components/ui/Button'
 import MoneyField from '../../components/ui/MoneyField'
 import { accountBrand } from '../../lib/accountBrands'
 import { TYPE_LABEL } from '../../lib/accountMeta'
 import { moneyChangeHandler } from '../../utils/moneyInput'
 import { baseDecimals } from '../../lib/money'
 import { Heading, StepBody, StepFooter } from './parts'
-import type { Loose } from '../settings/untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
 
 /**
  * How much is in each?

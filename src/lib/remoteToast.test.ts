@@ -38,7 +38,7 @@ describe('remoteToastMessage', () => {
   })
 
   it('leaves out a balance correction, which is not something that happened', () => {
-    // Any mark at all makes it a correction (flows.js isAdjustment), true included.
+    // Any mark at all makes it a correction (flows.ts isAdjustment), true included.
     expect(remoteToastMessage([{ ...lunch, adjust: true } as unknown as ToastTx])).toBeNull()
     expect(remoteToastMessage([lunch, { ...lunch, adjust: true } as unknown as ToastTx])).toBe('From your other device: Lunch, ₱150.00')
   })

@@ -292,7 +292,7 @@ export interface TxRowProps<T extends TxRowRow = TxRowRow> {
  * Rows whose category cannot be changed here (canRecategorize) stay one
  * button.
  *
- * A loan payment folded into one row (lib/loans.js foldLoanPayments) shows
+ * A loan payment folded into one row (lib/loans.ts foldLoanPayments) shows
  * the whole payment, and hands its handlers the transaction it stands for.
  */
 export function TxRow<T extends TxRowRow>({ tx: row, catMap, onClick, onCategory }: TxRowProps<T>) {

@@ -1,4 +1,4 @@
-/** The account form: its state, save and delete, and the sheet or page around it. Part of ../AccountForm.jsx. */
+/** The account form: its state, save and delete, and the sheet or page around it. Part of ../AccountForm.tsx. */
 
 import { useState, useRef, useMemo, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -155,7 +155,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
   }, [name])
 
   /**
-   * The shape components/CardStyle.jsx speaks.
+   * The shape components/CardStyle.tsx speaks.
    *
    * The form keeps one useState per field, which is right for a form; the
    * card components came from the create flow's reducer and take a draft
@@ -249,7 +249,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
      run here belongs to Sheet. */
   const close = () => { if (!saving) onClose() }
 
-  /* Whether leaving would lose something (hooks/useBackGuard.js): any field
+  /* Whether leaving would lose something (hooks/useBackGuard.ts): any field
      moved since the form was filled in. The QR image by its size and start,
      not its whole data URL, which would be a long string to compare on
      every keystroke. */
@@ -289,7 +289,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
   async function handleSave() {
     /* Without the characters you cannot see. "Ca" + a zero-width space +
        "sh" prints as Cash, and was saved beside the real one: two accounts
-       that look identical and are two different keys (lib/nameKey.js). */
+       that look identical and are two different keys (lib/nameKey.ts). */
     const cleanName = stripInvisible(name)
     if (!cleanName) { setNameError('required'); return }
     /* One name, one account. The New account flow always refused a name
@@ -332,13 +332,13 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
               await db.balances.put({ account: cleanName, balance: bal.balance })
             }
             /* Migrate transaction references - stamped as changed, so the
-               rename syncs (db/accountWrites.js renameAccountInTransactions). */
+               rename syncs (db/accountWrites.ts renameAccountInTransactions). */
             await renameAccountInTransactions(oldName, cleanName)
             // Update children's parentName reference
             await db.accounts.where('parentName').equals(oldName).modify({ parentName: cleanName })
             // Goals name their funding accounts. `accounts` is a multi-entry
             // index, so where().equals() finds the goals holding this name
-            // without scanning the table - see the v9 comment in db/db.js.
+            // without scanning the table - see the v9 comment in db/db.ts.
             // Missing this would leave a goal pointing at an account that no
             // longer exists, and it would silently read as ₱0 funded.
             const linked = await db.goals.where('accounts').equals(oldName).toArray()
@@ -382,7 +382,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
              the balance IS the ledger, so the only honest way to change it is
              to add the movement that explains the difference. `adjust` says
              it is a correction, which keeps it out of income and spending
-             (lib/flows.js) while it still moves the balance and net worth. */
+             (lib/flows.ts) while it still moves the balance and net worth. */
           if (adjustDiff !== 0) {
             const now = new Date()
             const nowISO = now.toISOString()

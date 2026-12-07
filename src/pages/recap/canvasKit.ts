@@ -5,7 +5,7 @@ import type { RecapPalette, CardTone } from './theme'
 /**
  * The pieces every Wrapped picture is drawn with.
  *
- * Each slide can be shared as a picture (pictures.js), and they are drawn on
+ * Each slide can be shared as a picture (pictures.ts), and they are drawn on
  * a canvas by hand rather than by capturing the DOM: a DOM capture depends
  * on the browser's foreignObject support, which is exactly where iOS Safari
  * is least reliable, and a missing font or a half-loaded image comes out as

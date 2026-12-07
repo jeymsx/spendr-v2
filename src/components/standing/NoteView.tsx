@@ -16,9 +16,9 @@ import type { Account, Category } from '../../types'
  * note still tells you the month. The things to look at are inline, sized to
  * the type around them (everything is in em), so the same tokens read at 21px
  * on a phone and 26px on a desktop, and so the picture of the note
- * (noteImage.js) can draw the same thing from the same tokens.
+ * (noteImage.ts) can draw the same thing from the same tokens.
  *
- * Presentational only: the overlay (StandingNote.jsx) and the gallery both
+ * Presentational only: the overlay (StandingNote.tsx) and the gallery both
  * hand it a Note and the lookups that turn a category's name into its tile.
  */
 

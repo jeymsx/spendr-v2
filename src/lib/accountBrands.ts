@@ -20,7 +20,7 @@
  * these banks and uses their names as labels only.
  */
 /* parseHex, toHex and relativeLuminance were defined here. They are
-   lib/color.js now - the category rail needed the same three to answer a
+   lib/color.ts now - the category rail needed the same three to answer a
    different question, and two copies of the sRGB luminance curve is one too
    many. */
 import { parseHex, toHex, relativeLuminance } from './color'

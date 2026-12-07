@@ -24,8 +24,8 @@ import type { WishRow } from '../types'
 /**
  * The wishlist: things you want, parked for a while before you buy them.
  *
- * What a wish is and why it waits are lib/wishes.js; what can be done to one
- * is wishlist/useWishActions.js, shared with the computer's page. This page is
+ * What a wish is and why it waits are lib/wishes.ts; what can be done to one
+ * is wishlist/useWishActions.ts, shared with the computer's page. This page is
  * the three places a wish can be, in the order they want you:
  *
  *   Ready to decide   its wait is over: Skip or Buy, right on the row

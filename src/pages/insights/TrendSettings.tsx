@@ -1,5 +1,9 @@
 import { Activity, ArrowDownLeft, ArrowUpRight, Dotpoints01, Minus, Scales02 } from '@untitledui/icons'
-import { Card, SettingsRow, Skeleton, SubPage, Switch } from './jsBoundary'
+import Card from '../../components/ui/Card'
+import { SettingsRow } from '../settings/shared'
+import Skeleton from '../../components/ui/Skeleton'
+import SubPage from '../../components/SubPage'
+import Switch from '../../components/ui/Switch'
 import Segmented from '../../components/ui/Segmented'
 import { useBack } from '../../hooks/useBack'
 import useTrendSettings, { saveTrendSettings } from '../../hooks/useTrendSettings'
@@ -33,7 +37,7 @@ const LINES = {
  * The chart at the top is the Trend chart itself, for the period Insights is
  * on, so every change shows at once and nothing is a promise to go and check.
  * Each change saves as it is made, and travels to the other devices
- * (lib/trendSettings.js).
+ * (lib/trendSettings.ts).
  */
 export default function TrendSettings() {
   const back = useBack('/insights/trend')

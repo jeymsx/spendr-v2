@@ -6,7 +6,7 @@ import { monthKey, startsForGlobalOn } from './rollover'
  *
  * The switch is only a default, and a default has nothing to carry from: a
  * category rolls from the month its `rolloverFrom` names, and with none it
- * carries nothing (lib/rollover.js). Writing the flag alone - which is all
+ * carries nothing (lib/rollover.ts). Writing the flag alone - which is all
  * this switch used to do - turned on a feature that did nothing, for every
  * category at once.
  *

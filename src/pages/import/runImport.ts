@@ -24,7 +24,7 @@ import type { Transaction } from '../../types'
  *
  * So the balances are no longer rebuilt. A row that is imported does what a
  * row saved from the form does - moves the accounts it names, by the same
- * arithmetic (db/balances.js balanceMoves), once - and nothing already in the
+ * arithmetic (db/balances.ts balanceMoves), once - and nothing already in the
  * wallet is touched. The opening balance is asked for only where there is
  * nothing to build on: an account the import creates.
  */
@@ -32,7 +32,7 @@ import type { Transaction } from '../../types'
 /** The colour a created account or category gets, as it always has. */
 const NEW_COLOR = '#6b7280'
 
-/** The fields a row can carry beyond the core columns - see csv.js. */
+/** The fields a row can carry beyond the core columns - see csv.ts. */
 const CARRIED = [
   'refundOf', 'splitId', 'installmentId', 'toAmount', 'toCurrency',
   'currency', 'baseAmount', 'baseCurrency', 'adjust',
@@ -129,9 +129,9 @@ export function recordOf(r: ImportRow, now: string): Transaction {
 }
 
 /**
- * A row that is safe to write: csv.js found nothing wrong with it, and it is
+ * A row that is safe to write: csv.ts found nothing wrong with it, and it is
  * what a ledger row has to be - a known type, a number for an amount, a date.
- * The reading is csv.js's job; this is the last gate before the database, for
+ * The reading is csv.ts's job; this is the last gate before the database, for
  * rows that come from anywhere else.
  */
 function writable(r: ImportRow) {

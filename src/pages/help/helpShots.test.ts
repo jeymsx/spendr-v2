@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { HELP_SHOTS, DARK_ONLY_SHOTS } from '../../lib/help'
 
 /**
- * An article names its picture (lib/help.js HELP_SHOTS); the app finds it by
+ * An article names its picture (lib/help.ts HELP_SHOTS); the app finds it by
  * a list spelled out in helpShots.ts, because a glob has to be a literal; and
  * the file itself is the website's capture. Three places that have to agree,
  * or an answer shows a hole where its picture should be.

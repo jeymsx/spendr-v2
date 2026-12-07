@@ -1,4 +1,4 @@
-/** Transactions and accounts coming down. Part of lib/sync.js. */
+/** Transactions and accounts coming down. Part of lib/sync.ts. */
 
 import type { UpdateSpec } from 'dexie'
 import db, { UNSYNCED } from '../../db/db'
@@ -96,7 +96,7 @@ export async function pullTxs(userId: string, { first = false }: { first?: boole
   /* After the write, never before. A watermark moved ahead of rows that were
      not stored is a gap nothing will ever go back for. */
   await advanceWatermark('transactions', newest(data, 'updated_at'))
-  // What is new on this device, for whoever wants to say so (remoteToast.js).
+  // What is new on this device, for whoever wants to say so (remoteToast.ts).
   return fresh
 }
 
@@ -146,7 +146,7 @@ export async function updateIfUnchanged<L extends { updatedAt?: string | null, e
 /**
  * An account's row from the cloud, as it is written over this device's copy:
  * everything but the balance, which this device works out for itself from the
- * opening and its own ledger (db/balances.js reconcileBalances). The balance on
+ * opening and its own ledger (db/balances.ts reconcileBalances). The balance on
  * the row is the sending device's view, made before this one had heard of every
  * transaction it counts - or after it had heard of one this device has not.
  *

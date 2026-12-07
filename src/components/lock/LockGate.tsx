@@ -9,7 +9,6 @@ import {
   noteReload, readAway, readLock, recoveryOutcome, saveLock, spendReload,
 } from '../../lib/appLock'
 import type { LockConfig } from '../../lib/appLock'
-import type { Session } from '@supabase/supabase-js'
 
 /* The lock screen is only ever needed by someone who turned the lock on, so
    it is fetched when it is - the gate that decides stays in the first bundle,
@@ -56,7 +55,7 @@ function uncover() {
 
 /**
  * What stands between opening Spendr and seeing your money, when the lock
- * is on (lib/appLock.js has the rules).
+ * is on (lib/appLock.ts has the rules).
  *
  * ── Nothing renders first ──
  *
@@ -93,9 +92,8 @@ interface GateState {
 }
 
 export default function LockGate({ children }: LockGateProps) {
-  // AuthContext and ToastContext are still JS, made with createContext(null): this is their shape.
-  const { loading: authLoading, session } = useAuth() as { loading: boolean, session: Session | null | undefined }
-  const { showToast } = useToast() as unknown as { showToast: (text: string, type?: string) => void }
+  const { loading: authLoading, session } = useAuth()
+  const { showToast } = useToast()
   const [s, setS] = useState<GateState>(() => {
     const config = readLock()
     const locked = locksOnLaunch(config, Date.now())
@@ -130,7 +128,7 @@ export default function LockGate({ children }: LockGateProps) {
     mark.decode?.().catch(() => {})
   }, [hasLock])
 
-  // The class index.css hides the app by, following the state - and the tab's title with it (lib/pageTitle.js).
+  // The class index.css hides the app by, following the state - and the tab's title with it (lib/pageTitle.ts).
   useLayoutEffect(() => {
     const root = document.documentElement
     const locked = !!s.config && s.locked

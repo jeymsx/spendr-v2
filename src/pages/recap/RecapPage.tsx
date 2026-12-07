@@ -17,8 +17,8 @@ const MONTH_PARAM = /^\d{4}-(0[1-9]|1[0-2])$/
 /**
  * /recap/2026-09, or /recap for the latest month there is one for.
  *
- * Loads what the recap needs (recapData.js), works the month out once
- * (lib/recap.js), and hands the figures to the story. A month that is not
+ * Loads what the recap needs (recapData.ts), works the month out once
+ * (lib/recap.ts), and hands the figures to the story. A month that is not
  * over yet, or that has nothing in it, gets a plain page saying which,
  * instead of an empty story.
  *

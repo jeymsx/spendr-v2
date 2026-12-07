@@ -5,7 +5,7 @@ import { deleteDebtRemote, deleteRecurringRemote, deleteTemplateRemote } from '.
 /**
  * Reading and repairing the duplicate rows.
  *
- * Split from lib/dedupe.js so the rule that decides what a duplicate IS stays
+ * Split from lib/dedupe.ts so the rule that decides what a duplicate IS stays
  * a pure function with tests, and only the part that touches Dexie lives
  * here. The screen and the repair call the same planner, so the count you
  * agree to and the rows that go are the same set by construction.
@@ -52,9 +52,8 @@ export async function applyDedupe() {
   for (const g of plan.debts.groups) {
     for (const row of g.drop) {
       await db.debts.delete(row.id!)
-      /* The first argument is unused, and always passed as null here; the
-         sync module's JSDoc still types it as a string. */
-      await deleteDebtRemote(null as unknown as string, row.id!, row.syncId)
+      // The first argument is unused, and always passed as null here.
+      await deleteDebtRemote(null, row.id!, row.syncId)
       removed++
     }
   }

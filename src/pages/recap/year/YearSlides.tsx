@@ -14,12 +14,12 @@ import type { YearTone } from './yearTheme'
 import type { ReactNode, CSSProperties } from 'react'
 
 /*
- * The yearly Wrapped's slides (yearData.js yearSlides has the order).
+ * The yearly Wrapped's slides (yearData.ts yearSlides has the order).
  *
  * The look (DESIGN.md, The yearly Wrapped), after the Spotify Wrapped study:
  * one key colour a slide, and every word in it. White only for a list's
  * picked-out row and the story's own controls. Everything centred over a
- * dark middle, with the field of heat at the edges (YearField.jsx).
+ * dark middle, with the field of heat at the edges (YearField.tsx).
  *
  * Motion: each line rises once, 40 points out of a light blur, 100ms after
  * the one before, then holds still. Words under a figure fade in on their

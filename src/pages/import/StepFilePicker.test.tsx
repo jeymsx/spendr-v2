@@ -7,7 +7,7 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
  * write the extension in capitals, and the picker refused it as "not .csv".
  */
 
-// csv.js reaches Dexie for one constant; there is no IndexedDB in a jsdom test.
+// csv.ts reaches Dexie for one constant; there is no IndexedDB in a jsdom test.
 vi.mock('../../db/db', () => ({ default: {}, UNSYNCED: 0 }))
 
 const { StepFilePicker } = await import('./StepFilePicker')

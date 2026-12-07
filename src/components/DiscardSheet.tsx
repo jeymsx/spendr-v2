@@ -1,3 +1,3 @@
 /* The question lives beside Sheet, which asks it for unsaved sheet forms;
-   page-sized forms ask it through this name (hooks/useBackGuard.js). */
+   page-sized forms ask it through this name (hooks/useBackGuard.ts). */
 export { DiscardSheet as default } from './ui/Sheet'

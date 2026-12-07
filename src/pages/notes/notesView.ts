@@ -5,12 +5,12 @@ import { useSyncExternalStore } from 'react'
  * (`screen: 'folders'`), or notes - all of them or one folder
  * (`folder`: 'all' or a folder's syncId), a tag narrowing either. `screen`
  * is null until the person has gone one way or the other, and then the way
- * the list was set up to open decides (notesPrefs.js, screenOf).
+ * the list was set up to open decides (notesPrefs.ts, screenOf).
  *
  * Kept for the session, outside the page, because more than the list wants
  * to know: the computer's New note button sits in the page's header, not in
  * the list, and a note started while a folder is open begins in it. The same
- * shape as the Insights period (pages/insights/period.js): sessionStorage, so
+ * shape as the Insights period (pages/insights/period.ts): sessionStorage, so
  * a reload keeps it and a new visit starts from the beginning.
  */
 export interface NotesView {

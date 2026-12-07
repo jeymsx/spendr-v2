@@ -1,4 +1,4 @@
-/** Notes and trash, which push and pull on their own terms. Part of lib/sync.js. */
+/** Notes and trash, which push and pull on their own terms. Part of lib/sync.ts. */
 
 import db, { SYNCED, TRASH_DAYS } from '../../db/db'
 import { supabase } from '../supabase'
@@ -45,7 +45,7 @@ export async function forgetSent(only?: string) {
  * all cost - so each goes when it has changed, and is marked when it has.
  *
  * Blank notes stay behind. A note is made the moment you tap the pencil, and
- * one opened and left without a word is thrown away (lib/notes.js); until it
+ * one opened and left without a word is thrown away (lib/notes.ts); until it
  * has something in it, it is nobody's business but this device's.
  *
  * An edit made while the push was on its way keeps its mark: the row is
@@ -124,7 +124,7 @@ export async function pullNotes(userId: string, pending: PendingDelete[], { firs
  * goes once, and is marked when it has.
  */
 export async function pushTrash(userId: string) {
-  // db.js types the trash table loosely; what it holds are TrashRows (db/trash.js).
+  // db.ts types the trash table loosely; what it holds are TrashRows (db/trash.ts).
   const rows = (await db.trash.toArray() as TrashRow[]).filter(trashIsUnsent)
   if (!rows.length) return
   const { error } = await supabase.from('trash')

@@ -70,7 +70,7 @@ export default function Notifications() {
 
   return (
     <SubPage title="Notifications">
-      {/* The Getting started list lives here, pinned above the news (lib/gettingStarted.js). */}
+      {/* The Getting started list lives here, pinned above the news (lib/gettingStarted.ts). */}
       <GettingStartedPin gs={gettingStarted} className="px-5 mt-1 mb-2" />
       {rows && rows.length === 0 && (
         <EmptyState

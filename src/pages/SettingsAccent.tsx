@@ -2,14 +2,10 @@ import { useRef, useEffect, useCallback, useState, memo } from 'react'
 import { useTheme } from '../context/ThemeContext'
 import { cardGradient } from '../lib/accentTheme'
 import { ACCENT_COLORS } from './Settings'
-import SubPageJs from '../components/SubPage'
-import RailJs from '../components/ui/Rail'
+import SubPage from '../components/SubPage'
+import Rail from '../components/ui/Rail'
 import { baseSymbol } from '../lib/money'
-import type { Loose, RailProps, Theme, Typed } from './settings/untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Rail = RailJs as Typed<typeof RailJs, RailProps>
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 /** U+2212, the same minus every figure in the app uses. */
 const MINUS = '−'
@@ -194,7 +190,7 @@ export function AccentScreen({ hex, theme }: AccentScreenProps) {
 }
 
 export default function SettingsAccent() {
-  const { accentColor, setAccentColor, theme } = useTheme() as Theme
+  const { accentColor, setAccentColor, theme } = useTheme()
   const railRef = useRef<HTMLDivElement>(null)
   const frame = useRef(0)
   const settle = useRef<ReturnType<typeof setTimeout> | 0>(0)

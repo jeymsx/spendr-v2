@@ -100,7 +100,7 @@ export default function RecurringForm() {
      and on the payroll cut-offs, since that is how pay lands here. */
   const [searchParams] = useSearchParams()
   const askedIncome = !isEdit && searchParams.get('type') === 'income'
-  /* Filled in from a bill found in your history (lib/billSpots.js): the
+  /* Filled in from a bill found in your history (lib/billSpots.ts): the
      Recurring page's "Add" opens this with what the ledger already says -
      the name, a typical amount, the day it lands, where it is paid from. */
   const [pre] = useState(() => {
@@ -231,7 +231,7 @@ export default function RecurringForm() {
   }, [frequency, editRec])
   const back = useBack()
 
-  /* Whether leaving would lose something (hooks/useBackGuard.js). A new bill:
+  /* Whether leaving would lose something (hooks/useBackGuard.ts). A new bill:
      anything typed, including what a spotted bill filled in for you. One
      being edited: anything changed from it. */
   const dirty = isEdit
@@ -581,7 +581,7 @@ export default function RecurringForm() {
         selected={account}
         onSelect={(a: Account) => { setAccount(a); setShowAcctPick(false) }}
       />
-      {/* Before what you typed is thrown away (hooks/useBackGuard.js). */}
+      {/* Before what you typed is thrown away (hooks/useBackGuard.ts). */}
       <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
     </div>
   )

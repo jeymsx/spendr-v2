@@ -6,7 +6,7 @@ import { netWorthNow } from '../lib/netWorth'
 import type { Account, Transaction } from '../types'
 
 /**
- * Today's net worth in the ledger's currency - lib/netWorth.js, kept current
+ * Today's net worth in the ledger's currency - lib/netWorth.ts, kept current
  * as the accounts, the ledger, the debts and the rates change. Null until
  * everything it needs has loaded.
  */

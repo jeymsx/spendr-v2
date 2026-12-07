@@ -1,7 +1,7 @@
 import Button from './ui/Button'
 
 /**
- * This browser will not let Spendr keep anything (db/db.js storageProblem):
+ * This browser will not let Spendr keep anything (db/db.ts storageProblem):
  * said plainly, with what usually causes it, instead of the spinner every
  * screen used to show for good while waiting on a database that never opened.
  *

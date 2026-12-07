@@ -1,18 +1,12 @@
 import { useEffect, useRef } from 'react'
-import FadeScrollerJs from '../FadeScroller'
+import FadeScroller from '../FadeScroller'
 import { cx } from './cx'
-
-/* FadeScroller is still JS, and a JS forwardRef's props read as none at all:
-   these are the ones it takes. */
-const FadeScroller = FadeScrollerJs as React.ForwardRefExoticComponent<
-  React.HTMLAttributes<HTMLDivElement> & { fade?: number, axis?: 'x' | 'y' } & React.RefAttributes<HTMLDivElement>
->
 
 /**
  * A horizontal rail of circular colour swatches.
  *
  * The skeleton of the card-colour rail, without the card. `ColorRail` in
- * CardStyle.jsx knows about account brands, house colours and gradient
+ * CardStyle.tsx knows about account brands, house colours and gradient
  * presets, so it could not be dropped into a category form - and the category
  * form had grown its own picker instead: eight rounded RECTANGLES, stretched
  * to fill the row, ticked with a white check. Same job, different object, two

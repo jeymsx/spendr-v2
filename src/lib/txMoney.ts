@@ -64,7 +64,7 @@ export function isSplit(tx?: TxMoneyRow | null) {
  * wrong by a factor of sixty and it looks entirely plausible.
  *
  * Converted figures are a different question answered by a different
- * function - see txBase in lib/fxContext.js, which is what the totals use.
+ * function - see txBase in lib/fxContext.ts, which is what the totals use.
  *
  * @param ctx  an account page shows one SIDE of a transfer, so it needs to
  *   know which side it is looking at

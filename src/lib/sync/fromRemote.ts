@@ -1,4 +1,4 @@
-/** Supabase rows to Dexie rows. Part of lib/sync.js. */
+/** Supabase rows to Dexie rows. Part of lib/sync.ts. */
 
 import { SYNCED } from '../../db/db'
 import { noteTitle, docText } from '../noteText'
@@ -38,7 +38,7 @@ export function toDexieRecord(row: KnownRemoteTransaction): Transaction {
     settles:     row.settles ?? null,
     creditSyncId: row.credit_sync_id ?? null,
     recurringSyncId: row.recurring_sync_id ?? null,
-    // Only when the cloud has it: a null must not blank the one this device wrote (db/bills.js).
+    // Only when the cloud has it: a null must not blank the one this device wrote (db/bills.ts).
     ...(row.recurring_prev_date ? { recurringPrevDate: row.recurring_prev_date } : {}),
     currency:     row.currency ?? null,
     baseAmount:   row.base_amount ?? null,
@@ -230,7 +230,7 @@ export function rowToChallenge(row: RemoteChallenge): ChallengeRow {
  * document itself, rather than taken from the row.
  *
  * `pushed`: it is on the server, so deleting it for good has to delete it
- * there too (lib/notes.js deleteNoteForever).
+ * there too (lib/notes.ts deleteNoteForever).
  *
  * @param row  a row as Supabase returned it
  */

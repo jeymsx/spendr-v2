@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FaceId } from '@untitledui/icons'
-import SubPageJs from '../../components/SubPage'
-import ButtonJs from '../../components/ui/Button'
+import SubPage from '../../components/SubPage'
+import Button from '../../components/ui/Button'
 import Segmented from '../../components/ui/Segmented'
-import SheetJs from '../../components/ui/Sheet'
+import Sheet from '../../components/ui/Sheet'
 import Switch from '../../components/ui/Switch'
 import PinPad from '../../components/lock/PinPad'
 import { useAppLock } from '../../components/lock/LockGate'
@@ -16,12 +16,7 @@ import { hashPin, makeLockPasskey, tryLockPin, unlockWithPasskey } from '../../l
 import {
   IconCloud, IconFaceId, IconPasscode, IconTrash, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow,
 } from './shared'
-import type { Auth, Loose, Toast } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const Sheet = SheetJs as Loose<typeof SheetJs>
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -32,7 +27,7 @@ const DELAY_OPTIONS = [
 ]
 
 /**
- * App lock: Face ID in front of Spendr (lib/appLock.js, components/lock/).
+ * App lock: Face ID in front of Spendr (lib/appLock.ts, components/lock/).
  *
  * The switch, and under it, in plain words, what the lock is not: it keeps
  * the app's screens closed, and encrypts nothing. Then, once it is on, how
@@ -58,7 +53,7 @@ export default function AppLockPage() {
  */
 export function AppLockSections() {
   const lock = useAppLock()
-  const { showToast } = useToast() as unknown as Toast
+  const { showToast } = useToast()
   const config = lock.config
   const on = !!config
   const name = unlockName()
@@ -191,8 +186,8 @@ interface LockSheetProps {
 function LockSheet({ flow, onClose }: LockSheetProps) {
   const lock = useAppLock()
   const config = lock.config
-  const { user } = useAuth() as Auth
-  const { showToast } = useToast() as unknown as Toast
+  const { user } = useAuth()
+  const { showToast } = useToast()
   const name = unlockName()
   const [kind, setKind] = useState<Flow>('on')
   const [step, setStep] = useState<'start' | 'prove-pin' | 'choose' | 'confirm'>('start')

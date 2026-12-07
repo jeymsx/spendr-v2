@@ -7,7 +7,7 @@ import { setNotesView } from './notesView'
  * top, or on the folders themselves, to open one and see what is inside; and
  * whether the row of tags is shown.
  *
- * Kept on the device, like the layout choice (web/useViewMode.js): a phone
+ * Kept on the device, like the layout choice (web/useViewMode.ts): a phone
  * and a laptop may well want different ones, and it is a way of looking, not
  * a thing the ledger knows. Outside the page, so the phone's header button
  * and the computer's page header change the same list.

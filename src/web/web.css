@@ -1,5 +1,5 @@
 /* ── The desktop's own styles ──────────────────────────────────────────────
-   Loaded by src/web/WebApp.jsx, so only the desktop bundle carries them.
+   Loaded by src/web/WebApp.tsx, so only the desktop bundle carries them.
    Everything is under html.web: the desktop is the phone's pages laid out for
    a landscape screen, and these rules are the laying out. The older html.web
    rules (sheets as centred modals, the pointer cursor) stay in index.css. */
@@ -206,7 +206,7 @@ html.web .quick-log {
 }
 html.web .quick-log-go { position: static; justify-self: end; }
 
-/* ── A note's formatting bar (pages/notes/NoteEditor.jsx, FormatControls) ──
+/* ── A note's formatting bar (pages/notes/NoteEditor.tsx, FormatControls) ──
    One row, on a raised strip that stays at the top of the note as it
    scrolls: it was two rows on a dark band the width of the page. */
 html.web .note-desk-bar {
@@ -258,7 +258,7 @@ html.web .web-scroll[data-top='true'] .page-header-title {
 html.web.dark .web-pane-list .page-header-title,
 html.web.dark .web-scroll[data-top='true'] .page-header-title { color: #fff; }
 
-/* ── Achievements (pages/WebAchievements.jsx) ───────────────────────────────
+/* ── Achievements (pages/WebAchievements.tsx) ───────────────────────────────
    The width to lay the collections out: badges six across, challenges three,
    milestones two. */
 html.web .web-ach-badges > .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; padding-inline: 1.25rem; }

@@ -1,11 +1,8 @@
 import { forwardRef } from 'react'
-import ButtonJs from '../../components/ui/Button'
+import Button from '../../components/ui/Button'
 import { CURRENCIES } from './shared'
 import { GoogleG, Heading, StepBody, StepFooter } from './parts'
-import type { Loose } from '../settings/untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
 
 /**
  * The first three steps: hello, your name, and - outside the Philippines

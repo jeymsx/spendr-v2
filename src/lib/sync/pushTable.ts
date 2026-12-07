@@ -1,4 +1,4 @@
-/** Sending one table's unsent rows. Part of lib/sync.js. */
+/** Sending one table's unsent rows. Part of lib/sync.ts. */
 
 import type { Table } from 'dexie'
 import db from '../../db/db'
@@ -73,7 +73,7 @@ export interface PendingRow {
  * Now a row carries `syncedAt`, the updatedAt it had when the cloud and this
  * device last held the same row - set by a pull for a row it brought in, and
  * by a push for a row it sent. Every edit moves updatedAt (the hook in
- * db/db.js), so a row whose updatedAt is not its syncedAt has been written
+ * db/db.ts), so a row whose updatedAt is not its syncedAt has been written
  * since, and is the only one worth sending. A row with no syncedAt has never
  * been seen by the cloud in this form - a new row, or one from before this
  * existed, which is sent once and marked.
@@ -124,7 +124,7 @@ export async function unsentRows(
    * and every push would insert another copy. One unstamped row would
    * duplicate itself on every sync, for ever.
    *
-   * db.js v11 backfills every row and its creating hook stamps every new
+   * db.ts v11 backfills every row and its creating hook stamps every new
    * one, so this should find nothing. It is here because the failure mode is
    * unbounded growth rather than an error. */
   let unstamped = 0

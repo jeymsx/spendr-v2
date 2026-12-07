@@ -27,7 +27,7 @@ import type { Recap } from '../../lib/recap'
  * gift, and the month's own biggest categories as stickers around it.
  *
  * The button beside View opens the story's own share sheet on its summary
- * picture - the same figures as the story (recapData.js), the same switch to
+ * picture - the same figures as the story (recapData.ts), the same switch to
  * leave the amounts out - read when it is tapped, not before.
  */
 

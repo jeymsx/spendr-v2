@@ -143,7 +143,7 @@ export default function CategoryRail({ categories = [], selected, onSelect, clas
             className="shrink-0 snap-start w-[54px] flex flex-col items-center gap-1.5
               press press-chip"
           >
-            {/* The tile itself is components/CategoryTile.jsx - the sheet
+            {/* The tile itself is components/CategoryTile.tsx - the sheet
                 that edits a transaction's category picks from the same one,
                 and it used to pick from a smaller tile with different label
                 colours. What is left here is the row: the width, the snap and

@@ -19,7 +19,7 @@ import type { Transaction } from '../types'
  *   'value'       An investment's value moved. The market did that, not you.
  *
  * Both stay ordinary inflow/expense rows on purpose, for the reason
- * lib/txMoney.js gives for refunds: every balance, trend, net-worth sweep, sync
+ * lib/txMoney.ts gives for refunds: every balance, trend, net-worth sweep, sync
  * mapper and trash path already handles those two types correctly, and a new
  * type would have to be taught to all of them - silently wrong wherever one
  * was missed. The meaning travels on `adjust` instead, and only the TOTALS

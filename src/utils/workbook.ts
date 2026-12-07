@@ -112,7 +112,7 @@ function noteOf(t: Transaction) {
  * The sheets of a workbook, from the ledger's tables.
  *
  * @param input.base  the ledger's currency
- * @param input.rates  a RateTable (lib/fx.js)
+ * @param input.rates  a RateTable (lib/fx.ts)
  * @param input.includeDebts  whether "Count debts" is on
  */
 export function workbookSheets({
@@ -326,7 +326,7 @@ export function workbookSheets({
 /**
  * Make the workbook from what this device holds, and hand it over: a
  * download on a computer or an Android phone, the share sheet on an iPhone
- * (lib/share.js saveFile).
+ * (lib/share.ts saveFile).
  */
 export async function downloadWorkbook(): Promise<{ how: Awaited<ReturnType<typeof saveFile>>, name: string, again: () => ReturnType<typeof saveFile> }> {
   const [accounts, transactions, categories, recurring, debts, goals, debtsPref] = await Promise.all([

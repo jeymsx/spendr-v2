@@ -29,7 +29,7 @@ export interface AddExpenseCategoryProps {
   divideSummary: string | null
 }
 
-/** The expense form's category: one row that opens the picker, and the suggestion beside it. Part of ../AddExpense.jsx. */
+/** The expense form's category: one row that opens the picker, and the suggestion beside it. Part of ../AddExpense.tsx. */
 export default function AddExpenseCategory({ catError, category, guessed, guess, splitLegs, setDivideOpen, categories, setCategory, setCatChosen, setCatError, amount, isInstallment, isEdit, divideSummary }: AddExpenseCategoryProps) {
   return (
     <>
@@ -37,7 +37,7 @@ export default function AddExpenseCategory({ catError, category, guessed, guess,
           A row you swipe, not a field that opens a sheet. The sheet was
           three interactions for one choice - tap the field, tap the
           category, watch it dismiss - and it covered the amount you had
-          just typed while you made it. See components/CategoryRail.jsx.
+          just typed while you made it. See components/CategoryRail.tsx.
 
           The error moved up beside the label: the rail has no empty box to
           put "Required" inside, and next to the heading is where it is

@@ -18,8 +18,8 @@ import type { LocalSyncedRow } from './sync/pushTable'
  *
  * Now a row carries `syncedAt`, the stamp it had when the cloud last held the
  * same row, and only a row whose updatedAt is not that goes up. These tests run
- * the real sync.js against an in-memory stand-in for Dexie (with the updatedAt
- * hook of db/db.js, which is what makes an edit an edit) and a scripted cloud.
+ * the real sync.ts against an in-memory stand-in for Dexie (with the updatedAt
+ * hook of db/db.ts, which is what makes an edit an edit) and a scripted cloud.
  */
 
 // ── A clock that only moves when asked ──────────────────────────────────────
@@ -30,12 +30,12 @@ const stamp = () => new Date(Date.UTC(2026, 9, 8, 10, 0, 0) + (++ticks) * 1000).
 /** A stamp from the past, earlier than any stamp() will be. */
 const earlier = (n: number) => new Date(Date.UTC(2026, 9, 1, 10, 0, 0) + n * 1000).toISOString()
 
-// ── An in-memory Dexie, as far as sync.js uses it ───────────────────────────
+// ── An in-memory Dexie, as far as sync.ts uses it ───────────────────────────
 
 const BOOKKEEPING = new Set(['syncId', 'synced', 'pushed', 'syncedAt', 'balance', 'opening', 'balanceSent'])
 const SYNCED_TABLES = ['accounts', 'categories', 'debts', 'recurring', 'templates', 'goals', 'challenges', 'trash', 'notes', 'note_folders', 'wishes']
 
-/** A row of any table, as the stand-in keeps it: the marks sync.js reads, and whatever else the table has. */
+/** A row of any table, as the stand-in keeps it: the marks sync.ts reads, and whatever else the table has. */
 type Row = LocalSyncedRow & Record<string, unknown>
 /** A row as the cloud holds it. */
 type Cloud = Record<string, unknown>
@@ -91,7 +91,7 @@ class MemTable {
   async delete(key: unknown) { this.rows.delete(key) }
 
   /**
-   * db.js's updating hook, as it behaves: an edit moves updatedAt unless the
+   * db.ts's updating hook, as it behaves: an edit moves updatedAt unless the
    * caller said what it should be, or all that changed is bookkeeping.
    */
   async update(key: unknown, mods: Row) {
@@ -642,7 +642,7 @@ describe('what a pull writes', () => {
  * The window the watcher of local changes cannot hear.
  *
  * A pull writes into the tables a person is using, and while it does the
- * watcher is told nothing (syncSignal.js is one counter for every write, the
+ * watcher is told nothing (syncSignal.ts is one counter for every write, the
  * cloud's or not). A person saving in that moment is therefore not pushed.
  * What is left is the row itself: changed, and marked as changed.
  */
@@ -901,7 +901,7 @@ describe('a pull is still a pull', () => {
 
 /**
  * A balance is what the account opened with plus every transaction in it, on
- * each device (db/balances.js reconcileBalances) - not a total copied from
+ * each device (db/balances.ts reconcileBalances) - not a total copied from
  * whichever device wrote the account's row last.
  *
  * The copied total is what went wrong once changes arrived live: the account

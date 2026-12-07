@@ -1,4 +1,4 @@
-/** Where the last pull got to, and deletions pulled since. Part of lib/sync.js. */
+/** Where the last pull got to, and deletions pulled since. Part of lib/sync.ts. */
 
 import db, { UNSYNCED, SYNCED_TABLES } from '../../db/db'
 import { reconcileBalances } from '../../db/balances'
@@ -97,7 +97,7 @@ export function newest<K extends string>(rows: Array<Partial<Record<K, string | 
  * AFTER DELETE trigger, which is why nothing in the client has to remember to
  * record them.
  *
- * The balances follow from what is left (db/balances.js reconcileBalances),
+ * The balances follow from what is left (db/balances.ts reconcileBalances),
  * not from reversing each row here. Reversing is what used to happen, and it
  * took the row off a balance that, as often as not, had already had it taken
  * off - by the deleting device, whose account row had arrived first. Nothing

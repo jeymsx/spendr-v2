@@ -7,9 +7,9 @@
  * colour from its chapter, and every word on the slide is set in it: the
  * headline, the figures and the lines under them. White is kept for the
  * story's own controls, the hint and the one picked-out row of a list.
- * Every key clears 4.5:1 on the ground (yearTheme.test.js).
+ * Every key clears 4.5:1 on the ground (yearTheme.test.ts).
  *
- * Behind the words, a moving field of heat (YearField.jsx, fieldGl.js) in
+ * Behind the words, a moving field of heat (YearField.tsx, fieldGl.ts) in
  * one of five shapes, coloured through the chapter's eight-step ramp. The
  * ramp runs away from the key on purpose, so a lilac slide glows gold at its
  * hottest. The middle stays ground, because that is where the words are.
@@ -69,7 +69,7 @@ export const YEAR_THEMES = {
 /**
  * Every slide the story can show: its chapter, its field, and its reading
  * time. A slide with a count waits for the count before its time starts
- * (YearSlides.jsx Count); the last slide waits for you.
+ * (YearSlides.tsx Count); the last slide waits for you.
  */
 export const YEAR_SLIDES: Record<string, { theme: keyof typeof YEAR_THEMES; field: FieldKind; ms: number}> = {
   intro: { theme: 'blue', field: 'arcs', ms: 5000 },
@@ -112,7 +112,7 @@ export function fade(hex: string, a: number) {
 /**
  * A slide's background as still CSS: the ground with its ramp glowing in
  * from the top and the bottom. Home's card and Insights' tile use it, and
- * the story falls back to it where WebGL is missing (YearGlow.jsx).
+ * the story falls back to it where WebGL is missing (YearGlow.tsx).
  */
 export function yearBackground(t: YearTone) {
   return `radial-gradient(80% 26% at 50% 0%, ${fade(t.light, 0.9)} 0%, ${fade(t.light, 0)} 100%), ` +

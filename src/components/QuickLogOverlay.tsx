@@ -234,7 +234,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
     setClosing(true)
     exitTimer.current = setTimeout(onClose, exitDelay())
   }, [onClose])
-  // System Back closes it, as it closes a sheet (lib/backGuard.js).
+  // System Back closes it, as it closes a sheet (lib/backGuard.ts).
   useBackGuard(true, () => { dismiss() })
 
   // Mounted only while open (AppLayout guards it), so the field starts empty

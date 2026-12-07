@@ -15,7 +15,7 @@ import type { MetaRow, Transaction } from '../types'
  * The setting was off again on both devices, and the confirm sheet you had
  * turned off came back. Same path for the display name and the currency.
  *
- * Every other table in sync.js already resolved this by comparing updated_at
+ * Every other table in sync.ts already resolved this by comparing updated_at
  * and taking the newer row; preferences were the one place that did not, and
  * could not, because nothing stamped the local side. Now three writers do.
  */

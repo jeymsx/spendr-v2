@@ -27,7 +27,7 @@ function Booting() {
  */
 export default function Shell() {
   const mode = useViewMode()
-  // A browser that will not keep data gets told so, not a spinner for good (db/db.js storageProblem).
+  // A browser that will not keep data gets told so, not a spinner for good (db/db.ts storageProblem).
   const [blocked, setBlocked] = useState(false)
   useEffect(() => { dbReady.then(() => { if (storageProblem) setBlocked(true) }) }, [])
 
@@ -43,7 +43,7 @@ export default function Shell() {
 
   if (blocked) return <StorageBlocked />
 
-  // The browser tab names the page, in either layout (lib/pageTitle.js).
+  // The browser tab names the page, in either layout (lib/pageTitle.ts).
   if (mode === 'desktop') {
     return (
       <>

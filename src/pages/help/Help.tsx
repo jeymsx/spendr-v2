@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { SectionHeading, SubPage } from '../insights/jsBoundary'
+import SectionHeading from '../../components/ui/SectionHeading'
+import SubPage from '../../components/SubPage'
 import Button from '../../components/ui/Button'
 import { GlyphTile } from '../../components/help/HelpGlyph'
 import { HELP_POPULAR, HELP_QUICK, articlesIn, helpArticle, helpTopic } from '../../lib/help'
@@ -12,7 +13,7 @@ import type { HelpArticle } from '../../lib/help'
 
 /**
  * The help centre on the phone: every question about Spendr and its answer
- * (lib/help.js - the same articles the website publishes at /help).
+ * (lib/help.ts - the same articles the website publishes at /help).
  *
  *   /help                    search, the topics, the questions asked most
  *   /help/topic/:topicId     a topic's questions
@@ -30,7 +31,7 @@ interface ContactProps {
 
 /**
  * Still stuck: a message to the person who makes Spendr, from the app when it
- * can send one (lib/feedback.js), by email when it cannot.
+ * can send one (lib/feedback.ts), by email when it cannot.
  */
 function Contact({ className = '' }: ContactProps) {
   const f = useFeedback()

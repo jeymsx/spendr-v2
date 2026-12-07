@@ -1,5 +1,7 @@
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { EmptyState, SettingsRow, SubPage } from '../insights/jsBoundary'
+import EmptyState from '../../components/ui/EmptyState'
+import { SettingsRow } from '../settings/shared'
+import SubPage from '../../components/SubPage'
 import { useIsDeveloper } from '../../hooks/useIsDeveloper'
 import { RowChevron, RowDivider, SectionCard, SectionHeader } from '../settings/shared'
 import { DS_GROUPS, dsPage } from './dsPages'
@@ -9,10 +11,10 @@ import { DS_CONTENT } from './DsContent'
  * Spendr's design system, on the phone: the contents at /design-system, a
  * page at /design-system/<slug>.
  *
- * The developer's alone (lib/developer.js), like the bug inbox: it is a tool
+ * The developer's alone (lib/developer.ts), like the bug inbox: it is a tool
  * for building the app, not part of using it. Anyone else is sent to
  * Settings. The computer has its own frame for the same pages
- * (web/pages/WebDesignSystem.jsx).
+ * (web/pages/WebDesignSystem.tsx).
  */
 export default function DesignSystem() {
   const developer = useIsDeveloper()

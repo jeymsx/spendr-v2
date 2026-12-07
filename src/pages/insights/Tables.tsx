@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Card, ProgressBar } from './jsBoundary'
+import Card from '../../components/ui/Card'
+import ProgressBar from '../../components/ui/ProgressBar'
 import { AccountChip } from '../../components/AccountPickerSheet'
 import { fmt } from '../../lib/money'
 import type { AccountShare } from './useInsightsData'

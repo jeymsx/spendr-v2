@@ -1,6 +1,6 @@
 /**
  * The ledger as CSV text: what Settings > Reports & exports > Transactions as
- * CSV downloads, and what the importer reads back (csv.js parseCSV).
+ * CSV downloads, and what the importer reads back (csv.ts parseCSV).
  *
  * It lives beside the importer so the two lists of columns cannot drift: every
  * column written here has a reader there, and the round-trip test holds them
@@ -30,8 +30,8 @@
  *
  * currency, baseAmount and baseCurrency say what the amount is in and what it
  * was worth in the ledger's currency that day, priced once at write time
- * (lib/fxContext.js), and adjust marks a row that moved a balance without
- * being income or spending (lib/flows.js). Without them a dollar charge came
+ * (lib/fxContext.ts), and adjust marks a row that moved a balance without
+ * being income or spending (lib/flows.ts). Without them a dollar charge came
  * back as a peso one, priced at today's rate, and a balance correction came
  * back as income.
  *
@@ -60,7 +60,7 @@ export const CSV_HEADERS = [
  * =cmd|' /C calc'!A0 typed into a note, or arriving in an imported file, would
  * run on whoever opened the export. So a text cell that starts with one of
  * those has an apostrophe put before it - the spreadsheet then shows it as
- * text, and csv.js takes the apostrophe off again on the way back in.
+ * text, and csv.ts takes the apostrophe off again on the way back in.
  *
  * ── A number is not text ──
  *
@@ -86,7 +86,7 @@ const figure = (v: unknown) => (v == null || v === '' || !Number.isFinite(Number
 
 /**
  * The type as a person reads it: money in is "income", as the app says it,
- * though the ledger stores 'inflow'. csv.js readType takes either word back.
+ * though the ledger stores 'inflow'. csv.ts readType takes either word back.
  */
 const typeWord = (type: unknown) => (type === 'inflow' ? 'income' : type)
 

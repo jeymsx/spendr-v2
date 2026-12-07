@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Card, SectionHeading } from './jsBoundary'
+import Card from '../../components/ui/Card'
+import SectionHeading from '../../components/ui/SectionHeading'
 import CategoryGlyph from '../../components/CategoryGlyph'
 import { IconChevronRight } from '../../components/icons'
 import { fmt, fmtCompact } from '../../lib/money'

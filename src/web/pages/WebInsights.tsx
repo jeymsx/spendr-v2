@@ -40,7 +40,6 @@ import { IChevronLeft, IChevronRight, ISliders } from '../ui/icons'
 import type { ChartHeight } from '../ui/charts'
 import type { Period } from '../../pages/insights/period'
 import type { TrendSeriesKey } from '../../lib/trendSettings'
-import type { Theme } from '../../pages/settings/untyped'
 import type { Transaction } from '../../types'
 
 /**
@@ -170,7 +169,7 @@ interface WrappedTileProps {
 }
 
 function WrappedTile({ month }: WrappedTileProps) {
-  const { accentColor, theme } = useTheme() as Theme
+  const { accentColor, theme } = useTheme()
   const [y, m] = month.split('-').map(Number)
   const d = new Date(y, m - 1, 1)
   const name = d.toLocaleDateString('en-US', d.getFullYear() === new Date().getFullYear() ? { month: 'long' } : { month: 'long', year: 'numeric' })

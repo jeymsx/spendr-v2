@@ -273,7 +273,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
           on one, the wider Templates pill (or nothing) on the other - the way
           every SubPage title does. */}
       {/* Pinned while the form scrolls under it, the way every page's
-          header is (ui/PinnedTop.jsx). */}
+          header is (ui/PinnedTop.tsx). */}
       <PinnedTop className="shrink-0">
         <header className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-5 pt-safe-header pb-2 shrink-0">
           <IconButton label="Back" className="justify-self-start" onClick={leaveGuard.tryLeave}>
@@ -299,7 +299,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
         {/* The primitive, not a raw input, and the reason is the mark: it is
             glued to the first digit rather than sitting beside it, so a
             dollar expense reads "$40" while you type instead of a bare "40".
-            See components/ui/AmountInput.jsx - this is the `page` size. */}
+            See components/ui/AmountInput.tsx - this is the `page` size. */}
         <AmountInput
           ref={amountInputRef}
           size="page"
@@ -343,7 +343,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
             A row you swipe, not a field that opens a sheet. The sheet was
             three interactions for one choice - tap the field, tap the
             category, watch it dismiss - and it covered the amount you had
-            just typed while you made it. See components/CategoryRail.jsx.
+            just typed while you made it. See components/CategoryRail.tsx.
 
             The error moved up beside the label: the rail has no empty box to
             put "Required" inside, and next to the heading is where it is
@@ -435,7 +435,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
         type="inflow"
         date={date}
       />
-      {/* Before what you typed is thrown away (hooks/useBackGuard.js). */}
+      {/* Before what you typed is thrown away (hooks/useBackGuard.ts). */}
       <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
     </div>
   )

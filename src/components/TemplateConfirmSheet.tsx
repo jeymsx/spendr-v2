@@ -73,7 +73,7 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
   /* A template cannot ask what arrived, so a transfer between two currencies
      is written at today's rate - and not at all when there is no rate, since
      the only other figure available is the same number in the wrong
-     currency. See lib/transferLegs.js. */
+     currency. See lib/transferLegs.ts. */
   const leg = template.type === 'transfer'
     ? receivedLeg({ fromAccount: template.fromAccount, toAccount: template.toAccount, amount })
     : null

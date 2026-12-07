@@ -28,7 +28,7 @@ export interface AddExpenseInstallmentProps {
   installLast: string | null
 }
 
-/** Splitting a card purchase into instalments, on the expense form. Part of ../AddExpense.jsx. */
+/** Splitting a card purchase into instalments, on the expense form. Part of ../AddExpense.tsx. */
 export default function AddExpenseInstallment({ isCredit, isEdit, isDivided, clearDivision, setCustomTerm, setInstallMonths, termIsCustom, installMonths, isInstallment, amount, account, installTotal, dateBill, lastBill, date, installLast }: AddExpenseInstallmentProps) {
   return (
     <>

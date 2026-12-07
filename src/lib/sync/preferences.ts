@@ -1,4 +1,4 @@
-/** The user_preferences row, pushed and pulled. Part of lib/sync.js. */
+/** The user_preferences row, pushed and pulled. Part of lib/sync.ts. */
 
 import db from '../../db/db'
 import { supabase } from '../supabase'
@@ -52,7 +52,7 @@ export async function pushPreferences(userId: string) {
     budget_rollover: rolloverMeta?.value ?? null,
     /* The daily check-in (024). It has to reach every device, or the next
        device to upload the reminder list deletes the check-ins it did not
-       know to build - see lib/nudge.js. */
+       know to build - see lib/nudge.ts. */
     daily_nudge:     nudgeMeta?.value ?? null,
     /* 025. How the forecast is worked out, and its floor - so the phone and
        the laptop tell you the same thing about the next 30 days. */
@@ -60,7 +60,7 @@ export async function pushPreferences(userId: string) {
     forecast_floor:    floorMeta?.value ?? null,
     /* 029. How the Trend chart is drawn. */
     trend_settings:    trendMeta?.value ?? null,
-    /* 038. The year's game plan, once taken (lib/yearPlanStore.js). */
+    /* 038. The year's game plan, once taken (lib/yearPlanStore.ts). */
     year_plan:         planMeta?.value ?? null,
     updated_at:   new Date(localTs || Date.now()).toISOString(),
   }
@@ -114,7 +114,7 @@ export async function pullPreferences(userId: string, { first = false }: { first
 
     /* Setup stamps the name and currency as it saves them, so they beat a
        new account's defaults. Against an account with a history, those
-       stamps are only the time setup ran. See lib/firstSync.js. */
+       stamps are only the time setup ran. See lib/firstSync.ts. */
     if (first) return false
     const row = await db.meta.get(key)
     const localTs = row?.updatedAt ? new Date(row.updatedAt).getTime() : 0

@@ -168,10 +168,10 @@ export function getNextCycleRange(cutoffDay?: number | null, referenceDate = new
 /**
  * The next time a day-of-month comes around, as a Date.
  *
- * Lives here rather than in pages/Accounts.jsx because the Dashboard needs it
+ * Lives here rather than in pages/Accounts.tsx because the Dashboard needs it
  * too, and Dashboard is the one eagerly-loaded route: importing it from
- * Accounts.jsx would drag that whole module - dnd-kit, react-image-crop and
- * the account form - into the initial bundle, which is precisely what App.jsx
+ * Accounts.tsx would drag that whole module - dnd-kit, react-image-crop and
+ * the account form - into the initial bundle, which is precisely what App.tsx
  * lazy-loads Accounts to avoid.
  *
  * Today counts as passed, so a due date of "the 10th" on the 10th returns next
@@ -250,7 +250,7 @@ export function getCreditStatus<T extends Partial<Transaction>>(
   const sum                = (arr: T[]) => arr.reduce((s, tx) => s + (tx.amount ?? 0), 0)
   /* A payment counts for what reached the card. For a transfer from an
      account in another currency that is its received leg, not the figure
-     that left the source - see lib/transferLegs.js. An inflow on the card
+     that left the source - see lib/transferLegs.ts. An inflow on the card
      (a refund) is in the card's own currency already. */
   const paid               = (arr: T[]) => arr.reduce((s, tx) => s + (tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0)), 0)
   const thisTotal          = sum(thisCharges)

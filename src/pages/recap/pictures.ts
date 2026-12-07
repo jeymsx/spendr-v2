@@ -17,7 +17,7 @@ import type { RecapPalette, CardTone } from './theme'
 
 /**
  * Every slide of the story as a picture to post: the slide's own colours,
- * its words and its drawing, at 1080 x 1920 (canvasKit.js has the frame and
+ * its words and its drawing, at 1080 x 1920 (canvasKit.ts has the frame and
  * why it is drawn by hand).
  *
  * ── With the amounts, or without ──
@@ -736,7 +736,7 @@ interface Look {
  *
  * Dark and light carry the figure on Home's net-worth wallet, in the
  * summary card's own gradient: the one the colour look is drawn in, and
- * clamped so white reads on it in every accent (theme.js).
+ * clamped so white reads on it in every accent (theme.ts).
  */
 function appLook(id: string, pal: RecapPalette): Look {
   const a = (alpha: number) => rgba(pal.accent, alpha)

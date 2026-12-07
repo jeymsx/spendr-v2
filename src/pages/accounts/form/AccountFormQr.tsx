@@ -10,7 +10,7 @@ export interface AccountFormQrProps {
   onQrFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void
 }
 
-/** The account form's payment QR: pick, crop, show and remove it. Part of ../AccountForm.jsx. */
+/** The account form's payment QR: pick, crop, show and remove it. Part of ../AccountForm.tsx. */
 export default function AccountFormQr({ isLoanType, isInvestmentType, qrImage, pickQrFile, setQrImage, qrFileRef, onQrFileChange }: AccountFormQrProps) {
 
   return (

@@ -3,7 +3,7 @@
  * (site/src/assets/screens), taken from the real app with the demo ledger, so
  * an article shows the same picture in the app as on the web.
  *
- * Only the ones lib/help.js may use (HELP_SHOTS) are pulled in. Each is a URL
+ * Only the ones lib/help.ts may use (HELP_SHOTS) are pulled in. Each is a URL
  * and nothing more until an article draws it, and the build files them under
  * assets/help/, which the service worker does not precache: a few megabytes of
  * pictures most people never open would otherwise be in every install. They

@@ -1,4 +1,4 @@
-/** Editing a transaction: the row, a transfer's fee, its category, its account. Part of db/txHelpers.js. */
+/** Editing a transaction: the row, a transfer's fee, its category, its account. Part of db/txHelpers.ts. */
 
 import db, { UNSYNCED } from '../db'
 import { reverseBalanceEffect, applyBalanceEffect } from '../balances'
@@ -51,7 +51,7 @@ export async function updateTransaction(tx: Transaction, patch: Partial<Transact
  * route, and the edit form had no way to reach it.
  *
  * Found BEFORE the transfer is updated: the link is the old moment and the
- * old account (lib/transferFee.js).
+ * old account (lib/transferFee.ts).
  *
  * @param fee       the fee row as it was, or null
  * @param transfer  the transfer as it is now

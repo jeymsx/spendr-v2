@@ -5,7 +5,7 @@ the project, so with `npm run dev` running they open at
 `http://localhost:5174/dev/<file>`. None of them is part of the build.
 
 - `standing-gallery.html` draws every case of the standing note on Home
-  (`src/dev/standingGallery.jsx`).
+  (`src/dev/standingGallery.tsx`).
 - `seed-sample-data.html` loads a believable sample ledger into the
   browser's own database, and takes it away again. It refuses to run over a
   real ledger.

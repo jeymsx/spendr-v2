@@ -5,11 +5,11 @@ import { parseMoney, moneyChangeHandler, numToMoneyStr } from '../../utils/money
 import { deleteCategoryRemote } from '../../lib/sync'
 import { nameKey, stripInvisible } from '../../lib/nameKey'
 import CategoryGlyph, { presetCategoryIcon as CATEGORY_ICON_BY_NAME } from '../../components/CategoryGlyph'
-import ButtonJs from '../../components/ui/Button'
-import SheetJs from '../../components/ui/Sheet'
+import Button from '../../components/ui/Button'
+import Sheet from '../../components/ui/Sheet'
 import SectionLabel from '../../components/ui/SectionLabel'
 import SwatchRail from '../../components/ui/SwatchRail'
-import FieldJs from '../../components/ui/Field'
+import Field from '../../components/ui/Field'
 import { IconWarning, IconCheck } from '../../components/icons'
 import { CAT_COLORS, DEFAULT_CAT_NAMES, EMOJI_OPTIONS } from './shared'
 import { fmt, baseSymbol, zeroAmount } from '../../lib/money'
@@ -17,12 +17,7 @@ import { categoryUsage, usageWords, saveCategoryEdit, reassignAndDeleteCategory 
 import { monthKey, rollsOver, startForLimit } from '../../lib/rollover'
 import type { CategoryUsage } from '../../lib/categoryRefs'
 import type { Category } from '../../types'
-import type { Loose, SheetFix, Toast } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const Field = FieldJs as Loose<typeof FieldJs>
-const Sheet = SheetJs as Loose<typeof SheetJs, SheetFix>
 
 // ── Category form sheet ────────────────────────────────────────────────────────
 
@@ -39,7 +34,7 @@ export interface CategoryFormSheetProps {
 }
 
 export function CategoryFormSheet({ open, onClose, category, defaultType, allCategories, startAtDelete, zIndex = 100 }: CategoryFormSheetProps) {
-  const { showToast } = useToast() as unknown as Toast
+  const { showToast } = useToast()
   const [saving,         setSaving]         = useState(false)
   const [mode,           setMode]           = useState<'form' | 'confirm-delete' | 'reassign'>('form')
   // What still uses this category, by kind: transactions, bills, templates, debts.
@@ -168,7 +163,7 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
       const data = { name: cleanName, type, icon, color, budget: limit }
 
       /* A category that rolls over needs a start month the moment it has a
-         limit, or it carries nothing (lib/rollover.js startForLimit). The
+         limit, or it carries nothing (lib/rollover.ts startForLimit). The
          switch stamps the ones that exist when it goes on; this is the one
          made, or given its first limit, after. */
       const globalRollover = !!(await db.meta.get('budgetRollover'))?.value
@@ -181,7 +176,7 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
       const row = from ? { ...data, rolloverFrom: from } : data
 
       if (isEdit) {
-        // A rename carries to every bill, template and debt that names it (lib/categoryRefs.js).
+        // A rename carries to every bill, template and debt that names it (lib/categoryRefs.ts).
         await saveCategoryEdit(category!.id!, category!.name, row)
       } else {
         await db.categories.add(row)
@@ -200,7 +195,7 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
       await db.categories.delete(category!.id!)
       /* Without this the next pull re-adds the category from Supabase. By its
          own sync id when it has one: by name alone, deleting a twin deleted
-         the original (lib/sync.js deleteCategoryRemote). */
+         the original (lib/sync.ts deleteCategoryRemote). */
       await deleteCategoryRemote(category!.name, category!.type as string, category!.syncId ?? null)
       close()
     } catch (e) {
@@ -279,7 +274,7 @@ export function CategoryFormSheet({ open, onClose, category, defaultType, allCat
 
   return (
     <Sheet
-      // Typed into and dismissed by accident: asked first (ui/Sheet.jsx).
+      // Typed into and dismissed by accident: asked first (ui/Sheet.tsx).
       unsaved="typed"
       open={open}
       onClose={onClose}

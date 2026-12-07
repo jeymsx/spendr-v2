@@ -33,7 +33,7 @@ import { EXPENSE_PRESETS } from './phCategories'
  * It was 'Bank charges', which no list in the app ever offered and nothing
  * created: the row got a grey fallback tile, could not be budgeted, and sat
  * outside every picker. "Fees & Charges" is a preset people already have, and
- * postFinanceCharge (db/accountWrites.js) creates it for anyone who does not.
+ * postFinanceCharge (db/accountWrites.ts) creates it for anyone who does not.
  */
 export const FINANCE_CHARGE_CATEGORY = 'Fees & Charges'
 

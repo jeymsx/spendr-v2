@@ -8,11 +8,8 @@ import { useScrollLock } from '../../hooks/useScrollLock'
 import { useTheme } from '../../context/ThemeContext'
 import { canSendFiles, saveFile, sendFile } from '../../lib/share'
 import { isIos } from '../../utils/platform'
-// A namespace import, because Celebration is a JSDoc typedef in that JS module and not one of its exports.
-import type * as Achievements from '../../context/AchievementContext'
+import type { Celebration as CelebrationItem } from '../../context/AchievementContext'
 import { EYEBROW, achievementFileName, earnedDate, renderAchievementPicture, titleOf } from './achievementPicture'
-
-type CelebrationItem = Achievements.Celebration
 
 /**
  * The moment an achievement lands, full screen.

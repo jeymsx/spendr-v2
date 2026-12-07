@@ -44,7 +44,7 @@ export interface TxDetailViewProps {
   toAcct?: Account | null
 }
 
-/** A transaction sheet's detail: what it was, where from, and what you can do with it. Part of ../TxDetailSheet.jsx. */
+/** A transaction sheet's detail: what it was, where from, and what you can do with it. Part of ../TxDetailSheet.tsx. */
 export default function TxDetailView({ mode, cfg, payment, heroAmount, backAlready, txCur, stillOut, sharedTotal, sharedLeft, legs, wholePurchase, rec, cat, acct, shares, transferFee, acctMap, fromAcct, toAcct }: TxDetailViewProps) {
   return (
     <>

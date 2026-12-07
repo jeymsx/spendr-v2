@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import Button from '../../components/ui/Button'
-import { Card } from '../insights/jsBoundary'
+import Card from '../../components/ui/Card'
 import Divider from '../../components/ui/Divider'
 import { EASE_EXIT, EASE_MOVE, EASE_OUT, prefersReducedMotion } from '../../components/ui/motion'
 import { ACCENT_COLORS, CAT_COLORS } from '../settings/shared'
@@ -11,7 +11,7 @@ import { Chip, DsSection, Lead, LiveVar, Rules, Specimen, TokenList, Unsettled }
 
 /*
  * The foundations: what every screen shares before any component is drawn.
- * Numbers are read live from index.css, pro.css and ui/motion.js wherever the
+ * Numbers are read live from index.css, pro.css and ui/motion.ts wherever the
  * code has them, so this page cannot drift from the app.
  */
 

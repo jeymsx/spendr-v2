@@ -21,7 +21,7 @@ export type PlanInfo =
  * for itself.
  */
 
-/** The Transfer system category as the app seeds it (lib/phCategories.js). */
+/** The Transfer system category as the app seeds it (lib/phCategories.ts). */
 const TRANSFER: GlyphCategory = { name: 'Transfer', icon: '🔄', color: '#2D9DFF' }
 const NEUTRAL = '#64748b'
 /** The categories the app files a row under without making one for it, in

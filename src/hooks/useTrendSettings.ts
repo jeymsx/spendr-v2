@@ -7,7 +7,7 @@ import type { TrendSettings } from '../lib/trendSettings'
 
 /**
  * How the Trend chart is drawn, kept current as it is changed - on this
- * device or, through sync, on another (lib/trendSettings.js).
+ * device or, through sync, on another (lib/trendSettings.ts).
  *
  * Read with the defaults filled in while the row is still being read, so the
  * chart draws once, as it will be, and never once as a bar and then again as

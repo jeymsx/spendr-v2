@@ -5,7 +5,7 @@ import PinnedTop from './ui/PinnedTop'
 
 /**
  * A page's header: back disc, centred title, one action, pinned to the top
- * while the page scrolls (ui/PinnedTop.jsx).
+ * while the page scrolls (ui/PinnedTop.tsx).
  *
  * SubPage's header, lifted out so the pages that lay themselves out - an
  * account, a bill, a person, Budget, Debts, Recurring - use the same one

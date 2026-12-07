@@ -21,7 +21,7 @@ export interface SummarySlideProps {
  * The last slide: the month on one card.
  *
  * The tiles are summaryTiles, and the headline summaryHero - the same ones
- * the saved picture draws (pictures.js), so the picture is this slide,
+ * the saved picture draws (pictures.ts), so the picture is this slide,
  * poster-sized. A phone too short for every tile shows the first rows; the
  * picture always has them all. Keeping it and sending it are the story's
  * own Done and Share, at the foot of the screen.

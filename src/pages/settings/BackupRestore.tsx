@@ -4,21 +4,16 @@ import db from '../../db/db'
 import { useLiveQuery } from '../../hooks/useLiveQuery'
 import { storageKept } from '../../lib/keepStorage'
 import { useToast } from '../../context/ToastContext'
-import SubPageJs from '../../components/SubPage'
-import ButtonJs from '../../components/ui/Button'
-import SheetJs from '../../components/ui/Sheet'
+import SubPage from '../../components/SubPage'
+import Button from '../../components/ui/Button'
+import Sheet from '../../components/ui/Sheet'
 import { IconUpload } from '../../components/icons'
 import { downloadBackupJson, LAST_BACKUP_KEY } from '../../lib/backup'
 import { RestoreBackupSheet, ResetConfirmModal } from './Backup'
 import {
   IconDatabase, IconDownload, IconShield, IconTrash, RowChevron, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow,
 } from './shared'
-import type { Loose, Toast } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const Sheet = SheetJs as Loose<typeof SheetJs>
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 /**
  * Backup & restore: everything that moves your data in or out of this device
@@ -32,7 +27,7 @@ const SubPage = SubPageJs as Loose<typeof SubPageJs>
  */
 export default function BackupRestorePage() {
   const navigate = useNavigate()
-  const { showToast } = useToast() as unknown as Toast
+  const { showToast } = useToast()
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [restoreOpen, setRestoreOpen] = useState(false)

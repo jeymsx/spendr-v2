@@ -17,7 +17,7 @@ import type { Debt } from '../../types'
  * So a person is the unit now, and their balance is one signed figure. The
  * sign does the work the two sections used to - positive is owed to you,
  * negative is owed by you - which also means an early payment has somewhere to
- * live. Nothing needed a new state; see lib/people.js.
+ * live. Nothing needed a new state; see lib/people.ts.
  *
  * ── Square is not the same as empty ──
  *

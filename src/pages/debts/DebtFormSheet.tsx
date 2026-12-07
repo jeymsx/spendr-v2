@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import db from '../../db/db'
 import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
-import type { Auth } from '../settings/untyped'
 import { deleteDebtRemote } from '../../lib/sync'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '../../utils/moneyInput'
 import SegTabs from '../../components/SegTabs'
@@ -31,8 +30,7 @@ type FormErrors = { contact?: string | null, amount?: string | null, paid?: stri
 
 export function DebtFormSheet({ open, onClose, editDebt, defaultTab, defaultContact }: DebtFormSheetProps) {
   const { showToast } = useToast()
-  // AuthContext is still JavaScript, so its hook reads as `never` until typed.
-  const { user } = useAuth() as Auth
+  const { user } = useAuth()
   const [contact,    setContact]    = useState('')
   const [amountStr,  setAmountStr]  = useState('')
   const [paidStr,    setPaidStr]    = useState('0')
@@ -130,7 +128,7 @@ export function DebtFormSheet({ open, onClose, editDebt, defaultTab, defaultCont
         title row as `titleAction`, and Save is pinned under the scrolling body
         as `footer` so it cannot end up below the fold on a short screen. */}
     <Sheet
-      // Typed into and dismissed by accident: asked first (ui/Sheet.jsx).
+      // Typed into and dismissed by accident: asked first (ui/Sheet.tsx).
       unsaved="typed"
       open={open}
       onClose={onClose}

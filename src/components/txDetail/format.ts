@@ -1,4 +1,4 @@
-/** How a transaction sheet writes a date and a time. Part of ../TxDetailSheet.jsx. */
+/** How a transaction sheet writes a date and a time. Part of ../TxDetailSheet.tsx. */
 
 export function fmtDisplayDate(isoStr: string | null | undefined) {
   if (!isoStr) return ''

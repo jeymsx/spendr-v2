@@ -5,7 +5,7 @@ import { MONTHS_SHORT, RANGES, monthOfPeriod, usePeriod } from './period'
 /**
  * The period controls, on the overview and on every page it opens: the
  * range chips, and for 1M the month with its arrows. Both write to the one
- * store in period.js, so whichever page moves them, the others follow.
+ * store in period.ts, so whichever page moves them, the others follow.
  *
  * The pill slides on the app's ease-out, not the overshooting curve it had:
  * nothing in Spendr bounces.

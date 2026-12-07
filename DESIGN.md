@@ -3,7 +3,7 @@
 The live design system is in the app at `/design-system` (developer only:
 Settings, then Design system). It draws the real components and reads its
 numbers from `src/index.css`, `src/web/pro.css` and
-`src/components/ui/motion.js`, so it cannot drift from the code. This file
+`src/components/ui/motion.ts`, so it cannot drift from the code. This file
 holds the rules and the reason for each. Add a rule here when the owner
 corrects something, with its *why*.
 
@@ -24,10 +24,10 @@ corrects something, with its *why*.
   `surface="recessed"`. Never the classes by hand.
 - **One component per job.** A switch picture inside a row that is itself the
   button is `SwitchTrack`; the control is `Switch`. A big file is a folder
-  behind a front door (`lib/sync.js`, `AccountForm.jsx`): callers import the
+  behind a front door (`lib/sync.ts`, `AccountForm.tsx`): callers import the
   front door, the work lives in the folder beside it.
 - **Both layouts, always.** The phone page in `src/pages`, the computer's
-  route in `src/web/WebApp.jsx`.
+  route in `src/web/WebApp.tsx`.
 - **The phone must not change for the computer's sake.** Desktop styling
   goes in `web.css` or `pro.css`. *Why: the computer renders the phone's own
   pages.*
@@ -64,7 +64,7 @@ corrects something, with its *why*.
   controls: 0.97), `.press-icon` (icon chips: 0.9), `.press-fade` (dims).
 - Curves by name: `--ease-out`, `--ease-sheet`, `--ease-settle` in CSS;
   `EASE_OUT`, `EASE_SHEET`, `EASE_SETTLE`, `EASE_MOVE`, `EASE_SWIPE` from
-  `ui/motion.js` in script. Never a hand-typed `cubic-bezier`, never
+  `ui/motion.ts` in script. Never a hand-typed `cubic-bezier`, never
   `transition-all`.
 - Rows inside a card dim on press; they do not shrink. *Why: a row shrinking
   away from its card's edges reads as the list breaking.*
@@ -78,17 +78,17 @@ and grain are allowed here, and only here.*
 - **One dark ground, one key colour a slide.** Every word on a slide is in
   its key: headline, figures, captions. White is only for the story's
   controls, the hint and a list's picked-out row; a headline is never white.
-  Every key clears 4.5:1 on the ground (`yearTheme.test.js`).
+  Every key clears 4.5:1 on the ground (`yearTheme.test.ts`).
 - **A field of heat at the edges, the middle left dark.** Six shapes (arcs,
   rings, blobs, fan, portal, stage) drawn in WebGL through the chapter's eight-colour
-  ramp, with film grain (`year/fieldGl.js`, `YearField.jsx`). Never the same
+  ramp, with film grain (`year/fieldGl.ts`, `YearField.tsx`). Never the same
   shape on three slides in a row (a test checks). Without WebGL, the still
-  CSS glow (`YearGlow.jsx`).
+  CSS glow (`YearGlow.tsx`).
 - **Chapters.** The money (coral), the habits (lime), who you were (lilac),
   Spendr's blue for the opening, plan and close. Each opens with a short line
   of its own, three seconds long.
 - **Each slide stays as long as it takes to read** (`YEAR_SLIDES` in
-  `yearTheme.js`). A counting number holds the clock until it is done;
+  `yearTheme.ts`). A counting number holds the clock until it is done;
   share comes in 1.8 seconds into a slide.
 - **Motion:** lines rise 40px out of a light blur, 100ms apart, then hold
   still. Words under a figure fade in on their own, after it. The big number
@@ -105,7 +105,7 @@ and grain are allowed here, and only here.*
 - **Words keep off the field's heat.** Lay a slide out round its field:
   text and art sit on the dark middle.
 - **It ends on cards to share,** swiped side by side: the year, the
-  personality, the top categories (`yearPicture.js`). All three stand on
+  personality, the top categories (`yearPicture.ts`). All three stand on
   Spendr's blue rings held still (the last slide itself uses a quieter
   version with the ring higher, the disc lower), with every word in
   white: figures one weight down from the slides and set tight. The words
@@ -118,7 +118,7 @@ and grain are allowed here, and only here.*
   figures stand on their own. *Why: grey rounded tiles read as generated.*
 - **Few words.** A chapter opener is one line. A plan move is its title;
   why and what it is worth are in the plan's sheet.
-- **Music, one track a chapter** (`year/yearMusic.js`, made in Lyria): the
+- **Music, one track a chapter** (`year/yearMusic.ts`, made in Lyria): the
   chapters crossfade, the new track rising faster than the old one falls,
   so there is never a quiet gap; a track picks up where it left off. A
   hold, a pause or a hidden tab hushes it; a quick tap does not. It starts
@@ -130,7 +130,7 @@ and grain are allowed here, and only here.*
 - Sentence case, never all caps (only Wrapped's receipts and the PDF).
 - No em dashes; the check enforces it.
 - Short in tight spots: "vs last week", not "vs the week before".
-- Plain words. Help lives in `src/lib/help.js`, shared with the website.
+- Plain words. Help lives in `src/lib/help.ts`, shared with the website.
 
 ## Not settled yet
 The December 2026 polish pass found these; the design system's "To settle"

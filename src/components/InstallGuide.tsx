@@ -12,7 +12,7 @@ import { isAndroid } from '../utils/platform'
  * How to put Spendr on this phone's Home Screen, whichever phone it is.
  *
  * The same guide in the last step of setup and in Settings, so there is one
- * wording of it to keep right. What it shows is lib/install.js's answer:
+ * wording of it to keep right. What it shows is lib/install.ts's answer:
  *
  *   prompt     one button - the browser's own install dialog does the rest
  *   ios        three steps, with the glyphs Safari actually draws

@@ -336,7 +336,7 @@ describe('what counts as a purchase', () => {
     const r = recap(rows)
     expect(r.purchaseCount).toBe(2)
     expect(r.biggest).toMatchObject({ description: 'SM', amount: 3500 })
-    /* The balance correction is NOT spending (lib/flows.js): it moved the
+    /* The balance correction is NOT spending (lib/flows.ts): it moved the
        balance to match reality, and counting it made a month you spent
        nothing extra in look 8,000 heavier. */
     expect(r.spent).toBe(900 + 3500 - 300 + 15 + 5000 + 700)

@@ -10,7 +10,7 @@ import { primeYearMusic } from './yearMusic'
  * Both in the year's first colour and with its gift, so they read as the way
  * into that story - and none of the story's code comes with them, only the
  * small music module: the tap that opens the story is the one an iPhone lets
- * start its sound (yearMusic.js).
+ * start its sound (yearMusic.ts).
  */
 
 const TONE = YEAR_TONES.intro

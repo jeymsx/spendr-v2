@@ -1,4 +1,4 @@
-/** The push to Supabase: the ledger, the small tables, balances. Part of lib/sync.js. */
+/** The push to Supabase: the ledger, the small tables, balances. Part of lib/sync.ts. */
 
 import db, { getUnsyncedTxs, SYNCED, UNSYNCED, dbReady } from '../../db/db'
 import { supabase } from '../supabase'
@@ -303,7 +303,7 @@ export const trashIsUnsent = (r: Pick<TrashRow, 'syncId' | 'synced'>) => !!(r.sy
  *
  * What a sync - or a pull - that has just ended looks at. A pull writes into
  * the very tables a person is using, and the watcher of local changes
- * (localChanges.js) is deliberately told nothing of what happens while it
+ * (localChanges.ts) is deliberately told nothing of what happens while it
  * does, or a pull would start a push and the push's echo a pull. That also
  * silences a person's own save made in the same moment: the row is changed,
  * marked as changed, and nobody asked for it to be sent. This is how it gets
@@ -341,7 +341,7 @@ export async function balancesToSend() {
  * Each account's balance, sent on its own when it has moved since it was last
  * sent: an update of that one column, found by the account's stable id.
  *
- * A balance is worked out on every device (db/balances.js) and is not an edit
+ * A balance is worked out on every device (db/balances.ts) and is not an edit
  * to its account, so it no longer rides along with the account's row - doing
  * that is what once let a stale copy of a row overwrite a rename made on
  * another device. But the cloud's copy is still read, by Latr (the sibling app
@@ -350,7 +350,7 @@ export async function balancesToSend() {
  * back with it, and which leaves the row's stamp alone, so 032's guard and
  * every device's newest-wins comparison are untouched.
  *
- * `balanceSent` is bookkeeping (db/db.js), so marking it is not an edit.
+ * `balanceSent` is bookkeeping (db/db.ts), so marking it is not an edit.
  */
 async function pushBalances(userId: string) {
   const due = await db.accounts.filter(balanceIsUnsent).toArray()

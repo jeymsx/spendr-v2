@@ -85,7 +85,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
   const back = useBack()
   const { showToast } = useToast()
 
-  /* Opened from the wishlist's Buy (pages/Wishlist.jsx): the wish it buys,
+  /* Opened from the wishlist's Buy (pages/Wishlist.tsx): the wish it buys,
      by its stable id, marked as bought once this expense is saved - not
      before, so backing out of the form leaves the wish where it was. */
   const location = useLocation()
@@ -194,7 +194,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
   /* Whether leaving would lose something: on a new entry anything typed or
      picked (a quick log or a template counts - you asked for it), on an edit
      anything changed from the row. Asked before Back, the edge swipe or
-     system Back throws it away (hooks/useBackGuard.js). */
+     system Back throws it away (hooks/useBackGuard.ts). */
   const dirty = isEdit
     ? !!account && (
       parseMoney(amountStr) !== Math.abs(editTx!.amount ?? 0)
@@ -579,7 +579,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
           on one, the wider Templates pill (or nothing) on the other - the way
           every SubPage title does. */}
       {/* Pinned while the form scrolls under it, the way every page's
-          header is (ui/PinnedTop.jsx). */}
+          header is (ui/PinnedTop.tsx). */}
       <PinnedTop className="shrink-0">
         <header className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-5 pt-safe-header pb-2 shrink-0">
           <IconButton label="Back" className="justify-self-start" onClick={leaveGuard.tryLeave}>
@@ -605,7 +605,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
         {/* The primitive, not a raw input, and the reason is the mark: it is
             glued to the first digit rather than sitting beside it, so a
             dollar expense reads "$40" while you type instead of a bare "40".
-            See components/ui/AmountInput.jsx - this is the `page` size. */}
+            See components/ui/AmountInput.tsx - this is the `page` size. */}
         <AmountInput
           ref={amountInputRef}
           size="page"
@@ -782,7 +782,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
         type="expense"
         date={date}
       />
-      {/* Before what you typed is thrown away (hooks/useBackGuard.js). */}
+      {/* Before what you typed is thrown away (hooks/useBackGuard.ts). */}
       <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
     </div>
   )

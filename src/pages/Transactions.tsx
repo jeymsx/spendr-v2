@@ -155,7 +155,7 @@ export default function Transactions() {
       if (!q && (tx.date ?? '') > cutoff) return false
       /* Was description-and-category only. An account name and the amount
          are both things people search by, and neither used to work - see
-         lib/search.js. */
+         lib/search.ts. */
       if (q && !txMatches(tx, q)) return false
       if (typeFilter !== 'all' && tx.type !== typeFilter) return false
       // Any of the picked accounts, on any of the three sides a transaction
@@ -174,7 +174,7 @@ export default function Transactions() {
   }, [foldedTx, deferredSearch, typeFilter, accountFilters, categoryFilter, dateRange, customFrom, customTo, amountMin, amountMax])
 
   /* Each loan payment as the one row it was, not its two halves - see
-     lib/loans.js foldLoanPayments. Only what the list draws: the calendar,
+     lib/loans.ts foldLoanPayments. Only what the list draws: the calendar,
      the filter's count and every total still read filteredTx. */
   const shownTx = useMemo(() => foldLoanPayments(filteredTx), [filteredTx])
 
@@ -184,7 +184,7 @@ export default function Transactions() {
   const visibleTx = list.visible
   const groups    = useMemo(() => groupByDate(visibleTx), [visibleTx])
 
-  /* Rows that arrive and leave - see components/ui/Presence.jsx. The view is
+  /* Rows that arrive and leave - see components/ui/Presence.tsx. The view is
      everything filteredTx is computed from, with the DEFERRED search: the
      list changes when that does, and keying on the raw input would let a
      filtering keystroke read as rows being deleted. */
@@ -256,7 +256,7 @@ export default function Transactions() {
 
   /* The tile, tapped: file the row under another category. A plan's months
      move together, so the plan is not left half in one category. Rows like
-     it still under the old one are offered too (transactions/othersLike.js). */
+     it still under the old one are offered too (transactions/othersLike.ts). */
   async function refileTx(tx: Transaction, cat: Category) {
     if (!cat || cat.name === tx.category) return
     const rows = isInstallmentRow(tx) ? findInstallmentGroup(tx, txAll ?? []) : [tx]
@@ -331,7 +331,7 @@ export default function Transactions() {
       <div className="px-5 mb-3">
         {/* Fully round, like every other field and button in the app - it
             was the last rounded-xl control on the page. The markup that used
-            to be spelled out here is components/ui/SearchField.jsx now; the
+            to be spelled out here is components/ui/SearchField.tsx now; the
             account creation flow needed the same bar and had grown a
             different one. */}
         <SearchField
@@ -530,7 +530,7 @@ export default function Transactions() {
       {/* ── Detail / edit sheet ── */}
       <TxDetailSheet
         /* Editing opens the form that created it, not five rows in a
-           panel. See components/TxDetailSheet.jsx onEdit. */
+           panel. See components/TxDetailSheet.tsx onEdit. */
         onEdit={(t: Transaction) => editTransaction(navigate, t, () => setSelectedTx(null))}
         open={!!selectedTx}
         onClose={() => setSelectedTx(null)}

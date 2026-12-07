@@ -5,7 +5,6 @@ import db from '../../db/db'
 import { useLiveQuery } from '../../hooks/useLiveQuery'
 import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
-import type { Auth } from '../settings/untyped'
 import { deleteDebtRemote } from '../../lib/sync'
 import Card from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
@@ -51,8 +50,7 @@ import type { Debt } from '../../types'
 export default function PersonDetail() {
   const { key } = useParams()
   const { showToast } = useToast()
-  // AuthContext is still JavaScript, so its hook reads as `never` until typed.
-  const { user } = useAuth() as Auth
+  const { user } = useAuth()
 
   const [editDebt, setEditDebt] = useState<Debt | null>(null)
   const [formOpen, setFormOpen] = useState(false)
@@ -83,7 +81,7 @@ export default function PersonDetail() {
   /* Back to where you came from - Home's card, the list scrolled halfway -
      not always to the list: going there by a new navigation dropped the
      list's scroll and grew the history, so the system Back reopened this
-     page. The list when there is nothing behind (hooks/useBack.js). */
+     page. The list when there is nothing behind (hooks/useBack.ts). */
   const back = useBack('/debts')
 
   async function handleDelete(debt: Debt) {

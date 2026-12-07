@@ -31,7 +31,7 @@ export { KEYBOARD_MIN }
  *
  * `inset` is what is left underneath - the keyboard, plus whatever browser
  * furniture is down there - in the same coordinates a fixed element is
- * positioned in. `open` is lib/keyboard.js's keyboardIsUp: inset past a
+ * positioned in. `open` is lib/keyboard.ts's keyboardIsUp: inset past a
  * threshold, because the visual viewport also moves by a few pixels for
  * reasons that are not a keyboard, or - with a field focused - the visible
  * slice well short of the tallest it has been, because an installed app on

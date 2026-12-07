@@ -1,5 +1,5 @@
 /* ══ The desktop's design system ═══════════════════════════════════════════
-   Loaded with the desktop bundle only (WebApp.jsx), after web.css.
+   Loaded with the desktop bundle only (WebApp.tsx), after web.css.
 
    A desktop that works like a desktop tool - a top bar, tables, filters, a
    command palette, drawers - and still looks like Spendr: the phone's and
@@ -1054,7 +1054,7 @@ html.web .d-card-all:hover .d-card-all-go { background: rgba(var(--color-primary
   html.web .d-drawer.is-exiting, html.web .d-drawer-scrim.is-exiting { animation-duration: 0.01ms; }
 }
 
-/* ── A phone page in the desktop's frame (ui/PhonePage.jsx) ───────────────
+/* ── A phone page in the desktop's frame (ui/PhonePage.tsx) ───────────────
    Its own header becomes a desktop header: the title at the left, big, the
    back button a round bordered button beside it. The phone pads its content
    20px; the frame pads 12px, so together they make the 32px gutter. */

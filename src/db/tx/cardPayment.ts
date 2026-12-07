@@ -1,4 +1,4 @@
-/** Paying a credit card. Part of db/txHelpers.js. */
+/** Paying a credit card. Part of db/txHelpers.ts. */
 
 import db, { UNSYNCED } from '../db'
 import { applyBalanceEffect } from '../balances'
@@ -15,7 +15,7 @@ import { OverdrawError, checkOverdraw } from './overdraw'
  * swiped. Paying the statement moves money between two accounts you own; it
  * buys nothing. Writing it as an expense would count the month's spending a
  * second time and charge it to whatever category the payment carried, which
- * is the whole reason lib/creditBills.js refuses to model a statement as a
+ * is the whole reason lib/creditBills.ts refuses to model a statement as a
  * recurring bill. So: one transfer row, from the funding account to the card,
  * with no category on it.
  *
@@ -34,7 +34,7 @@ import { OverdrawError, checkOverdraw } from './overdraw'
  * In the card's currency, because that is what the sheet asks for: the
  * statement, the minimum, the balance. When the money comes from an account
  * in another currency, what LEAVES it is a different number, and that is the
- * one the row's `amount` has to hold - see lib/transferLegs.js. The caller
+ * one the row's `amount` has to hold - see lib/transferLegs.ts. The caller
  * passes it as `sourceAmount` when it showed one; otherwise it is estimated
  * at today's rate, and with no rate at all the payment is refused rather
  * than written as the same number in two currencies.

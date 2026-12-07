@@ -43,10 +43,10 @@ import type { Account, Category, Transaction } from '../../types'
 /**
  * Transactions on a computer: the ledger as a table.
  *
- * Every row the phone lists, with the phone's own rules (lib/search.js for
- * the search, pages/transactions/shared.js for the date ranges and what may
- * be refiled, lib/loans.js to show a loan payment as the one row it was,
- * db/trash.js to delete with Undo). What the desktop adds is what a table
+ * Every row the phone lists, with the phone's own rules (lib/search.ts for
+ * the search, pages/transactions/shared.ts for the date ranges and what may
+ * be refiled, lib/loans.ts to show a loan payment as the one row it was,
+ * db/trash.ts to delete with Undo). What the desktop adds is what a table
  * is for: columns to sort by, filters in a bar, totals of whatever the
  * filters leave, many rows at once (refile, delete), a row's details in a
  * drawer beside the list, the keyboard, and the filtered rows as a CSV.

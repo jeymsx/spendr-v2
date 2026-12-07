@@ -3,7 +3,7 @@ import { Buttons, Cards, Feedback, Inputs, Sheets } from './PhoneComponents'
 import { DsSection, Lead, Rules, Unsettled } from './kit'
 
 /*
- * Each design-system page, by slug (dsPages.js has the order and titles).
+ * Each design-system page, by slug (dsPages.ts has the order and titles).
  * The desktop kit is not here: it is imported by the computer's page alone,
  * so the phone's bundle never pulls in the desktop's primitives.
  */

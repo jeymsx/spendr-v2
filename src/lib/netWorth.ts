@@ -50,7 +50,7 @@ export interface NetWorthBreakdown {
  *
  * `view` is the currency the answer is expressed in; accounts are converted
  * into it at today's rate and anything that cannot be priced is reported in
- * `missing` rather than quietly valued at nothing (see lib/fx.js). Debts carry
+ * `missing` rather than quietly valued at nothing (see lib/fx.ts). Debts carry
  * no currency of their own and are in the ledger's, `ledger`.
  *
  * `scope` narrows the accounts first - the Home wallet's "separated" mode,

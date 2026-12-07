@@ -5,7 +5,7 @@ import type { BillFact, MonthFact, StandingFacts } from './facts'
 /**
  * What the facts add up to: the pace of the month, what is left, what is
  * close to full, what is due soon. Worked out once, so the level of the note
- * (level.js) and every sentence (sentences.js) read the same figures and
+ * (level.ts) and every sentence (sentences.ts) read the same figures and
  * cannot disagree about whether the month is running warm.
  *
  * Pure and total: any facts, however thin or odd, give metrics - with null
@@ -83,7 +83,7 @@ export function metricsOf(f: StandingFacts): Metrics {
   const earned = Math.max(0, num(mo.earned))
 
   // ── The budget ──
-  // Budgeted categories only (lib/budgetLevels.js): an expense category with a limit.
+  // Budgeted categories only (lib/budgetLevels.ts): an expense category with a limit.
   const rows = (f.budget?.rows ?? []).filter(isBudgeted)
     .map(r => ({ name: r.name, budget: num(r.budget), spent: Math.max(0, num(r.spent)), fixed: !!r.fixed }))
   const budgetTotal = rows.reduce((t, r) => t + r.budget, 0)
@@ -123,7 +123,7 @@ export function metricsOf(f: StandingFacts): Metrics {
   const fullCats = ratioRows
     .filter(r => Math.round(r.spent - r.budget) > 0)
     .sort((a, b) => b.ratio - a.ratio)
-  /* "Close" is the app's one near-the-limit line (lib/budgetLevels.js), so the
+  /* "Close" is the app's one near-the-limit line (lib/budgetLevels.ts), so the
      note calls a category close exactly when the meter and the bell do - it
      had its own 0.75 and spoke up on a category every other screen called calm. */
   const closeCat = ratioRows

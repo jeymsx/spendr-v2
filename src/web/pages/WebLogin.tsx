@@ -7,7 +7,6 @@ import { PolicySheet } from '../../pages/settings/Policy'
 import { GlassArt } from '../../components/glass/GlassArt'
 import Btn from '../ui/Button'
 import { IMonitor } from '../ui/icons'
-import type { Theme } from '../../pages/settings/untyped'
 
 /**
  * Signing in on a computer: two halves, as a desktop app's sign-in is laid
@@ -21,7 +20,7 @@ import type { Theme } from '../../pages/settings/untyped'
  */
 export default function WebLogin() {
   const back = useBack()
-  const { accentColor } = useTheme() as Theme
+  const { accentColor } = useTheme()
   const still = useReduceMotion()
   const { loading, signingIn, error, handleGoogleSignIn } = useGoogleLogin()
   const [policy, setPolicy] = useState<'privacy' | 'terms' | null>(null)

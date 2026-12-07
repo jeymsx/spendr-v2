@@ -8,7 +8,7 @@
  *
  * ── Why it is here rather than in the create flow ──
  *
- * It was defined in pages/accounts/NewFields.jsx, next to its only caller.
+ * It was defined in pages/accounts/NewFields.tsx, next to its only caller.
  * Then the edit form turned out to ask the same question - "Counts as",
  * spending or savings - and answered it with a pair of filled blue buttons
  * instead. One question, two controls, two shapes, depending on whether you

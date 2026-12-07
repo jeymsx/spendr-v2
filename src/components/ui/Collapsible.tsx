@@ -22,7 +22,7 @@ import { EASE_EXIT, EASE_MOVE, EASE_OUT, prefersReducedMotion } from './motion'
  * page of twenty closed statements holds twenty headers rather than every
  * charge they ever had. Opening grows the body from nothing while its rows
  * come out of a short blur; closing is the same backwards, and quicker -
- * the way things leave everywhere in the app (ui/motion.js).
+ * the way things leave everywhere in the app (ui/motion.ts).
  *
  * Reduced motion opens and closes at once.
  */

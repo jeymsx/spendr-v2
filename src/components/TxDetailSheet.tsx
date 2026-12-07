@@ -36,7 +36,7 @@ const TYPE_CFG: Record<string, { label: string, color: string, badge: string, si
 /* Was `isoStr.slice(0, 10)`, which is the UTC date. The row two lines down
    renders with toLocaleDateString, so the sheet SHOWED one day and offered a
    different one to edit for anybody east of Greenwich in the evening. See
-   utils/txDate.js. */
+   utils/txDate.ts. */
 const toLocalDateStr = isoToDateInput
 
 // ── Edit rows ──────────────────────────────────────────────────────────────────
@@ -122,14 +122,14 @@ export default function TxDetailSheet({
   const canRefund = tx?.type === 'expense' && !!tx?.txId && !isRefund(tx) && !adjustment
   /* Also when this is a leg of a split, which needs its siblings to say what
      the whole purchase came to. */
-  // And for a transfer, whose fee is a row of its own (lib/transferFee.js).
+  // And for a transfer, whose fee is a row of its own (lib/transferFee.ts).
   const needsAll = canRefund || !!tx?.splitId || tx?.type === 'transfer'
   const allTxs = useLiveQuery(
     async (): Promise<Transaction[]> => (needsAll ? db.transactions.toArray() : []),
     [needsAll, tx?.txId, tx?.splitId], [])!
 
   /* A loan payment is two rows - what went to the loan, and its interest
-     (lib/loans.js) - and the lists show them as one. Opened on either half,
+     (lib/loans.ts) - and the lists show them as one. Opened on either half,
      this shows the payment: the whole, and its two parts. Keyed on the
      record still on screen rather than `tx`, which goes null the moment the
      sheet starts to close: the payment would turn back into half of itself
@@ -142,11 +142,11 @@ export default function TxDetailSheet({
 
   const legs = tx?.splitId ? splitGroup(tx, allTxs) : []
   const wholePurchase = tx?.splitId ? splitTotal(tx, allTxs) : 0
-  /* Deleting one part deletes the purchase (db/txHelpers.js expandDeletion),
+  /* Deleting one part deletes the purchase (db/txHelpers.ts expandDeletion),
      so its confirmation shows the purchase, not the part you opened. */
   const splitParts = legs.length > 1 ? legs.length : 0
   /* The fee the transfer was saved with: shown with it, and deleted with it
-     (db/txHelpers.js expandDeletion), so the confirmation says so. */
+     (db/txHelpers.ts expandDeletion), so the confirmation says so. */
   const transferFee = tx?.type === 'transfer' ? feeOf(tx, allTxs) : null
 
   /* Who owes you a piece of this.
@@ -269,7 +269,7 @@ export default function TxDetailSheet({
         /* The received leg follows the edit: scaled at the rate the transfer
            actually got when only the amount moved, re-estimated when an end
            changed, cleared when both ends now share a currency. See
-           lib/transferLegs.js. */
+           lib/transferLegs.ts. */
         const leg = rederiveReceived(tx!, { ...tx!, ...patch })
         patch.toAmount   = leg.toAmount
         patch.toCurrency = leg.toCurrency
@@ -290,7 +290,7 @@ export default function TxDetailSheet({
     }
   }
 
-  /* Into Recently deleted (db/trash.js), whole: a plan with all its months,
+  /* Into Recently deleted (db/trash.ts), whole: a plan with all its months,
      and whatever deleting the row takes with it - a split's other legs, its
      refunds, what a settlement paid. Undo is putting it straight back. It
      used to delete a single row by hand here, which left a split's other

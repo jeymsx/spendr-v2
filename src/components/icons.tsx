@@ -35,8 +35,8 @@ export function IconChevronLeft({ size = 18, strokeWidth = '2', stroke = 'curren
 /**
  * Downward arrow, for the connector between a transfer's two accounts.
  *
- * It was a local function in Transfer.jsx and a second, differently drawn one
- * in AddActionSheet.jsx - which is how the template form ended up importing a
+ * It was a local function in Transfer.tsx and a second, differently drawn one
+ * in AddActionSheet.tsx - which is how the template form ended up importing a
  * name from here that this file had never exported. AddActionSheet keeps its
  * own: that sheet's icons are a 20x20 family at stroke 2.2, and pulling one
  * of them onto this 24x24 grid would leave it the odd weight in its own row.
@@ -265,9 +265,9 @@ export const IconDesktop     = uui(Monitor01)        // the desktop layout
 /**
  * An account type's icon.
  *
- * This lived in lib/phAccounts.js as a map of emoji strings, next to the bank
+ * This lived in lib/phAccounts.ts as a map of emoji strings, next to the bank
  * lists and the colour palette. It has moved here because which glyph stands
- * for "savings" is a presentation decision and phAccounts.js is data - and
+ * for "savings" is a presentation decision and phAccounts.ts is data - and
  * because a component map cannot live in a .js file without dragging
  * presentation imports into the data layer.
  *

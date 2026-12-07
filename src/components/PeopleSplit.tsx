@@ -376,7 +376,7 @@ export default function PeopleSplit({ total, value, onChange, legCategories = []
   return (
     <>
           {/* Five modes, because they are five things people say out loud at
-              a table, not variations on one. See lib/splitModes.js. */}
+              a table, not variations on one. See lib/splitModes.ts. */}
           {/* A grid, not a rail. The set is five fixed labels and they fit
               the width, so a scroller would leave dead space on the right
               and ask people to swipe for something already on screen. Equal

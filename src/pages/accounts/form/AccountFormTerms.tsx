@@ -32,7 +32,7 @@ export interface AccountFormTermsProps {
   setStatementDay: (v: string) => void
 }
 
-/** A loan's terms and a card's terms on the account form. Part of ../AccountForm.jsx. */
+/** A loan's terms and a card's terms on the account form. Part of ../AccountForm.tsx. */
 export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment, currency, dueDay, setDueDay, isEdit, loanMonths, setLoanMonths, interestRate, setInterestRate, loanRate, loanMonthsLeft, type, creditLimit, setCreditLimit, lateFee, setLateFee, cutoffDay, setCutoffDay, statementDay, setStatementDay }: AccountFormTermsProps) {
   return (
     <>
@@ -149,7 +149,7 @@ export default function AccountFormTerms({ isLoanType, minPayment, setMinPayment
           </div>
 
           {/* The cutoff day is what a card's cycle runs on (utils/
-              creditCycle.js). The Statement day is only a fallback for a
+              creditCycle.ts). The Statement day is only a fallback for a
               card with no cutoff - the day it closes, so the next one
               starts the day after - and nothing reads it otherwise, so
               it is asked for only while there is no cutoff to say it.

@@ -14,11 +14,11 @@ import type { PhAccountPreset } from '../../lib/phAccounts'
 
 /* inputCls was here: a third field recipe, 50px at radius 16 on a white/5%
    fill, which is why the create flow's fields did not match the edit page's
-   capsules. Gone - both screens take fieldInputClass from ui/Field.jsx, and
+   capsules. Gone - both screens take fieldInputClass from ui/Field.tsx, and
    the money fields take MoneyField. */
 
 /* Segmented used to be defined here, beside its only caller. The edit form
-   asks the same question now, so it is components/ui/Segmented.jsx - see the
+   asks the same question now, so it is components/ui/Segmented.tsx - see the
    note at the top of it. */
 
 /**

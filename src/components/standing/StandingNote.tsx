@@ -21,7 +21,7 @@ import useStandingFacts from './useStandingFacts'
  * now (useStandingFacts); this only draws it and offers the picture. The
  * camera button saves the note as it stands - figures and all, it is for you
  * - as a PNG, through the share sheet on an iPhone and as a download
- * elsewhere (lib/share.js). The picture is drawn as soon as the note is
+ * elsewhere (lib/share.ts). The picture is drawn as soon as the note is
  * ready, not when the button is pressed: iOS only opens its share sheet from
  * inside the tap that asked for it, and drawing first can use that tap up.
  */
@@ -99,7 +99,7 @@ export default function StandingNote({ onClose }: StandingNoteProps) {
   return (
     /* design-ok: not a sheet. A full-screen reading surface that dims the
        app the way the quick-log overlay does and leaves the same way
-       (QuickLogOverlay.jsx); Sheet docks to the bottom and keeps the page
+       (QuickLogOverlay.tsx); Sheet docks to the bottom and keeps the page
        beside it legible, which is the opposite of what this wants. */
     <div
       role="dialog" aria-modal="true" aria-label="Where you stand"

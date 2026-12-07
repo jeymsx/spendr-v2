@@ -11,7 +11,7 @@
  *
  * So this is the registry those places were missing. It is deliberately data
  * and pure functions: no Dexie, no React, no fetch. What the CURRENT currency
- * is belongs to lib/money.js (the app-wide default) and to an account's own
+ * is belongs to lib/money.ts (the app-wide default) and to an account's own
  * `currency` field; what a currency IS belongs here.
  *
  * ── The decimals are not all two ──

@@ -10,11 +10,11 @@ import type { SplitValue } from './PeopleSplit'
  *
  * Each one turned "-500" into 500 and "1e5" into 15, took any number of
  * places whatever the currency, and let a stuck key grow the figure without
- * end. They now go through utils/moneyInput.js (typedAmount, typedMoneyDigits)
+ * end. They now go through utils/moneyInput.ts (typedAmount, typedMoneyDigits)
  * and these pin it at the field: what the input SHOWS after a keystroke or a
  * paste, which is the thing a person sees.
  *
- * The contexts and the database are mocked, as in smoke.test.jsx: none of
+ * The contexts and the database are mocked, as in smoke.test.tsx: none of
  * them says anything about what a field does with a keystroke.
  */
 

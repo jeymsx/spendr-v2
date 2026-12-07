@@ -30,7 +30,7 @@ async function adjustBalance(accountName: string | null | undefined, delta: numb
      rather than lossy, because every delta is already a whole number of
      cents - see roundMoney. A yen account rounds to the yen. */
   const newBal = roundMoney((acct.balance ?? 0) + delta, acct.currency)
-  // Not an edit to the account: see BOOKKEEPING in db/db.js.
+  // Not an edit to the account: see BOOKKEEPING in db/db.ts.
   await db.accounts.update(acct.id!, { balance: newBal })
   await db.balances.put({ account: accountName, balance: newBal })
 }
@@ -73,7 +73,7 @@ export function balanceMoves(tx: Partial<Transaction>): BalanceMove[] {
     return [
       { account: tx.fromAccount, delta: -a },
       /* What ARRIVED, which is `a` unless the two accounts hold different
-         currencies - see lib/transferLegs.js. A row with no received leg is
+         currencies - see lib/transferLegs.ts. A row with no received leg is
          read as `a`, which is what was applied to it when it was written, so
          reversing an old transfer still takes off exactly what it put on. */
       { account: tx.toAccount, delta: +receivedAmount(tx) },
@@ -179,10 +179,10 @@ export function settleAccount(
  *
  * Run after anything the cloud writes into the ledger or the accounts - the
  * sync calls it. Nothing written here is news to send: `balance` and `opening`
- * are bookkeeping (BOOKKEEPING in db/db.js), so the row keeps its stamp and is
+ * are bookkeeping (BOOKKEEPING in db/db.ts), so the row keeps its stamp and is
  * not pushed back - a balance is worked out the same way on every device, and
  * an opening worked out here for an account that had none is the figure it
- * already had. That one is sent once the cloud has a place for it (lib/sync.js
+ * already had. That one is sent once the cloud has a place for it (lib/sync.ts
  * sendOpeningsTheCloudLacks). Stamping these as edits is what once let a
  * device's stale copy of an account overwrite a rename made on another.
  *
@@ -196,7 +196,7 @@ export async function reconcileBalances(): Promise<number> {
     const moved = ledgerMoves(await db.transactions.toArray())
     for (const a of accounts) {
       const next = settleAccount(a, moved.get(a.name) ?? 0)
-      // Neither is an edit to the account, so neither moves its stamp (BOOKKEEPING in db/db.js).
+      // Neither is an edit to the account, so neither moves its stamp (BOOKKEEPING in db/db.ts).
       if (next.openingIsNew) {
         await db.accounts.update(a.id!, { opening: next.opening })
         changed++

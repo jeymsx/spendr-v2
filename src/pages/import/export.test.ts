@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import Papa from 'papaparse'
+import ts from 'typescript'
 
-// csv.js reaches Dexie for one constant; there is no IndexedDB in a node test.
+// csv.ts reaches Dexie for one constant; there is no IndexedDB in a node test.
 vi.mock('../../db/db', () => ({ default: {}, UNSYNCED: 0 }))
 
 const { csvCell, transactionsToCsv } = await import('./export')
@@ -165,11 +166,12 @@ describe('Reports > Transactions as CSV', () => {
  * file that is not exported (and drags the whole page with it), so it is run
  * here from its own source with its few outside names stubbed. What is under
  * test is what it does with a row: that its text goes through csvCell and its
- * amounts stay numbers.
+ * amounts stay numbers. The file is TypeScript, so its types are stripped
+ * before it runs.
  */
 describe('desktop Transactions > Export CSV', () => {
   const MINUS = String.fromCodePoint(0x2212)
-  const source = readFileSync(new URL('../../web/pages/WebTransactions.jsx', import.meta.url), 'utf8')
+  const source = readFileSync(new URL('../../web/pages/WebTransactions.tsx', import.meta.url), 'utf8')
 
   /** The function's text: from its name to the brace that closes it. */
   function extract() {
@@ -203,7 +205,8 @@ describe('desktop Transactions > Export CSV', () => {
       setTimeout: () => 0,
     }
     const names = Object.keys(deps)
-    const exportCsv = new Function(...names, `return ${extract()}`)(...Object.values(deps))
+    const js = ts.transpileModule(extract(), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText
+    const exportCsv = new Function(...names, `return ${js}`)(...Object.values(deps))
     exportCsv(rows, {})
     return written[0].replace(String.fromCodePoint(0xFEFF), '')
   }

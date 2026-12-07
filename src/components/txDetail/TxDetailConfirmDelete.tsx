@@ -23,7 +23,7 @@ export interface TxDetailConfirmDeleteProps {
   transferFee: Transaction | null
 }
 
-/** A transaction sheet's delete confirmation, and what else goes with it. Part of ../TxDetailSheet.jsx. */
+/** A transaction sheet's delete confirmation, and what else goes with it. Part of ../TxDetailSheet.tsx. */
 export default function TxDetailConfirmDelete({ mode, deleteHeading, cfg, planCount, planTotal, txCur, splitParts, wholePurchase, heroAmount, payment, rec, acct, fromAcct, toAcct, transferFee }: TxDetailConfirmDeleteProps) {
   return (
     <>
@@ -75,7 +75,7 @@ export default function TxDetailConfirmDelete({ mode, deleteHeading, cfg, planCo
             {planCount > 1 && (
               <DetailRow label="Payments" value={`${planCount}`} padded={false} isLast />
             )}
-            {/* Both go: one payment, two rows (db/txHelpers.js expandDeletion). */}
+            {/* Both go: one payment, two rows (db/txHelpers.ts expandDeletion). */}
             {payment && (
               <>
                 <DetailRow label={`To ${payment.principal.toAccount}`} value={fmt(payment.principal.amount, txCur)} padded={false} isLast />

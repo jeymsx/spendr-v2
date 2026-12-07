@@ -89,7 +89,7 @@ export async function fetchReportData(year: number, month: number, base = '', ra
 
   const catMap = Object.fromEntries(categories.map(c => [c.name, c]))
 
-  // Income and spending as lib/flows.js defines them - a balance correction
+  // Income and spending as lib/flows.ts defines them - a balance correction
   // or an investment's value moving is neither.
   const expenses = monthTxs.filter(isSpend)
   const inflows  = monthTxs.filter(isIncome)

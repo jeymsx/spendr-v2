@@ -22,7 +22,7 @@ const VALUE_COLOR = 'var(--color-primary)'
  * "nothing moved" is one tap and still dates the figure.
  *
  * What it writes is the difference, marked so no total counts it as income
- * or spending - see db/accountWrites.js recordValue.
+ * or spending - see db/accountWrites.ts recordValue.
  */
 export interface UpdateValueSheetProps {
   open: boolean

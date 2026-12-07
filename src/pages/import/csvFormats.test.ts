@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 
-// csv.js reaches Dexie for one constant; there is no IndexedDB in a node test.
+// csv.ts reaches Dexie for one constant; there is no IndexedDB in a node test.
 vi.mock('../../db/db', () => ({ default: {}, UNSYNCED: 0 }))
 
 const { parseCSV, isSpreadsheetExport, SPREADSHEET_EXPORT_MESSAGE } = await import('./csv')

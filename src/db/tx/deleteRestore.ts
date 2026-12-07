@@ -1,4 +1,4 @@
-/** Deleting a transaction with everything tied to it, and bringing it back. Part of db/txHelpers.js. */
+/** Deleting a transaction with everything tied to it, and bringing it back. Part of db/txHelpers.ts. */
 
 import db, { UNSYNCED } from '../db'
 import { applyBalanceEffect, reverseBalanceEffect } from '../balances'
@@ -10,10 +10,6 @@ import { isInstallmentRow, findInstallmentGroup } from '../../utils/installments
 import type { DeletionJournal, MetaRow, Transaction } from '../../types'
 
 export type { DeletionJournal }
-
-/* deleteDebtRemote's first argument is unused, and lib/sync types it as a
-   string; null is what every caller passes. */
-const NO_USER = null as unknown as string
 
 /**
  * Undo a transaction deletion, reversing everything the delete did: re-insert
@@ -93,7 +89,7 @@ export async function restoreDeletedTx(tx: Transaction): Promise<boolean> {
  *
  * `journal`, when given, is told everything the deletion did - the rows as
  * they were, and each change it made to a debt - so Recently deleted can put
- * it all back (db/trash.js).
+ * it all back (db/trash.ts).
  */
 export async function deleteTxGroup(txs: Transaction[], journal?: DeletionJournal) {
   // Stored rows only: a list's drawn row (a folded loan payment, a plan drawn whole) is unfolded first.
@@ -145,7 +141,7 @@ export async function deleteTxGroup(txs: Transaction[], journal?: DeletionJourna
           if (credit) {
             journal?.debts.push({ ...credit })
             await db.debts.delete(credit.id!)
-            await deleteDebtRemote(NO_USER, credit.id!, credit.syncId)
+            await deleteDebtRemote(null, credit.id!, credit.syncId)
           }
         }
       }
@@ -178,7 +174,7 @@ export async function deleteTxGroup(txs: Transaction[], journal?: DeletionJourna
           if ((d.amountPaid ?? 0) <= 0.005) {
             journal?.debts.push({ ...d })
             await db.debts.delete(d.id!)
-            await deleteDebtRemote(NO_USER, d.id!, d.syncId)
+            await deleteDebtRemote(null, d.id!, d.syncId)
           } else {
             journal?.unhooked.push({ id: d.id, syncId: d.syncId ?? null, sourceTxId: d.sourceTxId })
             await db.debts.update(d.id!, { sourceTxId: null, updatedAt: stamp })
@@ -247,9 +243,8 @@ async function expandDeletion(list: Transaction[]): Promise<Transaction[]> {
     }
     // A loan payment's principal and its interest: one payment, two rows.
     const pair = loanPairOf(tx, all)
-    // lib/loans hands back an untyped row; it is one of `all`, so a Transaction.
-    if (pair && !byId.has(pair.id)) byId.set(pair.id, pair as Transaction)
-    /* A transfer's fee, which the form wrote beside it (lib/transferFee.js):
+    if (pair && !byId.has(pair.id)) byId.set(pair.id, pair)
+    /* A transfer's fee, which the form wrote beside it (lib/transferFee.ts):
        deleting the transfer left the fee behind, still spent, on an account
        the money no longer came from. */
     if (tx.type === 'transfer') {

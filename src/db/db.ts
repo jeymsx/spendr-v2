@@ -101,12 +101,12 @@ db.version(8).stores({
 // account detail page asks, and it is the reason the array is indexed at all.
 //
 // Accounts are referenced by NAME because the rest of the schema already does
-// — transactions, balances and parentName all key on it, and Accounts.jsx has
+// — transactions, balances and parentName all key on it, and Accounts.tsx has
 // a rename cascade that goals join. Referencing by id here would make goals
 // the only table with a different convention.
 //
 // `target` is the only figure stored. There is no `saved` column on purpose:
-// progress is derived from real balances (see lib/goals.js), so there is
+// progress is derived from real balances (see lib/goals.ts), so there is
 // nothing to top up and nothing that can drift.
 db.version(9).stores({
   goals: '++id, name, priority, *accounts, archivedAt',
@@ -120,7 +120,7 @@ db.version(9).stores({
 // rather than a read-then-insert that two tabs can race.
 //
 // Nothing about the badge itself is stored - no name, no description, no
-// artwork path. Those live in lib/badges.js, which means copy can be reworded
+// artwork path. Those live in lib/badges.ts, which means copy can be reworded
 // and art replaced without a migration, and a key that no longer exists in
 // the table of definitions simply stops rendering instead of becoming a row
 // nobody can explain. What IS stored is the one fact the code cannot
@@ -206,7 +206,7 @@ db.version(12).stores({
 
 /* v13 - challenges.
  *
- * One row per attempt at a challenge (lib/challenges.js): which one, its
+ * One row per attempt at a challenge (lib/challenges.ts): which one, its
  * window as two local days, any settings it was started with, and how it
  * ended. Never deleted - giving up is a status, not a removal - so the
  * history of every attempt is kept and nothing has to sync a deletion.
@@ -222,7 +222,7 @@ db.version(13).stores({
  * One row per deletion - a transaction, or everything that went with it: an
  * installment plan's months, a split purchase's legs, its refunds - holding
  * a copy of each row as it was and what the deletion did to debts, so all of
- * it can be put back together (db/trash.js). */
+ * it can be put back together (db/trash.ts). */
 db.version(14).stores({
   trash: '++id, deletedAt',
 })
@@ -234,7 +234,7 @@ db.version(15).stores({
   trash: '++id, deletedAt, syncId',
 })
 
-/* v16 - Notes (pages/Notes.jsx, lib/notes.js).
+/* v16 - Notes (pages/Notes.tsx, lib/notes.ts).
  *
  * One row per note: its body as the editor's own document (ProseMirror
  * JSON), with the title and plain text worked out from it on every save - the
@@ -250,7 +250,7 @@ db.version(16).stores({
   notes: '++id, syncId, editedAt, deletedAt',
 })
 
-/* v17 - Folders for notes (lib/notes.js).
+/* v17 - Folders for notes (lib/notes.ts).
  *
  * One row per folder: its name, and the syncId a note names it by. A note
  * holds `folder` (that syncId, or null) and `tags` (a list of words) as plain
@@ -264,7 +264,7 @@ db.version(17).stores({
   note_folders: '++id, syncId',
 })
 
-/* v18 - The wishlist (lib/wishes.js).
+/* v18 - The wishlist (lib/wishes.ts).
  *
  * One row per wish: a name, a price, the day to ask again, and what was
  * decided. Indexed by syncId like every synced table, and by status, since the
@@ -287,24 +287,24 @@ export const SYNCED_TABLES: string[] = [
 /** How a row is FILED, as opposed to what it says. Changing only these is not
  *  an edit, so it must not move updatedAt. See the updating hook below.
  *  `balance` and `opening`: an account's balance is worked out on every device
- *  from its opening and its transactions (db/balances.js), so a balance moving
+ *  from its opening and its transactions (db/balances.ts), so a balance moving
  *  is not news to send. It was, once: every expense stamped its account as
  *  edited, and the stale copy that stamp made newest overwrote a rename or a
  *  colour made a moment before on another device, and took the account's whole
  *  history away with the name. An opening travels when the account is new, or
- *  is sent on purpose (lib/sync.js sendOpeningsTheCloudLacks). The balance
- *  still reaches the cloud, as a column of its own (lib/sync.js pushBalances),
+ *  is sent on purpose (lib/sync.ts sendOpeningsTheCloudLacks). The balance
+ *  still reaches the cloud, as a column of its own (lib/sync.ts pushBalances),
  *  marked by `balanceSent`.
- *  `pushed`: a note that has been on the server at least once (lib/notes.js).
+ *  `pushed`: a note that has been on the server at least once (lib/notes.ts).
  *  `syncedAt`: the updatedAt this row had the last time the cloud and this
  *  device agreed on it - written by a pull for a row it brought in, and by a
- *  push for a row it sent (lib/sync.js isUnsent). A row whose updatedAt is not
+ *  push for a row it sent (lib/sync.ts isUnsent). A row whose updatedAt is not
  *  its syncedAt has been changed since, and is the only kind a push sends.
  *  Stamping it as an edit would move updatedAt, which is the very thing it is
  *  compared with: every push would make the row look changed again. */
 export const BOOKKEEPING = new Set(['syncId', 'synced', 'pushed', 'syncedAt', 'balance', 'opening', 'balanceSent'])
 
-// What a write really changes (db/changedKeys.js), re-exported for the hooks' readers.
+// What a write really changes (db/changedKeys.ts), re-exported for the hooks' readers.
 export { changedKeys } from './changedKeys'
 import { changedKeys } from './changedKeys'
 
@@ -372,7 +372,7 @@ for (const name of SYNCED_TABLES) {
 /* And the one hook that is NOT about the six synced tables.
  *
  * A transaction records what currency its amount is in and what that was
- * worth in the ledger's currency on the day - see 018 and lib/fxContext.js
+ * worth in the ledger's currency on the day - see 018 and lib/fxContext.ts
  * for why that is stored rather than derived.
  *
  * A hook, for exactly the reason the two above are hooks: seventeen places in
@@ -388,7 +388,7 @@ db.transactions.hook('creating', (_key, row) => {
 
 // ── Seed data ─────────────────────────────────────────────────────────────────
 
-// A new database has no transactions, so nothing explains any of a balance: it opens with all of it (db/balances.js).
+// A new database has no transactions, so nothing explains any of a balance: it opens with all of it (db/balances.ts).
 const DEFAULT_ACCOUNTS = [
   { name: 'Cash', type: 'cash', balance: 0, opening: 0, currency: 'PHP', color: '#10b981' },
 ]
@@ -400,7 +400,7 @@ async function seed() {
        and no 'onboarded' flag, and skips setup. Someone partway through setup
        has no flag either - but no ledger, only the Cash seeded below - and a
        reload, or Google's sign-in redirect, must land them back in setup
-       where they left it (the draft in onboarding/flow.js). This used to mark
+       where they left it (the draft in onboarding/flow.ts). This used to mark
        them set up on any second load, which sent a refresh straight home. */
     const onboarded = await db.meta.get('onboarded')
     if (!onboarded) {

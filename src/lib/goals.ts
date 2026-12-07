@@ -146,7 +146,7 @@ export function allocateGoals({ goals = [], accounts = [], base = '', rates = nu
   accounts?: Account[]
   /** The ledger's currency. */
   base?: string
-  /** A RateTable from lib/fx.js. */
+  /** A RateTable from lib/fx.ts. */
   rates?: RateTable | null
 } = {}): GoalAllocation {
   const fundable = accounts.filter(isFundable).slice().sort(byAccountOrder)

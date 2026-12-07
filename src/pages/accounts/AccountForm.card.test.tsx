@@ -35,7 +35,7 @@ vi.mock('../../db/db', () => ({
   UNSYNCED: 0,
 }))
 // The real arithmetic, and a stand-in for each write: only what the form
-// asks for is under test here, and db/accountWrites.test.js has the rest.
+// asks for is under test here, and db/accountWrites.test.ts has the rest.
 vi.mock('../../db/accountWrites', async (importActual) => ({
   ...(await importActual()),
   createInvestment: vi.fn(),

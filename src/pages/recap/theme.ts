@@ -28,7 +28,7 @@ import { contrastRatio, parseHex, toHex } from '../../lib/color'
  * from above (CardTexture), which lifts the background by about 7% white -
  * and secondary text is 90% white, not white. Under that light, white still
  * clears 5:1 and secondary text 4.5:1 on every card of every accent
- * (theme.test.js). At 5.2:1 and 80%, as first written, secondary text came
+ * (theme.test.ts). At 5.2:1 and 80%, as first written, secondary text came
  * to 3.5:1 there. On Azure the clamp barely moves anything; on Honey, the
  * lightest preset, it turns the cards into deep gold.
  *

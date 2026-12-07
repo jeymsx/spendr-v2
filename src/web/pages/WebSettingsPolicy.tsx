@@ -8,7 +8,7 @@ import { Segmented } from '../ui/controls'
  * between the two - rather than the phone's sheet over the page
  * (settings/Policy).
  *
- * The words are lib/policy.js, as the phone's and the website's are, so the
+ * The words are lib/policy.ts, as the phone's and the website's are, so the
  * three can never tell different stories: its untitled first entry is the
  * line under the title (when it was last updated), and each titled one a
  * numbered section. An email address in Contact is a link.

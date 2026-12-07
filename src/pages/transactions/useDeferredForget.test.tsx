@@ -5,7 +5,7 @@ import { renderHook, act, cleanup } from '@testing-library/react'
 /**
  * Deleting out of Recently deleted for good, with an Undo: the phone's swipe
  * and the desktop's single-row and multi-row "Delete for good" both go through
- * this. RecentlyDeleted.test.jsx drives it from the phone's list; this pins the
+ * this. RecentlyDeleted.test.tsx drives it from the phone's list; this pins the
  * parts the desktop leans on - several rows at once, and the toast's words.
  */
 

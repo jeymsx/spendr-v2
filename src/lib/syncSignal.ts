@@ -7,7 +7,7 @@
  * never be told about the first, or a pull would start a push, whose echo
  * would start a pull, for ever. So the pull wraps its writes in
  * beginRemoteWrites / endRemoteWrites, and the watcher of local changes
- * (localChanges.js) stays quiet while any are open.
+ * (localChanges.ts) stays quiet while any are open.
  *
  * A counter, not a flag, because a pull from the cloud and a pull for a
  * first sync can overlap in time.

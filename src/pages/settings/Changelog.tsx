@@ -1,11 +1,8 @@
-import SubPageJs from '../../components/SubPage'
+import SubPage from '../../components/SubPage'
 import Card from '../../components/ui/Card'
 import Divider from '../../components/ui/Divider'
 import { CHANGELOG } from '../../lib/changelog'
-import type { Loose } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 /** "Sep 27, 2026". @param day 'YYYY-MM-DD' */
 function fmtDay(day: string) {
@@ -17,7 +14,7 @@ function fmtDay(day: string) {
  * what changed in it in one card - the way Transactions lays out a day and
  * Notifications lays out its list, so it reads as the same app.
  *
- * The words are lib/changelog.js's, written for someone using Spendr rather
+ * The words are lib/changelog.ts's, written for someone using Spendr rather
  * than someone building it.
  */
 export default function ChangelogPage() {

@@ -4,17 +4,11 @@ import db from '../../db/db'
 import { useLiveQuery } from '../../hooks/useLiveQuery'
 import { useAuth } from '../../context/AuthContext'
 import { useSyncManager } from '../../components/SyncManager'
-import SubPageJs from '../../components/SubPage'
-import ButtonJs from '../../components/ui/Button'
-import EmptyStateJs, { EmptyArt } from '../../components/ui/EmptyState'
+import SubPage from '../../components/SubPage'
+import Button from '../../components/ui/Button'
+import EmptyState, { EmptyArt } from '../../components/ui/EmptyState'
 import { IconSyncing, syncedLabel } from './shared'
 import { DeleteAccountSheet } from './DeleteAccount'
-import type { Auth, Loose, SyncManager } from './untyped'
-
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const EmptyState = EmptyStateJs as Loose<typeof EmptyStateJs>
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 /**
  * Cloud sync: whether this device is signed in, when it last synced, and the
@@ -30,8 +24,8 @@ const SubPage = SubPageJs as Loose<typeof SubPageJs>
  */
 export default function SyncPage() {
   const navigate = useNavigate()
-  const { user } = useAuth() as Auth
-  const { status, runSync, live } = useSyncManager() as SyncManager
+  const { user } = useAuth()
+  const { status, runSync, live } = useSyncManager()
   const meta = useLiveQuery(() => db.meta.toArray(), [], [])
   const read = (key: string) => ((meta ?? []).find(m => m.key === key)?.value ?? null) as string | null
   const lastSync = read('lastSync')
@@ -46,7 +40,7 @@ export default function SyncPage() {
   }, [status, lastSync])
 
   /* Whether the cloud is telling this device what changes elsewhere
-     (lib/realtime.js) - and, when it is not, how soon it hears anyway. */
+     (lib/realtime.ts) - and, when it is not, how soon it hears anyway. */
   const liveText = live === 'on' ? 'Changes arrive as they happen'
     : live === 'connecting' ? 'Connecting for live updates…'
       : 'Live updates are off. Changes arrive about every minute'

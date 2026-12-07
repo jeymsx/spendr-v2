@@ -119,7 +119,7 @@ export function toMonthlyAmount(amount: number | null | undefined, frequency: st
 //
 // The list and the detail page have to agree on what "Monthly" is called, on
 // what counts as overdue, and on how a due date is worded. When these lived in
-// Recurring.jsx the detail page could only have its own copy, and two copies
+// Recurring.tsx the detail page could only have its own copy, and two copies
 // of "is this overdue?" is how a row ends up amber on one screen and red on
 // the next.
 

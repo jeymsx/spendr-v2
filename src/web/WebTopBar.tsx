@@ -17,7 +17,6 @@ import {
   ISearch, IPlus, IChevronDown, IBell, IArrowUpRight, IArrowDownLeft, ITransfer, IZap, IUser, ISettings,
   ISun, IMoon, IPhone, IRefresh, IHelp,
 } from './ui/icons'
-import type { Auth, Theme } from '../pages/settings/untyped'
 import type { MetaRow } from '../types'
 
 const NotificationsPanel = lazy(() => import('./NotificationsPopover').then(m => ({ default: m.NotificationsPanel })))
@@ -27,7 +26,7 @@ const NotificationsPanel = lazy(() => import('./NotificationsPopover').then(m =>
  * right where the ledger stands with the cloud, the bell, the one way to add
  * anything, and you.
  *
- * Search opens the command palette (CommandPalette.jsx). The add menu holds
+ * Search opens the command palette (CommandPalette.tsx). The add menu holds
  * the three forms and quick log, each with its key (E, I, T, Q work from
  * anywhere). The bell drops the newest notifications (NotificationsPopover).
  * Your menu holds the theme, the phone layout and the way to Settings.
@@ -53,7 +52,7 @@ export default function WebTopBar() {
 /** Where the ledger stands with the cloud: a dot and a word; a click syncs, or goes to sign in. */
 function SyncIndicator() {
   const navigate = useNavigate()
-  const { user } = useAuth() as Auth
+  const { user } = useAuth()
   const { status, runSync } = useSyncManager()
   const lastSync = useLiveQuery(async () => ((await db.meta.get('lastSync')) as MetaRow<string> | undefined)?.value ?? null, [], null)
   const signedIn = !!user?.id
@@ -147,8 +146,8 @@ function AddMenu() {
 /** You: your name, the theme, the phone layout, Settings. */
 function AccountMenu() {
   const navigate = useNavigate()
-  const { theme, setTheme } = useTheme() as Theme
-  const { user } = useAuth() as Auth
+  const { theme, setTheme } = useTheme()
+  const { user } = useAuth()
   const nameMeta = useLiveQuery<MetaRow<string> | undefined | null>(() => db.meta.get('displayName') as Promise<MetaRow<string> | undefined>, [], null)
   const name = nameMeta?.value?.trim() || ''
   const initial = (name || user?.email || 'S').trim().charAt(0).toUpperCase()

@@ -68,13 +68,13 @@ let unsyncedTxs: Row[] = []
 
 vi.mock('../db/db', () => {
   const base: Record<string, unknown> = {
-    /* Indexed by syncId alone, like the real one (db.js): asking for any other
+    /* Indexed by syncId alone, like the real one (db.ts): asking for any other
        key does not come back empty, it throws. */
     note_folders: {
       ...emptyTable(),
       toArray: async () => localFolders,
       get: async (id: number) => localFolders.find(f => f.id === id),
-      // A new row is given a stable id on the way in, as db.js's creating hook does.
+      // A new row is given a stable id on the way in, as db.ts's creating hook does.
       add: async (row: Row) => { const id = localFolders.length + 1; localFolders.push({ ...row, syncId: row.syncId ?? `minted-${id}`, id }); return id },
       update: async (id: number, patch: Row) => {
         const at = localFolders.findIndex(f => f.id === id)

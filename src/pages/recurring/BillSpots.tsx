@@ -19,7 +19,7 @@ export const DISMISSED_BILLS_KEY = 'dismissedBills'
 
 /**
  * "Spotted in your history": bills the ledger already shows that Recurring
- * does not have (lib/billSpots.js), each one tap from being added - the form
+ * does not have (lib/billSpots.ts), each one tap from being added - the form
  * opens filled in with the name, a typical amount, the day and the account -
  * or from being told it is not a bill, which it then never suggests again.
  *

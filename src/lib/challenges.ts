@@ -36,7 +36,7 @@ import type { Category, ChallengeRow, Transaction } from '../types'
  *
  * ── Stored ──
  *
- * One row per attempt, in `challenges` (see db/db.js v13 and 021). A missed
+ * One row per attempt, in `challenges` (see db/db.ts v13 and 021). A missed
  * challenge can be taken on again; that is a new row, so the history of both
  * attempts is kept.
  */
@@ -128,7 +128,7 @@ export function ledgerByDay(transactions: Transaction[]): Ledger {
     logged.add(d)
     const m = months.get(d.slice(0, 7)) ?? { inflow: 0, expense: 0 }
     const amt = txBase(t)
-    // A balance correction or an investment's value moving is neither (lib/flows.js).
+    // A balance correction or an investment's value moving is neither (lib/flows.ts).
     if (isIncome(t)) m.inflow += amt
     else if (isSpend(t)) m.expense += amt
     months.set(d.slice(0, 7), m)

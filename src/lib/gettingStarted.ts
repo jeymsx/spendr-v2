@@ -21,7 +21,7 @@
  *                         the ones you added
  *   a balance correction  setup writes one for a card that is owed on, and
  *                         a value update is the same kind of row: neither is
- *                         money you spent or earned (lib/flows.js)
+ *                         money you spent or earned (lib/flows.ts)
  *   an income bill        a recurring row of type 'inflow' is payday, not a
  *                         bill (the same test Home and the notifications use)
  *

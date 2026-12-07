@@ -14,7 +14,7 @@ import type { ReactNode, PointerEvent } from 'react'
 /**
  * A Wrapped, as a story: full screen, one slide at a time, moving on by
  * itself - the way a story is on Instagram. The monthly Wrapped
- * (RecapStory.jsx) and the yearly one (year/YearStory.jsx) are both this,
+ * (RecapStory.tsx) and the yearly one (year/YearStory.tsx) are both this,
  * with their own slides, colours and picture to share.
  *
  * ── What is on screen ──
@@ -304,7 +304,7 @@ export default function StoryShell({
   const settle = () => (reduce ? y.set(0) : animate(y, 0, SPRING))
   /* Where a tap goes: the left of the stage back, the rest on. The charts
      call this too - a quick, still tap on one is the same tap as anywhere
-     else, and only a hold or a drag is theirs (charts.jsx). */
+     else, and only a hold or a drag is theirs (charts.tsx). */
   const tapAt = useCallback((clientX: number) => {
     const box = stageRef.current?.getBoundingClientRect()
     if (!box) return

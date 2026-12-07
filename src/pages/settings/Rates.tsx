@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import SubPageJs from '../../components/SubPage'
+import SubPage from '../../components/SubPage'
 import Card from '../../components/ui/Card'
-import ButtonJs from '../../components/ui/Button'
+import Button from '../../components/ui/Button'
 import SectionLabel from '../../components/ui/SectionLabel'
-import EmptyStateJs from '../../components/ui/EmptyState'
-import SheetJs from '../../components/ui/Sheet'
+import EmptyState from '../../components/ui/EmptyState'
+import Sheet from '../../components/ui/Sheet'
 import CurrencyFlag from '../../components/CurrencyFlag'
 import useRates from '../../hooks/useRates'
 import { useBaseCurrency } from '../../context/CurrencyContext'
@@ -12,16 +12,9 @@ import { CURRENCY_CODES, currencyName, currencyOf, symbolOf } from '../../lib/cu
 import { convert, rateAge } from '../../lib/fx'
 import { moneyChangeHandler, parseMoney } from '../../utils/moneyInput'
 import { fmt, baseDecimals } from '../../lib/money'
-import SearchFieldJs from '../../components/ui/SearchField'
+import SearchField from '../../components/ui/SearchField'
 import type { RateTable } from '../../lib/fx'
-import type { Loose, SearchFieldProps, Typed } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const EmptyState = EmptyStateJs as Loose<typeof EmptyStateJs>
-const SearchField = SearchFieldJs as Typed<typeof SearchFieldJs, SearchFieldProps>
-const Sheet = SheetJs as Loose<typeof SheetJs>
-const SubPage = SubPageJs as Loose<typeof SubPageJs>
 
 /**
  * What the rates are, and what a given amount comes to.

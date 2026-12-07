@@ -4,7 +4,7 @@
  *
  * The browser keeps this to itself - a page can read only its own entry -
  * and two things need to know what is behind: the edge swipe, to show that
- * page sliding in underneath (layouts/AppLayout.jsx), and a form going Home
+ * page sliding in underneath (layouts/AppLayout.tsx), and a form going Home
  * after a save, which should go BACK to Home when that is where it was
  * opened from. Replacing the form with a second Home left two in the
  * history, and Android's Back then seemed to do nothing.

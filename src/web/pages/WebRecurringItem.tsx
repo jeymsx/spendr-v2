@@ -83,7 +83,7 @@ export default function WebRecurringItem() {
     setPosting(true)
     try {
       const { tx, alreadyPaid } = await postRecurringCharge(rec, { allowOverdraw: force })
-      // Paid already, here or on another device (db/bills.js): the bill moved on, nothing was charged.
+      // Paid already, here or on another device (db/bills.ts): the bill moved on, nothing was charged.
       if (alreadyPaid) { showToast(`${rec.name} is already paid for that date`); return }
       showToast(`${rec.name} ${income ? 'received' : 'posted'}`, 'success', tx ? {
         actionLabel: 'Undo',

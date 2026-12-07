@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
  * Paying a loan: what payLoan writes.
  *
  * `db` is a small in-memory stand-in for the Dexie calls this module makes,
- * the way balances.test.js and txHelpers.test.js do it - not an emulator.
+ * the way balances.test.ts and txHelpers.test.ts do it - not an emulator.
  * Balance effects are the real rule, reduced to the three shapes a payment
  * can take.
  */

@@ -6,7 +6,7 @@ import type { NoteDoc } from '../types'
 
 /**
  * Writing notes: made, saved as you type, pinned, put in Recently deleted,
- * put back, and gone for good (pages/Notes.jsx, pages/notes/NoteEditor.jsx).
+ * put back, and gone for good (pages/Notes.tsx, pages/notes/NoteEditor.tsx).
  *
  * ── Saved, never "saved" ──
  *
@@ -19,7 +19,7 @@ import type { NoteDoc } from '../types'
  *
  * Opening a new note and leaving it blank leaves nothing behind (discardIfBlank)
  * - iOS does the same - and a blank note is never sent to another device
- * (lib/sync.js pushNotes), so a note started on the phone does not appear on
+ * (lib/sync.ts pushNotes), so a note started on the phone does not appear on
  * the laptop as "New note" before it has a word in it.
  *
  * ── Deleting ──

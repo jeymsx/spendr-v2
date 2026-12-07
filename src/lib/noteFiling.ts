@@ -1,6 +1,6 @@
 /**
  * How notes are filed: in a folder, and under tags (lib/notes.ts writes
- * them, pages/Notes.jsx reads them).
+ * them, pages/Notes.tsx reads them).
  *
  * A folder is a name, and a note is in at most one - it holds the folder's
  * syncId (`folder`). A tag is a word, a note holds any number of them

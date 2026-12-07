@@ -5,7 +5,7 @@ import type { Recap } from './recap'
 export { WRAPPED_HOME_DAYS, wrappedOnHome } from './recap'
 
 /**
- * What the recap says, chosen from the figures in lib/recap.js.
+ * What the recap says, chosen from the figures in lib/recap.ts.
  *
  * Kept apart from both the arithmetic and the screen so every sentence can
  * be tested against the month it is meant for. Short on purpose: each slide
@@ -287,7 +287,7 @@ export interface Personality {
   /** "The Regular" */
   name: string
   emoji: string
-  /** the glass illustration drawn for it (pages/recap/assets.js) */
+  /** the glass illustration drawn for it (pages/recap/assets.ts) */
   art: string
   /** why - one sentence from the month's own figures */
   line: string

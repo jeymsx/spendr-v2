@@ -39,7 +39,7 @@ import type { CreditData } from '../AccountDetail'
  * back does not fold the list you were reading.
  *
  * Payments are listed with the statement they paid, which is also how the
- * statement history page shows them (StatementHistory.jsx).
+ * statement history page shows them (StatementHistory.tsx).
  */
 
 /** Below this a figure is a rounding crumb, not money. */
@@ -385,7 +385,7 @@ export interface StatementBodyProps {
  */
 export function StatementBody({ charges, payments = [], accountName, onSelect, catMap, money, empty }: StatementBodyProps) {
 
-  // What reached the card: a transfer's received leg (lib/transferLegs.js).
+  // What reached the card: a transfer's received leg (lib/transferLegs.ts).
   const paid = payments.reduce((s, tx) => s + (tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0)), 0)
   return (
     <>

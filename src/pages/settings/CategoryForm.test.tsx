@@ -11,7 +11,7 @@ import type { CategoryFormSheetProps } from './CategoryForm'
  * writes are captured rather than run. What is pinned is the form's own
  * decisions - an inflow category has no budget field and saves a budget of
  * zero, the colour row says "Colour", a delete asks what to do with everything
- * that still uses the category - not Dexie, which categoryRefs.test.js covers.
+ * that still uses the category - not Dexie, which categoryRefs.test.ts covers.
  */
 
 const add = vi.fn(async (..._a: Array<Record<string, unknown>>) => 1)

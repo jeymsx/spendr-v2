@@ -11,7 +11,7 @@ import type { FeedbackForm } from './useFeedback'
 /**
  * Report a bug, on the phone: what kind, what happened, and Send - to the
  * person who makes Spendr, who reads it in their own Settings. The state and
- * the sending are useFeedback.js, beside this, shared with the computer's dialog.
+ * the sending are useFeedback.ts, beside this, shared with the computer's dialog.
  */
 export interface FeedbackSheetProps {
   f: FeedbackForm

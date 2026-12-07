@@ -8,7 +8,7 @@ import { describe, it, expect, vi } from 'vitest'
  * ledger - and every branch in it ends in a thrown message the user has to be
  * able to act on. It had no tests.
  *
- * db is stubbed because importing backup.js reaches Dexie and IndexedDB, which
+ * db is stubbed because importing backup.ts reaches Dexie and IndexedDB, which
  * do not exist in a node test. Nothing here calls a db method: inspectBackup is
  * pure, which is exactly why it is the part worth pinning.
  */

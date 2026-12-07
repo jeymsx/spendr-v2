@@ -2,7 +2,7 @@
  * Where everything in a cash-flow chart goes: the sources down the left, one
  * node in the middle for all of it, what it went on down the right, each band
  * as thick as its share. Plain numbers - the chart on the page draws them as
- * SVG (Sankey.jsx) and the snapshot draws them on a canvas (sankeyImage.js),
+ * SVG (Sankey.tsx) and the snapshot draws them on a canvas (sankeyImage.ts),
  * so the two cannot disagree about where a band runs.
  *
  * Both sides add up to the middle - the caller balances them (money drawn

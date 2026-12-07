@@ -7,7 +7,7 @@ import type { YearTone } from './yearTheme'
 
 /**
  * The year story's moving background: one canvas under every slide, drawing
- * the slide's field of heat (fieldGl.js), with film grain over it.
+ * the slide's field of heat (fieldGl.ts), with film grain over it.
  *
  * Between slides both fields are drawn and blended for a little under a
  * second, so the background never cuts. The field is drawn about 120 pixels

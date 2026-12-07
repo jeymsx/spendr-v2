@@ -14,7 +14,7 @@ import { prefersReducedMotion, spring } from './motion'
  *
  * From the grab zone - the handle and the title - on every sheet. From
  * anywhere on a sheet that floats, because a floating sheet is by definition
- * one whose contents fit (Sheet.jsx docks anything that has to scroll), so
+ * one whose contents fit (Sheet.tsx docks anything that has to scroll), so
  * there is no scroll for a vertical drag to be confused with. Never from
  * the body of a docked sheet: that is a list, and a list scrolls.
  *
@@ -188,7 +188,7 @@ export function useSheetDrag({ panelRef, overlayRef, enabled, dismissible, dragA
 
       const v = cancelled ? 0 : speedOf(gesture.pts, e.timeStamp)
       const { dismissible: canGo, onDismiss: go, onAttempt: tried } = opts.current
-      /* Held back - unsaved input (ui/Sheet.jsx) - a pull that would have
+      /* Held back - unsaved input (ui/Sheet.tsx) - a pull that would have
          dismissed it springs home and asks instead. */
       if (!canGo && tried && !cancelled && (v > FLICK || y > 48)) setTimeout(tried, 0)
       const leave = canGo && !cancelled &&

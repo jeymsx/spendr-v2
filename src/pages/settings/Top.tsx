@@ -3,7 +3,6 @@ import { IconTrophy } from '../../components/icons'
 import { toneHue } from '../../lib/achievements'
 import { useTheme } from '../../context/ThemeContext'
 import { ProfileAvatar, RowIcon } from './shared'
-import type { Theme } from './untyped'
 
 export interface ProfileHeroProps {
   name: string
@@ -83,7 +82,7 @@ export interface AchievementsCardProps {
  * badge - and the line under the name says where you stand.
  */
 export function AchievementsCard({ state, onOpen }: AchievementsCardProps) {
-  const { accentColor } = useTheme() as Theme
+  const { accentColor } = useTheme()
   const logging = (state?.tracks ?? []).find(t => t.key === 'logging')
   const level = logging?.view?.prev ?? null
   const badge = (state?.badges ?? []).find(b => b.earned) ?? null

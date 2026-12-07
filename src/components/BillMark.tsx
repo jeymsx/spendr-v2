@@ -10,7 +10,7 @@ import { billBrandKey, BILL_BRAND_COLORS } from '../lib/billBrands'
  * committed ones came from and what to do about the ones no icon set has -
  * Meralco, Maynilad, Globe - which is the same seam, just unlicensed.
  *
- * The mark keeps the brand's real colour on a white chip; billBrands.js has
+ * The mark keeps the brand's real colour on a white chip; billBrands.ts has
  * the measurements behind that. Unknown names fall through to exactly what
  * this row drew before, so nothing regresses for a bill called "Gym".
  */

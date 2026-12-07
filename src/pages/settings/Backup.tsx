@@ -1,7 +1,7 @@
 /**
  * Restoring from a backup file, and wiping the device.
  *
- * Lifted out of Settings.jsx unchanged. The two destructive flows kept
+ * Lifted out of Settings.tsx unchanged. The two destructive flows kept
  * together because they are the two screens where being careful matters most,
  * and they should be read side by side.
  */
@@ -11,15 +11,11 @@ import { useToast } from '../../context/ToastContext'
 import { inspectBackup, restoreBackup } from '../../lib/backup'
 import { eraseThisDevice } from '../../lib/eraseDevice'
 import { IconUpload } from '../../components/icons'
-import ButtonJs from '../../components/ui/Button'
-import SheetJs from '../../components/ui/Sheet'
+import Button from '../../components/ui/Button'
+import Sheet from '../../components/ui/Sheet'
 import SectionLabel from '../../components/ui/SectionLabel'
 import { IconTrash, inputClass } from './shared'
-import type { Auth, Loose, Toast } from './untyped'
 
-// Still JavaScript, so typed through untyped.ts until they are converted.
-const Button = ButtonJs as Loose<typeof ButtonJs>
-const Sheet = SheetJs as Loose<typeof SheetJs>
 
 export interface RestoreBackupSheetProps {
   open: boolean
@@ -31,7 +27,7 @@ export type ResetConfirmModalProps = RestoreBackupSheetProps
 // ── Restore-from-backup sheet ──────────────────────────────────────────────────
 
 export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
-  const { showToast } = useToast() as unknown as Toast
+  const { showToast } = useToast()
   const [step,    setStep]    = useState(1) // 1=pick file, 2=typed confirm
   const [info,    setInfo]    = useState<ReturnType<typeof inspectBackup> | null>(null)
   const [raw,     setRaw]     = useState<string | null>(null)
@@ -109,7 +105,7 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
      the restore could not clear them. Now the sheet says so before you tap. */
   const untouched = (info?.missing ?? []).map(t => (t === 'trash' ? 'Recently deleted' : t)).join(' and ')
 
-  /* Settings arrived in version 2 (lib/backup.js): a file with `meta` or
+  /* Settings arrived in version 2 (lib/backup.ts): a file with `meta` or
      `prefs` brings its own name, currency, theme and the rest, and one
      without leaves the current ones alone. */
   const hasSettings = Array.isArray(info?.data?.meta) || !!info?.data?.prefs
@@ -241,11 +237,11 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
 // ── Reset confirm modal ────────────────────────────────────────────────────────
 
 export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
-  const { showToast } = useToast() as unknown as Toast
+  const { showToast } = useToast()
   const [step,    setStep]    = useState(1) // 1=warn 2=typing-confirm
   const [input,   setInput]   = useState('')
   const [loading, setLoading] = useState(false)
-  const { signOut } = useAuth() as Auth
+  const { signOut } = useAuth()
 
   /* No scroll lock and no `closing` flag: Sheet owns the overlay, the panel,
      the scroll lock, Escape, the focus trap and the exit animation. */
@@ -265,7 +261,7 @@ export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
   async function handleReset() {
     setLoading(true)
     try {
-      // Every table, the app lock and the look (lib/eraseDevice.js).
+      // Every table, the app lock and the look (lib/eraseDevice.ts).
       await eraseThisDevice()
       // Sign out so the Onboarding auto-sign-in effect doesn't fire on reload
       await signOut()
