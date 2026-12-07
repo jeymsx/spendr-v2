@@ -82,10 +82,12 @@ export const EMOJI_OPTIONS = [
   '🎪',
 ]
 
+// design-ok: a palette to pick a category's colour from, not meanings.
 export const CAT_COLORS = ['#ef4444', '#f97316', '#f59e0b', '#22c55e', '#2D9DFF', '#8b5cf6', '#ec4899', '#14b8a6']
 
 export const DEFAULT_CAT_NAMES = new Set(['Others', 'Income', 'Transfer', 'Transfer Fee'])
 
+// design-ok: the accent presets a person picks from; the first is the default accent.
 export const ACCENT_COLORS = [
   { hex: '#2D9DFF', name: 'Azure', hint: 'The default. Cool and quiet.' },
   { hex: '#845EF7', name: 'Cosmos', hint: 'Deep violet, low glare at night.' },

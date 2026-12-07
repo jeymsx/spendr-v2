@@ -1,7 +1,9 @@
 import { useState } from 'react'
 
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import { IconSyncing } from '@/features/settings/components/Shared'
 import { IconCheck, IconChevronLeft, IconPlus } from '@/shared/components/Icons'
+import { CAVEAT, MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import DetailRow from '@/shared/ui/DetailRow'
@@ -30,6 +32,8 @@ import { DsSection, Lead, Rules, Specimen, Unsettled } from './Kit'
 const BUTTON_VARIANTS = ['primary', 'secondary', 'tint', 'outline', 'quiet', 'danger', 'dangerTint'] as const
 const BUTTON_SIZES = ['xs', 'sm', 'md', 'lg'] as const
 const SPINNER_SIZES = [12, 16, 24, 28, 32, 40] as const
+const TILE_SIZES = [32, 36, 40, 48, 50] as const
+const TILE_CAT = { name: 'Groceries', color: MONEY_IN }
 
 export function Buttons() {
   return (
@@ -136,6 +140,19 @@ export function Cards() {
           </Card>
         </Specimen>
       </DsSection>
+      <DsSection title="Category tile" note="features/categories CategoryTile">
+        <Specimen
+          label="32, 36, 40, 48 and 50px"
+          note="A row's tile is 40. No category draws the fallback grey; dim fades one that is gone."
+          className="flex flex-wrap items-center gap-3"
+        >
+          {TILE_SIZES.map(size => (
+            <CategoryTile key={size} cat={TILE_CAT} size={size} glyph={Math.round(size / 2)} />
+          ))}
+          <CategoryTile cat={null} />
+          <CategoryTile cat={TILE_CAT} dim={0.7} />
+        </Specimen>
+      </DsSection>
       <DsSection title="Headings">
         <Specimen
           label="SectionHeading and SectionLabel"
@@ -229,8 +246,8 @@ export function Feedback() {
       <DsSection title="Progress" note="ui/ProgressBar">
         <Card padding="md" className="flex flex-col gap-3">
           <ProgressBar value={32} fillClass="bg-primary" />
-          <ProgressBar value={78} color="#f59e0b" />
-          <ProgressBar value={112} color="#ef4444" />
+          <ProgressBar value={78} color={CAVEAT} />
+          <ProgressBar value={112} color={MONEY_OUT} />
         </Card>
       </DsSection>
       <DsSection title="Loading" note="ui/Skeleton">

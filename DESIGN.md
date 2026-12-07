@@ -46,6 +46,19 @@ corrects something, with its *why*.
   and the three surfaces (`bg-page`, `bg-panel`, `bg-lifted`).
 - Emerald is money in and on track, red is money out, over and delete, amber
   is a caveat.
+- Those meanings have names in `shared/lib/tones.ts`: `MONEY_IN` (#10b981),
+  `MONEY_OUT`, `CAVEAT`, `QUIET` (slate-400 marks), `CATEGORY_FALLBACK`
+  (slate-500, a row with no category), `DEFAULT_ACCENT`, the transaction
+  `KIND` looks and the `TONE` map. A component imports the name, never the
+  hex; the check flags one typed by hand. A category's colour, a bank's brand
+  and a palette to pick from are data, not meanings. *Why: money in had
+  drifted into two greens, one typed in each of a dozen places.*
+- Charts draw their frame from `chartTheme` in the same file: slate-400 ticks,
+  a 12% grid, 40 to 45% reference lines.
+- A category, a transaction or a notification wears `CategoryTile`: its glyph
+  on a 14% wash of its colour. Rows are 40px (16px corners), compact lists 36
+  or 32 (12px), a page header 48, the picker 50 with its name underneath.
+  Never a hand-written `.cat-tile`; the check flags one.
 - Depth comes from the surface colour, not from blur or big shadows.
 
 ## Type

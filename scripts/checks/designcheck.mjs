@@ -49,6 +49,11 @@
  * named one exists. They read every source file and the stylesheets too,
  * because most of the app's motion lives in index.css and shared/ui.
  *
+ * Rules 12 and 13 are about named things rather than primitives, and run on the
+ * desktop layer too: a `.cat-tile` outside CategoryTile, and a colour that
+ * shared/lib/tones.ts names (money in, money out, the caveat amber, the
+ * fallback grey, the default accent) typed as a hex in a component.
+ *
  *   npm run design
  *   node scripts/designcheck.mjs src/features/budget/components/Budget.tsx
  */
@@ -90,6 +95,27 @@ const EXEMPT_PATH =
  *  hand `active:scale-*` is allowed here and nowhere else; the computer's own
  *  primitives in ui/desktop answer a mouse with hover and are left out. */
 const UI_PATH = /[\\/]shared[\\/]ui[\\/](?!desktop[\\/])/
+
+/** The two rules about named things - the category tile and the semantic
+ *  colours - hold on the desktop layer too, because that is where copies of
+ *  them drifted. Only the primitives that spell them, tests, and Wrapped
+ *  (which DESIGN.md gives a palette of its own) are exempt. */
+const NAMED_EXEMPT_PATH = /\.test\.(tsx?|jsx?)$|[\\/]features[\\/]recap[\\/]/
+const TILE_HOME =
+  /[\\/]features[\\/]categories[\\/]components[\\/]CategoryTile\.tsx$|[\\/]shared[\\/]ui[\\/]desktop[\\/]Display\.tsx$/
+
+/** The colours shared/lib/tones.ts names, by the name to import instead.
+ *  #22c55e is there because it was money in's second green: one typed again
+ *  would be the drift starting over. */
+const NAMED_HEX = {
+  '#64748b': 'CATEGORY_FALLBACK',
+  '#94a3b8': 'QUIET',
+  '#2d9dff': 'DEFAULT_ACCENT',
+  '#10b981': 'MONEY_IN',
+  '#22c55e': 'MONEY_IN',
+  '#ef4444': 'MONEY_OUT',
+  '#f59e0b': 'CAVEAT',
+}
 
 const norm = p => p.replace(/\\/g, '/')
 
@@ -249,6 +275,9 @@ for (const file of files) {
   // too: those are exactly the files they are about.
   const exempt = EXEMPT_PATH.test(file)
   const inUi = UI_PATH.test(file)
+  // The named-thing rules (12 and 13) hold on the desktop layer too, but
+  // only in JSX: tones.ts itself is where the colours are spelled.
+  const namedRules = JSX_FILE.test(file) && !NAMED_EXEMPT_PATH.test(file)
 
   const src = readFileSync(file, 'utf8')
   const lines = src.split('\n')
@@ -334,9 +363,27 @@ for (const file of files) {
     }
   }
 
+  /** A string that is exactly one of the named colours, and nothing else. */
+  const namedHex = (value, line) => {
+    const name = NAMED_HEX[value.trim().toLowerCase()]
+    if (!name || waived(line)) return
+    report(file, line, 'named-colour', `${value} is ${name} - import it from @/shared/lib/tones`)
+  }
+
   traverse(ast, {
+    // ── 12. A named colour, typed by hand ───────────────────────────────
+    // Money in was two greens because '#22c55e' and '#10b981' were each typed
+    // in a dozen places and nobody could see both at once. A whole string
+    // only: a gradient or an rgba() that happens to contain the digits is a
+    // drawing, not the colour.
     StringLiteral(path) {
       checkText(path.node, path.node.value)
+      if (!namedRules || path.parent.type === 'ImportDeclaration') return
+      namedHex(path.node.value, path.node.loc?.start.line ?? 0)
+    },
+    TemplateLiteral(path) {
+      if (!namedRules || path.node.expressions.length) return
+      namedHex(path.node.quasis[0]?.value.cooked ?? '', path.node.loc?.start.line ?? 0)
     },
     TemplateElement(path) {
       checkText(path.node, path.node.value.raw)
@@ -391,6 +438,13 @@ for (const file of files) {
       if (/\banimate-spin\b/.test(classes) && !SPIN_EXEMPT.test(file)) {
         report(file, line, 'spinner', 'hand-rolled spinner - use <Spinner> (a ring) or <Spin> (an icon that turns)')
       }
+      // ── 13. A category tile, written by hand ────────────────────────────
+      // Nineteen of them, in four sizes, each with its own copy of the
+      // fallback grey. <CategoryTile size={…}> has the sizes and the grey.
+      if (namedRules && !TILE_HOME.test(file) && /(?:^|\s)cat-tile(?:\s|$)/.test(classes)) {
+        report(file, line, 'cat-tile', 'hand-rolled category tile - use <CategoryTile> from features/categories')
+      }
+
       if (exempt) return
 
       // ── 1. A new bottom sheet, written by hand ──────────────────────────

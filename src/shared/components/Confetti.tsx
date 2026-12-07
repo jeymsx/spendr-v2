@@ -25,6 +25,7 @@ import { useState } from 'react'
  * else in the tree is exactly how a third appears.
  */
 
+// design-ok: confetti's own palette, decoration rather than meaning.
 const COLORS = ['#2D9DFF', '#34D399', '#F472B6', '#FBBF24', '#A78BFA', '#FB7185', '#38BDF8']
 
 export interface ConfettiProps {

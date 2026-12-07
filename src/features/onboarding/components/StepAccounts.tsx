@@ -20,6 +20,7 @@ import { Heading, Overlay, StepBody, StepFooter } from './Parts'
  * a tap away under "More", and anything not listed is "Add your own".
  */
 
+// design-ok: swatches a person picks from, not meanings; the default accent and the tones are among them.
 export const COLOR_SWATCHES = ['#2D9DFF', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#f97316', '#ec4899']
 
 export interface Acct {

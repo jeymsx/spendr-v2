@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { PALETTE } from '@/features/accounts/lib/accountMeta'
 import { TYPE_STEPS, TYPE_USES } from '@/features/designSystem/lib/dsPages'
 import { ACCENT_COLORS, CAT_COLORS } from '@/features/settings/components/Shared'
+import { CATEGORY_FALLBACK, CAVEAT, DEFAULT_ACCENT, MONEY_IN, MONEY_OUT, QUIET } from '@/shared/lib/tones'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import { cx } from '@/shared/ui/cx'
@@ -125,28 +126,40 @@ export function Colour() {
           }))}
         />
       </DsSection>
-      <DsSection title="Meaning">
+      <DsSection title="Meaning" note="shared/lib/tones">
         <TokenList
           rows={[
             {
               name: 'Money in, on track',
               note: 'emerald-500 / 400 at night',
-              lead: <Chip color="#10b981" />,
-              value: 'emerald',
+              lead: <Chip color={MONEY_IN} />,
+              value: 'MONEY_IN',
             },
             {
               name: 'Money out, over, delete',
               note: 'red-500 / 400 at night',
-              lead: <Chip color="#ef4444" />,
-              value: 'red',
+              lead: <Chip color={MONEY_OUT} />,
+              value: 'MONEY_OUT',
             },
             {
               name: 'A caveat, close to a limit',
               note: 'amber-500 / 400 at night',
-              lead: <Chip color="#f59e0b" />,
-              value: 'amber',
+              lead: <Chip color={CAVEAT} />,
+              value: 'CAVEAT',
             },
-            { name: 'Quiet text', note: 'slate-400 / 500 at night', lead: <Chip color="#94a3b8" />, value: 'slate' },
+            { name: 'Quiet text', note: 'slate-400 / 500 at night', lead: <Chip color={QUIET} />, value: 'QUIET' },
+            {
+              name: 'No category',
+              note: 'slate-500, the tile of a row with none',
+              lead: <Chip color={CATEGORY_FALLBACK} />,
+              value: 'CATEGORY_FALLBACK',
+            },
+            {
+              name: 'Default accent',
+              note: 'Azure, before anyone picks one',
+              lead: <Chip color={DEFAULT_ACCENT} />,
+              value: 'DEFAULT_ACCENT',
+            },
           ]}
         />
       </DsSection>

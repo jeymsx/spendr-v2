@@ -348,6 +348,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
         if (fee > 0) {
           const existing = await db.categories.where('name').equals('Transfer Fee').first()
           if (!existing) {
+            // design-ok: the colour stored on the category, as db/tx/edits.ts seeds it; data, not a meaning.
             await db.categories.add({ name: 'Transfer Fee', icon: '💸', color: '#f59e0b', type: 'expense', budget: 0 })
           }
         }
