@@ -6,13 +6,13 @@ import { session, APP } from './harness.mjs'
 const s = await session()
 const THEME = process.env.THEME ?? 'light'
 const sleep = (ms) => new Promise(r => setTimeout(r, ms))
-const db = (code) => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); ${code} })()`)
+const db = (code) => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); ${code} })()`)
 const text = () => s.evaluate(`document.body.innerText`)
 const has = (sel) => s.evaluate(`!!document.querySelector(${JSON.stringify(sel)})`)
 try {
   await s.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true })
   await s.send('Emulation.setTouchEmulationEnabled', { enabled: true })
-  await s.send('Page.navigate', { url: APP + '/src/db/db.js' })
+  await s.send('Page.navigate', { url: APP + '/src/db/db.ts' })
   await sleep(1500)
   await s.evaluate(`localStorage.setItem('spendr-view-mode', 'mobile'); localStorage.setItem('spendr-theme', '${THEME}')`)
   // A fresh ledger that has been through setup, as Onboarding leaves it, less most categories.

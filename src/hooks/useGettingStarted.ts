@@ -6,9 +6,8 @@ import { isIncome, isSpend } from '../lib/flows'
 import { GETTING_STARTED_KEY, progressOf, stepsFrom } from '../lib/gettingStarted'
 import type { MetaRow } from '../types'
 
-// A JSDoc typedef in a JS module: the import check cannot see a type-only import of one.
-type Facts = import('../lib/gettingStarted').Facts
-type GettingStartedState = import('../lib/gettingStarted').GettingStartedState
+import type { Facts } from '../lib/gettingStarted'
+import type { GettingStartedState } from '../lib/gettingStarted'
 
 /**
  * What the ledger shows, for the Getting started list (lib/gettingStarted.js).

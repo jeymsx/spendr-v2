@@ -7,7 +7,7 @@ import { session, sleep, APP } from './harness.mjs'
 
 const fake = JSON.stringify({ access_token: 'tokA', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'refreshA', user: { id: 'u1', aud: 'authenticated', role: 'authenticated', email: 'test@example.com', app_metadata: {}, user_metadata: { full_name: 'Test User' }, created_at: '2026-01-01T00:00:00Z' } })
 const tag = Date.now().toString(36).slice(-4)
-const wishes = (s) => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); return (await db.wishes.toArray()).map(w => ({ id: w.id, name: w.name, price: w.price, status: w.status, coolUntil: w.coolUntil, link: w.link, txId: w.txId, goalName: w.goalName })) })()`)
+const wishes = (s) => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); return (await db.wishes.toArray()).map(w => ({ id: w.id, name: w.name, price: w.price, status: w.status, coolUntil: w.coolUntil, link: w.link, txId: w.txId, goalName: w.goalName })) })()`)
 const text = (s) => s.evaluate('document.body.innerText')
 const clickBtn = (s, label) => s.evaluate(`(() => {
   const b = [...document.querySelectorAll('button')].filter(b => b.offsetParent !== null && b.textContent.trim() === ${JSON.stringify(label)}).at(-1)
@@ -37,7 +37,7 @@ if (await s.until(`[...document.querySelectorAll('button')].some(b => /Move them
 }
 await s.until(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Got it')`, 8000)
 await clickBtn(s, 'Got it'); await sleep(900)
-await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); await db.wishes.clear() })()`)
+await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); await db.wishes.clear() })()`)
 await sleep(600)
 
 let t = await text(s)
@@ -88,7 +88,7 @@ s.check('its day can be changed afterwards', rows.find(r => r.name === `Apple Ai
 
 // ── Three past their wait, to decide ──
 await s.evaluate(`(async () => {
-  const { default: db } = await import('/src/db/db.js')
+  const { default: db } = await import('/src/db/db.ts')
   const past = new Date(Date.now() - 8 * 864e5).toISOString()
   for (const [name, price] of [['Keyboard ${tag}', 4500], ['Sneakers ${tag}', 6200], ['Lamp ${tag}', 1200]]) {
     await db.wishes.add({ name, price, currency: 'PHP', coolUntil: '2026-01-01', status: 'waiting', createdAt: past, updatedAt: past, synced: 0 })
@@ -175,7 +175,7 @@ const d = await session()
 await d.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
 await d.goto(APP + '/', 1500)
 await d.evaluate(`localStorage.setItem('sb-localhost-auth-token', ${JSON.stringify(fake)}); localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-theme', 'light')`)
-await d.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); await db.meta.put({ key: 'onboarded', value: true }) })()`)
+await d.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); await db.meta.put({ key: 'onboarded', value: true }) })()`)
 await d.goto(APP + '/', 5000)
 await d.evaluate(`[...document.querySelectorAll('button')].find(b => /Use my account's data/.test(b.textContent))?.click()`)
 await sleep(5000)

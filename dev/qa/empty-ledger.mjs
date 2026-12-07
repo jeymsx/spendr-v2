@@ -11,7 +11,7 @@ try {
   await s.evaluate(`localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-sidebar', 'open')`)
   await s.send('Page.navigate', { url: APP + '/' })
   await s.until(`document.querySelector('.d-sidebar')`, 60000)
-  await s.evaluate(`(async () => { const db = (await import('/src/db/db.js')).default; for (const n of ['transactions', 'balances', 'goals', 'recurring', 'debts', 'templates']) if (db[n]) await db[n].clear(); await db.accounts.clear(); await db.accounts.put({ id: 1, name: 'Cash', type: 'cash', balance: 0, currency: 'PHP', color: '#10b981', sort_order: 0 }) })()`)
+  await s.evaluate(`(async () => { const db = (await import('/src/db/db.ts')).default; for (const n of ['transactions', 'balances', 'goals', 'recurring', 'debts', 'templates']) if (db[n]) await db[n].clear(); await db.accounts.clear(); await db.accounts.put({ id: 1, name: 'Cash', type: 'cash', balance: 0, currency: 'PHP', color: '#10b981', sort_order: 0 }) })()`)
   for (const p of ['/', '/transactions', '/accounts', '/insights', '/insights/net-worth', '/insights/forecast', '/budget', '/goals', '/recurring', '/debts', '/categories/Food', '/achievements', '/insights/trend', '/accounts/1']) {
     await s.evaluate(`history.pushState(null, '', ${JSON.stringify(p)}); dispatchEvent(new PopStateEvent('popstate'))`)
     await s.sleep(800)

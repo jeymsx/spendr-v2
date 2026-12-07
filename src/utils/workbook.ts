@@ -14,8 +14,7 @@ import { isBudgeted } from '../lib/budgetLevels'
 import type { SheetData } from 'write-excel-file/browser'
 import type { Account, Category, Debt, Goal, GoalAllocation, Recurring, Transaction } from '../types'
 
-// A JSDoc typedef in a JS module: the import check cannot see a type-only import of one.
-type RateTable = import('../lib/fx').RateTable
+import type { RateTable } from '../lib/fx'
 
 /**
  * Everything in the ledger as one spreadsheet - Accounts with their balances,

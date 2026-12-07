@@ -9,9 +9,7 @@ import { isoOf, monthName, num, shortDate } from './format'
 import { quietRunOf, weekdayPatternOf } from './facts'
 import type { BillFact, PlanFact, StandingFacts } from './facts'
 import type { ForecastEvent } from '../forecast'
-// fx.js declares RateTable in JSDoc, which npm run check's import check
-// cannot see as an export, so it is reached through an inline import() type.
-type RateTable = import('../fx').RateTable
+import type { RateTable } from '../fx'
 import type { Account, Category, Debt, Goal, Recurring, Transaction } from '../../types'
 
 /** One event of the forecast, as much of it as the note reads - a whole

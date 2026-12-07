@@ -19,7 +19,7 @@ const check = (name, ok, detail = '') => { A.check(name, ok, detail); all.push(o
 
 const fake = (dev) => JSON.stringify({ access_token: 'tok' + dev, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'refresh' + dev, user: { id: 'u1', aud: 'authenticated', role: 'authenticated', email: 'test@example.com', app_metadata: {}, user_metadata: { full_name: 'Test User' }, created_at: '2026-01-01T00:00:00Z' } })
 const signIn = (s, mode, dev) => s.evaluate(`localStorage.setItem('sb-localhost-auth-token', ${JSON.stringify(fake(dev))}); localStorage.setItem('spendr-view-mode', '${mode}'); localStorage.setItem('spendr-theme', 'light'); localStorage.setItem('spendr-sidebar', 'open')`)
-const addTx = (s, desc, amount) => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); await db.transactions.add({ txId: 'live-' + Math.random().toString(36).slice(2), type: 'expense', amount: ${amount}, description: ${JSON.stringify(desc)}, category: 'Food', account: 'Cash', date: new Date().toISOString(), synced: 0, updatedAt: new Date().toISOString() }); return true })()`)
+const addTx = (s, desc, amount) => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); await db.transactions.add({ txId: 'live-' + Math.random().toString(36).slice(2), type: 'expense', amount: ${amount}, description: ${JSON.stringify(desc)}, category: 'Food', account: 'Cash', date: new Date().toISOString(), synced: 0, updatedAt: new Date().toISOString() }); return true })()`)
 const statValue = (label) => `(() => { const l = [...document.querySelectorAll('.d-stat-label')].find(e => /^${label}/.test(e.textContent.trim())); return l ? l.closest('.d-panel').querySelector('.d-stat-value').textContent.trim() : null })()`
 const watchStat = (s, label, ms) => s.evaluate(`new Promise(res => { const seen = []; const t0 = performance.now(); const tick = () => { const v = ${statValue(label)}; if (v && seen[seen.length - 1] !== v) seen.push(v); if (performance.now() - t0 < ${ms}) requestAnimationFrame(tick); else res(seen) }; tick() })`)
 
@@ -38,10 +38,10 @@ try {
   // ── The laptop: signed in to the same account, a fresh device ──
   await B.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false })
   await B.send('Emulation.setTouchEmulationEnabled', { enabled: false })
-  await B.send('Page.navigate', { url: APP + '/src/db/db.js' })
+  await B.send('Page.navigate', { url: APP + '/src/db/db.ts' })
   await sleep(1500)
   await signIn(B, 'desktop', 'B')
-  await B.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); await db.meta.put({ key: 'onboarded', value: true }) })()`)
+  await B.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); await db.meta.put({ key: 'onboarded', value: true }) })()`)
   await B.goto(APP + '/', 3000)
   await B.until(`[...document.querySelectorAll('button')].some(b => /Use my account's data/.test(b.textContent))`, 30000)
   check('a fresh laptop is asked, as it should be, before it takes the account', true)
@@ -75,9 +75,9 @@ try {
   const cloud = (await rows('transactions')).filter(r => r.description === 'Coffee from the phone')
   check('it reached the cloud once', cloud.length === 1, String(cloud.length))
   await sleep(DELAY + 1500)
-  const onLaptop = await B.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); return (await db.transactions.toArray()).filter(t => t.description === 'Coffee from the phone').map(t => ({ txId: t.txId, synced: t.synced })) })()`)
+  const onLaptop = await B.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); return (await db.transactions.toArray()).filter(t => t.description === 'Coffee from the phone').map(t => ({ txId: t.txId, synced: t.synced })) })()`)
   check('the laptop holds it once, after the database announces it too', onLaptop.length === 1, JSON.stringify(onLaptop))
-  const onPhone = await A.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); return (await db.transactions.toArray()).filter(t => t.description === 'Coffee from the phone').length })()`)
+  const onPhone = await A.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); return (await db.transactions.toArray()).filter(t => t.description === 'Coffee from the phone').length })()`)
   check('and the phone holds it once, after hearing its own echo', onPhone === 1, String(onPhone))
 
   // What each device asked of the cloud, second by second, after the phone saved.
@@ -103,7 +103,7 @@ try {
   // ── Nothing keeps going back and forth ──
   {
     const probe = (s) => s.evaluate(`(async () => {
-      const { default: db } = await import('/src/db/db.js')
+      const { default: db } = await import('/src/db/db.ts')
       const out = {}
       for (const name of ['accounts','categories','debts','recurring','templates','goals','badges','challenges','note_folders','notes','trash']) {
         const rows = await db.table(name).toArray()
@@ -129,9 +129,9 @@ try {
 
   // ── The laptop changes something else: a budget ──
   const t1 = Date.now()
-  await B.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); const c = await db.categories.where('name').equals('Food').first(); await db.categories.update(c.id, { budget: 9999 }) })()`)
+  await B.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); const c = await db.categories.where('name').equals('Food').first(); await db.categories.update(c.id, { budget: 9999 }) })()`)
   let got = null
-  for (let i = 0; i < 40 && got !== 9999; i++) { got = await A.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); return (await db.categories.where('name').equals('Food').first())?.budget })()`); if (got !== 9999) await sleep(250) }
+  for (let i = 0; i < 40 && got !== 9999; i++) { got = await A.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); return (await db.categories.where('name').equals('Food').first())?.budget })()`); if (got !== 9999) await sleep(250) }
   check('a budget changed on the laptop arrives on the phone', got === 9999, `${got} after ${Date.now() - t1} ms`)
   const quietToasts = await A.evaluate(`[...document.querySelectorAll('[role="status"]')].map(e => e.textContent.trim()).filter(t => /other device/.test(t))`)
   check('without a toast: only new transactions are announced', quietToasts.length === 0, JSON.stringify(quietToasts))

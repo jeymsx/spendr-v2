@@ -3,8 +3,7 @@ import db from '../db/db'
 import { useLiveQuery } from './useLiveQuery'
 import { TREND_SETTINGS_KEY, readTrendSettings } from '../lib/trendSettings'
 
-// A JSDoc typedef in a JS module: the import check cannot see a type-only import of one.
-type TrendSettings = import('../lib/trendSettings').TrendSettings
+import type { TrendSettings } from '../lib/trendSettings'
 
 /**
  * How the Trend chart is drawn, kept current as it is changed - on this

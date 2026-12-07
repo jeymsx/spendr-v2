@@ -73,7 +73,7 @@ async function open(theme, desktop = false) {
     localStorage.clear()
     for (const [k, v] of Object.entries(data.ls)) localStorage.setItem(k, v)
     localStorage.setItem('spendr-theme', theme)
-    const { default: db } = await import('/src/db/db.js')
+    const { default: db } = await import('/src/db/db.ts')
     await db.open()
     for (const t of db.tables) {
       await t.clear()

@@ -58,7 +58,7 @@ try {
 
   // A note started with it open begins in it.
   await click('.d-page-head button', 'New note'); await s.sleep(1200)
-  const born = await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); const f = (await db.note_folders.toArray()).find(x => x.name === 'Work stuff'); const n = (await db.notes.toArray()).sort((a, b) => b.id - a.id)[0]; return { inFolder: n.folder === f.syncId, path: location.pathname } })()`)
+  const born = await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); const f = (await db.note_folders.toArray()).find(x => x.name === 'Work stuff'); const n = (await db.notes.toArray()).sort((a, b) => b.id - a.id)[0]; return { inFolder: n.folder === f.syncId, path: location.pathname } })()`)
   s.check('New note starts in the open folder', born.inFolder && /^\/notes\/\d+$/.test(born.path), JSON.stringify(born))
   // Left blank it goes (as before); open another note to move.
   await click('.note-filing [aria-label="Folders"] button', 'All notes'); await s.sleep(700)
@@ -78,12 +78,12 @@ try {
   await click('button[aria-label="Note options"]'); await s.sleep(400)
   await click('[role="menuitem"]', 'Tags'); await s.sleep(800)
   await type('.sheet-panel input', 'reflect, Quick Idea'); await key('Enter', 'Enter', 13, '\r'); await s.sleep(800)
-  let tg = await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); return (await db.notes.filter(n => n.title === 'A thought').first()).tags })()`)
+  let tg = await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); return (await db.notes.filter(n => n.title === 'A thought').first()).tags })()`)
   s.check('tags are tidied and saved: reflect, quick-idea', JSON.stringify(tg) === JSON.stringify(['reflect', 'quick-idea']), JSON.stringify(tg))
   s.check('with the tags already in use offered, to add with a tap', await s.evaluate(`/Your tags/.test(document.querySelector('.sheet-panel').textContent)`))
   await s.shot('notes-qa-tags.png')
   await click('.sheet-panel button', 'Remove reflect').catch(() => {}); await click('.sheet-panel [aria-label="Remove reflect"]'); await s.sleep(600)
-  tg = await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); return (await db.notes.filter(n => n.title === 'A thought').first()).tags })()`)
+  tg = await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); return (await db.notes.filter(n => n.title === 'A thought').first()).tags })()`)
   s.check('and one can be taken off', JSON.stringify(tg) === JSON.stringify(['quick-idea']), JSON.stringify(tg))
   await click('.sheet-panel button', 'Done'); await s.sleep(600)
 
@@ -98,7 +98,7 @@ try {
     const lit = chip.getAttribute('data-drop')
     chip.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }))
     await new Promise(r => setTimeout(r, 600))
-    const { default: db } = await import('/src/db/db.js')
+    const { default: db } = await import('/src/db/db.ts')
     const f = (await db.note_folders.toArray()).find(x => x.name === 'Ideas')
     const n = await db.notes.filter(x => x.title === 'Wishlist').first()
     return { lit, moved: n.folder === f.syncId, draggable: row.getAttribute('draggable') }
@@ -124,7 +124,7 @@ try {
   s.check('Delete says the notes stay', /will stay|stay, in All notes/.test(await s.evaluate(`document.querySelector('.sheet-panel')?.textContent ?? ''`)))
   await click('.sheet-panel button', 'Delete folder'); await s.sleep(1000)
   c = await chips()
-  const left = await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); const n = await db.notes.filter(n => n.title === 'A thought').first(); return { folder: n.folder, notes: await db.notes.count() } })()`)
+  const left = await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); const n = await db.notes.filter(n => n.title === 'A thought').first(); return { folder: n.folder, notes: await db.notes.count() } })()`)
   s.check('the folder is gone, All notes is showing, the note is kept unfiled', !c.some(x => x.startsWith('Work ')) && c[0].startsWith('All notes') && left.folder === null, JSON.stringify({ c, left }))
 
   const errs = s.consoleLog.filter(l => l.type === 'exception' || l.type === 'error')

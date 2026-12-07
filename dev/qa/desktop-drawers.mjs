@@ -25,7 +25,7 @@ try {
   s.check('  closes to Accounts, same page', st.path === '/accounts' && st.mark === 'same' && !st.drawer, JSON.stringify(st))
 
   // Edit account and Statement history, from an account's page.
-  const ids = await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); const a = await db.accounts.toArray(); return { any: a.find(x => x.type !== 'credit')?.id, credit: a.find(x => x.type === 'credit')?.id } })()`)
+  const ids = await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); const a = await db.accounts.toArray(); return { any: a.find(x => x.type !== 'credit')?.id, credit: a.find(x => x.type === 'credit')?.id } })()`)
   await open(`/accounts/${ids.any}`, `document.querySelector('.d-page-head') && !document.querySelector('.d-skel')`)
   await s.evaluate(mark); await click('.d-page-head button', 'Edit'); await s.until(`document.querySelector('.d-drawer input')`, 8000); await wait()
   st = await s.evaluate(state)

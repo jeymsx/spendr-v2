@@ -16,28 +16,28 @@ const fake = (dev) => JSON.stringify({ access_token: 'tok' + dev, token_type: 'b
 const signIn = (s, mode, dev) => s.evaluate(`localStorage.setItem('sb-localhost-auth-token', ${JSON.stringify(fake(dev))}); localStorage.setItem('spendr-view-mode', '${mode}'); localStorage.setItem('spendr-theme', 'light'); localStorage.setItem('spendr-sidebar', 'open')`)
 
 const ACCT = 'Cash'
-const bal = (s) => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); return (await db.accounts.where('name').equals(${JSON.stringify(ACCT)}).first())?.balance })()`)
+const bal = (s) => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); return (await db.accounts.where('name').equals(${JSON.stringify(ACCT)}).first())?.balance })()`)
 // What the ledger on that device says the balance should be: its opening plus every row's move.
 const cloudBal = async () => (await rows('accounts')).find(r => r.name === ACCT)?.balance
 const addExp = (s, amount, desc) => s.evaluate(`(async () => {
-  const { default: db } = await import('/src/db/db.js')
-  const { applyBalanceEffect } = await import('/src/db/balances.js')
+  const { default: db } = await import('/src/db/db.ts')
+  const { applyBalanceEffect } = await import('/src/db/balances.ts')
   const tx = { txId: crypto.randomUUID(), type: 'expense', amount: ${amount}, description: ${JSON.stringify(desc)}, category: 'Food', account: ${JSON.stringify(ACCT)}, date: new Date().toISOString(), synced: 0, updatedAt: new Date().toISOString() }
   await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => { await db.transactions.add(tx); await applyBalanceEffect(tx) })
   return tx.txId
 })()`)
 const del = (s, txId) => s.evaluate(`(async () => {
-  const { default: db } = await import('/src/db/db.js')
-  const { moveToTrash } = await import('/src/db/trash.js')
+  const { default: db } = await import('/src/db/db.ts')
+  const { moveToTrash } = await import('/src/db/trash.ts')
   const tx = await db.transactions.where('txId').equals(${JSON.stringify(txId)}).first()
   if (!tx) return 'missing'
   const r = await moveToTrash([tx])
   return r?.id ?? null
 })()`)
-const restore = (s, id) => s.evaluate(`(async () => { const { restoreFromTrash } = await import('/src/db/trash.js'); return restoreFromTrash(${id}) })()`)
-const has = (s, txId) => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); return !!(await db.transactions.where('txId').equals(${JSON.stringify(txId)}).first()) })()`)
+const restore = (s, id) => s.evaluate(`(async () => { const { restoreFromTrash } = await import('/src/db/trash.ts'); return restoreFromTrash(${id}) })()`)
+const has = (s, txId) => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); return !!(await db.transactions.where('txId').equals(${JSON.stringify(txId)}).first()) })()`)
 
-const txIds = (s) => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); return (await db.transactions.toArray()).map(t => t.txId).filter(Boolean).sort().join(',') })()`)
+const txIds = (s) => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); return (await db.transactions.toArray()).map(t => t.txId).filter(Boolean).sort().join(',') })()`)
 const cloudTxIds = async () => (await rows('transactions')).map(r => r.tx_id).filter(Boolean).sort().join(',')
 // The cloud's balance is only the last sender's view of it now, so it is not held to the ledger unless asked.
 const CLOUD = !process.env.SKIP_CLOUD_BALANCE
@@ -52,8 +52,8 @@ async function settle(label, ms = 6000) {
   // Carry on from the truth, so one failure does not fail every scenario after it.
   if (a !== expected || b !== expected || c !== expected) {
     await A.evaluate(`(async () => {
-      const { default: db } = await import('/src/db/db.js')
-      const b = await import('/src/db/balances.js')
+      const { default: db } = await import('/src/db/db.ts')
+      const b = await import('/src/db/balances.ts')
       if (b.setOpeningBalance) return b.setOpeningBalance(${JSON.stringify(ACCT)}, ${expected})
       const a = await db.accounts.where('name').equals(${JSON.stringify(ACCT)}).first(); await db.accounts.update(a.id, { balance: ${expected} })
     })()`)
@@ -72,10 +72,10 @@ try {
   await sleep(6000)
 
   await B.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false })
-  await B.send('Page.navigate', { url: APP + '/src/db/db.js' })
+  await B.send('Page.navigate', { url: APP + '/src/db/db.ts' })
   await sleep(1500)
   await signIn(B, 'desktop', 'B')
-  await B.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); await db.meta.put({ key: 'onboarded', value: true }) })()`)
+  await B.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); await db.meta.put({ key: 'onboarded', value: true }) })()`)
   await B.goto(APP + '/', 3000)
   await B.until(`[...document.querySelectorAll('button')].some(b => /Use my account's data/.test(b.textContent))`, 30000)
   await B.evaluate(`[...document.querySelectorAll('button')].find(b => /Use my account's data/.test(b.textContent)).click()`)

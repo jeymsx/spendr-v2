@@ -63,9 +63,7 @@ import { txBase } from './fxContext'
 import { convert } from './fx'
 import { STREAM_CYCLE_DAYS, findIncomeStreams, payName, streamDates } from './incomeStreams'
 import type { IncomeStream } from './incomeStreams'
-// fx.js declares RateTable in JSDoc, which npm run check's import check
-// cannot see as an export, so it is reached through an inline import() type.
-type RateTable = import('./fx').RateTable
+import type { RateTable } from './fx'
 import type { Account, Debt, Recurring, Transaction } from '../types'
 
 /** Prices a row in the ledger's currency. */

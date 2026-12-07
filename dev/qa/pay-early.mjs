@@ -17,8 +17,8 @@ try {
      plan: one month on the statement that has closed (paid), one on the
      statement running, one on the statement after. */
   const card = await ev(`(async () => {
-    const db = (await import('/src/db/db.js')).default
-    const { getCycleRange, cutoffDayOf } = await import('/src/utils/creditCycle.js')
+    const db = (await import('/src/db/db.ts')).default
+    const { getCycleRange, cutoffDayOf } = await import('/src/utils/creditCycle.ts')
     const acct = { name: 'SPayLater', type: 'credit', balance: 0, creditLimit: 20000, cutoffDate: 26, dueDate: 5, minimumPayment: 0, currency: 'PHP', color: '#a6361f', sort_order: 9, syncId: crypto.randomUUID(), updatedAt: new Date().toISOString() }
     const id = await db.accounts.add(acct)
     await db.balances.put({ account: 'SPayLater', balance: 0 })
@@ -62,7 +62,7 @@ try {
   await s.shot(`pay-early-sheet-${THEME}.png`)
 
   // 3. Pay it (what the swipe calls), then the page holds it as paid ahead.
-  await ev(`(async () => { const { postCardPayment } = await import('/src/db/txHelpers.js'); await postCardPayment({ cardName: 'SPayLater', fromName: 'BPI', amount: 6000 }) })()`)
+  await ev(`(async () => { const { postCardPayment } = await import('/src/db/txHelpers.ts'); await postCardPayment({ cardName: 'SPayLater', fromName: 'BPI', amount: 6000 }) })()`)
   await s.clickText('Cancel'); await s.sleep(1200)
   await s.until(`/paid ahead/.test(document.body.innerText)`, 8000)
   t = await text()
@@ -78,7 +78,7 @@ try {
 
   // 5. Nothing on Recurring or in the forecast asks for it.
   const bills = await ev(`(async () => {
-    const db = (await import('/src/db/db.js')).default
+    const db = (await import('/src/db/db.ts')).default
     const { creditCardBills } = await import('/src/lib/creditBills.ts')
     return creditCardBills({ accounts: await db.accounts.toArray(), transactions: await db.transactions.toArray() }).filter(b => b.name === 'SPayLater').length
   })()`)

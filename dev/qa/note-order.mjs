@@ -11,7 +11,7 @@ const clickNote = async (title) => {
   await s.sleep(1200)
 }
 const order = () => s.evaluate(`JSON.stringify([...document.querySelectorAll('.d-twopane-side [data-web-id^="note-"]')].map(e => e.querySelector('p, span, div')?.textContent?.trim().slice(0, 18)))`)
-const stamps = () => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); return JSON.stringify((await db.notes.toArray()).map(n => [n.title ?? n.text?.slice(0, 12), n.editedAt])) })()`)
+const stamps = () => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); return JSON.stringify((await db.notes.toArray()).map(n => [n.title ?? n.text?.slice(0, 12), n.editedAt])) })()`)
 try {
   await s.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
   await s.send('Emulation.setFocusEmulationEnabled', { enabled: true })

@@ -58,9 +58,7 @@
 
 import { convert } from './fx'
 import { isLiquid } from './accountMeta'
-// fx.js declares RateTable in JSDoc, which npm run check's import check
-// cannot see as an export, so it is reached through an inline import() type.
-type RateTable = import('./fx').RateTable
+import type { RateTable } from './fx'
 import type { Account, AccountSplit, AllocatedGoal, Goal, GoalAllocation, GoalTotals } from '../types'
 
 /** Rank step. Leaves room to insert between two goals without a full rewrite. */

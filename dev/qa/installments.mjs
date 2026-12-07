@@ -17,7 +17,7 @@ try {
 
   // A 12 × ₱3,000 phone on BPI Credit, bought two months ago on the 10th.
   const plan = await ev(`(async () => {
-    const db = (await import('/src/db/db.js')).default
+    const db = (await import('/src/db/db.ts')).default
     if (!(await db.categories.where('name').equals('Gadgets').first())) await db.categories.add({ name: 'Gadgets', icon: '📱', color: '#6366f1', type: 'expense', budget: 5000 })
     else await db.categories.where('name').equals('Gadgets').modify({ budget: 5000 })
     const now = new Date()
@@ -44,7 +44,7 @@ try {
   await s.shot('plan-transactions.png')
 
   // 2. Its drawer: the plan, what is billed; then the card's own page lists each payment.
-  const id = await ev(`(async () => { const db = (await import('/src/db/db.js')).default; return (await db.transactions.filter(t => /iPhone 17 \\(1\\/12\\)/.test(t.description ?? '')).first()).id })()`)
+  const id = await ev(`(async () => { const db = (await import('/src/db/db.ts')).default; return (await db.transactions.filter(t => /iPhone 17 \\(1\\/12\\)/.test(t.description ?? '')).first()).id })()`)
   await go('/transactions?tx=' + id)
   await s.until(`document.querySelector('.d-drawer')`, 5000); await s.sleep(500)
   const drawer = await ev(`document.querySelector('.d-drawer').innerText.replace(/\\s+/g, ' ')`)
@@ -52,7 +52,7 @@ try {
   await s.shot('plan-drawer.png')
   await ev(`history.back()`); await s.sleep(500)
 
-  const card = await ev(`(async () => { const db = (await import('/src/db/db.js')).default; return (await db.accounts.where('name').equals('BPI Credit').first()).id })()`)
+  const card = await ev(`(async () => { const db = (await import('/src/db/db.ts')).default; return (await db.accounts.where('name').equals('BPI Credit').first()).id })()`)
   await go('/accounts/' + card)
   await s.until(`/iPhone 17/.test(document.querySelector('.d-page')?.innerText ?? '')`, 15000)
   console.log('CARD', JSON.stringify(await ev(`document.querySelector('.d-page').innerText.replace(/\\s+/g, ' ').slice(0, 1600)`)))
@@ -91,9 +91,9 @@ try {
 
   // 6. Deleting one payment - handed over as a list draws it - takes the whole plan, and stores nothing drawn.
   const del = await ev(`(async () => {
-    const db = (await import('/src/db/db.js')).default
-    const { foldPlans } = await import('/src/utils/installments.js')
-    const { moveToTrash } = await import('/src/db/trash.js')
+    const db = (await import('/src/db/db.ts')).default
+    const { foldPlans } = await import('/src/utils/installments.ts')
+    const { moveToTrash } = await import('/src/db/trash.ts')
     const all = await db.transactions.toArray()
     const drawn = foldPlans(all).find(t => t.plan && /iPhone 17/.test(t.description ?? ''))
     const moved = await moveToTrash([drawn])

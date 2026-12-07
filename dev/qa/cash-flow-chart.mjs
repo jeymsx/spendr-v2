@@ -23,7 +23,7 @@ try {
   }
   // A long tail: ten more categories, each with a little spent and a little earned this month.
   if (process.env.TAIL) await s.evaluate(`(async () => {
-    const { default: db } = await import('/src/db/db.js')
+    const { default: db } = await import('/src/db/db.ts')
     const now = new Date()
     const names = ['Pets', 'Gifts', 'Health', 'Hobbies', 'Kids', 'Coffee', 'Books', 'Travel', 'Games', 'Donations']
     for (const [i, name] of names.entries()) {

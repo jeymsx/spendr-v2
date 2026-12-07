@@ -25,7 +25,7 @@ try {
   /* A goal saved one and a half times over, a card over its limit, and a
      net worth in the tens of millions. */
   await ev(`(async () => {
-    const db = (await import('/src/db/db.js')).default
+    const db = (await import('/src/db/db.ts')).default
     const now = new Date().toISOString()
     await db.goals.add({ name: 'Laptop', icon: '', target: 12000, accounts: ['Maya Savings'], priority: 0, syncId: crypto.randomUUID(), updatedAt: now })
     await db.accounts.add({ name: 'Over Card', type: 'credit', balance: 0, creditLimit: 5000, cutoffDate: 20, dueDate: 5, minimumPayment: 0, currency: 'PHP', color: '#0f766e', sort_order: 9, syncId: crypto.randomUUID(), updatedAt: now })
@@ -34,7 +34,7 @@ try {
       { txId: crypto.randomUUID(), type: 'expense', amount: 6200, category: 'Shopping', account: 'Over Card', description: 'Phone', date: now, updatedAt: now },
       { txId: crypto.randomUUID(), type: 'inflow', amount: 12300000, category: 'Salary', account: 'BPI', description: 'Property sale', date: now, updatedAt: now },
     ])
-    const { applyBalanceEffects } = await import('/src/db/balances.js')
+    const { applyBalanceEffects } = await import('/src/db/balances.ts')
     await applyBalanceEffects(await db.transactions.where('account').anyOf(['Over Card', 'BPI']).filter(t => t.amount >= 6200).toArray())
   })()`)
 

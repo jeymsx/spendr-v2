@@ -20,7 +20,7 @@ if (await s.until(`[...document.querySelectorAll('button')].some(b => /Move them
 }
 const name = 'QA Coffee ' + Date.now().toString(36).slice(-4)
 await s.evaluate(`(async () => {
-  const { default: db } = await import('/src/db/db.js')
+  const { default: db } = await import('/src/db/db.ts')
   const acct = (await db.accounts.toArray())[0]?.name ?? 'Cash'
   await db.templates.add({ name: ${JSON.stringify(name)}, type: 'expense', amount: 120, account: acct, category: 'Food', description: ${JSON.stringify(name)}, updatedAt: new Date().toISOString() })
 })()`)

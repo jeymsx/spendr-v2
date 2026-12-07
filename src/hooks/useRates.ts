@@ -7,8 +7,7 @@ import {
 } from '../lib/fx'
 import type { MetaRow } from '../types'
 
-// A JSDoc typedef in a JS module: the import check cannot see a type-only import of one.
-type RateTable = import('../lib/fx').RateTable
+import type { RateTable } from '../lib/fx'
 
 /**
  * The exchange-rate table, fetched only if this ledger actually needs one.

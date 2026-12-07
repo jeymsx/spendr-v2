@@ -6,8 +6,7 @@ import useRates from './useRates'
 import { buildForecast } from '../lib/forecast'
 import { FORECAST_FLOOR_KEY, FORECAST_SETTINGS_KEY, forecastOptions, readForecastSettings } from '../lib/forecastSettings'
 
-// A JSDoc typedef in a JS module: the import check cannot see a type-only import of one.
-type ForecastSettings = import('../lib/forecastSettings').ForecastSettings
+import type { ForecastSettings } from '../lib/forecastSettings'
 
 /** The meta key the forecast's floor is kept under. */
 export const FLOOR_KEY = FORECAST_FLOOR_KEY

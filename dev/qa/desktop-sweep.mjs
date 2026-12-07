@@ -27,7 +27,7 @@ try {
     try { seeded = await s.evaluate(seedIdb({ version })) } catch { /* not yet */ }
   }
   await s.evaluate(`localStorage.setItem('spendr-theme', ${JSON.stringify(THEME)}); localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.removeItem('spendr-sidebar')`)
-  const ids = JSON.parse(await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); const a = await db.accounts.toArray(); const g = await db.goals.toArray(); const r = await db.recurring.toArray(); const d = await db.debts.toArray(); return JSON.stringify({ acct: a.map(x => x.id), goal: g[0]?.id, rec: r[0]?.id, person: d[0] ? encodeURIComponent(String(d[0].name).trim().toLowerCase()) : null }) })()`))
+  const ids = JSON.parse(await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); const a = await db.accounts.toArray(); const g = await db.goals.toArray(); const r = await db.recurring.toArray(); const d = await db.debts.toArray(); return JSON.stringify({ acct: a.map(x => x.id), goal: g[0]?.id, rec: r[0]?.id, person: d[0] ? encodeURIComponent(String(d[0].name).trim().toLowerCase()) : null }) })()`))
   const extra = [...ids.acct.map(i => `/accounts/${i}`), ids.goal && `/goals/${ids.goal}`, ids.rec && `/recurring/${ids.rec}`, ids.person && `/debts/person/${ids.person}`].filter(Boolean)
   for (const p of [...PAGES, ...extra]) {
     const before = s.consoleLog.length

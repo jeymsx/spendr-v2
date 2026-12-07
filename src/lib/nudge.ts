@@ -1,7 +1,7 @@
 import { isoToDateInput, toDateInput } from '../utils/txDate'
+import type { Reminder } from './reminders'
 /* A type query rather than an import, while reminders.js is JavaScript: the
    import check reads only its runtime exports, and a JSDoc typedef is none. */
-type Reminder = import('./reminders').Reminder
 
 /**
  * The daily check-in: one push a day at a time you pick - "Anything to log

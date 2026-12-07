@@ -17,8 +17,7 @@ import { debtsNetAt } from '../lib/trend'
 import { debtsCountFrom } from '../lib/netWorth'
 import { spendingRows } from './installments'
 
-// A JSDoc typedef in a JS module: the import check cannot see a type-only import of one.
-type RateTable = import('../lib/fx').RateTable
+import type { RateTable } from '../lib/fx'
 
 // ── Formatter ──────────────────────────────────────────────────────────────────
 

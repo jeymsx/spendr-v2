@@ -90,7 +90,7 @@ for (const mode of (process.env.MODES ?? 'desktop,phone').split(',')) {
       } else console.log(`(${tag}: Start challenge disabled, running dialog skipped)`)
 
       // ── A wish's dialog ──
-      await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.js'); const now = new Date().toISOString(); await db.wishes.clear(); await db.wishes.add({ syncId: 'qa-wish-1', name: 'Bluetooth speaker', price: 2450, currency: 'PHP', link: 'https://shopee.ph/', note: null, coolUntil: '2026-10-01', status: 'waiting', decidedAt: null, txId: null, goalName: null, createdAt: now, updatedAt: now, synced: 0 }) })()`)
+      await s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); const now = new Date().toISOString(); await db.wishes.clear(); await db.wishes.add({ syncId: 'qa-wish-1', name: 'Bluetooth speaker', price: 2450, currency: 'PHP', link: 'https://shopee.ph/', note: null, coolUntil: '2026-10-01', status: 'waiting', decidedAt: null, txId: null, goalName: null, createdAt: now, updatedAt: now, synced: 0 }) })()`)
       await s.goto(APP + '/wishlist', 2500)
       await s.until(`[...document.querySelectorAll('button')].some(b => b.textContent.includes('Bluetooth speaker'))`, 15000)
       await s.evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('Bluetooth speaker') && !/^(Skip|Buy)$/.test(b.textContent.trim())).click()`)

@@ -1,9 +1,7 @@
 import { getBaseCurrency, fmt } from './money'
 import { convert } from './fx'
 import { getFxContext } from './fxContext'
-// fx.js declares RateTable in JSDoc, which npm run check's import check
-// cannot see as an export, so it is reached through an inline import() type.
-type RateTable = import('./fx').RateTable
+import type { RateTable } from './fx'
 import type { WishRow } from '../types'
 
 /**

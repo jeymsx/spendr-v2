@@ -1,8 +1,7 @@
 import db from './db'
 import type { MetaRow } from '../types'
 
-// A JSDoc typedef in a JS module: the import check cannot see a type-only import of one.
-type FeedItem = import('../lib/notifications').FeedItem
+import type { FeedItem } from '../lib/notifications'
 
 /**
  * The notifications list, as stored.

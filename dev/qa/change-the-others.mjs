@@ -5,7 +5,7 @@ import { session, sleep, APP } from './harness.mjs'
 const fake = JSON.stringify({ access_token: 'tokA', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'refreshA', user: { id: 'u1', aud: 'authenticated', role: 'authenticated', email: 'test@example.com', app_metadata: {}, user_metadata: { full_name: 'Test User' }, created_at: '2026-01-01T00:00:00Z' } })
 
 const seed = (tag) => `(async () => {
-  const { default: db } = await import('/src/db/db.js')
+  const { default: db } = await import('/src/db/db.ts')
   for (const [name, color] of [['Shopping', '#ec4899'], ['Food', '#f97316']]) {
     if (!(await db.categories.where('name').equals(name).first())) await db.categories.add({ name, type: 'expense', icon: '🛍️', color, budget: 0 })
   }
@@ -20,7 +20,7 @@ const seed = (tag) => `(async () => {
   return acct
 })()`
 const cats = (tag) => `(async () => {
-  const { default: db } = await import('/src/db/db.js')
+  const { default: db } = await import('/src/db/db.ts')
   const all = await db.transactions.toArray()
   return all.filter(t => /${tag}/i.test(t.description ?? '')).sort((a, b) => b.date.localeCompare(a.date)).map(t => t.description.trim().split(' ').slice(-2, -1)[0] + ':' + t.category).join(' ')
 })()`

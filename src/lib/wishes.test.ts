@@ -3,9 +3,7 @@ import {
   coolDaysFor, coolUntilFrom, readyAt, isReady, daysToGo, daysWaited, sortWishes, readyCount,
   keptTotal, cleanLink, readShared, wishBody, ASK_HOUR,
 } from './wishes'
-// fx.js declares RateTable in JSDoc, which npm run check's import check
-// cannot see as an export, so it is reached through an inline import() type.
-type RateTable = import('./fx').RateTable
+import type { RateTable } from './fx'
 import type { WishRow } from '../types'
 
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h)
