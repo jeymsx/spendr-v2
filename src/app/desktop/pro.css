@@ -1935,18 +1935,12 @@ html.web .d-card-all {
   border: 1px solid var(--d-border);
   background: var(--d-panel);
   box-shadow: var(--d-card-shadow);
-  transition:
-    border-color 0.15s,
-    translate 0.2s var(--ease-out);
+  transition: border-color 0.15s;
 }
+/* Hover changes colour, never position (DESIGN.md): the border takes the
+   accent, as the help centre's topics and the card beside it do. */
 html.web .d-card-all:hover {
   border-color: rgba(var(--color-primary-rgb), 0.5);
-}
-/* Movement only under a real mouse: after a tap on a touchscreen laptop a lift would stay stuck. */
-@media (hover: hover) and (pointer: fine) {
-  html.web .d-card-all:hover {
-    translate: 0 -2px;
-  }
 }
 html.web .d-card-all:focus-visible {
   outline: none;
@@ -1999,17 +1993,10 @@ html.web .d-card-all-go {
   justify-content: center;
   background: var(--d-hover);
   color: var(--d-ink);
-  transition:
-    background-color 0.15s,
-    translate 0.2s var(--ease-out);
+  transition: background-color 0.15s;
 }
 html.web .d-card-all:hover .d-card-all-go {
   background: rgba(var(--color-primary-rgb), 0.14);
-}
-@media (hover: hover) and (pointer: fine) {
-  html.web .d-card-all:hover .d-card-all-go {
-    translate: 2px 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2623,14 +2610,7 @@ html.web .d-wrapped-tile {
   padding: 20px 24px;
   border-radius: var(--d-r-lg);
   color: #fff;
-  transition:
-    translate 0.2s var(--ease-out),
-    box-shadow 0.2s;
-}
-@media (hover: hover) and (pointer: fine) {
-  html.web .d-wrapped-tile:hover {
-    translate: 0 -2px;
-  }
+  transition: box-shadow 0.2s;
 }
 html.web .d-wrapped-tile:focus-visible {
   outline: none;
@@ -2640,6 +2620,7 @@ html.web .d-wrapped-label {
   font-size: 13.5px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.78);
+  transition: color 0.15s;
 }
 /* The words stay clear of the gift in the corner. */
 html.web .d-wrapped-tile > span {
@@ -2660,6 +2641,12 @@ html.web .d-wrapped-note {
   font-size: 13px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.86);
+  transition: color 0.15s;
+}
+/* Hover changes colour, never position (DESIGN.md): on the gradient that is
+   the words coming up to full white, the way in reading clearer. */
+html.web .d-wrapped-tile:hover :is(.d-wrapped-label, .d-wrapped-note) {
+  color: #fff;
 }
 html.web .d-wrapped-art {
   position: absolute;
@@ -2751,8 +2738,8 @@ html.web .d-policy-body {
 
 /* ── Accent colour (pages/WebSettingsAccent): the accents in one line, each
    a miniature of the app; the one in use is ringed in its own colour. The
-   line's padding is room for that ring and the lift on hover, which an
-   overflow-x box would otherwise clip. */
+   line's padding is room for that ring, which an overflow-x box would
+   otherwise clip. */
 html.web .d-accent-line {
   position: relative;
   display: flex;
@@ -2774,12 +2761,12 @@ html.web .d-accent:focus-visible {
 html.web .d-accent .accent-frame {
   transition:
     box-shadow 0.18s var(--ease-out),
-    translate 0.25s var(--ease-out);
+    border-color 0.15s;
 }
-@media (hover: hover) and (pointer: fine) {
-  html.web .d-accent:hover .accent-frame {
-    translate: 0 -2px;
-  }
+/* Hover changes colour, never position (DESIGN.md): the card's hairline
+   takes the accent it previews. */
+html.web .d-accent:hover .accent-frame {
+  border-color: color-mix(in srgb, var(--swatch) 50%, transparent);
 }
 html.web .d-accent.is-on .accent-frame {
   box-shadow:
@@ -3038,17 +3025,11 @@ html.web .d-help-topic {
   background: var(--d-panel);
   border: 1px solid var(--d-border);
   box-shadow: var(--d-card-shadow);
-  transition:
-    border-color 0.15s var(--ease-out),
-    translate 0.2s var(--ease-out);
+  transition: border-color 0.15s var(--ease-out);
 }
+/* Colour only: hover never moves a thing (DESIGN.md). */
 html.web .d-help-topic:hover {
   border-color: rgba(var(--color-primary-rgb), 0.35);
-}
-@media (hover: hover) and (pointer: fine) {
-  html.web .d-help-topic:hover {
-    translate: 0 -2px;
-  }
 }
 html.web .d-help-topic:focus-visible {
   outline: none;
