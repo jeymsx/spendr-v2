@@ -10,6 +10,19 @@ const tap = async (x, y) => {
   await S.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 })
   await S.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 })
 }
+/* Fades run on the audio clock, not the page's. Headless Chrome can take two seconds or more to
+   start its audio output, with the context saying "running" while its clock stands still, and
+   under load that clock can run slower than the wall's. So the check waits on the music's own
+   state, with a generous deadline, instead of sleeping a fixed time and hoping the fade is done. */
+const settle = async (pass, ms) => {
+  const end = Date.now() + ms
+  let p = await peek()
+  while (!pass(p) && Date.now() < end) {
+    await sleep(100)
+    p = await peek()
+  }
+  return p
+}
 const ok = []
 const check = (name, pass, detail = '') => {
   ok.push(pass)
@@ -34,13 +47,12 @@ const at = await S.evaluate(
 check('the preview row is there', !!row)
 await tap(at.x, at.y)
 await S.until(`/Slide 1 of/.test(${live})`, 60000)
-await sleep(2200)
-let p = await peek()
-check(
-  'the music plays from the first slide, with no tap but the one that opened it',
-  p?.want === 'blue' && p.tracks.blue && !p.tracks.blue.paused && p.tracks.blue.at > 0.5 && p.master > 0.5,
-  JSON.stringify(p),
-)
+const firstPlays = p =>
+  p?.want === 'blue' && p.tracks.blue && !p.tracks.blue.paused && p.tracks.blue.at > 0.5 && p.master > 0.5
+// Played half a second in and fully up: by then the audio clock is running, and the crossfade
+// below starts from a track at full, as it does for a person.
+let p = await settle(p => firstPlays(p) && p.tracks.blue.gain > 0.95, 20000)
+check('the music plays from the first slide, with no tap but the one that opened it', firstPlays(p), JSON.stringify(p))
 check(
   'the other tracks, woken by that tap, wait paused',
   ['coral', 'lime', 'lilac'].every(n => !p.tracks[n] || p.tracks[n].paused),
@@ -50,22 +62,21 @@ check(
 // Into the money chapter: sample the crossfade.
 await key('ArrowRight')
 const samples = []
-for (let i = 0; i < 14; i++) {
-  samples.push(await peek())
-  await sleep(180)
+// Until the old track is out and the new one is up, however long the audio clock takes.
+for (let i = 0; i < 60; i++) {
+  const s = await peek()
+  samples.push(s)
+  if ((s.tracks.blue?.gain ?? 0) === 0 && (s.tracks.coral?.gain ?? 0) >= 0.99) break
+  await sleep(150)
 }
 const both = samples.some(s => s.tracks.blue?.gain > 0.2 && s.tracks.coral?.gain > 0.2)
 const minSum = Math.min(...samples.map(s => (s.tracks.blue?.gain ?? 0) + (s.tracks.coral?.gain ?? 0)))
 console.log(samples.map(s => `${s.tracks.blue?.gain}/${s.tracks.coral?.gain}`).join(' '))
 check('the two tracks overlap as the chapter changes', both)
 check('no quiet gap in the crossfade', minSum > 0.6, String(minSum))
-await sleep(1500)
-p = await peek()
-check(
-  'the old track pauses once faded, keeping its place',
-  p.tracks.blue.paused && p.tracks.blue.at > 1 && !p.tracks.coral.paused,
-  JSON.stringify(p.tracks),
-)
+const oldPaused = p => p.tracks.blue.paused && p.tracks.blue.at > 1 && !p.tracks.coral.paused
+p = await settle(oldPaused, 5000)
+check('the old track pauses once faded, keeping its place', oldPaused(p), JSON.stringify(p.tracks))
 
 // Hammer Next and Back across chapters.
 for (let i = 0; i < 24; i++) {
@@ -76,32 +87,26 @@ for (let i = 0; i < 10; i++) {
   await key('ArrowLeft')
   await sleep(30)
 }
-await sleep(3200)
-p = await peek()
-const playing = Object.entries(p.tracks).filter(([, t]) => !t.paused)
-check(
-  "after fast Next and Back, only the slide's own track plays, at full",
-  playing.length === 1 && playing[0][0] === p.want && playing[0][1].gain > 0.95 && p.master > 0.5,
-  JSON.stringify(p),
-)
+const settled = p => {
+  const playing = Object.entries(p.tracks).filter(([, t]) => !t.paused)
+  return playing.length === 1 && playing[0][0] === p.want && playing[0][1].gain > 0.95 && p.master > 0.5
+}
+p = await settle(settled, 10000)
+check("after fast Next and Back, only the slide's own track plays, at full", settled(p), JSON.stringify(p))
 
 // Pausing hushes; playing brings it back.
 await S.evaluate(
   `[...document.querySelectorAll('button')].find(b => /^Pause /.test(b.getAttribute('aria-label') ?? ''))?.click()`,
 )
-await sleep(900)
-p = await peek()
-check(
-  'pausing the story hushes and pauses the music',
-  p.master < 0.05 && Object.values(p.tracks).every(t => t.paused),
-  JSON.stringify(p),
-)
+const hushed = p => p.master < 0.05 && Object.values(p.tracks).every(t => t.paused)
+p = await settle(hushed, 4000)
+check('pausing the story hushes and pauses the music', hushed(p), JSON.stringify(p))
 await S.evaluate(
   `[...document.querySelectorAll('button')].find(b => /^Play /.test(b.getAttribute('aria-label') ?? ''))?.click()`,
 )
-await sleep(1200)
-p = await peek()
-check('playing again brings it back', p.master > 0.5 && !p.tracks[p.want].paused, JSON.stringify(p))
+const back = p => p.master > 0.5 && !p.tracks[p.want].paused
+p = await settle(back, 5000)
+check('playing again brings it back', back(p), JSON.stringify(p))
 
 // A quick tap is not a hold.
 await tap(30, 500)
@@ -111,13 +116,11 @@ check('a quick tap does not hush the music', p.master > 0.5, JSON.stringify(p))
 
 // The switch.
 await S.evaluate(`document.querySelector('button[aria-label="Turn the music off"]').click()`)
-await sleep(900)
-p = await peek()
+p = await settle(p => p.master < 0.05, 4000)
 const saved = await S.evaluate(`localStorage.getItem('spendr-year-wrapped-sound')`)
 check('the switch turns the music off, and is remembered', p.master < 0.05 && saved === 'off', JSON.stringify(p))
 await S.evaluate(`document.querySelector('button[aria-label="Turn the music on"]').click()`)
-await sleep(1200)
-p = await peek()
+p = await settle(p => p.master > 0.5, 5000)
 check('and back on', p.master > 0.5, JSON.stringify(p))
 
 const errs = S.consoleLog.filter(
