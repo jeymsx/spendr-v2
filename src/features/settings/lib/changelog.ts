@@ -29,6 +29,16 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ title, desc }) => ({ title, desc })),
   },
   {
+    version: '1.3.4',
+    date: '2026-12-08',
+    items: [
+      {
+        title: 'Yearly cards to share on iPhone',
+        desc: "The yearly Wrapped's cards to share now draw on an iPhone, and much faster.",
+      },
+    ],
+  },
+  {
     version: '1.3.3',
     date: '2026-12-08',
     items: [

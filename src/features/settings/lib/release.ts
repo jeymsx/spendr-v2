@@ -20,7 +20,7 @@ import { version } from '../../../../package.json'
 export const APP_VERSION = version
 
 /** When this release went out, 'YYYY-MM-DD'. */
-export const RELEASE_DATE = '2026-12-08'
+export const RELEASE_DATE = '2026-12-09'
 
 export interface ReleaseNote {
   /** a name What's New draws a glyph for */
@@ -33,7 +33,7 @@ export interface ReleaseNote {
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
     icon: 'gift',
-    title: 'Yearly cards to share on iPhone',
-    desc: "The yearly Wrapped's cards to share now draw on an iPhone, and much faster.",
+    title: 'Share what your year cost',
+    desc: 'The yearly Wrapped has a new card to share: everything you spent, your biggest month and your biggest buy.',
   },
 ]
