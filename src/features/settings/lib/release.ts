@@ -20,7 +20,7 @@ import { version } from '../../../../package.json'
 export const APP_VERSION = version
 
 /** When this release went out, 'YYYY-MM-DD'. */
-export const RELEASE_DATE = '2026-12-07'
+export const RELEASE_DATE = '2026-12-08'
 
 export interface ReleaseNote {
   /** a name What's New draws a glyph for */
@@ -32,8 +32,28 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    icon: 'sparkle',
+    title: 'Taps that answer',
+    desc: 'Buttons, rows and links answer your tap the same way everywhere.',
+  },
+  {
+    icon: 'wallet',
+    title: 'One green for money in',
+    desc: 'Money coming in is the same shade of green across the app.',
+  },
+  {
     icon: 'receipt',
-    title: 'Cards to share on iPhone',
-    desc: 'The cards to share at the end of the yearly Wrapped now draw on an iPhone.',
+    title: 'Spinners that turn',
+    desc: 'The backup and report spinners turn properly while a file is prepared.',
+  },
+  {
+    icon: 'motion',
+    title: 'Calmer with Reduce motion',
+    desc: "Your phone's Reduce motion now also calms the header, the delete bin and loading shimmer.",
+  },
+  {
+    icon: 'phone',
+    title: 'A quicker first open',
+    desc: 'The app opens faster on a first visit.',
   },
 ]
