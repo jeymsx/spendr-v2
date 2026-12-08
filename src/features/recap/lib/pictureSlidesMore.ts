@@ -269,7 +269,7 @@ export const DETAIL_SLIDES = {
     const rows: Array<Array<{ emoji: string; art?: string; text: string; w: number }>> = []
     for (const t of p.traits) {
       const text = clip(g, t.text, INNER - 108)
-      const pill = { emoji: t.emoji, text, w: 108 + g.measureText(text).width }
+      const pill = { emoji: t.emoji, art: t.art, text, w: 108 + g.measureText(text).width }
       const row = rows[rows.length - 1]
       const used = row ? row.reduce((s, x) => s + x.w + PILL_GAP, 0) : 0
       if (row && used + pill.w <= INNER) row.push(pill)

@@ -129,10 +129,14 @@ export function gatherFacts({
   const hasLast = since != null && since < `${monthKey}-01`
 
   // ── Where it went ──
-  /* Keyed by the category as the row has it. Typed as a name: a spending row
-     without one is keyed by its null, as it always was, and reads as that. */
+  /* Keyed by the category as the row has it. A spending row without one is
+     counted as Uncategorized, the name the rest of the app gives it, rather
+     than reading as "null". */
   const byCat = new Map<string, number>()
-  for (const t of monthSpend) byCat.set(t.category as string, (byCat.get(t.category as string) ?? 0) + txBase(t))
+  for (const t of monthSpend) {
+    const name = t.category || 'Uncategorized'
+    byCat.set(name, (byCat.get(name) ?? 0) + txBase(t))
+  }
   const byCategory = [...byCat.entries()]
     .map(([n, value]) => ({ name: n, value }))
     .filter(c => c.value > 0)

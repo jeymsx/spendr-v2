@@ -346,6 +346,17 @@ describe('planLimitSave', () => {
     expect(plan).toEqual([{ id: 1, patch: { budget: 1500 } }])
   })
 
+  it('skips a category that has no id yet', () => {
+    const plan = planLimitSave({
+      categories: [{ name: 'New', type: 'expense', budget: 0 }, cat(1)],
+      budgets: { undefined: 900, 1: 400 },
+      carry: {},
+      globalDefault: false,
+      month,
+    })
+    expect(plan).toEqual([{ id: 1, patch: { budget: 400 } }])
+  })
+
   it('leaves the categories nobody touched out of the plan', () => {
     const plan = planLimitSave({
       categories: [cat(1, { budget: 1000 }), cat(2, { budget: 500 })],

@@ -16,7 +16,7 @@ const accounts = [
   { name: 'BPI', type: 'bank', balance: 38400 },
   { name: 'Maya Savings', type: 'savings', balance: 52000 },
   { name: 'Pag-IBIG MP2', type: 'investment', balance: 52340 },
-  { name: 'BPI Credit', type: 'credit', balance: 0, creditLimit: 40000, cutoffDay: 20, dueDay: 15 },
+  { name: 'BPI Credit', type: 'credit', balance: 0, creditLimit: 40000, statementDate: 20, dueDate: 15 },
 ]
 
 const categories = [
@@ -204,6 +204,13 @@ describe('gatherFacts: what happened', () => {
     expect(f.month.biggestDay).toEqual({ label: 'Oct 5', amount: 12000 })
     expect(f.month.biggestBuy).toEqual({ name: 'Decathlon', amount: 2700, category: 'Shopping' })
     expect(f.month.byCategory[0]).toEqual({ name: 'Rent', value: 12000 })
+  })
+
+  it('counts spending with no category as Uncategorized, not "null"', () => {
+    const loose = { id: 900, type: 'expense', amount: 300, category: null, account: 'BPI', date: at(2026, 10, 6) }
+    const g = gatherFacts({ ...base, txs: [...txs, loose] })
+    expect(g.month.byCategory).toContainEqual({ name: 'Uncategorized', value: 300 })
+    expect(g.month.byCategory.some(c => c.name == null || c.name === 'null')).toBe(false)
   })
 
   it('counts a quiet run from today back', () => {

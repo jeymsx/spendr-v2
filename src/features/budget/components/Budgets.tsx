@@ -148,7 +148,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
         month: thisMonth,
       })
       await db.transaction('rw', db.categories, async () => {
-        for (const { id, patch } of plan) await db.categories.update(id!, patch)
+        for (const { id, patch } of plan) await db.categories.update(id, patch)
       })
       setLocalBudgets({})
       setLocalRollover({})

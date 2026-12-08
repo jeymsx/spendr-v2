@@ -88,7 +88,7 @@ export function useAccountsView() {
   )
 
   const groups = useMemo(() => {
-    const all = (accounts ?? []).filter(a => !a.archived)
+    const all = accounts ?? []
     const order = (a: Account, b: Account) =>
       (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || String(a.name).localeCompare(String(b.name))
     const children = new Map<string, Account[]>()

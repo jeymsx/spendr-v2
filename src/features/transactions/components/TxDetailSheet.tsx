@@ -192,10 +192,12 @@ export default function TxDetailSheet({
   const [refunding, setRefunding] = useState(false)
 
   async function handleRefund({ amount, toAccount }: { amount: number; toAccount: string | undefined }) {
+    const row = tx ?? lastTx
+    if (!row?.txId) return
     setRefunding(true)
     try {
-      await postRefund({ originalTxId: tx!.txId!, amount, toAccount })
-      showToast(`Refund of ${fmt(amount, currencyOfTx(tx))} logged`)
+      await postRefund({ originalTxId: row.txId, amount, toAccount })
+      showToast(`Refund of ${fmt(amount, currencyOfTx(row))} logged`)
       setRefundOpen(false)
     } catch (e) {
       console.error('[TxDetailSheet] refund failed:', e)
@@ -271,7 +273,12 @@ export default function TxDetailSheet({
     setMode('edit')
   }
 
+  /* Save, delete and refund read the row still on screen: `tx` goes null the
+     moment the sheet starts to close, and a tap in that moment used to fail
+     with a toast. */
   async function handleSave() {
+    const row = tx ?? lastTx
+    if (!row) return
     setSaving(true)
     try {
       const newAmount = parseFloat(editAmount) || 0
@@ -280,7 +287,7 @@ export default function TxDetailSheet({
          local date onto a UTC time. */
       // A plan's payment keeps a date ahead; anything else is capped at now.
       // Null only without an original date, and a stored row always has one.
-      const newDateISO = editDate ? dateInputToIso(editDate, tx!.date, undefined, isInstallmentRow(tx!))! : tx!.date
+      const newDateISO = editDate ? dateInputToIso(editDate, row.date, undefined, isInstallmentRow(row))! : row.date
 
       const patch: Partial<Transaction> = {
         amount: newAmount,
@@ -290,27 +297,27 @@ export default function TxDetailSheet({
         synced: UNSYNCED,
       }
 
-      if (tx!.type !== 'transfer') {
-        patch.category = editCategory?.name ?? tx!.category
-        patch.account = editAccount?.name ?? tx!.account
+      if (row.type !== 'transfer') {
+        patch.category = editCategory?.name ?? row.category
+        patch.account = editAccount?.name ?? row.account
       } else {
-        patch.fromAccount = editFrom?.name ?? tx!.fromAccount
-        patch.toAccount = editTo?.name ?? tx!.toAccount
+        patch.fromAccount = editFrom?.name ?? row.fromAccount
+        patch.toAccount = editTo?.name ?? row.toAccount
         /* The received leg follows the edit: scaled at the rate the transfer
            actually got when only the amount moved, re-estimated when an end
            changed, cleared when both ends now share a currency. See
            features/transactions/lib/transferLegs.ts. */
-        const leg = rederiveReceived(tx!, { ...tx!, ...patch })
+        const leg = rederiveReceived(row, { ...row, ...patch })
         patch.toAmount = leg.toAmount
         patch.toCurrency = leg.toCurrency
       }
       // The totals read baseAmount first, so it has to follow the new amount.
-      Object.assign(patch, repriceForEdit(tx!, patch))
+      Object.assign(patch, repriceForEdit(row, patch))
 
       await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
-        await reverseBalanceEffect(tx!)
-        await applyBalanceEffect({ ...tx!, ...patch })
-        await db.transactions.update(tx!.id!, patch)
+        await reverseBalanceEffect(row)
+        await applyBalanceEffect({ ...row, ...patch })
+        await db.transactions.update(row.id!, patch)
       })
       onClose()
     } catch (e) {
@@ -327,8 +334,10 @@ export default function TxDetailSheet({
      legs and a settlement's payments behind; moveToTrash goes through the
      one deletion the rest of the app uses. */
   async function handleDelete() {
+    const row = tx ?? lastTx
+    if (!row) return
     setSaving(true)
-    const group = planCount > 1 ? planRows!.map(t => ({ ...t })) : [{ ...tx! }]
+    const group = planCount > 1 ? planRows!.map(t => ({ ...t })) : [{ ...row }]
     try {
       const moved = await moveToTrash(group)
       onClose()

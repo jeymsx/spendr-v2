@@ -222,7 +222,6 @@ export function workbookSheets({
       isCard && a.dueDate ? { value: Number(a.dueDate), format: '0' } : null,
       a.interestRate ? { value: Number(a.interestRate), format: '0.00' } : null,
       text(a.parentName),
-      a.archived ? 'Yes' : null,
     ]
   })
   const accountsData = [
@@ -239,7 +238,6 @@ export function workbookSheets({
       'Due day',
       'Interest a month %',
       'Inside',
-      'Archived',
     ]),
     ...accountRows,
     ...(accountRows.length
@@ -435,7 +433,7 @@ export function workbookSheets({
     {
       sheet: 'Accounts',
       data: accountsData,
-      columns: widths([26, 14, 16, 10, 16, 16, 14, 16, 14, 10, 18, 18, 10]),
+      columns: widths([26, 14, 16, 10, 16, 16, 14, 16, 14, 10, 18, 18]),
       stickyRowsCount: 1,
     },
     {

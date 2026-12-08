@@ -778,7 +778,8 @@ export function BadgesSlide({ recap }: BadgesSlideProps) {
           {one ? one.name : 'Look at you go'}
         </p>
       </Piece>
-      <Line>{one ? ((one.blurb as ReactNode) ?? `Earned in ${recap.label}`) : `Earned in ${recap.label}`}</Line>
+      {/* A badge this version does not know has an empty blurb: it reads the month instead. */}
+      <Line>{one?.blurb || `Earned in ${recap.label}`}</Line>
 
       <div className="relative flex-1 min-h-0 mt-4 flex items-center justify-center">
         <Rays size="min(110cqw, 90cqh)" className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />

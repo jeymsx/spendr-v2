@@ -139,9 +139,6 @@ export interface Account {
   kind?: string | null
   /** An investment's amount put in, for its gain; null on everything else. */
   investedStart?: number | null
-  /** Read by the workbook's Archived column (features/reports/lib/workbook.ts); nothing in
-   *  the app writes it today. */
-  archived?: boolean
   /** When an investment's value was last set by hand; null when it never was
    *  (db/accountWrites.ts createInvestment writes that). */
   valuedAt?: string | null

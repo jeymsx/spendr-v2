@@ -176,12 +176,11 @@ describe('finding pay in the history', () => {
   })
 
   it('leaves out money paid back, corrections and future-dated rows', () => {
-    // A stand-in for settles: only that it is there is read, so the cast spares building real entries.
     const rows = [
       ...[3, 4, 5, 6, 7].map(m => ({
         type: 'inflow',
         category: 'Debt Collection',
-        settles: ['d1'],
+        settles: [{ syncId: 'd1', delta: 1000 }],
         amount: 1000,
         date: at(2026, m, 10),
       })),

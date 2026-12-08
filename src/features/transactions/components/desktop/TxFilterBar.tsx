@@ -44,9 +44,7 @@ export function TxFilterBar({
   const cats = categories
     .filter(c => (filters.type === 'all' || filters.type === 'transfer' ? true : c.type === filters.type))
     .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999) || a.name.localeCompare(b.name))
-  const visibleAccounts = accounts
-    .filter(a => !a.archived)
-    .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999))
+  const visibleAccounts = [...accounts].sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999))
 
   return (
     <div className="d-toolbar">

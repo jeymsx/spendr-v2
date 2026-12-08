@@ -328,9 +328,11 @@ export function planLimitSave({
   globalDefault: boolean
   /** The current month, as a key. */
   month: string
-}): Array<{ id: Category['id']; patch: Partial<Category> }> {
-  const out: Array<{ id: Category['id']; patch: Partial<Category> }> = []
+}): Array<{ id: number; patch: Partial<Category> }> {
+  const out: Array<{ id: number; patch: Partial<Category> }> = []
   for (const cat of categories ?? []) {
+    // A category not saved yet has no id to update.
+    if (cat.id == null) continue
     const key = String(cat.id)
     const hasBudget = Object.prototype.hasOwnProperty.call(budgets, key)
     const hasCarry = Object.prototype.hasOwnProperty.call(carry, key)

@@ -57,7 +57,10 @@ export function frame(g: CanvasRenderingContext2D, c: Picture, emoji: string, la
 
 /** The glass mark for an emoji or a named picture, if one is loaded. */
 export function markOf(c: Picture, emoji: string | undefined, art?: string) {
-  const name = art ?? glassForEmoji(emoji)
+  // The drawing asked for wins when it was loaded; otherwise the emoji's own glass.
+  const asked = art ? c.marks[art] : undefined
+  if (asked) return asked
+  const name = glassForEmoji(emoji)
   return name ? (c.marks[name] ?? null) : null
 }
 

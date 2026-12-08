@@ -342,7 +342,7 @@ export default function DivideScreen({
                   overCat ? 'text-red-500 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
-                {fmt(Math.abs(headAmount))} of {fmt(total)}
+                {fmt(Math.abs(headAmount), currency)} of {fmt(total, currency)}
               </span>
             </div>
           </>
