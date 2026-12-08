@@ -16,7 +16,7 @@ import {
   wrap,
 } from '@/features/recap/lib/canvasKit'
 import { heroAmount, percent } from '@/features/recap/lib/recapCopy'
-import { fmtHidden } from '@/shared/lib/money/money'
+import { fmt, fmtHidden } from '@/shared/lib/money/money'
 
 import { YEAR_GROUND, YEAR_TEXT, YEAR_THEMES } from './yearTheme'
 
@@ -30,12 +30,15 @@ import type { YearWrapped } from './yearData'
  *
  *   summary      the amount kept (or spent) and four rows: the personality,
  *                the top category, the go-to place, the days logged
+ *   spent        when the year was kept: everything spent, the biggest and
+ *                lightest months, the biggest buy, the purchases
  *   personality  who you were, with its glass picture and its line
  *   top          your five biggest categories, as shares, with no amounts
  *
- * Hide amounts takes every peso out of the summary: the amount becomes its
- * share of what came in, or dots when there is no share to give. The other
- * two have no amounts to hide.
+ * Hide amounts takes every peso out of the summary and the spent card: the
+ * figure becomes its share of what came in, or dots when there is no share
+ * to give, and the spent card's rows keep their names. The other two have
+ * no amounts to hide.
  */
 
 /** The words' edges on a 1080 by 1920 card. */
@@ -185,6 +188,7 @@ async function withPlainRetry(draw: (input: CardInput) => Promise<Blob>, input: 
 }
 
 export const renderYearPicture = oneAtATime((input: CardInput) => drawYearPicture(input))
+export const renderSpentPicture = oneAtATime((input: CardInput) => drawSpentPicture(input))
 export const renderPersonalityPicture = oneAtATime((input: CardInput) => drawPersonalityPicture(input))
 export const renderTopPicture = oneAtATime((input: CardInput) => drawTopPicture(input))
 
@@ -214,8 +218,64 @@ async function drawYearPicture({ y, currency, hideAmounts = false, plain = false
     : share != null
       ? 'of what came in'
       : ''
-  const head = `My ${r.year} in Spendr`
   const label = kept ? `Kept in ${r.year}` : `Spent in ${r.year}`
+  return drawFigureCard({ year: r.year, label, hero, under, rows, plain })
+}
+
+/**
+ * What the year cost: everything spent as the figure, then the months it
+ * was most and least, the biggest buy and how many purchases. Only offered
+ * when the year was kept - otherwise the first card already leads with it.
+ * Hidden, the figure is its share of what came in, and the rows keep their
+ * names and lose their amounts.
+ */
+async function drawSpentPicture({ y, currency, hideAmounts = false, plain = false }: CardInput): Promise<Blob> {
+  const r = y.recap
+  // Whole pesos, as the rest of the year reads: "₱3,160", never "₱3,160.00".
+  const money = (v: number) => fmt(Math.round(v), currency).replace(/[.,]00$/, '')
+  const share = r.income > 0 ? r.spent / r.income : null
+  const hero = !hideAmounts ? money(r.spent) : share != null ? percent(share) : fmtHidden(currency)
+  const under = !hideAmounts
+    ? r.usualMonth > 0
+      ? `${money(r.usualMonth)} in a usual month`
+      : ''
+    : share != null
+      ? 'of what came in'
+      : ''
+  const withAmount = (name: string, v: number) => (hideAmounts ? name : `${name}, ${money(v)}`)
+  const rows = [
+    r.peak ? { label: 'Biggest month', value: withAmount(r.peak.label, r.peak.spent) } : null,
+    r.lightest && r.lightest.month !== r.peak?.month
+      ? { label: 'Lightest month', value: withAmount(r.lightest.label, r.lightest.spent) }
+      : null,
+    r.biggest
+      ? { label: 'Biggest buy', value: withAmount(r.biggest.description || r.biggest.category, r.biggest.amount) }
+      : null,
+    r.purchaseCount > 0 ? { label: 'Purchases', value: r.purchaseCount.toLocaleString('en-US') } : null,
+  ].filter(x => x !== null)
+  return drawFigureCard({ year: r.year, label: `Spent in ${r.year}`, hero, under, rows, plain })
+}
+
+/**
+ * A card that leads with one figure: the head, a label over the figure, a
+ * line under it, then up to four rows, the way the year's first card reads.
+ */
+async function drawFigureCard({
+  year,
+  label,
+  hero,
+  under,
+  rows,
+  plain,
+}: {
+  year: number
+  label: string
+  hero: string
+  under: string
+  rows: Array<{ label: string; value: string }>
+  plain: boolean
+}): Promise<Blob> {
+  const head = `My ${year} in Spendr`
   const words = [head, SITE, label, hero, under, ...rows.map(x => `${x.label}${x.value}`)].join(' ')
   const { canvas, g } = makeCanvas()
   const [, logo] = await Promise.all([loadFonts(words), loadImage(LOGO_LARGE), paintGround(g, plain)])
@@ -354,12 +414,17 @@ export const yearPictureName = (year: number, card = 'summary') =>
   card === 'summary' ? `spendr-wrapped-${year}.png` : `spendr-wrapped-${year}-${card}.png`
 
 /**
- * The cards, in the order the last slide shows them. The top categories card
- * only when there are categories to show.
+ * The cards, in the order the last slide shows them. The spent card only
+ * when the year was kept, and the top categories card only when there are
+ * categories to show.
  */
 export function yearCards(y: YearWrapped) {
   return [
     { id: 'summary', name: 'Your year', render: renderYearPicture },
+    // When the year was kept, what it cost has a card of its own.
+    ...(y.recap.net > 0 && y.recap.spent > 0
+      ? [{ id: 'spent', name: 'What you spent', render: renderSpentPicture }]
+      : []),
     { id: 'personality', name: 'Your money personality', render: renderPersonalityPicture },
     ...(y.recap.categories.length ? [{ id: 'top', name: 'Your top categories', render: renderTopPicture }] : []),
   ]

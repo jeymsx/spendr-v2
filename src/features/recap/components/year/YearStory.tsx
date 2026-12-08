@@ -42,7 +42,7 @@ const NAMES = {
 }
 
 /** Which card a slide's share button sends, when it is not the cards slide. */
-const CARD_FOR = { personality: 'personality', categories: 'top' } as Record<string, string>
+const CARD_FOR = { spent: 'spent', personality: 'personality', categories: 'top' } as Record<string, string>
 
 export interface YearStoryProps {
   y: YearWrapped
