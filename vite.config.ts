@@ -124,6 +124,8 @@ export default defineConfig({
         globIgnores: [
           '**/react-pdf.browser-*.js',
           '**/flags/*.svg',
+          // …and the yearly Wrapped's card ground, wanted once a year (runtimeCaching below).
+          '**/wrapped/*.webp',
           '**/inter-cyrillic*',
           '**/inter-greek*',
           '**/inter-vietnamese*',
@@ -160,6 +162,16 @@ export default defineConfig({
             options: {
               cacheName: 'country-flags',
               expiration: { maxEntries: 80 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // The yearly Wrapped's card ground: fetched for the first card to share, then kept.
+            urlPattern: /\/wrapped\/[^/]+\.webp$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'wrapped-pictures',
+              expiration: { maxEntries: 4 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },

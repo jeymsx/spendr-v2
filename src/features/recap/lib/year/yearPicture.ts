@@ -18,7 +18,6 @@ import {
 import { heroAmount, percent } from '@/features/recap/lib/recapCopy'
 import { fmtHidden } from '@/shared/lib/money/money'
 
-import { fieldStill, grainTile } from './fieldGl'
 import { YEAR_GROUND, YEAR_TEXT, YEAR_THEMES } from './yearTheme'
 
 import type { YearWrapped } from './yearData'
@@ -51,7 +50,7 @@ interface CardInput {
   y: YearWrapped
   currency: string
   hideAmounts?: boolean
-  /** The ground without WebGL, blur or grain: the second try when the first fails. */
+  /** The ground without its picture: the second try when the first fails. */
   plain?: boolean
 }
 
@@ -68,93 +67,18 @@ function track(g: CanvasRenderingContext2D, px: number) {
 }
 
 /**
- * A soft blur, worked out by hand: a 3 by 3 box, run `passes` times across and
- * down, which comes out close to a Gaussian. Used in place of the canvas's
- * own filter, which an iPhone's Safari either lacks or failed to draw with.
+ * The card's ground: the last slide's rings in Spendr's blue, blurred, with
+ * soft blue washes and grain, as one picture made ahead of time.
  *
- * @param c  small: the field still, a few hundred pixels across
+ * It used to be painted on the phone - a WebGL still of the field, a blur
+ * worked out by hand, grain laid over - and an iPhone kept refusing it,
+ * even after 1.3.1's fixes. The ground is the same on every card and every
+ * year, so it was drawn once instead, in Chrome, by the code that used to
+ * paint it (makeGround and paintGround in this file as of 1a49f6a), and the
+ * card only lays its words over it. To change the look, run that code again
+ * and save its 1080 by 1920 canvas as WebP.
  */
-function softBlur(c: HTMLCanvasElement, passes: number) {
-  const g = c.getContext('2d')
-  if (!g) return
-  const { width: w, height: h } = c
-  const img = g.getImageData(0, 0, w, h)
-  const a = img.data
-  const b = new Uint8ClampedArray(a.length)
-  for (let n = 0; n < passes; n++) {
-    // Across, from a into b; then down, from b back into a. Edges repeat.
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const l = (y * w + Math.max(0, x - 1)) * 4,
-          m = (y * w + x) * 4,
-          r = (y * w + Math.min(w - 1, x + 1)) * 4
-        for (let k = 0; k < 3; k++) b[m + k] = (a[l + k] + a[m + k] + a[r + k]) / 3
-        b[m + 3] = 255
-      }
-    }
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const u = (Math.max(0, y - 1) * w + x) * 4,
-          m = (y * w + x) * 4,
-          d = (Math.min(h - 1, y + 1) * w + x) * 4
-        for (let k = 0; k < 3; k++) a[m + k] = (b[u + k] + b[m + k] + b[d + k]) / 3
-      }
-    }
-  }
-  g.putImageData(img, 0, 0)
-}
-
-/** The ground is drawn at this fraction of the card and stretched: it is all soft. */
-const GROUND_SCALE = 0.5
-
-/**
- * The card's ground without its grain: the last slide's rings in Spendr's
- * blue, drawn small and blurred as the story does, with soft blue washes.
- * Without WebGL, soft pools of the same blues where the ring and the disc
- * would be. Made once and kept: every card shares it, so a phone makes one
- * WebGL context for all of them, not one a card.
- */
-function makeGround(): HTMLCanvasElement | null {
-  const w = Math.round(W * GROUND_SCALE)
-  const h = Math.round(H * GROUND_SCALE)
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  const g = c.getContext('2d')
-  if (!g) return null
-  g.scale(GROUND_SCALE, GROUND_SCALE)
-  g.fillStyle = YEAR_GROUND
-  g.fillRect(0, 0, W, H)
-  const still = fieldStill('rings', BLUE.ramp, YEAR_GROUND, 120, Math.round((120 * H) / W))
-  if (still) {
-    softBlur(still, 5)
-    // A little past each edge, as the story's blurred field is.
-    const over = 48
-    g.save()
-    g.imageSmoothingEnabled = true
-    g.imageSmoothingQuality = 'high'
-    // Toned down over the ground: the brightest bands read too bright on a still card.
-    g.globalAlpha = 0.72
-    g.drawImage(still, -over, -over, W + over * 2, H + over * 2)
-    g.restore()
-    still.width = still.height = 0
-    // More colour than the story's last slide: soft blue washes through the
-    // middle, deep enough that white words still read on them. The owner
-    // wanted a card's gradient to show more than the slide's.
-    const wash = (hex: string, a: number) =>
-      [
-        [0, rgba(hex, a)],
-        [0.6, rgba(hex, a * 0.4)],
-        [1, rgba(hex, 0)],
-      ] as Array<[number, string]>
-    ellipseGlow(g, W * 1.0, H * 0.42, W * 0.8, H * 0.28, wash(BLUE.ramp[1], 0.38))
-    ellipseGlow(g, W * 0.0, H * 0.7, W * 0.7, H * 0.24, wash(BLUE.ramp[1], 0.3))
-    ellipseGlow(g, W * 0.35, H * 0.2, W * 0.6, H * 0.14, wash(BLUE.ramp[2], 0.18))
-  } else {
-    plainPools(g)
-  }
-  return c
-}
+const GROUND_IMAGE = '/wrapped/year-card-ground.webp'
 
 /** Soft pools of the field's blues where the ring and the disc would be. */
 function plainPools(g: CanvasRenderingContext2D) {
@@ -168,41 +92,17 @@ function plainPools(g: CanvasRenderingContext2D) {
   ellipseGlow(g, W * 1.05, H * 1.02, W * 0.75, H * 0.3, pool(BLUE.ramp[5], 0.9))
 }
 
-let ground: HTMLCanvasElement | null = null
-
 /**
- * The card's ground, then grain at the card's own size. Plain, only the
- * ground's colour and the soft pools, with no WebGL, no blur and no grain.
+ * The card's ground: the picture, or, when it cannot be had (offline before
+ * it was ever fetched) or the card is being drawn plain, the ground's colour
+ * and soft pools of its blues.
  */
 async function paintGround(g: CanvasRenderingContext2D, plain = false) {
   g.fillStyle = YEAR_GROUND
   g.fillRect(0, 0, W, H)
-  if (plain) {
-    plainPools(g)
-    return
-  }
-  try {
-    ground ??= makeGround()
-  } catch (e) {
-    // A card on the plain ground beats no card.
-    console.warn('The card ground could not be drawn', e)
-  }
-  if (ground) {
-    g.save()
-    g.imageSmoothingEnabled = true
-    g.imageSmoothingQuality = 'high'
-    g.drawImage(ground, 0, 0, W, H)
-    g.restore()
-  }
-  const grain = await loadImage(grainTile())
-  const pattern = grain && g.createPattern(grain, 'repeat')
-  if (pattern) {
-    g.save()
-    g.globalCompositeOperation = 'overlay'
-    g.fillStyle = pattern
-    g.fillRect(0, 0, W, H)
-    g.restore()
-  }
+  const picture = plain ? null : await loadImage(GROUND_IMAGE)
+  if (picture) g.drawImage(picture, 0, 0, W, H)
+  else plainPools(g)
 }
 
 /**
@@ -267,9 +167,8 @@ const oneAtATime =
 const reason = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e))
 
 /**
- * A card that fails is drawn again on the plain ground. The WebGL field, its
- * blur and the grain are what an iPhone is likeliest to refuse under memory
- * pressure, and a plainer card beats none. If that fails too, the error says
+ * A card that fails is drawn again on the plain ground, without the picture
+ * under it: a plainer card beats none. If that fails too, the error says
  * why both did, for the share sheet to show the developer.
  */
 async function withPlainRetry(draw: (input: CardInput) => Promise<Blob>, input: CardInput): Promise<Blob> {
@@ -277,8 +176,6 @@ async function withPlainRetry(draw: (input: CardInput) => Promise<Blob>, input: 
     return await draw(input)
   } catch (first) {
     console.warn('[yearPicture] card failed, drawing it on the plain ground', first)
-    // The kept ground may be what failed: make it again next time.
-    ground = null
     try {
       return await draw({ ...input, plain: true })
     } catch (second) {
