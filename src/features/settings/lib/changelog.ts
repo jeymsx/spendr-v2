@@ -29,6 +29,28 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ title, desc }) => ({ title, desc })),
   },
   {
+    version: '1.3.3',
+    date: '2026-12-08',
+    items: [
+      {
+        title: 'No false alarm on close',
+        desc: 'Tapping Save or Delete just as a transaction closes no longer shows an error.',
+      },
+      {
+        title: 'Splits in the right currency',
+        desc: 'Splitting a foreign-currency expense shows its own currency in the running total.',
+      },
+      {
+        title: 'Wrapped, tidied',
+        desc: 'The badge slide always has a line under it, and personality cards show their pictures.',
+      },
+      {
+        title: 'A tidier spreadsheet',
+        desc: 'The exported spreadsheet drops an Archived column that was always empty.',
+      },
+    ],
+  },
+  {
     version: '1.3.2',
     date: '2026-12-08',
     items: [

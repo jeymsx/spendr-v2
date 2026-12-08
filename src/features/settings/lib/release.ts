@@ -32,23 +32,8 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    icon: 'receipt',
-    title: 'No false alarm on close',
-    desc: 'Tapping Save or Delete just as a transaction closes no longer shows an error.',
-  },
-  {
-    icon: 'transfer',
-    title: 'Splits in the right currency',
-    desc: 'Splitting a foreign-currency expense shows its own currency in the running total.',
-  },
-  {
     icon: 'gift',
-    title: 'Wrapped, tidied',
-    desc: 'The badge slide always has a line under it, and personality cards show their pictures.',
-  },
-  {
-    icon: 'chart',
-    title: 'A tidier spreadsheet',
-    desc: 'The exported spreadsheet drops an Archived column that was always empty.',
+    title: 'Yearly cards to share on iPhone',
+    desc: "The yearly Wrapped's cards to share now draw on an iPhone, and much faster.",
   },
 ]
