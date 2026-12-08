@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { SUMMARY_LOOKS, pictureName, renderPicture } from '@/features/recap/lib/pictures'
+import { isDeveloper } from '@/shared/lib/developer'
 import { isIos } from '@/shared/lib/platform'
 import { canSendFiles, saveFile, sendFile } from '@/shared/lib/share'
+import { useAuthIfAny } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
 import { prefersReducedMotion } from '@/shared/ui/motion'
@@ -160,6 +162,10 @@ export default function ShareSheet({
   const [pictures, setPictures] = useState<Record<string, Drawn>>({})
   // Which drawing failed, rather than whether one did: a new key starts clean.
   const [failures, setFailures] = useState<Record<string, string>>({})
+  // Why the last drawing of a look failed, shown to the developer alone.
+  const [reasons, setReasons] = useState<Record<string, string>>({})
+  const developer = isDeveloper(useAuthIfAny()?.user?.email)
+  const why = (l: string) => (developer && failedOf(l) ? reasons[l] : undefined)
   const base = draw
     ? [drawKey ?? id, hide ? 'hidden' : 'shown'].join('|')
     : recap
@@ -174,8 +180,15 @@ export default function ShareSheet({
      ref, not a dependency: swiping must not restart the drawing, only the
      sheet opening or what the pictures show changing should. */
   const lookNow = useRef(look)
+  /* The yearly Wrapped hands over a new `draw` on every render, and its story
+     renders often. As a dependency it started the drawing over each time, a
+     queue of full-size cards on a phone; `drawKey` already says when the
+     picture must change, so the latest `draw` is read from a ref. */
+  const drawNow = useRef(draw)
+  const ownDrawing = !!draw
   useEffect(() => {
     lookNow.current = look
+    drawNow.current = draw
   })
 
   /* Each preview is a blob URL: let one go when its look is drawn again,
@@ -197,7 +210,7 @@ export default function ShareSheet({
   )
 
   useEffect(() => {
-    if (!open || (!recap && !draw)) return
+    if (!open || (!recap && !ownDrawing)) return
     let live = true
     const first = lookNow.current
     const order = [first, ...looks.filter(l => l !== first)]
@@ -206,14 +219,17 @@ export default function ShareSheet({
         const key = `${base}|${l}`
         if (drawn.current[l]?.key === key) continue
         try {
-          const blob = draw
-            ? await draw({ hideAmounts: hide })
+          const drawOwn = drawNow.current
+          const blob = drawOwn
+            ? await drawOwn({ hideAmounts: hide })
             : await renderPicture({ id, recap: recap!, currency, pal, tone, name, hideAmounts: hide, look: l })
           if (!live) return
           const url = URL.createObjectURL(blob)
           setPictures(p => ({ ...p, [l]: { key, blob, url } }))
-        } catch {
+        } catch (e) {
           if (!live) return
+          console.warn('[ShareSheet] the picture could not be drawn', e)
+          setReasons(r => ({ ...r, [l]: e instanceof Error ? e.message : String(e) }))
           setFailures(f => ({ ...f, [l]: key }))
         }
       }
@@ -221,7 +237,7 @@ export default function ShareSheet({
     return () => {
       live = false
     }
-  }, [open, base, looks, id, recap, currency, pal, tone, name, hide, draw])
+  }, [open, base, looks, id, recap, currency, pal, tone, name, hide, ownDrawing])
 
   // ── The rail ──────────────────────────────────────────────────────────
 
@@ -398,7 +414,12 @@ export default function ShareSheet({
                   className="look-card press snap-center shrink-0 relative aspect-[9/16] rounded-2xl overflow-hidden bg-slate-100 dark:bg-white/[0.06] shadow-[0_8px_20px_rgba(0,0,0,0.18)] select-none"
                   style={{ width: LOOK_W }}
                 >
-                  <Preview picture={pictures[l.id] ?? null} ready={!!readyOf(l.id)} failed={failedOf(l.id)} />
+                  <Preview
+                    picture={pictures[l.id] ?? null}
+                    ready={!!readyOf(l.id)}
+                    failed={failedOf(l.id)}
+                    why={why(l.id)}
+                  />
                 </button>
               ))}
               <span aria-hidden="true" className="shrink-0" style={{ width: `calc(50% - ${LOOK_W} / 2 - ${GAP}px)` }} />
@@ -428,6 +449,7 @@ export default function ShareSheet({
               picture={pictures[look] ?? null}
               ready={!!ready}
               failed={failedOf(look)}
+              why={why(look)}
               alt={hide ? 'The picture, with the amounts hidden' : 'The picture that will be shared'}
               status
             />
@@ -456,6 +478,8 @@ interface PreviewProps {
   picture: Drawn | null
   ready: boolean
   failed: boolean
+  /** why it failed, for the developer */
+  why?: string
   alt?: string
   status?: boolean
 }
@@ -466,7 +490,7 @@ interface PreviewProps {
  *
  *        status: announce the drawing here - the rail announces it once for all four
  */
-function Preview({ picture, ready, failed, alt = '', status = false }: PreviewProps) {
+function Preview({ picture, ready, failed, why, alt = '', status = false }: PreviewProps) {
   return (
     <>
       {picture && (
@@ -486,8 +510,9 @@ function Preview({ picture, ready, failed, alt = '', status = false }: PreviewPr
         </span>
       )}
       {failed && (
-        <span className="absolute inset-0 flex items-center justify-center p-3 text-center text-13 text-slate-500 dark:text-slate-400">
+        <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center text-13 text-slate-500 dark:text-slate-400">
           Could not draw the picture.
+          {why && <span className="text-11 break-words select-text">{why}</span>}
         </span>
       )}
     </>

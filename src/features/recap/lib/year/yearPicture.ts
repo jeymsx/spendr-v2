@@ -51,6 +51,8 @@ interface CardInput {
   y: YearWrapped
   currency: string
   hideAmounts?: boolean
+  /** The ground without WebGL, blur or grain: the second try when the first fails. */
+  plain?: boolean
 }
 
 /**
@@ -149,26 +151,36 @@ function makeGround(): HTMLCanvasElement | null {
     ellipseGlow(g, W * 0.0, H * 0.7, W * 0.7, H * 0.24, wash(BLUE.ramp[1], 0.3))
     ellipseGlow(g, W * 0.35, H * 0.2, W * 0.6, H * 0.14, wash(BLUE.ramp[2], 0.18))
   } else {
-    const pool = (hex: string, a: number) =>
-      [
-        [0, rgba(hex, a)],
-        [0.55, rgba(hex, a * 0.45)],
-        [1, rgba(hex, 0)],
-      ] as Array<[number, string]>
-    ellipseGlow(g, W * 0.6, -H * 0.06, W * 0.95, H * 0.22, pool(BLUE.ramp[3], 0.9))
-    ellipseGlow(g, W * 1.05, H * 1.02, W * 0.75, H * 0.3, pool(BLUE.ramp[5], 0.9))
+    plainPools(g)
   }
   return c
+}
+
+/** Soft pools of the field's blues where the ring and the disc would be. */
+function plainPools(g: CanvasRenderingContext2D) {
+  const pool = (hex: string, a: number) =>
+    [
+      [0, rgba(hex, a)],
+      [0.55, rgba(hex, a * 0.45)],
+      [1, rgba(hex, 0)],
+    ] as Array<[number, string]>
+  ellipseGlow(g, W * 0.6, -H * 0.06, W * 0.95, H * 0.22, pool(BLUE.ramp[3], 0.9))
+  ellipseGlow(g, W * 1.05, H * 1.02, W * 0.75, H * 0.3, pool(BLUE.ramp[5], 0.9))
 }
 
 let ground: HTMLCanvasElement | null = null
 
 /**
- * The card's ground, then grain at the card's own size.
+ * The card's ground, then grain at the card's own size. Plain, only the
+ * ground's colour and the soft pools, with no WebGL, no blur and no grain.
  */
-async function paintGround(g: CanvasRenderingContext2D) {
+async function paintGround(g: CanvasRenderingContext2D, plain = false) {
   g.fillStyle = YEAR_GROUND
   g.fillRect(0, 0, W, H)
+  if (plain) {
+    plainPools(g)
+    return
+  }
   try {
     ground ??= makeGround()
   } catch (e) {
@@ -245,18 +257,41 @@ let queue: Promise<unknown> = Promise.resolve()
  * sheet one more, which on an iPhone is more canvas memory than it allows.
  */
 const oneAtATime =
-  <A extends unknown[]>(draw: (...args: A) => Promise<Blob>): ((...args: A) => Promise<Blob>) =>
-  (...args) => {
-    const next = queue.then(() => draw(...args))
+  (draw: (input: CardInput) => Promise<Blob>): ((input: CardInput) => Promise<Blob>) =>
+  input => {
+    const next = queue.then(() => withPlainRetry(draw, input))
     queue = next.catch(() => {})
     return next
   }
+
+const reason = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e))
+
+/**
+ * A card that fails is drawn again on the plain ground. The WebGL field, its
+ * blur and the grain are what an iPhone is likeliest to refuse under memory
+ * pressure, and a plainer card beats none. If that fails too, the error says
+ * why both did, for the share sheet to show the developer.
+ */
+async function withPlainRetry(draw: (input: CardInput) => Promise<Blob>, input: CardInput): Promise<Blob> {
+  try {
+    return await draw(input)
+  } catch (first) {
+    console.warn('[yearPicture] card failed, drawing it on the plain ground', first)
+    // The kept ground may be what failed: make it again next time.
+    ground = null
+    try {
+      return await draw({ ...input, plain: true })
+    } catch (second) {
+      throw new Error(`${reason(first)} / plain: ${reason(second)}`, { cause: second })
+    }
+  }
+}
 
 export const renderYearPicture = oneAtATime((input: CardInput) => drawYearPicture(input))
 export const renderPersonalityPicture = oneAtATime((input: CardInput) => drawPersonalityPicture(input))
 export const renderTopPicture = oneAtATime((input: CardInput) => drawTopPicture(input))
 
-async function drawYearPicture({ y, currency, hideAmounts = false }: CardInput): Promise<Blob> {
+async function drawYearPicture({ y, currency, hideAmounts = false, plain = false }: CardInput): Promise<Blob> {
   const r = y.recap
   const kept = r.net > 0
   const rows = [
@@ -286,7 +321,7 @@ async function drawYearPicture({ y, currency, hideAmounts = false }: CardInput):
   const label = kept ? `Kept in ${r.year}` : `Spent in ${r.year}`
   const words = [head, SITE, label, hero, under, ...rows.map(x => `${x.label}${x.value}`)].join(' ')
   const { canvas, g } = makeCanvas()
-  const [, logo] = await Promise.all([loadFonts(words), loadImage(LOGO_LARGE), paintGround(g)])
+  const [, logo] = await Promise.all([loadFonts(words), loadImage(LOGO_LARGE), paintGround(g, plain)])
 
   drawHead(g, logo, head)
   g.fillStyle = SOFT
@@ -318,7 +353,7 @@ async function drawYearPicture({ y, currency, hideAmounts = false }: CardInput):
   return finish(canvas)
 }
 
-async function drawPersonalityPicture({ y }: CardInput): Promise<Blob> {
+async function drawPersonalityPicture({ y, plain = false }: CardInput): Promise<Blob> {
   const p = y.personality
   const head = `My ${y.recap.year} in Spendr`
   const ART = 400
@@ -336,7 +371,7 @@ async function drawPersonalityPicture({ y }: CardInput): Promise<Blob> {
     ),
     loadImage(LOGO_LARGE),
     loadGlass(artSvg(p.top.art, BLUE.art, 0, ART), ART),
-    paintGround(g),
+    paintGround(g, plain),
   ])
 
   drawHead(g, logo, head)
@@ -368,7 +403,7 @@ async function drawPersonalityPicture({ y }: CardInput): Promise<Blob> {
   return finish(canvas)
 }
 
-async function drawTopPicture({ y }: CardInput): Promise<Blob> {
+async function drawTopPicture({ y, plain = false }: CardInput): Promise<Blob> {
   const r = y.recap
   const head = `My ${r.year} in Spendr`
   const rows = r.categories.slice(0, 5)
@@ -376,7 +411,7 @@ async function drawTopPicture({ y }: CardInput): Promise<Blob> {
   const [, logo] = await Promise.all([
     loadFonts([head, SITE, 'Where my money went', ...rows.map(c => `${c.name}${percent(c.share)}`), '12345'].join(' ')),
     loadImage(LOGO_LARGE),
-    paintGround(g),
+    paintGround(g, plain),
   ])
 
   drawHead(g, logo, head)

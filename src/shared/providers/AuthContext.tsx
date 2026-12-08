@@ -152,3 +152,8 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider')
   return ctx
 }
+
+/** The sign-in, or null outside an AuthProvider: for a component also drawn on its own, as in a test. */
+export function useAuthIfAny() {
+  return useContext(AuthContext)
+}
