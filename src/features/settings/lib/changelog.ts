@@ -29,6 +29,32 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ title, desc }) => ({ title, desc })),
   },
   {
+    version: '1.3.2',
+    date: '2026-12-08',
+    items: [
+      {
+        title: 'Taps that answer',
+        desc: 'Buttons, rows and links answer your tap the same way everywhere.',
+      },
+      {
+        title: 'One green for money in',
+        desc: 'Money coming in is the same shade of green across the app.',
+      },
+      {
+        title: 'Spinners that turn',
+        desc: 'The backup and report spinners turn properly while a file is prepared.',
+      },
+      {
+        title: 'Calmer with Reduce motion',
+        desc: "Your phone's Reduce motion now also calms the header, the delete bin and loading shimmer.",
+      },
+      {
+        title: 'A quicker first open',
+        desc: 'The app opens faster on a first visit.',
+      },
+    ],
+  },
+  {
     version: '1.3.1',
     date: '2026-12-07',
     items: [

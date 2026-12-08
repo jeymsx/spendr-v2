@@ -32,28 +32,23 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    icon: 'sparkle',
-    title: 'Taps that answer',
-    desc: 'Buttons, rows and links answer your tap the same way everywhere.',
-  },
-  {
-    icon: 'wallet',
-    title: 'One green for money in',
-    desc: 'Money coming in is the same shade of green across the app.',
-  },
-  {
     icon: 'receipt',
-    title: 'Spinners that turn',
-    desc: 'The backup and report spinners turn properly while a file is prepared.',
+    title: 'No false alarm on close',
+    desc: 'Tapping Save or Delete just as a transaction closes no longer shows an error.',
   },
   {
-    icon: 'motion',
-    title: 'Calmer with Reduce motion',
-    desc: "Your phone's Reduce motion now also calms the header, the delete bin and loading shimmer.",
+    icon: 'transfer',
+    title: 'Splits in the right currency',
+    desc: 'Splitting a foreign-currency expense shows its own currency in the running total.',
   },
   {
-    icon: 'phone',
-    title: 'A quicker first open',
-    desc: 'The app opens faster on a first visit.',
+    icon: 'gift',
+    title: 'Wrapped, tidied',
+    desc: 'The badge slide always has a line under it, and personality cards show their pictures.',
+  },
+  {
+    icon: 'chart',
+    title: 'A tidier spreadsheet',
+    desc: 'The exported spreadsheet drops an Archived column that was always empty.',
   },
 ]
