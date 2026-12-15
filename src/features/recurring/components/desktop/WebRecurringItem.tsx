@@ -8,6 +8,7 @@ import BillMark from '@/features/recurring/components/BillMark'
 import TransferMoveSheet from '@/features/recurring/components/TransferMoveSheet'
 import {
   FREQ_LABEL,
+  repeatsLabel,
   toMonthlyAmount,
   billingLine,
   dueStatus,
@@ -351,7 +352,7 @@ export default function WebRecurringItem() {
               </>
             )}
             <dt>Repeats</dt>
-            <dd>{FREQ_LABEL[rec.frequency] ?? rec.frequency}</dd>
+            <dd>{repeatsLabel(rec)}</dd>
             <dt>Status</dt>
             <dd className={rec.active ? 'd-pos' : 'd-warn'}>
               {rec.active ? 'Active' : 'Paused'}

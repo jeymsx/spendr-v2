@@ -11,7 +11,14 @@ import { loanStatus } from '@/features/accounts/lib/loans'
 import OverdrawWarningSheet from '@/features/logging/components/OverdrawWarningSheet'
 import BillMark from '@/features/recurring/components/BillMark'
 import TransferMoveSheet from '@/features/recurring/components/TransferMoveSheet'
-import { toMonthlyAmount, FREQ_LABEL, daysUntil, dueStatus, parseDateLocal } from '@/features/recurring/lib/recurring'
+import {
+  toMonthlyAmount,
+  FREQ_LABEL,
+  daysUntil,
+  dueStatus,
+  parseDateLocal,
+  semiDaysLabel,
+} from '@/features/recurring/lib/recurring'
 import { isBillRecurring, isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
 import { dueTransfers, transferLine } from '@/features/recurring/lib/transfers'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
@@ -324,7 +331,11 @@ export default function WebRecurring() {
                         width: 130,
                         optional: true,
                         render: (r: Recurring) => (
-                          <span className="d-cell-muted">{FREQ_LABEL[r.frequency] ?? r.frequency}</span>
+                          <span className="d-cell-muted">
+                            {r.frequency === 'semimonthly'
+                              ? semiDaysLabel(r.semiDays)
+                              : (FREQ_LABEL[r.frequency] ?? r.frequency)}
+                          </span>
                         ),
                       },
                     ]),

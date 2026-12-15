@@ -1,7 +1,7 @@
 import db from '@/db/db'
 import { parseMoney } from '@/shared/lib/money/moneyInput'
 
-import { snapToCutoff, dueDayOf, stepsByMonth } from './recurring'
+import { snapToCutoff, dueDayOf, stepsByMonth, semiDaysOf, DEFAULT_SEMI_DAYS } from './recurring'
 
 import type { BillSplit, Recurring } from '@/types'
 
@@ -37,6 +37,8 @@ export interface RecurringDraft {
   type?: string
   /** A transfer's destination. `account` is where it leaves. */
   toAccount?: { name: string } | null
+  /** Twice a month: the two days chosen (recurring.ts semiDaysOf). */
+  semiDays?: number[] | null
 }
 
 /** A draft validateRecurring has passed: everything the row needs is there. */
@@ -113,13 +115,27 @@ export function resolveDueDay(
  * @param prev  the row as it was, when editing
  */
 export function toRecurringRow(
-  { name, amountStr, category, account, frequency, nextDate, active, split, type, toAccount }: ValidRecurringDraft,
+  {
+    name,
+    amountStr,
+    category,
+    account,
+    frequency,
+    nextDate,
+    active,
+    split,
+    type,
+    toAccount,
+    semiDays,
+  }: ValidRecurringDraft,
   prev: { nextDate?: string | null; dueDay?: number | null } | null = null,
 ) {
   const income = type === 'inflow'
   const transfer = type === 'transfer'
   // Twice a month lands on the cut-offs, whatever day was picked.
-  const date = frequency === 'semimonthly' ? snapToCutoff(nextDate) : nextDate
+  const semi = frequency === 'semimonthly'
+  const days = semiDaysOf(semiDays)
+  const date = semi ? snapToCutoff(nextDate, days) : nextDate
   return {
     name: transfer ? transferName(name, toAccount?.name) : name.trim(),
     amount: parseMoney(amountStr),
@@ -139,6 +155,10 @@ export function toRecurringRow(
     split: !income && !transfer && split?.people?.length ? split : null,
     // Where a transfer goes; null on the other kinds, so a switch away clears it.
     toAccount: transfer ? (toAccount?.name ?? null) : null,
+    /* The two days of a twice-a-month item. Null for the 15th and the last
+       day, the default, so rows that never chose stay as they were, and for
+       every other frequency. */
+    semiDays: semi && (days[0] !== DEFAULT_SEMI_DAYS[0] || days[1] !== DEFAULT_SEMI_DAYS[1]) ? days : null,
     /* 'inflow' for income that arrives on a schedule, 'expense' for a bill.
        Left out when the caller does not say - the desktop sheet predates
        income - so editing a salary there cannot turn it into a bill. */

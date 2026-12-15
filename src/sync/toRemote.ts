@@ -195,6 +195,8 @@ export function recurringToRow(r: Recurring, userId: string): RemoteRecurring {
     due_day: r.dueDay ?? null,
     // 039. Where a recurring transfer goes; null for a bill or pay.
     to_account: r.toAccount ?? null,
+    // 039. The two days of a twice-a-month item; null is the 15th and the last day.
+    semi_days: r.semiDays ?? null,
     updated_at: r.updatedAt ?? new Date().toISOString(),
   }
 }

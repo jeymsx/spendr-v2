@@ -259,7 +259,7 @@ export const START: HelpArticle[] = [
         ],
       },
       {
-        p: 'A bill can repeat Daily, Weekly, Every 2 weeks, Twice a month (the 15th and the last day), Monthly, Quarterly, Every 6 months or Yearly. Subscriptions are bills too.',
+        p: 'A bill can repeat Daily, Weekly, Every 2 weeks, Twice a month (the 15th and the last day, or two days you choose), Monthly, Quarterly, Every 6 months or Yearly. Subscriptions are bills too.',
       },
       { shot: 'recurring' },
       {

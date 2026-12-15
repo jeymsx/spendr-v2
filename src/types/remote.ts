@@ -139,6 +139,7 @@ export type RemoteRecurring = RemoteRowBase & {
   type?: string | null
   due_day?: number | null
   to_account?: string | null
+  semi_days?: number[] | null
 }
 
 export type RemoteTemplate = RemoteRowBase & {

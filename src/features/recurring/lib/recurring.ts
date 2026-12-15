@@ -68,25 +68,24 @@ export const stepsByMonth = (frequency: string) => FREQ_BY_VALUE[frequency]?.ste
  * for good after its first February. With it, Jan 31 steps to Feb 28 and then
  * to Mar 31. It only matters for the month-based frequencies.
  */
-export function advanceNextDate(dateStr: string, frequency: string, anchorDay?: number | null) {
+export function advanceNextDate(
+  dateStr: string,
+  frequency: string,
+  anchorDay?: number | null,
+  semiDays?: readonly number[] | null,
+) {
   const step = FREQ_BY_VALUE[frequency]?.step
   const d = parseDateLocal(dateStr) ?? new Date(dateStr)
   // An unknown frequency stays put - on the same LOCAL day, not the UTC one.
   if (!step) return toDateInput(d)
 
   if (step.unit === 'semimonth') {
-    /* Twice a month on the Philippine payroll cut-offs: the 15th, then the
-       last day of the month. Not "every 15 days", which drifts off both
-       within a quarter. A date that is on neither - one typed before this
-       existed - lands on the next of the two. */
-    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
-    if (d.getDate() < 15) d.setDate(15)
-    else if (d.getDate() < last) d.setDate(last)
-    else {
-      d.setDate(1)
-      d.setMonth(d.getMonth() + 1)
-      d.setDate(15)
-    }
+    /* Twice a month on the two days the item was set to: the payroll
+       cut-offs, the 15th and the last day, unless it says otherwise (the
+       10th and the 25th). Not "every 15 days", which drifts off both within
+       a quarter. A date that is on neither - one typed before this existed -
+       lands on the next of the two. */
+    return nextCutoff(d, semiDaysOf(semiDays), false)
   } else if (step.unit === 'day') {
     d.setDate(d.getDate() + step.n)
   } else {
@@ -211,19 +210,68 @@ export const FREQ_ORDER = [
   'daily',
 ]
 
+/** The payroll cut-offs: the 15th and the last day of the month. */
+export const DEFAULT_SEMI_DAYS: readonly [number, number] = [15, 31]
+
 /**
- * Where a twice-a-month item starts: the first cut-off - the 15th or the
- * last day of the month - on or after the date chosen.
+ * The two days a twice-a-month item falls on, as stored: each 1 to 31,
+ * earliest first. 31 is "the last day": a month without a 31st clamps it to
+ * its own last day, which is what the last day means. Anything that is not
+ * two different days - a row from before this, or one damaged on the way -
+ * is the cut-offs.
+ */
+export function semiDaysOf(days?: readonly number[] | null): [number, number] {
+  const ok = (n: unknown) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 31
+  if (!Array.isArray(days) || days.length !== 2 || !days.every(ok) || days[0] === days[1]) {
+    return [...DEFAULT_SEMI_DAYS]
+  }
+  const [a, b] = days
+  return a < b ? [a, b] : [b, a]
+}
+
+/**
+ * The first of an item's two days after (or, with `orSame`, on) a date,
+ * each clamped to the month it lands in.
+ */
+function nextCutoff(d: Date, [a, b]: [number, number], orSame: boolean): string {
+  const at = (y: number, m: number, day: number) => new Date(y, m, Math.min(day, lastDayOf(y, m)))
+  const y = d.getFullYear()
+  const m = d.getMonth()
+  const day = d.getDate()
+  const after = (c: Date) => (orSame ? c.getDate() >= day : c.getDate() > day)
+  for (const pick of [at(y, m, a), at(y, m, b)]) if (after(pick)) return toDateInput(pick)
+  return toDateInput(at(y, m + 1, a))
+}
+
+/**
+ * Where a twice-a-month item starts: the first of its two days - the 15th
+ * and the last day unless it was set to others - on or after the date chosen.
  *
  * @param dateStr  YYYY-MM-DD
+ * @param semiDays  the item's two days (semiDaysOf)
  */
-export function snapToCutoff(dateStr: string): string {
+export function snapToCutoff(dateStr: string, semiDays?: readonly number[] | null): string {
   const d = parseDateLocal(dateStr)
   if (!d) return dateStr
-  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
-  if (d.getDate() <= 15) d.setDate(15)
-  else d.setDate(last)
-  return toDateInput(d)
+  return nextCutoff(d, semiDaysOf(semiDays), true)
+}
+
+/** One of an item's two days, as said: "10th", or "last day" for 31. */
+export const semiDayWord = (n: number) => (n >= 31 ? 'last day' : ordinal(n))
+
+/** An item's two days as a phrase: "15th and last day", "10th and 25th". */
+export function semiDaysLabel(days?: readonly number[] | null): string {
+  const [a, b] = semiDaysOf(days)
+  return `${semiDayWord(a)} and ${semiDayWord(b)}`
+}
+
+/**
+ * How often, in words, for a row: "Monthly", or for twice a month the two
+ * days themselves, "10th and 25th".
+ */
+export function repeatsLabel(rec: { frequency: string; semiDays?: readonly number[] | null }): string {
+  if (rec.frequency === 'semimonthly') return `Twice a month, ${semiDaysLabel(rec.semiDays)}`
+  return FREQ_LABEL[rec.frequency] ?? rec.frequency
 }
 
 /** "15th", "1st", "22nd". */

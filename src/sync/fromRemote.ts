@@ -193,6 +193,8 @@ export function rowToRecurring(row: RemoteRecurring): Recurring {
     /* 039. Only when there is one: a database without the column must not
        blank where a transfer this device knows goes. */
     ...(row.to_account ? { toAccount: row.to_account } : {}),
+    // 039. The same: a database without the column must not undo days chosen here.
+    ...(Array.isArray(row.semi_days) && row.semi_days.length === 2 ? { semiDays: row.semi_days.map(Number) } : {}),
     updatedAt: row.updated_at,
   }
 }

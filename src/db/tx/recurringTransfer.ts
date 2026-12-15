@@ -48,7 +48,7 @@ export async function postRecurringTransfer(
   if (from === to) throw new TransferSetupError('A transfer needs two different accounts.')
   if (!(amount > 0)) throw new TransferSetupError('Enter an amount to move.')
 
-  const newNextDate = advanceNextDate(rec.nextDate, rec.frequency, rec.dueDay)
+  const newNextDate = advanceNextDate(rec.nextDate, rec.frequency, rec.dueDay, rec.semiDays)
   if (await chargeFor(rec)) {
     await db.recurring.update(rec.id!, { nextDate: newNextDate })
     return { nextDate: newNextDate, tx: null, alreadyPaid: true }
@@ -109,7 +109,7 @@ export async function postRecurringTransfer(
  * @returns the new next date
  */
 export async function skipRecurring(rec: Recurring): Promise<string> {
-  const next = advanceNextDate(rec.nextDate, rec.frequency, rec.dueDay)
+  const next = advanceNextDate(rec.nextDate, rec.frequency, rec.dueDay, rec.semiDays)
   await db.recurring.update(rec.id!, { nextDate: next })
   return next
 }

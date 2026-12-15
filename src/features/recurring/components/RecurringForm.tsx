@@ -8,7 +8,7 @@ import { useCreditAvailMap } from '@/features/accounts/hooks/useCreditAvailMap'
 import { isEverydayAccount, isLoan } from '@/features/accounts/lib/accountMeta'
 import CategoryRail from '@/features/categories/components/CategoryRail'
 import PeopleSplit, { EMPTY_SPLIT, resolveSplitValue } from '@/features/logging/components/PeopleSplit'
-import { FREQ_OPTIONS, snapToCutoff } from '@/features/recurring/lib/recurring'
+import { FREQ_OPTIONS, semiDaysLabel, snapToCutoff } from '@/features/recurring/lib/recurring'
 import { validateRecurring, saveRecurring, transferName } from '@/features/recurring/lib/recurringWrite'
 import DiscardSheet from '@/shared/components/DiscardSheet'
 import FadeScroller from '@/shared/components/FadeScroller'
@@ -33,6 +33,7 @@ import Switch from '@/shared/ui/Switch'
 import { deleteRecurringRemote } from '@/sync/sync'
 
 import BillMark from './BillMark'
+import SemiDaysSheet from './SemiDaysSheet'
 
 import type { SplitValue } from '@/features/logging/components/PeopleSplit'
 import type { RecurringErrors, ValidRecurringDraft } from '@/features/recurring/lib/recurringWrite'
@@ -141,6 +142,10 @@ export default function RecurringForm() {
   const [nextDate, setNextDate] = useState(() =>
     askedIncome ? snapToCutoff(toDateInput()) : (pre?.next ?? toDateInput()),
   )
+  /* Twice a month's two days; null is the 15th and the last day. Asked
+     for in a sheet the moment Twice a month is picked (SemiDaysSheet). */
+  const [semiDays, setSemiDays] = useState<number[] | null>(null)
+  const [askDays, setAskDays] = useState(false)
   const [active, setActive] = useState(DRAFT_DEFAULTS.active)
   const [split, setSplit] = useState<SplitValue | null>(null)
   const [dividing, setDividing] = useState(false)
@@ -170,6 +175,7 @@ export default function RecurringForm() {
     setName(editRec.name ?? '')
     setAmountStr(editRec.amount != null ? numToMoneyStr(editRec.amount) : '')
     setFrequency(editRec.frequency ?? 'monthly')
+    setSemiDays(editRec.semiDays ?? null)
     setNextDate(editRec.nextDate ? editRec.nextDate.slice(0, 10) : toDateInput())
     setActive(editRec.active !== false)
     // A stored split is the one PeopleSplit wrote, so it has the editor's own
@@ -222,12 +228,21 @@ export default function RecurringForm() {
 
   const noun = isIncome ? 'Income' : isTransfer ? 'Transfer' : 'Bill'
 
-  /* Twice a month lands on the 15th and the month's last day, so the date
-     field only ever holds one of those - picking the 20th shows the 30th,
-     the day it will actually post, rather than saving something else. */
+  /* Twice a month lands on its two days, so the date field only ever holds
+     one of those - picking the 20th of a 15th-and-last item shows the 30th,
+     the day it will actually post, rather than saving something else.
+     Picking it, or tapping it again, asks which two days. */
   const pickFrequency = (f: string) => {
     setFrequency(f)
-    if (f === 'semimonthly') setNextDate(d => (d ? snapToCutoff(d) : d))
+    if (f === 'semimonthly') {
+      setNextDate(d => (d ? snapToCutoff(d, semiDays) : d))
+      setAskDays(true)
+    }
+  }
+  const pickDays = (days: [number, number]) => {
+    setSemiDays(days)
+    setNextDate(d => (d ? snapToCutoff(d, days) : d))
+    setAskDays(false)
   }
 
   /* The chosen frequency, scrolled into view. Twice a month is the fifth
@@ -258,6 +273,7 @@ export default function RecurringForm() {
       (name.trim() !== String(editRec.name ?? '').trim() ||
         parseMoney(amountStr) !== (editRec.amount ?? 0) ||
         frequency !== (editRec.frequency ?? 'monthly') ||
+        semiDaysLabel(semiDays) !== semiDaysLabel(editRec.semiDays) ||
         nextDate !== String(editRec.nextDate ?? '').slice(0, 10) ||
         active !== (editRec.active !== false) ||
         (!!category && category.name !== editRec.category) ||
@@ -271,7 +287,19 @@ export default function RecurringForm() {
   })
 
   async function handleSave() {
-    const draft = { name, amountStr, category, account, frequency, nextDate, active, split, type: kind, toAccount }
+    const draft = {
+      name,
+      amountStr,
+      category,
+      account,
+      frequency,
+      nextDate,
+      active,
+      split,
+      type: kind,
+      toAccount,
+      semiDays,
+    }
     const errs = validateRecurring(draft)
     if (Object.keys(errs).length) {
       setErrors(errs)
@@ -601,7 +629,7 @@ export default function RecurringForm() {
                   value={nextDate}
                   onChange={e => {
                     const v = e.target.value
-                    setNextDate(frequency === 'semimonthly' && v ? snapToCutoff(v) : v)
+                    setNextDate(frequency === 'semimonthly' && v ? snapToCutoff(v, semiDays) : v)
                     setErrors(p => ({ ...p, nextDate: null }))
                   }}
                   onClick={e => {
@@ -616,10 +644,16 @@ export default function RecurringForm() {
                     [color-scheme:light] dark:[color-scheme:dark]"
                 />
               </div>
+              {/* The two days, and the way back to the sheet that set them. */}
               {frequency === 'semimonthly' && (
-                <p className="mt-2 px-1 text-12 text-slate-500 dark:text-slate-400">
-                  On the 15th and the last day of each month.
-                </p>
+                <div className="mt-1 flex items-center justify-between gap-3 px-1">
+                  <p className="text-12 text-slate-500 dark:text-slate-400" data-semi-days>
+                    On the {semiDaysLabel(semiDays)} of each month.
+                  </p>
+                  <Button variant="quiet" size="xs" className="px-2 shrink-0" onClick={() => setAskDays(true)}>
+                    Change
+                  </Button>
+                </div>
               )}
             </div>
 
@@ -659,6 +693,7 @@ export default function RecurringForm() {
         }}
       />
       {/* Before what you typed is thrown away (shared/hooks/useBackGuard.ts). */}
+      <SemiDaysSheet open={askDays} onClose={() => setAskDays(false)} value={semiDays} onPick={pickDays} />
       <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
     </div>
   )

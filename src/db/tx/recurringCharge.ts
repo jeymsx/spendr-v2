@@ -44,7 +44,7 @@ export async function postRecurringCharge(
      arrived (db/bills.ts) - is not paid again: the bill moves on instead, and
      the caller says so. Checked first, so an overdraw warning is never shown
      for a payment that would not be made. */
-  const advanced = advanceNextDate(rec.nextDate, rec.frequency, rec.dueDay)
+  const advanced = advanceNextDate(rec.nextDate, rec.frequency, rec.dueDay, rec.semiDays)
   if (await chargeFor(rec)) {
     await db.recurring.update(rec.id!, { nextDate: advanced })
     return { nextDate: advanced, tx: null, alreadyPaid: true }
@@ -63,7 +63,7 @@ export async function postRecurringCharge(
   const nowISO = new Date().toISOString()
   /* dueDay, so a bill due on the 31st goes Feb 28, then Mar 31 - not 28 for
      good after its first short month. */
-  const newNextDate = advanceNextDate(rec.nextDate, rec.frequency, rec.dueDay)
+  const newNextDate = advanceNextDate(rec.nextDate, rec.frequency, rec.dueDay, rec.semiDays)
 
   /* Returned to the caller so it can offer an Undo. deleteTxGroup already
      reverses everything this does - the balance, the row, and the bill's

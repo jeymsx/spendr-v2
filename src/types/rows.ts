@@ -238,6 +238,9 @@ export interface Recurring {
   account?: string | null
   /** A transfer's destination. 039; absent on every other kind. */
   toAccount?: string | null
+  /** Twice a month: the two days it falls on, 1 to 31, 31 meaning the last
+   *  day. Absent is the 15th and the last day. 039. */
+  semiDays?: number[] | null
   frequency: string
   nextDate: string
   /** The day of the month the bill falls on, when it is pinned to one. */

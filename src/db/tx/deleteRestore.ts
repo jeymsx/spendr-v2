@@ -54,7 +54,7 @@ export async function restoreDeletedTx(tx: Transaction): Promise<boolean> {
       const rec = await db.recurring.get(tx.recurringId)
       if (rec && rec.nextDate === tx.recurringPrevDate) {
         await db.recurring.update(tx.recurringId, {
-          nextDate: advanceNextDate(tx.recurringPrevDate, rec.frequency, rec.dueDay),
+          nextDate: advanceNextDate(tx.recurringPrevDate, rec.frequency, rec.dueDay, rec.semiDays),
         })
       }
     }

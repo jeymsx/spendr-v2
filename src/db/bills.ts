@@ -26,6 +26,7 @@ export interface BillRef {
   nextDate?: string
   frequency?: string
   dueDay?: number | null
+  semiDays?: number[] | null
   active?: boolean
 }
 
@@ -70,7 +71,7 @@ export async function settlePaidBills(): Promise<number> {
       )
     let next = rec.nextDate
     // At most a couple of years of periods: a bill is never that far behind its own charges.
-    for (let i = 0; i < 60 && paid(next); i++) next = advanceNextDate(next, rec.frequency, rec.dueDay)
+    for (let i = 0; i < 60 && paid(next); i++) next = advanceNextDate(next, rec.frequency, rec.dueDay, rec.semiDays)
     if (next !== rec.nextDate) {
       await db.recurring.update(rec.id!, { nextDate: next })
       moved++

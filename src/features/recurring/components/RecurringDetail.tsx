@@ -7,7 +7,7 @@ import { CardThumb } from '@/features/accounts/components/AccountLine'
 import OverdrawWarningSheet from '@/features/logging/components/OverdrawWarningSheet'
 import TxConfirmSheet from '@/features/logging/components/TxConfirmSheet'
 import {
-  FREQ_LABEL,
+  repeatsLabel,
   FREQ_SHORT,
   toMonthlyAmount,
   billingLine,
@@ -575,7 +575,7 @@ export default function RecurringDetail() {
             )}
             {/* Just "Monthly". It read "Monthly · every month", which says
                 the same thing twice - the label is already "Repeats". */}
-            <DetailRow label="Repeats" value={FREQ_LABEL[rec.frequency] ?? rec.frequency} />
+            <DetailRow label="Repeats" value={repeatsLabel(rec)} />
             <DetailRow
               label={income || transfer ? 'Next' : 'Next charge'}
               value={rec.nextDate ? fmtDateFull(rec.nextDate) : 'No date set'}
@@ -691,7 +691,7 @@ export default function RecurringDetail() {
       >
         <DetailRow label={income ? 'Income' : transfer ? 'Transfer' : 'Bill'} value={rec.name} padded={false} isLast />
         {rec.category && <DetailRow label="Category" value={rec.category} padded={false} isLast />}
-        <DetailRow label="Repeats" value={FREQ_LABEL[rec.frequency] ?? rec.frequency} padded={false} isLast />
+        <DetailRow label="Repeats" value={repeatsLabel(rec)} padded={false} isLast />
       </DeleteConfirmSheet>
 
       {/* The same sheet the expense form uses to review a transaction before

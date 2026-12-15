@@ -168,6 +168,44 @@ try {
     t = await text()
     s.check(`${THEME} phone: To is required`, /Select an account/.test(t))
 
+    // 5. Twice a month asks which two days: pick the 10th and the 25th.
+    await s.clickText('Twice a month')
+    await s.until(`document.querySelectorAll('[data-semi-day]').length === 31`, 5000)
+    await s.sleep(700)
+    const pre = await ev(
+      `[...document.querySelectorAll('[data-semi-day][aria-pressed="true"]')].map(b => b.dataset.semiDay)`,
+    )
+    s.check(`${THEME} phone: the days sheet starts on the 15th and last day`, pre.join(',') === '15,31', pre.join(','))
+    await ev(`document.querySelector('[data-semi-day="10"]').click()`)
+    await s.sleep(100)
+    await ev(`document.querySelector('[data-semi-day="25"]').click()`)
+    await s.sleep(300)
+    const now2 = await ev(
+      `[...document.querySelectorAll('[data-semi-day][aria-pressed="true"]')].map(b => b.dataset.semiDay)`,
+    )
+    s.check(`${THEME} phone: two taps make the 10th and 25th`, now2.join(',') === '10,25', now2.join(','))
+    await s.shot(`transfers-phone-days-${THEME}.png`)
+    s.check(`${THEME} phone: the button says the days`, await s.clickText('On the 10th and 25th'))
+    await s.until(`!document.querySelector('[data-semi-day]')`, 5000)
+    await s.sleep(500)
+    const hint = await ev(`document.querySelector('[data-semi-days]')?.textContent ?? ''`)
+    s.check(`${THEME} phone: the form says the days`, /10th and 25th of each month/.test(hint), hint)
+    const day = await ev(
+      `[...document.querySelectorAll('span')].map(e => e.textContent).find(t => /^\\w{3}, \\w{3} \\d+, \\d{4}$/.test(t)) ?? ''`,
+    )
+    s.check(`${THEME} phone: the date sits on one of them`, / (10|25), /.test(day), day)
+
+    // 6. A saved one says its days on its page.
+    const twiceId = await ev(`(async () => {
+      const db = (await import('/src/db/db.ts')).default
+      return db.recurring.add({ name: 'Sweldo', type: 'inflow', category: 'Income', account: 'BPI', amount: 20000, frequency: 'semimonthly', semiDays: [10, 25], nextDate: '2027-01-10', active: true, syncId: crypto.randomUUID(), updatedAt: new Date().toISOString() })
+    })()`)
+    await s.send('Page.navigate', { url: BASE + '/recurring/' + twiceId })
+    await s.until(`/Repeats/.test(document.body.innerText)`, 20000)
+    await s.sleep(600)
+    t = await text()
+    s.check(`${THEME} phone: its page says Twice a month, 10th and 25th`, /Twice a month, 10th and 25th/.test(t))
+
     // ── The computer ──
     await ev(seedIdb({ version }))
     await seedTransfers()

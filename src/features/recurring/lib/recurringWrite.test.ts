@@ -215,3 +215,20 @@ describe('a recurring transfer', () => {
     expect(toRecurringRow({ ...filled, type: 'expense', toAccount: { name: 'BPI savings' } }).toAccount).toBeNull()
   })
 })
+
+describe('twice a month on chosen days', () => {
+  const twice = { ...filled, frequency: 'semimonthly', nextDate: '2026-12-11' }
+
+  it('keeps the days and starts on the next of them', () => {
+    expect(toRecurringRow({ ...twice, semiDays: [25, 10] })).toMatchObject({
+      semiDays: [10, 25],
+      nextDate: '2026-12-25',
+    })
+  })
+
+  it('stores nothing for the 15th and the last day, or for another frequency', () => {
+    expect(toRecurringRow({ ...twice, semiDays: [15, 31] }).semiDays).toBeNull()
+    expect(toRecurringRow({ ...twice, semiDays: null }).semiDays).toBeNull()
+    expect(toRecurringRow({ ...filled, semiDays: [10, 25] }).semiDays).toBeNull()
+  })
+})

@@ -250,7 +250,7 @@ export function buildReminders({
         url: '/recurring',
       })
       // From the bill's due day, so a 31st keeps its day after a short month.
-      const next = advanceNextDate(date, bill.frequency, bill.dueDay)
+      const next = advanceNextDate(date, bill.frequency, bill.dueDay, bill.semiDays)
       if (!next || next <= date) break
       date = next
     }

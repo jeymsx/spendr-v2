@@ -87,7 +87,7 @@ export function transferDays(
     for (let i = 0; i < 400 && date <= until; i++) {
       if (date >= from) byDate.set(date, [...(byDate.get(date) ?? []), r])
       // From the item's own day, so a 31st keeps its day after a short month.
-      const next = advanceNextDate(date, r.frequency, r.dueDay)
+      const next = advanceNextDate(date, r.frequency, r.dueDay, r.semiDays)
       if (!next || next <= date || !parseDateLocal(next)) break
       date = next
     }
