@@ -15,6 +15,7 @@ import { combinedParentBalances } from '@/features/home/lib/homeAccounts'
 import { pileTilesFor } from '@/features/home/lib/pileTiles'
 import LazyWrappedCard from '@/features/recap/components/LazyWrappedCard'
 import { YearWrappedCard } from '@/features/recap/components/year/YearWrappedEntry'
+import { isIncomeRecurring } from '@/features/recurring/lib/recurring'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import SectionHeading from '@/shared/ui/SectionHeading'
 
@@ -80,7 +81,8 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
   const upcomingRecurring = useMemo(
     () =>
       (recurring || [])
-        .filter(r => r.active && r.nextDate && r.type !== 'inflow')
+        // Bills and transfers: both are something to do on the day. Pay is not.
+        .filter(r => r.active && r.nextDate && !isIncomeRecurring(r))
         .sort((a, b) => (a.nextDate ?? '').localeCompare(b.nextDate ?? ''))
         .slice(0, 3),
     [recurring],

@@ -333,7 +333,7 @@ export function workbookSheets({
   /* ── Bills that repeat ── */
   const recurringRows = recurring.map(r => [
     text(r.name),
-    text(r.type === 'inflow' ? 'Income' : 'Expense'),
+    text(r.type === 'inflow' ? 'Income' : r.type === 'transfer' ? 'Transfer' : 'Expense'),
     num(r.amount),
     text(r.frequency),
     day(r.nextDate),

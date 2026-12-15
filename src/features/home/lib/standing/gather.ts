@@ -1,6 +1,7 @@
 import { getCreditStatus } from '@/features/accounts/lib/creditCycle'
 import { allocateGoals } from '@/features/goals/lib/goals'
 import { netWorthBreakdown } from '@/features/insights/lib/netWorth'
+import { isBillRecurring } from '@/features/recurring/lib/recurring'
 import { isIncome, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { txBase } from '@/shared/lib/money/fxContext'
@@ -143,7 +144,7 @@ export function gatherFacts({
     .sort((a, b) => b.value - a.value)
 
   const billCats = new Set(
-    (recurring ?? []).filter(r => r?.active !== false && r?.type !== 'inflow' && r?.category).map(r => r.category),
+    (recurring ?? []).filter(r => r?.active !== false && isBillRecurring(r) && r?.category).map(r => r.category),
   )
   const limitOf = new Map<string | null | undefined, number>(
     (categories ?? []).filter(c => num(c.budget) > 0).map(c => [c.name, num(c.budget)]),

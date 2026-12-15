@@ -193,6 +193,8 @@ export function recurringToRow(r: Recurring, userId: string): RemoteRecurring {
        short month rolls it forward. Null for a bill that has none, which is
        every row written before the column existed. */
     due_day: r.dueDay ?? null,
+    // 039. Where a recurring transfer goes; null for a bill or pay.
+    to_account: r.toAccount ?? null,
     updated_at: r.updatedAt ?? new Date().toISOString(),
   }
 }

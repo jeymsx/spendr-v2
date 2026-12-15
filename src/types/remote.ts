@@ -138,6 +138,7 @@ export type RemoteRecurring = RemoteRowBase & {
   split?: BillSplit | null
   type?: string | null
   due_day?: number | null
+  to_account?: string | null
 }
 
 export type RemoteTemplate = RemoteRowBase & {

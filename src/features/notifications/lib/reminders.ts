@@ -2,7 +2,8 @@ import { statementDueDate } from '@/features/accounts/lib/creditBills'
 import { getCreditStatus } from '@/features/accounts/lib/creditCycle'
 import { loanStatus } from '@/features/accounts/lib/loans'
 import { addMonths, monthKeyOf, parseMonth, wrappedMessage } from '@/features/recap/lib/recap'
-import { advanceNextDate, parseDateLocal } from '@/features/recurring/lib/recurring'
+import { advanceNextDate, isBillRecurring, parseDateLocal } from '@/features/recurring/lib/recurring'
+import { MOVE_URL, transferDays, transferMessage } from '@/features/recurring/lib/transfers'
 import { isFlowRow } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { readyAt, wishBody } from '@/features/wishlist/lib/wishes'
@@ -228,8 +229,8 @@ export function buildReminders({
   }
 
   for (const bill of recurring) {
-    // Bills only - income that arrives on a schedule has nothing to remind.
-    if (!bill || bill.active === false || !bill.nextDate || bill.type === 'inflow') continue
+    // Bills only - pay has nothing to remind, and transfers are reminded below.
+    if (!bill || bill.active === false || !bill.nextDate || !isBillRecurring(bill)) continue
     const key = stableKey(bill)
     const cur = currencyOfAccountName(bill.account)
     const body = [bill.amount > 0 ? fmt(bill.amount, cur) : null, bill.account ? `from ${bill.account}` : null]
@@ -253,6 +254,20 @@ export function buildReminders({
       if (!next || next <= date) break
       date = next
     }
+  }
+
+  /* Transfers, at 9 on each day one falls on, every one that day in one
+     message. The tag names the transfers in it, so a day that gains or
+     loses one is a new reminder and the old one is withdrawn. */
+  for (const { date, items } of transferDays(recurring, ymd(now), ymd(new Date(until)))) {
+    const d = parseDateLocal(date)
+    if (!d) continue
+    push({
+      tag: `move:${date}:${items.map(r => stableKey(r)).join('+')}`,
+      fireAt: at9(d).toISOString(),
+      ...transferMessage(items),
+      url: MOVE_URL,
+    })
   }
 
   /* This month's recap, due on the 1st of the next - and last month's too,

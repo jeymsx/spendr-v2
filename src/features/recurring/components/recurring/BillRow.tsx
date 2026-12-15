@@ -1,6 +1,6 @@
 import BillMark from '@/features/recurring/components/BillMark'
 import { FREQ_SHORT, dueStatus, DUE_TONE } from '@/features/recurring/lib/recurring'
-import { isIncomeRecurring } from '@/features/recurring/lib/recurringWrite'
+import { isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
 import { IconChevronRight } from '@/shared/components/Icons'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
@@ -31,6 +31,10 @@ interface BillRowProps {
 
 export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
   const income = isIncomeRecurring(rec)
+  /* A transfer is not owed to anyone, so a late one is "not moved yet" in
+     amber rather than overdue in red, and its line says where it goes. */
+  const transfer = isTransferRecurring(rec)
+  const where = transfer ? `${rec.account} to ${rec.toAccount ?? '?'}` : rec.account
   /* Income is not "due": a salary two days out is coming in, not owed, and
      its date carries no warning colour. */
   const due = rec.active ? dueStatus(rec.nextDate) : null
@@ -47,7 +51,14 @@ export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
         {/* The brand's own mark when the name is one we know, the category
             tile when it is not. Both are the same 40px box, so the row does
             not reflow between a Netflix and a Meralco. */}
-        <BillMark name={rec.name} cat={rec._cat} size={20} dim={dim} boxClass="w-10 h-10 rounded-2xl" />
+        <BillMark
+          name={rec.name}
+          cat={rec._cat}
+          transfer={transfer}
+          size={20}
+          dim={dim}
+          boxClass="w-10 h-10 rounded-2xl"
+        />
 
         <span className="flex-1 min-w-0">
           <span
@@ -62,17 +73,23 @@ export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
                 paused bill's "next" date is not going to happen, and showing
                 one anyway is the kind of detail that quietly misleads. */}
             {dim ? (
-              <span className="text-slate-500 dark:text-slate-400">{rec.account} · Paused</span>
+              <span className="text-slate-500 dark:text-slate-400">{where} · Paused</span>
             ) : (
               <>
                 <span
                   className={
                     income
                       ? 'text-slate-500 dark:text-slate-400'
-                      : (DUE_TONE[due?.tone as keyof typeof DUE_TONE] ?? 'text-slate-500 dark:text-slate-400')
+                      : transfer && due?.tone === 'late'
+                        ? DUE_TONE.soon
+                        : (DUE_TONE[due?.tone as keyof typeof DUE_TONE] ?? 'text-slate-500 dark:text-slate-400')
                   }
                 >
-                  {income && due?.tone === 'late' && due.days < 0 ? 'Not marked yet' : (due?.label ?? 'No date')}
+                  {income && due?.tone === 'late' && due.days < 0
+                    ? 'Not marked yet'
+                    : transfer && due?.tone === 'late' && due.days < 0
+                      ? 'Not moved yet'
+                      : (due?.label ?? 'No date')}
                 </span>
                 {/* The account, and not the frequency. "Monthly" here
                     duplicated the /mo already sitting under the amount on
@@ -81,7 +98,7 @@ export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
                     GCash · Mont...". Dropping the duplicate is free. */}
                 <span className="text-slate-500 dark:text-slate-400">
                   {' · '}
-                  {rec.account}
+                  {where}
                 </span>
               </>
             )}

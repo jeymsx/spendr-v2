@@ -1,6 +1,7 @@
 import { budgetLevel, canHaveBudget } from '@/features/budget/lib/budgetLevels'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { allocateGoals } from '@/features/goals/lib/goals'
+import { isBillRecurring, isTransferRecurring } from '@/features/recurring/lib/recurring'
 import { isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { readyCount } from '@/features/wishlist/lib/wishes'
@@ -89,7 +90,7 @@ export function getGreeting() {
 export function getContextHint(
   txAll: Transaction[] | null | undefined,
   budgetCategories: HintCategory[] | null | undefined,
-  upcomingRecurring: Array<Pick<Recurring, 'name' | 'nextDate' | 'type'>> | null | undefined,
+  upcomingRecurring: Array<Pick<Recurring, 'name' | 'nextDate' | 'type' | 'toAccount'>> | null | undefined,
 ): ContextHintValue {
   const _d = new Date()
   const today = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, '0')}-${String(_d.getDate()).padStart(2, '0')}`
@@ -117,9 +118,13 @@ export function getContextHint(
     start.setHours(0, 0, 0, 0)
     return Math.round((new Date(y, mo - 1, d).getTime() - start.getTime()) / 864e5)
   }
-  const overdue = bills.find(r => daysAway(r) < 0)
+  /* A transfer is not "overdue" - nobody is owed - it is money still to
+     move, and it says where. */
+  const moving = bills.find(r => isTransferRecurring(r) && daysAway(r) <= 0)
+  const overdue = bills.find(r => isBillRecurring(r) && daysAway(r) < 0)
   if (overdue) return { Icon: IconWarning, text: `${overdue.name} is overdue` }
-  const urgentBill = bills.find(r => daysAway(r) <= 1)
+  if (moving) return { Icon: IconBell, text: `Move money to ${moving.toAccount ?? moving.name} today` }
+  const urgentBill = bills.find(r => isBillRecurring(r) && daysAway(r) <= 1)
   if (urgentBill)
     return { Icon: IconBell, text: `${urgentBill.name} due ${daysAway(urgentBill) === 0 ? 'today' : 'tomorrow'}` }
 

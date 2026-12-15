@@ -10,7 +10,7 @@ import {
 } from './notifications'
 
 import type { FeedItem, NotificationInput } from './notifications'
-import type { ChallengeRow, Transaction, WishRow } from '@/types'
+import type { ChallengeRow, Recurring, Transaction, WishRow } from '@/types'
 
 /** A forecast, as far as the bell reads one. */
 type Forecast = NonNullable<NotificationInput['forecast']>
@@ -638,5 +638,36 @@ describe('backups', () => {
     expect(collectNotifications({ transactions: entries(20), now: NOW }).some(n => n.kind === 'backup-stale')).toBe(
       false,
     )
+  })
+})
+
+describe('the bell, for transfers to move', () => {
+  const move = (over: Partial<Recurring> = {}): Recurring => ({
+    id: 1,
+    syncId: 'move-1',
+    name: 'To BPI savings',
+    type: 'transfer',
+    amount: 10000,
+    account: 'Payroll',
+    toAccount: 'BPI savings',
+    frequency: 'monthly',
+    nextDate: '2026-12-15',
+    active: true,
+    ...over,
+  })
+  const moves = (feed: FeedItem[]) => feed.filter(n => n.kind === 'transfer-due')
+
+  it('says nothing before 9 on the day, then one item for all of them', () => {
+    const two = [move(), move({ id: 2, syncId: 'move-2', toAccount: 'GCash', amount: 2000 })]
+    expect(moves(collectNotifications({ recurring: two, now: new Date(2026, 11, 15, 8) }))).toEqual([])
+    const feed = moves(collectNotifications({ recurring: two, now: new Date(2026, 11, 15, 10) }))
+    expect(feed).toHaveLength(1)
+    expect(feed[0]).toMatchObject({ title: '2 transfers to make', url: '/recurring?move=1' })
+  })
+
+  it('is never a bill, and stays until it is moved', () => {
+    const feed = collectNotifications({ recurring: [move()], now: new Date(2026, 11, 17, 10) })
+    expect(feed.some(n => n.kind === 'bill-due' || n.kind === 'bill-overdue')).toBe(false)
+    expect(moves(feed)).toHaveLength(1)
   })
 })

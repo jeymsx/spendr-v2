@@ -230,10 +230,14 @@ export interface Recurring {
   syncId?: string
   name: string
   amount: number
-  /** 'expense' for a bill, 'inflow' for pay; absent on rows before the column. */
+  /** 'expense' for a bill, 'inflow' for pay, 'transfer' for money moved
+   *  between your own accounts; absent on rows before the column. */
   type?: string
   category?: string | null
+  /** Where a bill is paid from, pay lands, or a transfer leaves. */
   account?: string | null
+  /** A transfer's destination. 039; absent on every other kind. */
+  toAccount?: string | null
   frequency: string
   nextDate: string
   /** The day of the month the bill falls on, when it is pinned to one. */

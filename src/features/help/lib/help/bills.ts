@@ -66,6 +66,51 @@ export const BILLS: HelpArticle[] = [
     related: ['forecast', 'safe-to-spend', 'add-income'],
   },
   {
+    id: 'recurring-transfer',
+    topic: 'bills',
+    title: 'How do I move money to savings every payday?',
+    summary:
+      'Add it to Recurring as a Transfer, from one account to another, on the days it should happen. Spendr reminds you on the day, and one tap after a check moves it.',
+    keywords: [
+      'recurring transfer',
+      'auto save',
+      'move money',
+      'savings every payday',
+      'ipon',
+      'pay yourself first',
+      'scheduled transfer',
+    ],
+    body: [
+      {
+        p: 'Set aside the same amount each payday, like 10,000 from your payroll account to your savings? Make it a recurring transfer.',
+      },
+      {
+        steps: [
+          'Open Recurring from Home and press +.',
+          'Choose Transfer.',
+          'Type the amount.',
+          'Pick the account it leaves From and the account it goes To.',
+          'Choose the Frequency and the Next transfer date. Twice a month means the 15th and the last day of the month.',
+          'Press Add transfer.',
+        ],
+      },
+      {
+        p: 'A name is optional: left empty, it is called after where the money goes, like To BPI savings.',
+      },
+      {
+        p: 'On the day, Spendr reminds you at 9:00 AM, and Recurring shows it under To move. Press Review and move, check the amount, and press Move. The transfer is logged and the next date moves on. Moving less this time? Change the amount first; the plan keeps its own.',
+      },
+      {
+        p: 'Several on the same day come as one reminder, with Move all under them. Not this time? Press Skip this time, and only the date moves on.',
+      },
+      {
+        tip: 'A transfer is not a bill or income. It stays out of your bills a month, your spending and the forecast, since the money is still yours.',
+      },
+      { go: '/recurring/new?type=transfer', label: 'Add a transfer' },
+    ],
+    related: ['transfer-money', 'add-payday', 'reminders'],
+  },
+  {
     id: 'spotted-bills',
     topic: 'bills',
     title: 'What are the bills Spendr spotted?',

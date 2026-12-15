@@ -96,7 +96,9 @@ const OPTIONAL_COLS: Record<string, string[]> = {
   /* 032's due_day too. Until it runs, the day a bill falls on stays on the
      device that set it, and another device rolls it forward from the date
      alone, which is what it did before there was a day to remember. */
-  recurring: ['split', 'sync_id', 'type', 'due_day'],
+  /* 039's to_account. Until it runs, a recurring transfer still syncs, and
+     where it goes stays on the device that set it. */
+  recurring: ['split', 'sync_id', 'type', 'due_day', 'to_account'],
   /* 028. Until it runs, a note still syncs - its words, its pin, its bin -
      and stays filed and tagged only on the device that did it. */
   notes: ['tags', 'folder_sync_id'],

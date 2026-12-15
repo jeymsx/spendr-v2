@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useCallback, useState, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
@@ -14,6 +14,7 @@ import {
   dueStatus,
   DUE_TONE,
   fmtDateFull,
+  transferDateLine,
 } from '@/features/recurring/lib/recurring'
 import DeleteConfirmSheet from '@/shared/components/DeleteConfirmSheet'
 import { IconChevronLeft } from '@/shared/components/Icons'
@@ -34,6 +35,7 @@ import Skeleton, { SkeletonList, SkeletonRow } from '@/shared/ui/Skeleton'
 import { deleteRecurringRemote } from '@/sync/sync'
 
 import BillMark from './BillMark'
+import TransferMoveSheet from './TransferMoveSheet'
 
 import type { OverdrawError } from '@/db/txHelpers'
 import type { Recurring, Transaction } from '@/types'
@@ -178,7 +180,11 @@ export default function RecurringDetail() {
      is marked received rather than posted, and it has a history rather than
      a bill's. */
   const income = rec?.type === 'inflow'
-  const noun = income ? 'income' : 'bill'
+  /* A transfer too: moved rather than posted, from the check sheet the
+     reminder opens, and its details are where it leaves and where it goes. */
+  const transfer = rec?.type === 'transfer'
+  const noun = income ? 'income' : transfer ? 'transfer' : 'bill'
+  const [moveOpen, setMoveOpen] = useState(false)
   const categories = useLiveQuery(() => db.categories.toArray(), [], [])
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
 
@@ -256,6 +262,10 @@ export default function RecurringDetail() {
 
   const cat = useMemo(() => (categories ?? []).find(c => c.name === rec?.category), [categories, rec])
   const acct = useMemo(() => (accounts ?? []).find(a => a.name === rec?.account), [accounts, rec])
+  const toAcct = useMemo(() => (accounts ?? []).find(a => a.name === rec?.toAccount), [accounts, rec])
+  // The check sheet for this one transfer, which may be moved early from here.
+  const moveList = useMemo(() => (rec ? [rec] : []), [rec])
+  const closeMove = useCallback(() => setMoveOpen(false), [])
   const due = rec ? dueStatus(rec.nextDate) : null
   const monthly = rec ? toMonthlyAmount(rec.amount, rec.frequency) : 0
 
@@ -432,7 +442,14 @@ export default function RecurringDetail() {
 
                 `dim` is the component's own paused treatment, which replaces
                 the opacity-40/saturate-50 this had bolted on the outside. */}
-            <BillMark name={rec.name} cat={cat} size={30} dim={!rec.active} boxClass="w-14 h-14 rounded-2xl" />
+            <BillMark
+              name={rec.name}
+              cat={cat}
+              transfer={transfer}
+              size={30}
+              dim={!rec.active}
+              boxClass="w-14 h-14 rounded-2xl"
+            />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <p className="text-15 font-semibold text-slate-900 dark:text-white truncate">{rec.name}</p>
@@ -476,10 +493,12 @@ export default function RecurringDetail() {
               ? 'text-slate-400 dark:text-slate-500'
               : income
                 ? 'text-slate-500 dark:text-slate-400'
-                : (DUE_TONE[due?.tone as keyof typeof DUE_TONE] ?? 'text-slate-500 dark:text-slate-400')
+                : transfer && due?.tone === 'late'
+                  ? DUE_TONE.soon
+                  : (DUE_TONE[due?.tone as keyof typeof DUE_TONE] ?? 'text-slate-500 dark:text-slate-400')
           }`}
         >
-          {billingLine(rec.nextDate, income)}
+          {transfer ? transferDateLine(rec.nextDate) : billingLine(rec.nextDate, income)}
         </p>
       </section>
 
@@ -501,8 +520,8 @@ export default function RecurringDetail() {
         {rec.active && (
           <ActionTile
             icon={<IconBolt />}
-            label={posting ? 'Saving…' : income ? 'Mark received' : 'Post now'}
-            onClick={() => setConfirmPost(true)}
+            label={posting ? 'Saving…' : income ? 'Mark received' : transfer ? 'Move now' : 'Post now'}
+            onClick={() => (transfer ? setMoveOpen(true) : setConfirmPost(true))}
             disabled={posting}
             tone="accent"
           />
@@ -525,7 +544,7 @@ export default function RecurringDetail() {
                 sheets draw it - a coloured name is not how you recognise an
                 account anywhere else in the app. */}
             <DetailRow
-              label="Account"
+              label={transfer ? 'From' : 'Account'}
               value={
                 acct ? (
                   <span className="inline-flex items-center gap-2 align-middle">
@@ -537,19 +556,38 @@ export default function RecurringDetail() {
                 )
               }
             />
-            <DetailRow label="Category" value={rec.category || '—'} />
+            {transfer ? (
+              <DetailRow
+                label="To"
+                value={
+                  toAcct ? (
+                    <span className="inline-flex items-center gap-2 align-middle">
+                      <CardThumb account={toAcct} sm />
+                      {toAcct.name}
+                    </span>
+                  ) : (
+                    rec.toAccount || 'Not set yet'
+                  )
+                }
+              />
+            ) : (
+              <DetailRow label="Category" value={rec.category || '—'} />
+            )}
             {/* Just "Monthly". It read "Monthly · every month", which says
                 the same thing twice - the label is already "Repeats". */}
             <DetailRow label="Repeats" value={FREQ_LABEL[rec.frequency] ?? rec.frequency} />
             <DetailRow
-              label={income ? 'Next' : 'Next charge'}
+              label={income || transfer ? 'Next' : 'Next charge'}
               value={rec.nextDate ? fmtDateFull(rec.nextDate) : 'No date set'}
-              tone={!income && rec.active && due?.tone === 'late' ? 'text-red-500 dark:text-red-400' : ''}
+              tone={!income && !transfer && rec.active && due?.tone === 'late' ? 'text-red-500 dark:text-red-400' : ''}
             />
             {/* Only where it says something the amount above does not. On a
                 monthly bill this row would repeat the hero verbatim. */}
             {rec.frequency !== 'monthly' && (
-              <DetailRow label={income ? 'A month' : 'Monthly cost'} value={`${fmt(monthly, billCur)} /mo`} />
+              <DetailRow
+                label={income || transfer ? 'A month' : 'Monthly cost'}
+                value={`${fmt(monthly, billCur)} /mo`}
+              />
             )}
             <DetailRow
               label="Status"
@@ -577,7 +615,7 @@ export default function RecurringDetail() {
             ) : null
           }
         >
-          {income ? 'History' : 'Billing history'}
+          {income || transfer ? 'History' : 'Billing history'}
         </SectionLabel>
         <div className="px-5">
           <Card clip>
@@ -587,8 +625,14 @@ export default function RecurringDetail() {
               <EmptyState
                 size="sm"
                 art="receipt"
-                title={income ? 'Nothing received yet' : 'Nothing charged yet'}
-                body={income ? 'Each one you mark received shows here.' : 'Charges appear here once posted.'}
+                title={income ? 'Nothing received yet' : transfer ? 'Nothing moved yet' : 'Nothing charged yet'}
+                body={
+                  income
+                    ? 'Each one you mark received shows here.'
+                    : transfer
+                      ? 'Each one you move shows here.'
+                      : 'Charges appear here once posted.'
+                }
               />
             ) : (
               /* Six, not all of them. Past half a year the list stops being a
@@ -639,11 +683,13 @@ export default function RecurringDetail() {
         body={
           income
             ? 'What you already received stays in the ledger. Only the schedule goes.'
-            : 'Charges already posted stay in the ledger. Only the reminder goes.'
+            : transfer
+              ? 'Transfers already made stay in the ledger. Only the schedule goes.'
+              : 'Charges already posted stay in the ledger. Only the reminder goes.'
         }
         amount={fmt(rec.amount ?? 0, billCur)}
       >
-        <DetailRow label={income ? 'Income' : 'Bill'} value={rec.name} padded={false} isLast />
+        <DetailRow label={income ? 'Income' : transfer ? 'Transfer' : 'Bill'} value={rec.name} padded={false} isLast />
         {rec.category && <DetailRow label="Category" value={rec.category} padded={false} isLast />}
         <DetailRow label="Repeats" value={FREQ_LABEL[rec.frequency] ?? rec.frequency} padded={false} isLast />
       </DeleteConfirmSheet>
@@ -671,6 +717,8 @@ export default function RecurringDetail() {
         confirmLabel={income ? 'Swipe to mark received' : 'Swipe to post bill'}
         savingLabel="Saving…"
       />
+
+      {transfer && <TransferMoveSheet open={moveOpen} onClose={closeMove} due={moveList} />}
 
       <OverdrawWarningSheet
         open={!!overdraw}

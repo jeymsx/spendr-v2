@@ -4,6 +4,7 @@
 
 export { OverdrawError, checkOverdraw } from './tx/overdraw'
 export { postRecurringCharge } from './tx/recurringCharge'
+export { postRecurringTransfer, skipRecurring, TransferSetupError } from './tx/recurringTransfer'
 export { updateTransaction, syncTransferFee, recategorize, refile } from './tx/edits'
 export { postCardPayment } from './tx/cardPayment'
 export { restoreDeletedTx, deleteTxGroup, newJournal, restoreDeletedTxs } from './tx/deleteRestore'

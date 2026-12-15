@@ -7,6 +7,7 @@ import { resolveBillShares } from '@/features/logging/lib/splitModes'
 import { advanceNextDate } from '@/features/recurring/lib/recurring'
 
 import { OverdrawError, checkOverdraw } from './overdraw'
+import { postRecurringTransfer } from './recurringTransfer'
 
 import type { Recurring, Transaction } from '@/types'
 
@@ -28,6 +29,12 @@ export async function postRecurringCharge(
   rec: Recurring,
   { allowOverdraw = false }: { allowOverdraw?: boolean } = {},
 ): Promise<{ nextDate: string; tx: Transaction | null | undefined; alreadyPaid?: boolean }> {
+  /* A recurring transfer moves money between two of your accounts rather
+     than charging one, so it has its own writer. Routed here so every "Post
+     now" that already calls this - the detail page, Home, the desktop list -
+     does the right thing with one. */
+  if (rec?.type === 'transfer') return postRecurringTransfer(rec, { allowOverdraw })
+
   /* Income that arrives on a schedule - a salary - posts as an inflow, and
      has nothing to overdraw and nobody to split it with. */
   const income = rec?.type === 'inflow'

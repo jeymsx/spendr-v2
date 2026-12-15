@@ -10,7 +10,7 @@ import {
   monthlyTotal,
   upcomingBills,
 } from '@/features/recurring/lib/recurringList'
-import { isIncomeRecurring } from '@/features/recurring/lib/recurringWrite'
+import { isBillRecurring, isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 
 import type { LoanDue } from '@/features/recurring/lib/recurringList'
@@ -36,7 +36,10 @@ export function useRecurringLists() {
   /* Bills and income side by side in the lists, but never in one total: a
      salary is not a negative bill, and adding the two would answer neither
      "what do my bills cost" nor "what comes in". */
-  const activeBills = useMemo(() => active.filter(r => !isIncomeRecurring(r)), [active])
+  /* Transfers are neither: moving money to savings is not a bill, and it is
+     not pay. They have their own list (transfers below). */
+  const activeBills = useMemo(() => active.filter(isBillRecurring), [active])
+  const transfers = useMemo(() => enriched.filter(isTransferRecurring), [enriched])
   const monthlyIncome = useMemo(() => monthlyTotal(active.filter(isIncomeRecurring)), [active])
 
   /**
@@ -83,5 +86,6 @@ export function useRecurringLists() {
     stats,
     totalMonthly,
     groups,
+    transfers,
   }
 }

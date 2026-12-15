@@ -1,13 +1,15 @@
-import { useState, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useCallback, useEffect, useMemo } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import LoanPaySheet from '@/features/accounts/components/LoanPaySheet'
 import { useLoanPay } from '@/features/recurring/hooks/useLoanPay'
 import { useRecurringLists } from '@/features/recurring/hooks/useRecurringLists'
+import { dueTransfers } from '@/features/recurring/lib/transfers'
 import { IconPlus } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
 import SegTabs from '@/shared/components/SegTabs'
 import { useBack } from '@/shared/hooks/useBack'
+import { toDateInput } from '@/shared/lib/txDate'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
@@ -17,7 +19,9 @@ import BillSpots from './BillSpots'
 import DueSections from './recurring/DueSections'
 import FrequencyGroups from './recurring/FrequencyGroups'
 import RecurringTotal from './recurring/RecurringTotal'
+import ToMoveCard from './recurring/ToMoveCard'
 import UpcomingBills from './recurring/UpcomingBills'
+import TransferMoveSheet from './TransferMoveSheet'
 
 import type { CardBill } from '@/features/accounts/lib/creditBills'
 import type { EnrichedRecurring } from '@/features/recurring/lib/recurringList'
@@ -62,7 +66,27 @@ export default function Recurring() {
     stats,
     totalMonthly,
     groups,
+    transfers,
   } = useRecurringLists()
+
+  /* Transfers whose day has come. A reminder opens this page with ?move=1,
+     which opens the check sheet straight away; the param is dropped once
+     the sheet closes, so Back does not reopen it. */
+  const toMove = useMemo(() => dueTransfers(transfers, toDateInput()), [transfers])
+  const [params, setParams] = useSearchParams()
+  const [moveOpen, setMoveOpen] = useState(false)
+  const moving = moveOpen || (params.get('move') === '1' && toMove.length > 0)
+  const closeMove = useCallback(() => {
+    setMoveOpen(false)
+    if (params.has('move')) setParams({}, { replace: true })
+  }, [params, setParams])
+
+  /* Everything moved or skipped while the link's sheet was up: the sheet
+     closes because nothing is due, and the link goes with it, so Back or a
+     reload does not reopen it the next time one falls due. */
+  useEffect(() => {
+    if (allRec !== undefined && toMove.length === 0 && params.has('move')) setParams({}, { replace: true })
+  }, [allRec, toMove.length, params, setParams])
 
   /* Paying a statement is a transfer, so this hands the form the card and the
      amount and lets the existing flow do the rest - including the overdraw
@@ -132,7 +156,7 @@ export default function Recurring() {
           <EmptyState
             art="repeat"
             title="Nothing recurring yet"
-            body="Bills, subscriptions and your pay: anything that repeats."
+            body="Bills, your pay and money you move to savings: anything that repeats."
             action={
               <Button onClick={() => navigate('/recurring/new')} className="px-5">
                 Add the first one
@@ -164,6 +188,8 @@ export default function Recurring() {
             categories={categories ?? []}
           />
 
+          <ToMoveCard due={toMove} onMove={() => setMoveOpen(true)} />
+
           {/* ── Which list ── */}
           <div className="px-5 mt-6">
             <SegTabs
@@ -183,6 +209,8 @@ export default function Recurring() {
           )}
         </>
       )}
+
+      <TransferMoveSheet open={moving} onClose={closeMove} due={toMove} />
 
       {/* Add only. Editing an existing bill happens on its own page, which is
           also where posting, pausing and deleting live. */}

@@ -5,7 +5,8 @@ import { challengeDef } from '@/features/achievements/lib/challenges'
 import { budgetLevel, isBudgeted, BUDGET_NEAR_PCT } from '@/features/budget/lib/budgetLevels'
 import { effectiveLimit } from '@/features/budget/lib/rollover'
 import { addMonths, monthKeyOf, wrappedMessage } from '@/features/recap/lib/recap'
-import { parseDateLocal } from '@/features/recurring/lib/recurring'
+import { isBillRecurring, parseDateLocal } from '@/features/recurring/lib/recurring'
+import { dueTransfers, MOVE_URL, transferMessage } from '@/features/recurring/lib/transfers'
 import { isFlowRow, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { isReady, readyAt, wishBody } from '@/features/wishlist/lib/wishes'
@@ -67,6 +68,7 @@ export type NotificationKind =
   | 'card-overdue'
   | 'bill-due'
   | 'bill-overdue'
+  | 'transfer-due'
   | 'budget-warn'
   | 'budget-over'
   | 'badge'
@@ -220,7 +222,7 @@ export function collectNotifications({
   // ── Bills ──
   for (const bill of recurring) {
     // Bills only: a salary is not "due", and nobody needs telling it is late.
-    if (!bill || bill.active === false || !bill.nextDate || bill.type === 'inflow') continue
+    if (!bill || bill.active === false || !bill.nextDate || !isBillRecurring(bill)) continue
     const date = String(bill.nextDate).slice(0, 10)
     const d = parseDateLocal(date)
     if (!d) continue
@@ -255,6 +257,26 @@ export function collectNotifications({
         nowMs,
       ),
     )
+  }
+
+  /* ── Transfers ──
+     One item for everything due to move, from 9 on the day of the earliest:
+     the payday's moves are one thing to do. It stays until they are moved
+     or skipped, since nextDate only moves once they are, and its id names
+     every transfer and date in it, so a new one due makes a new item. */
+  const toMove = dueTransfers(recurring, ymd(now))
+  if (toMove.length) {
+    const first = parseDateLocal(toMove[0].nextDate)
+    if (first) {
+      const ids = toMove.map(r => `${stableKey(r)}:${r.nextDate.slice(0, 10)}`).join(',')
+      offer({
+        id: `move:${ids}`,
+        kind: 'transfer-due',
+        at: at9(first).toISOString(),
+        ...transferMessage(toMove),
+        url: MOVE_URL,
+      })
+    }
   }
 
   // ── Loans: three days before, on the day, and the day after if still open ──

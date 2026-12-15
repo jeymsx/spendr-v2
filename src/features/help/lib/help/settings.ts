@@ -59,7 +59,7 @@ export const SETTINGS: HelpArticle[] = [
         ],
       },
       {
-        p: 'Cards and loans are reminded three days before and on the due day, and bills on the day, all at 9:00 AM. You also get one on the 1st when your Wrapped is ready.',
+        p: 'Cards and loans are reminded three days before and on the due day, and bills and recurring transfers on the day, all at 9:00 AM. You also get one on the 1st when your Wrapped is ready.',
       },
       {
         p: 'Remind me is set on each device, so turn it on on every phone that should get them. Budget alerts, forecast warnings and backup reminders stay in the bell inside Spendr.',

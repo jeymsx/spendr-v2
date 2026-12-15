@@ -68,6 +68,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `installments` | An installment plan counts as one purchase everywhere |
 | `pay-early` | Paying a card before its bills close: Pay early, Next statement, paid ahead covering the bill (`THEME`) |
 | `wishlist` | The wishlist on the phone and computer: add, wait, decide, buy |
+| `recurring-transfers` | Recurring transfers on the phone and computer, light and dark: the reminder's link opens the check sheet, move with a changed amount, skip, the form's From and To, the Transfers tab and To move panel, the bell (`THEME`) |
 | `polish-pass` | The December 2026 polish pass: Home's figure fits at 360, an over-limit card says "over", a sheet caught mid-rise turns round, 36px tabs, desktop text selection, a palette that opens without animating (`THEME`) |
 | `pinned-top` | A page's pinned header is clear at rest, even with the window left moved as the iPhone keyboard leaves it, and frosts once scrolled |
 | `reduced-motion` | Reduce motion both ways, the phone's setting and the switch: a sheet opens without rising, the monthly Wrapped's slides arrive without moving; a run with neither sees both move (`MODES`) |

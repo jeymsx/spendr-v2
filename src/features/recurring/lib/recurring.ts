@@ -1,5 +1,20 @@
 import { toDateInput } from '@/shared/lib/txDate'
 
+/** Income that arrives on a schedule, rather than a bill. */
+export const isIncomeRecurring = (rec: { type?: string | null } | null | undefined) => rec?.type === 'inflow'
+
+/** Money moved between your own accounts on a schedule. */
+export const isTransferRecurring = (rec: { type?: string | null } | null | undefined) => rec?.type === 'transfer'
+
+/**
+ * A bill: money that goes out and is spent. Neither pay nor a transfer, which
+ * is what every bill total, bill reminder and forecast outflow has to ask.
+ * "Not income" stopped being enough when transfers arrived: a transfer
+ * counted as a bill would add the savings you move on payday to your bills.
+ */
+export const isBillRecurring = (rec: { type?: string | null } | null | undefined) =>
+  !isIncomeRecurring(rec) && !isTransferRecurring(rec)
+
 /** How many days a month has. @param month zero-based */
 const lastDayOf = (year: number, month: number) => new Date(year, month + 1, 0).getDate()
 
@@ -289,6 +304,23 @@ export function billingLine(dateStr?: string | null, income = false) {
   if (n === 1) return `Next billing tomorrow · ${when}`
   if (n <= 7) return `Next billing in ${n} days · ${when}`
   return `Next billing ${when}`
+}
+
+/**
+ * The same line for a transfer: it moves rather than bills, and one whose day
+ * has passed is waiting to be moved, not overdue - nobody is owed.
+ */
+export function transferDateLine(dateStr?: string | null) {
+  const d = parseDateLocal(dateStr)
+  if (!d) return 'No date set'
+  // A date that parses is a number of days away.
+  const n = daysUntil(dateStr)!
+  const when = fmtDateFull(dateStr)
+  if (n < 0) return `Not moved yet · since ${when}`
+  if (n === 0) return `Moves today · ${when}`
+  if (n === 1) return `Moves tomorrow · ${when}`
+  if (n <= 7) return `Moves in ${n} days · ${when}`
+  return `Next on ${when}`
 }
 
 /**

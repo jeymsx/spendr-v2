@@ -55,7 +55,12 @@
 import { bucketOf, isLoan } from '@/features/accounts/lib/accountMeta'
 import { creditCardBills } from '@/features/accounts/lib/creditBills'
 import { LOAN_INTEREST, upcomingLoanPayments } from '@/features/accounts/lib/loans'
-import { advanceNextDate, parseDateLocal } from '@/features/recurring/lib/recurring'
+import {
+  advanceNextDate,
+  isBillRecurring,
+  isTransferRecurring,
+  parseDateLocal,
+} from '@/features/recurring/lib/recurring'
 import { isIncome, isSpend } from '@/features/transactions/lib/flows'
 import { isInstallmentRow } from '@/features/transactions/lib/installments'
 import { convert } from '@/shared/lib/money/fx'
@@ -206,6 +211,9 @@ export function buildForecast({
   // ── Recurring bills and income ──
   for (const r of recurring ?? []) {
     if (!r || r.active === false || !r.nextDate || !(r.amount > 0)) continue
+    /* A transfer moves money between two of your own accounts, so the money
+       you have is the same after it. Left out, like a card payment. */
+    if (isTransferRecurring(r)) continue
     const income = r.type === 'inflow'
     // Pay from history only: Recurring still supplies the bills, not the pay.
     if (income && !payFromRecurring) continue
@@ -448,7 +456,7 @@ export function buildForecast({
      week a month stretched the likely range to ₱1,500 a day. The same name
      at about the price, or the same category at the price. */
   const bills = (recurring ?? [])
-    .filter(r => r && r.active !== false && r.type !== 'inflow' && r.amount > 0)
+    .filter(r => r && r.active !== false && isBillRecurring(r) && r.amount > 0)
     .map(r => ({
       name: payName(r.name),
       category: String(r.category ?? '').toLowerCase(),

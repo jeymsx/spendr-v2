@@ -136,7 +136,7 @@ const PAGES = [
   { to: '/budget', label: 'Budget', Icon: IGauge, keywords: 'limits categories' },
   { to: '/goals', label: 'Goals', Icon: ITarget, keywords: 'savings' },
   { to: '/wishlist', label: 'Wishlist', Icon: IGift, keywords: 'wish want buy later cooling off' },
-  { to: '/recurring', label: 'Recurring', Icon: IRepeat, keywords: 'bills subscriptions income' },
+  { to: '/recurring', label: 'Recurring', Icon: IRepeat, keywords: 'bills subscriptions income transfers savings' },
   { to: '/debts', label: 'Debts', Icon: IUsers, keywords: 'people owe lend borrow' },
   { to: '/notes', label: 'Notes', Icon: INote },
   { to: '/achievements', label: 'Achievements', Icon: ITrophy, keywords: 'badges streaks challenges' },
@@ -269,7 +269,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
       {
         id: 'a-recurring',
         group: 'Create',
-        label: 'New recurring bill or income',
+        label: 'New recurring bill, income or transfer',
         icon: <IPlus />,
         run: () => go('/recurring/new'),
         keywords: 'add subscription',

@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { payLoan } from '@/db/accountWrites'
 import db from '@/db/db'
@@ -10,10 +10,13 @@ import { creditCardBills } from '@/features/accounts/lib/creditBills'
 import { loanStatus } from '@/features/accounts/lib/loans'
 import OverdrawWarningSheet from '@/features/logging/components/OverdrawWarningSheet'
 import BillMark from '@/features/recurring/components/BillMark'
+import TransferMoveSheet from '@/features/recurring/components/TransferMoveSheet'
 import { toMonthlyAmount, FREQ_LABEL, daysUntil, dueStatus, parseDateLocal } from '@/features/recurring/lib/recurring'
-import { isIncomeRecurring } from '@/features/recurring/lib/recurringWrite'
+import { isBillRecurring, isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
+import { dueTransfers, transferLine } from '@/features/recurring/lib/transfers'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { fmt } from '@/shared/lib/money/money'
+import { toDateInput } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
 import Btn from '@/shared/ui/desktop/Button'
 import { Tabs } from '@/shared/ui/desktop/Controls'
@@ -62,7 +65,24 @@ export default function WebRecurring() {
   const acctMap = useMemo(() => Object.fromEntries((accounts ?? []).map(a => [a.name, a])), [accounts])
   const all = useMemo(() => allRec ?? [], [allRec])
   const active = all.filter(r => r.active)
-  const bills = active.filter(r => !isIncomeRecurring(r))
+  const bills = active.filter(isBillRecurring)
+  /* Transfers whose day has come, for the side panel and the check sheet.
+     A reminder opens /recurring?move=1, which opens the sheet at once. */
+  const toMove = useMemo(() => dueTransfers(all, toDateInput()), [all])
+  const [params, setParams] = useSearchParams()
+  const [moveOpen, setMoveOpen] = useState(false)
+  const moving = moveOpen || (params.get('move') === '1' && toMove.length > 0)
+  const closeMove = useCallback(() => {
+    setMoveOpen(false)
+    if (params.has('move')) setParams({}, { replace: true })
+  }, [params, setParams])
+
+  /* Everything moved or skipped while the link's sheet was up: the sheet
+     closes because nothing is due, and the link goes with it, so Back or a
+     reload does not reopen it the next time one falls due. */
+  useEffect(() => {
+    if (allRec !== undefined && toMove.length === 0 && params.has('move')) setParams({}, { replace: true })
+  }, [allRec, toMove.length, params, setParams])
   const monthlyBills = bills.reduce((s, r) => s + toMonthlyAmount(r.amount, r.frequency), 0)
   const monthlyIncome = active.filter(isIncomeRecurring).reduce((s, r) => s + toMonthlyAmount(r.amount, r.frequency), 0)
   const dueNow = bills.filter(r => (daysUntil(r.nextDate) ?? 99) <= 0)
@@ -89,12 +109,14 @@ export default function WebRecurring() {
   const rows = useMemo(() => {
     const list =
       tab === 'bills'
-        ? all.filter(r => !isIncomeRecurring(r))
+        ? all.filter(isBillRecurring)
         : tab === 'income'
           ? all.filter(isIncomeRecurring)
-          : tab === 'paused'
-            ? all.filter(r => !r.active)
-            : all
+          : tab === 'transfers'
+            ? all.filter(isTransferRecurring)
+            : tab === 'paused'
+              ? all.filter(r => !r.active)
+              : all
     return [...list].sort(
       (a, b) => Number(b.active) - Number(a.active) || String(a.nextDate ?? '').localeCompare(String(b.nextDate ?? '')),
     )
@@ -169,7 +191,7 @@ export default function WebRecurring() {
   )
 
   const loading = allRec === undefined
-  const sideItems = cardBills.length + loanDues.length
+  const sideItems = cardBills.length + loanDues.length + toMove.length
 
   return (
     <Page
@@ -223,8 +245,9 @@ export default function WebRecurring() {
             value={tab}
             onChange={setTab}
             tabs={[
-              { value: 'bills', label: 'Bills', count: all.filter(r => !isIncomeRecurring(r)).length },
+              { value: 'bills', label: 'Bills', count: all.filter(isBillRecurring).length },
               { value: 'income', label: 'Income', count: all.filter(isIncomeRecurring).length },
+              { value: 'transfers', label: 'Transfers', count: all.filter(isTransferRecurring).length },
               { value: 'paused', label: 'Paused', count: all.length - active.length },
               { value: 'all', label: 'All', count: all.length },
             ]}
@@ -245,13 +268,24 @@ export default function WebRecurring() {
                     title={
                       tab === 'income'
                         ? 'No recurring income'
-                        : tab === 'paused'
-                          ? 'Nothing paused'
-                          : 'No recurring bills'
+                        : tab === 'transfers'
+                          ? 'No recurring transfers'
+                          : tab === 'paused'
+                            ? 'Nothing paused'
+                            : 'No recurring bills'
                     }
-                    body="Add the bills and pay that come round every month or week."
+                    body={
+                      tab === 'transfers'
+                        ? 'Money you move on a schedule, like savings on payday.'
+                        : 'Add the bills and pay that come round every month or week.'
+                    }
                     action={
-                      <Btn variant="primary" onClick={() => navigate('/recurring/new')}>
+                      <Btn
+                        variant="primary"
+                        onClick={() =>
+                          navigate(tab === 'transfers' ? '/recurring/new?type=transfer' : '/recurring/new')
+                        }
+                      >
                         Add one
                       </Btn>
                     }
@@ -267,6 +301,7 @@ export default function WebRecurring() {
                       <BillMark
                         name={r.name}
                         cat={catMap[r.category as string] ?? null}
+                        transfer={isTransferRecurring(r)}
                         size={18}
                         boxClass="w-[30px] h-[30px] rounded-[10px]"
                       />
@@ -276,13 +311,23 @@ export default function WebRecurring() {
                     </span>
                   ),
                 },
-                {
-                  key: 'freq',
-                  header: 'Repeats',
-                  width: 130,
-                  optional: true,
-                  render: r => <span className="d-cell-muted">{FREQ_LABEL[r.frequency] ?? r.frequency}</span>,
-                },
+                /* Left out while a row has its Post now or Move button and the
+                   side panels are up: the button needs the room, and without
+                   it the table ran 60px past its panel and under the one
+                   beside it. How often is on the item's own page. */
+                ...(sideItems > 0 && rows.some(r => r.active && (daysUntil(r.nextDate) ?? 99) <= 0)
+                  ? []
+                  : [
+                      {
+                        key: 'freq',
+                        header: 'Repeats',
+                        width: 130,
+                        optional: true,
+                        render: (r: Recurring) => (
+                          <span className="d-cell-muted">{FREQ_LABEL[r.frequency] ?? r.frequency}</span>
+                        ),
+                      },
+                    ]),
                 {
                   key: 'next',
                   header: 'Next',
@@ -296,8 +341,11 @@ export default function WebRecurring() {
                           {d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '—'}
                         </span>
                         {st && st.tone !== 'calm' && (
-                          <span className={`d-badge ${st.tone === 'late' ? 'd-badge-neg' : 'd-badge-warn'}`}>
-                            {st.label}
+                          /* A late transfer is money still to move, not a debt: amber, not red. */
+                          <span
+                            className={`d-badge ${st.tone === 'late' && !isTransferRecurring(r) ? 'd-badge-neg' : 'd-badge-warn'}`}
+                          >
+                            {isTransferRecurring(r) && st.days < 0 ? 'Not moved yet' : st.label}
                           </span>
                         )}
                       </span>
@@ -315,7 +363,11 @@ export default function WebRecurring() {
                         account={acctMap[r.account as string] ?? ({ name: r.account } as Partial<Account>)}
                         size="sm"
                       />
-                      <span className="truncate d-cell-muted">{r.account}</span>
+                      {/* Capped, so a long "BPI to Maya Savings" truncates instead of widening
+                          the table into the panel beside it. */}
+                      <span className="truncate d-cell-muted max-w-[118px]">
+                        {isTransferRecurring(r) ? `${r.account} to ${r.toAccount ?? '?'}` : r.account}
+                      </span>
                     </span>
                   ),
                 },
@@ -344,10 +396,11 @@ export default function WebRecurring() {
                         disabled={posting === r.id}
                         onClick={e => {
                           e.stopPropagation()
-                          post(r)
+                          if (isTransferRecurring(r)) setMoveOpen(true)
+                          else post(r)
                         }}
                       >
-                        {isIncomeRecurring(r) ? 'Received' : 'Post now'}
+                        {isIncomeRecurring(r) ? 'Received' : isTransferRecurring(r) ? 'Move' : 'Post now'}
                       </Btn>
                     ) : null,
                 },
@@ -358,6 +411,26 @@ export default function WebRecurring() {
 
         {sideItems > 0 && (
           <div className="col-span-4 d-stack-side flex flex-col gap-5 min-w-0 pt-[54px]">
+            {toMove.length > 0 && (
+              <Panel title="To move" flush>
+                <div className="pb-2" data-to-move>
+                  {toMove.map(r => (
+                    <div key={r.id} className="flex items-center gap-3 px-6 py-3">
+                      <BillMark transfer size={16} boxClass="w-[30px] h-[30px] rounded-[10px]" />
+                      <span className="flex-1 min-w-0">
+                        <span className="block truncate text-14 font-medium">{transferLine(r)}</span>
+                        <span className="block text-12 text-[var(--d-text-3)] truncate">from {r.account}</span>
+                      </span>
+                    </div>
+                  ))}
+                  <div className="px-6 pt-1 pb-2">
+                    <Btn variant="primary" className="w-full justify-center" onClick={() => setMoveOpen(true)}>
+                      Review and move
+                    </Btn>
+                  </div>
+                </div>
+              </Panel>
+            )}
             {cardBills.length > 0 && (
               <Panel title="Card statements" flush>
                 <div className="pb-2">
@@ -435,6 +508,7 @@ export default function WebRecurring() {
         balance={overdraw?.balance}
         amount={overdraw?.amount}
       />
+      <TransferMoveSheet open={moving} onClose={closeMove} due={toMove} />
       {payingLoan && (
         <LoanPaySheet
           open={loanOpen}

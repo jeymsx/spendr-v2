@@ -180,3 +180,38 @@ describe('the due day a bill keeps', () => {
     expect(seen).toEqual(['2026-02-28', '2026-03-31', '2026-04-30', '2026-05-31'])
   })
 })
+
+describe('a recurring transfer', () => {
+  const move = {
+    ...filled,
+    name: '',
+    category: null,
+    type: 'transfer',
+    account: { name: 'Payroll' },
+    toAccount: { name: 'BPI savings' },
+    amountStr: '10,000',
+  }
+
+  it('needs no name and no category, but somewhere else to go', () => {
+    expect(validateRecurring(move)).toEqual({})
+    expect(validateRecurring({ ...move, toAccount: null }).toAccount).toBe('Select an account')
+    expect(validateRecurring({ ...move, toAccount: { name: 'Payroll' } }).toAccount).toBe('Pick a different account')
+  })
+
+  it('is named after where it goes when left unnamed, with no category or split', () => {
+    const row = toRecurringRow({ ...move, split: { people: [{ name: 'Ana' }] } } as never)
+    expect(row).toMatchObject({
+      name: 'To BPI savings',
+      type: 'transfer',
+      category: null,
+      account: 'Payroll',
+      toAccount: 'BPI savings',
+      amount: 10000,
+      split: null,
+    })
+  })
+
+  it('clears the destination when it stops being a transfer', () => {
+    expect(toRecurringRow({ ...filled, type: 'expense', toAccount: { name: 'BPI savings' } }).toAccount).toBeNull()
+  })
+})

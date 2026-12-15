@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { buildReminders, reminderDigest, stableKey, MAX_REMINDERS } from './reminders'
 
 import type { Reminder } from './reminders'
-import type { WishRow } from '@/types'
+import type { Recurring, WishRow } from '@/types'
 
 describe('a wish whose wait ends', () => {
   const now = new Date(2026, 9, 13, 12)
@@ -321,5 +321,47 @@ describe('tags and digests', () => {
     })
     expect(reminderDigest(a)).toBe(reminderDigest(b))
     expect(reminderDigest(a)).not.toBe(reminderDigest(c))
+  })
+})
+
+describe('recurring transfers', () => {
+  const now = new Date(2026, 11, 14, 12)
+  const move = (over: Partial<Recurring> = {}): Recurring => ({
+    id: 1,
+    syncId: 'move-1',
+    name: 'To BPI savings',
+    type: 'transfer',
+    amount: 10000,
+    account: 'Payroll',
+    toAccount: 'BPI savings',
+    frequency: 'monthly',
+    nextDate: '2026-12-15',
+    dueDay: 15,
+    active: true,
+    ...over,
+  })
+
+  it('is reminded at 9 on its day, as a transfer and not as a bill', () => {
+    const list = buildReminders({ recurring: [move()], now })
+    expect(list.some(r => r.tag.startsWith('bill:'))).toBe(false)
+    const r = list.find(x => x.tag.startsWith('move:2026-12-15'))
+    expect(r).toMatchObject({ title: 'Move money to BPI savings', url: '/recurring?move=1' })
+    expect(new Date(r?.fireAt ?? 0).getHours()).toBe(9)
+  })
+
+  it('puts several on one day in one reminder', () => {
+    const list = buildReminders({
+      recurring: [move(), move({ id: 2, syncId: 'move-2', toAccount: 'GCash', amount: 2000 })],
+      now,
+    })
+    const day = list.filter(x => x.tag.startsWith('move:2026-12-15'))
+    expect(day).toHaveLength(1)
+    expect(day[0].title).toBe('2 transfers to make')
+  })
+
+  it('is not reminded while paused', () => {
+    expect(buildReminders({ recurring: [move({ active: false })], now }).some(r => r.tag.startsWith('move:'))).toBe(
+      false,
+    )
   })
 })

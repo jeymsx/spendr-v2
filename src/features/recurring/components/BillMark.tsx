@@ -1,5 +1,6 @@
 import CategoryGlyph, { type GlyphCat } from '@/features/categories/components/CategoryGlyph'
 import { billBrandKey, BILL_BRAND_COLORS } from '@/features/recurring/lib/billBrands'
+import { IconTransferUI } from '@/shared/components/Icons'
 import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 
 /**
@@ -38,9 +39,31 @@ export interface BillMarkProps {
   size?: number
   boxClass?: string
   dim?: boolean
+  /** A recurring transfer: two arrows on the accent, the way a transfer
+   *  template is drawn, rather than a brand or a category it does not have. */
+  transfer?: boolean
 }
 
-export default function BillMark({ name, cat, size = 20, boxClass = '', dim = false }: BillMarkProps) {
+export default function BillMark({
+  name,
+  cat,
+  size = 20,
+  boxClass = '',
+  dim = false,
+  transfer = false,
+}: BillMarkProps) {
+  if (transfer) {
+    return (
+      <span
+        className={`shrink-0 flex items-center justify-center text-primary
+          bg-primary/[0.10] dark:bg-primary/[0.16] ${boxClass}`}
+        style={{ opacity: dim ? 0.55 : 1 }}
+      >
+        <IconTransferUI size={size} />
+      </span>
+    )
+  }
+
   const key = billBrandKey(name)
   const svg = key ? BY_SLUG[key] : null
 

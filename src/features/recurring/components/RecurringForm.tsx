@@ -5,11 +5,11 @@ import db from '@/db/db'
 import AccountPickerSheet from '@/features/accounts/components/AccountPickerSheet'
 import AccountSelectRow from '@/features/accounts/components/AccountSelectRow'
 import { useCreditAvailMap } from '@/features/accounts/hooks/useCreditAvailMap'
-import { isEverydayAccount } from '@/features/accounts/lib/accountMeta'
+import { isEverydayAccount, isLoan } from '@/features/accounts/lib/accountMeta'
 import CategoryRail from '@/features/categories/components/CategoryRail'
 import PeopleSplit, { EMPTY_SPLIT, resolveSplitValue } from '@/features/logging/components/PeopleSplit'
 import { FREQ_OPTIONS, snapToCutoff } from '@/features/recurring/lib/recurring'
-import { validateRecurring, saveRecurring } from '@/features/recurring/lib/recurringWrite'
+import { validateRecurring, saveRecurring, transferName } from '@/features/recurring/lib/recurringWrite'
 import DiscardSheet from '@/shared/components/DiscardSheet'
 import FadeScroller from '@/shared/components/FadeScroller'
 import { IconChevronRight } from '@/shared/components/Icons'
@@ -71,6 +71,9 @@ type FormErrors = { [K in keyof RecurringErrors]?: string | null }
  * once, and this now does too.
  */
 
+/** Which way it goes: a bill, pay, or money moved between your own accounts. */
+type Kind = 'expense' | 'inflow' | 'transfer'
+
 const DRAFT_DEFAULTS = {
   name: '',
   amountStr: '',
@@ -87,7 +90,12 @@ export default function RecurringForm() {
   const recs = useLiveQuery(() => db.recurring.toArray(), [], null)
   const categories = useLiveQuery(() => db.categories.toArray(), [], [])
   // Bills and income land on everyday accounts, not on investments or loans.
-  const accounts = useLiveQuery(async () => (await db.accounts.toArray()).filter(isEverydayAccount), [], [])
+  const allAccounts = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const accounts = useMemo(() => (allAccounts ?? []).filter(isEverydayAccount), [allAccounts])
+  /* A transfer may go further than a bill can come from: into an
+     investment, a fund you top up every payday. Never into a loan, whose
+     payments have their own sheet with the interest split out. */
+  const toAccounts = useMemo(() => (allAccounts ?? []).filter(a => !isLoan(a)), [allAccounts])
   const creditAvailMap = useCreditAvailMap(accounts)
 
   const editRec = useMemo(
@@ -102,6 +110,8 @@ export default function RecurringForm() {
      and on the payroll cut-offs, since that is how pay lands here. */
   const [searchParams] = useSearchParams()
   const askedIncome = !isEdit && searchParams.get('type') === 'income'
+  // ?type=transfer, from the Recurring page's empty state and the help centre.
+  const askedTransfer = !isEdit && searchParams.get('type') === 'transfer'
   /* Filled in from a bill found in your history (features/recurring/lib/billSpots.ts): the
      Recurring page's "Add" opens this with what the ledger already says -
      the name, a typical amount, the day it lands, where it is paid from. */
@@ -119,12 +129,14 @@ export default function RecurringForm() {
       account: searchParams.get('account'),
     }
   })
-  const [kind, setKind] = useState<'expense' | 'inflow'>(askedIncome ? 'inflow' : 'expense')
+  const [kind, setKind] = useState<Kind>(askedIncome ? 'inflow' : askedTransfer ? 'transfer' : 'expense')
   const isIncome = kind === 'inflow'
+  const isTransfer = kind === 'transfer'
   const [name, setName] = useState(pre?.name ?? DRAFT_DEFAULTS.name)
   const [amountStr, setAmountStr] = useState(pre?.amount ? numToMoneyStr(pre.amount) : DRAFT_DEFAULTS.amountStr)
   const [category, setCategory] = useState<Category | null>(null)
   const [account, setAccount] = useState<Account | null>(null)
+  const [toAccount, setToAccount] = useState<Account | null>(null)
   const [frequency, setFrequency] = useState(askedIncome ? 'semimonthly' : (pre?.frequency ?? DRAFT_DEFAULTS.frequency))
   const [nextDate, setNextDate] = useState(() =>
     askedIncome ? snapToCutoff(toDateInput()) : (pre?.next ?? toDateInput()),
@@ -143,7 +155,8 @@ export default function RecurringForm() {
     : null
   const [deleting, setDeleting] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
-  const [showAcctPick, setShowAcctPick] = useState(false)
+  // Which account the picker is choosing: where it is paid from or lands, or where a transfer goes.
+  const [acctPick, setAcctPick] = useState<'account' | 'to' | null>(null)
 
   /* Hydrate once, when the record arrives. Guarded on a ref rather than on
      `editRec` alone: the live query re-emits on every write to the table, and
@@ -153,7 +166,7 @@ export default function RecurringForm() {
   useEffect(() => {
     if (!isEdit || hydrated.current || !editRec) return
     hydrated.current = true
-    setKind(editRec.type === 'inflow' ? 'inflow' : 'expense')
+    setKind(editRec.type === 'inflow' ? 'inflow' : editRec.type === 'transfer' ? 'transfer' : 'expense')
     setName(editRec.name ?? '')
     setAmountStr(editRec.amount != null ? numToMoneyStr(editRec.amount) : '')
     setFrequency(editRec.frequency ?? 'monthly')
@@ -175,7 +188,8 @@ export default function RecurringForm() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCategory(categories.find(c => c.name === editRec.category) ?? null)
     setAccount(accounts.find(a => a.name === editRec.account) ?? null)
-  }, [isEdit, editRec, categories, accounts])
+    setToAccount(toAccounts.find(a => a.name === editRec.toAccount) ?? null)
+  }, [isEdit, editRec, categories, accounts, toAccounts])
 
   // The same, for a form filled in from a spotted bill: once the tables are in.
   const prefilled = useRef(false)
@@ -191,7 +205,7 @@ export default function RecurringForm() {
   const kindCategories = useMemo(
     () =>
       (categories ?? [])
-        .filter(c => c.type === kind)
+        .filter(c => c.type === (kind === 'transfer' ? 'expense' : kind))
         .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name)),
     [categories, kind],
   )
@@ -199,13 +213,14 @@ export default function RecurringForm() {
   /* Switching sides drops a category from the other side - Salary is not a
      bill - and a division, which income never has. */
   const switchKind = (k: string) => {
-    const next = k === 'inflow' ? 'inflow' : 'expense'
+    const next: Kind = k === 'inflow' ? 'inflow' : k === 'transfer' ? 'transfer' : 'expense'
     setKind(next)
     if (category && category.type !== next) setCategory(null)
-    if (next === 'inflow') setSplit(null)
+    if (next !== 'expense') setSplit(null)
+    setErrors({})
   }
 
-  const noun = isIncome ? 'Income' : 'Bill'
+  const noun = isIncome ? 'Income' : isTransfer ? 'Transfer' : 'Bill'
 
   /* Twice a month lands on the 15th and the month's last day, so the date
      field only ever holds one of those - picking the 20th shows the 30th,
@@ -246,7 +261,8 @@ export default function RecurringForm() {
         nextDate !== String(editRec.nextDate ?? '').slice(0, 10) ||
         active !== (editRec.active !== false) ||
         (!!category && category.name !== editRec.category) ||
-        (!!account && account.name !== editRec.account))
+        (!!account && account.name !== editRec.account) ||
+        (!!toAccount && toAccount.name !== editRec.toAccount))
     : name.trim() !== '' || parseMoney(amountStr) > 0
   const leaveGuard = useLeaveGuard(dirty && !saving && !deleting, back)
   // The people screen answers Back itself: back to the bill.
@@ -255,7 +271,7 @@ export default function RecurringForm() {
   })
 
   async function handleSave() {
-    const draft = { name, amountStr, category, account, frequency, nextDate, active, split, type: kind }
+    const draft = { name, amountStr, category, account, frequency, nextDate, active, split, type: kind, toAccount }
     const errs = validateRecurring(draft)
     if (Object.keys(errs).length) {
       setErrors(errs)
@@ -359,6 +375,7 @@ export default function RecurringForm() {
               options={[
                 { value: 'expense', label: 'Bill' },
                 { value: 'inflow', label: 'Income' },
+                { value: 'transfer', label: 'Transfer' },
               ]}
               value={kind}
               onChange={switchKind}
@@ -403,7 +420,9 @@ export default function RecurringForm() {
                     confirmation that the app recognised what you meant -
                     "netflix ph" is Netflix. Falls through to the category
                     tile, and to nothing at all before a category is picked. */}
-                {name.trim() && <BillMark name={name} cat={category} size={17} boxClass="w-7 h-7 rounded-lg" />}
+                {(name.trim() || isTransfer) && (
+                  <BillMark name={name} cat={category} transfer={isTransfer} size={17} boxClass="w-7 h-7 rounded-lg" />
+                )}
                 <input
                   type="text"
                   value={name}
@@ -411,7 +430,17 @@ export default function RecurringForm() {
                     setName(e.target.value)
                     setErrors(p => ({ ...p, name: null }))
                   }}
-                  placeholder={isIncome ? 'Salary, allowance' : 'Netflix, rent, gym'}
+                  /* A transfer's name is optional: left empty it is called
+                     where it goes, and the placeholder shows that name. */
+                  placeholder={
+                    isIncome
+                      ? 'Salary, allowance'
+                      : isTransfer
+                        ? transferName('', toAccount?.name) === 'Transfer'
+                          ? 'Savings, emergency fund'
+                          : transferName('', toAccount?.name)
+                        : 'Netflix, rent, gym'
+                  }
                   maxLength={60}
                   className="flex-1 min-w-0 bg-transparent outline-none
                     text-sm font-medium text-slate-800 dark:text-white
@@ -420,8 +449,10 @@ export default function RecurringForm() {
               </div>
             </div>
 
-            {/* ── Category, as a rail ── */}
-            <div>
+            {/* ── Category, as a rail ──
+                Not for a transfer: it moves money and buys nothing, so there
+                is nothing to file it under. */}
+            <div hidden={isTransfer}>
               <div className="flex items-baseline gap-2">
                 <SectionLabel>Category</SectionLabel>
                 {errors.category && !category && (
@@ -447,7 +478,7 @@ export default function RecurringForm() {
                 thing and looks like this: most bills are not shared, and a
                 bordered field with a label above it makes an exception look
                 like one more thing to fill in. */}
-            {amount > 0 && !isIncome && (
+            {amount > 0 && kind === 'expense' && (
               <button
                 type="button"
                 onClick={() => setDividing(true)}
@@ -465,17 +496,37 @@ export default function RecurringForm() {
 
             {/* ── Account ── */}
             <div>
-              <SectionLabel>Account</SectionLabel>
+              <SectionLabel>{isTransfer ? 'From' : 'Account'}</SectionLabel>
               <AccountSelectRow
                 account={account}
                 creditAvailable={account ? creditAvailMap?.[account.name] : null}
                 error={!!errors.account && !account}
                 onClick={() => {
                   setErrors(p => ({ ...p, account: null }))
-                  setShowAcctPick(true)
+                  setAcctPick('account')
                 }}
               />
             </div>
+
+            {/* ── Where a transfer goes ── */}
+            {isTransfer && (
+              <div>
+                <div className="flex items-baseline gap-2">
+                  <SectionLabel>To</SectionLabel>
+                  {errors.toAccount && (
+                    <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">{errors.toAccount}</p>
+                  )}
+                </div>
+                <AccountSelectRow
+                  account={toAccount}
+                  error={!!errors.toAccount}
+                  onClick={() => {
+                    setErrors(p => ({ ...p, toAccount: null }))
+                    setAcctPick('to')
+                  }}
+                />
+              </div>
+            )}
 
             {/* ── Frequency ──
 
@@ -521,7 +572,7 @@ export default function RecurringForm() {
             {/* ── Next due date ── */}
             <div>
               <div className="flex items-baseline gap-2">
-                <SectionLabel>{isIncome ? 'Next payday' : 'Next due date'}</SectionLabel>
+                <SectionLabel>{isIncome ? 'Next payday' : isTransfer ? 'Next transfer' : 'Next due date'}</SectionLabel>
                 {errors.nextDate && (
                   <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">{errors.nextDate}</p>
                 )}
@@ -560,7 +611,7 @@ export default function RecurringForm() {
                       /* older engine */
                     }
                   }}
-                  aria-label={isIncome ? 'Next payday' : 'Next due date'}
+                  aria-label={isIncome ? 'Next payday' : isTransfer ? 'Next transfer' : 'Next due date'}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer
                     [color-scheme:light] dark:[color-scheme:dark]"
                 />
@@ -577,7 +628,9 @@ export default function RecurringForm() {
               <span className="flex-1 min-w-0">
                 <span className="block text-sm font-semibold text-slate-800 dark:text-white">Active</span>
                 <span className="block text-12 text-slate-500 dark:text-slate-400">
-                  Shows in upcoming, reminders and the forecast, and can be posted
+                  {isTransfer
+                    ? 'Shows in upcoming and reminds you on the day'
+                    : 'Shows in upcoming, reminders and the forecast, and can be posted'}
                 </span>
               </span>
               <Switch on={active} onChange={setActive} label="Active" />
@@ -591,13 +644,18 @@ export default function RecurringForm() {
       )}
 
       <AccountPickerSheet
-        open={showAcctPick}
-        onClose={() => setShowAcctPick(false)}
-        accounts={accounts ?? []}
-        selected={account}
+        open={acctPick != null}
+        onClose={() => setAcctPick(null)}
+        accounts={acctPick === 'to' ? toAccounts.filter(a => a.name !== account?.name) : (accounts ?? [])}
+        selected={acctPick === 'to' ? toAccount : account}
         onSelect={(a: Account) => {
-          setAccount(a)
-          setShowAcctPick(false)
+          if (acctPick === 'to') setToAccount(a)
+          else {
+            setAccount(a)
+            // The same account on both ends is no transfer.
+            if (toAccount?.name === a.name) setToAccount(null)
+          }
+          setAcctPick(null)
         }}
       />
       {/* Before what you typed is thrown away (shared/hooks/useBackGuard.ts). */}

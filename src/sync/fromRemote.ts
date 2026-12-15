@@ -190,6 +190,9 @@ export function rowToRecurring(row: RemoteRecurring): Recurring {
        the column, or a bill from before it, must not blank the day this
        device knows the bill falls on. */
     ...(row.due_day != null ? { dueDay: Number(row.due_day) } : {}),
+    /* 039. Only when there is one: a database without the column must not
+       blank where a transfer this device knows goes. */
+    ...(row.to_account ? { toAccount: row.to_account } : {}),
     updatedAt: row.updated_at,
   }
 }

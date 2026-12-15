@@ -203,6 +203,9 @@ const {
   refile,
   syncTransferFee,
   postRecurringCharge,
+  postRecurringTransfer,
+  skipRecurring,
+  TransferSetupError,
   restoreDeletedTx,
 } = await import('./txHelpers')
 const { isFeeOf } = await import('@/features/transactions/lib/transferFee')
@@ -1365,5 +1368,111 @@ describe("a transfer's fee", () => {
     expect(isFeeOf(row as Transaction | undefined, transfer())).toBe(true)
     expect(added?.txId).toBe(row?.txId)
     expect(store.categories.some((c: Row) => c.name === 'Transfer Fee')).toBe(true)
+  })
+})
+
+/**
+ * A recurring transfer: 10,000 from the payroll account to savings, every
+ * payday. It is a transfer row, never spending, and it moves the item's date
+ * on in the same write - or does nothing at all.
+ */
+describe('recurring transfers', () => {
+  const save = (over: Row = {}) => ({
+    id: 60,
+    syncId: 'save-1',
+    name: 'To BPI Savings',
+    type: 'transfer',
+    amount: 4000,
+    account: 'Maya Savings',
+    toAccount: 'BPI Savings',
+    category: null,
+    frequency: 'semimonthly',
+    nextDate: '2026-12-15',
+    dueDay: null,
+    active: true,
+    ...over,
+  })
+
+  beforeEach(() => {
+    store.accounts.push({ id: 4, name: 'BPI Savings', type: 'savings', balance: 0 })
+    store.balances.push({ account: 'BPI Savings', balance: 0 })
+  })
+
+  it('writes one categoryless transfer and moves both balances and the date', async () => {
+    store.recurring.push(save())
+    const { nextDate, tx } = await postRecurringTransfer(store.recurring[0] as unknown as Recurring)
+    expect(nextDate).toBe('2026-12-31')
+    expect(store.recurring[0].nextDate).toBe('2026-12-31')
+    expect(store.transactions).toHaveLength(1)
+    expect(tx).toMatchObject({
+      type: 'transfer',
+      amount: 4000,
+      fromAccount: 'Maya Savings',
+      toAccount: 'BPI Savings',
+      recurringId: 60,
+      recurringSyncId: 'save-1',
+      recurringPrevDate: '2026-12-15',
+    })
+    expect(store.transactions[0].category).toBeUndefined()
+    expect(acct('Maya Savings').balance).toBe(6000)
+    expect(acct('BPI Savings').balance).toBe(4000)
+  })
+
+  it('goes through postRecurringCharge too, so every Post now moves it rather than spending it', async () => {
+    store.recurring.push(save())
+    await postRecurringCharge(store.recurring[0] as unknown as Recurring)
+    expect(store.transactions[0].type).toBe('transfer')
+    expect(acct('BPI Savings').balance).toBe(4000)
+  })
+
+  it('moves a different amount this time without changing the plan', async () => {
+    store.recurring.push(save())
+    await postRecurringTransfer(store.recurring[0] as unknown as Recurring, { amount: 2500 })
+    expect(store.transactions[0].amount).toBe(2500)
+    expect(store.recurring[0].amount).toBe(4000)
+  })
+
+  it('asks before taking an account below zero, and moves it when told to', async () => {
+    store.recurring.push(save({ amount: 12000 }))
+    const rec = store.recurring[0] as unknown as Recurring
+    await expect(postRecurringTransfer(rec)).rejects.toMatchObject({ name: 'OverdrawError', balance: 10000 })
+    expect(store.transactions).toHaveLength(0)
+    expect(store.recurring[0].nextDate).toBe('2026-12-15')
+    await postRecurringTransfer(rec, { allowOverdraw: true })
+    expect(acct('Maya Savings').balance).toBe(-2000)
+  })
+
+  it('refuses one with nowhere to go, which a device can see before 039 runs', async () => {
+    store.recurring.push(save({ toAccount: null }))
+    await expect(postRecurringTransfer(store.recurring[0] as unknown as Recurring)).rejects.toBeInstanceOf(
+      TransferSetupError,
+    )
+    expect(store.transactions).toHaveLength(0)
+  })
+
+  it('a second tap on the same date moves nothing more', async () => {
+    store.recurring.push(save())
+    const stale = { ...store.recurring[0] } as unknown as Recurring
+    await postRecurringTransfer(stale)
+    const again = await postRecurringTransfer(stale)
+    expect(again.alreadyPaid).toBe(true)
+    expect(store.transactions).toHaveLength(1)
+    expect(acct('BPI Savings').balance).toBe(4000)
+  })
+
+  it('undoing it puts the money and the date back', async () => {
+    store.recurring.push(save())
+    const { tx } = await postRecurringTransfer(store.recurring[0] as unknown as Recurring)
+    await deleteTxGroup([tx as Transaction])
+    expect(acct('Maya Savings').balance).toBe(10000)
+    expect(acct('BPI Savings').balance).toBe(0)
+    expect(store.recurring[0].nextDate).toBe('2026-12-15')
+  })
+
+  it('skipping moves only the date', async () => {
+    store.recurring.push(save())
+    expect(await skipRecurring(store.recurring[0] as unknown as Recurring)).toBe('2026-12-31')
+    expect(store.transactions).toHaveLength(0)
+    expect(acct('Maya Savings').balance).toBe(10000)
   })
 })

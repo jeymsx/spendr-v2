@@ -57,6 +57,13 @@ const GLYPHS = {
       <path d="M16 2v4M8 2v4M3 10h18" />
     </>
   ),
+  /* Two arrows passing, the way a transfer is drawn everywhere else. */
+  move: (
+    <>
+      <path d="M4 8h14M14 4l4 4-4 4" />
+      <path d="M20 16H6M10 12l-4 4 4 4" />
+    </>
+  ),
   gauge: (
     <>
       <path d="M12 14l4-4" />
@@ -151,6 +158,7 @@ export const NOTIFICATION_KINDS: Partial<Record<string, { glyph: keyof typeof GL
   'card-overdue': { glyph: 'card', tone: 'late' },
   'bill-due': { glyph: 'calendar', tone: 'soon' },
   'bill-overdue': { glyph: 'calendar', tone: 'late' },
+  'transfer-due': { glyph: 'move', tone: 'news' },
   'budget-warn': { glyph: 'gauge', tone: 'soon' },
   'budget-over': { glyph: 'gauge', tone: 'late' },
   badge: { glyph: 'medal', tone: 'good' },

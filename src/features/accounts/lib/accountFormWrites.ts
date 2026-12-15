@@ -102,6 +102,8 @@ export async function saveAccountEdit({
          deleted keeps copies of rows too; put back, they would land on
          the old name. */
         await db.recurring.where('account').equals(oldName).modify({ account: cleanName })
+        // A recurring transfer's destination too. Not indexed: the table is small.
+        await db.recurring.filter(r => r.toAccount === oldName).modify({ toAccount: cleanName })
         for (const field of ['account', 'fromAccount', 'toAccount']) {
           await db.templates
             .where(field)

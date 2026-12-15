@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
 import { GETTING_STARTED_KEY, progressOf, stepsFrom } from '@/features/onboarding/lib/gettingStarted'
+import { isBillRecurring } from '@/features/recurring/lib/recurring'
 import { isIncome, isSpend } from '@/features/transactions/lib/flows'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 
@@ -28,7 +29,7 @@ export async function readFacts(): Promise<Facts> {
       .above(0)
       .filter(c => c.type !== 'inflow' && c.type !== 'transfer')
       .first(),
-    db.recurring.filter(r => r.type !== 'inflow').first(),
+    db.recurring.filter(isBillRecurring).first(),
   ])
   return { accounts, spent: !!spent, earned: !!earned, moved: !!moved, budgeted: !!budgeted, bills: !!bills }
 }

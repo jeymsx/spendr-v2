@@ -5,7 +5,15 @@ import db from '@/db/db'
 import { postRecurringCharge, deleteTxGroup } from '@/db/txHelpers'
 import OverdrawWarningSheet from '@/features/logging/components/OverdrawWarningSheet'
 import BillMark from '@/features/recurring/components/BillMark'
-import { FREQ_LABEL, toMonthlyAmount, billingLine, dueStatus, fmtDateFull } from '@/features/recurring/lib/recurring'
+import TransferMoveSheet from '@/features/recurring/components/TransferMoveSheet'
+import {
+  FREQ_LABEL,
+  toMonthlyAmount,
+  billingLine,
+  dueStatus,
+  fmtDateFull,
+  transferDateLine,
+} from '@/features/recurring/lib/recurring'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { currencyOfAccountName, currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
@@ -62,7 +70,13 @@ export default function WebRecurringItem() {
   const categories = useLiveQuery(() => db.categories.toArray(), [], [])
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
   const income = rec?.type === 'inflow'
-  const noun = income ? 'income' : 'bill'
+  /* A transfer moves money between your accounts: moved from the check
+     sheet rather than posted, and shown from where to where. */
+  const transfer = rec?.type === 'transfer'
+  const noun = income ? 'income' : transfer ? 'transfer' : 'bill'
+  const [moveOpen, setMoveOpen] = useState(false)
+  const moveList = useMemo(() => (rec ? [rec] : []), [rec])
+  const closeMove = useCallback(() => setMoveOpen(false), [])
   const billCur = currencyOfAccountName(rec?.account)
 
   // Every charge it has posted: by its stable id, its local id, or - for the
@@ -94,6 +108,7 @@ export default function WebRecurringItem() {
 
   const cat = (categories ?? []).find(c => c.name === rec?.category)
   const acct = (accounts ?? []).find(a => a.name === rec?.account)
+  const toAcct = (accounts ?? []).find(a => a.name === rec?.toAccount)
   const due = rec ? dueStatus(rec.nextDate) : null
   const monthly = rec ? toMonthlyAmount(rec.amount, rec.frequency) : 0
 
@@ -200,18 +215,31 @@ export default function WebRecurringItem() {
   return (
     <Page
       eyebrow={eyebrow}
-      media={<BillMark name={rec.name} cat={cat} size={30} dim={!rec.active} boxClass="w-16 h-16 rounded-[20px]" />}
+      media={
+        <BillMark
+          name={rec.name}
+          cat={cat}
+          transfer={transfer}
+          size={30}
+          dim={!rec.active}
+          boxClass="w-16 h-16 rounded-[20px]"
+        />
+      }
       title={rec.name}
       subtitle={
         <span className="mt-1 flex flex-wrap items-center gap-2">
           <span className="d-badge d-badge-lg">
-            {income ? 'Income' : 'Bill'} · {FREQ_LABEL[rec.frequency] ?? rec.frequency}
+            {income ? 'Income' : transfer ? 'Transfer' : 'Bill'} · {FREQ_LABEL[rec.frequency] ?? rec.frequency}
           </span>
           {!rec.active ? (
             <span className="d-badge d-badge-lg d-badge-warn">Paused</span>
           ) : (
-            <span className={`d-badge d-badge-lg ${income ? '' : (DUE_BADGE[due?.tone ?? 'calm'] ?? '')}`}>
-              {billingLine(rec.nextDate, income)}
+            <span
+              className={`d-badge d-badge-lg ${
+                income ? '' : transfer && due?.tone === 'late' ? DUE_BADGE.soon : (DUE_BADGE[due?.tone ?? 'calm'] ?? '')
+              }`}
+            >
+              {transfer ? transferDateLine(rec.nextDate) : billingLine(rec.nextDate, income)}
             </span>
           )}
         </span>
@@ -227,8 +255,13 @@ export default function WebRecurringItem() {
           {/* Not while paused: a paused bill is off the schedule, so posting it
               would charge something the app has been told to leave alone. */}
           {rec.active && (
-            <Btn variant="primary" icon={<IZap size={14} />} onClick={() => setConfirmPost(true)} disabled={posting}>
-              {posting ? 'Saving…' : income ? 'Mark received' : 'Post now'}
+            <Btn
+              variant="primary"
+              icon={<IZap size={14} />}
+              onClick={() => (transfer ? setMoveOpen(true) : setConfirmPost(true))}
+              disabled={posting}
+            >
+              {posting ? 'Saving…' : income ? 'Mark received' : transfer ? 'Move now' : 'Post now'}
             </Btn>
           )}
           <Popover
@@ -253,18 +286,18 @@ export default function WebRecurringItem() {
           note={`${fmt(monthly * 12, billCur)} a year`}
         />
         <Stat
-          label={income ? 'Next' : 'Next charge'}
+          label={income || transfer ? 'Next' : 'Next charge'}
           value={rec.nextDate ? fmtDateFull(rec.nextDate) : 'No date'}
-          tone={!income && rec.active && due?.tone === 'late' ? 'neg' : null}
+          tone={!income && rec.active && due?.tone === 'late' ? (transfer ? 'warn' : 'neg') : null}
           note={!rec.active ? 'Paused' : due ? due.label : ' '}
         />
         <Stat
-          label={income ? 'A month' : 'Monthly cost'}
+          label={income || transfer ? 'A month' : 'Monthly cost'}
           value={fmt(monthly, billCur)}
           note={rec.frequency === 'monthly' ? 'Once a month' : 'Averaged over a month'}
         />
         <Stat
-          label={income ? 'Received so far' : 'Paid so far'}
+          label={income ? 'Received so far' : transfer ? 'Moved so far' : 'Paid so far'}
           value={fmt(paidTotal, billCur)}
           note={
             history.length
@@ -277,7 +310,7 @@ export default function WebRecurringItem() {
       <div className="grid grid-cols-12 gap-5">
         <Panel className="col-span-5 d-side self-start" title="Details">
           <dl className="d-dl">
-            <dt>Account</dt>
+            <dt>{transfer ? 'From' : 'Account'}</dt>
             <dd>
               {acct ? (
                 <>
@@ -288,17 +321,35 @@ export default function WebRecurringItem() {
                 rec.account || '—'
               )}
             </dd>
-            <dt>Category</dt>
-            <dd>
-              {cat ? (
-                <>
-                  <CategoryTile cat={cat} size="sm" />
-                  <span className="truncate">{cat.name}</span>
-                </>
-              ) : (
-                rec.category || '—'
-              )}
-            </dd>
+            {transfer ? (
+              <>
+                <dt>To</dt>
+                <dd>
+                  {toAcct ? (
+                    <>
+                      <AccountTile account={toAcct} size="sm" />
+                      <span className="truncate">{toAcct.name}</span>
+                    </>
+                  ) : (
+                    rec.toAccount || 'Not set yet'
+                  )}
+                </dd>
+              </>
+            ) : (
+              <>
+                <dt>Category</dt>
+                <dd>
+                  {cat ? (
+                    <>
+                      <CategoryTile cat={cat} size="sm" />
+                      <span className="truncate">{cat.name}</span>
+                    </>
+                  ) : (
+                    rec.category || '—'
+                  )}
+                </dd>
+              </>
+            )}
             <dt>Repeats</dt>
             <dd>{FREQ_LABEL[rec.frequency] ?? rec.frequency}</dd>
             <dt>Status</dt>
@@ -311,12 +362,12 @@ export default function WebRecurringItem() {
 
         <Panel
           className="col-span-7 d-main self-start"
-          title={income ? 'History' : 'Billing history'}
+          title={income || transfer ? 'History' : 'Billing history'}
           meta={history.length ? fmt(paidTotal, billCur) : null}
           flush
         >
           <DataTable
-            label={income ? 'History' : 'Billing history'}
+            label={income || transfer ? 'History' : 'Billing history'}
             rows={charges === undefined ? [] : history}
             rowKey={t => t.id!}
             onRowClick={t => navigate(`/transactions?tx=${t.id}`)}
@@ -327,8 +378,14 @@ export default function WebRecurringItem() {
                 <Empty
                   art="receipt"
                   size="sm"
-                  title={income ? 'Nothing received yet' : 'Nothing charged yet'}
-                  body={income ? 'Each one you mark received shows here.' : 'Charges appear here once posted.'}
+                  title={income ? 'Nothing received yet' : transfer ? 'Nothing moved yet' : 'Nothing charged yet'}
+                  body={
+                    income
+                      ? 'Each one you mark received shows here.'
+                      : transfer
+                        ? 'Each one you move shows here.'
+                        : 'Charges appear here once posted.'
+                  }
                 />
               )
             }
@@ -347,7 +404,11 @@ export default function WebRecurringItem() {
                 header: 'Account',
                 width: 180,
                 optional: true,
-                render: t => <span className="d-cell-muted truncate">{t.account}</span>,
+                render: t => (
+                  <span className="d-cell-muted truncate">
+                    {t.type === 'transfer' ? `${t.fromAccount} to ${t.toAccount}` : t.account}
+                  </span>
+                ),
               },
               {
                 key: 'amt',
@@ -408,8 +469,11 @@ export default function WebRecurringItem() {
       >
         {income
           ? 'What you already received stays in the ledger. Only the schedule goes.'
-          : 'Charges already posted stay in the ledger. Only the reminder goes.'}
+          : transfer
+            ? 'Transfers already made stay in the ledger. Only the schedule goes.'
+            : 'Charges already posted stay in the ledger. Only the reminder goes.'}
       </Dialog>
+      {transfer && <TransferMoveSheet open={moveOpen} onClose={closeMove} due={moveList} />}
       <OverdrawWarningSheet
         open={!!overdraw}
         onClose={() => setOverdraw(null)}
