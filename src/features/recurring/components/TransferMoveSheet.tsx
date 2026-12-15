@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 
 import { useMoveTransfers } from '@/features/recurring/hooks/useMoveTransfers'
@@ -8,8 +9,8 @@ import { numToMoneyStr, parseMoney, typedAmount } from '@/shared/lib/money/money
 import { toDateInput } from '@/shared/lib/txDate'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
-import Divider from '@/shared/ui/Divider'
 import MoneyField from '@/shared/ui/MoneyField'
+import { PresenceItem, RowDivider } from '@/shared/ui/Presence'
 import Sheet from '@/shared/ui/Sheet'
 
 import type { Recurring } from '@/types'
@@ -88,79 +89,97 @@ export default function TransferMoveSheet({ open, onClose, due: given }: Transfe
           </p>
         </div>
 
+        {/* A row moved or skipped leaves the way rows leave everywhere
+            (ui/Presence): it fades through a short blur while its height
+            closes, and the next row rises into its place, rather than the
+            sheet jumping shorter in a frame. */}
         <Card clip className="mt-5">
-          {due.map((r, i) => {
-            const cur = currencyOfAccountName(r.account)
-            const amount = amountOf(r)
-            const day = r.nextDate.slice(0, 10)
-            const late = day < today
-            const isShort = short?.id === r.id
-            return (
-              <div key={r.id} data-move-row={r.id}>
-                <div className="px-4 py-3.5 flex flex-col gap-3">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="min-w-0">
-                      <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">
-                        {r.name}
-                      </span>
-                      <span className="block text-12 text-slate-500 dark:text-slate-400 truncate">
-                        {r.account} to {r.toAccount ?? 'an account not set yet'}
-                      </span>
-                    </span>
-                    <span
-                      className={`shrink-0 text-12 ${
-                        late ? 'text-amber-600 dark:text-amber-400 font-medium' : 'text-slate-500 dark:text-slate-400'
-                      }`}
-                    >
-                      {late ? `Since ${fmtDateFull(day)}` : day === today ? 'Today' : `Due ${fmtDateFull(day)}`}
-                    </span>
+          <AnimatePresence initial={false}>
+            {due.map((r, i) => {
+              const cur = currencyOfAccountName(r.account)
+              const amount = amountOf(r)
+              const day = r.nextDate.slice(0, 10)
+              const late = day < today
+              const isShort = short?.id === r.id
+              return (
+                <PresenceItem key={r.id}>
+                  <div data-move-row={r.id}>
+                    <div className="px-4 py-3.5 flex flex-col gap-3">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="min-w-0">
+                          <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">
+                            {r.name}
+                          </span>
+                          <span className="block text-12 text-slate-500 dark:text-slate-400 truncate">
+                            {r.account} to {r.toAccount ?? 'an account not set yet'}
+                          </span>
+                        </span>
+                        <span
+                          className={`shrink-0 text-12 ${
+                            late
+                              ? 'text-amber-600 dark:text-amber-400 font-medium'
+                              : 'text-slate-500 dark:text-slate-400'
+                          }`}
+                        >
+                          {late ? `Since ${fmtDateFull(day)}` : day === today ? 'Today' : `Due ${fmtDateFull(day)}`}
+                        </span>
+                      </div>
+                      <MoneyField
+                        aria-label={`Amount to move to ${r.toAccount ?? r.name}`}
+                        currency={cur}
+                        value={typed[r.id!] ?? numToMoneyStr(r.amount)}
+                        invalid={!(amount > 0)}
+                        onChange={e => {
+                          const v = typedAmount(e.target.value, baseDecimals(cur))
+                          if (v !== null) setTyped(t => ({ ...t, [r.id!]: v }))
+                        }}
+                      />
+                      {isShort && short && (
+                        <p className="text-12 text-amber-600 dark:text-amber-400">
+                          {short.account} has {fmt(short.balance, cur)}. Move it anyway?
+                        </p>
+                      )}
+                      <div className="flex gap-2">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="flex-1"
+                          disabled={busy != null}
+                          onClick={() => skip(r).then(finish(r))}
+                        >
+                          Skip this time
+                        </Button>
+                        <Button
+                          size="sm"
+                          className="flex-1"
+                          disabled={busy != null || !(amount > 0) || !r.toAccount}
+                          onClick={() => move(r, amount).then(finish(r))}
+                        >
+                          {busy === r.id ? 'Moving…' : isShort ? 'Move anyway' : 'Move'}
+                        </Button>
+                      </div>
+                    </div>
+                    <RowDivider hidden={i === due.length - 1} inset="none" />
                   </div>
-                  <MoneyField
-                    aria-label={`Amount to move to ${r.toAccount ?? r.name}`}
-                    currency={cur}
-                    value={typed[r.id!] ?? numToMoneyStr(r.amount)}
-                    invalid={!(amount > 0)}
-                    onChange={e => {
-                      const v = typedAmount(e.target.value, baseDecimals(cur))
-                      if (v !== null) setTyped(t => ({ ...t, [r.id!]: v }))
-                    }}
-                  />
-                  {isShort && short && (
-                    <p className="text-12 text-amber-600 dark:text-amber-400">
-                      {short.account} has {fmt(short.balance, cur)}. Move it anyway?
-                    </p>
-                  )}
-                  <div className="flex gap-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      className="flex-1"
-                      disabled={busy != null}
-                      onClick={() => skip(r).then(finish(r))}
-                    >
-                      Skip this time
-                    </Button>
-                    <Button
-                      size="sm"
-                      className="flex-1"
-                      disabled={busy != null || !(amount > 0) || !r.toAccount}
-                      onClick={() => move(r, amount).then(finish(r))}
-                    >
-                      {busy === r.id ? 'Moving…' : isShort ? 'Move anyway' : 'Move'}
-                    </Button>
-                  </div>
-                </div>
-                {i < due.length - 1 && <Divider />}
-              </div>
-            )
-          })}
+                </PresenceItem>
+              )
+            })}
+          </AnimatePresence>
         </Card>
 
-        {due.length > 1 && (
-          <Button block size="lg" className="mt-4" disabled={busy != null} onClick={moveAll}>
-            Move all
-          </Button>
-        )}
+        {/* Leaves with the second-last row, so it closes with the list rather
+            than vanishing while the row above it is still closing. */}
+        <AnimatePresence initial={false}>
+          {due.length > 1 && (
+            <PresenceItem key="all">
+              <div className="pt-4">
+                <Button block size="lg" disabled={busy != null} onClick={moveAll}>
+                  Move all
+                </Button>
+              </div>
+            </PresenceItem>
+          )}
+        </AnimatePresence>
       </div>
     </Sheet>
   )

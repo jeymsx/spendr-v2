@@ -30,6 +30,7 @@ import { fieldFrame } from '@/shared/ui/Field'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Segmented from '@/shared/ui/Segmented'
 import Switch from '@/shared/ui/Switch'
+import { useSwap } from '@/shared/ui/useSwap'
 import { deleteRecurringRemote } from '@/sync/sync'
 
 import BillMark from './BillMark'
@@ -227,6 +228,12 @@ export default function RecurringForm() {
   }
 
   const noun = isIncome ? 'Income' : isTransfer ? 'Transfer' : 'Bill'
+  /* Switching kind swaps fields in and out of the column. They resolve out
+     of the shared short blur (ui/useSwap) rather than appearing in a frame;
+     nothing plays when the form first opens. */
+  const swapKind = useSwap(kind)
+  const daysLabel = semiDaysLabel(semiDays)
+  const swapDays = useSwap(daysLabel)
 
   /* Twice a month lands on its two days, so the date field only ever holds
      one of those - picking the 20th of a 15th-and-last item shows the 30th,
@@ -480,7 +487,7 @@ export default function RecurringForm() {
             {/* ── Category, as a rail ──
                 Not for a transfer: it moves money and buys nothing, so there
                 is nothing to file it under. */}
-            <div hidden={isTransfer}>
+            <div hidden={isTransfer} key={`cat-${kind}`} className={swapKind}>
               <div className="flex items-baseline gap-2">
                 <SectionLabel>Category</SectionLabel>
                 {errors.category && !category && (
@@ -538,7 +545,7 @@ export default function RecurringForm() {
 
             {/* ── Where a transfer goes ── */}
             {isTransfer && (
-              <div>
+              <div className={swapKind}>
                 <div className="flex items-baseline gap-2">
                   <SectionLabel>To</SectionLabel>
                   {errors.toAccount && (
@@ -647,8 +654,12 @@ export default function RecurringForm() {
               {/* The two days, and the way back to the sheet that set them. */}
               {frequency === 'semimonthly' && (
                 <div className="mt-1 flex items-center justify-between gap-3 px-1">
-                  <p className="text-12 text-slate-500 dark:text-slate-400" data-semi-days>
-                    On the {semiDaysLabel(semiDays)} of each month.
+                  <p
+                    key={daysLabel}
+                    className={`text-12 text-slate-500 dark:text-slate-400 ${swapDays}`}
+                    data-semi-days
+                  >
+                    On the {daysLabel} of each month.
                   </p>
                   <Button variant="quiet" size="xs" className="px-2 shrink-0" onClick={() => setAskDays(true)}>
                     Change

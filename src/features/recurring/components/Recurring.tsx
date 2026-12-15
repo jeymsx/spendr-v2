@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react'
 import { useState, useCallback, useEffect, useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
@@ -13,6 +14,7 @@ import { toDateInput } from '@/shared/lib/txDate'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
+import { PresenceItem } from '@/shared/ui/Presence'
 import { SkeletonHero, SkeletonStatTrio, SkeletonList } from '@/shared/ui/Skeleton'
 
 import BillSpots from './BillSpots'
@@ -188,7 +190,16 @@ export default function Recurring() {
             categories={categories ?? []}
           />
 
-          <ToMoveCard due={toMove} onMove={() => setMoveOpen(true)} />
+          {/* Closes once the last one is moved or skipped, and opens when a
+              day comes round with the page in view, instead of the list
+              under it jumping. */}
+          <AnimatePresence initial={false}>
+            {toMove.length > 0 && (
+              <PresenceItem key="to-move" appear="expand">
+                <ToMoveCard due={toMove} onMove={() => setMoveOpen(true)} />
+              </PresenceItem>
+            )}
+          </AnimatePresence>
 
           {/* ── Which list ── */}
           <div className="px-5 mt-6">

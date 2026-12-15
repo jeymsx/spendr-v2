@@ -74,7 +74,7 @@ export default function SemiDaysSheet({ open, onClose, value, onPick }: SemiDays
                 onClick={() => tap(day)}
                 className={[
                   'h-10 rounded-full text-13 font-semibold tabular-nums press press-chip',
-                  'transition-colors duration-150',
+                  'transition-colors duration-quick',
                   last ? 'col-span-5' : '',
                   on
                     ? 'bg-primary text-on-primary'
@@ -87,14 +87,22 @@ export default function SemiDaysSheet({ open, onClose, value, onPick }: SemiDays
           })}
         </div>
 
-        {/* The cut-offs, one tap away, for whoever picked something else first. */}
-        {!isDefault && (
-          <div className="mt-4 flex justify-center">
-            <Button variant="quiet" size="xs" className="px-3" onClick={() => setPicked([...DEFAULT_SEMI_DAYS])}>
-              Use the 15th and last day
-            </Button>
-          </div>
-        )}
+        {/* The cut-offs, one tap away, for whoever picked something else
+            first. Its row is kept when it is not needed, so the sheet does
+            not change height under your thumb as you pick. */}
+        <div className={`mt-4 flex justify-center transition-opacity duration-quick ${isDefault ? 'opacity-0' : ''}`}>
+          <Button
+            variant="quiet"
+            size="xs"
+            className="px-3"
+            disabled={isDefault}
+            aria-hidden={isDefault}
+            tabIndex={isDefault ? -1 : undefined}
+            onClick={() => setPicked([...DEFAULT_SEMI_DAYS])}
+          >
+            Use the 15th and last day
+          </Button>
+        </div>
       </div>
     </Sheet>
   )
