@@ -20,7 +20,7 @@ import { version } from '../../../../package.json'
 export const APP_VERSION = version
 
 /** When this release went out, 'YYYY-MM-DD'. */
-export const RELEASE_DATE = '2026-12-09'
+export const RELEASE_DATE = '2026-12-15'
 
 export interface ReleaseNote {
   /** a name What's New draws a glyph for */
@@ -32,8 +32,18 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    icon: 'gift',
-    title: 'Share what your year cost',
-    desc: 'The yearly Wrapped has a new card to share: everything you spent, your biggest month and your biggest buy.',
+    icon: 'transfer',
+    title: 'Recurring transfers',
+    desc: 'Move a set amount between your accounts on a schedule, like savings every payday. Spendr reminds you on the day, and one tap moves it.',
+  },
+  {
+    icon: 'bell',
+    title: 'Several on one day, one reminder',
+    desc: 'Transfers due on the same day come as one reminder. Change the amount this time, skip one, or move them all.',
+  },
+  {
+    icon: 'settings',
+    title: 'Twice a month, your days',
+    desc: 'Twice a month now asks which two days, so pay on the 10th and 25th lands where it should.',
   },
 ]
