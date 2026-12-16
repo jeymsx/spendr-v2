@@ -306,7 +306,7 @@ export default function WebHome() {
                 note={
                   budget.total
                     ? budgetLeft < 0
-                      ? 'Over the month’s limits'
+                      ? 'Over budget'
                       : `${Math.round(budget.pct)}% of ${fmt(budget.total)} used`
                     : 'No limits set'
                 }
@@ -402,7 +402,7 @@ export default function WebHome() {
           {!forecast ? (
             <RowsSkeleton rows={5} />
           ) : forecast.events.length === 0 ? (
-            <Empty art="calendar" size="sm" title="Nothing due" body="Bills, pay and card statements show here." />
+            <Empty art="calendar" size="sm" title="Nothing due" />
           ) : (
             <div className="py-1">
               {forecast.events.slice(0, 6).map(e => {
@@ -453,7 +453,7 @@ export default function WebHome() {
       <div className="grid grid-cols-12 gap-5">
         <Panel
           className="col-span-7 xl:col-span-8"
-          title="Recent transactions"
+          title="Recent"
           actions={
             <Btn
               size="sm"
@@ -461,7 +461,7 @@ export default function WebHome() {
               iconRight={<IChevronRight size={14} />}
               onClick={() => navigate('/transactions')}
             >
-              All
+              See all
             </Btn>
           }
           flush
@@ -471,13 +471,7 @@ export default function WebHome() {
             rows={recent}
             rowKey={t => t.id!}
             onRowClick={t => navigate(`/transactions?tx=${t.id}`)}
-            empty={
-              loading ? (
-                <RowsSkeleton rows={5} />
-              ) : (
-                <Empty art="ledger" size="sm" title="Nothing yet" body="Your newest transactions show here." />
-              )
-            }
+            empty={loading ? <RowsSkeleton rows={5} /> : <Empty art="ledger" size="sm" title="No transactions yet" />}
             columns={[
               {
                 key: 'date',
@@ -513,7 +507,7 @@ export default function WebHome() {
                 iconRight={<IChevronRight size={14} />}
                 onClick={() => navigate('/budget')}
               >
-                Budget
+                See all
               </Btn>
             }
           >
@@ -583,7 +577,7 @@ export default function WebHome() {
 }
 
 /** Net worth over time, before there is any. */
-const NET_EMPTY = { title: 'No history yet', body: 'It draws as you log transactions.' }
+const NET_EMPTY = { title: 'No history yet' }
 
 /**
  * The last place in the row of cards when there are more accounts than fit:

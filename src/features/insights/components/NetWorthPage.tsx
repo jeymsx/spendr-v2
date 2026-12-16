@@ -157,14 +157,9 @@ export default function NetWorthPage() {
                   {months.map((m, i) => (
                     <div key={m.key}>
                       <div className="flex items-center gap-3 px-4 py-3">
-                        <span className="flex-1 min-w-0">
-                          <span className="block text-13 font-medium text-slate-800 dark:text-white truncate">
-                            {monthName(m.key)}
-                            {m.key === thisMonth ? ', so far' : ''}
-                          </span>
-                          <span className="block text-11 text-slate-400 dark:text-slate-500">
-                            {m.key === thisMonth ? 'Today' : 'At the end of the month'}
-                          </span>
+                        <span className="flex-1 min-w-0 text-13 font-medium text-slate-800 dark:text-white truncate">
+                          {monthName(m.key)}
+                          {m.key === thisMonth ? ', so far' : ''}
                         </span>
                         <span className="text-right shrink-0">
                           <span className="block text-13 font-semibold text-slate-900 dark:text-white tabular-nums">
@@ -259,7 +254,6 @@ function Makeup({ b, base, includeDebts, onOpen }: MakeupProps) {
       b.owedToYou > 0.005 && {
         key: 'owed',
         label: 'Owed to you',
-        note: 'Debts',
         value: b.owedToYou,
         color: '#14b8a6',
         Icon: IconDebt,
@@ -290,7 +284,6 @@ function Makeup({ b, base, includeDebts, onOpen }: MakeupProps) {
       b.youOwe > 0.005 && {
         key: 'youowe',
         label: 'You owe people',
-        note: 'Debts',
         value: b.youOwe,
         color: '#ec4899',
         Icon: IconDebt,
@@ -311,13 +304,15 @@ function Makeup({ b, base, includeDebts, onOpen }: MakeupProps) {
         <SectionLabel inset="gutter">You owe</SectionLabel>
         <PileCard rows={owe} base={base} onOpen={onOpen} />
       </div>
-      <div className="mt-2">
-        <SectionLabel inset="gutter" gap="none">
-          {includeDebts
-            ? 'Net worth is what you have, less what you owe.'
-            : 'Net worth is what you have, less what you owe. Debts with people are left out, as set in Preferences.'}
-        </SectionLabel>
-      </div>
+      {/* The bars above already show have less owe; only a left-out
+          pile needs saying. */}
+      {!includeDebts && (
+        <div className="mt-2">
+          <SectionLabel inset="gutter" gap="none">
+            Debts with people are left out. Change it in Preferences.
+          </SectionLabel>
+        </div>
+      )}
     </section>
   )
 }
@@ -325,7 +320,8 @@ function Makeup({ b, base, includeDebts, onOpen }: MakeupProps) {
 interface Pile {
   key: string
   label: string
-  note: string
+  /** None where the label already says it, as for the two debt piles. */
+  note?: string
   value: number
   color: string
   Icon: React.ComponentType<{ size?: number }>
@@ -474,7 +470,7 @@ function PileCard({ rows, base, onOpen }: PileCardProps) {
             </CategoryTile>
             <span className="flex-1 min-w-0">
               <span className="block text-13 font-medium text-slate-800 dark:text-white truncate">{r.label}</span>
-              <span className="block text-11 text-slate-400 dark:text-slate-500 truncate">{r.note}</span>
+              {r.note && <span className="block text-11 text-slate-400 dark:text-slate-500 truncate">{r.note}</span>}
             </span>
             <span className="text-right shrink-0">
               <span className="block text-13 font-semibold tabular-nums text-slate-900 dark:text-white">

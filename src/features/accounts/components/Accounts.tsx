@@ -472,7 +472,7 @@ export default function Accounts() {
 
       {/* ── Empty state ── */}
       {!loading && (accounts ?? []).length === 0 && (
-        <EmptyState art="wallet" title="No accounts yet" body="Tap + to get started" />
+        <EmptyState art="wallet" title="No accounts yet" body="Add your cash, a bank, an e-wallet or a card." />
       )}
 
       {/* ── Account sections (parents + type groups, ordered by sort_order) ── */}

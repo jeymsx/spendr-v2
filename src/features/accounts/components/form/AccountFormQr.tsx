@@ -53,7 +53,7 @@ export default function AccountFormQr({
               </button>
               <div className="flex-1 min-w-0 pt-1">
                 <p className="text-13 font-medium text-slate-600 dark:text-slate-300">
-                  Shown on this account so you can be paid without opening the bank app.
+                  Show it to get paid without opening your bank app.
                 </p>
                 <div className="flex items-center gap-2 mt-3">
                   <button

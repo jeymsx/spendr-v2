@@ -56,7 +56,7 @@ export function TxBulkBar({ rows, categories, onClear, onRefile, onDelete }: Bul
             disabled={!options.length}
             title={
               !refilable.length
-                ? 'None of these can be refiled'
+                ? "These can't change category"
                 : types.length > 1
                   ? 'Pick expenses or income, not both'
                   : undefined

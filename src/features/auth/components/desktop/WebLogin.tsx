@@ -7,7 +7,6 @@ import { useBack } from '@/shared/hooks/useBack'
 import { useReduceMotion } from '@/shared/hooks/useReduceMotion'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import Btn from '@/shared/ui/desktop/Button'
-import { IMonitor } from '@/shared/ui/desktop/Icons'
 import LoadingScreen from '@/shared/ui/LoadingScreen'
 import Spinner from '@/shared/ui/Spinner'
 
@@ -72,10 +71,6 @@ export default function WebLogin() {
       {/* ── Signing in ── */}
       <main className="d-login-side">
         <div className="d-login-form">
-          <p className="d-eyebrow inline-flex items-center gap-2">
-            <IMonitor size={15} />
-            Spendr for web
-          </p>
           <h1 className="d-login-h1">Sign in</h1>
           <p className="d-login-sub">Use the same Google account as on your phone.</p>
 

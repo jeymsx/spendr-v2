@@ -80,8 +80,6 @@ export default function UpdateValueSheet({
         <div className="text-center">
           <h3 className="text-17 font-semibold text-slate-900 dark:text-white">Update value</h3>
           <p className="mt-1 mx-auto max-w-[268px] text-13 leading-snug text-slate-400 dark:text-slate-500">
-            What {account?.name} is worth today.
-            <br />
             Not counted as income or spending.
           </p>
         </div>

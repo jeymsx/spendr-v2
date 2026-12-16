@@ -559,9 +559,7 @@ export function BiggestSlide({ recap }: BiggestSlideProps) {
     <Stack className="relative h-full flex flex-col p-6">
       <Eyebrow emoji="🛍️">Biggest purchase</Eyebrow>
       <HeroFigure value={b.amount} />
-      <Line clamp>
-        {b.description} · {date}
-      </Line>
+      <Line clamp>{b.description}</Line>
       <div className="relative flex-1 min-h-0 mt-3 flex items-center justify-center">
         <div className="relative aspect-square h-full max-h-[76cqw]">
           <Glow color={pal.glow} size="90%" className="left-[0%] top-[8%] opacity-50" />

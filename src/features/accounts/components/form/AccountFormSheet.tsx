@@ -222,7 +222,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
       leaveGuard.leave(close)
     } catch (e) {
       console.error('[AccountForm] save failed:', e)
-      showToast('Failed to save account', 'error')
+      showToast('Could not save the account', 'error')
       setSaving(false)
     }
   }
@@ -246,7 +246,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
       else close()
     } catch (e) {
       console.error('[AccountForm] delete failed:', e)
-      showToast('Failed to delete account', 'error')
+      showToast('Could not delete the account', 'error')
       setSaving(false)
     }
   }

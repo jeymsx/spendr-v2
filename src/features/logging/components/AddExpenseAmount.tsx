@@ -39,9 +39,9 @@ export default function AddExpenseAmount({
           placeholder={zeroAmount(currency)}
           label="Amount"
         />
-        <p className="text-xs text-slate-400 dark:text-slate-500 mt-2 tracking-wide">
-          {isInstallment ? 'Amount per month' : 'Amount'}
-        </p>
+        {/* The big figure is plainly the amount; only an installment's needs
+            saying, because it is the monthly part, not the price. */}
+        {isInstallment && <p className="text-xs text-slate-400 dark:text-slate-500 mt-2 tracking-wide">Per month</p>}
         {/* What that is in the ledger's currency, and the rate it used.
             Renders nothing at all unless this account is held in another
             currency, which is every account for most people. */}

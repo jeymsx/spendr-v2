@@ -39,8 +39,8 @@ describe('the budget hint under the greeting', () => {
 
   /** One line for every surface (features/budget/lib/budgetLevels.ts): 80%, as the bell has always warned. */
   it('says almost full from 80%, not from 85', () => {
-    expect(getContextHint([], [row('Food', 1000, 800)], []).text).toBe('food budget almost full')
-    expect(getContextHint([], [row('Food', 1000, 820)], []).text).toBe('food budget almost full')
+    expect(getContextHint([], [row('Food', 1000, 800)], []).text).toBe('Food budget almost full')
+    expect(getContextHint([], [row('Food', 1000, 820)], []).text).toBe('Food budget almost full')
   })
 
   it('says nothing about a budget below 80%, where the meter is not amber either', () => {
@@ -50,7 +50,7 @@ describe('the budget hint under the greeting', () => {
   })
 
   it('does not call a category at exactly its limit over it', () => {
-    expect(getContextHint([], [row('Food', 1000, 1000)], []).text).toBe('food budget almost full')
+    expect(getContextHint([], [row('Food', 1000, 1000)], []).text).toBe('Food budget almost full')
   })
 
   /** The limit it is handed is the one in force: with 2,000 carried in, 1,200 spent is nowhere near over. */

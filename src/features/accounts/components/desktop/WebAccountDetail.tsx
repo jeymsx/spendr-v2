@@ -14,7 +14,7 @@ import { statementDueDate, daysToDue, upcomingDueDate } from '@/features/account
 import { getCreditStatus, getNextCycleRange, cutoffDayOf } from '@/features/accounts/lib/creditCycle'
 import { creditStatements } from '@/features/accounts/lib/creditStatements'
 import { estimateFinanceCharge, financeChargeLogged } from '@/features/accounts/lib/financeCharge'
-import { investmentStatus, valuedAgo } from '@/features/accounts/lib/investments'
+import { investmentStatus } from '@/features/accounts/lib/investments'
 import { loanStatus, foldLoanPayments } from '@/features/accounts/lib/loans'
 import { allocateGoals } from '@/features/goals/lib/goals'
 import { TREND_RANGES, buildTrend, DAY_MS } from '@/features/insights/lib/trend'
@@ -339,7 +339,7 @@ export default function WebAccountDetail() {
         <Panel>
           <Empty
             art="notFound"
-            title="This account isn’t here"
+            title="Account not found"
             body="It may have been deleted."
             action={<Btn onClick={() => navigate('/accounts')}>Back to accounts</Btn>}
           />
@@ -478,13 +478,13 @@ export default function WebAccountDetail() {
         {isCredit && creditData && (
           <>
             <Stat
-              label="Owed now"
+              label="Owed"
               value={<Money value={creditData.currentBalance ?? 0} currency={cur} />}
               tone={(creditData.currentBalance ?? 0) > 0 ? 'neg' : null}
               note={
                 (creditData.signedBalance ?? 0) < -0.005
                   ? `${fmt(-(creditData.signedBalance ?? 0), cur)} credit on the card`
-                  : 'This cycle and earlier'
+                  : undefined
               }
             />
             <Stat
@@ -558,13 +558,13 @@ export default function WebAccountDetail() {
               }
               note={loanInfo.monthsLeft != null ? `${loanInfo.monthsLeft} months left` : ' '}
             />
-            <Stat label="Paid in so far" value={fmt(loanInfo.paidIn ?? 0, cur)} note="Payments recorded" />
+            <Stat label="Paid in so far" value={fmt(loanInfo.paidIn ?? 0, cur)} />
           </>
         )}
         {isInvestment && invStatus && (
           <>
-            <Stat label="Value" value={fmt(invStatus.value ?? 0, cur)} note={valuedAgo(invStatus.valuedAt)} />
-            <Stat label="Paid in" value={fmt(invStatus.paidIn ?? 0, cur)} note="What went in" />
+            <Stat label="Value" value={fmt(invStatus.value ?? 0, cur)} />
+            <Stat label="Paid in" value={fmt(invStatus.paidIn ?? 0, cur)} />
             <Stat
               label="Gain"
               value={`${(invStatus.gain ?? 0) >= 0 ? '+' : '−'}${fmt(Math.abs(invStatus.gain ?? 0), cur)}`}
@@ -585,14 +585,14 @@ export default function WebAccountDetail() {
         )}
         {!isCredit && !isLoan && !isInvestment && (
           <>
-            <Stat label="Balance" value={<Money value={account.balance ?? 0} currency={cur} />} note="Right now" />
+            <Stat label="Balance" value={<Money value={account.balance ?? 0} currency={cur} />} />
             <MonthStats txs={acctTxs} name={account.name} cur={cur} />
             <Stat
-              label="Promised to goals"
+              label="Funding goals"
               value={fmt(goalSplit?.assigned ?? 0, cur)}
               note={
                 goalSplit?.goals?.length
-                  ? `${goalSplit.goals.length} ${goalSplit.goals.length === 1 ? 'goal' : 'goals'} · ${fmt(goalSplit.unassigned ?? 0, cur)} free`
+                  ? `${goalSplit.goals.length} ${goalSplit.goals.length === 1 ? 'goal' : 'goals'} · ${fmt(goalSplit.unassigned ?? 0, cur)} unassigned`
                   : 'No goals draw on it'
               }
             />
@@ -624,7 +624,7 @@ export default function WebAccountDetail() {
             currency={cur}
             color={isOwed ? 'var(--d-neg)' : brand.from}
             valueLabel={isOwed ? 'Owed' : 'Balance'}
-            empty={{ title: 'No history yet', body: 'It draws as this account moves.' }}
+            empty={{ title: 'No history yet' }}
           />
         </Panel>
 
@@ -706,14 +706,7 @@ export default function WebAccountDetail() {
           rows={rows}
           rowKey={t => t.id!}
           onRowClick={t => setSelectedTx(t)}
-          empty={
-            <Empty
-              art="ledger"
-              size="sm"
-              title="Nothing on this account yet"
-              body="Transactions to and from it show here."
-            />
-          }
+          empty={<Empty art="ledger" size="sm" title="No transactions yet" />}
           columns={[
             {
               key: 'date',

@@ -165,8 +165,7 @@ export function ProfileSheet({
             converted behind their back - the figures are the figures, and
             this is the mark drawn in front of them. */}
       <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-snug">
-        The mark shown on every figure that is not tied to a particular account. It does not convert anything you have
-        already recorded.
+        Changing it doesn&apos;t convert past entries.
       </p>
     </div>
   )
@@ -177,7 +176,7 @@ export function ProfileSheet({
         Cancel
       </Button>
       <Button className="flex-[2]" onClick={handleSave} disabled={saving}>
-        {saving ? 'Saving…' : 'Save profile'}
+        {saving ? 'Saving…' : 'Save'}
       </Button>
     </div>
   )
@@ -233,7 +232,7 @@ export function ProfileSheet({
         selected={currency}
         onSelect={setCurrency}
         z={isPage ? 100 : 140}
-        hint="Your ledger's own currency. An account held in another one carries its own, set on the account."
+        hint="Accounts in other currencies set their own."
       />
     </>
   )

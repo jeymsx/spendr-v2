@@ -94,7 +94,7 @@ export default function Notifications() {
           className="mt-10"
           art="bell"
           title="You're all caught up"
-          body="Due dates, bills, budget alerts, badges and your monthly Wrapped show up here."
+          body="Bills, budget alerts and badges show up here."
         />
       )}
 

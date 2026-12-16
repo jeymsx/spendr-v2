@@ -103,7 +103,7 @@ export default function SweepSheet({
         z={130}
         scrim={55}
         dismissible={!saving}
-        title="Keep what you did not spend"
+        title="Keep what's left"
         footer={
           <div className="flex gap-2.5">
             <Button variant="secondary" className="flex-1" onClick={onClose} disabled={saving}>
@@ -122,8 +122,7 @@ export default function SweepSheet({
         <div className="pb-1">
           <p className="text-13 leading-snug text-slate-500 dark:text-slate-400">
             You came in under on {rows.length} categor{rows.length === 1 ? 'y' : 'ies'}
-            {' in'} {monthLabel}. Moving it puts the money somewhere it counts, instead of quietly becoming next
-            month&apos;s spending.
+            {' in'} {monthLabel}.
           </p>
 
           <div className="mt-4 mb-5">

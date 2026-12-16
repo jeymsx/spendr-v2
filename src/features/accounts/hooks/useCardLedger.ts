@@ -14,7 +14,7 @@ import type { Account } from '@/types'
  * @param account the account being edited, if any
  */
 export function useCardLedger(open: boolean, isEdit: boolean, account: Account | null | undefined) {
-  /* A card's own ledger, for "Amount owed now" - the figure its screens show,
+  /* A card's own ledger, for "Owed" - the figure its screens show,
      not a stored one. Only read when a card is being edited; undefined until
      it has loaded, and the field says nothing is changing until then. By id,
      so a row that names the card twice is counted once. */

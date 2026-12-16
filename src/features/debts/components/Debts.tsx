@@ -188,13 +188,13 @@ export default function Debts() {
         }
       : view === 'i_owe'
         ? {
-            label: 'Total I owe',
+            label: 'You owe',
             value: fmt(totals.owe),
             tone: totals.owe > 0 ? 'text-red-500 dark:text-red-400' : 'text-slate-900 dark:text-white',
             sub: `${openOwe.length} open ${openOwe.length === 1 ? 'debt' : 'debts'}`,
           }
         : {
-            label: 'Total owed to me',
+            label: 'Owed to you',
             value: fmt(totals.owed),
             tone: totals.owed > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white',
             sub: `${openOwed.length} open ${openOwed.length === 1 ? 'debt' : 'debts'}`,

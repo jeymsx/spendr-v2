@@ -351,7 +351,7 @@ export default function Celebration({
               failed || note?.tone === 'warn' ? (dark ? 'text-amber-300' : 'text-amber-700') : soft
             }`}
           >
-            {failed ? 'The picture could not be made on this device just now.' : (note?.text ?? '')}
+            {failed ? 'Could not make the picture.' : (note?.text ?? '')}
           </p>
           <button
             type="button"

@@ -378,7 +378,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
 
       <div className="px-4 pt-5">
         <Button size="lg" block onClick={onConfirmPress} disabled={saving || amount <= 0}>
-          {isEdit ? (saving ? 'Saving…' : 'Save changes') : isInstallment ? 'Review installment' : 'Review expense'}
+          {isEdit ? (saving ? 'Saving…' : 'Save changes') : isInstallment ? 'Review installment' : 'Review'}
         </Button>
       </div>
 

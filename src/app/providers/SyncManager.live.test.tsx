@@ -410,7 +410,7 @@ describe('what the other device does', () => {
     h.pullChanges.mockRejectedValueOnce(new Error('offline'))
     h.stream!.onChange('transactions')
     await tick(700)
-    expect(screen.queryByText('Sync failed')).toBeNull()
+    expect(screen.queryByText('Could not sync')).toBeNull()
     expect(h.showToast).not.toHaveBeenCalled()
   })
 })
@@ -523,7 +523,7 @@ describe('what this device does', () => {
       h.local?.()
     })
     await tick(1700)
-    expect(screen.queryByText('Sync failed')).toBeNull()
+    expect(screen.queryByText('Could not sync')).toBeNull()
     expect(screen.queryByText('Syncing…')).toBeNull()
   })
 
@@ -646,7 +646,7 @@ describe('a save made while the cloud was writing', () => {
     await tick(1500)
     expect(h.pullChanges).toHaveBeenCalledTimes(1)
     expect(h.fullSync).toHaveBeenCalledTimes(1)
-    expect(screen.queryByText('Sync failed')).toBeNull()
+    expect(screen.queryByText('Could not sync')).toBeNull()
   })
 })
 

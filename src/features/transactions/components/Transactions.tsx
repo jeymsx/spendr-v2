@@ -284,7 +284,7 @@ export default function Transactions() {
         onAction: async () => {
           try {
             const n = await restoreFromTrash(moved.id)
-            showToast(n ? 'Transaction restored' : 'Already restored', n ? 'success' : 'warning')
+            showToast(n ? 'Transaction put back' : 'Already put back', n ? 'success' : 'warning')
           } catch (e) {
             console.error('[Transactions] undo failed:', e)
             showToast('Undo failed', 'error')
@@ -519,9 +519,9 @@ export default function Transactions() {
            match. Not narrowed, there are simply none yet - and "adjust your
            filters" sent someone new looking for filters they never set. */
         narrowed ? (
-          <EmptyState art="notFound" title="No transactions found" body="Try adjusting your filters" />
+          <EmptyState art="notFound" title="Nothing matches" body="Try another search, or clear the filters." />
         ) : (
-          <EmptyState art="ledger" title="No transactions yet" body="Everything you spend or receive shows up here." />
+          <EmptyState art="ledger" title="No transactions yet" />
         )
       ) : (
         <>

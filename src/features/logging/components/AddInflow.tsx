@@ -281,7 +281,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
       })
     } catch (e) {
       console.error('[AddInflow] save failed:', e)
-      showToast('Failed to save income', 'error')
+      showToast('Could not save the income', 'error')
       setSaving(false)
     }
   }
@@ -346,7 +346,6 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
           placeholder={zeroAmount(account?.currency)}
           label="Amount"
         />
-        <p className="text-xs text-slate-400 dark:text-slate-500 mt-2 tracking-wide">Amount</p>
         {/* What that is in the ledger's currency, and the rate it used.
             Renders nothing at all unless this account is held in another
             currency, which is every account for most people. */}
@@ -433,7 +432,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
 
       <div className="px-4 pt-5">
         <Button size="lg" block onClick={onConfirmPress} disabled={saving || amount <= 0}>
-          {isEdit ? (saving ? 'Saving…' : 'Save changes') : 'Review income'}
+          {isEdit ? (saving ? 'Saving…' : 'Save changes') : 'Review'}
         </Button>
       </div>
 

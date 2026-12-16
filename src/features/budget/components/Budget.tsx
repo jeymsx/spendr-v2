@@ -442,7 +442,7 @@ export default function Budget() {
           <EmptyState
             art="gauge"
             title="No budgets set"
-            body="Give a category a monthly limit and this page starts tracking it against what you actually spend."
+            body="Give a category a monthly limit to track it here."
             action={
               <Link
                 to="/settings/budgets"
@@ -457,8 +457,8 @@ export default function Budget() {
               reported while there are no limits to report against. */}
           {unbudgeted.length > 0 && (
             <p className="-mt-6 px-8 text-center text-12 text-slate-500 dark:text-slate-400">
-              You have spent {fmt(totals.other)}
-              {' this month across'} {unbudgeted.length} categor
+              {fmt(totals.other)}
+              {' spent this month across'} {unbudgeted.length} categor
               {unbudgeted.length === 1 ? 'y' : 'ies'}.
             </p>
           )}
@@ -501,7 +501,7 @@ export default function Budget() {
                   tone: tone.textClass,
                 },
                 { label: 'Days left', value: daysLeft },
-                { label: 'A day', value: remaining > 0 ? fmtCompact(perDay) : '—' },
+                { label: 'A day', value: remaining > 0 ? fmtCompact(perDay) : fmtCompact(0) },
               ]}
             />
           </section>
@@ -560,10 +560,10 @@ export default function Budget() {
             <div className="px-5 mt-6">
               <Card padding="md">
                 <p className="text-14 font-semibold text-slate-800 dark:text-white">
-                  You did not spend {fmt(leftovers.total)} last month
+                  {fmt(leftovers.total)} unspent last month
                 </p>
                 <p className="mt-1 text-12 leading-snug text-slate-500 dark:text-slate-400">
-                  Move it into a goal and it stops being this month&apos;s spending.
+                  Move it into a goal so it isn&apos;t spent this month.
                 </p>
                 <div className="mt-3 flex gap-2.5">
                   <Button
@@ -627,7 +627,7 @@ export default function Budget() {
           {unbudgeted.length > 0 && (
             <section className="mt-7">
               <SectionLabel inset="gutter" gap="loose">
-                Unbudgeted · {fmtCompact(totals.other)}
+                Without a limit · {fmtCompact(totals.other)}
               </SectionLabel>
               <div className="px-5">
                 <Card clip>

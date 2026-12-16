@@ -112,7 +112,7 @@ export default function NotesDeleted() {
           />
         ) : (
           <>
-            <SectionLabel gap="loose">Kept {TRASH_DAYS} days. Swipe one left to delete it for good.</SectionLabel>
+            <SectionLabel gap="loose">Kept {TRASH_DAYS} days</SectionLabel>
             <Card clip>
               {list.map((note, i) => {
                 const left = daysLeft(note.deletedAt as string, now)

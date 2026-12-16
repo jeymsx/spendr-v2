@@ -199,7 +199,7 @@ export const INSIGHTS: HelpArticle[] = [
         p: 'It shows what you spent and kept, your biggest month, your top categories, your biggest buy and go-to place, the days you logged, your budgets and net worth across the year, your badges, and one of fourteen year personalities.',
       },
       {
-        p: 'Near the end comes your game plan: up to three moves picked from your year. Keeping a category that grew under a monthly limit, looking again at charges that repeat every month, putting a little aside for your heaviest month, or keeping a bit more of what comes in. Each says why, in your own figures.',
+        p: 'Near the end comes your game plan: up to three moves picked from your year, like a limit on a category that grew, or putting a little aside for your heaviest month. Each says why, in your own figures.',
       },
       {
         p: 'Press Use this plan, switch off any move you don’t want, and Spendr sets up the rest: a budget for the category, or a goal for the money to put aside. Each monthly Wrapped of the new year then ends with how the plan is going.',
@@ -229,11 +229,11 @@ export const INSIGHTS: HelpArticle[] = [
         p: 'Two streaks lead the page. Logging streak counts days in a row with anything logged, and No-spend streak counts days in a row without an expense.',
       },
       {
-        p: 'Milestones are levels that keep climbing, like First Entry or a 7-Day Streak. Badges are 15 one-off moments, like paying off a debt you owe (Debt Cleared), being paid back in full (All Squared) or splitting a bill. Locked ones show greyed out, so you can see what is next.',
+        p: 'Milestones are levels that keep climbing, like First entry or a 7-day streak. Badges are 15 one-off moments, like paying off a debt you owe (Debt cleared), being paid back in full (All squared) or splitting a bill. Locked ones show greyed out, so you can see what is next.',
       },
       { shot: 'achievements' },
       {
-        p: 'Challenges are short goals you choose, like a No-Spend Weekend or keeping a category under a cap for a week. Press Take it on to start one. Up to three can run at a time.',
+        p: 'Challenges are short goals you choose, like a no-spend weekend or keeping a category under a cap for a week. Press Take it on to start one. Up to three can run at a time.',
       },
       {
         tip: 'A day counts once the next one is over, so there is time to log yesterday. A quiet day counts toward the no-spend streak if you opened Spendr that day or the next.',

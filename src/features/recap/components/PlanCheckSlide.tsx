@@ -37,9 +37,7 @@ export default function PlanCheckSlide({ recap, plan }: PlanCheckSlideProps) {
       </Piece>
       <Piece className="mt-2">
         <p className="text-15" style={{ color: pal.muted }}>
-          {measured.length
-            ? `moves on track in ${monthName(recap.month)}`
-            : `Your plan for ${plan.year}, still in play`}
+          {measured.length ? `moves on track in ${monthName(recap.month)}` : 'Still in play'}
         </p>
       </Piece>
       <Piece className="mt-6 rounded-3xl overflow-hidden" style={{ backgroundColor: pal.paper }}>

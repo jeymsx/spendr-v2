@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { CONFETTI, seeded, seedOf } from '@/features/recap/lib/assets'
-import { monthName } from '@/features/recap/lib/recap'
 import { wrappedTitle } from '@/features/recap/lib/recapCopy'
 import { readRecapInputs, recapFrom, useMonthIcons } from '@/features/recap/lib/recapData'
 import { recapPalette } from '@/features/recap/lib/theme'
@@ -74,7 +73,6 @@ export default function WrappedCard({ month, className = '' }: WrappedCardProps)
   const own = useMonthIcons(month)
   const bits = useConfetti(month)
   const title = wrappedTitle(month)
-  const name = monthName(month)
   const [sends] = useState(canSendFiles)
   const [sharing, setSharing] = useState(false)
   const [shared, setShared] = useState<{ recap: Recap; name?: string } | null>(null)
@@ -177,16 +175,17 @@ export default function WrappedCard({ month, className = '' }: WrappedCardProps)
                 {title}
               </h2>
               <p className="mt-1 text-14 leading-snug" style={{ color: pal.muted }}>
-                Look back on and share your {name}: what you spent, where it went and what you kept.
+                What you spent, where it went and what you kept.
               </p>
               <div className="mt-4 flex items-center gap-3">
                 <button
                   type="button"
                   onClick={open}
+                  aria-label={`View ${title}`}
                   className="flex-1 min-w-0 h-12 px-4 rounded-full text-15 font-semibold truncate press"
                   style={{ backgroundColor: pal.paper, color: pal.deepInk }}
                 >
-                  View {title}
+                  View
                 </button>
                 <button
                   type="button"

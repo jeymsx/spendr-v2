@@ -186,9 +186,9 @@ export function trendAxis(values: number[]) {
 }
 
 export const TREND_NAMES: Record<TrendSeriesKey, string> = {
-  expenses: 'Expenses',
-  income: 'Income',
-  netflow: 'Net flow',
+  expenses: 'Spent',
+  income: 'Came in',
+  netflow: 'Net',
 }
 
 export interface TrendChartProps {

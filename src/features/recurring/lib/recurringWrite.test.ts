@@ -194,7 +194,7 @@ describe('a recurring transfer', () => {
 
   it('needs no name and no category, but somewhere else to go', () => {
     expect(validateRecurring(move)).toEqual({})
-    expect(validateRecurring({ ...move, toAccount: null }).toAccount).toBe('Select an account')
+    expect(validateRecurring({ ...move, toAccount: null }).toAccount).toBe('Pick an account')
     expect(validateRecurring({ ...move, toAccount: { name: 'Payroll' } }).toAccount).toBe('Pick a different account')
   })
 

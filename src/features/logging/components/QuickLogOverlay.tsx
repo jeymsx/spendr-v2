@@ -471,12 +471,8 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
           <div className="mt-6 min-h-[64px] flex flex-wrap items-start justify-start gap-2">
             {!text.trim() ? (
               <p className="text-13 leading-relaxed text-slate-600 dark:text-white/40">
-                {(examples.expense || examples.transfer) && (
-                  <>
-                    Try &ldquo;{examples.expense ?? examples.transfer}&rdquo;
-                    {examples.expense && examples.transfer && <> or &ldquo;{examples.transfer}&rdquo;</>}.
-                  </>
-                )}
+                {/* The placeholder already shows the expense example. */}
+                {examples.transfer && <>Or &ldquo;{examples.transfer}&rdquo;</>}
               </p>
             ) : (
               <>
@@ -517,7 +513,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
             </p>
           )}
           {ready && !parsed.category && parsed.type === 'expense' && !parsed.transferIssue && (
-            <p className="text-12 text-slate-600 dark:text-white/40">No category matched. You can pick one next</p>
+            <p className="text-12 text-slate-600 dark:text-white/40">No category matched</p>
           )}
 
           {/* It ALMOST parsed as a transfer. Falling through to an expense in

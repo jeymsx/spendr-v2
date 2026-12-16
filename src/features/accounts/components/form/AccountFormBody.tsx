@@ -169,7 +169,7 @@ export default function AccountFormBody({
           {isPage && (
             <div className="flex gap-3 pt-2">
               <Button className="flex-1" onClick={handleSave} disabled={saving}>
-                {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Add account'}
+                {saving ? 'Saving…' : isEdit ? 'Save' : 'Add account'}
               </Button>
             </div>
           )}

@@ -119,8 +119,7 @@ export function AppLockSections() {
           />
         </SectionCard>
         <p className="mx-5 mt-2.5 text-12 leading-relaxed text-slate-500 dark:text-slate-400">
-          A lock on the screen, not encryption. It keeps Spendr closed to anyone holding your phone, but doesn&apos;t
-          encrypt what&apos;s saved on it.
+          Keeps Spendr closed to anyone holding your phone. It doesn&apos;t encrypt your data.
         </p>
       </div>
 
@@ -476,9 +475,6 @@ function LockSheet({ flow, onClose }: LockSheetProps) {
                   ? `Signing in again still turns the lock off from the lock screen. Confirm it's you with ${name}.`
                   : `Confirm it's you with ${name} first.`}
           </p>
-          {kind === 'on' && (
-            <p className="mt-2 text-12 text-slate-500 dark:text-slate-400">A lock on the screen, not encryption.</p>
-          )}
           {error && (
             <p role="alert" className="mt-3 text-13 font-medium text-red-600 dark:text-red-400 text-balance">
               {error}

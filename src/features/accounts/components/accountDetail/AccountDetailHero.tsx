@@ -55,9 +55,7 @@ export default function AccountDetailHero({
             <p className="mt-1.5 text-12 text-slate-500 dark:text-slate-400">{typeLabel}</p>
           </div>
         )}
-        <SectionLabel>
-          {isCredit ? 'Balance used' : isLoan ? 'Owed' : isInvestment ? 'Value' : 'Current balance'}
-        </SectionLabel>
+        <SectionLabel>{isCredit || isLoan ? 'Owed' : isInvestment ? 'Value' : 'Balance'}</SectionLabel>
         <p
           className={`text-38 leading-none font-semibold tracking-tight tabular-nums ${
             isOwed ? 'text-red-500 dark:text-red-400' : 'text-slate-900 dark:text-white'

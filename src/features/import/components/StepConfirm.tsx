@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 
 import db from '@/db/db'
 import { runImport } from '@/features/import/lib/runImport'
-import { IconImport, IconBankUI, IconSparkle, IconBalance } from '@/shared/components/Icons'
+import { IconImport, IconBankUI, IconSparkle } from '@/shared/components/Icons'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { fmt } from '@/shared/lib/money/money'
 import Button from '@/shared/ui/Button'
@@ -80,15 +80,13 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
       onDone(imported, skipped)
     } catch (e) {
       console.error('[ImportWizard] import failed:', e)
-      setError((e as Error).message || 'Import failed. Please try again.')
+      setError((e as Error).message || 'Could not import. Try again.')
       setImporting(false)
     }
   }
 
   return (
     <div className="px-5 pt-4 pb-6">
-      <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Ready to import</h2>
-
       <div className="space-y-3 mb-6">
         {/* What gets inserted */}
         <Card padding="md">
@@ -97,12 +95,8 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
               <IconImport size={24} />
             </span>
             <div>
-              <p className="text-sm font-semibold text-slate-800 dark:text-white">
-                {importable.length} transactions will be processed
-              </p>
-              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-                Duplicates (same txId) will be skipped automatically
-              </p>
+              <p className="text-sm font-semibold text-slate-800 dark:text-white">{importable.length} transactions</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Duplicates are skipped</p>
               {leftOut > 0 && (
                 <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">
                   {leftOut} {leftOut === 1 ? 'row has' : 'rows have'} a problem and will be left out
@@ -156,25 +150,6 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
             </div>
           </div>
         )}
-
-        <div
-          className="px-4 py-4 rounded-2xl bg-blue-50 dark:bg-primary/[0.08]
-          border border-blue-100 dark:border-primary/20"
-        >
-          <div className="flex items-start gap-3">
-            <span className="shrink-0 text-slate-500 dark:text-slate-400">
-              <IconBalance size={20} />
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-blue-800 dark:text-blue-300">
-                Your balances are worked out for you
-              </p>
-              <p className="text-xs text-blue-600/70 dark:text-blue-400/70 mt-0.5">
-                Each new transaction moves the accounts it names. Accounts you already have keep what they hold now.
-              </p>
-            </div>
-          </div>
-        </div>
       </div>
 
       {error && (

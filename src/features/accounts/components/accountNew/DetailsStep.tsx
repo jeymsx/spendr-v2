@@ -36,7 +36,7 @@ export function DetailsStep({
   return (
     <div className="px-5 mt-4 space-y-7">
       <div>
-        <SectionLabel>Kind of account</SectionLabel>
+        <SectionLabel>Account type</SectionLabel>
         {/* A real <select>, because this runs as a PWA on iOS and iOS
             answers a select with its own wheel picker - a scrolling drum
             that lands with a detent, sized and placed by the OS. A grid of
@@ -131,17 +131,7 @@ export function DetailsStep({
 
       {!isCredit && (
         <div>
-          <SectionLabel
-            hint={
-              isLoan
-                ? 'What you still owe on it.'
-                : isInvestment
-                  ? 'What it is worth today.'
-                  : 'What is in it right now.'
-            }
-          >
-            {isLoan ? 'Amount owed' : isInvestment ? 'Value now' : 'Opening balance'}
-          </SectionLabel>
+          <SectionLabel>{isLoan ? 'Amount owed' : isInvestment ? 'Value now' : 'Opening balance'}</SectionLabel>
           {/* The edit page's field, currency mark and all. This was the
               frame with a peso absolutely positioned over its left
               padding - the same control, built twice, looking different

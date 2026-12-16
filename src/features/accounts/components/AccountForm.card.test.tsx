@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * The credit card parts of the account form: "Amount owed now" and the
+ * The credit card parts of the account form: "Owed" and the
  * cutoff and statement days.
  *
  * Shallow on purpose, like the onboarding render tests: what is worth pinning
@@ -103,7 +103,7 @@ describe('editing a credit card', () => {
       { id: 2, type: 'transfer', fromAccount: 'BPI', toAccount: 'Visa', amount: 2000, date: day(20) },
     ]
     open(visa)
-    expect(screen.getByText('Amount owed now')).toBeTruthy()
+    expect(screen.getByText('Owed')).toBeTruthy()
     await fieldShowing('10,000')
     // Nothing is changing until it is typed over.
     expect(screen.queryByText(/correction to what you owe/)).toBeNull()
@@ -131,9 +131,7 @@ describe('editing a credit card', () => {
 describe('the cutoff and statement days', () => {
   it('say what the cutoff does', () => {
     open(visa)
-    expect(
-      screen.getByText(/Cutoff is the day a new statement starts\. Spending from this day goes on the next bill\./),
-    ).toBeTruthy()
+    expect(screen.getByText(/Spending from the cutoff day goes on the next bill\./)).toBeTruthy()
   })
 
   it('ask for the statement day only while there is no cutoff to say it', () => {

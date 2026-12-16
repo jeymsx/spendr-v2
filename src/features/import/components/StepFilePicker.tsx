@@ -27,7 +27,7 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
       if (!file) return
       // Case-insensitive: Windows and some banks name the file STATEMENT.CSV.
       if (!file.name.toLowerCase().endsWith('.csv')) {
-        setError('Invalid file type. Only .csv files are accepted.')
+        setError('Choose a .csv file.')
         return
       }
       setError(null)
@@ -38,7 +38,7 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
           // readAsText, below: the result is the file's text.
           const { rows, format } = parseCSV(e.target!.result as string)
           if (rows.length === 0) {
-            setError('The CSV file is empty. No data rows were found.')
+            setError('This file has no rows.')
             setLoading(false)
             return
           }
@@ -83,9 +83,6 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
 
   return (
     <div className="px-5 pt-4 pb-6">
-      <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1">Import data</h2>
-      <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Import transactions from a Spendr CSV export.</p>
-
       {/* Drop zone */}
       <div
         onDrop={onDrop}

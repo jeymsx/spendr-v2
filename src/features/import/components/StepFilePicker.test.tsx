@@ -35,14 +35,14 @@ describe('the file picker', () => {
     expect(rows).toHaveLength(1)
     expect(format).toBe('table')
     expect(fileName).toBe(name)
-    expect(screen.queryByText(/Invalid file type/)).toBeNull()
+    expect(screen.queryByText(/Choose a .csv file/)).toBeNull()
   })
 
   it('still refuses a file that is not a CSV, in either case', async () => {
     for (const name of ['statement.txt', 'STATEMENT.XLSX', 'csv', 'data.csv.exe']) {
       cleanup()
       const onParsed = pick(name)
-      await waitFor(() => expect(screen.getByText('Invalid file type. Only .csv files are accepted.')).toBeTruthy())
+      await waitFor(() => expect(screen.getByText('Choose a .csv file.')).toBeTruthy())
       expect(onParsed).not.toHaveBeenCalled()
     }
   })

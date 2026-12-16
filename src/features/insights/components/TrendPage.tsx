@@ -15,7 +15,6 @@ import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import IconButton from '@/shared/ui/IconButton'
 import SectionHeading from '@/shared/ui/SectionHeading'
-import SectionLabel from '@/shared/ui/SectionLabel'
 
 import { PeriodControls } from './PeriodBar'
 import { TrendSkeleton } from './Skeleton'
@@ -166,7 +165,7 @@ export default function TrendPage() {
 
         {!data.loading && prev && (
           <section className="mt-8">
-            <SectionHeading subtitle={`vs ${prev.label}`}>Compared with before</SectionHeading>
+            <SectionHeading>vs {prev.label}</SectionHeading>
             <Card clip className="mx-5">
               <CompareRow label="Spent" now={data.totalSpent} before={prev.spent} goodWhenUp={false} />
               <Divider inset="row" />
@@ -179,7 +178,7 @@ export default function TrendPage() {
 
         {!data.loading && facts.length > 0 && (
           <section className="mt-8">
-            <SectionHeading>The shape of it</SectionHeading>
+            <SectionHeading>Days</SectionHeading>
             <div className="px-5 grid grid-cols-2 gap-3">
               {facts.map(f => (
                 <Fact key={f.label} label={f.label} value={f.value} />
@@ -218,11 +217,6 @@ export default function TrendPage() {
                 </div>
               ))}
             </Card>
-            <div className="mt-2">
-              <SectionLabel inset="gutter" gap="none">
-                Net is what came in, less what went out.
-              </SectionLabel>
-            </div>
           </section>
         )}
       </div>

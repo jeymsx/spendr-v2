@@ -80,14 +80,9 @@ export default function TransferMoveSheet({ open, onClose, due: given }: Transfe
   return (
     <Sheet open={open} onClose={onClose} dismissible={busy == null} ariaLabel="Money to move">
       <div className="pb-1">
-        <div className="text-center">
-          <h3 className="text-17 font-semibold text-slate-900 dark:text-white">
-            {due.length > 1 ? 'Money to move' : 'Move money'}
-          </h3>
-          <p className="mt-1 text-13 leading-snug text-slate-500 dark:text-slate-400">
-            Between your own accounts. Nothing is spent.
-          </p>
-        </div>
+        <h3 className="text-center text-17 font-semibold text-slate-900 dark:text-white">
+          {due.length > 1 ? 'Money to move' : 'Move money'}
+        </h3>
 
         {/* A row moved or skipped leaves the way rows leave everywhere
             (ui/Presence): it fades through a short blur while its height

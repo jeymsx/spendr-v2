@@ -164,10 +164,7 @@ export default function WebImport() {
                 A row whose <Mono>txId</Mono> is already in your data is skipped, so re-importing the same file changes
                 nothing.
               </li>
-              <li>
-                Step 3 asks what each account the import creates held before the file's first row. Accounts you already
-                have keep their balances, and only the imported transactions are added to them.
-              </li>
+              <li>New accounts get an opening balance in step 3. Existing accounts keep theirs.</li>
               <li>
                 Rows with an unrecognised type or an unparseable date are flagged in the preview before anything is
                 written.

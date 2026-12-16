@@ -57,7 +57,7 @@ export const SPLIT_MODES = [
   { value: 'equal', label: 'Evenly', hint: 'Same share each' },
   { value: 'exact', label: 'Exact', hint: 'Type each amount' },
   { value: 'percent', label: '%', hint: 'Percent each' },
-  { value: 'shares', label: 'Shares', hint: 'Proportional, by portions' },
+  { value: 'shares', label: 'Shares', hint: 'By portions' },
   { value: 'adjust', label: '+/−', hint: 'Even, plus extras' },
 ]
 

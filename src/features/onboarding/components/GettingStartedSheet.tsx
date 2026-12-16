@@ -49,7 +49,7 @@ export default function GettingStartedSheet({ open, onClose, gs }: GettingStarte
               onClose()
             }}
           >
-            Hide the list
+            Hide
           </Button>
           <Button variant="tint" block onClick={() => go('/help/getting-started-list')}>
             How it works
@@ -58,9 +58,7 @@ export default function GettingStartedSheet({ open, onClose, gs }: GettingStarte
       }
     >
       <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed -mt-1 mb-4">
-        {gs.complete
-          ? 'Every step is done. Spendr has what it needs to keep your month in order.'
-          : `${gs.doneCount} of ${gs.total} done. Each one ticks itself off once you’ve done it.`}
+        {gs.complete ? 'Every step is done.' : `${gs.doneCount} of ${gs.total} done.`}
       </p>
       <Card surface="recessed" radius="2xl" clip>
         {gs.steps.map((s, i) => (

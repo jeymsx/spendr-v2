@@ -263,7 +263,7 @@ export function liquidTotal(accounts: Account[]): number {
 export const BADGES: BadgeDef[] = [
   {
     key: 'first-peso',
-    name: 'First Peso',
+    name: 'First peso',
     blurb: 'You logged your first transaction.',
     how: 'Log any expense, income or transfer.',
     tone: 'blue',
@@ -272,7 +272,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'seven-days',
-    name: 'Seven Days',
+    name: 'Seven days',
     blurb: 'A full week of logging, day after day.',
     how: 'Log something on seven days in a row.',
     tone: 'violet',
@@ -290,7 +290,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'under-budget',
-    name: 'Under Budget',
+    name: 'Under budget',
     blurb: 'A whole month inside every limit you set.',
     how: 'Finish a calendar month without passing any category limit.',
     tone: 'green',
@@ -303,7 +303,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'green-month',
-    name: 'Green Month',
+    name: 'Green month',
     blurb: 'You earned more than you spent.',
     how: 'Finish a calendar month with income above expenses.',
     tone: 'teal',
@@ -315,7 +315,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'goal-funded',
-    name: 'Goal Funded',
+    name: 'Goal funded',
     blurb: 'A savings goal reached its target.',
     how: 'Save enough in the accounts behind any goal to cover it.',
     tone: 'amber',
@@ -326,7 +326,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'debt-cleared',
-    name: 'Debt Cleared',
+    name: 'Debt cleared',
     blurb: 'You paid one off in full.',
     how: 'Settle any debt you owe down to zero.',
     tone: 'rose',
@@ -339,7 +339,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'on-autopilot',
-    name: 'On Autopilot',
+    name: 'On autopilot',
     blurb: 'Your regular bills track themselves.',
     how: 'Keep three recurring bills active.',
     tone: 'indigo',
@@ -359,7 +359,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'six-figures',
-    name: 'Six Figures',
+    name: 'Six figures',
     blurb: 'A hundred thousand pesos across your accounts.',
     how: 'Hold 100,000 outside of credit.',
     tone: 'gold',
@@ -380,7 +380,7 @@ export const BADGES: BadgeDef[] = [
      you could absorb a bad month.                                            */
   {
     key: 'thirty-days',
-    name: 'Thirty Days',
+    name: 'Thirty days',
     blurb: 'A month of logging without missing a day.',
     how: 'Log something on thirty days in a row.',
     tone: 'plum',
@@ -389,7 +389,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'five-hundred',
-    name: 'Five Hundred',
+    name: 'Five hundred',
     blurb: 'Five hundred transactions on the books.',
     how: 'Log 500 transactions.',
     tone: 'steel',
@@ -398,7 +398,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'year-one',
-    name: 'Year One',
+    name: 'Year one',
     blurb: 'A full year of records, end to end.',
     how: 'Keep logging until a year separates your first entry from your last.',
     tone: 'sky',
@@ -418,7 +418,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'steady-three',
-    name: 'Steady Three',
+    name: 'Steady three',
     blurb: 'Three months running, you earned more than you spent.',
     how: 'Finish three months in a row with income above expenses.',
     tone: 'emerald',
@@ -428,7 +428,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'budget-master',
-    name: 'Budget Master',
+    name: 'Budget master',
     blurb: 'Three months running, inside every limit.',
     how: 'Finish three months in a row without passing any category limit.',
     tone: 'bronze',
@@ -438,7 +438,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'no-spend-week',
-    name: 'No-Spend Week',
+    name: 'No-spend week',
     blurb: 'Seven days in a row without spending.',
     how: 'Go a full week with no expenses logged.',
     tone: 'lime',
@@ -468,7 +468,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'rainy-day',
-    name: 'Rainy Day',
+    name: 'Rainy day',
     blurb: 'Three months of spending, sitting in savings.',
     how: 'Hold three times your average monthly spending in a savings account.',
     tone: 'denim',
@@ -487,7 +487,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'debt-free',
-    name: 'Debt Free',
+    name: 'Debt free',
     blurb: 'Every debt on your books, settled.',
     how: 'Clear every debt you are carrying.',
     tone: 'crimson',
@@ -503,7 +503,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'three-goals',
-    name: 'Three Goals',
+    name: 'Three goals',
     blurb: 'Three savings goals, all funded.',
     how: 'Fund three goals to their targets at the same time.',
     tone: 'orange',
@@ -513,7 +513,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     key: 'seven-figures',
-    name: 'Seven Figures',
+    name: 'Seven figures',
     blurb: 'A million pesos across your accounts.',
     how: 'Hold 1,000,000 outside of credit.',
     tone: 'platinum',

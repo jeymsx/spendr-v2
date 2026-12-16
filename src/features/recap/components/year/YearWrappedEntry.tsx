@@ -38,8 +38,7 @@ export function YearWrappedCard({ year, className = '' }: YearWrappedCardProps) 
           className="absolute right-2 top-2"
           draggable={false}
         />
-        <span className="block text-13 font-semibold text-white/90">Your year in money</span>
-        <span className="block text-56 font-bold leading-none tracking-[-0.05em] mt-1">{year}</span>
+        <span className="block text-56 font-bold leading-none tracking-[-0.05em]">{year}</span>
         <span className="block text-17 font-semibold mt-1.5">Your Wrapped is ready</span>
         <span
           className="mt-3 inline-flex items-center h-9 px-4 rounded-full bg-white text-14 font-semibold"

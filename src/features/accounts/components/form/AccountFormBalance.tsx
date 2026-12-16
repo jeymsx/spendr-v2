@@ -58,7 +58,7 @@ export default function AccountFormBalance({
           design - the old screen said it too, but only after you had
           committed to going there.
 
-          A credit card gets its own version, "Amount owed now": what it
+          A credit card gets its own version, "Owed": what it
           owes comes off the statement and the ledger, so it is not
           typed over - the difference is written as a correction on the
           card instead, and a new card can say what it already owes. */}
@@ -72,11 +72,9 @@ export default function AccountFormBalance({
 
       {(!isEdit || !isInvestmentType) && (
         <div>
-          <SectionLabel
-            hint={isCardType && !isEdit ? 'What the card already owes. Leave it blank for a new card.' : undefined}
-          >
+          <SectionLabel hint={isCardType && !isEdit ? 'Leave it blank for a new card.' : undefined}>
             {isCardType
-              ? 'Amount owed now'
+              ? 'Owed'
               : isLoanType
                 ? isEdit
                   ? 'Owed'

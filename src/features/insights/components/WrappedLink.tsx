@@ -51,7 +51,7 @@ export default function WrappedLink({ month }: WrappedLinkProps) {
             {title}
           </span>
           <span className="text-12 truncate" style={{ color: pal.muted }}>
-            Watch your month as a story
+            Watch the story
           </span>
         </span>
         <span className="relative shrink-0" style={{ color: pal.ink }} aria-hidden="true">

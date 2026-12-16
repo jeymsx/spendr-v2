@@ -64,10 +64,9 @@ describe('CARD_DESIGNS', () => {
     expect(CARD_DESIGNS.some(d => d.key === DEFAULT_DESIGN)).toBe(true)
   })
 
-  it('gives every design a name and a hint for the gallery', () => {
+  it('gives every design a name for the gallery', () => {
     for (const d of CARD_DESIGNS) {
       expect(typeof d.name).toBe('string')
-      expect(typeof d.hint).toBe('string')
     }
   })
 })

@@ -61,7 +61,6 @@ export default function HelpHome() {
             in the middle of it, as a help centre's front page is. */}
         <div className="help-hero rounded-[28px] bg-primary text-on-primary px-5 pt-6 pb-5">
           <h2 className="text-28 leading-9 font-bold tracking-tight">How can we help?</h2>
-          <p className="mt-1 text-sm opacity-80">Answers to everything Spendr does.</p>
           <HelpSearchBox className="mt-4" value={q} onChange={setQuery} placeholder="Search, like “add a bill”" />
           {!results && (
             <div className="mt-3 flex flex-wrap gap-2">

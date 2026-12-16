@@ -113,10 +113,10 @@ export function CoverPage({
         </View>
       </View>
 
-      {/* Account Balances */}
+      {/* Account balances */}
       <View style={[styles.sectionHeader, { backgroundColor: colors.lightBg }]}>
         <Text style={[styles.sectionHeaderText, { color: colors.primaryDark }]}>
-          Account Balances{asOfLabel ? `  ·  as of ${asOfLabel}` : ''}
+          Account balances{asOfLabel ? `  ·  as of ${asOfLabel}` : ''}
         </Text>
       </View>
 
@@ -163,7 +163,7 @@ export function CoverPage({
       {/* Net Worth section header */}
       <View style={[styles.sectionHeader, { marginTop: 14, backgroundColor: colors.lightBg }]}>
         <Text style={[styles.sectionHeaderText, { color: colors.primaryDark }]}>
-          Overall Financial Position{asOfLabel ? `  ·  as of ${asOfLabel}` : ''}
+          Financial position{asOfLabel ? `  ·  as of ${asOfLabel}` : ''}
         </Text>
       </View>
 

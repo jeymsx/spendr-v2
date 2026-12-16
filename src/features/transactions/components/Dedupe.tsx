@@ -100,18 +100,11 @@ export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
         {!plan ? (
           <p className="py-6 text-center text-13 text-slate-400 dark:text-slate-500">Checking…</p>
         ) : total === 0 ? (
-          <EmptyState
-            size="sm"
-            art="allClear"
-            tone="good"
-            title="Nothing is stored twice"
-            body="There is nothing to merge."
-          />
+          <EmptyState size="sm" art="allClear" tone="good" title="No duplicates" />
         ) : (
           <>
             <p className="mb-4 text-13 leading-snug text-slate-500 dark:text-slate-400">
-              These rows are stored more than once, and every copy is identical. Merging keeps one of each and removes
-              the rest, here and on the server. Nothing else is touched.
+              Each copy is identical. Merging keeps one and removes the rest, here and on the server.
             </p>
 
             {(Object.keys(LABEL) as DedupeTable[]).map(name => {
@@ -154,7 +147,7 @@ export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
 
             {/* The one thing that is NOT reversible by re-syncing. */}
             <p className="text-11 leading-snug text-slate-400 dark:text-slate-500">
-              Take a backup first if you would rather be careful. This cannot be undone from inside the app.
+              This can&apos;t be undone. Take a backup first to be safe.
             </p>
           </>
         )}

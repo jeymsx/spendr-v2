@@ -105,17 +105,23 @@ export interface CreatedStepProps {
 }
 
 export function CreatedStep({ draft, onDone, onAddTransaction }: CreatedStepProps) {
-  const isCredit = draft.type === 'credit'
+  const next =
+    draft.type === 'credit'
+      ? 'Installments spread across the statements they land on.'
+      : draft.type === 'investment'
+        ? 'Update its value from its page whenever you check it.'
+        : draft.type === 'loan'
+          ? 'Only the interest on each payment counts as spending.'
+          : null
 
   return (
     <section className="flex-1 flex flex-col items-center justify-center px-5 text-center">
       <Confetti />
 
       <div className="all-set-words">
-        <h2 className="text-28 font-bold tracking-tight text-slate-900 dark:text-white">You&rsquo;re all set!</h2>
+        <h2 className="text-28 font-bold tracking-tight text-slate-900 dark:text-white">You&rsquo;re all set</h2>
         <p className="mt-2 text-14 leading-relaxed text-slate-500 dark:text-slate-400">
-          <span className="font-semibold text-slate-700 dark:text-slate-200">{draft.name.trim()}</span>{' '}
-          {'has been added to your accounts.'}
+          <span className="font-semibold text-slate-700 dark:text-slate-200">{draft.name.trim()}</span> {'added.'}
         </p>
       </div>
 
@@ -131,15 +137,8 @@ export function CreatedStep({ draft, onDone, onAddTransaction }: CreatedStepProp
         )}
       </div>
 
-      <p className="mt-5 text-13 leading-relaxed text-slate-400 dark:text-slate-500 max-w-[300px]">
-        {isCredit
-          ? 'Charges you log to it count against the limit, and installments spread across the statements they will land on.'
-          : draft.type === 'investment'
-            ? 'Move money in with a transfer, and update its value from its page whenever you check it.'
-            : draft.type === 'loan'
-              ? 'Pay it from its page: the payment is split, and only the interest counts as spending.'
-              : 'Log expenses, income or transfers against it and the balance keeps itself.'}
-      </p>
+      {/* Only the rule people would not guess; a plain account needs none. */}
+      {next && <p className="mt-5 text-13 leading-relaxed text-slate-400 dark:text-slate-500 max-w-[300px]">{next}</p>}
 
       <div className="w-full mt-8 flex flex-col gap-2.5 all-set-actions">
         <Button block onClick={onDone}>

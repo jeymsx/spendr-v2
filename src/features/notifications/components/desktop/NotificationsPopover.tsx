@@ -149,7 +149,7 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
           <div className="px-6 py-10 text-center">
             <p className="text-13 font-semibold text-[var(--d-text)]">You&rsquo;re all caught up</p>
             <p className="mt-1 text-12 text-[var(--d-text-3)] text-balance">
-              Due dates, bills, budget alerts, badges and your monthly Wrapped show up here.
+              Bills, budget alerts and badges show up here.
             </p>
           </div>
         )}

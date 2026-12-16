@@ -276,7 +276,7 @@ function CustomAccountSheet({ open, initialName, onClose, onAdd, taken }: Custom
             bg-white/[0.06] border border-white/[0.12] outline-none focus:border-primary/70 transition-colors"
         />
         {clash && <p className="-mt-2 text-13 text-amber-400">You already have one called that.</p>}
-        <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Kind of account">
+        <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Account type">
           {CUSTOM_TYPES.map(t => (
             <button
               key={t.value}

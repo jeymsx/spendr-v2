@@ -333,7 +333,7 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
   async function togglePin() {
     setMenuOpen(false)
     await setPinned(noteId, !note.pinned)
-    showToast(note.pinned ? 'Unpinned' : 'Pinned to the top')
+    showToast(note.pinned ? 'Unpinned' : 'Pinned')
   }
 
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'

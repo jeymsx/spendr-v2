@@ -51,7 +51,7 @@ export function TxFilterBar({
       <SearchInput
         value={search}
         onChange={onSearch}
-        placeholder="Search descriptions, categories, accounts, amounts"
+        placeholder="Search"
         className="flex-1 min-w-[150px] max-w-[320px]"
       />
       <Segmented

@@ -34,7 +34,7 @@ export const StepInstallFirst = forwardRef<HTMLHeadingElement, StepInstallFirstP
         <Heading
           ref={ref}
           title="First, put Spendr on your Home Screen"
-          sub="On iPhone the Home Screen app keeps its own data, so set it up there. It takes a few seconds."
+          sub="The Home Screen app keeps its own data, so set it up there."
         />
         <InstallGuide />
       </StepBody>

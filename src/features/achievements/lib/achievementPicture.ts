@@ -38,9 +38,9 @@ const MEDALLION = 640
 
 /** What a kind of achievement is called on its eyebrow. */
 export const EYEBROW: Record<AchievementKind, string> = {
-  badge: 'Badge earned',
-  milestone: 'Milestone reached',
-  challenge: 'Challenge complete',
+  badge: 'Badge',
+  milestone: 'Milestone',
+  challenge: 'Challenge',
 }
 
 /** The second line of the title. */

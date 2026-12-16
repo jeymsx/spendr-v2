@@ -362,15 +362,9 @@ export function CardDesignGallery({ draft, set }: CardDesignGalleryProps) {
       {/* The name, and nothing else. A sentence explaining what "Bloom" looks
           like sits directly under a picture of what Bloom looks like - the
           picture is the better argument, and two lines of prose that change
-          on every swipe are noise between the card and the dots.
-
-          The height is still pinned, at one line now instead of three, so
-          swiping between a short name and a long one does not shift the dots
-          and the CTA under it. */}
-      <div className="px-6 mt-4 text-center min-h-[42px]">
-        <p className="text-15 font-semibold text-slate-900 dark:text-white">{meta.name}</p>
-        <p className="text-12 text-slate-500 dark:text-slate-400 mt-0.5">{meta.hint}</p>
-      </div>
+          on every swipe are noise between the card and the dots. Every name
+          is one line, so swiping does not shift the dots and the CTA. */}
+      <p className="px-6 mt-4 text-center text-15 font-semibold text-slate-900 dark:text-white">{meta.name}</p>
 
       {/* Design dots. Tapping one scrolls the rail, so the gallery stays the
           single source of which design is on - no second piece of state that

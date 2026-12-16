@@ -154,8 +154,8 @@ const PAGES = [
   { to: '/settings/privacy', label: 'Privacy & terms', Icon: IFileText, keywords: 'settings policy legal' },
   { to: '/settings/categories', label: 'Categories', Icon: ITag, keywords: 'settings' },
   { to: '/settings/budgets', label: 'Budget limits', Icon: IGauge, keywords: 'settings edit budgets' },
-  { to: '/settings/backup', label: 'Backup and restore', Icon: ISettings, keywords: 'export' },
-  { to: '/settings/sync', label: 'Sync', Icon: IRefresh, keywords: 'sign in account cloud' },
+  { to: '/settings/backup', label: 'Backup & restore', Icon: ISettings, keywords: 'export' },
+  { to: '/settings/sync', label: 'Cloud sync', Icon: IRefresh, keywords: 'sign in account cloud' },
   { to: '/help', label: 'Help centre', Icon: IHelp, keywords: 'faq support questions how answers' },
 ]
 
@@ -213,7 +213,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
       {
         id: 'a-expense',
         group: 'Create',
-        label: 'Add an expense',
+        label: 'Add expense',
         icon: <IArrowUpRight />,
         kbd: 'E',
         run: () => {
@@ -237,7 +237,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
       {
         id: 'a-transfer',
         group: 'Create',
-        label: 'Add a transfer',
+        label: 'Add transfer',
         icon: <ITransfer />,
         kbd: 'T',
         run: () => {
@@ -269,10 +269,10 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
       {
         id: 'a-recurring',
         group: 'Create',
-        label: 'New recurring bill, income or transfer',
+        label: 'New recurring',
         icon: <IPlus />,
         run: () => go('/recurring/new'),
-        keywords: 'add subscription',
+        keywords: 'add subscription bill income transfer',
       },
       {
         id: 'p-theme',
@@ -390,7 +390,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
         out.push({
           id: 'tx-all',
           group: 'Transactions',
-          label: `Search all transactions for “${q.trim()}”`,
+          label: `Search transactions for “${q.trim()}”`,
           icon: <ISearch />,
           run: () => go(`/transactions?q=${encodeURIComponent(q.trim())}`),
         })
@@ -467,7 +467,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
               setQ(e.target.value)
               setActive(0)
             }}
-            placeholder="Search transactions, accounts, pages, or type a command"
+            placeholder="Search or run a command"
             aria-label="Search"
             role="combobox"
             aria-expanded="true"
@@ -518,7 +518,6 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
           <span className="flex items-center gap-1.5">
             <kbd className="d-kbd">↵</kbd> to open
           </span>
-          <span className="ml-auto">Type to search transactions by note, category, account or amount</span>
         </div>
       </div>
     </div>,

@@ -245,7 +245,7 @@ export function useExpenseSave({
       })
     } catch (e) {
       console.error('[AddExpense] save failed:', e)
-      showToast('Failed to save expense', 'error')
+      showToast('Could not save the expense', 'error')
       setSaving(false)
     }
   }

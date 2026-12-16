@@ -166,7 +166,7 @@ function SyncIndicator({ status, errMsg }: SyncIndicatorProps) {
         error: {
           pill: 'bg-red-500 text-white',
           icon: <IconAlertCircle />,
-          label: 'Sync failed',
+          label: 'Could not sync',
         },
       } as Partial<Record<SyncStatus, { pill: string; icon: React.JSX.Element; label: string }>>
     )[visible ? status : last] ?? null

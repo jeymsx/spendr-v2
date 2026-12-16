@@ -110,7 +110,7 @@ export default function AddExpenseCategory({
               active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
           >
             <span className="flex-1 min-w-0 text-xs font-semibold text-primary">
-              {divideSummary ?? 'Split it, or share it with someone'}
+              {divideSummary ?? 'Split or share'}
             </span>
             <span className="shrink-0 text-slate-300 dark:text-slate-600" aria-hidden="true">
               <IconChevronRight />

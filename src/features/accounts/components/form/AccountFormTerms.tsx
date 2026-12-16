@@ -220,8 +220,7 @@ export default function AccountFormTerms({
           </div>
 
           <p className="text-11 text-slate-400 dark:text-slate-500 px-1 -mt-2">
-            Cutoff is the day a new statement starts. Spending from this day goes on the next bill. Due is the deadline
-            to pay.
+            Spending from the cutoff day goes on the next bill.
             {!cutoffDay.trim() && ' With no cutoff, the day after the statement day starts a new statement.'}
           </p>
         </div>

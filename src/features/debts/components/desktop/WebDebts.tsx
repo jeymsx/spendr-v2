@@ -137,7 +137,7 @@ export default function WebDebts() {
               <Empty
                 art="people"
                 title="No debts"
-                body="Money lent or borrowed, between you and the people you know."
+                body="Track what you owe and what you are owed."
                 action={
                   <Btn variant="primary" onClick={() => setFormOpen(true)}>
                     Add one

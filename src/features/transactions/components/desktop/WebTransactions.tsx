@@ -76,6 +76,7 @@ export default function WebTransactions() {
 
   const narrowed =
     q !== '' || filters.type !== 'all' || filters.range !== 'all' || filters.accounts.length > 0 || !!filters.category
+  const scope = narrowed ? 'Filtered' : 'All time'
   const filterKey = JSON.stringify([q, filters, sort])
 
   // The selection counts only rows still listed: a filter that hides a selected row unselects it.
@@ -133,19 +134,15 @@ export default function WebTransactions() {
         <StatsSkeleton />
       ) : (
         <div className="d-stats grid grid-cols-4 gap-5 mb-8">
-          <Stat label="Spent" value={fmt(totals.spent)} note={narrowed ? 'In the filtered rows' : 'All time'} />
-          <Stat label="Came in" value={fmt(totals.earned)} note={narrowed ? 'In the filtered rows' : 'All time'} />
+          <Stat label="Spent" value={fmt(totals.spent)} note={scope} />
+          <Stat label="Came in" value={fmt(totals.earned)} note={scope} />
           <Stat
             label="Net"
             value={`${totals.net < 0 ? '−' : totals.net > 0 ? '+' : ''}${fmt(Math.abs(totals.net))}`}
             tone={totals.net < 0 ? 'neg' : totals.net > 0 ? 'pos' : null}
-            note="Came in less spent"
+            note={scope}
           />
-          <Stat
-            label="Average spend"
-            value={fmt(avgPerDay(filtered, totals.spent))}
-            note="Per day over the rows shown"
-          />
+          <Stat label="Daily average" value={fmt(avgPerDay(filtered, totals.spent))} note={scope} />
         </div>
       )}
 
@@ -226,7 +223,7 @@ export default function WebTransactions() {
                   }
                 />
               ) : (
-                <Empty art="ledger" title="No transactions yet" body="Add one from the Add button, or import a CSV." />
+                <Empty art="ledger" title="No transactions yet" body="Add one, or import a CSV." />
               )
             }
             footer={
@@ -291,8 +288,7 @@ export default function WebTransactions() {
           </>
         }
       >
-        They go to Recently deleted for 30 days, with their balances put back. Linked rows (a refund, a fee, a loan
-        payment's other half) go with them.
+        Kept in Recently deleted for 30 days. Linked refunds and fees go too.
       </Dialog>
 
       <RefundSheet

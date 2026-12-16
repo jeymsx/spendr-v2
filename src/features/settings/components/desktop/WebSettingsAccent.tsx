@@ -108,7 +108,6 @@ export default function WebSettingsAccent() {
             Preferences
           </Link>
           <h2 className="d-pane-title">Accent colour</h2>
-          <p className="d-pane-sub">The net worth card, buttons, links and charts take it, on every page.</p>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           <Btn
@@ -154,7 +153,7 @@ export default function WebSettingsAccent() {
                     {c.name}
                     {on && <ICheck size={15} />}
                   </span>
-                  <span className="d-accent-hint">{c.hint}</span>
+                  {c.hint && <span className="d-accent-hint">{c.hint}</span>}
                 </button>
               )
             })}

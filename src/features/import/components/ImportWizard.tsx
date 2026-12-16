@@ -35,10 +35,8 @@ function StepSuccess({ imported, skipped, onImportAnother }: StepSuccessProps) {
         <IconSuccess />
       </div>
 
-      <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-1.5">Import complete</h2>
-      <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs mb-8">
-        Everything is in, and your balances are already up to date.
-      </p>
+      <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-1.5">Import complete</h1>
+      <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs mb-8">Your balances are up to date.</p>
 
       {/* Result cards */}
       <div className="w-full grid grid-cols-2 gap-3 mb-8">
@@ -54,13 +52,13 @@ function StepSuccess({ imported, skipped, onImportAnother }: StepSuccessProps) {
           border border-slate-100 dark:border-white/[0.07]"
         >
           <p className="text-2xl font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{skipped}</p>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 font-medium">Skipped (dupes)</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 font-medium">Duplicates skipped</p>
         </div>
       </div>
 
       <div className="w-full space-y-3">
         <Button block onClick={() => navigate('/')}>
-          Go to dashboard
+          Go to Home
         </Button>
         <Button variant="secondary" block onClick={onImportAnother}>
           Import another file
@@ -122,10 +120,9 @@ export default function ImportWizard() {
 
   const STEP_LABELS: Record<number, string> = {
     1: 'Select a file',
-    2: 'Preview & validate',
+    2: 'Preview',
     3: 'Opening balances',
     4: 'Confirm import',
-    5: 'Done',
   }
 
   return (
@@ -147,12 +144,13 @@ export default function ImportWizard() {
             {/* The same chevron as every other Back. */}
             <IconChevronLeft />
           </IconButton>
-          <div className="flex-1">
-            <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">
-              {step < 5 ? `Step ${step} of 4` : 'Complete'}
-            </p>
-            <h1 className="text-base font-bold text-slate-900 dark:text-white leading-tight">{STEP_LABELS[step]}</h1>
-          </div>
+          {/* The done screen carries its own heading, so the header keeps only Back. */}
+          {step < 5 && (
+            <div className="flex-1">
+              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">{`Step ${step} of 4`}</p>
+              <h1 className="text-base font-bold text-slate-900 dark:text-white leading-tight">{STEP_LABELS[step]}</h1>
+            </div>
+          )}
         </header>
         <div className="px-4 pb-3">
           <StepDots step={step} />

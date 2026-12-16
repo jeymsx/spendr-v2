@@ -291,7 +291,7 @@ describe('the rest of the story', () => {
       { key: 'gone', earnedAt: at(9, 2) },
     ]
     expect(recap([...HISTORY, spend(9, 2, 10)], { badges }).badges).toEqual([
-      { key: 'seven-days', name: '7-Day Streak' },
+      { key: 'seven-days', name: '7-day streak' },
     ])
   })
 
@@ -304,7 +304,7 @@ describe('the rest of the story', () => {
       { key: 'under-budget', earnedAt: at(9, 3) },
     ]
     const r = recap([...HISTORY, spend(9, 2, 10)], { badges })
-    expect(r.badges).toEqual([{ key: 'green-month', name: 'Green Month' }])
+    expect(r.badges).toEqual([{ key: 'green-month', name: 'Green month' }])
     const aug = buildRecap({
       month: '2026-08',
       transactions: [...HISTORY, spend(8, 2, 10)],
@@ -312,7 +312,7 @@ describe('the rest of the story', () => {
       now: NOW,
       priceOf: valueOf,
     })
-    expect(aug.badges).toEqual([{ key: 'under-budget', name: 'Under Budget' }])
+    expect(aug.badges).toEqual([{ key: 'under-budget', name: 'Under budget' }])
   })
 
   it('prices every row in the ledger currency', () => {

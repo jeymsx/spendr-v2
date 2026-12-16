@@ -72,10 +72,10 @@ export function validateRecurring({ name, amountStr, category, account, nextDate
   const amount = parseMoney(amountStr)
   if (!amountStr || amount <= 0) errs.amount = 'Enter a valid amount'
   // A transfer buys nothing, so it has no category to file it under.
-  if (!transfer && !category) errs.category = 'Select a category'
-  if (!account) errs.account = 'Select an account'
+  if (!transfer && !category) errs.category = 'Pick a category'
+  if (!account) errs.account = 'Pick an account'
   if (transfer) {
-    if (!toAccount) errs.toAccount = 'Select an account'
+    if (!toAccount) errs.toAccount = 'Pick an account'
     else if (account && toAccount.name === account.name) errs.toAccount = 'Pick a different account'
   }
   if (!nextDate) errs.nextDate = 'Required'

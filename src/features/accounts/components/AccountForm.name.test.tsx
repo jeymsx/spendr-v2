@@ -79,7 +79,7 @@ function open(account: Account, all: Account[]) {
 /** Types a name and presses save. */
 function rename(value: string) {
   fireEvent.change(screen.getByPlaceholderText('e.g. BDO Savings'), { target: { value } })
-  fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' })[0])
+  fireEvent.click(screen.getAllByRole('button', { name: 'Save' })[0])
 }
 
 describe('the account name', () => {
@@ -117,7 +117,7 @@ describe('the account name', () => {
   it('saves an account whose name did not change, even beside a twin', async () => {
     const twin = { ...cash, id: 3 }
     open(cash, [cash, twin])
-    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save' })[0])
     await waitFor(() => expect(update).toHaveBeenCalled())
     expect(screen.queryByText(TAKEN)).toBeNull()
   })

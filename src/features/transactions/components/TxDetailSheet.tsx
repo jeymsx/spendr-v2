@@ -322,7 +322,7 @@ export default function TxDetailSheet({
       onClose()
     } catch (e) {
       console.error('[TxDetailSheet] save failed:', e)
-      showToast('Failed to save changes', 'error')
+      showToast('Could not save that. Try again.', 'error')
       setSaving(false)
     }
   }
@@ -350,7 +350,7 @@ export default function TxDetailSheet({
           try {
             const n = await restoreFromTrash(moved.id)
             showToast(
-              n ? (n > 1 ? `${n} transactions restored` : 'Transaction restored') : 'Already restored',
+              n ? (n > 1 ? `${n} transactions put back` : 'Transaction put back') : 'Already put back',
               n ? 'success' : 'warning',
             )
           } catch (err) {
@@ -361,7 +361,7 @@ export default function TxDetailSheet({
       })
     } catch (e) {
       console.error('[TxDetailSheet] delete failed:', e)
-      showToast('Failed to delete transaction', 'error')
+      showToast('Could not delete that. Try again.', 'error')
       setSaving(false)
     }
   }

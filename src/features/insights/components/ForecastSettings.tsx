@@ -141,9 +141,7 @@ export default function ForecastSettings() {
             ]}
           />
         </Card>
-        <p className="mt-2 text-center text-12 text-slate-500 dark:text-slate-400">
-          The next 30 days, with the settings below
-        </p>
+        <p className="mt-2 text-center text-12 text-slate-500 dark:text-slate-400">Next 30 days</p>
       </section>
 
       {/* ── Pay ── */}
@@ -176,7 +174,7 @@ export default function ForecastSettings() {
                     ? 'Your pay is on Recurring, so it is counted from there.'
                     : forecast.hiddenStreams.length
                       ? 'Nothing else here keeps a rhythm.'
-                      : 'Nothing regular yet. Pay that keeps arriving on the same days shows up here after a few paydays.'}
+                      : 'Nothing regular yet. Pay shows here after a few paydays.'}
                 </p>
               ) : (
                 forecast.streams.map((s, i) => (
@@ -222,7 +220,7 @@ export default function ForecastSettings() {
             )}
             {settings.income === 'both' && recurring.some(r => r?.active !== false && r?.type === 'inflow') && (
               <p className="mt-2 px-5 text-12 text-slate-500 dark:text-slate-400">
-                Pay already on Recurring is left out here, so it is not counted twice.
+                Pay on Recurring isn&apos;t listed here.
               </p>
             )}
 
@@ -296,7 +294,7 @@ export default function ForecastSettings() {
           <SettingsRow
             iconEl={<RowIcon color="teal">{ico(PiggyBank01)}</RowIcon>}
             label="Count savings"
-            sublabel={settings.savings ? 'Savings accounts are in the start' : 'Spending accounts only'}
+            sublabel={settings.savings ? 'Savings included' : 'Spending accounts only'}
             right={<Switch on={settings.savings} onChange={v => set({ savings: v })} label="Count savings" />}
           />
           <RowDivider />
@@ -387,9 +385,8 @@ export default function ForecastSettings() {
       >
         {picked && (
           <p className="text-13 text-slate-500 dark:text-slate-400">
-            {rhythmLabel(picked)}, about {fmt(picked.amount, base)} each time, read from {picked.count} payments
-            {picked.account ? ` into ${picked.account}` : ''}. If it is not money you can count on, leave it out and the
-            forecast stops expecting it.
+            {rhythmLabel(picked)}, about {fmt(picked.amount, base)} each time, from {picked.count} payments
+            {picked.account ? ` into ${picked.account}` : ''}.
           </p>
         )}
       </Sheet>

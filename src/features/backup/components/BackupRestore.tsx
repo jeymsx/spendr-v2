@@ -76,11 +76,6 @@ export default function BackupRestorePage() {
 
   return (
     <SubPage title="Backup & restore">
-      <p className="mx-5 mt-1 mb-5 text-13 leading-relaxed text-slate-500 dark:text-slate-400 text-center text-balance">
-        A backup is one file with everything in it. Keep it somewhere safe: restoring it puts this device back exactly
-        as it was.
-      </p>
-
       <div className="mb-8">
         <SectionHeader>Backup</SectionHeader>
         <SectionCard>
@@ -184,10 +179,7 @@ export default function BackupRestorePage() {
           </div>
           <div className="text-center">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Download a backup?</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Saves everything you have: accounts, transactions, categories, templates, bills, debts, goals and
-              settings, in one file.
-            </p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Everything, including settings, in one file.</p>
           </div>
         </div>
       </Sheet>

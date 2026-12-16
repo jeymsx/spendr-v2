@@ -120,7 +120,6 @@ export default function TxDetailConfirmDelete({
             {!payment && rec.description && rec.description.trim() && (
               <DetailRow label="Description" value={rec.description} wrap padded={false} isLast />
             )}
-            <DetailRow label="Balance" value="Reversed automatically" padded={false} isLast />
             {acct && (
               <DetailRow
                 label="Account"
@@ -141,7 +140,7 @@ export default function TxDetailConfirmDelete({
               goes. Say so before it happens rather than after. */}
           {planCount > 1 && (
             <p className="text-12 font-medium text-amber-600 dark:text-amber-400 mt-3 text-center">
-              All {planCount} payments in this plan ({fmt(rec.amount, txCur)} × {planCount}) will be deleted.
+              All {planCount} payments go.
             </p>
           )}
           {splitParts > 0 && (

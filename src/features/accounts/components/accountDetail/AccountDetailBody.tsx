@@ -208,17 +208,7 @@ export default function AccountDetailBody({
 
             <SectionLabel gap="loose">Transactions · {acctTxs.length}</SectionLabel>
             {acctTxs.length === 0 ? (
-              <EmptyState
-                art="ledger"
-                title="No transactions yet"
-                body={
-                  isInvestment
-                    ? 'Money you move in, and each value you save, shows up here'
-                    : isLoan
-                      ? 'Payments you make show up here'
-                      : 'Anything you spend or receive here will show up'
-                }
-              />
+              <EmptyState art="ledger" title="No transactions yet" />
             ) : (
               <TxList txs={txsWithRunning} accountName={account.name} onSelect={setSelectedTx} catMap={catMap} />
             )}

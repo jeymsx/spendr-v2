@@ -81,7 +81,7 @@ export default function TxConfirmSheet({
   catByName = null,
   /* [{ name, amount }] owed back on a shared expense. */
   people = null,
-  /* The confirm button's words. "Save transaction" is right when a form is
+  /* The confirm button's words. "Save" is right when a form is
      being saved and wrong when a bill is being posted - the sheet is the
      same review either way, but the verb is the caller's. */
   confirmLabel = null,
@@ -154,7 +154,7 @@ export default function TxConfirmSheet({
   /* The actions are Sheet's `footer`, which pins them under the scrolling
      body. They used to be the last thing inside a panel that scrolled as one
      piece, so on a short screen - and on desktop, where the modal is capped
-     at 84vh - Save transaction sat below the fold. */
+     at 84vh - Save sat below the fold. */
   const actions = swipeToConfirm ? (
     /* Stacked, not side by side. A drag needs the full width to have any
        travel in it, and a 52px pill next to a Cancel button would give the
@@ -182,9 +182,7 @@ export default function TxConfirmSheet({
           onConfirm(saveTemplate && onSaveTemplate ? templatePayload() : null)
         }}
       >
-        {saving
-          ? savingLabel
-          : (confirmLabel ?? (installment ? `Schedule ${installment.months} payments` : 'Save transaction'))}
+        {saving ? savingLabel : (confirmLabel ?? (installment ? `Schedule ${installment.months} payments` : 'Save'))}
       </Button>
     </div>
   )
@@ -205,42 +203,14 @@ export default function TxConfirmSheet({
       footer={actions}
     >
       <div>
-        {/* A name for what is about to happen, then the rule, then the figure.
+        {/* A name for what is about to happen, then the figure. The heading
+            and the Save button already say nothing is written until you
+            confirm, so the sheet does not say it a third time. */}
+        <h3 className="text-center text-17 font-semibold text-slate-900 dark:text-white">Confirm {cfg.noun}</h3>
 
-            The sheet used to open on a chip and a number with nothing saying
-            what either was for. Naming the act, and saying plainly that it is
-            about to be written, is what makes this a confirmation rather than
-            a receipt for something already done. */}
-        <div className="text-center">
-          <h3 className="text-17 font-semibold text-slate-900 dark:text-white">Confirm {cfg.noun}</h3>
-          {/* The break is written, not negotiated.
-
-              Greedy wrapping stranded "confirm." alone on the second line.
-              text-wrap: balance fixed the orphan and then broke after "your",
-              which splits the sentence mid-phrase - "Nothing is saved to
-              your / ledger until you confirm." reads worse than the problem
-              it solved, because "your ledger" is one idea.
-
-              So the break is explicit and lands where the clause does. This
-              is a fixed 48-character subtitle in a 268px box, not flowing
-              body copy: the line it wants is knowable, and a <br> is how you
-              say so. Both halves fit well inside the box at the narrowest
-              phone this runs on, so nothing re-wraps underneath it. */}
-          <p
-            className="mt-1 mx-auto max-w-[268px] text-13 leading-snug
-            text-slate-400 dark:text-slate-500"
-          >
-            Nothing is saved to your ledger
-            <br />
-            until you confirm.
-          </p>
-        </div>
-
-        <AmountHero
-          color={cfg.color}
-          className="mt-5 mb-6"
-          sub={installment ? `per month · ${installment.months} months · ${fmt(installment.total, cur)} total` : null}
-        >
+        {/* No caption under an installment's figure: the Per month, Months
+            and Total rows below say all three. */}
+        <AmountHero color={cfg.color} className="mt-5 mb-6">
           {cfg.sign}
           {fmt(amount, cur)}
         </AmountHero>

@@ -41,7 +41,7 @@ export function TransactionsPage({ year, month, transactions, colors }: Transact
 
       <View style={[styles.sectionHeader, { backgroundColor: colors.lightBg }]}>
         <Text style={[styles.sectionHeaderText, { color: colors.primaryDark }]}>
-          All Transactions · {monthName} {year}
+          Transactions · {monthName} {year}
         </Text>
       </View>
 

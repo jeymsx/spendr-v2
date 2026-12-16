@@ -73,30 +73,30 @@ afterEach(cleanup)
 describe('the budget field', () => {
   it('is offered for an expense category', () => {
     render(form({ defaultType: 'expense' }))
-    expect(screen.getByLabelText('Monthly budget')).toBeTruthy()
+    expect(screen.getByLabelText('Monthly limit')).toBeTruthy()
   })
 
   /** The bug: an inflow category could be given a limit, and it counted in every total. */
   it('is not offered for an inflow category', () => {
     render(form({ defaultType: 'inflow' }))
-    expect(screen.queryByLabelText('Monthly budget')).toBeNull()
-    expect(screen.queryByText('Monthly budget')).toBeNull()
+    expect(screen.queryByLabelText('Monthly limit')).toBeNull()
+    expect(screen.queryByText('Monthly limit')).toBeNull()
   })
 
   it('goes away when a new category is switched to inflow, and comes back', () => {
     render(form({ defaultType: 'expense' }))
     fireEvent.click(screen.getByText('↓ Income'))
-    expect(screen.queryByLabelText('Monthly budget')).toBeNull()
+    expect(screen.queryByLabelText('Monthly limit')).toBeNull()
     fireEvent.click(screen.getByText('↑ Expense'))
-    expect(screen.getByLabelText('Monthly budget')).toBeTruthy()
+    expect(screen.getByLabelText('Monthly limit')).toBeTruthy()
   })
 })
 
 describe('saving', () => {
   it('saves a budget of zero for an inflow category, whatever was typed before it was one', async () => {
     render(form({ defaultType: 'expense' }))
-    fireEvent.change(screen.getByLabelText('Category name'), { target: { value: 'Bonus' } })
-    fireEvent.change(screen.getByLabelText('Monthly budget'), { target: { value: '3000' } })
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Bonus' } })
+    fireEvent.change(screen.getByLabelText('Monthly limit'), { target: { value: '3000' } })
     fireEvent.click(screen.getByText('↓ Income'))
     fireEvent.click(screen.getByRole('button', { name: 'Add category' }))
     await waitFor(() => expect(add).toHaveBeenCalled())
@@ -118,8 +118,8 @@ describe('saving', () => {
   it('saves the limit of an expense category, and starts a rolling one carrying from this month', async () => {
     metaGet.mockResolvedValue({ key: 'budgetRollover', value: true })
     render(form({ defaultType: 'expense' }))
-    fireEvent.change(screen.getByLabelText('Category name'), { target: { value: 'Coffee' } })
-    fireEvent.change(screen.getByLabelText('Monthly budget'), { target: { value: '1500' } })
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Coffee' } })
+    fireEvent.change(screen.getByLabelText('Monthly limit'), { target: { value: '1500' } })
     fireEvent.click(screen.getByRole('button', { name: 'Add category' }))
     await waitFor(() => expect(add).toHaveBeenCalled())
     const row = add.mock.calls[0][0]
@@ -129,8 +129,8 @@ describe('saving', () => {
 
   it('does not stamp a start for a category that does not roll', async () => {
     render(form({ defaultType: 'expense' }))
-    fireEvent.change(screen.getByLabelText('Category name'), { target: { value: 'Coffee' } })
-    fireEvent.change(screen.getByLabelText('Monthly budget'), { target: { value: '1500' } })
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Coffee' } })
+    fireEvent.change(screen.getByLabelText('Monthly limit'), { target: { value: '1500' } })
     fireEvent.click(screen.getByRole('button', { name: 'Add category' }))
     await waitFor(() => expect(add).toHaveBeenCalled())
     expect('rolloverFrom' in add.mock.calls[0][0]).toBe(false)
@@ -138,7 +138,7 @@ describe('saving', () => {
 
   it('hands a rename to the one writer that carries it to bills, templates and debts', async () => {
     render(form({ category: FOOD }))
-    fireEvent.change(screen.getByLabelText('Category name'), { target: { value: 'Eating out' } })
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Eating out' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(saveCategoryEdit).toHaveBeenCalled())
     expect(saveCategoryEdit.mock.calls[0]).toEqual([
@@ -193,7 +193,7 @@ describe('deleting', () => {
 describe('a name that is already taken', () => {
   /** Types a name into the form's name field and presses the save button. */
   const submit = (value: string, button = 'Add category') => {
-    fireEvent.change(screen.getByLabelText('Category name'), { target: { value } })
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value } })
     fireEvent.click(screen.getByRole('button', { name: button }))
   }
   const TAKEN = 'You already have a category with this name'
@@ -238,7 +238,7 @@ describe('a name that is already taken', () => {
     render(form({ defaultType: 'expense' }))
     submit('Food')
     expect(await screen.findByText(TAKEN)).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('Category name'), { target: { value: 'Foodie' } })
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Foodie' } })
     expect(screen.queryByText(TAKEN)).toBeNull()
   })
 

@@ -117,17 +117,7 @@ export default function RefundSheet({
     <>
       <Sheet open={open} onClose={onClose} z={130} scrim={55} dismissible={!saving} ariaLabel="Log a refund">
         <div className="pb-1">
-          <div className="text-center">
-            <h3 className="text-17 font-semibold text-slate-900 dark:text-white">Log a refund</h3>
-            <p
-              className="mt-1 mx-auto max-w-[280px] text-13 leading-snug
-              text-slate-400 dark:text-slate-500"
-            >
-              The original purchase stays as it is.
-              <br />
-              This records what came back.
-            </p>
-          </div>
+          <h3 className="text-center text-17 font-semibold text-slate-900 dark:text-white">Log a refund</h3>
 
           <AmountHero color={BACK_COLOR} className="mt-5 mb-6">
             <AmountInput value={amount} onChange={onAmount} label="Refund amount" color={BACK_COLOR} currency={cur} />
@@ -177,7 +167,7 @@ export default function RefundSheet({
               app warns rather than refusing everywhere else money moves. */}
           {over && (
             <p className="mb-2 text-11 text-amber-600 dark:text-amber-400">
-              That is more than the {fmt(remaining, cur)} still outstanding on this purchase.
+              More than the {fmt(remaining, cur)} left on this purchase.
             </p>
           )}
 

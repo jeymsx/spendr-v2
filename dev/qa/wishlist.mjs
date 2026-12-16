@@ -233,10 +233,10 @@ await s.evaluate(
 await sleep(700)
 await s.clickText('Shopping')
 await sleep(400)
-await clickBtn(s, 'Review expense')
+await clickBtn(s, 'Review')
 await sleep(1000)
 await s.evaluate(
-  `(() => { const b = [...document.querySelectorAll('[role=dialog] button')].find(b => /^Save transaction/.test(b.textContent.trim())); b?.click() })()`,
+  `(() => { const b = [...document.querySelectorAll('[role=dialog] button')].find(b => /^Save/.test(b.textContent.trim())); b?.click() })()`,
 )
 await sleep(800)
 // A same-day duplicate warning may ask first.

@@ -287,7 +287,7 @@ export function DebtFormSheet({ open, onClose, editDebt, defaultTab, defaultCont
         onConfirm={handleDelete}
         busy={deleting}
         title="Delete this debt?"
-        body="The entry goes. Nothing in the ledger moves."
+        body="Your transactions stay as they are."
         amount={editDebt ? fmt(editDebt.amount ?? 0) : null}
       >
         {editDebt?.contact && <DetailRow label="Who" value={editDebt.contact} padded={false} isLast />}

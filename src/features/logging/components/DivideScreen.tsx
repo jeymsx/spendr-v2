@@ -230,7 +230,7 @@ export default function DivideScreen({
           <IconChevronLeft />
         </IconButton>
         <div className="flex-1 min-w-0">
-          <h1 className="text-17 font-semibold text-slate-900 dark:text-white truncate">Divide this expense</h1>
+          <h1 className="text-17 font-semibold text-slate-900 dark:text-white truncate">Split</h1>
           <p className="text-11 text-slate-400 dark:text-slate-500 tabular-nums">{fmt(total, currency)} total</p>
         </div>
       </header>
@@ -249,8 +249,6 @@ export default function DivideScreen({
       <div className="px-4 pb-6">
         {tab === 'categories' ? (
           <>
-            <p className="text-12 text-slate-400 dark:text-slate-500 mb-3">The first row takes whatever is left.</p>
-
             <div className="flex items-center gap-3 py-3">
               <CategoryTile cat={head} size={36} glyph={16} emoji="🏷️" />
               <CategorySelect

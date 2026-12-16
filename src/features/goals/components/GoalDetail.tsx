@@ -255,11 +255,7 @@ export default function GoalDetail() {
         <div className="px-5">
           {funding.length === 0 ? (
             <Card padding="md">
-              <p className="text-13 text-slate-500 dark:text-slate-400 leading-relaxed">
-                This goal is not attached to an account, so its progress can never move. Attach one and it starts
-                tracking itself.
-              </p>
-              <Button variant="tint" size="sm" className="mt-3 px-4" onClick={() => setEditOpen(true)}>
+              <Button variant="tint" size="sm" className="px-4" onClick={() => setEditOpen(true)}>
                 Attach an account
               </Button>
             </Card>
@@ -331,7 +327,7 @@ export default function GoalDetail() {
         onConfirm={handleDelete}
         busy={working}
         title={`Delete ${goal.name}?`}
-        body="Your money stays exactly where it is. A goal only ever watches your balance, it never moves it."
+        body="Your money stays where it is."
         amount={fmt(goal.target ?? 0)}
       >
         <DetailRow label="Saved" value={fmt(goal.saved ?? 0)} padded={false} isLast />

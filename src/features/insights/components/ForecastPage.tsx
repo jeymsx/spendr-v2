@@ -248,7 +248,7 @@ export default function ForecastPage() {
               <DetailRow
                 label="Floor"
                 value={floor > 0 ? fmt(floor, base) : 'None'}
-                sub="The least you want to keep. Tap to change"
+                sub="The least you want to keep"
                 isLast
               />
             </button>
@@ -257,8 +257,8 @@ export default function ForecastPage() {
             <Card padding="md" className="mt-3">
               <p className="text-13 text-slate-600 dark:text-slate-300">
                 {settings.income === 'recurring'
-                  ? 'Your pay is not on Recurring yet, so the forecast only sees what goes out.'
-                  : 'No regular pay in your history or on Recurring yet, so the forecast only sees what goes out.'}
+                  ? 'No pay on Recurring yet, so only spending is counted.'
+                  : 'No regular pay found yet, so only spending is counted.'}
               </p>
               <Button
                 variant="tint"

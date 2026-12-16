@@ -57,7 +57,6 @@ function HelpHub() {
     <Page width={1080}>
       <section className="d-help-hero">
         <h1 className="d-help-hero-title">How can we help?</h1>
-        <p className="d-help-hero-sub">Answers to everything Spendr does, on your phone and here.</p>
         <HelpSearchBox
           className="d-help-hero-search"
           value={q}
@@ -119,10 +118,7 @@ function HelpHub() {
               <Rows articles={present(HELP_POPULAR.map(helpArticle))} />
             </Panel>
             <Panel className="col-span-4 self-start" title="Still stuck?">
-              <p className="text-13 leading-relaxed text-[var(--d-text-2)]">
-                {f.canSend ? 'Send a message to' : 'Email'} the person who makes Spendr. Answers usually come within a
-                day.
-              </p>
+              <p className="text-13 leading-relaxed text-[var(--d-text-2)]">Answers usually come within a day.</p>
               <Btn className="mt-4" icon={<HelpGlyph name="mail" size={15} />} onClick={contact}>
                 {f.canSend ? 'Send a message' : 'Email us'}
               </Btn>
@@ -244,11 +240,11 @@ function HelpShelf({ topicId, articleId }: HelpShelfProps) {
             {'Still stuck? '}
             {f.canSend ? (
               <button type="button" className="d-link" onClick={() => f.show('other')}>
-                Send a message to the person who makes Spendr
+                Send a message
               </button>
             ) : (
               <a className="d-link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Spendr help')}`}>
-                Email the person who makes Spendr
+                Email us
               </a>
             )}
             .

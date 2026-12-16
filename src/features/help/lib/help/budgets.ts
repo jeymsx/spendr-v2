@@ -26,7 +26,7 @@ export const BUDGETS: HelpArticle[] = [
         p: 'Press a category for its own page: what it spent this month, a chart over time with what you usually spend, and every transaction filed under it.',
       },
       {
-        p: 'Unbudgeted lists categories you spent in that have no limit. Spending counts this month’s expenses up to today, less refunds, with an installment counted in full in the month you bought it.',
+        p: 'Without a limit lists categories you spent in that have no limit. Spending counts this month’s expenses up to today, less refunds, with an installment counted in full in the month you bought it.',
       },
       { tip: 'On a computer, Budget is in the sidebar, and you can step back through earlier months.' },
       { go: '/budget', label: 'Open Budget' },
@@ -142,7 +142,7 @@ export const BUDGETS: HelpArticle[] = [
     body: [
       { p: 'Open Settings › Categories. Expense and Income categories each have their own tab.' },
       {
-        p: 'Press Add category to make one: give it a Category name, an Icon, a colour and, for an Expense category, a Monthly budget if you like. Income categories have no budget. Or press Browse presets and tap the ones you want.',
+        p: 'Press Add category to make one: give it a Name, an Icon, a colour and, for an Expense category, a Monthly limit if you like. Income categories have no limit. Or press Browse presets and tap the ones you want.',
       },
       {
         p: 'Tap a category to edit it. Renaming it moves every transaction filed under it to the new name, and renames it on your bills, templates and debts too. Drag the handles to change the order categories appear in when you log.',

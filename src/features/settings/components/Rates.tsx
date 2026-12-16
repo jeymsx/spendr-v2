@@ -288,7 +288,7 @@ export default function RatesPage() {
                   text-13 font-semibold text-slate-500 dark:text-slate-400
                   active:bg-slate-50 dark:active:bg-white/[0.04]"
               >
-                Explore more currencies
+                All currencies
                 <svg
                   width="12"
                   height="12"
@@ -318,7 +318,7 @@ export default function RatesPage() {
                 fifth place, but somebody holding this up against a remittance
                 app should know which number they are looking at. */}
             <p className="text-10 text-slate-400 dark:text-slate-500 leading-snug px-1">
-              Your bank will give you slightly less than the mid-market rate when you actually convert.
+              Banks give a little less than this when you convert.
             </p>
           </>
         )}

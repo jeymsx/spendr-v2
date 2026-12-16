@@ -73,9 +73,8 @@ describe('Reset app', () => {
   it('says what it does: everything on this device, the lock, the sign-in, and what the cloud keeps', () => {
     render(<ResetConfirmModal open onClose={() => {}} />)
     const text = screen.getByText(/Everything on this device is deleted/).textContent ?? ''
-    expect(text).toMatch(/settings/)
     expect(text).toMatch(/App lock turns off and you.re signed out/)
-    expect(text).toMatch(/your cloud copy stays/)
+    expect(text).toMatch(/synced cloud copy comes back/)
     expect(text).not.toMatch(/permanently/)
     // Notes are a secret feature: a list of what is erased does not announce it.
     expect(text).not.toMatch(/notes/i)

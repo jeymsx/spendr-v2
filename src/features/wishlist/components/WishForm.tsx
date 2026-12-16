@@ -224,7 +224,7 @@ export default function WishForm() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="Paste a shop link (optional)"
+              placeholder="Optional"
               value={link}
               onChange={e => onLink(e.target.value)}
               className="flex-1 bg-transparent text-sm text-slate-800 dark:text-white
@@ -266,9 +266,7 @@ export default function WishForm() {
               />
             </div>
             <p className="mt-1.5 px-1 text-12 text-slate-500 dark:text-slate-400">
-              {!chosen && !isEdit
-                ? 'Set by the price. Pick another day if you like.'
-                : 'Spendr asks you at 9 that morning.'}
+              {!chosen && !isEdit ? 'Set by the price. You can change it.' : 'Spendr asks you at 9 that morning.'}
             </p>
           </div>
         )}

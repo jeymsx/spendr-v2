@@ -60,10 +60,10 @@ export default function WebTopBar() {
         type="button"
         className="d-search-trigger"
         onClick={() => openPalette()}
-        aria-label={`Search transactions, accounts, pages… ${MOD} K, search and commands`}
+        aria-label={`Search and commands, ${MOD} K`}
       >
         <ISearch size={17} />
-        <span className="flex-1 text-left truncate">Search transactions, accounts, pages…</span>
+        <span className="flex-1 text-left truncate">Search…</span>
         <kbd className="d-kbd">{MOD} K</kbd>
       </button>
       <div className="flex-1" />
@@ -92,7 +92,7 @@ function SyncIndicator() {
     : syncing
       ? 'Syncing…'
       : status === 'error'
-        ? "Couldn't sync"
+        ? 'Could not sync'
         : lastSync
           ? syncedLabel(lastSync)
           : 'Sync now'
@@ -116,7 +116,7 @@ function SyncIndicator() {
         else navigate('/settings/sync')
       }}
       className="d-btn d-btn-ghost d-btn-sm gap-2 text-12 font-medium"
-      title={signedIn ? 'Sync now' : 'Sign in to sync between devices'}
+      title={signedIn ? 'Sync now' : 'Sign in to sync'}
       aria-label={text}
     >
       <span className={`w-1.5 h-1.5 rounded-full ${dot}`} aria-hidden="true" />

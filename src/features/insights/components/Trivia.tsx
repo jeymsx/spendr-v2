@@ -95,7 +95,7 @@ export function generateTrivia({
     const pct = ((topCategory.value / totalSpent) * 100).toFixed(0)
     /* Names only. The category's emoji led the sentence, a colour
        illustration in a line of text on a card whose picture is glass. */
-    push('top-category', 'trophy', `${topCategory.name} took up ${pct}% of your spending.`)
+    push('top-category', 'trophy', `${topCategory.name} was ${pct}% of spending.`)
   }
 
   if (categorySegments.length >= 2 && totalSpent > 0) {
@@ -103,7 +103,7 @@ export function generateTrivia({
     push(
       'top-two',
       'target',
-      `${categorySegments[0].name} and ${categorySegments[1].name} together make up ${((top2 / totalSpent) * 100).toFixed(0)}% of expenses.`,
+      `${categorySegments[0].name} and ${categorySegments[1].name} were ${((top2 / totalSpent) * 100).toFixed(0)}% of spending.`,
     )
   }
 
@@ -119,7 +119,7 @@ export function generateTrivia({
     for (const tx of expenses) byDow[new Date(tx.date).getDay()] += txBase(tx)
     const maxDow = byDow.indexOf(Math.max(...byDow))
     const days = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays']
-    push('weekday', 'calendar', `${days[maxDow]} are your heaviest spending day in ${monthName}.`, byDow[maxDow] > 0)
+    push('weekday', 'calendar', `You spent most on ${days[maxDow]} in ${monthName}.`, byDow[maxDow] > 0)
   }
 
   const peak = dailyData.reduce((b, d) => (d.value > b.value ? d : b), { day: 0, value: 0, label: '' })
@@ -133,12 +133,7 @@ export function generateTrivia({
   )
 
   const activeDays = dailyData.filter(d => d.value > 0).length
-  push(
-    'active-average',
-    'chart',
-    `On days you actually spent, you averaged ${fmtCompact(totalSpent / activeDays)} per day.`,
-    activeDays > 0,
-  )
+  push('active-average', 'chart', `${fmtCompact(totalSpent / activeDays)} a day on days you spent.`, activeDays > 0)
 
   const overBudget = budgetData.filter(d => d.spent > d.budget)
   if (overBudget.length > 0)
@@ -154,7 +149,7 @@ export function generateTrivia({
     push(
       'under-budget',
       'check',
-      `Stayed under budget in ${underBudget.length} categor${underBudget.length !== 1 ? 'ies' : 'y'}, ${fmtCompact(saved)} left against your limits.`,
+      `Under budget in ${underBudget.length} categor${underBudget.length !== 1 ? 'ies' : 'y'}, ${fmtCompact(saved)} left.`,
     )
   }
 

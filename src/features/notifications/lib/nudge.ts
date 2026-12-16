@@ -73,7 +73,7 @@ export const NUDGE_TIMES = Array.from({ length: 96 }, (_, i) => {
    in a day says the same thing both times and is not uploaded again. */
 const LINES = [
   { title: 'Anything to log today?', body: 'Tap to add what you spent.' },
-  { title: 'Quick check-in', body: 'Spent anything today? It takes a few seconds.' },
+  { title: 'Quick check-in', body: 'Spent anything today?' },
   { title: 'Before the day ends', body: 'Log what you spent while you remember.' },
 ]
 

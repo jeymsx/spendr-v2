@@ -27,8 +27,8 @@ const ico = (Cmp: React.ComponentType<GlyphProps>) => <Cmp size={18} strokeWidth
 
 /** What each line is, and the tile it sits on - the colours the chart draws them in. */
 const LINES = {
-  expenses: { color: 'red', icon: ArrowUpRight, note: 'Money going out' },
-  income: { color: 'green', icon: ArrowDownLeft, note: 'Money coming in' },
+  expenses: { color: 'red', icon: ArrowUpRight, note: undefined },
+  income: { color: 'green', icon: ArrowDownLeft, note: undefined },
   netflow: { color: 'blue', icon: Scales02, note: 'Income less expenses' },
 } as const
 
@@ -124,7 +124,6 @@ export default function TrendSettings() {
             )
           })}
         </SectionCard>
-        <p className="mt-3 px-5 text-12 text-slate-500 dark:text-slate-400">Turn on more than one to compare them.</p>
       </div>
 
       {/* ── How much time a point covers ── */}
@@ -154,14 +153,12 @@ export default function TrendSettings() {
               <SettingsRow
                 iconEl={<RowIcon color="blue">{ico(Activity)}</RowIcon>}
                 label="Curved line"
-                sublabel="Round off the corners"
                 right={<Switch on={settings.smooth} onChange={v => set({ smooth: v })} label="Curved line" />}
               />
               <RowDivider />
               <SettingsRow
                 iconEl={<RowIcon color="violet">{ico(Dotpoints01)}</RowIcon>}
                 label="Dots"
-                sublabel="A dot on every point"
                 right={<Switch on={settings.points} onChange={v => set({ points: v })} label="Dots" />}
               />
               <RowDivider />

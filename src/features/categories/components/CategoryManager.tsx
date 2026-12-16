@@ -223,12 +223,7 @@ export function CategoryManager({ open, onClose, variant = 'sheet' }: CategoryMa
 
       <Card surface="list" clip className="mx-5 mb-3">
         {categories === undefined ? null : visibleCats.length === 0 ? (
-          <EmptyState
-            size="sm"
-            art="tiles"
-            title={`No ${activeTab === 'inflow' ? 'income' : activeTab} categories`}
-            body={'Tap "Add" below to create one'}
-          />
+          <EmptyState size="sm" art="tiles" title={`No ${activeTab === 'inflow' ? 'income' : activeTab} categories`} />
         ) : (
           <DndContext
             sensors={sensors}
@@ -277,9 +272,7 @@ export function CategoryManager({ open, onClose, variant = 'sheet' }: CategoryMa
         >
           Browse presets
         </button>
-        <p className="text-11 text-slate-400 dark:text-slate-500 text-center mt-1">
-          Hold a category to quickly delete it
-        </p>
+        <p className="text-11 text-slate-400 dark:text-slate-500 text-center mt-1">Hold a category to delete it</p>
       </div>
     </>
   )

@@ -237,8 +237,8 @@ function capCategory(categories: Category[] | undefined, params: ChallengeParams
 export const CHALLENGES: ChallengeDef[] = [
   {
     key: 'no-spend-day',
-    name: 'No-Spend Day',
-    blurb: 'Get through one whole day without spending anything.',
+    name: 'No-spend day',
+    blurb: 'A whole day without spending.',
     win: 'A full day with nothing spent.',
     length: '1 day',
     glyph: 'nospend',
@@ -280,8 +280,8 @@ export const CHALLENGES: ChallengeDef[] = [
   },
   {
     key: 'no-spend-weekend',
-    name: 'No-Spend Weekend',
-    blurb: 'Keep Saturday and Sunday completely free of spending.',
+    name: 'No-spend weekend',
+    blurb: 'No spending on Saturday or Sunday.',
     win: 'A whole weekend with nothing spent.',
     length: 'A weekend',
     glyph: 'calendar',
@@ -323,7 +323,7 @@ export const CHALLENGES: ChallengeDef[] = [
   },
   {
     key: 'quiet-five',
-    name: 'Five Quiet Days',
+    name: 'Five quiet days',
     blurb: 'Rack up five days without spending in the next two weeks.',
     win: 'Five days without spending, inside two weeks.',
     length: '14 days',
@@ -369,7 +369,7 @@ export const CHALLENGES: ChallengeDef[] = [
   },
   {
     key: 'log-seven',
-    name: 'Seven Straight',
+    name: 'Seven straight',
     blurb: 'Log something every day for the next seven days.',
     win: 'Seven days in a row, every one of them on the books.',
     length: '7 days',
@@ -399,7 +399,7 @@ export const CHALLENGES: ChallengeDef[] = [
   },
   {
     key: 'category-cap',
-    name: 'Category Cap',
+    name: 'Category cap',
     blurb: 'Keep one category under a limit you pick, for a week.',
     win: 'A week under the cap you set yourself.',
     length: '7 days',
@@ -447,7 +447,7 @@ export const CHALLENGES: ChallengeDef[] = [
   },
   {
     key: 'spend-less',
-    name: 'Less Than Last Week',
+    name: 'Less than last week',
     blurb: 'Spend less over the next seven days than you did in the last seven.',
     win: 'A week that cost less than the one before it.',
     length: '7 days',
@@ -489,7 +489,7 @@ export const CHALLENGES: ChallengeDef[] = [
   },
   {
     key: 'keep-month',
-    name: 'Keep Some Back',
+    name: 'Keep some back',
     blurb: 'End the month with an amount you pick left over from what came in.',
     win: 'A month that ended with money kept.',
     length: 'This month',
@@ -533,7 +533,7 @@ export const CHALLENGES: ChallengeDef[] = [
   },
   {
     key: 'budget-month',
-    name: 'Inside Every Limit',
+    name: 'Inside every limit',
     blurb: 'Keep every category with a limit under it until the month ends.',
     win: 'A month inside every limit you set.',
     length: 'This month',

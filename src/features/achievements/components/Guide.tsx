@@ -225,7 +225,7 @@ function stepsFor(state: AchievementsState | null | undefined) {
     },
     {
       title: 'Challenges',
-      body: 'Goals you pick, a few days at a time. Spendr checks them against what you log. Missed one? Just try again.',
+      body: 'Goals you pick, a few days at a time. Spendr checks them against what you log. Missed one? Try again.',
       yours: running.length
         ? `${running.length} running now${won ? `, ${won} won so far` : ''}.`
         : won
@@ -340,7 +340,7 @@ interface ChallengePictureProps {
 
 /** The challenge you have running, or a weekend without spending as the example. */
 function ChallengePicture({ row }: ChallengePictureProps) {
-  const def = row?.def ?? { name: 'No-Spend Weekend', glyph: 'calendar', tone: 'teal' }
+  const def = row?.def ?? { name: 'No-spend weekend', glyph: 'calendar', tone: 'teal' }
   const hue = toneHue(def.tone)
   const share = row?.judged?.target ? Math.min(1, row.judged.value / row.judged.target) : 0.5
   const progress = row?.judged?.progress ?? '1 of 2 days'

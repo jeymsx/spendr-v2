@@ -594,7 +594,7 @@ export function DiscardSheet({ open, onKeep, onDiscard, z = 120 }: DiscardSheetP
     >
       <div className="text-center pt-1 pb-2">
         <h3 className="text-base font-semibold text-slate-800 dark:text-white">Discard changes?</h3>
-        <p className="mt-1.5 text-13 text-slate-500 dark:text-slate-400">What you entered here will be lost.</p>
+        <p className="mt-1.5 text-13 text-slate-500 dark:text-slate-400">What you entered will be lost.</p>
       </div>
     </Sheet>
   )

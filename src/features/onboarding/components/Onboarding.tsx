@@ -318,7 +318,7 @@ export default function Onboarding() {
       // The redirect takes it from here; the spinner stays until it does.
     } catch (e) {
       console.error('[Onboarding] sign in failed:', e)
-      showToast('Sign-in failed. Try again.', 'error')
+      showToast('Could not sign in. Try again.', 'error')
       setSigningIn(false)
     }
   }
@@ -414,7 +414,7 @@ export default function Onboarding() {
       navigate('/', { replace: true })
     } catch (e) {
       console.error('[Onboarding]', e)
-      showToast('Setup failed. Please try again.', 'error')
+      showToast('Setup failed. Try again.', 'error')
       setSaving(false)
     }
   }
@@ -444,7 +444,7 @@ export default function Onboarding() {
     if (following) {
       return (
         <StepBody className="justify-center items-center text-center">
-          <Heading ref={headingRef} title="Getting your account ready" sub="This only takes a moment." />
+          <Heading ref={headingRef} title="Getting your account ready" />
           <Spinner size={24} tone="white-25" />
         </StepBody>
       )

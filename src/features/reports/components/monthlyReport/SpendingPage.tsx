@@ -25,7 +25,7 @@ export function SpendingPage({ year, month, summary, categoryBreakdown, colors }
 
       <View style={[styles.sectionHeader, { backgroundColor: colors.lightBg }]}>
         <Text style={[styles.sectionHeaderText, { color: colors.primaryDark }]}>
-          Spending by Category · {monthName} {year}
+          Spending by category · {monthName} {year}
         </Text>
       </View>
 

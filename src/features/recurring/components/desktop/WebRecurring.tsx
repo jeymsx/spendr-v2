@@ -166,7 +166,7 @@ export default function WebRecurring() {
           return
         }
         console.error('[WebRecurring] post failed:', e)
-        showToast('Failed to post', 'error')
+        showToast('Could not post', 'error')
       } finally {
         setPosting(null)
       }
@@ -223,7 +223,7 @@ export default function WebRecurring() {
             label="Income a month"
             value={fmt(monthlyIncome)}
             tone={monthlyIncome ? 'pos' : null}
-            note={monthlyIncome ? 'From recurring pay' : 'No recurring income yet'}
+            note={monthlyIncome ? null : 'No recurring income yet'}
           />
           <Stat
             label="Due now"

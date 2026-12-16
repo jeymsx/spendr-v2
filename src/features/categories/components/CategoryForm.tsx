@@ -323,7 +323,7 @@ export function CategoryFormSheet({
         {mode === 'form' && (
           <div className="pt-5 pb-2 flex flex-col gap-5">
             <Field
-              label="Category name"
+              label="Name"
               value={name}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                 setName(e.target.value)
@@ -448,7 +448,7 @@ export function CategoryFormSheet({
                 a budget on it counted as one in every total. */}
             {type !== 'inflow' && (
               <Field
-                label="Monthly budget"
+                label="Monthly limit"
                 type="text"
                 inputMode="decimal"
                 value={budget === '0' ? '' : budget}
@@ -463,7 +463,7 @@ export function CategoryFormSheet({
                 hint={
                   parseMoney(budget) > 0
                     ? `Spending alerts when you approach ${fmt(parseMoney(budget))} this month`
-                    : 'Optional. Leave empty for no budget.'
+                    : 'Optional. Leave empty for no limit.'
                 }
               />
             )}
@@ -485,9 +485,6 @@ export function CategoryFormSheet({
             {isDefault && (
               <div className="mb-5 px-4 py-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20">
                 <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">Default category</p>
-                <p className="text-xs text-amber-600/80 dark:text-amber-500/80 mt-0.5">
-                  This is a built-in Spendr category. Deleting it is permanent.
-                </p>
               </div>
             )}
             <p className="text-sm text-center text-slate-500 dark:text-slate-400 mb-1">

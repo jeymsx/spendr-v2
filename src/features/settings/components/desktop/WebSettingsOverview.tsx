@@ -240,7 +240,7 @@ export default function WebSettingsOverview() {
             <div className="d-set-name truncate">{name}</div>
             <div className="mt-1.5 flex items-center gap-2 min-w-0 text-14 text-[var(--d-text-2)]">
               <span className="d-badge d-badge-accent shrink-0">{currency}</span>
-              <span className="truncate">{user?.email ?? 'Not signed in · kept on this device'}</span>
+              <span className="truncate">{user?.email ?? 'Not signed in'}</span>
             </div>
           </div>
           <div className="d-set-profile-actions">
@@ -277,7 +277,7 @@ export default function WebSettingsOverview() {
 
       {/* ── Every section and where it stands, in one list ── */}
       <div className="mx-5 mt-6 d-panel d-set-list">
-        <Section title="App" note="How Spendr looks, locks and syncs.">
+        <Section title="App">
           <LinkRow
             icon={<ISliders size={17} />}
             label="Preferences"
@@ -315,7 +315,7 @@ export default function WebSettingsOverview() {
           />
         </Section>
 
-        <Section title="Money" note="How your money is sorted and capped.">
+        <Section title="Money">
           <LinkRow
             icon={<ITag size={17} />}
             label="Categories"
@@ -349,7 +349,7 @@ export default function WebSettingsOverview() {
           />
         </Section>
 
-        <Section title="Data" note="Reports, backups and what you deleted.">
+        <Section title="Data">
           <LinkRow
             icon={<IDownload size={17} />}
             label="Reports & exports"
@@ -371,14 +371,10 @@ export default function WebSettingsOverview() {
           />
         </Section>
 
-        {device.length > 0 && (
-          <Section title="This device" note="What this browser can do.">
-            {device}
-          </Section>
-        )}
+        {device.length > 0 && <Section title="This device">{device}</Section>}
 
-        <Section title="Help & about" note="Answers, bugs and ideas, and the fine print.">
-          <LinkRow icon={<IHelp size={17} />} label="Help centre" to="/help" value="Search every question" />
+        <Section title="Help & about">
+          <LinkRow icon={<IHelp size={17} />} label="Help centre" to="/help" />
           {/* Everyone's: it reaches the developer's inbox below (features/feedback/lib/feedback.ts). */}
           <ActionRow icon={<IMessage size={17} />} label="Report a bug" sub="Or suggest an idea">
             <Btn size="sm" onClick={() => feedback.show('bug')}>
@@ -443,7 +439,7 @@ export default function WebSettingsOverview() {
           {new Date().getFullYear()} James Sablay
         </p>
         <p className="max-w-[420px] text-12 leading-relaxed text-[var(--d-text-3)]">
-          Spendr is an independent tool and is not affiliated with any financial institutions mentioned within the app.
+          Not affiliated with any bank or e-wallet named in the app.
         </p>
       </footer>
 
@@ -518,7 +514,7 @@ export default function WebSettingsOverview() {
           </>
         }
       >
-        Your data stays on this device. You can sign back in anytime to sync again.
+        Your data stays on this device.
       </Dialog>
 
       <FeedbackDialog f={feedback} />
@@ -536,21 +532,19 @@ function updatedLine(sections: Array<{ h: string | null; b: string }>) {
 }
 
 /**
- * A section of the list: its name and a line on what it holds at the left,
- * its rows at the right - or, in a narrow pane, the name over the rows.
+ * A section of the list: its name at the left, its rows at the right - or,
+ * in a narrow pane, the name over the rows.
  */
 interface SectionProps {
   title: string
-  note?: string
   children: React.ReactNode
 }
 
-function Section({ title, note, children }: SectionProps) {
+function Section({ title, children }: SectionProps) {
   return (
     <section className="d-set-section" aria-label={title}>
       <div className="d-set-section-head">
         <h3 className="d-set-section-title">{title}</h3>
-        {note && <p className="d-set-section-note">{note}</p>}
       </div>
       <div className="min-w-0">{children}</div>
     </section>
@@ -564,7 +558,7 @@ function Section({ title, note, children }: SectionProps) {
 interface LinkRowProps {
   icon: React.ReactNode
   label: string
-  value: React.ReactNode
+  value?: React.ReactNode
   valueTone?: string
   to: string
 }

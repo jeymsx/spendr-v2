@@ -225,7 +225,7 @@ export default function WebBudget() {
 
   return (
     <Page
-      eyebrow={`${monthLabel(month)}${isNow ? ' · this month' : ''}`}
+      eyebrow={monthLabel(month)}
       title="Budget"
       actions={
         <>
@@ -310,12 +310,8 @@ export default function WebBudget() {
             <ISparkle size={18} />
           </span>
           <div className="flex-1 min-w-0">
-            <div className="text-15 font-semibold text-[var(--d-text)]">
-              You did not spend {fmt(leftovers.total)} last month
-            </div>
-            <div className="text-13 text-[var(--d-text-2)]">
-              Move it into a goal and it stops being this month’s spending.
-            </div>
+            <div className="text-15 font-semibold text-[var(--d-text)]">{fmt(leftovers.total)} unspent last month</div>
+            <div className="text-13 text-[var(--d-text-2)]">Move it into a goal so it isn’t spent this month.</div>
           </div>
           <Btn
             onClick={() => db.meta.put({ key: stampKey, value: SWEPT_DISMISSED, updatedAt: new Date().toISOString() })}

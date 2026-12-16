@@ -48,8 +48,8 @@ export const StepStayOnTrack = forwardRef<HTMLHeadingElement, StepStayOnTrackPro
         <StepBody>
           <Heading
             ref={ref}
-            title="Keep your money safe"
-            sub="Back it up to your Google account, see it on your other devices, and get a daily check-in reminder. Only you can see it."
+            title="Back up your data"
+            sub="Saved to your Google account and your other devices. Only you can see it."
           />
         </StepBody>
         <StepFooter>

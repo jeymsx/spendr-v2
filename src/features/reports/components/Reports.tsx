@@ -227,11 +227,7 @@ export default function ReportsPage() {
               </RowIcon>
             }
             label="Everything as a spreadsheet"
-            sublabel={
-              sheeting
-                ? 'Preparing the file…'
-                : 'Accounts, balances, transactions, budgets and more · Excel or Google Sheets'
-            }
+            sublabel={sheeting ? 'Preparing the file…' : 'Accounts, transactions, budgets and more'}
             right={sheeting ? <Spinner /> : <RowChevron />}
             onTap={exportWorkbook}
             disabled={sheeting}

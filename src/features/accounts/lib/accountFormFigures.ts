@@ -105,7 +105,7 @@ export function balanceAdjustment({
 }
 
 /**
- * A card's "Amount owed now" field, and what saving it would write.
+ * A card's "Owed" field, and what saving it would write.
  *
  * @param p.isCardType whether the account is a credit card
  * @param p.isEdit whether an existing account is being edited

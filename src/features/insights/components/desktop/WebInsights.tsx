@@ -97,7 +97,7 @@ export default function WebInsights() {
 
   return (
     <Page
-      eyebrow={periodBound ? periodName(period) : view === 'forecast' ? 'Ahead' : 'Over time'}
+      eyebrow={periodBound ? periodName(period) : undefined}
       title="Insights"
       actions={
         periodBound && (
@@ -519,7 +519,7 @@ interface AccountBreakdownProps {
 function AccountBreakdown({ data }: AccountBreakdownProps) {
   const rows = data.accountBreakdown
   const max = Math.max(1, ...rows.map(r => r.value))
-  if (!rows.length) return <Empty art="wallet" size="sm" title="Nothing spent from any account" />
+  if (!rows.length) return <Empty art="wallet" size="sm" title="Nothing spent" />
   return (
     <div className="d-fill-rows">
       {rows.slice(0, 7).map(r => (
@@ -876,7 +876,7 @@ function NetWorth() {
           empty={{ title: 'No history yet', body: 'It draws as you log transactions.' }}
         />
       </Panel>
-      <Panel title="Month by month" meta="At each month’s end, and how it moved" flush>
+      <Panel title="Month by month" meta="At month end" flush>
         <DataTable
           label="Net worth by month"
           rows={ends}
@@ -966,14 +966,14 @@ function Forecast() {
           note={forecast.safeUntil ? `Until payday, ${short(new Date(forecast.safeUntil))}` : 'For the next 2 weeks'}
         />
         <Stat
-          label="Lowest point"
+          label="Tightest day"
           value={low ? <Money value={low.balance} colour roll="insights:lowest-point" /> : '—'}
           note={low ? `On ${short(low.date)}` : ' '}
         />
         <Stat
           label="Everyday spending"
           value={<Roll id="insights:everyday" value={forecast.dailySpend ?? 0} />}
-          note="A day, from your history"
+          note="A day"
         />
         <Stat
           label="Coming in"
@@ -983,7 +983,7 @@ function Forecast() {
               value={forecast.events.filter(e => e.sign > 0).reduce((t, e) => t + Math.abs(e.amount), 0)}
             />
           }
-          note={forecast.hasIncome ? `Pay and income in the next ${range.days} days` : 'No pay found yet'}
+          note={forecast.hasIncome ? `Next ${range.days} days` : 'No pay found yet'}
         />
       </div>
       <Panel
@@ -1026,7 +1026,7 @@ function Forecast() {
           rows={forecast.events}
           rowKey={e => e.key}
           empty={
-            <Empty art="calendar" size="sm" title="Nothing due" body="Bills, pay and card statements show here." />
+            <Empty art="calendar" size="sm" title="Nothing scheduled" body="Bills and pay on Recurring show here." />
           }
           columns={[
             {
@@ -1088,9 +1088,8 @@ function Forecast() {
         />
       </Panel>
       <p className="mt-4 text-13 text-[var(--d-text-3)]">
-        {'From Recurring, your loans, cards and debts, and the pay your history shows. '}
         <Link to={FORECAST_SETTINGS_PATH} className="d-link">
-          How it is worked out
+          Forecast settings
         </Link>
       </p>
     </>

@@ -334,9 +334,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
     </Button>
   )
 
-  /* No line under the title. "Tap a category to set its monthly limit"
-     described the old flow - tap a card, it becomes an editor - and the rows
-     are fields now: you tap one and type. */
+  /* No line under the title: the rows are fields, so you tap one and type. */
   if (asPage) {
     return (
       <SubPage title="Budget limits" onBack={leaveGuard.tryLeave}>
@@ -375,15 +373,8 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
       footer={saveButton}
     >
       {/* -mx-5 cancels Sheet's gutter, and has to: `listBody` is the page's
-          body as well, and its card carries its own mx-4.
-
-          The line under the heading moves into the body rather than staying
-          beside it - Sheet's title slot holds text only, so a second
-          paragraph there would leak into the dialog's accessible name. */}
-      <div className="-mx-5">
-        <p className="px-5 text-xs text-slate-400 dark:text-slate-500">Tap a category to set its monthly limit</p>
-        <div className="pt-4">{listBody}</div>
-      </div>
+          body as well, and its card carries its own mx-4. */}
+      <div className="-mx-5 pt-4">{listBody}</div>
     </Sheet>
   )
 }

@@ -133,7 +133,7 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
       onClose()
     } catch (e) {
       console.error('[TemplateConfirmSheet] save failed:', e)
-      showToast('Failed to save transaction', 'error')
+      showToast('Could not save the transaction', 'error')
       setSaving(false)
     }
   }
@@ -177,7 +177,7 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
         Cancel
       </Button>
       <Button className="flex-[2]" onClick={handleSave} loading={saving} disabled={amount <= 0 || blocked}>
-        {saving ? 'Saving…' : 'Save transaction'}
+        {saving ? 'Saving…' : 'Save'}
       </Button>
     </div>
   )
@@ -260,8 +260,7 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
           )}
           {blocked && (
             <p className="py-2 text-12 text-amber-600 dark:text-amber-400">
-              There is no exchange rate between these two accounts yet. Use Transfer to enter what left and what
-              arrived.
+              No exchange rate yet. Log this from Transfer instead.
             </p>
           )}
 

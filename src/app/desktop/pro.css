@@ -2333,12 +2333,6 @@ html.web .d-set-section-title {
   font-weight: 650;
   color: var(--d-text);
 }
-html.web .d-set-section-note {
-  margin-top: 3px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--d-text-3);
-}
 @container (max-width: 600px) {
   html.web .d-set-section {
     grid-template-columns: minmax(0, 1fr);
@@ -2968,11 +2962,6 @@ html.web .d-help-hero-title {
   line-height: 46px;
   font-weight: 700;
   letter-spacing: -0.035em;
-}
-html.web .d-help-hero-sub {
-  margin-top: 8px;
-  font-size: 15px;
-  opacity: 0.82;
 }
 html.web .d-help-hero-search {
   max-width: 620px;

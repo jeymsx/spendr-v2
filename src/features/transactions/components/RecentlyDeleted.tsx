@@ -147,7 +147,7 @@ export default function RecentlyDeleted() {
           />
         ) : (
           <>
-            <SectionLabel gap="loose">Kept {TRASH_DAYS} days. Swipe one left to delete it for good.</SectionLabel>
+            <SectionLabel gap="loose">Kept {TRASH_DAYS} days</SectionLabel>
             <Card clip>
               {list.map((entry, i) => {
                 const { lead, extra, total, daysLeft } = describeEntry(entry, now)
@@ -232,10 +232,7 @@ export default function RecentlyDeleted() {
 
       <Sheet open={emptying} onClose={() => setEmptying(false)} title="Delete all for good?">
         <div className="flex flex-col gap-4 pb-1">
-          <p className="text-14 text-slate-600 dark:text-slate-300">
-            {list.length === 1 ? 'The one deletion here' : `All ${list.length} deletions here`} will be gone, and
-            can&apos;t be put back.
-          </p>
+          <p className="text-14 text-slate-600 dark:text-slate-300">This can&apos;t be undone.</p>
           <SwipeConfirm tone="danger" label="Swipe to delete all" busy={busy} onConfirm={empty} />
         </div>
       </Sheet>

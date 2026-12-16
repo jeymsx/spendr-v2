@@ -99,7 +99,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
 
         <p className="text-base font-semibold text-slate-800 dark:text-white">Something went wrong</p>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-[280px]">
-          Your data is safe. It's stored on this device and nothing was lost.
+          Your data is safe on this device.
         </p>
 
         {developer && (

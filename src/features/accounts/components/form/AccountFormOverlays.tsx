@@ -75,7 +75,6 @@ export default function AccountFormOverlays({ f, isPage, draft, deleteBody }: Ac
         onClose={() => f.setCurrencyOpen(false)}
         selected={f.currency}
         onSelect={f.setCurrency}
-        hint="What this account's balance and its transactions are in."
       />
     </>
   )

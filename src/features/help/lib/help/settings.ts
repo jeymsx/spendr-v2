@@ -234,12 +234,7 @@ export const SETTINGS: HelpArticle[] = [
     keywords: ['display name', 'nickname', 'rename me', 'main currency', 'peso', 'php'],
     body: [
       {
-        steps: [
-          'Open Settings.',
-          'Tap your name at the top.',
-          'Change Display name or Currency.',
-          'Press Save profile.',
-        ],
+        steps: ['Open Settings.', 'Tap your name at the top.', 'Change Display name or Currency.', 'Press Save.'],
       },
       {
         p: 'Your main currency is the mark on every figure that isn’t tied to a particular account. Changing it does not convert anything you have already recorded.',

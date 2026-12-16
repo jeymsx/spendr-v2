@@ -597,8 +597,8 @@ export default function AppLayout() {
               </svg>
               {!canSync
                 ? pullState === 'ready'
-                  ? 'Release to sign in and sync'
-                  : 'Sync needs an account'
+                  ? 'Release to sign in'
+                  : 'Pull to sign in'
                 : pullState === 'ready'
                   ? 'Release to sync'
                   : 'Pull to sync'}

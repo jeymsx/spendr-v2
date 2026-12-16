@@ -154,7 +154,7 @@ export async function saveAccountEdit({
       }
 
       /* A card has no balance to type over: what it owes is its charges
-       against its payments. Changing "Amount owed now" writes the
+       against its payments. Changing "Owed" writes the
        difference as a correction on the card, the same row New account
        and setup write for what a card already owes. */
       if (owedChange !== 0) await recordCardOwed(cleanName, owedChange, currency)

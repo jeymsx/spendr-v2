@@ -333,7 +333,7 @@ describe('badges, the recap and this release', () => {
     expect(feed[0]).toMatchObject({
       id: 'badge:debt-cleared',
       kind: 'badge',
-      title: 'New badge: Debt Cleared',
+      title: 'New badge: Debt cleared',
       url: '/achievements?tab=badges',
     })
     expect(feed[0].quiet).toBeUndefined()
@@ -347,7 +347,7 @@ describe('badges, the recap and this release', () => {
     expect(feed[0]).toMatchObject({
       id: 'badge:seven-days',
       kind: 'milestone',
-      title: 'Milestone: 7-Day Streak',
+      title: 'Milestone: 7-day streak',
       url: '/achievements?tab=milestones',
     })
   })
@@ -359,7 +359,7 @@ describe('badges, the recap and this release', () => {
     ] as ChallengeRow[]
     const feed = collectNotifications({ challenges, now: NOW })
     expect(feed).toHaveLength(1)
-    expect(feed[0]).toMatchObject({ id: 'challenge:a', kind: 'challenge', title: 'Challenge won: No-Spend Weekend' })
+    expect(feed[0]).toMatchObject({ id: 'challenge:a', kind: 'challenge', title: 'Challenge won: No-spend weekend' })
   })
 
   it('keeps a badge that was already true quiet', () => {

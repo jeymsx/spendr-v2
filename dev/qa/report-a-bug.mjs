@@ -156,10 +156,7 @@ try {
   // The help centre: Still stuck is a message now.
   await A.goto(APP + '/help', 2000)
   await A.until(`/Still stuck/.test(document.body.innerText)`, 60000)
-  check(
-    'the help centre offers a message, not an email',
-    /Send a message to the person who makes Spendr/.test(await text(A)),
-  )
+  check('the help centre offers a message, not an email', /Send a message/.test(await text(A)))
   await clickButton(A, /Still stuck/)
   await sleep(700)
   check(

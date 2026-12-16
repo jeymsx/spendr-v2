@@ -266,9 +266,6 @@ export function RemindersSheet({ r }: RemindersSheetProps) {
         <div className="text-center">
           <BellBadge />
           <h3 className="mt-4 text-18 font-semibold text-slate-900 dark:text-white">Reminders</h3>
-          <p className="mt-1 mx-auto max-w-[270px] text-13 leading-snug text-slate-500 dark:text-slate-400">
-            A heads-up before bills and card payments are due, and a nudge to log your day.
-          </p>
         </div>
 
         <Card surface="recessed" clip className="mt-5">

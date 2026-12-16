@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 
 import { unfoldLoanPayment, interestCarried } from '@/features/accounts/lib/loans'
 import { isInstallmentRow } from '@/features/transactions/lib/installments'
@@ -178,30 +177,23 @@ export function TxDrawer({
               isInstallmentRow(tx) && (
                 <>
                   <dt>Plan</dt>
-                  <dd>One payment of an installment plan</dd>
+                  <dd>Installment payment</dd>
                 </>
               )
             )}
             {tx.splitId && (
               <>
                 <dt>Split</dt>
-                <dd>Shared with others</dd>
+                <dd>Shared</dd>
               </>
             )}
             {isRefund(tx) && (
               <>
                 <dt>Refund</dt>
-                <dd>Money back on an earlier purchase</dd>
+                <dd>Yes</dd>
               </>
             )}
           </dl>
-          <p className="mt-6 text-12 d-cell-faint">
-            {'A deleted row stays in '}
-            <Link to="/transactions/deleted" className="d-link">
-              Recently deleted
-            </Link>
-            {' for 30 days, with its balance put back.'}
-          </p>
         </div>
       )}
     </Drawer>

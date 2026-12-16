@@ -106,7 +106,7 @@ export default function CreditSections({
       onSelect={onSelect}
       catMap={catMap}
       money={money}
-      empty="Nothing was charged in this cycle."
+      empty="No charges this cycle."
     />
   )
   const currentBody = (
@@ -141,7 +141,7 @@ export default function CreditSections({
         <span className="text-11 tabular-nums text-slate-400 dark:text-slate-500">{lastRange}</span>
       </div>
       <div className="mt-2.5 flex items-baseline justify-between gap-3">
-        <span className="text-13 text-slate-500 dark:text-slate-400">Remaining due</span>
+        <span className="text-13 text-slate-500 dark:text-slate-400">Left to pay</span>
         <span className="text-22 font-bold tabular-nums text-slate-900 dark:text-white">
           {money(credit.stmtOutstanding)}
         </span>
@@ -167,7 +167,7 @@ export default function CreditSections({
       })()}
       <p className="mt-3 text-center text-12 text-slate-500 dark:text-slate-400">
         {credit.stmtDays == null ? (
-          <>No due day set for this card</>
+          <>No due day set</>
         ) : credit.stmtDays < 0 ? (
           <span className="font-semibold text-red-500 dark:text-red-400">
             {count(Math.abs(credit.stmtDays), 'day', 'days')} overdue{' · '}was due {fmtLong(credit.stmtDue)}
@@ -380,7 +380,7 @@ export default function CreditSections({
             <span className="flex-1 min-w-0">
               <span className="block text-13 font-semibold text-slate-800 dark:text-slate-100">Statement history</span>
               <span className="block mt-0.5 text-11 text-slate-500 dark:text-slate-400 truncate">
-                {count(statements.length, 'statement', 'statements')}, and what paid each
+                {count(statements.length, 'statement', 'statements')}
               </span>
             </span>
             <span className="text-slate-300 dark:text-slate-600 shrink-0">

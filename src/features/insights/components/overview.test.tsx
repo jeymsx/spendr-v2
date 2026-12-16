@@ -45,7 +45,7 @@ const inRouter = (ui: React.ReactNode) =>
 describe('Income and Net', () => {
   it('reads a kept month: what came in, and how much of it stayed', () => {
     inRouter(<StatPair income={38500} spent={29700} />)
-    expect(screen.getByText('Income')).toBeTruthy()
+    expect(screen.getByText('Came in')).toBeTruthy()
     expect(screen.getByText('Net · 23% kept')).toBeTruthy()
     expect(screen.getByText(/^\+.*8\.8K$/)).toBeTruthy()
   })
@@ -63,7 +63,7 @@ describe('Income and Net', () => {
 
   it('each opens the Trend page on its own series - with nothing to animate, at once', () => {
     inRouter(<StatPair income={38500} spent={29700} />)
-    fireEvent.click(screen.getByText('Income'))
+    fireEvent.click(screen.getByText('Came in'))
     expect(screen.getByTestId('where').textContent).toBe('/insights/trend?type=income')
   })
 })

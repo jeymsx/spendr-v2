@@ -34,7 +34,7 @@ export function NotesViewSheet({ open, onClose }: NotesViewSheetProps) {
       <Card clip>
         <ChoiceRow
           label="All notes"
-          hint="Newest first, with your folders in a row along the top"
+          hint="Newest first, folders along the top"
           on={prefs.start === 'notes'}
           onPress={() => setPrefs({ start: 'notes' })}
         >
@@ -43,7 +43,7 @@ export function NotesViewSheet({ open, onClose }: NotesViewSheetProps) {
         <Divider inset="row" />
         <ChoiceRow
           label="Folders"
-          hint="Your folders first. Open one to see the notes inside it"
+          hint="Folders first"
           on={prefs.start === 'folders'}
           onPress={() => setPrefs({ start: 'folders' })}
         >
@@ -58,9 +58,7 @@ export function NotesViewSheet({ open, onClose }: NotesViewSheetProps) {
           </span>
           <span className="flex-1 min-w-0">
             <span className="block text-14 font-medium text-slate-800 dark:text-slate-100">Tags</span>
-            <span className="block text-12 text-slate-500 dark:text-slate-400">
-              A row of the tags in use, to narrow the list
-            </span>
+            <span className="block text-12 text-slate-500 dark:text-slate-400">Filter notes by tag</span>
           </span>
           <Switch on={prefs.tags} label="Show tags" onChange={(on: boolean) => setPrefs({ tags: on })} />
         </div>

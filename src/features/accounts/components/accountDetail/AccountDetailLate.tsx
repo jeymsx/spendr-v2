@@ -54,7 +54,7 @@ export default function AccountDetailLate({
             </p>
             {lateInfo.alreadyLogged ? (
               <p className="mt-1.5 text-13 text-slate-500 dark:text-slate-400">
-                Finance charge logged. Edit it in the list below if your statement differs.
+                Finance charge logged. Edit it below if your statement differs.
               </p>
             ) : (
               <>

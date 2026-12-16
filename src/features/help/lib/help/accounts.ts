@@ -20,7 +20,7 @@ export const ACCOUNTS: HelpArticle[] = [
         p: 'Bank and Savings are money you hold. A bank account counts as savings unless you set Counts as to Spending, which suits a payroll account you spend from.',
       },
       {
-        p: 'Credit card is a balance you owe, built from what you charge to it and what you pay off, with statements and a due date. If it already owes something when you add it, enter that under Amount owed now.',
+        p: 'Credit card is a balance you owe, built from what you charge to it and what you pay off, with statements and a due date. If it already owes something when you add it, enter that under Owed.',
       },
       {
         p: 'Investment is something you value by hand, like MP2, a unit trust fund, stocks or a time deposit. You update its value when you check it.',
@@ -58,7 +58,7 @@ export const ACCOUNTS: HelpArticle[] = [
         p: 'Spendr records the difference as a Balance adjustment dated today. It moves the balance and your net worth, but doesn’t count as income or spending, so your budgets stay true.',
       },
       {
-        tip: 'Credit cards and investments work differently. A card shows Amount owed now instead of Balance: type what it really owes and Spendr records the difference as a correction, which doesn’t count as spending or income. An investment changes with Update value on its page.',
+        tip: 'Credit cards and investments work differently. A card shows Owed instead of Balance: type what it really owes and Spendr records the difference as a correction, which doesn’t count as spending or income. An investment changes with Update value on its page.',
       },
     ],
     related: ['add-account', 'find-transaction', 'investments'],
@@ -164,11 +164,11 @@ export const ACCOUNTS: HelpArticle[] = [
         p: 'Cutoff is the day a new statement starts. Spending from that day goes on the next bill: with a cutoff of the 15th, a statement runs from the 15th to the 14th. What you charged before the cutoff is the old statement’s, and it is due on the next due day. Due is the deadline to pay.',
       },
       {
-        p: 'Set them when you add the card (Cutoff day and Due day), or later in its Edit page (Cutoff and Due). On Edit, a Statement field shows only while Cutoff is empty, and is used only then: the statement is taken to close on that day, and the next one starts the day after. With neither, the card bills by calendar month.',
+        p: 'Set them when you add the card (Cutoff day and Due day), or later on its Edit page. With no cutoff, Edit shows a Statement field: the statement closes that day. With neither, the card bills by calendar month.',
       },
       { shot: 'card' },
       {
-        p: 'Open the card from Accounts. While a statement is unpaid, Last statement leads the page: Remaining due, how much is paid, and how long until it’s due. Once it’s paid, Current cycle shows what you’ve spent so far and when it closes.',
+        p: 'Open the card from Accounts. While a statement is unpaid, Last statement leads the page: Left to pay, how much is paid, and how long until it’s due. Once it’s paid, Current cycle shows what you’ve spent so far and when it closes.',
       },
       {
         p: 'Payments you make after the statement closes count toward it, so pay any time between the cutoff and the due date. Pay more than you owe and the extra stays on the card as credit, shown as paid ahead, and pays the next statements as they close.',
@@ -236,7 +236,7 @@ export const ACCOUNTS: HelpArticle[] = [
     ],
     body: [
       {
-        p: 'Add it from Accounts › + and set Kind of account to Loan. Enter the Amount owed, then the Monthly payment, Due day and Months left. Leave Interest / mo blank and Spendr works the rate out from the months left.',
+        p: 'Add it from Accounts › + and set Account type to Loan. Enter the Amount owed, then the Monthly payment, Due day and Months left. Leave Interest / mo blank and Spendr works the rate out from the months left.',
       },
       {
         p: 'To pay, open the loan, press Make a payment under Next payment, and swipe to pay. Spendr splits it: the part that brings down what you owe is a transfer, and only the interest is spending, filed under Loan interest.',
@@ -257,7 +257,7 @@ export const ACCOUNTS: HelpArticle[] = [
     keywords: ['mp2', 'pag-ibig', 'uitf', 'stocks', 'time deposit', 'pera', 'gains', 'value'],
     body: [
       {
-        p: 'Add it from Accounts › + and set Kind of account to Investment. Choose what it is Invested in, enter its Value now, and Paid in so far if that’s different.',
+        p: 'Add it from Accounts › + and set Account type to Investment. Choose what it is Invested in, enter its Value now, and Paid in so far if that’s different.',
       },
       {
         p: 'Putting money in is a transfer from your bank, so it isn’t spending. Add money on the investment’s page opens one for you.',

@@ -89,7 +89,7 @@ export default function Wishlist() {
         <EmptyState
           art="gift"
           title="Nothing on your wishlist"
-          body="Want something? Park it here with its price. Spendr asks if you still want it in a few days, and what you skip counts as kept."
+          body="Add it with its price. In a few days Spendr asks if you still want it."
           action={
             <Button className="px-4" onClick={newWish}>
               Add a wish

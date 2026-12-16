@@ -166,13 +166,7 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
             <span className="text-slate-500 dark:text-slate-400 shrink-0 mt-0.5">
               <IconInfo size={16} />
             </span>
-            <div>
-              <p className="text-sm font-semibold text-blue-800 dark:text-blue-300">A Spendr export</p>
-              <p className="text-xs text-blue-600/70 dark:text-blue-400/70 mt-0.5">
-                This file is laid out the way Spendr exports it, so it imports as it is. There is nothing you need to
-                change.
-              </p>
-            </div>
+            <p className="text-sm font-semibold text-blue-800 dark:text-blue-300">A Spendr export</p>
           </div>
         </div>
       )}
@@ -181,7 +175,7 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
       <div className="px-5 mb-5">
         <SectionLabel>Summary</SectionLabel>
         <Card clip>
-          <DetailRow label="Total transactions" value={String(good.length)} />
+          <DetailRow label="Transactions" value={String(good.length)} />
           <DetailRow label="Date range" value={readableRange(analysis.earliest, analysis.latest)} />
           <DetailRow label="Expenses" value={String(analysis.byType.expense)} />
           <DetailRow label="Income" value={String(analysis.byType.inflow)} />
@@ -229,7 +223,7 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
             )}
           </Card>
           <p className="text-11 text-slate-400 dark:text-slate-500 mt-2 px-1">
-            These are not imported. Fix them in the file and import it again, and the rows already in will be skipped.
+            Fix them in the file and import it again. Rows already in are skipped.
           </p>
         </div>
       )}
@@ -505,22 +499,20 @@ export function StepOpeningBalances({ rows, onBack, onNext }: StepOpeningBalance
 
   return (
     <div className="px-5 pt-4 pb-6">
-      <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1">Opening balances</h2>
       {created.length > 0 ? (
         <>
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">
-            {'How much was in each new account '}
-            <span className="font-semibold text-slate-700 dark:text-slate-200">before your first transaction</span> in
-            this file? Leave at 0 if you started from nothing.
+            {'What did each new account hold '}
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
+              before this file&apos;s first transaction
+            </span>
+            ? Leave 0 if nothing.
           </p>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mb-5">
-            Accounts you already have keep their balances. Only the transactions in this file are added to them.
-          </p>
+          <p className="text-xs text-slate-400 dark:text-slate-500 mb-5">Existing accounts keep their balances.</p>
         </>
       ) : (
         <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">
-          Every account in this file is already in your wallet, so their balances stay as they are. Only the
-          transactions in this file are added to them.
+          Every account is already in Spendr. Their balances stay as they are.
         </p>
       )}
 

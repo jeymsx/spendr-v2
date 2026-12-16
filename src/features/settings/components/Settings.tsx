@@ -178,7 +178,7 @@ export default function Settings() {
 
   const accentName = ACCENT_COLORS.find(c => c.hex === accentColor)?.name ?? 'Custom'
   const syncSub = !user
-    ? 'Off · sign in to sync'
+    ? 'Sign in to sync'
     : syncStatus === 'syncing'
       ? 'Syncing…'
       : syncStatus === 'error'
@@ -424,7 +424,6 @@ export default function Settings() {
               </RowIcon>
             }
             label="Help centre"
-            sublabel="Answers to everything Spendr does"
             right={<RowChevron />}
             onTap={() => navigate('/help')}
           />
@@ -542,7 +541,7 @@ export default function Settings() {
         <img src="/icons/icon-192.png" alt="Spendr" width={56} height={56} className="w-14 h-14" />
         <p className="text-base font-bold text-slate-800 dark:text-white tracking-tight">Spendr</p>
         <p className="text-11 text-slate-400 dark:text-slate-500 leading-relaxed max-w-[260px]">
-          Spendr is an independent tool and is not affiliated with any financial institutions mentioned within the app.
+          Not affiliated with any bank or e-wallet named in the app.
         </p>
         <p className="text-11 text-slate-400 dark:text-slate-500">
           {/* Five taps on the version: the keyboard readout, on or off
@@ -606,9 +605,7 @@ export default function Settings() {
           </div>
           <div className="text-center">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Sign out?</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Your data stays on this device. You can sign back in anytime to sync again.
-            </p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Your data stays on this device.</p>
           </div>
         </div>
       </Sheet>

@@ -140,7 +140,7 @@ export default function WebCategory() {
           <span className="truncate">{name}</span>
         </span>
       }
-      subtitle={isInflow ? 'Money coming in' : limit ? `${fmt(limit)} a month` : 'No monthly limit'}
+      subtitle={isInflow ? undefined : limit ? `${fmt(limit)} a month` : 'No monthly limit'}
       actions={
         !isInflow && (
           <Btn variant="secondary" icon={<IEdit size={14} />} onClick={() => navigate('/settings/budgets')}>

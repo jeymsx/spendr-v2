@@ -306,7 +306,7 @@ export default function Goals() {
           <EmptyState
             art="target"
             title="No goals yet"
-            body="Name what you are saving for, set the amount, and point it at the account holding the money."
+            body="Name it, set the amount and pick the account that holds the money."
             action={
               <Button className="px-4" onClick={() => setFormOpen(true)}>
                 Add your first goal

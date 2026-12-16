@@ -57,7 +57,7 @@ export function useGoogleLogin() {
       // Supabase redirects to Google; onAuthStateChange handles the rest
     } catch (e) {
       console.error('[Login]', e)
-      setError((e as Error).message ?? 'Sign-in failed. Please try again.')
+      setError((e as Error).message ?? 'Could not sign in. Try again.')
       setSigningIn(false)
     }
   }
@@ -108,9 +108,6 @@ export default function Login() {
             className="w-20 h-20 mb-5"
           />
           <h1 className="text-28 font-semibold tracking-tight text-slate-900 dark:text-white">Spendr</h1>
-          <p className="text-sm text-slate-400 dark:text-slate-500 mt-1.5 text-center">
-            Your finances, beautifully tracked.
-          </p>
         </div>
 
         {/* Card */}
@@ -120,10 +117,6 @@ export default function Login() {
           shadow-[0_4px_24px_rgba(0,0,0,0.06)] dark:shadow-none
           p-6 mb-4"
         >
-          <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 text-center mb-5">
-            Sign in to continue
-          </p>
-
           <Button block onClick={handleGoogleSignIn} disabled={signingIn}>
             {signingIn ? (
               <>
@@ -142,7 +135,7 @@ export default function Login() {
         </div>
 
         <p className="text-center text-11 text-slate-400 dark:text-slate-500 px-4">
-          By signing in you agree to sync your data securely with Supabase.
+          Signing in syncs your data with Supabase.
         </p>
 
         <button

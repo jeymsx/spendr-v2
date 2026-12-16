@@ -163,7 +163,7 @@ describe('the preview of a file with rows that cannot be read', () => {
     expect(screen.getByText('Row 3 · Dinner')).toBeTruthy()
     expect(summary('Left out')).toBe('Left out2')
     // Only the readable row is a transaction to import.
-    expect(summary('Total transactions')).toBe('Total transactions1')
+    expect(summary('Transactions')).toBe('Transactions1')
     expect(summary('Expenses')).toBe('Expenses1')
   })
 
@@ -199,7 +199,7 @@ describe('the preview of a file with rows that cannot be read', () => {
   it('cannot go on when nothing in the file can be imported', async () => {
     await openWith([badAmount, badDate])
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Continue' }).disabled).toBe(true)
-    expect(summary('Total transactions')).toBe('Total transactions0')
+    expect(summary('Transactions')).toBe('Transactions0')
   })
 
   it('shows only the first few reasons, and how many more there are', async () => {

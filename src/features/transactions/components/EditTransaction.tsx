@@ -93,11 +93,7 @@ export default function EditTransaction({ id: idProp, onDone }: EditTransactionP
           className="mt-8"
           art={gone ? 'notFound' : 'receipt'}
           title={gone ? 'Transaction not found' : 'This one cannot be edited'}
-          body={
-            gone
-              ? 'It may have been deleted.'
-              : 'A refund is money coming back, and the form only knows how to record money going out. Delete it and record it again.'
-          }
+          body={gone ? 'It may have been deleted.' : "Refunds can't be edited. Delete it and log it again."}
           action={
             <Button className="px-6" onClick={back}>
               Go back

@@ -185,7 +185,7 @@ export const SYNC: HelpArticle[] = [
         ],
       },
       {
-        p: 'The sheet lists what the file holds, and says that your name, currency, theme and other settings come from the backup too. A backup from an older version of Spendr may not carry settings: it then says your name, currency and theme stay as they are. If the file has no goals, say, the ones on this device are left as they are, and the sheet tells you so.',
+        p: 'The sheet lists what the file holds, including your name, currency, theme and other settings. An older backup may not carry settings; then yours stay as they are. Anything the file lacks, like goals, is left as it is on this device.',
       },
       {
         tip: 'Restoring replaces what is on this device with the file. If you’re signed in, your synced copy will match it after the next sync.',

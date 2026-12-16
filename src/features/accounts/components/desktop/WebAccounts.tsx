@@ -87,7 +87,7 @@ export default function WebAccounts() {
     const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
     const net =
       monthChange == null
-        ? 'What you have, less what you owe'
+        ? undefined
         : Math.abs(monthChange) < 0.005
           ? 'No change this month'
           : `${monthChange > 0 ? '↑' : '↓'} ${fmt(Math.abs(monthChange))} this month`
@@ -102,7 +102,7 @@ export default function WebAccounts() {
     const where = biggest ? (biggest[0] === 'invested' ? 'investments' : String(biggest[0])) : ''
     const youHave =
       !biggest || have <= 0
-        ? 'Spending, savings and investments'
+        ? undefined
         : piles.length === 1
           ? `All in ${where}`
           : `${Math.round(((biggest[1] as number) / have) * 100)}% in ${where}`
@@ -111,7 +111,7 @@ export default function WebAccounts() {
     if (creditRows.length && limit > 0) parts.push(`${Math.round((breakdown.credit / limit) * 100)}% of limit`)
     else if (creditRows.length) parts.push(plural(creditRows.length, 'card'))
     if (loanRows.length) parts.push(plural(loanRows.length, 'loan'))
-    const youOwe = owe <= 0.005 ? 'Nothing owed' : parts.join(' · ') || 'Cards and loans'
+    const youOwe = owe <= 0.005 ? 'Nothing owed' : parts.join(' · ') || undefined
 
     // The card whose statement falls due first, and what is left to pay on it.
     const due = creditRows

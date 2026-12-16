@@ -310,9 +310,9 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
           <Tile
             to="/insights/forecast"
             zoom="forecast"
-            title="Next 30 days"
+            title="Forecast"
             wide
-            label={`Next 30 days. Safe to spend ${fmt(forecast.safeToSpend)}`}
+            label={`Forecast. Safe to spend ${fmt(forecast.safeToSpend)}`}
             caption={
               forecast.firstNegative ? (
                 <span className="text-red-500 dark:text-red-400">

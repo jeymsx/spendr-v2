@@ -168,8 +168,7 @@ export function ContactCard({ className = '', onSend = null }: ContactCardProps)
       <span className="flex-1 min-w-0">
         <span className="block text-15 font-semibold text-slate-900 dark:text-white">Still stuck?</span>
         <span className="block text-13 text-slate-500 dark:text-slate-400">
-          {onSend ? 'Send a message to the person who makes Spendr.' : 'Email the person who makes Spendr.'} Answers
-          usually come within a day.
+          {onSend ? 'Send a message.' : 'Email us.'} Answers usually come within a day.
         </span>
       </span>
       <span className="text-slate-300 dark:text-slate-600 shrink-0">

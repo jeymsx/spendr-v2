@@ -64,8 +64,7 @@ export default function FloorSheet({ open, onClose, floor, currency }: FloorShee
       }
     >
       <p className="text-13 text-slate-500 dark:text-slate-400 mb-4">
-        The least you want to keep in cash and banks. The forecast warns you before you dip below it. Leave it empty for
-        none.
+        The least you want to keep. You&apos;re warned before you dip below it. Leave empty for none.
       </p>
       <MoneyField value={value} onChange={moneyChangeHandler(setValue, baseDecimals(currency))} currency={currency} />
     </Sheet>

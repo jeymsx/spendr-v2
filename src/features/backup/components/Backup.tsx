@@ -180,7 +180,6 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
               <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Restore backup</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Pick a <span className="font-semibold">.json</span> backup. Its contents replace what's on this device.
-                Anything not in the file is removed.
               </p>
             </div>
             {error && <p className="text-xs text-red-500 dark:text-red-400 text-center px-2">{error}</p>}
@@ -354,9 +353,8 @@ export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
           <div className="text-center">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Reset app?</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Everything on this device is deleted, including transactions, accounts, categories, goals, debts, bills,
-              templates and settings. App lock turns off and you&apos;re signed out. If you sync, your cloud copy stays
-              and comes back when you sign in. If you don&apos;t, it can&apos;t be undone.
+              Everything on this device is deleted. App lock turns off and you&apos;re signed out. A synced cloud copy
+              comes back when you sign in. Otherwise, this can&apos;t be undone.
             </p>
           </div>
         )}

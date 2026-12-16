@@ -35,8 +35,8 @@ export default function AccountFormDeleteBody({
           </p>
           <p className="text-xs text-center text-slate-400 dark:text-slate-500 mb-6 leading-relaxed">
             {deleteBlocked === 'sub-accounts'
-              ? 'This account has sub-accounts. Delete or re-assign them first.'
-              : `This account has ${deleteBlocked} ${deleteBlocked === 1 ? 'transaction' : 'transactions'}. Remove those transactions first.`}
+              ? 'It has sub-accounts. Delete or move them first.'
+              : `It has ${deleteBlocked} ${deleteBlocked === 1 ? 'transaction' : 'transactions'}. Delete them first.`}
           </p>
           <Button variant="secondary" block onClick={onBack}>
             Go back

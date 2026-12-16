@@ -95,11 +95,7 @@ export default function WebNotifications() {
       {gettingStarted.ready && <GettingStartedPanel gs={gettingStarted} className="mb-5" />}
       {rows && rows.length === 0 ? (
         <Panel>
-          <Empty
-            art="bell"
-            title="You’re all caught up"
-            body="Due dates, bills, budget alerts, badges and your monthly Wrapped show up here."
-          />
+          <Empty art="bell" title="You’re all caught up" body="Bills, budget alerts and badges show up here." />
         </Panel>
       ) : (
         <Panel flush>

@@ -257,7 +257,7 @@ export const TRACKS: TrackDef[] = [
       { n: 180 },
       { n: 365 },
     ],
-    title: n => `${n}-Day Streak`,
+    title: n => `${n}-day streak`,
     blurb: n =>
       n === 7
         ? 'A full week of logging, day after day.'
@@ -275,13 +275,13 @@ export const TRACKS: TrackDef[] = [
     tone: 'lime',
     streak: true,
     tiers: [{ n: 3 }, { n: 7, key: 'no-spend-week' }, { n: 14 }, { n: 30 }, { n: 60 }, { n: 100 }],
-    title: n => `${n} No-Spend Days`,
+    title: n => `${n} no-spend days`,
     blurb: n => (n === 7 ? 'Seven days in a row without spending.' : `${count(n)} days in a row without spending.`),
     how: n => `Go ${n} days in a row without logging an expense.`,
   },
   {
     key: 'entries',
-    name: 'Entries logged',
+    name: 'Transactions logged',
     about: 'Transactions on the books',
     unit: 'entries',
     glyph: 'stack',
@@ -296,7 +296,7 @@ export const TRACKS: TrackDef[] = [
       { n: 2500, label: '2.5K' },
       { n: 5000, label: '5K' },
     ],
-    title: n => (n === 1 ? 'First Entry' : `${count(n)} Entries`),
+    title: n => (n === 1 ? 'First entry' : `${count(n)} entries`),
     blurb: n => (n === 1 ? 'You logged your first transaction.' : `${count(n)} transactions on the books.`),
     how: n => (n === 1 ? 'Log any expense, income or transfer.' : `Log ${count(n)} transactions.`),
   },
@@ -309,7 +309,7 @@ export const TRACKS: TrackDef[] = [
     tone: 'teal',
     judgesMonth: true,
     tiers: [{ n: 1, key: 'green-month' }, { n: 3, key: 'steady-three' }, { n: 6 }, { n: 12 }],
-    title: n => (n === 1 ? 'Green Month' : `${n} Green Months`),
+    title: n => (n === 1 ? 'Green month' : `${n} green months`),
     blurb: n => (n === 1 ? 'You earned more than you spent.' : `${n} months running, you earned more than you spent.`),
     how: n => `Finish ${n === 1 ? 'a month' : `${n} months in a row`} with income above spending.`,
   },
@@ -322,7 +322,7 @@ export const TRACKS: TrackDef[] = [
     tone: 'green',
     judgesMonth: true,
     tiers: [{ n: 1, key: 'under-budget' }, { n: 3, key: 'budget-master' }, { n: 6 }, { n: 12 }],
-    title: n => (n === 1 ? 'Under Budget' : `${n} Months on Budget`),
+    title: n => (n === 1 ? 'Under budget' : `${n} months on budget`),
     blurb: n => (n === 1 ? 'A whole month inside every limit you set.' : `${n} months running, inside every limit.`),
     how: n => `Finish ${n === 1 ? 'a month' : `${n} months in a row`} without passing any category limit.`,
   },
@@ -340,7 +340,7 @@ export const TRACKS: TrackDef[] = [
       { n: 1000000, key: 'seven-figures', label: '1M' },
       { n: 2500000, label: '2.5M' },
     ],
-    title: (_n, label) => `${label} Held`,
+    title: (_n, label) => `${label} held`,
     blurb: (n, label) =>
       n === 100000
         ? 'A hundred thousand across your accounts.'
@@ -357,7 +357,7 @@ export const TRACKS: TrackDef[] = [
     glyph: 'flag',
     tone: 'amber',
     tiers: [{ n: 1, key: 'goal-funded' }, { n: 3, key: 'three-goals' }, { n: 5 }],
-    title: n => (n === 1 ? 'Goal Funded' : `${n} Goals Funded`),
+    title: n => (n === 1 ? 'Goal funded' : `${n} goals funded`),
     blurb: n => (n === 1 ? 'A savings goal reached its target.' : `${n} savings goals funded at the same time.`),
     how: n =>
       n === 1 ? 'Save enough behind any goal to cover it.' : `Fund ${n} goals to their targets at the same time.`,
@@ -370,7 +370,7 @@ export const TRACKS: TrackDef[] = [
     glyph: 'trophy',
     tone: 'violet',
     tiers: [{ n: 1 }, { n: 3 }, { n: 5 }, { n: 10 }, { n: 25 }],
-    title: n => (n === 1 ? 'First Challenge' : `${n} Challenges Won`),
+    title: n => (n === 1 ? 'First challenge' : `${n} challenges won`),
     blurb: n => (n === 1 ? 'You took one on and saw it through.' : `${n} challenges taken on and won.`),
     how: n => (n === 1 ? 'Win any challenge.' : `Win ${n} challenges.`),
   },
@@ -412,7 +412,7 @@ const NEW_BADGES: Array<{
 }> = [
   {
     key: 'limits-set',
-    name: 'Limits Set',
+    name: 'Limits set',
     blurb: 'Three categories with a monthly limit.',
     how: 'Set a monthly limit on three categories.',
     tone: 'indigo',
@@ -421,7 +421,7 @@ const NEW_BADGES: Array<{
   },
   {
     key: 'first-goal',
-    name: 'Something to Save For',
+    name: 'Something to save for',
     blurb: 'You set your first savings goal.',
     how: 'Create a savings goal.',
     tone: 'sky',
@@ -435,7 +435,7 @@ const NEW_BADGES: Array<{
      those are mostly blues already. */
   {
     key: 'pay-yourself-first',
-    name: 'Pay Yourself First',
+    name: 'Pay yourself first',
     blurb: 'You moved money into savings.',
     how: 'Transfer money from another account into a savings account.',
     tone: 'teal',
@@ -454,7 +454,7 @@ const NEW_BADGES: Array<{
   },
   {
     key: 'half-kept',
-    name: 'Half Kept',
+    name: 'Half kept',
     blurb: 'You kept half of what came in.',
     how: 'Finish a month having spent no more than half of what came in.',
     tone: 'lime',
@@ -464,7 +464,7 @@ const NEW_BADGES: Array<{
   },
   {
     key: 'lighter-month',
-    name: 'A Lighter Month',
+    name: 'A lighter month',
     blurb: 'You spent less than the month before.',
     how: 'Keep logging, and spend at least 10% less in a month than the month before.',
     tone: 'orange',
@@ -491,7 +491,7 @@ const NEW_BADGES: Array<{
   },
   {
     key: 'money-back',
-    name: 'Money Back',
+    name: 'Money back',
     blurb: 'A refund, logged against what you bought.',
     how: 'Log a refund on a purchase.',
     tone: 'plum',
@@ -500,7 +500,7 @@ const NEW_BADGES: Array<{
   },
   {
     key: 'fair-share',
-    name: 'Fair Share',
+    name: 'Fair share',
     blurb: 'You split a purchase with someone.',
     how: 'Split an expense with someone, so they owe you their share.',
     tone: 'violet',
@@ -509,7 +509,7 @@ const NEW_BADGES: Array<{
   },
   {
     key: 'all-squared',
-    name: 'All Squared',
+    name: 'All squared',
     blurb: 'Someone paid you back in full.',
     how: 'Collect everything a person owed you.',
     tone: 'gold',

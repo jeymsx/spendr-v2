@@ -124,7 +124,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     blurb: 'Expenses, income, transfers and the quick log.',
     icon: 'plus',
   },
-  { id: 'transactions', title: 'Your transactions', blurb: 'Find, change, delete and bring back.', icon: 'list' },
+  { id: 'transactions', title: 'Transactions', blurb: 'Find, change, delete and bring back.', icon: 'list' },
   {
     id: 'accounts',
     title: 'Accounts and cards',

@@ -64,11 +64,7 @@ describe('Step 3, opening balances', () => {
     ])
     expect(screen.getByLabelText('Maya, new account')).toBeTruthy()
     expect(screen.queryByLabelText(/^BPI/)).toBeNull()
-    expect(
-      screen.queryByText(
-        'Accounts you already have keep their balances. Only the transactions in this file are added to them.',
-      ),
-    ).toBeTruthy()
+    expect(screen.queryByText('Existing accounts keep their balances.')).toBeTruthy()
   })
 
   it('does not pre-fill an opening balance from an existing account', async () => {
@@ -91,7 +87,7 @@ describe('Step 3, opening balances', () => {
 
   it('has nothing to ask when every account is already in the wallet, and says so', async () => {
     const onNext = await open([{ type: 'expense', account: 'BPI', amount: 10 }])
-    expect(screen.getByText(/Every account in this file is already in your wallet/)).toBeTruthy()
+    expect(screen.getByText(/Every account is already in Spendr/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     expect(onNext).toHaveBeenCalledWith({ balances: {}, creditLimits: {} })
   })
@@ -121,7 +117,7 @@ describe('Step 3, opening balances', () => {
       { type: 'expense', account: 'Ghost', amount: 0, problem: '"abc" is not an amount' },
     ])
     expect(screen.queryByLabelText(/ghost/i)).toBeNull()
-    expect(screen.getByText(/Every account in this file is already in your wallet/)).toBeTruthy()
+    expect(screen.getByText(/Every account is already in Spendr/)).toBeTruthy()
   })
 
   it('treats a blank field as nothing, so the new account starts from zero', async () => {

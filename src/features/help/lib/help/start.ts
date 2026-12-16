@@ -18,7 +18,7 @@ export const START: HelpArticle[] = [
         p: 'Spendr keeps track of where your money is and where it goes. You log what you spend and what comes in, and Spendr keeps every account’s balance, your budgets and your bills up to date from that.',
       },
       {
-        p: 'It does not connect to your bank. Nothing is read from your accounts and no password is ever asked for: what Spendr knows is what you tell it. That is also what makes logging worth it, because a minute a day is enough to see your whole month.',
+        p: 'It does not connect to your bank. Nothing is read from your accounts and no password is ever asked for: what Spendr knows is what you tell it.',
       },
       { shot: 'home' },
       {
@@ -97,17 +97,17 @@ export const START: HelpArticle[] = [
         steps: [
           'Open Accounts and press + at the top right.',
           'Pick your bank or e-wallet, or type any name in the search box.',
-          'Press Continue. Check Kind of account, and enter the Opening balance: what is in it right now.',
+          'Press Continue. Check Account type, and enter the Opening balance: what is in it right now.',
           'Press Continue, swipe to the card design you like and pick a colour.',
           'Press Add account.',
         ],
       },
       { shot: 'accounts' },
       {
-        p: 'A credit card asks for its Credit limit, Amount owed now, Cutoff day, Due day and Minimum payment instead of a balance. Leave Amount owed now blank for a new card, or enter what it already owes: it is saved as a correction, not spending. From there the card fills in as you log what you charge and pay. A loan asks what you still owe, and an investment what it is worth now.',
+        p: 'A credit card asks for its Credit limit, Owed, Cutoff day, Due day and Minimum payment instead of a balance. Leave Owed blank for a new card, or enter what it already owes: it is saved as a correction, not spending. From there the card fills in as you log what you charge and pay. A loan asks what you still owe, and an investment what it is worth now.',
       },
       {
-        tip: 'A rough opening balance is fine. You can correct it any time from the account’s Edit page (on a card, change Amount owed now), and the correction won’t count as income or spending.',
+        tip: 'A rough opening balance is fine. You can correct it any time from the account’s Edit page (on a card, change Owed), and the correction won’t count as income or spending.',
       },
       { go: '/accounts/new', label: 'Add an account' },
     ],
@@ -140,7 +140,7 @@ export const START: HelpArticle[] = [
         p: 'The date starts at today. Change it for something you forgot to log, but not to a day that hasn’t come yet. The one exception is an installment on a credit card, whose purchase date can be ahead.',
       },
       { tip: 'In a hurry? Hold the + button instead and type it the way you’d say it, like “150 jollibee”.' },
-      { p: 'On a computer, point at Add at the top and choose Expense, or just press E.' },
+      { p: 'On a computer, point at Add at the top and choose Expense, or press E.' },
       { go: '/expense', label: 'Log an expense' },
     ],
     related: ['quick-log', 'category-guess', 'review-before-saving', 'divide-expense'],

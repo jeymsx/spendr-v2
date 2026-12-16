@@ -166,7 +166,7 @@ try {
     await s.clickText('Add transfer')
     await s.sleep(500)
     t = await text()
-    s.check(`${THEME} phone: To is required`, /Select an account/.test(t))
+    s.check(`${THEME} phone: To is required`, /Pick an account/.test(t))
 
     // 5. Twice a month asks which two days: pick the 10th and the 25th.
     await s.clickText('Twice a month')

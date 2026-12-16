@@ -87,8 +87,8 @@ export default function DupWarningSheet({
         <div className="text-center mb-6">
           <h3 className="text-base font-semibold text-slate-800 dark:text-white mb-1.5">Possible duplicate</h3>
           <p className="text-sm text-slate-500 dark:text-slate-400 leading-snug">
-            A {fmt(amount, account?.currency)} {TYPE_LABEL[type] ?? type} with the same amount and account already
-            exists{when ? ` ${when}` : ''}.
+            A {fmt(amount, account?.currency)} {TYPE_LABEL[type] ?? type} on this account already exists
+            {when ? ` ${when}` : ''}.
           </p>
         </div>
       </div>

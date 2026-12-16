@@ -188,7 +188,7 @@ export default function Notes({ peek = false }: NotesProps) {
         <EmptyState
           art="note"
           title={tag ? `Nothing tagged #${tag} here` : 'This folder is empty'}
-          body="Drag a note onto it, or file one from its menu. A new note starts here."
+          body="Drag a note here, or start a new one."
           action={
             <Button size="sm" className="px-4" onClick={compose}>
               New note
@@ -271,7 +271,7 @@ export default function Notes({ peek = false }: NotesProps) {
           <EmptyState
             art="note"
             title="No notes yet"
-            body="Plans for payday, things to buy, an idea for the app. Anything worth writing down."
+            body="Plans for payday, things to buy, anything."
             action={
               <Button size="sm" className="px-4" onClick={compose}>
                 New note

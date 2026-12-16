@@ -84,7 +84,7 @@ export default function Preferences() {
               dark={dark}
               onPick={setStyle}
               label="Vivid"
-              hint="Your accent, all through"
+              hint="Accent colour throughout"
             />
             <StyleChoice
               value="flat"
@@ -92,7 +92,7 @@ export default function Preferences() {
               dark={dark}
               onPick={setStyle}
               label={dark ? 'Lights out' : 'Clean'}
-              hint={dark ? 'True black, flat and quiet' : 'Flat, neutral, crisp'}
+              hint={dark ? 'True black' : 'Flat and neutral'}
             />
           </div>
         </div>
@@ -280,7 +280,7 @@ export default function Preferences() {
               </RowIcon>
             }
             label="Layout"
-            sublabel={LAYOUT_HINT[view] ?? LAYOUT_HINT.auto}
+            sublabel={view === 'mobile' || view === 'desktop' ? undefined : AUTO_LAYOUT_HINT}
             right={
               <PillSelect
                 value={view}
@@ -385,12 +385,8 @@ function StyleChoice({ value, current, dark, label, hint, onPick }: StyleChoiceP
   )
 }
 
-/** What each layout does, under the row's name. */
-const LAYOUT_HINT: Record<string, string> = {
-  auto: 'Desktop on wide screens',
-  mobile: 'The phone layout, always',
-  desktop: 'The desktop layout, always',
-}
+/** Only Automatic needs a line under the row's name; the other two say it in the pill. */
+const AUTO_LAYOUT_HINT = 'Desktop on wide screens'
 
 interface PillSelectProps {
   value: string

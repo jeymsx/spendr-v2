@@ -44,7 +44,7 @@ export function useTxRowActions({ txAll, showToast, setSelected, setSheet, setCo
             onAction: async () => {
               try {
                 const back = await restoreFromTrash(moved.id)
-                showToast(back ? 'Restored' : 'Already restored', back ? 'success' : 'warning')
+                showToast(back ? 'Put back' : 'Already put back', back ? 'success' : 'warning')
               } catch (e) {
                 console.error('[WebTransactions] undo failed:', e)
                 showToast('Undo failed', 'error')

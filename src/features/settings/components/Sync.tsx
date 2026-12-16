@@ -82,7 +82,7 @@ export default function SyncPage() {
         <EmptyState
           className="mt-6"
           art="cloud"
-          title="Your money, on every device"
+          title="Sync is off"
           body="Sign in with Google to back up and sync between devices. Spendr works offline either way."
           action={
             <Button className="px-6" onClick={() => navigate('/login')}>

@@ -33,7 +33,7 @@ export function SheetFooter({ isEdit, saving, onCancel, onSave }: SheetFooterPro
         Cancel
       </Button>
       <Button className="flex-[2]" onClick={onSave} disabled={saving}>
-        {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Add account'}
+        {saving ? 'Saving…' : isEdit ? 'Save' : 'Add account'}
       </Button>
     </div>
   )

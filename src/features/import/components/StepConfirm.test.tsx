@@ -81,7 +81,7 @@ async function open(rows: Array<Partial<ImportRow>>, onDone: (imported: number, 
 describe('Step 4, confirm', () => {
   it('counts only the rows that can be imported, and says how many are left out', async () => {
     await open([good, good2, bad])
-    expect(screen.getByText('2 transactions will be processed')).toBeTruthy()
+    expect(screen.getByText('2 transactions')).toBeTruthy()
     expect(screen.getByText('1 row has a problem and will be left out')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Import 2 transactions' })).toBeTruthy()
   })

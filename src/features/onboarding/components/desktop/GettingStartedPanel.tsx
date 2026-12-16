@@ -36,9 +36,7 @@ export default function GettingStartedPanel({ gs, className = '' }: GettingStart
           <GlyphTile name="check" color={MONEY_IN} on />
           <div className="flex-1 min-w-0">
             <p className="text-15 font-semibold text-[var(--d-text)]">You’re all set</p>
-            <p className="text-13 text-[var(--d-text-3)]">
-              Every first step is done. Spendr has what it needs to keep your month in order.
-            </p>
+            <p className="text-13 text-[var(--d-text-3)]">Every first step is done.</p>
           </div>
           <Btn variant="tint" onClick={gs.hide}>
             Done

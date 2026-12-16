@@ -607,12 +607,6 @@ export function candidatesC(c: Ctx): Candidate[] {
         : s`Log a few more days and this starts reading your month.`,
     )
   }
-  put(
-    'n-steady',
-    'nudge',
-    0.5,
-    pick('n-steady', [s`Small, steady choices move this number.`, s`Check back tomorrow for a fresh read.`]),
-  )
 
   // ── Questions: something to think about ──
   const buy = f.month?.biggestBuy

@@ -321,7 +321,7 @@ export default function RecurringForm() {
       leaveGuard.leave(back)
     } catch (e) {
       console.error('[RecurringForm] save failed:', e)
-      showToast('Failed to save', 'error')
+      showToast('Could not save', 'error')
       setSaving(false)
     }
   }
@@ -342,7 +342,7 @@ export default function RecurringForm() {
       leaveGuard.leave(() => navigate('/recurring', { replace: true }))
     } catch (e) {
       console.error('[RecurringForm] delete failed:', e)
-      showToast('Failed to delete', 'error')
+      showToast('Could not delete', 'error')
       setDeleting(false)
     }
   }
@@ -362,7 +362,7 @@ export default function RecurringForm() {
       <SubPage title="Shared with" onBack={() => setDividing(false)}>
         <div className="px-4">
           <p className="text-12 text-slate-400 dark:text-slate-500 mb-3">
-            Entered once. Every time this bill posts, their shares become debts they owe you.
+            Each time this bill posts, their shares become debts to you.
           </p>
           <PeopleSplit total={amount} value={split ?? EMPTY_SPLIT} onChange={setSplit} />
         </div>
@@ -673,9 +673,7 @@ export default function RecurringForm() {
               <span className="flex-1 min-w-0">
                 <span className="block text-sm font-semibold text-slate-800 dark:text-white">Active</span>
                 <span className="block text-12 text-slate-500 dark:text-slate-400">
-                  {isTransfer
-                    ? 'Shows in upcoming and reminds you on the day'
-                    : 'Shows in upcoming, reminders and the forecast, and can be posted'}
+                  {isTransfer ? 'Reminds you on the day' : 'Reminds you and counts in the forecast'}
                 </span>
               </span>
               <Switch on={active} onChange={setActive} label="Active" />

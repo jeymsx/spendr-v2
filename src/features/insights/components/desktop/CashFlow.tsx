@@ -169,7 +169,7 @@ export default function CashFlow({ data, period, onPick }: CashFlowProps) {
             </span>
           </>
         ) : (
-          <span className="text-[var(--d-text-3)]">Click a band or a name to see what is in it.</span>
+          <span className="text-[var(--d-text-3)]">Click a band for its transactions</span>
         )}
       </div>
 
@@ -230,8 +230,8 @@ function nodeSide(id: string) {
 
 /** The words for a node with no transactions of its own. */
 const NOTE: Record<string, string> = {
-  savings: 'More went out than came in this period, so the difference was paid from what you already had.',
-  kept: 'Less went out than came in: this is what was left over, and it stays in your accounts.',
+  savings: 'More went out than came in, so this came from savings.',
+  kept: 'What was left over. It stays in your accounts.',
 }
 
 /**
@@ -316,10 +316,7 @@ function Summary({ flow }: SummaryProps) {
   return (
     <div>
       <div className="d-flow-head">
-        <div className="min-w-0 flex-1">
-          <div className="text-15 font-semibold text-[var(--d-text)]">The period in short</div>
-          <div className="text-13 text-[var(--d-text-3)]">Press a band to see its transactions</div>
-        </div>
+        <div className="min-w-0 flex-1 text-15 font-semibold text-[var(--d-text)]">Summary</div>
       </div>
       <div className="d-flow-sums">
         {line('Came in', flow.inTotal)}

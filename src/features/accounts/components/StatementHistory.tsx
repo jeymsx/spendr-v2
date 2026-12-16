@@ -88,11 +88,7 @@ export default function StatementHistory() {
         </div>
       ) : !statements.length ? (
         <div className="px-5">
-          <EmptyState
-            art="receipt"
-            title="No statements yet"
-            body={`${account?.name ?? 'This card'}'s first statement shows up here once its cycle closes.`}
-          />
+          <EmptyState art="receipt" title="No statements yet" body="The first one shows up when this cycle closes." />
         </div>
       ) : (
         <>
@@ -247,7 +243,7 @@ function StatementCard({
         onSelect={onSelect}
         catMap={catMap}
         money={money}
-        empty="Nothing was charged in this cycle."
+        empty="No charges this cycle."
       />
     </Collapsible>
   )

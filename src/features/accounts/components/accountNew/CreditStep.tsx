@@ -23,7 +23,7 @@ export function CreditStep({ draft, set }: CreditStepProps) {
       {/* What the card already owes, if anything. It is the card's first
           entry rather than a balance: see createCard. Blank is a new card. */}
       <div>
-        <SectionLabel hint="What the card already owes. Leave it blank for a new card.">Amount owed now</SectionLabel>
+        <SectionLabel hint="Leave it blank for a new card.">Owed</SectionLabel>
         <MoneyField
           value={draft.owedNow}
           onChange={moneyChangeHandler(v => set({ owedNow: v }), baseDecimals(draft.currency))}

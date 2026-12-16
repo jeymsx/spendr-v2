@@ -94,7 +94,6 @@ export function getContextHint(
 ): ContextHintValue {
   const _d = new Date()
   const today = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, '0')}-${String(_d.getDate()).padStart(2, '0')}`
-  const dow = new Date().getDay() // 0=Sun, 6=Sat
 
   /* Budget warnings take top priority. Spending only - an inflow category's
      stray budget is not a limit - and "near" is the shared 80%, the same line
@@ -104,8 +103,7 @@ export function getContextHint(
   if (overBudget) return { cat: overBudget, Icon: IconWarning, text: `Over budget on ${overBudget.name.toLowerCase()}` }
 
   const nearBudget = limited.find(c => budgetLevel(c.spent, c.budget) === 'near')
-  if (nearBudget)
-    return { cat: nearBudget, Icon: IconWarning, text: `${nearBudget.name.toLowerCase()} budget almost full` }
+  if (nearBudget) return { cat: nearBudget, Icon: IconWarning, text: `${nearBudget.name} budget almost full` }
 
   // Overdue bills first, then ones due today or tomorrow. The previous check
   // was `diff <= 1`, which is also true for anything long overdue — so a bill
@@ -134,10 +132,6 @@ export function getContextHint(
     .reduce((s, t) => s + txBase(t), 0)
   if (todayTotal > 0) return { text: `${shortAmount(todayTotal)} spent today` }
 
-  // Day-of-week fallbacks
-  if (dow === 1) return { text: 'New week, fresh start' }
-  if (dow === 5) return { text: 'Almost the weekend' }
-  if (dow === 0 || dow === 6) return { text: 'Enjoy your day off' }
   return { text: 'No spending yet today' }
 }
 

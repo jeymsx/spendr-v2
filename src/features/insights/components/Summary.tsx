@@ -150,7 +150,7 @@ export function StatPair({ income, spent }: StatPairProps) {
         zoom="income"
         tone="good"
         icon={<ArrowUpRight size={18} strokeWidth={2} />}
-        label="Income"
+        label="Came in"
         value={fmtCompact(income)}
       />
       <Stat

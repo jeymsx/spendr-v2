@@ -187,15 +187,11 @@ export default function WebDebtPerson() {
           note={square ? 'Nothing owed either way' : theyOwe ? 'Owes you' : 'You owe them'}
         />
         <Stat label="Open entries" value={String(open.length)} note={`${rows.length} in all`} />
-        <Stat label="Lent to them" value={fmt(lent)} note="Every entry, settled or not" />
-        <Stat label="Borrowed from them" value={fmt(borrowed)} note="Every entry, settled or not" />
+        <Stat label="Lent to them" value={fmt(lent)} note="All entries" />
+        <Stat label="Borrowed from them" value={fmt(borrowed)} note="All entries" />
       </div>
 
-      <Panel
-        title={`${rows.length} ${rows.length === 1 ? 'entry' : 'entries'}`}
-        meta="What the balance is made of"
-        flush
-      >
+      <Panel title={`${rows.length} ${rows.length === 1 ? 'entry' : 'entries'}`} flush>
         <DataTable
           label="Entries"
           rows={rows}
@@ -283,7 +279,9 @@ export default function WebDebtPerson() {
           </>
         }
       >
-        {confirmDebt ? `${fmt(confirmDebt.amount ?? 0)} comes off their balance. Nothing in the ledger moves.` : null}
+        {confirmDebt
+          ? `${fmt(confirmDebt.amount ?? 0)} comes off their balance. Your transactions stay as they are.`
+          : null}
       </Dialog>
       <DebtFormSheet
         open={formOpen}

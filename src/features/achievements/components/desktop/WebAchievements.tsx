@@ -24,13 +24,9 @@ import type {
 
 const Celebration = lazy(() => import('@/features/achievements/components/Celebration'))
 
-const SECTIONS = [
-  { value: 'challenges', label: 'Challenges', about: 'Beat one, keep the medal.' },
-  { value: 'milestones', label: 'Milestones', about: 'Every track has a next level.' },
-  { value: 'badges', label: 'Badges', about: 'One-offs, each earned once.' },
-]
+const SECTIONS = ['challenges', 'milestones', 'badges']
 
-const sectionOf = (v: string | null) => (SECTIONS.some(t => t.value === v) ? (v as string) : 'challenges')
+const sectionOf = (v: string | null) => (v && SECTIONS.includes(v) ? v : 'challenges')
 
 /**
  * Achievements on a computer, in the frame every page has: what you have
@@ -89,14 +85,9 @@ export default function WebAchievements() {
   const { accentColor } = useTheme()
   const logging = state.tracks.find(t => t.key === 'logging')
   const nospend = state.tracks.find(t => t.key === 'nospend')
-  const current = SECTIONS.find(s => s.value === section) ?? SECTIONS[0]
 
   return (
-    <Page
-      title="Achievements"
-      subtitle={current.about}
-      actions={<InfoButton title="How achievements work" onOpen={() => setGuide(true)} />}
-    >
+    <Page title="Achievements" actions={<InfoButton title="How achievements work" onOpen={() => setGuide(true)} />}>
       {state.loading ? (
         <div className="d-stats grid grid-cols-4 gap-5 mb-8">
           {Array.from({ length: 4 }, (_, i) => (
@@ -106,7 +97,7 @@ export default function WebAchievements() {
       ) : (
         <div className="d-stats grid grid-cols-4 gap-5 mb-8 items-stretch">
           <AchCard
-            label="Earned so far"
+            label="Earned"
             art="trophy"
             hue={accentColor}
             value={`${state.earnedCount} of ${state.total}`}
@@ -126,7 +117,7 @@ export default function WebAchievements() {
                 ? `${won} of ${finished.length} finished${active.length ? ` · ${active.length} running` : ''}`
                 : active.length
                   ? `${active.length} running now`
-                  : 'Take one on below'
+                  : ''
             }
             bar={finished.length ? (won / finished.length) * 100 : 0}
             barColor="var(--d-pos)"

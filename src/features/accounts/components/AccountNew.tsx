@@ -235,8 +235,6 @@ export default function AccountNew() {
         onClose={() => setCurrencyOpen(false)}
         selected={draft.currency}
         onSelect={(code: string) => set({ currency: code })}
-
-        hint="What this account's balance and its transactions are in."
       />
       {/* Before what you set up is thrown away (shared/hooks/useBackGuard.ts). */}
       <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />

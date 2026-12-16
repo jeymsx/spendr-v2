@@ -323,7 +323,7 @@ export default function RecurringDetail() {
         return
       }
       console.error('[RecurringDetail] post failed:', e)
-      showToast('Failed to post', 'error')
+      showToast('Could not post', 'error')
     } finally {
       setPosting(false)
     }
@@ -336,7 +336,7 @@ export default function RecurringDetail() {
       await db.recurring.update(rec.id!, { active: !rec.active })
     } catch (e) {
       console.error('[RecurringDetail] toggle failed:', e)
-      showToast('Failed to update', 'error')
+      showToast('Could not update', 'error')
     } finally {
       setToggling(false)
     }
@@ -347,11 +347,11 @@ export default function RecurringDetail() {
     try {
       await db.recurring.delete(recId)
       await deleteRecurringRemote(recId, rec?.name, rec?.syncId)
-      showToast(income ? 'Income deleted' : 'Bill deleted')
+      showToast(income ? 'Income deleted' : transfer ? 'Transfer deleted' : 'Bill deleted')
       back()
     } catch (e) {
       console.error('[RecurringDetail] delete failed:', e)
-      showToast('Failed to delete', 'error')
+      showToast('Could not delete', 'error')
       setDeleting(false)
     }
   }
@@ -626,13 +626,6 @@ export default function RecurringDetail() {
                 size="sm"
                 art="receipt"
                 title={income ? 'Nothing received yet' : transfer ? 'Nothing moved yet' : 'Nothing charged yet'}
-                body={
-                  income
-                    ? 'Each one you mark received shows here.'
-                    : transfer
-                      ? 'Each one you move shows here.'
-                      : 'Charges appear here once posted.'
-                }
               />
             ) : (
               /* Six, not all of them. Past half a year the list stops being a

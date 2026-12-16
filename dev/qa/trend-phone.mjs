@@ -4,7 +4,7 @@
 import { session, APP } from './harness.mjs'
 const THEME = process.env.THEME ?? 'light'
 const s = await session()
-const SERIES = ['Expenses', 'Income', 'Net flow']
+const SERIES = ['Spent', 'Came in', 'Net']
 const RED = '#ef4444',
   GREEN = '#22c55e',
   PRIMARY = 'var(--color-primary)'
@@ -55,19 +55,19 @@ try {
     st && same(st.lines, [RED]) && st.bars.length === 0,
     JSON.stringify(st),
   )
-  s.check('phone: only Expenses is on', same(await pressed(), ['Expenses']), JSON.stringify(await pressed()))
+  s.check('phone: only Expenses is on', same(await pressed(), ['Spent']), JSON.stringify(await pressed()))
   await s.shot('trend-phone-line-expenses.png')
 
-  await toggle('Income')
+  await toggle('Came in')
   await s.sleep(1300)
   st = await strokes()
   s.check(
     'phone: Income added - two lines, red and green, both on',
-    same(st.lines, [RED, GREEN]) && same(await pressed(), ['Expenses', 'Income']),
+    same(st.lines, [RED, GREEN]) && same(await pressed(), ['Spent', 'Came in']),
     JSON.stringify(st) + JSON.stringify(await pressed()),
   )
   await s.shot('trend-phone-two-lines.png')
-  await toggle('Net flow')
+  await toggle('Net')
   await s.sleep(1300)
   st = await strokes()
   s.check(
@@ -76,32 +76,32 @@ try {
     JSON.stringify(st),
   )
   await s.shot('trend-phone-three-lines.png')
-  await toggle('Expenses')
-  await toggle('Net flow')
+  await toggle('Spent')
+  await toggle('Net')
   await s.sleep(1300)
   st = await strokes()
   s.check(
     'phone: turning lines off leaves the ones still on, and no red',
-    same(st.lines, [GREEN]) && same(await pressed(), ['Income']),
+    same(st.lines, [GREEN]) && same(await pressed(), ['Came in']),
     JSON.stringify(st),
   )
-  await toggle('Income')
+  await toggle('Came in')
   await s.sleep(500)
   s.check(
     'phone: the last line cannot be turned off',
-    same(await pressed(), ['Income']),
+    same(await pressed(), ['Came in']),
     JSON.stringify(await pressed()),
   )
 
   // rapid toggling, then settle
-  for (const l of ['Expenses', 'Net flow', 'Expenses', 'Income', 'Net flow', 'Expenses']) {
+  for (const l of ['Spent', 'Net', 'Spent', 'Came in', 'Net', 'Spent']) {
     await toggle(l)
     await s.sleep(60)
   }
   await s.sleep(1500)
   const now = await pressed()
   st = await strokes()
-  const want = { Expenses: RED, Income: GREEN, 'Net flow': PRIMARY }
+  const want = { Spent: RED, 'Came in': GREEN, Net: PRIMARY }
   s.check(
     'phone: rapid toggling ends with exactly the lines that are on, none stale',
     same(
@@ -112,11 +112,11 @@ try {
   )
 
   // every range has the toggle and keeps the choice: Income + Net flow
-  for (const l of ['Income', 'Net flow']) if (!(await pressed()).includes(l)) await toggle(l)
-  if ((await pressed()).includes('Expenses')) await toggle('Expenses')
+  for (const l of ['Came in', 'Net']) if (!(await pressed()).includes(l)) await toggle(l)
+  if ((await pressed()).includes('Spent')) await toggle('Spent')
   await s.sleep(800)
   const keep = await pressed()
-  s.check('phone: set up Income + Net flow', same(keep, ['Income', 'Net flow']), JSON.stringify(keep))
+  s.check('phone: set up Income + Net flow', same(keep, ['Came in', 'Net']), JSON.stringify(keep))
   for (const r of ['3M', '6M', 'All', '7D', '1M']) {
     await s.clickText(r)
     await s.sleep(1500)
@@ -150,7 +150,7 @@ try {
   )
   s.check(
     'phone: a switch for each line, then curved, dots, average',
-    same(sws, ['Expenses', 'Income', 'Net flow', 'Curved line', 'Dots', 'Average']),
+    same(sws, ['Spent', 'Came in', 'Net', 'Curved line', 'Dots', 'Average']),
     JSON.stringify(sws),
   )
   const onNow = await s.evaluate(
@@ -162,10 +162,10 @@ try {
     JSON.stringify(onNow),
   )
   const lastOn = await s.evaluate(
-    `(() => { const b = document.querySelector('[role="switch"][aria-label="Expenses"]'); return b.disabled || b.getAttribute('aria-disabled') === 'true' })()`,
+    `(() => { const b = document.querySelector('[role="switch"][aria-label="Spent"]'); return b.disabled || b.getAttribute('aria-disabled') === 'true' })()`,
   )
   s.check('phone: the only line on cannot be switched off', lastOn === true, String(lastOn))
-  await clickSwitch('Income')
+  await clickSwitch('Came in')
   await s.sleep(1300)
   st = await strokes()
   s.check('phone: switching Income on adds its line to the preview', same(st.lines, [RED, GREEN]), JSON.stringify(st))
@@ -240,7 +240,7 @@ try {
   st = await strokes()
   s.check(
     'phone: Trend opens on the saved lines, with dots and average',
-    same(await pressed(), ['Expenses', 'Income']) && same(st.lines, [RED, GREEN]) && st.dots > 3,
+    same(await pressed(), ['Spent', 'Came in']) && same(st.lines, [RED, GREEN]) && st.dots > 3,
     `${JSON.stringify(await pressed())} ${JSON.stringify(st)}`,
   )
   await s.shot('trend-phone-saved.png')
@@ -270,7 +270,7 @@ try {
   await s.sleep(800)
   s.check(
     'phone: ?type=income opens on Income alone',
-    same(await pressed(), ['Income']),
+    same(await pressed(), ['Came in']),
     JSON.stringify(await pressed()),
   )
 
@@ -284,7 +284,7 @@ try {
   st = await strokes()
   s.check(
     'phone: a setting stored by the first version (one name, no grain) still opens',
-    same(await pressed(), ['Net flow']) && st.areas.length === 1,
+    same(await pressed(), ['Net']) && st.areas.length === 1,
     JSON.stringify(await pressed()) + JSON.stringify(st),
   )
 

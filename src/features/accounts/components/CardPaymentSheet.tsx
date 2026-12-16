@@ -189,9 +189,7 @@ export default function CardPaymentSheet({
               className="mt-1 mx-auto max-w-[268px] text-13 leading-snug
               text-slate-400 dark:text-slate-500"
             >
-              Moves money to the card.
-              <br />
-              Nothing is spent.
+              Not counted as spending.
             </p>
           </div>
 

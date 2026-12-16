@@ -34,11 +34,10 @@ export default function StorageBlocked() {
       </div>
       <h1 className="text-base font-semibold text-slate-800 dark:text-white">Spendr can’t save here</h1>
       <p className="text-13 text-slate-500 dark:text-slate-400 mt-1.5 max-w-[300px] leading-relaxed">
-        This browser isn’t letting Spendr keep data on this device. A private window does this, and so does a setting
-        that stops sites saving data.
+        A private window or a site setting is blocking storage.
       </p>
       <p className="text-13 text-slate-500 dark:text-slate-400 mt-2 max-w-[300px] leading-relaxed">
-        Open Spendr in a normal window, or allow this site to save data, then try again.
+        Open Spendr in a normal window, or let this site save data.
       </p>
       <Button className="mt-5 px-6" onClick={() => window.location.reload()}>
         Try again

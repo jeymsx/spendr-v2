@@ -257,11 +257,7 @@ export default function WebGoal() {
         >
           {funding.length === 0 ? (
             <div className="px-6 pb-6">
-              <p className="text-14 text-[var(--d-text-2)] leading-relaxed">
-                This goal is not attached to an account, so its progress can never move. Attach one and it starts
-                tracking itself.
-              </p>
-              <Btn variant="tint" size="sm" className="mt-3" onClick={() => setEditOpen(true)}>
+              <Btn variant="tint" size="sm" onClick={() => setEditOpen(true)}>
                 Attach an account
               </Btn>
             </div>
@@ -294,7 +290,7 @@ export default function WebGoal() {
           <div className="px-6 py-4 border-t border-[var(--d-border)] text-13 text-[var(--d-text-3)]">
             {goal.archived
               ? 'Archived, so it is not claiming any of your balance.'
-              : 'A goal only watches your balance; it never moves money. Archiving frees what it holds for the goals below it.'}
+              : 'Archiving frees what it holds for the goals below it.'}
           </div>
         </Panel>
       </div>
@@ -314,7 +310,7 @@ export default function WebGoal() {
           </>
         }
       >
-        Your money stays exactly where it is. A goal only ever watches your balance, it never moves it.
+        Your money stays where it is.
       </Dialog>
       <GoalFormSheet
         open={editOpen}

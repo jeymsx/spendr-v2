@@ -207,7 +207,7 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
       onClose()
     } catch (e) {
       console.error('[TemplateForm] save failed:', e)
-      showToast('Failed to save template', 'error')
+      showToast('Could not save the template', 'error')
       setSaving(false)
     }
   }
@@ -221,7 +221,7 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
       onClose()
     } catch (e) {
       console.error('[TemplateForm] delete failed:', e)
-      showToast('Failed to delete template', 'error')
+      showToast('Could not delete the template', 'error')
       setSaving(false)
     }
   }
@@ -528,7 +528,7 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateMa
       await deleteTemplateRemote(tpl.id!, tpl.name, tpl.syncId)
     } catch (e) {
       console.error('[TemplateManager] delete failed:', e)
-      showToast('Failed to delete template', 'error')
+      showToast('Could not delete the template', 'error')
     }
   }
 
@@ -537,11 +537,7 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateMa
   const listBody = (
     <>
       {templates === undefined ? null : templates.length === 0 ? (
-        <EmptyState
-          art="template"
-          title="No templates yet"
-          body={<>Add one below, or toggle &ldquo;Save as template&rdquo; when confirming any transaction</>}
-        />
+        <EmptyState art="template" title="No templates yet" body="Or turn on Save as template when you save one." />
       ) : (
         <Card surface="list" clip className="mx-5 mb-3">
           {(templates ?? []).map((tpl, i) => (
@@ -563,9 +559,7 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateMa
           <IconPlus size={15} strokeWidth="2.5" />
           New template
         </Button>
-        <p className="text-11 text-slate-400 dark:text-slate-500 text-center mt-2.5">
-          Hold a template to quickly delete it
-        </p>
+        <p className="text-11 text-slate-400 dark:text-slate-500 text-center mt-2.5">Hold a template to delete it</p>
       </div>
       <div className="h-8 shrink-0" />
     </>
@@ -585,7 +579,7 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateMa
     return (
       <>
         <SubPage
-          title="Quick templates"
+          title="Templates"
           action={
             <IconButton label="New template" variant="primary" onClick={openAdd}>
               <IconPlus />
@@ -618,7 +612,7 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateMa
         scrim={45}
         maxHeight="92vh"
         surface="bg-page"
-        title="Quick templates"
+        title="Templates"
         titleAction={
           <button
             onClick={onClose}

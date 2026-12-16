@@ -97,9 +97,9 @@ describe("last month's leftovers", () => {
   it('offers them while nothing has been decided', async () => {
     store.rows = stamp()
     renderPage()
-    expect(await screen.findByText(/You did not spend .* last month/)).toBeTruthy()
+    expect(await screen.findByText(/Move it into a goal/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Dismiss' })).toBeTruthy()
-    expect(screen.queryByText(/unspent last month/)).toBeNull()
+    expect(screen.getAllByText(/unspent last month/)).toHaveLength(1)
   })
 
   /** One quiet line that still opens the sheet. */
@@ -108,7 +108,7 @@ describe("last month's leftovers", () => {
     renderPage()
     expect(await screen.findByText(/unspent last month/)).toBeTruthy()
     expect(screen.getByRole('button', { name: /Keep it/ })).toBeTruthy()
-    expect(screen.queryByText(/You did not spend/)).toBeNull()
+    expect(screen.queryByText(/Move it into a goal/)).toBeNull()
   })
 
   /** The bug: this line stayed, and a second tap moved the same money again. */
@@ -117,7 +117,7 @@ describe("last month's leftovers", () => {
     renderPage()
     await screen.findByText('By category')
     expect(screen.queryByText(/unspent last month/)).toBeNull()
-    expect(screen.queryByText(/You did not spend/)).toBeNull()
+    expect(screen.queryByText(/Move it into a goal/)).toBeNull()
     expect(screen.queryByRole('button', { name: /Keep it/ })).toBeNull()
   })
 
@@ -127,7 +127,7 @@ describe("last month's leftovers", () => {
     renderPage()
     await screen.findByText('By category')
     expect(screen.queryByText(/unspent last month/)).toBeNull()
-    expect(screen.queryByText(/You did not spend/)).toBeNull()
+    expect(screen.queryByText(/Move it into a goal/)).toBeNull()
   })
 })
 

@@ -128,7 +128,7 @@ export default function TemplatePickerSheet({ open, onClose, type, onSelect }: T
     /* 80vh, because a template list is long and browsing it is the task. The
        "Close" text button in the old header is gone: the scrim, Escape and
        the handle all close a sheet, and Sheet provides all three. */
-    <Sheet open={open} onClose={onClose} z={130} maxHeight="80dvh" title="Quick templates">
+    <Sheet open={open} onClose={onClose} z={130} maxHeight="80dvh" title="Templates">
       <div className="-mx-5">
         {rawTemplates === undefined ? null : templates.length === 0 ? (
           <EmptyState art="template" title="No templates yet" body="Save a transaction as a template to use it here." />

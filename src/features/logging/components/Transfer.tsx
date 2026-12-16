@@ -396,7 +396,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
       })
     } catch (e) {
       console.error('[Transfer] save failed:', e)
-      showToast('Failed to save transfer', 'error')
+      showToast('Could not save the transfer', 'error')
       setSaving(false)
     }
   }
@@ -457,7 +457,6 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
           placeholder={zeroAmount(fromCur)}
           label="Amount"
         />
-        <p className="text-xs text-slate-400 dark:text-slate-500 mt-2 tracking-wide">Amount</p>
         {/* What that is in the ledger's currency, and the rate it used.
             Renders nothing at all unless this account is held in another
             currency, which is every account for most people. */}
@@ -512,7 +511,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
         {/* same-account warning */}
         {fromAccount && toAccount && fromAccount.id === toAccount.id && (
           <p className="text-xs text-amber-600 dark:text-amber-400 text-center px-2 -mt-2">
-            From and To accounts must be different.
+            Pick two different accounts.
           </p>
         )}
 
@@ -542,7 +541,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
               {receivedTouched && amount > 0 && received > 0
                 ? `Your rate: 1 ${fromCur} = ${fmtRate(received / amount)} ${toCur}`
                 : estimate != null
-                  ? "At today's rate. Change it to what actually arrived."
+                  ? "At today's rate. Change it to what arrived."
                   : 'No exchange rate yet. Enter what arrived.'}
             </p>
             {legacyCross && (
@@ -559,13 +558,11 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
         {overpayWarning && (
           <div className="px-4 py-3 rounded-2xl bg-amber-50 dark:bg-amber-500/[0.08] border border-amber-200 dark:border-amber-500/20 -mt-1">
             <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-              <IconWarning size={13} className="inline-block mr-1 -mt-px" /> Payment exceeds outstanding balance
+              <IconWarning size={13} className="inline-block mr-1 -mt-px" /> More than you owe
             </p>
             <p className="text-xs text-amber-600 dark:text-amber-500 mt-0.5">
-              {fmt(creditOutstanding, toCur)} is currently owed on {toAccount!.name}
-              {'.'} {'Paying '}
-              {fmt(received, toCur)} will overpay by {fmt(received - creditOutstanding!, toCur)}. The excess won't
-              increase available credit beyond the card limit.
+              {fmt(creditOutstanding, toCur)} owed on {toAccount!.name}. This overpays by{' '}
+              {fmt(received - creditOutstanding!, toCur)}, and won't raise your limit.
             </p>
           </div>
         )}
@@ -574,9 +571,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
             on an edit it shows what was charged, and saving moves, changes or
             removes it with the transfer. */}
         <div>
-          <SectionLabel>
-            Transfer fee <span className="font-normal text-slate-400 dark:text-slate-600">(optional)</span>
-          </SectionLabel>
+          <SectionLabel>Fee</SectionLabel>
           <div className={fieldFrame()}>
             <span className="text-slate-400 dark:text-slate-500 text-sm shrink-0">
               {baseSymbol(fromAccount?.currency)}
@@ -630,7 +625,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
             (crosses && !(received > 0))
           }
         >
-          {isEdit ? (saving ? 'Saving…' : 'Save changes') : 'Review transfer'}
+          {isEdit ? (saving ? 'Saving…' : 'Save changes') : 'Review'}
         </Button>
       </div>
 

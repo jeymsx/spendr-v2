@@ -22,7 +22,7 @@ export default function CategoryPickerSheet({
   categories,
   selected,
   onSelect,
-  title = 'Select a category',
+  title = 'Category',
   intro = null,
 }: CategoryPickerSheetProps) {
   const pick = (cat: Category) => {

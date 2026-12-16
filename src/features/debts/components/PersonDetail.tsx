@@ -292,7 +292,7 @@ export default function PersonDetail() {
         onConfirm={() => handleDelete(confirmDebt!)}
         busy={busy}
         title="Delete this entry?"
-        body="It comes off their balance. Nothing in the ledger moves."
+        body="It comes off their balance. Your transactions stay as they are."
         amount={confirmDebt ? fmt(confirmDebt.amount ?? 0) : null}
       >
         <DetailRow label="Who" value={person.label} padded={false} isLast />

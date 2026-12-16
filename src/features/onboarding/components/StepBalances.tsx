@@ -36,7 +36,7 @@ export const StepBalances = forwardRef<HTMLHeadingElement, StepBalancesProps>(fu
   return (
     <>
       <StepBody>
-        <Heading ref={ref} title="How much is in each?" sub="A rough number is fine. You can skip this." />
+        <Heading ref={ref} title="How much is in each?" sub="A rough number is fine." />
         <div className="flex flex-col gap-3">
           {accounts.map(acct => {
             const brand = accountBrand(acct)
@@ -58,7 +58,7 @@ export const StepBalances = forwardRef<HTMLHeadingElement, StepBalancesProps>(fu
                 {credit ? (
                   <div className="grid grid-cols-2 gap-2">
                     <label className="flex flex-col gap-1.5">
-                      <span className="text-12 font-medium text-slate-400 pl-2">Owed now</span>
+                      <span className="text-12 font-medium text-slate-400 pl-2">Owed</span>
                       <MoneyField
                         value={balances[acct.name] ?? ''}
                         onChange={moneyChangeHandler(v => onBalance(acct.name, v), baseDecimals(currency))}

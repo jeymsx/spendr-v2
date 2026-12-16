@@ -456,10 +456,7 @@ export default function ShareSheet({
           </div>
         )}
         <div className="w-full flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-15 font-semibold text-slate-900 dark:text-white">Hide amounts</p>
-            <p className="text-13 text-slate-500 dark:text-slate-400">Keeps the story, leaves out every amount</p>
-          </div>
+          <p className="min-w-0 text-15 font-semibold text-slate-900 dark:text-white">Hide amounts</p>
           <Switch
             on={hide}
             onChange={(v: boolean) => {

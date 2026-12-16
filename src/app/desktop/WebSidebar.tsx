@@ -147,8 +147,8 @@ export default function WebSidebar() {
             type="button"
             className="web-brand-toggle"
             onClick={toggle}
-            aria-label="Open the sidebar"
-            title="Open the sidebar"
+            aria-label="Open sidebar"
+            title="Open sidebar"
           >
             <img src="/icons/icon-192.png" alt="" width={32} height={32} className="d-brand-logo web-brand" />
             <span className="web-brand-swap" aria-hidden="true">
@@ -163,8 +163,8 @@ export default function WebSidebar() {
               type="button"
               className="web-sidebar-fold"
               onClick={toggle}
-              aria-label="Close the sidebar"
-              title="Close the sidebar"
+              aria-label="Close sidebar"
+              title="Close sidebar"
             >
               <ISidebar size={16} />
             </button>

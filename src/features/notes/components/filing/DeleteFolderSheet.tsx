@@ -51,8 +51,10 @@ export function DeleteFolderSheet({ folder, count, onClose, onDeleted }: DeleteF
     >
       <p className="text-14 text-slate-600 dark:text-slate-300">
         {count > 0
-          ? `The ${count === 1 ? 'note' : `${count} notes`} in it will stay, in All notes. Only the folder goes.`
-          : 'It has no notes in it. Only the folder goes.'}
+          ? count === 1
+            ? 'Its note moves to All notes.'
+            : `Its ${count} notes move to All notes.`
+          : 'It’s empty.'}
       </p>
     </Sheet>
   )
