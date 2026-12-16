@@ -29,6 +29,24 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ title, desc }) => ({ title, desc })),
   },
   {
+    version: '1.5.0',
+    date: '2026-12-15',
+    items: [
+      {
+        title: 'Recurring transfers',
+        desc: 'Move a set amount between your accounts on a schedule, like savings every payday. Spendr reminds you on the day, and one tap moves it.',
+      },
+      {
+        title: 'Several on one day, one reminder',
+        desc: 'Transfers due on the same day come as one reminder. Change the amount this time, skip one, or move them all.',
+      },
+      {
+        title: 'Twice a month, your days',
+        desc: 'Twice a month now asks which two days, so pay on the 10th and 25th lands where it should.',
+      },
+    ],
+  },
+  {
     version: '1.4.0',
     date: '2026-12-09',
     items: [
