@@ -9,7 +9,11 @@ import type { ExpenseSaveInput } from './useExpenseSave'
  * the old total: ₱500 split two ways, corrected to ₱800, went in as ₱500.
  */
 
-vi.mock('@/db/txHelpers', () => ({ checkOverdraw: async () => null, saveTemplate: vi.fn(), updateTransaction: vi.fn() }))
+vi.mock('@/db/txHelpers', () => ({
+  checkOverdraw: async () => null,
+  saveTemplate: vi.fn(),
+  updateTransaction: vi.fn(),
+}))
 vi.mock('@/db/wishes', () => ({ markBought: vi.fn() }))
 vi.mock('@/features/logging/lib/expenseSave', () => ({
   buildExpenseRows: vi.fn(),
