@@ -239,7 +239,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
     try {
       await deleteAccountLocal(account!)
       // Without this the next pull re-adds the account from Supabase.
-      await deleteAccountRemote(account!.name)
+      await deleteAccountRemote(account!.name, account!.syncId)
       /* As a page, Back would land on this account's own page - which now
          says "Account not found". Accounts is where it lived. */
       if (isPage) leaveGuard.leave(() => navigate('/accounts', { replace: true }))

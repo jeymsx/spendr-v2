@@ -253,12 +253,30 @@ export async function restoreBackup(raw: string | object) {
   const wishes = stamp(data.wishes as WishRow[] | undefined)
 
   const keptTxIds = new Set(transactions.map(t => t.txId).filter(Boolean))
-  const droppedTxIds = oldTxs.map(t => t.txId).filter(id => id && !keptTxIds.has(id))
+  // A file with no transactions in it has nothing to say about them: none are dropped.
+  const droppedTxIds = Array.isArray(data.transactions)
+    ? oldTxs.map(t => t.txId).filter(id => id && !keptTxIds.has(id))
+    : []
 
-  const keptAccountNames = new Set(accounts.map(a => a.name))
-  const keptTemplateNames = new Set(templates.map(t => t.name))
-  const keptCategoryKeys = new Set(categories.map(c => `${c.name}|${c.type}`))
-  const keptGoalNames = new Set(goals.map(g => g.name))
+  /* The rows the file does not have, of the tables it carries. By the stable
+     id as well as the name: an account renamed since the backup is the same
+     row in the cloud, and deleting it there under its new name deleted the
+     one just restored. */
+  const droppedOf = <T extends { syncId?: string | null }>(
+    section: unknown,
+    old: T[],
+    kept: T[],
+    nameOf: (row: T) => string | undefined,
+  ): T[] => {
+    if (!Array.isArray(section)) return []
+    const ids = new Set(kept.map(r => r.syncId).filter(Boolean))
+    const names = new Set(kept.map(nameOf))
+    return old.filter(r => nameOf(r) && !names.has(nameOf(r)) && !(r.syncId && ids.has(r.syncId)))
+  }
+  const droppedAccounts = droppedOf(data.accounts, oldAccounts, accounts, a => a.name)
+  const droppedTemplates = droppedOf(data.templates, oldTemplates, templates, t => t.name)
+  const droppedCategories = droppedOf(data.categories, oldCategories, categories, c => c.name && `${c.name}|${c.type}`)
+  const droppedGoals = droppedOf(data.goals, oldGoals, goals, g => g.name)
   const keptChallengeIds = new Set(challenges.map(c => c.syncId).filter(Boolean))
   const keptTrashIds = new Set(trash.map(e => e.syncId).filter(Boolean))
   const keptNoteIds = new Set(notes.map(n => n.syncId).filter(Boolean))
@@ -383,26 +401,13 @@ export async function restoreBackup(raw: string | object) {
 
   // Queued outside the Dexie transaction: these write to meta through their own
   // helper, and a failure here must not roll the restore back.
-  for (const a of oldAccounts) {
-    if (a.name && !keptAccountNames.has(a.name)) await queueRemoteDelete('accounts', { name: a.name })
-  }
-  for (const c of oldCategories) {
-    if (c.name && !keptCategoryKeys.has(`${c.name}|${c.type}`)) {
-      await queueRemoteDelete('categories', { name: c.name, type: c.type })
-    }
-  }
-  for (const t of oldTemplates) {
-    if (t.name && !keptTemplateNames.has(t.name)) await queueRemoteDelete('templates', { name: t.name })
-  }
-  /* Only when the file actually carried goals. Restoring a backup written
-     before goals existed must not read "no goals in the file" as "delete every
-     goal" - it has nothing to say about them, and the clear above is guarded
-     the same way. */
-  if (Array.isArray(data.goals)) {
-    for (const g of oldGoals) {
-      if (g.name && !keptGoalNames.has(g.name)) await queueRemoteDelete('goals', { name: g.name })
-    }
-  }
+  for (const a of droppedAccounts)
+    await queueRemoteDelete('accounts', a.syncId ? { sync_id: a.syncId } : { name: a.name })
+  for (const c of droppedCategories)
+    await queueRemoteDelete('categories', c.syncId ? { sync_id: c.syncId } : { name: c.name, type: c.type })
+  for (const t of droppedTemplates)
+    await queueRemoteDelete('templates', t.syncId ? { sync_id: t.syncId } : { name: t.name })
+  for (const g of droppedGoals) await queueRemoteDelete('goals', g.syncId ? { sync_id: g.syncId } : { name: g.name })
   /* The same for challenges, by their syncId. Left on the server, an attempt
      started after the backup would come straight back on the next pull - and
      one it had finished would sit beside the backup's copy still running. */
@@ -472,9 +477,9 @@ export async function restoreBackup(raw: string | object) {
   return {
     counts,
     droppedTransactions: droppedTxIds.length,
-    removedAccounts: oldAccounts.filter(a => a.name && !keptAccountNames.has(a.name)).length,
-    removedCategories: oldCategories.filter(c => c.name && !keptCategoryKeys.has(`${c.name}|${c.type}`)).length,
-    removedGoals: Array.isArray(data.goals) ? oldGoals.filter(g => g.name && !keptGoalNames.has(g.name)).length : 0,
+    removedAccounts: droppedAccounts.length,
+    removedCategories: droppedCategories.length,
+    removedGoals: droppedGoals.length,
   }
 }
 

@@ -17,10 +17,16 @@ type Row = { [field: string]: unknown; updatedAt?: string; name?: string }
 
 /** What was written, by table: [method, rows]. */
 let writes: Record<string, Array<[string, Row[]]>> = {}
+/** What this device holds before the restore, by table. */
+let held: Record<string, Row[]> = {}
+/** Every delete the cloud was asked for. */
+let queued: Array<[string, unknown]> = []
+/** What was put in meta, by key. */
+let metaPuts: Record<string, unknown> = {}
 
 vi.mock('@/db/db', () => {
   const table = (name: string) => ({
-    toArray: async (): Promise<Row[]> => [],
+    toArray: async (): Promise<Row[]> => held[name] ?? [],
     clear: async () => {},
     bulkAdd: async (rows: Row[]) => {
       ;(writes[name] ??= []).push(['bulkAdd', rows])
@@ -30,7 +36,9 @@ vi.mock('@/db/db', () => {
       ;(writes[name] ??= []).push(['bulkPut', rows])
       return rows.length
     },
-    put: async () => {},
+    put: async (row: Row) => {
+      if (name === 'meta') metaPuts[row.key as string] = row.value
+    },
     get: async (): Promise<Row | undefined> => undefined,
     delete: async () => {},
   })
@@ -44,7 +52,9 @@ vi.mock('@/db/db', () => {
   return { default: db, UNSYNCED: 0, SYNCED: 1 }
 })
 vi.mock('@/sync/sync', () => ({
-  queueRemoteDelete: vi.fn(),
+  queueRemoteDelete: vi.fn(async (table: string, match: unknown) => {
+    queued.push([table, match])
+  }),
   resetWatermarks: vi.fn(async () => {}),
   resetLedgerWatermark: vi.fn(async () => {}),
 }))
@@ -71,6 +81,9 @@ const backup = () => ({
 
 beforeEach(() => {
   writes = {}
+  held = {}
+  queued = []
+  metaPuts = {}
 })
 
 describe('restoreBackup', () => {
@@ -115,5 +128,47 @@ describe('restoreBackup', () => {
     await restoreBackup(old)
     expect(writes.accounts[0][1][0]).not.toHaveProperty('syncedAt')
     expect(writes.accounts[0][1][0].name).toBe('Cash')
+  })
+
+  it('leaves alone a row that was only renamed since: deleting its new name in the cloud deletes the one just restored', async () => {
+    held = {
+      accounts: [{ id: 1, name: 'Wallet', syncId: 'a1' }],
+      categories: [{ id: 1, name: 'Groceries', type: 'expense', syncId: 'c1' }],
+      templates: [{ id: 1, name: 'Dinner', syncId: 't1' }],
+      goals: [{ id: 1, name: 'Japan', syncId: 'g1' }],
+    }
+    const result = await restoreBackup(backup())
+    expect(queued).toEqual([])
+    expect(result).toMatchObject({ removedAccounts: 0, removedCategories: 0, removedGoals: 0 })
+  })
+
+  it('deletes what was made after the backup by its own id, and by name only without one', async () => {
+    held = {
+      accounts: [
+        { id: 2, name: 'GCash', syncId: 'a2' },
+        { id: 3, name: 'Old tin' },
+      ],
+      goals: [{ id: 2, name: 'Laptop', syncId: 'g2' }],
+    }
+    await restoreBackup(backup())
+    expect(queued).toEqual([
+      ['accounts', { sync_id: 'a2' }],
+      ['accounts', { name: 'Old tin' }],
+      ['goals', { sync_id: 'g2' }],
+    ])
+  })
+
+  it('takes a section the file lacks as nothing said, not as everything deleted', async () => {
+    held = {
+      transactions: [{ id: 1, txId: 'mine' }],
+      accounts: [{ id: 1, name: 'GCash', syncId: 'a2' }],
+      categories: [{ id: 1, name: 'Pets', type: 'expense', syncId: 'c2' }],
+      templates: [{ id: 1, name: 'Dinner', syncId: 't2' }],
+    }
+    const { debts } = backup()
+    const result = await restoreBackup({ version: 2, debts })
+    expect(queued).toEqual([])
+    expect(metaPuts).not.toHaveProperty('deletedTxIds')
+    expect(result.droppedTransactions).toBe(0)
   })
 })

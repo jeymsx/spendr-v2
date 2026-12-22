@@ -19,6 +19,7 @@ import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Skeleton, { SkeletonList } from '@/shared/ui/Skeleton'
+import { deleteGoalRemote } from '@/sync/sync'
 
 import GoalFormSheet from './GoalFormSheet'
 import { GoalRing, fmtTargetDate, fmtDateFull } from './Shared'
@@ -74,6 +75,8 @@ export default function GoalDetail() {
     setWorking(true)
     try {
       await db.goals.delete(goal!.id!)
+      // Without this the next pull puts it back from the cloud.
+      await deleteGoalRemote(goal!.name, goal!.syncId)
       showToast('Goal deleted')
       /* Leaving the page it was about, with replace so Back does not walk
          into a dead route. */

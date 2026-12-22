@@ -417,6 +417,24 @@ describe('pullChanges', () => {
     expect(serverWrites).toContain('update note_folders')
   })
 
+  /* Two devices offline, each with a new row, and both numbered it 1. */
+  it('keeps both when another device made a different one with the same number', async () => {
+    localFolders = [{ id: 1, name: 'Bills', syncId: 'mine', updatedAt: '2026-10-02T00:00:00.000Z' }]
+    server.note_folders = [{ ...real('Work'), local_id: 1, updated_at: '2026-10-03T00:00:00.000Z' }]
+    await pullChanges('u1')
+    expect(localFolders.map(f => [f.name, f.syncId])).toEqual([
+      ['Bills', 'mine'],
+      ['Work', 'f1'],
+    ])
+  })
+
+  it('still knows its own row by number and name, and takes the id the cloud has for it', async () => {
+    localFolders = [{ id: 1, name: 'Work', syncId: 'mine', updatedAt: '2026-09-02T00:00:00.000Z' }]
+    server.note_folders = [{ ...real('Work'), local_id: 1 }]
+    await pullChanges('u1')
+    expect(localFolders.map(f => [f.name, f.syncId])).toEqual([['Work', 'f1']])
+  })
+
   it('reads only the tables it is asked for: a budget changed elsewhere is not a reason to read the whole account', async () => {
     await pullChanges('u1', { only: new Set(['accounts']) })
     expect(asked).toContain('accounts')

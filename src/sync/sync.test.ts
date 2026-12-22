@@ -32,6 +32,7 @@ import {
   isLocalIdConflict,
   unknownColumnOf,
   columnsToDrop,
+  deleteDebtRemote,
   deleteRecurringRemote,
   fetchAllRows,
   newest,
@@ -983,6 +984,21 @@ describe('deleteRecurringRemote', () => {
     const queued: Array<{ t: string; m: Record<string, unknown> }> = []
     await deleteRecurringRemote(null, '', null, (t, m) => queued.push({ t, m }))
     expect(queued).toEqual([])
+  })
+})
+
+describe('deleteDebtRemote', () => {
+  /* The cloud's local_id is whichever device's numbering went up last: debt 5
+     here can be another debt there, and it was deleted too. */
+  it("queues the stable id alone, never this device's number beside it", async () => {
+    const queued: Array<{ t: string; m: Record<string, unknown> }> = []
+    const queue = async (t: string, m: Record<string, unknown>) => {
+      queued.push({ t, m })
+    }
+    await deleteDebtRemote(null, 5, 'debt-ben', queue)
+    expect(queued).toEqual([{ t: 'debts', m: { sync_id: 'debt-ben' } }])
+    await deleteDebtRemote(null, 6, null, queue)
+    expect(queued[1]).toEqual({ t: 'debts', m: { local_id: 6 } })
   })
 })
 

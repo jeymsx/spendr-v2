@@ -71,18 +71,27 @@ export async function pushLedger(userId: string) {
   // meta holds every kind of value; this key only ever holds tx_ids.
   const deletedTxIds = (deletedMeta?.value ?? []) as string[]
   if (deletedTxIds.length > 0) {
-    const { error: delErr } = await (
-      await getSupabase()
-    )
-      .from('transactions')
-      .delete()
-      .eq('user_id', userId)
-      .in('tx_id', deletedTxIds)
-    if (!delErr) {
+    /* A hundred at a time: the ids travel in the address of the request, and
+       a restore that drops hundreds made one too long to be accepted - on
+       every sync after, while the other devices kept the rows. */
+    const AT_ONCE = 100
+    for (let i = 0; i < deletedTxIds.length; i += AT_ONCE) {
+      const batch = deletedTxIds.slice(i, i + AT_ONCE)
+      const { error: delErr } = await (
+        await getSupabase()
+      )
+        .from('transactions')
+        .delete()
+        .eq('user_id', userId)
+        .in('tx_id', batch)
+      if (delErr) {
+        console.error('[sync] transaction deletes failed, kept for next time:', delErr.message)
+        break
+      }
       /* Off the list: the ones that went. Read again rather than emptied - a
          transaction deleted while this was on its way is not among them, and
          emptying the list lost that delete for good. */
-      const sent = new Set(deletedTxIds)
+      const sent = new Set(batch)
       await db.transaction('rw', db.meta, async () => {
         const now = ((await db.meta.get('deletedTxIds'))?.value ?? []) as string[]
         await db.meta.put({ key: 'deletedTxIds', value: now.filter(id => !sent.has(id)) })

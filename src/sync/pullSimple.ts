@@ -67,8 +67,13 @@ export async function pullSimpleTable<R extends RemoteSyncedRow>(
        because being findable is the entire job of having one. */
     const bySync = row.sync_id ? await dexieTable.where('syncId').equals(row.sync_id).first() : null
 
-    const localId = first ? null : row.local_id
-    const existing = bySync ? null : localId ? await dexieTable.get(localId) : null
+    /* A number is only this device's own count, and two devices offline both
+       count to the same one: a debt added on each took the other's place, and
+       one of the two was gone. So a row that has a stable id is matched on
+       its number only when the name agrees as well. */
+    const localId = first || bySync ? null : row.local_id
+    const numbered = localId ? await dexieTable.get(localId) : null
+    const existing = numbered && (!row.sync_id || (!!row.name && numbered.name === row.name)) ? numbered : null
 
     // Prefer a custom finder (compound key), fall back to single nameKey
     const byName =

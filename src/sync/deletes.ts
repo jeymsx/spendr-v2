@@ -26,11 +26,13 @@ export interface PendingDelete {
  * @param match  Column/value pairs identifying the row, e.g. { name }.
  */
 export async function queueRemoteDelete(table: string, match: Record<string, unknown>) {
-  const meta = await db.meta.get(PENDING_KEY)
-  // meta holds every kind of value; this key only ever holds the queue.
-  const list = (meta?.value ?? []) as PendingDelete[]
-  list.push({ table, match })
-  await db.meta.put({ key: PENDING_KEY, value: list })
+  // Read and written as one step: two tabs deleting at once each lost the other's entry.
+  await db.transaction('rw', db.meta, async () => {
+    const meta = await db.meta.get(PENDING_KEY)
+    // meta holds every kind of value; this key only ever holds the queue.
+    const list = (meta?.value ?? []) as PendingDelete[]
+    await db.meta.put({ key: PENDING_KEY, value: [...list, { table, match }] })
+  })
 }
 
 /**
@@ -41,17 +43,18 @@ export async function queueRemoteDelete(table: string, match: Record<string, unk
  * @param row  column/value pairs the row can be known by
  */
 export async function cancelRemoteDelete(table: string, row: Record<string, unknown>) {
-  const meta = await db.meta.get(PENDING_KEY)
-  const list = (meta?.value ?? []) as PendingDelete[]
-  const kept = list.filter(
-    p =>
-      !(
-        p.table === table &&
-        Object.entries(p.match ?? {}).length > 0 &&
-        Object.entries(p.match ?? {}).every(([k, v]) => row[k] !== undefined && row[k] === v)
-      ),
-  )
-  if (kept.length !== list.length) await db.meta.put({ key: PENDING_KEY, value: kept })
+  await db.transaction('rw', db.meta, async () => {
+    const list = await getPendingDeletes()
+    const kept = list.filter(
+      p =>
+        !(
+          p.table === table &&
+          Object.entries(p.match ?? {}).length > 0 &&
+          Object.entries(p.match ?? {}).every(([k, v]) => row[k] !== undefined && row[k] === v)
+        ),
+    )
+    if (kept.length !== list.length) await db.meta.put({ key: PENDING_KEY, value: kept })
+  })
 }
 
 export async function getPendingDeletes() {
@@ -113,6 +116,11 @@ export async function flushPendingDeletes(userId: string) {
 // on the next successful sync instead of being quietly reverted by the pull.
 
 /**
+ * A debt, by its own id when it has one, and by nothing else then. It used to
+ * go out by local_id as well, as a harmless extra - but the cloud's local_id
+ * is the numbering of whichever device sent the row last, so deleting debt 5
+ * here took somebody else's debt 5 with it, on every device.
+ *
  * @param _userId  unused; callers hand in whatever user they hold, often none
  * @param syncId  the row's stable id, when it has one
  */
@@ -122,15 +130,16 @@ export async function deleteDebtRemote(
   syncId: string | null = null,
   queue: typeof queueRemoteDelete = queueRemoteDelete,
 ) {
-  await queue('debts', { local_id: debtId })
-  /* And by the stable id when the row has one, for the reason spelled out
-     under deleteRecurringRemote: a local_id shifts whenever the database is
-     cleared and re-filled, and a delete aimed at an id the server no longer
-     recognises matches nothing at all - the row survives, the next pull
-     brings it back, and deleting it again does nothing either. sync_id does
-     not shift. Queueing both costs one extra no-op DELETE and covers the
-     rows that predate stamping. */
-  if (syncId) await queue('debts', { sync_id: syncId })
+  await queue('debts', syncId ? { sync_id: syncId } : { local_id: debtId })
+}
+
+/**
+ * A goal, by its own id when it has one. Without this the next pull finds the
+ * cloud's copy, sees a goal this device lacks, and puts it back.
+ */
+export async function deleteGoalRemote(name: string, syncId: string | null = null) {
+  if (syncId) await queueRemoteDelete('goals', { sync_id: syncId })
+  else if (name) await queueRemoteDelete('goals', { name })
 }
 
 /**
@@ -172,9 +181,14 @@ export async function deleteRecurringRemote(
   if (localId != null) await queue('recurring', { local_id: localId })
 }
 
-/** Accounts are unique on (user_id, name). */
-export async function deleteAccountRemote(name: string) {
-  if (name) await queueRemoteDelete('accounts', { name })
+/**
+ * An account, by its own id when it has one: renamed offline and then deleted,
+ * its new name matches nothing in the cloud, and it came back under the old one.
+ * The name is the fallback for a row from before stable ids.
+ */
+export async function deleteAccountRemote(name: string, syncId: string | null = null) {
+  if (syncId) await queueRemoteDelete('accounts', { sync_id: syncId })
+  else if (name) await queueRemoteDelete('accounts', { name })
 }
 
 /**

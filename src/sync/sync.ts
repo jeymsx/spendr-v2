@@ -28,6 +28,7 @@ export {
   deleteDebtRemote,
   deleteRecurringRemote,
   deleteAccountRemote,
+  deleteGoalRemote,
   deleteCategoryRemote,
   deleteTemplateRemote,
 } from './deletes'

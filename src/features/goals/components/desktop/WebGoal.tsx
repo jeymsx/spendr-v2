@@ -19,6 +19,7 @@ import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import Popover, { MenuItem, MenuSep } from '@/shared/ui/desktop/Popover'
 import { DetailSkeleton } from '@/shared/ui/desktop/Skeletons'
+import { deleteGoalRemote } from '@/sync/sync'
 
 /**
  * One goal on a computer: its name and where it stands at the top, its
@@ -92,6 +93,8 @@ export default function WebGoal() {
     setWorking(true)
     try {
       await db.goals.delete(goal.id!)
+      // Without this the next pull puts it back from the cloud.
+      await deleteGoalRemote(goal.name, goal.syncId)
       showToast('Goal deleted')
       navigate('/goals', { replace: true })
     } catch (e) {
