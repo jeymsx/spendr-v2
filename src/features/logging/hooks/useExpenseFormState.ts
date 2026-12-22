@@ -27,6 +27,8 @@ export function useExpenseFormState() {
   const [customTerm, setCustomTerm] = useState(false)
   const [divideOpen, setDivideOpen] = useState(false)
   const [splitLegs, setSplitLegs] = useState<SplitLeg[] | null>(null)
+  // The amount the split was made of, to notice the amount moving after it.
+  const [dividedOf, setDividedOf] = useState<number | null>(null)
   /** [{ name, amount }] owed back to you on this expense. */
   const [people, setPeople] = useState<PersonShare[] | null>(null)
   /** The division as it was ENTERED, so reopening the screen restores it. */
@@ -81,6 +83,8 @@ export function useExpenseFormState() {
     setDivideOpen,
     splitLegs,
     setSplitLegs,
+    dividedOf,
+    setDividedOf,
     people,
     setPeople,
     peopleSplit,

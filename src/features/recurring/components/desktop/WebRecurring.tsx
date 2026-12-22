@@ -12,13 +12,13 @@ import OverdrawWarningSheet from '@/features/logging/components/OverdrawWarningS
 import BillMark from '@/features/recurring/components/BillMark'
 import TransferMoveSheet from '@/features/recurring/components/TransferMoveSheet'
 import {
-  toMonthlyAmount,
   FREQ_LABEL,
   daysUntil,
   dueStatus,
   parseDateLocal,
   semiDaysLabel,
 } from '@/features/recurring/lib/recurring'
+import { monthlyTotal } from '@/features/recurring/lib/recurringList'
 import { isBillRecurring, isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
 import { dueTransfers, transferLine } from '@/features/recurring/lib/transfers'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
@@ -94,8 +94,8 @@ export default function WebRecurring() {
   useEffect(() => {
     if (allRec !== undefined && toMove.length === 0 && params.has('move')) setParams({}, { replace: true })
   }, [allRec, toMove.length, params, setParams])
-  const monthlyBills = bills.reduce((s, r) => s + toMonthlyAmount(r.amount, r.frequency), 0)
-  const monthlyIncome = active.filter(isIncomeRecurring).reduce((s, r) => s + toMonthlyAmount(r.amount, r.frequency), 0)
+  const monthlyBills = monthlyTotal(bills)
+  const monthlyIncome = monthlyTotal(active.filter(isIncomeRecurring))
   const dueNow = bills.filter(r => (daysUntil(r.nextDate) ?? 99) <= 0)
   const thisWeek = bills.filter(r => {
     const n = daysUntil(r.nextDate)

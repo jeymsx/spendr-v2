@@ -297,8 +297,10 @@ export function monthsUntil(iso: string | null | undefined, today: Date): number
 /**
  * What this goal needs per month to land on its target date.
  *
- * Returns null when there is no date or nothing left to save, and flags the
- * date as past rather than dividing by zero or a negative - "₱-4,500 a month"
+ * Returns null when there is no date or nothing left to save. In its last
+ * month a goal needs all that is left, and it is overdue only once the day
+ * itself has gone by: the whole months left are already 0 on the 1st of the
+ * month it is due. A past date is flagged rather than dividing by zero or a negative - "₱-4,500 a month"
  * is worse than no number at all.
  */
 export function pace(
@@ -310,8 +312,10 @@ export function pace(
   const months = monthsUntil(goal.targetDate, today)
   if (months === null) return null
   if (left <= 0) return { months, perMonth: 0, done: true, overdue: false }
-  if (months <= 0) return { months, perMonth: left, done: false, overdue: true }
-  return { months, perMonth: left / months, done: false, overdue: false }
+  const midnight = new Date(today)
+  midnight.setHours(0, 0, 0, 0)
+  const overdue = new Date(`${goal.targetDate}T00:00:00`) < midnight
+  return { months, perMonth: left / Math.max(1, months), done: false, overdue }
 }
 
 // ── Rank helpers ─────────────────────────────────────────────────────────────

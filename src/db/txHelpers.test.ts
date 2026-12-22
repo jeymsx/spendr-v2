@@ -1206,6 +1206,70 @@ describe('a month-end bill keeps its day', () => {
   })
 })
 
+describe("deleting a bill's charge", () => {
+  const rent = (over = {}) => ({
+    id: 50,
+    syncId: 'rent-1',
+    name: 'Rent',
+    amount: 100,
+    account: 'Maya Savings',
+    category: 'Bills',
+    frequency: 'monthly',
+    nextDate: '2026-12-05',
+    dueDay: 5,
+    active: true,
+    ...over,
+  })
+  const paid = (id: number, date: string, over = {}) => ({
+    id,
+    txId: `rent-${id}`,
+    type: 'expense',
+    amount: 100,
+    account: 'Maya Savings',
+    category: 'Bills',
+    date: `${date}T08:00:00+08:00`,
+    recurringId: 50,
+    recurringSyncId: 'rent-1',
+    recurringPrevDate: date,
+    ...over,
+  })
+  const remove = (...ids: number[]) =>
+    deleteTxGroup(store.transactions.filter(t => ids.includes(t.id as number)) as unknown as Transaction[])
+
+  beforeEach(() => {
+    store.recurring.push(rent())
+    store.transactions.push(paid(91, '2026-09-05'), paid(92, '2026-10-05'), paid(93, '2026-11-05'))
+  })
+
+  it('makes the latest one due again', async () => {
+    await remove(93)
+    expect(store.recurring[0].nextDate).toBe('2026-11-05')
+  })
+
+  it('leaves the bill where it is when the charge is an old one: it is not overdue since September', async () => {
+    await remove(91)
+    expect(store.recurring[0].nextDate).toBe('2026-12-05')
+  })
+
+  it('leaves it when the same date was charged twice and one stays', async () => {
+    store.transactions.push(paid(94, '2026-11-05'))
+    await remove(94)
+    expect(store.recurring[0].nextDate).toBe('2026-12-05')
+  })
+
+  it('goes back over two at once', async () => {
+    await remove(92, 93)
+    expect(store.recurring[0].nextDate).toBe('2026-10-05')
+  })
+
+  it("knows a charge that came from another device, which has only the bill's stable id", async () => {
+    store.transactions.push(paid(95, '2026-12-05', { recurringId: undefined }))
+    store.recurring[0].nextDate = '2027-01-05'
+    await remove(95)
+    expect(store.recurring[0].nextDate).toBe('2026-12-05')
+  })
+})
+
 describe('a due date already paid', () => {
   const rent = (over = {}) => ({
     id: 50,

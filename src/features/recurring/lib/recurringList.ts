@@ -2,6 +2,7 @@ import { isLoan } from '@/features/accounts/lib/accountMeta'
 import { loanStatus } from '@/features/accounts/lib/loans'
 import { FREQ_ORDER, FREQ_LABEL, toMonthlyAmount, parseDateLocal, daysUntil } from '@/features/recurring/lib/recurring'
 import { isBillRecurring, isIncomeRecurring } from '@/features/recurring/lib/recurringWrite'
+import { txBase } from '@/shared/lib/money/fxContext'
 import { fmtCompact } from '@/shared/lib/money/money'
 import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 
@@ -34,13 +35,16 @@ export function enrichRecurring(
   }))
 }
 
+/** A bill's amount in the ledger's own currency: $20 a month is not ₱20 of the total. */
+const inBase = (r: RecurringRow) => txBase({ type: 'expense', amount: r.amount ?? 0, account: r.account ?? undefined })
+
 /**
- * The monthly figure for a set of recurring rows.
+ * The monthly figure for a set of recurring rows, in the ledger's currency.
  *
  * @param {RecurringRow[]} rows
  */
 export function monthlyTotal(rows: RecurringRow[]): number {
-  return rows.reduce((s, r) => s + toMonthlyAmount(r.amount, r.frequency), 0)
+  return rows.reduce((s, r) => s + toMonthlyAmount(inBase(r), r.frequency), 0)
 }
 
 /**
@@ -131,7 +135,7 @@ export function groupFigure(items: EnrichedRecurring[]): string {
   /* The group's bills, or - for a group of nothing but
      income, a payday on the cut-offs - what comes in. */
   const live = items.filter(r => r.active)
-  const bills = live.filter(isBillRecurring).reduce((s, r) => s + (r.amount ?? 0), 0)
-  const inc = live.filter(isIncomeRecurring).reduce((s, r) => s + (r.amount ?? 0), 0)
+  const bills = live.filter(isBillRecurring).reduce((s, r) => s + inBase(r), 0)
+  const inc = live.filter(isIncomeRecurring).reduce((s, r) => s + inBase(r), 0)
   return bills > 0 || inc <= 0 ? fmtCompact(bills) : `+${fmtCompact(inc)}`
 }

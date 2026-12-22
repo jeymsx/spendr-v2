@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 
 import AccountPickerSheet, { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
 import { chipClass } from '@/features/accounts/components/Shared'
+import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { refundableAmount, refundedAmount } from '@/features/transactions/lib/txMoney'
 import FadeScroller from '@/shared/components/FadeScroller'
 import { IconChevronRight } from '@/shared/components/Icons'
-import { currencyOfTx } from '@/shared/lib/money/fxContext'
+import { currencyOfAccountName, currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt, baseDecimals } from '@/shared/lib/money/money'
 import { parseMoney, numToMoneyStr, typedAmount } from '@/shared/lib/money/moneyInput'
 import { MONEY_IN } from '@/shared/lib/tones'
@@ -73,6 +74,13 @@ export default function RefundSheet({
   /* The purchase's own currency: a refund of a $40 charge is in dollars,
      and every figure on this sheet is a slice of that same charge. */
   const cur = currencyOfTx(tx)
+
+  /* Where the money can land: the account it left, whatever that is, or money
+     you hold in the same currency - the figure is in the purchase's. */
+  const usable = useMemo(
+    () => accounts.filter(a => a.name === tx?.account || (isLiquid(a) && currencyOfAccountName(a.name) === cur)),
+    [accounts, tx?.account, cur],
+  )
 
   const remaining = useMemo(() => refundableAmount(tx, allTxs), [tx, allTxs])
   const already = useMemo(() => refundedAmount(tx, allTxs), [tx, allTxs])
@@ -189,7 +197,7 @@ export default function RefundSheet({
       <AccountPickerSheet
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
-        accounts={accounts}
+        accounts={usable}
         selected={to}
         onSelect={setTo}
       />

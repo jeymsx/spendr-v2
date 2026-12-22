@@ -10,12 +10,14 @@ export function useExpenseHandlers({
   categories,
   accounts,
   splitLegs,
+  amount,
   setAccount,
   setAcctError,
   setInstallMonths,
   setCustomTerm,
   setCatChosen,
   setSplitLegs,
+  setDividedOf,
   setPeople,
   setPeopleSplit,
   setAmountStr,
@@ -27,12 +29,14 @@ export function useExpenseHandlers({
   categories: Category[] | undefined
   accounts: Account[] | undefined
   splitLegs: SplitLeg[] | null
+  amount: number
   setAccount: (v: Account | null) => void
   setAcctError: (v: boolean) => void
   setInstallMonths: (v: number) => void
   setCustomTerm: (v: boolean) => void
   setCatChosen: (v: boolean) => void
   setSplitLegs: (v: SplitLeg[] | null) => void
+  setDividedOf: (v: number | null) => void
   setPeople: (v: PersonShare[] | null) => void
   setPeopleSplit: (v: SplitValue | null) => void
   setAmountStr: (v: string) => void
@@ -65,6 +69,7 @@ export function useExpenseHandlers({
   function clearDivision() {
     if (splitLegs?.length) setCatChosen(true)
     setSplitLegs(null)
+    setDividedOf(null)
     setPeople(null)
     setPeopleSplit(null)
   }
@@ -92,6 +97,7 @@ export function useExpenseHandlers({
     split: SplitValue | null
   }) {
     setSplitLegs(legs)
+    setDividedOf(legs?.length || shares?.length ? amount : null)
     setPeople(shares)
     setPeopleSplit(split)
     /* A division and a term are exclusive. The door to this screen is

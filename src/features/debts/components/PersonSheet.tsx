@@ -3,12 +3,16 @@ import { useEffect, useMemo, useState } from 'react'
 import db from '@/db/db'
 import { settleWithPerson, deleteTxGroup } from '@/db/txHelpers'
 import AccountPickerSheet, { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
+import { isLiquid } from '@/features/accounts/lib/accountMeta'
+import { settleSource } from '@/features/debts/lib/settleSource'
 import { outstanding, isSettled } from '@/features/logging/lib/people'
 import { IconChevronRight } from '@/shared/components/Icons'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { parseMoney, numToMoneyStr, moneyChangeHandler } from '@/shared/lib/money/moneyInput'
 import { CAVEAT, MONEY_IN } from '@/shared/lib/tones'
+import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import AmountHero from '@/shared/ui/AmountHero'
 import AmountInput from '@/shared/ui/AmountInput'
@@ -64,9 +68,14 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
   const youOwe = net < -0.005
   const square = !theyOwe && !youOwe
 
-  /* Anything that can hold money. A card cannot: settling up with a friend
-     moves cash, and a credit account would record it as borrowing. */
-  const usable = useMemo(() => accounts.filter(a => a.type !== 'credit'), [accounts])
+  /* Money you hold, in the currency debts are kept in. A card would record it
+     as borrowing, an investment is not cash you can hand over (and, holding
+     the most, was picked first), and a dollar account took the pesos as dollars. */
+  const base = useBaseCurrency()
+  const usable = useMemo(
+    () => accounts.filter(a => isLiquid(a) && currencyOfAccountName(a.name) === base),
+    [accounts, base],
+  )
 
   /* Opened at the full balance - and reset on OPEN, not whenever a dependency
      moves. This used to depend on `usable`, which is derived from a live
@@ -112,8 +121,7 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
         /* Refund the category the money left from when every open row agrees
            on one. Mixed sources have no single category to credit, so it
            falls back to an ordinary inflow. */
-        category: onlyCategory(person!.rows),
-        sourceTxId: onlySource(person!.rows),
+        ...settleSource(person!.rows, theyOwe ? 'owed_to_me' : 'i_owe'),
       })
       /* Undo is deleteTxGroup on the row it just wrote - the same reversal
          a swipe-delete runs, not a second implementation of it. The
@@ -293,26 +301,4 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
       />
     </>
   )
-}
-
-/** The category every open row agrees on, or null when they disagree. */
-function onlyCategory(rows: Debt[] | null | undefined) {
-  const cats = new Set(
-    (rows ?? [])
-      .filter(d => !isSettled(d))
-      .map(d => d.sourceCategory)
-      .filter(Boolean),
-  )
-  return cats.size === 1 ? [...cats][0] : null
-}
-
-/** The purchase every open row points at, or null. */
-function onlySource(rows: Debt[] | null | undefined) {
-  const src = new Set(
-    (rows ?? [])
-      .filter(d => !isSettled(d))
-      .map(d => d.sourceTxId)
-      .filter(Boolean),
-  )
-  return src.size === 1 ? [...src][0] : null
 }

@@ -203,6 +203,22 @@ describe('a plan as one purchase', () => {
   }
   const all = [...phone, lunch]
 
+  /* "Refund · Phone (1/3)" ends like a payment of a plan, and was counted as one: three times over, or not at all. */
+  it('counts a refund of one payment as that refund, not as a plan of its own', () => {
+    const refund = (n: number) => ({
+      id: 20 + n,
+      description: `Refund · Phone (${n}/3)`,
+      date: '2026-02-12T04:00:00.000Z',
+      amount: -3000,
+      refundOf: `tx-${n}`,
+      type: 'expense',
+      category: 'Gadgets',
+      account: 'BPI Credit',
+    })
+    const rows = spendingRows([...all, refund(1), refund(2)])
+    expect(rows.filter(t => t.id! > 20).map(t => t.amount)).toEqual([-3000, -3000])
+  })
+
   it('spends the whole price on the purchase date, and nothing after', () => {
     const rows = spendingRows(all)
     expect(rows.map(t => t.id)).toEqual([1, 9])

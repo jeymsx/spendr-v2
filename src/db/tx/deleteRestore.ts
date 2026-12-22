@@ -1,6 +1,7 @@
 /** Deleting a transaction with everything tied to it, and bringing it back. Part of db/txHelpers.ts. */
 
 import { applyBalanceEffect, reverseBalanceEffect } from '@/db/balances'
+import { chargeFor } from '@/db/bills'
 import db, { UNSYNCED } from '@/db/db'
 import { unfoldLoanPayment, loanPairOf } from '@/features/accounts/lib/loans'
 import { advanceNextDate } from '@/features/recurring/lib/recurring'
@@ -50,10 +51,10 @@ export async function restoreDeletedTx(tx: Transaction): Promise<boolean> {
     // The delete rolled this bill's nextDate back to the posted date; roll it
     // forward again — but only if nothing else has moved it since, so a bill
     // re-posted in the meantime isn't clobbered.
-    if (tx.recurringId && tx.recurringPrevDate) {
-      const rec = await db.recurring.get(tx.recurringId)
+    if (tx.recurringPrevDate) {
+      const rec = await billOf(tx)
       if (rec && rec.nextDate === tx.recurringPrevDate) {
-        await db.recurring.update(tx.recurringId, {
+        await db.recurring.update(rec.id!, {
           nextDate: advanceNextDate(tx.recurringPrevDate, rec.frequency, rec.dueDay, rec.semiDays),
         })
       }
@@ -76,6 +77,34 @@ export async function restoreDeletedTx(tx: Transaction): Promise<boolean> {
   })
 
   return restored
+}
+
+/** The bill a charge paid: by its stable id first, since a row number is only this device's own. */
+async function billOf(tx: Transaction) {
+  return (
+    (tx.recurringSyncId ? await db.recurring.where('syncId').equals(tx.recurringSyncId).first() : null) ??
+    (tx.recurringId ? await db.recurring.get(tx.recurringId) : null)
+  )
+}
+
+/**
+ * Make bills due again for the charges just deleted, the latest first.
+ *
+ * Only a bill standing one step past what the charge paid: deleting a charge
+ * from months ago, or one of two for the same date, says nothing about what is
+ * due now, and used to leave the bill overdue since then.
+ */
+async function unpayBills(charges: Transaction[]) {
+  const latestFirst = charges
+    .filter(t => t.recurringPrevDate && (t.recurringId || t.recurringSyncId))
+    .sort((a, b) => b.recurringPrevDate!.localeCompare(a.recurringPrevDate!))
+  for (const tx of latestFirst) {
+    const due = tx.recurringPrevDate!
+    const rec = await billOf(tx)
+    if (!rec || rec.nextDate !== advanceNextDate(due, rec.frequency, rec.dueDay, rec.semiDays)) continue
+    if (await chargeFor(rec, due)) continue
+    await db.recurring.update(rec.id!, { nextDate: due })
+  }
 }
 
 /**
@@ -104,10 +133,6 @@ export async function deleteTxGroup(txs: Transaction[], journal?: DeletionJourna
       if (tx.txId) tombstones.add(tx.txId)
       await reverseBalanceEffect(tx)
       await db.transactions.delete(tx.id!)
-      if (tx.recurringId && tx.recurringPrevDate) {
-        await db.recurring.update(tx.recurringId, { nextDate: tx.recurringPrevDate })
-      }
-
       /* A settlement puts money back and marks rows paid. Deleting it has
            to do both in reverse, or the money returns and the debt stays
            settled - somebody owes you again and nothing on the debts page
@@ -179,6 +204,7 @@ export async function deleteTxGroup(txs: Transaction[], journal?: DeletionJourna
       }
     }
 
+    await unpayBills(list)
     await db.meta.put({ key: 'deletedTxIds', value: [...tombstones] })
   })
 

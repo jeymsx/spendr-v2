@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { TYPE_LABEL, INVESTMENT_KIND_LABEL } from '@/features/accounts/lib/accountMeta'
 import { useAccountsView } from '@/features/accounts/lib/accounts'
-import { nextDueDate } from '@/features/accounts/lib/creditCycle'
+import { upcomingDueDate } from '@/features/accounts/lib/creditBills'
 import { AccountCard } from '@/features/home/components/Tiles'
 import { useNetWorthSeries, monthEnds } from '@/features/insights/lib/netWorthOverTime'
 import { shortDate } from '@/features/transactions/components/desktop/TxParts'
@@ -116,7 +116,7 @@ export default function WebAccounts() {
 
     // The card whose statement falls due first, and what is left to pay on it.
     const due = creditRows
-      .map(r => ({ r, st: credit[r.acct.name], on: nextDueDate(r.acct.dueDate) }))
+      .map(r => ({ r, st: credit[r.acct.name], on: upcomingDueDate(credit[r.acct.name], r.acct.dueDate) }))
       .filter(x => x.on && x.st?.stmtOutstanding > 0.005)
       .sort((a, b) => +a.on! - +b.on!)[0]
     const avail = due

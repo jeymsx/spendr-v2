@@ -45,8 +45,12 @@ export function parseInstallmentLabel(description?: string | null) {
   return { base: m[1], index, total }
 }
 
-/** True when this row looks like part of an installment plan. */
+/**
+ * True when this row looks like part of an installment plan. A refund of a
+ * payment is named after it, "(1/12)" and all, and is not one.
+ */
 export function isInstallmentRow(tx?: Partial<Transaction> | null) {
+  if (tx?.refundOf || (tx?.amount ?? 0) < 0) return false
   return !!tx?.installmentId || !!parseInstallmentLabel(tx?.description)
 }
 

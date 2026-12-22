@@ -27,6 +27,9 @@ export interface ExpenseSaveInput {
   category: Category | null
   account: Account | null
   splitLegs: SplitLeg[] | null
+  /** What the amount was when it was split; null with no split. */
+  dividedOf: number | null
+  setDivideOpen: (v: boolean) => void
   people: PersonShare[] | null
   installMonths: number
   isInstallment: boolean
@@ -57,6 +60,8 @@ export function useExpenseSave({
   category,
   account,
   splitLegs,
+  dividedOf,
+  setDivideOpen,
   people,
   installMonths,
   isInstallment,
@@ -101,6 +106,16 @@ export function useExpenseSave({
       err = true
     }
     if (err) return
+
+    /* The amount moved after the split was made, so the parts no longer add
+       up to it - and the parts are what gets saved. Back to the split, where
+       the first category takes up the difference, rather than a silent guess
+       at who owes the rest. */
+    if (dividedOf != null && Math.abs(dividedOf - amount) > 0.004) {
+      showToast('The amount changed. Check the split again', 'error')
+      setDivideOpen(true)
+      return
+    }
 
     /* What this will actually take out of the account.
 

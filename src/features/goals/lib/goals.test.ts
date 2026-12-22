@@ -130,6 +130,15 @@ describe('pace', () => {
     expect(p!.perMonth).toBe(4000)
   })
 
+  /* Under a month away is not past: a goal due 31 December read "has passed" all December. */
+  it('is not overdue until its date has gone by, and asks for all that is left in the last month', () => {
+    const goal = { target: 5000, saved: 1000, targetDate: '2026-12-31' }
+    for (const day of ['2026-12-01T09:00:00', '2026-12-31T21:00:00'])
+      expect(pace(goal, new Date(day)), day).toMatchObject({ overdue: false, perMonth: 4000 })
+    expect(pace({ ...goal, targetDate: '2027-01-05' }, new Date('2026-12-23T09:00:00'))!.overdue).toBe(false)
+    expect(pace(goal, new Date('2027-01-01T00:30:00'))!.overdue).toBe(true)
+  })
+
   it('says done when the target is met, whatever the date', () => {
     const p = pace({ target: 5000, saved: 5000, targetDate: '2025-01-01' }, new Date('2026-01-01'))
     expect(p!.done).toBe(true)
