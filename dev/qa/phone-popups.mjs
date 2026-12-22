@@ -26,6 +26,11 @@ const back = async () => {
 }
 /** Focuses a button by its words, as a tap does, and presses it. */
 const press = async (words, within = 'body') => {
+  // A dev server draws a page's first visit late.
+  await s.until(
+    `[...document.querySelectorAll('button, a')].some(e => ${new RegExp(words, 'i')}.test((e.getAttribute('aria-label') || e.innerText).trim()))`,
+    words.startsWith('^Back') ? 500 : 10000,
+  )
   const found = await run(
     (w, inside) => {
       const re = new RegExp(w, 'i')

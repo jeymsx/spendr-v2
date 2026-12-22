@@ -238,7 +238,7 @@ try {
   await s.sleep(800)
   s.check(
     'Delete says the notes stay',
-    /will stay|stay, in All notes/.test(await s.evaluate(`document.querySelector('.sheet-panel')?.textContent ?? ''`)),
+    /moves? to All notes/.test(await s.evaluate(`document.querySelector('.sheet-panel')?.textContent ?? ''`)),
   )
   await click('.sheet-panel button', 'Delete folder')
   await s.sleep(1000)

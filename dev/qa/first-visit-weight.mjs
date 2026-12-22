@@ -87,7 +87,10 @@ for (const mode of ['phone', 'web']) {
     `[...document.querySelectorAll('button')].some(b => /Move them to my account|Keep both/.test(b.textContent))`,
     10000,
   )
-  s.check(`${mode}: the stored session is restored (the first-sync question shows)`, !!asked)
+  /* The phone comes first, to an empty cloud: with nothing there to overwrite
+     it is not asked. Its data is up there by the time the computer signs in. */
+  const signedIn = asked || (mode === 'phone' && (await s.evaluate(`/Pull to sync/.test(document.body.innerText)`)))
+  s.check(`${mode}: the stored session is restored`, !!signedIn)
   s.check(
     `${mode}: and the client was loaded for it`,
     loaded(s).some(u => /supabase-js|supabaseClient|vendor-supabase/.test(u)),

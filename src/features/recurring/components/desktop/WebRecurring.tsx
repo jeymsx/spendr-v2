@@ -310,7 +310,19 @@ export default function WebRecurring() {
                         size={18}
                         boxClass="w-[30px] h-[30px] rounded-[10px]"
                       />
-                      <MiddleTruncate text={r.name} className="font-medium" />
+                      {isTransferRecurring(r) ? (
+                        /* Under the name, not in Account: that column steps out
+                           when room is short, and a transfer is its two ends. */
+                        <span className="min-w-0">
+                          <MiddleTruncate text={r.name} className="font-medium" />
+                          <MiddleTruncate
+                            text={`${r.account} to ${r.toAccount ?? '?'}`}
+                            className="text-12 d-cell-muted"
+                          />
+                        </span>
+                      ) : (
+                        <MiddleTruncate text={r.name} className="font-medium" />
+                      )}
                       {!r.active && <span className="d-badge">Paused</span>}
                       {r.split && <span className="d-badge">Split</span>}
                     </span>
@@ -364,9 +376,7 @@ export default function WebRecurring() {
                         account={acctMap[r.account as string] ?? ({ name: r.account } as Partial<Account>)}
                         size="sm"
                       />
-                      <span className="truncate d-cell-muted">
-                        {isTransferRecurring(r) ? `${r.account} to ${r.toAccount ?? '?'}` : r.account}
-                      </span>
+                      <span className="truncate d-cell-muted">{r.account}</span>
                     </span>
                   ),
                 },

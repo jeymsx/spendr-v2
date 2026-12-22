@@ -6,7 +6,7 @@ const THEME = process.env.THEME ?? 'light'
 const s = await session()
 const SERIES = ['Spent', 'Came in', 'Net']
 const RED = '#ef4444',
-  GREEN = '#22c55e',
+  GREEN = '#10b981',
   PRIMARY = 'var(--color-primary)'
 const strokes = () =>
   s.evaluate(`(() => {

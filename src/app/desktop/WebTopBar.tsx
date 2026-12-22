@@ -56,12 +56,7 @@ export default function WebTopBar() {
   return (
     <header className="d-topbar">
       {/* The name holds the visible words, in order, then what the button is. */}
-      <button
-        type="button"
-        className="d-search-trigger"
-        onClick={() => openPalette()}
-        aria-label={`Search and commands, ${MOD} K`}
-      >
+      <button type="button" className="d-search-trigger" onClick={() => openPalette()} aria-label={`Search, ${MOD} K`}>
         <ISearch size={17} />
         <span className="flex-1 text-left truncate">Search…</span>
         <kbd className="d-kbd">{MOD} K</kbd>

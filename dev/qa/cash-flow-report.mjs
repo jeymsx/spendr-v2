@@ -101,7 +101,7 @@ try {
   const sum = await s.evaluate(`document.querySelector('.d-flow-pop')?.textContent ?? null`)
   s.check(
     'the middle node gives the period in short',
-    /in short/.test(sum ?? '') && /Came in/.test(sum) && /Went out/.test(sum),
+    /^Summary/.test(sum ?? '') && /Came in/.test(sum) && /Went out/.test(sum),
     sum,
   )
   await s.shot('cf-summary.png')
