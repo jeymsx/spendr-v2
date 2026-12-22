@@ -4,6 +4,7 @@ import { ordinal } from '@/features/recurring/lib/recurring'
 import { fmt, fmtCompact, fmtHidden } from '@/shared/lib/money/money'
 import { parseMoney } from '@/shared/lib/money/moneyInput'
 import Card from '@/shared/ui/Card'
+import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 import ProgressBar from '@/shared/ui/ProgressBar'
 import { useSwap } from '@/shared/ui/useSwap'
 
@@ -184,14 +185,15 @@ export function HoldingTile({
           </span>
         )}
       </span>
-      <span className="mt-2 block text-13 font-semibold leading-tight text-slate-800 dark:text-white truncate">
-        {acct.name || (loan ? 'New loan' : 'New investment')}
-      </span>
+      <MiddleTruncate
+        text={acct.name || (loan ? 'New loan' : 'New investment')}
+        className="mt-2 text-13 font-semibold leading-tight text-slate-800 dark:text-white"
+      />
       <span className="block text-11 text-slate-500 dark:text-slate-400 truncate">{sub}</span>
       <span className="mt-auto block">
         <span
           key={`fig-${k}`}
-          className={`${swap} block text-16 font-bold leading-tight tabular-nums truncate ${
+          className={`${swap} block text-16 max-[359px]:text-14 font-bold leading-tight tabular-nums truncate ${
             loan ? 'text-red-500 dark:text-red-400' : 'text-slate-900 dark:text-white'
           }`}
         >

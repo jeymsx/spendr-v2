@@ -1,4 +1,5 @@
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
+import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 
 import BrandMark from './BrandMark'
 
@@ -59,12 +60,10 @@ export default function AccountLine({ role, account }: AccountLineProps) {
       <CardThumb account={account} />
       <span className="flex-1 min-w-0">
         <span className="block text-11 leading-tight text-slate-400 dark:text-slate-500">{role}</span>
-        <span
-          className="block text-14 font-semibold leading-tight truncate
-          text-slate-800 dark:text-slate-100"
-        >
-          {account.name}
-        </span>
+        <MiddleTruncate
+          text={account.name ?? ''}
+          className="text-14 font-semibold leading-tight text-slate-800 dark:text-slate-100"
+        />
       </span>
     </div>
   )
@@ -85,12 +84,10 @@ export function TransferLeg({ role, account }: AccountLineProps) {
       <CardThumb account={account} sm />
       <span className="min-w-0">
         <span className="block text-11 leading-tight text-slate-400 dark:text-slate-500">{role}</span>
-        <span
-          className="block text-14 font-semibold leading-tight truncate
-          text-slate-800 dark:text-slate-100"
-        >
-          {account.name}
-        </span>
+        <MiddleTruncate
+          text={account.name ?? ''}
+          className="text-14 font-semibold leading-tight text-slate-800 dark:text-slate-100"
+        />
       </span>
     </div>
   )

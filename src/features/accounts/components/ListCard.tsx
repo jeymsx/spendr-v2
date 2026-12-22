@@ -6,6 +6,7 @@ import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
 import { upcomingDueDate } from '@/features/accounts/lib/creditBills'
 import { ordinal } from '@/features/recurring/lib/recurring'
 import { fmt, fmtCompact, fmtHidden } from '@/shared/lib/money/money'
+import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 import RollingNumber from '@/shared/ui/RollingNumber'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import { useSwap } from '@/shared/ui/useSwap'
@@ -232,7 +233,7 @@ export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(funct
         <span className="flex items-center gap-2.5 min-w-0">
           <BrandMark mark={brand.mark} size={22} className="shrink-0" />
           <span className="min-w-0">
-            <span className="block text-14 font-semibold leading-tight truncate">{acct.name}</span>
+            <MiddleTruncate text={acct.name ?? ''} className="text-14 font-semibold leading-tight" />
             {subtitle && <span className="block text-10 text-white/65 truncate">{subtitle}</span>}
           </span>
         </span>

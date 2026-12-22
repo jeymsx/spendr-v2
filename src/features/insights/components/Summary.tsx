@@ -113,9 +113,13 @@ function Stat({ to, zoom, tone, icon, label, value, valueClass = 'text-slate-900
         e.preventDefault()
         openFrom(e.currentTarget, () => navigate(to), zoom)
       }}
-      className="flex items-center gap-3 min-w-0 px-3.5 py-3"
+      className="flex items-center gap-3 max-[359px]:gap-2 min-w-0 px-3.5 max-[359px]:px-2.5 py-3"
     >
-      <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${TILE[tone]}`} aria-hidden="true">
+      <span
+        // Smaller on the narrowest phones, where the figure beside it was cut short.
+        className={`w-9 h-9 max-[359px]:w-8 max-[359px]:h-8 rounded-xl flex items-center justify-center shrink-0 ${TILE[tone]}`}
+        aria-hidden="true"
+      >
         {icon}
       </span>
       <span className="min-w-0 flex flex-col">

@@ -4,6 +4,7 @@ import { TYPE_LABEL } from '@/features/accounts/lib/accountMeta'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
 import { fmt } from '@/shared/lib/money/money'
 import Card from '@/shared/ui/Card'
+import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 import Sheet from '@/shared/ui/Sheet'
 
 import BrandMark from './BrandMark'
@@ -228,7 +229,7 @@ function AccountRow({
       <AccountChip acct={acct} />
 
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{acct.name}</p>
+        <MiddleTruncate text={acct.name ?? ''} className="text-sm font-semibold text-slate-800 dark:text-white" />
         <p className="text-xs text-slate-400 dark:text-slate-500">{TYPE_LABEL[acct.type] ?? acct.type}</p>
       </div>
 
@@ -295,7 +296,7 @@ function ChildRow({ acct, selected, creditAvailMap, onPick, isLast }: ChildRowPr
       <AccountChip acct={acct} size="sm" />
 
       <div className="flex-1 min-w-0">
-        <p className="text-13 font-medium text-slate-700 dark:text-slate-200 truncate">{acct.name}</p>
+        <MiddleTruncate text={acct.name ?? ''} className="text-13 font-medium text-slate-700 dark:text-slate-200" />
         <p className="text-11 text-slate-400 dark:text-slate-500">{TYPE_LABEL[acct.type] ?? acct.type}</p>
       </div>
 
