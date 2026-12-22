@@ -15,7 +15,7 @@ import type { Account } from '@/types'
  */
 
 /** The figure the sheet opens at, following what is owed until it is typed over. */
-export function useOpeningAmount(open: boolean, figure: number): [string, (amount: string) => void] {
+export function useOpeningAmount(open: boolean, figure: number): [string, (value: string) => void] {
   const [amount, setAmount] = useState('')
   const typed = useRef(false)
   useEffect(() => {
@@ -24,7 +24,6 @@ export function useOpeningAmount(open: boolean, figure: number): [string, (amoun
       return
     }
     // The sheet stays mounted between openings, so it is filled in on the way in.
-
     if (!typed.current) setAmount(figure > 0 ? numToMoneyStr(figure) : '')
   }, [open, figure])
   const type = (value: string) => {

@@ -53,7 +53,8 @@ try {
   await s.sleep(800)
 
   const home = await text()
-  check('Home: found pay in Next 30 days', /Usual pay/.test(home), home.slice(0, 200))
+  // On its own row, or, on days when three bills come before it, in the line above them.
+  check('Home: found pay in Next 30 days', /Usual pay|Until payday/.test(home), home.slice(0, 200))
   await open(APP + '/insights/forecast', 3000)
   const fc = await text()
   check('Forecast: pay found in history', /found in your history/i.test(fc) && /Safe to spend/.test(fc))

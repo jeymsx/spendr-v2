@@ -3,7 +3,7 @@
 // focus goes in and comes back, and it fits the narrowest phone. And two
 // things about sheets: one on its way out takes no more taps, and an amount
 // changed after it was split goes back to the split.
-/* global document, getComputedStyle, innerWidth, innerHeight */
+/* global document, innerWidth, innerHeight */
 import { session, APP } from './harness.mjs'
 import { seedIdb } from './seed.mjs'
 
