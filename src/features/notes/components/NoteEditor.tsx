@@ -310,7 +310,11 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
     }
   }, [noteId])
 
+  const removing = useRef(false)
   async function remove() {
+    // Once: a second tap went back twice, off the notes altogether.
+    if (removing.current) return
+    removing.current = true
     setMenuOpen(false)
     await flush()
     await trashNote(noteId)

@@ -1630,6 +1630,11 @@ html.dark body {
   animation: sheetIn 0.32s var(--ease-sheet) forwards;
 }
 
+/* A sheet on its way out takes no more taps: a second tap on Pay or Save
+   landed on the same button as it slid away, and did it again. */
+.sheet-panel-exit {
+  pointer-events: none;
+}
 .sheet-panel-exit {
   animation: sheetOut 0.24s var(--ease-sheet) forwards;
 }

@@ -255,7 +255,7 @@ async function pressEverything(p) {
   const here = await s.evaluate('location.pathname + location.search')
   for (let i = 0; i < n; i++) {
     const label = await s.evaluate(
-      `(() => { const b = document.querySelector('[data-press="${i}"]'); if (!b) return null; const t = (b.getAttribute('aria-label') || b.textContent).trim().replace(/\\s+/g, ' ').slice(0, 40); b.click(); return t })()`,
+      `(() => { const b = document.querySelector('[data-press="${i}"]'); if (!b) return null; const t = (b.getAttribute('aria-label') || b.textContent).trim().replace(/\\s+/g, ' ').slice(0, 40); b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return t })()`,
     )
     if (label == null) continue
     await s.sleep(600)

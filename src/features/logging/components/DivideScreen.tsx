@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import { IconChevronLeft } from '@/shared/components/Icons'
@@ -139,23 +139,17 @@ export default function DivideScreen({
   useBackGuard(open, () => {
     onClose?.()
   })
-  const [tab, setTab] = useState('categories')
-  const [head, setHead] = useState<Category | null | undefined>(null)
-  const [rest, setRest] = useState<DivideLeg[]>([])
-  const [split, setSplit] = useState(EMPTY_SPLIT)
-
-  useEffect(() => {
-    if (!open) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setHead(initialCategory ?? categories[0] ?? null)
-    setRest(initialLegs ?? [])
-    setSplit(initialSplit ?? EMPTY_SPLIT)
-    /* Open on the side that already has something on it. Reopening a division
-       to edit the people and landing on an empty category list reads as if
-       the work was lost - it was not, it was one tap away, which is worse
-       than lost because you cannot tell. */
-    setTab(initialSplit?.people?.length && !initialLegs?.length ? 'people' : 'categories')
-  }, [open, initialCategory, categories, initialLegs, initialSplit])
+  /* Filled in once, as it opens: the form mounts this only while it is up.
+     Following the props instead threw away the rows being typed whenever the
+     form behind it drew again. */
+  const [head, setHead] = useState<Category | null | undefined>(initialCategory ?? categories[0] ?? null)
+  const [rest, setRest] = useState<DivideLeg[]>(initialLegs ?? [])
+  const [split, setSplit] = useState(initialSplit ?? EMPTY_SPLIT)
+  /* Open on the side that already has something on it. Reopening a division
+     to edit the people and landing on an empty category list reads as if
+     the work was lost - it was not, it was one tap away, which is worse
+     than lost because you cannot tell. */
+  const [tab, setTab] = useState(initialSplit?.people?.length && !initialLegs?.length ? 'people' : 'categories')
 
   // ── By category ──────────────────────────────────────────────────────────
   const allocated = useMemo(() => rest.reduce((s, l) => s + parseMoney(l.amountStr), 0), [rest])

@@ -53,6 +53,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `worst-case` | Every page with the longest names and largest amounts that could really be typed: nothing past its panel, cut off, overlapping, or squeezed out of its table (`W`, `THEME`, `ONLY=/a,/b`, `PART=1/3`, `SHOTS=1`). `SHEETS=1` also presses the buttons on each page and checks what opens. Not in the default run while it is slow: about two minutes in three parts |
 | `empty-ledger` | With no data, every page's skeleton gives way to its empty state |
 | `tap-targets` | A list, not a pass or fail: anything under 32px a finger has to hit, with where to find it. Not in the default run |
+| `phone-popups` | What covers a phone's screen and is not a sheet: the achievements guide, an account's QR code and quick log fit, take focus, and close on system Back; a closing sheet takes no taps; an amount changed after a split goes back to the split (`W`, 320 by default) |
 | `back-guard` | System Back closes sheets, asks before losing a form, skips stale entries |
 | `form-guards` | Every form asks before typed input is thrown away, and only then |
 | `scroll-restore` | Back lands where you left a desktop page |

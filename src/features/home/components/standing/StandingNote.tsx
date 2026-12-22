@@ -5,9 +5,11 @@ import useStandingFacts from '@/features/home/hooks/useStandingFacts'
 import { composeNote } from '@/features/home/lib/standing/compose'
 import { isoOf } from '@/features/home/lib/standing/format'
 import { useBackGuard } from '@/shared/hooks/useBackGuard'
+import { useDialogFocus } from '@/shared/hooks/useDialogFocus'
 import { useEscape } from '@/shared/hooks/useEscape'
 import { saveFile } from '@/shared/lib/share'
 import IconButton from '@/shared/ui/IconButton'
+import { prefersReducedMotion } from '@/shared/ui/motion'
 import { quietTaps } from '@/shared/ui/tapGuard'
 
 import NoteView from './NoteView'
@@ -33,8 +35,7 @@ export interface StandingNoteProps {
 }
 
 const EXIT_MS = 200
-const exitDelay = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : EXIT_MS
+const exitDelay = () => (prefersReducedMotion() ? 0 : EXIT_MS)
 
 export default function StandingNote({ onClose }: StandingNoteProps) {
   const { facts, lookups } = useStandingFacts()
@@ -67,6 +68,8 @@ export default function StandingNote({ onClose }: StandingNoteProps) {
     dismiss()
   })
   useEscape(dismiss, { target: 'document' })
+  const boxRef = useRef<HTMLDivElement>(null)
+  useDialogFocus(boxRef, true)
 
   /* The picture, drawn ahead of the tap that wants it - a moment after the
      note settles, so a ledger still arriving does not draw it again and again. */
@@ -116,10 +119,12 @@ export default function StandingNote({ onClose }: StandingNoteProps) {
        (QuickLogOverlay.tsx); Sheet docks to the bottom and keeps the page
        beside it legible, which is the opposite of what this wants. */
     <div
+      ref={boxRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Where you stand"
-      className={`fixed inset-0 z-[200] transition-opacity duration-base ease-out ${closing ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+      className={`outline-none fixed inset-0 z-[200] transition-opacity duration-base ease-out ${closing ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
     >
       <div className="sheet-overlay absolute inset-0 bg-white/88 dark:bg-black/[0.88] backdrop-blur-[10px]" />
       {/* The scroll surface is the close button: a tap off the text closes. When the note is

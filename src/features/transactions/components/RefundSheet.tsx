@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import AccountPickerSheet, { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
 import { chipClass } from '@/features/accounts/components/Shared'
@@ -6,6 +6,7 @@ import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { refundableAmount, refundedAmount } from '@/features/transactions/lib/txMoney'
 import FadeScroller from '@/shared/components/FadeScroller'
 import { IconChevronRight } from '@/shared/components/Icons'
+import { useAccountChoice, useOpeningAmount } from '@/shared/hooks/usePaymentDefaults'
 import { currencyOfAccountName, currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt, baseDecimals } from '@/shared/lib/money/money'
 import { parseMoney, numToMoneyStr, typedAmount } from '@/shared/lib/money/moneyInput'
@@ -67,8 +68,6 @@ export default function RefundSheet({
   onRefund,
   saving = false,
 }: RefundSheetProps) {
-  const [amount, setAmount] = useState('')
-  const [to, setTo] = useState<Account | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
 
   /* The purchase's own currency: a refund of a $40 charge is in dollars,
@@ -85,17 +84,8 @@ export default function RefundSheet({
   const remaining = useMemo(() => refundableAmount(tx, allTxs), [tx, allTxs])
   const already = useMemo(() => refundedAmount(tx, allTxs), [tx, allTxs])
 
-  /* Hydrate on the way IN. Sheet renders null when closed but stays mounted
-     through its own exit animation, so the parent can neither unmount nor
-     re-key it to reset these for the next refund. */
-  useEffect(() => {
-    if (!open) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAmount(remaining > 0 ? numToMoneyStr(remaining) : '')
-    const landed = accounts.find(a => a.name === tx?.account) ?? accounts[0] ?? null
-    setTo(landed)
-    setPickerOpen(false)
-  }, [open, remaining, accounts, tx?.account])
+  const [to, setTo] = useAccountChoice(open, usable, tx?.account)
+  const [amount, setAmount] = useOpeningAmount(open, remaining)
 
   const value = parseMoney(amount)
   const over = value > remaining + 0.005

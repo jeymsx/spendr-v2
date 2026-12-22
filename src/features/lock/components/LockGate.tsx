@@ -32,6 +32,7 @@ import {
 import { showPageTitle } from '@/shared/lib/pageTitle'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
+import { prefersReducedMotion } from '@/shared/ui/motion'
 import { getSupabase } from '@/sync/supabase'
 
 import type { LockConfig } from '@/features/lock/lib/appLock'
@@ -63,8 +64,6 @@ export function useAppLock(): AppLockApi {
 
 /** How long the lock takes to fade off an unlocked app. index.css's .app-lock-leaving matches it. */
 const LEAVE_MS = 220
-
-const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 /** What the lock says when "Sign in again" came back without turning it off. */
 const RECOVERY_NOTE: Record<'wrong-account' | 'stale', string> = {
@@ -253,7 +252,7 @@ export default function LockGate({ children }: LockGateProps) {
     clearTries()
     document.documentElement.classList.remove('app-locked')
     uncover()
-    const fade = !reducedMotion()
+    const fade = !prefersReducedMotion()
     const next: GateState = { ...live.current, locked: false, opened: true, fading: fade, note: '' }
     live.current = next
     setS(next)

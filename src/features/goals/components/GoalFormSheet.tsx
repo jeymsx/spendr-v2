@@ -82,7 +82,9 @@ export default function GoalFormSheet({
       setPicked([])
       setTargetDate('')
     }
-  }, [open, goal])
+    // By id: the goal is live, and a sync landing mid-edit put the old name back.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, goal?.id])
 
   const fundable = useMemo(() => (accounts ?? []).filter(isFundable), [accounts])
 

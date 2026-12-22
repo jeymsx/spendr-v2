@@ -60,6 +60,19 @@ describe('Sheet', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('a tap on the scrim while it is already closing does nothing', () => {
+    const onClose = vi.fn()
+    const at = (isOpen: boolean) => (
+      <Sheet open={isOpen} onClose={onClose}>
+        <p>body</p>
+      </Sheet>
+    )
+    const { container, rerender } = render(at(true))
+    rerender(at(false))
+    fireEvent.click(container.querySelector('.sheet-overlay')!)
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
   it('neither closes it while it is not dismissible', () => {
     const onClose = vi.fn()
     const { container } = open({ onClose, dismissible: false })

@@ -6,11 +6,12 @@ import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { quickParse, learnLedger } from '@/features/logging/lib/quickParse'
 import { IconTick, IconWarning, IconBell } from '@/shared/components/Icons'
 import { useBackGuard } from '@/shared/hooks/useBackGuard'
+import { useDialogFocus } from '@/shared/hooks/useDialogFocus'
 import { useEscape } from '@/shared/hooks/useEscape'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
-import { EASE_SHEET } from '@/shared/ui/motion'
+import { EASE_SHEET, prefersReducedMotion } from '@/shared/ui/motion'
 import { quietTaps } from '@/shared/ui/tapGuard'
 
 import type { MatchVia } from '@/features/logging/lib/quickParse/parse'
@@ -50,8 +51,7 @@ function readViewport() {
  * animation that is not playing is just lag.
  */
 const EXIT_MS = 200
-const exitDelay = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : EXIT_MS
+const exitDelay = () => (prefersReducedMotion() ? 0 : EXIT_MS)
 
 const TYPE_COPY: Record<string, { verb: string; to: string }> = {
   expense: { verb: 'Expense', to: '/expense' },
@@ -259,6 +259,8 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
   }, [])
 
   useEscape(dismiss, { target: 'document' })
+  const boxRef = useRef<HTMLDivElement>(null)
+  useDialogFocus(boxRef, true, { focusIn: false })
 
   /*
     Where the visible slice of the screen actually is.
@@ -314,6 +316,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
   }, [])
 
   const go = useCallback(() => {
+    if (exitTimer.current) return // a second tap while it fades
     const dest = TYPE_COPY[parsed.type] ?? TYPE_COPY.expense
     // Router state, not a query string: the payload holds names with spaces
     // and it has no business being visible or shareable.
@@ -326,7 +329,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
 
   /* Straight to the bill's own page, which is where posting a charge lives. */
   const goBill = useCallback(() => {
-    if (!parsed.recurringMatch) return
+    if (!parsed.recurringMatch || exitTimer.current) return
     navigate(`/recurring/${parsed.recurringMatch.id}`)
     dismiss()
   }, [parsed.recurringMatch, navigate, dismiss])
@@ -350,6 +353,10 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
        enter and exit, positioned against the visual viewport rather than
        the layout viewport - see the note above; Sheet does not do that. */
     <div
+      ref={boxRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quick log"
       className={`fixed inset-0 z-[200] transition-opacity duration-base ease-out
         ${closing ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       style={{ touchAction: 'none' }}

@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+import { leaveThen } from '@/shared/lib/backGuard'
+
 import { useAchievements } from './AchievementContext'
 
 /* The screen itself - glass, canvas, the share - loads only when something
@@ -24,10 +26,13 @@ export default function Moments() {
         item={celebrating}
         mode="earned"
         onClose={dismissCelebration}
-        onHome={() => {
-          dismissCelebration()
-          navigate('/')
-        }}
+        // Its Back entry comes off first, or the way home would only spend that.
+        onHome={() =>
+          leaveThen(() => {
+            dismissCelebration()
+            navigate('/')
+          })
+        }
       />
     </Suspense>
   )

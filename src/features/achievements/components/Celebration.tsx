@@ -10,6 +10,7 @@ import {
 } from '@/features/achievements/lib/achievementPicture'
 import { ConfettiBurst } from '@/shared/components/Confetti'
 import { GlassBadge } from '@/shared/components/GlassArt'
+import { useBackGuard } from '@/shared/hooks/useBackGuard'
 import { useScrollLock } from '@/shared/hooks/useScrollLock'
 import { glassPalette } from '@/shared/lib/glass'
 import { isIos } from '@/shared/lib/platform'
@@ -91,6 +92,8 @@ export default function Celebration({
   }, [onClose])
 
   useScrollLock(true)
+  // System Back leaves the celebration, not the page behind it.
+  useBackGuard(true, onClose)
 
   // The picture, drawn now so the share can be the first thing the tap does.
   useEffect(() => {

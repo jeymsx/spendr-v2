@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 
 import { addDays, dayKey, toneHue } from '@/features/achievements/lib/achievements'
 import { GlassBadge } from '@/shared/components/GlassArt'
+import { useBackGuard } from '@/shared/hooks/useBackGuard'
 import { useScrollLock } from '@/shared/hooks/useScrollLock'
 import { glassPalette } from '@/shared/lib/glass'
 import Button from '@/shared/ui/Button'
@@ -58,6 +59,9 @@ export default function Guide({ open, onClose, state }: GuideProps) {
       onClose()
     }, 180)
   }
+
+  // System Back closes the guide, not the page behind it.
+  useBackGuard(open && !closing, close)
 
   // The latest, for the key handler bound while it is open.
   const keys = useRef({ go, close, step })
@@ -124,7 +128,8 @@ export default function Guide({ open, onClose, state }: GuideProps) {
         tabIndex={-1}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
-        className="guide-card relative w-full max-w-[380px] rounded-[28px] bg-panel outline-none overflow-hidden
+        className="guide-card relative w-full max-w-[380px] max-h-[calc(100dvh-32px)] rounded-[28px] bg-panel outline-none
+          overflow-x-hidden overflow-y-auto
           border border-slate-100 dark:border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.32)]"
       >
         <div className="flex items-center justify-between pl-5 pr-3 pt-3">

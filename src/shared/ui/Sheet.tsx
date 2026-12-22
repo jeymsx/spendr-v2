@@ -467,7 +467,7 @@ export default function Sheet({
         ref={overlayRef}
         className={cx('sheet-overlay absolute inset-0 backdrop-blur-sm', closing && 'sheet-overlay-out')}
         style={{ backgroundColor: `rgba(0,0,0,${scrim / 100})` }}
-        onClick={dismissible ? attemptClose : undefined}
+        onClick={dismissible && !closing ? attemptClose : undefined}
       />
 
       <div

@@ -4,6 +4,8 @@ import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
 import Sheet from '@/shared/ui/Sheet'
 
+import { useSaveAnyway } from './useSaveAnyway'
+
 /**
  * Shown when a spend would take a non-credit account below zero.
  *
@@ -29,6 +31,8 @@ export default function OverdrawWarningSheet({
   balance = 0,
   amount = 0,
 }: OverdrawWarningSheetProps) {
+  const saveAnyway = useSaveAnyway(onClose, onSaveAnyway)
+
   /* Sheet owns the overlay, the panel, Escape, the scroll lock, the focus
      trap and the exit animation. */
 
@@ -46,17 +50,10 @@ export default function OverdrawWarningSheet({
       ariaLabel="Not enough balance"
       footer={
         <div className="flex flex-col gap-2.5">
-          {/* The action fires after the exit animation rather than with it:
+          {/* The action (useSaveAnyway) fires after the exit animation rather than with it:
               both callers open another sheet in response, and two sheets
               crossing over each other reads as a glitch. */}
-          <Button
-            size="lg"
-            block
-            onClick={() => {
-              onClose()
-              setTimeout(onSaveAnyway, 260)
-            }}
-          >
+          <Button size="lg" block onClick={saveAnyway}>
             Save anyway
           </Button>
           <Button variant="secondary" size="lg" block onClick={onClose}>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { nextBillLeft } from '@/features/accounts/lib/creditBills'
@@ -6,6 +6,7 @@ import { estimateConversion } from '@/features/transactions/lib/transferLegs'
 import FadeScroller from '@/shared/components/FadeScroller'
 import { IconChevronRight } from '@/shared/components/Icons'
 import SwipeConfirm from '@/shared/components/SwipeConfirm'
+import { useAccountChoice, useOpeningAmount } from '@/shared/hooks/usePaymentDefaults'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt, baseDecimals } from '@/shared/lib/money/money'
 import { parseMoney, numToMoneyStr, typedAmount } from '@/shared/lib/money/moneyInput'
@@ -104,8 +105,6 @@ export default function CardPaymentSheet({
      about the account the money would leave. A dollar card paid from a peso
      account is exactly the case that makes conflating them wrong. */
 
-  const [amount, setAmount] = useState('')
-  const [from, setFrom] = useState<Account | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
   const amountRef = useRef<HTMLInputElement>(null)
 
@@ -114,10 +113,14 @@ export default function CardPaymentSheet({
      read as settled by more debt - and a loan or an investment is not money
      you can reach (the same rule LoanPaySheet pays by). Without it the sheet
      offered an investment, and pre-selected it as the "fullest account". */
+  const payable = useMemo(() => accounts.filter(a => isLiquid(a) && a.name !== card?.name), [accounts, card])
+  /* The fullest account to start with, not the last one used: a card payment
+     is large and infrequent, and whatever covered the last one may not cover this. */
+  const [from, setFrom] = useAccountChoice(open, payable)
+  const [amount, setAmount] = useOpeningAmount(open, status?.stmtOutstanding || status?.currentBalance || 0)
+
   const cardCur = currencyOfAccountName(card?.name)
   const fromCur = currencyOfAccountName(from?.name)
-
-  const payable = useMemo(() => accounts.filter(a => isLiquid(a) && a.name !== card?.name), [accounts, card])
 
   const presets = useMemo(() => {
     const out: Array<{ label: string; value: number }> = []
@@ -135,21 +138,6 @@ export default function CardPaymentSheet({
     add('Full balance', status?.currentBalance ?? 0)
     return out
   }, [status])
-
-  /* Hydrate on the way IN. The sheet renders null when closed but stays
-     mounted through its own exit animation, so the parent can neither unmount
-     nor re-key it to reset these for the next payment. */
-  const due = status?.stmtOutstanding || status?.currentBalance || 0
-  useEffect(() => {
-    if (!open) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAmount(due > 0 ? numToMoneyStr(due) : '')
-    /* The fullest account, which is the one most likely to cover it. Not the
-       last one used: a card payment is large and infrequent, and whatever
-       covered the last one may not cover this. */
-    setFrom([...payable].sort((a, b) => (b.balance ?? 0) - (a.balance ?? 0))[0] ?? null)
-    setPickerOpen(false)
-  }, [open, due, payable])
 
   const value = parseMoney(amount)
   /* What LEAVES the source, in the source's currency. The same number when

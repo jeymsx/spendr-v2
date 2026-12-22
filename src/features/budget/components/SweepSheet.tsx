@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import AccountPickerSheet, { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
+import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import { IconChevronRight } from '@/shared/components/Icons'
+import { useAccountChoice } from '@/shared/hooks/usePaymentDefaults'
+import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
+import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
 import Sheet from '@/shared/ui/Sheet'
@@ -68,30 +72,34 @@ export default function SweepSheet({
   saving = false,
 }: SweepSheetProps) {
   const [goal, setGoal] = useState<Goal | null>(null)
-  const [from, setFrom] = useState<Account | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
 
   /* A goal that names no funding account cannot receive anything, so it is
-     not offered - picking it would be a dead end with no way to say why. */
-  const fundable = useMemo(() => goals.filter(g => !g.archivedAt && (g.accounts ?? []).length > 0), [goals])
-
-  const target = useMemo(() => {
-    const name = (goal?.accounts ?? [])[0]
-    return accounts.find(a => a.name === name) ?? null
-  }, [goal, accounts])
-
-  const spendable = useMemo(
-    () => accounts.filter(a => a.type !== 'credit' && a.name !== target?.name),
-    [accounts, target],
+     not offered - picking it would be a dead end with no way to say why. The
+     same for one funded only in another currency: leftovers are in the
+     ledger's, and would land as that many dollars. */
+  const base = useBaseCurrency()
+  const inBase = useMemo(() => accounts.filter(a => currencyOfAccountName(a.name) === base), [accounts, base])
+  const fundable = useMemo(
+    () => goals.filter(g => !g.archivedAt && inBase.some(a => g.accounts?.includes(a.name))),
+    [goals, inBase],
   )
 
+  const target = useMemo(() => {
+    const names = goal?.accounts ?? []
+    return names.map(n => inBase.find(a => a.name === n)).find(Boolean) ?? null
+  }, [goal, inBase])
+
+  const spendable = useMemo(() => inBase.filter(a => isLiquid(a) && a.name !== target?.name), [inBase, target])
+  const [from, setFrom] = useAccountChoice(open, spendable)
+
+  /* The first goal, until another is chosen. Never back to the first after
+     that: choosing one changes where the money can come from, and starting
+     over on that change put the first goal back at once. */
   useEffect(() => {
-    if (!open) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setGoal(fundable[0] ?? null)
-    setFrom([...spendable].sort((a, b) => (b.balance ?? 0) - (a.balance ?? 0))[0] ?? null)
-    setPickerOpen(false)
-  }, [open, fundable, spendable])
+    setGoal(was => (open ? (fundable.find(g => g.id === was?.id) ?? fundable[0] ?? null) : null))
+  }, [open, fundable])
 
   const ready = !!goal && !!target && !!from && total > 0 && !saving && from.name !== target.name
 

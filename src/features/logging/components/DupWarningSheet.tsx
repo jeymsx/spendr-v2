@@ -3,6 +3,8 @@ import { fmt } from '@/shared/lib/money/money'
 import Button from '@/shared/ui/Button'
 import Sheet from '@/shared/ui/Sheet'
 
+import { useSaveAnyway } from './useSaveAnyway'
+
 import type { Account } from '@/types'
 
 const TYPE_LABEL: Partial<Record<string, string>> = { expense: 'expense', inflow: 'income', transfer: 'transfer' }
@@ -31,6 +33,8 @@ export default function DupWarningSheet({
   account,
   date,
 }: DupWarningSheetProps) {
+  const saveAnyway = useSaveAnyway(onClose, onSaveAnyway)
+
   /* Sheet owns the overlay, the panel, Escape, the scroll lock, the focus
      trap and the exit animation. */
   const when = dupWhen(date)
@@ -43,17 +47,10 @@ export default function DupWarningSheet({
       ariaLabel="Possible duplicate"
       footer={
         <div className="flex flex-col gap-2.5">
-          {/* The action fires after the exit animation rather than with it:
+          {/* The action (useSaveAnyway) fires after the exit animation rather than with it:
               both callers open another sheet in response, and two sheets
               crossing over each other reads as a glitch. */}
-          <Button
-            size="lg"
-            block
-            onClick={() => {
-              onClose()
-              setTimeout(onSaveAnyway, 260)
-            }}
-          >
+          <Button size="lg" block onClick={saveAnyway}>
             Save anyway
           </Button>
           <Button variant="secondary" size="lg" block onClick={onClose}>

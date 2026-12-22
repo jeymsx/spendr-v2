@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { rateLabel, splitLoanPayment } from '@/features/accounts/lib/loans'
 import FadeScroller from '@/shared/components/FadeScroller'
 import { IconChevronRight } from '@/shared/components/Icons'
 import SwipeConfirm from '@/shared/components/SwipeConfirm'
+import { useAccountChoice, useOpeningAmount } from '@/shared/hooks/usePaymentDefaults'
 import { fmt, baseDecimals } from '@/shared/lib/money/money'
 import { parseMoney, numToMoneyStr, typedAmount } from '@/shared/lib/money/moneyInput'
 import { MONEY_IN } from '@/shared/lib/tones'
@@ -58,8 +59,6 @@ export default function LoanPaySheet({
   onPay,
   saving = false,
 }: LoanPaySheetProps) {
-  const [amount, setAmount] = useState('')
-  const [from, setFrom] = useState<Account | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
   const amountRef = useRef<HTMLInputElement>(null)
   const cur = loan?.currency
@@ -74,6 +73,8 @@ export default function LoanPaySheet({
 
   const owed = status?.owed ?? 0
   const monthly = status?.next?.amount ?? 0
+  const [from, setFrom] = useAccountChoice(open, payable)
+  const [amount, setAmount] = useOpeningAmount(open, monthly)
   /* Interest is a month's, once per installment (features/accounts/lib/loans.ts). Once this
      month's is paid, anything more is extra and all of it comes off. */
   const interestDue = status?.interestDue !== false
@@ -88,14 +89,6 @@ export default function LoanPaySheet({
     add('Pay it off', Math.round(payoff * 100) / 100)
     return out
   }, [monthly, payoff])
-
-  useEffect(() => {
-    if (!open) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAmount(monthly > 0 ? numToMoneyStr(monthly) : '')
-    setFrom([...payable].sort((a, b) => (b.balance ?? 0) - (a.balance ?? 0))[0] ?? null)
-    setPickerOpen(false)
-  }, [open, monthly, payable])
 
   const value = parseMoney(amount)
   const split =

@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from 'react'
 import ReactCrop from 'react-image-crop'
 
 import 'react-image-crop/dist/ReactCrop.css'
+import { useBackGuard } from '@/shared/hooks/useBackGuard'
+import { useDialogFocus } from '@/shared/hooks/useDialogFocus'
 import { useEscape } from '@/shared/hooks/useEscape'
 import { useScrollLock } from '@/shared/hooks/useScrollLock'
 import Button from '@/shared/ui/Button'
@@ -210,15 +212,20 @@ export function QrViewerModal({ open, onClose, qrImage, accountName }: QrViewerM
     }, 150)
     return () => clearTimeout(t)
   }, [leaving])
-  // Escape closes it, as it does every other overlay.
+  // Escape and system Back close it, as they do every other overlay.
   useEscape(() => onClose?.(), { enabled: open })
+  useBackGuard(open, () => onClose?.())
+  const boxRef = useRef<HTMLDivElement>(null)
+  useDialogFocus(boxRef, open)
   useScrollLock(shown)
   if (!shown) return null
   return (
     /* design-ok: a lightbox, not a sheet. There is no panel - the image sits
        on full black and a tap anywhere closes it. */
     <div
-      className={`lightbox fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black/90 ${leaving ? 'lightbox-out' : ''}`}
+      ref={boxRef}
+      tabIndex={-1}
+      className={`lightbox fixed inset-0 z-[200] outline-none flex flex-col items-center justify-center bg-black/90 ${leaving ? 'lightbox-out' : ''}`}
       style={{ touchAction: 'none' }}
       role="dialog"
       aria-modal="true"
