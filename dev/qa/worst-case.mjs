@@ -155,8 +155,11 @@ function findBreaks() {
     let seenBox = { left: r.left, right: r.right, top: r.top, bottom: r.bottom }
     let ellipsis = false
     let sideways = false
-    for (let p = el; p && p !== document.body; p = p.parentElement) {
+    let fixed = false
+    // What floats over the page is not cut by the boxes it was written inside.
+    for (let p = el; p && p !== document.body && !fixed; p = p.parentElement) {
       const c = css(p)
+      fixed = c.position === 'fixed'
       if (scrollsX(p) && p.scrollWidth > p.clientWidth + 1) sideways = true
       if (c.overflowX === 'visible' && c.overflowY === 'visible') continue
       const b = p.getBoundingClientRect()
