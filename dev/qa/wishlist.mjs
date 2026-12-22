@@ -236,7 +236,7 @@ await sleep(400)
 await clickBtn(s, 'Review')
 await sleep(1000)
 await s.evaluate(
-  `(() => { const b = [...document.querySelectorAll('[role=dialog] button')].find(b => /^Save(?! image)/.test(b.textContent.trim())); b?.click() })()`,
+  `(() => { const b = [...document.querySelectorAll('[role=dialog] button')].find(b => b.textContent.trim() === 'Save'); b?.click() })()`,
 )
 await sleep(800)
 // A same-day duplicate warning may ask first.
