@@ -9,11 +9,13 @@ import {
 import { TREND_SETTINGS_KEY, readTrendSettings } from '@/features/insights/lib/trendSettings'
 import { NUDGE_KEY } from '@/features/notifications/lib/nudge'
 import { YEAR_PLAN_KEY, readYearPlan } from '@/features/recap/lib/yearPlan'
+import { lookChosenAt } from '@/shared/lib/lookStamp'
 import { DEFAULT_ACCENT } from '@/shared/lib/tones'
 
 import { upsertWithoutUnknown } from './columns'
 import { getSupabase } from './supabase'
 
+import type { Look } from '@/shared/lib/lookStamp'
 import type { RemotePreferences } from '@/types'
 
 // ── User preferences ─────────────────────────────────────────────────────────
@@ -36,7 +38,7 @@ export async function pushPreferences(userId: string) {
      live in localStorage rather than Dexie because they have to be readable
      before the database opens, or the first paint is the wrong colour. */
   const theme = localStorage.getItem('spendr-theme')
-  /* The newest of the three local stamps, not `now`.
+  /* The newest of the local stamps, not `now`.
      
      Sending `now` would make every push look newer than every pull, which
      defeats the comparison on the other side the moment two devices are in
@@ -54,7 +56,7 @@ export async function pushPreferences(userId: string) {
     planMeta,
   ]
     .map(m => (m?.updatedAt ? new Date(m.updatedAt).getTime() : 0))
-    .reduce((a, b) => Math.max(a, b), 0)
+    .reduce((a, b) => Math.max(a, b), Math.max(lookChosenAt('theme'), lookChosenAt('accent')))
   const row: RemotePreferences = {
     user_id: userId,
     display_name: nameMeta?.value ?? null,
@@ -145,7 +147,8 @@ export async function pullPreferences(userId: string, { first = false }: { first
   if (data.currency && !(await localIsNewer('currency'))) {
     await db.meta.put({ key: 'currency', value: data.currency, updatedAt: data.updated_at })
   }
-  if (data.accent_color) {
+  const lookIsNewer = (look: Look) => !first && lookChosenAt(look) > remoteTs
+  if (data.accent_color && !lookIsNewer('accent')) {
     localStorage.setItem('accentColor', data.accent_color)
   }
   /* Applied on the next boot rather than this one, the same as the accent:
@@ -153,7 +156,7 @@ export async function pullPreferences(userId: string, { first = false }: { first
      mid-session leaves the colours alone until the app is next opened, which
      is the case this exists for - a reinstall, where it is opened next
      anyway. */
-  if (data.theme) {
+  if (data.theme && !lookIsNewer('theme')) {
     localStorage.setItem('spendr-theme', data.theme)
   }
   if (data.budget_rollover != null && !(await localIsNewer('budgetRollover'))) {

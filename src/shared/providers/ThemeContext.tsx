@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
+import { stampLook } from '@/shared/lib/lookStamp'
 import { switchThemeInOneFrame } from '@/shared/lib/themeSwitch'
 import { DEFAULT_ACCENT } from '@/shared/lib/tones'
 
@@ -59,7 +60,7 @@ export interface ThemeProviderProps {
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<string>(() => {
+  const [theme, setThemeState] = useState<string>(() => {
     try {
       return localStorage.getItem('spendr-theme') || 'dark'
     } catch {
@@ -130,8 +131,16 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     }
   }, [accentColor])
 
+  // Stamped, so a sync can tell a choice made here from an older one (lib/lookStamp.ts).
+  const setTheme: ThemeValue['setTheme'] = next => {
+    stampLook('theme')
+    setThemeState(next)
+  }
   const toggleTheme = () => setTheme(t => (t === 'light' ? 'dark' : 'light'))
-  const setAccentColor = (color: string) => setAccentColorState(color)
+  const setAccentColor = (color: string) => {
+    stampLook('accent')
+    setAccentColorState(color)
+  }
   const setStyle = (next: string) => setStyleState(next === 'flat' ? 'flat' : 'vivid')
 
   return (

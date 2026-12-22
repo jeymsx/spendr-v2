@@ -130,6 +130,33 @@ describe('pullPreferences', () => {
     expect(metaStore.size).toBe(0)
   })
 
+  /* The colours sit in localStorage, with no time beside them, so a colour
+     picked while signed in went back to the old one at the next open. */
+  it('keeps a theme and accent chosen here that the server has not heard about', async () => {
+    const kept = new Map([
+      ['spendr-theme', 'light'],
+      ['accentColor', '#111111'],
+      ['spendr-theme-at', NEW],
+      ['spendr-accent-at', NEW],
+    ])
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => kept.get(k) ?? null,
+      setItem: (k: string, v: string) => kept.set(k, v),
+    })
+    remote.row = { theme: 'dark', accent_color: '#222222', updated_at: OLD }
+    await pullPreferences('u1')
+    expect([kept.get('spendr-theme'), kept.get('accentColor')]).toEqual(['light', '#111111'])
+
+    // Chosen before the server's: the server's wins. And on a first sync with an account, always.
+    kept.set('spendr-theme-at', OLD)
+    remote.row = { ...remote.row, updated_at: '2026-09-05T00:00:00.000Z' }
+    await pullPreferences('u1')
+    expect([kept.get('spendr-theme'), kept.get('accentColor')]).toEqual(['dark', '#111111'])
+    await pullPreferences('u1', { first: true })
+    expect(kept.get('accentColor')).toBe('#222222')
+    vi.unstubAllGlobals()
+  })
+
   it('throws on a real error rather than silently keeping stale settings', async () => {
     remote.error = { code: '500', message: 'boom' }
     await expect(pullPreferences('u1')).rejects.toThrow(/user_preferences pull/)
