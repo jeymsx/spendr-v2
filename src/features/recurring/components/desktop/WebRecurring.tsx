@@ -33,9 +33,13 @@ import { IPlus } from '@/shared/ui/desktop/Icons'
 import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import { RowsSkeleton, StatsSkeleton } from '@/shared/ui/desktop/Skeletons'
+import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 
 import type { OverdrawError } from '@/db/txHelpers'
 import type { Account, Recurring } from '@/types'
+
+/** Its day has come, or gone: the row gets its button. */
+const isDue = (r: Recurring) => !!r.active && (daysUntil(r.nextDate) ?? 99) <= 0
 
 /**
  * Recurring on a computer: every bill and every pay that repeats, in one
@@ -312,44 +316,36 @@ export default function WebRecurring() {
                         size={18}
                         boxClass="w-[30px] h-[30px] rounded-[10px]"
                       />
-                      <span className="truncate font-medium">{r.name}</span>
+                      <MiddleTruncate text={r.name} className="font-medium" />
                       {!r.active && <span className="d-badge">Paused</span>}
                       {r.split && <span className="d-badge">Split</span>}
                     </span>
                   ),
                 },
-                /* Left out while a row has its Post now or Move button and the
-                   side panels are up: the button needs the room, and without
-                   it the table ran 60px past its panel and under the one
-                   beside it. How often is on the item's own page. */
-                ...(sideItems > 0 && rows.some(r => r.active && (daysUntil(r.nextDate) ?? 99) <= 0)
-                  ? []
-                  : [
-                      {
-                        key: 'freq',
-                        header: 'Repeats',
-                        width: 130,
-                        optional: true,
-                        render: (r: Recurring) => (
-                          <span className="d-cell-muted">
-                            {r.frequency === 'semimonthly'
-                              ? semiDaysLabel(r.semiDays)
-                              : (FREQ_LABEL[r.frequency] ?? r.frequency)}
-                          </span>
-                        ),
-                      },
-                    ]),
+                {
+                  key: 'freq',
+                  header: 'Repeats',
+                  width: 140,
+                  optional: true,
+                  render: r => (
+                    <span className="d-cell-muted">
+                      {r.frequency === 'semimonthly'
+                        ? semiDaysLabel(r.semiDays)
+                        : (FREQ_LABEL[r.frequency] ?? r.frequency)}
+                    </span>
+                  ),
+                },
                 {
                   key: 'next',
                   header: 'Next',
-                  width: 170,
+                  width: 200,
                   render: r => {
                     const d = parseDateLocal(r.nextDate)
                     const st = r.active ? dueStatus(r.nextDate) : null
                     return (
                       <span className="flex items-center gap-2 whitespace-nowrap">
                         <span className="d-num">
-                          {d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '—'}
+                          {d ? d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : '—'}
                         </span>
                         {st && st.tone !== 'calm' && (
                           /* A late transfer is money still to move, not a debt: amber, not red. */
@@ -374,9 +370,7 @@ export default function WebRecurring() {
                         account={acctMap[r.account as string] ?? ({ name: r.account } as Partial<Account>)}
                         size="sm"
                       />
-                      {/* Capped, so a long "BPI to Maya Savings" truncates instead of widening
-                          the table into the panel beside it. */}
-                      <span className="truncate d-cell-muted max-w-[118px]">
+                      <span className="truncate d-cell-muted">
                         {isTransferRecurring(r) ? `${r.account} to ${r.toAccount ?? '?'}` : r.account}
                       </span>
                     </span>
@@ -385,7 +379,7 @@ export default function WebRecurring() {
                 {
                   key: 'amt',
                   header: 'Amount',
-                  width: 130,
+                  width: 140,
                   align: 'right',
                   render: r => (
                     <span className={`d-num font-semibold ${isIncomeRecurring(r) ? 'd-pos' : ''}`}>
@@ -394,27 +388,33 @@ export default function WebRecurring() {
                     </span>
                   ),
                 },
-                {
-                  key: 'act',
-                  header: '',
-                  width: 110,
-                  align: 'right',
-                  render: r =>
-                    r.active && (daysUntil(r.nextDate) ?? 99) <= 0 ? (
-                      <Btn
-                        size="sm"
-                        variant="tint"
-                        disabled={posting === r.id}
-                        onClick={e => {
-                          e.stopPropagation()
-                          if (isTransferRecurring(r)) setMoveOpen(true)
-                          else post(r)
-                        }}
-                      >
-                        {isIncomeRecurring(r) ? 'Received' : isTransferRecurring(r) ? 'Move' : 'Post now'}
-                      </Btn>
-                    ) : null,
-                },
+                /* Only while something is due: with nothing to press, its room
+                   goes to the names. */
+                ...(rows.some(isDue)
+                  ? [
+                      {
+                        key: 'act',
+                        header: '',
+                        width: 128,
+                        align: 'right' as const,
+                        render: (r: Recurring) =>
+                          isDue(r) ? (
+                            <Btn
+                              size="sm"
+                              variant="tint"
+                              disabled={posting === r.id}
+                              onClick={e => {
+                                e.stopPropagation()
+                                if (isTransferRecurring(r)) setMoveOpen(true)
+                                else post(r)
+                              }}
+                            >
+                              {isIncomeRecurring(r) ? 'Received' : isTransferRecurring(r) ? 'Move' : 'Post now'}
+                            </Btn>
+                          ) : null,
+                      },
+                    ]
+                  : []),
               ]}
             />
           </Panel>
@@ -452,7 +452,7 @@ export default function WebRecurring() {
                         <span className="block truncate text-14 font-medium">{b.name}</span>
                         <span className="block text-12 text-[var(--d-text-3)]">
                           {b.dueDate
-                            ? `Due ${new Date(b.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
+                            ? `Due ${new Date(b.dueDate).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}`
                             : 'Statement'}
                         </span>
                       </span>
@@ -482,7 +482,7 @@ export default function WebRecurring() {
                         <span className={`block text-12 ${status.overdue ? 'd-neg' : 'text-[var(--d-text-3)]'}`}>
                           {status.overdue
                             ? 'Overdue'
-                            : `Due ${status.nextDue!.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`}
+                            : `Due ${status.nextDue!.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}`}
                         </span>
                       </span>
                       <span className="text-14 font-semibold d-num">

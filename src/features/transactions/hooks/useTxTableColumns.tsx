@@ -39,6 +39,7 @@ export function useTxTableColumns(
         key: 'category',
         header: 'Category',
         width: 190,
+        optional: true,
         sortable: true,
         render: t => (
           <TxCategoryCell tx={t} categories={categories ?? []} catMap={catMap} onPick={c => refileRows([t], c)} />
@@ -48,13 +49,14 @@ export function useTxTableColumns(
         key: 'account',
         header: 'Account',
         width: 220,
+        optional: true,
         sortable: true,
         render: t => <TxAccount tx={t} acctMap={acctMap} />,
       },
       {
         key: 'amount',
         header: 'Amount',
-        width: 140,
+        width: 160,
         align: 'right',
         sortable: true,
         render: t => <TxAmount tx={t} />,

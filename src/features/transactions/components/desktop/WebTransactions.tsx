@@ -107,7 +107,7 @@ export default function WebTransactions() {
       subtitle={
         loading
           ? ' '
-          : `${filtered.length.toLocaleString()} ${filtered.length === 1 ? 'transaction' : 'transactions'}${narrowed ? ' match' : ''}`
+          : `${filtered.length.toLocaleString('en-PH')} ${filtered.length === 1 ? 'transaction' : 'transactions'}${narrowed ? ' match' : ''}`
       }
       actions={
         <>
@@ -146,7 +146,7 @@ export default function WebTransactions() {
         </div>
       )}
 
-      <Panel flush className="overflow-visible">
+      <Panel flush className="d-tx-table overflow-visible">
         {selectedRows.length > 0 ? (
           <TxBulkBar
             rows={selectedRows}
@@ -227,23 +227,27 @@ export default function WebTransactions() {
               )
             }
             footer={
-              !loading && shown.length > 0 ? (
-                <tr>
-                  <td colSpan={columns.length}>
-                    <span className="d-cell-muted font-medium">
-                      {shown.length.toLocaleString()} rows · <span className="d-neg">{fmt(totals.spent)}</span>
-                      {' spent · '}
-                      <span className="d-pos">{fmt(totals.earned)}</span> in
-                    </span>
-                  </td>
-                  <td className="is-num">
-                    <span className={totals.net < 0 ? 'd-neg' : totals.net > 0 ? 'd-pos' : ''}>
-                      {totals.net < 0 ? '−' : totals.net > 0 ? '+' : ''}
-                      {fmt(Math.abs(totals.net))}
-                    </span>
-                  </td>
-                </tr>
-              ) : null
+              !loading && shown.length > 0
+                ? showing => (
+                    <tr>
+                      {/* Every column but Amount, and the checkbox's. */}
+                      <td colSpan={showing.length}>
+                        <span className="d-cell-muted font-medium">
+                          {shown.length.toLocaleString('en-PH')} {shown.length === 1 ? 'row' : 'rows'} ·{' '}
+                          <span className="d-neg">{fmt(totals.spent)}</span>
+                          {' spent · '}
+                          <span className="d-pos">{fmt(totals.earned)}</span> in
+                        </span>
+                      </td>
+                      <td className="is-num">
+                        <span className={totals.net < 0 ? 'd-neg' : totals.net > 0 ? 'd-pos' : ''}>
+                          {totals.net < 0 ? '−' : totals.net > 0 ? '+' : ''}
+                          {fmt(Math.abs(totals.net))}
+                        </span>
+                      </td>
+                    </tr>
+                  )
+                : null
             }
           />
         </div>

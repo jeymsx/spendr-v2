@@ -9,6 +9,7 @@ import { fmt } from '@/shared/lib/money/money'
 import { QUIET } from '@/shared/lib/tones'
 import { Amount, AccountTile, CategoryTile } from '@/shared/ui/desktop/Display'
 import { ITransfer } from '@/shared/ui/desktop/Icons'
+import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 
 import type { PlanTx } from '@/features/transactions/lib/installments'
 import type { GlyphCategory } from '@/features/transactions/lib/txRow'
@@ -26,7 +27,7 @@ export type TxRow = PlanTx & { loanInterest?: Partial<Transaction> | null }
 /** "Oct 5", with the year when it is not this one. */
 export function shortDate(iso: string) {
   const d = new Date(iso)
-  return d.toLocaleDateString(undefined, {
+  return d.toLocaleDateString('en-PH', {
     month: 'short',
     day: 'numeric',
     ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
@@ -80,7 +81,7 @@ export function TxDescription({ tx, catMap }: TxDescriptionProps) {
       ) : (
         <CategoryTile cat={glyph} size="sm" />
       )}
-      <span className="truncate font-medium">{title}</span>
+      <MiddleTruncate text={title} className="font-medium" />
       {isRefund(tx) && <span className="d-badge d-badge-pos">Refund</span>}
       {plan ? (
         <span className="d-badge d-num">
@@ -143,7 +144,7 @@ export function TxCategoryText({ tx, catMap }: TxCategoryTextProps) {
   if (tx.type === 'transfer') return <span className="d-cell-faint">Transfer</span>
   const cat = txGlyphCat(tx, catMap)
   return (
-    <span className="inline-flex items-center gap-1.5 d-cell-muted min-w-0">
+    <span className="inline-flex items-center gap-1.5 d-cell-muted min-w-0 max-w-full">
       <span className="d-swatch rounded-full" style={{ background: cat?.color ?? QUIET }} />
       <span className="truncate">{cat?.name ?? tx.category ?? '—'}</span>
     </span>

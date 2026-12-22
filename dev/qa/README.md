@@ -50,6 +50,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `phone-smoke` | The main screens, empty screens, pull to sync, Back on a cold page, What's New |
 | `desktop-sweep` | Every desktop page: loads, no errors, nothing too wide, a title at the top (`W`, `THEME`) |
 | `narrow-desktop` | At 1100 with the sidebar open, nothing wider than its page or cut off (`W`, `SIDEBAR`) |
+| `worst-case` | Every page with the longest names and largest amounts that could really be typed: nothing past its panel, cut off, overlapping, or squeezed out of its table (`W`, `THEME`, `ONLY=/a,/b`, `PART=1/3`, `SHOTS=1`). `SHEETS=1` also presses the buttons on each page and checks what opens. Not in the default run while it is slow: about two minutes in three parts |
 | `empty-ledger` | With no data, every page's skeleton gives way to its empty state |
 | `tap-targets` | A list, not a pass or fail: anything under 32px a finger has to hit, with where to find it. Not in the default run |
 | `back-guard` | System Back closes sheets, asks before losing a form, skips stale entries |

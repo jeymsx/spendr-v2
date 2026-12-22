@@ -20,6 +20,7 @@ import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import Popover, { MenuItem } from '@/shared/ui/desktop/Popover'
 import { DetailSkeleton } from '@/shared/ui/desktop/Skeletons'
+import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 import { deleteDebtRemote } from '@/sync/sync'
 
 import type { Debt } from '@/types'
@@ -205,7 +206,7 @@ export default function WebDebtPerson() {
             {
               key: 'what',
               header: 'What',
-              render: d => <span className="font-medium truncate">{d.notes || d.name || person.label}</span>,
+              render: d => <MiddleTruncate text={d.notes || d.name || person.label} className="font-medium" />,
             },
             {
               key: 'dir',

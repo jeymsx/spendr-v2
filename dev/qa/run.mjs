@@ -21,7 +21,7 @@ const STANDIN = process.env.STANDIN_URL ?? 'http://localhost:54321'
 /* Not checks, or not for every run: csp needs a production build, website
    needs the site's dev server, and tap-targets is a list to read rather
    than a pass or a fail. Name them to run them. */
-const NOT_BY_DEFAULT = new Set(['harness', 'seed', 'run', 'csp', 'website', 'tap-targets'])
+const NOT_BY_DEFAULT = new Set(['harness', 'seed', 'worst-data', 'worst-case', 'run', 'csp', 'website', 'tap-targets'])
 
 const args = process.argv.slice(2)
 const jobsAt = args.indexOf('--jobs')

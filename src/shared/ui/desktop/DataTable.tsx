@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
+import { CHECK_WIDTH, fitColumns } from './fitColumns'
 import { IArrowDown, IArrowUp } from './Icons'
 
 /**
@@ -10,6 +11,12 @@ import { IArrowDown, IArrowUp } from './Icons'
  * rows in the list - `{__group: true, key, label, right}` - for a day
  * heading or an account kind. The table draws what it is given, and says in
  * the header which column the page sorted by.
+ *
+ * Columns keep the widths they are given and the one without a width shares
+ * the rest, whatever is in the cells: a long name ends in an ellipsis rather
+ * than widening the table past its panel. When that leaves too little for the
+ * name, the columns marked `optional` step out (fitColumns.ts), by the room
+ * the table has rather than the window's, since a page may put panels beside it.
  *
  * Long lists render in steps of `pageSize` as the end scrolls into view, so
  * a ledger of thousands opens at once.
@@ -26,7 +33,8 @@ export interface Column<T> {
   render: (row: T) => React.ReactNode
   className?: string
   title?: string
-  optional?: boolean
+  /** Steps out when the table has too little room, the leftmost first; 'last' goes after the others. */
+  optional?: boolean | 'last'
 }
 
 /** A heading row the page puts in the list: a day, an account kind. */
@@ -56,7 +64,8 @@ export interface DataTableProps<T> {
   onRowClick?: (row: T) => void
   activeKey?: RowKey | null
   empty?: React.ReactNode
-  footer?: React.ReactNode
+  /** A row under the last. As a function, it is handed the columns showing, to line its cells up with. */
+  footer?: React.ReactNode | ((showing: Column<T>[]) => React.ReactNode)
   pageSize?: number
   stickyTop?: number
   label?: string
@@ -70,7 +79,7 @@ function isGroup<T>(r: T | GroupRow): r is GroupRow {
 }
 
 export default function DataTable<T>({
-  columns,
+  columns: allColumns,
   rows,
   rowKey,
   sort = null,
@@ -96,6 +105,23 @@ export default function DataTable<T>({
   }
   const sentinel = useRef<HTMLTableRowElement | null>(null)
   const bodyRef = useRef<HTMLTableSectionElement | null>(null)
+  const tableRef = useRef<HTMLTableElement | null>(null)
+
+  /* The room is the box's around the table, not the table's own: a table
+     whose columns do not fit is wider than the box it is in. Measured before
+     the first paint, so no column is seen leaving. */
+  const [room, setRoom] = useState(0)
+  useLayoutEffect(() => {
+    const box = tableRef.current?.parentElement
+    if (!box) return
+    const measure = () => setRoom(box.clientWidth)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(box)
+    return () => ro.disconnect()
+  }, [])
+  const columns = useMemo(() => fitColumns(allColumns, room, selectable), [allColumns, room, selectable])
 
   const shown = useMemo(() => {
     let n = 0
@@ -155,11 +181,11 @@ export default function DataTable<T>({
   let dataIndex = 0
 
   return (
-    <table className="d-table" aria-label={label} onKeyDown={onKey}>
+    <table ref={tableRef} className="d-table" aria-label={label} onKeyDown={onKey}>
       <colgroup>
-        {selectable && <col style={{ width: 44 }} />}
+        {selectable && <col style={{ width: CHECK_WIDTH }} />}
         {columns.map(c => (
-          <col key={c.key} style={{ width: c.width }} className={c.optional ? 'd-col-opt' : undefined} />
+          <col key={c.key} style={{ width: c.width }} />
         ))}
       </colgroup>
       <thead>
@@ -185,7 +211,7 @@ export default function DataTable<T>({
               <th
                 key={c.key}
                 style={{ top: stickyTop }}
-                className={`${c.align === 'right' ? 'is-num' : ''} ${can ? 'is-sortable' : ''} ${sorted ? 'is-sorted' : ''} ${c.optional ? 'd-col-opt' : ''} ${c.className ?? ''}`}
+                className={`${c.align === 'right' ? 'is-num' : ''} ${can ? 'is-sortable' : ''} ${sorted ? 'is-sorted' : ''} ${c.className ?? ''}`}
                 aria-sort={sorted ? (sort?.dir === 'asc' ? 'ascending' : 'descending') : can ? 'none' : undefined}
                 title={c.title}
               >
@@ -275,10 +301,7 @@ export default function DataTable<T>({
                 </td>
               )}
               {columns.map(c => (
-                <td
-                  key={c.key}
-                  className={`${c.align === 'right' ? 'is-num' : ''} ${c.optional ? 'd-col-opt' : ''} ${c.className ?? ''}`}
-                >
+                <td key={c.key} className={`${c.align === 'right' ? 'is-num' : ''} ${c.className ?? ''}`}>
                   {c.render(row)}
                 </td>
               ))}
@@ -293,7 +316,7 @@ export default function DataTable<T>({
           </tr>
         )}
       </tbody>
-      {footer && <tfoot>{footer}</tfoot>}
+      {footer && <tfoot>{typeof footer === 'function' ? footer(columns) : footer}</tfoot>}
     </table>
   )
 }

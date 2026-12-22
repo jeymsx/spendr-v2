@@ -855,8 +855,12 @@ html.web .d-tab:focus-visible {
 }
 
 /* Table: rows as roomy as the phone's lists, inside a rounded card. */
+/* Fixed: a column is as wide as it says, not as its longest cell. Sized by
+   their cells, one long bill name pushed Recurring's amounts and buttons
+   under the panel beside it. */
 html.web .d-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 14px;
@@ -920,6 +924,11 @@ html.web .d-table td {
   border-bottom: 1px solid var(--d-border);
   color: var(--d-text);
   vertical-align: middle;
+}
+html.web .d-table tbody tr[data-row] td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 html.web .d-table td:first-child {
   padding-left: 24px;
@@ -2149,17 +2158,18 @@ html.web .web-pane-detail[data-root='true'] .page-header {
   html.web:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-input-wrap {
     min-width: 120px;
   }
-  /* A table's optional columns (DataTable `optional`) step out - the
-     account or category a row's description already shows - so the rest
-     fit their panel rather than running under the one beside it. */
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-col-opt {
-    display: none;
-  }
 }
-/* Recurring's table is wide for its column even with the sidebar folded. */
-@media (max-width: 1179px) {
-  html.web .d-recurring .d-col-opt {
-    display: none;
+/* Narrower still, the filters no longer fit one row, least of all with Clear
+   among them, and ran 24px out of their card. Search takes a row of its own,
+   and the bar over picked rows is as tall, so the table still does not jump. */
+@media (max-width: 1219px) {
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-tx-table .d-toolbar {
+    flex-wrap: wrap;
+    min-height: 118px;
+  }
+  html.web:has(.d-sidebar:not(.is-collapsed)) .d-tx-table .d-toolbar .d-input-wrap {
+    flex-basis: 100%;
+    max-width: none;
   }
 }
 
@@ -2427,6 +2437,8 @@ html.web .d-set-swatch {
    fixed maximum takes free space up to it. */
 html.web .d-fill-rows {
   display: grid;
+  /* Not auto, which is as wide as the longest account name. */
+  grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: minmax(min-content, 64px);
   align-content: start;
   row-gap: 12px;

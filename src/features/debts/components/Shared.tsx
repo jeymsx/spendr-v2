@@ -1,4 +1,5 @@
 import { parseDateLocal } from '@/features/recurring/lib/recurring'
+import { graphemes } from '@/shared/lib/graphemes'
 
 import type { Debt } from '@/types'
 
@@ -50,14 +51,6 @@ export function getDueStatus(dueDate: string | null | undefined, isPaid: boolean
   if (n <= 7) return 'soon'
   return 'ok'
 }
-
-/* Whole characters, not UTF-16 halves: "🦊 Fox" took half of the fox's
-   surrogate pair and drew "�F". Segmenter keeps a skin-toned or joined emoji
-   in one piece; Array.from is the fallback that at least never splits one. */
-const graphemes = (s: string): string[] =>
-  typeof Intl !== 'undefined' && Intl.Segmenter
-    ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s), x => x.segment)
-    : Array.from(s)
 
 export function getInitials(name: string | null | undefined) {
   if (!name) return '?'

@@ -17,6 +17,7 @@ import { IPlus, IGrid, IList } from '@/shared/ui/desktop/Icons'
 import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import { CardsSkeleton, RowsSkeleton, StatsSkeleton } from '@/shared/ui/desktop/Skeletons'
+import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 
 import type { AccountRow } from '@/features/accounts/lib/accounts'
 import type { GroupRow } from '@/shared/ui/desktop/DataTable'
@@ -119,7 +120,7 @@ export default function WebAccounts() {
       .filter(x => x.on && x.st?.stmtOutstanding > 0.005)
       .sort((a, b) => +a.on! - +b.on!)[0]
     const avail = due
-      ? `${fmt(due.st.stmtOutstanding)} due ${due.on!.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
+      ? `${fmt(due.st.stmtOutstanding)} due ${due.on!.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}`
       : creditRows.length
         ? limit > 0
           ? `Of ${fmt(limit)} in limits`
@@ -274,7 +275,7 @@ export default function WebAccounts() {
                 render: r => (
                   <span className="flex items-center gap-2.5 min-w-0" style={{ paddingLeft: r.depth ? 26 : 0 }}>
                     <AccountTile account={r.acct} size="sm" />
-                    <span className="truncate font-medium">{r.acct.name}</span>
+                    <MiddleTruncate text={r.acct.name} className="font-medium" />
                     {r.depth > 0 && <span className="d-cell-faint text-12 truncate">in {r.acct.parentName}</span>}
                   </span>
                 ),
@@ -283,6 +284,7 @@ export default function WebAccounts() {
                 key: 'type',
                 header: 'Type',
                 width: 160,
+                optional: true,
                 render: r => (
                   <span className="d-cell-muted">
                     {r.acct.type === 'investment'
@@ -317,6 +319,7 @@ export default function WebAccounts() {
                 key: 'last',
                 header: 'Last activity',
                 width: 130,
+                optional: true,
                 render: r => (
                   <span className="d-cell-muted d-num">
                     {lastMove[r.acct.name] ? shortDate(lastMove[r.acct.name]) : '—'}

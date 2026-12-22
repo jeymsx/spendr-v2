@@ -23,6 +23,7 @@ import { IPlus } from '@/shared/ui/desktop/Icons'
 import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import { RowsSkeleton, StatsSkeleton } from '@/shared/ui/desktop/Skeletons'
+import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 
 /**
  * Debts on a computer: the people money is open with, one row each - which
@@ -159,7 +160,7 @@ export default function WebDebts() {
                   >
                     {getInitials(p.label)}
                   </span>
-                  <span className="truncate font-medium">{p.label}</span>
+                  <MiddleTruncate text={p.label} className="font-medium" />
                 </span>
               ),
             },
@@ -167,6 +168,7 @@ export default function WebDebts() {
               key: 'open',
               header: 'Open',
               width: 110,
+              optional: true,
               render: p => <span className="d-cell-muted">{p.open ? `${p.open} open` : 'Settled'}</span>,
             },
             {
@@ -193,6 +195,7 @@ export default function WebDebts() {
               key: 'last',
               header: 'Last change',
               width: 140,
+              optional: true,
               render: p => <span className="d-cell-muted d-num">{p.updatedAt ? shortDate(p.updatedAt) : '—'}</span>,
             },
             {

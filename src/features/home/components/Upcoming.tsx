@@ -12,6 +12,7 @@ import { DEFAULT_ACCENT, MONEY_OUT } from '@/shared/lib/tones'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
+import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 import RollingNumber from '@/shared/ui/RollingNumber'
 import SectionHeading from '@/shared/ui/SectionHeading'
 
@@ -264,7 +265,7 @@ export function UpcomingRow({ item, isLast }: UpcomingRowProps) {
         </span>
 
         <span className="flex-1 min-w-0">
-          <span className="block text-sm font-medium text-slate-600 dark:text-slate-300 truncate">{item.name}</span>
+          <MiddleTruncate text={item.name} className="text-sm font-medium text-slate-600 dark:text-slate-300" />
           <span className="block text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
             <span className={late ? 'text-red-500 dark:text-red-400 font-semibold' : ''}>{status}</span>
             {item.meta ? ` · ${item.meta}` : ''}

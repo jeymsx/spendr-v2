@@ -5,6 +5,7 @@ import { IconChevronRight } from '@/shared/components/Icons'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import Divider from '@/shared/ui/Divider'
+import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 
 import type { EnrichedRecurring } from '@/features/recurring/lib/recurringList'
 
@@ -61,13 +62,12 @@ export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
         />
 
         <span className="flex-1 min-w-0">
-          <span
-            className={`block text-14 font-semibold truncate ${
+          <MiddleTruncate
+            text={rec.name}
+            className={`text-14 font-semibold ${
               dim ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-white'
             }`}
-          >
-            {rec.name}
-          </span>
+          />
           <span className="block text-11 truncate">
             {/* Paused replaces the date rather than sitting beside it. A
                 paused bill's "next" date is not going to happen, and showing

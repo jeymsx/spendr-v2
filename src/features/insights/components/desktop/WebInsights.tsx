@@ -47,6 +47,7 @@ import { IChevronLeft, IChevronRight, ISliders } from '@/shared/ui/desktop/Icons
 import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import { ChartPanelSkeleton, InsightsSkeleton, PanelSkeleton, StatsSkeleton } from '@/shared/ui/desktop/Skeletons'
+import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 
 import CashFlow from './CashFlow'
 
@@ -414,7 +415,11 @@ function Overview({ data, period }: OverviewProps) {
         <Panel
           className="col-span-7"
           title="Where it went"
-          meta={data.categorySegments.length ? `${data.categorySegments.length} categories` : null}
+          meta={
+            data.categorySegments.length
+              ? `${data.categorySegments.length} ${data.categorySegments.length === 1 ? 'category' : 'categories'}`
+              : null
+          }
           actions={
             <Btn
               size="sm"
@@ -581,6 +586,7 @@ function Spending({ data, period }: SpendingProps) {
                   key: 'share',
                   header: 'Share',
                   width: 200,
+                  optional: true,
                   render: c => {
                     const pct = (c.value / (data.totalSpent || 1)) * 100
                     return (
@@ -595,6 +601,7 @@ function Spending({ data, period }: SpendingProps) {
                   key: 'count',
                   header: 'Rows',
                   width: 80,
+                  optional: true,
                   align: 'right',
                   render: c => <span className="d-num d-cell-muted">{counts[c.name] ?? 0}</span>,
                 },
@@ -610,7 +617,7 @@ function Spending({ data, period }: SpendingProps) {
           </Panel>
           <Panel
             title="Every expense"
-            meta={`${data.rankedExpenses.length.toLocaleString()} rows, biggest first`}
+            meta={`${data.rankedExpenses.length.toLocaleString('en-PH')} ${data.rankedExpenses.length === 1 ? 'row' : 'rows'}, biggest first`}
             flush
           >
             <DataTable
@@ -633,6 +640,7 @@ function Spending({ data, period }: SpendingProps) {
                   key: 'acct',
                   header: 'Account',
                   width: 170,
+                  optional: true,
                   render: t => <TxAccount tx={t} acctMap={data.acctMap} />,
                 },
                 { key: 'amt', header: 'Amount', width: 130, align: 'right', render: t => <TxAmount tx={t} /> },
@@ -930,7 +938,7 @@ function Forecast() {
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
   const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
   const acctMap = useMemo(() => Object.fromEntries((accounts ?? []).map(a => [a.name, a])), [accounts])
-  const short = (d: Date) => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  const short = (d: Date) => d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
 
   const data = useMemo(() => {
     if (!forecast) return []
@@ -1048,7 +1056,7 @@ function Forecast() {
                       size="sm"
                     />
                   )}
-                  <span className="truncate font-medium">{e.name}</span>
+                  <MiddleTruncate text={e.name} className="font-medium" />
                   {e.overdue && <span className="d-badge d-badge-neg">Overdue</span>}
                   {e.learned && <span className="d-badge d-badge-accent">Usual pay</span>}
                 </span>
@@ -1058,6 +1066,7 @@ function Forecast() {
               key: 'k',
               header: 'Kind',
               width: 150,
+              optional: true,
               render: e => (
                 <span className="d-cell-muted">
                   {e.kind === 'card'

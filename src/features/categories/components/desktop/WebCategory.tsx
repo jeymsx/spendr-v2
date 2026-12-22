@@ -183,7 +183,7 @@ export default function WebCategory() {
           />
           <Stat
             label="Transactions"
-            value={catTxs.length.toLocaleString()}
+            value={catTxs.length.toLocaleString('en-PH')}
             note={catTxs[0] ? `Last on ${shortDate(catTxs[0].date)}` : 'None yet'}
           />
         </div>
@@ -217,7 +217,11 @@ export default function WebCategory() {
         )}
       </Panel>
 
-      <Panel title="Transactions" meta={loading ? null : `${rows.length.toLocaleString()} rows`} flush>
+      <Panel
+        title="Transactions"
+        meta={loading ? null : `${rows.length.toLocaleString('en-PH')} ${rows.length === 1 ? 'row' : 'rows'}`}
+        flush
+      >
         <DataTable
           label={`Transactions in ${name}`}
           rows={rows}
@@ -232,7 +236,13 @@ export default function WebCategory() {
               render: t => <span className="d-cell-muted d-num">{shortDate(t.date)}</span>,
             },
             { key: 'desc', header: 'Description', render: t => <TxDescription tx={t} catMap={catMap} /> },
-            { key: 'acct', header: 'Account', width: 220, render: t => <TxAccount tx={t} acctMap={acctMap} /> },
+            {
+              key: 'acct',
+              header: 'Account',
+              width: 220,
+              optional: true,
+              render: t => <TxAccount tx={t} acctMap={acctMap} />,
+            },
             { key: 'amt', header: 'Amount', width: 140, align: 'right', render: t => <TxAmount tx={t} /> },
           ]}
         />

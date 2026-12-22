@@ -519,7 +519,7 @@ export default function WebAccountDetail() {
               value={fmt(creditData.minimumDue ?? 0, cur)}
               note={
                 creditData.nextEnd
-                  ? `Cycle closes ${new Date(creditData.nextEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
+                  ? `Cycle closes ${new Date(creditData.nextEnd).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}`
                   : ' '
               }
             />
@@ -545,7 +545,7 @@ export default function WebAccountDetail() {
                 loanInfo.overdue
                   ? 'Overdue'
                   : loanInfo.nextDue
-                    ? `Due ${new Date(loanInfo.nextDue).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
+                    ? `Due ${new Date(loanInfo.nextDue).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}`
                     : ' '
               }
             />
@@ -553,7 +553,7 @@ export default function WebAccountDetail() {
               label="Paid off by"
               value={
                 loanInfo.paidOffBy
-                  ? new Date(loanInfo.paidOffBy).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })
+                  ? new Date(loanInfo.paidOffBy).toLocaleDateString('en-PH', { month: 'short', year: 'numeric' })
                   : '—'
               }
               note={loanInfo.monthsLeft != null ? `${loanInfo.monthsLeft} months left` : ' '}
@@ -575,7 +575,7 @@ export default function WebAccountDetail() {
               label="Last valued"
               value={
                 invStatus.valuedAt
-                  ? new Date(invStatus.valuedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+                  ? new Date(invStatus.valuedAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
                   : '—'
               }
               tone={invStatus.stale ? 'warn' : null}
@@ -673,7 +673,7 @@ export default function WebAccountDetail() {
                       <div key={st.key} className="flex items-center gap-3 h-10 px-4 text-13">
                         <span className="flex-1 truncate text-[var(--d-text)]">
                           {'Closed '}
-                          {new Date(st.cycleEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                          {new Date(st.cycleEnd).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}
                         </span>
                         <span
                           className={`d-badge ${st.status === 'paid' ? 'd-badge-pos' : st.status === 'overdue' ? 'd-badge-neg' : st.status === 'due' ? 'd-badge-warn' : ''}`}
@@ -700,7 +700,11 @@ export default function WebAccountDetail() {
         )}
       </div>
 
-      <Panel title="Transactions" meta={`${rows.length.toLocaleString()} rows`} flush>
+      <Panel
+        title="Transactions"
+        meta={`${rows.length.toLocaleString('en-PH')} ${rows.length === 1 ? 'row' : 'rows'}`}
+        flush
+      >
         <DataTable
           label={`Transactions on ${account.name}`}
           rows={rows}
@@ -715,7 +719,13 @@ export default function WebAccountDetail() {
               render: t => <span className="d-cell-muted d-num">{shortDate(t.date)}</span>,
             },
             { key: 'desc', header: 'Description', render: t => <TxDescription tx={t} catMap={catMap} /> },
-            { key: 'cat', header: 'Category', width: 170, render: t => <TxCategoryText tx={t} catMap={catMap} /> },
+            {
+              key: 'cat',
+              header: 'Category',
+              width: 170,
+              optional: true,
+              render: t => <TxCategoryText tx={t} catMap={catMap} />,
+            },
             {
               key: 'amt',
               header: 'Amount',

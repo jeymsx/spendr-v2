@@ -395,6 +395,7 @@ export default function WebBudget() {
                 key: 'limit',
                 header: 'Limit',
                 width: 116,
+                optional: true,
                 align: 'right',
                 render: c => <span className="d-num d-cell-muted">{fmt(c.limit)}</span>,
               },
@@ -412,20 +413,24 @@ export default function WebBudget() {
               },
             ]}
             footer={
-              rows.length ? (
-                <tr>
-                  <td>Total</td>
-                  <td>
-                    <Progress value={totals.pct} color={totals.pct > 100 ? 'var(--d-neg)' : undefined} />
-                  </td>
-                  <td className="is-num">{fmt(totals.spent)}</td>
-                  <td className="is-num d-cell-muted">{fmt(totals.limit)}</td>
-                  <td className={`is-num ${totals.left < 0 ? 'd-neg' : 'd-pos'}`}>
-                    {totals.left < 0 ? '−' : ''}
-                    {fmt(Math.abs(totals.left))}
-                  </td>
-                </tr>
-              ) : null
+              rows.length
+                ? showing => (
+                    <tr>
+                      <td>Total</td>
+                      <td>
+                        <Progress value={totals.pct} color={totals.pct > 100 ? 'var(--d-neg)' : undefined} />
+                      </td>
+                      <td className="is-num">{fmt(totals.spent)}</td>
+                      {showing.some(c => c.key === 'limit') && (
+                        <td className="is-num d-cell-muted">{fmt(totals.limit)}</td>
+                      )}
+                      <td className={`is-num ${totals.left < 0 ? 'd-neg' : 'd-pos'}`}>
+                        {totals.left < 0 ? '−' : ''}
+                        {fmt(Math.abs(totals.left))}
+                      </td>
+                    </tr>
+                  )
+                : null
             }
           />
         </Panel>

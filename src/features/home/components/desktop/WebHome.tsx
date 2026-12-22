@@ -153,10 +153,10 @@ export default function WebHome() {
   const net = month.totalEarned - month.totalSpent
   const safe = forecast?.safeToSpend ?? null
   const payday = forecast?.safeUntil
-    ? new Date(forecast.safeUntil).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+    ? new Date(forecast.safeUntil).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
     : null
-  const today = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
-  const monthName = new Date().toLocaleDateString(undefined, { month: 'long' })
+  const today = new Date().toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric' })
+  const monthName = new Date().toLocaleDateString('en-PH', { month: 'long' })
 
   const chart = series.data.map(d => ({ label: d.day, value: d.value }))
   const rangeChange =
@@ -223,7 +223,9 @@ export default function WebHome() {
             <div className="wallet-fold -mx-7" data-open={pilesOpen}>
               <div className="pt-5">
                 <div className="wallet-pocket px-7 pt-6 pb-5">
-                  <div className="grid grid-cols-4 gap-3">
+                  {/* Two by two in a narrower window: four across left each 54px, too
+                      few for a five-figure balance at the smallest size. */}
+                  <div className="grid grid-cols-2 min-[1360px]:grid-cols-4 gap-x-3 gap-y-4">
                     <Pile label="Spending" value={breakdown.spending} loading={loading} />
                     <Pile label="Savings" value={breakdown.savings} loading={loading} />
                     <Pile label="Investments" value={breakdown.invested} loading={loading} />
@@ -413,7 +415,7 @@ export default function WebHome() {
                   <div key={e.key} className="flex items-center gap-3 h-11 px-4">
                     <span className="w-9 shrink-0 text-center leading-tight">
                       <span className="block text-11 font-semibold text-[var(--d-text-3)]">
-                        {d.toLocaleDateString(undefined, { month: 'short' })}
+                        {d.toLocaleDateString('en-PH', { month: 'short' })}
                       </span>
                       <span className="block text-14 font-semibold text-[var(--d-text)] d-num">{d.getDate()}</span>
                     </span>
@@ -629,7 +631,7 @@ interface PileProps {
 }
 
 function Pile({ label, value, owed = false, loading = false }: PileProps) {
-  // Four to a row: a six-figure debt steps its type down rather than losing its end (ui/fitText).
+  // Up to four to a row: a six-figure debt steps its type down rather than losing its end (ui/fitText).
   const fitRef = useFitText<HTMLDivElement>(11)
   return (
     <div className="min-w-0">

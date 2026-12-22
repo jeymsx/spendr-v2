@@ -145,6 +145,7 @@ export default function WebRecentlyDeleted({ inPane = false }: WebRecentlyDelete
       key: 'when',
       header: 'Deleted',
       width: 104,
+      optional: 'last',
       render: r => <span className="d-cell-muted">{deletedWhen(r.deletedAt, now)}</span>,
     },
     {
@@ -178,7 +179,7 @@ export default function WebRecentlyDeleted({ inPane = false }: WebRecentlyDelete
     {
       key: 'amt',
       header: 'Amount',
-      width: 120,
+      width: 140,
       align: 'right',
       render: r => {
         const { cls, sign, currency } = txRowTone(r.lead)
@@ -193,19 +194,21 @@ export default function WebRecentlyDeleted({ inPane = false }: WebRecentlyDelete
     {
       key: 'act',
       header: '',
-      width: 132,
+      // In Settings' half of the page the words would cost the description its room.
+      width: inPane ? 72 : 156,
       align: 'right',
       render: r => (
         <Btn
           size="sm"
           variant="ghost"
           icon={<IUndo size={14} />}
+          label={inPane ? (r.count > 1 ? 'Put back all' : 'Put back') : undefined}
           onClick={e => {
             e.stopPropagation()
             putBack([r.id])
           }}
         >
-          {r.count > 1 ? 'Put back all' : 'Put back'}
+          {inPane ? null : r.count > 1 ? 'Put back all' : 'Put back'}
         </Btn>
       ),
     },
