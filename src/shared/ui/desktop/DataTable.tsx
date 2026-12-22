@@ -22,7 +22,8 @@ import { IArrowDown, IArrowUp } from './Icons'
  * a ledger of thousands opens at once.
  *
  * Keyboard: Up and Down move between rows, Enter opens one, Space or X
- * selects it (when the table selects), Escape clears the selection.
+ * selects it (when the table selects), Escape clears the selection. Shift
+ * and a click selects a run of rows.
  */
 export interface Column<T> {
   key: string
@@ -155,11 +156,21 @@ export default function DataTable<T>({
   const allOn = selectable && allKeys.length > 0 && allKeys.every(k => selected?.has(k))
   const someOn = selectable && !allOn && allKeys.some(k => selected?.has(k))
 
-  const toggle = (k: RowKey) => {
+  /* Shift takes every row from the last one clicked to this one, and gives
+     them all what this one is getting, as file managers and Gmail do. */
+  const lastPicked = useRef<RowKey | null>(null)
+  const toggle = (k: RowKey, range = false) => {
     if (!onSelectedChange) return
     const next = new Set(selected)
-    if (next.has(k)) next.delete(k)
-    else next.add(k)
+    const on = !next.has(k)
+    const from = range && lastPicked.current != null ? allKeys.indexOf(lastPicked.current) : -1
+    const to = allKeys.indexOf(k)
+    const keys = from < 0 ? [k] : allKeys.slice(Math.min(from, to), Math.max(from, to) + 1)
+    for (const key of keys) {
+      if (on) next.add(key)
+      else next.delete(key)
+    }
+    lastPicked.current = k
     onSelectedChange(next)
   }
 
@@ -273,13 +284,22 @@ export default function DataTable<T>({
               ].join(' ')}
               onClick={e => {
                 if (e.target instanceof HTMLElement && e.target.closest('input,button,a,[data-stop]')) return
-                if (selectable && (e.metaKey || e.ctrlKey)) {
-                  toggle(k)
+                if (selectable && (e.metaKey || e.ctrlKey || e.shiftKey)) {
+                  toggle(k, e.shiftKey)
                   return
                 }
+                // The end of a drag over the text, to copy it, is not a click on the row.
+                const text = window.getSelection()
+                if (text && !text.isCollapsed && e.currentTarget.contains(text.anchorNode)) return
                 onRowClick?.(row)
               }}
+              // Shift-click selects rows, not the text between them.
+              onMouseDown={e => {
+                if (selectable && e.shiftKey) e.preventDefault()
+              }}
               onKeyDown={e => {
+                // The keys of a button or a box in the row are its own.
+                if (e.target !== e.currentTarget) return
                 if (e.key === 'Enter' && onRowClick) {
                   e.preventDefault()
                   onRowClick(row)
@@ -296,7 +316,7 @@ export default function DataTable<T>({
                     className="d-check"
                     aria-label="Select row"
                     checked={!!on}
-                    onChange={() => toggle(k)}
+                    onChange={e => toggle(k, (e.nativeEvent as MouseEvent).shiftKey)}
                   />
                 </td>
               )}

@@ -194,7 +194,7 @@ export const TRANSACTIONS: HelpArticle[] = [
         p: 'Every column sorts: click Date, Description, Category, Account or Amount, and click again to flip it. Above the table are a search box, the type, a date range, accounts and a category. The figures across the top add up whatever is showing.',
       },
       {
-        p: 'Tick rows, or Ctrl-click them, to select several. Change category files them all under one category, and Delete moves them to Recently deleted. Both offer Undo.',
+        p: 'Tick rows, or Ctrl-click them, to select several; Shift-click takes every row in between. Change category files them all under one category, and Delete moves them to Recently deleted. Both offer Undo.',
       },
       {
         p: 'Click a row’s category to refile just that one. Click the row itself to open it, with Edit, Refund and Delete. A refund has no Edit.',
