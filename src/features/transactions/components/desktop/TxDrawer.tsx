@@ -148,7 +148,7 @@ export function TxDrawer({
             )}
             <dt>Date</dt>
             <dd>
-              {new Date(tx.date).toLocaleDateString(undefined, {
+              {new Date(tx.date).toLocaleDateString('en-PH', {
                 weekday: 'short',
                 month: 'long',
                 day: 'numeric',

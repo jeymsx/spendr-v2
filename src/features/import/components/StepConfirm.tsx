@@ -95,7 +95,9 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
               <IconImport size={24} />
             </span>
             <div>
-              <p className="text-sm font-semibold text-slate-800 dark:text-white">{importable.length} transactions</p>
+              <p className="text-sm font-semibold text-slate-800 dark:text-white">
+                {importable.length} {importable.length === 1 ? 'transaction' : 'transactions'}
+              </p>
               <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Duplicates are skipped</p>
               {leftOut > 0 && (
                 <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">
@@ -176,7 +178,7 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
               Importing…
             </span>
           ) : (
-            `Import ${importable.length} transactions`
+            `Import ${importable.length} ${importable.length === 1 ? 'transaction' : 'transactions'}`
           )}
         </Button>
       </div>

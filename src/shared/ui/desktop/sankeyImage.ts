@@ -148,7 +148,7 @@ export async function cashFlowImage({
   g.textAlign = 'right'
   g.font = font('400', 12)
   g.fillText(
-    new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }),
+    new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }),
     WIDTH - PAD,
     footY + 28,
   )

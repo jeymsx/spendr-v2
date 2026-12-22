@@ -476,9 +476,9 @@ export default function Transactions() {
               className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
               bg-primary/10 dark:bg-primary/20 text-primary"
             >
-              {amountMin != null ? `${baseSymbol()}${amountMin.toLocaleString()}` : `${baseSymbol()}0`}
+              {amountMin != null ? `${baseSymbol()}${amountMin.toLocaleString('en-PH')}` : `${baseSymbol()}0`}
               {' – '}
-              {amountMax != null ? `${baseSymbol()}${amountMax.toLocaleString()}` : 'any'}
+              {amountMax != null ? `${baseSymbol()}${amountMax.toLocaleString('en-PH')}` : 'any'}
               <button
                 onClick={() => {
                   setAmountMin(null)

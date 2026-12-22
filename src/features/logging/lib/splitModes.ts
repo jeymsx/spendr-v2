@@ -29,7 +29,7 @@
  * sums to the total, exactly, in every mode.
  */
 
-import { baseSymbol } from '@/shared/lib/money/money'
+import { baseSymbol, fmt } from '@/shared/lib/money/money'
 
 import type { Recurring } from '@/types'
 
@@ -153,11 +153,7 @@ export function resolveSplit({
          bare "150.00 left to assign" beside a column of marked amounts reads as a
          different kind of number. */
       message:
-        remaining > 0
-          ? `${baseSymbol()}${remaining.toFixed(2)} left to assign`
-          : remaining < 0
-            ? `${baseSymbol()}${Math.abs(remaining).toFixed(2)} over`
-            : null,
+        remaining > 0 ? `${fmt(remaining)} left to assign` : remaining < 0 ? `${fmt(Math.abs(remaining))} over` : null,
       allocated: sum,
       remaining,
     }
@@ -190,7 +186,7 @@ export function resolveSplit({
       return {
         shares: {},
         valid: false,
-        message: `Extras come to more than ${baseSymbol()}${total.toFixed(2)}`,
+        message: `Extras come to more than ${fmt(total)}`,
         allocated: extraTotal,
         remaining: base,
       }

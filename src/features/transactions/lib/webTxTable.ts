@@ -44,7 +44,7 @@ export function dayLabel(key: string) {
   now.setHours(0, 0, 0, 0)
   const yest = new Date(now)
   yest.setDate(now.getDate() - 1)
-  const date = d.toLocaleDateString(undefined, {
+  const date = d.toLocaleDateString('en-PH', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

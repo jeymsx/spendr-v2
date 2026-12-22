@@ -145,7 +145,7 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300 truncate">{fileName}</p>
             <p className="text-xs text-emerald-600/70 dark:text-emerald-500 mt-0.5">
-              {fmtBytes(fileSize)} · {rows.length} rows found
+              {fmtBytes(fileSize)} · {rows.length} {rows.length === 1 ? 'row' : 'rows'} found
             </p>
           </div>
           <span className="text-emerald-500 dark:text-emerald-400 shrink-0">

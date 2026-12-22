@@ -377,7 +377,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
             id: `tx-${t.id}`,
             group: 'Transactions',
             label: planWords(t)?.title ?? title,
-            meta: `${sign}${fmt(magnitude * planFactor(t), currency)} · ${where} · ${new Date(t.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`,
+            meta: `${sign}${fmt(magnitude * planFactor(t), currency)} · ${where} · ${new Date(t.date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}`,
             icon:
               t.type === 'transfer' ? (
                 <ITransfer />
