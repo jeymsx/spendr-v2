@@ -158,6 +158,30 @@ body {
   @apply bg-slate-50 text-slate-900;
 }
 
+/* No word left alone on the last line, anywhere: it is inherited, so a line of
+   text needs no class for it. Headings share their words evenly instead. Only
+   the style half of text-wrap, so a nowrap or truncate above still holds, and
+   in the base layer, so a utility on the element still wins. Where you type,
+   lines break as they come: words must not move about behind the caret. */
+@layer base {
+  body {
+    text-wrap-style: pretty;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap-style: balance;
+  }
+  textarea,
+  [contenteditable] {
+    text-wrap-style: auto;
+  }
+  [contenteditable] :is(h1, h2, h3, h4) {
+    text-wrap-style: auto;
+  }
+}
+
 /* The frame a theme changes in (shared/lib/themeSwitch.ts): nothing fades, so the
    whole screen turns at once rather than each part at its own speed. */
 html.theme-switching *,
@@ -4024,11 +4048,13 @@ html.flat.dark [class~='dark:bg-navy/60'] {
   background-color: #0a0a0b;
 }
 
-/* The net-worth wallet without the leather: a plain panel in the page's own
-   neutrals - no grain, no overhead light, no stitching - so the hero is its
-   figure rather than its colour. The silhouette and its tab stay; they are
-   the control, not the finish. The background needs !important over the
-   accent gradient Dashboard.tsx sets inline. */
+/* The net-worth wallet in the page's own neutrals rather than the accent.
+   Clean, on white, takes the leather off too - no grain, no overhead light,
+   no stitching - leaving a plain panel. Lights out keeps all of it, in grey:
+   the account cards under it keep their grain and sheen on black, and a bare
+   grey panel above them read as unfinished. The silhouette and its tab stay
+   in both; they are the control, not the finish. The background needs
+   !important over the accent gradient Dashboard.tsx sets inline. */
 /* The hairline every other card has, drawn as four one-pixel drop shadows on
    the wrapper: the card is clip-pathed to its billfold shape, which clips a
    border and a box-shadow away, but a filter on the wrapper follows the
@@ -4047,18 +4073,30 @@ html.flat.dark .wallet {
     drop-shadow(1px 0 0 rgba(255, 255, 255, 0.09)) drop-shadow(-1px 0 0 rgba(255, 255, 255, 0.09));
 }
 html.flat.dark .wallet-card {
-  background: #1c1c1f !important;
+  background: linear-gradient(135deg, #1b1b1e 0%, #26262a 55%, #36363b 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
-html.flat .wallet-card::before,
-html.flat .wallet-card::after,
-html.flat .wallet-card > .wallet-stitch {
+/* A softer light than the accent's: grey shows it more than blue does. */
+html.flat.dark .wallet-card::after {
+  background:
+    radial-gradient(125% 72% at 50% -12%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 68%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 34%, rgba(0, 0, 0, 0.24) 100%);
+}
+html.flat.dark .wallet-card > .wallet-stitch {
+  border-color: rgba(255, 255, 255, 0.26);
+}
+html.flat:not(.dark) .wallet-card::before,
+html.flat:not(.dark) .wallet-card::after,
+html.flat:not(.dark) .wallet-card > .wallet-stitch {
   display: none;
 }
 html.flat .wallet-pocket {
   box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.06);
 }
 html.flat.dark .wallet-pocket {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 8px 12px -8px rgba(0, 0, 0, 0.4);
 }
 
 /* ...and on white, the figures and labels it wrote in white go to ink, each
