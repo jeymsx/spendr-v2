@@ -2,6 +2,7 @@ import { investmentStatus, STALE_AFTER_DAYS } from '@/features/accounts/lib/inve
 import { loanStatus } from '@/features/accounts/lib/loans'
 import { achievementDef } from '@/features/achievements/lib/achievements'
 import { challengeDef } from '@/features/achievements/lib/challenges'
+import { billCategories } from '@/features/budget/lib/billLimits'
 import { budgetLevel, isBudgeted, BUDGET_NEAR_PCT } from '@/features/budget/lib/budgetLevels'
 import { effectiveLimit } from '@/features/budget/lib/rollover'
 import { addMonths, monthKeyOf, wrappedMessage } from '@/features/recap/lib/recap'
@@ -401,7 +402,7 @@ export function collectNotifications({
   // ── Budgets: this month and last, so a crossing late on the 31st survives the 1st ──
   const thisMonth = monthKeyOf(now)
   const months = [addMonths(thisMonth, -1), thisMonth]
-  for (const e of budgetCrossings({ categories, transactions: posted, months, globalRollover })) offer(e)
+  for (const e of budgetCrossings({ categories, transactions: posted, months, globalRollover, recurring })) offer(e)
 
   // ── Badges and milestones: both stored in `badges`, told apart by their definition ──
   /* A first pass awards every level a ledger already qualifies for, at once
@@ -508,6 +509,9 @@ export function collectNotifications({
  * bucketed by category first, and rollover is given only its own category's
  * rows. A ledger of twenty thousand rows is walked once, not once a category.
  *
+ * A limit that is there for a bill (features/budget/lib/billLimits.ts) is only
+ * news once it is passed: rent paid in full is not a warning.
+ *
  * @param input  `transactions`: posted rows
  */
 export function budgetCrossings({
@@ -515,12 +519,15 @@ export function budgetCrossings({
   transactions,
   months,
   globalRollover = false,
+  recurring = [],
   priceOf = txBase,
 }: {
   categories: Category[] | null | undefined
   transactions: Transaction[]
   months: string[]
   globalRollover?: boolean
+  /** The bills, to tell a limit that is there for one. */
+  recurring?: Recurring[]
   priceOf?: (tx: Transaction) => number
 }): FeedItem[] {
   const budgeted = (categories ?? []).filter(isBudgeted)
@@ -538,6 +545,7 @@ export function budgetCrossings({
     byCategory.set(t.category, list)
   }
 
+  const bills = billCategories(categories, recurring)
   const out: FeedItem[] = []
   for (const cat of budgeted) {
     const rows = byCategory.get(cat.name) ?? []
@@ -553,7 +561,7 @@ export function budgetCrossings({
       let running = 0
       for (const t of inMonth) {
         running += priceOf(t)
-        const level = budgetLevel(running, limit)
+        const level = budgetLevel(running, limit, bills.has(cat.name))
         if (!over && level === 'over') {
           over = {
             id: `budget:${key}:${month}:over`,

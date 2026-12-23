@@ -3,7 +3,7 @@ import { render, screen, cleanup } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
-import type { Category, MetaRow, Transaction } from '@/types'
+import type { Category, MetaRow, Recurring, Transaction } from '@/types'
 
 /**
  * The Budget page's offer to keep last month's leftovers.
@@ -31,8 +31,9 @@ const TXS: Transaction[] = [
   { id: 1, type: 'expense', category: 'Groceries', amount: 3000, date: inMonth(1), account: 'Cash' },
   { id: 2, type: 'expense', category: 'Groceries', amount: 100, date: inMonth(0, 1), account: 'Cash' },
 ]
-const store: { rows: MetaRow[]; categories: Category[]; txs: Transaction[] } = {
+const store: { rows: MetaRow[]; categories: Category[]; txs: Transaction[]; recurring: Recurring[] } = {
   rows: [],
+  recurring: [],
   categories: CATEGORIES,
   txs: TXS,
 }
@@ -41,6 +42,7 @@ vi.mock('@/db/db', () => ({
   default: {
     categories: { toArray: async () => store.categories },
     transactions: { toArray: async () => store.txs },
+    recurring: { toArray: async () => store.recurring },
     meta: { toArray: async () => store.rows, put: async () => {} },
     goals: { toArray: async () => [] },
     accounts: { toArray: async () => [] },
@@ -49,6 +51,7 @@ vi.mock('@/db/db', () => ({
   SYNCED: 1,
   SYNCED_TABLES: [],
 }))
+vi.mock('@/features/insights/hooks/useMoneyAllows', () => ({ default: () => null }))
 vi.mock('@/db/txHelpers', () => ({ postCardPayment: async () => {} }))
 vi.mock('@/shared/providers/ThemeContext', () => ({
   useTheme: () => ({ theme: 'light', accentColor: '#2D9DFF' }),
@@ -90,6 +93,7 @@ beforeEach(() => {
   store.rows = []
   store.categories = CATEGORIES
   store.txs = TXS
+  store.recurring = []
 })
 afterEach(cleanup)
 
@@ -128,6 +132,41 @@ describe("last month's leftovers", () => {
     await screen.findByText('By category')
     expect(screen.queryByText(/unspent last month/)).toBeNull()
     expect(screen.queryByText(/Move it into a goal/)).toBeNull()
+  })
+})
+
+describe('a limit that is there for a bill', () => {
+  const rent: Category = { id: 3, name: 'Rent', type: 'expense', budget: 12000 }
+  const paid: Transaction = { id: 3, type: 'expense', category: 'Rent', amount: 12000, date: inMonth(0, 1) }
+
+  /** The bug: rent wore a warning for being paid. */
+  it('says paid in full, with no warning, under what is still being spent from', async () => {
+    store.categories = [rent, ...CATEGORIES]
+    store.txs = [paid, ...TXS]
+    store.recurring = [
+      {
+        id: 1,
+        name: 'Rent',
+        type: 'expense',
+        amount: 12000,
+        category: 'Rent',
+        frequency: 'monthly',
+        nextDate: '2027-01-01',
+        active: true,
+      },
+    ]
+    renderPage()
+    expect(await screen.findByText('Paid in full')).toBeTruthy()
+    expect(screen.queryByText('Close to the limit')).toBeNull()
+    const names = screen.getAllByText(/^(Rent|Groceries)$/, { selector: 'p' }).map(p => p.textContent)
+    expect(names).toEqual(['Groceries', 'Rent'])
+  })
+
+  it('still warns when no bill explains it', async () => {
+    store.categories = [rent]
+    store.txs = [paid]
+    renderPage()
+    expect(await screen.findByText('Close to the limit')).toBeTruthy()
   })
 })
 

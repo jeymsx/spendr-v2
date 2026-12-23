@@ -6,6 +6,7 @@ import { ForecastChart } from '@/features/insights/components/Charts'
 import Highlights from '@/features/insights/components/Highlights'
 import useForecast from '@/features/insights/hooks/useForecast'
 import { useInsightsData } from '@/features/insights/hooks/useInsightsData'
+import useToSpend from '@/features/insights/hooks/useToSpend'
 import useTrendSettings from '@/features/insights/hooks/useTrendSettings'
 import { FORECAST_SETTINGS_PATH } from '@/features/insights/lib/forecast'
 import { useNetWorthSeries, monthEnds, NET_RANGES, NET_RANGE_WORDS } from '@/features/insights/lib/netWorthOverTime'
@@ -21,7 +22,6 @@ import {
   useInsightsState,
   setInsights,
 } from '@/features/insights/lib/period'
-import { safeFigure, safeUntilWords } from '@/features/insights/lib/safeWords'
 import { grainTitle, useTrend } from '@/features/insights/lib/trendData'
 import { TREND_SETTINGS_PATH } from '@/features/insights/lib/trendSettings'
 import { useRecapMonth } from '@/features/recap/hooks/useRecapMonth'
@@ -34,6 +34,7 @@ import TxDetailSheet from '@/features/transactions/components/TxDetailSheet'
 import { editTransaction } from '@/features/transactions/lib/editTransaction'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { cardGradient } from '@/shared/lib/accentTheme'
+import { inSentence } from '@/shared/lib/dayWords'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { CAVEAT, MONEY_IN, MONEY_OUT, QUIET } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
@@ -933,6 +934,7 @@ function Forecast() {
   const kept = useInsightsState()
   const range = AHEAD_RANGES.find(r => r.key === kept.ahead) ?? AHEAD_RANGES[0]
   const { forecast, settings } = useForecast(range.days, Math.min(60, Math.max(14, Math.round(range.days / 3))))
+  const safe = useToSpend(forecast)
   const showBand = settings.band && settings.spend !== 'custom'
   const categories = useLiveQuery(() => db.categories.toArray(), [], [])
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
@@ -953,7 +955,7 @@ function Forecast() {
     return [...past, ...ahead]
   }, [forecast, showBand])
 
-  if (!forecast)
+  if (!forecast || !safe)
     return (
       <>
         <StatsSkeleton />
@@ -963,7 +965,6 @@ function Forecast() {
     )
   const neg = forecast.firstNegative
   const low = forecast.lowest
-  const safe = safeFigure(forecast)
   const color = neg ? MONEY_OUT : forecast.firstBelowFloor ? CAVEAT : MONEY_IN
   return (
     <>
@@ -973,9 +974,12 @@ function Forecast() {
           value={<Roll id="insights:safe-to-spend" value={safe.value} />}
           tone={neg ? 'neg' : null}
           note={
-            safe.unit
-              ? `A day, ${forecast.safeUntil ? `until payday, ${short(new Date(forecast.safeUntil))}` : 'for the next 2 weeks'}`
-              : safeUntilWords(forecast)
+            // The budget is the tighter of the two: the money's own figure is what the rest of the page is about.
+            safe.money != null
+              ? `A day, by your budget. Your money allows ${fmt(safe.money, base)}`
+              : safe.unit
+                ? `A day, ${inSentence(safe.line)}`
+                : safe.line
           }
         />
         <Stat

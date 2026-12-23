@@ -9,7 +9,7 @@ import { SkeletonBadge } from '@/shared/ui/Skeleton'
 
 import { useAchievements, challengeCelebration } from './AchievementContext'
 import Challenges from './Challenges'
-import { Badges, Milestones } from './Collection'
+import { Badges, LevelsSheet, Milestones } from './Collection'
 import Guide from './Guide'
 import Streaks from './Streaks'
 
@@ -67,6 +67,8 @@ export default function Achievements() {
   }
   const [viewing, setViewing] = useState<Viewing | null>(null)
   const [guide, setGuide] = useState(false)
+  // The track whose levels are open, by key: the track itself changes with the ledger.
+  const [levelsOf, setLevelsOf] = useState<string | null>(null)
 
   /* Written to the address with replaceState rather than through the router.
      A router navigation gives the location a new key, and both layouts put
@@ -85,12 +87,7 @@ export default function Achievements() {
   }
 
   const openDef = (def: AchievementItem, track?: TrackItem) => setViewing(viewerFor(def, track))
-  const openTrack = (track: TrackItem) => {
-    const view = track.view
-    const top = view.prev ?? view.next
-    const def = top ? state.achievements.find(a => a.key === top.key) : null
-    if (def) openDef(def, track)
-  }
+  const openTrack = (track: TrackItem) => setLevelsOf(track.key)
   const openWon = (row: ChallengeItem) => {
     const item = challengeCelebration(row)
     if (item) setViewing({ item, locked: false, how: '', progress: null, remaining: 0 })
@@ -123,7 +120,7 @@ export default function Achievements() {
             <Challenges state={state} categories={state.ctx?.categories ?? []} onViewWon={openWon} />
           )}
           {tab === 'milestones' && (
-            <Milestones tracks={state.tracks} achievements={state.achievements} onOpen={openDef} />
+            <Milestones tracks={state.tracks} achievements={state.achievements} onOpen={openTrack} />
           )}
           {tab === 'badges' && <Badges badges={state.badges} onOpen={b => openDef(b)} />}
           <div className="h-6" />
@@ -131,6 +128,12 @@ export default function Achievements() {
       )}
 
       <Guide open={guide} onClose={() => setGuide(false)} state={state} />
+      <LevelsSheet
+        track={state.tracks.find(t => t.key === levelsOf) ?? null}
+        achievements={state.achievements}
+        onClose={() => setLevelsOf(null)}
+        onOpen={openDef}
+      />
 
       {viewing && (
         <Suspense fallback={null}>

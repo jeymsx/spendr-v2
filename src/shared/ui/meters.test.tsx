@@ -62,19 +62,6 @@ describe('ProgressBar', () => {
     const { container } = render(<ProgressBar value={0} />)
     expect(fillWidth(container)).toBe('0%')
   })
-
-  /**
-   * `scale` shortens the TRACK, for bars meant to be compared with each other -
-   * Budget's "where the budget goes" rows, where the track's own length carries
-   * the size of the limit. A scaled bar cannot clip its own corners, so it
-   * renders as two absolutely-positioned siblings rather than a nested fill.
-   */
-  it('at a scale under 100, the fill sits on the same origin as the track', () => {
-    const { container } = render(<ProgressBar value={50} scale={60} marker />)
-    const els = [...container.querySelectorAll<HTMLElement>('[style]')]
-    expect(els.map(el => el.style.width)).toContain('60%') // the track
-    expect(els.map(shareOf)).toContain('50%') // the fill, on the same origin
-  })
 })
 
 describe('limitTone', () => {

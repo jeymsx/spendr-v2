@@ -1,4 +1,5 @@
 import { getCreditStatus } from '@/features/accounts/lib/creditCycle'
+import { billCategories } from '@/features/budget/lib/billLimits'
 import { allocateGoals } from '@/features/goals/lib/goals'
 import { netWorthBreakdown } from '@/features/insights/lib/netWorth'
 import { isBillRecurring } from '@/features/recurring/lib/recurring'
@@ -168,9 +169,16 @@ export function gatherFacts({
   }
 
   // ── The budget ──
+  const billLimits = billCategories(categories, recurring)
   const budgetRows = (categories ?? [])
     .filter(c => (c.type ?? 'expense') === 'expense' && num(c.budget) > 0)
-    .map(c => ({ name: c.name, budget: num(c.budget), spent: byCat.get(c.name) ?? 0, fixed: billCats.has(c.name) }))
+    .map(c => ({
+      name: c.name,
+      budget: num(c.budget),
+      spent: byCat.get(c.name) ?? 0,
+      fixed: billCats.has(c.name),
+      forBill: billLimits.has(c.name),
+    }))
 
   // ── What is coming: the forecast's bills, pay and warnings ──
   let plan: PlanFact | null = null

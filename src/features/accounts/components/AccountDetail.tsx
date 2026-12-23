@@ -6,7 +6,7 @@ import db from '@/db/db'
 import { postCardPayment } from '@/db/txHelpers'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { INVESTMENT_KIND_LABEL } from '@/features/accounts/lib/accountMeta'
-import { statementDueDate, daysToDue, upcomingDueDate } from '@/features/accounts/lib/creditBills'
+import { cardDue, statementDueDate, daysToDue } from '@/features/accounts/lib/creditBills'
 import { getCreditStatus, getNextCycleRange, cutoffDayOf } from '@/features/accounts/lib/creditCycle'
 import { creditStatements } from '@/features/accounts/lib/creditStatements'
 import { estimateFinanceCharge, financeChargeLogged } from '@/features/accounts/lib/financeCharge'
@@ -42,6 +42,7 @@ import UpdateValueSheet from './UpdateValueSheet'
 
 import type { DetailTx } from './DetailParts'
 import type { AccountPrefill } from './form/AccountFormSheet'
+import type { CardDue } from '@/features/accounts/lib/creditBills'
 import type { Account, Transaction } from '@/types'
 
 /** A ledger row, with what the account held after it. */
@@ -56,8 +57,8 @@ export type CreditData = ReturnType<typeof getCreditStatus<RunningTx>> & {
   nextEnd: Date
   stmtDue: Date | null
   stmtDays: number | null
-  /** "Oct 15": what the payment sheet says it is due by. */
-  nextDue: string | null
+  /** What the payment sheet says it is due by, and whether that has passed. */
+  due: CardDue | null
   dueSoon: boolean | null
   tone: 'none' | 'paid' | 'owing'
 }
@@ -349,9 +350,7 @@ export default function AccountDetail() {
       /* What the payment sheet says it is due by: the statement's date, not
          the next time the due day comes round - on the due date itself that
          is already next month. */
-      nextDue:
-        upcomingDueDate(status, account.dueDate)?.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) ??
-        null,
+      due: cardDue(status, account.dueDate),
       dueSoon: dueDate && (dueDate.getTime() - new Date().getTime()) / DAY_MS <= 7,
       tone: !status.hasStatement ? 'none' : status.stmtPaid ? 'paid' : 'owing',
     }

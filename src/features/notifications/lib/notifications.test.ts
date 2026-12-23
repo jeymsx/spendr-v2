@@ -201,6 +201,16 @@ describe('budget alerts', () => {
     )
   })
 
+  /** The bug: paying the rent rang the bell with "Rent budget 100% used", every month. */
+  it('is quiet about a bill that uses the limit it was given, and not about one that passes it', () => {
+    const recurring: Recurring[] = [
+      { name: 'Meal plan', type: 'expense', amount: 5000, category: 'Food', frequency: 'monthly', active: true },
+    ]
+    expect(crossings([food(3, 5000)]).map(e => e.kind)).toEqual(['budget-warn'])
+    expect(crossings([food(3, 5000)], { recurring })).toEqual([])
+    expect(crossings([food(3, 5200)], { recurring }).map(e => e.kind)).toEqual(['budget-over'])
+  })
+
   it('lets a refund walk the total back before the line', () => {
     expect(crossings([food(2, 3500), food(3, -1000), food(5, 1400)])).toEqual([])
   })

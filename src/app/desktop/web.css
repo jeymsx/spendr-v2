@@ -369,18 +369,34 @@ html.web.dark .web-scroll[data-top='true'] .page-header-title {
 }
 
 /* ── Achievements (pages/WebAchievements.tsx) ───────────────────────────────
-   The width to lay the collections out: badges six across, challenges three,
-   milestones two. */
-html.web .web-ach-badges > .grid {
+   The width to lay the collections out: badges six across and the ones still
+   to earn two, challenges three, milestones two. */
+html.web .web-ach-badges .ach-earned {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1rem;
-  padding-inline: 1.25rem;
 }
+html.web .web-ach-badges .ach-locked {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html.web .web-ach-badges .ach-locked > :nth-child(2) {
+  border-top-width: 0;
+}
+/* Each side brings the phone's 20px gutters: the ones that meet in the middle go, so the gap is the usual 20px. */
 html.web .web-ach-milestones > .flex-col {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
   align-items: start;
+}
+html.web .web-ach-milestones section:nth-child(odd) > :last-child {
+  margin-right: 0;
+}
+html.web .web-ach-milestones section:nth-child(even) > :first-child {
+  padding-left: 0;
+}
+html.web .web-ach-milestones section:nth-child(even) > :last-child {
+  margin-left: 0;
 }
 html.web .web-ach-challenges section > .flex-col {
   display: grid;
@@ -397,7 +413,7 @@ html.web .web-ach-streaks > .grid > * {
   border-radius: 24px;
 }
 @media (max-width: 1279px) {
-  html.web .web-ach-badges > .grid {
+  html.web .web-ach-badges .ach-earned {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   html.web .web-ach-challenges section > .flex-col {

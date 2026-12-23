@@ -3,6 +3,7 @@ import { useNavigationType } from 'react-router-dom'
 
 import useForecast from '@/features/insights/hooks/useForecast'
 import { useInsightsData } from '@/features/insights/hooks/useInsightsData'
+import useToSpend from '@/features/insights/hooks/useToSpend'
 import { useNetWorthSeries } from '@/features/insights/lib/netWorthOverTime'
 import { changeOf, monthOfPeriod, periodPhrase, useInsightsState, usePeriod } from '@/features/insights/lib/period'
 import { beginReturn, trackScroll } from '@/features/insights/lib/zoom'
@@ -68,12 +69,13 @@ export default function Insights() {
   const netWorth = useNetWorthSeries(kept.net)
   // The Next 30 days card - the same walk Home's card and the Forecast page read.
   const { forecast } = useForecast(30)
+  const safe = useToSpend(forecast)
   const month = period.range === '1m' ? monthOfPeriod(period) : null
   // The Wrapped link follows the month arrows when they point at a finished month.
   const recapMonth = useRecapMonth(month)
   /* The forecast card is part of Explore's height, so the page counts as
      loaded only once it is in - otherwise a restored scroll lands short. */
-  const loading = data.loading || !forecast
+  const loading = data.loading || !safe
 
   /* Recharts restarts a series' animation when its key changes, and the
      gradient ids are namespaced with it so two periods never collide. */
@@ -177,7 +179,7 @@ export default function Insights() {
           {loading ? (
             <ExploreSkeleton />
           ) : (
-            <Explore data={data} range={period.range} netWorth={netWorth} forecast={forecast} />
+            <Explore data={data} range={period.range} netWorth={netWorth} forecast={forecast} safe={safe} />
           )}
         </div>
 

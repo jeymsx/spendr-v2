@@ -19,7 +19,10 @@ export const BUDGETS: HelpArticle[] = [
         p: 'Once a category has a limit, Home shows a Budget card with how much of this month’s budget you’ve used. Press it for the Budget page.',
       },
       {
-        p: 'The top shows what you’ve spent against your limits, then Remaining, Days left and A day: what you can spend each day and still stay within it. By category lists each one, fullest first, with what’s left or how far over it is. A category turns amber at 80% of its limit and red once it is over.',
+        p: 'The top shows what you’ve spent against your limits, then Remaining, Days left and A day: what you can spend each day and still stay within it. By category lists each one, fullest first, with what’s left or how far over it is. A category turns amber at 80% of its limit and red once it is over. A limit that’s there for a bill, like rent, doesn’t turn amber: it says Paid in full.',
+      },
+      {
+        p: 'If your money is tighter than your budget, a line under those figures says what your money allows a day. Home shows the lower of the two as Safe to spend.',
       },
       { shot: 'budget' },
       {

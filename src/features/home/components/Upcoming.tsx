@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BrandSquare } from '@/features/accounts/components/HoldingTile'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { SAFE_WINDOW_DAYS } from '@/features/insights/lib/forecast'
-import { safeFigure, safeUntilWords } from '@/features/insights/lib/safeWords'
 import BillMark from '@/features/recurring/components/BillMark'
 import { GlassArt } from '@/shared/components/GlassArt'
 import { IconCardUI } from '@/shared/components/Icons'
@@ -18,6 +17,7 @@ import RollingNumber from '@/shared/ui/RollingNumber'
 import SectionHeading from '@/shared/ui/SectionHeading'
 
 import type { buildForecast, ForecastEvent } from '@/features/insights/lib/forecast'
+import type { ToSpend } from '@/features/insights/lib/safeWords'
 import type { Account, Category } from '@/types'
 
 /** One row of what lands next, as toUpcomingItem maps a forecast event. */
@@ -306,13 +306,15 @@ const WALLET_RISE = 'calc(min(144px, 40vw) * -0.12)'
 
 export interface UpcomingSectionProps {
   forecast: ReturnType<typeof buildForecast> | null | undefined
+  /** Safe to spend, the budget counted in: insights/hooks/useToSpend. */
+  safe: ToSpend | null
   items: UpcomingItem[]
 }
 
-export default function UpcomingSection({ forecast, items }: UpcomingSectionProps) {
+export default function UpcomingSection({ forecast, safe, items }: UpcomingSectionProps) {
   const navigate = useNavigate()
   const { accentColor } = useTheme()
-  if (!forecast) return null
+  if (!forecast || !safe) return null
   const noIncome = !forecast.hasIncome
   const short = forecast.firstNegative
   /* Under the floor before payday. Safe to spend is nought then, and the
@@ -329,8 +331,6 @@ export default function UpcomingSection({ forecast, items }: UpcomingSectionProp
     (!windowEnd || forecast.firstBelowFloor.date < windowEnd)
       ? forecast.firstBelowFloor
       : null
-  const until = safeUntilWords(forecast)
-  const safe = safeFigure(forecast)
 
   return (
     <section className="px-5 mt-8">
@@ -385,7 +385,7 @@ export default function UpcomingSection({ forecast, items }: UpcomingSectionProp
                 ? under.iso === forecast.days[0]?.iso
                   ? `Below your ${fmtCompact(forecast.floor)} floor`
                   : `Dips below your ${fmtCompact(forecast.floor)} floor ${onDay(under.date)}`
-                : until}
+                : safe.line}
           </span>
         </Link>
         {noIncome && (

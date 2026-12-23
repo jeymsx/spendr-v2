@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 
+import { billCategories } from '@/features/budget/lib/billLimits'
 import { isBudgeted } from '@/features/budget/lib/budgetLevels'
 import { effectiveLimit } from '@/features/budget/lib/rollover'
 import { monthPrefix } from '@/features/home/components/Shared'
@@ -9,7 +10,7 @@ import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { txMonthKey } from '@/shared/lib/txDate'
 
-import type { Category, Transaction } from '@/types'
+import type { Category, Recurring, Transaction } from '@/types'
 
 /**
  * This month's budget on Home: each category's limit and spending, and the
@@ -17,11 +18,13 @@ import type { Category, Transaction } from '@/types'
  * @param txAll Every transaction, or undefined while they load.
  * @param categories Every category.
  * @param rolloverDefault Whether a category with no opinion of its own carries over.
+ * @param recurring The bills, to tell a limit that is there for one.
  */
 export default function useHomeBudget(
   txAll: Transaction[] | undefined,
   categories: Category[] | undefined,
   rolloverDefault: boolean | undefined,
+  recurring?: Recurring[],
 ) {
   const monthExpenses = useMemo(() => {
     const pfx = monthPrefix()
@@ -40,6 +43,7 @@ export default function useHomeBudget(
       spentMap[t.category as string] = (spentMap[t.category as string] ?? 0) + txBase(t)
     })
     const month = monthPrefix()
+    const bills = billCategories(categories, recurring)
     return (categories || []).filter(isBudgeted).map(c => {
       const { effective } = effectiveLimit({
         cat: c,
@@ -47,9 +51,9 @@ export default function useHomeBudget(
         month,
         globalDefault: !!rolloverDefault,
       })
-      return { ...c, budget: effective, spent: spentMap[c.name] ?? 0 }
+      return { ...c, budget: effective, spent: spentMap[c.name] ?? 0, forBill: bills.has(c.name) }
     })
-  }, [categories, monthExpenses, txAll, rolloverDefault])
+  }, [categories, monthExpenses, txAll, rolloverDefault, recurring])
 
   // One figure for the whole month, for the home card. The per-category
   // detail lives on /budget now rather than as eight chips here.

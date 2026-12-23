@@ -21,6 +21,8 @@ export interface HintCategory {
   spent: number
   icon?: string
   color?: string
+  /** The limit is there for a bill: filling it is not news (budget/lib/billLimits.ts). */
+  forBill?: boolean
 }
 
 /** The line under the greeting (getContextHint). */
@@ -102,7 +104,7 @@ export function getContextHint(
   const overBudget = limited.find(c => budgetLevel(c.spent, c.budget) === 'over')
   if (overBudget) return { cat: overBudget, Icon: IconWarning, text: `Over budget on ${overBudget.name.toLowerCase()}` }
 
-  const nearBudget = limited.find(c => budgetLevel(c.spent, c.budget) === 'near')
+  const nearBudget = limited.find(c => budgetLevel(c.spent, c.budget, c.forBill) === 'near')
   if (nearBudget) return { cat: nearBudget, Icon: IconWarning, text: `${nearBudget.name} budget almost full` }
 
   // Overdue bills first, then ones due today or tomorrow. The previous check

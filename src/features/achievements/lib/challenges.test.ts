@@ -9,7 +9,15 @@
 import { describe, it, expect } from 'vitest'
 
 import { addDays, dayKey } from './achievements'
-import { CHALLENGES, challengeDef, judgeChallenge, niceAmount, timeLeft, topCategory } from './challenges'
+import {
+  CHALLENGES,
+  challengeDef,
+  judgeChallenge,
+  niceAmount,
+  suggestChallenges,
+  timeLeft,
+  topCategory,
+} from './challenges'
 
 import type { Category, Transaction } from '@/types'
 
@@ -327,6 +335,53 @@ describe('budget-month', () => {
       'active',
     )
     expect(judgeChallenge(row, ctx([spend('2026-09-20', 500, 'Coffee')], new Date(2026, 9, 2, 9)))?.status).toBe('won')
+  })
+})
+
+describe('suggestChallenges', () => {
+  const FOOD: Category = { name: 'Food', type: 'expense', budget: 2000 }
+  const RENT: Category = { name: 'Rent', type: 'expense', budget: 500 }
+  /** Something logged on each of the last seven days and the same week before, costing the same. */
+  const steady = Array.from({ length: 14 }, (_, i) => spend(addDays('2026-09-02', i), 10, 'Coffee'))
+  const ask = (txs: Transaction[], categories: Category[] = [FOOD], running: string[] = []) =>
+    suggestChallenges({ transactions: txs, categories, today: WED, activeDays: OPEN }, running)
+
+  it('is a cap on the everyday category furthest over its limit, at less than its usual week', () => {
+    const [first] = ask([...steady, spend('2026-09-03', 1500), spend('2026-09-05', 1500)])
+    expect(first).toMatchObject({ key: 'category-cap', params: { category: 'Food', cap: 600 } })
+    expect(first.title).toMatch(/^Cap Food at .*600 for a week$/)
+    expect(first.reason).toMatch(/1,000\.00 over its limit/)
+  })
+
+  it('is not a cap on a bill paid once a month', () => {
+    const picks = ask([...steady, spend('2026-09-03', 900, 'Rent')], [RENT])
+    expect(picks.some(p => p.key === 'category-cap')).toBe(false)
+  })
+
+  it('caps a category close to its limit at what it has left', () => {
+    const [first] = ask([...steady, spend('2026-09-03', 900), spend('2026-09-05', 720)])
+    expect(first).toMatchObject({ key: 'category-cap', params: { cap: 350 } })
+  })
+
+  it('answers a dearer week with a cheaper one', () => {
+    const picks = ask([...steady, spend('2026-09-12', 800, 'Coffee')], [])
+    expect(picks.map(p => p.key)).toEqual(['spend-less'])
+  })
+
+  it('suggests logging when days are going missing, and not to someone new', () => {
+    const gaps = [spend('2026-09-01', 50), spend('2026-09-11', 20), spend('2026-09-14', 20)]
+    expect(ask(gaps, []).some(p => p.key === 'log-seven')).toBe(true)
+    expect(ask([spend('2026-09-15', 20)], [])).toEqual([])
+  })
+
+  it('never suggests one already running, and at most two', () => {
+    const busy = [spend('2026-09-03', 1500), spend('2026-09-05', 1500), spend('2026-09-12', 900)]
+    expect(ask(busy)).toHaveLength(2)
+    expect(ask(busy, [FOOD], ['category-cap']).some(p => p.key === 'category-cap')).toBe(false)
+  })
+
+  it('has nothing to say about a steady ledger inside its limits', () => {
+    expect(ask(steady)).toEqual([])
   })
 })
 

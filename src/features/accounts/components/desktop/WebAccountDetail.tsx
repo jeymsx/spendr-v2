@@ -10,7 +10,7 @@ import LoanPaySheet from '@/features/accounts/components/LoanPaySheet'
 import UpdateValueSheet from '@/features/accounts/components/UpdateValueSheet'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { TYPE_LABEL, INVESTMENT_KIND_LABEL, bucketOf } from '@/features/accounts/lib/accountMeta'
-import { statementDueDate, daysToDue, upcomingDueDate } from '@/features/accounts/lib/creditBills'
+import { cardDue, statementDueDate, daysToDue } from '@/features/accounts/lib/creditBills'
 import { getCreditStatus, getNextCycleRange, cutoffDayOf } from '@/features/accounts/lib/creditCycle'
 import { creditStatements } from '@/features/accounts/lib/creditStatements'
 import { estimateFinanceCharge, financeChargeLogged } from '@/features/accounts/lib/financeCharge'
@@ -156,9 +156,7 @@ export default function WebAccountDetail() {
       nextEnd,
       stmtDue,
       stmtDays,
-      nextDue:
-        upcomingDueDate(status, account.dueDate)?.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) ??
-        null,
+      due: cardDue(status, account.dueDate),
       dueSoon: dueDate && (dueDate.getTime() - new Date().getTime()) / DAY_MS <= 7,
       tone: !status.hasStatement ? 'none' : status.stmtPaid ? 'paid' : 'owing',
     }
@@ -505,13 +503,15 @@ export default function WebAccountDetail() {
               value={creditData.hasStatement ? fmt(creditData.stmtOutstanding ?? 0, cur) : '—'}
               tone={creditData.tone === 'owing' ? 'neg' : creditData.tone === 'paid' ? 'pos' : null}
               note={
-                !creditData.hasStatement
-                  ? 'No statement yet'
-                  : creditData.stmtPaid
-                    ? 'Paid'
-                    : creditData.nextDue
-                      ? `Due ${creditData.nextDue}`
-                      : 'Owing'
+                !creditData.hasStatement ? (
+                  'No statement yet'
+                ) : creditData.stmtPaid ? (
+                  'Paid'
+                ) : creditData.due ? (
+                  <span className={creditData.due.late ? 'd-neg' : undefined}>{creditData.due.text}</span>
+                ) : (
+                  'Owing'
+                )
               }
             />
             <Stat

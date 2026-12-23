@@ -208,6 +208,40 @@ export function daysToDue(due: Date | null, today: Date): number | null {
   return Math.round((b.getTime() - a.getTime()) / 86400000)
 }
 
+/** When a card is due, in words. */
+export interface CardDue {
+  /** "Due Dec 15", "Due today", "8 days overdue" */
+  text: string
+  /** Its day has passed with the statement still owing. */
+  late: boolean
+  /** "Dec 15" */
+  date: string
+}
+
+/**
+ * What a card says about its due date, everywhere it says it.
+ *
+ * A date that has passed used to be printed like any other - "Due Dec 15" on
+ * the 23rd, on the one card that needed looking at - because the face showed
+ * the statement's date without asking which side of today it was on.
+ *
+ * Null with nothing due: no due day, or the next bill already covered.
+ *
+ * @param status  what getCreditStatus returns
+ */
+export function cardDue(
+  status: StatusLike | null | undefined,
+  dueDay: number | null | undefined,
+  now: Date = new Date(),
+): CardDue | null {
+  const on = upcomingDueDate(status, dueDay)
+  const days = daysToDue(on, now)
+  if (!on || days == null) return null
+  const date = on.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
+  if (days < 0) return { text: `${-days} ${days === -1 ? 'day' : 'days'} overdue`, late: true, date }
+  return { text: days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : `Due ${date}`, late: false, date }
+}
+
 /**
  * One virtual bill per credit card that still owes something.
  */

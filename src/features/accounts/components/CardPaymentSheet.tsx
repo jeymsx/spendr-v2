@@ -20,6 +20,7 @@ import Sheet from '@/shared/ui/Sheet'
 import AccountPickerSheet, { AccountChip } from './AccountPickerSheet'
 import { chipClass } from './Shared'
 
+import type { CardDue } from '@/features/accounts/lib/creditBills'
 import type { Account } from '@/types'
 
 /** What the sheet reads of a card's standing (AccountDetail's creditData). */
@@ -27,8 +28,8 @@ export interface CardPayStatus {
   stmtOutstanding?: number
   minimumDue?: number
   currentBalance?: number
-  /** "Oct 15": what the payment is due by. */
-  nextDue?: string | null
+  /** What the payment is due by, and whether that has passed. */
+  due?: CardDue | null
   carried?: number
   nextStatementTotal?: number
 }
@@ -224,7 +225,14 @@ export default function CardPaymentSheet({
               value hard right, no card and no rules between them. */}
           <div className="flex flex-col mb-2">
             <DetailRow label="Card" value={card?.name} padded={false} isLast />
-            {status?.nextDue && <DetailRow label="Due" value={status.nextDue} padded={false} isLast />}
+            {status?.due && (
+              <DetailRow
+                label="Due"
+                value={status.due.late ? `${status.due.date}, ${status.due.text}` : status.due.date}
+                padded={false}
+                isLast
+              />
+            )}
           </div>
 
           {payable.length === 0 ? (

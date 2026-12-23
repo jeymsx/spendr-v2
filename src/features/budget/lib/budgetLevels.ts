@@ -57,11 +57,13 @@ export function levelOfPct(pct: number): BudgetLevel {
  * one. With nothing spent either it is simply not in play.
  *
  * @param limit  the limit in force this month - carry included
+ * @param forBill  the limit is there for a bill (features/budget/lib/billLimits.ts),
+ *   so filling it is the plan and only going past it is news
  */
-export function budgetLevel(spent: number, limit: number): BudgetLevel {
+export function budgetLevel(spent: number, limit: number, forBill = false): BudgetLevel {
   if (!(limit > 0)) return spent > EPSILON ? 'over' : 'ok'
   if (spent > limit * BUDGET_OVER_AT + EPSILON) return 'over'
-  if (spent >= limit * BUDGET_NEAR_AT - EPSILON) return 'near'
+  if (!forBill && spent >= limit * BUDGET_NEAR_AT - EPSILON) return 'near'
   return 'ok'
 }
 

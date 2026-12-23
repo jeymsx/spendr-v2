@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { NET_RANGE_WORDS } from '@/features/insights/lib/netWorthOverTime'
-import { safeFigure } from '@/features/insights/lib/safeWords'
 import { openFrom } from '@/features/insights/lib/zoom'
 import { IconChevronRight } from '@/shared/components/Icons'
 import { txBase } from '@/shared/lib/money/fxContext'
@@ -17,6 +16,7 @@ import { CHART_COLORS } from './Charts'
 import type { InsightsData, AccountShare } from '@/features/insights/hooks/useInsightsData'
 import type { buildForecast } from '@/features/insights/lib/forecast'
 import type { useNetWorthSeries } from '@/features/insights/lib/netWorthOverTime'
+import type { ToSpend } from '@/features/insights/lib/safeWords'
 
 /**
  * The rest of Insights, as four cards that each open a page: how the
@@ -185,9 +185,11 @@ export interface ExploreProps {
   range: string
   netWorth: ReturnType<typeof useNetWorthSeries>
   forecast?: ReturnType<typeof buildForecast> | null
+  /** Safe to spend, the budget counted in: insights/hooks/useToSpend. */
+  safe?: ToSpend | null
 }
 
-export default function Explore({ data, range, netWorth, forecast = null }: ExploreProps) {
+export default function Explore({ data, range, netWorth, forecast = null, safe = null }: ExploreProps) {
   const { daily, multiBarData, rankedExpenses, accountBreakdown, catMap } = data
 
   // ── Trend: the spending's shape, and its busiest day or month ──
@@ -307,13 +309,13 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
         {/* The one card that looks forward, full width under the four that
             look back - it is a different question, and it keeps its own
             range, as Net worth does. */}
-        {forecast && (
+        {forecast && safe && (
           <Tile
             to="/insights/forecast"
             zoom="forecast"
             title="Forecast"
             wide
-            label={`Forecast. Safe to spend ${fmt(safeFigure(forecast).value)} ${safeFigure(forecast).unit}`.trim()}
+            label={`Forecast. Safe to spend ${fmt(safe.value)} ${safe.unit}`.trim()}
             caption={
               forecast.firstNegative ? (
                 <span className="text-red-500 dark:text-red-400">
@@ -329,8 +331,8 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
               <span className="flex flex-col shrink-0">
                 <span className="text-11 text-slate-500 dark:text-slate-400">Safe to spend</span>
                 <span className="text-17 font-semibold text-slate-900 dark:text-white tabular-nums">
-                  {fmtCompact(safeFigure(forecast).value)}
-                  {safeFigure(forecast).unit && (
+                  {fmtCompact(safe.value)}
+                  {safe.unit && (
                     <span className="text-11 font-medium text-slate-500 dark:text-slate-400"> a day</span>
                   )}
                 </span>

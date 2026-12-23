@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 
 import { useAchievements, challengeCelebration } from '@/features/achievements/components/AchievementContext'
 import Challenges from '@/features/achievements/components/Challenges'
-import { Badges, Milestones } from '@/features/achievements/components/Collection'
+import { Badges, LevelsSheet, Milestones } from '@/features/achievements/components/Collection'
 import Guide from '@/features/achievements/components/Guide'
 import { viewerFor } from '@/features/achievements/lib/format'
 import { GlassArt } from '@/shared/components/GlassArt'
@@ -34,7 +34,7 @@ const sectionOf = (v: string | null) => (v && SECTIONS.includes(v) ? v : 'challe
  * four cards of one shape (AchCard: a label and its picture, the figure, a
  * line, a bar at the foot) - then challenges, milestones or
  * badges with the width to lay them out - two columns of challenges and
- * milestones, badges five across (web.css).
+ * milestones, earned badges six across (web.css).
  *
  * The pieces are the phone's own (pages/achievements/*): taking a challenge
  * on, a badge's medal, the guide, the celebration. The collection is in the
@@ -54,6 +54,8 @@ export default function WebAchievements() {
   }
   const [viewing, setViewing] = useState<Viewing | null>(null)
   const [guide, setGuide] = useState(false)
+  // The track whose levels are open, by key: the track itself changes with the ledger.
+  const [levelsOf, setLevelsOf] = useState<string | null>(null)
 
   const setSection = (v: string) => {
     setSectionState(v)
@@ -67,12 +69,7 @@ export default function WebAchievements() {
   }
 
   const openDef = (def: AchievementItem, track?: TrackItem) => setViewing(viewerFor(def, track))
-  const openTrack = (track: TrackItem) => {
-    const view = track.view
-    const top = view.prev ?? view.next
-    const def = top ? state.achievements.find(a => a.key === top.key) : null
-    if (def) openDef(def, track)
-  }
+  const openTrack = (track: TrackItem) => setLevelsOf(track.key)
   const openWon = (row: ChallengeItem) => {
     const item = challengeCelebration(row)
     if (item) setViewing({ item, locked: false, how: '', progress: null, remaining: 0 })
@@ -145,13 +142,19 @@ export default function WebAchievements() {
             <Challenges state={state} categories={state.ctx?.categories ?? []} onViewWon={openWon} />
           )}
           {section === 'milestones' && (
-            <Milestones tracks={state.tracks} achievements={state.achievements} onOpen={openDef} />
+            <Milestones tracks={state.tracks} achievements={state.achievements} onOpen={openTrack} />
           )}
           {section === 'badges' && <Badges badges={state.badges} onOpen={b => openDef(b)} />}
         </div>
       )}
 
       <Guide open={guide} onClose={() => setGuide(false)} state={state} />
+      <LevelsSheet
+        track={state.tracks.find(t => t.key === levelsOf) ?? null}
+        achievements={state.achievements}
+        onClose={() => setLevelsOf(null)}
+        onOpen={openDef}
+      />
 
       {viewing && (
         <Suspense fallback={null}>
@@ -216,7 +219,7 @@ function AchCard({ label, art, hue, value, unit, note, bar, barColor, tone = '',
 /**
  * A streak as one of those cards: today's run, the best, and the way to the
  * next level - the phone's streak card (features/achievements/components/Streaks) in the
- * desktop's shape. Opening it shows the track's next medal.
+ * desktop's shape. Opening it lists the track's levels.
  */
 interface StreakCardProps {
   track: TrackItem

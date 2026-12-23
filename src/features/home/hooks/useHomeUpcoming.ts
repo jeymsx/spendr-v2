@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 
 import { toUpcomingItem } from '@/features/home/components/Upcoming'
 import useForecast from '@/features/insights/hooks/useForecast'
+import useToSpend from '@/features/insights/hooks/useToSpend'
 
 import type { Account, Category } from '@/types'
 
@@ -22,11 +23,12 @@ import type { Account, Category } from '@/types'
  */
 export default function useHomeUpcoming(accounts: Account[] | undefined, catMap: Record<string, Category>) {
   const { forecast } = useForecast(30)
+  const safe = useToSpend(forecast)
   const acctByName = useMemo(() => Object.fromEntries((accounts || []).map(a => [a.name, a])), [accounts])
   const upcomingItems = useMemo(
     () => (forecast ? forecast.events.slice(0, 3).map(e => toUpcomingItem(e, catMap, acctByName)) : []),
     [forecast, catMap, acctByName],
   )
 
-  return { forecast, upcomingItems }
+  return { forecast, safe, upcomingItems }
 }

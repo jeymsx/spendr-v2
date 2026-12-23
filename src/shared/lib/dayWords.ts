@@ -25,3 +25,6 @@ export function dayName(d: Date, now: Date = new Date()) {
   if (n === 1) return 'Tomorrow'
   return DAY.format(d)
 }
+
+/** A line that starts a sentence, carried on inside one: "until payday, Dec 29", "due today". */
+export const inSentence = (line: string) => line.charAt(0).toLowerCase() + line.slice(1)

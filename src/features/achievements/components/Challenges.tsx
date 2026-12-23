@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import { dayKey, toneHue } from '@/features/achievements/lib/achievements'
-import { timeLeft } from '@/features/achievements/lib/challenges'
+import { suggestChallenges, timeLeft } from '@/features/achievements/lib/challenges'
 import { challengeSubject, fmtShort, fmtWindow } from '@/features/achievements/lib/format'
 import CategoryPickerSheet from '@/features/categories/components/CategoryPickerSheet'
 import { GlassBadge } from '@/shared/components/GlassArt'
@@ -31,7 +31,8 @@ export interface ChallengesProps {
  *
  * Running ones lead, because they are the ones with a clock on them. Each
  * says where it stands in its own terms - "3 of 7 days", "₱420 of ₱1,000" -
- * and how long is left. The catalogue under them says in one sentence what
+ * and how long is left. Next, the ones this month's spending asks for, with
+ * why (suggestChallenges); they are not repeated below. The catalogue says in one sentence what
  * each asks and how long it takes; starting one opens a sheet with its exact
  * window, and for the two that take a setting, the setting.
  */
@@ -40,6 +41,17 @@ export default function Challenges({ state, categories, onViewWon }: ChallengesP
   const [starting, setStarting] = useState<CatalogueItem | null>(null)
   const [open, setOpen] = useState<ChallengeItem | null>(null)
   const full = active.length >= max
+  const picks = useMemo(() => {
+    if (full || !state.ctx) return []
+    return suggestChallenges(
+      state.ctx,
+      active.map(r => r.key),
+    ).flatMap(pick => {
+      const entry = catalogue.find(e => e.def.key === pick.key)
+      return entry ? [{ pick, entry: pick.params ? { ...entry, defaults: pick.params } : entry }] : []
+    })
+  }, [full, state.ctx, active, catalogue])
+  const offered = catalogue.filter(e => !picks.some(p => p.pick.key === e.def.key))
 
   return (
     <div className="flex flex-col">
@@ -56,7 +68,27 @@ export default function Challenges({ state, categories, onViewWon }: ChallengesP
         </section>
       )}
 
-      <section className={active.length ? 'mt-6' : ''}>
+      {picks.length > 0 && (
+        <section className={active.length ? 'mt-6' : ''}>
+          <SectionLabel inset="gutter" gap="loose">
+            Picked for you
+          </SectionLabel>
+          <div className="px-5 flex flex-col gap-2.5">
+            {picks.map(({ pick, entry }) => (
+              <OfferCard
+                key={pick.key}
+                entry={entry}
+                title={pick.title}
+                body={pick.reason}
+                full={full}
+                onStart={() => setStarting(entry)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className={active.length || picks.length ? 'mt-6' : ''}>
         <SectionLabel
           inset="gutter"
           gap="loose"
@@ -65,7 +97,7 @@ export default function Challenges({ state, categories, onViewWon }: ChallengesP
           Take one on
         </SectionLabel>
         <div className="px-5 flex flex-col gap-2.5">
-          {catalogue.map(entry => (
+          {offered.map(entry => (
             <OfferCard key={entry.def.key} entry={entry} full={full} onStart={() => setStarting(entry)} />
           ))}
         </div>
@@ -156,11 +188,14 @@ function RunningCard({ row, onOpen }: RunningCardProps) {
 
 interface OfferCardProps {
   entry: CatalogueItem
+  /** A suggestion's own words, in place of the challenge's. */
+  title?: string
+  body?: string
   full: boolean
   onStart: () => void
 }
 
-function OfferCard({ entry, full, onStart }: OfferCardProps) {
+function OfferCard({ entry, title, body, full, onStart }: OfferCardProps) {
   const { def, running, availability } = entry
   const hue = toneHue(def.tone)
   const blocked = !availability.ok
@@ -169,10 +204,12 @@ function OfferCard({ entry, full, onStart }: OfferCardProps) {
       <GlassBadge glyph={def.glyph} hue={hue} shape="shield" size={52} locked={blocked} className="-ml-1 -mt-0.5" />
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-15 font-semibold text-slate-900 dark:text-white leading-snug">{def.name}</p>
+          <p className="text-15 font-semibold text-slate-900 dark:text-white leading-snug">{title ?? def.name}</p>
           <span className="shrink-0 text-11 font-semibold text-slate-500 dark:text-slate-400">{def.length}</span>
         </div>
-        <p className="mt-0.5 text-13 text-slate-600 dark:text-slate-300 leading-snug">{def.blurb}</p>
+        <p className="mt-0.5 text-13 text-slate-600 dark:text-slate-300 leading-snug text-pretty">
+          {body ?? def.blurb}
+        </p>
         {blocked && <p className="mt-1 text-12 text-slate-500 dark:text-slate-400">{availability.why}</p>}
         {!blocked && (
           <div className="mt-2.5">

@@ -159,6 +159,9 @@ export const INSIGHTS: HelpArticle[] = [
         p: 'Safe to spend is on Home, under Next 30 days. It’s a pace for each day: your usual day of spending, or less if keeping to that would take you below your floor before payday. Keep to it, and every bill before payday is still covered.',
       },
       {
+        p: 'If most of your spending has a limit and your budget leaves less than that, it shows the budget’s figure instead, with Left in your budget under it. Forecast then says what your money allows as well.',
+      },
+      {
         p: 'Forecast shows the sum behind it. It starts from your cash and banks, less what your cards owe, then takes off the bills due, your everyday spending and your floor. What’s left is To spare. It says when most of that is your savings.',
       },
       {
@@ -240,11 +243,11 @@ export const INSIGHTS: HelpArticle[] = [
         p: 'Two streaks lead the page. Logging streak counts days in a row with anything logged, and No-spend streak counts days in a row without an expense.',
       },
       {
-        p: 'Milestones are levels that keep climbing, like First entry or a 7-day streak. Badges are 15 one-off moments, like paying off a debt you owe (Debt cleared), being paid back in full (All squared) or splitting a bill. Locked ones show greyed out, so you can see what is next.',
+        p: 'Milestones are levels that keep climbing, like First entry or a 7-day streak. Badges are 15 one-off moments, like paying off a debt you owe (Debt cleared), being paid back in full (All squared) or splitting a bill. Milestones starts with the three you’re closest to; press one to see every level. Badges lists how to earn each one you don’t have yet.',
       },
       { shot: 'achievements' },
       {
-        p: 'Challenges are short goals you choose, like a no-spend weekend or keeping a category under a cap for a week. Press Take it on to start one. Up to three can run at a time.',
+        p: 'Challenges are short goals you choose, like a no-spend weekend or keeping a category under a cap for a week. Picked for you suggests up to two from your own spending, like a cap on a category that’s over its limit. Press Take it on to start one. Up to three can run at a time.',
       },
       {
         tip: 'A day counts once the next one is over, so there is time to log yesterday. A quiet day counts toward the no-spend streak if you opened Spendr that day or the next.',

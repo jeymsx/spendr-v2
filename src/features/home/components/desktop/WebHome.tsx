@@ -12,15 +12,16 @@ import { AccountCard } from '@/features/home/components/Tiles'
 import { useWalletClip, TAB_H } from '@/features/home/components/Wallet'
 import useForecast from '@/features/insights/hooks/useForecast'
 import { useInsightsData } from '@/features/insights/hooks/useInsightsData'
+import useToSpend from '@/features/insights/hooks/useToSpend'
 import { useNetWorthSeries, monthEnds, NET_RANGES, NET_RANGE_WORDS } from '@/features/insights/lib/netWorthOverTime'
 import { changeOf } from '@/features/insights/lib/period'
-import { safeFigure } from '@/features/insights/lib/safeWords'
 import { shortDate, TxDescription, TxAmount, TxCategoryText } from '@/features/transactions/components/desktop/TxParts'
 import { isSpend } from '@/features/transactions/lib/flows'
 import { foldPlans, spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { cardGradient } from '@/shared/lib/accentTheme'
+import { inSentence } from '@/shared/lib/dayWords'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { QUIET } from '@/shared/lib/tones'
@@ -77,6 +78,7 @@ export default function WebHome() {
   const period = useMemo(() => ({ range: '1m', month: null }), [])
   const month = useInsightsData(period)
   const { forecast } = useForecast(30)
+  const safe = useToSpend(forecast)
   const [range, setRange] = useState('6m')
   const { accentColor, theme } = useTheme()
   // The phone's silhouette with the desktop cards' 24px corners.
@@ -152,7 +154,6 @@ export default function WebHome() {
 
   const spentChange = month.previous ? changeOf(month.totalSpent, month.previous.spent) : null
   const net = month.totalEarned - month.totalSpent
-  const safe = forecast ? safeFigure(forecast) : null
   const payday = forecast?.safeUntil
     ? new Date(forecast.safeUntil).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
     : null
@@ -169,7 +170,7 @@ export default function WebHome() {
   const shownCards = cards.length <= cols ? cards : cards.slice(0, Math.max(1, cols - 1))
   const budgetLeft = budget.total - budget.spent
   // The figures wait for every read they are made of, so none shows a zero first.
-  const waiting = loading || month.loading || !forecast
+  const waiting = loading || month.loading || !safe
 
   return (
     <Page
@@ -297,11 +298,15 @@ export default function WebHome() {
                 note={
                   forecast?.firstNegative
                     ? 'You may run short before payday'
-                    : safe?.unit
-                      ? `A day, ${payday ? `until payday, ${payday}` : 'for the next 2 weeks'}`
-                      : payday
-                        ? `Until payday, ${payday}`
-                        : 'For the next 2 weeks'
+                    : safe?.from === 'budget'
+                      ? safe.value > 0
+                        ? `A day, ${inSentence(safe.line)}`
+                        : safe.line
+                      : safe?.unit
+                        ? `A day, ${payday ? `until payday, ${payday}` : 'for the next 2 weeks'}`
+                        : payday
+                          ? `Until payday, ${payday}`
+                          : 'For the next 2 weeks'
                 }
               />
               <Stat

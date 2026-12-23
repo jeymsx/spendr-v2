@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import db from '@/db/db'
 import { foldLoanPayments } from '@/features/accounts/lib/loans'
-import { levelOfPct } from '@/features/budget/lib/budgetLevels'
+import { billCategories } from '@/features/budget/lib/billLimits'
+import { budgetLevel } from '@/features/budget/lib/budgetLevels'
 import { effectiveLimit, monthKey } from '@/features/budget/lib/rollover'
 import { shortDate, TxDescription, TxAccount, TxAmount } from '@/features/transactions/components/desktop/TxParts'
 import TxDetailSheet from '@/features/transactions/components/TxDetailSheet'
@@ -46,6 +47,7 @@ export default function WebCategory() {
   const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
   const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
+  const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
   const globalRollover = useLiveQuery(async () => !!(await db.meta.get('budgetRollover'))?.value, [], false)
   const [span, setSpan] = useState('12')
   const [selected, setSelected] = useState<Transaction | null>(null)
@@ -106,7 +108,9 @@ export default function WebCategory() {
   const verb = isInflow ? 'Received' : 'Spent'
   const pct = limit ? (monthTotal / limit) * 100 : 0
   // Amber from where "near" starts for every surface (features/budget/lib/budgetLevels.ts), red once over.
-  const level = levelOfPct(pct)
+  // A limit that is there for a bill is only ever over (features/budget/lib/billLimits.ts).
+  const forBill = useMemo(() => billCategories(categories, recurring).has(name), [categories, recurring, name])
+  const level = limit ? budgetLevel(monthTotal, limit, forBill) : 'ok'
   const left = limit - monthTotal
 
   // Its figures, chart and rows wait for the ledger, so none says nothing first.

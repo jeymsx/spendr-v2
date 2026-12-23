@@ -174,7 +174,7 @@ export const ACCOUNTS: HelpArticle[] = [
         p: 'Payments you make after the statement closes count toward it, so pay any time between the cutoff and the due date. Pay more than you owe and the extra stays on the card as credit, shown as paid ahead, and pays the next statements as they close.',
       },
       {
-        p: 'On the card’s page, Statement history lists every statement it has closed and what paid each one: Paid, Part paid, Unpaid or Overdue.',
+        p: 'On the card’s page, Statement history lists every statement it has closed and what paid each one: Paid, Part paid, Unpaid or Overdue. A card whose due date has passed says how late it is on Accounts, like 3 days overdue.',
       },
       {
         p: 'If a statement goes past its due date and the card has Interest / mo or a Late fee set in Edit, Spendr estimates the late charge and offers to log it. It is filed as an expense under Fees & Charges, which Spendr adds if you don’t have it. Check the estimate against your real statement.',

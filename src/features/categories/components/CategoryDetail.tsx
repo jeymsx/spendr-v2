@@ -14,6 +14,8 @@ import {
   BalanceTrend,
 } from '@/features/accounts/components/Trend'
 import { budgetTone } from '@/features/budget/components/BudgetMeter'
+import { billCategories } from '@/features/budget/lib/billLimits'
+import { budgetLevel } from '@/features/budget/lib/budgetLevels'
 import { effectiveLimit } from '@/features/budget/lib/rollover'
 import TxDetailSheet from '@/features/transactions/components/TxDetailSheet'
 import { editTransaction } from '@/features/transactions/lib/editTransaction'
@@ -89,6 +91,7 @@ export default function CategoryDetail() {
   const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
   const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
+  const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
   const globalRollover = useLiveQuery(async () => !!(await db.meta.get('budgetRollover'))?.value, [], false)
 
   /* One clock reading for the whole render, like the Budget page - otherwise
@@ -174,7 +177,9 @@ export default function CategoryDetail() {
   }, [cat, isInflow, transactions, monthKeyNow, globalRollover])
   const hasLimit = (cat?.budget ?? 0) > 0
   const pct = budget > 0 ? (monthTotal / budget) * 100 : monthTotal > 0 && hasLimit ? 100 : 0
-  const tone = budgetTone(pct)
+  // Only an over is news on a limit that is there for a bill (budget/lib/billLimits.ts).
+  const forBill = useMemo(() => billCategories(categories, recurring).has(name), [categories, recurring, name])
+  const tone = budgetTone(pct, null, hasLimit ? budgetLevel(monthTotal, budget, forBill) : 'ok')
   const left = budget - monthTotal
 
   const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])

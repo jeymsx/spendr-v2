@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom'
 
 import { TYPE_LABEL, INVESTMENT_KIND_LABEL } from '@/features/accounts/lib/accountMeta'
 import { useAccountsView } from '@/features/accounts/lib/accounts'
-import { upcomingDueDate } from '@/features/accounts/lib/creditBills'
+import { cardDue, upcomingDueDate } from '@/features/accounts/lib/creditBills'
 import { AccountCard } from '@/features/home/components/Tiles'
 import { useNetWorthSeries, monthEnds } from '@/features/insights/lib/netWorthOverTime'
 import { shortDate } from '@/features/transactions/components/desktop/TxParts'
+import { inSentence } from '@/shared/lib/dayWords'
 import { sumInBase } from '@/shared/lib/money/fx'
 import { fmt } from '@/shared/lib/money/money'
 import Btn from '@/shared/ui/desktop/Button'
@@ -119,13 +120,28 @@ export default function WebAccounts() {
       .map(r => ({ r, st: credit[r.acct.name], on: upcomingDueDate(credit[r.acct.name], r.acct.dueDate) }))
       .filter(x => x.on && x.st?.stmtOutstanding > 0.005)
       .sort((a, b) => +a.on! - +b.on!)[0]
-    const avail = due
-      ? `${fmt(due.st.stmtOutstanding)} due ${due.on!.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}`
-      : creditRows.length
-        ? limit > 0
-          ? `Of ${fmt(limit)} in limits`
-          : `Across ${plural(creditRows.length, 'card')}`
-        : 'No cards'
+    const when = due ? cardDue(due.st, due.r.acct.dueDate) : null
+    const avail =
+      due && when ? (
+        <>
+          {fmt(due.st.stmtOutstanding)}{' '}
+          {when.late ? (
+            <>
+              is <span className="d-neg">{when.text}</span>
+            </>
+          ) : (
+            inSentence(when.text)
+          )}
+        </>
+      ) : creditRows.length ? (
+        limit > 0 ? (
+          `Of ${fmt(limit)} in limits`
+        ) : (
+          `Across ${plural(creditRows.length, 'card')}`
+        )
+      ) : (
+        'No cards'
+      )
     return { net, youHave, youOwe, avail }
   }, [monthChange, breakdown, have, owe, creditRows, loanRows, limit, credit])
 

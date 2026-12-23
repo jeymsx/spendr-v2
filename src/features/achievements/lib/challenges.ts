@@ -1,3 +1,4 @@
+import { budgetLevel } from '@/features/budget/lib/budgetLevels'
 import { effectiveLimit } from '@/features/budget/lib/rollover'
 import { isIncome, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
@@ -615,6 +616,126 @@ export function topCategory({ transactions, categories, today }: ChallengeCtx) {
   const everyday = ranked.filter(([name]) => (days.get(name) ?? 0) >= EVERYDAY_DAYS)
   const best = (everyday.length ? everyday : ranked)[0]
   return best ? { name: best[0], total: best[1] } : null
+}
+
+/** A challenge the ledger itself asks for, and what in it does. */
+export interface Suggestion {
+  key: string
+  /** The challenge's name, or what it would be on: "Cap Shopping at ₱1,400 for a week". */
+  title: string
+  reason: string
+  /** Settings to start it with, in place of the challenge's own defaults. */
+  params?: ChallengeParams
+}
+
+/** At most this many: a suggestion, not a second catalogue. */
+const MAX_SUGGESTED = 2
+/** Days in four weeks a category has to be bought from for a week's cap to mean anything. */
+const CAPPABLE_DAYS = 2
+
+/** Whole pesos where there are no centavos: a cap is a round number. */
+const round = (n: number) => fmt(n).replace(/\.00$/, '')
+
+/**
+ * The challenges that answer something this ledger shows, each with why.
+ *
+ * The catalogue is the same eight for everyone, and the one that would help
+ * is not obvious from its name: "Category cap" does not say it is the answer
+ * to Shopping being over. In order: a cap on the everyday category furthest
+ * over its limit, or on one close to it for what it has left; a cheaper week
+ * after a dearer one; a week of logging when days are going unlogged.
+ *
+ * Only what can still be won is suggested, and never one already running.
+ *
+ * @param running  the keys of the challenges going now
+ */
+export function suggestChallenges(ctx: ChallengeCtx, running: string[] = []): Suggestion[] {
+  const now = dayKey(ctx.today)
+  const L = ledgerByDay(ctx.transactions)
+  const open = (key: string) => !running.includes(key) && !!challengeDef(key)?.available(ctx).ok
+  const out: Suggestion[] = []
+
+  if (open('category-cap')) {
+    const cap = suggestCap(ctx, L, now)
+    if (cap) out.push(cap)
+  }
+
+  if (open('spend-less')) {
+    const last = spentBetween(L, addDays(now, -7), addDays(now, -1))
+    const before = spentBetween(L, addDays(now, -14), addDays(now, -8))
+    if (before > 0 && last > before)
+      out.push({
+        key: 'spend-less',
+        title: 'Less than last week',
+        reason: `Last week cost ${fmt(last)}, up ${fmt(last - before)} on the week before.`,
+      })
+  }
+
+  if (open('log-seven')) {
+    let days = 0
+    for (let i = 1; i <= 7; i++) if (L.logged.has(addDays(now, -i))) days++
+    // Someone new has nothing to have missed.
+    const began = [...L.logged].some(d => d < addDays(now, -7))
+    if (began && days <= 5)
+      out.push({
+        key: 'log-seven',
+        title: 'Seven straight',
+        reason: `You logged something on ${days} of the last 7 days.`,
+      })
+  }
+
+  return out.slice(0, MAX_SUGGESTED)
+}
+
+/** The cap worth suggesting, if there is one. */
+function suggestCap(ctx: ChallengeCtx, L: Ledger, now: string): Suggestion | null {
+  const month = now.slice(0, 7)
+  const rows = limited(ctx.categories).flatMap(cat => {
+    let days = 0
+    let total = 0
+    for (let d = addDays(now, -28); d < now; d = addDays(d, 1)) {
+      const amount = L.spend.get(d)?.byCat.get(cat.name) ?? 0
+      if (amount > 0) days++
+      total += amount
+    }
+    // Rent is paid once: a week under a cap on it is a week it was never due.
+    if (days < CAPPABLE_DAYS) return []
+    const { effective } = effectiveLimit({
+      cat,
+      txs: ctx.transactions,
+      month,
+      globalDefault: ctx.globalRollover ?? false,
+    })
+    const spent = spentBetween(L, `${month}-01`, now, cat.name)
+    // What the week would start with already on it: today's, and anything scheduled.
+    const committed = spentBetween(L, now, addDays(now, 6), cat.name)
+    return [
+      { name: cat.name, week: total / 4, left: effective - spent, level: budgetLevel(spent, effective), committed },
+    ]
+  })
+
+  const over = rows.filter(r => r.level === 'over').sort((a, b) => a.left - b.left)
+  for (const r of over) {
+    const cap = niceAmount(r.week * 0.8)
+    if (r.committed >= cap) continue
+    return {
+      key: 'category-cap',
+      title: `Cap ${r.name} at ${round(cap)} for a week`,
+      reason: `${r.name} is ${fmt(-r.left)} over its limit this month.`,
+      params: { category: r.name, cap },
+    }
+  }
+  // Close to it, with enough left to be a week and not a wish.
+  const near = rows.filter(r => r.level === 'near' && r.left >= r.week / 2).sort((a, b) => a.left - b.left)[0]
+  if (!near) return null
+  const cap = Math.floor(near.left / 50) * 50
+  if (cap <= 0 || near.committed >= cap) return null
+  return {
+    key: 'category-cap',
+    title: `Cap ${near.name} at ${round(cap)} for a week`,
+    reason: `${near.name} has ${fmt(near.left)} left of its limit this month.`,
+    params: { category: near.name, cap },
+  }
 }
 
 const BY_KEY = new Map(CHALLENGES.map(c => [c.key, c]))

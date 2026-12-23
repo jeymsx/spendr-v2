@@ -122,7 +122,7 @@ export default function ForecastSettings() {
           <StatTrio
             items={[
               {
-                label: safeFigure(forecast).unit ? 'Safe a day' : 'Safe to spend',
+                label: safeFigure(forecast).unit ? 'Money allows a day' : 'Safe to spend',
                 value: (
                   <RollingNumber id="fs:safe" value={safeFigure(forecast).value} format={v => fmtCompact(v, base)} />
                 ),

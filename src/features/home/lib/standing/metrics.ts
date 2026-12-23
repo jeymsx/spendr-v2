@@ -88,7 +88,7 @@ export function metricsOf(f: StandingFacts): Metrics {
   // Budgeted categories only (features/budget/lib/budgetLevels.ts): an expense category with a limit.
   const rows = (f.budget?.rows ?? [])
     .filter(isBudgeted)
-    .map(r => ({ name: r.name, budget: num(r.budget), spent: Math.max(0, num(r.spent)), fixed: !!r.fixed }))
+    .map(r => ({ name: r.name, budget: num(r.budget), spent: Math.max(0, num(r.spent)), fixed: !!r.fixed, forBill: !!r.forBill }))
   const budgetTotal = rows.reduce((t, r) => t + r.budget, 0)
   const hasBudget = budgetTotal > 0
   const budgetSpent = rows.reduce((t, r) => t + r.spent, 0)
@@ -130,7 +130,7 @@ export function metricsOf(f: StandingFacts): Metrics {
      had its own 0.75 and spoke up on a category every other screen called calm. */
   const closeCat =
     ratioRows
-      .filter(r => r.ratio >= BUDGET_NEAR_AT && r.ratio < 1 && r.name !== anchor?.name)
+      .filter(r => r.ratio >= BUDGET_NEAR_AT && r.ratio < 1 && !r.forBill && r.name !== anchor?.name)
       .sort((a, b) => b.ratio - a.ratio)[0] ?? null
 
   // ── What is coming ──

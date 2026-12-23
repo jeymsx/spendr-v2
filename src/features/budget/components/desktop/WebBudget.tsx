@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import db from '@/db/db'
 import { postCardPayment } from '@/db/txHelpers'
 import SweepSheet from '@/features/budget/components/SweepSheet'
+import { billCategories } from '@/features/budget/lib/billLimits'
 import { budgetLevel, isBudgeted, levelOfPct } from '@/features/budget/lib/budgetLevels'
 import {
   effectiveLimit,
@@ -15,10 +16,12 @@ import {
   SWEPT_MOVED,
   SWEPT_DISMISSED,
 } from '@/features/budget/lib/rollover'
+import useMoneyAllows from '@/features/insights/hooks/useMoneyAllows'
 import { isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { roundMoney } from '@/shared/lib/money/currency'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { QUIET } from '@/shared/lib/tones'
@@ -68,12 +71,22 @@ function barColor(level: BudgetLevel, fallback?: string) {
  * over. Nothing left with something spent is the over state (budgetLevel), so
  * the bar is full and red; `rank` puts that row above any finite percentage.
  *
+ * A bill's limit (features/budget/lib/billLimits.ts) is filled by paying it:
+ * no amber, and once it is paid in full it goes under everything still being
+ * spent from.
+ *
  * @param limit  the limit in force this month, carry included
  */
-function usedOf(spent: number, limit: number): { pct: number; level: BudgetLevel; rank: number } {
-  const level = budgetLevel(spent, limit)
-  if (limit > 0) return { pct: (spent / limit) * 100, level, rank: (spent / limit) * 100 }
-  return level === 'over' ? { pct: 100, level, rank: Number.MAX_SAFE_INTEGER } : { pct: 0, level, rank: 0 }
+function usedOf(
+  spent: number,
+  limit: number,
+  forBill: boolean,
+): { pct: number; level: BudgetLevel; rank: number; paid: boolean } {
+  const level = budgetLevel(spent, limit, forBill)
+  const paid = forBill && spent > 0 && roundMoney(limit - spent) === 0
+  if (paid) return { pct: 100, level, rank: -1, paid }
+  if (limit > 0) return { pct: (spent / limit) * 100, level, rank: (spent / limit) * 100, paid }
+  return level === 'over' ? { pct: 100, level, rank: Number.MAX_SAFE_INTEGER, paid } : { pct: 0, level, rank: 0, paid }
 }
 
 /** 'YYYY-MM' + n months. */
@@ -101,6 +114,7 @@ export default function WebBudget() {
   const { showToast } = useToast()
   const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
   const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
+  const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
   const meta = useLiveQuery(() => db.meta.toArray(), [], [])
   const goals = useLiveQuery(() => db.goals.toArray(), [], [])
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
@@ -140,31 +154,30 @@ export default function WebBudget() {
     return m
   }, [transactions, month])
 
-  const rows = useMemo(
-    () =>
-      (categories ?? [])
-        .filter(isBudgeted)
-        .map(c => {
-          const { carry, effective } = effectiveLimit({
-            cat: c,
-            txs: transactions ?? [],
-            month,
-            globalDefault: globalRollover,
-          })
-          const spent = spentByCat[c.name] ?? 0
-          return {
-            ...c,
-            limit: effective,
-            baseBudget: c.budget,
-            carry,
-            spent,
-            left: effective - spent,
-            ...usedOf(spent, effective),
-          }
+  const rows = useMemo(() => {
+    const bills = billCategories(categories, recurring)
+    return (categories ?? [])
+      .filter(isBudgeted)
+      .map(c => {
+        const { carry, effective } = effectiveLimit({
+          cat: c,
+          txs: transactions ?? [],
+          month,
+          globalDefault: globalRollover,
         })
-        .sort((a, b) => b.rank - a.rank || b.spent - a.spent),
-    [categories, transactions, month, globalRollover, spentByCat],
-  )
+        const spent = spentByCat[c.name] ?? 0
+        return {
+          ...c,
+          limit: effective,
+          baseBudget: c.budget,
+          carry,
+          spent,
+          left: effective - spent,
+          ...usedOf(spent, effective, bills.has(c.name)),
+        }
+      })
+      .sort((a, b) => b.rank - a.rank || b.spent - a.spent)
+  }, [categories, recurring, transactions, month, globalRollover, spentByCat])
 
   const unbudgeted = useMemo(() => {
     const limited = new Set((categories ?? []).filter(isBudgeted).map(c => c.name))
@@ -187,6 +200,7 @@ export default function WebBudget() {
   const daysInMonth = new Date(yy, mm, 0).getDate()
   const daysLeft = isNow ? Math.max(1, daysInMonth - now.getDate() + 1) : 0
   const perDay = isNow && totals.left > 0 ? totals.left / daysLeft : 0
+  const moneyAllows = useMoneyAllows(perDay)
 
   // Six months of spending in the categories with a limit, against the limits.
   const history = useMemo(() => {
@@ -279,7 +293,7 @@ export default function WebBudget() {
           <Stat
             label={isNow ? 'Days left' : 'Days'}
             value={isNow ? String(daysLeft) : String(daysInMonth)}
-            note={isNow ? `${fmt(perDay)} a day to stay within` : 'The month is over'}
+            note={isNow ? (moneyAllows ?? `${fmt(perDay)} a day to stay within`) : 'The month is over'}
           />
           <Stat
             label="Without a limit"
@@ -372,7 +386,7 @@ export default function WebBudget() {
               {
                 key: 'progress',
                 header: 'Used',
-                width: '26%',
+                width: '24%',
                 render: c => (
                   <span className="flex items-center gap-3">
                     <Progress className="flex-1" value={c.pct} color={barColor(c.level, c.color)} />
@@ -402,14 +416,18 @@ export default function WebBudget() {
               {
                 key: 'left',
                 header: 'Left',
-                width: 116,
+                // Room for a minus, tens of thousands and centavos: an amount is never cut.
+                width: 132,
                 align: 'right',
-                render: c => (
-                  <span className={`d-num font-semibold ${c.left < 0 ? 'd-neg' : 'd-pos'}`}>
-                    {c.left < 0 ? '−' : ''}
-                    {fmt(Math.abs(c.left))}
-                  </span>
-                ),
+                render: c =>
+                  c.paid ? (
+                    <span className="d-cell-muted">Paid in full</span>
+                  ) : (
+                    <span className={`d-num font-semibold ${c.left < 0 ? 'd-neg' : 'd-pos'}`}>
+                      {c.left < 0 ? '−' : ''}
+                      {fmt(Math.abs(c.left))}
+                    </span>
+                  ),
               },
             ]}
             footer={

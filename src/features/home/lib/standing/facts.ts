@@ -53,7 +53,8 @@ export interface MonthFact {
 
 export interface BudgetFact {
   total: number
-  rows: Array<{ name: string; budget: number; spent: number; fixed: boolean }>
+  /** `forBill`: the limit is there for a bill, so filling it is not news. */
+  rows: Array<{ name: string; budget: number; spent: number; fixed: boolean; forBill?: boolean }>
 }
 
 export interface PlanFact {

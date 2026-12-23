@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
    now an arc; Dashboard still renders BudgetMeter, so the component stays. */
 import db from '@/db/db'
 import { postCardPayment } from '@/db/txHelpers'
+import { billCategories } from '@/features/budget/lib/billLimits'
 import { budgetLevel, isBudgeted } from '@/features/budget/lib/budgetLevels'
 import {
   effectiveLimit,
@@ -16,8 +17,8 @@ import {
   SWEPT_MOVED,
   SWEPT_DISMISSED,
 } from '@/features/budget/lib/rollover'
-import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import CategoryTile from '@/features/categories/components/CategoryTile'
+import useMoneyAllows from '@/features/insights/hooks/useMoneyAllows'
 import { isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
@@ -53,6 +54,8 @@ interface BudgetRow extends Category {
   baseBudget?: number
   carry: number
   spent: number
+  /** The limit is there for a bill, so filling it is the plan (lib/billLimits.ts). */
+  forBill: boolean
 }
 
 /** Spending under a category with no limit. */
@@ -113,6 +116,10 @@ function monthPrefix(d = new Date()) {
    slightly differently. The headings pass their page gutter as layout and
    nothing else. */
 
+/** A bill's limit used to the last centavo: nothing left to watch this month. */
+const paidInFull = (c: Pick<BudgetRow, 'forBill' | 'spent' | 'budget'>) =>
+  c.forBill && c.spent > 0 && roundMoney(c.budget - c.spent) === 0
+
 /** One budgeted category: how much of its limit is gone, and what is left. */
 interface CategoryRowProps {
   cat: BudgetRow
@@ -123,15 +130,16 @@ function CategoryRow({ cat }: CategoryRowProps) {
      `budget > 0 ? … : 0` reported 0% for a category flagged as over. Nothing
      left and money still spent is 100% used and then some. */
   const pct = cat.budget > 0 ? (cat.spent / cat.budget) * 100 : cat.spent > 0 ? 100 : 0
-  const { color, textClass } = budgetTone(pct)
   const left = cat.budget - cat.spent
 
   /* Two states worth marking, and they are not the same news. Over means the
      limit is already gone; near means it will be if nothing changes. The
      percentage beside them says which by colour, but a percentage has to be
      read - a badge on the tile is caught while scanning. Where near starts is
-     features/budget/lib/budgetLevels.ts, the same line the meter, the bell and Home use. */
-  const level = budgetLevel(cat.spent, cat.budget)
+     features/budget/lib/budgetLevels.ts, the same line the meter, the bell and Home use.
+     A bill's limit is filled by paying the bill, so it is never "near". */
+  const level = budgetLevel(cat.spent, cat.budget, cat.forBill)
+  const { color, textClass } = budgetTone(pct, null, level)
   const over = level === 'over'
   const near = level === 'near'
 
@@ -187,7 +195,7 @@ function CategoryRow({ cat }: CategoryRowProps) {
         <div className="text-right shrink-0">
           <p className={`text-14 font-bold tabular-nums ${textClass}`}>{Math.round(pct)}%</p>
           <p className="text-10 tabular-nums mt-0.5 text-slate-500 dark:text-slate-400">
-            {left >= 0 ? `${fmtCompact(left)} left` : `${fmtCompact(-left)} over`}
+            {paidInFull(cat) ? 'Paid in full' : left >= 0 ? `${fmtCompact(left)} left` : `${fmtCompact(-left)} over`}
           </p>
         </div>
         <span className="text-slate-300 dark:text-slate-600 shrink-0 -mr-1" aria-hidden="true">
@@ -195,68 +203,8 @@ function CategoryRow({ cat }: CategoryRowProps) {
         </span>
       </div>
 
-      {/* Each category against its own limit, so the track is full width. */}
       <ProgressBar className="mt-2.5" value={pct} color={color} />
     </Link>
-  )
-}
-
-/**
- * One category's limit and spend, drawn on a scale shared with every other
- * row.
- *
- * This is the section's whole reason to exist next to "By category" above,
- * which normalises each category to its own limit and answers "which is
- * closest to breaking". Here the track length is the limit itself, so a
- * category with three times the budget gets three times the track - which
- * answers the different question of where the money is actually allocated,
- * and which is impossible to see once every bar is normalised to 100%.
- *
- * It replaced a Recharts grouped bar chart that never did what its own
- * caption claimed. Two <Bar> elements in one chart are laid out side by side
- * within each category band, not overlaid, so the spend bar sat BELOW its
- * limit track rather than on it. Two divs express it exactly, need no
- * library, and let the numbers sit inline instead of behind a hover.
- */
-interface AllocationRowProps {
-  cat: BudgetRow
-  maxLimit: number
-}
-
-function AllocationRow({ cat, maxLimit }: AllocationRowProps) {
-  /* A carried overspend can wipe the limit out entirely, and then the old
-     `budget > 0 ? … : 0` reported 0% for a category flagged as over. Nothing
-     left and money still spent is 100% used and then some. */
-  const pct = cat.budget > 0 ? (cat.spent / cat.budget) * 100 : cat.spent > 0 ? 100 : 0
-  const { color, textClass } = budgetTone(pct)
-  const over = cat.spent > cat.budget
-
-  const trackPct = maxLimit > 0 ? (cat.budget / maxLimit) * 100 : 0
-  // Spend is measured on the SAME scale as the limit, so when it exceeds the
-  // limit the bar simply runs past the end of its own track. That overshoot
-  // is the point - a normalised bar can only ever fill up.
-  const spentPct = maxLimit > 0 ? (cat.spent / maxLimit) * 100 : 0
-
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3 mb-1.5">
-        <span className="flex items-center gap-1.5 min-w-0">
-          <span className="leading-none shrink-0">
-            <CategoryGlyph cat={cat} size={14} emoji="💸" />
-          </span>
-          <span className="text-12 font-semibold text-slate-700 dark:text-slate-200 truncate">{cat.name}</span>
-        </span>
-        <span className="text-11 tabular-nums shrink-0 text-slate-500 dark:text-slate-400">
-          <span className={`font-semibold ${textClass}`}>{fmtCompact(cat.spent)}</span>
-          {' of '}
-          {fmtCompact(cat.budget)}
-        </span>
-      </div>
-
-      {/* The categories against EACH OTHER: the track's own length carries
-          the size of the budget, so Food's limit visibly dwarfs Transpo's. */}
-      <ProgressBar value={spentPct} scale={trackPct} color={color} marker={over} />
-    </div>
   )
 }
 
@@ -268,6 +216,7 @@ export default function Budget() {
   const { accentColor } = useTheme()
   const categories = useLiveQuery(() => db.categories.toArray(), [])
   const transactions = useLiveQuery(() => db.transactions.toArray(), [])
+  const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
 
   /* One clock reading for the whole render.
 
@@ -357,8 +306,9 @@ export default function Budget() {
      both row components read `budget` and know nothing about rollover, which
      is the point: a carried limit is still just a limit. `carry` rides along
      for the one line that explains where it came from. */
-  const budgeted = useMemo(
-    (): BudgetRow[] =>
+  const budgeted = useMemo((): BudgetRow[] => {
+    const bills = billCategories(categories, recurring)
+    return (
       (categories ?? [])
         .filter(isBudgeted)
         .map(c => {
@@ -368,11 +318,22 @@ export default function Budget() {
             month: thisMonth,
             globalDefault: globalRollover,
           })
-          return { ...c, budget: effective, baseBudget: c.budget, carry, spent: spentByCat[c.name] ?? 0 }
+          return {
+            ...c,
+            budget: effective,
+            baseBudget: c.budget,
+            carry,
+            spent: spentByCat[c.name] ?? 0,
+            forBill: bills.has(c.name),
+          }
         })
-        .sort((a, b) => b.spent / (b.budget || 1) - a.spent / (a.budget || 1)),
-    [categories, spentByCat, transactions, thisMonth, globalRollover],
-  )
+        // Fullest first, and a bill already paid after everything still being spent from.
+        .sort(
+          (a, b) =>
+            Number(paidInFull(a)) - Number(paidInFull(b)) || b.spent / (b.budget || 1) - a.spent / (a.budget || 1),
+        )
+    )
+  }, [categories, recurring, spentByCat, transactions, thisMonth, globalRollover])
 
   // Money going somewhere no limit was ever set. Easy to miss, and it is
   // exactly what makes a budget look healthier than the month actually is.
@@ -401,11 +362,7 @@ export default function Budget() {
   const remaining = totals.budget - totals.spent
   const perDay = remaining > 0 ? remaining / daysLeft : 0
   const tone = budgetTone(totals.pct, accentColor)
-
-  // The scale for every row: the largest limit OR spend, whichever is bigger.
-  // Limits alone would clip the overshoot of whichever category set the
-  // scale, which is exactly the category most worth seeing it on.
-  const maxLimit = useMemo(() => budgeted.reduce((m, c) => Math.max(m, c.budget ?? 0, c.spent ?? 0), 0), [budgeted])
+  const moneyAllows = useMoneyAllows(perDay)
 
   const loading = !categories || !transactions
 
@@ -504,6 +461,9 @@ export default function Budget() {
                 { label: 'A day', value: remaining > 0 ? fmtCompact(perDay) : fmtCompact(0) },
               ]}
             />
+            {moneyAllows && (
+              <p className="mt-3 text-center text-12 text-slate-500 dark:text-slate-400 text-balance">{moneyAllows}</p>
+            )}
           </section>
 
           {/* The "what is breaking" card was here. It named the categories
@@ -604,24 +564,6 @@ export default function Budget() {
               </Card>
             </div>
           </section>
-
-          {/* ── Every limit on one scale ── */}
-          {budgeted.length > 1 && (
-            <section className="mt-7">
-              <SectionLabel inset="gutter" gap="loose">
-                Where the budget goes
-              </SectionLabel>
-              <div className="px-5">
-                <Card clip padding="md">
-                  <div className="flex flex-col gap-4">
-                    {budgeted.map(cat => (
-                      <AllocationRow key={cat.id ?? cat.name} cat={cat} maxLimit={maxLimit} />
-                    ))}
-                  </div>
-                </Card>
-              </div>
-            </section>
-          )}
 
           {/* ── Spending with no limit against it ── */}
           {unbudgeted.length > 0 && (

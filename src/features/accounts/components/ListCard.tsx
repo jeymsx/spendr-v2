@@ -3,7 +3,7 @@ import { forwardRef } from 'react'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { INVESTMENT_KIND_LABEL, TYPE_LABEL } from '@/features/accounts/lib/accountMeta'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
-import { upcomingDueDate } from '@/features/accounts/lib/creditBills'
+import { cardDue } from '@/features/accounts/lib/creditBills'
 import { ordinal } from '@/features/recurring/lib/recurring'
 import { fmt, fmtCompact, fmtHidden } from '@/shared/lib/money/money'
 import MiddleTruncate from '@/shared/ui/MiddleTruncate'
@@ -163,8 +163,7 @@ export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(funct
   const overBy = isCredit && limit > 0 && available !== null && available < 0 ? -available : 0
   /* The statement's due date, not the next 25th on the calendar - see
      upcomingDueDate for the day those two disagree. */
-  const dueOn = isCredit ? upcomingDueDate(stmt, acct.dueDate) : null
-  const nextDue = dueOn ? dueOn.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : null
+  const due = isCredit ? cardDue(stmt, acct.dueDate) : null
   const brand = accountBrand(acct)
 
   // An account named after its own type - "Cash" - would otherwise label
@@ -174,8 +173,10 @@ export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(funct
     : TYPE_LABEL[acct.type]
   const subtitle = [
     isCredit
-      ? nextDue
-        ? `Due ${nextDue}`
+      ? due
+        ? due.late
+          ? ''
+          : due.text
         : 'Credit card'
       : isLoan && acct.dueDate
         ? `Due on the ${ordinal(acct.dueDate)}`
@@ -234,7 +235,18 @@ export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(funct
           <BrandMark mark={brand.mark} size={22} className="shrink-0" />
           <span className="min-w-0">
             <MiddleTruncate text={acct.name ?? ''} className="text-14 font-semibold leading-tight" />
-            {subtitle && <span className="block text-10 text-white/65 truncate">{subtitle}</span>}
+            {(due?.late || subtitle) && (
+              <span className={`flex items-center gap-1.5 text-10 text-white/65 ${due?.late ? 'mt-px' : ''}`}>
+                {/* Red on white rather than red on the card: the faces are in
+                    every brand's colour, some of them red. */}
+                {due?.late && (
+                  <span className="shrink-0 rounded-full bg-white px-1.5 font-semibold text-red-600 tabular-nums">
+                    {due.text}
+                  </span>
+                )}
+                {subtitle && <span className="truncate">{subtitle}</span>}
+              </span>
+            )}
           </span>
         </span>
 

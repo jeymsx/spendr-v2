@@ -76,7 +76,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
 
   const { recentTx, recentRows } = useRecentTransactions(txAll, layout)
 
-  const { budgetCategories, budgetTotals } = useHomeBudget(txAll, categories, rolloverDefault)
+  const { budgetCategories, budgetTotals } = useHomeBudget(txAll, categories, rolloverDefault, recurring)
 
   const upcomingRecurring = useMemo(
     () =>
@@ -100,7 +100,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
     return map
   }, [accounts, txAll])
 
-  const { forecast, upcomingItems } = useHomeUpcoming(accounts, catMap)
+  const { forecast, safe, upcomingItems } = useHomeUpcoming(accounts, catMap)
 
   const actionCounts = useQuickActionCounts({
     recurring,
@@ -235,7 +235,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
   )
   const upcomingSection = (
     <>
-      <UpcomingSection forecast={forecast} items={upcomingItems} />
+      <UpcomingSection forecast={forecast} safe={safe} items={upcomingItems} />
     </>
   )
   const recentSection = <RecentSection recentTx={recentTx} recentRows={recentRows} catMap={catMap} layout={layout} />

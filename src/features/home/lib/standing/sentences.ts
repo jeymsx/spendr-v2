@@ -89,7 +89,8 @@ export function candidatesA(c: Ctx): Candidate[] {
 
   // Today and what is left to spend: one line, the one that is different every day.
   if (m.hasBudget && m.remaining > 0) {
-    const a = m.allowance ?? 0
+    // The tighter of the budget and the money, as the Safe to spend card has it.
+    const a = Math.min(m.allowance ?? 0, plan?.safePerDay || Infinity)
     let tokens: Token[]
     if (m.daysLeft === 1) {
       tokens = s`Last day of ${c.month}, with ${fig($(m.remaining))} left.`

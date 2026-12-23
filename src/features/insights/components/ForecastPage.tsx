@@ -6,13 +6,14 @@ import db from '@/db/db'
 import { TrendRangeChips } from '@/features/accounts/components/Trend'
 import { toUpcomingItem } from '@/features/home/components/Upcoming'
 import useForecast from '@/features/insights/hooks/useForecast'
+import useToSpend from '@/features/insights/hooks/useToSpend'
 import { FORECAST_SETTINGS_PATH } from '@/features/insights/lib/forecast'
 import { AHEAD_RANGES, setInsights, useInsightsState } from '@/features/insights/lib/period'
-import { safeFigure, safeUntilWords } from '@/features/insights/lib/safeWords'
+import { safeUntilWords } from '@/features/insights/lib/safeWords'
 import { useArrival, useZoomBack } from '@/features/insights/lib/zoom'
 import SubPage from '@/shared/components/SubPage'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
-import { onDay } from '@/shared/lib/dayWords'
+import { inSentence, onDay } from '@/shared/lib/dayWords'
 import { fmt } from '@/shared/lib/money/money'
 import { CAVEAT, MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
@@ -66,6 +67,7 @@ export default function ForecastPage() {
   /* How much of the past leads into the projection: about a third of the
      chart, so today sits left of centre and most of the width is ahead. */
   const { forecast, floor, settings } = useForecast(range.days, Math.min(60, Math.max(14, Math.round(range.days / 3))))
+  const safe = useToSpend(forecast)
   /* The likely range is a setting, and has nothing to draw around a figure
      you set yourself - that is what you said, not a guess from weeks that vary. */
   const showBand = settings.band && settings.spend !== 'custom'
@@ -107,7 +109,7 @@ export default function ForecastPage() {
     </IconButton>
   )
 
-  if (!forecast) {
+  if (!forecast || !safe) {
     return (
       <SubPage title="Forecast" onBack={back} action={tune}>
         <div className={arrival}>
@@ -122,7 +124,6 @@ export default function ForecastPage() {
   const neg = forecast.firstNegative
   const under = forecast.firstBelowFloor
   const color = neg ? MONEY_OUT : under ? CAVEAT : MONEY_IN
-  const safe = safeFigure(forecast)
   const sum = forecast.safeSum
   /* Keeping to the usual day would go under the floor before payday, so the
      pace is less than usual: said, or it reads as the usual one. */
@@ -144,8 +145,15 @@ export default function ForecastPage() {
               </span>
             )}
           </p>
-          <p className="mt-2 text-13 text-slate-500 dark:text-slate-400">{safeUntilWords(forecast)}</p>
-          {slower && (
+          <p className="mt-2 text-13 text-slate-500 dark:text-slate-400">{safe.line}</p>
+          {/* The budget is the tighter of the two, so what the money itself
+              allows is said under it: it is what the rest of the page is about. */}
+          {safe.money != null && (
+            <p className="mt-1 text-13 text-slate-500 dark:text-slate-400 text-balance">
+              Your money allows {fmt(safe.money, base)} a day {inSentence(safeUntilWords(forecast))}
+            </p>
+          )}
+          {safe.money == null && slower && (
             <p className="mt-1 text-13 font-medium text-amber-600 dark:text-amber-400">
               Your usual is {fmt(forecast.dailySpend ?? 0, base)} a day
             </p>

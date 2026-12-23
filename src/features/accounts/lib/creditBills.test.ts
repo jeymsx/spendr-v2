@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 
 import {
+  cardDue,
   creditCardBills,
   statementDueDate,
   statementFor,
@@ -177,6 +178,29 @@ describe('upcomingDueDate', () => {
 
   it('is nothing without a due day', () => {
     expect(upcomingDueDate(getCreditStatus(same, [], at(9, 25)), null)).toBeNull()
+  })
+})
+
+describe('cardDue', () => {
+  const same = card({ cutoffDate: 5, dueDate: 25 })
+  const owing = (day: number) => cardDue(getCreditStatus(same, [charge(8, 20, 3000)], at(9, day)), 25, at(9, day))
+
+  it('names the day until it is close', () => {
+    expect(owing(12)).toMatchObject({ late: false })
+    expect(owing(12)?.text).toMatch(/^Due .*25/)
+    expect(owing(24)?.text).toBe('Due tomorrow')
+    expect(owing(25)).toMatchObject({ text: 'Due today', late: false })
+  })
+
+  /** The bug: "Due Sep 25" on the 28th, on the one card that needed looking at. */
+  it('says how late it is once the day has passed', () => {
+    expect(owing(26)).toMatchObject({ text: '1 day overdue', late: true })
+    expect(owing(28)).toMatchObject({ text: '3 days overdue', late: true })
+  })
+
+  it('is about the next bill once the late one is paid', () => {
+    const s = getCreditStatus(same, [charge(8, 20, 3000), pay(9, 27, 3000)], at(9, 28))
+    expect(cardDue(s, 25, at(9, 28))?.late ?? false).toBe(false)
   })
 })
 
