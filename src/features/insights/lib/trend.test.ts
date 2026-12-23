@@ -275,12 +275,11 @@ describe('net worth over time', () => {
     expect(new Set(line.map(p => p.value))).toEqual(new Set([5000]))
   })
 
-  it('ignores a row dated in the future, as the balance trend does', () => {
-    // An installment plan books next month's charge today; it has not
-    // happened, so it must not already be in the line.
+  it('ends on the figure with a row dated ahead in it, and has it nowhere before today', () => {
     const txs = [on(-20, { type: 'expense', amount: 999 })]
     const line = buildNetWorthTrend({ txs, current: 5000, range, priceOf: face, now: NOW })
-    expect(line.at(-1)?.value).toBe(5999)
+    expect(line.at(-1)?.value).toBe(5000)
+    expect(line.at(-2)?.value).toBe(5999)
   })
 
   it('prices each row in the ledger currency through valueOf', () => {

@@ -67,8 +67,9 @@ export function useNetWorthSeries(key: string) {
  *
  * Worked back from today's figure by undoing every movement after each
  * month's last moment, the same undoing the chart does, so the two agree.
- * Rows dated after today are in today's figure but have not happened, so
- * they come off first. Months before the ledger's first entry are left out:
+ * Rows dated after today are in today's figure, so they are in this month's
+ * row as well: it is the figure at the top of the page, to the centavo, and
+ * the two once stood ₱1,500 apart on one screen. Months before the ledger's first entry are left out:
  * they would be a flat run of the opening balances.
  */
 export function monthEnds({
@@ -93,18 +94,13 @@ export function monthEnds({
   const first = monthKeyOf(new Date(moves[moves.length - 1].t))
   let running = current
   let i = 0
-  const nowMs = now.getTime()
-  while (i < moves.length && moves[i].t > nowMs) {
-    running -= moves[i].delta
-    i++
-  }
   const out: Array<{ key: string; value: number }> = []
   for (let k = 0; k < months; k++) {
     const month = new Date(now.getFullYear(), now.getMonth() - k, 1)
     const key = monthKeyOf(month)
     if (key < first) break
-    // The first moment of the month after, local time; for this month, now.
-    const end = k === 0 ? nowMs : new Date(now.getFullYear(), now.getMonth() - k + 1, 1).getTime()
+    // The first moment of the month after, local time. This month has no end yet: nothing comes off.
+    const end = k === 0 ? Infinity : new Date(now.getFullYear(), now.getMonth() - k + 1, 1).getTime()
     while (i < moves.length && moves[i].t >= end) {
       running -= moves[i].delta
       i++
@@ -118,7 +114,10 @@ export function monthEnds({
     const start = new Date(now.getFullYear(), now.getMonth() - j, 1).getTime()
     let before = m.value
     for (const mv of moves)
-      if (mv.t >= start && mv.t < (j === 0 ? nowMs : new Date(now.getFullYear(), now.getMonth() - j + 1, 1).getTime()))
+      if (
+        mv.t >= start &&
+        mv.t < (j === 0 ? Infinity : new Date(now.getFullYear(), now.getMonth() - j + 1, 1).getTime())
+      )
         before -= mv.delta
     return { ...m, change: m.value - before }
   })

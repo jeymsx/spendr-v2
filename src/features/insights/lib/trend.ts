@@ -14,6 +14,7 @@
  * keeps working where it already did.
  */
 
+import { spendingRows } from '@/features/transactions/lib/installments'
 import { receivedAmount } from '@/features/transactions/lib/transferLegs'
 import { txBase } from '@/shared/lib/money/fxContext'
 
@@ -217,7 +218,13 @@ export function netWorthDelta<T extends Pick<Transaction, 'type'>>(tx: T, valueO
 /**
  * Every movement in net worth, oldest-agnostic, as `{t, delta}`.
  *
- * With debts left out this is netWorthDelta over the ledger and nothing more.
+ * An installment plan is one movement of its whole price on the day it was
+ * bought (installments.ts spendingRows), because that is how today's figure
+ * has it: the card owes every month of it from the start. Taken a month at a
+ * time, each month ahead was undone from the past as if it were not owed
+ * yet, and the list of months never met the figure above it.
+ *
+ * With debts left out this is netWorthDelta over those rows and nothing more.
  * With "Count debts" on, two things change, and both are needed so that the
  * line does not simply shift by whatever is owed today:
  *
@@ -246,7 +253,7 @@ export function netWorthMoves({
   const moves: Move[] = []
   const book = includeDebts ? debtBook(debts, txs, priceOf) : null
 
-  for (const tx of txs ?? []) {
+  for (const tx of spendingRows(txs ?? [])) {
     const t = tx.date ? new Date(tx.date).getTime() : NaN
     if (Number.isNaN(t)) continue
     let delta = netWorthDelta(tx, priceOf)
@@ -425,7 +432,8 @@ function debtBook(
  * Anchored on `current` - the figure the dashboard's wallet shows - and built
  * backwards by undoing each transaction, exactly as buildTrend does for one
  * account. The right-hand end of the line therefore always agrees with the big
- * number on the home screen.
+ * number on the home screen - a row dated after today is in that number, so it
+ * is in the last point too.
  */
 export function buildNetWorthTrend({
   txs = [],
@@ -449,7 +457,7 @@ export function buildNetWorthTrend({
   priceOf?: PriceOf
   now?: number
 }): TrendPoint[] {
-  const moves = netWorthMoves({ txs, debts, includeDebts, priceOf })
+  const moves = netWorthMoves({ txs, debts, includeDebts, priceOf }).map(m => (m.t > now ? { ...m, t: now } : m))
   let oldest = Infinity
   for (const m of moves) if (m.t < oldest) oldest = m.t
   moves.sort((a, b) => b.t - a.t) // newest first
