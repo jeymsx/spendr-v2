@@ -38,6 +38,15 @@
  * category roll in name only, because the only code that wrote a start month
  * was the per-category button - which, with the switch already on, could not
  * write at all.
+ *
+ * ── A new limit counts from now on ──
+ *
+ * The category holds one limit, today's. Measuring every past month against it
+ * meant raising Groceries from 5,000 to 8,000 handed you 3,000 for each month
+ * since the carry began, money that was never set aside, and lowering it took
+ * the same away. So a change keeps what the limit was (`pastLimits`, written
+ * by limitChange), and each past month is measured against its own
+ * (limitIn).
  */
 
 import { isSpend } from '@/features/transactions/lib/flows'
@@ -46,7 +55,7 @@ import { txBase } from '@/shared/lib/money/fxContext'
 
 import { canHaveBudget } from './budgetLevels'
 
-import type { Category, Transaction } from '@/types'
+import type { Category, PastLimit, Transaction } from '@/types'
 
 /** The carry flag as stored: a boolean, or nothing on a category that never
  *  set one (null on some synced rows). */
@@ -61,6 +70,9 @@ export interface SweepRow {
   icon?: string
   color?: string
 }
+
+/** What a category needs to answer "what was the limit in that month?". */
+type LimitHistory = Pick<Category, 'budget' | 'pastLimits'>
 
 /** "2026-09" for a Date or a month key. */
 export function monthKey(d: Date | string | number): string {
@@ -104,11 +116,61 @@ export function spendByMonth(txs: Transaction[] | null | undefined, categoryName
 }
 
 /**
+ * The limit a category had in `month`.
+ *
+ * Each past limit held for the months before its `before`, so the earliest
+ * entry that ends after `month` is the one that covers it. None means nothing
+ * has changed since, and today's limit is the answer - as it is for a category
+ * whose limits changed before they were kept.
+ */
+export function limitIn(cat: LimitHistory | null | undefined, month: string): number {
+  let found: PastLimit | null = null
+  for (const past of cat?.pastLimits ?? []) {
+    if (month < past.before && (!found || past.before < found.before)) found = past
+  }
+  return found ? found.limit : (cat?.budget ?? 0)
+}
+
+/** Ten years of a change every month, the same reach as carryInto. */
+const MAX_PAST_LIMITS = 120
+
+/**
+ * The `pastLimits` to write alongside a new limit, or undefined when the limit
+ * is not changing.
+ *
+ * Only the first change in a month is kept: the entry says what the months
+ * BEFORE this one were measured against, and trying 6,000 then 7,000 in the
+ * same sitting does not alter that. A limit of 0 is kept too - a month with no
+ * limit saved nothing.
+ *
+ * @param month  the current month, as a key
+ */
+export function limitChange({
+  cat,
+  budget,
+  month,
+}: {
+  /** The category as saved. */
+  cat: LimitHistory
+  /** The limit it will have once this is written. */
+  budget: number
+  month: string
+}): PastLimit[] | undefined {
+  const was = cat.budget ?? 0
+  if (budget === was) return undefined
+  const kept = cat.pastLimits ?? []
+  if (kept.some(p => p.before === month)) return undefined
+  return [...kept, { before: month, limit: was }].slice(-MAX_PAST_LIMITS)
+}
+
+/**
  * What this category carries INTO `month`.
  *
  * Walks every month from `from` up to but not including `month`, adding
  * whatever was left of the limit and subtracting whatever went over. Positive
  * means you have more to spend; negative means less.
+ *
+ * Each month is measured against the limit it had, not today's (limitIn).
  *
  * A month with no limit set contributes nothing rather than crediting the
  * whole of its spend as "under" - a category you had not budgeted yet is not
@@ -116,12 +178,15 @@ export function spendByMonth(txs: Transaction[] | null | undefined, categoryName
  */
 export function carryInto({
   limit,
+  pastLimits,
   spend,
   from,
   month,
 }: {
-  /** The monthly limit. */
+  /** The monthly limit now. */
   limit: number
+  /** What it was before, when it has changed. */
+  pastLimits?: PastLimit[]
   /** From spendByMonth. */
   spend: Record<string, number>
   /** First month to count, inclusive. */
@@ -136,14 +201,19 @@ export function carryInto({
      iteration per month rather than a scan of the whole ledger. 120 is ten
      years and exists only so a corrupt `from` cannot spin for ever. */
   for (let guard = 0; guard < 120 && k >= from; guard++) {
-    carry += limit - (spend[k] ?? 0)
+    const then = limitIn({ budget: limit, pastLimits }, k)
+    if (then > 0) carry += then - (spend[k] ?? 0)
     k = prevMonth(k)
   }
   return Math.round(carry * 100) / 100
 }
 
 /**
- * The limit a category actually has this month, carry included.
+ * The limit a category actually has in `month`, carry included.
+ *
+ * For a month gone by (the recap, a budget challenge) that is the limit it had
+ * then. A month from before the category had one is shown against today's,
+ * since a limit of nothing would call every peso of it an overspend.
  *
  * Clamped at zero: a carried overspend big enough to wipe out the limit
  * leaves you with nothing to spend, not with a negative allowance, and the
@@ -160,13 +230,14 @@ export function effectiveLimit({
   month: string
   globalDefault?: boolean
 }): { limit: number; carry: number; effective: number } {
-  const limit = cat?.budget ?? 0
+  const limit = limitIn(cat, month) || (cat?.budget ?? 0)
   if (!(limit > 0) || !rollsOver(cat, globalDefault)) {
     return { limit, carry: 0, effective: limit }
   }
   const from = cat.rolloverFrom ?? month
   const carry = carryInto({
-    limit,
+    limit: cat.budget ?? 0,
+    pastLimits: cat.pastLimits,
     spend: spendByMonth(txs, cat.name),
     from,
     month,
@@ -202,6 +273,9 @@ export function keptLeftover(
  * no start yet, kept nothing, so it is still offered: otherwise its leftover
  * would be neither carried nor offered, which is lost.
  *
+ * Under the limit that month HAD: raised since, the difference was never there
+ * to keep.
+ *
  * And only a month you spent in at all. With no spending logged that month -
  * limits set today, a ledger begun this month, a month not logged - every
  * limit is "under" by all of itself, and the sweep would offer to keep the
@@ -222,7 +296,7 @@ export function sweepable({
   if (!spendingRows(txs ?? []).some(tx => isSpend(tx) && monthKey(tx.date) === month)) return { rows: [], total: 0 }
   const out: SweepRow[] = []
   for (const cat of categories ?? []) {
-    const limit = cat.budget ?? 0
+    const limit = limitIn(cat, month)
     // An inflow category's stray budget is not a limit anyone is under.
     if (!canHaveBudget(cat) || !(limit > 0) || keptLeftover(cat, globalDefault, month)) continue
     const spent = spendByMonth(txs, cat.name)[month] ?? 0
@@ -265,10 +339,9 @@ export function startsForGlobalOn(
  * The `rolloverFrom` to write alongside a limit, or undefined to leave it be.
  *
  * Starts the carry at `month` when a category that rolls is given a limit it
- * did not have: carryInto measures every month since the start against the
- * CURRENT limit, so a start that predates the limit would credit months in
- * which nothing was budgeted - the "windfall out of nowhere" the start date
- * exists to prevent. Also when it rolls, has a limit and has never had a start
+ * did not have: a start that predates the limit would credit months in which
+ * nothing was budgeted - the "windfall out of nowhere" the start date exists
+ * to prevent. Also when it rolls, has a limit and has never had a start
  * at all, which is how a category created or restored with the switch already
  * on would otherwise sit there carrying nothing for ever.
  *
@@ -299,7 +372,8 @@ export function startForLimit({
  * What to write, per category, when the limit editor saves.
  *
  * Only the categories the person touched. For each: the new limit, the new
- * carry flag, and a start month where one is needed (startForLimit).
+ * carry flag, what the limit was before (limitChange), and a start month where
+ * one is needed (startForLimit).
  *
  * The flag is written only when it differs from what the category resolves to
  * now - tapping the button and tapping it back changes nothing - and when it
@@ -345,6 +419,8 @@ export function planLimitSave({
 
     const patch: Partial<Category> = {}
     if (hasBudget && budget !== before) patch.budget = budget
+    const pastLimits = limitChange({ cat, budget, month })
+    if (pastLimits) patch.pastLimits = pastLimits
     if (hasCarry && carry[key] !== resolved) patch.rollover = carry[key]
     const from = startForLimit({ cat, budget, rolls, month })
     if (from) patch.rolloverFrom = from

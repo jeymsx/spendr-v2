@@ -155,6 +155,13 @@ export interface BalanceRow {
   balance: number
 }
 
+/** What a category's limit was, for the months before one it changed in. */
+export interface PastLimit {
+  /** The month the limit changed, 'YYYY-MM': this held until then. */
+  before: string
+  limit: number
+}
+
 export interface Category {
   id?: number
   syncId?: string
@@ -168,6 +175,8 @@ export interface Category {
   rollover?: boolean
   /** The month a carry-over was turned on, 'YYYY-MM'. */
   rolloverFrom?: string
+  /** Earlier limits, so a past month keeps the one it had (features/budget/lib/rollover.ts). */
+  pastLimits?: PastLimit[]
   sort_order?: number
   updatedAt?: string
   synced?: SyncedFlag

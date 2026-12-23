@@ -21,6 +21,7 @@ import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { TREND_SERIES } from '@/features/insights/lib/trendSettings'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { ACCENT, CAVEAT, MONEY_IN, MONEY_OUT, chartTheme } from '@/shared/lib/tones'
+import { useChartMotion } from '@/shared/hooks/useChartMotion'
 import { prefersReducedMotion } from '@/shared/ui/motion'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
@@ -471,6 +472,7 @@ export interface NetWorthChartProps {
  * neither is cut off at the edge or runs into its neighbour.
  */
 export function NetWorthChart({ data, color, currency, rangeKey }: NetWorthChartProps) {
+  const { motion } = useChartMotion(rangeKey)
   const values = data.map(d => d.value)
   const { floor, ceil, ticks } = niceAxis(Math.min(...values), Math.max(...values))
   const last = data.length - 1
@@ -489,7 +491,7 @@ export function NetWorthChart({ data, color, currency, rangeKey }: NetWorthChart
   return (
     <div className="[&_*]:outline-none [&_*]:focus:outline-none px-5">
       <ResponsiveContainer width="100%" height={160}>
-        <AreaChart key={rangeKey} data={data} margin={{ top: 10, right: 4, left: -8, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 10, right: 4, left: -8, bottom: 0 }}>
           <defs>
             <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={color} stopOpacity={0.25} />
@@ -535,8 +537,7 @@ export function NetWorthChart({ data, color, currency, rangeKey }: NetWorthChart
             dot={false}
             baseValue={floor}
             activeDot={{ r: 5, fill: color, stroke: 'white', strokeWidth: 2 }}
-            isAnimationActive={!prefersReducedMotion()}
-            animationDuration={800}
+            {...motion}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -590,6 +591,7 @@ export function ForecastChart({
   lowest = null,
   band = true,
 }: ForecastChartProps) {
+  const { motion } = useChartMotion(rangeKey, 700)
   const values = data.flatMap(d => [d.past, d.value, ...(d.band ?? [])]).filter((v): v is number => Number.isFinite(v))
   const lo = Math.min(...values, floor > 0 ? floor : Infinity)
   const hi = Math.max(...values)
@@ -623,7 +625,7 @@ export function ForecastChart({
   return (
     <div className="[&_*]:outline-none [&_*]:focus:outline-none px-5">
       <ResponsiveContainer width="100%" height={196}>
-        <ComposedChart key={rangeKey} data={data} margin={{ top: 10, right: 4, left: -8, bottom: 0 }}>
+        <ComposedChart data={data} margin={{ top: 10, right: 4, left: -8, bottom: 0 }}>
           <defs>
             <linearGradient id={bandId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={color} stopOpacity={0.28} />
@@ -688,8 +690,7 @@ export function ForecastChart({
             dataKey="band"
             stroke="none"
             fill={`url(#${bandId})`}
-            isAnimationActive={!prefersReducedMotion()}
-            animationDuration={700}
+            {...motion}
             activeDot={false}
           />
           <Area
@@ -702,8 +703,7 @@ export function ForecastChart({
             dot={false}
             connectNulls={false}
             activeDot={{ r: 5, fill: color, stroke: 'white', strokeWidth: 2 }}
-            isAnimationActive={!prefersReducedMotion()}
-            animationDuration={700}
+            {...motion}
           />
           <Line
             type="stepAfter"
@@ -714,8 +714,7 @@ export function ForecastChart({
             dot={false}
             connectNulls={false}
             activeDot={{ r: 5, fill: color, stroke: 'white', strokeWidth: 2 }}
-            isAnimationActive={!prefersReducedMotion()}
-            animationDuration={700}
+            {...motion}
           />
           {low && (
             <ReferenceDot

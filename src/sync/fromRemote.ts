@@ -12,6 +12,7 @@ import type {
   NoteDoc,
   NoteFolderRow,
   NoteRow,
+  PastLimit,
   Recurring,
   Template,
   Transaction,
@@ -147,8 +148,16 @@ export function rowToCategory(row: RemoteCategory): Category {
        null is always "never set", the same reading 023's columns get. */
     ...(row.rollover != null ? { rollover: !!row.rollover } : {}),
     ...(row.rollover_from ? { rolloverFrom: row.rollover_from } : {}),
+    // 040, and the same reading: nothing there says nothing about this device's.
+    ...(Array.isArray(row.past_limits) ? { pastLimits: row.past_limits.filter(isPastLimit) } : {}),
     updatedAt: row.updated_at,
   }
+}
+
+/** One entry of the past_limits column, which could hold anything. */
+function isPastLimit(p: unknown): p is PastLimit {
+  const past = p as Partial<PastLimit> | null
+  return typeof past?.before === 'string' && typeof past.limit === 'number'
 }
 
 /** @param row  a row as Supabase returned it */

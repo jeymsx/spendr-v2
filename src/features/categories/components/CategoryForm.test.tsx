@@ -2,6 +2,8 @@
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
+import { monthKey } from '@/features/budget/lib/rollover'
+
 import type { CategoryFormSheetProps } from './CategoryForm'
 import type { CategoryUsage } from '@/features/categories/lib/categoryRefs'
 
@@ -125,6 +127,18 @@ describe('saving', () => {
     const row = add.mock.calls[0][0]
     expect(row).toMatchObject({ name: 'Coffee', type: 'expense', budget: 1500 })
     expect(row.rolloverFrom).toMatch(/^\d{4}-\d{2}$/)
+  })
+
+  it('keeps what the limit was when it is changed, and nothing when it is not', async () => {
+    const month = monthKey(new Date())
+    render(form({ category: { ...FOOD, budget: 5000 } }))
+    fireEvent.change(screen.getByLabelText('Monthly limit'), { target: { value: '8000' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(saveCategoryEdit).toHaveBeenCalled())
+    expect(saveCategoryEdit.mock.calls[0][2]).toMatchObject({
+      budget: 8000,
+      pastLimits: [{ before: month, limit: 5000 }],
+    })
   })
 
   it('does not stamp a start for a category that does not roll', async () => {

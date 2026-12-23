@@ -5,7 +5,8 @@
  *
  * Every fifteen minutes pg_cron calls it (see 020_push_reminders.sql). It
  * takes the reminders whose time has come, sends each one to the devices
- * its owner turned reminders on for, and marks it sent. That is all.
+ * its owner turned reminders on for, and marks it sent once it has gone. That
+ * is all.
  *
  * It never reads a transaction, an account or a balance. The phone works out
  * what is due - with the same card-cycle rules the app shows you - and uploads
@@ -164,6 +165,26 @@ export async function vapidAuthorization(endpoint: string, vapid: Vapid, nowSec:
 
 export interface PushResult { ok: boolean, status: number, gone: boolean, retryable: boolean }
 
+/**
+ * The push services a browser hands out addresses for: Chrome and everything
+ * built on it, Safari, Firefox and Edge.
+ *
+ * The address is a row the signed-in person writes, and this server posts to
+ * it, so anything else in there would have it calling an address of a
+ * stranger's choosing from inside the project.
+ */
+const PUSH_HOSTS = ['fcm.googleapis.com', 'push.apple.com', 'push.services.mozilla.com', 'notify.windows.com']
+
+export function isPushEndpoint(endpoint: string): boolean {
+  let url: URL
+  try { url = new URL(endpoint) } catch { return false }
+  if (url.protocol !== 'https:' || url.port || url.username || url.password) return false
+  return PUSH_HOSTS.some(h => url.hostname === h || url.hostname.endsWith(`.${h}`))
+}
+
+/** How long one push service gets to answer, so one that hangs cannot hold up everybody else's. */
+export const PUSH_TIMEOUT_MS = 10_000
+
 /** A reminder that has not been delivered within six hours is not sent. */
 export const TTL_SECONDS = 6 * 3600
 
@@ -175,12 +196,25 @@ export async function sendPush(
 ): Promise<PushResult> {
   const doFetch = opts.fetch ?? fetch
   const nowSec = opts.nowSec ?? Math.floor(Date.now() / 1000)
+  // Neither of these gets better by trying again: an address that is not a
+  // push service's, or keys that are not keys.
+  const never: PushResult = { ok: false, status: 0, gone: false, retryable: false }
+  if (!isPushEndpoint(sub.endpoint)) return never
+  let body: Uint8Array, authorization: string
   try {
-    const body = await encryptPayload(JSON.stringify(payload), sub)
+    body = await encryptPayload(JSON.stringify(payload), sub)
+    authorization = await vapidAuthorization(sub.endpoint, vapid, nowSec)
+  } catch {
+    return never
+  }
+  try {
     const res = await doFetch(sub.endpoint, {
       method: 'POST',
+      // A push service answers where it is asked; a redirect would lead past the check above.
+      redirect: 'manual',
+      signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),
       headers: {
-        Authorization: await vapidAuthorization(sub.endpoint, vapid, nowSec),
+        Authorization: authorization,
         'Content-Encoding': 'aes128gcm',
         'Content-Type': 'application/octet-stream',
         TTL: String(TTL_SECONDS),
@@ -219,6 +253,12 @@ function sameSecret(a: string, b: string): boolean {
 
 /** Past this, a reminder is dropped rather than sent late with the wrong day in it. */
 export const STALE_MS = 6 * 3600 * 1000
+/**
+ * How long a run holds the reminders it took. Longer than any run lasts, and
+ * shorter than the fifteen minutes between them, so whatever a run took and
+ * never finished is free again by the next one.
+ */
+export const LEASE_MS = 10 * 60 * 1000
 /** Sent reminders are kept this long, then cleared. */
 const KEEP_SENT_MS = 30 * 24 * 3600 * 1000
 
@@ -261,24 +301,39 @@ export function createHandler(
     const nowIso = now.toISOString()
     const nowSec = Math.floor(now.getTime() / 1000)
 
-    /* Claimed and marked in one UPDATE ... RETURNING, so two overlapping runs
-       cannot both send the same reminder: the second one's WHERE no longer
-       matches a row the first has already stamped. */
+    /* Taken in one UPDATE ... RETURNING, so two overlapping runs cannot both
+       send the same reminder: the second one's WHERE no longer matches a row
+       the first has just taken.
+
+       Taken, not marked sent. It used to be marked here, before anything had
+       gone out, so a run that stopped halfway - a crash, the time limit, the
+       database not answering for the devices - lost every reminder it had not
+       reached, for good. A hold runs out instead (LEASE_MS), and the next run
+       picks them up. */
+    const heldBefore = new Date(now.getTime() - LEASE_MS).toISOString()
     const claim = await rest(
-      `reminders?sent_at=is.null&fire_at=lte.${encodeURIComponent(nowIso)}&select=id,user_id,tag,fire_at,title,body,url`,
-      { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ sent_at: nowIso }) },
+      `reminders?sent_at=is.null&fire_at=lte.${encodeURIComponent(nowIso)}`
+        + `&or=(claimed_at.is.null,claimed_at.lt.${encodeURIComponent(heldBefore)})`
+        + '&select=id,user_id,tag,fire_at,title,body,url',
+      { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ claimed_at: nowIso }) },
     )
     if (!claim.ok) throw new Error(`claim: ${claim.status} ${await claim.text()}`)
     const claimed: ReminderRow[] = await claim.json()
     const due = claimed.filter(r => now.getTime() - new Date(r.fire_at).getTime() <= STALE_MS)
+    const markSent = async (ids: number[]) => {
+      if (!ids.length) return
+      const res = await rest(`reminders?id=in.(${ids.join(',')})`, { method: 'PATCH', body: JSON.stringify({ sent_at: nowIso }) })
+      if (!res.ok) throw new Error(`mark sent: ${res.status}`)
+    }
+    // Too old to send truthfully: finished with, so not taken again.
+    await markSent(claimed.filter(r => !due.includes(r)).map(r => r.id))
 
     const subs = await subscriptionsFor([...new Set(due.map(r => r.user_id))])
     const byUser = new Map<string, SubRow[]>()
     for (const s of subs) byUser.set(s.user_id, [...(byUser.get(s.user_id) ?? []), s])
 
-    let sent = 0, failed = 0
+    let sent = 0, failed = 0, retried = 0
     const gone = new Set<number>()
-    const retry: number[] = []
     for (const r of due) {
       let delivered = false, again = false
       for (const s of byUser.get(r.user_id) ?? []) {
@@ -290,17 +345,18 @@ export function createHandler(
           else if (out.retryable) again = true
         }
       }
-      if (!delivered && again) retry.push(r.id)
+      /* Marked one by one, straight after it goes, so stopping here loses
+         nothing and repeats at most this one - which, under the same tag,
+         replaces itself on the phone. One that only failed for a passing
+         reason stays held, and the next run has it. */
+      if (!delivered && again) retried++
+      else await markSent([r.id])
     }
 
     await forget([...gone])
-    // Put back what only failed for a passing reason, for the next run.
-    if (retry.length) {
-      await rest(`reminders?id=in.(${retry.join(',')})`, { method: 'PATCH', body: JSON.stringify({ sent_at: null }) })
-    }
     await rest(`reminders?sent_at=lt.${encodeURIComponent(new Date(now.getTime() - KEEP_SENT_MS).toISOString())}`, { method: 'DELETE' })
 
-    return { claimed: claimed.length, dropped: claimed.length - due.length, sent, failed, removed: gone.size, retried: retry.length }
+    return { claimed: claimed.length, dropped: claimed.length - due.length, sent, failed, removed: gone.size, retried }
   }
 
   async function sendTest(req: Request, body: { endpoint?: string }) {

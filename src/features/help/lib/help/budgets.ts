@@ -95,6 +95,9 @@ export const BUDGETS: HelpArticle[] = [
         p: 'It carries both ways: what you didn’t spend is added to next month’s limit, and what you went over by is taken off it. The Budget page shows the amount carried on that category.',
       },
       {
+        p: 'Changing a limit counts from this month on. Months already gone keep the limit they had, so what you carried in stays the same.',
+      },
+      {
         p: 'Carrying starts from the month you turn it on, so the first amount arrives next month. Only spending categories carry: an income category has no limit.',
       },
       {

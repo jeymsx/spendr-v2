@@ -107,6 +107,8 @@ export type RemoteCategory = RemoteRowBase & {
   sort_order?: number
   rollover?: boolean | null
   rollover_from?: string | null
+  /** jsonb (040): the limits it had before, checked on the way in. */
+  past_limits?: unknown
 }
 
 export type RemoteDebt = RemoteRowBase & {

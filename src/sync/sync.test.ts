@@ -338,6 +338,7 @@ describe('categories, debts, bills and templates', () => {
       updatedAt: 'x',
       rollover: true,
       rolloverFrom: '2026-09',
+      pastLimits: [{ before: '2026-09', limit: 5000 }],
     }
     expect(rowToCategory(categoryToRow(on, UID))).toEqual(on)
     // Off is a choice too, and is not the same as never having chosen.
@@ -373,6 +374,15 @@ describe('categories, debts, bills and templates', () => {
     expect('rollover' in after).toBe(false)
     expect('rolloverFrom' in after).toBe(false)
     expect({ ...local, ...after }).toMatchObject({ rollover: true, rolloverFrom: '2026-09' })
+  })
+
+  it('reads only what is an earlier limit out of past_limits, and lets nothing erase it', () => {
+    const row = { name: 'Food', type: 'expense', budget: 5, updated_at: 'y' }
+    const good = { before: '2026-09', limit: 5000 }
+    expect(rowToCategory({ ...row, past_limits: [good, null, 'x', { before: 9 }] }).pastLimits).toEqual([good])
+    for (const nothing of [undefined, null, {}]) {
+      expect('pastLimits' in rowToCategory({ ...row, past_limits: nothing })).toBe(false)
+    }
   })
 
   it('round-trips the day a bill falls on', () => {

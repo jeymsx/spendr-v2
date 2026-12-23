@@ -45,7 +45,10 @@ const OPTIONAL_COLS: Record<string, string[]> = {
   /* 032's two. Until it runs, a category's carry-over setting stays on the
      device that made it: the budget page there still works, the others fall
      back to the setting for all categories. */
-  categories: ['sync_id', 'rollover', 'rollover_from'],
+  /* 040's past_limits. Until it runs, what a limit used to be stays on the
+     device that changed it, and another device measures past months against
+     today's limit, as every device did before. */
+  categories: ['sync_id', 'rollover', 'rollover_from', 'past_limits'],
   goals: ['sync_id'],
   /* created_at is declared in 003_schema.sql, so it should be there - but a
      live table can have drifted from the migrations, and this is the existing

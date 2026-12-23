@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import {
-  b64uDecode, b64uEncode, createHandler, encryptPayload, vapidAuthorization, STALE_MS,
+  b64uDecode, b64uEncode, createHandler, encryptPayload, isPushEndpoint, vapidAuthorization, LEASE_MS, STALE_MS,
 } from './index'
 
 /**
@@ -112,19 +112,19 @@ describe('RFC 8292 VAPID', () => {
 
 const NOW = new Date('2026-09-25T01:00:00.000Z')
 
-async function setup({ reminders = [] as any[], subs = [] as any[], pushStatus = (_url: string) => 201, user = null as any } = {}) {
+async function setup({ reminders = [] as any[], subs = [] as any[], pushStatus = (_url: string) => 201, user = null as any, subsStatus = 200 } = {}) {
   const v = await vapidPair()
-  const calls: Array<{ method: string, url: string, body?: any, headers: Record<string, string> }> = []
+  const calls: Array<{ method: string, url: string, body?: any, headers: Record<string, string>, signal?: AbortSignal, redirect?: string }> = []
   const fetchMock = (async (input: any, init: any = {}) => {
     const url = String(input)
     const method = init.method ?? 'GET'
     const headers = init.headers ?? {}
     let body: any = init.body
     if (typeof body === 'string') { try { body = JSON.parse(body) } catch { /* raw */ } }
-    calls.push({ method, url, body, headers })
+    calls.push({ method, url, body, headers, signal: init.signal, redirect: init.redirect })
     const res = (data: any, status = 200) => new Response(JSON.stringify(data), { status })
     if (url.includes('/rest/v1/reminders') && method === 'PATCH' && url.includes('sent_at=is.null')) return res(reminders)
-    if (url.includes('/rest/v1/push_subscriptions') && method === 'GET') return res(subs)
+    if (url.includes('/rest/v1/push_subscriptions') && method === 'GET') return res(subs, subsStatus)
     if (url.includes('/rest/v1/')) return res([])
     if (url.endsWith('/auth/v1/user')) return user ? res(user) : res({ msg: 'bad jwt' }, 401)
     return new Response('', { status: pushStatus(url) })
@@ -148,6 +148,27 @@ const cron = (secret = 'cron-secret-value') => new Request('https://proj.supabas
   method: 'POST', headers: { 'x-cron-secret': secret, 'Content-Type': 'application/json' }, body: '{}',
 })
 
+describe('isPushEndpoint', () => {
+  it('knows the services browsers use, over https and nothing else', () => {
+    for (const ok of [
+      'https://fcm.googleapis.com/fcm/send/abc',
+      'https://web.push.apple.com/QGuQyavXutnMcgc',
+      'https://updates.push.services.mozilla.com/wpush/v2/x',
+      'https://wns2-sg2p.notify.windows.com/w/?token=x',
+    ]) expect(isPushEndpoint(ok), ok).toBe(true)
+    for (const no of [
+      'http://fcm.googleapis.com/x',
+      'https://fcm.googleapis.com:8443/x',
+      'https://fcm.googleapis.com@example.com/x',
+      'https://evilpush.apple.com.example.com/x',
+      'https://notpush.apple.com.ph/x',
+      'https://xnotify.windows.com/x',
+      'https://localhost/x',
+      'not a url',
+    ]) expect(isPushEndpoint(no), no).toBe(false)
+  })
+})
+
 describe('the handler', () => {
   it('hands out the public key, and nothing else, to anyone', async () => {
     const { handle, v } = await setup()
@@ -169,7 +190,9 @@ describe('the handler', () => {
     const claim = calls.find(c => c.method === 'PATCH')!
     expect(claim.url).toContain('sent_at=is.null')
     expect(claim.url).toContain(`fire_at=lte.${encodeURIComponent(NOW.toISOString())}`)
-    expect(claim.body).toEqual({ sent_at: NOW.toISOString() })
+    // Taken, not sent: nothing has gone out yet.
+    expect(claim.body).toEqual({ claimed_at: NOW.toISOString() })
+    expect(claim.url).toContain(`or=(claimed_at.is.null,claimed_at.lt.${encodeURIComponent(new Date(NOW.getTime() - LEASE_MS).toISOString())})`)
     // The service role key in both headers, since it is a JWT-style key.
     expect(claim.headers.apikey).toBe('service-jwt')
     expect(claim.headers.Authorization).toBe('Bearer service-jwt')
@@ -179,6 +202,40 @@ describe('the handler', () => {
     expect(push.headers.Authorization).toMatch(/^vapid t=.+, k=/)
     const opened = JSON.parse(await decrypt(push.body, RFC.uaPublic, RFC.uaPrivate, RFC.auth))
     expect(opened).toEqual({ title: DUE.title, body: DUE.body, url: DUE.url, tag: DUE.tag })
+    expect(push.signal).toBeInstanceOf(AbortSignal)
+    expect(push.redirect).toBe('manual')
+  })
+
+  it('marks a reminder sent only once it has gone', async () => {
+    const { handle, calls } = await setup({ reminders: [DUE], subs: [SUB] })
+    await handle(cron())
+    const pushed = calls.findIndex(c => c.url === SUB.endpoint)
+    const marked = calls.findIndex(c => c.method === 'PATCH' && c.body?.sent_at)
+    expect(calls[marked].url).toContain('reminders?id=in.(1)')
+    expect(pushed).toBeGreaterThan(-1)
+    expect(marked).toBeGreaterThan(pushed)
+  })
+
+  it('loses nothing when it stops before sending', async () => {
+    const { handle, calls } = await setup({ reminders: [DUE], subs: [SUB], subsStatus: 500 })
+    expect((await handle(cron())).status).toBe(500)
+    expect(calls.some(c => c.body?.sent_at)).toBe(false)
+  })
+
+  /* The address is a row its owner writes, so it could say anything. */
+  it('posts only to a push service', async () => {
+    const elsewhere = { ...SUB, id: 12, endpoint: 'https://169.254.169.254/latest' }
+    const { handle, calls } = await setup({ reminders: [DUE], subs: [elsewhere, SUB] })
+    const out = await (await handle(cron())).json()
+    expect(out).toMatchObject({ sent: 1, failed: 1, removed: 0, retried: 0 })
+    expect(calls.some(c => c.url === elsewhere.endpoint)).toBe(false)
+  })
+
+  it('does not try for ever with keys that are not keys', async () => {
+    const { handle, calls } = await setup({ reminders: [DUE], subs: [{ ...SUB, p256dh: 'nonsense' }] })
+    const out = await (await handle(cron())).json()
+    expect(out).toMatchObject({ sent: 0, failed: 1, retried: 0 })
+    expect(calls.some(c => c.body?.sent_at)).toBe(true)
   })
 
   it('forgets a device the push service says is gone', async () => {
@@ -188,12 +245,11 @@ describe('the handler', () => {
     expect(calls.some(c => c.method === 'DELETE' && c.url.includes('push_subscriptions?id=in.(11)'))).toBe(true)
   })
 
-  it('puts a reminder back when the push service only failed for now', async () => {
+  it('leaves a reminder for the next run when the push service only failed for now', async () => {
     const { handle, calls } = await setup({ reminders: [DUE], subs: [SUB], pushStatus: () => 503 })
     const out = await (await handle(cron())).json()
     expect(out).toMatchObject({ sent: 0, retried: 1 })
-    const put = calls.find(c => c.method === 'PATCH' && c.url.includes('reminders?id=in.(1)'))!
-    expect(put.body).toEqual({ sent_at: null })
+    expect(calls.some(c => c.body?.sent_at)).toBe(false)
   })
 
   /* A "due today" that arrives tomorrow is wrong, not late. */
@@ -202,6 +258,8 @@ describe('the handler', () => {
     const { handle, calls } = await setup({ reminders: [old], subs: [SUB] })
     const out = await (await handle(cron())).json()
     expect(out).toMatchObject({ claimed: 1, dropped: 1, sent: 0 })
+    // Finished with, or every run from now on would take it again.
+    expect(calls.find(c => c.body?.sent_at)!.url).toContain('reminders?id=in.(1)')
     expect(calls.some(c => c.url === SUB.endpoint)).toBe(false)
   })
 

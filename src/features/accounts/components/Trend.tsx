@@ -1,10 +1,11 @@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 
 import { TREND_RANGES } from '@/features/insights/lib/trend'
+import { useChartMotion } from '@/shared/hooks/useChartMotion'
 import { fmt } from '@/shared/lib/money/money'
 import { QUIET } from '@/shared/lib/tones'
 import { EmptyArt } from '@/shared/ui/EmptyState'
-import { EASE_OUT, prefersReducedMotion } from '@/shared/ui/motion'
+import { EASE_OUT } from '@/shared/ui/motion'
 
 /* The arithmetic moved to features/insights/lib/trend.ts when the category page needed
    `buildSpendTrend` beside `buildTrend`. Re-exported, not redefined, so every
@@ -117,6 +118,7 @@ export function BalanceTrend({
      category page sits it inside a card that has already paid for one. */
   padClass = 'px-5',
 }: BalanceTrendProps) {
+  const { moved, motion } = useChartMotion(rangeKey)
   const values = data.map(d => d.value)
   const min = Math.min(...values)
   const max = Math.max(...values)
@@ -157,7 +159,7 @@ export function BalanceTrend({
   return (
     <div className={`[&_*]:outline-none [&_*]:focus:outline-none ${padClass}`}>
       <ResponsiveContainer width="100%" height={132}>
-        <LineChart key={rangeKey} data={data} margin={{ top: 10, right: 6, left: 6, bottom: 10 }}>
+        <LineChart data={data} margin={{ top: 10, right: 6, left: 6, bottom: 10 }}>
           <XAxis dataKey="day" hide />
           <YAxis
             hide
@@ -199,8 +201,10 @@ export function BalanceTrend({
               cross - the reference is the thing you read the real line
               against, not a series in its own right. Slate rather than a
               tint of the category's colour, so it cannot be mistaken for
-              more of the same data, and unanimated because a reference that
-              flies in draws the eye it is supposed to give away. */}
+              more of the same data, and unanimated at first because a
+              reference that flies in draws the eye it is supposed to give
+              away. It does follow the line to a new range: left behind, it
+              would jump while everything around it glides. */}
           {baselineKey && (
             <Line
               type="linear"
@@ -211,7 +215,8 @@ export function BalanceTrend({
               strokeOpacity={0.75}
               dot={false}
               activeDot={false}
-              isAnimationActive={false}
+              {...motion}
+              isAnimationActive={moved && motion.isAnimationActive}
             />
           )}
           <Line
@@ -221,8 +226,7 @@ export function BalanceTrend({
             strokeWidth={2.5}
             dot={false}
             activeDot={{ r: 5, fill: color, stroke: 'white', strokeWidth: 2 }}
-            isAnimationActive={!prefersReducedMotion()}
-            animationDuration={800}
+            {...motion}
           />
         </LineChart>
       </ResponsiveContainer>

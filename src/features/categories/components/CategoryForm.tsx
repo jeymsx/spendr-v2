@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 
 import db from '@/db/db'
-import { monthKey, rollsOver, startForLimit } from '@/features/budget/lib/rollover'
+import { limitChange, monthKey, rollsOver, startForLimit } from '@/features/budget/lib/rollover'
 import {
   categoryUsage,
   usageWords,
@@ -201,7 +201,9 @@ export function CategoryFormSheet({
         rolls: rollsOver(isEdit ? category : {}, globalRollover),
         month: monthKey(new Date()),
       })
-      const row = from ? { ...data, rolloverFrom: from } : data
+      // What the limit was, so a new one counts from this month and not before.
+      const pastLimits = isEdit ? limitChange({ cat: category!, budget: limit, month: monthKey(new Date()) }) : undefined
+      const row = { ...data, ...(from ? { rolloverFrom: from } : {}), ...(pastLimits ? { pastLimits } : {}) }
 
       if (isEdit) {
         // A rename carries to every bill, template and debt that names it (features/categories/lib/categoryRefs.ts).

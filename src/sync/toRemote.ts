@@ -145,6 +145,7 @@ export function categoryToRow(r: Category, userId: string): RemoteCategory {
        on the device that set them. */
     rollover: r.rollover ?? null,
     rollover_from: r.rolloverFrom ?? null,
+    past_limits: r.pastLimits ?? null,
     updated_at: r.updatedAt ?? new Date().toISOString(),
   }
 }

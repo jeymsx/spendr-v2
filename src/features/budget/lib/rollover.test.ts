@@ -11,6 +11,8 @@ import {
   keptLeftover,
   startsForGlobalOn,
   startForLimit,
+  limitIn,
+  limitChange,
   planLimitSave,
   sweepOutcome,
   sweptKey,
@@ -300,6 +302,64 @@ describe('the global switch', () => {
   })
 })
 
+describe('a limit that changed', () => {
+  const groceries: Category = { id: 1, name: 'Groceries', budget: 5000, rollover: true, rolloverFrom: '2026-07' }
+  const txs = [spend('2026-07', 4000), spend('2026-08', 4500), spend('2026-09', 5500)]
+  /** What saving a new limit in `month` leaves behind. */
+  const change = (cat: Category, budget: number, month: string): Category => {
+    const [{ patch }] = planLimitSave({
+      categories: [cat],
+      budgets: { 1: budget },
+      carry: {},
+      globalDefault: false,
+      month,
+    })
+    return { ...cat, ...patch }
+  }
+
+  it('counts from now on: raising or lowering it leaves what was carried alone', () => {
+    const before = effectiveLimit({ cat: groceries, txs, month: '2026-10' })
+    expect(before).toEqual({ limit: 5000, carry: 1000, effective: 6000 })
+    const raised = change(groceries, 8000, '2026-10')
+    expect(effectiveLimit({ cat: raised, txs, month: '2026-10' })).toEqual({ limit: 8000, carry: 1000, effective: 9000 })
+    const lowered = change(groceries, 2000, '2026-10')
+    expect(effectiveLimit({ cat: lowered, txs, month: '2026-10' }).carry).toBe(1000)
+  })
+
+  it('measures each month against the limit it had', () => {
+    const cat = change(change(groceries, 6000, '2026-09'), 8000, '2026-10')
+    // July and August under 5,000, September under 6,000.
+    expect([7, 8, 9, 10].map(m => limitIn(cat, `2026-${String(m).padStart(2, '0')}`))).toEqual([5000, 5000, 6000, 8000])
+    expect(effectiveLimit({ cat, txs, month: '2026-10' }).carry).toBe(1000 + 500 + 500)
+    // The new limit carries from here.
+    expect(effectiveLimit({ cat, txs: [...txs, spend('2026-10', 7000)], month: '2026-11' }).carry).toBe(3000)
+  })
+
+  it('keeps the first change of a month and no others', () => {
+    const twice = change(change(groceries, 7000, '2026-10'), 9000, '2026-10')
+    expect(twice.pastLimits).toEqual([{ before: '2026-10', limit: 5000 }])
+    expect(limitChange({ cat: groceries, budget: 5000, month: '2026-10' })).toBeUndefined()
+  })
+
+  it('shows a month gone by against the limit it had, or the first one if it had none', () => {
+    const cat = change(groceries, 8000, '2026-10')
+    expect(effectiveLimit({ cat, txs, month: '2026-09' }).limit).toBe(5000)
+    const first = change({ ...groceries, budget: 0, rolloverFrom: undefined }, 3000, '2026-10')
+    expect(effectiveLimit({ cat: first, txs, month: '2026-09' })).toEqual({ limit: 3000, carry: 0, effective: 3000 })
+  })
+
+  /** The sweep moves real money into a goal. */
+  it('offers only the leftover last month really had', () => {
+    const plain: Category = { id: 1, name: 'Groceries', type: 'expense', budget: 5000 }
+    const spent = [spend('2026-09', 4000)]
+    const offer = (cat: Category) => sweepable({ categories: [cat], txs: spent, month: '2026-09' }).total
+    expect(offer(plain)).toBe(1000)
+    expect(offer(change(plain, 8000, '2026-10'))).toBe(1000)
+    // Given its first limit this month: there was nothing to be under.
+    expect(offer(change({ ...plain, budget: 0 }, 8000, '2026-10'))).toBe(0)
+  })
+})
+
 describe('startForLimit', () => {
   const month = '2026-10'
 
@@ -343,7 +403,7 @@ describe('planLimitSave', () => {
       globalDefault: false,
       month,
     })
-    expect(plan).toEqual([{ id: 1, patch: { budget: 1500 } }])
+    expect(plan).toEqual([{ id: 1, patch: { budget: 1500, pastLimits: [{ before: month, limit: 1000 }] } }])
   })
 
   it('skips a category that has no id yet', () => {
@@ -354,7 +414,7 @@ describe('planLimitSave', () => {
       globalDefault: false,
       month,
     })
-    expect(plan).toEqual([{ id: 1, patch: { budget: 400 } }])
+    expect(plan).toEqual([{ id: 1, patch: { budget: 400, pastLimits: [{ before: month, limit: 0 }] } }])
   })
 
   it('leaves the categories nobody touched out of the plan', () => {
@@ -436,7 +496,7 @@ describe('planLimitSave', () => {
       globalDefault: true,
       month,
     })
-    expect(plan).toEqual([{ id: 1, patch: { budget: 3000, rolloverFrom: month } }])
+    expect(plan).toEqual([{ id: 1, patch: { budget: 3000, rolloverFrom: month, pastLimits: [{ before: month, limit: 0 }] } }])
   })
 
   it('does not stamp a category that does not roll, or one left with no limit', () => {
@@ -448,7 +508,7 @@ describe('planLimitSave', () => {
         globalDefault: false,
         month,
       }),
-    ).toEqual([{ id: 1, patch: { budget: 3000 } }])
+    ).toEqual([{ id: 1, patch: { budget: 3000, pastLimits: [{ before: month, limit: 0 }] } }])
     expect(
       planLimitSave({
         categories: [cat(1, { budget: 3000 })],
@@ -457,7 +517,7 @@ describe('planLimitSave', () => {
         globalDefault: false,
         month,
       }),
-    ).toEqual([{ id: 1, patch: { budget: 0, rollover: true } }])
+    ).toEqual([{ id: 1, patch: { budget: 0, rollover: true, pastLimits: [{ before: month, limit: 3000 }] } }])
   })
 
   /** ids reach the editor as numbers and its state as object keys, i.e. strings. */
@@ -469,7 +529,7 @@ describe('planLimitSave', () => {
       globalDefault: false,
       month,
     })
-    expect(plan).toEqual([{ id: 7, patch: { budget: 200 } }])
+    expect(plan).toEqual([{ id: 7, patch: { budget: 200, pastLimits: [{ before: month, limit: 100 }] } }])
   })
 })
 

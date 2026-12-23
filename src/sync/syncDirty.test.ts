@@ -703,7 +703,7 @@ describe('a push that meets a column the table does not have yet', () => {
       dueDay: 31,
     })
     refuse = (_t, rows) => {
-      for (const col of ['rollover', 'rollover_from', 'due_day']) {
+      for (const col of ['rollover', 'rollover_from', 'past_limits', 'due_day']) {
         if (col in rows[0]) return { message: `Could not find the '${col}' column of '${_t}' in the schema cache` }
       }
       return null

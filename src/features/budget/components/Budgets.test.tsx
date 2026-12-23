@@ -120,14 +120,16 @@ describe('a new limit', () => {
     fireEvent.change(await screen.findByLabelText('Fun monthly limit'), { target: { value: '2000' } })
     save()
     await waitFor(() => expect(update).toHaveBeenCalled())
-    expect(update.mock.calls).toEqual([[2, { budget: 2000, rolloverFrom: month }]])
+    expect(update.mock.calls).toEqual([
+      [2, { budget: 2000, rolloverFrom: month, pastLimits: [{ before: month, limit: 0 }] }],
+    ])
   })
 
-  it('writes just the limit when the category does not roll', async () => {
+  it('writes the limit and what it was, and no start, when the category does not roll', async () => {
     renderPage()
     fireEvent.change(await screen.findByLabelText('Fun monthly limit'), { target: { value: '2000' } })
     save()
     await waitFor(() => expect(update).toHaveBeenCalled())
-    expect(update.mock.calls).toEqual([[2, { budget: 2000 }]])
+    expect(update.mock.calls).toEqual([[2, { budget: 2000, pastLimits: [{ before: month, limit: 0 }] }]])
   })
 })
