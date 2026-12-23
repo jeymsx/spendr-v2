@@ -78,15 +78,7 @@ export default function CurrencyPickerSheet({
   }, [codes, query])
 
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      z={z}
-      scrim={40}
-      maxHeight="52dvh"
-      title="Currency"
-      ariaLabel="Select currency"
-    >
+    <Sheet open={open} onClose={onClose} z={z} maxHeight="52dvh" title="Currency" ariaLabel="Select currency">
       <div>
         {hint && <p className="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-snug">{hint}</p>}
 

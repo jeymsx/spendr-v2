@@ -4,6 +4,7 @@ import { INVESTMENT_KINDS } from '@/features/accounts/lib/accountMeta'
 import { currencyOf, symbolOf } from '@/shared/lib/money/currency'
 import { baseDecimals } from '@/shared/lib/money/money'
 import { moneyChangeHandler } from '@/shared/lib/money/moneyInput'
+import Chip from '@/shared/ui/Chip'
 import { fieldFrame } from '@/shared/ui/Field'
 import MoneyField from '@/shared/ui/MoneyField'
 import PickSelect from '@/shared/ui/PickSelect'
@@ -98,20 +99,9 @@ export function DetailsStep({
           <SectionLabel>Invested in</SectionLabel>
           <Rail className="gap-2 px-5 -mx-5 pb-1">
             {INVESTMENT_KINDS.map(k => (
-              <button
-                key={k.value}
-                type="button"
-                onClick={() => set({ kind: k.value })}
-                aria-pressed={draft.kind === k.value}
-                className={`shrink-0 px-3.5 py-1.5 rounded-full text-12 font-semibold border
-                  press ${
-                    draft.kind === k.value
-                      ? 'bg-primary/[0.14] border-primary/45 text-primary'
-                      : 'bg-white dark:bg-white/[0.05] border-slate-200 dark:border-white/[0.09] text-slate-600 dark:text-slate-300'
-                  }`}
-              >
+              <Chip key={k.value} on={draft.kind === k.value} onClick={() => set({ kind: k.value })}>
                 {k.label}
-              </button>
+              </Chip>
             ))}
           </Rail>
         </div>

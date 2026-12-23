@@ -52,7 +52,6 @@ export function PolicySheet({ open, type, onClose }: PolicySheetProps) {
       open={open}
       onClose={onClose}
       z={100}
-      scrim={45}
       maxHeight="88vh"
       title={title}
       titleAction={

@@ -47,7 +47,7 @@ export function useTxRowActions({ txAll, showToast, setSelected, setSheet, setCo
                 showToast(back ? 'Put back' : 'Already put back', back ? 'success' : 'warning')
               } catch (e) {
                 console.error('[WebTransactions] undo failed:', e)
-                showToast('Undo failed', 'error')
+                showToast('Could not undo that. It is in Recently deleted.', 'error')
               }
             },
           },
@@ -101,7 +101,7 @@ export function useTxRowActions({ txAll, showToast, setSelected, setSheet, setCo
         })
       } catch (e) {
         console.error('[WebTransactions] recategorize failed:', e)
-        showToast('Could not change the category', 'error')
+        showToast('Could not change the category. Try again.', 'error')
       }
     },
     [txAll, showToast],

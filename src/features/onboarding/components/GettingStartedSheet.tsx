@@ -2,9 +2,9 @@ import { useNavigate } from 'react-router-dom'
 
 import { GlyphTile } from '@/features/help/components/HelpGlyph'
 import HelpGlyph from '@/features/help/components/HelpGlyph'
-import { IconChevronRight } from '@/shared/components/Icons'
 import { MONEY_IN } from '@/shared/lib/tones'
 import Button from '@/shared/ui/Button'
+import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 import SheetList from '@/shared/ui/SheetList'
 
@@ -79,11 +79,7 @@ export default function GettingStartedSheet({ open, onClose, gs }: GettingStarte
                 {s.done ? 'Done' : (s.blocked ?? s.hint)}
               </span>
             </span>
-            {!s.done && (
-              <span className="text-slate-300 dark:text-slate-600 shrink-0">
-                <IconChevronRight size={18} />
-              </span>
-            )}
+            {!s.done && <RowChevron />}
           </button>
         ))}
       </SheetList>

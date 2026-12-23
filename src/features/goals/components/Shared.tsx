@@ -84,19 +84,6 @@ export function IconCheck({ size = 12 }: IconCheckProps) {
   )
 }
 
-export function IconGrip() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <circle cx="9" cy="5" r="1.5" />
-      <circle cx="15" cy="5" r="1.5" />
-      <circle cx="9" cy="12" r="1.5" />
-      <circle cx="15" cy="12" r="1.5" />
-      <circle cx="9" cy="19" r="1.5" />
-      <circle cx="15" cy="19" r="1.5" />
-    </svg>
-  )
-}
-
 /** Two stacked arrows: the verb is "reorder", not "sort A-Z". */
 export function IconReorder() {
   return (

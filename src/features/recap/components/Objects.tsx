@@ -227,7 +227,7 @@ export function StampCard({ count, emoji, seed }: StampCardProps) {
   }, [seed])
   return (
     <div
-      className="relative rounded-[22px] p-4 shadow-[0_14px_30px_rgba(0,0,0,0.25)]"
+      className="relative rounded-3xl p-4 shadow-[0_14px_30px_rgba(0,0,0,0.25)]"
       style={{ backgroundColor: pal.paper }}
     >
       <div className="flex items-baseline justify-between gap-3">

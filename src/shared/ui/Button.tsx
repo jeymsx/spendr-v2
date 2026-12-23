@@ -32,7 +32,8 @@ import Spinner from './Spinner'
  * Cancel/Confirm rows use.
  */
 
-/* Every variant gets the same press treatment - a 2% shrink - because that
+/* Every variant gets the same press treatment - 2% on a wide button and 3% on
+   a small one, which is about the same few pixels - because a shrink
    is what 35 of the 39 primary buttons already did, and the four that did
    nothing were an oversight rather than a choice.
 
@@ -130,6 +131,7 @@ export default function Button({
         SIZE[size] ?? SIZE.md,
         fill,
         PRESS,
+        !block && 'press-chip',
         // The shrink is feedback for a press. A disabled button is not being
         // pressed, so it must not shrink when one lands on it.
         'disabled:opacity-40 disabled:active:scale-100',

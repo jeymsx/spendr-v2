@@ -3,15 +3,17 @@ import { useRef } from 'react'
 import { useDropTargets } from '@/features/notes/hooks/useDropTargets'
 import { useWheelAcross } from '@/features/notes/hooks/useWheelAcross'
 import FadeScroller from '@/shared/components/FadeScroller'
-import { IconChevronLeft, IconChevronRight, IconNotes } from '@/shared/components/Icons'
+import { IconChevronLeft, IconNotes } from '@/shared/components/Icons'
 import Card from '@/shared/ui/Card'
+import Chip from '@/shared/ui/Chip'
 import Divider from '@/shared/ui/Divider'
 import IconButton from '@/shared/ui/IconButton'
 import { RAIL_TOUCH } from '@/shared/ui/Rail'
+import RowChevron from '@/shared/ui/RowChevron'
 
 import { IconFolder, IconFolderPlus, IconMore } from './Icons'
 
-import type { FolderMenuBind } from '@/features/notes/hooks/useFolderMenu'
+import type { HoldMenuBind } from '@/shared/hooks/useHoldMenu'
 import type { NoteFolderRow } from '@/types'
 
 /**
@@ -61,34 +63,6 @@ function FeatherRail({ label, gap = 'gap-2', children }: FeatherRailProps) {
   )
 }
 
-interface ChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  on?: boolean
-  tone?: 'folder' | 'tag' | 'ghost'
-  children: React.ReactNode
-}
-
-/**
- * One chip of a rail.
- */
-function Chip({ on = false, tone = 'folder', children, className = '', ...rest }: ChipProps) {
-  const size = tone === 'tag' ? 'h-7 px-3 text-12' : 'h-8 px-3.5 text-13'
-  const look = on
-    ? 'bg-primary text-on-primary'
-    : tone === 'ghost'
-      ? 'text-primary border border-dashed border-primary/40 active:bg-primary/[0.08]'
-      : 'bg-slate-100 text-slate-600 active:bg-slate-200 dark:bg-white/[0.07] dark:text-slate-300 dark:active:bg-white/[0.11]'
-  return (
-    <button
-      type="button"
-      aria-pressed={tone === 'ghost' ? undefined : on}
-      className={`press press-fade shrink-0 inline-flex items-center gap-1.5 rounded-full font-semibold whitespace-nowrap transition-colors duration-quick ${size} ${look} ${className}`}
-      {...rest}
-    >
-      {children}
-    </button>
-  )
-}
-
 interface CountProps {
   n: number
 }
@@ -104,7 +78,7 @@ export interface FolderChipsProps {
   onOpen: (folder: string) => void
   onNewFolder: () => void
   onDropNote: (noteId: number, folder: string | null) => void
-  bind: FolderMenuBind
+  bind: HoldMenuBind<NoteFolderRow>
 }
 
 /**
@@ -125,12 +99,13 @@ export function FolderChips({
   return (
     <div className="note-filing mb-1">
       <FeatherRail label="Folders">
-        <Chip on={active === 'all'} onClick={() => onOpen('all')} {...target('all', null)}>
+        <Chip size="sm" on={active === 'all'} onClick={() => onOpen('all')} {...target('all', null)}>
           All notes <Count n={total} />
         </Chip>
         {folders.map(f => (
           <Chip
             key={f.syncId}
+            size="sm"
             on={active === f.syncId}
             onClick={() => onOpen(String(f.syncId))}
             {...target(String(f.syncId), f.syncId ?? null)}
@@ -139,7 +114,7 @@ export function FolderChips({
             <IconFolder size={15} /> {f.name} <Count n={counts.get(String(f.syncId)) ?? 0} />
           </Chip>
         ))}
-        <Chip tone="ghost" onClick={onNewFolder}>
+        <Chip size="sm" className="border-dashed" onClick={onNewFolder}>
           <IconFolderPlus size={15} /> {folders.length ? 'New' : 'New folder'}
         </Chip>
       </FeatherRail>
@@ -162,7 +137,7 @@ export function TagRail({ tags, active, onPick }: TagRailProps) {
     <div className="note-filing mb-1">
       <FeatherRail label="Tags" gap="gap-1.5">
         {tags.map(t => (
-          <Chip key={t.tag} tone="tag" on={active === t.tag} onClick={() => onPick(active === t.tag ? null : t.tag)}>
+          <Chip key={t.tag} size="xs" on={active === t.tag} onClick={() => onPick(active === t.tag ? null : t.tag)}>
             #{t.tag} <Count n={t.count} />
           </Chip>
         ))}
@@ -197,11 +172,7 @@ function NavRow({ icon, label, count, accent = false, onPress, className = '', .
       {count != null && (
         <span className="text-13 font-medium tabular-nums text-slate-400 dark:text-slate-500">{count}</span>
       )}
-      {!accent && (
-        <span className="text-slate-300 dark:text-slate-600">
-          <IconChevronRight size={16} />
-        </span>
-      )}
+      {!accent && <RowChevron />}
     </button>
   )
 }

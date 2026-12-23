@@ -389,7 +389,7 @@ export default function WebHome() {
           }
         >
           {series.loading && chart.length < 2 ? (
-            <Skeleton className="h-[260px] rounded-[14px]" />
+            <Skeleton className="h-[260px] rounded-xl" />
           ) : (
             <AreaTrend data={chart} height={260} valueLabel="Net worth" empty={NET_EMPTY} />
           )}

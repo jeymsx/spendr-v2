@@ -115,7 +115,9 @@ export const LOGGING: HelpArticle[] = [
       {
         p: 'To add, change or remove them, open Settings › Quick templates. Press + for a new one, or tap one to edit it.',
       },
-      { tip: 'Holding a template deletes it straight away, with no undo, both in Quick templates and on the forms.' },
+      {
+        tip: 'Hold a template to delete it, in Quick templates or on the forms. Undo is on the message for a few seconds.',
+      },
       { go: '/settings/templates', label: 'Open Quick templates' },
     ],
     related: ['quick-log', 'review-before-saving', 'add-expense'],

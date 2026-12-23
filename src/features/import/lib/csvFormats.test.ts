@@ -102,8 +102,8 @@ describe('which layout a file is', () => {
   })
 
   it('names the missing columns of a file that is neither', () => {
-    expect(() => parseCSV('Date,Type,Amount\n2026-09-10,expense,5')).toThrow(/Missing columns/)
-    expect(() => parseCSV('a,b\n1,2')).toThrow(/Missing columns/)
+    expect(() => parseCSV('Date,Type,Amount\n2026-09-10,expense,5')).toThrow(/file is missing/)
+    expect(() => parseCSV('a,b\n1,2')).toThrow(/file is missing/)
   })
 })
 
@@ -130,7 +130,7 @@ describe('the desktop Transactions Export CSV', () => {
     // Either marker alone is enough beside Date, Type and Amount.
     expect(isSpreadsheetExport(cols(['Date', 'Type', 'Amount', 'Time']))).toBe(true)
     expect(isSpreadsheetExport(cols(['Date', 'Type', 'Amount', 'Amount (base)']))).toBe(true)
-    // A plain capitalised sheet is the ordinary "Missing columns", not this.
+    // A plain capitalised sheet is the ordinary "file is missing", not this.
     expect(isSpreadsheetExport(cols(['Date', 'Type', 'Amount']))).toBe(false)
     expect(isSpreadsheetExport(cols(['txId', 'type', 'date', 'amount']))).toBe(false)
     expect(isSpreadsheetExport(cols(['tx_id', 'type', 'transaction_date', 'amount']))).toBe(false)
@@ -138,7 +138,7 @@ describe('the desktop Transactions Export CSV', () => {
 
   it('says it in plain words: no em dash, and no column list', () => {
     expect(SPREADSHEET_EXPORT_MESSAGE).not.toContain('—')
-    expect(SPREADSHEET_EXPORT_MESSAGE).not.toMatch(/Missing columns/)
+    expect(SPREADSHEET_EXPORT_MESSAGE).not.toMatch(/file is missing/)
   })
 })
 

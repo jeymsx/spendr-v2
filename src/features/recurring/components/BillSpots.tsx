@@ -2,17 +2,17 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
-import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { billFormQuery, spotBills } from '@/features/recurring/lib/billSpots'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { fmt } from '@/shared/lib/money/money'
-import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 import { toDateInput } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import SectionLabel from '@/shared/ui/SectionLabel'
+
+import BillMark from './BillMark'
 
 import type { BillSpot } from '@/features/recurring/lib/billSpots'
 import type { Category, MetaRow, Recurring, Transaction } from '@/types'
@@ -81,13 +81,7 @@ export default function BillSpots({ transactions, recurring, categories, classNa
               <div key={s.key}>
                 {i > 0 && <Divider inset="glyph" />}
                 <div className="flex gap-3 px-4 py-3.5">
-                  <span
-                    className="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center"
-                    style={{ backgroundColor: (cat?.color ?? CATEGORY_FALLBACK) + '1f' }}
-                    aria-hidden="true"
-                  >
-                    <CategoryGlyph cat={cat} size={17} emoji="🧾" />
-                  </span>
+                  <BillMark name={s.name} cat={cat} boxClass="w-10 h-10 rounded-2xl" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline gap-2">
                       <p className="flex-1 min-w-0 truncate text-sm font-semibold text-slate-800 dark:text-white">
@@ -108,7 +102,7 @@ export default function BillSpots({ transactions, recurring, categories, classNa
                         className="px-3.5"
                         onClick={() => navigate(`/recurring/new?${billFormQuery(s, toDateInput)}`)}
                       >
-                        Add to Recurring
+                        Add bill
                       </Button>
                       <Button size="xs" variant="quiet" className="px-3" onClick={() => notABill(s)}>
                         Not a bill

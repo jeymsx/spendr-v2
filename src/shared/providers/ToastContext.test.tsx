@@ -52,6 +52,27 @@ describe('the phone toast', () => {
     expect(screen.getByRole('status').textContent).toBe('Transaction saved')
   })
 
+  it('waits while the app is out of sight, and goes on from where it was', () => {
+    mount()
+    act(() => {
+      api.showToast('Transaction saved')
+      vi.advanceTimersByTime(1000)
+    })
+    const away = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      vi.advanceTimersByTime(20000)
+    })
+    expect(host().className).toContain('opacity-100')
+    away.mockReturnValue(false)
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      vi.advanceTimersByTime(2600)
+    })
+    expect(host().className).toContain('opacity-0')
+    away.mockRestore()
+  })
+
   it('cannot be pressed while it fades', () => {
     mount()
     const undo = vi.fn()

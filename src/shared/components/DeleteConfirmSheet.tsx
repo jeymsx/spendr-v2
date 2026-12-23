@@ -62,7 +62,6 @@ export default function DeleteConfirmSheet({
       open={open}
       onClose={onClose}
       z={140}
-      scrim={55}
       dismissible={!busy}
       ariaLabel={title}
       footer={

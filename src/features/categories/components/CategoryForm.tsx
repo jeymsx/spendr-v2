@@ -18,6 +18,7 @@ import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
 import Field from '@/shared/ui/Field'
 import SectionLabel from '@/shared/ui/SectionLabel'
+import Segmented from '@/shared/ui/Segmented'
 import Sheet from '@/shared/ui/Sheet'
 import SwatchRail from '@/shared/ui/SwatchRail'
 import { deleteCategoryRemote } from '@/sync/sync'
@@ -216,7 +217,7 @@ export function CategoryFormSheet({
       close()
     } catch (e) {
       console.error('[CategoryForm] save failed:', e)
-      showToast('Failed to save category', 'error')
+      showToast('Could not save the category. Try again.', 'error')
       setSaving(false)
     }
   }
@@ -232,7 +233,7 @@ export function CategoryFormSheet({
       close()
     } catch (e) {
       console.error('[CategoryForm] delete failed:', e)
-      showToast('Failed to delete category', 'error')
+      showToast('Could not delete the category. Try again.', 'error')
       setSaving(false)
     }
   }
@@ -247,15 +248,15 @@ export function CategoryFormSheet({
       close()
     } catch (e) {
       console.error('[CategoryForm] reassign+delete failed:', e)
-      showToast('Failed to delete category', 'error')
+      showToast('Could not delete the category. Try again.', 'error')
       setSaving(false)
     }
   }
 
   const sheetTitle = {
-    form: isEdit ? 'Edit category' : 'New category',
+    form: !isEdit ? 'New category' : type === 'inflow' ? 'Edit income category' : 'Edit expense category',
     'confirm-delete': 'Delete category',
-    reassign: 'Reassign transactions',
+    reassign: 'Delete category',
   }[mode]
 
   /* One action row per mode, pinned by Sheet under the scrolling body.
@@ -298,7 +299,7 @@ export function CategoryFormSheet({
           loading={saving}
           disabled={!reassignTarget || reassignOptions.length === 0}
         >
-          {saving ? 'Moving…' : 'Reassign & delete'}
+          {saving ? 'Moving…' : 'Move and delete'}
         </Button>
       </div>
     ),
@@ -344,41 +345,25 @@ export function CategoryFormSheet({
               }
             />
 
-            <div>
-              <SectionLabel>Type</SectionLabel>
-              {isEdit ? (
-                <p
-                  className="h-[48px] flex items-center px-4 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-300
-                  bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.09]"
-                >
-                  {type === 'expense' ? '↑ Expense' : '↓ Income'}
-                  <span className="ml-2 text-xs text-slate-400 dark:text-slate-500 font-normal">(cannot change)</span>
-                </p>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { value: 'expense', label: '↑ Expense' },
-                    { value: 'inflow', label: '↓ Income' },
-                  ].map(o => (
-                    <button
-                      key={o.value}
-                      onClick={() => {
-                        setType(o.value)
-                        setNameError(false)
-                      }}
-                      className={[
-                        'press py-3 rounded-full text-sm font-semibold',
-                        type === o.value
-                          ? 'bg-primary text-on-primary'
-                          : 'bg-slate-100 dark:bg-white/[0.07] text-slate-500 dark:text-slate-400',
-                      ].join(' ')}
-                    >
-                      {o.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            {/* Only for a new one: an old one's type cannot change, and the
+                title says which it is. */}
+            {!isEdit && (
+              <div>
+                <SectionLabel>Type</SectionLabel>
+                <Segmented
+                  label="Type"
+                  options={[
+                    { value: 'expense', label: 'Expense' },
+                    { value: 'inflow', label: 'Income' },
+                  ]}
+                  value={type}
+                  onChange={t => {
+                    setType(t)
+                    setNameError(false)
+                  }}
+                />
+              </div>
+            )}
 
             <div>
               <SectionLabel>Icon</SectionLabel>
@@ -551,7 +536,7 @@ export function CategoryFormSheet({
               </div>
             </div>
 
-            <SectionLabel>Reassign to</SectionLabel>
+            <SectionLabel>Move to</SectionLabel>
             {reassignOptions.length === 0 ? (
               <div className="py-6 text-center rounded-2xl bg-slate-50 dark:bg-white/[0.04] mb-5">
                 <p className="text-sm text-slate-400 dark:text-slate-500">No other categories available</p>
@@ -578,8 +563,8 @@ export function CategoryFormSheet({
                     </div>
                     <p className="flex-1 text-sm font-semibold text-slate-800 dark:text-white truncate">{cat.name}</p>
                     {reassignTarget?.id === cat.id && (
-                      <span className="w-5 h-5 rounded-full bg-primary flex items-center justify-center shrink-0">
-                        <IconCheck size={13} strokeWidth="3" stroke="white" />
+                      <span className="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                        <IconCheck size={13} strokeWidth="3" />
                       </span>
                     )}
                   </button>

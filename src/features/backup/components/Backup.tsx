@@ -74,7 +74,7 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
         setError((err as Error).message)
       }
     }
-    reader.onerror = () => setError('Could not read that file.')
+    reader.onerror = () => setError('Could not read that file. Try again.')
     reader.readAsText(file)
   }
 
@@ -88,7 +88,7 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
       window.location.replace('/')
     } catch (err) {
       console.error('[Restore] failed:', err)
-      showToast('Restore failed', 'error')
+      showToast('Could not restore the backup. Try again.', 'error')
       setLoading(false)
     }
   }
@@ -131,7 +131,6 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
       open={open}
       onClose={onClose}
       z={200}
-      scrim={60}
       /* It had no grab handle as a centred card, and gains none here. */
       handle={false}
       /* The headings stay in the body, centred under the icon, so the dialog
@@ -291,7 +290,7 @@ export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
       window.location.replace('/')
     } catch (e) {
       console.error('[Settings] reset failed:', e)
-      showToast('Reset failed', 'error')
+      showToast('Could not reset the app. Try again.', 'error')
       setLoading(false)
     }
   }
@@ -304,7 +303,6 @@ export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
       open={open}
       onClose={onClose}
       z={200}
-      scrim={60}
       /* It had no grab handle as a centred card, and gains none here. */
       handle={false}
       /* Both headings live in the body, centred under the icon, so the

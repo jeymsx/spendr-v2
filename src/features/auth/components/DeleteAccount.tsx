@@ -19,7 +19,7 @@ export interface DeleteAccountSheetProps {
  * Two steps, as Reset app has, because nothing brings it back: what goes, then
  * the word typed. Erasing the device too is not a choice offered: an account
  * deleted with its data still on the phone is an account half deleted, and
- * Backup & restore is one tap away for anyone who wants a copy first.
+ * Backup and restore is one tap away for anyone who wants a copy first.
  */
 export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
   const navigate = useNavigate()
@@ -45,7 +45,7 @@ export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
     try {
       await deleteMyAccount()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not delete your account.')
+      setError(e instanceof Error ? e.message : 'Could not delete your account. Try again.')
       setBusy(false)
       return
     }
@@ -70,7 +70,6 @@ export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
       open={open}
       onClose={onClose}
       z={200}
-      scrim={60}
       handle={false}
       dismissible={!busy}
       ariaLabel="Delete my account"

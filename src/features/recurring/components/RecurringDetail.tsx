@@ -18,13 +18,16 @@ import {
 } from '@/features/recurring/lib/recurring'
 import DeleteConfirmSheet from '@/shared/components/DeleteConfirmSheet'
 import { IconChevronLeft } from '@/shared/components/Icons'
+import { IconTrash } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { leaveThen } from '@/shared/lib/backGuard'
 import { currencyOfAccountName, currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { isoToDateInput } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
+import ActionList from '@/shared/ui/ActionList'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import DetailRow from '@/shared/ui/DetailRow'
@@ -119,7 +122,7 @@ function ActionTile({ icon, label, sub, onClick, disabled, tone = 'plain' }: Act
       padding="sm"
       onClick={onClick}
       disabled={disabled}
-      className={['flex items-center gap-3 min-h-[62px]', disabled ? 'opacity-45' : ''].join(' ')}
+      className={['flex items-center gap-3 min-h-[62px]', disabled ? 'opacity-40' : ''].join(' ')}
     >
       <span
         className={[
@@ -310,7 +313,7 @@ export default function RecurringDetail() {
                   showToast('Undone')
                 } catch (err) {
                   console.error('[RecurringDetail] undo post failed:', err)
-                  showToast('Could not undo', 'error')
+                  showToast('Could not undo that. Try again.', 'error')
                 }
               },
             }
@@ -323,7 +326,7 @@ export default function RecurringDetail() {
         return
       }
       console.error('[RecurringDetail] post failed:', e)
-      showToast('Could not post', 'error')
+      showToast('Could not post it. Try again.', 'error')
     } finally {
       setPosting(false)
     }
@@ -336,7 +339,7 @@ export default function RecurringDetail() {
       await db.recurring.update(rec.id!, { active: !rec.active })
     } catch (e) {
       console.error('[RecurringDetail] toggle failed:', e)
-      showToast('Could not update', 'error')
+      showToast('Could not update it. Try again.', 'error')
     } finally {
       setToggling(false)
     }
@@ -348,10 +351,11 @@ export default function RecurringDetail() {
       await db.recurring.delete(recId)
       await deleteRecurringRemote(recId, rec?.name, rec?.syncId)
       showToast(income ? 'Income deleted' : transfer ? 'Transfer deleted' : 'Bill deleted')
-      back()
+      // The question's own Back step first, or this only closes the question.
+      leaveThen(back)
     } catch (e) {
       console.error('[RecurringDetail] delete failed:', e)
-      showToast('Could not delete', 'error')
+      showToast('Could not delete it. Try again.', 'error')
       setDeleting(false)
     }
   }
@@ -662,9 +666,16 @@ export default function RecurringDetail() {
           already asks for a drag to POST a charge - asking for less to
           destroy the bill had it backwards. */}
       <section className="px-5 mt-7">
-        <Button block variant="dangerTint" onClick={() => setConfirmDel(true)}>
-          Delete this {noun}
-        </Button>
+        <ActionList
+          actions={[
+            {
+              label: `Delete ${noun}`,
+              icon: <IconTrash size={18} />,
+              danger: true,
+              onSelect: () => setConfirmDel(true),
+            },
+          ]}
+        />
       </section>
 
       <DeleteConfirmSheet

@@ -18,7 +18,7 @@ import {
   prefersReducedMotion,
 } from '@/shared/ui/motion'
 
-import { Chip, DsSection, Lead, LiveVar, Rules, Specimen, TokenList, Unsettled } from './Kit'
+import { DsSection, Lead, LiveVar, Rules, Specimen, Swatch, TokenList, Unsettled } from './Kit'
 
 /*
  * The foundations: what every screen shares before any component is drawn.
@@ -101,19 +101,19 @@ export function Colour() {
             {
               name: 'Primary',
               note: 'Buttons, chosen segments, links. bg-primary',
-              lead: <Chip color="var(--color-primary)" />,
+              lead: <Swatch color="var(--color-primary)" />,
               value: <LiveVar name="--color-primary" />,
             },
             {
               name: 'On primary',
               note: 'Text on the accent: white, or ink on a pale accent',
-              lead: <Chip color="var(--color-on-primary, #fff)" ring />,
+              lead: <Swatch color="var(--color-on-primary, #fff)" ring />,
               value: <LiveVar name="--color-on-primary" />,
             },
           ]}
         />
         <TokenList
-          rows={ACCENT_COLORS.map(a => ({ name: a.name, note: a.hint, lead: <Chip color={a.hex} />, value: a.hex }))}
+          rows={ACCENT_COLORS.map(a => ({ name: a.name, note: a.hint, lead: <Swatch color={a.hex} />, value: a.hex }))}
         />
       </DsSection>
       <DsSection title="Surfaces" note="Live, follows the theme">
@@ -121,7 +121,7 @@ export function Colour() {
           rows={SURFACES.map(s => ({
             name: s.name,
             note: s.note,
-            lead: <Chip color={`var(${s.v})`} ring />,
+            lead: <Swatch color={`var(${s.v})`} ring />,
             value: <LiveVar name={s.v} />,
           }))}
         />
@@ -132,32 +132,32 @@ export function Colour() {
             {
               name: 'Money in, on track',
               note: 'emerald-500 / 400 at night',
-              lead: <Chip color={MONEY_IN} />,
+              lead: <Swatch color={MONEY_IN} />,
               value: 'MONEY_IN',
             },
             {
               name: 'Money out, over, delete',
               note: 'red-500 / 400 at night',
-              lead: <Chip color={MONEY_OUT} />,
+              lead: <Swatch color={MONEY_OUT} />,
               value: 'MONEY_OUT',
             },
             {
               name: 'A caveat, close to a limit',
               note: 'amber-500 / 400 at night',
-              lead: <Chip color={CAVEAT} />,
+              lead: <Swatch color={CAVEAT} />,
               value: 'CAVEAT',
             },
-            { name: 'Quiet text', note: 'slate-400 / 500 at night', lead: <Chip color={QUIET} />, value: 'QUIET' },
+            { name: 'Quiet text', note: 'slate-400 / 500 at night', lead: <Swatch color={QUIET} />, value: 'QUIET' },
             {
               name: 'No category',
               note: 'slate-500, the tile of a row with none',
-              lead: <Chip color={CATEGORY_FALLBACK} />,
+              lead: <Swatch color={CATEGORY_FALLBACK} />,
               value: 'CATEGORY_FALLBACK',
             },
             {
               name: 'Default accent',
               note: 'Azure, before anyone picks one',
-              lead: <Chip color={DEFAULT_ACCENT} />,
+              lead: <Swatch color={DEFAULT_ACCENT} />,
               value: 'DEFAULT_ACCENT',
             },
           ]}
@@ -166,12 +166,12 @@ export function Colour() {
       <DsSection title="Data colours" note="Categories and accounts">
         <Specimen label="Categories" className="flex flex-wrap gap-2">
           {CAT_COLORS.map(c => (
-            <Chip key={c} color={c} />
+            <Swatch key={c} color={c} />
           ))}
         </Specimen>
         <Specimen label="Accounts" className="flex flex-wrap gap-2">
           {PALETTE.map(c => (
-            <Chip key={c} color={c} />
+            <Swatch key={c} color={c} />
           ))}
         </Specimen>
       </DsSection>
@@ -180,7 +180,7 @@ export function Colour() {
           rows={DESKTOP_TOKENS.map(([v, name]) => ({
             name,
             note: v,
-            lead: <Chip color={`var(${v})`} ring />,
+            lead: <Swatch color={`var(${v})`} ring />,
             value: <LiveVar name={v} />,
           }))}
         />
@@ -191,8 +191,7 @@ export function Colour() {
       <DsSection title="Where the code disagrees">
         <Unsettled
           items={[
-            'Two token sets: the phone writes slate-* with dark: pairs, the computer has --d-* roles. One set of role tokens (ground, surface, raised, line, ink, muted, scrim) should serve both.',
-            'Six different scrims behind sheets and dialogs (DESIGN.md lists them).',
+            'Two token sets: the phone writes slate-* with dark: pairs, the computer has --d-* roles. One set of role tokens (ground, surface, raised, line, ink, muted) should serve both.',
           ]}
         />
       </DsSection>
@@ -296,11 +295,38 @@ export function Shape() {
           </Card>
         </Specimen>
       </DsSection>
-      <DsSection title="Where the code disagrees">
-        <Unsettled
+      <DsSection title="Not at full strength">
+        <Specimen label="40, 50 and 60%" note="Cannot be used, over and done, busy.">
+          {[40, 50, 60].map(n => (
+            <span
+              key={n}
+              className="px-4 h-10 inline-flex items-center rounded-full bg-primary text-on-primary text-14 font-semibold"
+              style={{ opacity: n / 100 }}
+            >
+              {n}%
+            </span>
+          ))}
+        </Specimen>
+        <TokenList
+          rows={['--scrim-soft', '--scrim', '--scrim-photo', '--scrim-frost'].map((v, i) => ({
+            name: ['Beside something still read', 'Behind a sheet', 'Round a picture', 'Under words with no panel'][i],
+            note: v,
+            lead: <Swatch color={`var(${v})`} ring />,
+            value: <LiveVar name={v} />,
+          }))}
+        />
+      </DsSection>
+      <DsSection title="Rules">
+        <Rules
           items={[
-            'The house rule says 24px cards, but Card defaults to 18px (2xl), popovers are 20px, sheets 28px, --d-r-xl 30px, and 8, 9, 22 and 26px appear by hand.',
-            'Disabled is 40% on the phone and 50% on the computer.',
+            {
+              rule: 'Corners by name, never in pixels',
+              why: 'xl inside a row, 2xl for cards and fields, 3xl for the card a page is about, --radius-sheet for a sheet, full for buttons and chips. There were ten others in between.',
+            },
+            {
+              rule: 'Lights out has no blue in its greys',
+              why: 'Beside true black a slate reads as a colour. The card is told apart by its edge.',
+            },
           ]}
         />
       </DsSection>
@@ -396,7 +422,7 @@ export function Motion() {
       </DsSection>
       <DsSection title="Press">
         <Specimen label="Press and hold each one">
-          <Button className="px-5">Button, 0.98</Button>
+          <Button className="px-5">Button, 0.97</Button>
           <div
             className="press press-icon w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center text-13 font-semibold select-none"
             role="presentation"
@@ -451,13 +477,6 @@ export function Motion() {
               rule: 'Reduce motion: nothing slides, grows or blurs',
               why: 'The phone’s setting: a prefers-reduced-motion rule beside each moving rule turns it into a short fade or one frame. Spendr’s switch finishes every CSS animation at once. Script reads prefersReducedMotion() or useReduceMotion(); Motion trees sit in MotionConfig. Spinners keep turning.',
             },
-          ]}
-        />
-      </DsSection>
-      <DsSection title="Where the code disagrees">
-        <Unsettled
-          items={[
-            'Press scales: hand-written ones are gone, five classes remain (0.98, 0.97, 0.9, a dim, 1.1 for a slider thumb). Proposed: 0.97 buttons too, 0.985 cards.',
           ]}
         />
       </DsSection>

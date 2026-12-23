@@ -4,11 +4,11 @@ import CreditSections from '@/features/accounts/components/CreditSections'
 import { TxList } from '@/features/accounts/components/DetailBits'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { ordinal } from '@/features/recurring/lib/recurring'
-import { IconChevronRight } from '@/shared/components/Icons'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
+import RowChevron from '@/shared/ui/RowChevron'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
 import type { AcctFmt, CreditData, LoanInfo, RunningTx } from '@/features/accounts/components/AccountDetail'
@@ -119,9 +119,7 @@ export default function AccountDetailBody({
                     <p className="text-13 font-bold tabular-nums text-slate-700 dark:text-slate-200">
                       {fmt(child.balance ?? 0, child.currency)}
                     </p>
-                    <span className="text-slate-300 dark:text-slate-600 shrink-0">
-                      <IconChevronRight />
-                    </span>
+                    <RowChevron />
                   </button>
                   {i < children.length - 1 && <Divider inset="row" />}
                 </div>

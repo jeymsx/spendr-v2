@@ -12,19 +12,11 @@ import { setViewMode, getViewPreference } from '@/shared/hooks/useViewMode'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import { setReduceMotion, systemReducesMotion } from '@/shared/ui/motion'
 import PickSelect from '@/shared/ui/PickSelect'
+import RowChevron from '@/shared/ui/RowChevron'
 import Segmented from '@/shared/ui/Segmented'
 import Switch, { SwitchTrack } from '@/shared/ui/Switch'
 
-import {
-  ACCENT_COLORS,
-  IconPalette,
-  RowChevron,
-  RowDivider,
-  RowIcon,
-  SectionCard,
-  SectionHeader,
-  SettingsRow,
-} from './Shared'
+import { ACCENT_COLORS, IconPalette, RowDivider, RowIcon, SectionCard, SectionHeader, SettingsRow } from './Shared'
 
 /**
  * Preferences: how the app looks, and how it behaves.
@@ -48,7 +40,7 @@ import {
  */
 export default function Preferences() {
   const navigate = useNavigate()
-  const { theme, setTheme, style, setStyle, accentColor } = useTheme()
+  const { theme, setTheme, style, setStyle, accentColor, accentChoice } = useTheme()
   const meta = useLiveQuery(() => db.meta.toArray(), [], [])
   const fx = useRates()
   const [view, setView] = useState(getViewPreference)
@@ -61,7 +53,7 @@ export default function Preferences() {
   const netWorthMode = read('netWorthMode', 'converted') === 'separated' ? 'separated' : 'converted'
   const put = (key: string, value: unknown) => db.meta.put({ key, value, updatedAt: new Date().toISOString() })
 
-  const accentName = useMemo(() => ACCENT_COLORS.find(c => c.hex === accentColor)?.name ?? 'Custom', [accentColor])
+  const accentName = useMemo(() => ACCENT_COLORS.find(c => c.hex === accentChoice)?.name ?? 'Custom', [accentChoice])
   const dark = theme === 'dark'
 
   return (

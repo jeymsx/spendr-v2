@@ -1,10 +1,10 @@
 import { markWhere, markWords } from '@/features/recurring/lib/billMonth'
 import { DUE_TONE } from '@/features/recurring/lib/recurring'
-import { IconChevronRight } from '@/shared/components/Icons'
 import { fmt } from '@/shared/lib/money/money'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import MiddleTruncate from '@/shared/ui/MiddleTruncate'
+import RowChevron from '@/shared/ui/RowChevron'
 
 import MarkIcon from './MarkIcon'
 
@@ -57,9 +57,7 @@ export default function MonthList({ marks, onOpen }: MonthListProps) {
                   <span className="text-slate-500 dark:text-slate-400"> · {markWhere(m)}</span>
                 </span>
               </span>
-              <span className="shrink-0 text-slate-300 dark:text-slate-600">
-                <IconChevronRight size={15} strokeWidth="2" />
-              </span>
+              <RowChevron />
             </button>
             {i < marks.length - 1 && <Divider inset="glyph" />}
           </div>

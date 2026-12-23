@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from 'react'
+import { Fragment } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
@@ -6,19 +7,21 @@ import { standing } from '@/features/debts/lib/personLine'
 import { byPerson } from '@/features/logging/lib/people'
 import { IconPlus } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
-import SegTabs from '@/shared/components/SegTabs'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import Button from '@/shared/ui/Button'
+import Card from '@/shared/ui/Card'
+import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
 import SectionLabel from '@/shared/ui/SectionLabel'
+import Segmented from '@/shared/ui/Segmented'
 import { SkeletonHero, SkeletonStatTrio, SkeletonList } from '@/shared/ui/Skeleton'
 import StatTrio from '@/shared/ui/StatTrio'
 
 import { DebtFormSheet } from './DebtFormSheet'
-import PersonCard from './PersonCard'
+import PersonRow from './PersonRow'
 import { daysToDue, isSettled, owedOn } from './Shared'
 
 import type { EmptyStateTone } from '@/shared/ui/EmptyState'
@@ -282,8 +285,9 @@ export default function Debts() {
 
           {/* ── Which side ── */}
           <div className="px-5 mt-6">
-            <SegTabs
-              tabs={VIEWS.map(v => ({
+            <Segmented
+              label="Which debts"
+              options={VIEWS.map(v => ({
                 ...v,
                 // The count is what is OPEN, not what exists. A tab reading 4
                 // that opens onto one live debt and three settled ones is
@@ -314,19 +318,20 @@ export default function Debts() {
               {/* People, not loans. The two sections this replaces - "I owe"
                   and "Owed to me" - were the sign of the balance spelled as
                   layout, and they could not show somebody who is on both
-                  sides at once. One card per person, one signed figure. */}
+                  sides at once. One row per person, one signed figure. */}
               <section className="mt-5">
                 <SectionLabel inset="gutter" gap="loose">
                   People
                 </SectionLabel>
-                <div className="px-5 flex flex-col gap-3">
-                  {people.map(p => (
-                    <PersonCard
-                      key={p.key}
-                      person={p}
-                      onOpen={() => navigate(`/debts/person/${encodeURIComponent(p.key)}`)}
-                    />
-                  ))}
+                <div className="px-5">
+                  <Card padding="none" className="overflow-hidden">
+                    {people.map((p, i) => (
+                      <Fragment key={p.key}>
+                        {i > 0 && <Divider inset="row" />}
+                        <PersonRow person={p} onOpen={() => navigate(`/debts/person/${encodeURIComponent(p.key)}`)} />
+                      </Fragment>
+                    ))}
+                  </Card>
                 </div>
 
                 {archivedCount > 0 && (

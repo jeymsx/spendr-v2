@@ -79,8 +79,8 @@ const GROUPS: Array<{ label: string; items: NavItem[] }> = [
   {
     label: 'Data',
     items: [
-      { to: '/settings/reports', label: 'Reports & exports', Icon: IDownload },
-      { to: '/settings/backup', label: 'Backup & restore', Icon: IShield },
+      { to: '/settings/reports', label: 'Reports and exports', Icon: IDownload },
+      { to: '/settings/backup', label: 'Backup and restore', Icon: IShield },
       { to: '/settings/deleted', label: 'Recently deleted', Icon: ITrash },
     ],
   },

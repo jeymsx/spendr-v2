@@ -26,6 +26,14 @@ export const QUIET = '#94a3b8'
  *  `var(--color-primary)`; this is the value before anyone picks one. */
 export const DEFAULT_ACCENT = '#2D9DFF'
 
+/**
+ * Graphite: the accent with no colour in it. One accent cannot be one grey -
+ * near-black shows on white and is lost on black - so what is saved and
+ * synced is this stand-in, and `liveAccent` (accentTheme.ts) turns it into
+ * the grey the theme can show.
+ */
+export const GRAPHITE_ACCENT = '#737373'
+
 /** The accent as whatever the person picked, for inline styles. */
 export const ACCENT = 'var(--color-primary)'
 

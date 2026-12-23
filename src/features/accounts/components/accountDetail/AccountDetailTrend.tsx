@@ -1,5 +1,6 @@
 import { TrendDelta } from '@/features/accounts/components/DetailBits'
-import { RANGE_TITLE, BalanceTrend, TrendRangeChips } from '@/features/accounts/components/Trend'
+import { RANGE_TITLE, TREND_RANGES, BalanceTrend } from '@/features/accounts/components/Trend'
+import RangePills from '@/shared/ui/RangePills'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
 import type { TrendPoint, TrendRange } from '@/features/insights/lib/trend'
@@ -47,7 +48,7 @@ export default function AccountDetailTrend({
           rangeTitle={RANGE_TITLE[range.key]}
         />
         <div className="mt-2.5">
-          <TrendRangeChips range={range.key} onRange={setTrendRange} />
+          <RangePills options={TREND_RANGES} value={range.key} onChange={setTrendRange} />
         </div>
       </section>
     </>

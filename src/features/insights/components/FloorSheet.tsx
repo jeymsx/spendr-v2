@@ -40,7 +40,7 @@ export default function FloorSheet({ open, onClose, floor, currency }: FloorShee
       showToast(parseMoney(value) > 0 ? 'Floor saved' : 'Floor removed')
     } catch (e) {
       console.error('[Forecast] floor save failed:', e)
-      showToast('Could not save the floor', 'error')
+      showToast('Could not save the floor. Try again.', 'error')
     } finally {
       setSaving(false)
     }

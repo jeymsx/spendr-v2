@@ -64,7 +64,7 @@ export default function WebLogin() {
         </div>
         <div className="d-login-copy">
           <h2 className="d-login-wordmark">Spendr</h2>
-          <p className="d-login-lede">A simple money tracker for your cash, banks, e-wallets and cards.</p>
+          <p className="d-login-lede">A simple money tracker for your cash, banks, e‑wallets and cards.</p>
         </div>
       </section>
 
@@ -77,7 +77,7 @@ export default function WebLogin() {
           <Btn size="lg" className="w-full mt-8 d-login-google" onClick={handleGoogleSignIn} disabled={signingIn}>
             {signingIn ? (
               <>
-                <Spinner tone="desktop" />
+                <Spinner tone="current" />
                 Redirecting…
               </>
             ) : (

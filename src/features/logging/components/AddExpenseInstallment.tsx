@@ -1,5 +1,6 @@
 import { INSTALLMENT_TERMS, MIN_TERM, MAX_TERM, fmtShortDate, fmtDateLabel } from '@/features/logging/lib/terms'
 import { fmt } from '@/shared/lib/money/money'
+import Chip from '@/shared/ui/Chip'
 import Rail from '@/shared/ui/Rail'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
@@ -85,37 +86,22 @@ export default function AddExpenseInstallment({
               port to the full screen and putting the 16px back as padding
               keeps the resting row aligned with every other field while
               letting the chips run off both sides. */}
-          <Rail className="items-center gap-1.5 -mx-4 px-4 scroll-px-4">
+          <Rail className="items-center gap-2 -mx-4 px-4 scroll-px-4">
             {[0, ...INSTALLMENT_TERMS].map(n => (
-              <button
+              <Chip
                 key={n}
+                on={!termIsCustom && installMonths === n}
                 onClick={() => {
                   setCustomTerm(false)
                   setInstallMonths(n)
                 }}
-                className={[
-                  'shrink-0 px-3.5 h-[38px] rounded-full text-xs font-semibold',
-                  'border press press-chip',
-                  !termIsCustom && installMonths === n
-                    ? 'bg-primary border-primary text-on-primary'
-                    : 'bg-white dark:bg-primary/[0.07] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-primary/[0.14]',
-                ].join(' ')}
               >
                 {n === 0 ? 'Off' : `${n} mo`}
-              </button>
+              </Chip>
             ))}
-            <button
-              onClick={() => setCustomTerm(true)}
-              className={[
-                'shrink-0 px-3.5 h-[38px] rounded-full text-xs font-semibold',
-                'border press press-chip',
-                termIsCustom
-                  ? 'bg-primary border-primary text-on-primary'
-                  : 'bg-white dark:bg-primary/[0.07] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-primary/[0.14]',
-              ].join(' ')}
-            >
+            <Chip on={termIsCustom} onClick={() => setCustomTerm(true)}>
               Custom
-            </button>
+            </Chip>
 
             {/* Sits inside the same scrolling row so the control stays one line. */}
             {termIsCustom && (
@@ -131,7 +117,7 @@ export default function AddExpenseInstallment({
                   const digits = e.target.value.replace(/[^0-9]/g, '').slice(0, 2)
                   setInstallMonths(digits ? Math.min(Number(digits), MAX_TERM) : 0)
                 }}
-                className="shrink-0 w-[72px] px-2 h-[38px] rounded-full text-xs font-semibold tabular-nums text-center
+                className="shrink-0 w-[72px] px-2 h-9 rounded-full text-xs font-semibold tabular-nums text-center
                   bg-white dark:bg-primary/[0.07] text-slate-800 dark:text-white outline-none
                   border border-primary/60 dark:border-primary/60
                   placeholder-slate-300 dark:placeholder-slate-600"

@@ -1,16 +1,18 @@
-import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { DndContext, closestCenter } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useState, useEffect, useRef } from 'react'
 
 import db from '@/db/db'
 import { reRank } from '@/features/goals/lib/goals'
+import { useSortSensors } from '@/shared/hooks/useSortSensors'
 import { fmtCompact } from '@/shared/lib/money/money'
 import { useToast } from '@/shared/providers/ToastContext'
+import DragHandle from '@/shared/ui/DragHandle'
 import Sheet from '@/shared/ui/Sheet'
 import SheetList from '@/shared/ui/SheetList'
 
-import { GoalRing, IconGrip } from './Shared'
+import { GoalRing } from './Shared'
 
 import type { AllocatedGoal } from '@/types'
 import type { DragEndEvent } from '@dnd-kit/core'
@@ -57,16 +59,7 @@ function SortableGoalRow({ goal, rank }: SortableGoalRowProps) {
           : '',
       ].join(' ')}
     >
-      <button
-        {...attributes}
-        {...listeners}
-        className="pl-3 pr-1 py-4 text-slate-300 dark:text-slate-600 touch-none shrink-0
-          cursor-grab active:cursor-grabbing"
-        tabIndex={-1}
-        aria-label={`Drag to reorder ${goal.name}`}
-      >
-        <IconGrip />
-      </button>
+      <DragHandle name={goal.name} {...attributes} {...listeners} />
 
       <div className="flex-1 flex items-center gap-3 pl-1 pr-4 py-2.5 min-w-0">
         {/* The rank, spelled out. In a list the position is the rank, but
@@ -79,7 +72,7 @@ function SortableGoalRow({ goal, rank }: SortableGoalRowProps) {
             looks like the list the ordering is for. */}
         <GoalRing pct={goal.progress} complete={goal.complete} size={34} stroke={3}>
           <span className="text-13 leading-none" aria-hidden="true">
-            {goal.icon ?? '🎯'}
+            {goal.icon || '🎯'}
           </span>
         </GoalRing>
 
@@ -112,10 +105,7 @@ export default function GoalSortSheet({ open, goals, onClose }: GoalSortSheetPro
     if (open && !isDraggingRef.current) setLocalList(goals)
   }, [open, goals])
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 5 } }),
-  )
+  const sensors = useSortSensors()
 
   async function handleDragEnd({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) {
@@ -142,7 +132,7 @@ export default function GoalSortSheet({ open, goals, onClose }: GoalSortSheetPro
       await Promise.all(changes.map(c => db.goals.update(c.id, { priority: c.priority, updatedAt: now, synced: 0 })))
     } catch (e) {
       console.error('[Goals] reorder failed:', e)
-      showToast('Could not save the new order', 'error')
+      showToast('Could not save the new order. Try again.', 'error')
       setLocalList(goals)
     } finally {
       isDraggingRef.current = false

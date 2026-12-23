@@ -123,7 +123,7 @@ export function QrCropSheet({ open, onClose, onConfirm, initialSrc = null }: QrC
   )
 
   return (
-    <Sheet open={open} onClose={onClose} z={150} scrim={60} title="Crop QR photo" maxHeight="92dvh" footer={actions}>
+    <Sheet open={open} onClose={onClose} z={150} title="Crop QR photo" maxHeight="92dvh" footer={actions}>
       {imgSrc && <p className="text-xs text-slate-400 dark:text-slate-500">Drag the box over the code</p>}
 
       <div className="flex flex-col items-center justify-center py-6 gap-5">
@@ -225,7 +225,7 @@ export function QrViewerModal({ open, onClose, qrImage, accountName }: QrViewerM
     <div
       ref={boxRef}
       tabIndex={-1}
-      className={`lightbox fixed inset-0 z-[200] outline-none flex flex-col items-center justify-center bg-black/90 ${leaving ? 'lightbox-out' : ''}`}
+      className={`lightbox fixed inset-0 z-[200] outline-none flex flex-col items-center justify-center bg-(--scrim-photo) ${leaving ? 'lightbox-out' : ''}`}
       style={{ touchAction: 'none' }}
       role="dialog"
       aria-modal="true"

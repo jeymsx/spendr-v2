@@ -78,7 +78,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
   },
   {
     h: 'Deleting your data',
-    b: 'Delete everything on this device at any time with Settings › Backup & restore › Reset app. To delete your account and everything synced to it, use Settings › Cloud sync › Delete my account: the cloud copy and your sign-in are deleted at once, for good.',
+    b: 'Delete everything on this device at any time with Settings › Backup and restore › Reset app. To delete your account and everything synced to it, use Settings › Cloud sync › Delete my account: the cloud copy and your sign-in are deleted at once, for good.',
   },
   {
     h: 'Security',

@@ -134,6 +134,7 @@ export default function ImportWizard() {
         <header className="flex items-center gap-3 px-5 pt-safe-header pb-3">
           <IconButton
             label={step === 1 || step === 5 ? 'Leave the importer' : 'Back to the previous step'}
+            className={step === 1 || step === 5 ? 'import-leave' : undefined}
             onClick={() => {
               if (step === 1 || step === 5) {
                 if (fromOnboarding) navigate('/')
@@ -152,9 +153,11 @@ export default function ImportWizard() {
             </div>
           )}
         </header>
-        <div className="px-4 pb-3">
-          <StepDots step={step} />
-        </div>
+        {step < 5 && (
+          <div className="px-4 pb-3">
+            <StepDots step={step} />
+          </div>
+        )}
         <Divider />
       </div>
 

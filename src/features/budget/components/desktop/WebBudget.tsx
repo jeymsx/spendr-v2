@@ -228,7 +228,7 @@ export default function WebBudget() {
       setSweepOpen(false)
     } catch (e) {
       console.error('[WebBudget] sweep failed:', e)
-      showToast((e as Error | null)?.message ?? 'Could not move that', 'error')
+      showToast((e as Error | null)?.message ?? 'Could not move the money. Try again.', 'error')
     } finally {
       setSweeping(false)
     }

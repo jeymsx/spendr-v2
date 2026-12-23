@@ -99,7 +99,7 @@ describe('announceRefile', () => {
       tag: 't',
     })
     await said[0].options?.onAction?.()
-    expect(said[1]).toMatchObject({ message: 'Could not move the others', type: 'error' })
+    expect(said[1]).toMatchObject({ message: 'Could not move the others. Try again.', type: 'error' })
     err.mockRestore()
   })
 })

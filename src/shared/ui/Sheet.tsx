@@ -103,7 +103,6 @@ export interface SheetProps {
   unsaved?: boolean | 'typed'
   onBack?: (() => void) | null
   z?: number
-  scrim?: number
   initialFocus?: React.RefObject<HTMLElement | null> | null
   maxHeight?: string | null
   surface?: string
@@ -168,8 +167,6 @@ export default function Sheet({
    * information: a confirmation opened from a picker has to sit above it.
    */
   z = 100,
-  /** Scrim darkness, 0-100. Deeper for a sheet stacked on another sheet. */
-  scrim = 45,
   /**
    * A ref to focus when the sheet opens, instead of the panel.
    *
@@ -465,8 +462,7 @@ export default function Sheet({
           sharp just as the panel finished leaving. */}
       <div
         ref={overlayRef}
-        className={cx('sheet-overlay absolute inset-0 backdrop-blur-sm', closing && 'sheet-overlay-out')}
-        style={{ backgroundColor: `rgba(0,0,0,${scrim / 100})` }}
+        className={cx('sheet-overlay absolute inset-0 bg-(--scrim) backdrop-blur-sm', closing && 'sheet-overlay-out')}
         onClick={dismissible && !closing ? attemptClose : undefined}
       />
 
@@ -579,7 +575,6 @@ export function DiscardSheet({ open, onKeep, onDiscard, z = 120 }: DiscardSheetP
       open={open}
       onClose={onKeep}
       z={z}
-      scrim={50}
       ariaLabel="Discard changes?"
       footer={
         <div className="flex flex-col gap-2.5">

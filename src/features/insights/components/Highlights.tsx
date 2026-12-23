@@ -145,7 +145,7 @@ function HighlightCard({ item, tone, ink, flat, accentColor, shadow }: Highlight
         setSeen(true)
         setTaps(t => t + 1)
       }}
-      className={`press relative isolate shrink-0 snap-start w-[264px] h-[104px] rounded-[22px] overflow-hidden flex items-center pl-4 cursor-pointer select-none [--press-scale:0.97]${flat ? ' card' : ''}`}
+      className={`press relative isolate shrink-0 snap-start w-[264px] h-[104px] rounded-3xl overflow-hidden flex items-center pl-4 cursor-pointer select-none [--press-scale:0.97]${flat ? ' card' : ''}`}
       style={flat ? undefined : { background: tone.background, boxShadow: shadow }}
     >
       {!flat && <span className="recap-texture" aria-hidden="true" />}

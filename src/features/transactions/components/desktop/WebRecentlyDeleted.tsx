@@ -214,74 +214,75 @@ export default function WebRecentlyDeleted({ inPane = false }: WebRecentlyDelete
     },
   ]
 
-  const body = (
-    <Panel flush className="overflow-hidden">
-      {picked.length > 0 ? (
-        <div className="d-toolbar bg-[var(--d-selected)]" style={{ borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
-          <Btn
-            size="sm"
-            variant="ghost"
-            icon={<IX size={14} />}
-            label="Clear selection"
-            onClick={() => setSelected(new Set())}
-          />
-          <span className="text-13 font-semibold text-[var(--d-text)]">{picked.length} selected</span>
-          <div className="flex-1" />
-          <Btn size="sm" icon={<IUndo size={14} />} onClick={() => putBack(picked.map(r => r.id))}>
-            Put back
-          </Btn>
-          <Btn
-            size="sm"
-            variant="danger"
-            icon={<ITrash size={14} />}
-            onClick={() => setConfirm({ ids: picked.map(r => r.id) })}
+  // Nothing here has no columns to name and nothing to count.
+  const body =
+    entries !== undefined && !list.length ? (
+      <Panel>
+        <Empty
+          art="trash"
+          title="Nothing deleted"
+          body={`Transactions you delete stay here for ${TRASH_DAYS} days, so you can put them back.`}
+        />
+      </Panel>
+    ) : (
+      <Panel flush className="overflow-hidden">
+        {picked.length > 0 ? (
+          <div
+            className="d-toolbar bg-[var(--d-selected)]"
+            style={{ borderTopLeftRadius: 24, borderTopRightRadius: 24 }}
           >
-            Delete for good
-          </Btn>
-        </div>
-      ) : (
-        <div className="d-toolbar">
-          <span className="text-13 text-[var(--d-text-2)]">
-            {entries === undefined
-              ? ' '
-              : list.length
-                ? `${list.length} ${list.length === 1 ? 'deletion' : 'deletions'}, each kept ${TRASH_DAYS} days`
-                : `Kept ${TRASH_DAYS} days, then gone for good`}
-          </span>
-          <div className="flex-1" />
-          {list.length > 0 && (
+            <Btn
+              size="sm"
+              variant="ghost"
+              icon={<IX size={14} />}
+              label="Clear selection"
+              onClick={() => setSelected(new Set())}
+            />
+            <span className="text-13 font-semibold text-[var(--d-text)]">{picked.length} selected</span>
+            <div className="flex-1" />
+            <Btn size="sm" icon={<IUndo size={14} />} onClick={() => putBack(picked.map(r => r.id))}>
+              Put back
+            </Btn>
             <Btn
               size="sm"
               variant="danger"
               icon={<ITrash size={14} />}
-              onClick={() => setConfirm({ ids: list.map(e => e.id!), all: true })}
+              onClick={() => setConfirm({ ids: picked.map(r => r.id) })}
             >
-              Delete all
+              Delete for good
             </Btn>
-          )}
-        </div>
-      )}
-      <DataTable
-        label="Recently deleted"
-        columns={columns}
-        rows={entries === undefined ? [] : rows}
-        rowKey={r => r.id}
-        selected={live}
-        onSelectedChange={setSelected}
-        empty={
-          entries === undefined ? (
-            <RowsSkeleton />
-          ) : (
-            <Empty
-              art="trash"
-              title="Nothing deleted"
-              body={`Transactions you delete stay here for ${TRASH_DAYS} days, so you can put them back.`}
-            />
-          )
-        }
-      />
-    </Panel>
-  )
+          </div>
+        ) : (
+          <div className="d-toolbar">
+            <span className="text-13 text-[var(--d-text-2)]">
+              {entries === undefined
+                ? ' '
+                : `${list.length} ${list.length === 1 ? 'deletion' : 'deletions'}, each kept ${TRASH_DAYS} days`}
+            </span>
+            <div className="flex-1" />
+            {list.length > 0 && (
+              <Btn
+                size="sm"
+                variant="danger"
+                icon={<ITrash size={14} />}
+                onClick={() => setConfirm({ ids: list.map(e => e.id!), all: true })}
+              >
+                Delete all
+              </Btn>
+            )}
+          </div>
+        )}
+        <DataTable
+          label="Recently deleted"
+          columns={columns}
+          rows={entries === undefined ? [] : rows}
+          rowKey={r => r.id}
+          selected={live}
+          onSelectedChange={setSelected}
+          empty={<RowsSkeleton />}
+        />
+      </Panel>
+    )
 
   const dialog = (
     <Dialog

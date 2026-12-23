@@ -35,7 +35,7 @@ export default function CategoryPickerSheet({
        list in the app, so this is where a short sheet forced the most
        scrolling. Sheet's feathered, scrolling body and the grab handle are
        its own now - this file used to build both. */
-    <Sheet open={open} onClose={onClose} z={130} scrim={40} maxHeight="78dvh" title={title}>
+    <Sheet open={open} onClose={onClose} z={130} maxHeight="78dvh" title={title}>
       <div>
         {intro}
         {/* The tile the add form uses, not a second answer to the same

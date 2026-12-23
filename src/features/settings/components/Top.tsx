@@ -2,8 +2,9 @@ import { toneHue } from '@/features/achievements/lib/achievements'
 import { GlassBadge } from '@/shared/components/GlassArt'
 import { IconTrophy } from '@/shared/components/Icons'
 import { useTheme } from '@/shared/providers/ThemeContext'
+import RowChevron from '@/shared/ui/RowChevron'
 
-import { ProfileAvatar, RowChevron, RowIcon } from './Shared'
+import { ProfileAvatar, RowIcon } from './Shared'
 
 export interface ProfileRowProps {
   name: string

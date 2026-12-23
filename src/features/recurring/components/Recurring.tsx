@@ -9,19 +9,21 @@ import { useRecurringLists } from '@/features/recurring/hooks/useRecurringLists'
 import { dueTransfers } from '@/features/recurring/lib/transfers'
 import { IconPlus } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
-import SegTabs from '@/shared/components/SegTabs'
 import { useBack } from '@/shared/hooks/useBack'
 import { toDateInput } from '@/shared/lib/txDate'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
+import { anchorOf } from '@/shared/ui/Menu'
 import { PresenceItem } from '@/shared/ui/Presence'
+import Segmented from '@/shared/ui/Segmented'
 import Skeleton, { SkeletonHero, SkeletonList } from '@/shared/ui/Skeleton'
 
 import BillSpots from './BillSpots'
 import BillCalendar from './calendar/BillCalendar'
 import MonthFigure from './calendar/MonthFigure'
 import MonthTab from './calendar/MonthTab'
+import NewRecurringMenu from './NewRecurringMenu'
 import DueSections from './recurring/DueSections'
 import FrequencyGroups from './recurring/FrequencyGroups'
 import ToMoveCard from './recurring/ToMoveCard'
@@ -29,6 +31,7 @@ import TransferMoveSheet from './TransferMoveSheet'
 
 import type { CardBill } from '@/features/accounts/lib/creditBills'
 import type { EnrichedRecurring } from '@/features/recurring/lib/recurringList'
+import type { MenuAnchor } from '@/shared/ui/Menu'
 
 /**
  * A heading, and optionally a figure beside it.
@@ -55,6 +58,9 @@ export default function Recurring() {
   const navigate = useNavigate()
   const back = useBack()
   const [tab, setTab] = useState<string>('upcoming')
+  // The + menu's button, and the edge the menu lines up with: the empty page's button is centred.
+  const [addAt, setAddAt] = useState<MenuAnchor | null>(null)
+  const [addFrom, setAddFrom] = useState<'end' | 'center'>('end')
 
   const {
     allRec,
@@ -140,10 +146,24 @@ export default function Recurring() {
         title="Recurring"
         onBack={back}
         action={
-          <IconButton label="Add recurring" variant="primary" onClick={() => navigate('/recurring/new')}>
+          <IconButton
+            label="New recurring"
+            variant="primary"
+            aria-haspopup="menu"
+            onClick={e => setAddAt(anchorOf(e.currentTarget))}
+          >
             <IconPlus />
           </IconButton>
         }
+      />
+
+      <NewRecurringMenu
+        at={addAt}
+        align={addFrom}
+        onClose={() => {
+          setAddAt(null)
+          setAddFrom('end')
+        }}
       />
 
       {/* The loading state is the page's own shape, not three grey
@@ -162,7 +182,14 @@ export default function Recurring() {
             title="Nothing recurring yet"
             body="Bills, your pay and money you move to savings: anything that repeats."
             action={
-              <Button onClick={() => navigate('/recurring/new')} className="px-5">
+              <Button
+                aria-haspopup="menu"
+                onClick={e => {
+                  setAddFrom('center')
+                  setAddAt(anchorOf(e.currentTarget))
+                }}
+                className="px-5"
+              >
                 Add the first one
               </Button>
             }
@@ -213,8 +240,9 @@ export default function Recurring() {
 
           {/* ── Which list ── */}
           <div className="px-5 mt-6">
-            <SegTabs
-              tabs={[
+            <Segmented
+              label="Which bills"
+              options={[
                 { value: 'upcoming', label: 'Upcoming' },
                 { value: 'all', label: 'All' },
               ]}

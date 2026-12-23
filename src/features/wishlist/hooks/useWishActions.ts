@@ -37,7 +37,7 @@ export function useWishActions({ base }: { base?: string } = {}) {
       })
     } catch (e) {
       console.error('[Wishlist] skip failed:', e)
-      showToast('Could not save that', 'error')
+      showToast('Could not save the wish. Try again.', 'error')
     }
   }
 
@@ -65,7 +65,7 @@ export function useWishActions({ base }: { base?: string } = {}) {
       })
     } catch (e) {
       console.error('[Wishlist] delete failed:', e)
-      showToast('Could not delete that', 'error')
+      showToast('Could not delete the wish. Try again.', 'error')
     }
   }
 

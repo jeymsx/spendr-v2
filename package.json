@@ -16,6 +16,7 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "design": "node scripts/checks/designcheck.mjs",
+    "gallery": "node dev/qa/gallery.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

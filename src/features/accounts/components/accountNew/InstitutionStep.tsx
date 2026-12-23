@@ -1,5 +1,6 @@
 import { BrandTile } from '@/features/accounts/components/NewFields'
 import { FILTERS } from '@/features/accounts/lib/newAccountFlow'
+import Chip from '@/shared/ui/Chip'
 import Rail from '@/shared/ui/Rail'
 import SearchField from '@/shared/ui/SearchField'
 
@@ -72,22 +73,11 @@ export function InstitutionStep({
       {/* A filter row instead of four stacked sections. It scrolls
           sideways, so a narrow screen never wraps it into an orphan. */}
       {!draft.name && (
-        <Rail className="mt-3 gap-2 px-5 pb-1">
+        <Rail className="mt-1.5 gap-2 px-5 py-1.5">
           {FILTERS.map(f => (
-            <button
-              key={f.value}
-              type="button"
-              onClick={() => setFilter(f.value)}
-              aria-pressed={filter === f.value}
-              className={`shrink-0 px-3.5 py-1.5 rounded-full text-12 font-semibold border
-                press ${
-                  filter === f.value
-                    ? 'bg-primary/[0.14] border-primary/45 text-primary'
-                    : 'bg-white dark:bg-white/[0.05] border-slate-200 dark:border-white/[0.09] text-slate-600 dark:text-slate-300'
-                }`}
-            >
+            <Chip key={f.value} size="sm" on={filter === f.value} onClick={() => setFilter(f.value)}>
               {f.label}
-            </button>
+            </Chip>
           ))}
         </Rail>
       )}

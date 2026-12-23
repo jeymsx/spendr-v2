@@ -1,30 +1,21 @@
 import { useState, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-/* Everything below used to live in this file. It moved to ./settings/shared so
-   the feature modules extracted alongside it could share one SettingsRow
-   rather than each growing its own. Re-exported at the bottom, because
-   features/settings/components/desktop/WebSettings.tsx imports ACCENT_COLORS and buildAndDownloadCSV from
-   here and there is no reason to make it care where they went. */
 import { useSyncManager } from '@/app/providers/SyncManager'
 import db from '@/db/db'
 import { TRASH_DAYS } from '@/db/trash'
 import { useAchievements } from '@/features/achievements/components/AchievementContext'
-import { RestoreBackupSheet, ResetConfirmModal } from '@/features/backup/components/Backup'
-import { BudgetManagerSheet, BudgetsPage } from '@/features/budget/components/Budgets'
-import { CategoryManagerSheet, CategoriesPage } from '@/features/categories/components/Categories'
 import FeedbackSheet from '@/features/feedback/components/FeedbackSheet'
 import { useFeedback } from '@/features/feedback/hooks/useFeedback'
 import { useNewFeedback } from '@/features/feedback/hooks/useNewFeedback'
 import HelpGlyph from '@/features/help/components/HelpGlyph'
 import { useAppLock } from '@/features/lock/components/LockGate'
 import { lockSummary } from '@/features/lock/lib/appLock'
-import { TemplateManagerSheet, TemplatesPage } from '@/features/logging/components/Templates'
 import { RemindersRow, RemindersSheet, useReminderSettings } from '@/features/notifications/components/Reminders'
 import { InstallRow, InstallSheet, useInstallSettings } from '@/features/onboarding/components/Install'
 import { DedupeSheet } from '@/features/transactions/components/Dedupe'
 import { planDedupe } from '@/features/transactions/lib/dedupe'
-import { IconTemplate, IconInfo, IconWarning, IconRates, IconTrash } from '@/shared/components/Icons'
+import { IconTemplate, IconWarning, IconRates, IconTrash } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
 import { toggleProbe } from '@/shared/components/ViewportProbe'
 import { useBack } from '@/shared/hooks/useBack'
@@ -36,20 +27,17 @@ import { useAuth } from '@/shared/providers/AuthContext'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
-import SectionLabel from '@/shared/ui/SectionLabel'
+import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 import { isSupabaseConfigured } from '@/sync/supabase'
 
 import { PolicySheet } from './Policy'
-import { ProfileSheet } from './Profile'
 import {
   APP_VERSION,
   ACCENT_COLORS,
-  buildAndDownloadCSV,
   syncedLabel,
   IconTag,
   IconCloud,
-  IconFileText,
   IconTarget,
   IconFeedback,
   IconInbox,
@@ -62,7 +50,6 @@ import {
   RowDivider,
   SectionCard,
   RowIcon,
-  RowChevron,
   SettingsRow,
 } from './Shared'
 import { ProfileRow, AchievementsCard } from './Top'
@@ -97,7 +84,7 @@ import { ProfileRow, AchievementsCard } from './Top'
 export default function Settings() {
   const navigate = useNavigate()
   const back = useBack('/')
-  const { theme, style, accentColor } = useTheme()
+  const { theme, style, accentChoice } = useTheme()
   const { showToast } = useToast()
 
   // The Developer row, and the keyboard readout, are for the developer (shared/lib/developer.ts).
@@ -121,7 +108,6 @@ export default function Settings() {
 
   const [dedupeOpen, setDedupeOpen] = useState(false)
   const [policyOpen, setPolicyOpen] = useState<'privacy' | 'terms' | null>(null)
-  const [legalOpen, setLegalOpen] = useState(false)
   // Report a bug, for everyone; and for the developer, how many are waiting (features/feedback/lib/feedback.ts).
   const feedback = useFeedback()
   const newReports = useNewFeedback()
@@ -159,7 +145,7 @@ export default function Settings() {
   const dupCount = dupPlan?.total ?? 0
   const trashCount = useLiveQuery(() => db.trash.count(), [], 0)
 
-  const accentName = ACCENT_COLORS.find(c => c.hex === accentColor)?.name ?? 'Custom'
+  const accentName = ACCENT_COLORS.find(c => c.hex === accentChoice)?.name ?? 'Custom'
   const syncSub = !user
     ? 'Sign in to sync'
     : syncStatus === 'syncing'
@@ -176,7 +162,7 @@ export default function Settings() {
       setLoggingOut(false)
     } catch (e) {
       console.error('[Settings] logout failed:', e)
-      showToast('Sign-out failed', 'error')
+      showToast('Could not sign out. Try again.', 'error')
       setLoggingOut(false)
     }
   }
@@ -363,7 +349,7 @@ export default function Settings() {
                 <IconReport />
               </RowIcon>
             }
-            label="Reports & exports"
+            label="Reports and exports"
             right={<RowChevron />}
             onTap={() => navigate('/settings/reports')}
           />
@@ -374,7 +360,7 @@ export default function Settings() {
                 <IconShield />
               </RowIcon>
             }
-            label="Backup & restore"
+            label="Backup and restore"
             right={<RowChevron />}
             onTap={() => navigate('/settings/backup')}
           />
@@ -495,10 +481,18 @@ export default function Settings() {
           <span aria-hidden="true">·</span>
           <button
             type="button"
-            onClick={() => setLegalOpen(true)}
+            onClick={() => setPolicyOpen('privacy')}
             className="relative hit-slop [--hit-x:-8px] font-semibold accent-ink underline-offset-2 active:underline"
           >
-            Privacy & terms
+            Privacy
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => setPolicyOpen('terms')}
+            className="relative hit-slop [--hit-x:-8px] font-semibold accent-ink underline-offset-2 active:underline"
+          >
+            Terms
           </button>
         </p>
       </div>
@@ -512,7 +506,6 @@ export default function Settings() {
         open={showSignOutConfirm}
         onClose={() => setShowSignOutConfirm(false)}
         z={300}
-        scrim={60}
         handle={false}
         dismissible={!loggingOut}
         ariaLabel="Sign out"
@@ -553,44 +546,6 @@ export default function Settings() {
         </div>
       </Sheet>
 
-      {/* Privacy & terms. ariaLabel rather than title: this panel's heading is
-          a small caption, not Sheet's 17px title. */}
-      <Sheet open={legalOpen} onClose={() => setLegalOpen(false)} z={100} scrim={45} ariaLabel="Privacy and terms">
-        <div className="pb-1">
-          <SectionLabel inset="none" gap="loose">
-            Privacy & terms
-          </SectionLabel>
-          <div className="flex flex-col gap-2">
-            <button
-              onClick={() => {
-                setLegalOpen(false)
-                setTimeout(() => setPolicyOpen('privacy'), 60)
-              }}
-              className="flex items-center gap-4 px-4 py-3.5 rounded-2xl text-left bg-slate-50 dark:bg-white/[0.04] active:bg-slate-100 dark:active:bg-white/[0.08] transition-colors"
-            >
-              <RowIcon color="slate">
-                <IconFileText />
-              </RowIcon>
-              <span className="flex-1 text-sm font-semibold text-slate-800 dark:text-white">Privacy policy</span>
-              <RowChevron />
-            </button>
-            <button
-              onClick={() => {
-                setLegalOpen(false)
-                setTimeout(() => setPolicyOpen('terms'), 60)
-              }}
-              className="flex items-center gap-4 px-4 py-3.5 rounded-2xl text-left bg-slate-50 dark:bg-white/[0.04] active:bg-slate-100 dark:active:bg-white/[0.08] transition-colors"
-            >
-              <RowIcon color="slate">
-                <IconInfo />
-              </RowIcon>
-              <span className="flex-1 text-sm font-semibold text-slate-800 dark:text-white">Terms of use</span>
-              <RowChevron />
-            </button>
-          </div>
-        </div>
-      </Sheet>
-
       <FeedbackSheet f={feedback} />
       <DedupeSheet open={dedupeOpen} onClose={() => setDedupeOpen(false)} />
       <PolicySheet open={!!policyOpen} type={policyOpen} onClose={() => setPolicyOpen(null)} />
@@ -599,16 +554,3 @@ export default function Settings() {
     </div>
   )
 }
-
-/* ── The public surface ──────────────────────────────────────────────────────
-   Unchanged by the reorganisation, on purpose. Two files import from
-   './pages/Settings' - features/settings/components/desktop/WebSettings.tsx for the managers it reuses,
-   and App.tsx for the route pages - and neither has any business knowing that
-   this file stopped being where the code lives. */
-export { ACCENT_COLORS, buildAndDownloadCSV }
-export { CategoriesPage, CategoryManagerSheet }
-export { BudgetsPage, BudgetManagerSheet }
-export { TemplatesPage, TemplateManagerSheet }
-export { ProfileSheet }
-export { RestoreBackupSheet, ResetConfirmModal }
-export { PolicySheet }

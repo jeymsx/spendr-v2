@@ -39,14 +39,14 @@ const BOX: Record<CategoryTileSize, string> = {
   36: 'w-9 h-9 rounded-xl',
   40: 'w-10 h-10 rounded-2xl',
   48: 'w-12 h-12 rounded-2xl',
-  50: 'w-[50px] h-[50px] rounded-[15px] text-[23px] leading-none',
+  50: 'w-[50px] h-[50px] rounded-2xl text-[23px] leading-none',
 }
 
 /** The two places whose corner is not their size's: the computer's wish row
  *  (12px at 40) and the help centre's topic header (18px at 48). */
 const CORNER = {
   12: 'rounded-xl',
-  18: 'rounded-[18px]',
+  18: 'rounded-2xl',
 } as const
 
 export interface CategoryTileProps {

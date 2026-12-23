@@ -4,7 +4,7 @@ import { INVISIBLE } from '@/shared/lib/nameKey'
 /**
  * The two layouts a file can have.
  *
- * SPENDR is what Spendr itself writes - Settings > Reports & exports >
+ * SPENDR is what Spendr itself writes - Settings > Reports and exports >
  * Transactions as CSV (settings/shared.tsx buildAndDownloadCSV). It was
  * called "legacy" and shown to people as "from an older version", which is
  * what a file Spendr made this morning looked like to the person importing it.
@@ -247,8 +247,8 @@ export interface StepDotsProps {
 
 export function StepDots({ step }: StepDotsProps) {
   return (
-    <div className="flex items-center justify-center gap-1.5 mb-6">
-      {[1, 2, 3, 4, 5].map(s => (
+    <div className="flex items-center justify-center gap-1.5" aria-hidden="true">
+      {[1, 2, 3, 4].map(s => (
         <div
           key={s}
           className={[

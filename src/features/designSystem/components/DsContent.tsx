@@ -1,6 +1,10 @@
+import AllComponents from './AllComponents'
 import { Colour, Motion, Principles, Shape, Type, Words } from './Foundations'
 import { DsSection, Lead, Rules, Unsettled } from './Kit'
-import { Buttons, Cards, Feedback, Inputs, Sheets } from './PhoneComponents'
+import { Cards } from './PhoneCards'
+import { Buttons, Feedback, Sheets } from './PhoneComponents'
+import { Inputs } from './PhoneInputs'
+import Screens from './Screens'
 
 /*
  * Each design-system page, by slug (dsPages.ts has the order and titles).
@@ -12,44 +16,34 @@ function ToSettle() {
   return (
     <>
       <Lead>
-        Found by the December 2026 polish pass. Each item is somewhere the app does one thing more than one way. When
-        one is settled, the rule moves to its page and the item leaves this list.
+        Where the app still does one thing more than one way. When one is settled, the rule moves to its page and the
+        item leaves this list.
       </Lead>
-      <DsSection title="Motion">
+      <DsSection title="Colour">
         <Unsettled
           items={[
-            'Press: hand-written scales are gone; chips press to 0.97 (.press-chip). Buttons and cards stay at 0.98 until the yearly Wrapped can move with them.',
-          ]}
-        />
-      </DsSection>
-      <DsSection title="Colour and shape">
-        <Unsettled
-          items={[
-            'Two token sets (slate-* with dark: pairs, and --d-*). Proposed: one set of role tokens for both.',
-            'Six scrims, two disabled opacities (40% and 50%), focus rings that differ between layouts.',
-            'Radii: 18px Card default against a 24px house rule, with 8, 9, 20, 22, 26, 28 and 30px elsewhere.',
+            'Two token sets: slate-* with dark: pairs on the phone, --d-* on the computer. One set of roles for both.',
           ]}
         />
       </DsSection>
       <DsSection title="Components">
         <Unsettled
           items={[
-            'Two segmented controls plus the computer’s, two search fields, two skeletons, two buttons. Switch tracks share SwitchTrack.',
-            'Dialog beside Sheet. Three selected-chip styles. A text tick and an SVG tick.',
+            'The computer has its own Segmented, search box, skeletons and Dialog beside Sheet.',
+            'Two overlays open together each hear Escape. Sheet keeps its own stack; the rest step aside by hand.',
           ]}
         />
       </DsSection>
-      <DsSection title="Proposed rules">
+      <DsSection title="Settled in December 2026" note="Each is a rule on its page now, with a check behind it">
         <Rules
           items={[
-            { rule: 'Hover changes colour, never position', why: 'Borrowed from arkitektr: hover brightens.' },
+            { rule: 'Corners, opacities and scrims', why: 'By name: Shape and depth.' },
+            { rule: 'One look for chosen', why: 'Segmented, Chip and RangePills, by what they are for: Inputs.' },
+            { rule: 'One chevron, one drag handle, one end of a page', why: 'Cards and lists.' },
+            { rule: 'Three spinner tones, down from nine', why: 'Status.' },
             {
-              rule: 'Bars fill by revealing, never by width',
-              why: 'Animating width relays out every frame; a reveal does not.',
-            },
-            {
-              rule: 'A theme change happens in one frame',
-              why: 'Elements fading at their own speeds leave a mix of light and dark.',
+              rule: 'Small buttons press to 0.97, wide ones to 0.98',
+              why: 'About the same few pixels either way: Motion.',
             },
           ]}
         />
@@ -66,6 +60,8 @@ export const DS_CONTENT: Record<string, () => React.ReactElement> = {
   motion: Motion,
   words: Words,
   'to-settle': ToSettle,
+  screens: Screens,
+  components: AllComponents,
   buttons: Buttons,
   cards: Cards,
   inputs: Inputs,

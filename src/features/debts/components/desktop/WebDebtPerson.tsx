@@ -78,7 +78,7 @@ export default function WebDebtPerson() {
       setConfirmId(null)
     } catch (e) {
       console.error('[WebDebtPerson] delete failed:', e)
-      showToast('Could not delete that', 'error')
+      showToast('Could not delete the entry. Try again.', 'error')
     } finally {
       setBusy(false)
     }
@@ -94,7 +94,7 @@ export default function WebDebtPerson() {
       if (!archived) navigate('/debts')
     } catch (e) {
       console.error('[WebDebtPerson] archive failed:', e)
-      showToast('Could not archive', 'error')
+      showToast('Could not archive them. Try again.', 'error')
     } finally {
       setBusy(false)
     }
@@ -144,7 +144,7 @@ export default function WebDebtPerson() {
       title={person.label}
       subtitle={
         <span className="mt-1 flex flex-wrap items-center gap-2">
-          <span className={`d-badge d-badge-lg ${theyOwe ? 'd-badge-pos' : youOwe ? 'd-badge-warn' : ''}`}>
+          <span className={`d-badge d-badge-lg ${theyOwe ? 'd-badge-pos' : youOwe ? 'd-badge-neg' : ''}`}>
             {square ? 'All square' : theyOwe ? `Owes you ${fmt(net)}` : `You owe ${fmt(-net)}`}
           </span>
           {archived && <span className="d-badge d-badge-lg">Archived</span>}
@@ -184,7 +184,7 @@ export default function WebDebtPerson() {
         <Stat
           label="Balance"
           value={square ? 'All square' : fmt(Math.abs(net))}
-          tone={theyOwe ? 'pos' : youOwe ? 'warn' : null}
+          tone={theyOwe ? 'pos' : youOwe ? 'neg' : null}
           note={square ? 'Nothing owed either way' : theyOwe ? 'Owes you' : 'You owe them'}
         />
         <Stat label="Open entries" value={String(open.length)} note={`${rows.length} in all`} />
@@ -201,7 +201,7 @@ export default function WebDebtPerson() {
             setEditDebt(d)
             setFormOpen(true)
           }}
-          rowClassName={d => (isSettled(d) ? 'opacity-55' : '')}
+          rowClassName={d => (isSettled(d) ? 'opacity-50' : '')}
           columns={[
             {
               key: 'what',
@@ -213,7 +213,7 @@ export default function WebDebtPerson() {
               header: 'Direction',
               width: 130,
               render: d => (
-                <span className={d.type === 'i_owe' ? 'd-warn' : 'd-pos'}>
+                <span className={d.type === 'i_owe' ? 'd-neg' : 'd-pos'}>
                   {d.type === 'i_owe' ? 'You owe' : 'Owes you'}
                 </span>
               ),
@@ -246,7 +246,8 @@ export default function WebDebtPerson() {
             {
               key: 'act',
               header: '',
-              width: 56,
+              // The button and the cell's padding on both sides: 56 cut the button off.
+              width: 72,
               align: 'right',
               render: d => (
                 <Btn

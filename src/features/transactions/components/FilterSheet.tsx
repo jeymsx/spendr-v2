@@ -10,6 +10,7 @@ import { DATE_OPTS, canRecategorize, txRowTone, fmtTime } from '@/features/trans
 import { txGlyphCat, txRowWords, planWords } from '@/features/transactions/lib/txRow'
 import { fmt } from '@/shared/lib/money/money'
 import Button from '@/shared/ui/Button'
+import Chip from '@/shared/ui/Chip'
 import RangeCalendar from '@/shared/ui/RangeCalendar'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
@@ -108,10 +109,6 @@ export function FilterModal({
     <Sheet
       open={open}
       onClose={onClose}
-      /* Heavier than a plain scrim because the panel is glass, and glass
-         needs something soft behind it - see TxDetailSheet, where black/45
-         left the list legible straight through the card. */
-      scrim={55}
       maxHeight="86dvh"
       title={
         <span className="flex items-center gap-2">
@@ -125,7 +122,10 @@ export function FilterModal({
       }
       titleAction={
         activeCount > 0 && (
-          <button onClick={onClear} className="text-xs font-semibold text-red-500 dark:text-red-400 active:opacity-60">
+          <button
+            onClick={onClear}
+            className="relative hit-slop text-13 font-semibold text-slate-500 dark:text-slate-400 press press-fade active:opacity-60"
+          >
             Clear all
           </button>
         )
@@ -152,33 +152,12 @@ export function FilterModal({
         {/* Date range */}
         <div>
           <SectionLabel>Date range</SectionLabel>
-          {/* A fixed three-column grid, not flex-wrap. Five chips wrapped
-              to 3 + 2, leaving "Custom…" adrift on a half-empty row - the
-              orphan. Here the last chip stretches across the columns the
-              row has left over, so both rows are full and every chip is the
-              same height. The remainder test generalises: five options span
-              two, six span none, seven span one. */}
-          <div className="grid grid-cols-3 gap-2">
-            {DATE_OPTS.map((o, i) => {
-              const rem = DATE_OPTS.length % 3
-              const isLast = i === DATE_OPTS.length - 1
-              const span = isLast && rem === 2 ? 'col-span-2' : ''
-              return (
-                <button
-                  key={o.value}
-                  onClick={() => setDateRange(o.value)}
-                  className={[
-                    'py-2.5 rounded-xl text-xs font-semibold press press-chip',
-                    span,
-                    dateRange === o.value
-                      ? 'bg-primary text-on-primary'
-                      : 'bg-slate-100 dark:bg-white/[0.07] text-slate-600 dark:text-slate-400',
-                  ].join(' ')}
-                >
-                  {o.label}
-                </button>
-              )
-            })}
+          <div className="flex flex-wrap gap-2">
+            {DATE_OPTS.map(o => (
+              <Chip key={o.value} on={dateRange === o.value} onClick={() => setDateRange(o.value)}>
+                {o.label}
+              </Chip>
+            ))}
           </div>
           {dateRange === 'custom' && (
             <RangeCalendar
@@ -195,7 +174,7 @@ export function FilterModal({
         {/* Account */}
         {(accounts ?? []).length > 0 && (
           <div>
-            <SectionLabel>Account{accountFilters.length > 0 ? ` · ${accountFilters.length}` : ''}</SectionLabel>
+            <SectionLabel>Accounts</SectionLabel>
             {/* The same card face the home carousel uses, at picker size.
                 It was a stack of grey rows with a colour dot - which is a
                 list of strings, when the app has spent real effort making

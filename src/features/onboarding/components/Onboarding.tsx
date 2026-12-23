@@ -1,5 +1,5 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { recordCardOwed } from '@/db/accountWrites'
@@ -27,6 +27,7 @@ import { APP_VERSION } from '@/features/settings/lib/release'
 import { useBackGuard } from '@/shared/hooks/useBackGuard'
 import { useKeyboardInset } from '@/shared/hooks/useKeyboardInset'
 import { useReduceMotion } from '@/shared/hooks/useReduceMotion'
+import { leaveThen } from '@/shared/lib/backGuard'
 import { parseMoney } from '@/shared/lib/money/moneyInput'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useTheme } from '@/shared/providers/ThemeContext'
@@ -213,13 +214,18 @@ export default function Onboarding() {
   const signedIn = preview ? fakeSignedIn : !!user
   const push = preview ? (preview.push ?? 'ok') : pushSupport()
 
+  /* Home, once this page's own Back step is off the history. Taking it off is
+     not instant, and a move made meanwhile was undone by it: the account was
+     set up, and the page sat on "Getting your account ready" for good. */
+  const home = useCallback(() => leaveThen(() => navigate('/', { replace: true })), [navigate])
+
   // Someone already set up has no business here - except to preview it.
   useEffect(() => {
     if (preview) return
     db.meta.get('onboarded').then(meta => {
-      if (meta?.value) navigate('/', { replace: true })
+      if (meta?.value) home()
     })
-  }, [navigate, preview])
+  }, [home, preview])
 
   /* Back from Google. An account with a ledger already in it is someone
      returning: straight to it. A new one carries on with setup, from where
@@ -243,7 +249,7 @@ export default function Onboarding() {
           await db.meta.put({ key: 'onboarded', value: true })
           showToast('Welcome back. Your data is here.', 'success')
         }
-        navigate('/', { replace: true })
+        home()
       })
       .catch(e => {
         console.error('[Onboarding] after sign-in:', e)
@@ -255,7 +261,7 @@ export default function Onboarding() {
     return () => {
       live = false
     }
-  }, [user?.id, preview, navigate, showToast])
+  }, [user?.id, preview, home, showToast])
 
   // The draft, kept as it is answered.
   useEffect(() => {
@@ -341,7 +347,7 @@ export default function Onboarding() {
     if (preview) {
       showToast('That was a preview. Nothing was saved.', 'success')
       clearDraft()
-      navigate('/', { replace: true })
+      home()
       return
     }
     setSaving(true)
@@ -411,10 +417,10 @@ export default function Onboarding() {
       await startGettingStarted()
       await db.meta.put({ key: 'onboarded', value: true })
       clearDraft()
-      navigate('/', { replace: true })
+      home()
     } catch (e) {
       console.error('[Onboarding]', e)
-      showToast('Setup failed. Try again.', 'error')
+      showToast('Could not finish setting up. Try again.', 'error')
       setSaving(false)
     }
   }
@@ -445,7 +451,7 @@ export default function Onboarding() {
       return (
         <StepBody className="justify-center items-center text-center">
           <Heading ref={headingRef} title="Getting your account ready" />
-          <Spinner size={24} tone="white-25" />
+          <Spinner size={24} tone="white" />
         </StepBody>
       )
     }

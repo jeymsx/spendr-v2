@@ -80,7 +80,7 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
       onDone(imported, skipped)
     } catch (e) {
       console.error('[ImportWizard] import failed:', e)
-      setError((e as Error).message || 'Could not import. Try again.')
+      setError('Could not import the file. Nothing was added. Try again.')
       setImporting(false)
     }
   }
@@ -174,7 +174,7 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
         <Button className="flex-[2]" onClick={handleImport} disabled={importing || importable.length === 0}>
           {importing ? (
             <span className="flex items-center justify-center gap-2">
-              <Spinner tone="white-40" />
+              <Spinner tone="current" />
               Importing…
             </span>
           ) : (

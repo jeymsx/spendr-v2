@@ -113,7 +113,8 @@ export function SpendingTrend({ trend, series, onSeries, settings, title, animKe
             onClick={() => toggle(key)}
             aria-pressed={on}
             className={[
-              'w-[60px] py-1 text-10 font-semibold rounded-full border transition-colors duration-base',
+              'relative hit-slop [--hit-x:0px] [--hit-y:-9px] w-[60px] py-1.5 text-11 leading-4 font-semibold rounded-full',
+              'transition-colors duration-base press press-fade active:opacity-60',
               on ? 'seg-active' : 'text-slate-500 dark:text-slate-400',
             ].join(' ')}
             style={{
@@ -122,7 +123,6 @@ export function SpendingTrend({ trend, series, onSeries, settings, title, animKe
               // colour is `var(--color-primary)`, and 'var(--color-primary)' + '22'
               // is not a colour.
               backgroundColor: on ? `color-mix(in srgb, ${color} 16%, transparent)` : 'transparent',
-              borderColor: on ? `color-mix(in srgb, ${color} 40%, transparent)` : 'transparent',
             }}
           >
             {TREND_NAMES[key]}

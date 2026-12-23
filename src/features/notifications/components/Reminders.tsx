@@ -12,11 +12,12 @@ import {
   serverKey,
 } from '@/features/notifications/lib/push'
 import { REMINDER_HOUR } from '@/features/notifications/lib/reminders'
-import { RowChevron, RowIcon, SettingsRow } from '@/features/settings/components/Shared'
+import { RowIcon, SettingsRow } from '@/features/settings/components/Shared'
 import { isIos } from '@/shared/lib/platform'
 import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
 import PickSelect from '@/shared/ui/PickSelect'
+import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 import SheetList from '@/shared/ui/SheetList'
 import Switch from '@/shared/ui/Switch'
@@ -254,14 +255,7 @@ export function RemindersSheet({ r }: RemindersSheetProps) {
   const canSwitch = !!r.user && (r.on || !block)
 
   return (
-    <Sheet
-      open={r.open}
-      onClose={() => r.setOpen(false)}
-      z={100}
-      scrim={45}
-      ariaLabel="Reminders"
-      dismissible={!r.busy}
-    >
+    <Sheet open={r.open} onClose={() => r.setOpen(false)} z={100} ariaLabel="Reminders" dismissible={!r.busy}>
       <div className="pt-3 pb-2">
         <div className="text-center">
           <BellBadge />

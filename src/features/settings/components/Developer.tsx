@@ -9,9 +9,10 @@ import SubPage from '@/shared/components/SubPage'
 import { useIsDeveloper } from '@/shared/hooks/useIsDeveloper'
 import { shareOrCopy } from '@/shared/lib/share'
 import Button from '@/shared/ui/Button'
+import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 
-import { IconInbox, IconPalette, RowChevron, RowDivider, RowIcon, SectionCard, SettingsRow } from './Shared'
+import { IconInbox, IconPalette, RowDivider, RowIcon, SectionCard, SettingsRow } from './Shared'
 
 /**
  * What only the person who builds Spendr sees (shared/lib/developer.ts): what

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { AccentScreen } from '@/features/settings/components/SettingsAccent'
 import { ACCENT_COLORS } from '@/features/settings/components/Shared'
+import { liveAccent } from '@/shared/lib/accentTheme'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import Btn from '@/shared/ui/desktop/Button'
 import Feather from '@/shared/ui/desktop/Feather'
@@ -25,10 +26,10 @@ import { ICheck, IChevronLeft, IChevronRight } from '@/shared/ui/desktop/Icons'
  * and choose, and the line follows.
  */
 export default function WebSettingsAccent() {
-  const { accentColor, setAccentColor, theme } = useTheme()
+  const { accentChoice, setAccentColor, theme, style } = useTheme()
   const rail = useRef<HTMLDivElement | null>(null)
   const [ends, setEnds] = useState({ start: true, end: false })
-  const current = String(accentColor).toLowerCase()
+  const current = accentChoice.toLowerCase()
   const at = ACCENT_COLORS.findIndex(c => c.hex.toLowerCase() === current)
 
   // Which ends the line is at, for the arrows.
@@ -146,9 +147,9 @@ export default function WebSettingsAccent() {
                   tabIndex={on || (at < 0 && i === 0) ? 0 : -1}
                   onClick={() => setAccentColor(c.hex)}
                   className={`d-accent${on ? ' is-on' : ''}`}
-                  style={{ '--swatch': c.hex } as React.CSSProperties}
+                  style={{ '--swatch': liveAccent(c.hex, theme) } as React.CSSProperties}
                 >
-                  <AccentScreen hex={c.hex} theme={theme} />
+                  <AccentScreen hex={c.hex} theme={theme} flat={style === 'flat'} />
                   <span className="d-accent-name">
                     {c.name}
                     {on && <ICheck size={15} />}

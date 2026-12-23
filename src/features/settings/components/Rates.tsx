@@ -11,6 +11,7 @@ import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import EmptyState from '@/shared/ui/EmptyState'
+import RowChevron from '@/shared/ui/RowChevron'
 import SearchField from '@/shared/ui/SearchField'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
@@ -125,20 +126,7 @@ function Converter({ base, table, onPick, code, amount, onAmount }: ConverterPro
         <button type="button" onClick={onPick} className="flex items-center gap-2 shrink-0 active:opacity-60">
           <CurrencyFlag code={code} size={24} />
           <span className="text-15 font-semibold text-slate-800 dark:text-white">{code}</span>
-          <svg
-            className="text-slate-400 dark:text-slate-500"
-            width="12"
-            height="12"
-            viewBox="0 0 14 14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <polyline points="5,2 9,7 5,12" />
-          </svg>
+          <RowChevron />
         </button>
 
         <input
@@ -222,35 +210,37 @@ export default function RatesPage() {
       <div className="px-5 pt-1 flex flex-col gap-5">
         {/* One row, the same shape as the card in Settings that opens this
             page: a name, a status line, and the button. */}
-        <Card padding="md">
-          <div className="flex items-center gap-3">
-            <div className="flex-1 min-w-0">
-              <p className="text-13 font-semibold text-slate-900 dark:text-white truncate">
-                Worth in {currencyOf(base).name}
-              </p>
-              <p className="text-11 text-slate-400 dark:text-slate-500 truncate">
-                {error
-                  ? 'Could not reach the rate service'
-                  : table
-                    ? `Mid-market · updated ${rateAge(table)}`
-                    : 'Not downloaded yet'}
-              </p>
-            </div>
-            {stale && !busy && (
-              <span className="shrink-0 text-11 font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                stale
-              </span>
-            )}
-            {/* See the note on the same row in Settings: the app keeps these
+        {(table || canRetry) && (
+          <Card padding="md">
+            <div className="flex items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-13 font-semibold text-slate-900 dark:text-white truncate">
+                  Worth in {currencyOf(base).name}
+                </p>
+                <p className="text-11 text-slate-400 dark:text-slate-500 truncate">
+                  {error
+                    ? 'Could not reach the rate service'
+                    : table
+                      ? `Mid-market · updated ${rateAge(table)}`
+                      : 'Not downloaded yet'}
+                </p>
+              </div>
+              {stale && !busy && (
+                <span className="shrink-0 text-11 font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                  stale
+                </span>
+              )}
+              {/* See the note on the same row in Settings: the app keeps these
                 current by itself, so a button is for the case where that
                 failed rather than a thing to press. */}
-            {canRetry && (
-              <Button onClick={() => refresh()} disabled={busy} size="sm" className="px-4 shrink-0">
-                {busy ? 'Updating…' : 'Retry'}
-              </Button>
-            )}
-          </div>
-        </Card>
+              {canRetry && (
+                <Button onClick={() => refresh()} disabled={busy} size="sm" className="px-4 shrink-0">
+                  {busy ? 'Updating…' : 'Retry'}
+                </Button>
+              )}
+            </div>
+          </Card>
+        )}
 
         {!table ? (
           /* The button is only there when rates are stale, failed or loading, so
@@ -290,19 +280,7 @@ export default function RatesPage() {
                   active:bg-slate-50 dark:active:bg-white/[0.04]"
               >
                 All currencies
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="5,2 9,7 5,12" />
-                </svg>
+                <RowChevron />
               </button>
             </Card>
 

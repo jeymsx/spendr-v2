@@ -1,7 +1,7 @@
 import CategoryRail from '@/features/categories/components/CategoryRail'
 import { guessLabel } from '@/features/logging/hooks/useCategoryGuess'
-import { IconChevronRight } from '@/shared/components/Icons'
 import { fieldFrame } from '@/shared/ui/Field'
+import RowChevron from '@/shared/ui/RowChevron'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
 import type { CategoryGuess } from '@/features/logging/hooks/useCategoryGuess'
@@ -80,9 +80,7 @@ export default function AddExpenseCategory({
                 {splitLegs.map(l => l.category).join(' · ')}
               </span>
             </span>
-            <span className="shrink-0 text-slate-300 dark:text-slate-600" aria-hidden="true">
-              <IconChevronRight />
-            </span>
+            <RowChevron />
           </button>
         ) : (
           <CategoryRail
@@ -112,9 +110,7 @@ export default function AddExpenseCategory({
             <span className="flex-1 min-w-0 text-xs font-semibold text-primary">
               {divideSummary ?? 'Split or share'}
             </span>
-            <span className="shrink-0 text-slate-300 dark:text-slate-600" aria-hidden="true">
-              <IconChevronRight />
-            </span>
+            <RowChevron />
           </button>
         )}
       </div>

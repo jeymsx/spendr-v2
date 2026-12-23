@@ -283,7 +283,7 @@ function StartSheet({ entry, categories, state, onClose }: StartSheetProps) {
       showToast(`${def.name} started`)
       close()
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Could not start it.', 'error')
+      showToast(e instanceof Error ? e.message : 'Could not start it. Try again.', 'error')
     } finally {
       setBusy(false)
     }

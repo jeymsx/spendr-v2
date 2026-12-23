@@ -24,7 +24,6 @@ export default function FeedbackSheet({ f }: FeedbackSheetProps) {
       open={f.open}
       onClose={f.close}
       z={100}
-      scrim={45}
       title={feedbackTitle(f.kind)}
       unsaved="typed"
       dismissible={!f.sending}

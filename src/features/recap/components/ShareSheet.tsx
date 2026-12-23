@@ -503,7 +503,7 @@ function Preview({ picture, ready, failed, why, alt = '', status = false }: Prev
           className="absolute inset-0 flex items-center justify-center"
           {...(status ? { role: 'status', 'aria-label': 'Drawing the picture' } : { 'aria-hidden': true })}
         >
-          <Spinner size={24} tone="slate" />
+          <Spinner size={24} />
         </span>
       )}
       {failed && (

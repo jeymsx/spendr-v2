@@ -466,7 +466,7 @@ describe('what is stored for a row', () => {
 })
 
 describe('a round trip through Spendr s own export', () => {
-  /* The file Settings > Reports & exports > Transactions as CSV writes, read
+  /* The file Settings > Reports and exports > Transactions as CSV writes, read
      back by the importer into an EMPTY wallet that has the accounts: refunds
      stay linked, a split stays one group, a plan stays one plan, and a
      transfer between currencies keeps what arrived. */

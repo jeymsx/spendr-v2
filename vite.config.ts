@@ -38,13 +38,13 @@ export default defineConfig({
           'vendor-dnd': ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
         },
         /* The help centre's screenshots (features/help/lib/helpShots.ts) are the
-           website's captures. Filed apart, under assets/help/, so the precache
-           below can leave them out by folder. */
+           website's captures, and the design system's are its own gallery. Each
+           is filed apart, so the precache below can leave them out by folder. */
         assetFileNames: info => {
           const from = [...(info.originalFileNames ?? [])].join(' ').replace(/\\/g, '/')
-          return from.includes('site/src/assets/screens/')
-            ? 'assets/help/[name]-[hash][extname]'
-            : 'assets/[name]-[hash][extname]'
+          if (from.includes('site/src/assets/screens/')) return 'assets/help/[name]-[hash][extname]'
+          if (from.includes('src/assets/gallery/')) return 'assets/gallery/[name]-[hash][extname]'
+          return 'assets/[name]-[hash][extname]'
         },
       },
     },
@@ -132,6 +132,8 @@ export default defineConfig({
           '**/*.woff',
           // …and the help centre's screenshots: a few megabytes most people never open.
           '**/assets/help/**',
+          // …and the design system's pictures of every screen, which only the developer opens.
+          '**/assets/gallery/**',
           // …and the iPhone launch images: iOS reads them when the app is
           // added to the home screen, never from the service worker.
           '**/splash/**',

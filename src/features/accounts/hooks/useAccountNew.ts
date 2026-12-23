@@ -229,7 +229,7 @@ export function useAccountNew() {
       setCreated(true)
     } catch (e) {
       console.error('[AccountNew] save failed:', e)
-      showToast('Could not add the account', 'error')
+      showToast('Could not add the account. Try again.', 'error')
       setSaving(false)
     }
   }

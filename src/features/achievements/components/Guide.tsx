@@ -119,7 +119,7 @@ export default function Guide({ open, onClose, state }: GuideProps) {
        the middle. It keeps a dialog's manners: aria-modal, a label, focus
        in and back, Tab held inside, Escape. */
     <div className={`fixed inset-0 z-[450] flex items-center justify-center px-4 ${closing ? 'guide-closing' : ''}`}>
-      <div className="guide-scrim absolute inset-0 bg-black/55" onClick={close} aria-hidden="true" />
+      <div className="guide-scrim absolute inset-0 bg-(--scrim)" onClick={close} aria-hidden="true" />
       <div
         ref={dialogRef}
         role="dialog"
@@ -128,7 +128,7 @@ export default function Guide({ open, onClose, state }: GuideProps) {
         tabIndex={-1}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
-        className="guide-card relative w-full max-w-[380px] max-h-[calc(100dvh-32px)] rounded-[28px] bg-panel outline-none
+        className="guide-card relative w-full max-w-[380px] max-h-[calc(100dvh-32px)] rounded-4xl bg-panel outline-none
           overflow-x-hidden overflow-y-auto
           border border-slate-100 dark:border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.32)]"
       >

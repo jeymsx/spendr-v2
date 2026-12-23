@@ -1,7 +1,10 @@
 import { useState } from 'react'
 
+import { IconChevronRight } from '@/shared/components/Icons'
+
 /* The desktop's menu, drawn on a computer only (html.web): the phone never
    opens it. */
+import { cx } from './cx'
 import Popover, { MenuItem } from './desktop/Popover'
 
 /**
@@ -83,10 +86,17 @@ export default function PickSelect({
         <button
           type="button"
           aria-label={ariaLabel ? `${ariaLabel}: ${current?.label ?? placeholder ?? ''}` : undefined}
-          className={overlay ? className : `${className} text-left`}
+          className={overlay ? className : cx(className, 'text-left inline-flex items-center justify-between gap-1.5')}
           style={style}
         >
-          {!overlay && (current?.label ?? placeholder ?? '')}
+          {!overlay && (
+            <>
+              <span className="min-w-0 truncate">{current?.label ?? placeholder ?? ''}</span>
+              <span className="shrink-0 rotate-90 opacity-50">
+                <IconChevronRight size={14} strokeWidth="2" />
+              </span>
+            </>
+          )}
         </button>
       }
     >

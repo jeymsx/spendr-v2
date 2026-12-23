@@ -42,7 +42,6 @@ export default function AccountFormOverlays({ f, isPage, draft, deleteBody }: Ac
         open={isPage && mode === 'confirm-delete'}
         onClose={() => setMode('form')}
         z={150}
-        scrim={55}
         dismissible={!saving}
         ariaLabel="Delete account"
       >

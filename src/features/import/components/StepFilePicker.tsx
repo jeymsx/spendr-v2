@@ -49,7 +49,7 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
         }
       }
       reader.onerror = () => {
-        setError('Failed to read file.')
+        setError('Could not read that file. Choose it again.')
         setLoading(false)
       }
       reader.readAsText(file)
@@ -58,7 +58,7 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
   )
 
   const onDrop = useCallback(
-    (e: React.DragEvent<HTMLDivElement>) => {
+    (e: React.DragEvent<HTMLButtonElement>) => {
       e.preventDefault()
       setDragging(false)
       processFile(e.dataTransfer.files[0])
@@ -66,7 +66,7 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
     [processFile],
   )
 
-  const onDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+  const onDragOver = useCallback((e: React.DragEvent<HTMLButtonElement>) => {
     e.preventDefault()
     setDragging(true)
   }, [])
@@ -84,14 +84,16 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
   return (
     <div className="px-5 pt-4 pb-6">
       {/* Drop zone */}
-      <div
+      <button
+        type="button"
+        disabled={loading}
         onDrop={onDrop}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
-        onClick={() => !loading && inputRef.current?.click()}
+        onClick={() => inputRef.current?.click()}
         className={[
-          'relative flex flex-col items-center justify-center gap-3',
-          'min-h-[220px] rounded-3xl border-2 border-dashed cursor-pointer',
+          'w-full flex flex-col items-center justify-center gap-3',
+          'min-h-[200px] rounded-3xl border-2 border-dashed',
           // The shared press carries the drag-over lift and the tint too: it
           // transitions scale, colours and borders on the same settle.
           'press select-none',
@@ -101,44 +103,33 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
         ].join(' ')}
       >
         {loading ? (
-          <div className="flex flex-col items-center gap-3">
-            <Spinner size={40} tone="primary-gap" />
-            <p className="text-sm text-slate-500 dark:text-slate-400">Parsing…</p>
-          </div>
+          <>
+            <Spinner size={32} />
+            <span className="text-14 text-slate-500 dark:text-slate-400">Reading the file…</span>
+          </>
         ) : (
           <>
-            <div
-              className={`${dragging ? 'text-primary' : 'text-slate-300 dark:text-slate-600'} transition-colors duration-base`}
-            >
-              <IconUpload size={32} strokeWidth="1.5" />
-            </div>
-            <div className="text-center">
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                {dragging ? 'Drop it here' : 'Drag & drop your CSV'}
-              </p>
-              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">or tap to browse</p>
-            </div>
-            <span
-              className="text-11 font-medium px-3 py-1 rounded-full
-              bg-slate-100 dark:bg-white/[0.06] text-slate-400 dark:text-slate-500"
-            >
-              .csv only
+            <span className={dragging ? 'text-primary' : 'text-slate-400 dark:text-slate-500'}>
+              <IconUpload size={28} strokeWidth="1.5" />
             </span>
+            <span className="text-15 font-semibold text-slate-800 dark:text-slate-100">
+              {dragging ? 'Drop it here' : 'Choose a CSV file'}
+            </span>
+            {/* Only a mouse can drag a file here. */}
+            {!dragging && (
+              <span className="hidden pointer-fine:block text-13 text-slate-500 dark:text-slate-400">
+                or drag it onto this box
+              </span>
+            )}
           </>
         )}
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".csv"
-          onChange={onFileChange}
-          className="absolute inset-0 opacity-0 pointer-events-none"
-          tabIndex={-1}
-        />
-      </div>
+      </button>
+      <input ref={inputRef} type="file" accept=".csv" onChange={onFileChange} className="hidden" tabIndex={-1} />
 
       {/* Error */}
       {error && (
         <div
+          role="alert"
           className="mt-4 flex items-start gap-3 px-4 py-3.5 rounded-2xl
           bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20"
         >
@@ -149,15 +140,21 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
         </div>
       )}
 
-      {/* Format reference */}
-      <Card padding="md" className="mt-5">
-        <SectionLabel>Expected columns</SectionLabel>
-        <p className="text-11 text-slate-500 dark:text-slate-400 font-mono leading-relaxed break-all">
-          {SPENDR_REQUIRED_COLS.join(', ')}
-        </p>
-        <p className="text-11 text-slate-400 dark:text-slate-500 mt-2">
-          That is how Spendr exports Transactions as CSV. A file with tx_id, transaction_date, from_account and
-          to_account columns is read too.
+      {/* The computer's page lists these beside the importer, with what each is for. */}
+      <Card padding="md" className="mt-5 [.web-embed_&]:hidden">
+        <SectionLabel>Columns it needs</SectionLabel>
+        <ul className="flex flex-wrap gap-1.5">
+          {SPENDR_REQUIRED_COLS.map(c => (
+            <li
+              key={c}
+              className="px-2 py-1 rounded-lg text-12 bg-slate-100 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200"
+            >
+              {c}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-12 text-slate-500 dark:text-slate-400">
+          Transactions as CSV, in Reports and exports, makes a file with all of them.
         </p>
       </Card>
     </div>

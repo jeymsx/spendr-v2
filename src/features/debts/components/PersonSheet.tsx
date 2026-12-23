@@ -6,7 +6,6 @@ import AccountPickerSheet, { AccountChip } from '@/features/accounts/components/
 import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { settleSource } from '@/features/debts/lib/settleSource'
 import { outstanding, isSettled } from '@/features/logging/lib/people'
-import { IconChevronRight } from '@/shared/components/Icons'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
@@ -18,6 +17,7 @@ import AmountHero from '@/shared/ui/AmountHero'
 import AmountInput from '@/shared/ui/AmountInput'
 import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
+import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 
 import { getInitials, getAvatarColor } from './Shared'
@@ -139,7 +139,7 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
                   showToast('Payment undone')
                 } catch (err) {
                   console.error('[PersonSheet] undo failed:', err)
-                  showToast('Could not undo that', 'error')
+                  showToast('Could not undo that. Try again.', 'error')
                 }
               },
             }
@@ -148,7 +148,7 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
       onClose()
     } catch (e) {
       console.error('[PersonSheet] settle failed:', e)
-      showToast((e as Error | null)?.message ?? 'Could not record that', 'error')
+      showToast((e as Error | null)?.message ?? 'Could not record the payment. Try again.', 'error')
     } finally {
       setSaving(false)
     }
@@ -160,7 +160,6 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
         open={open}
         onClose={onClose}
         z={120}
-        scrim={55}
         dismissible={!saving}
         ariaLabel={person ? `${person.label}, ${fmt(Math.abs(net))}` : 'Person'}
       >
@@ -221,7 +220,7 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
                     type="button"
                     onClick={() => onEditRow?.(d)}
                     className={`w-full flex items-center gap-3 py-2 text-left
-                      active:opacity-60 transition-opacity ${done ? 'opacity-45' : ''}`}
+                      active:opacity-60 transition-opacity ${done ? 'opacity-50' : ''}`}
                   >
                     <span className="flex-1 min-w-0">
                       <span className="block text-13 font-medium text-slate-700 dark:text-slate-200 truncate">
@@ -261,9 +260,7 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
                     {account?.name ?? 'Choose an account'}
                   </span>
                 </span>
-                <span className="text-slate-300 dark:text-slate-600 shrink-0" aria-hidden="true">
-                  <IconChevronRight />
-                </span>
+                <RowChevron />
               </button>
 
               {amount > Math.abs(net) + 0.005 && (

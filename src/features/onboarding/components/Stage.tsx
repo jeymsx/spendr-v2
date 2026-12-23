@@ -176,7 +176,7 @@ function Face({ a, drawn, hue, reduce }: FaceProps) {
       return <PreviewCard draft={a.account ?? {}} />
     case 'hello':
       return (
-        <div className="onb-glass rounded-[30px] px-7 py-6 text-left">
+        <div className="onb-glass rounded-4xl px-7 py-6 text-left">
           <p className="text-15 font-medium text-white/65">Hi,</p>
           <p className="text-32 font-semibold tracking-tight text-white truncate leading-tight">{a.text || 'there'}</p>
         </div>
@@ -197,14 +197,8 @@ function Face({ a, drawn, hue, reduce }: FaceProps) {
       /* A notification, the way a phone draws one, saying what the daily
          check-in will say. */
       return (
-        <div className="onb-glass rounded-[24px] px-4 py-3.5 flex items-start gap-3 text-left">
-          <img
-            src="/apple-touch-icon.png"
-            alt=""
-            width={40}
-            height={40}
-            className="w-10 h-10 rounded-[11px] shrink-0"
-          />
+        <div className="onb-glass rounded-3xl px-4 py-3.5 flex items-start gap-3 text-left">
+          <img src="/apple-touch-icon.png" alt="" width={40} height={40} className="w-10 h-10 rounded-xl shrink-0" />
           <span className="min-w-0 flex-1">
             <span className="flex items-center justify-between gap-2">
               <span className="text-12 font-semibold text-white/60">Spendr</span>

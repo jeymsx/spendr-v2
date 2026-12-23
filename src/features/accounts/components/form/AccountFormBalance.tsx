@@ -2,6 +2,7 @@ import { symbolOf, currencyOf } from '@/shared/lib/money/currency'
 import { baseDecimals, fmt } from '@/shared/lib/money/money'
 import { moneyChangeHandler } from '@/shared/lib/money/moneyInput'
 import MoneyField from '@/shared/ui/MoneyField'
+import RowChevron from '@/shared/ui/RowChevron'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
 export interface AccountFormBalanceProps {
@@ -128,19 +129,7 @@ export default function AccountFormBalance({
                 {symbolOf(currency)} {currency}
               </span>
               <span className="text-12 text-slate-400 dark:text-slate-500 truncate">{currencyOf(currency).name}</span>
-              <svg
-                className="shrink-0 text-slate-300 dark:text-slate-600"
-                width="12"
-                height="12"
-                viewBox="0 0 14 14"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="5,2 9,7 5,12" />
-              </svg>
+              <RowChevron />
             </button>
           )}
         </div>

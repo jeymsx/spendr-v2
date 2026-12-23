@@ -72,7 +72,7 @@ interface FrameProps {
 function Frame({ wide, children }: FrameProps) {
   return (
     <div
-      className="rounded-[28px] border border-slate-900/10 dark:border-white/10 bg-white/90 dark:bg-black/[0.88] overflow-hidden"
+      className="rounded-4xl border border-slate-900/10 dark:border-white/10 bg-white/90 dark:bg-black/[0.88] overflow-hidden"
       style={{ width: wide ? 640 : 390 }}
     >
       <div className="px-6 py-10" style={{ minHeight: wide ? 0 : 420 }}>

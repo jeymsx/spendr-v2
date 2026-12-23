@@ -5,6 +5,7 @@ import { symbolOf } from '@/shared/lib/money/currency'
 import { convert } from '@/shared/lib/money/fx'
 import { fmt } from '@/shared/lib/money/money'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
+import RowChevron from '@/shared/ui/RowChevron'
 
 /**
  * What this figure is worth in the ledger's currency, under the figure.
@@ -53,24 +54,6 @@ function IconConvert() {
       <polyline points="13 4 17 8 13 12" />
       <polyline points="20 16 7 16" />
       <polyline points="11 12 7 16 11 20" />
-    </svg>
-  )
-}
-
-function IconChevron() {
-  return (
-    <svg
-      width="11"
-      height="11"
-      viewBox="0 0 14 14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <polyline points="5,2 9,7 5,12" />
     </svg>
   )
 }
@@ -129,7 +112,7 @@ export default function ConversionChip({ amount = 0, currency, at = null, classN
     >
       <IconConvert />
       <span>{label}</span>
-      <IconChevron />
+      <RowChevron />
     </button>
   )
 }

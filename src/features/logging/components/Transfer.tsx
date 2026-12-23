@@ -11,7 +11,7 @@ import { feeOf } from '@/features/transactions/lib/transferFee'
 import { estimateConversion } from '@/features/transactions/lib/transferLegs'
 import ConversionChip from '@/shared/components/ConversionChip'
 import DiscardSheet from '@/shared/components/DiscardSheet'
-import { IconCalendar, IconChevronLeft, IconTemplate, IconWarning, IconArrowDown } from '@/shared/components/Icons'
+import { IconChevronLeft, IconTemplate, IconWarning, IconArrowDown } from '@/shared/components/Icons'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLeaveGuard } from '@/shared/hooks/useBackGuard'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
@@ -24,7 +24,7 @@ import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import AmountInput from '@/shared/ui/AmountInput'
 import Button from '@/shared/ui/Button'
-import DateInput from '@/shared/ui/DateInput'
+import DateField from '@/shared/ui/DateField'
 import Divider from '@/shared/ui/Divider'
 import { fieldFrame } from '@/shared/ui/Field'
 import IconButton from '@/shared/ui/IconButton'
@@ -396,7 +396,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
       })
     } catch (e) {
       console.error('[Transfer] save failed:', e)
-      showToast('Could not save the transfer', 'error')
+      showToast('Could not save the transfer. Try again.', 'error')
       setSaving(false)
     }
   }
@@ -596,18 +596,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
         {/* Date — last */}
         <div>
           <SectionLabel>Date</SectionLabel>
-          <div className={fieldFrame()}>
-            <span className="text-slate-400 dark:text-slate-500 shrink-0">
-              <IconCalendar />
-            </span>
-            <DateInput
-              aria-label="Date"
-              value={date}
-              max={localDateStr(new Date())}
-              onChange={(e: { target: { value: string } }) => e.target.value && setDate(e.target.value)}
-              className="flex-1 min-w-0 bg-transparent text-sm font-medium text-slate-800 dark:text-white outline-none"
-            />
-          </div>
+          <DateField label="Date" value={date} max={localDateStr(new Date())} onChange={setDate} />
         </div>
       </div>
 

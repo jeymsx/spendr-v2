@@ -36,7 +36,7 @@ export function useLoanPay(loanDues: LoanDue[]) {
         )
       } catch (e) {
         console.error('[Recurring] loan payment failed:', e)
-        showToast('Could not record the payment', 'error')
+        showToast('Could not record the payment. Try again.', 'error')
       } finally {
         setLoanSaving(false)
       }

@@ -6,6 +6,8 @@
 :root {
   --color-primary: #2d9dff;
   --color-primary-rgb: 45, 157, 255;
+  /* A switch's and a slider's knob, on the accent. */
+  --accent-knob: #ffffff;
 
   /* ── The three dark surfaces, named ────────────────────────────────────────
 
@@ -76,6 +78,12 @@ html.reduce-motion *::after {
 html.reduce-motion .animate-spin {
   animation-duration: 1s !important;
   animation-iteration-count: infinite !important;
+}
+
+/* Graphite in dark mode is nearly white itself, so its knobs are dark
+   (ThemeContext applyAccent sets the class). */
+html.accent-pale-grey {
+  --accent-knob: #171717;
 }
 
 /* ── Base ─────────────────────────────────────────────── */
@@ -1496,6 +1504,24 @@ html.dark body {
   --dur-morph: 420ms;
   /* A colour washing over a whole meter or row while you read it. */
   --dur-slower: 500ms;
+
+  /* A sheet's corner, and any card that fills the screen: rounded-4xl. */
+  --radius-sheet: 30px;
+
+  /* What is behind a panel. One darkness for every sheet, dialog and guide:
+     there were eleven, from 40% to 60%, and none of them was chosen. */
+  --scrim: rgb(0 0 0 / 0.5);
+  /* The page beside a panel that is still being read: the computer's drawer
+     and its command palette. */
+  --scrim-soft: rgb(0 0 0 / 0.3);
+  /* Behind a photo or a QR code, where nothing else should be seen. */
+  --scrim-photo: rgb(0 0 0 / 0.9);
+  /* Behind words written straight on the page, with no panel: quick log and
+     Home's note. The page's own ground, blurred, so they stay readable. */
+  --scrim-frost: rgb(255 255 255 / 0.88);
+}
+.dark {
+  --scrim-frost: rgb(0 0 0 / 0.88);
 }
 
 /* The same durations as Tailwind utilities: duration-base, active:duration-
@@ -1813,7 +1839,7 @@ html.web .menu-item {
 .sheet-float {
   inset-inline: 12px;
   bottom: max(12px, env(safe-area-inset-bottom));
-  border-radius: 28px;
+  border-radius: var(--radius-sheet);
   /* 56px of page left showing above it, plus the gap below. */
   max-height: var(--sheet-max, calc(100% - 68px));
 }
@@ -1821,7 +1847,7 @@ html.web .menu-item {
 .sheet-dock {
   inset-inline: 0;
   bottom: 0;
-  border-radius: 28px 28px 0 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   max-height: var(--sheet-max, calc(100% - 56px));
 }
 
@@ -2714,6 +2740,10 @@ html.web .web-embed > .page-enter {
 html.web .web-embed .sticky.top-0 {
   position: static;
   background: transparent;
+}
+/* Leaving is the sidebar's job here; the first step has nothing to go back to. */
+html.web .web-embed .import-leave {
+  display: none;
 }
 
 /* The importer is mobile code reused inside a desktop card, and it carries the
@@ -4013,6 +4043,20 @@ html.flat.dark {
   --surface-lifted: #141414;
   --surface-edge: rgba(255, 255, 255, 0.1);
   background-color: #000000;
+  /* The greys lose their blue too. On a navy page it reads as part of it; on
+     black it was the one colour left, in every caption and empty amount. The
+     same lightness as each slate, but the caption grey a step up: 5.3:1. */
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f2f2f2;
+  --color-slate-200: #e5e5e5;
+  --color-slate-300: #d0d0d0;
+  --color-slate-400: #a3a3a3;
+  --color-slate-500: #808080;
+  --color-slate-600: #575757;
+  --color-slate-700: #404040;
+  --color-slate-800: #292929;
+  --color-slate-900: #171717;
+  --color-slate-950: #0a0a0a;
 }
 html.flat.dark body {
   background: #000000;

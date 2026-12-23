@@ -109,13 +109,13 @@ function GoalTile({ goal, onOpen, today }: GoalTileProps) {
       padding="md"
       onClick={() => onOpen(goal)}
       data-web-id={`goal-${goal.id}`}
-      className="flex flex-col items-center min-w-0"
+      className="w-full flex flex-col items-center min-w-0"
     >
       {/* 104, down from the 116 it was bare. The card's own padding is the
           breathing room the ring used to have to find on an empty page. */}
       <GoalRing pct={goal.progress} complete={goal.complete} size={104} stroke={7}>
         <span className="text-[24px] leading-none" aria-hidden="true">
-          {goal.icon ?? '🎯'}
+          {goal.icon || '🎯'}
         </span>
         <span
           className={`mt-1.5 text-11 font-bold tabular-nums ${
@@ -194,7 +194,7 @@ function AccountSplitRow({ name, split, acct, isLast }: AccountSplitRowProps) {
           <AccountChip acct={acct} size="sm" />
         ) : (
           <span
-            className="w-[40px] h-[28px] rounded-[8px] shrink-0 border border-dashed
+            className="w-[40px] h-[28px] rounded-lg shrink-0 border border-dashed
               border-slate-300 dark:border-white/20"
             aria-hidden="true"
           />
@@ -407,7 +407,8 @@ export default function Goals() {
                 In funding order
               </SectionLabel>
 
-              <div className={GRID}>
+              {/* One goal takes the row: half of it beside nothing looked unfinished. */}
+              <div className={active.length === 1 ? 'px-5' : GRID}>
                 {active.map(g => (
                   <GoalTile key={g.id} goal={g} today={today} onOpen={openGoal} />
                 ))}
@@ -486,7 +487,7 @@ export default function Goals() {
                           className="w-full flex items-center gap-3 px-4 py-3 text-left active:opacity-70"
                         >
                           <span className="text-[16px] leading-none opacity-50" aria-hidden="true">
-                            {g.icon ?? '🎯'}
+                            {g.icon || '🎯'}
                           </span>
                           <span className="flex-1 min-w-0 text-13 font-medium text-slate-500 dark:text-slate-400 truncate">
                             {g.name}

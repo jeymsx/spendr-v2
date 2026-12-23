@@ -383,7 +383,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
       */}
       <div
         className="sheet-overlay absolute inset-0
-          bg-white/88 dark:bg-black/[0.88] backdrop-blur-[10px]"
+          bg-(--scrim-frost) backdrop-blur-[10px]"
         onClick={dismiss}
       />
 
@@ -603,7 +603,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
             w-14 h-14 rounded-full bg-primary text-on-primary
             flex items-center justify-center
             shadow-[0_8px_28px_-8px_rgba(0,0,0,0.55)]
-            disabled:opacity-25 disabled:shadow-none
+            disabled:opacity-40 disabled:shadow-none
             press press-chip"
         >
           <IconTick size={22} />

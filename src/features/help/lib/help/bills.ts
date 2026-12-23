@@ -47,8 +47,7 @@ export const BILLS: HelpArticle[] = [
       { p: 'Your pay is what Safe to spend and the forecast count on, so tell Spendr when it comes.' },
       {
         steps: [
-          'Open Recurring from Home and press +.',
-          'Choose Income.',
+          'Open Recurring from Home, press +, and choose Income.',
           'Type the amount and a Name, like Salary.',
           'Pick a Category and the Account it lands in.',
           'Choose the Frequency. Twice a month asks which two days: the 15th and the last day, or your own, like the 10th and 25th.',
@@ -86,8 +85,7 @@ export const BILLS: HelpArticle[] = [
       },
       {
         steps: [
-          'Open Recurring from Home and press +.',
-          'Choose Transfer.',
+          'Open Recurring from Home, press +, and choose Transfer.',
           'Type the amount.',
           'Pick the account it leaves From and the account it goes To.',
           'Choose the Frequency and the Next transfer date. Twice a month asks which two days, like the 15th and the last day.',
@@ -125,7 +123,7 @@ export const BILLS: HelpArticle[] = [
         p: 'They show at the bottom of Recurring, below your own bills, under Spotted in your history, with the usual amount and day, like “Monthly, around the 20th”.',
       },
       {
-        p: 'Press Add to Recurring to open a new bill already filled in, then check it and press Add bill. Press Not a bill and it won’t be suggested again. Undo is on the message if you change your mind.',
+        p: 'Press Add bill to open the form already filled in, then check it and press Add bill again. Press Not a bill and it won’t be suggested again. Undo is on the message if you change your mind.',
       },
       { tip: 'Suggestions show on the phone, and only for payments that come monthly.' },
     ],
@@ -187,7 +185,7 @@ export const BILLS: HelpArticle[] = [
     topic: 'bills',
     title: 'How do I change, pause or stop a bill?',
     summary:
-      'Open it on Recurring. Edit changes it, Pause stops it for now, and Delete this bill removes it while keeping what you already posted.',
+      'Open it on Recurring. Edit changes it, Pause stops it for now, and Delete bill removes it while keeping what you already posted.',
     keywords: ['edit bill', 'pause', 'cancel subscription', 'stop bill', 'delete recurring', 'resume'],
     body: [
       { p: 'Open Recurring from Home and tap the bill.' },
@@ -198,7 +196,7 @@ export const BILLS: HelpArticle[] = [
         p: 'Press Pause when it stops for a while. A paused bill leaves Upcoming, your monthly total, reminders and the forecast, and can’t be posted, until you press Resume. In Edit, the Active switch does the same.',
       },
       {
-        p: 'Press Delete this bill at the foot of its page, then swipe to delete. Charges you already posted stay in your transactions: only the schedule goes.',
+        p: 'Press Delete bill at the foot of its page (in the ⋯ menu on a computer), then confirm. Charges you already posted stay in your transactions: only the schedule goes.',
       },
       {
         tip: 'A bill’s page also shows its billing history and, for one that isn’t monthly, what it costs you a month.',

@@ -80,13 +80,13 @@ const SettingsAccent = lazy(() => import('@/features/settings/components/desktop
 const SettingsPolicy = lazy(() => import('@/features/settings/components/desktop/WebSettingsPolicy'))
 const SettingsPrefsDesk = lazy(() => import('@/features/settings/components/desktop/WebSettingsPreferences'))
 const SettingsCategories = lazy(() =>
-  import('@/features/settings/components/Settings').then(m => ({ default: m.CategoriesPage })),
+  import('@/features/categories/components/Categories').then(m => ({ default: m.CategoriesPage })),
 )
 const SettingsBudgets = lazy(() =>
-  import('@/features/settings/components/Settings').then(m => ({ default: m.BudgetsPage })),
+  import('@/features/budget/components/Budgets').then(m => ({ default: m.BudgetsPage })),
 )
 const SettingsTemplates = lazy(() =>
-  import('@/features/settings/components/Settings').then(m => ({ default: m.TemplatesPage })),
+  import('@/features/logging/components/Templates').then(m => ({ default: m.TemplatesPage })),
 )
 const SettingsRates = lazy(() => import('@/features/settings/components/Rates'))
 const SettingsSync = lazy(() => import('@/features/settings/components/Sync'))
@@ -279,7 +279,7 @@ export default function WebApp() {
               <Route
                 path="/recap"
                 element={
-                  <PhonePage width={880}>
+                  <PhonePage width={1240} top>
                     <Recap />
                   </PhonePage>
                 }
@@ -287,7 +287,7 @@ export default function WebApp() {
               <Route
                 path="/recap/:month"
                 element={
-                  <PhonePage width={880}>
+                  <PhonePage width={1240} top>
                     <Recap />
                   </PhonePage>
                 }
@@ -295,7 +295,7 @@ export default function WebApp() {
               <Route
                 path="/wrapped"
                 element={
-                  <PhonePage width={880}>
+                  <PhonePage width={1240} top>
                     <YearWrapped />
                   </PhonePage>
                 }
@@ -303,7 +303,7 @@ export default function WebApp() {
               <Route
                 path="/wrapped/:year"
                 element={
-                  <PhonePage width={880}>
+                  <PhonePage width={1240} top>
                     <YearWrapped />
                   </PhonePage>
                 }

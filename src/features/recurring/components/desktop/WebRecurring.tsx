@@ -10,10 +10,12 @@ import { creditCardBills } from '@/features/accounts/lib/creditBills'
 import { loanStatus } from '@/features/accounts/lib/loans'
 import OverdrawWarningSheet from '@/features/logging/components/OverdrawWarningSheet'
 import BillMark from '@/features/recurring/components/BillMark'
+import BillSpots from '@/features/recurring/components/BillSpots'
 import BillCalendar from '@/features/recurring/components/calendar/BillCalendar'
 import MonthList from '@/features/recurring/components/calendar/MonthList'
 import TransferMoveSheet from '@/features/recurring/components/TransferMoveSheet'
 import { useBillMonth } from '@/features/recurring/hooks/useBillMonth'
+import { NEW_RECURRING } from '@/features/recurring/lib/newRecurring'
 import { FREQ_LABEL, daysUntil, dueStatus, parseDateLocal, semiDaysLabel } from '@/features/recurring/lib/recurring'
 import { enrichRecurring, monthlyTotal } from '@/features/recurring/lib/recurringList'
 import { isBillRecurring, isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
@@ -27,15 +29,19 @@ import Btn from '@/shared/ui/desktop/Button'
 import { Tabs } from '@/shared/ui/desktop/Controls'
 import DataTable from '@/shared/ui/desktop/DataTable'
 import { Stat, AccountTile, Empty } from '@/shared/ui/desktop/Display'
-import { IPlus } from '@/shared/ui/desktop/Icons'
+import { IArrowDownLeft, IArrowUpRight, IPlus, ITransfer } from '@/shared/ui/desktop/Icons'
 import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
+import Popover, { MenuItem } from '@/shared/ui/desktop/Popover'
 import { RowsSkeleton, StatsSkeleton } from '@/shared/ui/desktop/Skeletons'
 import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 import RollingNumber from '@/shared/ui/RollingNumber'
 
 import type { OverdrawError } from '@/db/txHelpers'
 import type { Account, Recurring } from '@/types'
+
+/** The same marks the top bar's New menu gives a purchase, pay and a transfer. */
+const NEW_ICON = { expense: <IArrowUpRight />, inflow: <IArrowDownLeft />, transfer: <ITransfer /> }
 
 /** Its day has come, or gone: the row gets its button. */
 const isDue = (r: Recurring) => !!r.active && (daysUntil(r.nextDate) ?? 99) <= 0
@@ -158,7 +164,7 @@ export default function WebRecurring() {
                     showToast('Undone')
                   } catch (err) {
                     console.error('[WebRecurring] undo failed:', err)
-                    showToast('Could not undo', 'error')
+                    showToast('Could not undo that. Try again.', 'error')
                   }
                 },
               }
@@ -171,7 +177,7 @@ export default function WebRecurring() {
           return
         }
         console.error('[WebRecurring] post failed:', e)
-        showToast('Could not post', 'error')
+        showToast('Could not post it. Try again.', 'error')
       } finally {
         setPosting(null)
       }
@@ -194,7 +200,7 @@ export default function WebRecurring() {
         )
       } catch (e) {
         console.error('[WebRecurring] loan payment failed:', e)
-        showToast('Could not record the payment', 'error')
+        showToast('Could not record the payment. Try again.', 'error')
       } finally {
         setLoanSaving(false)
       }
@@ -209,9 +215,22 @@ export default function WebRecurring() {
       title="Recurring"
       subtitle={loading ? ' ' : `${active.length} active · ${all.length - active.length} paused`}
       actions={
-        <Btn variant="primary" icon={<IPlus size={15} />} onClick={() => navigate('/recurring/new')}>
-          New
-        </Btn>
+        <Popover
+          align="end"
+          width={180}
+          label="New recurring"
+          trigger={
+            <Btn variant="primary" icon={<IPlus size={15} />} aria-label="New recurring">
+              New
+            </Btn>
+          }
+        >
+          {NEW_RECURRING.map(({ type, label, path }) => (
+            <MenuItem key={type} icon={NEW_ICON[type]} onSelect={() => navigate(path)}>
+              {label}
+            </MenuItem>
+          ))}
+        </Popover>
       }
     >
       {loading ? (
@@ -294,7 +313,13 @@ export default function WebRecurring() {
                       <Btn
                         variant="primary"
                         onClick={() =>
-                          navigate(tab === 'transfers' ? '/recurring/new?type=transfer' : '/recurring/new')
+                          navigate(
+                            tab === 'transfers'
+                              ? '/recurring/new?type=transfer'
+                              : tab === 'income'
+                                ? '/recurring/new?type=income'
+                                : '/recurring/new',
+                          )
                         }
                       >
                         Add one
@@ -314,7 +339,7 @@ export default function WebRecurring() {
                         cat={catMap[r.category as string] ?? null}
                         transfer={isTransferRecurring(r)}
                         size={18}
-                        boxClass="w-[30px] h-[30px] rounded-[10px]"
+                        boxClass="w-[30px] h-[30px] rounded-xl"
                       />
                       {isTransferRecurring(r) ? (
                         /* Under the name, not in Account: that column steps out
@@ -428,6 +453,15 @@ export default function WebRecurring() {
               ]}
             />
           </Panel>
+          {/* The phone's own card, its gutters taken off: the column is the gutter here. */}
+          {!loading && (tab === 'bills' || tab === 'all') && (
+            <BillSpots
+              className="-mx-5 mt-6"
+              transactions={transactions ?? []}
+              recurring={allRec ?? []}
+              categories={categories ?? []}
+            />
+          )}
         </div>
 
         {!loading && (
@@ -469,7 +503,7 @@ export default function WebRecurring() {
                 <div className="pb-2" data-to-move>
                   {toMove.map(r => (
                     <div key={r.id} className="flex items-center gap-3 px-6 py-3">
-                      <BillMark transfer size={16} boxClass="w-[30px] h-[30px] rounded-[10px]" />
+                      <BillMark transfer size={16} boxClass="w-[30px] h-[30px] rounded-xl" />
                       <span className="flex-1 min-w-0">
                         <span className="block truncate text-14 font-medium">{transferLine(r)}</span>
                         <span className="block text-12 text-[var(--d-text-3)] truncate">from {r.account}</span>

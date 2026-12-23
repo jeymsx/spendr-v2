@@ -17,6 +17,7 @@ import Card from '@/shared/ui/Card'
 import { EmptyArt } from '@/shared/ui/EmptyState'
 import { RowDivider } from '@/shared/ui/Presence'
 import RollingNumber from '@/shared/ui/RollingNumber'
+import RowChevron from '@/shared/ui/RowChevron'
 import { useSwap } from '@/shared/ui/useSwap'
 
 import { ACCOUNT_ICON, fmtDate } from './Shared'
@@ -164,25 +165,7 @@ export function BudgetSummaryTile({ totals }: BudgetSummaryTileProps) {
             {fmt(totals.spent)} of {fmt(totals.budget)}
           </p>
         </div>
-        <span
-          className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center
-            bg-white dark:bg-white/[0.08] border border-slate-200/80 dark:border-white/[0.10]
-            text-slate-500 dark:text-slate-300 shadow-sm"
-          aria-hidden="true"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M9 18l6-6-6-6" />
-          </svg>
-        </span>
+        <RowChevron className="mt-0.5" />
       </div>
 
       <BudgetMeter pct={totals.pct} className="mt-3.5" />

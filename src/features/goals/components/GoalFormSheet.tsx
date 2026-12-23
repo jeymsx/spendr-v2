@@ -5,13 +5,13 @@ import { isFundable, GOAL_ICONS, nextRank } from '@/features/goals/lib/goals'
 import { parseMoney, numToMoneyStr, moneyChangeHandler } from '@/shared/lib/money/moneyInput'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
-import DateInput from '@/shared/ui/DateInput'
-import Field, { fieldFrame } from '@/shared/ui/Field'
+import DateField from '@/shared/ui/DateField'
+import Field from '@/shared/ui/Field'
 import MoneyField from '@/shared/ui/MoneyField'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
 
-import { AccountPickRail, fmtDateFull } from './Shared'
+import { AccountPickRail } from './Shared'
 
 import type { Account, Goal } from '@/types'
 
@@ -71,7 +71,7 @@ export default function GoalFormSheet({
     setSaving(false)
     if (goal) {
       setName(goal.name ?? '')
-      setIcon(goal.icon ?? '🎯')
+      setIcon(goal.icon || '🎯')
       setTarget(numToMoneyStr(goal.target ?? 0))
       setPicked(goal.accounts ?? [])
       setTargetDate(goal.targetDate ?? '')
@@ -121,7 +121,7 @@ export default function GoalFormSheet({
       onClose()
     } catch (e) {
       console.error('[Goals] save failed:', e)
-      showToast('Failed to save goal', 'error')
+      showToast('Could not save the goal. Try again.', 'error')
       setSaving(false)
     }
   }
@@ -228,41 +228,7 @@ export default function GoalFormSheet({
             <SectionLabel htmlFor={`${uid}-date`}>
               Target date <span className="font-normal text-slate-400 dark:text-slate-500">(optional)</span>
             </SectionLabel>
-            <div className={`relative ${fieldFrame()}`}>
-              <span
-                className={`flex-1 text-sm font-medium tabular-nums truncate ${
-                  targetDate ? 'text-slate-800 dark:text-white' : 'text-slate-400 dark:text-slate-500'
-                }`}
-              >
-                {fmtDateFull(targetDate) ?? 'Pick a date'}
-              </span>
-              {targetDate && (
-                /* The only way back to "no date". A native date input has no
-                     clear affordance on iOS, and this field is optional. */
-                <button
-                  onClick={() => setTargetDate('')}
-                  className="relative z-10 shrink-0 text-12 font-semibold text-slate-400
-                      dark:text-slate-500 active:opacity-60 px-1"
-                >
-                  Clear
-                </button>
-              )}
-              <DateInput
-                overlay
-                id={`${uid}-date`}
-                value={targetDate}
-                onChange={e => setTargetDate(e.target.value)}
-                onClick={e => {
-                  try {
-                    e.currentTarget.showPicker?.()
-                  } catch {
-                    /* older engine */
-                  }
-                }}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer
-                    [color-scheme:light] dark:[color-scheme:dark]"
-              />
-            </div>
+            <DateField id={`${uid}-date`} label="Target date" value={targetDate} onChange={setTargetDate} clearable />
             {/* Kept: it is what the date actually does, which the field
                   cannot show. */}
             <p className="text-12 text-slate-500 dark:text-slate-400 mt-1.5 px-1">

@@ -5,10 +5,10 @@ import SwipeConfirm from '@/shared/components/SwipeConfirm'
 import { fmt } from '@/shared/lib/money/money'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
-import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import type { DedupePlan, DedupeRow, DedupeTable } from '@/features/transactions/lib/dedupe'
 
@@ -63,7 +63,7 @@ export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
       onClose()
     } catch (e) {
       console.error('[Dedupe] failed:', e)
-      showToast('Could not merge those', 'error')
+      showToast('Could not merge the duplicates. Try again.', 'error')
       setBusy(false)
     }
   }
@@ -75,7 +75,6 @@ export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
       open={open}
       onClose={onClose}
       z={130}
-      scrim={55}
       dismissible={!busy}
       title="Merge duplicates"
       maxHeight="88dvh"
@@ -118,10 +117,10 @@ export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
                       {t.rows} rows &rarr; {t.real}
                     </span>
                   </div>
-                  <Card padding="none" className="overflow-hidden">
+                  <SheetList>
                     {t.groups.map((g, i) => (
                       <div key={g.key}>
-                        {i > 0 && <Divider />}
+                        {i > 0 && <Divider inset="row" />}
                         <div className="flex items-center gap-3 px-4 py-2.5">
                           <span className="flex-1 min-w-0">
                             <span className="block text-13 font-medium text-slate-700 dark:text-slate-200 truncate">
@@ -140,7 +139,7 @@ export function DedupeSheet({ open, onClose }: DedupeSheetProps) {
                         </div>
                       </div>
                     ))}
-                  </Card>
+                  </SheetList>
                 </div>
               )
             })}

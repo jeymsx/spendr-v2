@@ -32,7 +32,6 @@ export default function FirstSyncSheet({ info, busy, onChoose, onSignOut }: Firs
       /* Above What's New (400), which a fresh setup also opens. Nothing else
          should be answered first. */
       z={450}
-      scrim={60}
       ariaLabel={copy?.title ?? 'This account already has data'}
       footer={
         copy && (

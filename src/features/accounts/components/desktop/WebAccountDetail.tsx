@@ -248,7 +248,7 @@ export default function WebAccountDetail() {
         } else {
           console.error('[WebAccountDetail] card payment failed:', e)
           showToast(
-            /no exchange rate/i.test(err?.message ?? '') ? err!.message! : 'Could not record the payment',
+            /no exchange rate/i.test(err?.message ?? '') ? err!.message! : 'Could not record the payment. Try again.',
             'error',
           )
         }
@@ -278,7 +278,7 @@ export default function WebAccountDetail() {
         )
       } catch (e) {
         console.error('[WebAccountDetail] loan payment failed:', e)
-        showToast('Could not record the payment', 'error')
+        showToast('Could not record the payment. Try again.', 'error')
       } finally {
         setLoanPaying(false)
       }
@@ -300,7 +300,7 @@ export default function WebAccountDetail() {
         )
       } catch (e) {
         console.error('[WebAccountDetail] value update failed:', e)
-        showToast('Could not save the value', 'error')
+        showToast('Could not save the value. Try again.', 'error')
       } finally {
         setValueSaving(false)
       }
@@ -318,7 +318,7 @@ export default function WebAccountDetail() {
       showToast(`Logged ${fmt(lateInfo.total, account.currency)} finance charge`)
     } catch (e) {
       console.error('[WebAccountDetail] finance charge failed:', e)
-      showToast('Could not log the charge', 'error')
+      showToast('Could not log the charge. Try again.', 'error')
     } finally {
       chargeInFlight.current = false
       setLogging(false)

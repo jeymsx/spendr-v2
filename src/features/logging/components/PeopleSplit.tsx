@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 
-import { chipClass } from '@/features/accounts/components/Shared'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { getInitials, getAvatarColor } from '@/features/debts/components/Shared'
 import { resolveSplit, SPLIT_MODES, MODE_FIELD } from '@/features/logging/lib/splitModes'
@@ -8,6 +7,7 @@ import { fmt, baseSymbol, baseDecimals, zeroAmount } from '@/shared/lib/money/mo
 import { parseMoney, typedAmount, typedMoneyDigits } from '@/shared/lib/money/moneyInput'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import Button from '@/shared/ui/Button'
+import Chip from '@/shared/ui/Chip'
 import Divider from '@/shared/ui/Divider'
 import PickSelect from '@/shared/ui/PickSelect'
 
@@ -423,14 +423,9 @@ export default function PeopleSplit({ total, value, onChange, legCategories = []
               are, since picking one un-picks the rest. */}
       <div className="grid grid-cols-5 gap-1.5 mb-1">
         {SPLIT_MODES.map(m => (
-          <button
-            key={m.value}
-            type="button"
-            onClick={() => pickMode(m.value)}
-            className={`${chipClass(mode === m.value)} w-full px-0`}
-          >
+          <Chip key={m.value} on={mode === m.value} onClick={() => pickMode(m.value)} style={{ paddingInline: 0 }}>
             {m.label}
-          </button>
+          </Chip>
         ))}
       </div>
       <p className="text-11 text-slate-400 dark:text-slate-500 mb-3">{SPLIT_MODES.find(m => m.value === mode)?.hint}</p>

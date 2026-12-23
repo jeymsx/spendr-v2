@@ -26,9 +26,9 @@ export function NewAccountAction({ last, saving, nameProblem, canAdvance, save, 
       onClick={save}
       disabled={saving || !!nameProblem}
       className="w-full px-8 py-3 min-h-[44px] rounded-full
-        text-15 font-semibold text-white bg-primary
+        text-15 font-semibold text-on-primary bg-primary
         shadow-[0_6px_20px_-4px_rgba(0,0,0,0.45)]
-        disabled:opacity-50 press"
+        disabled:opacity-40 press"
     >
       {saving ? 'Adding…' : 'Add account'}
     </button>
@@ -37,9 +37,9 @@ export function NewAccountAction({ last, saving, nameProblem, canAdvance, save, 
       onClick={next}
       disabled={!canAdvance}
       className="w-full px-8 py-3 min-h-[44px] rounded-full
-        text-15 font-semibold text-white bg-primary
+        text-15 font-semibold text-on-primary bg-primary
         shadow-[0_6px_20px_-4px_rgba(0,0,0,0.45)]
-        disabled:opacity-50 press"
+        disabled:opacity-40 press"
     >
       Continue
     </button>

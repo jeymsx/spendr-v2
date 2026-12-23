@@ -71,7 +71,6 @@ export default function UpdateValueSheet({
       open={open}
       onClose={onClose}
       z={120}
-      scrim={55}
       dismissible={!saving}
       ariaLabel={`Update ${account?.name ?? 'value'}`}
       initialFocus={inputRef}

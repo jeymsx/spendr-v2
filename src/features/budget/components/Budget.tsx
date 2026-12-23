@@ -22,7 +22,6 @@ import useMoneyAllows from '@/features/insights/hooks/useMoneyAllows'
 import { isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
-import { IconChevronRight } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
@@ -37,6 +36,7 @@ import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import ProgressBar from '@/shared/ui/ProgressBar'
+import RowChevron from '@/shared/ui/RowChevron'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import { SkeletonHero, SkeletonList } from '@/shared/ui/Skeleton'
 import StatTrio from '@/shared/ui/StatTrio'
@@ -198,9 +198,7 @@ function CategoryRow({ cat }: CategoryRowProps) {
             {paidInFull(cat) ? 'Paid in full' : left >= 0 ? `${fmtCompact(left)} left` : `${fmtCompact(-left)} over`}
           </p>
         </div>
-        <span className="text-slate-300 dark:text-slate-600 shrink-0 -mr-1" aria-hidden="true">
-          <IconChevronRight />
-        </span>
+        <RowChevron className="-mr-1" />
       </div>
 
       <ProgressBar className="mt-2.5" value={pct} color={color} />
@@ -276,7 +274,7 @@ export default function Budget() {
       setSweepOpen(false)
     } catch (e) {
       console.error('[Budget] sweep failed:', e)
-      showToast((e as Error | null)?.message ?? 'Could not move that', 'error')
+      showToast((e as Error | null)?.message ?? 'Could not move the money. Try again.', 'error')
     } finally {
       setSweeping(false)
     }
@@ -403,7 +401,7 @@ export default function Budget() {
             action={
               <Link
                 to="/settings/budgets"
-                className="inline-block px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-primary
+                className="inline-block px-4 py-2.5 rounded-xl text-sm font-semibold text-on-primary bg-primary
                   press"
               >
                 Set a budget
@@ -592,9 +590,7 @@ export default function Budget() {
                         <p className="text-14 font-bold tabular-nums text-slate-700 dark:text-slate-200 shrink-0">
                           {fmt(c.spent)}
                         </p>
-                        <span className="text-slate-300 dark:text-slate-600 shrink-0 -mr-1" aria-hidden="true">
-                          <IconChevronRight />
-                        </span>
+                        <RowChevron className="-mr-1" />
                       </Link>
                       {i < Math.min(unbudgeted.length, 8) - 1 && <Divider inset="row" />}
                     </div>

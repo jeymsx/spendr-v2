@@ -87,9 +87,9 @@ describe('the budget field', () => {
 
   it('goes away when a new category is switched to inflow, and comes back', () => {
     render(form({ defaultType: 'expense' }))
-    fireEvent.click(screen.getByText('↓ Income'))
+    fireEvent.click(screen.getByText('Income'))
     expect(screen.queryByLabelText('Monthly limit')).toBeNull()
-    fireEvent.click(screen.getByText('↑ Expense'))
+    fireEvent.click(screen.getByText('Expense'))
     expect(screen.getByLabelText('Monthly limit')).toBeTruthy()
   })
 })
@@ -99,7 +99,7 @@ describe('saving', () => {
     render(form({ defaultType: 'expense' }))
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Bonus' } })
     fireEvent.change(screen.getByLabelText('Monthly limit'), { target: { value: '3000' } })
-    fireEvent.click(screen.getByText('↓ Income'))
+    fireEvent.click(screen.getByText('Income'))
     fireEvent.click(screen.getByRole('button', { name: 'Add category' }))
     await waitFor(() => expect(add).toHaveBeenCalled())
     expect(add.mock.calls[0][0]).toMatchObject({ name: 'Bonus', type: 'inflow', budget: 0 })
@@ -198,7 +198,7 @@ describe('deleting', () => {
     expect(await screen.findByText('3 transactions and 2 bills use this category')).toBeTruthy()
     // The row in the list of replacements, not the "Groceries" it is about to say in the header.
     fireEvent.click(screen.getByRole('button', { name: /Groceries/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Reassign & delete/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Move and delete/ }))
     await waitFor(() => expect(reassignAndDeleteCategory).toHaveBeenCalled())
     expect(reassignAndDeleteCategory.mock.calls[0]).toEqual([FOOD, 'Groceries'])
   })
@@ -303,7 +303,7 @@ describe('deleting a category that has a look-alike', () => {
     usage.current = { transactions: 3, bills: 0, templates: 0, debts: 0, total: 3 }
     render(form({ category: FOOD, startAtDelete: true, allCategories: [FOOD, lower] }))
     expect(await screen.findByText('No other categories available')).toBeTruthy()
-    expect((screen.getByRole('button', { name: /Reassign & delete/ }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: /Move and delete/ }) as HTMLButtonElement).disabled).toBe(true)
   })
 
   /** Rows point at a name, so with the same name still held nothing is orphaned and nothing needs moving. */
@@ -334,7 +334,7 @@ describe('the cloud delete', () => {
     render(form({ category: food, startAtDelete: true, allCategories: [food, SALARY, GROCERIES] }))
     expect(await screen.findByText('2 transactions use this category')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Groceries/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Reassign & delete/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Move and delete/ }))
     await waitFor(() => expect(deleteCategoryRemote).toHaveBeenCalled())
     expect(deleteCategoryRemote.mock.calls[0]).toEqual(['Food', 'expense', 'sync-food'])
   })

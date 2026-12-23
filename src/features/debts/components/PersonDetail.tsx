@@ -4,19 +4,22 @@ import { useParams } from 'react-router-dom'
 import db from '@/db/db'
 import { byPerson, outstanding, isSettled } from '@/features/logging/lib/people'
 import DeleteConfirmSheet from '@/shared/components/DeleteConfirmSheet'
-import { IconChevronLeft, IconChevronRight, IconTrash } from '@/shared/components/Icons'
+import { IconChevronLeft } from '@/shared/components/Icons'
+import { IconArchive, IconPlus, IconUnarchive } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { fmt } from '@/shared/lib/money/money'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
+import ActionList from '@/shared/ui/ActionList'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import DetailRow from '@/shared/ui/DetailRow'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
+import RowChevron from '@/shared/ui/RowChevron'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import { deleteDebtRemote } from '@/sync/sync'
 
@@ -98,7 +101,7 @@ export default function PersonDetail() {
       setConfirmId(null)
     } catch (e) {
       console.error('[PersonDetail] delete failed:', e)
-      showToast('Could not delete that', 'error')
+      showToast('Could not delete the entry. Try again.', 'error')
     } finally {
       setBusy(false)
     }
@@ -116,7 +119,7 @@ export default function PersonDetail() {
       if (!archived) back()
     } catch (e) {
       console.error('[PersonDetail] archive failed:', e)
-      showToast('Could not archive', 'error')
+      showToast('Could not archive them. Try again.', 'error')
     } finally {
       setBusy(false)
     }
@@ -154,17 +157,16 @@ export default function PersonDetail() {
         backLabel="Back to debts"
         onBack={back}
         action={
-          <Button
-            variant="tint"
-            size="xs"
-            className="shrink-0 px-4"
+          <IconButton
+            label="Add an entry"
+            variant="primary"
             onClick={() => {
               setEditDebt(null)
               setFormOpen(true)
             }}
           >
-            Add
-          </Button>
+            <IconPlus />
+          </IconButton>
         }
       />
 
@@ -174,7 +176,7 @@ export default function PersonDetail() {
           <div className="flex flex-col items-center">
             <span
               className={`w-14 h-14 rounded-full flex items-center justify-center
-                text-15 font-bold text-white ${square ? 'opacity-45' : ''}`}
+                text-15 font-bold text-white ${square ? 'opacity-50' : ''}`}
               style={{ background: getAvatarColor(person.label) }}
               aria-hidden="true"
             >
@@ -186,7 +188,7 @@ export default function PersonDetail() {
                 theyOwe
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : youOwe
-                    ? 'text-amber-600 dark:text-amber-400'
+                    ? 'text-red-600 dark:text-red-400'
                     : 'text-slate-400 dark:text-slate-500'
               }`}
             >
@@ -217,19 +219,17 @@ export default function PersonDetail() {
             {rows.map((d, i) => {
               const left = outstanding(d)
               const done = isSettled(d)
-              const confirming = confirmId === d.id
               return (
                 <div key={d.id}>
                   {i > 0 && <Divider />}
-                  <div className={`flex items-center gap-1 ${done ? 'opacity-50' : ''}`}>
+                  <div className={done ? 'opacity-50' : ''}>
                     <button
                       type="button"
                       onClick={() => {
                         setEditDebt(d)
                         setFormOpen(true)
                       }}
-                      className="flex-1 min-w-0 flex items-center gap-2 py-3 pl-4 text-left
-                        active:opacity-60 transition-opacity"
+                      className="row-press w-full min-w-0 flex items-center gap-2 py-3 px-4 text-left"
                     >
                       <span className="flex-1 min-w-0">
                         <span className="block text-14 font-medium text-slate-800 dark:text-white truncate">
@@ -247,22 +247,8 @@ export default function PersonDetail() {
                       >
                         {fmt(done ? (d.amount ?? 0) : left)}
                       </span>
-                      <span className="shrink-0 text-slate-300 dark:text-slate-600" aria-hidden="true">
-                        <IconChevronRight />
-                      </span>
+                      <RowChevron />
                     </button>
-
-                    <IconButton
-                      label={confirming ? 'Cancel deleting this entry' : `Delete ${d.notes || d.name || 'entry'}`}
-                      className="shrink-0 mr-2"
-                      onClick={() => setConfirmId(confirming ? null : d.id)}
-                    >
-                      <span
-                        className={confirming ? 'text-red-500 dark:text-red-400' : 'text-slate-400 dark:text-slate-500'}
-                      >
-                        <IconTrash size={17} />
-                      </span>
-                    </IconButton>
                   </div>
                 </div>
               )
@@ -276,14 +262,21 @@ export default function PersonDetail() {
           deleting: the entries stay, the person stops taking up a row on a
           page you scan for what still needs doing. */}
       <section className="px-5 mt-6">
-        <Button block variant={archived ? 'secondary' : 'quiet'} disabled={busy} onClick={toggleArchive}>
-          {archived ? 'Bring back' : 'Archive'}
-        </Button>
-        <p className="mt-2 text-center text-11 text-slate-400 dark:text-slate-500">
-          {archived
-            ? 'Archived, so they are hidden from the debts list.'
-            : 'Hides them from the list. Nothing is deleted, and new activity brings them back.'}
-        </p>
+        <ActionList
+          actions={[
+            {
+              label: archived ? `Bring back ${person.label}` : `Archive ${person.label}`,
+              icon: archived ? <IconUnarchive size={18} /> : <IconArchive size={18} />,
+              disabled: busy,
+              onSelect: toggleArchive,
+            },
+          ]}
+          note={
+            archived
+              ? 'Archived, so they are hidden from the debts list.'
+              : 'Hides them from the list. Nothing is deleted, and new activity brings them back.'
+          }
+        />
       </section>
 
       <DeleteConfirmSheet

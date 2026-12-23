@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
+import { liveAccent } from '@/shared/lib/accentTheme'
 import { stampLook } from '@/shared/lib/lookStamp'
 import { switchThemeInOneFrame } from '@/shared/lib/themeSwitch'
 import { DEFAULT_ACCENT } from '@/shared/lib/tones'
@@ -12,7 +13,10 @@ export interface ThemeValue {
   toggleTheme: () => void
   style: 'flat' | 'vivid'
   setStyle: (next: string) => void
+  /** The accent as it is drawn. */
   accentColor: string
+  /** The accent as it was chosen, which is what a picker marks and what is saved: Graphite is drawn differently in each theme. */
+  accentChoice: string
   setAccentColor: (color: string) => void
 }
 
@@ -36,6 +40,8 @@ export function onAccent([r, g, b]: [number, number, number]) {
     const v = c / 255
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
   }
+  // On a grey the ink is a grey too: slate on Graphite's white looked blue.
+  if (r === g && g === b) return r > 128 ? '#171717' : '#ffffff'
   const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
   return 1.05 / (L + 0.05) >= 2.5 ? '#ffffff' : '#0f172a'
 }
@@ -46,6 +52,8 @@ function applyAccent(color: string) {
   document.documentElement.style.setProperty('--color-primary-rgb', `${r}, ${g}, ${b}`)
   document.documentElement.style.setProperty('--color-on-primary', onAccent([r, g, b]))
   const root = document.documentElement
+  // A white knob on Graphite's dark-mode white would be no knob at all (index.css --accent-knob).
+  root.classList.toggle('accent-pale-grey', r === g && g === b && r > 128)
   if (color === DEFAULT_ACCENT) {
     root.classList.remove('accent-custom')
     root.classList.add('accent-blue')
@@ -81,13 +89,15 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     }
   })
 
-  const [accentColor, setAccentColorState] = useState(() => {
+  const [accentChoice, setAccentColorState] = useState(() => {
     try {
       return localStorage.getItem('accentColor') || DEFAULT_ACCENT
     } catch {
       return DEFAULT_ACCENT
     }
   })
+
+  const accentColor = liveAccent(accentChoice, theme)
 
   useEffect(() => {
     const root = document.documentElement
@@ -124,12 +134,14 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
   useEffect(() => {
     switchThemeInOneFrame(() => applyAccent(accentColor))
+  }, [accentColor])
+  useEffect(() => {
     try {
-      localStorage.setItem('accentColor', accentColor)
+      localStorage.setItem('accentColor', accentChoice)
     } catch {
       // storage unavailable
     }
-  }, [accentColor])
+  }, [accentChoice])
 
   // Stamped, so a sync can tell a choice made here from an older one (lib/lookStamp.ts).
   const setTheme: ThemeValue['setTheme'] = next => {
@@ -144,7 +156,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const setStyle = (next: string) => setStyleState(next === 'flat' ? 'flat' : 'vivid')
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, style, setStyle, accentColor, setAccentColor }}>
+    <ThemeContext.Provider
+      value={{ theme, setTheme, toggleTheme, style, setStyle, accentColor, accentChoice, setAccentColor }}
+    >
       {children}
     </ThemeContext.Provider>
   )

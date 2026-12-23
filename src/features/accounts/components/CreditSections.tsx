@@ -3,12 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import { statementDueDate, paidAhead, nextBillLeft } from '@/features/accounts/lib/creditBills'
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import { receivedAmount } from '@/features/transactions/lib/transferLegs'
-import { IconChevronRight, IconReceipt } from '@/shared/components/Icons'
+import { IconReceipt } from '@/shared/components/Icons'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import Collapsible, { useOpenState } from '@/shared/ui/Collapsible'
 import Divider from '@/shared/ui/Divider'
 import ProgressBar from '@/shared/ui/ProgressBar'
+import RowChevron from '@/shared/ui/RowChevron'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
 import { DetailTxRow } from './DetailParts'
@@ -383,9 +384,7 @@ export default function CreditSections({
                 {count(statements.length, 'statement', 'statements')}
               </span>
             </span>
-            <span className="text-slate-300 dark:text-slate-600 shrink-0">
-              <IconChevronRight />
-            </span>
+            <RowChevron />
           </button>
         </Card>
       )}

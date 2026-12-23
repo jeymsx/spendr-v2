@@ -156,7 +156,7 @@ export function NoteButton({
       onClick={onPress}
       className={cx(
         'press press-icon shrink-0 flex items-center justify-center rounded-xl transition-colors duration-quick',
-        'disabled:opacity-35',
+        'disabled:opacity-40',
         active
           ? 'bg-primary/[0.12] accent-ink dark:bg-primary/[0.22]'
           : 'text-slate-600 dark:text-slate-300 enabled:active:bg-slate-100 dark:enabled:active:bg-white/[0.08]',
@@ -205,7 +205,7 @@ export default function FormatControls({ editor, layout }: FormatControlsProps) 
   const dot = layout === 'bar' ? 'w-5 h-5' : 'w-7 h-7'
   const swatches = (
     <div
-      className={cx('flex items-center', layout === 'bar' ? 'gap-1.5 px-1' : 'gap-2')}
+      className={cx('flex items-center', layout === 'bar' ? 'gap-1 px-1' : 'gap-2')}
       role="group"
       aria-label="Highlight"
     >
@@ -245,7 +245,7 @@ export default function FormatControls({ editor, layout }: FormatControlsProps) 
           onClick={() => cmd.highlight(st.highlight === h.color ? null : h.color)}
           disabled={!st.canMark}
           className={cx(
-            'press press-icon rounded-full shrink-0 disabled:opacity-35',
+            'press press-icon rounded-full shrink-0 disabled:opacity-40',
             dot,
             st.highlight === h.color &&
               'ring-2 ring-primary ring-offset-2 ring-offset-white dark:ring-offset-[#111820]',
@@ -274,7 +274,7 @@ export default function FormatControls({ editor, layout }: FormatControlsProps) 
             <button
               type="button"
               aria-label={`Paragraph style: ${(STYLES.find(x => x.on) ?? STYLES[3]).label}`}
-              className="note-bar-select shrink-0 w-[124px] h-8 pl-3 pr-2 rounded-lg flex items-center justify-between gap-1 text-13 font-medium text-slate-700 dark:text-slate-200 outline-none"
+              className="note-bar-select shrink-0 w-[104px] h-8 pl-3 pr-2 rounded-lg flex items-center justify-between gap-1 text-13 font-medium text-slate-700 dark:text-slate-200 outline-none"
             >
               <span className="truncate">{(STYLES.find(x => x.on) ?? STYLES[3]).label}</span>
               <svg

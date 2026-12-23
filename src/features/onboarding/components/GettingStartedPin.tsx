@@ -2,10 +2,10 @@ import { useState } from 'react'
 
 import { GoalRing } from '@/features/goals/components/Shared'
 import { GlyphTile } from '@/features/help/components/HelpGlyph'
-import { IconChevronRight } from '@/shared/components/Icons'
 import { MONEY_IN } from '@/shared/lib/tones'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
+import RowChevron from '@/shared/ui/RowChevron'
 
 import GettingStartedSheet from './GettingStartedSheet'
 
@@ -70,9 +70,7 @@ export default function GettingStartedPin({ gs, className = '' }: GettingStarted
             {gs.next ? `Next: ${gs.next.title}` : `${gs.doneCount} of ${gs.total} done`}
           </span>
         </span>
-        <span className="text-slate-300 dark:text-slate-600 shrink-0">
-          <IconChevronRight size={18} />
-        </span>
+        <RowChevron />
       </Card>
       <GettingStartedSheet open={open} onClose={() => setOpen(false)} gs={gs} />
     </section>

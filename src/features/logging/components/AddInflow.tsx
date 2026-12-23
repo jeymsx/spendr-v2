@@ -12,7 +12,7 @@ import { useCategoryGuess, guessLabel } from '@/features/logging/hooks/useCatego
 import { useQuickPrefill } from '@/features/logging/hooks/useQuickPrefill'
 import ConversionChip from '@/shared/components/ConversionChip'
 import DiscardSheet from '@/shared/components/DiscardSheet'
-import { IconCalendar, IconChevronLeft, IconTemplate } from '@/shared/components/Icons'
+import { IconChevronLeft, IconTemplate } from '@/shared/components/Icons'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLeaveGuard } from '@/shared/hooks/useBackGuard'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
@@ -23,7 +23,7 @@ import { isoToDateInput, dateInputToIso } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
 import AmountInput from '@/shared/ui/AmountInput'
 import Button from '@/shared/ui/Button'
-import DateInput from '@/shared/ui/DateInput'
+import DateField from '@/shared/ui/DateField'
 import { fieldFrame } from '@/shared/ui/Field'
 import IconButton from '@/shared/ui/IconButton'
 import PinnedTop from '@/shared/ui/PinnedTop'
@@ -281,7 +281,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
       })
     } catch (e) {
       console.error('[AddInflow] save failed:', e)
-      showToast('Could not save the income', 'error')
+      showToast('Could not save the income. Try again.', 'error')
       setSaving(false)
     }
   }
@@ -415,18 +415,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
         {/* Date — last */}
         <div>
           <SectionLabel>Date</SectionLabel>
-          <div className={fieldFrame()}>
-            <span className="text-slate-400 dark:text-slate-500 shrink-0">
-              <IconCalendar />
-            </span>
-            <DateInput
-              aria-label="Date"
-              value={date}
-              max={localDateStr(new Date())}
-              onChange={(e: { target: { value: string } }) => e.target.value && setDate(e.target.value)}
-              className="flex-1 min-w-0 bg-transparent text-sm font-medium text-slate-800 dark:text-white outline-none"
-            />
-          </div>
+          <DateField label="Date" value={date} max={localDateStr(new Date())} onChange={setDate} />
         </div>
       </div>
 

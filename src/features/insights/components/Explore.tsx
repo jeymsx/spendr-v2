@@ -4,11 +4,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { NET_RANGE_WORDS } from '@/features/insights/lib/netWorthOverTime'
 import { openFrom } from '@/features/insights/lib/zoom'
-import { IconChevronRight } from '@/shared/components/Icons'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { DEFAULT_ACCENT, MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
 import Card from '@/shared/ui/Card'
+import RowChevron from '@/shared/ui/RowChevron'
 import SectionHeading from '@/shared/ui/SectionHeading'
 
 import { CHART_COLORS } from './Charts'
@@ -105,7 +105,7 @@ function MiniBars({ values, color, lived }: MiniBarsProps) {
       {values.map((v, i) => (
         <span
           key={i}
-          className="flex-1 rounded-t-[2px]"
+          className="flex-1 rounded-t-xs"
           style={{
             height: max > 0 && v > 0 ? `${Math.max(8, (v / max) * 100)}%` : '2px',
             backgroundColor: color,
@@ -170,9 +170,7 @@ function Tile({ to, zoom, title, caption, label, children, wide = false }: TileP
     >
       <span className="flex items-center justify-between gap-2">
         <span className="text-13 font-semibold text-slate-800 dark:text-white truncate">{title}</span>
-        <span className="text-slate-300 dark:text-slate-600 shrink-0">
-          <IconChevronRight size={14} strokeWidth="2.2" />
-        </span>
+        <RowChevron />
       </span>
       <span className="flex-1 min-h-0 flex flex-col justify-center">{children}</span>
       <span className="text-12 text-slate-500 dark:text-slate-400 truncate">{caption}</span>
@@ -332,9 +330,7 @@ export default function Explore({ data, range, netWorth, forecast = null, safe =
                 <span className="text-11 text-slate-500 dark:text-slate-400">Safe to spend</span>
                 <span className="text-17 font-semibold text-slate-900 dark:text-white tabular-nums">
                   {fmtCompact(safe.value)}
-                  {safe.unit && (
-                    <span className="text-11 font-medium text-slate-500 dark:text-slate-400"> a day</span>
-                  )}
+                  {safe.unit && <span className="text-11 font-medium text-slate-500 dark:text-slate-400"> a day</span>}
                 </span>
               </span>
               <span className="flex-1 min-w-0">

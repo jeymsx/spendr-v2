@@ -16,6 +16,7 @@ import {
   transferDateLine,
 } from '@/features/recurring/lib/recurring'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { leaveThen } from '@/shared/lib/backGuard'
 import { currencyOfAccountName, currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { usePageTitle } from '@/shared/lib/pageTitle'
@@ -136,7 +137,7 @@ export default function WebRecurringItem() {
                   showToast('Undone')
                 } catch (err) {
                   console.error('[WebRecurringItem] undo failed:', err)
-                  showToast('Could not undo', 'error')
+                  showToast('Could not undo that. Try again.', 'error')
                 }
               },
             }
@@ -149,7 +150,7 @@ export default function WebRecurringItem() {
         return
       }
       console.error('[WebRecurringItem] post failed:', e)
-      showToast('Could not post', 'error')
+      showToast('Could not post it. Try again.', 'error')
     } finally {
       setPosting(false)
     }
@@ -162,7 +163,7 @@ export default function WebRecurringItem() {
       await db.recurring.update(rec.id!, { active: !rec.active })
     } catch (e) {
       console.error('[WebRecurringItem] toggle failed:', e)
-      showToast('Could not update', 'error')
+      showToast('Could not update it. Try again.', 'error')
     } finally {
       setToggling(false)
     }
@@ -174,10 +175,10 @@ export default function WebRecurringItem() {
       await db.recurring.delete(recId)
       await deleteRecurringRemote(recId, rec?.name, rec?.syncId)
       showToast(income ? 'Income deleted' : transfer ? 'Transfer deleted' : 'Bill deleted')
-      navigate('/recurring', { replace: true })
+      leaveThen(() => navigate('/recurring', { replace: true }))
     } catch (e) {
       console.error('[WebRecurringItem] delete failed:', e)
-      showToast('Could not delete', 'error')
+      showToast('Could not delete it. Try again.', 'error')
       setDeleting(false)
     }
   }
@@ -222,7 +223,7 @@ export default function WebRecurringItem() {
           transfer={transfer}
           size={30}
           dim={!rec.active}
-          boxClass="w-16 h-16 rounded-[20px]"
+          boxClass="w-16 h-16 rounded-2xl"
         />
       }
       title={rec.name}
@@ -272,7 +273,7 @@ export default function WebRecurringItem() {
             trigger={<Btn variant="ghost" icon={<IMore size={16} />} label="More" />}
           >
             <MenuItem icon={<ITrash />} danger onSelect={() => setConfirmDel(true)}>
-              Delete this {noun}
+              Delete {noun}
             </MenuItem>
           </Popover>
         </>

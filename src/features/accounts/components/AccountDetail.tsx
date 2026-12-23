@@ -298,7 +298,9 @@ export default function AccountDetail() {
         } else {
           console.error('[AccountDetail] card payment failed:', e)
           showToast(
-            err?.message && /no exchange rate/i.test(err.message) ? err.message : 'Could not record the payment',
+            err?.message && /no exchange rate/i.test(err.message)
+              ? err.message
+              : 'Could not record the payment. Try again.',
             'error',
           )
         }
@@ -320,7 +322,7 @@ export default function AccountDetail() {
       showToast(`Logged ${fmt(lateInfo.total, account.currency)} finance charge`)
     } catch (e) {
       console.error('[AccountDetail] finance charge failed:', e)
-      showToast('Could not log the charge', 'error')
+      showToast('Could not log the charge. Try again.', 'error')
     } finally {
       chargeInFlight.current = false
       setLoggingCharge(false)
@@ -412,7 +414,7 @@ export default function AccountDetail() {
         )
       } catch (e) {
         console.error('[AccountDetail] value update failed:', e)
-        showToast('Could not save the value', 'error')
+        showToast('Could not save the value. Try again.', 'error')
       } finally {
         setValueSaving(false)
       }
@@ -439,7 +441,7 @@ export default function AccountDetail() {
         )
       } catch (e) {
         console.error('[AccountDetail] loan payment failed:', e)
-        showToast('Could not record the payment', 'error')
+        showToast('Could not record the payment. Try again.', 'error')
       } finally {
         setLoanPaying(false)
       }

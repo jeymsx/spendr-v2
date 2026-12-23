@@ -552,7 +552,7 @@ export default function StoryShell({
           aria-modal="true"
           aria-label={title}
           tabIndex={-1}
-          className="absolute inset-0 mx-auto w-full max-w-[440px] overflow-hidden select-none outline-none sm:top-4 sm:bottom-4 sm:rounded-[28px]"
+          className="absolute inset-0 mx-auto w-full max-w-[440px] overflow-hidden select-none outline-none sm:top-4 sm:bottom-4 sm:rounded-4xl"
           style={{ y, opacity }}
         >
           {/* The slide's colour, full bleed. The next fades in over the last,

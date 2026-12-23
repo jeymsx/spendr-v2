@@ -4,7 +4,6 @@ import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { nextBillLeft } from '@/features/accounts/lib/creditBills'
 import { estimateConversion } from '@/features/transactions/lib/transferLegs'
 import FadeScroller from '@/shared/components/FadeScroller'
-import { IconChevronRight } from '@/shared/components/Icons'
 import SwipeConfirm from '@/shared/components/SwipeConfirm'
 import { useAccountChoice, useOpeningAmount } from '@/shared/hooks/usePaymentDefaults'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
@@ -13,12 +12,13 @@ import { parseMoney, numToMoneyStr, typedAmount } from '@/shared/lib/money/money
 import { MONEY_IN } from '@/shared/lib/tones'
 import AmountHero from '@/shared/ui/AmountHero'
 import AmountInput from '@/shared/ui/AmountInput'
+import Chip from '@/shared/ui/Chip'
 import DetailRow from '@/shared/ui/DetailRow'
 import { RAIL_TOUCH } from '@/shared/ui/Rail'
+import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 
 import AccountPickerSheet, { AccountChip } from './AccountPickerSheet'
-import { chipClass } from './Shared'
 
 import type { CardDue } from '@/features/accounts/lib/creditBills'
 import type { Account } from '@/types'
@@ -163,14 +163,7 @@ export default function CardPaymentSheet({
 
   return (
     <>
-      <Sheet
-        open={open}
-        onClose={onClose}
-        z={120}
-        scrim={55}
-        dismissible={!saving}
-        ariaLabel={`Pay ${card?.name ?? 'card'}`}
-      >
+      <Sheet open={open} onClose={onClose} z={120} dismissible={!saving} ariaLabel={`Pay ${card?.name ?? 'card'}`}>
         <div className="pb-1">
           <div className="text-center">
             <h3 className="text-17 font-semibold text-slate-900 dark:text-white">Pay {card?.name}</h3>
@@ -209,14 +202,13 @@ export default function CardPaymentSheet({
                presets that are not there. */
             <FadeScroller axis="x" style={RAIL_TOUCH} className="flex items-center gap-2 mb-5 -mx-5 px-5 pb-0.5">
               {presets.map(p => (
-                <button
+                <Chip
+                  on={Math.abs(value - p.value) < 0.005}
                   key={p.label}
-                  type="button"
                   onClick={() => setAmount(numToMoneyStr(p.value))}
-                  className={chipClass(Math.abs(value - p.value) < 0.005)}
                 >
                   {p.label} · {fmt(p.value, cardCur)}
-                </button>
+                </Chip>
               ))}
             </FadeScroller>
           )}
@@ -253,9 +245,7 @@ export default function CardPaymentSheet({
                   {from?.name ?? 'Choose an account'}
                 </span>
               </span>
-              <span className="text-slate-300 dark:text-slate-600 shrink-0" aria-hidden="true">
-                <IconChevronRight />
-              </span>
+              <RowChevron />
             </button>
           )}
 

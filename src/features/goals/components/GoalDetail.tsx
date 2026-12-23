@@ -6,13 +6,16 @@ import { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
 import { goalLine, inLastMonth } from '@/features/goals/lib/goalLine'
 import { allocateGoals, isFundable, pace, monthsUntil } from '@/features/goals/lib/goals'
 import DeleteConfirmSheet from '@/shared/components/DeleteConfirmSheet'
+import { IconArchive, IconTrash, IconUnarchive } from '@/shared/components/Icons'
 import SubPage from '@/shared/components/SubPage'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { leaveThen } from '@/shared/lib/backGuard'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import { useToast } from '@/shared/providers/ToastContext'
+import ActionList from '@/shared/ui/ActionList'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import DetailRow from '@/shared/ui/DetailRow'
@@ -66,7 +69,7 @@ export default function GoalDetail() {
       showToast(on ? 'Archived, its funding is freed up' : 'Goal restored')
     } catch (e) {
       console.error('[GoalDetail] archive failed:', e)
-      showToast('Could not archive that', 'error')
+      showToast('Could not archive the goal. Try again.', 'error')
     } finally {
       setWorking(false)
     }
@@ -81,10 +84,10 @@ export default function GoalDetail() {
       showToast('Goal deleted')
       /* Leaving the page it was about, with replace so Back does not walk
          into a dead route. */
-      navigate('/goals', { replace: true })
+      leaveThen(() => navigate('/goals', { replace: true }))
     } catch (e) {
       console.error('[GoalDetail] delete failed:', e)
-      showToast('Could not delete that', 'error')
+      showToast('Could not delete the goal. Try again.', 'error')
       setWorking(false)
     }
   }
@@ -180,7 +183,7 @@ export default function GoalDetail() {
       <div className="flex flex-col items-center px-5 mt-2">
         <GoalRing pct={goal.progress} complete={goal.complete} muted={goal.archived} size={168} stroke={11}>
           <span className="text-[46px] leading-none" aria-hidden="true">
-            {goal.icon ?? '🎯'}
+            {goal.icon || '🎯'}
           </span>
           <span
             className={`mt-2.5 text-14 font-bold tabular-nums ${
@@ -313,18 +316,29 @@ export default function GoalDetail() {
           and burying them under a Save button meant opening a form you did
           not want in order to reach them. Same place a person's page keeps
           them, and the same order: the reversible one first. */}
-      <section className="px-5 mt-7 flex flex-col gap-2.5">
-        <Button block variant={goal.archived ? 'secondary' : 'outline'} disabled={working} onClick={handleArchive}>
-          {goal.archived ? 'Restore this goal' : 'Archive'}
-        </Button>
-        <Button block variant="dangerTint" disabled={working} onClick={() => setConfirmDel(true)}>
-          Delete this goal
-        </Button>
-        <p className="text-center text-11 text-slate-400 dark:text-slate-500">
-          {goal.archived
-            ? 'Archived, so it is not claiming any of your balance.'
-            : 'Archiving frees the money it is holding for the goals below it.'}
-        </p>
+      <section className="px-5 mt-7">
+        <ActionList
+          actions={[
+            {
+              label: goal.archived ? 'Restore goal' : 'Archive goal',
+              icon: goal.archived ? <IconUnarchive size={18} /> : <IconArchive size={18} />,
+              disabled: working,
+              onSelect: handleArchive,
+            },
+            {
+              label: 'Delete goal',
+              icon: <IconTrash size={18} />,
+              danger: true,
+              disabled: working,
+              onSelect: () => setConfirmDel(true),
+            },
+          ]}
+          note={
+            goal.archived
+              ? 'Archived, so it is not claiming any of your balance.'
+              : 'Archiving frees the money it is holding for the goals below it.'
+          }
+        />
       </section>
 
       <DeleteConfirmSheet
@@ -349,7 +363,7 @@ export default function GoalDetail() {
         /* Deleting the subject of a page has to leave it, or the next paint
            is "Goal not found" on a screen you were just editing. `replace`
            so Back does not walk into the same dead route. */
-        onDeleted={() => navigate('/goals', { replace: true })}
+        onDeleted={() => leaveThen(() => navigate('/goals', { replace: true }))}
       />
     </SubPage>
   )

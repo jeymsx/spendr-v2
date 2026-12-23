@@ -209,7 +209,7 @@ export default function WebCategory() {
         }
       >
         {loading ? (
-          <Skeleton className="h-[220px] rounded-[14px]" />
+          <Skeleton className="h-[220px] rounded-xl" />
         ) : (
           <Bars
             data={months}

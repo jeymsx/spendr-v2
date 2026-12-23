@@ -1,11 +1,11 @@
 import BillMark from '@/features/recurring/components/BillMark'
 import { FREQ_SHORT, dueStatus, DUE_TONE } from '@/features/recurring/lib/recurring'
 import { isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
-import { IconChevronRight } from '@/shared/components/Icons'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import Divider from '@/shared/ui/Divider'
 import MiddleTruncate from '@/shared/ui/MiddleTruncate'
+import RowChevron from '@/shared/ui/RowChevron'
 
 import type { EnrichedRecurring } from '@/features/recurring/lib/recurringList'
 
@@ -121,9 +121,7 @@ export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
           </span>
         </span>
 
-        <span className="shrink-0 text-slate-300 dark:text-slate-600">
-          <IconChevronRight size={15} strokeWidth="2" />
-        </span>
+        <RowChevron />
       </button>
       {/* Inset to the tile, not to the card: the row is led by a 40px mark,
           so a full-width rule would cut the card rather than separate two

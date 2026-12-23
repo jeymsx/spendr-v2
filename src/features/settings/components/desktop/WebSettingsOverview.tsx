@@ -82,7 +82,7 @@ import { isSupabaseConfigured } from '@/sync/supabase'
  */
 export default function WebSettingsOverview() {
   const navigate = useNavigate()
-  const { theme, style, accentColor } = useTheme()
+  const { theme, style, accentColor, accentChoice } = useTheme()
   const { user, signOut } = useAuth()
   const { showToast } = useToast()
   const { status: syncStatus } = useSyncManager()
@@ -133,7 +133,7 @@ export default function WebSettingsOverview() {
   const currency = read('currency') ?? 'PHP'
   const letter = (name || 'S').trim().charAt(0).toUpperCase() || 'S'
 
-  const accent = ACCENT_COLORS.find(c => c.hex.toLowerCase() === String(accentColor).toLowerCase())
+  const accent = ACCENT_COLORS.find(c => c.hex.toLowerCase() === accentChoice.toLowerCase())
   const lastSync = read('lastSync')
   const sync = !user
     ? { text: 'Off', dot: 'bg-slate-300 dark:bg-slate-600', tone: '' }
@@ -224,7 +224,7 @@ export default function WebSettingsOverview() {
       setSignOutOpen(false)
     } catch (e) {
       console.error('[Settings] sign-out failed:', e)
-      showToast('Sign-out failed', 'error')
+      showToast('Could not sign out. Try again.', 'error')
     } finally {
       setSigningOut(false)
     }
@@ -352,11 +352,11 @@ export default function WebSettingsOverview() {
         <Section title="Data">
           <LinkRow
             icon={<IDownload size={17} />}
-            label="Reports & exports"
+            label="Reports and exports"
             to="/settings/reports"
             value="Monthly report, spreadsheet, CSV"
           />
-          <LinkRow icon={<IShield size={17} />} label="Backup & restore" to="/settings/backup" value={backupLine} />
+          <LinkRow icon={<IShield size={17} />} label="Backup and restore" to="/settings/backup" value={backupLine} />
           <LinkRow
             icon={<ITrash size={17} />}
             label="Recently deleted"

@@ -59,7 +59,7 @@ export function RowsSkeleton({ rows = 6 }: RowsSkeletonProps) {
           key={i}
           className="flex items-center gap-4 h-[52px] px-6 border-b border-[var(--d-border)] last:border-b-0"
         >
-          <Skeleton className="h-8 w-8 rounded-[10px] shrink-0" />
+          <Skeleton className="h-8 w-8 rounded-xl shrink-0" />
           <Skeleton className="h-3.5" style={{ width: `${28 + ((i * 37) % 30)}%` }} />
           <span className="flex-1" />
           <Skeleton className="h-3.5 w-20" />
@@ -71,7 +71,7 @@ export function RowsSkeleton({ rows = 6 }: RowsSkeletonProps) {
 
 /** One account card, at the real ones' shape on a computer (pro.css .d-card-grid). */
 export function CardSkeleton() {
-  return <Skeleton className="rounded-[18px]" style={{ aspectRatio: '1.586' }} />
+  return <Skeleton className="rounded-2xl" style={{ aspectRatio: '1.586' }} />
 }
 
 /**
@@ -127,7 +127,7 @@ export function ChartPanelSkeleton({ height = 260, className = '' }: ChartPanelS
         <Skeleton className="h-4 w-40" />
       </div>
       <div className="d-panel-body">
-        <Skeleton className="rounded-[14px]" style={{ height }} />
+        <Skeleton className="rounded-xl" style={{ height }} />
       </div>
     </div>
   )
@@ -290,7 +290,7 @@ interface DetailHeadProps {
 function DetailHead({ round = false }: DetailHeadProps) {
   return (
     <div className="flex items-center gap-4 mb-7">
-      <Skeleton className={`h-16 w-16 shrink-0 ${round ? 'rounded-full' : 'rounded-[20px]'}`} />
+      <Skeleton className={`h-16 w-16 shrink-0 ${round ? 'rounded-full' : 'rounded-2xl'}`} />
       <div className="flex-1 min-w-0">
         <Skeleton className="h-8 w-56" />
         <div className="mt-3 flex gap-2">
@@ -399,7 +399,7 @@ export function NoteListSkeleton({ notes = 4 }: NoteListSkeletonProps) {
 export function NoteEditorSkeleton() {
   return (
     <div className="p-5" aria-hidden="true">
-      <Skeleton className="h-[42px] rounded-[16px]" />
+      <Skeleton className="h-[42px] rounded-2xl" />
       <Skeleton className="mt-5 mx-auto h-3 w-40" />
       <Skeleton className="mt-7 h-8 w-56" />
       {[88, 94, 72, 81, 40].map((w, i) => (
@@ -480,7 +480,7 @@ export function ChallengeCardsSkeleton() {
       <div className="grid grid-cols-3 gap-5">
         {Array.from({ length: 6 }, (_, i) => (
           <div key={i} className="d-panel flex items-start gap-3 px-4 py-4 h-[138px]">
-            <Skeleton className="h-10 w-10 rounded-[14px] shrink-0" />
+            <Skeleton className="h-10 w-10 rounded-xl shrink-0" />
             <div className="flex-1 min-w-0">
               <Skeleton className="h-4 w-32" />
               <Skeleton className="mt-2.5 h-3 w-[90%]" />
@@ -507,7 +507,7 @@ function HomeSkeleton() {
         </div>
       </div>
       <div className="grid grid-cols-12 gap-5 mb-8">
-        <Skeleton className="col-span-5 h-[268px] rounded-[30px]" />
+        <Skeleton className="col-span-5 h-[268px] rounded-4xl" />
         <div className="col-span-7 grid grid-cols-2 gap-5">
           {[0, 1, 2, 3].map(i => (
             <StatCardSkeleton key={i} />
@@ -651,7 +651,7 @@ export function RouteSkeleton() {
   else if (section === 'categories') {
     body = (
       <>
-        <HeadSkeleton eyebrow actions={1} media={<Skeleton className="h-12 w-12 rounded-[14px]" />} />
+        <HeadSkeleton eyebrow actions={1} media={<Skeleton className="h-12 w-12 rounded-xl" />} />
         <StatsSkeleton />
         <ChartPanelSkeleton height={220} className="mb-5" />
         <TableSkeleton rows={5} title />

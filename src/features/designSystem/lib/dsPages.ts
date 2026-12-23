@@ -36,13 +36,20 @@ export const DS_GROUPS: DsGroup[] = [
     ],
   },
   {
+    label: 'What there is',
+    pages: [
+      { slug: 'screens', title: 'Screens', blurb: 'Every screen, in every look' },
+      { slug: 'components', title: 'All components', blurb: 'By name, and what each is for' },
+    ],
+  },
+  {
     label: 'Phone components',
     pages: [
       { slug: 'buttons', title: 'Buttons', blurb: 'Button and IconButton' },
-      { slug: 'cards', title: 'Cards and lists', blurb: 'Card, rows, headings' },
-      { slug: 'inputs', title: 'Inputs', blurb: 'Field, Segmented, Switch' },
+      { slug: 'cards', title: 'Cards and lists', blurb: 'Card, rows, headings, the end of a page' },
+      { slug: 'inputs', title: 'Inputs', blurb: 'Amounts, fields, choices, switches' },
       { slug: 'feedback', title: 'Status', blurb: 'Empty, progress, loading' },
-      { slug: 'sheets', title: 'Sheets', blurb: 'The one way to ask or edit' },
+      { slug: 'sheets', title: 'Sheets and menus', blurb: 'Asking, editing, a few actions' },
     ],
   },
   {

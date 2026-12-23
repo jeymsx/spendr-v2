@@ -131,7 +131,7 @@ export const START: HelpArticle[] = [
           'Type a Description if you like, such as where you bought it.',
           'Pick a category from the row of tiles.',
           'Choose the Account it came from.',
-          'Check the date, then press Review expense.',
+          'Check the date, then press Review.',
           'Press Save transaction.',
         ],
       },
@@ -161,7 +161,7 @@ export const START: HelpArticle[] = [
           'Type a Description if you like, such as who it came from.',
           'Pick a category, such as Salary or Income.',
           'Choose the Account it landed in.',
-          'Press Review income, then Save transaction.',
+          'Press Review, then Save transaction.',
         ],
       },
       {
@@ -192,7 +192,7 @@ export const START: HelpArticle[] = [
           'Press Select source and pick the account it leaves.',
           'Press Select destination and pick where it lands.',
           'If you were charged one, type it under Transfer fee (optional).',
-          'Press Review transfer, then Save transaction.',
+          'Press Review, then Save transaction.',
         ],
       },
       { shot: 'ql-transfer-form', caption: 'Quick log turned “1000 from gcash to bpi savings” into this transfer.' },
@@ -242,7 +242,7 @@ export const START: HelpArticle[] = [
     topic: 'start',
     title: 'How do I add a bill that repeats?',
     summary:
-      'Open Recurring from Home and press +. Enter the amount, name, category, account, how often it repeats and when it’s next due.',
+      'Open Recurring from Home, press + and choose Bill. Enter the amount, name, category, account, how often it repeats and when it’s next due.',
     keywords: ['subscription', 'rent', 'netflix', 'meralco', 'monthly payment', 'repeat', 'internet bill'],
     body: [
       {
@@ -250,8 +250,8 @@ export const START: HelpArticle[] = [
       },
       {
         steps: [
-          'On Home, press Recurring, then + at the top.',
-          'Leave it on Bill and type the amount.',
+          'On Home, press Recurring, then + at the top, and choose Bill.',
+          'Type the amount.',
           'Give it a Name, like Netflix or rent.',
           'Pick a Category and the Account it’s paid from.',
           'Choose how often it comes under Frequency.',

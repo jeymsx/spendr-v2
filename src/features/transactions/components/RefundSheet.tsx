@@ -1,11 +1,9 @@
 import { useMemo, useState } from 'react'
 
 import AccountPickerSheet, { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
-import { chipClass } from '@/features/accounts/components/Shared'
 import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { refundableAmount, refundedAmount } from '@/features/transactions/lib/txMoney'
 import FadeScroller from '@/shared/components/FadeScroller'
-import { IconChevronRight } from '@/shared/components/Icons'
 import { useAccountChoice, useOpeningAmount } from '@/shared/hooks/usePaymentDefaults'
 import { currencyOfAccountName, currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt, baseDecimals } from '@/shared/lib/money/money'
@@ -14,8 +12,10 @@ import { MONEY_IN } from '@/shared/lib/tones'
 import AmountHero from '@/shared/ui/AmountHero'
 import AmountInput from '@/shared/ui/AmountInput'
 import Button from '@/shared/ui/Button'
+import Chip from '@/shared/ui/Chip'
 import DetailRow from '@/shared/ui/DetailRow'
 import { RAIL_TOUCH } from '@/shared/ui/Rail'
+import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 
 import type { Account, Transaction } from '@/types'
@@ -113,7 +113,7 @@ export default function RefundSheet({
 
   return (
     <>
-      <Sheet open={open} onClose={onClose} z={130} scrim={55} dismissible={!saving} ariaLabel="Log a refund">
+      <Sheet open={open} onClose={onClose} z={130} dismissible={!saving} ariaLabel="Log a refund">
         <div className="pb-1">
           <h3 className="text-center text-17 font-semibold text-slate-900 dark:text-white">Log a refund</h3>
 
@@ -124,14 +124,13 @@ export default function RefundSheet({
           {presets.length > 1 && (
             <FadeScroller axis="x" style={RAIL_TOUCH} className="flex items-center gap-2 mb-5 -mx-5 px-5 pb-0.5">
               {presets.map(p => (
-                <button
+                <Chip
+                  on={Math.abs(value - p.value) < 0.005}
                   key={p.label}
-                  type="button"
                   onClick={() => setAmount(numToMoneyStr(p.value))}
-                  className={chipClass(Math.abs(value - p.value) < 0.005)}
                 >
                   {p.label} · {fmt(p.value, cur)}
-                </button>
+                </Chip>
               ))}
             </FadeScroller>
           )}
@@ -155,9 +154,7 @@ export default function RefundSheet({
                 {to?.name ?? 'Choose an account'}
               </span>
             </span>
-            <span className="text-slate-300 dark:text-slate-600 shrink-0" aria-hidden="true">
-              <IconChevronRight />
-            </span>
+            <RowChevron />
           </button>
 
           {/* Said, not blocked. A shop can hand back more than you paid, and a

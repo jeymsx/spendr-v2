@@ -89,8 +89,8 @@ const ride = (x: number) => `translate(calc(-50% + ${x}px), -50%)`
  * and the spinner borrows the same value so a delete in flight does not
  * suddenly spin in the accent colour. */
 const TONE = {
-  primary: { track: 'bg-primary', ink: 'var(--color-primary)' },
-  danger: { track: 'bg-red-500', ink: MONEY_OUT },
+  primary: { track: 'bg-primary', ink: 'var(--color-primary)', words: 'text-on-primary', knob: 'bg-(--accent-knob)' },
+  danger: { track: 'bg-red-500', ink: MONEY_OUT, words: 'text-white', knob: 'bg-white' },
 }
 
 export interface SwipeConfirmProps {
@@ -243,8 +243,8 @@ export default function SwipeConfirm({
       {/* White on the accent, fading as the capsule comes to cover it. */}
       <span
         ref={labelRef}
-        className="absolute inset-0 flex items-center justify-center
-          text-14 font-semibold text-white pointer-events-none"
+        className={`absolute inset-0 flex items-center justify-center
+          text-14 font-semibold pointer-events-none ${skin.words}`}
       >
         {showLabel}
       </span>
@@ -269,7 +269,7 @@ export default function SwipeConfirm({
           filter: 'drop-shadow(0 1px 4px rgba(0,0,0,0.2))',
         }}
       >
-        <span ref={capsuleRef} className="absolute inset-0 bg-white" style={{ clipPath: reveal(0) }} />
+        <span ref={capsuleRef} className={`absolute inset-0 ${skin.knob}`} style={{ clipPath: reveal(0) }} />
       </span>
 
       {/* Rides the capsule's leading cap, which is why it is moved by the

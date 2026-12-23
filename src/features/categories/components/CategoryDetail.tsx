@@ -10,7 +10,6 @@ import {
   buildSpendTrend,
   spendSpan,
   spendBaseline,
-  TrendRangeChips,
   BalanceTrend,
 } from '@/features/accounts/components/Trend'
 import { budgetTone } from '@/features/budget/components/BudgetMeter'
@@ -34,6 +33,7 @@ import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import { ListEnd, useInfiniteList } from '@/shared/ui/InfiniteList'
 import ProgressBar from '@/shared/ui/ProgressBar'
+import RangePills from '@/shared/ui/RangePills'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import { SkeletonHero, SkeletonList } from '@/shared/ui/Skeleton'
 
@@ -282,7 +282,7 @@ export default function CategoryDetail() {
                 padClass=""
               />
               <div className="mt-2.5">
-                <TrendRangeChips range={range.key} onRange={setTrendRange} ranges={SPEND_TREND_RANGES} />
+                <RangePills options={SPEND_TREND_RANGES} value={range.key} onChange={setTrendRange} />
               </div>
             </Card>
           </section>

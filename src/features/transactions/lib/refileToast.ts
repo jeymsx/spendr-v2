@@ -68,7 +68,7 @@ export function announceRefile(
         })
       } catch (e) {
         console.error(`[${tag}] moving the others failed:`, e)
-        showToast('Could not move the others', 'error')
+        showToast('Could not move the others. Try again.', 'error')
       }
     },
   })

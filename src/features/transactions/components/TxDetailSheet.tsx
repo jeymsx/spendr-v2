@@ -201,7 +201,7 @@ export default function TxDetailSheet({
       setRefundOpen(false)
     } catch (e) {
       console.error('[TxDetailSheet] refund failed:', e)
-      showToast((e as Error | undefined)?.message ?? 'Could not log that refund', 'error')
+      showToast((e as Error | undefined)?.message ?? 'Could not log the refund. Try again.', 'error')
     } finally {
       setRefunding(false)
     }
@@ -355,7 +355,7 @@ export default function TxDetailSheet({
             )
           } catch (err) {
             console.error('[TxDetailSheet] undo failed:', err)
-            showToast('Undo failed', 'error')
+            showToast('Could not undo that. It is in Recently deleted.', 'error')
           }
         },
       })
@@ -509,7 +509,6 @@ export default function TxDetailSheet({
            the details, as their Cancel does; from the details they close. */
         onBack={mode === 'detail' ? null : () => setMode('detail')}
         z={zIndex}
-        scrim={55}
         /* Not while it is writing: the sheet that is saving or deleting a
            transaction must not be dismissed out from under the write. This
            is the `if (saving) return` the old local close() opened with. */

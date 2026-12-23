@@ -10,10 +10,9 @@ import { cx } from './cx'
  * and colourings are kept exactly, so moving a call site here changes no
  * pixel; what changes is that the next one is a prop, not a tenth recipe.
  *
- * New code reaches for `primary` (on a page or a card), `white` (on the
- * accent) or `current` (follows the text it sits in). The other tones keep
- * older screens as they were and should fold into those three when the
- * screen is next redesigned.
+ * Three tones: `primary` (on a page or a card), `white` (on the accent or a
+ * dark picture) and `current` (follows the text it sits in). There were six
+ * more, for the screens this was collected from, and they are gone.
  *
  * ── Why it still uses animate-spin ──
  *
@@ -40,18 +39,6 @@ const TONE = {
   white: 'border-white/30 border-t-white',
   /** Follows the text colour it sits in: Button's own. */
   current: 'border-current/30 border-t-current',
-  /** Older: a brighter track on the accent (sign in, import). */
-  'white-40': 'border-white/40 border-t-white',
-  /** Older: the onboarding's dark glass stage. */
-  'white-25': 'border-white/25 border-t-white',
-  /** Older: a full accent ring with a gap rather than a faint track. */
-  'primary-gap': 'border-primary border-t-transparent',
-  /** Older: a full ring in the text colour, with a gap. */
-  'current-gap': 'border-current border-t-transparent',
-  /** Older: a slate track, for a light surface whatever the theme. */
-  slate: 'border-slate-300 border-t-primary',
-  /** The computer's tokens: the strong border and the text colour. */
-  desktop: 'border-[var(--d-border-strong)] border-t-[var(--d-text)]',
 } as const
 
 /** Pixel sizes; each maps to the Tailwind box it always was. */

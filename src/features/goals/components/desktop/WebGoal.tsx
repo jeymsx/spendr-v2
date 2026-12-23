@@ -8,6 +8,7 @@ import { goalLine, inLastMonth } from '@/features/goals/lib/goalLine'
 import { allocateGoals, isFundable, pace, monthsUntil } from '@/features/goals/lib/goals'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { leaveThen } from '@/shared/lib/backGuard'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { usePageTitle } from '@/shared/lib/pageTitle'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
@@ -83,7 +84,7 @@ export default function WebGoal() {
       showToast(on ? 'Archived, its funding is freed up' : 'Goal restored')
     } catch (e) {
       console.error('[WebGoal] archive failed:', e)
-      showToast('Could not archive that', 'error')
+      showToast('Could not archive the goal. Try again.', 'error')
     } finally {
       setWorking(false)
     }
@@ -97,10 +98,10 @@ export default function WebGoal() {
       // Without this the next pull puts it back from the cloud.
       await deleteGoalRemote(goal.name, goal.syncId)
       showToast('Goal deleted')
-      navigate('/goals', { replace: true })
+      leaveThen(() => navigate('/goals', { replace: true }))
     } catch (e) {
       console.error('[WebGoal] delete failed:', e)
-      showToast('Could not delete that', 'error')
+      showToast('Could not delete the goal. Try again.', 'error')
       setWorking(false)
     }
   }
@@ -324,7 +325,7 @@ export default function WebGoal() {
         accounts={accounts}
         allGoals={goalRows}
         onClose={() => setEditOpen(false)}
-        onDeleted={() => navigate('/goals', { replace: true })}
+        onDeleted={() => leaveThen(() => navigate('/goals', { replace: true }))}
       />
     </Page>
   )

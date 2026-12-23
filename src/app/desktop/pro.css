@@ -90,6 +90,9 @@ html.web.dark {
    none of the navy (index.css html.flat.dark, which sets these surfaces). The
    accent stays on what is selected. */
 html.web.flat.dark {
+  --d-text: #f2f2f2;
+  --d-text-2: #b0b0b0;
+  --d-text-3: #868686;
   background-color: #000000;
   --surface-page: #000000;
   --d-panel: var(--surface-panel);
@@ -608,7 +611,7 @@ html.web .d-btn:focus-visible {
   box-shadow: var(--d-ring);
 }
 html.web .d-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
 }
 /* Busy, not off (the sync button while it syncs): it keeps its look and its focus, and a press does nothing. */
 html.web .d-btn[aria-disabled='true'] {
@@ -987,6 +990,10 @@ html.web .d-table .d-group-row td {
 html.web.dark .d-table .d-group-row td {
   background: rgba(var(--color-primary-rgb), 0.05);
 }
+html.web.flat.dark .d-table .d-group-row td,
+html.web.flat.dark .d-table tbody tr.d-group-row:hover td {
+  background: rgba(255, 255, 255, 0.035);
+}
 html.web .d-table tbody tr.d-group-row:hover td {
   background: var(--d-subtle);
 }
@@ -1219,12 +1226,19 @@ html.web .d-scrim {
     opacity: 0;
   }
 }
+/* Lighter than the phone's in light mode: a dialog here is small, and the
+   page around it stays on the screen. */
+html.web {
+  --scrim: rgb(15 23 42 / 0.24);
+  --scrim-soft: rgb(15 23 42 / 0.18);
+}
+html.web.dark {
+  --scrim: rgb(0 0 0 / 0.5);
+  --scrim-soft: rgb(0 0 0 / 0.45);
+}
 @layer components {
   html.web .d-scrim {
-    background: rgba(15, 23, 42, 0.24);
-  }
-  html.web.dark .d-scrim {
-    background: rgba(0, 0, 0, 0.55);
+    background: var(--scrim);
   }
 }
 /* A date field's calendar (ui/DatePanel). */
@@ -1260,7 +1274,7 @@ html.web .d-cal-step:hover:not(:disabled) {
   color: var(--d-text);
 }
 html.web .d-cal-step:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
 }
 html.web .d-cal-step:focus-visible {
   outline: none;
@@ -1315,7 +1329,7 @@ html.web .d-cal-day.is-on:hover {
   box-shadow: none;
 }
 html.web .d-cal-day:disabled {
-  opacity: 0.3;
+  opacity: 0.4;
 }
 html.web .d-cal-day:focus-visible {
   outline: none;
@@ -1587,10 +1601,7 @@ html.web .d-drawer-scrim {
   position: fixed;
   inset: 0;
   z-index: 180;
-  background: rgba(15, 23, 42, 0.18);
-}
-html.web.dark .d-drawer-scrim {
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--scrim-soft);
 }
 html.web .d-drawer {
   position: fixed;
@@ -2830,6 +2841,13 @@ html.web .d-note-card {
 }
 html.web .d-note-card .page-header {
   padding-top: 0;
+}
+/* Recently deleted is a card of rows on the phone; here the panel is the card. */
+html.web .d-note-card .card {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 /* One line, not two: the note's options button at the end of its formatting
    bar. The header (with the ⋯) keeps its place in the page but takes no

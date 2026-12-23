@@ -12,23 +12,24 @@ import { FREQ_OPTIONS, semiDaysLabel, snapToCutoff } from '@/features/recurring/
 import { validateRecurring, saveRecurring, transferName } from '@/features/recurring/lib/recurringWrite'
 import DiscardSheet from '@/shared/components/DiscardSheet'
 import FadeScroller from '@/shared/components/FadeScroller'
-import { IconChevronRight } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
 import SubPage from '@/shared/components/SubPage'
 import { useBack } from '@/shared/hooks/useBack'
 import { useBackGuard, useLeaveGuard } from '@/shared/hooks/useBackGuard'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
-import { fmt, baseSymbol, baseDecimals, zeroAmount } from '@/shared/lib/money/money'
+import { fmt, baseDecimals, zeroAmount } from '@/shared/lib/money/money'
 import { parseMoney } from '@/shared/lib/money/moneyInput'
 import { moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { toDateInput } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
+import AmountInput from '@/shared/ui/AmountInput'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
-import DateInput from '@/shared/ui/DateInput'
+import Chip from '@/shared/ui/Chip'
+import DateField from '@/shared/ui/DateField'
 import { fieldFrame } from '@/shared/ui/Field'
+import RowChevron from '@/shared/ui/RowChevron'
 import SectionLabel from '@/shared/ui/SectionLabel'
-import Segmented from '@/shared/ui/Segmented'
 import Switch from '@/shared/ui/Switch'
 import { useSwap } from '@/shared/ui/useSwap'
 import { deleteRecurringRemote } from '@/sync/sync'
@@ -73,7 +74,8 @@ type FormErrors = { [K in keyof RecurringErrors]?: string | null }
  * once, and this now does too.
  */
 
-/** Which way it goes: a bill, pay, or money moved between your own accounts. */
+/** Which way it goes: a bill, pay, or money moved between your own accounts.
+ *  Chosen before this opens (features/recurring/lib/newRecurring.ts). */
 type Kind = 'expense' | 'inflow' | 'transfer'
 
 const DRAFT_DEFAULTS = {
@@ -217,21 +219,7 @@ export default function RecurringForm() {
     [categories, kind],
   )
 
-  /* Switching sides drops a category from the other side - Salary is not a
-     bill - and a division, which income never has. */
-  const switchKind = (k: string) => {
-    const next: Kind = k === 'inflow' ? 'inflow' : k === 'transfer' ? 'transfer' : 'expense'
-    setKind(next)
-    if (category && category.type !== next) setCategory(null)
-    if (next !== 'expense') setSplit(null)
-    setErrors({})
-  }
-
   const noun = isIncome ? 'Income' : isTransfer ? 'Transfer' : 'Bill'
-  /* Switching kind swaps fields in and out of the column. They resolve out
-     of the shared short blur (ui/useSwap) rather than appearing in a frame;
-     nothing plays when the form first opens. */
-  const swapKind = useSwap(kind)
   const daysLabel = semiDaysLabel(semiDays)
   const swapDays = useSwap(daysLabel)
 
@@ -321,7 +309,7 @@ export default function RecurringForm() {
       leaveGuard.leave(back)
     } catch (e) {
       console.error('[RecurringForm] save failed:', e)
-      showToast('Could not save', 'error')
+      showToast(`Could not save the ${noun.toLowerCase()}. Try again.`, 'error')
       setSaving(false)
     }
   }
@@ -342,7 +330,7 @@ export default function RecurringForm() {
       leaveGuard.leave(() => navigate('/recurring', { replace: true }))
     } catch (e) {
       console.error('[RecurringForm] delete failed:', e)
-      showToast('Could not delete', 'error')
+      showToast(`Could not delete the ${noun.toLowerCase()}. Try again.`, 'error')
       setDeleting(false)
     }
   }
@@ -403,41 +391,22 @@ export default function RecurringForm() {
         <p className="px-5 pt-12 text-center text-sm text-slate-400 dark:text-slate-500">That no longer exists.</p>
       ) : (
         <>
-          {/* Which way it goes. The same segmented track the account form
-              uses for "Counts as" - one question, one control. */}
-          <div className="px-5 pt-3 shrink-0">
-            <Segmented
-              options={[
-                { value: 'expense', label: 'Bill' },
-                { value: 'inflow', label: 'Income' },
-                { value: 'transfer', label: 'Transfer' },
-              ]}
-              value={kind}
-              onChange={switchKind}
-            />
-          </div>
-
           {/* ── The amount, leading ── */}
-          <div className="flex flex-col items-center px-6 pt-8 pb-10 shrink-0">
-            <input
-              type="text"
-              inputMode="decimal"
-              placeholder={`${baseSymbol(account?.currency)}${zeroAmount(account?.currency)}`}
+          <div className="flex flex-col items-center px-6 pt-8 pb-6 shrink-0">
+            <AmountInput
+              size="page"
               value={amountStr === '0' ? '' : amountStr}
               onChange={e => {
                 moneyChangeHandler(setAmountStr, baseDecimals(account?.currency))(e)
                 setErrors(p => ({ ...p, amount: null }))
               }}
-              className="amount-input font-semibold tabular-nums bg-transparent text-center w-full
-                text-slate-900 dark:text-white outline-none
-                placeholder-slate-200 dark:placeholder-slate-800"
+              currency={account?.currency}
+              placeholder={zeroAmount(account?.currency)}
+              label="Amount"
             />
-            <p
-              className={`text-xs mt-2 tracking-wide ${
-                errors.amount ? 'text-red-500 dark:text-red-400 font-medium' : 'text-slate-400 dark:text-slate-500'
-              }`}
-            >
-              {errors.amount ?? 'Amount'}
+            {/* A line kept for the error, so nothing moves when it comes. */}
+            <p className="min-h-4 text-12 leading-4 mt-2 font-medium text-red-500 dark:text-red-400" role="alert">
+              {errors.amount}
             </p>
           </div>
 
@@ -487,7 +456,7 @@ export default function RecurringForm() {
             {/* ── Category, as a rail ──
                 Not for a transfer: it moves money and buys nothing, so there
                 is nothing to file it under. */}
-            <div hidden={isTransfer} key={`cat-${kind}`} className={swapKind}>
+            <div hidden={isTransfer}>
               <div className="flex items-baseline gap-2">
                 <SectionLabel>Category</SectionLabel>
                 {errors.category && !category && (
@@ -523,9 +492,7 @@ export default function RecurringForm() {
                 <span className="flex-1 min-w-0 text-xs font-semibold text-primary truncate">
                   {shareSummary ?? 'Share it with someone'}
                 </span>
-                <span className="shrink-0 text-slate-300 dark:text-slate-600" aria-hidden="true">
-                  <IconChevronRight />
-                </span>
+                <RowChevron />
               </button>
             )}
 
@@ -545,7 +512,7 @@ export default function RecurringForm() {
 
             {/* ── Where a transfer goes ── */}
             {isTransfer && (
-              <div className={swapKind}>
+              <div>
                 <div className="flex items-baseline gap-2">
                   <SectionLabel>To</SectionLabel>
                   {errors.toAccount && (
@@ -579,26 +546,9 @@ export default function RecurringForm() {
                 {FREQ_OPTIONS.map(opt => {
                   const on = frequency === opt.value
                   return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => pickFrequency(opt.value)}
-                      aria-pressed={on}
-                      className={[
-                        'shrink-0 h-9 px-4 rounded-full text-13 font-semibold',
-                        'border press press-chip',
-                        on
-                          ? /* seg-active, not text-primary: the accent as text
-                             on its own 8% tint measures 2.63:1. The class
-                             mixes it 65% into black for light mode and leaves
-                             it in dark, giving 5.53:1 and 5.59:1. */
-                            'seg-active border-primary/40 bg-primary/[0.08] dark:bg-primary/[0.12]'
-                          : 'border-slate-200/80 dark:border-primary/[0.14] text-slate-500 dark:text-slate-400 bg-white dark:bg-primary/[0.07]',
-                      ].join(' ')}
-                      style={on ? ({ '--seg-color': 'var(--color-primary)' } as React.CSSProperties) : undefined}
-                    >
+                    <Chip key={opt.value} on={on} onClick={() => pickFrequency(opt.value)}>
                       {opt.label}
-                    </button>
+                    </Chip>
                   )
                 })}
               </FadeScroller>
@@ -612,45 +562,15 @@ export default function RecurringForm() {
                   <p className="text-xs font-medium text-red-500 dark:text-red-400 mb-1.5">{errors.nextDate}</p>
                 )}
               </div>
-              {/* The value drawn, the real control invisible over the row -
-                  the same arrangement the filter sheet and the edit forms
-                  use, including showPicker() for desktop Chrome, which opens
-                  its calendar only from the indicator icon otherwise. */}
-              <div className={`relative ${fieldFrame(!!errors.nextDate)}`}>
-                <span
-                  className={`flex-1 text-sm font-medium tabular-nums ${
-                    nextDate ? 'text-slate-800 dark:text-white' : 'text-slate-400 dark:text-slate-500'
-                  }`}
-                >
-                  {nextDate
-                    ? new Date(`${nextDate}T00:00:00`).toLocaleDateString('en-PH', {
-                        weekday: 'short',
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })
-                    : 'Pick a date'}
-                </span>
-                <DateInput
-                  overlay
-                  value={nextDate}
-                  onChange={e => {
-                    const v = e.target.value
-                    setNextDate(frequency === 'semimonthly' && v ? snapToCutoff(v, semiDays) : v)
-                    setErrors(p => ({ ...p, nextDate: null }))
-                  }}
-                  onClick={e => {
-                    try {
-                      e.currentTarget.showPicker?.()
-                    } catch {
-                      /* older engine */
-                    }
-                  }}
-                  aria-label={isIncome ? 'Next payday' : isTransfer ? 'Next transfer' : 'Next due date'}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer
-                    [color-scheme:light] dark:[color-scheme:dark]"
-                />
-              </div>
+              <DateField
+                label={isIncome ? 'Next payday' : isTransfer ? 'Next transfer' : 'Next due date'}
+                value={nextDate}
+                invalid={!!errors.nextDate}
+                onChange={v => {
+                  setNextDate(frequency === 'semimonthly' && v ? snapToCutoff(v, semiDays) : v)
+                  setErrors(p => ({ ...p, nextDate: null }))
+                }}
+              />
               {/* The two days, and the way back to the sheet that set them. */}
               {frequency === 'semimonthly' && (
                 <div className="mt-1 flex items-center justify-between gap-3 px-1">

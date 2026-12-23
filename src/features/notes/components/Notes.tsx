@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, matchPath, useLocation, useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
-import { useFolderMenu } from '@/features/notes/hooks/useFolderMenu'
 import { useFolders } from '@/features/notes/hooks/useFolders'
 import { NOTE_DRAG } from '@/features/notes/lib/noteDrag'
 import { folderCounts, inView, tagCounts } from '@/features/notes/lib/noteFiling'
@@ -14,6 +13,7 @@ import { noteGroups, noteMatches, notePreview, noteWhen } from '@/features/notes
 import { IconCompose } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
+import { useHoldMenu } from '@/shared/hooks/useHoldMenu'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { holdKeyboard, releaseKeyboard } from '@/shared/lib/keyboardHold'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -87,7 +87,7 @@ export default function Notes({ peek = false }: NotesProps) {
   const [viewing, setViewing] = useState(false)
   /** What is being asked of a folder: a new one, renaming one, deleting one. */
   const [act, setAct] = useState<{ kind: 'new' | 'rename' | 'delete'; folder: NoteFolderRow | null } | null>(null)
-  const menu = useFolderMenu()
+  const menu = useHoldMenu<NoteFolderRow>()
 
   const all = useLiveQuery(() => db.notes.orderBy('editedAt').reverse().toArray(), [], undefined)
 
@@ -144,7 +144,7 @@ export default function Notes({ peek = false }: NotesProps) {
     } catch (e) {
       releaseKeyboard()
       console.error('[Notes] create failed:', e)
-      showToast('Could not start a note', 'error')
+      showToast('Could not start a note. Try again.', 'error')
     }
   }
 

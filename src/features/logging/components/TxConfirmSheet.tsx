@@ -192,7 +192,6 @@ export default function TxConfirmSheet({
       open={open}
       onClose={onClose}
       z={120}
-      scrim={50}
       /* Not while it is writing: the sheet that is saving a transaction must
          not be dismissed out from under the write. */
       dismissible={!saving}

@@ -3,10 +3,10 @@ import { forwardRef } from 'react'
 import { CONTACT_EMAIL } from '@/features/help/lib/contact'
 import { HELP_TOPICS, WIDE_SHOTS, helpTopic, articlesIn } from '@/features/help/lib/help'
 import { shotUrl } from '@/features/help/lib/helpShots'
-import { IconChevronRight } from '@/shared/components/Icons'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
+import RowChevron from '@/shared/ui/RowChevron'
 
 import HelpGlyph, { GlyphTile } from './HelpGlyph'
 
@@ -109,9 +109,7 @@ export function ArticleRows({ articles, onOpen, showTopic = false, className = '
                 {a.summary}
               </span>
             </span>
-            <span className="text-slate-300 dark:text-slate-600 shrink-0">
-              <IconChevronRight size={18} />
-            </span>
+            <RowChevron />
           </button>
         </div>
       ))}
@@ -171,9 +169,7 @@ export function ContactCard({ className = '', onSend = null }: ContactCardProps)
           {onSend ? 'Send a message.' : 'Email us.'} Answers usually come within a day.
         </span>
       </span>
-      <span className="text-slate-300 dark:text-slate-600 shrink-0">
-        <IconChevronRight size={18} />
-      </span>
+      <RowChevron />
     </>
   )
   const frame = `help-contact flex items-center gap-3 px-4 py-4 text-left ${className}`
@@ -260,7 +256,7 @@ export function HelpBody({ article, renderGo }: HelpBodyProps) {
                 className={
                   wide
                     ? 'block w-full h-auto rounded-2xl ring-1 ring-slate-900/10 dark:ring-white/10'
-                    : 'block mx-auto w-full max-w-[236px] h-auto rounded-[30px] ring-1 ring-slate-900/10 dark:ring-white/10 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)]'
+                    : 'block mx-auto w-full max-w-[236px] h-auto rounded-4xl ring-1 ring-slate-900/10 dark:ring-white/10 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)]'
                 }
               />
               {b.caption && (

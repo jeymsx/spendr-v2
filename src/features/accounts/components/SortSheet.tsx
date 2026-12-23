@@ -3,7 +3,7 @@
  *
  * Lifted out of Accounts.tsx unchanged.
  */
-import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { DndContext, closestCenter } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useState, useMemo, useEffect, useRef } from 'react'
@@ -11,7 +11,9 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import db from '@/db/db'
 import { useCreditAvailMap } from '@/features/accounts/hooks/useCreditAvailMap'
 import { TYPE_LABEL } from '@/features/accounts/lib/accountMeta'
+import { useSortSensors } from '@/shared/hooks/useSortSensors'
 import { fmt } from '@/shared/lib/money/money'
+import DragHandle from '@/shared/ui/DragHandle'
 import Sheet from '@/shared/ui/Sheet'
 import SheetList from '@/shared/ui/SheetList'
 
@@ -53,22 +55,7 @@ export function SortableAccountItem({ acct, childCount, creditAvailMap }: Sortab
           : '',
       ].join(' ')}
     >
-      <button
-        {...attributes}
-        {...listeners}
-        className="pl-3 pr-1 py-4 text-slate-300 dark:text-slate-600 touch-none shrink-0 cursor-grab active:cursor-grabbing"
-        tabIndex={-1}
-        aria-label="Drag to reorder"
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <circle cx="9" cy="5" r="1.5" />
-          <circle cx="15" cy="5" r="1.5" />
-          <circle cx="9" cy="12" r="1.5" />
-          <circle cx="15" cy="12" r="1.5" />
-          <circle cx="9" cy="19" r="1.5" />
-          <circle cx="15" cy="19" r="1.5" />
-        </svg>
-      </button>
+      <DragHandle name={acct.name} {...attributes} {...listeners} />
       <div className="flex-1 flex items-center gap-3 pl-1 pr-4 py-3 min-w-0">
         <AccountCardFace acct={acct} />
         <div className="flex-1 min-w-0">
@@ -131,10 +118,7 @@ export function AccountSortSheet({ open, onClose, accounts }: AccountSortSheetPr
     if (open && !isDraggingRef.current) setLocalList(topLevel)
   }, [open, topLevel])
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 5 } }),
-  )
+  const sensors = useSortSensors()
 
   function handleDragStart() {
     isDraggingRef.current = true

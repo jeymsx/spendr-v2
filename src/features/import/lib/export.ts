@@ -1,5 +1,5 @@
 /**
- * The ledger as CSV text: what Settings > Reports & exports > Transactions as
+ * The ledger as CSV text: what Settings > Reports and exports > Transactions as
  * CSV downloads, and what the importer reads back (csv.ts parseCSV).
  *
  * It lives beside the importer so the two lists of columns cannot drift: every

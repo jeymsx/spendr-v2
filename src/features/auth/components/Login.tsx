@@ -1,11 +1,10 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useBack } from '@/shared/hooks/useBack'
 import { useAuth } from '@/shared/providers/AuthContext'
 import Button from '@/shared/ui/Button'
 import LoadingScreen from '@/shared/ui/LoadingScreen'
-import Spinner from '@/shared/ui/Spinner'
 
 export function GoogleIcon() {
   return (
@@ -57,7 +56,7 @@ export function useGoogleLogin() {
       // Supabase redirects to Google; onAuthStateChange handles the rest
     } catch (e) {
       console.error('[Login]', e)
-      setError((e as Error).message ?? 'Could not sign in. Try again.')
+      setError('Could not sign in. Check your connection and try again.')
       setSigningIn(false)
     }
   }
@@ -76,21 +75,9 @@ export default function Login() {
   return (
     <div
       className="min-h-dvh flex flex-col items-center justify-center px-6
-      bg-page relative overflow-hidden"
+      bg-page"
     >
-      {/* Ambient glows */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div
-          className="absolute -top-40 -left-24 w-96 h-96 rounded-full opacity-[0.15] dark:opacity-[0.20]"
-          style={{ background: 'radial-gradient(circle, var(--color-primary) 0%, transparent 70%)' }}
-        />
-        <div
-          className="absolute -bottom-24 -right-16 w-80 h-80 rounded-full opacity-[0.10] dark:opacity-[0.15]"
-          style={{ background: 'radial-gradient(circle, #8b5cf6 0%, transparent 70%)' }}
-        />
-      </div>
-
-      <div className="relative w-full max-w-sm">
+      <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="flex flex-col items-center mb-10">
           {/* The mark, not a letter in a tile.
@@ -108,43 +95,23 @@ export default function Login() {
             className="w-20 h-20 mb-5"
           />
           <h1 className="text-28 font-semibold tracking-tight text-slate-900 dark:text-white">Spendr</h1>
+          <p className="mt-2 text-center text-15 leading-snug text-balance text-slate-500 dark:text-slate-400">
+            Sign in to keep your money backed up and the same on every device.
+          </p>
         </div>
 
-        {/* Card */}
-        <div
-          className="bg-white dark:bg-white/[0.04] rounded-3xl
-          border border-slate-100 dark:border-white/[0.07]
-          shadow-[0_4px_24px_rgba(0,0,0,0.06)] dark:shadow-none
-          p-6 mb-4"
-        >
-          <Button block onClick={handleGoogleSignIn} disabled={signingIn}>
-            {signingIn ? (
-              <>
-                <Spinner tone="white-40" />
-                Redirecting…
-              </>
-            ) : (
-              <>
-                <GoogleIcon />
-                Sign in with Google
-              </>
-            )}
-          </Button>
-
-          {error && <p className="mt-3 text-xs text-center text-red-500 dark:text-red-400">{error}</p>}
-        </div>
-
-        <p className="text-center text-11 text-slate-400 dark:text-slate-500 px-4">
-          Signing in syncs your data with Supabase.
-        </p>
-
-        <button
-          onClick={back}
-          className="mt-5 w-full text-center text-sm text-slate-400 dark:text-slate-500
-            active:text-slate-600 dark:active:text-slate-300 transition-colors"
-        >
-          Continue without signing in →
-        </button>
+        <Button size="lg" block onClick={handleGoogleSignIn} loading={signingIn}>
+          <GoogleIcon />
+          Sign in with Google
+        </Button>
+        {error && (
+          <p role="alert" className="mt-3 text-13 text-center text-red-600 dark:text-red-400">
+            {error}
+          </p>
+        )}
+        <Button size="lg" variant="quiet" block className="mt-2" onClick={back}>
+          Continue without signing in
+        </Button>
       </div>
     </div>
   )

@@ -6,6 +6,7 @@ import { useSyncManager } from '@/app/providers/SyncManager'
 import db from '@/db/db'
 import { helpTopic } from '@/features/help/lib/help'
 import { searchHelp } from '@/features/help/lib/helpSearch'
+import { NEW_RECURRING } from '@/features/recurring/lib/newRecurring'
 import { foldPlans, planFactor } from '@/features/transactions/lib/installments'
 import { searchEverything, txMatches } from '@/features/transactions/lib/search'
 import { amountDisplay } from '@/features/transactions/lib/txMoney'
@@ -154,7 +155,7 @@ const PAGES = [
   { to: '/settings/privacy', label: 'Privacy & terms', Icon: IFileText, keywords: 'settings policy legal' },
   { to: '/settings/categories', label: 'Categories', Icon: ITag, keywords: 'settings' },
   { to: '/settings/budgets', label: 'Budget limits', Icon: IGauge, keywords: 'settings edit budgets' },
-  { to: '/settings/backup', label: 'Backup & restore', Icon: ISettings, keywords: 'export' },
+  { to: '/settings/backup', label: 'Backup and restore', Icon: ISettings, keywords: 'export' },
   { to: '/settings/sync', label: 'Cloud sync', Icon: IRefresh, keywords: 'sign in account cloud' },
   { to: '/help', label: 'Help centre', Icon: IHelp, keywords: 'faq support questions how answers' },
 ]
@@ -266,14 +267,14 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
         run: () => go('/accounts/new'),
         keywords: 'add wallet bank card',
       },
-      {
-        id: 'a-recurring',
+      ...NEW_RECURRING.map(({ type, label, path }) => ({
+        id: `a-recurring-${type}`,
         group: 'Create',
-        label: 'New recurring',
+        label: `New recurring ${label.toLowerCase()}`,
         icon: <IPlus />,
-        run: () => go('/recurring/new'),
-        keywords: 'add subscription bill income transfer',
-      },
+        run: () => go(path),
+        keywords: 'add subscription repeat schedule',
+      })),
       {
         id: 'p-theme',
         group: 'Preferences',
@@ -452,11 +453,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
     >
       {/* No entrance, scrim or panel: it opens on every Ctrl+K and /, and at
           that rate any animation is a wait (pro.css `.d-palette`). */}
-      <div
-        className="absolute inset-0 bg-[rgba(15,23,42,0.18)] dark:bg-black/50"
-        onClick={onClose}
-        aria-hidden="true"
-      />
+      <div className="absolute inset-0 bg-(--scrim-soft)" onClick={onClose} aria-hidden="true" />
       <div className="d-pop d-palette relative w-full max-w-[640px] overflow-hidden flex flex-col max-h-[70vh]">
         <div className="flex items-center gap-2.5 px-4 h-[52px] border-b border-[var(--d-border)] shrink-0">
           <ISearch size={18} className="text-[var(--d-text-3)]" />

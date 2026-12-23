@@ -104,7 +104,7 @@ export default function WrappedCard({ month, className = '' }: WrappedCardProps)
       <SlideContext.Provider value={context}>
         <section className={className}>
           <div
-            className="relative isolate overflow-hidden rounded-[28px]"
+            className="relative isolate overflow-hidden rounded-4xl"
             style={{ background: pal.tones[0].background, boxShadow: cardShadow }}
           >
             <span className="recap-texture" aria-hidden="true" />

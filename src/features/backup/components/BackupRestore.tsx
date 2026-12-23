@@ -8,7 +8,6 @@ import {
   IconDownload,
   IconShield,
   IconTrash,
-  RowChevron,
   RowDivider,
   RowIcon,
   SectionCard,
@@ -21,13 +20,14 @@ import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { storageKept } from '@/shared/lib/keepStorage'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
+import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 import Spinner from '@/shared/ui/Spinner'
 
 import { RestoreBackupSheet, ResetConfirmModal } from './Backup'
 
 /**
- * Backup & restore: everything that moves your data in or out of this device
+ * Backup and restore: everything that moves your data in or out of this device
  * whole - a backup file, a restore from one, an import from a spreadsheet -
  * and, last and on its own, starting over.
  *
@@ -68,14 +68,14 @@ export default function BackupRestorePage() {
       showToast('Backup downloaded')
     } catch (e) {
       console.error('[Backup] failed:', e)
-      showToast('Backup failed', 'error')
+      showToast('Could not make the backup. Try again.', 'error')
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <SubPage title="Backup & restore">
+    <SubPage title="Backup and restore">
       <div className="mb-8">
         <SectionHeader>Backup</SectionHeader>
         <SectionCard>
@@ -152,7 +152,6 @@ export default function BackupRestorePage() {
         open={confirm}
         onClose={() => setConfirm(false)}
         z={300}
-        scrim={60}
         handle={false}
         ariaLabel="Download a backup"
         footer={

@@ -26,11 +26,16 @@ export interface DsSectionProps {
   children: React.ReactNode
 }
 
-/** A titled block of a page. */
+/** A titled block of a page. A short note sits beside the title; one that lists
+ *  several files goes under it, where it can wrap instead of squeezing the title out. */
 export function DsSection({ title, note, children }: DsSectionProps) {
+  const beside = !note || note.length <= 24
   return (
     <section className="mb-8">
-      <SectionHeading subtitle={note ?? null}>{title}</SectionHeading>
+      <SectionHeading subtitle={beside ? (note ?? null) : null} gap={beside ? 'loose' : 'none'}>
+        {title}
+      </SectionHeading>
+      {!beside && <p className="mx-5 mt-0.5 mb-3 text-12 text-slate-400 dark:text-slate-500">{note}</p>}
       <div className="mx-5 flex flex-col gap-3">{children}</div>
     </section>
   )
@@ -102,13 +107,13 @@ export function LiveVar({ name }: LiveVarProps) {
   return <span title={name}>{value || 'not set'}</span>
 }
 
-export interface ChipProps {
+export interface SwatchProps {
   color: string
   ring?: boolean
 }
 
-/** A colour chip. */
-export function Chip({ color, ring = false }: ChipProps) {
+/** A square of a colour. */
+export function Swatch({ color, ring = false }: SwatchProps) {
   return (
     <span
       aria-hidden="true"

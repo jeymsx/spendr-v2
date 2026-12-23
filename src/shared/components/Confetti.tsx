@@ -60,7 +60,7 @@ export default function Confetti({ count = 70 }: ConfettiProps) {
       {particles.map(p => (
         <div
           key={p.id}
-          className="absolute rounded-[2px]"
+          className="absolute rounded-xs"
           style={{
             left: `${p.x}%`,
             top: '-12px',

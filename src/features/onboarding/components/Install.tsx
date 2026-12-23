@@ -1,8 +1,9 @@
 import { useState } from 'react'
 
 import { promptInstall, useInstall } from '@/features/onboarding/lib/install'
-import { RowChevron, RowIcon, SettingsRow } from '@/features/settings/components/Shared'
+import { RowIcon, SettingsRow } from '@/features/settings/components/Shared'
 import { GlassArt } from '@/shared/components/GlassArt'
+import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 
 import InstallGuide from './InstallGuide'
@@ -81,7 +82,7 @@ export type InstallSheetProps = InstallRowProps
 
 export function InstallSheet({ s }: InstallSheetProps) {
   return (
-    <Sheet open={s.open} onClose={() => s.setOpen(false)} z={100} scrim={45} ariaLabel="Install Spendr">
+    <Sheet open={s.open} onClose={() => s.setOpen(false)} z={100} ariaLabel="Install Spendr">
       <div className="pt-3 pb-2">
         <div className="text-center">
           <GlassArt name="phone" size={80} animate={s.open} className="mx-auto" />

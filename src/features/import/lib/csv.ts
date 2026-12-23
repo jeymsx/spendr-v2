@@ -510,7 +510,7 @@ export function parseCSV(rawText: string): { rows: ImportRow[]; format: CsvForma
 
   const result = Papa.parse<CsvRecord>(text.trim(), { header: true, skipEmptyLines: true, dynamicTyping: false })
   if (result.errors?.length > 0 && !result.data?.length) {
-    throw new Error('Malformed CSV: ' + result.errors[0]?.message)
+    throw new Error('This file could not be read as a CSV. Export it again and try once more.')
   }
 
   const cols = new Set(result.meta?.fields ?? [])
@@ -524,12 +524,16 @@ export function parseCSV(rawText: string): { rows: ImportRow[]; format: CsvForma
 
   if (isSpendr) {
     const missing = SPENDR_REQUIRED_COLS.filter(c => !cols.has(c))
-    if (missing.length) throw new Error(`Missing columns: ${missing.join(', ')}`)
+    if (missing.length)
+      throw new Error(
+        `This file is missing ${missing.length > 1 ? 'these columns' : 'a column'}: ${missing.join(', ')}.`,
+      )
     return { rows: mapSpendrRows(result.data), format: 'spendr' }
   }
 
   const missing = TABLE_REQUIRED_COLS.filter(c => !cols.has(c))
-  if (missing.length) throw new Error(`Missing columns: ${missing.join(', ')}`)
+  if (missing.length)
+    throw new Error(`This file is missing ${missing.length > 1 ? 'these columns' : 'a column'}: ${missing.join(', ')}.`)
   return { rows: mapTableRows(result.data), format: 'table' }
 }
 

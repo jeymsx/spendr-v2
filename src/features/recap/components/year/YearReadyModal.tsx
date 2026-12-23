@@ -66,7 +66,6 @@ export default function YearReadyModal({ year, onClose }: YearReadyModalProps) {
       open={ready && !closing}
       onClose={close}
       z={400}
-      scrim={60}
       handle={false}
       ariaLabel={`Your ${year} Wrapped is ready`}
       surface="bg-[#1C1C1C]"

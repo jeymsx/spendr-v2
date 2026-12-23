@@ -1,26 +1,24 @@
 /**
- * Categories: the row, the presets, the editor, the manager, and its page.
- *
- * Lifted out of Settings.tsx unchanged - the largest of the six features that
- * were sharing that file, at nearly 900 lines on its own.
+ * Categories: the row, the presets, the editor, and the page.
  */
-import { useState, useRef, useCallback } from 'react'
+import { useState } from 'react'
 
 import db from '@/db/db'
 import { isBudgeted } from '@/features/budget/lib/budgetLevels'
 import { EXPENSE_PRESETS, INFLOW_PRESETS } from '@/features/categories/lib/phCategories'
-import { IconChevronRight, IconTick } from '@/shared/components/Icons'
+import { IconTick } from '@/shared/components/Icons'
 import { fmt } from '@/shared/lib/money/money'
-import { DEFAULT_ACCENT } from '@/shared/lib/tones'
 import { useToast } from '@/shared/providers/ToastContext'
+import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 import Spinner from '@/shared/ui/Spinner'
 
 import CategoryGlyph from './CategoryGlyph'
 import CategoryTile from './CategoryTile'
 
-export { SortableCategoryRow, CategoryManager, CategoryManagerSheet, CategoriesPage } from './CategoryManager'
+export { CategoriesPage } from './CategoryManager'
 export { CategoryFormSheet } from './CategoryForm'
+import type { HoldMenuBind } from '@/shared/hooks/useHoldMenu'
 import type { Category } from '@/types'
 
 // ── Category row ───────────────────────────────────────────────────────────────
@@ -28,66 +26,34 @@ import type { Category } from '@/types'
 export interface CategoryRowProps {
   cat: Category
   onTap: (cat: Category) => void
-  onLongPressDelete: (cat: Category) => void
+  bind: HoldMenuBind<Category>
 }
 
-export function CategoryRow({ cat, onTap, onLongPressDelete }: CategoryRowProps) {
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const longFiredRef = useRef(false)
-  const [pressed, setPressed] = useState(false)
-
-  const startPress = useCallback(() => {
-    longFiredRef.current = false
-    setPressed(true)
-    timerRef.current = setTimeout(() => {
-      longFiredRef.current = true
-      setPressed(false)
-      onLongPressDelete(cat)
-    }, 550)
-  }, [cat, onLongPressDelete])
-
-  const endPress = useCallback(() => {
-    clearTimeout(timerRef.current)
-    setPressed(false)
-    if (!longFiredRef.current) onTap(cat)
-    longFiredRef.current = false
-  }, [cat, onTap])
-
-  const cancelPress = useCallback(() => {
-    clearTimeout(timerRef.current)
-    setPressed(false)
-    longFiredRef.current = false
-  }, [])
-
+export function CategoryRow({ cat, onTap, bind }: CategoryRowProps) {
+  const { className, ...hold } = bind(cat)
   return (
-    <div
-      onPointerDown={startPress}
-      onPointerUp={endPress}
-      onPointerLeave={cancelPress}
-      onPointerCancel={cancelPress}
-      className={[
-        'flex items-center gap-3 px-4 py-3.5 select-none cursor-pointer press press-fade',
-        pressed ? 'bg-slate-50 dark:bg-white/[0.06]' : 'active:bg-slate-50 dark:active:bg-white/[0.04]',
-      ].join(' ')}
+    <button
+      type="button"
+      onClick={() => onTap(cat)}
+      {...hold}
+      className={`w-full flex items-center gap-3 pl-2 pr-4 py-3 text-left press press-fade
+        active:bg-slate-50 dark:active:bg-white/[0.04] ${className}`}
     >
       {/* The mapped icon, not the stored emoji. This list is for scanning,
           and every other list in the app shows the icon; the emoji is still
           what you EDIT, in the form sheet, which is where it belongs. */}
       <CategoryTile cat={cat} emoji="🏷️" />
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{cat.name}</p>
+      <span className="block flex-1 min-w-0">
+        <span className="block text-sm font-semibold text-slate-800 dark:text-white truncate">{cat.name}</span>
         {/* Not for an inflow category: the form once offered it a limit, and the stray number would read as one. */}
         {isBudgeted(cat) && (
-          <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5 tabular-nums">{fmt(cat.budget)} / mo</p>
+          <span className="block text-12 text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+            {fmt(cat.budget)} / mo
+          </span>
         )}
-      </div>
-      <div className="flex items-center gap-2 shrink-0">
-        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat.color ?? DEFAULT_ACCENT }} />
-        <span className="text-slate-300 dark:text-slate-600">
-          <IconChevronRight size={14} strokeWidth="2" />
-        </span>
-      </div>
-    </div>
+      </span>
+      <RowChevron />
+    </button>
   )
 }
 
@@ -118,7 +84,7 @@ export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategor
       await db.categories.add({ ...preset, budget: 0 })
     } catch (e) {
       console.error('[CategoryPresets] add failed:', e)
-      showToast('Failed to add categories', 'error')
+      showToast('Could not add that category. Try again.', 'error')
     } finally {
       setAdding(null)
     }
@@ -138,7 +104,6 @@ export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategor
       open={open}
       onClose={onClose}
       z={120}
-      scrim={45}
       maxHeight="75vh"
       title="Browse presets"
       titleAction={
@@ -172,7 +137,7 @@ export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategor
                     <IconTick size={11} />
                   </span>
                 )}
-                {isAdding && <Spinner size={12} tone="current-gap" className="ml-0.5" />}
+                {isAdding && <Spinner size={12} tone="current" className="ml-0.5" />}
               </button>
             )
           })}

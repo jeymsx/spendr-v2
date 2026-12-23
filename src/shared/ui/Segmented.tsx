@@ -3,8 +3,8 @@
  * between them. The platform control for a small mutually-exclusive choice,
  * and it cannot produce an orphan the way wrapping chips do.
  *
- * Only for two or three options - past that the labels get too narrow to
- * read, which is what a tile grid is for.
+ * Two to four options that share the width. Past that the labels get too
+ * narrow to read: use <Chip>s, in a row that scrolls.
  *
  * ── Why it is here rather than in the create flow ──
  *
@@ -17,6 +17,11 @@
  * A control used by two screens is a ui/ component. Nothing about it knows
  * what an account is.
  *
+ * There was a second one until December 2026, SegTabs: no track, and a pale
+ * outlined pill that Debts turned red and green. Two controls for one job, on
+ * pages a tap apart. This is the only one now, and what it had that this did
+ * not, a count beside the name, is here as `count`.
+ *
  * ── The chosen segment is the accent ──
  *
  * It was a white thumb on grey, the iOS way, and in a dark app that reads
@@ -28,15 +33,19 @@
 export interface SegmentedOption<V extends string | number> {
   value: V
   label: React.ReactNode
+  /** How many are behind it. Zero is not shown. */
+  count?: number
 }
 
 export interface SegmentedProps<V extends string | number> {
   options: SegmentedOption<V>[]
   value: V
   onChange: (value: V) => void
+  /** What is being chosen, for a screen reader. */
+  label?: string
 }
 
-export default function Segmented<V extends string | number>({ options, value, onChange }: SegmentedProps<V>) {
+export default function Segmented<V extends string | number>({ options, value, onChange, label }: SegmentedProps<V>) {
   const index = Math.max(
     0,
     options.findIndex(o => o.value === value),
@@ -51,6 +60,7 @@ export default function Segmented<V extends string | number>({ options, value, o
       className="relative flex p-1 rounded-full bg-slate-100 dark:bg-white/[0.06]
         border border-slate-200/70 dark:border-white/[0.06]"
       role="radiogroup"
+      aria-label={label}
       /* Left and right move the choice, the way a radio group does with a
          keyboard; Tab lands on the chosen one only. */
       onKeyDown={e => {
@@ -83,13 +93,14 @@ export default function Segmented<V extends string | number>({ options, value, o
           tabIndex={i === index ? 0 : -1}
           onClick={() => onChange(o.value)}
           /* The thumb answers once the finger lifts; the dim answers the
-             moment it lands, the same press SegTabs gives its options. */
-          className={`relative z-10 flex-1 py-2 text-13 font-semibold rounded-full hit-slop [--hit-y:-4px] [--hit-x:0px]
+             moment it lands. */
+          className={`relative z-10 flex-1 min-w-0 px-1 py-2 text-13 font-semibold rounded-full hit-slop [--hit-y:-4px] [--hit-x:0px]
             press press-fade active:opacity-60 ${
               value === o.value ? 'text-on-primary' : 'text-slate-500 dark:text-slate-400'
             }`}
         >
           {o.label}
+          {!!o.count && <span className="ml-1 tabular-nums opacity-70">{o.count}</span>}
         </button>
       ))}
     </div>

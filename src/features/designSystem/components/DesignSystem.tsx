@@ -2,10 +2,11 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 
 import { DS_GROUPS, dsPage } from '@/features/designSystem/lib/dsPages'
 import { SettingsRow } from '@/features/settings/components/Shared'
-import { RowChevron, RowDivider, SectionCard, SectionHeader } from '@/features/settings/components/Shared'
+import { RowDivider, SectionCard, SectionHeader } from '@/features/settings/components/Shared'
 import SubPage from '@/shared/components/SubPage'
 import { useIsDeveloper } from '@/shared/hooks/useIsDeveloper'
 import EmptyState from '@/shared/ui/EmptyState'
+import RowChevron from '@/shared/ui/RowChevron'
 
 import { DS_CONTENT } from './DsContent'
 

@@ -48,7 +48,7 @@ export function FolderNameSheet({ open, onClose, title, initial = '', confirmLab
       }
     } catch (e) {
       console.error('[Notes] folder failed:', e)
-      setError('Could not save it')
+      setError('Could not save the folder. Try again.')
       setBusy(false)
     }
   }

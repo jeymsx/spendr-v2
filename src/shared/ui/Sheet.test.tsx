@@ -222,9 +222,9 @@ describe('Sheet', () => {
     expect(cls).not.toContain('bg-panel')
   })
 
-  it('puts the stacking order and the scrim where it was told', () => {
-    const { container } = open({ z: 150, scrim: 60 })
+  it('puts the stacking order where it was told, and every scrim the same', () => {
+    const { container } = open({ z: 150 })
     expect((container.firstChild as HTMLElement).style.zIndex).toBe('150')
-    expect(container.querySelector<HTMLElement>('.sheet-overlay')!.style.backgroundColor).toBe('rgba(0, 0, 0, 0.6)')
+    expect(container.querySelector<HTMLElement>('.sheet-overlay')!.className).toContain('bg-(--scrim)')
   })
 })

@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
+import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
 
 import { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
 import { fmt } from '@/shared/lib/money/money'
 import Card from '@/shared/ui/Card'
+import Divider from '@/shared/ui/Divider'
 import ProgressBar from '@/shared/ui/ProgressBar'
 
 import type { AccountShare } from '@/features/insights/hooks/useInsightsData'
@@ -42,7 +44,7 @@ export function AccountBreakdown({ data, total, animKey }: AccountBreakdownProps
   const max = Math.max(...data.map(d => d.value), 1)
 
   return (
-    <div className="mx-5 flex flex-col gap-2">
+    <Card padding="none" className="mx-5 overflow-hidden">
       {data.map((d, i) => {
         const share = total > 0 ? Math.round((d.value / total) * 100) : 0
         const body = (
@@ -55,7 +57,7 @@ export function AccountBreakdown({ data, total, animKey }: AccountBreakdownProps
               /* An account that has since been deleted still has spending
                    against it, and no card to draw. */
               <span
-                className="w-[40px] h-[28px] rounded-[8px] shrink-0 border border-dashed border-slate-300 dark:border-white/20"
+                className="w-[40px] h-[28px] rounded-lg shrink-0 border border-dashed border-slate-300 dark:border-white/20"
                 aria-hidden="true"
               />
             )}
@@ -75,16 +77,19 @@ export function AccountBreakdown({ data, total, animKey }: AccountBreakdownProps
             </div>
           </div>
         )
-        return d.acct?.id != null ? (
-          <Card key={i} as={Link} to={`/accounts/${d.acct.id}`} interactive padding="sm">
-            {body}
-          </Card>
-        ) : (
-          <Card key={i} padding="sm">
-            {body}
-          </Card>
+        return (
+          <Fragment key={i}>
+            {i > 0 && <Divider inset="row" />}
+            {d.acct?.id != null ? (
+              <Link to={`/accounts/${d.acct.id}`} className="row-press block px-4 py-3">
+                {body}
+              </Link>
+            ) : (
+              <div className="px-4 py-3">{body}</div>
+            )}
+          </Fragment>
         )
       })}
-    </div>
+    </Card>
   )
 }

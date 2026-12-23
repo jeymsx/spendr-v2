@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 
-import { IconChevronRight } from '@/shared/components/Icons'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
+import RowChevron from '@/shared/ui/RowChevron'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
 import type { SearchItem } from '@/features/transactions/lib/search'
@@ -56,9 +56,7 @@ export default function SearchResults({ groups }: SearchResultsProps) {
                     </span>
                   )}
                 </span>
-                <span className="shrink-0 text-slate-300 dark:text-slate-600" aria-hidden="true">
-                  <IconChevronRight />
-                </span>
+                <RowChevron />
               </Link>
             ))}
           </div>

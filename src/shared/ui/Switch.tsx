@@ -5,8 +5,9 @@ import { cx } from './cx'
 const TRACK = 'inline-flex items-center shrink-0 w-11 h-6 rounded-full p-0.5'
 const TRACK_MOTION = 'transition-colors duration-base'
 const trackFill = (on: boolean) => (on ? 'bg-primary' : 'bg-slate-200 dark:bg-white/25')
-const THUMB = 'w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-base'
-const thumbAt = (on: boolean) => (on ? 'translate-x-5' : 'translate-x-0')
+const THUMB = 'w-5 h-5 rounded-full shadow-sm transition-[transform,background-color] duration-base'
+// White, except on an accent that is itself nearly white (index.css --accent-knob).
+const thumbAt = (on: boolean) => (on ? 'translate-x-5 bg-(--accent-knob)' : 'translate-x-0 bg-white')
 
 /**
  * The switch's picture alone, for a row that is itself the button: the whole

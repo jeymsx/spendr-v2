@@ -1,4 +1,16 @@
-import { DEFAULT_ACCENT } from '@/shared/lib/tones'
+import { DEFAULT_ACCENT, GRAPHITE_ACCENT } from '@/shared/lib/tones'
+
+/** Graphite as it is drawn: near-black on a light page, a soft white on a dark one. index.html has the same two. */
+const GRAPHITE = { light: '#262626', dark: '#e5e5e5' }
+
+/** The colour a chosen accent is drawn in. Only Graphite differs by theme. */
+export function liveAccent(chosen: string, theme: string) {
+  if (chosen.toLowerCase() !== GRAPHITE_ACCENT) return chosen
+  return theme === 'dark' ? GRAPHITE.dark : GRAPHITE.light
+}
+
+/** Whether an accent, chosen or drawn, is Graphite. */
+const isGraphite = (hex: string) => [GRAPHITE_ACCENT, GRAPHITE.light, GRAPHITE.dark].includes(hex.toLowerCase())
 
 /**
  * The net-worth card's gradient, for a given accent.
@@ -25,6 +37,13 @@ export function cardGradient(accentHex: string, theme: string) {
     return isDark
       ? 'linear-gradient(135deg, #0d47a1 0%, #1565c0 35%, #2196f3 70%, #42a5f5 100%)'
       : 'linear-gradient(135deg, #1565c0 0%, #1e88e5 45%, #64b5f6 100%)'
+  }
+  /* Graphite's card is charcoal in both: mixed from its dark-mode white it
+     came out a pale grey that white figures could not be read on. */
+  if (isGraphite(accentHex)) {
+    return isDark
+      ? 'linear-gradient(135deg, #171717 0%, #262626 45%, #3d3d3d 100%)'
+      : 'linear-gradient(135deg, #0f0f0f 0%, #262626 50%, #404040 100%)'
   }
   const mix = (pct: number) => `color-mix(in srgb, ${accentHex} ${pct}%, black)`
   return isDark

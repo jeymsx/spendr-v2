@@ -1,13 +1,14 @@
 import { useRef, useEffect, useCallback, useState, memo } from 'react'
 
 import SubPage from '@/shared/components/SubPage'
-import { cardGradient } from '@/shared/lib/accentTheme'
+import { cardGradient, liveAccent } from '@/shared/lib/accentTheme'
+import { parseHex } from '@/shared/lib/color'
 import { baseSymbol } from '@/shared/lib/money/money'
 import { QUIET } from '@/shared/lib/tones'
-import { useTheme } from '@/shared/providers/ThemeContext'
+import { onAccent, useTheme } from '@/shared/providers/ThemeContext'
 import Rail from '@/shared/ui/Rail'
 
-import { ACCENT_COLORS } from './Settings'
+import { ACCENT_COLORS } from './Shared'
 
 /** U+2212, the same minus every figure in the app uses. */
 const MINUS = '−'
@@ -26,6 +27,7 @@ interface AccentPreviewProps {
   hex: string
   name: string
   theme: string
+  flat: boolean
 }
 
 /**
@@ -52,7 +54,7 @@ interface AccentPreviewProps {
  * Which means no onPick either: an inline arrow is a new function every render
  * and defeats memo entirely. The rail handles clicks by delegation.
  */
-const AccentPreview = memo(function AccentPreview({ hex, name, theme }: AccentPreviewProps) {
+const AccentPreview = memo(function AccentPreview({ hex, name, theme, flat }: AccentPreviewProps) {
   return (
     <button type="button" data-accent={hex} aria-label={`Use ${name}`} className="press shrink-0 snap-center w-[228px]">
       {/* The tilt goes on THIS layer, not on the snap child above it.
@@ -80,7 +82,7 @@ const AccentPreview = memo(function AccentPreview({ hex, name, theme }: AccentPr
           scroll frame; no transition, because a transition fights a value
           that is already changing continuously. */}
       <div data-tilt className="will-change-transform">
-        <AccentScreen hex={hex} theme={theme} />
+        <AccentScreen hex={hex} theme={theme} flat={flat} />
       </div>
     </button>
   )
@@ -89,6 +91,8 @@ const AccentPreview = memo(function AccentPreview({ hex, name, theme }: AccentPr
 export interface AccentScreenProps {
   hex: string
   theme: string
+  /** The Clean look, or Lights out: the picture shows the one you are in. */
+  flat?: boolean
 }
 
 /**
@@ -98,10 +102,11 @@ export interface AccentScreenProps {
  * holds it in the swiped deck here, and the desktop's accent page
  * (features/settings/components/desktop/WebSettingsAccent) in a grid.
  */
-export function AccentScreen({ hex, theme }: AccentScreenProps) {
+export function AccentScreen({ hex: chosen, theme, flat = false }: AccentScreenProps) {
   const isDark = theme === 'dark'
+  const hex = liveAccent(chosen, theme)
   const panel = {
-    background: isDark ? 'rgba(40,60,95,0.22)' : '#ffffff',
+    background: isDark ? (flat ? '#0d0d0d' : 'rgba(40,60,95,0.22)') : '#ffffff',
     border: isDark ? '1px solid rgba(255,255,255,0.06)' : '1px solid rgba(0,0,0,0.06)',
   }
   const dim = isDark ? 'rgba(255,255,255,0.13)' : '#e2e8f0'
@@ -110,8 +115,8 @@ export function AccentScreen({ hex, theme }: AccentScreenProps) {
 
   return (
     <div
-      className="accent-frame rounded-[26px] overflow-hidden p-3 flex flex-col gap-2"
-      style={{ background: isDark ? '#0b0f14' : '#f8fafc' }}
+      className="accent-frame rounded-3xl overflow-hidden p-3 flex flex-col gap-2"
+      style={{ background: isDark ? (flat ? '#000000' : '#0b0f14') : flat ? '#f2f2f7' : '#f8fafc' }}
       aria-hidden="true"
     >
       {/* The net-worth card: the largest accent surface in the app. */}
@@ -174,7 +179,10 @@ export function AccentScreen({ hex, theme }: AccentScreenProps) {
       </div>
 
       {/* The primary button. */}
-      <div className="rounded-xl py-1.5 text-center text-[7.5px] font-semibold text-white" style={{ background: hex }}>
+      <div
+        className="rounded-xl py-1.5 text-center text-[7.5px] font-semibold"
+        style={{ background: hex, color: onAccent((parseHex(hex) ?? [0, 0, 0]) as [number, number, number]) }}
+      >
         Add expense
       </div>
 
@@ -189,7 +197,7 @@ export function AccentScreen({ hex, theme }: AccentScreenProps) {
 }
 
 export default function SettingsAccent() {
-  const { accentColor, setAccentColor, theme } = useTheme()
+  const { accentChoice, setAccentColor, theme, style } = useTheme()
   const railRef = useRef<HTMLDivElement>(null)
   const frame = useRef(0)
   const settle = useRef<ReturnType<typeof setTimeout> | 0>(0)
@@ -197,7 +205,7 @@ export default function SettingsAccent() {
   // Drives the name, the hint and the dots - all OUTSIDE the rail. Nothing
   // inside the rail reads it, which is what keeps a swipe from re-rendering
   // the previews mid-snap.
-  const [centred, setCentred] = useState(accentColor)
+  const [centred, setCentred] = useState(accentChoice)
   /* The dots are written to directly, on the same frame as the cards. */
   const dotsRef = useRef<HTMLDivElement>(null)
 
@@ -395,7 +403,7 @@ export default function SettingsAccent() {
           dot.style.opacity = String(o)
           dot._o = o
         }
-        const bg = k === bestIdx ? ACCENT_COLORS[k].hex : 'currentColor'
+        const bg = k === bestIdx ? liveAccent(ACCENT_COLORS[k].hex, theme) : 'currentColor'
         if (dot._bg !== bg) {
           dot.style.background = bg
           dot._bg = bg
@@ -404,7 +412,7 @@ export default function SettingsAccent() {
     }
 
     return best
-  }, [])
+  }, [theme])
 
   /**
    * Track the swipe, and apply on settle.
@@ -437,9 +445,9 @@ export default function SettingsAccent() {
           best = n
         }
       }
-      if (best && best.dataset.accent !== accentColor) setAccentColor(best.dataset.accent!)
+      if (best && best.dataset.accent !== accentChoice) setAccentColor(best.dataset.accent!)
     }, 140)
-  }, [paintRail, accentColor, setAccentColor])
+  }, [paintRail, accentChoice, setAccentColor])
 
   /** Tapping a side preview brings it to the middle, by delegation. */
   const onRailClick = useCallback(
@@ -466,7 +474,7 @@ export default function SettingsAccent() {
    */
   useEffect(() => {
     const rail = railRef.current
-    const on = rail?.querySelector<HTMLElement>(`[data-accent="${accentColor}"]`)
+    const on = rail?.querySelector<HTMLElement>(`[data-accent="${accentChoice}"]`)
     if (rail && on) {
       rail.scrollTo({ left: on.offsetLeft - (rail.clientWidth - on.offsetWidth) / 2 })
     }
@@ -521,7 +529,7 @@ export default function SettingsAccent() {
           }}
         >
           {ACCENT_COLORS.map(({ hex, name }) => (
-            <AccentPreview key={hex} hex={hex} name={name} theme={theme} />
+            <AccentPreview key={hex} hex={hex} name={name} theme={theme} flat={style === 'flat'} />
           ))}
         </Rail>
 

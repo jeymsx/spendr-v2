@@ -24,7 +24,7 @@ import {
 } from '@untitledui/icons'
 
 import { transactionsToCsv } from '@/features/import/lib/export'
-import { IconChevronRight } from '@/shared/components/Icons'
+import { GRAPHITE_ACCENT } from '@/shared/lib/tones'
 import { toDateInput } from '@/shared/lib/txDate'
 import Divider from '@/shared/ui/Divider'
 import { fieldFrame } from '@/shared/ui/Field'
@@ -97,6 +97,7 @@ export const ACCENT_COLORS = [
   { hex: '#FFB347', name: 'Amber' },
   { hex: '#FF6B6B', name: 'Ember' },
   { hex: '#FCC419', name: 'Honey' },
+  { hex: GRAPHITE_ACCENT, name: 'Graphite', hint: 'Black in light mode, white in dark' },
 ]
 
 // ── Formatters ─────────────────────────────────────────────────────────────────
@@ -358,22 +359,6 @@ export function RowIcon({ color, children }: RowIconProps) {
   )
 }
 
-/**
- * The way into a row: a chevron in a small disc, the row's last thing. A bare
- * chevron at the edge read as a hairline; in a disc it reads as the button it
- * is.
- */
-export function RowChevron() {
-  return (
-    <span
-      className="w-7 h-7 rounded-full flex items-center justify-center bg-slate-100 text-slate-500 dark:bg-white/[0.08] dark:text-slate-300"
-      aria-hidden="true"
-    >
-      <IconChevronRight size={12} strokeWidth="2.4" />
-    </span>
-  )
-}
-
 export interface ProfileAvatarProps {
   letter: string
   size?: number
@@ -454,7 +439,7 @@ export function SettingsRow({
           {label}
         </p>
         {sublabel && (
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 truncate max-w-[200px]">{sublabel}</p>
+          <p className="text-12 leading-snug text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">{sublabel}</p>
         )}
       </div>
       {right !== undefined && <div className="shrink-0 ml-1 text-slate-400 dark:text-slate-500">{right}</div>}

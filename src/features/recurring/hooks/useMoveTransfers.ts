@@ -54,7 +54,7 @@ export function useMoveTransfers() {
                     showToast('Undone')
                   } catch (err) {
                     console.error('[useMoveTransfers] undo failed:', err)
-                    showToast('Could not undo', 'error')
+                    showToast('Could not undo that. Try again.', 'error')
                   }
                 },
               }
@@ -72,7 +72,7 @@ export function useMoveTransfers() {
           return false
         }
         console.error('[useMoveTransfers] move failed:', e)
-        showToast('Could not move it', 'error')
+        showToast('Could not move it. Try again.', 'error')
         return false
       } finally {
         setBusy(null)
@@ -98,7 +98,7 @@ export function useMoveTransfers() {
         return true
       } catch (e) {
         console.error('[useMoveTransfers] skip failed:', e)
-        showToast('Could not skip it', 'error')
+        showToast('Could not skip it. Try again.', 'error')
         return false
       } finally {
         setBusy(null)

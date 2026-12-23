@@ -5,16 +5,24 @@ import useForecast from '@/features/insights/hooks/useForecast'
 import { useInsightsData } from '@/features/insights/hooks/useInsightsData'
 import useToSpend from '@/features/insights/hooks/useToSpend'
 import { useNetWorthSeries } from '@/features/insights/lib/netWorthOverTime'
-import { changeOf, monthOfPeriod, periodPhrase, useInsightsState, usePeriod } from '@/features/insights/lib/period'
+import {
+  RANGES,
+  changeOf,
+  monthOfPeriod,
+  periodPhrase,
+  useInsightsState,
+  usePeriod,
+} from '@/features/insights/lib/period'
 import { beginReturn, trackScroll } from '@/features/insights/lib/zoom'
 import { YearWrappedLink } from '@/features/recap/components/year/YearWrappedEntry'
 import { useRecapMonth } from '@/features/recap/hooks/useRecapMonth'
 import { useYearHasActivity } from '@/features/recap/hooks/useYearHasActivity'
 import { addMonths, monthKeyOf, wrappedOnHome } from '@/features/recap/lib/recap'
+import RangePills from '@/shared/ui/RangePills'
 
 import Explore from './Explore'
 import Highlights, { shownHighlights } from './Highlights'
-import { MonthNav, RangeChips } from './PeriodBar'
+import { MonthNav } from './PeriodBar'
 import { DonutSkeleton, ExploreSkeleton, HighlightsSkeleton, LegendSkeleton, StatPairSkeleton } from './Skeleton'
 import { CategoryLegend, DonutHero, StatPair } from './Summary'
 import WrappedLink from './WrappedLink'
@@ -132,7 +140,7 @@ export default function Insights() {
     <div className="flex flex-col" style={{ minHeight: 'calc(100dvh - 80px)' }}>
       <header className="px-5 pt-safe-header pb-2 flex items-center justify-between gap-4">
         <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Insights</h1>
-        <RangeChips range={period.range} onRange={setRange} />
+        <RangePills options={RANGES} value={period.range} onChange={setRange} />
       </header>
 
       {month && <MonthNav month={month} onMonth={setMonth} className="mt-4 pb-1" />}

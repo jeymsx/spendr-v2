@@ -20,6 +20,7 @@ import {
 import { SPRING } from '@/features/recap/lib/theme'
 import { ConfettiBurst } from '@/shared/components/Confetti'
 import { GlassBadge } from '@/shared/components/GlassArt'
+import { IconChevronRight } from '@/shared/components/Icons'
 import { formatAmount } from '@/shared/lib/money/currency'
 
 import AnimatedNumber from './AnimatedNumber'
@@ -252,20 +253,9 @@ export function IntroSlide({ recap, name }: IntroSlideProps) {
       <Piece className="mt-4">
         <p className="flex items-center gap-1 text-15 font-medium" style={{ color: pal.muted }}>
           Let&apos;s look back
-          <svg
-            className="recap-nudge"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m9 6 6 6-6 6" />
-          </svg>
+          <span className="recap-nudge inline-flex">
+            <IconChevronRight size={16} strokeWidth="2.4" />
+          </span>
         </p>
       </Piece>
     </Stack>

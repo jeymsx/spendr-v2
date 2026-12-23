@@ -21,9 +21,6 @@ function fmtDay(day: string) {
 export default function ChangelogPage() {
   return (
     <SubPage title="What’s new">
-      <p className="mx-5 mt-1 mb-4 text-13 leading-relaxed text-slate-500 dark:text-slate-400 text-center text-balance">
-        What changed in each version of Spendr, newest first.
-      </p>
       {CHANGELOG.map((release, i) => (
         <section key={release.version} aria-label={`Version ${release.version}`} className="mb-3">
           <div className="flex items-center gap-3 px-5 py-2">

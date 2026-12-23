@@ -133,7 +133,7 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
       onClose()
     } catch (e) {
       console.error('[TemplateConfirmSheet] save failed:', e)
-      showToast('Could not save the transaction', 'error')
+      showToast('Could not save the transaction. Try again.', 'error')
       setSaving(false)
     }
   }
@@ -187,7 +187,6 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
       open={open}
       onClose={onClose}
       z={120}
-      scrim={50}
       dismissible={!saving}
       ariaLabel={`Use template ${template.name}`}
       footer={actions}

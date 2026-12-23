@@ -420,7 +420,7 @@ export default function Accounts() {
       await Promise.all(full.map((a, i) => db.accounts.update(a.id!, { sort_order: i, updatedAt: now })))
     } catch (e) {
       console.error('[Accounts] reorder failed:', e)
-      showToast('Could not save the new order', 'error')
+      showToast('Could not save the new order. Try again.', 'error')
     }
   }
 

@@ -113,6 +113,17 @@ describe('leaving on purpose', () => {
     g.drop()
   })
 
+  // Set-up went to Home in this gap, and was brought back to the page it had left.
+  it('waits for a step already coming off, so the page it goes to is not undone', async () => {
+    const g = createGuard({ onBack: vi.fn() })
+    g.set(true)
+    g.drop()
+    await Promise.resolve() // its step is on its way off, and has not landed
+    leaveThen(() => window.history.replaceState({ key: 'home', idx: 3 }, ''))
+    await settle()
+    expect(window.history.state).toMatchObject({ key: 'home' })
+  })
+
   it('runs at once when nothing is holding an entry', () => {
     const nav = vi.fn()
     leaveThen(nav)

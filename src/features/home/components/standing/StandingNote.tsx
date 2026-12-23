@@ -126,7 +126,7 @@ export default function StandingNote({ onClose }: StandingNoteProps) {
       aria-label="Where you stand"
       className={`outline-none fixed inset-0 z-[200] transition-opacity duration-base ease-out ${closing ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
     >
-      <div className="sheet-overlay absolute inset-0 bg-white/88 dark:bg-black/[0.88] backdrop-blur-[10px]" />
+      <div className="sheet-overlay absolute inset-0 bg-(--scrim-frost) backdrop-blur-[10px]" />
       {/* The scroll surface is the close button: a tap off the text closes. When the note is
           taller than the screen it scrolls, and `m-auto` keeps it centred when it is not. */}
       <div

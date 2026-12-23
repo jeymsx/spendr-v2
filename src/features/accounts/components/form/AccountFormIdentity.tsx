@@ -1,6 +1,6 @@
 import { ColorRail, PreviewCard, SchemeRail } from '@/features/accounts/components/CardStyle'
 import { HoldingTile } from '@/features/accounts/components/HoldingTile'
-import { inputClass, chipClass } from '@/features/accounts/components/Shared'
+import { inputClass } from '@/features/accounts/components/Shared'
 import {
   TYPE_LABEL,
   TYPE_OPTIONS,
@@ -10,6 +10,7 @@ import {
 } from '@/features/accounts/lib/accountMeta'
 import { onDesktop } from '@/features/accounts/lib/accountRow'
 import { IconCard } from '@/shared/components/Icons'
+import Chip from '@/shared/ui/Chip'
 import Rail from '@/shared/ui/Rail'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Segmented from '@/shared/ui/Segmented'
@@ -179,16 +180,16 @@ export default function AccountFormIdentity({
                 page has no section for them, so one made there would
                 vanish from the list it was made on. */}
             {TYPE_OPTIONS.filter(o => !(onDesktop() && (o.value === 'investment' || o.value === 'loan'))).map(o => (
-              <button
+              <Chip
+                on={type === o.value}
                 key={o.value}
                 onClick={() => {
                   setType(o.value)
                   setRole(defaultRole(o.value))
                 }}
-                className={chipClass(type === o.value)}
               >
                 {o.shortLabel}
-              </button>
+              </Chip>
             ))}
           </div>
         )}
@@ -216,15 +217,9 @@ export default function AccountFormIdentity({
           <SectionLabel>Invested in</SectionLabel>
           <Rail className="items-center gap-2 px-5 -mx-5 py-0.5">
             {INVESTMENT_KINDS.map(k => (
-              <button
-                key={k.value}
-                type="button"
-                onClick={() => setKind(k.value)}
-                aria-pressed={kind === k.value}
-                className={chipClass(kind === k.value)}
-              >
+              <Chip on={kind === k.value} key={k.value} onClick={() => setKind(k.value)}>
                 {k.label}
-              </button>
+              </Chip>
             ))}
           </Rail>
         </div>
@@ -277,17 +272,13 @@ export default function AccountFormIdentity({
               screen, 20px left of its own label. Chips are not pages;
               there is nothing here worth snapping to. */}
           <Rail className="items-center gap-2 px-5 -mx-5 py-0.5">
-            <button onClick={() => setParentName(null)} className={chipClass(parentName === null)}>
+            <Chip on={parentName === null} onClick={() => setParentName(null)}>
               None
-            </button>
+            </Chip>
             {potentialParents.map(acct => (
-              <button
-                key={acct.id}
-                onClick={() => setParentName(acct.name)}
-                className={chipClass(parentName === acct.name)}
-              >
+              <Chip on={parentName === acct.name} key={acct.id} onClick={() => setParentName(acct.name)}>
                 {acct.name}
-              </button>
+              </Chip>
             ))}
           </Rail>
         </div>

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 
+import Panel from '@/shared/ui/desktop/Panel'
 import { LoadingPane } from '@/shared/ui/LoadingScreen'
 
 const ImportWizard = lazy(() => import('@/features/import/components/ImportWizard'))
@@ -49,22 +50,6 @@ const OPTIONAL_COLS = [
   'adjust',
 ]
 
-interface RefPanelProps {
-  title: React.ReactNode
-  children: React.ReactNode
-}
-
-function RefPanel({ title, children }: RefPanelProps) {
-  return (
-    <section className="card rounded-2xl">
-      <header className="px-5 pt-4 pb-3">
-        <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">{title}</h2>
-      </header>
-      <div className="px-5 pb-5">{children}</div>
-    </section>
-  )
-}
-
 const Mono = ({ children }: { children: React.ReactNode }) => (
   <code
     className="px-1.5 py-0.5 rounded-md text-11 font-mono
@@ -89,7 +74,7 @@ export default function WebImport() {
         {/* The wizard. Capped rather than full-width: it is a single column of
             fields and a wide one is harder to read, not easier. */}
         <div className="w-full xl:flex-1 min-w-0 xl:max-w-[720px]">
-          <div className="web-embed card-solid rounded-2xl">
+          <div className="web-embed d-panel">
             <Suspense fallback={<LoadingPane className="py-24" />}>
               <ImportWizard />
             </Suspense>
@@ -98,7 +83,7 @@ export default function WebImport() {
 
         {/* Reference — the thing a phone has no room for. */}
         <aside className="w-full xl:w-[340px] shrink-0 flex flex-col gap-6 xl:sticky xl:top-8">
-          <RefPanel title="What you can import">
+          <Panel title="What you can import">
             <ul
               className="flex flex-col gap-3 text-xs leading-relaxed
               text-slate-600 dark:text-slate-300"
@@ -106,7 +91,7 @@ export default function WebImport() {
               <li>
                 <span className="font-semibold text-slate-800 dark:text-slate-100">A Spendr export.</span>{' '}
                 {
-                  'Transactions as CSV, under Reports & exports in Settings, makes a file this reads back without any editing. Refunds, splits, installment plans and transfers between currencies stay as they were.'
+                  'Transactions as CSV, under Reports and exports in Settings, makes a file this reads back without any editing. Refunds, splits, installment plans and transfers between currencies stay as they were.'
                 }
               </li>
               <li>
@@ -121,9 +106,9 @@ export default function WebImport() {
                 or a backup.
               </li>
             </ul>
-          </RefPanel>
+          </Panel>
 
-          <RefPanel title="Required columns">
+          <Panel title="Required columns">
             <dl className="flex flex-col gap-2.5">
               {COLS.map(([col, note]) => (
                 <div key={col}>
@@ -152,9 +137,9 @@ export default function WebImport() {
               <span className="font-mono text-slate-600 dark:text-slate-300">to_account</span>, is detected and read
               too.
             </p>
-          </RefPanel>
+          </Panel>
 
-          <RefPanel title="What happens on import">
+          <Panel title="What happens on import">
             <ul
               className="flex flex-col gap-2.5 text-11 leading-relaxed
               text-slate-500 dark:text-slate-400"
@@ -170,9 +155,9 @@ export default function WebImport() {
                 written.
               </li>
             </ul>
-          </RefPanel>
+          </Panel>
 
-          <RefPanel title="Before a large import">
+          <Panel title="Before a large import">
             <p className="text-11 leading-relaxed text-slate-500 dark:text-slate-400">
               Take a backup first. Import has no undo, and a JSON backup restores the whole database if a file turns out
               to be wrong.
@@ -183,9 +168,9 @@ export default function WebImport() {
                 text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-white/[0.07]
                 hover:bg-slate-200 dark:hover:bg-white/[0.12] transition-colors duration-quick"
             >
-              Open Backup &amp; restore
+              Open Backup and restore
             </Link>
-          </RefPanel>
+          </Panel>
         </aside>
       </div>
     </>

@@ -19,7 +19,7 @@ import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { baseSymbol } from '@/shared/lib/money/money'
-import { monthOf } from '@/shared/lib/months'
+import { monthOf, rangeWords } from '@/shared/lib/months'
 import { toDateInput } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
 import Card from '@/shared/ui/Card'
@@ -34,6 +34,7 @@ import SwipeRow from '@/shared/ui/SwipeRow'
 import CalendarView from './CalendarView'
 import DayHeading from './DayHeading'
 import { FilterModal, TxRow } from './FilterSheet'
+import FilterTag from './FilterTag'
 import LedgerSkeleton from './ListSkeleton'
 import { QuickTypeFilter } from './QuickFilter'
 import SearchResults from './SearchResults'
@@ -255,7 +256,7 @@ export default function Transactions() {
             showToast(n ? 'Transaction put back' : 'Already put back', n ? 'success' : 'warning')
           } catch (e) {
             console.error('[Transactions] undo failed:', e)
-            showToast('Undo failed', 'error')
+            showToast('Could not undo that. It is in Recently deleted.', 'error')
           }
         },
       })
@@ -290,7 +291,7 @@ export default function Transactions() {
       })
     } catch (e) {
       console.error('[Transactions] recategorize failed:', e)
-      showToast('Could not change the category', 'error')
+      showToast('Could not change the category. Try again.', 'error')
     }
   }
 
@@ -390,73 +391,35 @@ export default function Transactions() {
       {activeFilterCount > 0 && (
         <Rail className="items-center gap-2 px-5 pb-3">
           {dateRange !== 'all' && (
-            <span
-              className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
-              bg-primary/10 dark:bg-primary/20 text-primary"
+            <FilterTag
+              onRemove={() => {
+                setDateRange('all')
+                setCustomFrom('')
+                setCustomTo('')
+              }}
             >
-              {DATE_OPTS.find(o => o.value === dateRange)?.label}
-              {dateRange === 'custom' && customFrom && ` ${customFrom}`}
-              {dateRange === 'custom' && customTo && `–${customTo}`}
-              <button
-                onClick={() => {
-                  setDateRange('all')
-                  setCustomFrom('')
-                  setCustomTo('')
-                }}
-                className="ml-0.5 opacity-60 hover:opacity-100 active:opacity-100"
-              >
-                ×
-              </button>
-            </span>
+              {dateRange === 'custom'
+                ? (rangeWords({ from: customFrom, to: customTo }, toDateInput()) ?? 'Custom')
+                : (DATE_OPTS.find(o => o.value === dateRange)?.label ?? '')}
+            </FilterTag>
           )}
           {accountFilters.map(name => (
-            <span
-              key={name}
-              className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
-              bg-primary/10 dark:bg-primary/20 text-primary"
-            >
+            <FilterTag key={name} onRemove={() => setAccountFilters(prev => prev.filter(n => n !== name))}>
               {name}
-              <button
-                onClick={() => setAccountFilters(prev => prev.filter(n => n !== name))}
-                className="ml-0.5 opacity-60 hover:opacity-100 active:opacity-100"
-                aria-label={`Remove ${name} filter`}
-              >
-                ×
-              </button>
-            </span>
+            </FilterTag>
           ))}
-          {categoryFilter && (
-            <span
-              className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
-              bg-primary/10 dark:bg-primary/20 text-primary"
-            >
-              {categoryFilter}
-              <button
-                onClick={() => setCategoryFilter(null)}
-                className="ml-0.5 opacity-60 hover:opacity-100 active:opacity-100"
-              >
-                ×
-              </button>
-            </span>
-          )}
+          {categoryFilter && <FilterTag onRemove={() => setCategoryFilter(null)}>{categoryFilter}</FilterTag>}
           {(amountMin != null || amountMax != null) && (
-            <span
-              className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-11 font-semibold
-              bg-primary/10 dark:bg-primary/20 text-primary"
+            <FilterTag
+              onRemove={() => {
+                setAmountMin(null)
+                setAmountMax(null)
+              }}
             >
-              {amountMin != null ? `${baseSymbol()}${amountMin.toLocaleString('en-PH')}` : `${baseSymbol()}0`}
-              {' – '}
-              {amountMax != null ? `${baseSymbol()}${amountMax.toLocaleString('en-PH')}` : 'any'}
-              <button
-                onClick={() => {
-                  setAmountMin(null)
-                  setAmountMax(null)
-                }}
-                className="ml-0.5 opacity-60 hover:opacity-100 active:opacity-100"
-              >
-                ×
-              </button>
-            </span>
+              {amountMax == null
+                ? `${baseSymbol()}${(amountMin ?? 0).toLocaleString('en-PH')} and up`
+                : `${baseSymbol()}${(amountMin ?? 0).toLocaleString('en-PH')} to ${baseSymbol()}${amountMax.toLocaleString('en-PH')}`}
+            </FilterTag>
           )}
         </Rail>
       )}

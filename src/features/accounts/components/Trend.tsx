@@ -1,11 +1,9 @@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 
-import { TREND_RANGES } from '@/features/insights/lib/trend'
 import { useChartMotion } from '@/shared/hooks/useChartMotion'
 import { fmt } from '@/shared/lib/money/money'
 import { QUIET } from '@/shared/lib/tones'
 import { EmptyArt } from '@/shared/ui/EmptyState'
-import { EASE_OUT } from '@/shared/ui/motion'
 
 /* The arithmetic moved to features/insights/lib/trend.ts when the category page needed
    `buildSpendTrend` beside `buildTrend`. Re-exported, not redefined, so every
@@ -25,54 +23,6 @@ export {
   BASELINE_MIN_DAYS,
   BASELINE_MIN_ROWS,
 } from '@/features/insights/lib/trend'
-
-/**
- * The Insights page's chip row, at eight options instead of five.
- *
- * `ranges` so a chart can offer fewer: the category page drops the hour and
- * the day, which are a flat zero on any spending history. The pill is sized
- * from the list it is given rather than from the full set, or six chips would
- * be tracked by a pill built for eight.
- */
-export interface TrendRangeChipsProps {
-  range: string
-  onRange: (key: string) => void
-  ranges?: ReadonlyArray<{ key: string; label: string }>
-}
-
-export function TrendRangeChips({ range, onRange, ranges = TREND_RANGES }: TrendRangeChipsProps) {
-  const activeIdx = ranges.findIndex(r => r.key === range)
-  return (
-    <div className="relative flex items-center justify-center">
-      <div className="relative flex items-center">
-        {/* sliding frosted glass pill */}
-        <div
-          className="absolute top-0 bottom-0 rounded-xl border bg-primary/[0.10] dark:bg-primary/[0.12]
-            border-primary/30 dark:border-primary/[0.25] pointer-events-none"
-          style={{
-            width: `${100 / ranges.length}%`,
-            transform: `translateX(${activeIdx * 100}%)`,
-            // The app's ease-out: nothing in Spendr overshoots and bounces back.
-            transition: `transform var(--dur-slow) ${EASE_OUT}`,
-          }}
-        />
-        {ranges.map(r => (
-          <button
-            key={r.key}
-            onClick={() => onRange(r.key)}
-            aria-pressed={range === r.key}
-            className={`relative z-10 hit-slop [--hit-x:0px] [--hit-y:-8px] w-[38px] py-1.5 text-10 font-bold text-center
-              transition-colors duration-base ${
-                range === r.key ? 'text-primary' : 'text-slate-400 dark:text-slate-500'
-              }`}
-          >
-            {r.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
 
 export interface BalanceTrendProps {
   data: Array<{ value: number }>

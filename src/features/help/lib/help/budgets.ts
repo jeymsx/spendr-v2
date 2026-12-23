@@ -154,7 +154,7 @@ export const BUDGETS: HelpArticle[] = [
         p: 'Tap a category to edit it. Renaming it moves every transaction filed under it to the new name, and renames it on your bills, templates and debts too. Drag the handles to change the order categories appear in when you log.',
       },
       {
-        p: 'To delete one, open it and press Delete. If anything uses it, Spendr says how many transactions, bills, templates and debts do, and asks which category to move them to. Press Reassign & delete and they all move, then the category goes.',
+        p: 'To delete one, open it and press Delete. If anything uses it, Spendr says how many transactions, bills, templates and debts do, and asks which category to move them to. Press Move and delete and they all move, then the category goes.',
       },
       {
         tip: 'Nothing is left behind under the old name: a bill keeps posting under the renamed or replacement category, and so do your templates.',

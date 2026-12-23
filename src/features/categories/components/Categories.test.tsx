@@ -18,7 +18,8 @@ const { CategoryRow } = await import('./Categories')
 
 afterEach(cleanup)
 
-const row = (cat: Category) => render(<CategoryRow cat={cat} onTap={() => {}} onLongPressDelete={() => {}} />)
+const row = (cat: Category) =>
+  render(<CategoryRow cat={cat} onTap={() => {}} bind={() => ({ className: '' }) as never} />)
 
 describe('CategoryRow', () => {
   it("shows an expense category's monthly limit", () => {

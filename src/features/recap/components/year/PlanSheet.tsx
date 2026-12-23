@@ -71,7 +71,7 @@ export default function PlanSheet({
       onClose()
     } catch (e) {
       console.error('[Wrapped] plan failed:', e)
-      showToast('Could not set the plan', 'error')
+      showToast('Could not set the plan. Try again.', 'error')
     } finally {
       setSaving(false)
     }

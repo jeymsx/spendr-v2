@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
-import { TrendRangeChips } from '@/features/accounts/components/Trend'
 import { toUpcomingItem } from '@/features/home/components/Upcoming'
 import useForecast from '@/features/insights/hooks/useForecast'
 import useToSpend from '@/features/insights/hooks/useToSpend'
@@ -22,6 +21,7 @@ import Card from '@/shared/ui/Card'
 import DetailRow from '@/shared/ui/DetailRow'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
+import RangePills from '@/shared/ui/RangePills'
 import RollingNumber from '@/shared/ui/RollingNumber'
 import SectionHeading from '@/shared/ui/SectionHeading'
 import SectionLabel from '@/shared/ui/SectionLabel'
@@ -173,7 +173,7 @@ export default function ForecastPage() {
             band={showBand}
           />
           <div className="mt-2.5 px-5">
-            <TrendRangeChips range={range.key} onRange={key => setInsights({ ahead: key })} ranges={AHEAD_RANGES} />
+            <RangePills options={AHEAD_RANGES} value={range.key} onChange={key => setInsights({ ahead: key })} />
           </div>
           <div className="mt-4 px-5 text-center">
             <p className="text-13 text-slate-600 dark:text-slate-300 tabular-nums">

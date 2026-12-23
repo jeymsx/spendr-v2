@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { TrendRangeChips } from '@/features/accounts/components/Trend'
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import { netWorthBreakdown } from '@/features/insights/lib/netWorth'
 import { NET_RANGES, NET_RANGE_WORDS, monthEnds, useNetWorthSeries } from '@/features/insights/lib/netWorthOverTime'
@@ -17,6 +16,7 @@ import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
+import RangePills from '@/shared/ui/RangePills'
 import SectionHeading from '@/shared/ui/SectionHeading'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import { SkeletonHero } from '@/shared/ui/Skeleton'
@@ -144,7 +144,7 @@ export default function NetWorthPage() {
                 />
               )}
               <div className="mt-2.5 px-5">
-                <TrendRangeChips range={range.key} onRange={key => setInsights({ net: key })} ranges={NET_RANGES} />
+                <RangePills options={NET_RANGES} value={range.key} onChange={key => setInsights({ net: key })} />
               </div>
             </section>
 

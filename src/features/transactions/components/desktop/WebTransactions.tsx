@@ -311,7 +311,7 @@ export default function WebTransactions() {
             setRefundTx(null)
           } catch (e) {
             console.error('[WebTransactions] refund failed:', e)
-            showToast('Could not log the refund', 'error')
+            showToast('Could not log the refund. Try again.', 'error')
           } finally {
             setRefunding(false)
           }

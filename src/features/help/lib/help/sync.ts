@@ -54,7 +54,7 @@ export const SYNC: HelpArticle[] = [
       },
       { p: 'Sign out: nothing changes on either side. Use it if you picked the wrong Google account.' },
       {
-        tip: 'Not sure? Press Sign out, download a backup of this device from Settings › Backup & restore, then sign in again and choose.',
+        tip: 'Not sure? Press Sign out, download a backup of this device from Settings › Backup and restore, then sign in again and choose.',
       },
       {
         p: 'Signing in while you set up Spendr for the first time doesn’t ask: it uses your account’s data straight away.',
@@ -75,7 +75,9 @@ export const SYNC: HelpArticle[] = [
         p: 'Your data stays on this device, and you can sign back in any time to sync again. While you’re signed out, changes stay here only, and this device stops getting reminders.',
       },
       { p: 'On a computer, Sign out is on the Settings page, beside Edit profile.' },
-      { tip: 'Signing out doesn’t erase anything. To clear this device, use Settings › Backup & restore › Reset app.' },
+      {
+        tip: 'Signing out doesn’t erase anything. To clear this device, use Settings › Backup and restore › Reset app.',
+      },
     ],
     related: ['cloud-sync', 'reset-app', 'first-sync-question'],
   },
@@ -166,20 +168,20 @@ export const SYNC: HelpArticle[] = [
     topic: 'sync',
     title: 'How do I back up my data to a file, and restore it?',
     summary:
-      'Settings › Backup & restore › Download a backup saves everything in one file. Restore from a backup puts a device back to what that file holds.',
+      'Settings › Backup and restore › Download a backup saves everything in one file. Restore from a backup puts a device back to what that file holds.',
     keywords: ['backup file', 'download', 'restore', 'json', 'new phone', 'save data', 'transfer to new phone'],
     body: [
       {
         p: 'A backup is one file with everything in it: accounts, transactions, categories, templates, bills, debts, goals, badges, challenges, Recently deleted and your settings, including your name, currency and theme. Keep it somewhere safe, like Google Drive or your email.',
       },
-      { steps: ['Open Settings › Backup & restore.', 'Press Download a backup.', 'Press Download.'] },
+      { steps: ['Open Settings › Backup and restore.', 'Press Download a backup.', 'Press Download.'] },
       {
         p: 'The row shows when you last saved one. Once your last backup is two weeks old, the bell reminds you to save another, even if you sync. A file of your own is what lets you undo a mistake.',
       },
       { p: 'To restore:' },
       {
         steps: [
-          'Open Settings › Backup & restore.',
+          'Open Settings › Backup and restore.',
           'Press Restore from a backup, then Choose file, and pick the .json backup.',
           'Check what it holds, type the word restore to confirm, and press Replace my data.',
         ],
@@ -190,7 +192,7 @@ export const SYNC: HelpArticle[] = [
       {
         tip: 'Restoring replaces what is on this device with the file. If you’re signed in, your synced copy will match it after the next sync.',
       },
-      { go: '/settings/backup', label: 'Open Backup & restore' },
+      { go: '/settings/backup', label: 'Open Backup and restore' },
     ],
     related: ['reset-app', 'reports-and-exports', 'cloud-sync', 'merge-duplicates'],
   },
@@ -199,10 +201,10 @@ export const SYNC: HelpArticle[] = [
     topic: 'sync',
     title: 'How do I get a report or spreadsheet of my money?',
     summary:
-      'Settings › Reports & exports makes a monthly PDF, a spreadsheet of everything for Excel, or a CSV file of every transaction.',
+      'Settings › Reports and exports makes a monthly PDF, a spreadsheet of everything for Excel, or a CSV file of every transaction.',
     keywords: ['report', 'pdf', 'excel', 'spreadsheet', 'csv', 'export', 'print', 'statement'],
     body: [
-      { p: 'Open Settings › Reports & exports.' },
+      { p: 'Open Settings › Reports and exports.' },
       {
         p: 'A month as a PDF: pick a month from the last twelve and press the download button. It holds that month’s spending, income and every transaction.',
       },
@@ -216,7 +218,7 @@ export const SYNC: HelpArticle[] = [
       {
         p: 'On a computer, Transactions also has Export CSV for just the rows you are looking at. That file is for spreadsheets only: Spendr can’t import it back. To move your data, use Transactions as CSV above, or a backup.',
       },
-      { go: '/settings/reports', label: 'Open Reports & exports' },
+      { go: '/settings/reports', label: 'Open Reports and exports' },
     ],
     related: ['backup-restore', 'transactions-on-computer', 'import-csv'],
   },
@@ -225,12 +227,12 @@ export const SYNC: HelpArticle[] = [
     topic: 'sync',
     title: 'How do I erase everything and start over?',
     summary:
-      'Settings › Backup & restore › Reset app erases everything on this device, turns off App lock and signs you out. A synced copy stays in the cloud.',
+      'Settings › Backup and restore › Reset app erases everything on this device, turns off App lock and signs you out. A synced copy stays in the cloud.',
     keywords: ['reset', 'erase', 'delete all', 'start over', 'wipe', 'clear data', 'fresh start'],
     body: [
       {
         steps: [
-          'Open Settings › Backup & restore.',
+          'Open Settings › Backup and restore.',
           'Press Reset app at the bottom.',
           'Press Continue.',
           'Type the word reset in capital letters, then press Reset app.',
@@ -276,7 +278,7 @@ export const SYNC: HelpArticle[] = [
       {
         p: 'Your account and everything synced to it are deleted from the cloud at once: transactions, accounts, budgets, bills, goals, debts, notes, reminders and any reports you sent. This device is erased too, and your other devices stop syncing.',
       },
-      { tip: 'It can’t be undone. To keep a copy, save a backup first in Settings › Backup & restore.' },
+      { tip: 'It can’t be undone. To keep a copy, save a backup first in Settings › Backup and restore.' },
       { go: '/settings/sync', label: 'Open Cloud sync' },
     ],
     related: ['reset-app', 'backup-restore', 'privacy'],

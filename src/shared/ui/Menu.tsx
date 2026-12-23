@@ -181,7 +181,7 @@ export function MenuItem({ icon, iconClass, danger = false, onSelect, children }
       tabIndex={-1}
       onClick={() => pick(onSelect)}
       className={cx(
-        'menu-item press press-fade w-full h-11 px-3 flex items-center gap-3 rounded-[10px] text-left text-15 font-medium outline-none',
+        'menu-item press press-fade w-full h-11 px-3 flex items-center gap-3 rounded-xl text-left text-15 font-medium outline-none',
         'hover:bg-slate-100 dark:hover:bg-white/[0.07] focus-visible:bg-slate-100 dark:focus-visible:bg-white/[0.07]',
         'active:bg-slate-200/70 dark:active:bg-white/[0.1]',
         danger ? 'text-red-600 dark:text-red-400' : 'text-slate-800 dark:text-slate-100',

@@ -186,7 +186,8 @@ export function recapPalette(accentHex: string, mode: 'light' | 'dark'): RecapPa
   const rgb = (parseHex(accentHex) ?? parseHex('#2D9DFF')) as number[]
   const [h, rawS] = rgbToHsl(rgb)
   // Neon at full saturation, grey below the floor; the cards sit between.
-  const s = Math.min(MAX_SATURATION, Math.max(0.42, rawS))
+  // Graphite has no hue to raise: held at the floor it came out red.
+  const s = rawS < 0.05 ? 0 : Math.min(MAX_SATURATION, Math.max(0.42, rawS))
   const ceiling = readableLightness(h, s, CARD_CONTRAST)
   const hex = (l: number) => toHex(hslToRgb(h, s, l))
   const k = turnScale(h)

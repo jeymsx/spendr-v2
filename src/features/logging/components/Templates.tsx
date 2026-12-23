@@ -6,22 +6,23 @@
  * either a sheet or a page - and it had no business sharing a file with the
  * accent picker and the privacy policy.
  */
-import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 
 import db from '@/db/db'
 import AccountPickerSheet from '@/features/accounts/components/AccountPickerSheet'
 import AccountSelectRow from '@/features/accounts/components/AccountSelectRow'
 import { useCreditAvailMap } from '@/features/accounts/hooks/useCreditAvailMap'
-import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import CategoryPickerSheet from '@/features/categories/components/CategoryPickerSheet'
 import CategoryRail from '@/features/categories/components/CategoryRail'
-import { IconChevronRight, IconPlus, IconTransferUI, IconArrowDown } from '@/shared/components/Icons'
+import { useDeleteTemplate } from '@/features/logging/hooks/useDeleteTemplate'
+import { IconPlus, IconArrowDown } from '@/shared/components/Icons'
 import SubPage from '@/shared/components/SubPage'
-import { useBack } from '@/shared/hooks/useBack'
+import { useHoldMenu } from '@/shared/hooks/useHoldMenu'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
-import { fmt, baseSymbol, zeroAmount } from '@/shared/lib/money/money'
+import { zeroAmount } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { useToast } from '@/shared/providers/ToastContext'
+import AmountInput from '@/shared/ui/AmountInput'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
@@ -29,83 +30,18 @@ import EmptyState from '@/shared/ui/EmptyState'
 import { fieldFrame } from '@/shared/ui/Field'
 import IconButton from '@/shared/ui/IconButton'
 import SectionLabel from '@/shared/ui/SectionLabel'
+import Segmented from '@/shared/ui/Segmented'
 import Sheet from '@/shared/ui/Sheet'
-import { deleteTemplateRemote } from '@/sync/sync'
+
+import TemplateRow, { TemplateMenu } from './TemplateRow'
 
 import type { Account, Category, Template } from '@/types'
 
-// ── Template row ───────────────────────────────────────────────────────────────
-
-export const TMPL_TYPE_STYLE: Record<string, { bg: string; text: string; label: string }> = {
-  expense: { bg: 'bg-red-50 dark:bg-red-500/10', text: 'text-red-500 dark:text-red-400', label: 'Expense' },
-  inflow: {
-    bg: 'bg-emerald-50 dark:bg-emerald-500/10',
-    text: 'text-emerald-600 dark:text-emerald-400',
-    label: 'Income',
-  },
-  transfer: { bg: 'bg-blue-50 dark:bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', label: 'Transfer' },
-}
-
-export interface TemplateRowProps {
-  tpl: Template
-  /** Its category's row, for the glyph; none for a transfer. */
-  cat: Category | undefined
-  onTap: (tpl: Template) => void
-  onLongPressDelete: (tpl: Template) => void
-}
-
-export function TemplateRow({ tpl, cat, onTap, onLongPressDelete }: TemplateRowProps) {
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const firedRef = useRef(false)
-  const [pressed, setPressed] = useState(false)
-  const ts = TMPL_TYPE_STYLE[tpl.type] ?? TMPL_TYPE_STYLE.expense
-
-  const start = useCallback(() => {
-    firedRef.current = false
-    setPressed(true)
-    timerRef.current = setTimeout(() => {
-      firedRef.current = true
-      setPressed(false)
-      onLongPressDelete(tpl)
-    }, 550)
-  }, [tpl, onLongPressDelete])
-  const end = useCallback(() => {
-    clearTimeout(timerRef.current)
-    setPressed(false)
-    if (!firedRef.current) onTap(tpl)
-    firedRef.current = false
-  }, [tpl, onTap])
-  const cancel = useCallback(() => {
-    clearTimeout(timerRef.current)
-    setPressed(false)
-    firedRef.current = false
-  }, [])
-
-  return (
-    <div
-      onPointerDown={start}
-      onPointerUp={end}
-      onPointerLeave={cancel}
-      onPointerCancel={cancel}
-      className={`flex items-center gap-3 px-4 py-3.5 select-none cursor-pointer press press-fade
-        ${pressed ? 'bg-slate-50 dark:bg-white/[0.06]' : ''}`}
-    >
-      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-18 shrink-0 ${ts.bg}`}>
-        {tpl.type === 'transfer' ? <IconTransferUI size={16} /> : <CategoryGlyph cat={cat} size={16} emoji="⚡" />}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{tpl.name}</p>
-        <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5 truncate">
-          {tpl.type === 'transfer' ? `${tpl.fromAccount} → ${tpl.toAccount}` : (tpl.account ?? '')}
-        </p>
-      </div>
-      <p className={`text-sm font-bold tabular-nums shrink-0 ${ts.text}`}>{fmt(tpl.amount)}</p>
-      <span className="text-slate-300 dark:text-slate-600 shrink-0">
-        <IconChevronRight size={14} strokeWidth="2" />
-      </span>
-    </div>
-  )
-}
+const TYPES = [
+  { value: 'expense', label: 'Expense' },
+  { value: 'inflow', label: 'Income' },
+  { value: 'transfer', label: 'Transfer' },
+]
 
 // ── Template form sheet ────────────────────────────────────────────────────────
 
@@ -120,6 +56,7 @@ export interface TemplateFormSheetProps {
 
 export function TemplateFormSheet({ open, onClose, template, allAccounts, allCategories }: TemplateFormSheetProps) {
   const { showToast } = useToast()
+  const remove = useDeleteTemplate()
   /* No `closing` flag and no scroll lock: this is a <Sheet>, which owns the
      overlay, the panel, the grab handle, the scroll lock, Escape, the focus
      trap and the 240ms exit, and `open` is the only thing that decides any
@@ -207,7 +144,7 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
       onClose()
     } catch (e) {
       console.error('[TemplateForm] save failed:', e)
-      showToast('Could not save the template', 'error')
+      showToast('Could not save the template. Try again.', 'error')
       setSaving(false)
     }
   }
@@ -215,15 +152,8 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
   async function handleDelete() {
     if (!isEdit) return
     setSaving(true)
-    try {
-      await db.templates.delete(template!.id!)
-      await deleteTemplateRemote(template!.id!, template!.name, template!.syncId)
-      onClose()
-    } catch (e) {
-      console.error('[TemplateForm] delete failed:', e)
-      showToast('Could not delete the template', 'error')
-      setSaving(false)
-    }
+    if (await remove(template!)) onClose()
+    else setSaving(false)
   }
 
   return (
@@ -248,33 +178,22 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
         // Typed into and dismissed by accident: asked first (ui/Sheet.tsx).
         unsaved="typed"
         z={120}
-        scrim={45}
         maxHeight="92vh"
         /* The `if (saving) return` the old local close() opened with: a sheet
            that is writing a template must not be dismissed out from under the
            write. */
         dismissible={!saving}
-        title={isEdit ? 'Edit template' : 'New template'}
+        title={
+          isEdit
+            ? `Edit ${(TYPES.find(t => t.value === type) ?? TYPES[0]).label.toLowerCase()} template`
+            : 'New template'
+        }
         titleAction={
-          <div className="flex items-center gap-3">
-            {isEdit && (
-              <button
-                onClick={handleDelete}
-                disabled={saving}
-                className="text-xs font-semibold text-red-500 dark:text-red-400 px-3 py-1.5 rounded-xl
-                  bg-red-50 dark:bg-red-500/10 active:bg-red-100 transition-colors"
-              >
-                Delete
-              </button>
-            )}
-            <button
-              onClick={onClose}
-              disabled={saving}
-              className="text-xs font-medium text-slate-500 dark:text-slate-400 active:opacity-60"
-            >
-              Cancel
-            </button>
-          </div>
+          isEdit ? (
+            <Button variant="dangerTint" size="sm" className="px-4" onClick={handleDelete} disabled={saving}>
+              Delete
+            </Button>
+          ) : null
         }
         footer={
           <div className="flex gap-3">
@@ -297,58 +216,36 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
               same account row those pages use. */}
         <div className="pb-2">
           <div className="flex flex-col items-center px-6 pt-6 pb-6">
-            <input
-              type="text"
-              inputMode="decimal"
-              placeholder={`${baseSymbol()}${zeroAmount()}`}
+            <AmountInput
+              size="page"
               value={amountStr === '0' ? '' : amountStr}
               onChange={moneyChangeHandler(setAmountStr)}
-              aria-label="Default amount"
-              className="amount-input font-semibold tabular-nums bg-transparent text-center w-full
-                  text-slate-900 dark:text-white outline-none
-                  placeholder-slate-200 dark:placeholder-slate-800"
+              placeholder={zeroAmount()}
+              label="Default amount"
             />
             <p className="text-xs text-slate-400 dark:text-slate-500 mt-2 tracking-wide">Default amount</p>
-
-            {/* The type, directly under the figure - it decides the figure's
-                  sign and everything below, so it belongs with it rather than
-                  in the list of fields it governs. Locked on edit, as before:
-                  changing it would strand the category and accounts. */}
-            <div className="flex items-center gap-2 mt-5">
-              {['expense', 'inflow', 'transfer'].map(t => {
-                const on = type === t
-                return (
-                  <button
-                    key={t}
-                    type="button"
-                    disabled={isEdit}
-                    aria-pressed={on}
-                    onClick={() => {
-                      setType(t)
-                      setCategory(null)
-                      setAccount(null)
-                      setFromAcct(null)
-                      setToAcct(null)
-                    }}
-                    className={[
-                      'h-9 px-4 rounded-full text-13 font-semibold border',
-                      'transition-colors duration-quick',
-                      isEdit ? 'opacity-60' : 'press press-chip',
-                      on
-                        ? 'seg-active border-primary/40 bg-primary/[0.08] dark:bg-primary/[0.12]'
-                        : 'border-slate-200/80 dark:border-primary/[0.14] text-slate-500 dark:text-slate-400 bg-white dark:bg-primary/[0.07]',
-                    ].join(' ')}
-                    style={on ? ({ '--seg-color': 'var(--color-primary)' } as React.CSSProperties) : undefined}
-                  >
-                    {TMPL_TYPE_STYLE[t]?.label}
-                  </button>
-                )
-              })}
-            </div>
-            {isEdit && (
-              <p className="text-11 text-slate-400 dark:text-slate-500 mt-2">Type cannot change after saving</p>
-            )}
           </div>
+
+          {/* The type, directly under the figure: it decides its sign and
+              everything below. Only for a new one, since changing it later
+              would strand the category and the accounts; the title says which
+              an old one is. */}
+          {!isEdit && (
+            <div className="mb-6">
+              <Segmented
+                label="Type"
+                options={TYPES}
+                value={type}
+                onChange={t => {
+                  setType(t)
+                  setCategory(null)
+                  setAccount(null)
+                  setFromAcct(null)
+                  setToAcct(null)
+                }}
+              />
+            </div>
+          )}
 
           <div className="flex flex-col gap-5">
             {/* Description - which is the template's name. */}
@@ -480,31 +377,12 @@ export function TemplateFormSheet({ open, onClose, template, allAccounts, allCat
   )
 }
 
-// ── Template manager sheet ─────────────────────────────────────────────────────
+// ── The page ───────────────────────────────────────────────────────────────────
 
-export interface TemplateManagerProps {
-  open: boolean
-  onClose: () => void
-  variant?: 'sheet' | 'page'
-}
-
-/**
- * Quick templates.
- *
- * `variant="page"` is the mobile route at /settings/templates, with the
- * app's back disc; `variant="sheet"` is the desktop modal that
- * src/features/settings/components/desktop/WebSettings.tsx still uses. Same split as Categories and
- * Monthly budgets, and for the same reason: editing a template opens a form
- * sheet, and a sheet on top of a sheet is a stack the phone has no way to
- * explain. On a page the form is the only sheet on screen.
- */
-export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateManagerProps) {
-  const asPage = variant === 'page'
-  const { showToast } = useToast()
-  /* No `closing` flag and no scroll lock: the sheet variant is a <Sheet>,
-     which owns the overlay, the panel, the grab handle, the scroll lock,
-     Escape, the focus trap and the 240ms exit. The page never locked scroll
-     anyway. */
+/** Quick templates: the list at /settings/templates, and the form over it. */
+export function TemplatesPage() {
+  const remove = useDeleteTemplate()
+  const menu = useHoldMenu<Template>()
   const [formOpen, setFormOpen] = useState(false)
   const [editingTpl, setEditingTpl] = useState<Template | null>(null)
 
@@ -514,131 +392,55 @@ export function TemplateManager({ open, onClose, variant = 'sheet' }: TemplateMa
 
   const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
 
-  function openAdd() {
-    setEditingTpl(null)
-    setTimeout(() => setFormOpen(true), 0)
-  }
-  function openEdit(tpl: Template) {
+  function openForm(tpl: Template | null) {
     setEditingTpl(tpl)
     setTimeout(() => setFormOpen(true), 0)
-  }
-  async function deleteTpl(tpl: Template) {
-    try {
-      await db.templates.delete(tpl.id!)
-      await deleteTemplateRemote(tpl.id!, tpl.name, tpl.syncId)
-    } catch (e) {
-      console.error('[TemplateManager] delete failed:', e)
-      showToast('Could not delete the template', 'error')
-    }
-  }
-
-  /* The list and the add button are shared; only the shell differs. The page
-     lets the document scroll, the sheet scrolls inside its panel. */
-  const listBody = (
-    <>
-      {templates === undefined ? null : templates.length === 0 ? (
-        <EmptyState art="template" title="No templates yet" body="Or turn on Save as template when you save one." />
-      ) : (
-        <Card surface="list" clip className="mx-5 mb-3">
-          {(templates ?? []).map((tpl, i) => (
-            <div key={tpl.id}>
-              <TemplateRow
-                tpl={tpl}
-                cat={catMap[tpl.category as string]}
-                onTap={openEdit}
-                onLongPressDelete={deleteTpl}
-              />
-              {i < (templates ?? []).length - 1 && <Divider inset="row" />}
-            </div>
-          ))}
-        </Card>
-      )}
-
-      <div className="px-5">
-        <Button block onClick={openAdd}>
-          <IconPlus size={15} strokeWidth="2.5" />
-          New template
-        </Button>
-        <p className="text-11 text-slate-400 dark:text-slate-500 text-center mt-2.5">Hold a template to delete it</p>
-      </div>
-      <div className="h-8 shrink-0" />
-    </>
-  )
-
-  const formSheet = (
-    <TemplateFormSheet
-      open={formOpen}
-      onClose={() => setFormOpen(false)}
-      template={editingTpl}
-      allAccounts={accounts ?? []}
-      allCategories={categories ?? []}
-    />
-  )
-
-  if (asPage) {
-    return (
-      <>
-        <SubPage
-          title="Templates"
-          action={
-            <IconButton label="New template" variant="primary" onClick={openAdd}>
-              <IconPlus />
-            </IconButton>
-          }
-        >
-          <div className="pt-4">{listBody}</div>
-        </SubPage>
-        {formSheet}
-      </>
-    )
   }
 
   return (
     <>
-      {/* The same z 110 and the same 45% scrim the hand-rolled overlay drew,
-          and the recessed slate surface it had: the list is a white card, and
-          on Sheet's default white panel it would be white on white.
-
-          92vh through `maxHeight` rather than the old max-h utility - that
-          prop is what sets --sheet-max, and an inline height would outrank
-          `html.web .sheet-panel` and strand the desktop modal at the bottom
-          of the window. It also docks the panel, which is where this one
-          already sat, and the docked bottom pad is Sheet's now rather than
-          the max(24px, safe-area) this set by hand. */}
-      <Sheet
-        open={open}
-        onClose={onClose}
-        z={110}
-        scrim={45}
-        maxHeight="92vh"
-        surface="bg-page"
-        title="Templates"
-        titleAction={
-          <button
-            onClick={onClose}
-            className="text-xs font-medium text-slate-500 dark:text-slate-400 active:opacity-60"
-          >
-            Done
-          </button>
+      <SubPage
+        title="Quick templates"
+        action={
+          <IconButton label="New template" variant="primary" onClick={() => openForm(null)}>
+            <IconPlus />
+          </IconButton>
         }
       >
-        {/* -mx-5 cancels Sheet's gutter, and has to: `listBody` is the page's
-            body as well, SubPage draws no gutter of its own, and every block
-            inside carries its own mx-5 or px-5. */}
-        <div className="-mx-5 pt-4">{listBody}</div>
-      </Sheet>
-      {formSheet}
+        <div className="px-5 pt-4 pb-8">
+          {templates === undefined ? null : templates.length === 0 ? (
+            <EmptyState
+              art="template"
+              title="No templates yet"
+              body="Something you log often, filled in and ready. You can also save one while logging."
+              action={<Button onClick={() => openForm(null)}>New template</Button>}
+            />
+          ) : (
+            <Card surface="list" clip>
+              {templates.map((tpl, i) => (
+                <div key={tpl.id}>
+                  {i > 0 && <Divider inset="row" />}
+                  <TemplateRow
+                    tpl={tpl}
+                    cat={catMap[tpl.category as string]}
+                    onPick={openForm}
+                    bind={menu.bind}
+                    chevron
+                  />
+                </div>
+              ))}
+            </Card>
+          )}
+        </div>
+      </SubPage>
+      <TemplateMenu open={menu.open} onClose={menu.close} onDelete={remove} />
+      <TemplateFormSheet
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        template={editingTpl}
+        allAccounts={accounts ?? []}
+        allCategories={categories ?? []}
+      />
     </>
   )
-}
-
-/** The desktop modal. Imported by src/features/settings/components/desktop/WebSettings.tsx. */
-export function TemplateManagerSheet(props: TemplateManagerProps) {
-  return <TemplateManager {...props} variant="sheet" />
-}
-
-/** The mobile route at /settings/templates. */
-export function TemplatesPage() {
-  const back = useBack()
-  return <TemplateManager open onClose={back} variant="page" />
 }

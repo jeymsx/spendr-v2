@@ -50,13 +50,11 @@ const Recap = lazy(() => import('@/features/recap/components/RecapPage'))
 const YearWrapped = lazy(() => import('@/features/recap/components/year/YearPage'))
 const Settings = lazy(() => import('@/features/settings/components/Settings'))
 const SettingsAccent = lazy(() => import('@/features/settings/components/SettingsAccent'))
-// Named exports, because both share their implementation with the desktop
-// modal that lives in the same file - see CategoryManager / BudgetManager.
 const SettingsCategories = lazy(() =>
-  import('@/features/settings/components/Settings').then(m => ({ default: m.CategoriesPage })),
+  import('@/features/categories/components/Categories').then(m => ({ default: m.CategoriesPage })),
 )
 const SettingsBudgets = lazy(() =>
-  import('@/features/settings/components/Settings').then(m => ({ default: m.BudgetsPage })),
+  import('@/features/budget/components/Budgets').then(m => ({ default: m.BudgetsPage })),
 )
 const SettingsRates = lazy(() => import('@/features/settings/components/Rates'))
 const SettingsPreferences = lazy(() => import('@/features/settings/components/Preferences'))
@@ -72,7 +70,7 @@ const SettingsProfile = lazy(() =>
   import('@/features/settings/components/Profile').then(m => ({ default: m.ProfilePage })),
 )
 const SettingsTemplates = lazy(() =>
-  import('@/features/settings/components/Settings').then(m => ({ default: m.TemplatesPage })),
+  import('@/features/logging/components/Templates').then(m => ({ default: m.TemplatesPage })),
 )
 const ImportWizard = lazy(() => import('@/features/import/components/ImportWizard'))
 const HelpHome = lazy(() => import('@/features/help/components/Help'))

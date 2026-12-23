@@ -239,8 +239,8 @@ export function TrendChart({ trend, series, settings, animKey = '' }: TrendChart
   const xTick = ({ x, y, payload }: XAxisTickContentProps) => {
     /* The last point is always labelled, so a regular label that lands just
        before it is dropped - on a 30-day month "29" and "30" sat on top of
-       each other and read as "2930". */
-    const regular = payload.index % labelEvery === 0 && last - payload.index >= labelEvery / 2
+       each other and read as "2930", and "29" crowded "31" on a longer one. */
+    const regular = payload.index % labelEvery === 0 && last - payload.index > labelEvery / 2
     if (!regular && payload.index !== last) return null
     // Anchored inward at the right edge, or "30" is cut to "3".
     const anchor = payload.index === last && chart !== 'bars' ? 'end' : 'middle'

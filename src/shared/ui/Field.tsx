@@ -143,7 +143,7 @@ export default function Field({
           would name something it does not own. */}
       {label && <SectionLabel htmlFor={children ? null : id}>{label}</SectionLabel>}
 
-      <div className={cx(fieldFrame(invalid), disabled && 'opacity-60')}>
+      <div className={cx(fieldFrame(invalid), disabled && 'opacity-40')}>
         {left && <span className="shrink-0 flex items-center text-slate-400 dark:text-slate-500">{left}</span>}
 
         {children ?? (

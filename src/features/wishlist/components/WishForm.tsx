@@ -6,7 +6,7 @@ import { addWish, updateWish } from '@/db/wishes'
 import { useWishActions } from '@/features/wishlist/hooks/useWishActions'
 import { coolDaysFor, coolUntilFrom, dayKey, readShared, cleanLink } from '@/features/wishlist/lib/wishes'
 import DiscardSheet from '@/shared/components/DiscardSheet'
-import { IconCalendar, IconChevronLeft } from '@/shared/components/Icons'
+import { IconChevronLeft } from '@/shared/components/Icons'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLeaveGuard } from '@/shared/hooks/useBackGuard'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
@@ -16,7 +16,7 @@ import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import AmountInput from '@/shared/ui/AmountInput'
 import Button from '@/shared/ui/Button'
-import DateInput from '@/shared/ui/DateInput'
+import DateField from '@/shared/ui/DateField'
 import { fieldFrame } from '@/shared/ui/Field'
 import IconButton from '@/shared/ui/IconButton'
 import PinnedTop from '@/shared/ui/PinnedTop'
@@ -132,7 +132,7 @@ export default function WishForm() {
       leaveGuard.leave(back)
     } catch (e) {
       console.error('[WishForm] save failed:', e)
-      showToast('Could not save the wish', 'error')
+      showToast('Could not save the wish. Try again.', 'error')
       setSaving(false)
     }
   }
@@ -248,23 +248,16 @@ export default function WishForm() {
         {!decided && (
           <div>
             <SectionLabel htmlFor="wish-until">Ask me again on</SectionLabel>
-            <div className={fieldFrame()}>
-              <span className="text-slate-400 dark:text-slate-500 shrink-0">
-                <IconCalendar />
-              </span>
-              <DateInput
-                id="wish-until"
-                value={until}
-                min={dayKey(new Date())}
-                onChange={e => {
-                  if (e.target.value) {
-                    setUntil(e.target.value)
-                    setChosen(true)
-                  }
-                }}
-                className="flex-1 min-w-0 bg-transparent text-sm font-medium text-slate-800 dark:text-white outline-none"
-              />
-            </div>
+            <DateField
+              id="wish-until"
+              label="Ask me again on"
+              value={until}
+              min={dayKey(new Date())}
+              onChange={day => {
+                setUntil(day)
+                setChosen(true)
+              }}
+            />
             <p className="mt-1.5 px-1 text-12 text-slate-500 dark:text-slate-400">
               {!chosen && !isEdit ? 'Set by the price. You can change it.' : 'Spendr asks you at 9 that morning.'}
             </p>

@@ -267,9 +267,11 @@ export const SETTINGS: HelpArticle[] = [
         p: 'A bug report or idea you send goes to the person who makes Spendr with your name, the app version and your device. None of your money is included.',
       },
       {
-        p: 'To erase everything on this device, use Settings › Backup & restore › Reset app. To delete your account and its cloud copy too, use Settings › Cloud sync › Delete my account.',
+        p: 'To erase everything on this device, use Settings › Backup and restore › Reset app. To delete your account and its cloud copy too, use Settings › Cloud sync › Delete my account.',
       },
-      { tip: 'The full privacy policy and terms of use are under Privacy & terms, at the foot of Settings. On a computer, it is Settings › Privacy & terms.' },
+      {
+        tip: 'The full privacy policy and terms of use are under Privacy & terms, at the foot of Settings. On a computer, it is Settings › Privacy & terms.',
+      },
     ],
     related: ['app-lock', 'cloud-sync', 'reset-app'],
   },

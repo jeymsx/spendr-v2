@@ -3,13 +3,13 @@ import { useEffect, useMemo, useState } from 'react'
 import AccountPickerSheet, { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
 import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import CategoryTile from '@/features/categories/components/CategoryTile'
-import { IconChevronRight } from '@/shared/components/Icons'
 import { useAccountChoice } from '@/shared/hooks/usePaymentDefaults'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
+import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 
 import type { SweepRow } from '@/features/budget/lib/rollover'
@@ -109,7 +109,6 @@ export default function SweepSheet({
         open={open}
         onClose={onClose}
         z={130}
-        scrim={55}
         dismissible={!saving}
         title="Keep what's left"
         footer={
@@ -199,9 +198,7 @@ export default function SweepSheet({
                     {from?.name ?? 'Choose an account'}
                   </span>
                 </span>
-                <span className="text-slate-300 dark:text-slate-600 shrink-0" aria-hidden="true">
-                  <IconChevronRight />
-                </span>
+                <RowChevron />
               </button>
             </>
           )}

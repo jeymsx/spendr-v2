@@ -124,7 +124,7 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
               onClose()
               navigate('/notifications')
             }}
-            className="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-[14px] text-left bg-[var(--d-selected)]
+            className="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left bg-[var(--d-selected)]
               hover:bg-[var(--d-hover)] focus-visible:bg-[var(--d-hover)] outline-none transition-colors duration-instant"
           >
             <GoalRing pct={(gettingStarted.doneCount / gettingStarted.total) * 100} size={40} stroke={4}>
@@ -167,7 +167,7 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
                     <button
                       type="button"
                       onClick={() => open(n)}
-                      className="w-full flex items-start gap-3 px-2.5 py-2.5 rounded-[14px] text-left
+                      className="w-full flex items-start gap-3 px-2.5 py-2.5 rounded-xl text-left
                         hover:bg-[var(--d-hover)] focus-visible:bg-[var(--d-hover)] outline-none transition-colors duration-instant"
                     >
                       <NotificationIcon kind={n.kind} />

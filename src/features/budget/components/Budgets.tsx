@@ -1,7 +1,5 @@
 /**
- * Monthly limits: the manager, and the page it lives on.
- *
- * Lifted out of Settings.tsx unchanged.
+ * Monthly limits, all of them on one page.
  */
 import { useState, useMemo } from 'react'
 
@@ -19,42 +17,22 @@ import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import EmptyState from '@/shared/ui/EmptyState'
-import Sheet from '@/shared/ui/Sheet'
-import Spinner from '@/shared/ui/Spinner'
 
 import type { Category } from '@/types'
 
-// ── Budget summary card (inside category manager) ──────────────────────────────
-
-/* BudgetSummaryCard lived here: a headline total with a progress bar,
-   shown at the top of both budget screens. The Budget page opens with
-   the same figure inside its gauge, and the limit editor now hangs off
-   that page - so it was the same number three times. Deleted with its
-   last caller rather than left for someone to find and reuse. */
-
-// ── Budget manager sheet ───────────────────────────────────────────────────────
-
-export interface BudgetManagerProps {
-  open: boolean
-  onClose: () => void
-  variant?: 'sheet' | 'page'
-}
-
 /**
- * Monthly budgets: one implementation, two presentations.
+ * The limit editor, at /settings/budgets.
  *
- * `variant="page"` is the mobile route at /settings/budgets, with the app's
- * standard sub-page header. `variant="sheet"` is the modal the DESKTOP
- * settings uses - src/features/settings/components/desktop/WebSettings.tsx imports BudgetManagerSheet and
- * presents it over a two-pane layout, where a full-page route would be wrong.
+ * What is typed is held here until Save, the carry-over buttons too: one page,
+ * one moment of saving.
  *
- * A variant rather than two components, because everything that matters here
- * is the state and the save semantics - pending edits held locally until you
- * commit them - and duplicating that to get two shells would be duplicating
- * the only part with any behaviour in it.
+ * Reached from "Edit limits" on the Budget page, so back normally means back
+ * to that page. The fallback is /budget rather than / for the case where this
+ * URL was opened directly: this screen is part of the Budget page, and landing
+ * on it from a deep link should leave you inside that, not on the dashboard.
  */
-export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManagerProps) {
-  const asPage = variant === 'page'
+export function BudgetsPage() {
+  const back = useBack('/budget')
   const { showToast } = useToast()
   const [localBudgets, setLocalBudgets] = useState<Record<string, string>>({})
   /* Pending too, and that is the fix. The carry toggle used to write straight
@@ -64,11 +42,6 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
      saving. */
   const [localRollover, setLocalRollover] = useState<Record<string, boolean>>({})
   const [saving, setSaving] = useState(false)
-  /* No `closing` flag and no scroll lock any more: the sheet variant is a
-     <Sheet>, and it owns the overlay, the panel, the grab handle, the scroll
-     lock, Escape, the focus trap and the 240ms exit. `open` decides all of
-     it. The page variant never locked scroll in the first place. */
-
   /* No transactions query any more. This screen read EVERY transaction in the
      database to colour a progress bar and print a "spent" figure under each
      row - both of which the Budget page shows already, and this screen now
@@ -110,17 +83,14 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
     return budgetsMoved || carryMoved
   }, [localBudgets, localRollover, categories, globalRollover])
 
-  /* Dropping the pending edits in the same breath as closing is safe on the
-     sheet too: Sheet holds on to what it was showing for the length of the
-     exit, so the fields do not empty themselves on the way out. */
   const close = () => {
     setLocalBudgets({})
     setLocalRollover({})
-    onClose()
+    back()
   }
 
   // The page asks before limits you typed are thrown away (shared/hooks/useBackGuard.ts).
-  const leaveGuard = useLeaveGuard(asPage && open && hasPendingChanges && !saving, close)
+  const leaveGuard = useLeaveGuard(hasPendingChanges && !saving, close)
 
   function handleLocalChange(catId: number, str: string) {
     setLocalBudgets(prev => ({ ...prev, [catId]: str }))
@@ -154,21 +124,13 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
       setLocalRollover({})
       leaveGuard.leave(close)
     } catch (e) {
-      console.error('[BudgetManager] save failed:', e)
-      showToast('Failed to save budgets', 'error')
+      console.error('[BudgetsPage] save failed:', e)
+      showToast('Could not save the limits. Try again.', 'error')
     } finally {
       setSaving(false)
     }
   }
 
-  /* Only the page may bail out on !open. The sheet has to keep rendering
-     while it slides away, and Sheet stops itself once the exit is over -
-     returning null here would unmount it mid-slide. */
-  if (asPage && !open) return null
-
-  /* The list and the save button are shared; only the shell around them
-     differs. The page lets the document scroll and puts the button after the
-     list; the sheet scrolls internally and pins the button to the panel. */
   /* One inset card of rows, not a stack of cards that change shape when you
      tap them. Each row is a label and a field, which is what setting a number
      is; the glyph keeps the category recognisable at a glance.
@@ -294,7 +256,7 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
                 its sublabel truncates at 200px, so the half that can REDUCE a
                 limit would never have been readable there. */}
       {expenseCats.some(c => (c.budget ?? 0) > 0) && (
-        <p className="mx-5 -mt-4 mb-6 text-11 leading-snug text-slate-400 dark:text-slate-500">
+        <p className="mx-5 -mt-4 mb-6 text-12 leading-snug text-slate-500 dark:text-slate-400">
           {/* The button's own glyph, not a lookalike character. "⟲"
                     renders as a different arrow in most faces, so the note
                     would be pointing at a control the reader cannot find. */}
@@ -322,77 +284,16 @@ export function BudgetManager({ open, onClose, variant = 'sheet' }: BudgetManage
     </>
   )
 
-  const saveButton = (
-    <Button block onClick={saveAll} disabled={!hasPendingChanges || saving}>
-      {saving ? (
-        <>
-          <Spinner tone="white" /> Saving…
-        </>
-      ) : (
-        'Save changes'
-      )}
-    </Button>
-  )
-
   /* No line under the title: the rows are fields, so you tap one and type. */
-  if (asPage) {
-    return (
-      <SubPage title="Budget limits" onBack={leaveGuard.tryLeave}>
-        <div className="pt-4">{listBody}</div>
-        <div className="px-5 -mt-3">{saveButton}</div>
-        <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
-      </SubPage>
-    )
-  }
-
   return (
-    /* The same z and the same 45% scrim the hand-rolled overlay drew, and the
-       recessed slate surface it had: these rows are white cards, and on
-       Sheet's default white panel they would be white on white.
-
-       88vh goes through `maxHeight`, never a style object. An inline height
-       outranks `html.web .sheet-panel`, which is the rule that makes this a
-       centred modal on desktop - setting it by hand pins the desktop dialog
-       to the bottom of the window. Asking for a height also docks the panel,
-       which is what it did before: it was flush with the bottom edge. */
-    <Sheet
-      open={open}
-      onClose={close}
-      z={100}
-      scrim={45}
-      maxHeight="88vh"
-      surface="bg-page"
-      // Its own Discard says what it does; the scrim, a drag or Back ask.
-      unsaved={hasPendingChanges}
-      title="Budget limits"
-      titleAction={
-        <button onClick={close} className="text-xs font-medium text-slate-500 dark:text-slate-400 active:opacity-60">
-          {hasPendingChanges ? 'Discard' : 'Done'}
-        </button>
-      }
-      footer={saveButton}
-    >
-      {/* -mx-5 cancels Sheet's gutter, and has to: `listBody` is the page's
-          body as well, and its card carries its own mx-4. */}
-      <div className="-mx-5 pt-4">{listBody}</div>
-    </Sheet>
+    <SubPage title="Budget limits" onBack={leaveGuard.tryLeave}>
+      <div className="pt-4">{listBody}</div>
+      <div className="px-5 -mt-3">
+        <Button block onClick={saveAll} disabled={!hasPendingChanges} loading={saving}>
+          {saving ? 'Saving…' : 'Save changes'}
+        </Button>
+      </div>
+      <DiscardSheet open={leaveGuard.asking} onKeep={leaveGuard.keep} onDiscard={leaveGuard.discard} />
+    </SubPage>
   )
-}
-
-/** The desktop modal. Imported by src/features/settings/components/desktop/WebSettings.tsx. */
-export function BudgetManagerSheet(props: BudgetManagerProps) {
-  return <BudgetManager {...props} variant="sheet" />
-}
-
-/**
- * The mobile route at /settings/budgets - the limit editor.
- *
- * Reached from "Edit limits" on the Budget page, so back normally means back
- * to that page. The fallback is /budget rather than / for the case where this
- * URL was opened directly: this screen is part of the Budget page, and landing
- * on it from a deep link should leave you inside that, not on the dashboard.
- */
-export function BudgetsPage() {
-  const back = useBack('/budget')
-  return <BudgetManager open onClose={back} variant="page" />
 }

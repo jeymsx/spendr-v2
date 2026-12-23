@@ -3,14 +3,14 @@ import { useState, useEffect } from 'react'
 import db from '@/db/db'
 import DeleteConfirmSheet from '@/shared/components/DeleteConfirmSheet'
 import { RowGroup, EditRow, RowInput, RowDate } from '@/shared/components/FormRows'
-import SegTabs from '@/shared/components/SegTabs'
 import { fmt, baseSymbol, zeroAmount } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
-import { MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
+import AmountInput from '@/shared/ui/AmountInput'
 import Button from '@/shared/ui/Button'
 import DetailRow from '@/shared/ui/DetailRow'
+import Segmented from '@/shared/ui/Segmented'
 import Sheet from '@/shared/ui/Sheet'
 import { deleteDebtRemote } from '@/sync/sync'
 
@@ -109,7 +109,7 @@ export function DebtFormSheet({ open, onClose, editDebt, defaultTab, defaultCont
       onClose()
     } catch (e) {
       console.error('[DebtForm] save failed:', e)
-      showToast('Failed to save debt', 'error')
+      showToast('Could not save the debt. Try again.', 'error')
     } finally {
       setSaving(false)
     }
@@ -123,7 +123,7 @@ export function DebtFormSheet({ open, onClose, editDebt, defaultTab, defaultCont
       onClose()
     } catch (e) {
       console.error('[DebtForm] delete failed:', e)
-      showToast('Failed to delete debt', 'error')
+      showToast('Could not delete the debt. Try again.', 'error')
       setDeleting(false)
     }
   }
@@ -139,7 +139,6 @@ export function DebtFormSheet({ open, onClose, editDebt, defaultTab, defaultCont
         unsaved="typed"
         open={open}
         onClose={onClose}
-        scrim={40}
         maxHeight="92dvh"
         title={editDebt ? 'Edit debt' : 'Add debt'}
         titleAction={
@@ -176,42 +175,31 @@ export function DebtFormSheet({ open, onClose, editDebt, defaultTab, defaultCont
             number to record. */}
 
           <div className="flex flex-col items-center pt-1 pb-5">
-            <input
-              type="text"
-              inputMode="decimal"
+            <AmountInput
+              size="page"
               autoFocus={!editDebt}
-              placeholder={`${baseSymbol()}${zeroAmount()}`}
-              value={amountStr}
+              value={amountStr === '0' ? '' : amountStr}
               onChange={e => {
                 moneyChangeHandler(setAmountStr)(e)
                 setErrors(p => ({ ...p, amount: null }))
               }}
-              aria-label="Amount"
-              className="amount-input font-semibold tabular-nums bg-transparent text-center w-full
-              text-slate-900 dark:text-white outline-none
-              placeholder-slate-200 dark:placeholder-slate-800"
+              placeholder={zeroAmount()}
+              label="Amount"
             />
-            <p
-              className={`text-xs mt-2 tracking-wide ${
-                errors.amount ? 'text-red-500 dark:text-red-400 font-medium' : 'text-slate-400 dark:text-slate-500'
-              }`}
-            >
-              {errors.amount ?? 'Amount'}
+            {/* A line kept for the error, so nothing moves when it comes. */}
+            <p className="min-h-4 text-12 leading-4 mt-2 font-medium text-red-500 dark:text-red-400" role="alert">
+              {errors.amount}
             </p>
           </div>
 
-          {/* Direction, as the app's segmented control - and the pill takes
-            the colour of the side it is on, so the control itself says
-            which way the money goes. Red and green are load-bearing here in
-            a way they are not on a chart: they are the two states. */}
-          <SegTabs
-            tabs={[
+          <Segmented
+            label="Who owes whom"
+            options={[
               { value: 'i_owe', label: 'I owe' },
               { value: 'owed_to_me', label: 'Owed to me' },
             ]}
             value={type}
             onChange={setType}
-            color={type === 'i_owe' ? MONEY_OUT : MONEY_IN}
           />
 
           <RowGroup className="mt-4">

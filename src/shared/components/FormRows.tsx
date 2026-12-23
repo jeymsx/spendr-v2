@@ -1,6 +1,7 @@
 import Card from '@/shared/ui/Card'
 import DateInput from '@/shared/ui/DateInput'
 import Divider from '@/shared/ui/Divider'
+import RowChevron from '@/shared/ui/RowChevron'
 
 /**
  * The app's native form rows.
@@ -93,7 +94,7 @@ export function RowDate({ value, onChange, display }: RowDateProps) {
   return (
     <span className="relative flex-1 min-w-0 flex items-center justify-end gap-2">
       <span className="text-15 font-medium text-slate-800 dark:text-white truncate">{display || 'Pick a date'}</span>
-      <IconChevron />
+      <RowChevron />
       {/* Chrome opens the calendar only from the indicator icon or a key
           press - clicking the field itself just focuses a segment, and the
           indicator is invisible here, so on desktop this row read as dead.
@@ -118,25 +119,6 @@ export function RowDate({ value, onChange, display }: RowDateProps) {
   )
 }
 
-export function IconChevron() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="text-slate-300 dark:text-slate-600 shrink-0"
-      aria-hidden="true"
-    >
-      <path d="M9 18l6-6-6-6" />
-    </svg>
-  )
-}
-
 /** A value that opens a picker. Chevron included, because it goes somewhere. */
 export interface RowPickerProps {
   label?: string | null
@@ -158,7 +140,7 @@ export function RowPicker({ label, dot, icon, placeholder, onClick }: RowPickerP
       >
         {label ?? placeholder}
       </span>
-      <IconChevron />
+      <RowChevron />
     </button>
   )
 }

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useRef } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
 import { IconTick, IconWarning, IconX } from '@/shared/components/Icons'
 
@@ -78,9 +78,11 @@ const VARIANTS: Record<string, { Icon: typeof IconTick; iconClass: string } | un
 interface GlobalToastProps {
   toast: ToastState | null
   onAction: () => void
+  /** A finger on it, or the focus in it: its time stops while it is held. */
+  onHold: (held: boolean) => void
 }
 
-function GlobalToast({ toast, onAction }: GlobalToastProps) {
+function GlobalToast({ toast, onAction, onHold }: GlobalToastProps) {
   const v = VARIANTS[toast?.type ?? 'success']
   const shown = !!toast && !toast.leaving
   const hasAction = shown && !!toast?.actionLabel
@@ -91,6 +93,12 @@ function GlobalToast({ toast, onAction }: GlobalToastProps) {
         transition-[opacity,translate] duration-slow ease-[var(--ease-out)]
         ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 motion-reduce:translate-y-0'}
         ${hasAction ? '' : 'pointer-events-none'}`}
+      onPointerEnter={() => onHold(true)}
+      onPointerLeave={() => onHold(false)}
+      onPointerUp={e => e.pointerType !== 'mouse' && onHold(false)}
+      onPointerCancel={() => onHold(false)}
+      onFocus={() => onHold(true)}
+      onBlur={() => onHold(false)}
     >
       <div
         key={toast?.id ?? 0}
@@ -132,8 +140,38 @@ export interface ToastProviderProps {
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toast, setToast] = useState<ToastState | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /* What it has left. A toast's time is for reading it, so it only runs while
+     it can be read: not with a finger on it, and not while the app is behind
+     another one, which is where an Undo used to run out unseen. */
+  const left = useRef({ ms: 0, since: 0 })
   // Held in a ref, not in state, so firing it can't be stale after a re-render.
   const actionRef = useRef<(() => void) | null>(null)
+
+  const pause = useCallback(() => {
+    if (!timerRef.current) return
+    clearTimeout(timerRef.current)
+    timerRef.current = null
+    left.current.ms -= Date.now() - left.current.since
+  }, [])
+
+  const run = useCallback(() => {
+    if (timerRef.current || left.current.ms <= 0 || document.hidden) return
+    left.current.since = Date.now()
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null
+      left.current.ms = 0
+      // Going, not gone: it fades with its words still in it.
+      setToast(t => (t ? { ...t, leaving: true } : t))
+      actionRef.current = null
+    }, left.current.ms)
+  }, [])
+
+  const hold = useCallback((held: boolean) => (held ? pause() : run()), [pause, run])
+  useEffect(() => {
+    const seen = () => hold(document.hidden)
+    document.addEventListener('visibilitychange', seen)
+    return () => document.removeEventListener('visibilitychange', seen)
+  }, [hold])
 
   /**
    * @param message
@@ -145,35 +183,36 @@ export function ToastProvider({ children }: ToastProviderProps) {
    *                 with it. There is one slot, and the button is the one
    *                 that cannot be got back.
    */
-  const showToast = useCallback((message: string, type: string = 'success', options: ToastOptions = {}) => {
-    const { actionLabel = null, onAction = null, duration, ifIdle = false } = options
-    /* Stacked, nothing is pushed out by what comes after it - so news that
+  const showToast = useCallback(
+    (message: string, type: string = 'success', options: ToastOptions = {}) => {
+      const { actionLabel = null, onAction = null, duration, ifIdle = false } = options
+      /* Stacked, nothing is pushed out by what comes after it - so news that
        can wait (ifIdle) is simply shown too. */
-    if (presenter) {
-      presenter.show({ message, type, actionLabel, onAction, duration })
-      return
-    }
-    if (ifIdle && actionRef.current) return
-    if (timerRef.current) clearTimeout(timerRef.current)
+      if (presenter) {
+        presenter.show({ message, type, actionLabel, onAction, duration })
+        return
+      }
+      if (ifIdle && actionRef.current) return
+      pause()
 
-    const id = Date.now()
-    actionRef.current = onAction
-    setToast({ message, type, id, actionLabel })
+      const id = Date.now()
+      actionRef.current = onAction
+      setToast({ message, type, id, actionLabel })
 
-    const ms = duration ?? (actionLabel ? 6000 : type === 'error' ? 4000 : 2500)
-    timerRef.current = setTimeout(() => {
-      // Going, not gone: it fades with its words still in it.
-      setToast(t => (t?.id === id ? { ...t, leaving: true } : t))
-      actionRef.current = null
-    }, ms)
-  }, [])
+      const ms = duration ?? (actionLabel ? 6000 : type === 'error' ? 4000 : 2500)
+      left.current = { ms, since: 0 }
+      run()
+    },
+    [pause, run],
+  )
 
   const dismiss = useCallback(() => {
     presenter?.dismiss()
-    if (timerRef.current) clearTimeout(timerRef.current)
+    pause()
+    left.current.ms = 0
     actionRef.current = null
     setToast(t => (t ? { ...t, leaving: true } : t))
-  }, [])
+  }, [pause])
 
   // Clear before running, so a double-tapped action can only fire once.
   const runAction = useCallback(() => {
@@ -186,7 +225,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
   return (
     <ToastContext.Provider value={{ showToast, dismiss }}>
       {children}
-      <GlobalToast toast={toast} onAction={runAction} />
+      <GlobalToast toast={toast} onAction={runAction} onHold={hold} />
     </ToastContext.Provider>
   )
 }

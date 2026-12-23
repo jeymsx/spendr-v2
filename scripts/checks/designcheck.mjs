@@ -54,6 +54,12 @@
  * shared/lib/tones.ts names (money in, money out, the caveat amber, the
  * fallback grey, the default accent) typed as a hex in a component.
  *
+ * Rules 14 to 20 came out of the December 2026 pass over every screen, one for
+ * each thing that had drifted into several looks and was settled into one:
+ * corners, disabled opacities, scrims, segmented controls, cards in sheets,
+ * chevrons and white on the accent. Rule 21 is about words: an error that
+ * says it failed and stops there.
+ *
  *   npm run design
  *   node scripts/designcheck.mjs src/features/budget/components/Budget.tsx
  */
@@ -117,6 +123,15 @@ const NAMED_HEX = {
   '#f59e0b': 'CAVEAT',
 }
 
+/** An SVG chevron pointing right, in the ways it has been drawn by hand. */
+const CHEVRON = /^(?:9 18 15 12 9 6|9 6 15 12 9 18|m9 18 6-6-6-6|m9 6 6 6-6 6)$/i
+/** Where the icons are drawn. */
+const ICONS_HOME = /[\\/]Icons\.tsx$/
+/** Words an error may not open with or stop at. "Could not save it" is half of
+ *  one: it needs what to do next. */
+const EMPTY_ERROR =
+  /^(?:failed\b|something went wrong|an? (?:unknown )?error|oops|invalid\b)|\bfailed\.?$|^could not [^.]*\.?$/i
+
 const norm = p => p.replace(/\\/g, '/')
 
 function report(file, line, rule, msg) {
@@ -175,6 +190,16 @@ function walkStrings(node, out) {
     if (Array.isArray(v)) v.forEach(n => walkStrings(n, out))
     else if (v && typeof v === 'object' && v.type) walkStrings(v, out)
   }
+}
+
+/** The sentences a message could be: each branch of it, a template as one
+ *  piece with its blanks filled in. */
+function spoken(node, out) {
+  if (!node || typeof node !== 'object') return
+  if (node.type === 'StringLiteral') out.push(node.value)
+  else if (node.type === 'TemplateLiteral') out.push(node.quasis.map(q => q.value.cooked ?? '').join('it'))
+  else if (node.type === 'ConditionalExpression') [node.consequent, node.alternate].forEach(n => spoken(n, out))
+  else if (node.type === 'LogicalExpression') [node.left, node.right].forEach(n => spoken(n, out))
 }
 
 /** Whether the className expression names an identifier matching `re` -
@@ -391,6 +416,20 @@ for (const file of files) {
     ObjectProperty(path) {
       checkTiming(keyName(path.node.key), path.node.value)
     },
+    // ── 21. An error with nothing in it ─────────────────────────────────
+    // "Setup failed" leaves someone looking at the same screen with no idea
+    // what to do. Say what could not be done, then what to try.
+    CallExpression(path) {
+      const { callee, arguments: args } = path.node
+      if (callee.type !== 'Identifier' || !/^(showToast|toast)$/.test(callee.name)) return
+      const said = []
+      spoken(args[0], said)
+      const line = path.node.loc?.start.line ?? 0
+      for (const text of said) {
+        if (!EMPTY_ERROR.test(text.trim()) || waived(line)) continue
+        report(file, line, 'empty-error', `"${text}" - say what could not be done and what to try next`)
+      }
+    },
     AssignmentExpression(path) {
       const left = path.node.left
       if (left.type === 'MemberExpression') checkTiming(keyName(left.property), path.node.right)
@@ -421,7 +460,7 @@ for (const file of files) {
       // Every control built from a primitive inherits its press, so a
       // primitive without one spreads that silence to every screen using it.
       if (inUi && (tag === 'button' || attrValue(node, 'role') === 'button')) {
-        const pressed = /\b(press|row-press)\b/.test(classes) || namesIdentifier(node, /^PRESS$/)
+        const pressed = /\b(press|row-press)\b/.test(classes) || namesIdentifier(node, /^(?:PRESS|chipLook)$/)
         if (!pressed) {
           report(
             file,
@@ -445,7 +484,52 @@ for (const file of files) {
         report(file, line, 'cat-tile', 'hand-rolled category tile - use <CategoryTile> from features/categories')
       }
 
+      // ── 14. A corner in pixels ──────────────────────────────────────────
+      // Ten radii from 8 to 30px sat between the four that have names.
+      const corner = classes.match(/\brounded(?:-[a-z]{1,2})?-\[[0-9.]+(?:px|rem)\]/)
+      if (corner && !NAMED_EXEMPT_PATH.test(file)) {
+        report(file, line, 'radius', `${corner[0]} - use rounded-xl, 2xl, 3xl or full (DESIGN.md, Colour and shape)`)
+      }
+
+      // ── 15. A disabled look of its own ──────────────────────────────────
+      const off = classes.match(/\b(?:aria-)?disabled:opacity-(\d+)\b/)
+      if (off && !['0', '40', '60'].includes(off[1])) {
+        report(file, line, 'disabled', `${off[0]} - 40 for cannot be used, 60 for busy`)
+      }
+
+      // ── 16. A scrim mixed by hand ───────────────────────────────────────
+      if (/\binset-0\b/.test(classes) && /\bbg-(?:black\/|\[rgba)/.test(classes) && !/\brounded-/.test(classes)) {
+        report(file, line, 'scrim', 'a scrim mixed by hand - use bg-(--scrim), or -soft, -photo or -frost')
+      }
+
+      // ── 17. White on the accent ─────────────────────────────────────────
+      // Graphite is a pale grey at night, and white on it cannot be read.
+      if (/(?:^|\s)bg-primary(?:\s|$)/.test(classes) && /(?:^|\s)text-white(?:\s|$)/.test(classes)) {
+        report(file, line, 'on-accent', 'text-white on bg-primary - use text-on-primary, which follows the accent')
+      }
+
       if (exempt) return
+
+      // ── 18. Another segmented control ───────────────────────────────────
+      if (attrValue(node, 'role') === 'tablist') {
+        report(file, line, 'segmented', 'a set of tabs by hand - use <Segmented>, <RangePills> or <Chip>')
+      }
+
+      // ── 19. A card inside a sheet ───────────────────────────────────────
+      // The sheet is the card; a box in it draws every edge twice. Recessed
+      // groups of fields are fine.
+      if (tag === 'Card' && !/^(?:recessed|none)$/.test(attrValue(node, 'surface') ?? '')) {
+        const inSheet = path.findParent(p => p.isJSXElement() && tagNameOf(p.node.openingElement) === 'Sheet')
+        if (inSheet) report(file, line, 'card-in-sheet', '<Card> inside <Sheet> - use <SheetList>, or a recessed Card')
+      }
+
+      // ── 20. A chevron drawn by hand ─────────────────────────────────────
+      if (!ICONS_HOME.test(file)) {
+        const drawn = attrValue(node, 'd') ?? attrValue(node, 'points')
+        if (drawn && CHEVRON.test(drawn.trim())) {
+          report(file, line, 'chevron', 'a chevron drawn by hand - use <RowChevron>, or IconChevronRight in a control')
+        }
+      }
 
       // ── 1. A new bottom sheet, written by hand ──────────────────────────
       // 28 of these were migrated onto <Sheet>. A fresh `fixed inset-0` with

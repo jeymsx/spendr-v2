@@ -49,7 +49,7 @@ export function AccountChip({ acct, size = 'md' }: AccountChipProps) {
   return (
     <span
       className={`acct-card shrink-0 flex items-center justify-center text-white ${
-        big ? 'w-[46px] h-[32px] rounded-[9px]' : 'w-[40px] h-[28px] rounded-[8px]'
+        big ? 'w-[46px] h-[32px] rounded-lg' : 'w-[40px] h-[28px] rounded-lg'
       }`}
       style={{ '--card-from': brand.from, '--card-to': brand.to } as React.CSSProperties}
       data-design={normalizeDesign(acct.design)}
@@ -139,7 +139,7 @@ export default function AccountPickerSheet({
        No title: the sheet opens from a row that already says Account, From or
        To, and every line in it is an account. ariaLabel names it for a screen
        reader without spending a line of the panel on it. */
-    <Sheet open={open} onClose={onClose} z={130} scrim={40} maxHeight="52dvh" ariaLabel="Select account">
+    <Sheet open={open} onClose={onClose} z={130} maxHeight="52dvh" ariaLabel="Select account">
       <SheetList>
         {topLevelItems.map(item => (
           <div key={item.id}>

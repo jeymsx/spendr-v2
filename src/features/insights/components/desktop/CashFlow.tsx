@@ -103,7 +103,7 @@ export default function CashFlow({ data, period, onPick }: CashFlowProps) {
       const { cashFlowImage } = await import('@/shared/ui/desktop/sankeyImage')
       const blob = await cashFlowImage({
         title: 'Cash flow',
-        subtitle: `${periodLabel}: where the money came from, and where it went`,
+        subtitle: periodLabel,
         middle: 'Money in',
         sources: flow.sources,
         targets: flow.targets,
@@ -114,7 +114,7 @@ export default function CashFlow({ data, period, onPick }: CashFlowProps) {
       if (done === 'downloaded' || done === 'shared') showToast(`Saved ${name}`)
     } catch (e) {
       console.error(e)
-      showToast('Could not make the picture', 'error')
+      showToast('Could not make the picture. Try again.', 'error')
     } finally {
       setSaving(false)
     }
@@ -128,7 +128,7 @@ export default function CashFlow({ data, period, onPick }: CashFlowProps) {
     <Panel
       className="mb-8"
       title="Cash flow"
-      meta={`${periodLabel}: where the money came from, and where it went`}
+      meta={periodLabel}
       actions={
         <>
           <Segmented

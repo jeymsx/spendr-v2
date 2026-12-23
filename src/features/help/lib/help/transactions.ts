@@ -19,7 +19,7 @@ export const TRANSACTIONS: HelpArticle[] = [
         p: 'Open Transactions and type in Search. It looks through each transaction’s description, category, account and amount, so 1850 and 1,850 both find ₱1,850. Matching accounts, categories, bills, goals and people show above the results too.',
       },
       {
-        p: 'The chips under the search show All, Expense, Income or Transfer. Press Filter for more: an amount range, a date range (This week, This month, Last month or Custom), one or more accounts, and a category. This week starts on Monday. Then press Show transactions.',
+        p: 'The chips under the search show All, Expense, Income or Transfer. Press Filter for more: an amount range, a date range (This week, This month, Last month or Custom), one or more accounts, and a category. This week starts on Monday. Then press the button at the foot, which says how many it found.',
       },
       { shot: 'transactions' },
       {
@@ -152,18 +152,18 @@ export const TRANSACTIONS: HelpArticle[] = [
     topic: 'transactions',
     title: 'Can I import transactions from my bank?',
     summary:
-      'Spendr doesn’t connect to banks. You can import a CSV file in Spendr’s own format from Settings › Backup & restore › Import transactions.',
+      'Spendr doesn’t connect to banks. You can import a CSV file in Spendr’s own format from Settings › Backup and restore › Import transactions.',
     keywords: ['import', 'csv', 'bank statement', 'upload', 'spreadsheet', 'bank sync', 'migrate', 'move data'],
     body: [
       {
-        p: 'Spendr never connects to your bank, so nothing comes in by itself. What you can import is a CSV file laid out the way Spendr writes one: Transactions as CSV in Settings › Reports & exports, or a file you prepare with the same columns. The first step lists the columns it expects.',
+        p: 'Spendr never connects to your bank, so nothing comes in by itself. What you can import is a CSV file laid out the way Spendr writes one: Transactions as CSV in Settings › Reports and exports, or a file you prepare with the same columns. The first step lists the columns it expects.',
       },
       {
         p: 'A file from Spendr’s own export comes back whole. Refunds stay with their purchases, splits and installment plans stay together, and transfers between currencies keep what arrived.',
       },
       {
         steps: [
-          'Open Settings › Backup & restore.',
+          'Open Settings › Backup and restore.',
           'Press Import transactions.',
           'Choose your .csv file and check the preview.',
           'If the file names an account you don’t have, enter its opening balance: what was in it before the first transaction in the file.',
@@ -174,7 +174,7 @@ export const TRANSACTIONS: HelpArticle[] = [
         p: 'Accounts and categories named in the file that you don’t have yet are made for you, and only those new accounts ask for an opening balance. The accounts you already have keep the balances they have now: the import changes them only by the transactions it adds. A row Spendr already has, with the same transaction id, is skipped.',
       },
       {
-        tip: 'The Export CSV button on the computer’s Transactions page makes a different file, for spreadsheets. It can’t be imported, and the importer says so. To move your data, use Transactions as CSV from Reports & exports, or a backup.',
+        tip: 'The Export CSV button on the computer’s Transactions page makes a different file, for spreadsheets. It can’t be imported, and the importer says so. To move your data, use Transactions as CSV from Reports and exports, or a backup.',
       },
       { tip: 'Download a backup before a big import. A backup lets you go back if the numbers look wrong.' },
       { p: 'On a computer, Transactions has an Import button at the top.' },

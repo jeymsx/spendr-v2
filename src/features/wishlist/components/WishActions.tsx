@@ -1,3 +1,5 @@
+import { IconTrash, IconUnarchive } from '@/shared/components/Icons'
+import ActionList from '@/shared/ui/ActionList'
 import Button from '@/shared/ui/Button'
 
 import type { WishRow } from '@/types'
@@ -41,15 +43,13 @@ export interface FormActionsProps {
 export function FormActions({ wish, onPutBack, onRemove }: FormActionsProps) {
   const decided = (wish.status ?? 'waiting') !== 'waiting'
   return (
-    <div className="flex flex-col gap-3">
-      {decided && (
-        <Button variant="outline" block onClick={() => onPutBack(wish)}>
-          Put it back on the list
-        </Button>
-      )}
-      <Button variant="quiet" block onClick={() => onRemove(wish)}>
-        <span className="text-red-500 dark:text-red-400">Delete wish</span>
-      </Button>
-    </div>
+    <ActionList
+      actions={[
+        ...(decided
+          ? [{ label: 'Put it back on the list', icon: <IconUnarchive size={18} />, onSelect: () => onPutBack(wish) }]
+          : []),
+        { label: 'Delete wish', icon: <IconTrash size={18} />, danger: true, onSelect: () => onRemove(wish) },
+      ]}
+    />
   )
 }

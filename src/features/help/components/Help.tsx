@@ -59,7 +59,7 @@ export default function HelpHome() {
       <section className="px-5">
         {/* The accent, solid: the one screen whose whole job is the question
             in the middle of it, as a help centre's front page is. */}
-        <div className="help-hero rounded-[28px] bg-primary text-on-primary px-5 pt-6 pb-5">
+        <div className="help-hero rounded-4xl bg-primary text-on-primary px-5 pt-6 pb-5">
           <h2 className="text-28 leading-9 font-bold tracking-tight">How can we help?</h2>
           <HelpSearchBox className="mt-4" value={q} onChange={setQuery} placeholder="Search, like “add a bill”" />
           {!results && (
