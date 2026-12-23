@@ -42,28 +42,28 @@ export const SMALL_FIXES: ReleaseNote = { icon: 'settings', kind: 'fixed', title
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    icon: 'desktop',
+    icon: 'gift',
+    kind: 'new',
+    title: 'Your year is ready',
+    desc: 'Spendr Wrapped opens in January with your whole year, plus a plan for 2027.',
+  },
+  {
+    icon: 'settings',
     kind: 'improved',
-    title: 'Long names in tables',
-    desc: 'On a computer, long names shorten in the middle, so you see both ends.',
+    title: 'Shorter Settings',
+    desc: 'Settings on your phone now takes less scrolling.',
+  },
+  {
+    icon: 'wallet',
+    kind: 'improved',
+    title: 'Lights out wallet',
+    desc: 'In Lights out, the main card on Home keeps its stitching and texture.',
   },
   {
     icon: 'chart',
-    kind: 'improved',
-    title: 'Smoother charts',
-    desc: 'Charts now move smoothly when you change the dates.',
-  },
-  {
-    icon: 'target',
     kind: 'fixed',
-    title: 'Budgets that carry over',
-    desc: 'Changing a limit no longer changes what earlier months left you.',
-  },
-  {
-    icon: 'receipt',
-    kind: 'fixed',
-    title: 'Corrected totals',
-    desc: 'Refunds, installments, split expenses and bills in dollars now add up correctly.',
+    title: 'Net worth by month',
+    desc: 'This month now matches today’s total, and installments count when you bought them.',
   },
   SMALL_FIXES,
 ]

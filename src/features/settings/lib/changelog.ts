@@ -32,6 +32,33 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ kind, title, desc }) => ({ kind, title, desc })),
   },
   {
+    version: '1.5.2',
+    date: '2026-12-23',
+    items: [
+      {
+        kind: 'improved',
+        title: 'Long names in tables',
+        desc: 'On a computer, long names shorten in the middle, so you see both ends.',
+      },
+      {
+        kind: 'improved',
+        title: 'Smoother charts',
+        desc: 'Charts now move smoothly when you change the dates.',
+      },
+      {
+        kind: 'fixed',
+        title: 'Budgets that carry over',
+        desc: 'Changing a limit no longer changes what earlier months left you.',
+      },
+      {
+        kind: 'fixed',
+        title: 'Corrected totals',
+        desc: 'Refunds, installments, split expenses and bills in dollars now add up correctly.',
+      },
+      SMALL_FIXES,
+    ],
+  },
+  {
     version: '1.5.1',
     date: '2026-12-16',
     items: [
