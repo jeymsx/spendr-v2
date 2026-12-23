@@ -29,6 +29,20 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ title, desc }) => ({ title, desc })),
   },
   {
+    version: '1.5.1',
+    date: '2026-12-16',
+    items: [
+      {
+        title: 'Fewer words, same app',
+        desc: 'Every screen says less: no repeated headings, no captions explaining the obvious, no filler.',
+      },
+      {
+        title: 'One name for each thing',
+        desc: 'Phone and computer now use the same words, like Owed, Left to pay and Came in.',
+      },
+    ],
+  },
+  {
     version: '1.5.0',
     date: '2026-12-15',
     items: [

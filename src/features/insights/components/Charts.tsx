@@ -19,9 +19,9 @@ import {
 
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { TREND_SERIES } from '@/features/insights/lib/trendSettings'
+import { useChartMotion } from '@/shared/hooks/useChartMotion'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { ACCENT, CAVEAT, MONEY_IN, MONEY_OUT, chartTheme } from '@/shared/lib/tones'
-import { useChartMotion } from '@/shared/hooks/useChartMotion'
 import { prefersReducedMotion } from '@/shared/ui/motion'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
