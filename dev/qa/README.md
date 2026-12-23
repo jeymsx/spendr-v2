@@ -64,6 +64,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `orphans` | Text that ends on a line of one word, counted with and without the app's wrapping rule |
 | `insights-pages` | Net worth and Forecast: the figures on each page agree, the sum adds up, and Safe to spend says the same everywhere (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
 | `one-daily-amount` | Home, Insights and Forecast give one daily amount, never above Budget’s; an overdue card says so; a paid bill is no warning; milestones, badges and picked challenges (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
+| `clearer-lists` | Recurring gives real dates, with suggestions below your own bills; Debts say what for and when; each day in Transactions says what it came to; Goals say what each needs a month; a day’s badges and milestones share a line; nothing cut, squeezed away or overlapping (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
 | `live-sync` | Two devices: an expense on the phone reaches the laptop live |
 | `balances` | Two devices: every balance ends where the ledger says |
 | `report-a-bug` | Report a bug from the phone; the developer's inbox on the computer |

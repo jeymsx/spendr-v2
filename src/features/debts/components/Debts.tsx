@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
+import { standing } from '@/features/debts/lib/personLine'
 import { byPerson } from '@/features/logging/lib/people'
 import { IconPlus } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
@@ -166,25 +167,18 @@ export default function Debts() {
   const headline =
     view === 'all'
       ? {
-          label: 'Net position',
+          /* Which way it goes is the label's job, so the figure carries no
+             sign: "You owe overall", then how much. */
+          ...standing(totals.net, people),
           value: fmt(Math.abs(totals.net)),
-          // Signed, and the sign is the whole point: are you up or down across
-          // everyone. Zero gets the neutral colour rather than green, because
-          // "settled all round" is not a gain.
+          // Zero gets the neutral colour rather than green, because "settled
+          // all round" is not a gain.
           tone:
             totals.net > 0
               ? 'text-emerald-600 dark:text-emerald-400'
               : totals.net < 0
                 ? 'text-red-500 dark:text-red-400'
                 : 'text-slate-900 dark:text-white',
-          sub:
-            totals.net > 0
-              ? 'In your favour'
-              : totals.net < 0
-                ? 'Against you'
-                : rows.length
-                  ? 'All square'
-                  : 'Nothing recorded',
         }
       : view === 'i_owe'
         ? {
@@ -248,10 +242,6 @@ export default function Debts() {
             <p
               className={`mt-2 text-center text-38 leading-none font-semibold tracking-tight tabular-nums ${headline.tone}`}
             >
-              {/* The minus is drawn rather than formatted in, so the figure
-                  reads as a magnitude with a direction and fmt() does not have
-                  to carry a sign it would also apply to the tiles. */}
-              {view === 'all' && totals.net < 0 ? '−' : ''}
               {headline.value}
             </p>
             <p className="mt-2 text-center text-13 text-slate-500 dark:text-slate-400">{headline.sub}</p>

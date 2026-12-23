@@ -61,65 +61,63 @@ export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
           boxClass="w-10 h-10 rounded-2xl"
         />
 
+        {/* Two lines, each sharing its own width: a long amount shortens the
+            name beside it, and not the date and account under that. */}
         <span className="flex-1 min-w-0">
-          <MiddleTruncate
-            text={rec.name}
-            className={`text-14 font-semibold ${
-              dim ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-white'
-            }`}
-          />
-          <span className="block text-11 truncate">
-            {/* Paused replaces the date rather than sitting beside it. A
-                paused bill's "next" date is not going to happen, and showing
-                one anyway is the kind of detail that quietly misleads. */}
-            {dim ? (
-              <span className="text-slate-500 dark:text-slate-400">{where} · Paused</span>
-            ) : (
-              <>
-                <span
-                  className={
-                    income
-                      ? 'text-slate-500 dark:text-slate-400'
-                      : transfer && due?.tone === 'late'
-                        ? DUE_TONE.soon
-                        : (DUE_TONE[due?.tone as keyof typeof DUE_TONE] ?? 'text-slate-500 dark:text-slate-400')
-                  }
-                >
-                  {income && due?.tone === 'late' && due.days < 0
-                    ? 'Not marked yet'
-                    : transfer && due?.tone === 'late' && due.days < 0
-                      ? 'Not moved yet'
-                      : (due?.label ?? 'No date')}
-                </span>
-                {/* The account, and not the frequency. "Monthly" here
-                    duplicated the /mo already sitting under the amount on
-                    the right - measured, carrying both pushed this line to
-                    165px in a 153px column and it rendered as "9d overdue ·
-                    GCash · Mont...". Dropping the duplicate is free. */}
-                <span className="text-slate-500 dark:text-slate-400">
-                  {' · '}
-                  {where}
-                </span>
-              </>
-            )}
+          <span className="flex items-baseline justify-between gap-3 text-14 font-semibold">
+            <MiddleTruncate
+              text={rec.name}
+              className={`min-w-0 ${dim ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-white'}`}
+            />
+            <span
+              className={`shrink-0 tabular-nums ${
+                dim
+                  ? 'text-slate-400 dark:text-slate-500'
+                  : income
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-slate-800 dark:text-white'
+              }`}
+            >
+              {income ? '+' : ''}
+              {fmt(rec.amount, currencyOfAccountName(rec.account))}
+            </span>
           </span>
-        </span>
-
-        <span className="shrink-0 text-right">
-          <span
-            className={`block text-14 font-semibold tabular-nums ${
-              dim
-                ? 'text-slate-400 dark:text-slate-500'
-                : income
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-slate-800 dark:text-white'
-            }`}
-          >
-            {income ? '+' : ''}
-            {fmt(rec.amount, currencyOfAccountName(rec.account))}
-          </span>
-          <span className="block text-11 text-slate-400 dark:text-slate-500 mt-0.5">
-            /{FREQ_SHORT[rec.frequency] ?? rec.frequency}
+          <span className="flex items-baseline justify-between gap-3 mt-0.5 text-11">
+            <span className="min-w-0 truncate">
+              {/* Paused replaces the date rather than sitting beside it. A
+                  paused bill's "next" date is not going to happen, and showing
+                  one anyway is the kind of detail that quietly misleads. */}
+              {dim ? (
+                <span className="text-slate-500 dark:text-slate-400">{where} · Paused</span>
+              ) : (
+                <>
+                  <span
+                    className={
+                      income
+                        ? 'text-slate-500 dark:text-slate-400'
+                        : transfer && due?.tone === 'late'
+                          ? DUE_TONE.soon
+                          : (DUE_TONE[due?.tone as keyof typeof DUE_TONE] ?? 'text-slate-500 dark:text-slate-400')
+                    }
+                  >
+                    {income && due?.tone === 'late' && due.days < 0
+                      ? 'Not marked yet'
+                      : transfer && due?.tone === 'late' && due.days < 0
+                        ? 'Not moved yet'
+                        : (due?.when ?? 'No date')}
+                  </span>
+                  {/* The account, and not the frequency: "Monthly" would say
+                      again what the /mo beside it does. */}
+                  <span className="text-slate-500 dark:text-slate-400">
+                    {' · '}
+                    {where}
+                  </span>
+                </>
+              )}
+            </span>
+            <span className="shrink-0 text-slate-400 dark:text-slate-500">
+              /{FREQ_SHORT[rec.frequency] ?? rec.frequency}
+            </span>
           </span>
         </span>
 

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 
 import { foldLoanPayments, interestCarried, unfoldLoanPayment } from '@/features/accounts/lib/loans'
 import CategoryTile from '@/features/categories/components/CategoryTile'
+import { totalsOf } from '@/features/transactions/lib/dayTotals'
 import { planFactor } from '@/features/transactions/lib/installments'
 import { amountDisplay, TONE_CLASS } from '@/features/transactions/lib/txMoney'
 import { txGlyphCat, txRowWords, planWords } from '@/features/transactions/lib/txRow'
@@ -10,6 +11,8 @@ import { isoToDateInput } from '@/shared/lib/txDate'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
+
+import DayHeading from './DayHeading'
 
 import type { LoanFolded } from '@/features/accounts/lib/loans'
 import type { PlanLead } from '@/features/transactions/lib/installments'
@@ -22,24 +25,6 @@ export type CalendarTx = Transaction & { plan?: PlanLead }
 function fmtTime(isoStr: string | null | undefined) {
   if (!isoStr) return ''
   return new Date(isoStr).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit', hour12: true })
-}
-
-function fmtGroupDate(dateKey: string | null | undefined) {
-  if (!dateKey) return ''
-  const d = new Date(dateKey + 'T00:00:00')
-  const now = new Date()
-  now.setHours(0, 0, 0, 0)
-  const yest = new Date(now)
-  yest.setDate(now.getDate() - 1)
-  if (d.getTime() === now.getTime()) return 'Today'
-  if (d.getTime() === yest.getTime()) return 'Yesterday'
-  const isThisYear = d.getFullYear() === new Date().getFullYear()
-  return d.toLocaleDateString('en-PH', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    ...(isThisYear ? {} : { year: 'numeric' }),
-  })
 }
 
 /* Sign and colour come from features/transactions/lib/txMoney, which sees the row rather than just
@@ -171,6 +156,9 @@ export default function CalendarView({
     return foldLoanPayments([...(dayMap[selectedDate] ?? [])].sort((a, b) => b.date.localeCompare(a.date)))
   }, [selectedDate, dayMap])
 
+  // From the day's own rows: a loan payment's interest is spending, and is its own row there.
+  const dayTotals = useMemo(() => totalsOf(selectedDate ? (dayMap[selectedDate] ?? []) : []), [selectedDate, dayMap])
+
   return (
     <div>
       {/* Calendar card — month nav lives inside */}
@@ -298,15 +286,7 @@ export default function CalendarView({
       {/* Selected date transactions */}
       {selectedDate && (
         <div className="mt-4">
-          <div className="flex items-center gap-3 px-5 py-2">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
-              {fmtGroupDate(selectedDate)}
-            </span>
-            <Divider className="flex-1" />
-            <span className="text-11 text-slate-400 dark:text-slate-500 tabular-nums">
-              {selectedTxs.length} {selectedTxs.length === 1 ? 'txn' : 'txns'}
-            </span>
-          </div>
+          <DayHeading date={selectedDate} totals={dayTotals} />
 
           {selectedTxs.length === 0 ? (
             <EmptyState size="sm" art="ledger" title="Nothing this day" />

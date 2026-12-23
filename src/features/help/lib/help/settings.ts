@@ -16,7 +16,7 @@ export const SETTINGS: HelpArticle[] = [
     keywords: ['bell', 'alerts', 'due dates', 'unread', 'red dot', 'inbox'],
     body: [
       {
-        p: 'Press the bell at the top of Home to see your notifications, newest first and grouped by day. On a computer the bell opens a panel with the latest ones, and See all opens the full list.',
+        p: 'Press the bell at the top of Home to see your notifications, newest first and grouped by day. Badges and milestones earned on the same day share one line. On a computer the bell opens a panel with the latest ones, and See all opens the full list.',
       },
       { p: 'While you are still setting up, the Getting started list is pinned at the top of them, above the news.' },
       {

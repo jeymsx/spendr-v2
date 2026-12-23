@@ -1,3 +1,5 @@
+import { dueWords } from '@/shared/lib/dayWords'
+
 import { getCreditStatus, getNextCycleRange, cutoffDayOf } from './creditCycle'
 
 import type { Account, Transaction } from '@/types'
@@ -238,8 +240,8 @@ export function cardDue(
   const days = daysToDue(on, now)
   if (!on || days == null) return null
   const date = on.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
-  if (days < 0) return { text: `${-days} ${days === -1 ? 'day' : 'days'} overdue`, late: true, date }
-  return { text: days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : `Due ${date}`, late: false, date }
+  const { text, late } = dueWords(on, now)
+  return { text, late, date }
 }
 
 /**

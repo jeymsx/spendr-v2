@@ -16,6 +16,7 @@ import { monthlyTotal } from '@/features/recurring/lib/recurringList'
 import { isBillRecurring, isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
 import { dueTransfers, transferLine } from '@/features/recurring/lib/transfers'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { dueWords } from '@/shared/lib/dayWords'
 import { fmt } from '@/shared/lib/money/money'
 import { toDateInput } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -454,10 +455,8 @@ export default function WebRecurring() {
                       <AccountTile account={acctMap[b.name] ?? { name: b.name }} size="sm" />
                       <span className="flex-1 min-w-0">
                         <span className="block truncate text-14 font-medium">{b.name}</span>
-                        <span className="block text-12 text-[var(--d-text-3)]">
-                          {b.dueDate
-                            ? `Due ${new Date(b.dueDate).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}`
-                            : 'Statement'}
+                        <span className={`block text-12 ${b.overdue ? 'd-neg' : 'text-[var(--d-text-3)]'}`}>
+                          {b.dueDate ? dueWords(new Date(b.dueDate)).text : 'Statement'}
                         </span>
                       </span>
                       <span className="text-14 font-semibold d-num">{fmt(b.amount ?? 0)}</span>
@@ -484,9 +483,7 @@ export default function WebRecurring() {
                       <span className="flex-1 min-w-0">
                         <span className="block truncate text-14 font-medium">{account.name}</span>
                         <span className={`block text-12 ${status.overdue ? 'd-neg' : 'text-[var(--d-text-3)]'}`}>
-                          {status.overdue
-                            ? 'Overdue'
-                            : `Due ${status.nextDue!.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}`}
+                          {dueWords(status.nextDue!).text}
                         </span>
                       </span>
                       <span className="text-14 font-semibold d-num">

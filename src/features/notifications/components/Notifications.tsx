@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
 import { markRead } from '@/db/notifications'
+import { dayLines } from '@/features/notifications/lib/dayLines'
 import { groupByDay, timeOf } from '@/features/notifications/lib/notifications'
 import GettingStartedPin from '@/features/onboarding/components/GettingStartedPin'
 import useGettingStarted, { useShowChecklistParam } from '@/features/onboarding/hooks/useGettingStarted'
@@ -99,7 +100,9 @@ export default function Notifications() {
       )}
 
       {groups.map(g => {
+        // Counted one by one, as the bell counts them, whatever shares a line.
         const fresh = g.items.filter(n => newIds.has(n.id)).length
+        const lines = dayLines(g.items)
         return (
           <section key={g.heading} aria-label={g.heading} className="mb-1">
             <div className="flex items-center gap-3 px-5 py-2">
@@ -116,8 +119,8 @@ export default function Notifications() {
 
             <Card clip className="mx-5">
               <ul>
-                {g.items.map((n, i) => {
-                  const isNew = newIds.has(n.id)
+                {lines.map((n, i) => {
+                  const isNew = n.ids.some(id => newIds.has(id))
                   return (
                     <li key={n.id}>
                       <button
@@ -154,7 +157,7 @@ export default function Notifications() {
                         {isNew && <span className="sr-only">New</span>}
                       </button>
                       {/* Under the text, not under the tile, as the ledger's are. */}
-                      {i < g.items.length - 1 && <Divider inset="glyph" />}
+                      {i < lines.length - 1 && <Divider inset="glyph" />}
                     </li>
                   )
                 })}

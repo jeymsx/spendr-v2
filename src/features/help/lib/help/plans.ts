@@ -30,7 +30,7 @@ export const PLANS: HelpArticle[] = [
       },
       { shot: 'goals' },
       {
-        p: 'With a target date, the goal’s page shows how much to put aside each month to make it. Once the balance covers the target, the goal is funded, and the number on Goals on Home tells you so.',
+        p: 'With a target date, Goals shows how much to put aside each month to make it, or how much by which day in the last month. Once the balance covers the target, the goal is funded, and the number on Goals on Home tells you so.',
       },
       { tip: 'Cash, e-wallet, bank and savings accounts can fund a goal. Credit cards, loans and investments can’t.' },
       { go: '/goals', label: 'Open Goals' },
@@ -125,6 +125,9 @@ export const PLANS: HelpArticle[] = [
     keywords: ['utang', 'owe', 'lent', 'borrowed', 'pautang', 'friend owes me', 'iou'],
     body: [
       { p: 'Debts keeps track of money between you and other people: what friends owe you, and what you owe them.' },
+      {
+        p: 'The top says where you stand with everyone, like “You owe overall”. Each person’s row says what the debt is for and when it’s due, or how many there are when you have more than one with them.',
+      },
       {
         steps: [
           'On Home, press Debts, then +.',

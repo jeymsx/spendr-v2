@@ -115,14 +115,14 @@ export const BILLS: HelpArticle[] = [
     topic: 'bills',
     title: 'What are the bills Spendr spotted?',
     summary:
-      'Recurring lists payments in your history that come back every month, under Spotted in your history. Add one in a tap, or press Not a bill.',
+      'Recurring lists payments in your history that come back every month, below your own bills under Spotted in your history. Add one in a tap, or press Not a bill.',
     keywords: ['suggested bills', 'spotted', 'detected', 'found subscriptions', 'auto detect'],
     body: [
       {
         p: 'Spendr reads the last six months of your spending for payments that come back every month: the same description, a similar amount, around the same day. Three or more of them make a suggestion.',
       },
       {
-        p: 'They show on Recurring under Spotted in your history, with the usual amount and day, like “Monthly, around the 20th”.',
+        p: 'They show at the bottom of Recurring, below your own bills, under Spotted in your history, with the usual amount and day, like “Monthly, around the 20th”.',
       },
       {
         p: 'Press Add to Recurring to open a new bill already filled in, then check it and press Add bill. Press Not a bill and it won’t be suggested again. Undo is on the message if you change your mind.',

@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
 import { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
-import { allocateGoals, isFundable, pace } from '@/features/goals/lib/goals'
+import { goalLine } from '@/features/goals/lib/goalLine'
+import { allocateGoals, isFundable } from '@/features/goals/lib/goals'
 import LimitMeter from '@/shared/components/LimitMeter'
 import SubPage from '@/shared/components/SubPage'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
@@ -25,6 +26,7 @@ import GoalFormSheet from './GoalFormSheet'
 import GoalSortSheet from './GoalSortSheet'
 import { GoalRing, IconPlus, IconReorder, fmtTargetDate } from './Shared'
 
+import type { GoalLine } from '@/features/goals/lib/goalLine'
 import type { Account, AccountSplit, AllocatedGoal } from '@/types'
 
 /**
@@ -60,6 +62,13 @@ import type { Account, AccountSplit, AllocatedGoal } from '@/types'
    arrives, which is the single thing a skeleton exists to prevent. */
 const GRID = 'px-5 grid grid-cols-2 gap-3 items-stretch'
 
+const NEED_TONE: Record<GoalLine['tone'], string> = {
+  good: 'text-emerald-600 dark:text-emerald-400',
+  warn: 'text-amber-600 dark:text-amber-400',
+  late: 'text-red-500 dark:text-red-400',
+  quiet: 'text-slate-500 dark:text-slate-400',
+}
+
 /**
  * ── One card per goal ──
  *
@@ -77,9 +86,9 @@ const GRID = 'px-5 grid grid-cols-2 gap-3 items-stretch'
  * a ranked list off the side of the screen hides the half you most need to
  * see to judge the ranking.
  *
- * ── One line for the name, one for the money ──
+ * ── One line for the name, one for the money, one for what it needs ──
  *
- * Both truncate rather than wrap. In a grid, a name that takes two lines
+ * The name truncates rather than wraps. In a grid, a name that takes two lines
  * pushes its own figures down and the tile beside it does not follow, so one
  * long goal knocks a whole row out of alignment. The full name is on the
  * page this taps through to.
@@ -91,20 +100,7 @@ interface GoalTileProps {
 }
 
 function GoalTile({ goal, onOpen, today }: GoalTileProps) {
-  const p = pace(goal, today)
-  const overdue = !!p && !p.done && p.overdue
-
-  /* One line under the name, and it answers the most useful question that
-     tile-sized space can hold. An unfunded goal is a broken goal - it can
-     never move - so that warning outranks the figures. Everything else is the
-     two numbers the ring is drawn from. */
-  const sub =
-    goal.linkedCount === 0
-      ? { text: 'No account attached', tone: 'text-amber-600 dark:text-amber-400' }
-      : {
-          text: `${fmtCompact(goal.saved)} of ${fmtCompact(goal.target)}`,
-          tone: overdue ? 'text-red-500 dark:text-red-400' : 'text-slate-400 dark:text-slate-500',
-        }
+  const need = goalLine(goal, today, fmtCompact)
 
   return (
     <Card
@@ -135,8 +131,12 @@ function GoalTile({ goal, onOpen, today }: GoalTileProps) {
       </span>
       {/* Wraps rather than truncates: the line is two amounts, and at 320px
           the truncation was cutting off the figures themselves. */}
-      <span className={`mt-0.5 w-full text-center text-11 tabular-nums break-words line-clamp-2 ${sub.tone}`}>
-        {sub.text}
+      <span className="mt-0.5 w-full text-center text-11 tabular-nums break-words line-clamp-2 text-slate-500 dark:text-slate-400">
+        {fmtCompact(goal.saved)} of {fmtCompact(goal.target)}
+      </span>
+      {/* What it asks of you, in the stronger weight: the ring already says how far along it is. */}
+      <span className={`mt-1 w-full text-center text-11 font-semibold tabular-nums ${NEED_TONE[need.tone]}`}>
+        {need.text}
       </span>
     </Card>
   )
@@ -159,6 +159,7 @@ function SkeletonGrid({ count = 4 }: SkeletonGridProps) {
           <Skeleton className="w-[104px] h-[104px] rounded-full" />
           <Skeleton className="mt-3 h-[19.5px] w-24 rounded-md" />
           <Skeleton className="mt-0.5 h-[16.5px] w-16 rounded-md" />
+          <Skeleton className="mt-1 h-[16.5px] w-20 rounded-md" />
         </Card>
       ))}
     </div>

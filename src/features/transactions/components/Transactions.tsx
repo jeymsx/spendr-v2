@@ -7,6 +7,7 @@ import { moveToTrash, restoreFromTrash } from '@/db/trash'
 import { recategorize } from '@/db/txHelpers'
 import { foldLoanPayments, unfoldLoanPayment } from '@/features/accounts/lib/loans'
 import CategoryPickerSheet from '@/features/categories/components/CategoryPickerSheet'
+import { totalsByDay } from '@/features/transactions/lib/dayTotals'
 import { editTransaction } from '@/features/transactions/lib/editTransaction'
 import { findInstallmentGroup, isInstallmentRow, foldPlans, planFactor } from '@/features/transactions/lib/installments'
 import { othersLike } from '@/features/transactions/lib/othersLike'
@@ -20,7 +21,6 @@ import { fmt } from '@/shared/lib/money/money'
 import { baseSymbol } from '@/shared/lib/money/money'
 import { useToast } from '@/shared/providers/ToastContext'
 import Card from '@/shared/ui/Card'
-import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
 import { ListEnd, useInfiniteList } from '@/shared/ui/InfiniteList'
@@ -30,6 +30,7 @@ import SearchField from '@/shared/ui/SearchField'
 import SwipeRow from '@/shared/ui/SwipeRow'
 
 import CalendarView from './CalendarView'
+import DayHeading from './DayHeading'
 import { FilterModal, TxRow } from './FilterSheet'
 import LedgerSkeleton from './ListSkeleton'
 import { QuickTypeFilter } from './QuickFilter'
@@ -37,26 +38,6 @@ import SearchResults from './SearchResults'
 import TxDetailSheet from './TxDetailSheet'
 
 import type { Category, Transaction } from '@/types'
-
-// ── Formatters ─────────────────────────────────────────────────────────────────
-
-function fmtGroupDate(dateKey: string) {
-  if (!dateKey) return 'Unknown'
-  const d = new Date(dateKey + 'T00:00:00')
-  const now = new Date()
-  now.setHours(0, 0, 0, 0)
-  const yest = new Date(now)
-  yest.setDate(now.getDate() - 1)
-  if (d.getTime() === now.getTime()) return 'Today'
-  if (d.getTime() === yest.getTime()) return 'Yesterday'
-  const isThisYear = d.getFullYear() === new Date().getFullYear()
-  return d.toLocaleDateString('en-PH', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    ...(isThisYear ? {} : { year: 'numeric' }),
-  })
-}
 
 // ── Page ───────────────────────────────────────────────────────────────────────
 
@@ -216,6 +197,8 @@ export default function Transactions() {
   const list = useInfiniteList(shownTx, { page: PAGE_SIZE, resetKey: filterSig })
   const visibleTx = list.visible
   const groups = useMemo(() => groupByDate(visibleTx), [visibleTx])
+  // Over every row the filters leave, so the day a page ends on is whole.
+  const dayTotals = useMemo(() => totalsByDay(filteredTx), [filteredTx])
 
   /* Rows that arrive and leave - see shared/ui/Presence.tsx. The view is
      everything filteredTx is computed from, with the DEFERRED search: the
@@ -536,15 +519,7 @@ export default function Transactions() {
               return (
                 // pb-1, not mb-1: padding closes with the day when it leaves.
                 <PresenceItem key={date} appear={dayArrival} className="pb-1">
-                  <div className="flex items-center gap-3 px-5 py-2">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                      {fmtGroupDate(date)}
-                    </span>
-                    <Divider className="flex-1" />
-                    <span className="text-11 text-slate-400 dark:text-slate-500 tabular-nums">
-                      {txs.length} {txs.length === 1 ? 'txn' : 'txns'}
-                    </span>
-                  </div>
+                  <DayHeading date={date} totals={dayTotals.get(date)} />
 
                   <Card clip className="mx-5">
                     <AnimatePresence initial={false}>

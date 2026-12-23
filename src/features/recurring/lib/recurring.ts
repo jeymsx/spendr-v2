@@ -1,3 +1,4 @@
+import { dayName, overdueBy } from '@/shared/lib/dayWords'
 import { toDateInput } from '@/shared/lib/txDate'
 
 /** Income that arrives on a schedule, rather than a bill. */
@@ -307,17 +308,20 @@ export function daysUntil(dateStr?: string | null): number | null {
  * `tone` is a name rather than a class list so callers can render it at
  * whatever size they need - the detail page's hero and a 11px list row want
  * the same three states in very different type.
+ *
+ * Two wordings, for two places. `when` stands alone in a list and is a real
+ * date: counted in weeks, Dec 31 and Jan 5 were both "1 week". `label` sits
+ * beside a date already printed, where how far off it is adds something.
  */
 export function dueStatus(dateStr?: string | null) {
+  const due = parseDateLocal(dateStr)
   const n = daysUntil(dateStr)
-  if (n == null) return null
-  if (n < 0) return { days: n, label: `${Math.abs(n)}d overdue`, tone: 'late' }
-  if (n === 0) return { days: n, label: 'Today', tone: 'late' }
-  if (n === 1) return { days: n, label: 'Tomorrow', tone: 'soon' }
-  if (n <= 7) return { days: n, label: `${n} days`, tone: 'soon' }
-  if (n <= 14) return { days: n, label: '1 week', tone: 'calm' }
-  // "3 weeks", not "3w", in a list that already says "6 days" and "1 week".
-  return { days: n, label: `${Math.round(n / 7)} weeks`, tone: 'calm' }
+  if (!due || n == null) return null
+  if (n < 0) return { days: n, label: overdueBy(-n), when: overdueBy(-n), tone: 'late' }
+  // A year only where the day alone could be read as an earlier one.
+  const when = n > 364 ? fmtDateFull(dateStr) : dayName(due)
+  if (n <= 1) return { days: n, label: when, when, tone: n === 0 ? 'late' : 'soon' }
+  return { days: n, label: `In ${n} days`, when, tone: n <= 7 ? 'soon' : 'calm' }
 }
 
 /** Class list for a `dueStatus` tone. */

@@ -5,6 +5,7 @@ import db from '@/db/db'
 import { markRead } from '@/db/notifications'
 import { GoalRing } from '@/features/goals/components/Shared'
 import NotificationIcon from '@/features/notifications/components/NotificationIcon'
+import { newestLines } from '@/features/notifications/lib/dayLines'
 import { groupByDay, timeOf } from '@/features/notifications/lib/notifications'
 import useGettingStarted from '@/features/onboarding/hooks/useGettingStarted'
 import WhatsNewModal from '@/features/settings/components/WhatsNewModal'
@@ -14,8 +15,10 @@ import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 
 import type { NotificationRow } from '@/types'
 
-/** How many of the newest it shows; "See all" opens the rest. */
+/** How many lines of the newest it shows; "See all" opens the rest. */
 const SHOWN = 12
+/** How many it reads to fill them: a day's badges and milestones share a line. */
+const READ = 60
 /** As on the Notifications page: unread rows keep their dot this long before they are marked read. */
 const MARK_READ_AFTER_MS = 1200
 
@@ -38,7 +41,7 @@ export interface NotificationsPanelProps {
 export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelProps) {
   const navigate = useNavigate()
   const gettingStarted = useGettingStarted()
-  const rows = useLiveQuery(() => db.notifications.orderBy('at').reverse().limit(SHOWN).toArray(), [], undefined)
+  const rows = useLiveQuery(() => db.notifications.orderBy('at').reverse().limit(READ).toArray(), [], undefined)
   // Never undefined: it starts at its default of 0.
   const total = useLiveQuery(() => db.notifications.count(), [], 0) ?? 0
 
@@ -69,7 +72,7 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
     }
   }, [])
 
-  const groups = useMemo(() => groupByDay(rows ?? [], new Date()), [rows])
+  const groups = useMemo(() => newestLines(groupByDay(rows ?? [], new Date()), SHOWN), [rows])
 
   const open = (n: NotificationRow) => {
     if (n.kind === 'whats-new') {
@@ -157,8 +160,8 @@ export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelPr
           <section key={g.heading} aria-label={g.heading}>
             <h3 className="px-4 pt-3 pb-1 text-11 font-semibold text-[var(--d-text-3)]">{g.heading}</h3>
             <ul className="px-1.5">
-              {g.items.map(n => {
-                const isNew = newIds.has(n.id)
+              {g.lines.map(n => {
+                const isNew = n.ids.some(id => newIds.has(id))
                 return (
                   <li key={n.id}>
                     <button

@@ -67,7 +67,7 @@ export function TransactionsPage({ year, month, transactions, colors }: Transact
                 {/* Week header */}
                 <View style={styles.weekHeader}>
                   <Text style={styles.weekHeaderText}>
-                    {weekGroupLabel(wg, year, month)} ({txs.length} {txs.length === 1 ? 'txn' : 'txns'})
+                    {weekGroupLabel(wg, year, month)} ({txs.length} {txs.length === 1 ? 'transaction' : 'transactions'})
                   </Text>
                 </View>
 

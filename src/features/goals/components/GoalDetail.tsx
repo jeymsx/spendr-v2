@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
 import { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
+import { goalLine, inLastMonth } from '@/features/goals/lib/goalLine'
 import { allocateGoals, isFundable, pace, monthsUntil } from '@/features/goals/lib/goals'
 import DeleteConfirmSheet from '@/shared/components/DeleteConfirmSheet'
 import SubPage from '@/shared/components/SubPage'
@@ -213,7 +214,9 @@ export default function GoalDetail() {
           </p>
         ) : p ? (
           <p className="mt-3 text-13 font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-            {fmtCompact(p.perMonth)} a month to reach it by {dateLabel}
+            {inLastMonth(p)
+              ? `${goalLine(goal, today, fmtCompact).text} to reach it`
+              : `${fmtCompact(p.perMonth)} a month to reach it by ${dateLabel}`}
           </p>
         ) : null}
       </div>

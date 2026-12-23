@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
-import { foldLoanPayments, unfoldLoanPayment, interestCarried, isLoanPayment } from '@/features/accounts/lib/loans'
-import { totalsOf } from '@/features/transactions/components/desktop/TxParts'
+import { foldLoanPayments, unfoldLoanPayment, interestCarried } from '@/features/accounts/lib/loans'
+import { dayTotalWords, totalsByDay, totalsOf } from '@/features/transactions/lib/dayTotals'
 import { foldPlans, planFactor } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { txMatches } from '@/features/transactions/lib/search'
@@ -9,7 +9,6 @@ import { inDateRange } from '@/features/transactions/lib/shared'
 import { txRowWords } from '@/features/transactions/lib/txRow'
 import { dayLabel } from '@/features/transactions/lib/webTxTable'
 import { txBase } from '@/shared/lib/money/fxContext'
-import { fmt } from '@/shared/lib/money/money'
 import { isoToDateInput } from '@/shared/lib/txDate'
 import { sortRows } from '@/shared/ui/desktop/DataTable'
 
@@ -77,30 +76,25 @@ export function useTxTableRows({ txAll, categories, accounts, q, filters, sort }
     const sorted = sort.key === 'date' && sort.dir === 'desc' ? shown : sortRows(shown, value, sort.dir)
     if (sort.key !== 'date') return sorted
     // By date: a heading for each day, with what it spent and brought in.
+    const days = totalsByDay(filtered)
     const out: Array<Row | GroupRow> = []
     let day = ''
-    let head: GroupRow | null = null
-    let dayRows: Row[] = []
-    const close = () => {
-      if (!head) return
-      const t = totalsOf(dayRows.flatMap(r => (isLoanPayment(r) ? [unfoldLoanPayment(r)] : [r])))
-      head.right = [t.spent ? `−${fmt(t.spent)}` : '', t.earned ? `+${fmt(t.earned)}` : ''].filter(Boolean).join('  ')
-    }
     for (const t of sorted) {
       const k = isoToDateInput(t.date) || 'unknown'
       if (k !== day) {
-        close()
         day = k
-        head = { __group: true, key: k, label: dayLabel(k), right: '' }
-        dayRows = []
-        out.push(head)
+        const words = dayTotalWords(days.get(k))
+        out.push({
+          __group: true,
+          key: k,
+          label: dayLabel(k),
+          right: [words.out, words.in].filter(Boolean).join('  '),
+        })
       }
-      dayRows.push(t)
       out.push(t)
     }
-    close()
     return out
-  }, [shown, sort, catMap])
+  }, [shown, filtered, sort, catMap])
 
   return { catMap, acctMap, folded, filtered, shown, totals, rows }
 }

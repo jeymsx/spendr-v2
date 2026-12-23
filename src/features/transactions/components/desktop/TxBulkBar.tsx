@@ -1,12 +1,11 @@
 import { isLoanPayment, unfoldLoanPayment } from '@/features/accounts/lib/loans'
+import { totalsOf } from '@/features/transactions/lib/dayTotals'
 import { canRecategorize } from '@/features/transactions/lib/shared'
 import { fmt } from '@/shared/lib/money/money'
 import Btn from '@/shared/ui/desktop/Button'
 import { CategoryTile } from '@/shared/ui/desktop/Display'
 import { IChevronDown, ITrash, ITag, IX } from '@/shared/ui/desktop/Icons'
 import Popover, { MenuItem, MenuLabel } from '@/shared/ui/desktop/Popover'
-
-import { totalsOf } from './TxParts'
 
 import type { Row } from '@/features/transactions/lib/webTxTable'
 import type { Category } from '@/types'

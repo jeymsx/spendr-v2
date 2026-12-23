@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import db from '@/db/db'
 import { markRead } from '@/db/notifications'
 import NotificationIcon from '@/features/notifications/components/NotificationIcon'
+import { dayLines } from '@/features/notifications/lib/dayLines'
 import { groupByDay, timeOf } from '@/features/notifications/lib/notifications'
 import GettingStartedPanel from '@/features/onboarding/components/desktop/GettingStartedPanel'
 import useGettingStarted, { useShowChecklistParam } from '@/features/onboarding/hooks/useGettingStarted'
@@ -108,8 +109,8 @@ export default function WebNotifications() {
                   {fresh > 0 && <span className="d-ink font-semibold">{fresh} new</span>}
                 </div>
                 <ul>
-                  {g.items.map(n => {
-                    const isNew = newIds.has(n.id)
+                  {dayLines(g.items).map(n => {
+                    const isNew = n.ids.some(id => newIds.has(id))
                     const goes = n.kind === 'whats-new' || !!n.url
                     return (
                       <li key={n.id}>

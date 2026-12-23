@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { onDay, dayName } from './dayWords'
+import { onDay, dayName, dueWords } from './dayWords'
 
 // Local times throughout: the words are about the person's own calendar day.
 const now = new Date(2026, 8, 28, 22, 30)
@@ -33,5 +33,18 @@ describe('dayName', () => {
     expect(dayName(new Date(2026, 8, 28), now)).toBe('Today')
     expect(dayName(new Date(2026, 8, 29), now)).toBe('Tomorrow')
     expect(dayName(new Date(2026, 9, 5), now)).toBe('Oct 5')
+  })
+})
+
+describe('dueWords', () => {
+  it('gives the date, and words for today and tomorrow', () => {
+    expect(dueWords(new Date(2026, 9, 12), now)).toEqual({ text: 'Due Oct 12', days: 14, late: false })
+    expect(dueWords(new Date(2026, 8, 28), now).text).toBe('Due today')
+    expect(dueWords(new Date(2026, 8, 29), now).text).toBe('Due tomorrow')
+  })
+
+  it('says how late, once the day has gone', () => {
+    expect(dueWords(new Date(2026, 8, 27), now)).toEqual({ text: '1 day overdue', days: -1, late: true })
+    expect(dueWords(new Date(2026, 8, 20), now).text).toBe('8 days overdue')
   })
 })

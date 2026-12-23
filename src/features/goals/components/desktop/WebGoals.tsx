@@ -5,7 +5,8 @@ import db from '@/db/db'
 import GoalFormSheet from '@/features/goals/components/GoalFormSheet'
 import GoalSortSheet from '@/features/goals/components/GoalSortSheet'
 import { GoalRing, fmtTargetDate } from '@/features/goals/components/Shared'
-import { allocateGoals, pace, isFundable } from '@/features/goals/lib/goals'
+import { goalLine } from '@/features/goals/lib/goalLine'
+import { allocateGoals, isFundable, pace } from '@/features/goals/lib/goals'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
 import { fmt } from '@/shared/lib/money/money'
@@ -53,7 +54,7 @@ export default function WebGoals() {
   const loading = goalRows === undefined || accounts === undefined
   const t = alloc.totals
   const nextDue = active
-    .filter(g => g.targetDate && !g.complete)
+    .filter(g => g.targetDate && !g.complete && !pace(g, today)?.overdue)
     .sort((a, b) => String(a.targetDate).localeCompare(String(b.targetDate)))[0]
 
   return (
@@ -117,7 +118,7 @@ export default function WebGoals() {
             <Stat
               label="Next target date"
               value={nextDue ? fmtTargetDate(nextDue.targetDate) : '—'}
-              note={nextDue ? nextDue.name : 'No dates set'}
+              note={nextDue ? nextDue.name : 'None coming up'}
             />
           </div>
 
@@ -192,6 +193,8 @@ export default function WebGoals() {
   )
 }
 
+const NEED_CLASS = { good: 'd-pos', warn: 'd-warn', late: 'd-neg', quiet: 'text-[var(--d-text-2)]' }
+
 /** One goal as a card. */
 interface GoalCardProps {
   goal: AllocatedGoal
@@ -201,21 +204,7 @@ interface GoalCardProps {
 }
 
 function GoalCard({ goal, today, onOpen, muted = false }: GoalCardProps) {
-  const p = pace(goal, today)
-  const overdue = !!p && !p.done && p.overdue
-  const line =
-    goal.linkedCount === 0
-      ? { text: 'No account attached', cls: 'd-warn' }
-      : goal.complete
-        ? { text: 'Reached', cls: 'd-pos' }
-        : overdue
-          ? { text: 'Past its date', cls: 'd-neg' }
-          : p && p.perMonth > 0
-            ? { text: `${fmt(p.perMonth)} a month to make it`, cls: 'text-[var(--d-text-3)]' }
-            : {
-                text: goal.targetDate ? `By ${fmtTargetDate(goal.targetDate)}` : 'No date set',
-                cls: 'text-[var(--d-text-3)]',
-              }
+  const line = goalLine(goal, today, fmt)
   return (
     <button
       type="button"
@@ -232,7 +221,7 @@ function GoalCard({ goal, today, onOpen, muted = false }: GoalCardProps) {
         <span className="block mt-1 text-14 d-num text-[var(--d-text-2)]">
           <span className="font-semibold text-[var(--d-text)]">{fmt(goal.saved)}</span> of {fmt(goal.target)}
         </span>
-        <span className={`block mt-1 text-12 truncate ${line.cls}`}>{line.text}</span>
+        <span className={`block mt-1 text-12 truncate d-num ${NEED_CLASS[line.tone]}`}>{line.text}</span>
         <span className="block mt-2 text-12 font-semibold d-num text-[var(--d-ink)]">{Math.round(goal.progress)}%</span>
       </span>
     </button>

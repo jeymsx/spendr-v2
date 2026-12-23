@@ -204,7 +204,15 @@ describe('budget alerts', () => {
   /** The bug: paying the rent rang the bell with "Rent budget 100% used", every month. */
   it('is quiet about a bill that uses the limit it was given, and not about one that passes it', () => {
     const recurring: Recurring[] = [
-      { name: 'Meal plan', type: 'expense', amount: 5000, category: 'Food', frequency: 'monthly', active: true },
+      {
+        name: 'Meal plan',
+        type: 'expense',
+        amount: 5000,
+        category: 'Food',
+        frequency: 'monthly',
+        nextDate: '2026-09-28',
+        active: true,
+      },
     ]
     expect(crossings([food(3, 5000)]).map(e => e.kind)).toEqual(['budget-warn'])
     expect(crossings([food(3, 5000)], { recurring })).toEqual([])

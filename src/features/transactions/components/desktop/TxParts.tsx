@@ -1,10 +1,9 @@
 import { unfoldLoanPayment, interestCarried } from '@/features/accounts/lib/loans'
-import { isSpend, isIncome } from '@/features/transactions/lib/flows'
 import { isInstallmentRow, planFactor } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { amountDisplay, isRefund } from '@/features/transactions/lib/txMoney'
 import { txGlyphCat, txRowWords, planWords } from '@/features/transactions/lib/txRow'
-import { txBase, currencyOfTx } from '@/shared/lib/money/fxContext'
+import { currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { QUIET } from '@/shared/lib/tones'
 import { Amount, AccountTile, CategoryTile } from '@/shared/ui/desktop/Display'
@@ -45,17 +44,6 @@ export function moneyOf(row: TxRow, account: string | null = null) {
   const kind = tone as 'out' | 'in' | 'refund' | 'transfer'
   // An installment plan's purchase: its whole price, not its first payment (features/transactions/lib/installments).
   return { value: magnitude * planFactor(row) + interestCarried(row), currency, kind }
-}
-
-/** Spent and came in, in the ledger's currency. */
-export function totalsOf(rows: PlanTx[]) {
-  let spent = 0
-  let earned = 0
-  for (const t of rows) {
-    if (isSpend(t)) spent += txBase(t) * planFactor(t)
-    else if (isIncome(t)) earned += txBase(t)
-  }
-  return { spent, earned, net: earned - spent }
 }
 
 /**

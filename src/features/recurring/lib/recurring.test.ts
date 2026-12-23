@@ -185,8 +185,27 @@ describe('daysUntil and dueStatus', () => {
 
   it('words the overdue case with a day count', () => {
     freeze('2026-09-10T09:00:00')
-    expect(dueStatus('2026-09-01')!.label).toBe('9d overdue')
+    expect(dueStatus('2026-09-01')!.label).toBe('9 days overdue')
+    expect(dueStatus('2026-09-09')!.label).toBe('1 day overdue')
     expect(dueStatus('2026-09-11')!.label).toBe('Tomorrow')
+  })
+
+  /** The bug: counted in weeks, a salary on Dec 31 and rent on Jan 5 were both "1 week". */
+  it('gives a list real dates, so two different days never read the same', () => {
+    freeze('2026-12-23T09:00:00')
+    expect(dueStatus('2026-12-31')!.when).toBe('Dec 31')
+    expect(dueStatus('2027-01-05')!.when).toBe('Jan 5')
+    expect(dueStatus('2026-12-24')!.when).toBe('Tomorrow')
+    expect(dueStatus('2026-12-23')!.when).toBe('Today')
+    expect(dueStatus('2026-12-15')!.when).toBe('8 days overdue')
+    // Beside a printed date it is how far off that is.
+    expect(dueStatus('2026-12-31')!.label).toBe('In 8 days')
+  })
+
+  it('adds the year only where the day alone could be read as an earlier one', () => {
+    freeze('2026-12-23T09:00:00')
+    expect(dueStatus('2027-12-20')!.when).toBe('Dec 20')
+    expect(dueStatus('2028-01-05')!.when).toBe('Jan 5, 2028')
   })
 })
 

@@ -1,6 +1,7 @@
 import BrandMark from '@/features/accounts/components/BrandMark'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
+import { dueWords } from '@/shared/lib/dayWords'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import Button from '@/shared/ui/Button'
@@ -30,17 +31,7 @@ interface CardBillRowProps {
 
 export default function CardBillRow({ bill, onPay, onOpen, isLast }: CardBillRowProps) {
   const brand = accountBrand(bill.account)
-  const late = bill.overdue
-  const label =
-    bill.daysUntil == null
-      ? 'No due date'
-      : late
-        ? `${Math.abs(bill.daysUntil)}d overdue`
-        : bill.daysUntil === 0
-          ? 'Due today'
-          : bill.daysUntil === 1
-            ? 'Due tomorrow'
-            : `Due in ${bill.daysUntil} days`
+  const due = bill.dueDate ? dueWords(new Date(bill.dueDate)) : null
 
   return (
     <>
@@ -56,7 +47,7 @@ export default function CardBillRow({ bill, onPay, onOpen, isLast }: CardBillRow
           type="button"
           onClick={() => onOpen?.(bill)}
           aria-label={`Open ${bill.name}`}
-          className="flex-1 min-w-0 flex items-center gap-3 px-4 py-4 text-left
+          className="flex-1 min-w-0 flex items-center gap-3 pl-4 py-4 text-left
             active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
         >
           {/* The card's own face, in the 40px box BillMark uses, so the row
@@ -70,30 +61,30 @@ export default function CardBillRow({ bill, onPay, onOpen, isLast }: CardBillRow
             <BrandMark mark={brand.mark} size={16} className="opacity-95" />
           </span>
 
+          {/* Two lines, each sharing its own width, as a bill's row has them.
+              The second one wraps before it cuts: how late it is and the least
+              it will take are the two things not to half-read. */}
           <span className="flex-1 min-w-0">
-            <span className="block text-14 font-semibold truncate text-slate-800 dark:text-white">{bill.name}</span>
-            <span className="block text-11 truncate">
-              <span
-                className={late ? 'text-red-500 dark:text-red-400 font-semibold' : 'text-slate-500 dark:text-slate-400'}
-              >
-                {label}
+            <span className="flex items-baseline justify-between gap-3 text-14 font-semibold text-slate-800 dark:text-white">
+              <span className="min-w-0 truncate">{bill.name}</span>
+              <span className="shrink-0 tabular-nums">
+                {/* bill.account is the account row, not its name, so this lookup
+                  always falls back to the base currency. Kept as it was; the
+                  cast only says so to the compiler. */}
+                {fmt(bill.amount, currencyOfAccountName(bill.account as unknown as string))}
               </span>
             </span>
-          </span>
-
-          {/* The minimum sits under the amount rather than beside the due date.
-            Next to "8d overdue" it was the second half of a line that had to
-            fit a Pay button too, and it truncated to "min ₱5…" - which is the
-            one figure on this row you cannot half-read. */}
-          <span className="shrink-0 text-right">
-            <span className="block text-14 font-semibold tabular-nums text-slate-800 dark:text-white">
-              {/* bill.account is the account row, not its name, so this lookup
-                always falls back to the base currency. Kept as it was; the
-                cast only says so to the compiler. */}
-              {fmt(bill.amount, currencyOfAccountName(bill.account as unknown as string))}
-            </span>
-            <span className="block text-11 text-slate-400 dark:text-slate-500 mt-0.5 tabular-nums">
-              {bill.minimumDue > 0 ? `min ${fmtCompact(bill.minimumDue)}` : 'statement'}
+            <span className="flex flex-wrap items-baseline justify-between gap-x-2 mt-0.5 text-11">
+              <span
+                className={
+                  due?.late ? 'text-red-500 dark:text-red-400 font-semibold' : 'text-slate-500 dark:text-slate-400'
+                }
+              >
+                {due?.text ?? 'No due date'}
+              </span>
+              <span className="tabular-nums text-slate-400 dark:text-slate-500">
+                {bill.minimumDue > 0 ? `min ${fmtCompact(bill.minimumDue)}` : 'statement'}
+              </span>
             </span>
           </span>
         </button>

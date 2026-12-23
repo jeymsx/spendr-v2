@@ -182,14 +182,6 @@ export default function Recurring() {
             stats={stats}
           />
 
-          {/* Bills the ledger shows that are not on this list yet - nothing at all when there are none. */}
-          <BillSpots
-            className="mt-7"
-            transactions={transactions ?? []}
-            recurring={allRec ?? []}
-            categories={categories ?? []}
-          />
-
           {/* Closes once the last one is moved or skipped, and opens when a
               day comes round with the page in view, instead of the list
               under it jumping. */}
@@ -218,6 +210,16 @@ export default function Recurring() {
           ) : (
             <FrequencyGroups groups={groups} onOpen={openDetail} />
           )}
+
+          {/* Bills the ledger shows that are not on this list yet, and nothing
+              at all when there are none. Under your own: what you know you
+              owe comes before what the app thinks you might. */}
+          <BillSpots
+            className="mt-7"
+            transactions={transactions ?? []}
+            recurring={allRec ?? []}
+            categories={categories ?? []}
+          />
         </>
       )}
 

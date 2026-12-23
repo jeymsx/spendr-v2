@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import db from '@/db/db'
 import GoalFormSheet from '@/features/goals/components/GoalFormSheet'
 import { GoalRing, fmtTargetDate, fmtDateFull } from '@/features/goals/components/Shared'
+import { goalLine, inLastMonth } from '@/features/goals/lib/goalLine'
 import { allocateGoals, isFundable, pace, monthsUntil } from '@/features/goals/lib/goals'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
@@ -159,7 +160,9 @@ export default function WebGoal() {
         : overdue
           ? `${fmtCompact(goal.remaining)} short. ${dateLabel} has passed.`
           : p
-            ? `${fmtCompact(p.perMonth)} a month reaches it by ${dateLabel}.`
+            ? inLastMonth(p)
+              ? `${goalLine(goal, today, fmtCompact).text} reaches it.`
+              : `${fmtCompact(p.perMonth)} a month reaches it by ${dateLabel}.`
             : 'Set a date to see the monthly pace.'
 
   return (

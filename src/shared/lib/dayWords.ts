@@ -26,5 +26,30 @@ export function dayName(d: Date, now: Date = new Date()) {
   return DAY.format(d)
 }
 
+/** "1 day overdue", "8 days overdue". */
+export const overdueBy = (days: number) => `${days} ${days === 1 ? 'day' : 'days'} overdue`
+
+/** The day something is owed, as a list says it. */
+export interface DueWords {
+  /** "8 days overdue", "Due today", "Due tomorrow" or "Due Dec 28". */
+  text: string
+  /** Whole days from today; negative once it has passed. */
+  days: number
+  late: boolean
+}
+
+/**
+ * When something is owed, the same way on every list that says it.
+ *
+ * A real date rather than a count of days: "Due in 13 days" is a sum left for
+ * the reader, and "1 week" was both Dec 31 and Jan 5. A day already gone is
+ * the other way round, since how late it is matters more than which day it was.
+ */
+export function dueWords(d: Date, now: Date = new Date()): DueWords {
+  const days = daysFrom(d, now)
+  const text = days < 0 ? overdueBy(-days) : `Due ${days < 2 ? inSentence(dayName(d, now)) : dayName(d, now)}`
+  return { text, days, late: days < 0 }
+}
+
 /** A line that starts a sentence, carried on inside one: "until payday, Dec 29", "due today". */
 export const inSentence = (line: string) => line.charAt(0).toLowerCase() + line.slice(1)

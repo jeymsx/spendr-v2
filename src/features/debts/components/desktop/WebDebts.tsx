@@ -3,15 +3,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import db from '@/db/db'
 import { DebtFormSheet } from '@/features/debts/components/DebtFormSheet'
-import {
-  isSettled,
-  owedOn,
-  daysToDue,
-  getInitials,
-  getAvatarColor,
-  fmtDueDate,
-} from '@/features/debts/components/Shared'
+import { isSettled, owedOn, daysToDue, getInitials, getAvatarColor } from '@/features/debts/components/Shared'
+import { personLine, standing } from '@/features/debts/lib/personLine'
 import { byPerson } from '@/features/logging/lib/people'
+import { dueStatus, parseDateLocal } from '@/features/recurring/lib/recurring'
 import { shortDate } from '@/features/transactions/components/desktop/TxParts'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { fmt } from '@/shared/lib/money/money'
@@ -70,6 +65,7 @@ export default function WebDebts() {
   }, [visible])
 
   const loading = allDebts === undefined
+  const overall = standing(totals.net, people)
 
   return (
     <Page
@@ -100,10 +96,10 @@ export default function WebDebts() {
           />
           <Stat label="You owe" value={fmt(totals.owe)} tone={totals.owe ? 'neg' : null} note="Still to pay" />
           <Stat
-            label="Net"
-            value={`${totals.net >= 0 ? '+' : '−'}${fmt(Math.abs(totals.net))}`}
+            label={overall.label}
+            value={fmt(Math.abs(totals.net))}
             tone={totals.net > 0 ? 'pos' : totals.net < 0 ? 'neg' : null}
-            note={totals.net >= 0 ? 'In your favour' : 'Against you'}
+            note={overall.sub}
           />
           <Stat
             label="Overdue"
@@ -165,28 +161,40 @@ export default function WebDebts() {
               ),
             },
             {
-              key: 'open',
-              header: 'Open',
-              width: 110,
-              optional: true,
-              render: p => <span className="d-cell-muted">{p.open ? `${p.open} open` : 'Settled'}</span>,
+              key: 'for',
+              header: 'For',
+              width: 200,
+              // The last to step out: what it is for is what the list is opened to find.
+              optional: 'last',
+              render: p => (
+                <MiddleTruncate text={personLine(p).what ?? (p.open ? '—' : 'Settled')} className="d-cell-muted" />
+              ),
             },
             {
               key: 'due',
               header: 'Nearest due',
-              width: 170,
+              // As Recurring's: the date, and how far off it is once that matters.
+              width: 200,
               render: p => {
                 const due = p.rows
                   .filter(d => !isSettled(d) && d.dueDate)
                   .map(d => d.dueDate)
                   .sort()[0]
-                if (!due) return <span className="d-cell-faint">—</span>
-                const n = daysToDue(due)
+                const day = parseDateLocal(due)
+                const status = dueStatus(due)
+                if (!day || !status) return <span className="d-cell-faint">—</span>
                 return (
                   <span className="flex items-center gap-2">
-                    <span className="d-num">{fmtDueDate(due)}</span>
-                    {n != null && n < 0 && <span className="d-badge d-badge-neg">Overdue</span>}
-                    {n != null && n >= 0 && n <= 7 && <span className="d-badge d-badge-warn">Soon</span>}
+                    <span className="d-num">
+                      {status.tone === 'calm'
+                        ? status.when
+                        : day.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}
+                    </span>
+                    {status.tone !== 'calm' && (
+                      <span className={`d-badge ${status.tone === 'late' ? 'd-badge-neg' : 'd-badge-warn'}`}>
+                        {status.label}
+                      </span>
+                    )}
                   </span>
                 )
               },
