@@ -51,7 +51,7 @@ export default function ChangelogPage() {
                     <p className="min-w-0 text-13 font-semibold leading-snug text-slate-800 dark:text-slate-100">
                       {item.title}
                     </p>
-                    <KindLabel kind={item.kind} />
+                    {item.desc && <KindLabel kind={item.kind} />}
                   </div>
                   {item.desc && (
                     <p className="mt-0.5 text-12 leading-relaxed text-slate-500 dark:text-slate-400">{item.desc}</p>

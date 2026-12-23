@@ -28,7 +28,7 @@ import { changelog, kindLabel, longDate, version } from '../data/app'
                 <li class="px-5 py-4 sm:px-6">
                   <div class="flex items-start justify-between gap-4">
                     <h3 class="min-w-0 font-semibold leading-snug tracking-[-0.01em]">{it.title}</h3>
-                    <span class:list={['kind', it.kind === 'new' && 'is-new']}>{kindLabel[it.kind]}</span>
+                    {it.desc && <span class:list={['kind', it.kind === 'new' && 'is-new']}>{kindLabel[it.kind]}</span>}
                   </div>
                   {it.desc && <p class="mt-1 text-[0.9375rem] leading-relaxed text-muted">{it.desc}</p>}
                 </li>

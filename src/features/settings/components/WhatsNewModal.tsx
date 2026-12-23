@@ -168,7 +168,7 @@ export default function WhatsNewModal({ onClose }: WhatsNewModalProps) {
             <div className={`min-w-0 flex-1 ${desc ? '' : 'self-center'}`}>
               <div className="flex items-start justify-between gap-3">
                 <p className="min-w-0 text-sm font-semibold text-slate-800 dark:text-white leading-snug">{title}</p>
-                <KindLabel kind={kind} />
+                {desc && <KindLabel kind={kind} />}
               </div>
               {desc && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{desc}</p>}
             </div>
