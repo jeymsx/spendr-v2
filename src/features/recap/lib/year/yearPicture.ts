@@ -18,7 +18,7 @@ import {
 import { heroAmount, percent } from '@/features/recap/lib/recapCopy'
 import { fmt, fmtHidden } from '@/shared/lib/money/money'
 
-import { YEAR_GROUND, YEAR_TEXT, YEAR_THEMES } from './yearTheme'
+import { YEAR_GROUND, YEAR_GROUND_IMAGE, YEAR_TEXT, YEAR_THEMES } from './yearTheme'
 
 import type { YearWrapped } from './yearData'
 
@@ -69,20 +69,6 @@ function track(g: CanvasRenderingContext2D, px: number) {
   }
 }
 
-/**
- * The card's ground: the last slide's rings in Spendr's blue, blurred, with
- * soft blue washes and grain, as one picture made ahead of time.
- *
- * It used to be painted on the phone - a WebGL still of the field, a blur
- * worked out by hand, grain laid over - and an iPhone kept refusing it,
- * even after 1.3.1's fixes. The ground is the same on every card and every
- * year, so it was drawn once instead, in Chrome, by the code that used to
- * paint it (makeGround and paintGround in this file as of 1a49f6a), and the
- * card only lays its words over it. To change the look, run that code again
- * and save its 1080 by 1920 canvas as WebP.
- */
-const GROUND_IMAGE = '/wrapped/year-card-ground.webp'
-
 /** Soft pools of the field's blues where the ring and the disc would be. */
 function plainPools(g: CanvasRenderingContext2D) {
   const pool = (hex: string, a: number) =>
@@ -96,14 +82,25 @@ function plainPools(g: CanvasRenderingContext2D) {
 }
 
 /**
- * The card's ground: the picture, or, when it cannot be had (offline before
+ * The card's ground: the last slide's rings in Spendr's blue, blurred, with
+ * soft blue washes and grain, as one picture made ahead of time.
+ *
+ * It used to be painted on the phone - a WebGL still of the field, a blur
+ * worked out by hand, grain laid over - and an iPhone kept refusing it,
+ * even after 1.3.1's fixes. The ground is the same on every card and every
+ * year, so it was drawn once instead, in Chrome, by the code that used to
+ * paint it (makeGround and paintGround in this file as of 1a49f6a), and the
+ * card only lays its words over it. To change the look, run that code again
+ * and save its 1080 by 1920 canvas as WebP.
+ *
+ * The picture, or, when it cannot be had (offline before
  * it was ever fetched) or the card is being drawn plain, the ground's colour
  * and soft pools of its blues.
  */
 async function paintGround(g: CanvasRenderingContext2D, plain = false) {
   g.fillStyle = YEAR_GROUND
   g.fillRect(0, 0, W, H)
-  const picture = plain ? null : await loadImage(GROUND_IMAGE)
+  const picture = plain ? null : await loadImage(YEAR_GROUND_IMAGE)
   if (picture) g.drawImage(picture, 0, 0, W, H)
   else plainPools(g)
 }

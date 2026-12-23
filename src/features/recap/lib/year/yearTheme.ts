@@ -49,6 +49,12 @@ export interface YearTone {
 
 /** The ground: one near-black for every slide. */
 export const YEAR_GROUND = '#1C1C1C'
+/**
+ * The last slide's rings, held still, as one picture: the ground of the cards
+ * to share (yearPicture.ts, which says how it was made) and of the pop-up that
+ * says the year is ready (YearReadyModal.tsx).
+ */
+export const YEAR_GROUND_IMAGE = '/wrapped/year-card-ground.webp'
 /** White: the story's controls, the hint, a list's picked-out row. Never a headline. */
 export const YEAR_TEXT = '#FFFFFF'
 

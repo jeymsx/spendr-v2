@@ -66,6 +66,9 @@ corrects something, with its *why*.
 - Inter, named sizes only (`text-13`, never `text-[13px]`); the check fails
   a new one.
 - Figures that change are tabular. Semibold for names and numbers.
+- No word alone on a last line: the whole app wraps with `pretty`, headings
+  with `balance` (`index.css`), so nothing needs a class for it. *Why: the
+  owner asked for no orphans.*
 - 44, 56 and 64px are Wrapped's alone; 88 and 112px are the yearly
   Wrapped's one big number per slide.
 
@@ -180,6 +183,9 @@ and grain are allowed here, and only here.*
   the foot. Hide amounts turns the amount into its share of what came in, or
   dots. *Why: the owner chose the last slide's background and white type in
   December 2026.*
+- **The pop-up that says it is ready** (`YearReadyModal.tsx`) stands on the
+  same picture as those cards, laid out the same way: under the ring, to the
+  left, in white. *Why: the owner disliked it on a glow of gradients.*
 - **No boxes behind the art or the words.** Glass art stands on the ground
   with its own shadow; lists are rows split by a faint hairline in the key;
   figures stand on their own. *Why: grey rounded tiles read as generated.*

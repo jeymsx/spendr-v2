@@ -1,12 +1,11 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
 import ErrorBoundary from '@/app/ErrorBoundary'
-import db from '@/db/db'
+import { useLaunchNews } from '@/app/useLaunchNews'
 import { AchievementProvider } from '@/features/achievements/components/AchievementContext'
 import Moments from '@/features/achievements/components/Moments'
-import WhatsNewModal, { CURRENT_VERSION } from '@/features/settings/components/WhatsNewModal'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import WhatsNewModal from '@/features/settings/components/WhatsNewModal'
 import { keepStorage } from '@/shared/lib/keepStorage'
 import { RouteSkeleton } from '@/shared/ui/desktop/Skeletons'
 
@@ -14,6 +13,9 @@ import { AddFlowProvider } from './AddFlow'
 import { CommandProvider } from './CommandPalette'
 import WebSidebar from './WebSidebar'
 import WebTopBar from './WebTopBar'
+
+// Two weeks a year: fetched only then.
+const YearReadyModal = lazy(() => import('@/features/recap/components/year/YearReadyModal'))
 
 /* A page's code arriving: that page's own outline - Notes' list and editor,
    Settings' column and pane - rather than a spinner in the middle of the
@@ -41,10 +43,8 @@ const sectionOf = (pathname: string) => pathname.split('/')[1] || 'home'
 function Chrome() {
   const location = useLocation()
   const section = sectionOf(location.pathname)
-  // What's New, once per version, as the phone's AppLayout shows it.
-  const whatsNewMeta = useLiveQuery(async () => (await db.meta.get('whatsNewSeen')) ?? null, [], undefined)
-  const [whatsNewDismissed, setWhatsNewDismissed] = useState(false)
-  const showWhatsNew = whatsNewMeta !== undefined && whatsNewMeta?.value !== CURRENT_VERSION && !whatsNewDismissed
+  // The year's Wrapped being ready, or What's New, as the phone's AppLayout shows them.
+  const launch = useLaunchNews()
 
   return (
     <div className="d-shell web-shell h-[100dvh] flex overflow-hidden">
@@ -63,7 +63,12 @@ function Chrome() {
         </main>
       </div>
 
-      {showWhatsNew && <WhatsNewModal onClose={() => setWhatsNewDismissed(true)} />}
+      {launch.news === 'whats-new' && <WhatsNewModal onClose={launch.done} />}
+      {launch.news === 'year' && (
+        <Suspense fallback={null}>
+          <YearReadyModal year={launch.year} onClose={launch.done} />
+        </Suspense>
+      )}
 
       {/* Renders nothing until something is actually earned. */}
       <Moments />

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 
 import { StoryBackdrop } from '@/features/recap/components/StoryShell'
@@ -6,6 +6,7 @@ import { readRecapInputs } from '@/features/recap/lib/recapData'
 import { yearFrom } from '@/features/recap/lib/year/yearData'
 import { YEAR_BACKDROP } from '@/features/recap/lib/year/yearTheme'
 import { wrappedYear } from '@/features/recap/lib/yearRecap'
+import { markYearSeen } from '@/features/recap/lib/yearSeen'
 import SubPage from '@/shared/components/SubPage'
 import useBack from '@/shared/hooks/useBack'
 import { useIsDeveloper } from '@/shared/hooks/useIsDeveloper'
@@ -44,6 +45,12 @@ export default function YearPage() {
        so far, the same rule the real one uses on New Year's Day. */
     return yearFrom(inputs, { year, currency, now })
   }, [inputs, year, latest, now, currency])
+
+  // Opened from the bell or a card: Home need not announce it after this (YearReadyModal.tsx).
+  const opened = !!y && !preview && year === latest ? year : null
+  useEffect(() => {
+    if (opened) markYearSeen(opened)
+  }, [opened])
 
   if (!param) return <Navigate to={`/wrapped/${latest}${preview ? '?preview' : ''}`} replace />
   if (!year) return <Navigate to="/wrapped" replace />

@@ -2,15 +2,15 @@ import { Link } from 'react-router-dom'
 
 import { artUrl } from '@/features/recap/lib/assets'
 import { primeYearMusic } from '@/features/recap/lib/year/yearMusic'
-import { YEAR_TONES, yearBackground } from '@/features/recap/lib/year/yearTheme'
+import { YEAR_GROUND, YEAR_GROUND_IMAGE, YEAR_TONES, yearBackground } from '@/features/recap/lib/year/yearTheme'
 import { IconChevronRight } from '@/shared/components/Icons'
 
 /*
  * The ways into the yearly Wrapped: a card on Home for the first two weeks of
  * January, while it is news, and a row on Insights for the rest of the year.
- * Both in the year's first colour and with its gift, so they read as the way
- * into that story - and none of the story's code comes with them, only the
- * small music module: the tap that opens the story is the one an iPhone lets
+ * The card stands on the picture the pop-up and the cards to share do; the
+ * row, too low for it, is in the year's first colour with its gift. None of
+ * the story's code comes with them, only the small music module: the tap that opens the story is the one an iPhone lets
  * start its sound (yearMusic.ts).
  */
 
@@ -28,21 +28,20 @@ export function YearWrappedCard({ year, className = '' }: YearWrappedCardProps) 
         to={`/wrapped/${year}`}
         onClick={primeYearMusic}
         className="press relative isolate overflow-hidden rounded-3xl block p-5 min-h-[168px] text-white"
-        style={{ background: yearBackground(TONE) }}
+        style={{ backgroundColor: YEAR_GROUND }}
       >
+        {/* The foot of the picture: dark on the left, under the words, and its disc on the right. */}
         <img
-          src={artUrl('gift', TONE.art, 0)}
+          src={YEAR_GROUND_IMAGE}
           alt=""
-          width={112}
-          height={112}
-          className="absolute right-2 top-2"
+          className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_82%]"
           draggable={false}
         />
-        <span className="block text-56 font-bold leading-none tracking-[-0.05em]">{year}</span>
+        <span className="block text-56 font-semibold leading-none tracking-tighter">{year}</span>
         <span className="block text-17 font-semibold mt-1.5">Your Wrapped is ready</span>
         <span
           className="mt-3 inline-flex items-center h-9 px-4 rounded-full bg-white text-14 font-semibold"
-          style={{ color: TONE.ink }}
+          style={{ color: YEAR_GROUND }}
         >
           Watch it
         </span>

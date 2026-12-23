@@ -60,6 +60,8 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `desktop-drawers` | A form's side panel keeps the page under it mounted |
 | `desktop-settings` | Desktop Settings: overview, sticky nav, accent picker, Recently deleted (`W`, `THEME`) |
 | `settings-phone` | The phone's Settings: what everybody sees, Recently deleted only while it holds something, the developer's page (`W`, `THEME`) |
+| `year-ready` | The pop-up that says the year's Wrapped is ready: when it shows, once, and never with What's New |
+| `orphans` | Text that ends on a line of one word, counted with and without the app's wrapping rule |
 | `live-sync` | Two devices: an expense on the phone reaches the laptop live |
 | `balances` | Two devices: every balance ends where the ledger says |
 | `report-a-bug` | Report a bug from the phone; the developer's inbox on the computer |

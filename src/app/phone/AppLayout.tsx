@@ -3,16 +3,15 @@ import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-route
 
 import ErrorBoundary from '@/app/ErrorBoundary'
 import { useSyncManager } from '@/app/providers/SyncManager'
-import db from '@/db/db'
+import { useLaunchNews } from '@/app/useLaunchNews'
 import { AchievementProvider } from '@/features/achievements/components/AchievementContext'
 import Moments from '@/features/achievements/components/Moments'
 import AddActionSheet from '@/features/logging/components/AddActionSheet'
 import QuickLogOverlay from '@/features/logging/components/QuickLogOverlay'
-import WhatsNewModal, { CURRENT_VERSION } from '@/features/settings/components/WhatsNewModal'
+import WhatsNewModal from '@/features/settings/components/WhatsNewModal'
 import { ViewportProbeGate } from '@/shared/components/ViewportProbe'
 import { useBack } from '@/shared/hooks/useBack'
 import { useKeyboardGuard } from '@/shared/hooks/useKeyboardGuard'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { formGuarded } from '@/shared/lib/backGuard'
 import { keepStorage } from '@/shared/lib/keepStorage'
 import { entryBehind, recordNav } from '@/shared/lib/navTrail'
@@ -28,6 +27,8 @@ import { useNotesEdge, WhilePeeking } from './useNotesEdge'
 
 // Notes, drawn under the finger while the right-edge swipe brings it in (useNotesEdge).
 const NotesPeek = lazy(() => import('@/features/notes/components/Notes'))
+// Two weeks a year: fetched only then.
+const YearReadyModal = lazy(() => import('@/features/recap/components/year/YearReadyModal'))
 
 // Shown while a lazy route chunk loads. Sized to roughly a screen so the
 // navbar and scroll position stay stable instead of collapsing to zero height.
@@ -57,10 +58,7 @@ export default function AppLayout() {
    */
   const canSync = Boolean(user?.id) && isSupabaseConfigured
 
-  const whatsNewMeta = useLiveQuery(async () => (await db.meta.get('whatsNewSeen')) ?? null, [], undefined)
-  // undefined = still loading, null = key missing, object = key found
-  const showWhatsNew = whatsNewMeta !== undefined && whatsNewMeta?.value !== CURRENT_VERSION
-  const [whatsNewDismissed, setWhatsNewDismissed] = useState(false)
+  const launch = useLaunchNews()
   const location = useLocation()
   const mainRef = useRef<HTMLElement>(null)
   const pageRef = useRef<HTMLDivElement | null>(null)
@@ -660,7 +658,12 @@ export default function AppLayout() {
           the whole app including the navbar - the navbar is a sibling of
           <main>, so a page-level overlay could never cover it. */}
         {quickOpen && <QuickLogOverlay onClose={() => setQuickOpen(false)} />}
-        {showWhatsNew && !whatsNewDismissed && <WhatsNewModal onClose={() => setWhatsNewDismissed(true)} />}
+        {launch.news === 'whats-new' && <WhatsNewModal onClose={launch.done} />}
+        {launch.news === 'year' && !sheetOpen && !quickOpen && (
+          <Suspense fallback={null}>
+            <YearReadyModal year={launch.year} onClose={launch.done} />
+          </Suspense>
+        )}
 
         {/* Renders nothing until something is actually earned. */}
         <Moments />

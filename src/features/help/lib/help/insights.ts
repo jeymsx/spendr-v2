@@ -193,7 +193,7 @@ export const INSIGHTS: HelpArticle[] = [
     keywords: ['year in review', 'annual', 'yearly', 'game plan', 'resolutions', 'new year', 'personality'],
     body: [
       {
-        p: 'On January 1, once the year has something logged in it, the bell says “Your 2026 Wrapped is ready” in place of December’s. For the first two weeks of January it’s a card on Home, and all year it’s a row at the foot of Insights. December’s own story is still there too.',
+        p: 'On January 1, once the year has something logged in it, the bell says “Your 2026 Wrapped is ready” in place of December’s. The first time you open Home after that, a pop-up says so too: press Watch it, or Later. For the first two weeks of January it’s a card on Home, and all year it’s a row at the foot of Insights. December’s own story is still there too.',
       },
       {
         p: 'It shows what you spent and kept, your biggest month, your top categories, your biggest buy and go-to place, the days you logged, your budgets and net worth across the year, your badges, and one of fourteen year personalities.',

@@ -26,7 +26,7 @@ import { TREND_SETTINGS_PATH } from '@/features/insights/lib/trendSettings'
 import { useRecapMonth } from '@/features/recap/hooks/useRecapMonth'
 import { artUrl } from '@/features/recap/lib/assets'
 import { primeYearMusic } from '@/features/recap/lib/year/yearMusic'
-import { YEAR_TONES, yearBackground } from '@/features/recap/lib/year/yearTheme'
+import { YEAR_GROUND, YEAR_GROUND_IMAGE } from '@/features/recap/lib/year/yearTheme'
 import { yearWrappedOnHome } from '@/features/recap/lib/yearRecap'
 import { shortDate, TxDescription, TxAmount, TxAccount } from '@/features/transactions/components/desktop/TxParts'
 import TxDetailSheet from '@/features/transactions/components/TxDetailSheet'
@@ -248,19 +248,18 @@ function WrappedTile({ month }: WrappedTileProps) {
         to={`/wrapped/${y}`}
         onClick={primeYearMusic}
         className="d-wrapped-tile"
-        style={{ background: yearBackground(YEAR_TONES.intro) }}
-        aria-label={`Wrapped ${y}: your year, and ${y + 1}’s plan. Watch your year as a story`}
+        style={{ backgroundColor: YEAR_GROUND }}
+        aria-label={`Wrapped ${y}: watch the story of your year`}
       >
         <span className="d-wrapped-label">Wrapped</span> <span className="d-wrapped-value">{y}</span>{' '}
         <span className="d-wrapped-note">
-          Your year, and {y + 1}’s plan <IChevronRight size={13} />
+          Watch the story <IChevronRight size={13} />
         </span>
+        {/* The same foot of the picture as Home's card on a phone (YearWrappedEntry.tsx). */}
         <img
-          src={artUrl('gift', YEAR_TONES.intro.art, 0)}
+          src={YEAR_GROUND_IMAGE}
           alt=""
-          width={84}
-          height={84}
-          className="d-wrapped-art"
+          className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_82%]"
           draggable={false}
         />
       </Link>
