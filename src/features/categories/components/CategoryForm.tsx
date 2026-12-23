@@ -202,7 +202,9 @@ export function CategoryFormSheet({
         month: monthKey(new Date()),
       })
       // What the limit was, so a new one counts from this month and not before.
-      const pastLimits = isEdit ? limitChange({ cat: category!, budget: limit, month: monthKey(new Date()) }) : undefined
+      const pastLimits = isEdit
+        ? limitChange({ cat: category!, budget: limit, month: monthKey(new Date()) })
+        : undefined
       const row = { ...data, ...(from ? { rolloverFrom: from } : {}), ...(pastLimits ? { pastLimits } : {}) }
 
       if (isEdit) {

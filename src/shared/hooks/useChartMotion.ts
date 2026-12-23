@@ -31,10 +31,20 @@ export function useChartMotion(rangeKey: string, drawMs = 800) {
     setMoved(true)
   }
   const active = !prefersReducedMotion()
+  const motion = moved
+    ? { isAnimationActive: active, animationDuration: DUR_MORPH, animationEasing: GLIDE }
+    : { isAnimationActive: active, animationDuration: drawMs }
   return {
     moved,
-    motion: moved
-      ? { isAnimationActive: active, animationDuration: DUR_MORPH, animationEasing: GLIDE }
-      : { isAnimationActive: active, animationDuration: drawMs },
+    motion,
+    /**
+     * The same for a <Line>. Recharts also draws a line on by its length, and
+     * while the shape changes that length runs behind the shape, so the end of
+     * the line went missing until the glide was over. Once the line is there it
+     * stays whole: a style wins over the attribute Recharts writes.
+     *
+     * @param dash  the line's own strokeDasharray, when it has one
+     */
+    lineMotion: (dash = 'none') => ({ ...motion, style: moved ? { strokeDasharray: dash } : undefined }),
   }
 }

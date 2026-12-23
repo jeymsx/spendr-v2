@@ -591,7 +591,7 @@ export function ForecastChart({
   lowest = null,
   band = true,
 }: ForecastChartProps) {
-  const { motion } = useChartMotion(rangeKey, 700)
+  const { motion, lineMotion } = useChartMotion(rangeKey, 700)
   const values = data.flatMap(d => [d.past, d.value, ...(d.band ?? [])]).filter((v): v is number => Number.isFinite(v))
   const lo = Math.min(...values, floor > 0 ? floor : Infinity)
   const hi = Math.max(...values)
@@ -685,14 +685,7 @@ export function ForecastChart({
             }}
             cursor={{ stroke: color, strokeWidth: 1, strokeDasharray: '4 2' }}
           />
-          <Area
-            type="stepAfter"
-            dataKey="band"
-            stroke="none"
-            fill={`url(#${bandId})`}
-            {...motion}
-            activeDot={false}
-          />
+          <Area type="stepAfter" dataKey="band" stroke="none" fill={`url(#${bandId})`} {...motion} activeDot={false} />
           <Area
             type="stepAfter"
             dataKey="past"
@@ -714,7 +707,7 @@ export function ForecastChart({
             dot={false}
             connectNulls={false}
             activeDot={{ r: 5, fill: color, stroke: 'white', strokeWidth: 2 }}
-            {...motion}
+            {...lineMotion('6 5')}
           />
           {low && (
             <ReferenceDot

@@ -78,6 +78,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `first-visit-weight` | A signed-out first visit loads neither supabase-js nor dnd-kit; a stored session is still restored at once; links' names hold their visible words (Lighthouse's label check) |
 | `getting-started` | The Getting started list in Notifications (not Home or Help), its panel and bell row on the computer, its help article |
 | `notes`, `note-order` | Folders, tags and search; opening a note doesn't reorder the list |
+| `chart-ranges` | The balance, net worth and forecast charts glide between ranges instead of redrawing, and go straight there with Reduce motion (`W`; `STILL=0` or `1` for one half) |
 | `trend-phone`, `trend-desktop` | Insights' Trend: lines on and off, ranges, its settings |
 | `cash-flow-chart`, `cash-flow-report` | The cash flow chart's labels; hovering and opening its bands |
 | `export-xlsx` | The spreadsheet export and what's in it |

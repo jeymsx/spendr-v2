@@ -118,7 +118,7 @@ export function BalanceTrend({
      category page sits it inside a card that has already paid for one. */
   padClass = 'px-5',
 }: BalanceTrendProps) {
-  const { moved, motion } = useChartMotion(rangeKey)
+  const { moved, motion, lineMotion } = useChartMotion(rangeKey)
   const values = data.map(d => d.value)
   const min = Math.min(...values)
   const max = Math.max(...values)
@@ -215,7 +215,7 @@ export function BalanceTrend({
               strokeOpacity={0.75}
               dot={false}
               activeDot={false}
-              {...motion}
+              {...lineMotion('5 4')}
               isAnimationActive={moved && motion.isAnimationActive}
             />
           )}
@@ -226,7 +226,7 @@ export function BalanceTrend({
             strokeWidth={2.5}
             dot={false}
             activeDot={{ r: 5, fill: color, stroke: 'white', strokeWidth: 2 }}
-            {...motion}
+            {...lineMotion()}
           />
         </LineChart>
       </ResponsiveContainer>

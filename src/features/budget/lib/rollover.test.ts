@@ -321,7 +321,11 @@ describe('a limit that changed', () => {
     const before = effectiveLimit({ cat: groceries, txs, month: '2026-10' })
     expect(before).toEqual({ limit: 5000, carry: 1000, effective: 6000 })
     const raised = change(groceries, 8000, '2026-10')
-    expect(effectiveLimit({ cat: raised, txs, month: '2026-10' })).toEqual({ limit: 8000, carry: 1000, effective: 9000 })
+    expect(effectiveLimit({ cat: raised, txs, month: '2026-10' })).toEqual({
+      limit: 8000,
+      carry: 1000,
+      effective: 9000,
+    })
     const lowered = change(groceries, 2000, '2026-10')
     expect(effectiveLimit({ cat: lowered, txs, month: '2026-10' }).carry).toBe(1000)
   })
@@ -496,7 +500,9 @@ describe('planLimitSave', () => {
       globalDefault: true,
       month,
     })
-    expect(plan).toEqual([{ id: 1, patch: { budget: 3000, rolloverFrom: month, pastLimits: [{ before: month, limit: 0 }] } }])
+    expect(plan).toEqual([
+      { id: 1, patch: { budget: 3000, rolloverFrom: month, pastLimits: [{ before: month, limit: 0 }] } },
+    ])
   })
 
   it('does not stamp a category that does not roll, or one left with no limit', () => {
