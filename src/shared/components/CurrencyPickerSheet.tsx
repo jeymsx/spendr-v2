@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 
 import useRates from '@/shared/hooks/useRates'
 import { CURRENCY_CODES, currencyName } from '@/shared/lib/money/currency'
-import Card from '@/shared/ui/Card'
 import SearchField from '@/shared/ui/SearchField'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import CurrencyFlag from './CurrencyFlag'
 
@@ -99,53 +99,52 @@ export default function CurrencyPickerSheet({
           placeholder="Search a currency or code"
           className="mb-3"
         />
-        <div className="flex flex-col gap-2">
+        <SheetList>
           {found.map(code => {
             const name = currencyName(code)
             const isSelected = selected === code
             return (
-              <Card key={code} surface="recessed" clip>
-                <button
-                  onClick={() => pick(code)}
-                  className={[
-                    'flex items-center gap-3 w-full px-4 py-3 text-left rounded-2xl',
-                    'press press-fade active:opacity-70',
-                    isSelected
-                      ? 'bg-primary/[0.08] dark:bg-primary/[0.15]'
-                      : 'bg-slate-50 dark:bg-white/[0.04] active:bg-slate-100 dark:active:bg-white/[0.07]',
-                  ].join(' ')}
-                >
-                  {/* The flag, not the mark. A column of currency symbols is
+              <button
+                key={code}
+                onClick={() => pick(code)}
+                className={[
+                  'flex items-center gap-3 w-full px-4 py-3 text-left',
+                  'press press-fade',
+                  isSelected
+                    ? 'bg-primary/[0.08] dark:bg-primary/[0.15]'
+                    : 'active:bg-slate-100 dark:active:bg-white/[0.07]',
+                ].join(' ')}
+              >
+                {/* The flag, not the mark. A column of currency symbols is
                       a column of glyphs you have to read; a flag is one you
                       recognise, and several of them share a symbol anyway -
                       four of the dollars in this list are "$". */}
-                  <CurrencyFlag code={code} size={30} />
+                <CurrencyFlag code={code} size={30} />
 
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{name}</p>
-                    <p className="text-xs text-slate-400 dark:text-slate-500">{code}</p>
-                  </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{name}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500">{code}</p>
+                </div>
 
-                  {isSelected && (
-                    <svg
-                      className="text-primary shrink-0 ml-1"
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  )}
-                </button>
-              </Card>
+                {isSelected && (
+                  <svg
+                    className="text-primary shrink-0 ml-1"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                )}
+              </button>
             )
           })}
-        </div>
+        </SheetList>
       </div>
     </Sheet>
   )

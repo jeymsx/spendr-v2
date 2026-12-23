@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { billBrandKey } from './billBrands'
+import { BILL_BRAND_COLORS, OWN_COLOURS, billBrandKey } from './billBrands'
 
 /**
  * Matching a bill's name to a brand logo.
@@ -46,6 +46,21 @@ describe('billBrandKey', () => {
 
   it('finds a long key even when it is joined to other words', () => {
     expect(billBrandKey('NetflixSubscription')).toBe(billBrandKey('Netflix'))
+  })
+
+  it('tells the storage plan, the insurer and the pay apart from words that hold them', () => {
+    expect(billBrandKey('Google One')).toBe('googleone')
+    expect(billBrandKey('Google Workspace')).toBe('google')
+    expect(billBrandKey('AIA life plan')).toBe('aia')
+    expect(billBrandKey('Maiaia dues')).toBeNull()
+    expect(billBrandKey('Speed payroll')).toBe('speed')
+    expect(billBrandKey('Speed internet')).toBeNull()
+  })
+
+  it('has a file for every brand it can name, and a colour unless the file has its own', () => {
+    const files = Object.keys(import.meta.glob('@/assets/bill-logos/*.svg')).map(f => f.split('/').pop()!.slice(0, -4))
+    for (const key of [...Object.keys(BILL_BRAND_COLORS), ...OWN_COLOURS]) expect(files).toContain(key)
+    for (const f of files) expect(f in BILL_BRAND_COLORS || OWN_COLOURS.has(f), f).toBe(true)
   })
 
   it('is stable - the same name always gives the same key', () => {

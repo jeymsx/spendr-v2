@@ -6,9 +6,8 @@ import { fmt } from '@/shared/lib/money/money'
 import { DEFAULT_ACCENT } from '@/shared/lib/tones'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
-import Card from '@/shared/ui/Card'
-import Divider from '@/shared/ui/Divider'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 import Switch from '@/shared/ui/Switch'
 
 import type { PlanMove } from '@/features/recap/lib/yearPlan'
@@ -109,37 +108,34 @@ export default function PlanSheet({
             ? 'A preview: on January 1 each move sets itself up. Nothing is saved now.'
             : 'Each move sets itself up. Switch off any you don’t want.'}
       </p>
-      <Card surface="recessed" clip className="mt-4">
+      <SheetList className="mt-2">
         {shown.map((m, i) => (
-          <div key={m.kind}>
-            {i > 0 && <Divider inset="row" />}
-            <div className="flex items-center gap-3 px-4 py-3.5">
-              <img
-                src={artUrl(m.art, DEFAULT_ACCENT, 0)}
-                alt=""
-                aria-hidden="true"
-                width={40}
-                height={40}
-                className="shrink-0"
-              />
-              <span className="flex-1 min-w-0">
-                <span className="block text-14 font-semibold text-slate-800 dark:text-white">{m.title}</span>
-                <span className="block text-12 text-slate-400 dark:text-slate-500">
-                  {taken ? (m.on ? 'On' : 'Left out') : setsUp(m)}
-                </span>
+          <div key={m.kind} className="flex items-center gap-3 px-4 py-3">
+            <img
+              src={artUrl(m.art, DEFAULT_ACCENT, 0)}
+              alt=""
+              aria-hidden="true"
+              width={40}
+              height={40}
+              className="shrink-0"
+            />
+            <span className="flex-1 min-w-0">
+              <span className="block text-14 font-semibold text-slate-800 dark:text-white">{m.title}</span>
+              <span className="block text-12 text-slate-400 dark:text-slate-500">
+                {taken ? (m.on ? 'On' : 'Left out') : setsUp(m)}
               </span>
-              {!taken && (
-                <Switch
-                  label={m.title}
-                  on={!!on[i]}
-                  onChange={v => setOn(prev => prev.map((x, j) => (j === i ? v : x)))}
-                  disabled={saving}
-                />
-              )}
-            </div>
+            </span>
+            {!taken && (
+              <Switch
+                label={m.title}
+                on={!!on[i]}
+                onChange={v => setOn(prev => prev.map((x, j) => (j === i ? v : x)))}
+                disabled={saving}
+              />
+            )}
           </div>
         ))}
-      </Card>
+      </SheetList>
       {!taken && moves.some(m => m.kind === 'repeats') && (
         <div className="mt-4">
           <p className="px-1 text-12 font-semibold text-slate-500 dark:text-slate-400">The repeat charges</p>

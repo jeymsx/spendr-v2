@@ -1,5 +1,5 @@
 import CategoryGlyph, { type GlyphCat } from '@/features/categories/components/CategoryGlyph'
-import { billBrandKey, BILL_BRAND_COLORS } from '@/features/recurring/lib/billBrands'
+import { billBrandKey, BILL_BRAND_COLORS, OWN_COLOURS } from '@/features/recurring/lib/billBrands'
 import { IconTransferUI } from '@/shared/components/Icons'
 import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 
@@ -70,7 +70,7 @@ export default function BillMark({
   if (svg) {
     return (
       <span
-        className={`bill-mark shrink-0 flex items-center justify-center
+        className={`bill-mark${OWN_COLOURS.has(key!) ? ' bill-mark-own' : ''} shrink-0 flex items-center justify-center
           bg-white border border-slate-200/70 dark:border-white/10 ${boxClass}`}
         style={{ color: BILL_BRAND_COLORS[key!] ?? '#0f172a', opacity: dim ? 0.55 : 1 }}
       >

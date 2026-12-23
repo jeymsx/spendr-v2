@@ -7,9 +7,8 @@ import db from '@/db/db'
 import { reRank } from '@/features/goals/lib/goals'
 import { fmtCompact } from '@/shared/lib/money/money'
 import { useToast } from '@/shared/providers/ToastContext'
-import Card from '@/shared/ui/Card'
-import Divider from '@/shared/ui/Divider'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import { GoalRing, IconGrip } from './Shared'
 
@@ -157,9 +156,7 @@ export default function GoalSortSheet({ open, goals, onClose }: GoalSortSheetPro
       </p>
 
       <div className="pt-4">
-        {/* Recessed, not raised: this group sits inside a sheet, which is
-            already a raised surface. */}
-        <Card surface="recessed" clip>
+        <SheetList>
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
@@ -170,14 +167,11 @@ export default function GoalSortSheet({ open, goals, onClose }: GoalSortSheetPro
           >
             <SortableContext items={localList.map(g => g.id!)} strategy={verticalListSortingStrategy}>
               {localList.map((goal, i) => (
-                <div key={goal.id}>
-                  <SortableGoalRow goal={goal} rank={i + 1} />
-                  {i < localList.length - 1 && <Divider inset="glyph" />}
-                </div>
+                <SortableGoalRow key={goal.id} goal={goal} rank={i + 1} />
               ))}
             </SortableContext>
           </DndContext>
-        </Card>
+        </SheetList>
       </div>
     </Sheet>
   )

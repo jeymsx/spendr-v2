@@ -61,7 +61,7 @@ export default function SemiDaysSheet({ open, onClose, value, onPick }: SemiDays
           </p>
         </div>
 
-        <div className="mt-5 grid grid-cols-7 gap-1.5" role="group" aria-label="Days of the month">
+        <div className="mt-5 grid grid-cols-7 gap-y-1 justify-items-center" role="group" aria-label="Days of the month">
           {DAYS.map(day => {
             const on = picked.includes(day)
             const last = day === 31
@@ -73,12 +73,10 @@ export default function SemiDaysSheet({ open, onClose, value, onPick }: SemiDays
                 data-semi-day={day}
                 onClick={() => tap(day)}
                 className={[
-                  'h-10 rounded-full text-13 font-semibold tabular-nums press press-chip',
+                  'h-10 rounded-full text-15 tabular-nums press press-chip',
                   'transition-colors duration-quick',
-                  last ? 'col-span-5' : '',
-                  on
-                    ? 'bg-primary text-on-primary'
-                    : 'text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/[0.06]',
+                  last ? 'col-span-5 justify-self-start px-4' : 'w-10',
+                  on ? 'bg-primary text-on-primary font-semibold' : 'font-medium text-slate-800 dark:text-slate-100',
                 ].join(' ')}
               >
                 {last ? 'Last day' : day}

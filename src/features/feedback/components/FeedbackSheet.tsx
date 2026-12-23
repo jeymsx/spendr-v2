@@ -1,6 +1,5 @@
 import { FEEDBACK_KINDS, MAX_MESSAGE, feedbackTitle } from '@/features/feedback/lib/feedback'
 import Button from '@/shared/ui/Button'
-import Card from '@/shared/ui/Card'
 import { cx } from '@/shared/ui/cx'
 import { fieldSurface } from '@/shared/ui/Field'
 import Segmented from '@/shared/ui/Segmented'
@@ -59,7 +58,7 @@ export default function FeedbackSheet({ f }: FeedbackSheetProps) {
 
         {/* The errors this device noticed, with a bug only, and only if left on. */}
         {f.kind === 'bug' && errors > 0 && (
-          <Card surface="recessed" className="flex items-center gap-3 px-4 py-3.5">
+          <div className="flex items-center gap-3 px-1">
             <span className="flex-1 min-w-0">
               <span className="block text-14 font-semibold text-slate-800 dark:text-white">Include the error log</span>
               <span className="block mt-0.5 text-12 text-slate-500 dark:text-slate-400">
@@ -67,7 +66,7 @@ export default function FeedbackSheet({ f }: FeedbackSheetProps) {
               </span>
             </span>
             <Switch on={f.attachLog} onChange={f.setAttachLog} label="Include the error log" />
-          </Card>
+          </div>
         )}
 
         {f.error && (

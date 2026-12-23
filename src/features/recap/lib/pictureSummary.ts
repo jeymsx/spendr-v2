@@ -203,7 +203,7 @@ function lookHero(
     g.stroke()
     g.restore()
   } else {
-    g.fillStyle = '#1C1C1F'
+    g.fillStyle = '#141414'
     outline(0)
     g.fill()
     g.lineWidth = 2

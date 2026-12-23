@@ -331,7 +331,7 @@ function StyleChoice({ value, current, dark, label, hint, onPick }: StyleChoiceP
       : 'radial-gradient(130% 90% at 50% -10%, rgba(var(--color-primary-rgb), 0.14), transparent 70%), #f8fafc'
   const card = dark
     ? flat
-      ? { background: '#111113', border: '1px solid rgba(255,255,255,0.08)' }
+      ? { background: '#080808', border: '1px solid rgba(255,255,255,0.1)' }
       : { background: 'rgba(var(--color-primary-rgb), 0.12)', border: '1px solid rgba(var(--color-primary-rgb), 0.22)' }
     : flat
       ? { background: '#ffffff', border: '1px solid rgba(0,0,0,0.06)' }
@@ -345,7 +345,7 @@ function StyleChoice({ value, current, dark, label, hint, onPick }: StyleChoiceP
      accent, or a plain panel with its figure in ink - so the preview's top
      card is that. */
   const hero = flat
-    ? { ...card, background: dark ? '#1c1c1f' : '#ffffff' }
+    ? { ...card, background: dark ? '#141414' : '#ffffff' }
     : {
         background:
           'linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 55%, black), var(--color-primary))',

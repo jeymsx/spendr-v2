@@ -6,9 +6,9 @@ import { IChevronLeft, IChevronRight } from './Icons'
  * A month of days to pick one from: the desktop's calendar, in place of the
  * browser's grey one (shared/ui/DateInput opens it from a date field).
  *
- * Monday first, as the Transactions calendar is (features/transactions/components/CalendarView).
+ * Monday first, and drawn as the app's own month is (shared/ui/MonthCalendar).
  * Always six weeks tall, so stepping between months never resizes it under
- * the pointer. Today is ringed, the chosen day filled in the accent, days
+ * the pointer. Today is tinted, the chosen day filled in the accent, days
  * outside `min`/`max` greyed and not pickable, days of the months either
  * side faint but pickable - picking one takes you there.
  *
@@ -167,13 +167,13 @@ export default function DatePanel({ value, onPick, min, max, clearable = false, 
 }
 
 const WEEKDAYS = [
-  ['Mo', 'Monday'],
-  ['Tu', 'Tuesday'],
-  ['We', 'Wednesday'],
-  ['Th', 'Thursday'],
-  ['Fr', 'Friday'],
-  ['Sa', 'Saturday'],
-  ['Su', 'Sunday'],
+  ['M', 'Monday'],
+  ['T', 'Tuesday'],
+  ['W', 'Wednesday'],
+  ['T', 'Thursday'],
+  ['F', 'Friday'],
+  ['S', 'Saturday'],
+  ['S', 'Sunday'],
 ]
 
 /** A local date as 'YYYY-MM-DD'. */

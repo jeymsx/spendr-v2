@@ -3,6 +3,7 @@ import { useState, useCallback, useEffect, useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import LoanPaySheet from '@/features/accounts/components/LoanPaySheet'
+import { useBillMonth } from '@/features/recurring/hooks/useBillMonth'
 import { useLoanPay } from '@/features/recurring/hooks/useLoanPay'
 import { useRecurringLists } from '@/features/recurring/hooks/useRecurringLists'
 import { dueTransfers } from '@/features/recurring/lib/transfers'
@@ -15,14 +16,15 @@ import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
 import { PresenceItem } from '@/shared/ui/Presence'
-import { SkeletonHero, SkeletonStatTrio, SkeletonList } from '@/shared/ui/Skeleton'
+import Skeleton, { SkeletonHero, SkeletonList } from '@/shared/ui/Skeleton'
 
 import BillSpots from './BillSpots'
+import BillCalendar from './calendar/BillCalendar'
+import MonthFigure from './calendar/MonthFigure'
+import MonthTab from './calendar/MonthTab'
 import DueSections from './recurring/DueSections'
 import FrequencyGroups from './recurring/FrequencyGroups'
-import RecurringTotal from './recurring/RecurringTotal'
 import ToMoveCard from './recurring/ToMoveCard'
-import UpcomingBills from './recurring/UpcomingBills'
 import TransferMoveSheet from './TransferMoveSheet'
 
 import type { CardBill } from '@/features/accounts/lib/creditBills'
@@ -64,12 +66,12 @@ export default function Recurring() {
     monthlyIncome,
     cardBills,
     loanDues,
-    upcoming,
-    stats,
     totalMonthly,
     groups,
     transfers,
   } = useRecurringLists()
+
+  const cal = useBillMonth({ recurring: enriched, transactions: transactions ?? [], cardBills, loanDues })
 
   /* Transfers whose day has come. A reminder opens this page with ?move=1,
      which opens the check sheet straight away; the param is dropped once
@@ -150,7 +152,7 @@ export default function Recurring() {
       {loading ? (
         <div className="px-5 mt-2 flex flex-col gap-7">
           <SkeletonHero />
-          <SkeletonStatTrio />
+          <Skeleton className="h-[390px] rounded-2xl" />
           <SkeletonList rows={3} />
         </div>
       ) : enriched.length === 0 ? (
@@ -175,11 +177,27 @@ export default function Recurring() {
         </>
       ) : (
         <>
-          <RecurringTotal
+          <MonthFigure
+            label={cal.figure.label}
+            amount={cal.figure.amount}
             totalMonthly={totalMonthly}
             activeBillCount={activeBills.length}
             monthlyIncome={monthlyIncome}
-            stats={stats}
+          />
+          <BillCalendar
+            className="mx-3 mt-5"
+            month={cal.month}
+            first={cal.first}
+            last={cal.last}
+            onMonth={cal.showMonth}
+            days={cal.days}
+            today={cal.today}
+            day={cal.day}
+            onDay={date => {
+              // The list for a day is under Upcoming, so picking one goes there.
+              setTab('upcoming')
+              cal.pickDay(date)
+            }}
           />
 
           {/* Closes once the last one is moved or skipped, and opens when a
@@ -197,8 +215,8 @@ export default function Recurring() {
           <div className="px-5 mt-6">
             <SegTabs
               tabs={[
-                { value: 'upcoming', label: 'Upcoming', count: upcoming.length },
-                { value: 'all', label: 'All', count: 0 },
+                { value: 'upcoming', label: 'Upcoming' },
+                { value: 'all', label: 'All' },
               ]}
               value={tab}
               onChange={setTab}
@@ -206,7 +224,7 @@ export default function Recurring() {
           </div>
 
           {tab === 'upcoming' ? (
-            <UpcomingBills dueSections={dueSections} upcoming={upcoming} onOpen={openDetail} />
+            <MonthTab cal={cal} dueSections={dueSections} />
           ) : (
             <FrequencyGroups groups={groups} onOpen={openDetail} />
           )}

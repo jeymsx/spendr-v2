@@ -3,7 +3,9 @@ import { useState } from 'react'
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import { IconSyncing } from '@/features/settings/components/Shared'
 import { IconCheck, IconChevronLeft, IconPlus } from '@/shared/components/Icons'
+import { monthOf } from '@/shared/lib/months'
 import { CAVEAT, MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
+import { toDateInput } from '@/shared/lib/txDate'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import DetailRow from '@/shared/ui/DetailRow'
@@ -12,7 +14,10 @@ import EmptyState from '@/shared/ui/EmptyState'
 import Field from '@/shared/ui/Field'
 import IconButton from '@/shared/ui/IconButton'
 import { LoadingPane } from '@/shared/ui/LoadingScreen'
+import Menu, { anchorOf, MenuItem, MenuSep } from '@/shared/ui/Menu'
+import MonthCalendar from '@/shared/ui/MonthCalendar'
 import ProgressBar from '@/shared/ui/ProgressBar'
+import RangeCalendar from '@/shared/ui/RangeCalendar'
 import SectionHeading from '@/shared/ui/SectionHeading'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Segmented from '@/shared/ui/Segmented'
@@ -23,6 +28,8 @@ import StatTrio from '@/shared/ui/StatTrio'
 import Switch from '@/shared/ui/Switch'
 
 import { DsSection, Lead, Rules, Specimen, Unsettled } from './Kit'
+
+import type { MenuAnchor } from '@/shared/ui/Menu'
 
 /*
  * The phone's primitives (src/components/ui), drawn live. Every example is
@@ -313,7 +320,12 @@ export function Feedback() {
 }
 
 export function Sheets() {
+  const today = toDateInput(new Date())
   const [open, setOpen] = useState(false)
+  const [menu, setMenu] = useState<MenuAnchor | null>(null)
+  const [month, setMonth] = useState(monthOf(today))
+  const [day, setDay] = useState<string | null>(`${monthOf(today)}-09`)
+  const [range, setRange] = useState({ from: `${monthOf(today)}-08`, to: `${monthOf(today)}-19` })
   return (
     <>
       <Lead>
@@ -335,6 +347,68 @@ export function Sheets() {
             {
               rule: 'Not dismissible while saving',
               why: 'A sheet writing a transaction must not vanish from under the write.',
+            },
+            {
+              rule: 'The rows of a list go straight on the sheet, in SheetList',
+              why: 'A sheet is already a card. A card inside it draws every edge twice.',
+            },
+          ]}
+        />
+      </DsSection>
+      <DsSection title="Menu" note="ui/Menu">
+        <Specimen label="A few actions, out of the button">
+          <Button variant="secondary" className="px-5" onClick={e => setMenu(anchorOf(e.currentTarget))}>
+            Open a menu
+          </Button>
+        </Specimen>
+        <Rules
+          items={[
+            {
+              rule: 'Up to about six actions, a word or two each',
+              why: 'Anything to read, search, sort or fill in is a sheet.',
+            },
+            { rule: 'What cannot be undone is last, red, after the one hairline', why: 'It is never next to a habit.' },
+          ]}
+        />
+      </DsSection>
+      <Menu at={menu} onClose={() => setMenu(null)} label="Example" align="start">
+        <MenuItem icon={<IconCheck size={18} />} onSelect={() => {}}>
+          Mark as done
+        </MenuItem>
+        <MenuItem icon={<IconPlus size={18} />} onSelect={() => {}}>
+          Add another
+        </MenuItem>
+        <MenuSep />
+        <MenuItem danger onSelect={() => {}}>
+          Delete
+        </MenuItem>
+      </Menu>
+      <DsSection title="Calendar" note="ui/MonthCalendar, ui/RangeCalendar">
+        <Specimen label="A month, one day picked">
+          <MonthCalendar
+            className="w-full"
+            month={month}
+            onMonth={setMonth}
+            today={today}
+            picked={day}
+            onDay={setDay}
+            markRoom="h-1.5"
+            dayOf={date =>
+              Number(date.slice(8)) % 3 === 0
+                ? { mark: <span className="w-[5px] h-[5px] rounded-full bg-slate-300 dark:bg-slate-600" /> }
+                : null
+            }
+          />
+        </Specimen>
+        <Specimen label="A stretch of days">
+          <RangeCalendar className="w-full" value={range} onChange={setRange} />
+        </Specimen>
+        <Rules
+          items={[
+            { rule: 'No lines and no box', why: 'The numbers already line up; ruling them draws the grid twice.' },
+            {
+              rule: 'One thing in a cell',
+              why: 'A picture stands in for its number. One over the other made every busy day a stack.',
             },
           ]}
         />

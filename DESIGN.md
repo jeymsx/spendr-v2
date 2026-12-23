@@ -21,8 +21,15 @@ corrects something, with its *why*.
 ## Layout
 - **Lists are cards:** a heading, then one card with hairline-separated rows.
   *Why: flat full-bleed lists read as off-brand.* A settings-style list on
-  the page is `<Card surface="list" clip>`; a group inside a sheet is
-  `surface="recessed"`. Never the classes by hand.
+  the page is `<Card surface="list" clip>`. Never the classes by hand.
+- **A sheet is the card.** Its rows go straight on it (`SheetList`), with no
+  box round them and a hairline only where the kind of thing changes. *Why: a
+  card in a sheet drew every edge twice, and it read as a page of boxes.*
+  `surface="recessed"` is for a form's or a detail's group of fields.
+- **A few actions are a menu, not a sheet.** Up to about six words to press
+  open in `Menu`, out of the button that was pressed, with the page still
+  there. A sheet is for something you read, search, sort or fill in. *Why:
+  blurring the whole screen for "Pin note" is a lot of ceremony.*
 - **One component per job.** A switch picture inside a row that is itself the
   button is `SwitchTrack`; the control is `Switch`. A big file is a folder
   behind a front door (`src/sync/sync.ts`, `AccountForm.tsx`): callers import the
@@ -60,7 +67,16 @@ corrects something, with its *why*.
   on a 14% wash of its colour. Rows are 40px (16px corners), compact lists 36
   or 32 (12px), a page header 48, the picker 50 with its name underneath.
   Never a hand-written `.cat-tile`; the check flags one.
-- Depth comes from the surface colour, not from blur or big shadows.
+- Depth comes from the surface colour, not from blur or big shadows. In
+  Lights out it comes from the edge: the page is true black, a card is a
+  breath off it (`#080808`) and its hairline (`--surface-edge`) says where
+  it is, on the phone and the computer. *Why: any fill you can see beside
+  black is grey, and it stopped looking like the lights were out.*
+- A month is drawn one way: `MonthCalendar`. No lines and no box, since the
+  numbers already line up. One disc carries the state: filled is picked,
+  tinted is today, and a range runs a band through it. A day with something
+  on it is strong and can be pressed; one without is quiet and cannot. One
+  thing in a cell: a bill's logo stands in for its number, not under it.
 
 ## Type
 - Inter, named sizes only (`text-13`, never `text-[13px]`); the check fails

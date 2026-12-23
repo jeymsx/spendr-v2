@@ -19,6 +19,8 @@ import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { baseSymbol } from '@/shared/lib/money/money'
+import { monthOf } from '@/shared/lib/months'
+import { toDateInput } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
 import Card from '@/shared/ui/Card'
 import EmptyState from '@/shared/ui/EmptyState'
@@ -70,8 +72,7 @@ export default function Transactions() {
   const [amountMin, setAmountMin] = useState<number | null>(null)
   const [amountMax, setAmountMax] = useState<number | null>(null)
   const [viewMode, setViewMode] = useState('list')
-  const [calYear, setCalYear] = useState(() => new Date().getFullYear())
-  const [calMonth, setCalMonth] = useState(() => new Date().getMonth())
+  const [calMonth, setCalMonth] = useState(() => monthOf(toDateInput(new Date())))
   const [calSelected, setCalSelected] = useState<string | null>(null)
 
   /* Back to the first page whenever the filters change - ui/InfiniteList
@@ -232,22 +233,6 @@ export default function Transactions() {
      chips or the filter sheet - which is what an empty list means depends
      on. */
   const narrowed = activeFilterCount > 0 || typeFilter !== 'all' || deferredSearch.trim() !== ''
-
-  function handlePrevMonth() {
-    if (calMonth === 0) {
-      setCalYear(y => y - 1)
-      setCalMonth(11)
-    } else setCalMonth(m => m - 1)
-    setCalSelected(null)
-  }
-
-  function handleNextMonth() {
-    if (calMonth === 11) {
-      setCalYear(y => y + 1)
-      setCalMonth(0)
-    } else setCalMonth(m => m + 1)
-    setCalSelected(null)
-  }
 
   /* A row swiped away: into Recently deleted, with Undo on the toast. A
      plan's payment goes to the plan's own confirmation instead - one gesture
@@ -480,14 +465,9 @@ export default function Transactions() {
       {viewMode === 'calendar' ? (
         <CalendarView
           transactions={filteredTx}
-          year={calYear}
           month={calMonth}
-          onPrevMonth={handlePrevMonth}
-          onNextMonth={handleNextMonth}
-          onGoToNow={() => {
-            const n = new Date()
-            setCalYear(n.getFullYear())
-            setCalMonth(n.getMonth())
+          onMonth={ym => {
+            setCalMonth(ym)
             setCalSelected(null)
           }}
           selectedDate={calSelected}

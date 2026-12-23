@@ -2,8 +2,12 @@ import { useRef, useCallback, useEffect } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 
 import { useKeyboardInset } from '@/shared/hooks/useKeyboardInset'
+import { cx } from '@/shared/ui/cx'
+import { anchorOf } from '@/shared/ui/Menu'
 import { prefersReducedMotion } from '@/shared/ui/motion'
 import { quietTaps, tapsQuiet } from '@/shared/ui/tapGuard'
+
+import type { MenuAnchor } from '@/shared/ui/Menu'
 
 /* ── SVG icon primitives ───────────────────────────────── */
 interface TabIconProps {
@@ -229,11 +233,14 @@ const HOLD_MS = 420
 const SLOP_PX = 12
 
 export interface NavbarProps {
-  onAddClick?: () => void
+  /** The Add button's box comes with it: its menu grows out of the button. */
+  onAddClick?: (at: MenuAnchor) => void
+  /** Its menu is open: the plus turns to a cross. */
+  adding?: boolean
   onQuickLog?: () => void
 }
 
-export default function Navbar({ onAddClick, onQuickLog }: NavbarProps) {
+export default function Navbar({ onAddClick, onQuickLog, adding = false }: NavbarProps) {
   /* A page that has just changed: what was under the finger is gone too.
      Only on a change - not on the first render, which nothing was under. */
   const { key: locationKey } = useLocation()
@@ -328,15 +335,18 @@ export default function Navbar({ onAddClick, onQuickLog }: NavbarProps) {
     clearTimer()
   }, [clearTimer])
 
-  const onAdd = useCallback(() => {
-    if (tapsQuiet()) return
-    if (heldRef.current) {
-      // The hold opened quick log; this is the click that trails it.
-      heldRef.current = false
-      return
-    }
-    onAddClick?.()
-  }, [onAddClick])
+  const onAdd = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      if (tapsQuiet()) return
+      if (heldRef.current) {
+        // The hold opened quick log; this is the click that trails it.
+        heldRef.current = false
+        return
+      }
+      onAddClick?.(anchorOf(e.currentTarget))
+    },
+    [onAddClick],
+  )
 
   useEffect(() => () => clearTimeout(timer.current ?? undefined), [])
 
@@ -390,6 +400,8 @@ export default function Navbar({ onAddClick, onQuickLog }: NavbarProps) {
           onClick={onAdd}
           onContextMenu={e => e.preventDefault()}
           aria-label="Add transaction. Hold to quick log."
+          aria-haspopup="menu"
+          aria-expanded={adding}
           className={[
             'w-14 h-14 rounded-full -mt-7',
             'flex items-center justify-center',
@@ -407,7 +419,7 @@ export default function Navbar({ onAddClick, onQuickLog }: NavbarProps) {
             stroke="currentColor"
             strokeWidth="2.5"
             strokeLinecap="round"
-            className="text-on-primary"
+            className={cx('text-on-primary transition-[rotate] duration-quick ease-out', adding && 'rotate-45')}
           >
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />

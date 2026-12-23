@@ -3,9 +3,9 @@ import { useState } from 'react'
 import { IconFolder, IconFolderPlus } from '@/features/notes/components/Icons'
 import { createFolder } from '@/features/notes/lib/noteFolders'
 import { moveNote } from '@/features/notes/lib/notes'
-import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import { FolderNameSheet } from './FolderNameSheet'
 import FolderRow from './FolderRow'
@@ -53,23 +53,20 @@ export function MoveToFolderSheet({ open, onClose, note, folders }: MoveToFolder
   }
   return (
     <Sheet open={open} onClose={finish} title="Move to folder">
-      <Card clip>
+      <SheetList>
         <FolderRow label="No folder" on={!note.folder} onPress={() => put(null)}>
           <IconFolder size={19} />
         </FolderRow>
         {folders.map(f => (
-          <div key={f.syncId}>
-            <Divider inset="row" />
-            <FolderRow label={f.name} on={note.folder === f.syncId} onPress={() => put(f.syncId ?? null)}>
-              <IconFolder size={19} />
-            </FolderRow>
-          </div>
+          <FolderRow key={f.syncId} label={f.name} on={note.folder === f.syncId} onPress={() => put(f.syncId ?? null)}>
+            <IconFolder size={19} />
+          </FolderRow>
         ))}
-        <Divider inset="row" />
+        <Divider inset="row" className="my-1.5" />
         <FolderRow label="New folder…" accent onPress={() => setCreating(true)}>
           <IconFolderPlus size={19} />
         </FolderRow>
-      </Card>
+      </SheetList>
     </Sheet>
   )
 }

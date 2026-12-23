@@ -157,6 +157,32 @@ export const BILLS: HelpArticle[] = [
     related: ['split-with-people', 'debt-payments', 'post-bill'],
   },
   {
+    id: 'bills-calendar',
+    topic: 'bills',
+    title: 'What does the calendar on Recurring show?',
+    summary:
+      'Every bill, payday and transfer on the day it’s due, by its logo. The figure is what’s left to pay this month, and it follows the month you’re looking at.',
+    keywords: ['calendar', 'bills this month', 'left to pay', 'due dates', 'next month', 'logo', 'tick', 'green check'],
+    body: [
+      {
+        p: 'Each logo is something due that day, card statements and loan payments too. A green tick means it was paid, a red badge means it’s late, and a number means more than one thing falls on that day.',
+      },
+      {
+        steps: [
+          'Press a day to see only what falls on it. Press it again for the whole month.',
+          'Use the arrows for another month. Ahead, you see what’s due; behind, what you paid.',
+          'Press Now to come back to this month.',
+        ],
+      },
+      {
+        p: 'The figure counts bills only. Card statements stay out of it because they hold bills already counted, and paydays and transfers aren’t spending.',
+      },
+      { tip: 'On a computer, the calendar is beside the list.' },
+      { go: '/recurring', label: 'Open Recurring' },
+    ],
+    related: ['add-bill', 'post-bill', 'edit-recurring'],
+  },
+  {
     id: 'edit-recurring',
     topic: 'bills',
     title: 'How do I change, pause or stop a bill?',

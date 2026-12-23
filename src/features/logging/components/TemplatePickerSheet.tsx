@@ -6,10 +6,9 @@ import { IconTransferUI } from '@/shared/components/Icons'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
-import Card from '@/shared/ui/Card'
-import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 import Spinner from '@/shared/ui/Spinner'
 import { deleteTemplateRemote } from '@/sync/sync'
 
@@ -133,8 +132,8 @@ export default function TemplatePickerSheet({ open, onClose, type, onSelect }: T
         {rawTemplates === undefined ? null : templates.length === 0 ? (
           <EmptyState art="template" title="No templates yet" body="Save a transaction as a template to use it here." />
         ) : (
-          <Card surface="recessed" clip className="mx-5 mt-4">
-            {templates.map((tpl, i) => (
+          <SheetList className="mx-1">
+            {templates.map(tpl => (
               <div key={tpl.id}>
                 {deleting === tpl.id ? (
                   <div className="flex items-center justify-center px-4 py-3.5">
@@ -153,10 +152,9 @@ export default function TemplatePickerSheet({ open, onClose, type, onSelect }: T
                     onLongPressDelete={confirmDelete}
                   />
                 )}
-                {i < templates.length - 1 && <Divider inset="row" />}
               </div>
             ))}
-          </Card>
+          </SheetList>
         )}
         <p className="text-11 text-slate-400 dark:text-slate-500 text-center mt-3">Hold a template to delete it</p>
       </div>

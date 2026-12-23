@@ -16,10 +16,9 @@ import { releaseKeyboard } from '@/shared/lib/keyboardHold'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
-import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
-import Sheet from '@/shared/ui/Sheet'
+import Menu, { anchorOf, MenuItem, MenuSep } from '@/shared/ui/Menu'
 
 import { FilingPills } from './filing/FilingPills'
 import { MoveToFolderSheet } from './filing/MoveToFolderSheet'
@@ -27,6 +26,7 @@ import { TagsSheet } from './filing/TagsSheet'
 import FormatControls, { formatCommands, useFormatState } from './FormatControls'
 import { IconBin, IconChecklist, IconFolder, IconMore, IconPin, IconShare, IconTag } from './Icons'
 
+import type { MenuAnchor } from '@/shared/ui/Menu'
 import type { NoteDoc, NoteRow } from '@/types'
 import type { Editor, JSONContent } from '@tiptap/react'
 
@@ -142,7 +142,7 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
 
   const [focused, setFocused] = useState(false)
   const [formatOpen, setFormatOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuAt, setMenuAt] = useState<MenuAnchor | null>(null)
   /** The sheet open over the note for filing it: its folder, or its tags. */
   const [filing, setFiling] = useState<'folder' | 'tags' | null>(null)
   const folders = useFolders()
@@ -315,7 +315,6 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
     // Once: a second tap went back twice, off the notes altogether.
     if (removing.current) return
     removing.current = true
-    setMenuOpen(false)
     await flush()
     await trashNote(noteId)
     back()
@@ -329,20 +328,13 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
     })
   }
 
-  function openFiling(which: 'folder' | 'tags') {
-    setMenuOpen(false)
-    setFiling(which)
-  }
-
   async function togglePin() {
-    setMenuOpen(false)
     await setPinned(noteId, !note.pinned)
     showToast(note.pinned ? 'Unpinned' : 'Pinned')
   }
 
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
   async function share() {
-    setMenuOpen(false)
     await flush()
     const saved = await db.notes.get(noteId)
     try {
@@ -424,28 +416,13 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
               onFormat={formatOpen ? closeFormat : openFormat}
               onDone={done}
             />
-          ) : desktop ? (
-            <NoteMenu open={menuOpen} onOpen={() => setMenuOpen(true)} onClose={() => setMenuOpen(false)}>
-              <NoteMenuItem onPress={togglePin} label={note.pinned ? 'Unpin note' : 'Pin note'}>
-                <IconPin size={17} />
-              </NoteMenuItem>
-              <NoteMenuItem onPress={() => openFiling('folder')} label="Move to folder">
-                <IconFolder size={17} />
-              </NoteMenuItem>
-              <NoteMenuItem onPress={() => openFiling('tags')} label="Tags">
-                <IconTag size={17} />
-              </NoteMenuItem>
-              {canShare && (
-                <NoteMenuItem onPress={share} label="Share">
-                  <IconShare size={17} />
-                </NoteMenuItem>
-              )}
-              <NoteMenuItem onPress={remove} label="Delete note" danger>
-                <IconBin size={17} />
-              </NoteMenuItem>
-            </NoteMenu>
           ) : (
-            <IconButton label="Note options" onClick={() => setMenuOpen(true)}>
+            <IconButton
+              label="Note options"
+              aria-haspopup="menu"
+              aria-expanded={!!menuAt}
+              onClick={e => setMenuAt(anchorOf(e.currentTarget))}
+            >
               <IconMore size={19} />
             </IconButton>
           )
@@ -498,35 +475,26 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
 
       {formatOpen && editor && !desktop && <FormatPanel editor={editor} onClose={closeFormat} />}
 
-      {/* The phone's options rise from the bottom; the desktop's drop from
-          the button (NoteMenu, in the header). */}
-      <Sheet open={menuOpen && !desktop} onClose={() => setMenuOpen(false)} ariaLabel="Note options">
-        <Card clip className="mb-2">
-          <MenuRow onPress={togglePin} label={note.pinned ? 'Unpin note' : 'Pin note'}>
-            <IconPin size={19} />
-          </MenuRow>
-          {canShare && (
-            <>
-              <Divider inset="row" />
-              <MenuRow onPress={share} label="Share">
-                <IconShare size={19} />
-              </MenuRow>
-            </>
-          )}
-          <Divider inset="row" />
-          <MenuRow onPress={() => openFiling('folder')} label="Move to folder">
-            <IconFolder size={19} />
-          </MenuRow>
-          <Divider inset="row" />
-          <MenuRow onPress={() => openFiling('tags')} label="Tags">
-            <IconTag size={19} />
-          </MenuRow>
-          <Divider inset="row" />
-          <MenuRow onPress={remove} label="Delete note" danger>
-            <IconBin size={19} />
-          </MenuRow>
-        </Card>
-      </Sheet>
+      <Menu at={menuAt} onClose={() => setMenuAt(null)} label="Note options">
+        <MenuItem icon={<IconPin size={18} />} onSelect={togglePin}>
+          {note.pinned ? 'Unpin note' : 'Pin note'}
+        </MenuItem>
+        <MenuItem icon={<IconFolder size={18} />} onSelect={() => setFiling('folder')}>
+          Move to folder
+        </MenuItem>
+        <MenuItem icon={<IconTag size={18} />} onSelect={() => setFiling('tags')}>
+          Tags
+        </MenuItem>
+        {canShare && (
+          <MenuItem icon={<IconShare size={18} />} onSelect={share}>
+            Share
+          </MenuItem>
+        )}
+        <MenuSep />
+        <MenuItem icon={<IconBin size={18} />} danger onSelect={remove}>
+          Delete note
+        </MenuItem>
+      </Menu>
 
       <MoveToFolderSheet
         open={filing === 'folder'}
@@ -536,113 +504,6 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
       />
       <TagsSheet open={filing === 'tags'} onClose={() => setFiling(null)} note={note} all={allNotes!} />
     </div>
-  )
-}
-
-interface NoteMenuProps {
-  open: boolean
-  onOpen: () => void
-  onClose: () => void
-  children: React.ReactNode
-}
-
-/**
- * The note's options on a computer: a menu dropping from the button, as a
- * Mac app's would, not a sheet rising from the bottom of the window. Closes
- * on a pick, on Escape, and on a click anywhere else; the arrow keys move
- * through it.
- */
-function NoteMenu({ open, onOpen, onClose, children }: NoteMenuProps) {
-  const box = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const el = box.current
-    const first = el?.querySelector<HTMLButtonElement>('[role="menuitem"]')
-    first?.focus()
-    const onDown = (e: MouseEvent) => {
-      if (el && !el.contains(e.target as Node)) onClose()
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-        return
-      }
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-      e.preventDefault()
-      const rows = [...(el?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])]
-      const at = rows.indexOf(document.activeElement as HTMLButtonElement)
-      const next = e.key === 'ArrowDown' ? (at + 1) % rows.length : (at - 1 + rows.length) % rows.length
-      rows[next]?.focus()
-    }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open, onClose])
-
-  return (
-    <div ref={box} className="relative">
-      <IconButton label="Note options" aria-haspopup="menu" aria-expanded={open} onClick={open ? onClose : onOpen}>
-        <IconMore size={19} />
-      </IconButton>
-      {open && (
-        <div
-          role="menu"
-          aria-label="Note options"
-          className="note-menu card-solid absolute right-0 top-full mt-2 z-30 w-[208px] p-1.5 rounded-xl"
-        >
-          {children}
-        </div>
-      )}
-    </div>
-  )
-}
-
-interface NoteMenuItemProps {
-  label: string
-  onPress: () => void
-  danger?: boolean
-  children: React.ReactNode
-}
-
-/**
- * A row of NoteMenu. Each option closes the menu itself, as it does the
- * phone's sheet.
- */
-function NoteMenuItem({ label, onPress, danger = false, children }: NoteMenuItemProps) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      onClick={onPress}
-      className={`w-full flex items-center gap-2.5 px-2.5 h-10 rounded-lg text-left text-13 font-medium
-        hover:bg-slate-100 dark:hover:bg-white/[0.07] focus-visible:bg-slate-100 dark:focus-visible:bg-white/[0.07]
-        active:bg-slate-200/70 dark:active:bg-white/[0.1] outline-none press press-fade
-        ${danger ? 'text-red-600 dark:text-red-400' : 'text-slate-800 dark:text-slate-100'}`}
-    >
-      <span className={danger ? '' : 'text-slate-500 dark:text-slate-400'}>{children}</span>
-      {label}
-    </button>
-  )
-}
-
-type MenuRowProps = NoteMenuItemProps
-
-function MenuRow({ label, onPress, danger = false, children }: MenuRowProps) {
-  return (
-    <button
-      type="button"
-      onClick={onPress}
-      className={`press press-fade w-full flex items-center gap-3 px-4 py-3.5 text-left text-14 font-medium
-        active:bg-slate-50 dark:active:bg-white/[0.04] ${danger ? 'text-red-600 dark:text-red-400' : 'text-slate-800 dark:text-slate-100'}`}
-    >
-      <span className={danger ? '' : 'text-slate-500 dark:text-slate-400'}>{children}</span>
-      {label}
-    </button>
   )
 }
 

@@ -63,7 +63,12 @@ export const BILL_BRAND_COLORS: Partial<Record<string, string>> = {
   tiktok: '#000000',
   discord: '#5865f2',
   audible: '#f8991c',
+  aia: '#d41245',
+  speed: '#d20409',
 }
+
+/** Marks drawn in the file's own colours, being more than one: see .bill-mark-own in index.css. */
+export const OWN_COLOURS: ReadonlySet<string> = new Set(['googleone'])
 
 /**
  * Spellings that reach a slug.
@@ -124,13 +129,19 @@ const ALIASES: Record<string, string> = {
   geminiadvanced: 'gemini',
   googlegemini: 'gemini',
   gemini: 'gemini',
-  googleone: 'google',
-  googlestorage: 'google',
+  googleone: 'googleone',
+  googlestorage: 'googleone',
   google: 'google',
   /* Philippine utilities. The electricity bill is called all of these. */
   meralco: 'meralco',
   meralcobill: 'meralco',
   kuryente: 'meralco',
+  /* Insurance. Short, so only as a word of its own: "AIA life plan". */
+  aia: 'aia',
+  /* Pay, by its whole name. Not the bare word: "Speed internet" is a
+     different bill. */
+  speedsalary: 'speed',
+  speedpayroll: 'speed',
 }
 
 /* Longest first, so "applemusic" is tested before "apple". */

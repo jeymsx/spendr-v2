@@ -6,7 +6,7 @@ import { useSyncManager } from '@/app/providers/SyncManager'
 import { useLaunchNews } from '@/app/useLaunchNews'
 import { AchievementProvider } from '@/features/achievements/components/AchievementContext'
 import Moments from '@/features/achievements/components/Moments'
-import AddActionSheet from '@/features/logging/components/AddActionSheet'
+import AddMenu from '@/features/logging/components/AddMenu'
 import QuickLogOverlay from '@/features/logging/components/QuickLogOverlay'
 import WhatsNewModal from '@/features/settings/components/WhatsNewModal'
 import { ViewportProbeGate } from '@/shared/components/ViewportProbe'
@@ -25,6 +25,8 @@ import Navbar from './Navbar'
 import { canPullToSync } from './pullToSync'
 import { useNotesEdge, WhilePeeking } from './useNotesEdge'
 
+import type { MenuAnchor } from '@/shared/ui/Menu'
+
 // Notes, drawn under the finger while the right-edge swipe brings it in (useNotesEdge).
 const NotesPeek = lazy(() => import('@/features/notes/components/Notes'))
 // Two weeks a year: fetched only then.
@@ -37,7 +39,7 @@ function PageFallback() {
 }
 
 export default function AppLayout() {
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const [addAt, setAddAt] = useState<MenuAnchor | null>(null)
   const [quickOpen, setQuickOpen] = useState(false)
   const { runSync } = useSyncManager()
   const { user } = useAuth()
@@ -651,15 +653,15 @@ export default function AppLayout() {
           </>
         )}
 
-        <Navbar onAddClick={() => setSheetOpen(true)} onQuickLog={() => setQuickOpen(true)} />
-        <AddActionSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
+        <Navbar onAddClick={setAddAt} onQuickLog={() => setQuickOpen(true)} adding={!!addAt} />
+        <AddMenu at={addAt} onClose={() => setAddAt(null)} />
 
         {/* Hold the + to get here. Rendered at the LAYOUT level, so it can blur
           the whole app including the navbar - the navbar is a sibling of
           <main>, so a page-level overlay could never cover it. */}
         {quickOpen && <QuickLogOverlay onClose={() => setQuickOpen(false)} />}
         {launch.news === 'whats-new' && <WhatsNewModal onClose={launch.done} />}
-        {launch.news === 'year' && !sheetOpen && !quickOpen && (
+        {launch.news === 'year' && !addAt && !quickOpen && (
           <Suspense fallback={null}>
             <YearReadyModal year={launch.year} onClose={launch.done} />
           </Suspense>

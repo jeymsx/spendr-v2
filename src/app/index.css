@@ -1376,9 +1376,11 @@ html.dark body {
   display: block;
 }
 
-.bill-mark svg path,
-.bill-mark svg circle,
-.bill-mark svg rect {
+/* .bill-mark-own keeps the file's colours: a mark that is four colours at once
+   (Google One) is not itself in one. */
+.bill-mark:not(.bill-mark-own) svg path,
+.bill-mark:not(.bill-mark-own) svg circle,
+.bill-mark:not(.bill-mark-own) svg rect {
   fill: currentColor;
 }
 
@@ -1609,6 +1611,50 @@ html.dark body {
   .swap-in {
     animation-name: fadeIn;
   }
+}
+
+/* A small menu (shared/ui/Menu.tsx): it grows out of the button it opened
+   from, which Menu names as its transform-origin, and leaves quicker than it
+   came. Transitions, so one closed while it is opening turns round. */
+.menu-pop {
+  transition:
+    opacity 0.16s var(--ease-out),
+    transform 0.16s var(--ease-out);
+}
+@starting-style {
+  .menu-pop {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.menu-pop[data-leaving] {
+  opacity: 0;
+  transform: scale(0.97);
+  transition-duration: 0.12s;
+  pointer-events: none;
+}
+/* A mouse needs less of a target than a finger. */
+html.web .menu-item {
+  height: 36px;
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-pop,
+  .menu-pop[data-leaving] {
+    transform: none;
+  }
+  @starting-style {
+    .menu-pop {
+      transform: none;
+    }
+  }
+}
+
+/* Rows straight on a sheet (shared/ui/SheetList.tsx): the pressed one lights
+   up as a rounded row of its own, there being no card to clip it. */
+.sheet-list > button,
+.sheet-list > div > button {
+  border-radius: 14px;
 }
 
 /* The tab bar: the icon gives under the thumb, the label stays put.   */
@@ -3168,7 +3214,7 @@ html.flat .swipe-row[data-lifted='true'] > .swipe-face {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
-  background: #1c1c1f;
+  background: var(--surface-lifted);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
 }
 .swipe-back {
@@ -3958,9 +4004,14 @@ html.flat body {
 }
 
 html.flat.dark {
+  /* A card is told from the page by its edge, not by a grey fill: any fill
+     you can see is grey beside true black. So the panel is a breath off it,
+     and the hairline does the work. Neutral, like the page: the slate's
+     blue is Vivid's. */
   --surface-page: #000000;
-  --surface-panel: #111113;
-  --surface-lifted: #1c1c1f;
+  --surface-panel: #080808;
+  --surface-lifted: #141414;
+  --surface-edge: rgba(255, 255, 255, 0.1);
   background-color: #000000;
 }
 html.flat.dark body {
@@ -3980,15 +4031,15 @@ html.flat .card {
 }
 html.flat.dark .card,
 html.flat.dark.accent-custom .card {
-  background: #111113;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-panel);
+  border: 1px solid var(--surface-edge);
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 html.flat.dark .card-solid {
-  background: #1c1c1f;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-lifted);
+  border: 1px solid var(--surface-edge);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
 html.flat .glass-card {
@@ -3998,8 +4049,8 @@ html.flat .glass-card {
   -webkit-backdrop-filter: none;
 }
 html.flat.dark .glass-card {
-  background: #111113;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-panel);
+  border: 1px solid var(--surface-edge);
   box-shadow: none;
 }
 
@@ -4008,7 +4059,7 @@ html.flat.dark .glass-card {
    you can tell which category you are about to save under, and this rule
    outranks the one that paints it. */
 html.flat.dark .cat-tile:not([data-on='true']) {
-  background: linear-gradient(var(--cat-wash), var(--cat-wash)), #1c1c1f;
+  background: linear-gradient(var(--cat-wash), var(--cat-wash)), var(--surface-lifted);
 }
 
 /* The insight hero's aurora of accent light: a plain card in this style. */
@@ -4045,7 +4096,7 @@ html.flat:not(.dark) [class~='bg-white/90'][class~='border-t'] {
 }
 /* The desktop sidebar: off-black beside the black page, not navy. */
 html.flat.dark [class~='dark:bg-navy/60'] {
-  background-color: #0a0a0b;
+  background-color: var(--surface-panel);
 }
 
 /* The net-worth wallet in the page's own neutrals rather than the accent.
@@ -4073,13 +4124,13 @@ html.flat.dark .wallet {
     drop-shadow(1px 0 0 rgba(255, 255, 255, 0.09)) drop-shadow(-1px 0 0 rgba(255, 255, 255, 0.09));
 }
 html.flat.dark .wallet-card {
-  background: linear-gradient(135deg, #1b1b1e 0%, #26262a 55%, #36363b 100%) !important;
+  background: linear-gradient(135deg, #0f0f0f 0%, #161616 55%, #212121 100%) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 /* A softer light than the accent's: grey shows it more than blue does. */
 html.flat.dark .wallet-card::after {
   background:
-    radial-gradient(125% 72% at 50% -12%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 68%),
+    radial-gradient(125% 72% at 50% -12%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 68%),
     linear-gradient(180deg, rgba(0, 0, 0, 0) 34%, rgba(0, 0, 0, 0.24) 100%);
 }
 html.flat.dark .wallet-card > .wallet-stitch {

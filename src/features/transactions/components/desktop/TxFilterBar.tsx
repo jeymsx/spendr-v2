@@ -1,10 +1,10 @@
 import { DATE_OPTS } from '@/features/transactions/lib/shared'
-import DateInput from '@/shared/ui/DateInput'
 import Btn from '@/shared/ui/desktop/Button'
 import { Segmented, SearchInput } from '@/shared/ui/desktop/Controls'
 import { AccountTile, CategoryTile } from '@/shared/ui/desktop/Display'
 import { ICalendar, IChevronDown, ITag, IX, IWallet } from '@/shared/ui/desktop/Icons'
 import Popover, { MenuItem, MenuSep } from '@/shared/ui/desktop/Popover'
+import RangeCalendar from '@/shared/ui/RangeCalendar'
 
 import { shortDate } from './TxParts'
 
@@ -68,7 +68,7 @@ export function TxFilterBar({
       <Popover
         role="dialog"
         label="Date range"
-        width={260}
+        width={480}
         trigger={
           <Btn
             size="sm"
@@ -80,43 +80,24 @@ export function TxFilterBar({
           </Btn>
         }
       >
-        <div className="p-1">
+        <div className="flex items-start gap-3 p-1">
           {/* Ticked as the category filter's rows are (MenuItem's own tick), not with a text ✓. */}
-          {DATE_OPTS.filter(o => o.value !== 'custom').map(o => (
-            <MenuItem key={o.value} checked={filters.range === o.value} onSelect={() => setFilters({ range: o.value })}>
-              {o.label}
-            </MenuItem>
-          ))}
-          <div className="d-menu-sep" />
-          <div className="px-2.5 pt-1.5 pb-2">
-            <div className="text-12 font-medium text-[var(--d-text-2)] mb-1.5">Custom range</div>
-            <div className="flex items-center gap-1.5">
-              <DateInput
-                numeric
-                clearable
-                className="d-input flex-1 min-w-0 text-13 whitespace-nowrap tabular-nums"
-                style={{ paddingInline: 12 }}
-                aria-label="From"
-                placeholder="From"
-                max={filters.to || undefined}
-                value={filters.from}
-                onChange={e => setFilters({ range: 'custom', from: e.target.value })}
-              />
-              <span className="d-cell-faint">–</span>
-              <DateInput
-                numeric
-                clearable
-                align="end"
-                className="d-input flex-1 min-w-0 text-13 whitespace-nowrap tabular-nums"
-                style={{ paddingInline: 12 }}
-                aria-label="To"
-                placeholder="To"
-                min={filters.from || undefined}
-                value={filters.to}
-                onChange={e => setFilters({ range: 'custom', to: e.target.value })}
-              />
-            </div>
+          <div className="w-[150px] shrink-0">
+            {DATE_OPTS.filter(o => o.value !== 'custom').map(o => (
+              <MenuItem
+                key={o.value}
+                checked={filters.range === o.value}
+                onSelect={() => setFilters({ range: o.value })}
+              >
+                {o.label}
+              </MenuItem>
+            ))}
           </div>
+          <RangeCalendar
+            className="flex-1 min-w-0 pt-1 pr-2 pb-1"
+            value={filters.range === 'custom' ? { from: filters.from, to: filters.to } : { from: '', to: '' }}
+            onChange={({ from, to }) => setFilters({ range: 'custom', from, to })}
+          />
         </div>
       </Popover>
       <Popover

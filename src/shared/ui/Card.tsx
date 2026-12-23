@@ -19,9 +19,10 @@ import { cx } from './cx'
  *
  * ── `recessed` is a different surface, not a variant of this one ──
  *
- * A group of detail rows sits INSIDE a sheet that is already a raised
- * surface. Raised-on-raised has no edge you can see, so those groups use a
- * recessed fill instead - slightly darker than the page in light mode,
+ * A detail's or a form's group of fields sits INSIDE a sheet that is already
+ * a raised surface (a plain list goes straight on it: ui/SheetList).
+ * Raised-on-raised has no edge you can see, so those groups use a recessed
+ * fill instead - slightly darker than the page in light mode,
  * slightly lighter in dark. TxDetailSheet had it as a local `DetailGroup`;
  * it belongs here next to the surface it contrasts with.
  *

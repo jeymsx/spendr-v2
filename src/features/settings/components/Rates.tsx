@@ -14,6 +14,7 @@ import EmptyState from '@/shared/ui/EmptyState'
 import SearchField from '@/shared/ui/SearchField'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import type { RateTable } from '@/shared/lib/money/fx'
 
@@ -347,7 +348,7 @@ export default function RatesPage() {
         {found.length === 0 ? (
           <p className="text-13 text-slate-400 dark:text-slate-500 py-6 text-center">Nothing matches that.</p>
         ) : (
-          <Card padding="none" clip surface="recessed">
+          <SheetList>
             {found.map((code, i) => (
               <RateRow
                 key={code}
@@ -358,54 +359,55 @@ export default function RatesPage() {
                 last={i === found.length - 1}
               />
             ))}
-          </Card>
+          </SheetList>
         )}
       </Sheet>
 
       {/* And for choosing, which is a different job: this one closes on a pick
           and feeds the converter. */}
       <Sheet open={pickOpen} onClose={() => setPickOpen(false)} maxHeight="60dvh" title="Convert from" z={140}>
-        <div className="flex flex-col gap-2">
+        <SheetList>
           {everything.map(code => (
-            <Card key={code} surface="recessed" clip>
-              <button
-                type="button"
-                onClick={() => {
-                  setFrom(code)
-                  setPickOpen(false)
-                }}
-                className={[
-                  'flex items-center gap-3 w-full px-4 py-3 text-left rounded-2xl',
-                  'press press-fade active:opacity-70',
-                  code === fromCode ? 'bg-primary/[0.08] dark:bg-primary/[0.15]' : 'bg-slate-50 dark:bg-white/[0.04]',
-                ].join(' ')}
-              >
-                <CurrencyFlag code={code} size={26} />
-                <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-semibold text-slate-800 dark:text-white truncate">
-                    {currencyName(code)}
-                  </span>
-                  <span className="block text-xs text-slate-400 dark:text-slate-500">{code}</span>
+            <button
+              key={code}
+              type="button"
+              onClick={() => {
+                setFrom(code)
+                setPickOpen(false)
+              }}
+              className={[
+                'flex items-center gap-3 w-full px-4 py-3 text-left',
+                'press press-fade',
+                code === fromCode
+                  ? 'bg-primary/[0.08] dark:bg-primary/[0.15]'
+                  : 'active:bg-slate-100 dark:active:bg-white/[0.07]',
+              ].join(' ')}
+            >
+              <CurrencyFlag code={code} size={26} />
+              <span className="flex-1 min-w-0">
+                <span className="block text-sm font-semibold text-slate-800 dark:text-white truncate">
+                  {currencyName(code)}
                 </span>
-                {code === fromCode && (
-                  <svg
-                    className="text-primary shrink-0"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                )}
-              </button>
-            </Card>
+                <span className="block text-xs text-slate-400 dark:text-slate-500">{code}</span>
+              </span>
+              {code === fromCode && (
+                <svg
+                  className="text-primary shrink-0"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              )}
+            </button>
           ))}
-        </div>
+        </SheetList>
       </Sheet>
     </SubPage>
   )

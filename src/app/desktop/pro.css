@@ -86,6 +86,22 @@ html.web.dark {
   background-color: #0b0f14;
   --surface-page: #0b0f14;
 }
+/* Lights out is the phone's: black, near-black panels and white hairlines, with
+   none of the navy (index.css html.flat.dark, which sets these surfaces). The
+   accent stays on what is selected. */
+html.web.flat.dark {
+  background-color: #000000;
+  --surface-page: #000000;
+  --d-panel: var(--surface-panel);
+  --d-subtle: var(--surface-panel);
+  --d-sunken: var(--surface-lifted);
+  --d-hover: rgba(255, 255, 255, 0.05);
+  --d-press: rgba(255, 255, 255, 0.08);
+  --d-border: var(--surface-edge);
+  --d-border-strong: rgba(255, 255, 255, 0.18);
+  --d-card-shadow: none;
+  --d-shadow-pop: 0 0 0 1px var(--surface-edge), 0 20px 50px -12px rgba(0, 0, 0, 0.8);
+}
 html.web body {
   background: var(--d-bg);
   color: var(--d-text);
@@ -416,7 +432,7 @@ html.web.dark {
   --d-ground: var(--glow, linear-gradient(transparent, transparent)), #0b0f14;
 }
 html.web.flat.dark {
-  --d-ground: #0b0f14;
+  --d-ground: #000000;
 }
 html.web .web-main::before,
 html.web .web-main::after {
@@ -1288,8 +1304,8 @@ html.web .d-cal-day.is-out {
 }
 html.web .d-cal-day.is-today {
   color: var(--d-ink);
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1.5px rgba(var(--color-primary-rgb), 0.45);
+  font-weight: 700;
+  background: rgba(var(--color-primary-rgb), 0.12);
 }
 html.web .d-cal-day.is-on,
 html.web .d-cal-day.is-on:hover {
@@ -1308,9 +1324,7 @@ html.web .d-cal-day:focus-visible {
 html.web .d-cal-foot {
   display: flex;
   justify-content: space-between;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--d-border);
+  margin-top: 6px;
 }
 /* The cash-flow chart (pages/CashFlow, ui/Sankey): what is under the mouse,
    named above it; and the panel a pressed band opens, listing what is in it. */

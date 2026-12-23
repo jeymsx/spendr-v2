@@ -3,9 +3,9 @@ import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { TYPE_LABEL } from '@/features/accounts/lib/accountMeta'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
 import { fmt } from '@/shared/lib/money/money'
-import Card from '@/shared/ui/Card'
 import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import BrandMark from './BrandMark'
 import AccountMenu, { useOpener } from './desktop/AccountMenu'
@@ -130,61 +130,27 @@ export default function AccountPickerSheet({
        than a short list you flick - you are picking one account, not auditing
        them.
 
-       Measured at 390x844: rows are 60px on a 70px pitch with 42px of handle
-       above, so 52dvh (439px) shows five whole rows and half of the sixth.
-       The half row is the point - it says "more below" without a scrollbar,
-       and the sheet opens at the top either way, since nothing here scrolls
-       to the current selection. Still five rows on an SE and six on a Pro
-       Max, because dvh scales with the screen where a pixel height would not.
+       Measured at 390x844: rows are 60px with 42px of handle above, so 52dvh
+       (439px) shows six whole rows and half of the seventh. The half row is
+       the point - it says "more below" without a scrollbar, and the sheet
+       opens at the top either way, since nothing here scrolls to the current
+       selection. dvh scales with the screen where a pixel height would not.
 
        No title: the sheet opens from a row that already says Account, From or
        To, and every line in it is an account. ariaLabel names it for a screen
        reader without spending a line of the panel on it. */
     <Sheet open={open} onClose={onClose} z={130} scrim={40} maxHeight="52dvh" ariaLabel="Select account">
-      <div>
-        <div className="flex flex-col gap-2">
-          {topLevelItems.map(item => {
-            const isParent = parentNames.has(item.name)
-            if (isParent) {
-              const children = sortByOrder(selectable.filter(a => a.parentName === item.name))
-              return (
-                <Card key={item.id} surface="recessed" clip>
-                  <AccountRow
-                    acct={item}
-                    selected={selected}
-                    creditAvailMap={creditAvailMap}
-                    onPick={pick}
-                    roundedTop
-                    roundedBottom={children.length === 0}
-                  />
-                  {children.map((acct, i) => (
-                    <ChildRow
-                      key={acct.id}
-                      acct={acct}
-                      selected={selected}
-                      creditAvailMap={creditAvailMap}
-                      onPick={pick}
-                      isLast={i === children.length - 1}
-                    />
-                  ))}
-                </Card>
-              )
-            }
-            return (
-              <Card key={item.id} surface="recessed" clip>
-                <AccountRow
-                  acct={item}
-                  selected={selected}
-                  creditAvailMap={creditAvailMap}
-                  onPick={pick}
-                  roundedTop
-                  roundedBottom
-                />
-              </Card>
-            )
-          })}
-        </div>
-      </div>
+      <SheetList>
+        {topLevelItems.map(item => (
+          <div key={item.id}>
+            <AccountRow acct={item} selected={selected} creditAvailMap={creditAvailMap} onPick={pick} />
+            {parentNames.has(item.name) &&
+              sortByOrder(selectable.filter(a => a.parentName === item.name)).map(acct => (
+                <ChildRow key={acct.id} acct={acct} selected={selected} creditAvailMap={creditAvailMap} onPick={pick} />
+              ))}
+          </div>
+        ))}
+      </SheetList>
     </Sheet>
   )
 }
@@ -196,18 +162,9 @@ interface AccountRowProps {
   selected?: Account | null
   creditAvailMap?: Record<string, number>
   onPick: (acct: Account) => void
-  roundedTop?: boolean
-  roundedBottom?: boolean
 }
 
-function AccountRow({
-  acct,
-  selected,
-  creditAvailMap,
-  onPick,
-  roundedTop = false,
-  roundedBottom = false,
-}: AccountRowProps) {
+function AccountRow({ acct, selected, creditAvailMap, onPick }: AccountRowProps) {
   const isCredit = acct.type === 'credit'
   const isSelected = selected?.id === acct.id
   const displayBal = isCredit ? fmt(creditAvailMap?.[acct.name] ?? 0, acct.currency) : fmt(acct.balance, acct.currency)
@@ -218,12 +175,8 @@ function AccountRow({
       onClick={() => onPick(acct)}
       className={[
         'flex items-center gap-3 w-full px-4 py-3 text-left',
-        'press press-fade active:opacity-70',
-        roundedTop ? 'rounded-t-2xl' : '',
-        roundedBottom ? 'rounded-b-2xl' : '',
-        isSelected
-          ? 'bg-primary/[0.08] dark:bg-primary/[0.15]'
-          : 'bg-slate-50 dark:bg-white/[0.04] active:bg-slate-100 dark:active:bg-white/[0.07]',
+        'press press-fade',
+        isSelected ? 'bg-primary/[0.08] dark:bg-primary/[0.15]' : 'active:bg-slate-100 dark:active:bg-white/[0.07]',
       ].join(' ')}
     >
       <AccountChip acct={acct} />
@@ -257,17 +210,16 @@ function AccountRow({
   )
 }
 
-// ── Child row (indented, inside group card) ───────────────────────────────────
+// ── Child row (indented, under its parent) ───────────────────────────────────
 
 interface ChildRowProps {
   acct: Account
   selected?: Account | null
   creditAvailMap?: Record<string, number>
   onPick: (acct: Account) => void
-  isLast?: boolean
 }
 
-function ChildRow({ acct, selected, creditAvailMap, onPick, isLast }: ChildRowProps) {
+function ChildRow({ acct, selected, creditAvailMap, onPick }: ChildRowProps) {
   const isCredit = acct.type === 'credit'
   const isSelected = selected?.id === acct.id
   const displayBal = isCredit ? fmt(creditAvailMap?.[acct.name] ?? 0, acct.currency) : fmt(acct.balance, acct.currency)
@@ -278,11 +230,8 @@ function ChildRow({ acct, selected, creditAvailMap, onPick, isLast }: ChildRowPr
       onClick={() => onPick(acct)}
       className={[
         'flex items-center gap-3 w-full pl-4 pr-4 py-3 text-left',
-        'press press-fade active:opacity-70',
-        isLast ? 'rounded-b-2xl' : '',
-        isSelected
-          ? 'bg-primary/[0.06] dark:bg-primary/[0.12]'
-          : 'bg-white/60 dark:bg-white/[0.02] active:bg-slate-50 dark:active:bg-white/[0.05]',
+        'press press-fade',
+        isSelected ? 'bg-primary/[0.08] dark:bg-primary/[0.15]' : 'active:bg-slate-100 dark:active:bg-white/[0.07]',
       ].join(' ')}
     >
       {/* A hairline connector, then the child's own face at the smaller size.

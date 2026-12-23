@@ -97,11 +97,11 @@ export function appLook(id: string, pal: RecapPalette): Look {
       label: 'rgba(255, 255, 255, 0.5)',
       good: '#34D399',
       soft: '#FB923C',
-      card: { fill: '#111113', stroke: 'rgba(255, 255, 255, 0.08)', shadow: null, rim: null },
+      card: { fill: '#080808', stroke: 'rgba(255, 255, 255, 0.1)', shadow: null, rim: null },
       wallet: false,
       // The one place the accent shows, besides the glass.
       pill: { fill: a(0.22), text: '#FFFFFF' },
-      year: { fill: '#1C1C1F', stroke: 'rgba(255, 255, 255, 0.08)', text: '#FFFFFF' },
+      year: { fill: '#141414', stroke: 'rgba(255, 255, 255, 0.1)', text: '#FFFFFF' },
       mark: { paper: '#FFFFFF', ink: pal.deepInk },
       giftGlow: 0,
       lift: 0,

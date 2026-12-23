@@ -12,9 +12,8 @@ import db from '@/db/db'
 import { useCreditAvailMap } from '@/features/accounts/hooks/useCreditAvailMap'
 import { TYPE_LABEL } from '@/features/accounts/lib/accountMeta'
 import { fmt } from '@/shared/lib/money/money'
-import Card from '@/shared/ui/Card'
-import Divider from '@/shared/ui/Divider'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import { AccountChip as AccountCardFace } from './AccountPickerSheet'
 
@@ -167,9 +166,7 @@ export function AccountSortSheet({ open, onClose, accounts }: AccountSortSheetPr
       <p className="text-xs text-slate-400 dark:text-slate-500">Drag to reorder · affects picker order</p>
 
       <div className="pt-4">
-        {/* Recessed, not raised: this group sits inside a sheet, which is
-            already a raised surface. */}
-        <Card surface="recessed" clip>
+        <SheetList>
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
@@ -177,19 +174,17 @@ export function AccountSortSheet({ open, onClose, accounts }: AccountSortSheetPr
             onDragEnd={handleDragEnd}
           >
             <SortableContext items={localList.map(a => a.id!)} strategy={verticalListSortingStrategy}>
-              {localList.map((acct, i) => (
-                <div key={acct.id}>
-                  <SortableAccountItem
-                    acct={acct}
-                    childCount={childCountMap[acct.name] ?? 0}
-                    creditAvailMap={creditAvailMap}
-                  />
-                  {i < localList.length - 1 && <Divider inset="glyph" />}
-                </div>
+              {localList.map(acct => (
+                <SortableAccountItem
+                  key={acct.id}
+                  acct={acct}
+                  childCount={childCountMap[acct.name] ?? 0}
+                  creditAvailMap={creditAvailMap}
+                />
               ))}
             </SortableContext>
           </DndContext>
-        </Card>
+        </SheetList>
       </div>
     </Sheet>
   )

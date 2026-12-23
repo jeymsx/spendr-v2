@@ -1,6 +1,6 @@
 import { isLoan } from '@/features/accounts/lib/accountMeta'
 import { loanStatus } from '@/features/accounts/lib/loans'
-import { FREQ_ORDER, FREQ_LABEL, toMonthlyAmount, parseDateLocal, daysUntil } from '@/features/recurring/lib/recurring'
+import { FREQ_ORDER, FREQ_LABEL, toMonthlyAmount } from '@/features/recurring/lib/recurring'
 import { isBillRecurring, isIncomeRecurring } from '@/features/recurring/lib/recurringWrite'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmtCompact } from '@/shared/lib/money/money'
@@ -60,50 +60,6 @@ export function loanDuesOf(accounts: Account[] | undefined, transactions: Transa
     .filter(l => l.status.owed > 0.005 && l.status.next && l.status.nextDue)
     .sort((x, y) => x.status.nextDue!.getTime() - y.status.nextDue!.getTime())
 }
-
-/**
- * Active bills falling due in the next 30 days, soonest first.
- *
- * @param {EnrichedRecurring[]} active
- */
-export function upcomingBills(active: EnrichedRecurring[]): EnrichedRecurring[] {
-  const now = new Date()
-  now.setHours(0, 0, 0, 0)
-  const limit = new Date(now)
-  limit.setDate(now.getDate() + 30)
-  return active
-    .filter(r => {
-      const d = parseDateLocal(r.nextDate)
-      return d != null && d <= limit
-    })
-    .sort((a, b) => (a.nextDate ?? '').localeCompare(b.nextDate ?? ''))
-}
-
-/**
- * The three figures under the total.
- *
- * "Due now" is the same definition the home screen's badge uses - date
- * arrived, not yet posted - because two screens disagreeing about what needs
- * attention is worse than either number being slightly off.
- *
- * @param {EnrichedRecurring[]} activeBills
- * @param {EnrichedRecurring[]} active
- * @param {EnrichedRecurring[]} enriched
- */
-export function billStats(
-  activeBills: EnrichedRecurring[],
-  active: EnrichedRecurring[],
-  enriched: EnrichedRecurring[],
-) {
-  const dueNow = activeBills.filter(r => (daysUntil(r.nextDate) ?? 99) <= 0).length
-  const thisWeek = activeBills.filter(r => {
-    const n = daysUntil(r.nextDate)
-    return n != null && n > 0 && n <= 7
-  }).length
-  return { dueNow, thisWeek, paused: enriched.length - active.length }
-}
-
-export type BillStats = ReturnType<typeof billStats>
 
 /**
  * The All tab, grouped by how often each bill repeats.

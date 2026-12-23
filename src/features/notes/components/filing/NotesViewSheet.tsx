@@ -2,10 +2,9 @@ import { IconFolder, IconTag, IconTick } from '@/features/notes/components/Icons
 import { useNotesPrefs } from '@/features/notes/lib/notesPrefs'
 import { IconNotes } from '@/shared/components/Icons'
 import Button from '@/shared/ui/Button'
-import Card from '@/shared/ui/Card'
-import Divider from '@/shared/ui/Divider'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 import Switch from '@/shared/ui/Switch'
 
 export interface NotesViewSheetProps {
@@ -31,7 +30,7 @@ export function NotesViewSheet({ open, onClose }: NotesViewSheetProps) {
       }
     >
       <SectionLabel>Open Notes to</SectionLabel>
-      <Card clip>
+      <SheetList>
         <ChoiceRow
           label="All notes"
           hint="Newest first, folders along the top"
@@ -40,7 +39,6 @@ export function NotesViewSheet({ open, onClose }: NotesViewSheetProps) {
         >
           <IconNotes size={20} />
         </ChoiceRow>
-        <Divider inset="row" />
         <ChoiceRow
           label="Folders"
           hint="Folders first"
@@ -49,9 +47,9 @@ export function NotesViewSheet({ open, onClose }: NotesViewSheetProps) {
         >
           <IconFolder size={20} />
         </ChoiceRow>
-      </Card>
+      </SheetList>
       <SectionLabel className="mt-5">Show</SectionLabel>
-      <Card clip>
+      <SheetList>
         <div className="flex items-center gap-3 px-4 py-3.5">
           <span className="text-slate-500 dark:text-slate-400">
             <IconTag size={20} />
@@ -62,7 +60,7 @@ export function NotesViewSheet({ open, onClose }: NotesViewSheetProps) {
           </span>
           <Switch on={prefs.tags} label="Show tags" onChange={(on: boolean) => setPrefs({ tags: on })} />
         </div>
-      </Card>
+      </SheetList>
     </Sheet>
   )
 }

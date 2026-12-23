@@ -2,14 +2,7 @@ import { useMemo } from 'react'
 
 import db from '@/db/db'
 import { creditCardBills } from '@/features/accounts/lib/creditBills'
-import {
-  billStats,
-  enrichRecurring,
-  frequencyGroups,
-  loanDuesOf,
-  monthlyTotal,
-  upcomingBills,
-} from '@/features/recurring/lib/recurringList'
+import { enrichRecurring, frequencyGroups, loanDuesOf, monthlyTotal } from '@/features/recurring/lib/recurringList'
 import { isBillRecurring, isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 
@@ -46,7 +39,7 @@ export function useRecurringLists() {
    * Credit card statements, as bills.
    *
    * Derived on read rather than stored - see features/accounts/lib/creditBills. They are kept
-   * apart from `upcoming` rather than merged into it because everything below
+   * apart from the bills rather than merged into them because everything below
    * that counts, totals or groups bills is about RECURRING records: a card
    * statement has no frequency to group by and no monthly figure to add to
    * the total, and folding it in would quietly corrupt all three.
@@ -57,15 +50,9 @@ export function useRecurringLists() {
   )
 
   /* Loans with a payment set and something still owed, soonest first - see
-     LoanDueRow. Kept apart from `upcoming` for the reason card statements
+     LoanDueRow. Kept apart from the bills for the reason card statements
      are: no frequency to group by, and no place in the bills total. */
   const loanDues = useMemo((): LoanDue[] => loanDuesOf(accounts, transactions), [accounts, transactions])
-
-  /** Active bills falling due in the next 30 days, soonest first. */
-  const upcoming = useMemo(() => upcomingBills(active), [active])
-
-  /** The three figures under the total (lib/recurringList billStats). */
-  const stats = useMemo(() => billStats(activeBills, active, enriched), [activeBills, active, enriched])
 
   const totalMonthly = useMemo(() => monthlyTotal(activeBills), [activeBills])
 
@@ -82,8 +69,6 @@ export function useRecurringLists() {
     monthlyIncome,
     cardBills,
     loanDues,
-    upcoming,
-    stats,
     totalMonthly,
     groups,
     transfers,

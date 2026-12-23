@@ -8,10 +8,10 @@ import { baseDecimals, fmt } from '@/shared/lib/money/money'
 import { numToMoneyStr, parseMoney, typedAmount } from '@/shared/lib/money/moneyInput'
 import { toDateInput } from '@/shared/lib/txDate'
 import Button from '@/shared/ui/Button'
-import Card from '@/shared/ui/Card'
 import MoneyField from '@/shared/ui/MoneyField'
 import { PresenceItem, RowDivider } from '@/shared/ui/Presence'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import type { Recurring } from '@/types'
 
@@ -88,7 +88,7 @@ export default function TransferMoveSheet({ open, onClose, due: given }: Transfe
             (ui/Presence): it fades through a short blur while its height
             closes, and the next row rises into its place, rather than the
             sheet jumping shorter in a frame. */}
-        <Card clip className="mt-5">
+        <SheetList className="mt-2">
           <AnimatePresence initial={false}>
             {due.map((r, i) => {
               const cur = currencyOfAccountName(r.account)
@@ -154,13 +154,13 @@ export default function TransferMoveSheet({ open, onClose, due: given }: Transfe
                         </Button>
                       </div>
                     </div>
-                    <RowDivider hidden={i === due.length - 1} inset="none" />
+                    <RowDivider hidden={i === due.length - 1} inset="row" />
                   </div>
                 </PresenceItem>
               )
             })}
           </AnimatePresence>
-        </Card>
+        </SheetList>
 
         {/* Leaves with the second-last row, so it closes with the list rather
             than vanishing while the row above it is still closing. */}

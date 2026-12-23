@@ -10,12 +10,11 @@ import { DATE_OPTS, canRecategorize, txRowTone, fmtTime } from '@/features/trans
 import { txGlyphCat, txRowWords, planWords } from '@/features/transactions/lib/txRow'
 import { fmt } from '@/shared/lib/money/money'
 import Button from '@/shared/ui/Button'
-import Card from '@/shared/ui/Card'
+import RangeCalendar from '@/shared/ui/RangeCalendar'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
 
 import { AmountRangeFilter } from './AmountRange'
-import { DateRow } from './QuickFilter'
 
 import type { PlanTx } from '@/features/transactions/lib/installments'
 import type { Account, Category } from '@/types'
@@ -181,14 +180,15 @@ export function FilterModal({
               )
             })}
           </div>
-          {/* One card, two rows. They were two full-width date fields each
-              under its own caption - four elements to express one range, in
-              the only web-form-looking corner of the app. */}
           {dateRange === 'custom' && (
-            <Card surface="recessed" clip className="mt-3">
-              <DateRow label="Start date" value={customFrom} onChange={e => setCustomFrom(e.target.value)} />
-              <DateRow label="End date" value={customTo} onChange={e => setCustomTo(e.target.value)} isLast />
-            </Card>
+            <RangeCalendar
+              className="mt-4"
+              value={{ from: customFrom, to: customTo }}
+              onChange={({ from, to }) => {
+                setCustomFrom(from)
+                setCustomTo(to)
+              }}
+            />
           )}
         </div>
 

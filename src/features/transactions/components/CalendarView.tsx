@@ -7,10 +7,13 @@ import { planFactor } from '@/features/transactions/lib/installments'
 import { amountDisplay, TONE_CLASS } from '@/features/transactions/lib/txMoney'
 import { txGlyphCat, txRowWords, planWords } from '@/features/transactions/lib/txRow'
 import { fmt } from '@/shared/lib/money/money'
-import { isoToDateInput } from '@/shared/lib/txDate'
+import { monthOf, monthWord } from '@/shared/lib/months'
+import { isoToDateInput, toDateInput } from '@/shared/lib/txDate'
 import Card from '@/shared/ui/Card'
+import { cx } from '@/shared/ui/cx'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
+import MonthCalendar from '@/shared/ui/MonthCalendar'
 
 import DayHeading from './DayHeading'
 
@@ -33,15 +36,6 @@ function fmtTime(isoStr: string | null | undefined) {
 
 // Read by the tone amountDisplay names, which it types as a plain string.
 const TONE_BY_NAME: Partial<Record<string, string>> = TONE_CLASS
-
-const DOT_COLOR: Partial<Record<string, string>> = {
-  expense: 'bg-red-400',
-  inflow: 'bg-emerald-400',
-  transfer: 'bg-blue-400',
-}
-
-const MONTH_NAMES_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const DOW_LABELS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 
 interface TxRowProps {
   tx: LoanFolded<CalendarTx>
@@ -89,25 +83,19 @@ function TxRow({ tx: row, catMap, onClick }: TxRowProps) {
 
 export interface CalendarViewProps {
   transactions: CalendarTx[]
-  year: number
-  /** 0-11. */
-  month: number
-  onPrevMonth: () => void
-  onNextMonth: () => void
-  onGoToNow?: () => void
+  /** 'YYYY-MM'. */
+  month: string
+  onMonth: (month: string) => void
   selectedDate: string | null
-  onSelectDate: (dateKey: string | null) => void
+  onSelectDate: (dateKey: string) => void
   catMap: Record<string, GlyphCategory>
   onTxClick: (tx: CalendarTx) => void
 }
 
 export default function CalendarView({
   transactions,
-  year,
   month,
-  onPrevMonth,
-  onNextMonth,
-  onGoToNow,
+  onMonth,
   selectedDate,
   onSelectDate,
   catMap,
@@ -125,183 +113,75 @@ export default function CalendarView({
     return map
   }, [transactions])
 
-  const cells = useMemo(() => {
-    const firstDay = new Date(year, month, 1)
-    const daysInMonth = new Date(year, month + 1, 0).getDate()
-    let startDow = firstDay.getDay()
-    startDow = startDow === 0 ? 6 : startDow - 1 // Mon-first
-    const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7
-    const result: Array<{ dayNum: number; dateKey: string; txs: CalendarTx[] } | null> = []
-    for (let i = 0; i < totalCells; i++) {
-      const dayNum = i - startDow + 1
-      if (dayNum < 1 || dayNum > daysInMonth) {
-        result.push(null)
-      } else {
-        const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`
-        result.push({ dayNum, dateKey, txs: dayMap[dateKey] ?? [] })
-      }
-    }
-    return result
-  }, [year, month, dayMap])
+  const today = toDateInput(new Date())
 
-  const today = new Date()
-  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
-  const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month
+  /* There is always a day under the calendar: the one picked, or the month's
+     last one with something on it. It opened with nothing chosen and a blank
+     half screen below, asking for a tap before it said anything. */
+  const day = useMemo(
+    () =>
+      selectedDate ??
+      Object.keys(dayMap)
+        .filter(key => monthOf(key) === month)
+        .sort()
+        .at(-1) ??
+      null,
+    [selectedDate, dayMap, month],
+  )
 
-  const monthLabel = `${MONTH_NAMES_SHORT[month]} ${year}`
+  const dayTxs = useMemo(
+    // A loan payment as one row; the day's totals still read both halves.
+    () => (day ? foldLoanPayments([...(dayMap[day] ?? [])].sort((a, b) => b.date.localeCompare(a.date))) : []),
+    [day, dayMap],
+  )
 
-  const selectedTxs = useMemo(() => {
-    if (!selectedDate) return []
-    // A loan payment as one row; the day's dots still read both halves.
-    return foldLoanPayments([...(dayMap[selectedDate] ?? [])].sort((a, b) => b.date.localeCompare(a.date)))
-  }, [selectedDate, dayMap])
-
-  // From the day's own rows: a loan payment's interest is spending, and is its own row there.
-  const dayTotals = useMemo(() => totalsOf(selectedDate ? (dayMap[selectedDate] ?? []) : []), [selectedDate, dayMap])
-
+  // From the rows themselves: a loan payment's interest is spending, and is its own row there.
+  const dayTotals = useMemo(() => totalsOf(day ? (dayMap[day] ?? []) : []), [day, dayMap])
   return (
     <div>
-      {/* Calendar card — month nav lives inside */}
-      <Card clip className="mx-4">
-        {/* Month nav — matches Insights MonthNav style, inside the card */}
-        <div className="flex items-center justify-center gap-3 pt-3 pb-3 border-b border-slate-100 dark:border-primary/[0.10]">
-          <button
-            onClick={onPrevMonth}
-            className="p-1 text-slate-400 dark:text-slate-500 active:text-slate-700 dark:active:text-slate-200"
-            aria-label="Previous month"
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
+      <MonthCalendar
+        className="px-3"
+        month={month}
+        last={monthOf(today)}
+        onMonth={onMonth}
+        today={today}
+        picked={day}
+        onDay={onSelectDate}
+        markRoom="h-1.5"
+        dayOf={date => {
+          const txs = dayMap[date]
+          if (!txs) return null
+          // One quiet dot says there is something here; a green one, that money came in.
+          const cameIn = txs.some(tx => tx.type === 'inflow')
+          return {
+            label: `${txs.length} ${txs.length === 1 ? 'transaction' : 'transactions'}${cameIn ? ', money in' : ''}`,
+            mark: (
+              <span
+                className={cx(
+                  'w-[5px] h-[5px] rounded-full',
+                  cameIn ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-slate-300 dark:bg-slate-600',
+                )}
+              />
+            ),
+          }
+        }}
+      />
 
-          <button
-            onClick={() => {
-              if (!isCurrentMonth) onGoToNow?.()
-            }}
-            className="press press-fade active:opacity-60 flex items-center gap-1.5"
-            style={isCurrentMonth ? { pointerEvents: 'none' } : {}}
-          >
-            <span className="text-13 font-semibold text-slate-600 dark:text-slate-300">{monthLabel}</span>
-            {!isCurrentMonth && (
-              <span className="text-10 font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">Now</span>
-            )}
-          </button>
-
-          <button
-            onClick={onNextMonth}
-            disabled={isCurrentMonth}
-            className="p-1 text-slate-400 dark:text-slate-500 active:text-slate-700 dark:active:text-slate-200 disabled:opacity-25"
-            aria-label="Next month"
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Day of week header */}
-        <div className="grid grid-cols-7 border-b border-slate-100 dark:border-primary/[0.10]">
-          {DOW_LABELS.map(d => (
-            <div key={d} className="py-2.5 text-center text-11 font-semibold text-slate-400 dark:text-slate-500">
-              {d}
-            </div>
-          ))}
-        </div>
-
-        {/* Grid */}
-        <div className="grid grid-cols-7 p-2 gap-1">
-          {cells.map((cell, i) => {
-            if (!cell) return <div key={i} className="h-12" />
-
-            const { dayNum, dateKey, txs } = cell
-            const isToday = dateKey === todayKey
-            const isSelected = dateKey === selectedDate
-            const typeSet = [...new Set(txs.map(t => t.type))].slice(0, 3)
-            const hasTxs = txs.length > 0
-
-            return (
-              <button
-                key={dateKey}
-                onClick={() => onSelectDate(isSelected ? null : dateKey)}
-                className={[
-                  'relative flex flex-col items-center justify-center h-12 rounded-lg press press-icon',
-                  isSelected
-                    ? 'bg-primary'
-                    : isToday
-                      ? 'bg-primary/10 dark:bg-primary/[0.15]'
-                      : hasTxs
-                        ? 'hover:bg-slate-50 dark:hover:bg-white/[0.04]'
-                        : 'opacity-40',
-                ].join(' ')}
-              >
-                <span
-                  className={[
-                    'text-14 leading-none',
-                    isSelected
-                      ? 'font-bold text-white'
-                      : isToday
-                        ? 'font-bold text-primary'
-                        : hasTxs
-                          ? 'font-semibold text-slate-800 dark:text-slate-100'
-                          : 'font-medium text-slate-400 dark:text-slate-600',
-                  ].join(' ')}
-                >
-                  {dayNum}
-                </span>
-
-                {/* Dots */}
-                <div className="flex gap-[3px] mt-[4px] h-[5px] items-center">
-                  {typeSet.map(type => (
-                    <span
-                      key={type}
-                      className={`w-[5px] h-[5px] rounded-full ${isSelected ? 'bg-white/60' : DOT_COLOR[type]}`}
-                    />
-                  ))}
-                </div>
-              </button>
-            )
-          })}
-        </div>
-      </Card>
-
-      {/* Selected date transactions */}
-      {selectedDate && (
-        <div className="mt-4">
-          <DayHeading date={selectedDate} totals={dayTotals} />
-
-          {selectedTxs.length === 0 ? (
-            <EmptyState size="sm" art="ledger" title="Nothing this day" />
-          ) : (
-            <Card clip className="mx-5">
-              {selectedTxs.map((tx, i) => (
-                <div key={tx.id}>
-                  <TxRow tx={tx} catMap={catMap} onClick={onTxClick} />
-                  {i < selectedTxs.length - 1 && <Divider inset="glyph" />}
-                </div>
-              ))}
-            </Card>
-          )}
-        </div>
-      )}
+      <div className="mt-4">
+        {day && <DayHeading date={day} totals={dayTotals} />}
+        {dayTxs.length === 0 ? (
+          <EmptyState size="sm" art="ledger" title={`Nothing in ${monthWord(month)}`} />
+        ) : (
+          <Card clip className="mx-5">
+            {dayTxs.map((tx, i) => (
+              <div key={tx.id}>
+                <TxRow tx={tx} catMap={catMap} onClick={onTxClick} />
+                {i < dayTxs.length - 1 && <Divider inset="glyph" />}
+              </div>
+            ))}
+          </Card>
+        )}
+      </div>
     </div>
   )
 }

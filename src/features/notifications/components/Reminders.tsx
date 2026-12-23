@@ -15,10 +15,10 @@ import { REMINDER_HOUR } from '@/features/notifications/lib/reminders'
 import { RowChevron, RowIcon, SettingsRow } from '@/features/settings/components/Shared'
 import { isIos } from '@/shared/lib/platform'
 import Button from '@/shared/ui/Button'
-import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import PickSelect from '@/shared/ui/PickSelect'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 import Switch from '@/shared/ui/Switch'
 
 /**
@@ -268,7 +268,7 @@ export function RemindersSheet({ r }: RemindersSheetProps) {
           <h3 className="mt-4 text-18 font-semibold text-slate-900 dark:text-white">Reminders</h3>
         </div>
 
-        <Card surface="recessed" clip className="mt-5">
+        <SheetList className="mt-3">
           <div className="flex items-center gap-3 px-4 py-3.5">
             <span className="flex-1 text-15 font-semibold text-slate-800 dark:text-white">Remind me</span>
             <Switch
@@ -279,12 +279,11 @@ export function RemindersSheet({ r }: RemindersSheetProps) {
               busy={r.pending === 'on' || r.pending === 'off'}
             />
           </div>
-          <Divider inset="row" />
           <div className="flex items-center gap-3 px-4 py-3.5">
             <span className="flex-1 text-14 text-slate-600 dark:text-slate-300">Bills and cards</span>
             <span
               className="text-13 font-semibold tabular-nums px-2.5 py-1 rounded-lg
-              bg-white dark:bg-white/[0.07] text-slate-700 dark:text-slate-200"
+              bg-slate-100 dark:bg-white/[0.07] text-slate-700 dark:text-slate-200"
             >
               {REMINDER_TIME}
             </span>
@@ -303,27 +302,24 @@ export function RemindersSheet({ r }: RemindersSheetProps) {
             />
           </div>
           {r.checkIn && (
-            <>
-              <Divider inset="row" />
-              <label className="flex items-center gap-3 px-4 py-3.5">
-                <span className="flex-1 text-14 text-slate-600 dark:text-slate-300">Check-in time</span>
-                {/* A native select: the phone's own wheel on an iPhone, its
+            <label className="flex items-center gap-3 px-4 py-3.5">
+              <span className="flex-1 text-14 text-slate-600 dark:text-slate-300">Check-in time</span>
+              {/* A native select: the phone's own wheel on an iPhone, its
                     own list on Android, and quarter hours only - the sender
                     runs every fifteen minutes (features/notifications/lib/nudge.ts). */}
-                <PickSelect
-                  value={r.checkIn}
-                  onChange={e => setNudge(e.target.value)}
-                  aria-label="Check-in time"
-                  className="text-13 font-semibold tabular-nums px-2.5 py-1 rounded-lg appearance-none text-right
-                    bg-white dark:bg-white/[0.07] text-slate-700 dark:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                  options={NUDGE_TIMES.map(t => ({ value: t, label: nudgeLabel(t) }))}
-                  menuWidth={160}
-                  align="end"
-                />
-              </label>
-            </>
+              <PickSelect
+                value={r.checkIn}
+                onChange={e => setNudge(e.target.value)}
+                aria-label="Check-in time"
+                className="text-13 font-semibold tabular-nums px-2.5 py-1 rounded-lg appearance-none text-right
+                    bg-slate-100 dark:bg-white/[0.07] text-slate-700 dark:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                options={NUDGE_TIMES.map(t => ({ value: t, label: nudgeLabel(t) }))}
+                menuWidth={160}
+                align="end"
+              />
+            </label>
           )}
-          <div className="px-4 pb-4 pt-1">
+          <div className="px-4 pt-3">
             {r.user ? (
               <Button block variant="tint" onClick={r.test} disabled={!r.on} loading={r.pending === 'test'}>
                 Send a test
@@ -340,7 +336,7 @@ export function RemindersSheet({ r }: RemindersSheetProps) {
               </Button>
             )}
           </div>
-        </Card>
+        </SheetList>
 
         {block && r.user && (
           <div className="mt-3 px-1 text-13 leading-snug text-amber-700 dark:text-amber-400">

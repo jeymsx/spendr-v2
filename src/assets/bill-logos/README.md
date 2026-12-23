@@ -46,7 +46,18 @@ is no longer in simple-icons; it arrives as a single-path square mark and
 needed only the usual strip.
 
 Names matched: Claude Pro / claude.ai, ChatGPT Plus / ChatGPT Pro / OpenAI,
-Gemini Advanced, Google One. iCloud+ was already covered.
+Gemini Advanced. iCloud+ was already covered.
+
+`googleone.svg` is Google One's own mark, in its own four colours: it is not
+itself in one. It is named in `OWN_COLOURS` (`billBrands.ts`) so nothing
+repaints it, and it is the only one. Its `fill`s stay in the file.
+
+## Two of the owner's own bills
+
+`aia.svg` is a wordmark, which the rule below says no to. Three wide letters
+still read at 20px, and it is all the mark AIA has. `speed.svg` is the S from
+SPEED's own icon, traced to one path; it goes with "SPEED salary", never with
+the bare word, since "Speed internet" is somebody else's bill.
 
 ## Maynilad — downloaded, not shipped
 

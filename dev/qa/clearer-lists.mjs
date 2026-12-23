@@ -132,7 +132,7 @@ try {
     const at = s => rec.indexOf(s)
     check(
       'suggestions come under your own list',
-      at('Spotted in your history') < 0 || at('Spotted in your history') > at('Coming up'),
+      at('Left in') > 0 && (at('Spotted in your history') < 0 || at('Spotted in your history') > at('Left in')),
     )
   }
 
@@ -160,7 +160,7 @@ try {
     await S.evaluate(`document.querySelector('[aria-label="Switch to calendar view"]').click()`)
     await sleep(700)
     await S.evaluate(
-      `[...document.querySelectorAll('#root button')].filter(b => /^\\d+$/.test(b.innerText.trim()) && b.querySelector('.bg-red-400')).pop().click()`,
+      `[...document.querySelectorAll('#root [data-day]')].filter(b => !/money in/.test(b.getAttribute('aria-label'))).pop().click()`,
     )
     await sleep(500)
     const cal = await S.evaluate(`document.getElementById('root').innerText`)

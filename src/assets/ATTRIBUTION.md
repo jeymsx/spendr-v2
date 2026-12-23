@@ -56,6 +56,16 @@ Flattened to one colour, `#ef924f`. The source mark is two-tone - a dark
 spark behind an orange one - and `.bill-mark` paints every path in
 `currentColor`, so the orange is what carries it.
 
+### Others
+
+| File | Brand | Source |
+|---|---|---|
+| `googleone.svg` | Google One | Wikimedia Commons, `Google_One_logo.svg`, public domain (too simple for copyright); cropped to the mark, its colours kept |
+| `aia.svg` | AIA | Wikimedia Commons, `AIA_wordmark_logo.svg`, public domain (too simple for copyright) |
+| `speed.svg` | SPEED | traced from the company's own icon |
+
+All three are trade marks, used here only to label a bill with whose it is.
+
 Still absent, and for the reason the README gives: **Maynilad, Converge,
 Cignal** are not in PHLogos at all, and **Globe, PLDT, Smart** are in it but
 unusable - Globe as a 274KB, 916-path mesh illustration, PLDT and Smart as

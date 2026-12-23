@@ -10,9 +10,12 @@ import { creditCardBills } from '@/features/accounts/lib/creditBills'
 import { loanStatus } from '@/features/accounts/lib/loans'
 import OverdrawWarningSheet from '@/features/logging/components/OverdrawWarningSheet'
 import BillMark from '@/features/recurring/components/BillMark'
+import BillCalendar from '@/features/recurring/components/calendar/BillCalendar'
+import MonthList from '@/features/recurring/components/calendar/MonthList'
 import TransferMoveSheet from '@/features/recurring/components/TransferMoveSheet'
+import { useBillMonth } from '@/features/recurring/hooks/useBillMonth'
 import { FREQ_LABEL, daysUntil, dueStatus, parseDateLocal, semiDaysLabel } from '@/features/recurring/lib/recurring'
-import { monthlyTotal } from '@/features/recurring/lib/recurringList'
+import { enrichRecurring, monthlyTotal } from '@/features/recurring/lib/recurringList'
 import { isBillRecurring, isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
 import { dueTransfers, transferLine } from '@/features/recurring/lib/transfers'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
@@ -29,6 +32,7 @@ import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import { RowsSkeleton, StatsSkeleton } from '@/shared/ui/desktop/Skeletons'
 import MiddleTruncate from '@/shared/ui/MiddleTruncate'
+import RollingNumber from '@/shared/ui/RollingNumber'
 
 import type { OverdrawError } from '@/db/txHelpers'
 import type { Account, Recurring } from '@/types'
@@ -110,6 +114,8 @@ export default function WebRecurring() {
         .sort((x, y) => x.status.nextDue!.getTime() - y.status.nextDue!.getTime()),
     [accounts, transactions],
   )
+  const enriched = useMemo(() => enrichRecurring(allRec, categories), [allRec, categories])
+  const cal = useBillMonth({ recurring: enriched, transactions: transactions ?? [], cardBills, loanDues })
   const payingLoan = loanDues.find(l => l.account.id === loanId) ?? null
 
   const rows = useMemo(() => {
@@ -197,7 +203,6 @@ export default function WebRecurring() {
   )
 
   const loading = allRec === undefined
-  const sideItems = cardBills.length + loanDues.length + toMove.length
 
   return (
     <Page
@@ -244,7 +249,7 @@ export default function WebRecurring() {
       )}
 
       <div className="grid grid-cols-12 gap-5">
-        <div className={`${sideItems ? 'col-span-8 d-stack' : 'col-span-12'} min-w-0`}>
+        <div className="col-span-8 d-stack min-w-0">
           <Tabs
             className="mb-4"
             label="Show"
@@ -369,7 +374,7 @@ export default function WebRecurring() {
                 {
                   key: 'acct',
                   header: 'Account',
-                  width: 170,
+                  width: 150,
                   optional: true,
                   render: r => (
                     <span className="flex items-center gap-2 min-w-0">
@@ -384,7 +389,7 @@ export default function WebRecurring() {
                 {
                   key: 'amt',
                   header: 'Amount',
-                  width: 140,
+                  width: 130,
                   align: 'right',
                   render: r => (
                     <span className={`d-num font-semibold ${isIncomeRecurring(r) ? 'd-pos' : ''}`}>
@@ -425,8 +430,40 @@ export default function WebRecurring() {
           </Panel>
         </div>
 
-        {sideItems > 0 && (
-          <div className="col-span-4 d-stack-side flex flex-col gap-5 min-w-0 pt-[54px]">
+        {!loading && (
+          <div className="col-span-4 d-stack-side flex flex-col gap-5 min-w-0">
+            {/* The month's bills on a calendar (BillCalendar), its figure on the
+                line of the tabs beside it. Picking a day lists what is on it:
+                the table already has everything. */}
+            <section className="min-w-0">
+              <p className="h-[38px] mb-4 flex items-center justify-between gap-3 text-14">
+                <span className="truncate text-[var(--d-text-2)]">{cal.figure.label}</span>
+                <RollingNumber
+                  id="recurring:month"
+                  value={cal.figure.amount}
+                  format={fmt}
+                  className="shrink-0 text-17 font-semibold d-num"
+                />
+              </p>
+              <BillCalendar
+                month={cal.month}
+                first={cal.first}
+                last={cal.last}
+                onMonth={cal.showMonth}
+                days={cal.days}
+                today={cal.today}
+                day={cal.day}
+                onDay={cal.pickDay}
+              />
+              {cal.day && cal.list.length > 0 && (
+                <div className="mt-4">
+                  <MonthList
+                    marks={cal.list}
+                    onOpen={m => navigate(m.rec ? `/recurring/${m.rec.id}` : `/accounts/${m.account?.id}`)}
+                  />
+                </div>
+              )}
+            </section>
             {toMove.length > 0 && (
               <Panel title="To move" flush>
                 <div className="pb-2" data-to-move>

@@ -86,6 +86,8 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `notes`, `note-order` | Folders, tags and search; opening a note doesn't reorder the list |
 | `chart-ranges` | The balance, net worth and forecast charts glide between ranges instead of redrawing, and go straight there with Reduce motion (`W`; `STILL=0` or `1` for one half) |
 | `trend-phone`, `trend-desktop` | Insights' Trend: lines on and off, ranges, its settings |
+| `bill-calendar` | Recurring's calendar: each bill's logo on its day, a tick only where a charge was made, a late one in red; the figure is the bills left and follows the month; a picked day lists only its own; nothing under the calendar moves from month to month, six weeks or five; Now comes back; nothing off the edge (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
+| `menus` | The small menus on the phone: Add opens above its button and inside the screen, closes on a press outside, on Back and on a pick; a folder held keeps its menu after the release; custom dates pick either way round (`W`) |
 | `zoom-back` | Back from a page an Insights card opened: the card is there again, and the browser's transition ended on a copy of it (`OLD=1` for a browser without view transitions) |
 | `cash-flow-chart`, `cash-flow-report` | The cash flow chart's labels; hovering and opening its bands |
 | `export-xlsx` | The spreadsheet export and what's in it |
