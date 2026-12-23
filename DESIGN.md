@@ -1,7 +1,8 @@
 # Spendr design rules
 
 The live design system is in the app at `/design-system` (developer only:
-Settings, then Design system). It draws the real components and reads its
+Settings, then Design system; on a phone it is under Developer). It draws
+the real components and reads its
 numbers from `src/app/index.css`, `src/app/desktop/pro.css` and
 `src/shared/ui/motion.ts`, so it cannot drift from the code. This file
 holds the rules and the reason for each. Add a rule here when the owner

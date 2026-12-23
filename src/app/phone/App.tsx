@@ -64,6 +64,7 @@ const SettingsSync = lazy(() => import('@/features/settings/components/Sync'))
 const SettingsReports = lazy(() => import('@/features/reports/components/Reports'))
 const SettingsBackup = lazy(() => import('@/features/backup/components/BackupRestore'))
 const SettingsChangelog = lazy(() => import('@/features/settings/components/Changelog'))
+const SettingsDeveloper = lazy(() => import('@/features/settings/components/Developer'))
 const SettingsFeedback = lazy(() => import('@/features/feedback/components/Feedback'))
 const DesignSystem = lazy(() => import('@/features/designSystem/components/DesignSystem'))
 const SettingsAppLock = lazy(() => import('@/features/lock/components/AppLock'))
@@ -173,7 +174,8 @@ export default function App() {
               <Route path="/settings/reports" element={<SettingsReports />} />
               <Route path="/settings/backup" element={<SettingsBackup />} />
               <Route path="/settings/changelog" element={<SettingsChangelog />} />
-              {/* The developer's inbox of reports; anyone else is sent back to Settings. */}
+              {/* The developer's own page, and their inbox of reports; anyone else is sent back to Settings. */}
+              <Route path="/settings/developer" element={<SettingsDeveloper />} />
               <Route path="/settings/feedback" element={<SettingsFeedback />} />
               {/* The developer's design system; anyone else is sent back to Settings. */}
               <Route path="/design-system" element={<DesignSystem />} />

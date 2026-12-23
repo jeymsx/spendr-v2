@@ -3,9 +3,9 @@ import { GlassBadge } from '@/shared/components/GlassArt'
 import { IconTrophy } from '@/shared/components/Icons'
 import { useTheme } from '@/shared/providers/ThemeContext'
 
-import { ProfileAvatar, RowIcon } from './Shared'
+import { ProfileAvatar, RowChevron, RowIcon } from './Shared'
 
-export interface ProfileHeroProps {
+export interface ProfileRowProps {
   name: string
   email?: string | null
   currency: string
@@ -16,55 +16,35 @@ export interface ProfileHeroProps {
  * The top of Settings: who you are, and the one thing on the page that is
  * not a setting.
  *
- * ── The profile, centred ──
+ * ── The profile, one row ──
  *
- * It was a card like every other row, with your initial in a tinted square -
- * the same weight as "Export transactions". Who the page belongs to is its
- * heading, so it is drawn as one: your initial on a disc of the accent, your
- * name large under it, and your email and currency under that. The whole of
- * it opens the profile, with a small pencil to say so.
+ * It was a large disc with your name in 28px under it, and with Achievements
+ * it filled half the screen before the first setting. It is still the first
+ * thing on the page and a little larger than a row, so it reads as whose page
+ * this is; the settings start sooner.
  */
-export function ProfileHero({ name, email, currency, onOpen }: ProfileHeroProps) {
+export function ProfileRow({ name, email, currency, onOpen }: ProfileRowProps) {
   const letter = (name || 'S').trim().charAt(0).toUpperCase() || 'S'
   return (
-    <div className="px-5 pt-3 pb-7 flex justify-center">
+    <div className="px-5 pt-2 mb-3">
       <button
         type="button"
         onClick={onOpen}
         aria-label={`Edit profile, ${name}`}
-        className="max-w-full flex flex-col items-center text-center gap-2 rounded-3xl px-4 py-2 press"
+        className="card w-full flex items-center gap-4 rounded-2xl px-4 py-3.5 text-left press"
       >
-        <span className="relative mb-1">
-          <ProfileAvatar letter={letter} size={84} />
-          <span
-            className="absolute -bottom-0.5 -right-1 w-7 h-7 rounded-full flex items-center justify-center
-              bg-white text-slate-600 border border-slate-200 shadow-sm
-              dark:bg-lifted dark:text-slate-200 dark:border-white/[0.12]"
-            aria-hidden="true"
-          >
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 20h9" />
-              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
-            </svg>
+        <ProfileAvatar letter={letter} size={48} />
+        <span className="flex-1 min-w-0">
+          <span className="block truncate text-base font-bold text-slate-900 dark:text-white">{name}</span>
+          <span className="mt-0.5 flex items-center gap-2 min-w-0">
+            {email && <span className="min-w-0 truncate text-xs text-slate-500 dark:text-slate-400">{email}</span>}
+            <span className="shrink-0 text-11 font-semibold px-2 py-0.5 rounded-full bg-primary/10 dark:bg-primary/20 accent-ink">
+              {currency}
+            </span>
           </span>
         </span>
-        <span className="max-w-full text-28 leading-tight font-bold tracking-tight text-slate-900 dark:text-white line-clamp-2 break-words text-balance">
-          {name}
-        </span>
-        <span className="max-w-full flex items-center justify-center gap-2 min-w-0">
-          <span className="shrink-0 text-11 font-semibold px-2 py-0.5 rounded-full bg-primary/10 dark:bg-primary/20 accent-ink">
-            {currency}
-          </span>
-          {email && <span className="min-w-0 truncate text-13 text-slate-500 dark:text-slate-400">{email}</span>}
+        <span className="shrink-0 text-slate-400 dark:text-slate-500">
+          <RowChevron />
         </span>
       </button>
     </div>

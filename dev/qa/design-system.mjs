@@ -133,8 +133,9 @@ try {
       // The theme is a synced setting: empty the stand-in, or the last run's theme comes back down.
       await fetch(`${API}/__reset`).catch(() => {})
       await setUp(mode, theme, 'D')
-      await S.goto(APP + '/settings', 2000)
-      await S.until(`/Help & about/.test(document.body.innerText)`, 60000)
+      // The phone keeps the developer's rows on a page of their own.
+      await S.goto(APP + (mode === 'phone' ? '/settings/developer' : '/settings'), 2000)
+      await S.until(`/Error log/.test(document.body.innerText)`, 60000)
       check(`${mode} ${theme}: the developer's Settings has Design system`, /Design system/.test(await text()))
 
       if (mode === 'phone') {

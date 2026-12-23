@@ -269,7 +269,7 @@ export const SETTINGS: HelpArticle[] = [
       {
         p: 'To erase everything on this device, use Settings › Backup & restore › Reset app. To delete your account and its cloud copy too, use Settings › Cloud sync › Delete my account.',
       },
-      { tip: 'The full privacy policy and terms of use are in Settings › Privacy & terms.' },
+      { tip: 'The full privacy policy and terms of use are under Privacy & terms, at the foot of Settings. On a computer, it is Settings › Privacy & terms.' },
     ],
     related: ['app-lock', 'cloud-sync', 'reset-app'],
   },

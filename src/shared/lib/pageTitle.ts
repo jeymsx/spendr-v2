@@ -64,6 +64,7 @@ const NAMES: Array<[string, string]> = [
   ['/settings/reports', 'Reports & exports'],
   ['/settings/backup', 'Backup & restore'],
   ['/settings/changelog', 'What’s new'],
+  ['/settings/developer', 'Developer'],
   ['/settings/app-lock', 'App lock'],
   ['/settings/accent', 'Accent colour'],
   ['/settings/categories', 'Categories'],

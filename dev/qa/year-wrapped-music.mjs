@@ -34,8 +34,8 @@ await S.until(`(document.getElementById('status')?.textContent ?? '').startsWith
 await S.evaluate(
   `localStorage.setItem('spendr-view-mode','phone'); localStorage.setItem('spendr-developer','1'); localStorage.setItem('spendr-year-wrapped-hint','1'); localStorage.removeItem('spendr-year-wrapped-sound')`,
 )
-// In the way a person does: Settings, then the preview row, with a real tap and no other.
-await S.goto(APP + '/settings', 3000)
+// In the way a person does: Settings' Developer page, then the preview row, with a real tap and no other.
+await S.goto(APP + '/settings/developer', 3000)
 const row = await S.until(
   `(() => { const el = [...document.querySelectorAll('button, a')].find(b => /Wrapped preview/.test(b.textContent)); if (!el) return null; el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`,
   20000,

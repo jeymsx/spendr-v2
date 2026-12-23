@@ -101,7 +101,7 @@ export const TRANSACTIONS: HelpArticle[] = [
     keywords: ['restore', 'undo delete', 'trash', 'bin', 'recover', 'deleted by mistake', 'undelete'],
     body: [
       {
-        p: 'Open Settings › Recently deleted, or press Recently deleted at the foot of Transactions (at the top on a computer). Each entry says how many days it has left.',
+        p: 'Press Recently deleted at the foot of Transactions (at the top on a computer), or open it from Settings. On a phone it shows only while there is something in it. Each entry says how many days it has left.',
       },
       {
         p: 'Press the arrow beside an entry to put it back, or tap it and press Put back. Its balance goes back on, and anything deleted with it, like a fee or the other parts of a split, comes back too.',

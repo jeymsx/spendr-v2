@@ -16,25 +16,15 @@ import { CategoryManagerSheet, CategoriesPage } from '@/features/categories/comp
 import FeedbackSheet from '@/features/feedback/components/FeedbackSheet'
 import { useFeedback } from '@/features/feedback/hooks/useFeedback'
 import { useNewFeedback } from '@/features/feedback/hooks/useNewFeedback'
-import { clearCrashes, crashReport, readCrashes } from '@/features/feedback/lib/crashLog'
 import HelpGlyph from '@/features/help/components/HelpGlyph'
 import { useAppLock } from '@/features/lock/components/LockGate'
 import { lockSummary } from '@/features/lock/lib/appLock'
 import { TemplateManagerSheet, TemplatesPage } from '@/features/logging/components/Templates'
 import { RemindersRow, RemindersSheet, useReminderSettings } from '@/features/notifications/components/Reminders'
 import { InstallRow, InstallSheet, useInstallSettings } from '@/features/onboarding/components/Install'
-import { primeYearMusic } from '@/features/recap/lib/year/yearMusic'
 import { DedupeSheet } from '@/features/transactions/components/Dedupe'
 import { planDedupe } from '@/features/transactions/lib/dedupe'
-import {
-  IconTemplate,
-  IconInfo,
-  IconWarning,
-  IconRates,
-  IconTrash,
-  IconPalette,
-  IconGiftUI,
-} from '@/shared/components/Icons'
+import { IconTemplate, IconInfo, IconWarning, IconRates, IconTrash } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
 import { toggleProbe } from '@/shared/components/ViewportProbe'
 import { useBack } from '@/shared/hooks/useBack'
@@ -42,7 +32,6 @@ import { useIsDeveloper } from '@/shared/hooks/useIsDeveloper'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
 import { rateAge } from '@/shared/lib/money/fx'
-import { shareOrCopy } from '@/shared/lib/share'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -76,7 +65,7 @@ import {
   RowChevron,
   SettingsRow,
 } from './Shared'
-import { ProfileHero, AchievementsCard } from './Top'
+import { ProfileRow, AchievementsCard } from './Top'
 
 // ── Main Settings page ─────────────────────────────────────────────────────────
 
@@ -93,16 +82,16 @@ import { ProfileHero, AchievementsCard } from './Top'
  *
  * So, top to bottom, in the order you come here for them:
  *
- *   you          the profile, centred, and Achievements as the one featured
+ *   you          the profile, one row, and Achievements as the one featured
  *                card - somewhere to go, not a setting
  *   Manage       the shape of your money: categories, limits, templates, and
  *                exchange rates when you hold another currency
  *   App          how Spendr looks and behaves, reminders, and sync
  *   Data & Reports  reports and exports, and backup and restore - each a page,
  *                with the things you rarely do and want to get right inside
- *   Help & About reporting a problem, and the fine print
+ *   Help & About the help centre, and reporting a problem
  *
- * and signing out, quietly, at the foot. Rows say what they are; a second
+ * and signing out, What's new and the fine print, quietly, at the foot. Rows say what they are; a second
  * line appears only when it has something live to say.
  */
 export default function Settings() {
@@ -111,7 +100,7 @@ export default function Settings() {
   const { theme, style, accentColor } = useTheme()
   const { showToast } = useToast()
 
-  // The error log and the way to send it, and the keyboard readout, are for the developer (shared/lib/developer.ts).
+  // The Developer row, and the keyboard readout, are for the developer (shared/lib/developer.ts).
   const developer = useIsDeveloper()
   /* The version, tapped five times inside two seconds. */
   const versionTaps = useRef<number[]>([])
@@ -132,12 +121,6 @@ export default function Settings() {
 
   const [dedupeOpen, setDedupeOpen] = useState(false)
   const [policyOpen, setPolicyOpen] = useState<'privacy' | 'terms' | null>(null)
-  /* Read once on mount rather than subscribed to: it is localStorage, not
-     Dexie, and a crash while you are sitting on Settings would take this page
-     with it anyway. */
-  const [crashes, setCrashes] = useState(() => readCrashes())
-  const [crashesOpen, setCrashesOpen] = useState(false)
-  const [crashNote, setCrashNote] = useState('')
   const [legalOpen, setLegalOpen] = useState(false)
   // Report a bug, for everyone; and for the developer, how many are waiting (features/feedback/lib/feedback.ts).
   const feedback = useFeedback()
@@ -207,7 +190,7 @@ export default function Settings() {
           of its own. */}
       <PageHeader title="Settings" onBack={back} />
 
-      <ProfileHero
+      <ProfileRow
         name={displayName || user?.email?.split('@')[0] || 'You'}
         email={user?.email ?? null}
         currency={currency}
@@ -395,21 +378,25 @@ export default function Settings() {
             right={<RowChevron />}
             onTap={() => navigate('/settings/backup')}
           />
-          <RowDivider />
           {/* Deleted transactions, kept thirty days to put back - synced, and
-              in backups. Also at the foot of Transactions while it holds
-              anything. */}
-          <SettingsRow
-            iconEl={
-              <RowIcon color="slate">
-                <IconTrash size={16} />
-              </RowIcon>
-            }
-            label="Recently deleted"
-            sublabel={trashCount ? `${trashCount} deleted, kept ${TRASH_DAYS} days` : 'Empty'}
-            right={<RowChevron />}
-            onTap={() => navigate('/transactions/deleted')}
-          />
+              in backups. Only while it holds anything, as at the foot of
+              Transactions: an empty bin is nothing to manage. */}
+          {!!trashCount && (
+            <>
+              <RowDivider />
+              <SettingsRow
+                iconEl={
+                  <RowIcon color="slate">
+                    <IconTrash size={16} />
+                  </RowIcon>
+                }
+                label="Recently deleted"
+                sublabel={`${trashCount} deleted, kept ${TRASH_DAYS} days`}
+                right={<RowChevron />}
+                onTap={() => navigate('/transactions/deleted')}
+              />
+            </>
+          )}
         </SectionCard>
       </div>
 
@@ -440,83 +427,30 @@ export default function Settings() {
             right={<RowChevron />}
             onTap={() => feedback.show('bug')}
           />
-          <RowDivider />
-          {/* The developer's: what people have sent, and this device's own
-              error log. To anyone else a log of stack frames is homework
-              (shared/lib/developer.ts). */}
-          {developer && (
-            <>
-              <SettingsRow
-                iconEl={
-                  <RowIcon color="violet">
-                    <IconInbox />
-                  </RowIcon>
-                }
-                label="Bug reports & ideas"
-                sublabel={newReports == null ? undefined : newReports ? `${newReports} new` : 'Nothing new'}
-                right={<RowChevron />}
-                onTap={() => navigate('/settings/feedback')}
-              />
-              <RowDivider />
-              <SettingsRow
-                iconEl={
-                  <RowIcon color={crashes.length ? 'red' : 'slate'}>
-                    <IconWarning size={16} />
-                  </RowIcon>
-                }
-                label="Error log"
-                sublabel={
-                  crashes.length
-                    ? `${crashes.length} error${crashes.length === 1 ? '' : 's'} on this device`
-                    : 'Nothing on this device'
-                }
-                right={<RowChevron />}
-                onTap={() => setCrashesOpen(true)}
-              />
-              <RowDivider />
-              <SettingsRow
-                iconEl={
-                  <RowIcon color="blue">
-                    <IconPalette />
-                  </RowIcon>
-                }
-                label="Design system"
-                sublabel="Tokens, rules, components"
-                right={<RowChevron />}
-                onTap={() => navigate('/design-system')}
-              />
-              <RowDivider />
-              {/* The year so far as its Wrapped, on real data, before January 1:
-                  for trying it out. Taking its plan saves nothing (year/YearPage.tsx). */}
-              <SettingsRow
-                iconEl={
-                  <RowIcon color="amber">
-                    <IconGiftUI />
-                  </RowIcon>
-                }
-                label={`${new Date().getFullYear()} Wrapped preview`}
-                sublabel="The year so far, as a story"
-                right={<RowChevron />}
-                onTap={() => {
-                  primeYearMusic()
-                  navigate(`/wrapped/${new Date().getFullYear()}?preview`)
-                }}
-              />
-              <RowDivider />
-            </>
-          )}
-          <SettingsRow
-            iconEl={
-              <RowIcon color="slate">
-                <IconFileText />
-              </RowIcon>
-            }
-            label="Privacy & terms"
-            right={<RowChevron />}
-            onTap={() => setLegalOpen(true)}
-          />
         </SectionCard>
       </div>
+
+      {/* ══ DEVELOPER ══ one row, for whoever builds the app, to a page of its
+          own (Developer.tsx) - so this page is the one everybody has. */}
+      {developer && (
+        <div className="mb-8">
+          <SectionCard>
+            <SettingsRow
+              iconEl={
+                <RowIcon color="violet">
+                  <IconInbox />
+                </RowIcon>
+              }
+              label="Developer"
+              sublabel={
+                newReports ? `${newReports} new report${newReports === 1 ? '' : 's'}` : 'Reports, errors and previews'
+              }
+              right={<RowChevron />}
+              onTap={() => navigate('/settings/developer')}
+            />
+          </SectionCard>
+        </div>
+      )}
 
       {user && (
         <div className="px-5 mb-10 flex justify-center">
@@ -549,13 +483,22 @@ export default function Settings() {
               design-ok: a hidden developer tap, so no role, no focus and no
               press; a button here would announce a control nobody else has. */}
           © {new Date().getFullYear()} James Sablay · <span onClick={tapVersion}>v{APP_VERSION}</span>
-          {' · '}
+        </p>
+        <p className="flex items-center gap-2 text-11 text-slate-400 dark:text-slate-500">
           <button
             type="button"
             onClick={() => navigate('/settings/changelog')}
             className="relative hit-slop [--hit-x:-8px] font-semibold accent-ink underline-offset-2 active:underline"
           >
             What’s new
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => setLegalOpen(true)}
+            className="relative hit-slop [--hit-x:-8px] font-semibold accent-ink underline-offset-2 active:underline"
+          >
+            Privacy & terms
           </button>
         </p>
       </div>
@@ -607,78 +550,6 @@ export default function Settings() {
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Sign out?</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400">Your data stays on this device.</p>
           </div>
-        </div>
-      </Sheet>
-
-      {/* The developer's error log: what this device noticed, and a way to
-          move it to wherever it is being looked at. Everything in it stays on
-          this phone until then. Everyone else's goes with a bug report. */}
-      <Sheet
-        open={developer && crashesOpen}
-        onClose={() => {
-          setCrashesOpen(false)
-          setCrashNote('')
-        }}
-        /* A height of its own only with a log to scroll: that docks it. With
-           nothing in it, it is a short card, and floats like one. */
-        maxHeight={crashes.length ? '78dvh' : null}
-        title="Error log"
-        footer={
-          crashes.length > 0 ? (
-            <div className="flex gap-3">
-              <Button
-                variant="secondary"
-                className="flex-1"
-                onClick={() => {
-                  clearCrashes()
-                  setCrashes([])
-                  setCrashesOpen(false)
-                }}
-              >
-                Clear
-              </Button>
-              <Button
-                className="flex-[2]"
-                onClick={async () => {
-                  const outcome = await shareOrCopy('Spendr error log', crashReport(crashes))
-                  setCrashNote(
-                    outcome === 'copied'
-                      ? 'Copied - paste it where you need it.'
-                      : outcome === 'failed'
-                        ? 'Could not copy it on this browser.'
-                        : '',
-                  )
-                }}
-              >
-                Share the log
-              </Button>
-            </div>
-          ) : null
-        }
-      >
-        <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug mb-3">
-          {crashes.length
-            ? 'Errors Spendr noticed on this device, kept here only.'
-            : 'Nothing has gone wrong that Spendr noticed on this device.'}
-        </p>
-        {crashNote && <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-3">{crashNote}</p>}
-        <div className="flex flex-col gap-2">
-          {crashes.map((c, i) => (
-            <div key={i} className="px-3.5 py-3 rounded-2xl bg-slate-50 dark:bg-white/[0.04]">
-              <p className="text-13 font-semibold text-slate-800 dark:text-white break-words">{c.message}</p>
-              <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5">
-                {new Date(c.last).toLocaleString('en-PH', {
-                  month: 'short',
-                  day: 'numeric',
-                  hour: 'numeric',
-                  minute: '2-digit',
-                })}
-                {' · '}
-                {c.route || '/'}
-                {c.count > 1 ? ` · ${c.count} times` : ''}
-              </p>
-            </div>
-          ))}
         </div>
       </Sheet>
 

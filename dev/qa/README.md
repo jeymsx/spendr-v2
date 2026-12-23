@@ -59,6 +59,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `scroll-restore` | Back lands where you left a desktop page |
 | `desktop-drawers` | A form's side panel keeps the page under it mounted |
 | `desktop-settings` | Desktop Settings: overview, sticky nav, accent picker, Recently deleted (`W`, `THEME`) |
+| `settings-phone` | The phone's Settings: what everybody sees, Recently deleted only while it holds something, the developer's page (`W`, `THEME`) |
 | `live-sync` | Two devices: an expense on the phone reaches the laptop live |
 | `balances` | Two devices: every balance ends where the ledger says |
 | `report-a-bug` | Report a bug from the phone; the developer's inbox on the computer |
