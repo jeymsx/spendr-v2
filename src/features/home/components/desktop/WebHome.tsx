@@ -14,6 +14,7 @@ import useForecast from '@/features/insights/hooks/useForecast'
 import { useInsightsData } from '@/features/insights/hooks/useInsightsData'
 import { useNetWorthSeries, monthEnds, NET_RANGES, NET_RANGE_WORDS } from '@/features/insights/lib/netWorthOverTime'
 import { changeOf } from '@/features/insights/lib/period'
+import { safeFigure } from '@/features/insights/lib/safeWords'
 import { shortDate, TxDescription, TxAmount, TxCategoryText } from '@/features/transactions/components/desktop/TxParts'
 import { isSpend } from '@/features/transactions/lib/flows'
 import { foldPlans, spendingRows } from '@/features/transactions/lib/installments'
@@ -151,7 +152,7 @@ export default function WebHome() {
 
   const spentChange = month.previous ? changeOf(month.totalSpent, month.previous.spent) : null
   const net = month.totalEarned - month.totalSpent
-  const safe = forecast?.safeToSpend ?? null
+  const safe = forecast ? safeFigure(forecast) : null
   const payday = forecast?.safeUntil
     ? new Date(forecast.safeUntil).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
     : null
@@ -291,14 +292,16 @@ export default function WebHome() {
               />
               <Stat
                 label="Safe to spend"
-                value={safe == null ? '—' : <Roll id="home:safe-to-spend" value={Math.max(0, safe)} />}
+                value={safe == null ? '—' : <Roll id="home:safe-to-spend" value={safe.value} />}
                 tone={forecast?.firstNegative ? 'neg' : null}
                 note={
                   forecast?.firstNegative
                     ? 'You may run short before payday'
-                    : payday
-                      ? `Until payday, ${payday}`
-                      : 'For the next 2 weeks'
+                    : safe?.unit
+                      ? `A day, ${payday ? `until payday, ${payday}` : 'for the next 2 weeks'}`
+                      : payday
+                        ? `Until payday, ${payday}`
+                        : 'For the next 2 weeks'
                 }
               />
               <Stat

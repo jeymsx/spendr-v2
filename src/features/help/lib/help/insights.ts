@@ -124,7 +124,7 @@ export const INSIGHTS: HelpArticle[] = [
       },
       { shot: 'forecast' },
       {
-        p: 'The page shows your tightest day, and warns if money could run out or drop below your floor. Coming up lists what lands each day.',
+        p: 'The page shows your tightest day, and warns if money could run out or drop below your floor. Until payday adds up what you have to spare, and Coming up lists what lands, by date.',
       },
       {
         steps: [
@@ -145,10 +145,21 @@ export const INSIGHTS: HelpArticle[] = [
     title: 'What does Safe to spend mean?',
     summary:
       'How much you can spend before payday without running short or dropping below your floor, with every bill due before then still covered.',
-    keywords: ['how much can i spend', 'before payday', 'next 30 days', 'spending money', 'allowance'],
+    keywords: [
+      'how much can i spend',
+      'a day',
+      'to spare',
+      'before payday',
+      'next 30 days',
+      'spending money',
+      'allowance',
+    ],
     body: [
       {
-        p: 'Safe to spend is on Home, under Next 30 days. It is the lowest your cash and banks are expected to get before your next payday, less your floor. Spend up to that, and every bill before payday is still covered.',
+        p: 'Safe to spend is on Home, under Next 30 days. It’s a pace for each day: your usual day of spending, or less if keeping to that would take you below your floor before payday. Keep to it, and every bill before payday is still covered.',
+      },
+      {
+        p: 'Forecast shows the sum behind it. It starts from your cash and banks, less what your cards owe, then takes off the bills due, your everyday spending and your floor. What’s left is To spare. It says when most of that is your savings.',
       },
       {
         p: 'The line under it says how far it looks: Until payday, or For the next 2 weeks when no payday is coming. It turns red if money could run short, and amber if you could dip below your floor.',

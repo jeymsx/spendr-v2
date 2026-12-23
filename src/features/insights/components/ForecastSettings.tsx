@@ -6,6 +6,7 @@ import db from '@/db/db'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import useForecast, { saveForecastSettings } from '@/features/insights/hooks/useForecast'
 import { INCOME_LOOKBACKS, rhythmLabel, streamDates } from '@/features/insights/lib/incomeStreams'
+import { safeFigure } from '@/features/insights/lib/safeWords'
 import { SettingsRow } from '@/features/settings/components/Shared'
 import { RowChevron, RowDivider, RowIcon, SectionCard, SectionHeader } from '@/features/settings/components/Shared'
 import SubPage from '@/shared/components/SubPage'
@@ -121,8 +122,10 @@ export default function ForecastSettings() {
           <StatTrio
             items={[
               {
-                label: 'Safe to spend',
-                value: <RollingNumber id="fs:safe" value={forecast.safeToSpend} format={v => fmtCompact(v, base)} />,
+                label: safeFigure(forecast).unit ? 'Safe a day' : 'Safe to spend',
+                value: (
+                  <RollingNumber id="fs:safe" value={safeFigure(forecast).value} format={v => fmtCompact(v, base)} />
+                ),
               },
               {
                 label: 'Tightest day',

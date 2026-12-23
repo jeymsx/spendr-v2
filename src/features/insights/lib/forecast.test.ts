@@ -338,3 +338,68 @@ describe('what actually happened, before today', () => {
     expect(run({ historyDays: 5 }).past).toHaveLength(6)
   })
 })
+
+describe('safe to spend, a day at a time', () => {
+  const pay = {
+    id: 2,
+    name: 'Salary',
+    type: 'inflow',
+    amount: 25000,
+    frequency: 'semimonthly',
+    nextDate: iso(9, 15),
+    active: true,
+    account: 'BPI',
+  }
+  const rent = {
+    id: 1,
+    name: 'Rent',
+    amount: 15000,
+    frequency: 'monthly',
+    nextDate: iso(9, 12),
+    active: true,
+    account: 'BPI',
+  }
+  const daily = { spend: 'custom', customDaily: 500 } as const
+
+  it('is your usual day while that keeps you above the floor', () => {
+    const f = run({ recurring: [pay], ...daily, floor: 2000 })
+    expect(f.safePerDay).toBe(500)
+    // Four days to payday, Sep 11 to 14.
+    expect(f.safeSum).toMatchObject({ days: 4, everyday: 2000, due: 0, left: 16000 })
+  })
+
+  it('is less than usual when the usual would go under it', () => {
+    // 20,000 less 15,000 rent leaves 1,000 over the floor for the four days.
+    const f = run({ recurring: [rent, pay], ...daily, floor: 4000 })
+    expect(f.safePerDay).toBe(250)
+    expect(f.safeToSpend).toBe(0)
+    expect(f.safeSum.left).toBe(-1000)
+  })
+
+  it('is nothing when you are under the floor already', () => {
+    expect(run({ recurring: [pay], ...daily, floor: 30000 }).safePerDay).toBe(0)
+  })
+
+  it('is the usual to the centavo, not one under it', () => {
+    const f = run({ recurring: [pay], spend: 'custom', customDaily: 1061.36 })
+    expect(f.safePerDay).toBe(1061.36)
+  })
+
+  it('has no pace without a usual day to go by', () => {
+    expect(run({ recurring: [pay] }).safePerDay).toBeNull()
+  })
+
+  it('adds up, line by line, to the figure it explains', () => {
+    const f = run({ recurring: [rent, pay], ...daily, floor: 1000 })
+    const { due, comingIn, everyday, left } = f.safeSum
+    expect(f.safeSum.dueCount).toBe(1)
+    expect(f.start + comingIn - due - everyday - 1000).toBe(left)
+    expect(left).toBe(f.safeToSpend)
+  })
+
+  it('says when the money is mostly savings', () => {
+    const cash = { id: 9, name: 'Cash', type: 'cash', balance: 800, currency: 'PHP' }
+    expect(run({ accounts: [bank, cash] }).safeSum.mostlySavings).toBe(true)
+    expect(run({ accounts: [bank, cash], countSavings: false }).safeSum.mostlySavings).toBe(false)
+  })
+})

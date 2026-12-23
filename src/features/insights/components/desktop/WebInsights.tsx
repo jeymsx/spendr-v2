@@ -21,6 +21,7 @@ import {
   useInsightsState,
   setInsights,
 } from '@/features/insights/lib/period'
+import { safeFigure, safeUntilWords } from '@/features/insights/lib/safeWords'
 import { grainTitle, useTrend } from '@/features/insights/lib/trendData'
 import { TREND_SETTINGS_PATH } from '@/features/insights/lib/trendSettings'
 import { useRecapMonth } from '@/features/recap/hooks/useRecapMonth'
@@ -962,15 +963,20 @@ function Forecast() {
     )
   const neg = forecast.firstNegative
   const low = forecast.lowest
+  const safe = safeFigure(forecast)
   const color = neg ? MONEY_OUT : forecast.firstBelowFloor ? CAVEAT : MONEY_IN
   return (
     <>
       <div className="d-stats grid grid-cols-4 gap-5 mb-8">
         <Stat
           label="Safe to spend"
-          value={<Roll id="insights:safe-to-spend" value={Math.max(0, forecast.safeToSpend ?? 0)} />}
+          value={<Roll id="insights:safe-to-spend" value={safe.value} />}
           tone={neg ? 'neg' : null}
-          note={forecast.safeUntil ? `Until payday, ${short(new Date(forecast.safeUntil))}` : 'For the next 2 weeks'}
+          note={
+            safe.unit
+              ? `A day, ${forecast.safeUntil ? `until payday, ${short(new Date(forecast.safeUntil))}` : 'for the next 2 weeks'}`
+              : safeUntilWords(forecast)
+          }
         />
         <Stat
           label="Tightest day"
@@ -978,9 +984,16 @@ function Forecast() {
           note={low ? `On ${short(low.date)}` : ' '}
         />
         <Stat
-          label="Everyday spending"
-          value={<Roll id="insights:everyday" value={forecast.dailySpend ?? 0} />}
-          note="A day"
+          label={forecast.safeSum.left < 0 ? 'Short by' : 'To spare'}
+          value={<Roll id="insights:to-spare" value={Math.abs(forecast.safeSum.left)} />}
+          tone={forecast.safeSum.left < 0 ? 'neg' : null}
+          note={
+            forecast.safeSum.left < 0
+              ? forecast.floor > 0
+                ? 'Below your floor'
+                : 'Before payday'
+              : `${forecast.floor > 0 ? 'Above your floor' : 'Before payday'}${forecast.safeSum.mostlySavings ? ', mostly savings' : ''}`
+          }
         />
         <Stat
           label="Coming in"

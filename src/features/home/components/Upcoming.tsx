@@ -3,10 +3,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BrandSquare } from '@/features/accounts/components/HoldingTile'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { SAFE_WINDOW_DAYS } from '@/features/insights/lib/forecast'
+import { safeFigure, safeUntilWords } from '@/features/insights/lib/safeWords'
 import BillMark from '@/features/recurring/components/BillMark'
 import { GlassArt } from '@/shared/components/GlassArt'
 import { IconCardUI } from '@/shared/components/Icons'
-import { dayName, onDay } from '@/shared/lib/dayWords'
+import { onDay } from '@/shared/lib/dayWords'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { DEFAULT_ACCENT, MONEY_OUT } from '@/shared/lib/tones'
 import { useTheme } from '@/shared/providers/ThemeContext'
@@ -328,10 +329,8 @@ export default function UpcomingSection({ forecast, items }: UpcomingSectionProp
     (!windowEnd || forecast.firstBelowFloor.date < windowEnd)
       ? forecast.firstBelowFloor
       : null
-  const payday = forecast.safeUntil ? dayName(forecast.safeUntil) : null
-  const until = payday
-    ? `Until payday, ${payday === 'Tomorrow' || payday === 'Today' ? payday.toLowerCase() : payday}`
-    : 'For the next 2 weeks'
+  const until = safeUntilWords(forecast)
+  const safe = safeFigure(forecast)
 
   return (
     <section className="px-5 mt-8">
@@ -368,7 +367,8 @@ export default function UpcomingSection({ forecast, items }: UpcomingSectionProp
             Safe to spend
           </span>
           <span className="relative block pr-28 mt-1 text-22 leading-none font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
-            <RollingNumber id="home:safe" value={forecast.safeToSpend} format={(v: number) => fmt(v)} />
+            <RollingNumber id="home:safe" value={safe.value} format={(v: number) => fmt(v)} />
+            {safe.unit && <span className="text-13 font-medium text-slate-500 dark:text-slate-400"> {safe.unit}</span>}
           </span>
           <span
             className={`relative block pr-28 mt-1.5 text-12 ${
@@ -385,9 +385,7 @@ export default function UpcomingSection({ forecast, items }: UpcomingSectionProp
                 ? under.iso === forecast.days[0]?.iso
                   ? `Below your ${fmtCompact(forecast.floor)} floor`
                   : `Dips below your ${fmtCompact(forecast.floor)} floor ${onDay(under.date)}`
-                : forecast.floor > 0
-                  ? `${until}, above your ${fmtCompact(forecast.floor)} floor`
-                  : until}
+                : until}
           </span>
         </Link>
         {noIncome && (

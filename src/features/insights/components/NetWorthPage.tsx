@@ -163,7 +163,7 @@ export default function NetWorthPage() {
                         </span>
                         <span className="text-right shrink-0">
                           <span className="block text-13 font-semibold text-slate-900 dark:text-white tabular-nums">
-                            {fmtCompact(m.value, base)}
+                            {fmt(m.value, base)}
                           </span>
                           {m.change != null && (
                             <span
@@ -177,7 +177,7 @@ export default function NetWorthPage() {
                             >
                               {Math.abs(m.change) < 0.005
                                 ? 'No change'
-                                : `${m.change > 0 ? '+' : '−'}${fmtCompact(Math.abs(m.change), base)}`}
+                                : `${m.change > 0 ? '+' : '−'}${fmt(Math.abs(m.change), base)}`}
                             </span>
                           )}
                         </span>
@@ -216,7 +216,8 @@ interface MakeupProps {
  * stretch is drawn dashed. Each side had its own card with a bar scaled to
  * itself, which made a ₱120K side and a ₱420K side look the same length.
  *
- * Then a row per pile with its share of its side. People are split the way
+ * Under each bar, a row per pile with its share of its side, in the same
+ * card: they were two more cards with the same two headings again. People are split the way
  * the wallet's Debts tile is not: what others owe you sits with what you
  * have, what you owe them with what you owe, so both totals are real totals.
  * A row opens where that money lives.
@@ -295,15 +296,7 @@ function Makeup({ b, base, includeDebts, onOpen }: MakeupProps) {
   return (
     <section className="mt-8">
       <SectionHeading>What it&apos;s made of</SectionHeading>
-      <Balance have={have} owe={owe} base={base} />
-      <div className="mt-5">
-        <SectionLabel inset="gutter">You have</SectionLabel>
-        <PileCard rows={have} base={base} onOpen={onOpen} />
-      </div>
-      <div className="mt-5">
-        <SectionLabel inset="gutter">You owe</SectionLabel>
-        <PileCard rows={owe} base={base} onOpen={onOpen} />
-      </div>
+      <Balance have={have} owe={owe} base={base} onOpen={onOpen} />
       {/* The bars above already show have less owe; only a left-out
           pile needs saying. */}
       {!includeDebts && (
@@ -336,10 +329,11 @@ interface BalanceProps {
   have: Pile[]
   owe: Pile[]
   base: string
+  onOpen: (to: string) => void
 }
 
-/** The two sides on one scale, and what is left between them. */
-function Balance({ have, owe, base }: BalanceProps) {
+/** The two sides on one scale, each over its piles, and what is left between them. */
+function Balance({ have, owe, base, onOpen }: BalanceProps) {
   const hasTotal = sideTotal(have)
   const owesTotal = sideTotal(owe)
   const scale = Math.max(hasTotal, owesTotal)
@@ -350,7 +344,7 @@ function Balance({ have, owe, base }: BalanceProps) {
      dashes over "You owe ₱0.00" read as something owed. */
   const both = hasTotal > 0.005 && owesTotal > 0.005
   return (
-    <Card className="mx-5 px-4 pt-3.5 pb-4">
+    <Card clip className="mx-5">
       <BalanceBar
         label="You have"
         rows={have}
@@ -360,6 +354,8 @@ function Balance({ have, owe, base }: BalanceProps) {
         short={both && net < -0.005 ? -net : 0}
         shortTone="red"
       />
+      <Piles rows={have} base={base} onOpen={onOpen} />
+      <Divider />
       <BalanceBar
         label="You owe"
         rows={owe}
@@ -368,10 +364,10 @@ function Balance({ have, owe, base }: BalanceProps) {
         base={base}
         short={both && net > 0.005 ? net : 0}
         shortTone="green"
-        className="mt-3.5"
       />
-      <Divider className="mt-4 mb-3" />
-      <div className="flex items-baseline justify-between gap-3">
+      <Piles rows={owe} base={base} onOpen={onOpen} />
+      <Divider />
+      <div className="flex items-baseline justify-between gap-3 px-4 py-3.5">
         <span className="text-13 font-semibold text-slate-800 dark:text-white">Net worth</span>
         <span
           className={`text-15 font-bold tabular-nums ${
@@ -402,7 +398,6 @@ interface BalanceBarProps {
   base: string
   short: number
   shortTone: 'red' | 'green'
-  className?: string
 }
 
 /**
@@ -410,14 +405,14 @@ interface BalanceBarProps {
  * the larger one. The side that comes up short gets the difference drawn in
  * dashes after its bar - the net worth, as a length.
  */
-function BalanceBar({ label, rows, total, scale, base, short, shortTone, className = '' }: BalanceBarProps) {
+function BalanceBar({ label, rows, total, scale, base, short, shortTone }: BalanceBarProps) {
   const parts = rows.filter(r => r.value > 0.005)
   const width = scale > 0 ? (total / scale) * 100 : 0
   return (
-    <div className={className}>
+    <div className="px-4 pt-3.5 pb-1.5">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-12 font-medium text-slate-500 dark:text-slate-400">{label}</span>
-        <span className="text-14 font-semibold tabular-nums text-slate-900 dark:text-white">{fmt(total, base)}</span>
+        <span className="text-13 font-semibold text-slate-800 dark:text-white">{label}</span>
+        <span className="text-15 font-bold tabular-nums text-slate-900 dark:text-white">{fmt(total, base)}</span>
       </div>
       {/* A track only for a side with nothing on it. Otherwise the bar and
           the dashes after it fill the width between them, and a grey ground
@@ -447,17 +442,18 @@ function BalanceBar({ label, rows, total, scale, base, short, shortTone, classNa
   )
 }
 
-interface PileCardProps {
+interface PilesProps {
   rows: Pile[]
   base: string
   onOpen: (to: string) => void
 }
 
-/** A side's piles, one row each, with its share of the side. */
-function PileCard({ rows, base, onOpen }: PileCardProps) {
+/** A side's piles, one row each, with its share of the side - when there is more than one to share it. */
+function Piles({ rows, base, onOpen }: PilesProps) {
   const total = sideTotal(rows)
+  const shared = rows.filter(r => r.value > 0.005).length > 1
   return (
-    <Card clip className="mx-5">
+    <>
       {rows.map((r, i) => (
         <div key={r.key}>
           <button
@@ -477,7 +473,7 @@ function PileCard({ rows, base, onOpen }: PileCardProps) {
                 {fmt(r.value, base)}
               </span>
               {/* No share for an empty pile: "₱0.00 · 0%" says nothing twice. */}
-              {total > 0.005 && r.value > 0.005 && (
+              {shared && r.value > 0.005 && (
                 <span className="block text-11 tabular-nums text-slate-400 dark:text-slate-500">
                   {sharePct(r.value, total)}
                 </span>
@@ -487,7 +483,7 @@ function PileCard({ rows, base, onOpen }: PileCardProps) {
           {i < rows.length - 1 && <Divider inset="glyph" />}
         </div>
       ))}
-    </Card>
+    </>
   )
 }
 
@@ -516,17 +512,19 @@ interface MonthBarsProps {
 /**
  * The change in each month as a bar, oldest on the left, over the list that
  * gives the figures - the shape of the last six months before the numbers.
- * Gains rise from the zero line and losses hang from it; the line sits in
- * the middle only when there are both. This month is paler: it is not over.
+ * Gains rise from the zero line and losses hang from it, on one scale, and
+ * the line sits where the largest of each just fits: in the middle always, a
+ * small loss left half the chart empty. This month is paler: it is not over.
  */
 function MonthBars({ months, thisMonth }: MonthBarsProps) {
   const cols = [...months].reverse()
   const changes = cols.map(m => m.change ?? 0)
-  const max = Math.max(...changes.map(Math.abs))
-  if (cols.length < 2 || !(max > 0.005)) return null
-  const up = changes.some(c => c > 0.005)
-  const down = changes.some(c => c < -0.005)
-  const zero = up ? (down ? BARS_PX / 2 : BARS_PX) : 0
+  const up = Math.max(0, ...changes)
+  const down = Math.max(0, ...changes.map(c => -c))
+  if (cols.length < 2 || !(up + down > 0.005)) return null
+  // A sliver of room at least, for the 3px the smallest bar is drawn at.
+  const share = (up / (up + down)) * BARS_PX
+  const zero = Math.round(up <= 0.005 ? 0 : down <= 0.005 ? BARS_PX : Math.min(BARS_PX - 3, Math.max(3, share)))
   return (
     <>
       <div className="px-4 pt-4 pb-3" aria-hidden="true">
@@ -536,7 +534,7 @@ function MonthBars({ months, thisMonth }: MonthBarsProps) {
           {cols.map((m, i) => {
             const c = changes[i]
             const room = c > 0 ? zero : BARS_PX - zero
-            const h = Math.abs(c) < 0.005 ? 0 : Math.max(3, (Math.abs(c) / max) * room)
+            const h = Math.abs(c) < 0.005 ? 0 : Math.max(3, (Math.abs(c) / (c > 0 ? up : down)) * room)
             return (
               <span key={m.key} className="relative flex-1">
                 {h > 0 && (

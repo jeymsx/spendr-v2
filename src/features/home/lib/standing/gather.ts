@@ -27,6 +27,7 @@ export type ForecastEventLike = Partial<Pick<ForecastEvent, 'name' | 'amount' | 
 export interface ForecastLike {
   events?: ForecastEventLike[]
   safeToSpend?: number | null
+  safePerDay?: number | null
   safeUntil?: Date | null
   start?: number | null
   floor?: number | null
@@ -180,6 +181,7 @@ export function gatherFacts({
       .sort((a, b) => +a.date - +b.date)[0]
     plan = {
       safe: typeof forecast.safeToSpend === 'number' ? forecast.safeToSpend : null,
+      safePerDay: forecast.safePerDay ?? null,
       payDate: forecast.safeUntil ?? pay?.date ?? null,
       payName: pay?.name ?? null,
       payAmount: pay ? num(pay.amount) : null,

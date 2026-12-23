@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { NET_RANGE_WORDS } from '@/features/insights/lib/netWorthOverTime'
+import { safeFigure } from '@/features/insights/lib/safeWords'
 import { openFrom } from '@/features/insights/lib/zoom'
 import { IconChevronRight } from '@/shared/components/Icons'
 import { txBase } from '@/shared/lib/money/fxContext'
@@ -312,7 +313,7 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
             zoom="forecast"
             title="Forecast"
             wide
-            label={`Forecast. Safe to spend ${fmt(forecast.safeToSpend)}`}
+            label={`Forecast. Safe to spend ${fmt(safeFigure(forecast).value)} ${safeFigure(forecast).unit}`.trim()}
             caption={
               forecast.firstNegative ? (
                 <span className="text-red-500 dark:text-red-400">
@@ -328,7 +329,10 @@ export default function Explore({ data, range, netWorth, forecast = null }: Expl
               <span className="flex flex-col shrink-0">
                 <span className="text-11 text-slate-500 dark:text-slate-400">Safe to spend</span>
                 <span className="text-17 font-semibold text-slate-900 dark:text-white tabular-nums">
-                  {fmtCompact(forecast.safeToSpend)}
+                  {fmtCompact(safeFigure(forecast).value)}
+                  {safeFigure(forecast).unit && (
+                    <span className="text-11 font-medium text-slate-500 dark:text-slate-400"> a day</span>
+                  )}
                 </span>
               </span>
               <span className="flex-1 min-w-0">

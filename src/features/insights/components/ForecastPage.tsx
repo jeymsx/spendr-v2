@@ -4,21 +4,21 @@ import { useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
 import { TrendRangeChips } from '@/features/accounts/components/Trend'
-import { UpcomingRow, toUpcomingItem } from '@/features/home/components/Upcoming'
+import { toUpcomingItem } from '@/features/home/components/Upcoming'
 import useForecast from '@/features/insights/hooks/useForecast'
 import { FORECAST_SETTINGS_PATH } from '@/features/insights/lib/forecast'
 import { AHEAD_RANGES, setInsights, useInsightsState } from '@/features/insights/lib/period'
+import { safeFigure, safeUntilWords } from '@/features/insights/lib/safeWords'
 import { useArrival, useZoomBack } from '@/features/insights/lib/zoom'
 import SubPage from '@/shared/components/SubPage'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
-import { dayName, onDay } from '@/shared/lib/dayWords'
-import { fmt, fmtCompact } from '@/shared/lib/money/money'
+import { onDay } from '@/shared/lib/dayWords'
+import { fmt } from '@/shared/lib/money/money'
 import { CAVEAT, MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import DetailRow from '@/shared/ui/DetailRow'
-import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
 import RollingNumber from '@/shared/ui/RollingNumber'
@@ -27,13 +27,11 @@ import SectionLabel from '@/shared/ui/SectionLabel'
 import { SkeletonHero } from '@/shared/ui/Skeleton'
 
 import { ForecastChart } from './Charts'
+import ComingUp from './ComingUp'
 import FloorSheet from './FloorSheet'
 import { NetWorthSkeleton } from './Skeleton'
 
 import type { ForecastChartRow } from './Charts'
-
-/** One event ahead, as the Coming up rows draw it. */
-type UpcomingItem = ReturnType<typeof toUpcomingItem>
 
 const DAY_LABEL = new Intl.DateTimeFormat('en-PH', { month: 'short', day: 'numeric' })
 /** "Sep 14". */
@@ -48,9 +46,10 @@ const short = (d: Date) => DAY_LABEL.format(d)
  *
  * Top to bottom it answers three questions, in the order people ask them:
  *
- *   Can I spend today?   Safe to spend, and what it is safe until.
+ *   Can I spend today?   Safe to spend, as a pace for each day, and until when.
  *   When is it tight?    The line, the floor on it, the tightest day.
- *   What makes it so?    Every bill, payday and payment ahead, by day.
+ *   What makes it so?    The sum up to payday, then every bill, payday and
+ *                        payment ahead.
  *
  * Nothing on it is typed in here except the floor - everything comes from
  * Recurring, your loans, your debts, your cards and the pay your history
@@ -97,21 +96,10 @@ export default function ForecastPage() {
   }, [forecast, showBand])
   const todayIndex = Math.max(0, (forecast?.past?.length ?? 1) - 1)
 
-  /* The events, by day, the way Transactions groups the past - a heading and
-     a hairline, then one card for the day. */
-  const byDay = useMemo(() => {
-    const groups: Array<{ key: string; date: Date; items: UpcomingItem[] }> = []
-    for (const e of forecast?.events ?? []) {
-      const key = e.date.toDateString()
-      let g = groups[groups.length - 1]
-      if (!g || g.key !== key) {
-        g = { key, date: e.date, items: [] }
-        groups.push(g)
-      }
-      g.items.push(toUpcomingItem(e, catMap, acctByName))
-    }
-    return groups
-  }, [forecast, catMap, acctByName])
+  const items = useMemo(
+    () => (forecast?.events ?? []).map(e => toUpcomingItem(e, catMap, acctByName)),
+    [forecast, catMap, acctByName],
+  )
 
   const tune = (
     <IconButton label="Forecast settings" onClick={() => navigate(FORECAST_SETTINGS_PATH)}>
@@ -133,38 +121,12 @@ export default function ForecastPage() {
   const low = forecast.lowest
   const neg = forecast.firstNegative
   const under = forecast.firstBelowFloor
-  const payday = forecast.safeUntil ? dayName(forecast.safeUntil) : null
-  const until = payday
-    ? `Until payday, ${payday === 'Tomorrow' || payday === 'Today' ? payday.toLowerCase() : payday}`
-    : 'For the next 2 weeks'
   const color = neg ? MONEY_OUT : under ? CAVEAT : MONEY_IN
-  /* Occasional income is in the walk a day at a time, so it is in the pay
-     too: switched on, it raised the projection while this row, and Pay
-     ahead in the settings, left it out. */
-  const occasional = forecast.dailyIncome > 0 ? Math.round(forecast.dailyIncome * forecast.horizonDays * 100) / 100 : 0
-  const payAhead =
-    forecast.events.filter(e => e.kind === 'income' && e.counted).reduce((s, e) => s + e.amount, 0) + occasional
-  const learned = forecast.streams.length > 0
-  const paySource = !forecast.hasIncome
-    ? settings.income === 'recurring'
-      ? 'None on Recurring yet'
-      : 'None found yet'
-    : learned && settings.income === 'history'
-      ? 'Found in your history'
-      : learned
-        ? 'Recurring, and found in your history'
-        : 'From Recurring'
-  const paySub = !occasional
-    ? paySource
-    : forecast.hasIncome
-      ? `${paySource}, and occasional income`
-      : 'Occasional income, spread out'
-  const spendSub =
-    settings.spend === 'custom'
-      ? 'Set by you'
-      : settings.spend === 'cautious'
-        ? 'A busier week than usual, per day'
-        : 'Your usual week, per day'
+  const safe = safeFigure(forecast)
+  const sum = forecast.safeSum
+  /* Keeping to the usual day would go under the floor before payday, so the
+     pace is less than usual: said, or it reads as the usual one. */
+  const slower = forecast.safePerDay != null && forecast.dailySpend != null && forecast.safePerDay < forecast.dailySpend
   const tuneIt = () => navigate(FORECAST_SETTINGS_PATH)
 
   return (
@@ -174,12 +136,20 @@ export default function ForecastPage() {
         <section className="px-5 text-center">
           <SectionLabel inset="none">Safe to spend</SectionLabel>
           <p className="mt-2 text-38 leading-none font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
-            <RollingNumber id="forecast:safe" value={forecast.safeToSpend} format={v => fmt(v, base)} />
+            <RollingNumber id="forecast:safe" value={safe.value} format={v => fmt(v, base)} />
+            {safe.unit && (
+              <span className="text-17 font-medium tracking-normal text-slate-500 dark:text-slate-400">
+                {' '}
+                {safe.unit}
+              </span>
+            )}
           </p>
-          <p className="mt-2 text-13 text-slate-500 dark:text-slate-400">
-            {until}
-            {floor > 0 ? `, above your ${fmtCompact(floor, base)} floor` : ''}
-          </p>
+          <p className="mt-2 text-13 text-slate-500 dark:text-slate-400">{safeUntilWords(forecast)}</p>
+          {slower && (
+            <p className="mt-1 text-13 font-medium text-amber-600 dark:text-amber-400">
+              Your usual is {fmt(forecast.dailySpend ?? 0, base)} a day
+            </p>
+          )}
         </section>
 
         {/* ── When is it tight? ── */}
@@ -216,30 +186,44 @@ export default function ForecastPage() {
           </div>
         </section>
 
-        {/* ── What goes into it ── */}
-        <section className="mt-7 px-5">
-          <Card clip>
+        {/* ── The sum, from today to the lowest day before payday ── */}
+        <section className="mt-8">
+          <SectionHeading>{forecast.safeUntil ? 'Until payday' : 'The next 2 weeks'}</SectionHeading>
+          <Card clip className="mx-5">
             <DetailRow
-              label="Starting from"
+              label={settings.savings ? 'Cash and banks' : 'Spending accounts'}
               value={fmt(forecast.start, base)}
-              sub={settings.savings ? 'Cash and banks, less cards' : 'Spending accounts, less cards'}
+              sub="Less what cards owe"
             />
-            <Tunable onOpen={tuneIt}>
-              <DetailRow label="Pay" value={payAhead > 0 ? `+${fmt(payAhead, base)}` : 'None'} sub={paySub} />
-            </Tunable>
-            <Tunable onOpen={tuneIt}>
+            {sum.comingIn > 0.005 && <DetailRow label="Coming in" value={`+${fmt(sum.comingIn, base)}`} />}
+            {sum.due > 0.005 && (
               <DetailRow
-                label="Everyday spending"
-                value={
-                  forecast.dailySpend
-                    ? `${fmt(forecast.dailySpend, base)} a day`
-                    : settings.spend === 'custom'
-                      ? 'None'
-                      : 'Not yet'
-                }
-                sub={forecast.dailySpend || settings.spend === 'custom' ? spendSub : 'Needs a few weeks of spending'}
+                label="Bills due"
+                value={`−${fmt(sum.due, base)}`}
+                sub={sum.dueCount === 1 ? '1 payment' : `${sum.dueCount} payments`}
               />
-            </Tunable>
+            )}
+            {!(sum.days === 0 && forecast.dailySpend) && (
+              <Tunable onOpen={tuneIt}>
+                <DetailRow
+                  label="Everyday spending"
+                  value={
+                    forecast.dailySpend
+                      ? `−${fmt(sum.everyday, base)}`
+                      : settings.spend === 'custom'
+                        ? 'None'
+                        : 'Not yet'
+                  }
+                  sub={
+                    forecast.dailySpend
+                      ? `${sum.days} ${sum.days === 1 ? 'day' : 'days'} of ${fmt(forecast.dailySpend, base)}`
+                      : settings.spend === 'custom'
+                        ? 'Set by you'
+                        : 'Needs a few weeks of spending'
+                  }
+                />
+              </Tunable>
+            )}
             <button
               type="button"
               onClick={() => setFloorOpen(true)}
@@ -247,14 +231,30 @@ export default function ForecastPage() {
             >
               <DetailRow
                 label="Floor"
-                value={floor > 0 ? fmt(floor, base) : 'None'}
+                value={floor > 0 ? `−${fmt(floor, base)}` : 'None'}
                 sub="The least you want to keep"
-                isLast
               />
             </button>
+            <div className="flex items-baseline justify-between gap-4 px-4 py-3.5">
+              <span className="text-14 font-semibold text-slate-800 dark:text-white">
+                {sum.left < 0 ? 'Short by' : 'To spare'}
+              </span>
+              <span className="text-right">
+                <span
+                  className={`block text-15 font-bold tabular-nums ${
+                    sum.left < 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'
+                  }`}
+                >
+                  {fmt(Math.abs(sum.left), base)}
+                </span>
+                {sum.left > 0 && sum.mostlySavings && (
+                  <span className="block mt-0.5 text-11 text-slate-400 dark:text-slate-500">Mostly your savings</span>
+                )}
+              </span>
+            </div>
           </Card>
           {!forecast.hasIncome && (
-            <Card padding="md" className="mt-3">
+            <Card padding="md" className="mt-3 mx-5">
               <p className="text-13 text-slate-600 dark:text-slate-300">
                 {settings.income === 'recurring'
                   ? 'No pay on Recurring yet, so only spending is counted.'
@@ -275,7 +275,7 @@ export default function ForecastPage() {
         {/* ── Every event ahead, by day ── */}
         <section className="mt-8">
           <SectionHeading>Coming up</SectionHeading>
-          {byDay.length === 0 ? (
+          {items.length === 0 ? (
             <EmptyState
               art="calendar"
               size="sm"
@@ -283,26 +283,7 @@ export default function ForecastPage() {
               body="Bills and pay on Recurring show up here."
             />
           ) : (
-            byDay.map(g => (
-              <div key={g.key} className="pb-1">
-                <div className="flex items-center gap-3 px-5 py-2">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                    {g.date.toDateString() === new Date().toDateString()
-                      ? 'Today'
-                      : g.date.toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' })}
-                  </span>
-                  <Divider className="flex-1" />
-                  <span className="text-11 text-slate-400 dark:text-slate-500 tabular-nums">
-                    {signedSum(g.items, base)}
-                  </span>
-                </div>
-                <Card clip className="mx-5">
-                  {g.items.map((item, i) => (
-                    <UpcomingRow key={item.key} item={item} isLast={i === g.items.length - 1} />
-                  ))}
-                </Card>
-              </div>
-            ))
+            <ComingUp items={items} currency={base} />
           )}
         </section>
       </div>
@@ -317,7 +298,7 @@ interface TunableProps {
   children: React.ReactNode
 }
 
-/** A row of "What goes into it" that opens the settings behind it. */
+/** A row of the sum that opens the settings behind it. */
 function Tunable({ onOpen, children }: TunableProps) {
   return (
     <button
@@ -328,12 +309,4 @@ function Tunable({ onOpen, children }: TunableProps) {
       {children}
     </button>
   )
-}
-
-/** A day's net movement, for its heading. What is not counted - a card's due
- *  date, pay not yet marked - is left out, as the line leaves it out. */
-function signedSum(items: UpcomingItem[], cur: string) {
-  const net = items.reduce((s, it) => s + (it.counted ? it.sign * it.amount : 0), 0)
-  if (Math.abs(net) < 0.005) return ''
-  return `${net > 0 ? '+' : '−'}${fmtCompact(Math.abs(net), cur)}`
 }

@@ -156,8 +156,10 @@ export function candidatesA(c: Ctx): Candidate[] {
         prio: tighter ? 92 : 75,
         order: 2,
         tokens: tighter
-          ? s`Only ${fig($(plan.safe), 'warn')} is safe to spend${until}.`
-          : s`${fig($(plan.safe))} is safe to spend${until}.`,
+          ? s`Only ${fig($(plan.safe), 'warn')} to spare${until}.`
+          : plan.safePerDay
+            ? s`${fig($(plan.safePerDay))} a day is safe to spend${until}.`
+            : s`${fig($(plan.safe))} is safe to spend${until}.`,
       })
     }
   }
