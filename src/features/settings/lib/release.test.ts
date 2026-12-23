@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import pkg from '../../../../package.json'
 
 import { CHANGELOG } from './changelog'
-import { APP_VERSION, RELEASE_DATE, RELEASE_NOTES } from './release'
+import { APP_VERSION, RELEASE_DATE, RELEASE_NOTES, SMALL_FIXES } from './release'
 
 /** [0, 6, 0] from '0.6.0'. */
 const parts = (v: string) => v.split('.').map(Number)
@@ -34,15 +34,25 @@ describe('the changelog', () => {
     }
   })
 
-  it('says a few things per release, each with a title and a sentence', () => {
+  /* The rules in docs/releasing.md: short enough to scan, so a release says a
+     few plain things and folds the rest into one line. The beta's bigger
+     releases have a little more room. */
+  it('says a few short things per release', () => {
+    const words = (s: string) => s.trim().split(/\s+/).length
     for (const r of CHANGELOG) {
-      expect(r.items.length).toBeGreaterThan(0)
-      expect(r.items.length).toBeLessThanOrEqual(8)
-      for (const item of r.items) {
-        expect(item.title.trim().length, r.version).toBeGreaterThan(0)
-        expect(item.desc.trim().length, item.title).toBeGreaterThan(0)
+      expect(r.items.length, r.version).toBeGreaterThan(0)
+      const small = r.items.findIndex(i => i.title === SMALL_FIXES.title)
+      if (small >= 0) expect(small, `${r.version}: small fixes come last`).toBe(r.items.length - 1)
+      const named = r.items.filter(i => i.title !== SMALL_FIXES.title)
+      expect(named.length, r.version).toBeLessThanOrEqual(r.version.startsWith('0.') ? 6 : 4)
+      expect(new Set(named.map(i => i.title)).size, r.version).toBe(named.length)
+      for (const { title, desc = '' } of named) {
+        expect(words(title), title).toBeLessThanOrEqual(5)
+        expect(words(desc), title).toBeLessThanOrEqual(16)
+        // One sentence: a single full stop, at the end.
+        expect(desc, title).toMatch(/^[^.]+(\.\d[^.]*)?\.$/)
         // The app's copy rule: no em dashes in anything a person reads.
-        expect(`${item.title} ${item.desc}`, item.title).not.toMatch(/—/)
+        expect(`${title} ${desc}`, title).not.toMatch(/—/)
       }
     }
   })

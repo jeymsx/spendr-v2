@@ -22,43 +22,48 @@ export const APP_VERSION = version
 /** When this release went out, 'YYYY-MM-DD'. */
 export const RELEASE_DATE = '2026-12-23'
 
+export type ReleaseKind = 'new' | 'improved' | 'fixed'
+
+/** The word each kind is labelled with, in What's New and the changelog. */
+export const KIND_LABEL: Record<ReleaseKind, string> = { new: 'New', improved: 'Improved', fixed: 'Fixed' }
+
 export interface ReleaseNote {
   /** a name What's New draws a glyph for */
   icon: string
+  kind: ReleaseKind
+  /** five words at most, naming the feature */
   title: string
-  /** one sentence, two at most */
-  desc: string
+  /** one short sentence; left out only by SMALL_FIXES */
+  desc?: string
 }
+
+/** The one line for everything too small to name. Always last in a release. */
+export const SMALL_FIXES: ReleaseNote = { icon: 'settings', kind: 'fixed', title: 'Bug fixes and small improvements' }
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    icon: 'sparkle',
-    title: 'Long names fit',
-    desc: 'On the computer, a long name in a table is shortened in the middle, so you still see how it ends. Nothing runs over the next column.',
+    icon: 'desktop',
+    kind: 'improved',
+    title: 'Long names in tables',
+    desc: 'On a computer, long names shorten in the middle, so you see both ends.',
   },
   {
-    icon: 'settings',
-    title: 'A new limit counts from now',
-    desc: 'With budgets that carry over, changing a limit no longer changes what past months left you.',
+    icon: 'chart',
+    kind: 'improved',
+    title: 'Smoother charts',
+    desc: 'Charts now move smoothly when you change the dates.',
   },
   {
-    icon: 'sparkle',
-    title: 'Charts that glide',
-    desc: 'Change the dates on a balance, net worth or forecast chart and the line moves there instead of starting over.',
+    icon: 'target',
+    kind: 'fixed',
+    title: 'Budgets that carry over',
+    desc: 'Changing a limit no longer changes what earlier months left you.',
   },
   {
-    icon: 'settings',
-    title: 'Steadier pop-ups on the phone',
-    desc: 'Two quick taps on Save count once, what you typed stays when a sync lands, and Back closes the pop-up you are in.',
+    icon: 'receipt',
+    kind: 'fixed',
+    title: 'Corrected totals',
+    desc: 'Refunds, installments, split expenses and bills in dollars now add up correctly.',
   },
-  {
-    icon: 'settings',
-    title: 'Figures put right',
-    desc: 'Fixed totals for refunds, installments, split amounts and bills in dollars, and goals marked overdue too early.',
-  },
-  {
-    icon: 'settings',
-    title: 'Deleted stays deleted',
-    desc: 'A goal you delete no longer comes back after a sync, and your theme and accent colour stay as you set them.',
-  },
+  SMALL_FIXES,
 ]

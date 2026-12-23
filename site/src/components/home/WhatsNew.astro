@@ -33,7 +33,7 @@ const TINTS = ['#2D9DFF', '#20C997', '#845EF7', '#FFB347', '#F06595', '#51CF66',
           </span>
           <div class="min-w-0">
             <h3 class="font-semibold leading-snug tracking-[-0.01em]">{n.title}</h3>
-            <p class="mt-1 text-[0.9375rem] leading-relaxed text-muted">{n.desc}</p>
+            {n.desc && <p class="mt-1 text-[0.9375rem] leading-relaxed text-muted">{n.desc}</p>}
           </div>
         </li>
       ))}

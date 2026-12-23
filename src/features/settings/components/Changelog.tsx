@@ -3,6 +3,8 @@ import SubPage from '@/shared/components/SubPage'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 
+import KindLabel from './KindLabel'
+
 /** "Sep 27, 2026". @param day 'YYYY-MM-DD' */
 function fmtDay(day: string) {
   return new Date(`${day}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -45,8 +47,15 @@ export default function ChangelogPage() {
                   key={item.title}
                   className={`px-4 py-3 ${j ? 'border-t border-slate-100 dark:border-white/[0.07]' : ''}`}
                 >
-                  <p className="text-13 font-semibold leading-snug text-slate-800 dark:text-slate-100">{item.title}</p>
-                  <p className="mt-0.5 text-12 leading-relaxed text-slate-500 dark:text-slate-400">{item.desc}</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 text-13 font-semibold leading-snug text-slate-800 dark:text-slate-100">
+                      {item.title}
+                    </p>
+                    <KindLabel kind={item.kind} />
+                  </div>
+                  {item.desc && (
+                    <p className="mt-0.5 text-12 leading-relaxed text-slate-500 dark:text-slate-400">{item.desc}</p>
+                  )}
                 </li>
               ))}
             </ul>

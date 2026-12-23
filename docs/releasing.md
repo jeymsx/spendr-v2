@@ -36,11 +36,11 @@ Spendr deploys from `main` on every push, so a push is a release.
 
 1. `npm version X.Y.Z --no-git-tag-version` (updates `package.json` and the
    lockfile).
-2. In `src/features/settings/lib/release.ts`, set `RELEASE_DATE` and write `RELEASE_NOTES`: what
-   changed, in a person's words, one or two sentences each, eight at most.
-   Every release has at least one note, a PATCH included.
+2. In `src/features/settings/lib/release.ts`, set `RELEASE_DATE` and write `RELEASE_NOTES`,
+   following the copy rules below. Every release has at least one note, a
+   PATCH included.
 3. In `src/features/settings/lib/changelog.ts`, add the previous release's notes as a static
-   entry under the current one (`release.test.js` checks the order).
+   entry under the current one (`release.test.ts` checks the order and the lengths).
 4. Check: `npm run check`, `npm test`, `npm run lint`, `npm run build`, and look
    at anything visual in a browser.
 5. Commit as `X.Y.Z: short summary`, then push, and tag it:
@@ -48,6 +48,13 @@ Spendr deploys from `main` on every push, so a push is a release.
 
 ## Copy rules for release notes
 
+- Only what a person would notice or use. Everything else is one last line,
+  `SMALL_FIXES` ("Bug fixes and small improvements").
+- Say what you can do or see now, not how it works or why it broke.
+- A plain title that names the feature, five words at most: "Smoother
+  charts", not "Charts that glide".
+- One sentence, about 12 words and never over 16.
+- A `kind` for each: `new`, `improved` or `fixed`.
+- Four notes at most, plus the small fixes line.
 - Sentence case, no em dashes (`npm run check` enforces the dashes).
-- Short: a caption, not a paragraph.
 - Notes stay out of What's New for now.

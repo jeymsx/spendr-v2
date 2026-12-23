@@ -7,7 +7,7 @@
 // @ts-ignore - the app's modules are JS with JSDoc
 import { CHANGELOG } from '../../../src/features/settings/lib/changelog'
 // @ts-ignore
-import { APP_VERSION, RELEASE_DATE, RELEASE_NOTES } from '../../../src/features/settings/lib/release'
+import { APP_VERSION, KIND_LABEL, RELEASE_DATE, RELEASE_NOTES } from '../../../src/features/settings/lib/release'
 // @ts-ignore
 import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '../../../src/features/settings/lib/policy'
 // @ts-ignore
@@ -19,9 +19,10 @@ import { toneHue, TRACKS, tierKey, tierLabel } from '../../../src/features/achie
 // @ts-ignore
 import { PH_ACCOUNTS, PH_HOLDINGS } from '../../../src/features/accounts/lib/phAccounts'
 
-export interface ChangelogItem { title: string; desc: string }
+export type ReleaseKind = 'new' | 'improved' | 'fixed'
+export interface ChangelogItem { kind: ReleaseKind; title: string; desc?: string }
 export interface Release { version: string; date: string; items: ChangelogItem[] }
-export interface ReleaseNote { icon: string; title: string; desc: string }
+export interface ReleaseNote { icon: string; kind: ReleaseKind; title: string; desc?: string }
 export interface PolicySection { h: string | null; b: string }
 export interface Achievement {
   key: string
@@ -39,6 +40,7 @@ export const version: string = APP_VERSION
 export const releaseDate: string = RELEASE_DATE
 export const releaseNotes: ReleaseNote[] = RELEASE_NOTES
 export const changelog: Release[] = CHANGELOG
+export const kindLabel: Record<ReleaseKind, string> = KIND_LABEL
 export const privacy: PolicySection[] = PRIVACY_SECTIONS
 export const terms: PolicySection[] = TERMS_SECTIONS
 export const achievements: Achievement[] = ACHIEVEMENTS

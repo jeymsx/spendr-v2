@@ -28,6 +28,8 @@ import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
 import Sheet from '@/shared/ui/Sheet'
 
+import KindLabel from './KindLabel'
+
 /* The version is package.json's, through features/settings/lib/release.ts - one number for the
    whole app. */
 const CURRENT_VERSION = APP_VERSION
@@ -63,7 +65,12 @@ const ICONS: Partial<Record<string, React.ComponentType<{ size?: number }>>> = {
   phone: IconPhoneUI,
   gift: IconGiftUI,
 }
-const WHATS_NEW = RELEASE_NOTES.map(n => ({ Icon: ICONS[n.icon] ?? IconSparkle, title: n.title, desc: n.desc }))
+const WHATS_NEW = RELEASE_NOTES.map(n => ({
+  Icon: ICONS[n.icon] ?? IconSparkle,
+  kind: n.kind,
+  title: n.title,
+  desc: n.desc,
+}))
 
 /** The first line of this release, for the notifications list. */
 export const WHATS_NEW_HEADLINE = WHATS_NEW[0].title
@@ -140,7 +147,7 @@ export default function WhatsNewModal({ onClose }: WhatsNewModalProps) {
       <Divider />
 
       <div className="py-4 flex flex-col gap-3.5">
-        {WHATS_NEW.map(({ Icon, title, desc }) => (
+        {WHATS_NEW.map(({ Icon, kind, title, desc }) => (
           <div key={title} className="flex items-start gap-3">
             {/* A tinted disc rather than a bare glyph. An 18px stroke icon on
                 the card's own white sits too light next to a bold title and
@@ -158,9 +165,12 @@ export default function WhatsNewModal({ onClose }: WhatsNewModalProps) {
             >
               <Icon size={17} />
             </span>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-slate-800 dark:text-white leading-snug">{title}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{desc}</p>
+            <div className={`min-w-0 flex-1 ${desc ? '' : 'self-center'}`}>
+              <div className="flex items-start justify-between gap-3">
+                <p className="min-w-0 text-sm font-semibold text-slate-800 dark:text-white leading-snug">{title}</p>
+                <KindLabel kind={kind} />
+              </div>
+              {desc && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{desc}</p>}
             </div>
           </div>
         ))}

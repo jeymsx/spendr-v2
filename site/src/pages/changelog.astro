@@ -2,7 +2,7 @@
 /** Every release, from the app's own changelog, newest first. */
 import Base from '../layouts/Base.astro'
 import PageHero from '../components/PageHero.astro'
-import { changelog, longDate, version } from '../data/app'
+import { changelog, kindLabel, longDate, version } from '../data/app'
 ---
 <Base title="What’s new" description={`Every Spendr release, newest first. The latest is ${version}.`}>
   <PageHero
@@ -26,8 +26,11 @@ import { changelog, longDate, version } from '../data/app'
             <ul class="surface release-items rounded-[var(--radius-card)]">
               {r.items.map(it => (
                 <li class="px-5 py-4 sm:px-6">
-                  <h3 class="font-semibold leading-snug tracking-[-0.01em]">{it.title}</h3>
-                  <p class="mt-1 text-[0.9375rem] leading-relaxed text-muted">{it.desc}</p>
+                  <div class="flex items-start justify-between gap-4">
+                    <h3 class="min-w-0 font-semibold leading-snug tracking-[-0.01em]">{it.title}</h3>
+                    <span class:list={['kind', it.kind === 'new' && 'is-new']}>{kindLabel[it.kind]}</span>
+                  </div>
+                  {it.desc && <p class="mt-1 text-[0.9375rem] leading-relaxed text-muted">{it.desc}</p>}
                 </li>
               ))}
             </ul>
@@ -45,6 +48,8 @@ import { changelog, longDate, version } from '../data/app'
   .release-dot { position: absolute; left: 0; top: 10px; width: 16px; height: 16px; border-radius: 999px; background: var(--page); box-shadow: inset 0 0 0 2px var(--muted); }
   .release-dot.is-latest { box-shadow: inset 0 0 0 2px var(--color-primary), 0 0 0 5px color-mix(in srgb, var(--color-primary) 18%, transparent); background: var(--color-primary); }
   .latest { display: inline-block; margin-left: 10px; padding: 3px 10px; border-radius: 999px; vertical-align: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0; color: #fff; background: var(--color-primary-deep); }
+  .kind { flex-shrink: 0; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; line-height: 1.25rem; color: var(--muted); box-shadow: inset 0 0 0 1px var(--hairline); }
+  .kind.is-new { color: #fff; background: var(--color-primary-deep); box-shadow: none; }
   .release-items > li + li { border-top: 1px solid var(--hairline); }
   @media (min-width: 900px) {
     .release { grid-template-columns: 220px 1fr; gap: 32px; }
