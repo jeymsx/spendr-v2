@@ -313,7 +313,8 @@ export function createHandler(
     const heldBefore = new Date(now.getTime() - LEASE_MS).toISOString()
     const claim = await rest(
       `reminders?sent_at=is.null&fire_at=lte.${encodeURIComponent(nowIso)}`
-        + `&or=(claimed_at.is.null,claimed_at.lt.${encodeURIComponent(heldBefore)})`
+        // Quoted: inside or=() a time's dots and colons are PostgREST's own.
+        + `&or=(claimed_at.is.null,claimed_at.lt.${encodeURIComponent(`"${heldBefore}"`)})`
         + '&select=id,user_id,tag,fire_at,title,body,url',
       { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ claimed_at: nowIso }) },
     )

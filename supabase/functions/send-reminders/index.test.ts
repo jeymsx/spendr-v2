@@ -192,7 +192,7 @@ describe('the handler', () => {
     expect(claim.url).toContain(`fire_at=lte.${encodeURIComponent(NOW.toISOString())}`)
     // Taken, not sent: nothing has gone out yet.
     expect(claim.body).toEqual({ claimed_at: NOW.toISOString() })
-    expect(claim.url).toContain(`or=(claimed_at.is.null,claimed_at.lt.${encodeURIComponent(new Date(NOW.getTime() - LEASE_MS).toISOString())})`)
+    expect(claim.url).toContain(`or=(claimed_at.is.null,claimed_at.lt.${encodeURIComponent(`"${new Date(NOW.getTime() - LEASE_MS).toISOString()}"`)})`)
     // The service role key in both headers, since it is a JWT-style key.
     expect(claim.headers.apikey).toBe('service-jwt')
     expect(claim.headers.Authorization).toBe('Bearer service-jwt')
