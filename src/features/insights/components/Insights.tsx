@@ -117,7 +117,7 @@ export default function Insights() {
     // Two frames: past the scroll events of the reset and of the restore.
     requestAnimationFrame(() => requestAnimationFrame(() => tracker.current?.ready()))
     /* At once, not a frame later: a Back closing through the View Transitions
-       API holds the screen until this names the card, and while it does the
+       API holds the screen until this has the card in place, and while it does the
        browser runs no frames. The surface waits its frame by itself. */
     if (landing) landing.land()
   }, [settled, kept.scroll])

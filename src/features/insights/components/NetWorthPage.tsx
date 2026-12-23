@@ -22,6 +22,7 @@ import SectionLabel from '@/shared/ui/SectionLabel'
 import { SkeletonHero } from '@/shared/ui/Skeleton'
 
 import { NetWorthChart } from './Charts'
+import MonthBars from './MonthBars'
 import { NetWorthSkeleton } from './Skeleton'
 import { TrendEmpty } from './Trend'
 
@@ -153,7 +154,10 @@ export default function NetWorthPage() {
               <section className="mt-8">
                 <SectionHeading>Month by month</SectionHeading>
                 <Card clip className="mx-5">
-                  <MonthBars months={months} thisMonth={thisMonth} />
+                  <MonthBars
+                    months={months.map(m => ({ key: m.key, label: monthName(m.key).slice(0, 3), change: m.change }))}
+                    current={thisMonth}
+                  />
                   {months.map((m, i) => (
                     <div key={m.key}>
                       <div className="flex items-center gap-3 px-4 py-3">
@@ -500,78 +504,4 @@ function heroSize(text: string) {
 function sharePct(v: number, total: number) {
   const pct = (Math.max(0, v) / total) * 100
   return pct > 0 && pct < 1 ? '<1%' : `${Math.round(pct)}%`
-}
-
-const BARS_PX = 64
-
-interface MonthBarsProps {
-  months: Array<{ key: string; value: number; change: number | null }>
-  thisMonth: string
-}
-
-/**
- * The change in each month as a bar, oldest on the left, over the list that
- * gives the figures - the shape of the last six months before the numbers.
- * Gains rise from the zero line and losses hang from it, on one scale, and
- * the line sits where the largest of each just fits: in the middle always, a
- * small loss left half the chart empty. This month is paler: it is not over.
- */
-function MonthBars({ months, thisMonth }: MonthBarsProps) {
-  const cols = [...months].reverse()
-  const changes = cols.map(m => m.change ?? 0)
-  const up = Math.max(0, ...changes)
-  const down = Math.max(0, ...changes.map(c => -c))
-  if (cols.length < 2 || !(up + down > 0.005)) return null
-  // A sliver of room at least, for the 3px the smallest bar is drawn at.
-  const share = (up / (up + down)) * BARS_PX
-  const zero = Math.round(up <= 0.005 ? 0 : down <= 0.005 ? BARS_PX : Math.min(BARS_PX - 3, Math.max(3, share)))
-  return (
-    <>
-      <div className="px-4 pt-4 pb-3" aria-hidden="true">
-        <div className="relative flex gap-2" style={{ height: BARS_PX }}>
-          {/* design-ok: a chart's zero line, not a divider between rows */}
-          <span className="absolute inset-x-0 h-px bg-slate-200 dark:bg-white/10" style={{ top: zero }} />
-          {cols.map((m, i) => {
-            const c = changes[i]
-            const room = c > 0 ? zero : BARS_PX - zero
-            const h = Math.abs(c) < 0.005 ? 0 : Math.max(3, (Math.abs(c) / (c > 0 ? up : down)) * room)
-            return (
-              <span key={m.key} className="relative flex-1">
-                {h > 0 && (
-                  <span
-                    className={`grow-y absolute inset-x-0 mx-auto max-w-[28px] ${
-                      c > 0
-                        ? 'rounded-t-md bg-emerald-500 dark:bg-emerald-400'
-                        : 'rounded-b-md bg-red-500 dark:bg-red-400'
-                    }${m.key === thisMonth ? ' opacity-50' : ''}`}
-                    style={{
-                      height: h,
-                      top: c > 0 ? zero - h : zero,
-                      transformOrigin: c > 0 ? 'bottom' : 'top',
-                      animationDelay: `${i * 45}ms`,
-                    }}
-                  />
-                )}
-              </span>
-            )
-          })}
-        </div>
-        <div className="mt-2 flex gap-2">
-          {cols.map(m => (
-            <span
-              key={m.key}
-              className={`flex-1 text-center text-10 tabular-nums ${
-                m.key === thisMonth
-                  ? 'font-semibold text-slate-600 dark:text-slate-300'
-                  : 'text-slate-400 dark:text-slate-500'
-              }`}
-            >
-              {monthName(m.key).slice(0, 3)}
-            </span>
-          ))}
-        </div>
-      </div>
-      <Divider />
-    </>
-  )
 }

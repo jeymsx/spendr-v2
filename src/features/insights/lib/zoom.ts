@@ -64,6 +64,8 @@ const HOLD_MS = 900
 let closing = false
 /** The element named for a transition, to unname when it is over. */
 let named: HTMLElement | null = null
+/** The copy of a card a page is closing into, to take away when it is over. */
+let copy: HTMLElement | null = null
 /** A transition held open until its page is ready. */
 let waiting: { kind: 'open' | 'close'; resolve: () => void } | null = null
 
@@ -79,6 +81,40 @@ function nameFor(el: HTMLElement | null) {
   if (named && named !== el) named.style.viewTransitionName = ''
   named = el
   if (el) el.style.viewTransitionName = NAME
+}
+
+/**
+ * A copy of the card, laid exactly over it, for the page to close into.
+ *
+ * The card itself is never what the transition ends on. iPhones have a bug
+ * where the element a transition lands on is not drawn again once it is over
+ * (WebKit 275698): the Net card closed into was a gap in the page, still
+ * there to tap, until the overview was next built from nothing. A copy that
+ * is taken away afterwards has nothing to leave missing, and what is under
+ * it was only ever part of the page.
+ */
+function copyOf(card: HTMLElement, r: DOMRect) {
+  const el = card.cloneNode(true) as HTMLElement
+  for (const a of ['href', 'data-zoom', 'id']) el.removeAttribute(a)
+  el.setAttribute('aria-hidden', 'true')
+  el.inert = true
+  Object.assign(el.style, {
+    position: 'fixed',
+    left: `${r.left}px`,
+    top: `${r.top}px`,
+    width: `${r.width}px`,
+    height: `${r.height}px`,
+    margin: '0',
+    transition: 'none',
+    pointerEvents: 'none',
+  })
+  document.body.appendChild(el)
+  return el
+}
+
+function dropCopy() {
+  copy?.remove()
+  copy = null
 }
 
 /**
@@ -129,6 +165,7 @@ function transition(kind: 'open' | 'close', update: () => Promise<void>) {
   const end = () => {
     delete root.dataset.zoom
     nameFor(null)
+    dropCopy()
     const main = appMain()
     if (main) main.style.viewTransitionName = ''
     closing = false
@@ -455,8 +492,8 @@ export function beginReturn(back: boolean): Return | null {
 
 /**
  * The overview's side of closing a page into its card through the View
- * Transitions API: name the card once the overview is back in place, and
- * let the transition run. The same hand-out-again rule as the surface's
+ * Transitions API: name a copy of the card once the overview is back in
+ * place, and let the transition run. The same hand-out-again rule as the surface's
  * (see beginReturn), for React's double mount in development.
  */
 function landing(trip: { key: string }): Return {
@@ -476,7 +513,9 @@ function landing(trip: { key: string }): Return {
       // Off screen, there is nothing to close into: the page just fades.
       if (card && r && r.bottom > 0 && r.top < window.innerHeight) {
         surfaceOf(card)
-        nameFor(card)
+        dropCopy()
+        copy = copyOf(card, r)
+        nameFor(copy)
       }
       finish()
     },

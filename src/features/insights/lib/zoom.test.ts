@@ -38,6 +38,10 @@ afterEach(() => {
 })
 
 const card = () => document.getElementById('card') as HTMLElement
+/** What the page closes into, while it does. */
+const copyOnScreen = () =>
+  [...document.querySelectorAll<HTMLElement>('body > *')].find(e => e.style.viewTransitionName === 'insight-zoom') ??
+  null
 
 describe('the card zoom', () => {
   it('opens through a transition, naming the card first and the page after', async () => {
@@ -70,17 +74,26 @@ describe('the card zoom', () => {
     await vi.advanceTimersByTimeAsync(1000)
     await started[0].settled
 
-    let landed = null
+    let landed: { card: string; copy: HTMLElement | null } | null = null
     closeInto(() => {
       window.history.back()
       // The overview mounting after Back: it lands the card once it is in place.
       const landing = beginReturn(true)
       landing?.land()
-      landed = card().style.viewTransitionName
+      landed = { card: card().style.viewTransitionName, copy: copyOnScreen() }
     })
     expect(started).toHaveLength(2)
     await started[1].settled
-    expect(landed).toBe('insight-zoom')
+    /* Into a copy laid over the card, never the card: an iPhone leaves
+       whatever a transition ends on undrawn. */
+    expect(landed!.card).toBe('')
+    expect(landed!.copy?.textContent).toBe('Trend')
+    expect(landed!.copy?.style.left).toBe('20px')
+    expect(landed!.copy?.getAttribute('data-zoom')).toBeNull()
+    // And the copy goes once it is over, with nothing left named.
+    await vi.advanceTimersByTimeAsync(50)
+    expect(copyOnScreen()).toBeNull()
+    expect(names().main).toBe('')
   })
 
   it('does not close into a card from the same page reached another way', async () => {

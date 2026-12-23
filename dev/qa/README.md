@@ -86,6 +86,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `notes`, `note-order` | Folders, tags and search; opening a note doesn't reorder the list |
 | `chart-ranges` | The balance, net worth and forecast charts glide between ranges instead of redrawing, and go straight there with Reduce motion (`W`; `STILL=0` or `1` for one half) |
 | `trend-phone`, `trend-desktop` | Insights' Trend: lines on and off, ranges, its settings |
+| `zoom-back` | Back from a page an Insights card opened: the card is there again, and the browser's transition ended on a copy of it (`OLD=1` for a browser without view transitions) |
 | `cash-flow-chart`, `cash-flow-report` | The cash flow chart's labels; hovering and opening its bands |
 | `export-xlsx` | The spreadsheet export and what's in it |
 | `spending-dialogs-wrapped` | 1.0.1's fixes: Spending's columns, dialog buttons, Wrapped's share icon |

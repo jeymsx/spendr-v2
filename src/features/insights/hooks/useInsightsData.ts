@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import db from '@/db/db'
 import { generateTrivia } from '@/features/insights/components/Trivia'
 import { MONTHS_SHORT, periodName, periodWindow, previousWindow } from '@/features/insights/lib/period'
+import { monthKeyOf } from '@/features/recap/lib/recap'
 import { isIncome, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
@@ -15,6 +16,15 @@ import type { Account, Category, Transaction } from '@/types'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+/** What came in and was spent in one month, or one year of a long history. */
+export interface PeriodSum {
+  /** "2026-12", or "2026" for a year. */
+  key: string
+  label: string
+  income: number
+  expense: number
+}
 
 /** A slice of the donut: one category's spending in the period. */
 export interface CategorySegment {
@@ -170,7 +180,7 @@ export function useInsightsData(period: Period) {
   )
 
   // ── Month by month (or year by year): 3M, 6M, All ──
-  const multiBarData = useMemo((): Array<{ label: string; income: number; expense: number }> => {
+  const multiBarData = useMemo((): PeriodSum[] => {
     if (period.range === '3m' || period.range === '6m') {
       const n = period.range === '3m' ? 3 : 6
       const now = new Date()
@@ -178,7 +188,12 @@ export function useInsightsData(period: Period) {
         const d = new Date(now.getFullYear(), now.getMonth() - (n - 1 - i), 1)
         const { start, end } = monthBounds(d.getFullYear(), d.getMonth())
         const txs = posted.filter(t => t.date >= start && t.date < end)
-        return { label: MONTHS_SHORT[d.getMonth()], income: sumOf(txs, 'inflow'), expense: sumOf(txs, 'expense') }
+        return {
+          key: monthKeyOf(d),
+          label: MONTHS_SHORT[d.getMonth()],
+          income: sumOf(txs, 'inflow'),
+          expense: sumOf(txs, 'expense'),
+        }
       })
     }
     if (period.range === 'all') {
@@ -201,7 +216,12 @@ export function useInsightsData(period: Period) {
         while (y < ly || (y === ly && m <= lm)) {
           const { start, end } = monthBounds(y, m)
           const txs = posted.filter(t => (t.date ?? '') >= start && (t.date ?? '') < end)
-          out.push({ label: `${MONTHS_SHORT[m]} ${y}`, income: sumOf(txs, 'inflow'), expense: sumOf(txs, 'expense') })
+          out.push({
+            key: monthKeyOf(new Date(y, m, 1)),
+            label: `${MONTHS_SHORT[m]} ${y}`,
+            income: sumOf(txs, 'inflow'),
+            expense: sumOf(txs, 'expense'),
+          })
           m++
           if (m > 11) {
             m = 0
@@ -213,7 +233,7 @@ export function useInsightsData(period: Period) {
       const years = [...new Set(posted.map(t => isoToDateInput(t.date).slice(0, 4)).filter(Boolean))].sort()
       return years.map(year => {
         const txs = posted.filter(t => isoToDateInput(t.date).startsWith(year))
-        return { label: year, income: sumOf(txs, 'inflow'), expense: sumOf(txs, 'expense') }
+        return { key: year, label: year, income: sumOf(txs, 'inflow'), expense: sumOf(txs, 'expense') }
       })
     }
     return []
