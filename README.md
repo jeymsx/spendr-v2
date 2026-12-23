@@ -100,6 +100,7 @@ values; never put a service role key here.
 | `npm run test:watch` | Runs Vitest in watch mode |
 | `npm run lint` | ESLint over the repo |
 | `npm run design` | The design check on its own (also part of `check`) |
+| `npm run gallery` | Takes the design system's pictures of every screen again (needs a dev server: `APP_PORT=5190 npm run gallery`) |
 | `npm run format` | Formats with Prettier |
 | `npm run format:check` | Reports files Prettier would change, without changing them |
 

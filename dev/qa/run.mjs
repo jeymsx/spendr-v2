@@ -1,6 +1,6 @@
 // Runs browser checks and adds them up.
 //
-//   node dev/qa/run.mjs                    every check below except csp, website and tap-targets
+//   node dev/qa/run.mjs                    every check below except csp, website, tap-targets and gallery
 //   node dev/qa/run.mjs wishlist notes     just these
 //   node dev/qa/run.mjs --jobs 3           three at a time
 //
@@ -19,9 +19,19 @@ import { fileURLToPath } from 'node:url'
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const STANDIN = process.env.STANDIN_URL ?? 'http://localhost:54321'
 /* Not checks, or not for every run: csp needs a production build, website
-   needs the site's dev server, and tap-targets is a list to read rather
-   than a pass or a fail. Name them to run them. */
-const NOT_BY_DEFAULT = new Set(['harness', 'seed', 'worst-data', 'worst-case', 'run', 'csp', 'website', 'tap-targets'])
+   needs the site's dev server, tap-targets is a list to read rather than a
+   pass or a fail, and gallery rewrites the design system's pictures. Name them to run them. */
+const NOT_BY_DEFAULT = new Set([
+  'harness',
+  'seed',
+  'worst-data',
+  'worst-case',
+  'run',
+  'csp',
+  'website',
+  'tap-targets',
+  'gallery',
+])
 
 const args = process.argv.slice(2)
 const jobsAt = args.indexOf('--jobs')

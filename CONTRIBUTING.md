@@ -44,7 +44,8 @@ Node 22 or newer. See the [README](README.md#getting-started) for Supabase.
   `src/shared/ui/motion`. The rules and their reasons are in [DESIGN.md](DESIGN.md); the
   live components are at `/design-system` in any dev server. A rule the
   system lacks gets added there first. `npm run check` flags hand-rolled
-  versions.
+  versions, and the tests fail for a part or a page the design system does
+  not know about (`designSystem/lib/components.ts` and `screens.ts`).
 - **Both layouts, always.** The phone page in `src/features/<feature>/components`, and the
   computer's route in `src/app/desktop/WebApp` (its own page, or the phone's page in
   `PhonePage` or `RouteDrawer`). The phone must not change for the
@@ -71,6 +72,7 @@ Run these before you ask for a review. CI runs the same ones.
 | `npm run typecheck` | `tsc` passes, strict, over the app and the Vite config |
 | `npm run check` | The type check, then the AST checks: unbound names, use before declaration, hooks after an early return, broken imports, hand-rolled UI, em dashes |
 | `npm run design` | The design check on its own (part of `check`) |
+| `npm run gallery` | Takes the design system's pictures of every screen again (needs a dev server: `APP_PORT=5190 npm run gallery`) |
 | `npm run lint` | ESLint, with no new errors; it also keeps imports in one order (`npx eslint --fix` sorts them) |
 | `npm test` | The Vitest suite |
 | `npm run build` | The production build |

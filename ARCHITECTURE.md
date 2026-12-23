@@ -252,7 +252,7 @@ src/
 | `reports` | PDF and spreadsheet reports |
 | `help` | Help centre pages and articles (read by `site/` too) |
 | `feedback` | Report a bug, crash log, the developer inbox |
-| `designSystem` | The developer-only design system page |
+| `designSystem` | The developer-only design system: rules, every shared part drawn live, and a picture of every screen (`lib/components.ts`, `lib/screens.ts`) |
 
 ### How it was decided
 

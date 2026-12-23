@@ -132,14 +132,9 @@ try {
   await back()
   check('Back closes quick log and stays', !(await top()) && (await path()) === '/', await path())
 
-  // A sheet on its way out.
-  await open('/')
-  await run(() => {
-    const b = [...document.querySelectorAll('nav button')].find(e =>
-      /add/i.test(e.getAttribute('aria-label') || e.innerText),
-    )
-    b.click()
-  })
+  // A sheet on its way out: the filters (Add is a menu now).
+  await open('/transactions')
+  await run(() => [...document.querySelectorAll('button')].find(b => /^Filter/.test(b.textContent.trim())).click())
   await s.sleep(800)
   const leaving = await s.evaluate(`new Promise(res => {
     document.querySelector('.sheet-overlay').click()

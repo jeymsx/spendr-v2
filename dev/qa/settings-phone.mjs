@@ -48,9 +48,17 @@ try {
     (await S.evaluate(`document.documentElement.scrollWidth - document.documentElement.clientWidth`)) <= 0,
   )
   await S.shot(`settings-phone-${THEME}-${W}.png`)
-  await tap('/^Privacy & terms$/')
-  check('Privacy & terms opens from the foot', await S.until(`/Terms of use/.test(document.body.innerText)`, 8000))
-  await open('/settings', '/Help centre/')
+  for (const [word, shows] of [
+    ['Privacy', 'What we store|Privacy'],
+    ['Terms', 'Terms of use'],
+  ]) {
+    await tap(`/^${word}$/`)
+    check(
+      `${word} opens from the foot`,
+      await S.until(`/${shows}/.test(document.querySelector('[role=dialog]')?.innerText ?? '')`, 8000),
+    )
+    await open('/settings', '/Help centre/')
+  }
   await tap('/^What’s new$/')
   check('and What’s new beside it', await S.until(`location.pathname === '/settings/changelog'`, 8000))
   await S.goto(APP + '/settings/developer', 1200)

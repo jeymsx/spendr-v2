@@ -101,6 +101,8 @@ try {
   await open('/recurring', `document.querySelector('.d-page-head') && !document.querySelector('.d-skel')`)
   await s.evaluate(mark)
   await click('.d-page-head button', 'New')
+  await s.until(`document.querySelector('[role="menuitem"]')`, 8000)
+  await click('[role="menuitem"]', 'Bill')
   await s.until(`document.querySelector('.d-drawer input')`, 8000)
   await wait()
   st = await s.evaluate(state)

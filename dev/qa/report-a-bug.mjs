@@ -148,6 +148,7 @@ try {
 
   // Not the developer: the inbox is not theirs to open.
   await A.goto(APP + '/settings/feedback', 2500)
+  await A.until(`location.pathname === '/settings'`, 20000)
   check(
     'someone else opening the inbox lands back in Settings',
     (await A.evaluate(`location.pathname`)) === '/settings',
@@ -270,6 +271,7 @@ try {
 
   // The computer's own form.
   await B.goto(APP + '/settings', 3000)
+  await B.until(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Report')`, 30000)
   await B.evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Report').click()`)
   await sleep(500)
   check(

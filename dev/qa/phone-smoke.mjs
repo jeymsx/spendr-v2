@@ -57,7 +57,7 @@ try {
   check('Home: found pay in Next 30 days', /Usual pay|Until payday/.test(home), home.slice(0, 200))
   await open(APP + '/insights/forecast', 3000)
   const fc = await text()
-  check('Forecast: pay found in history', /found in your history/i.test(fc) && /Safe to spend/.test(fc))
+  check('Forecast: what is safe to spend, until payday', /Safe to spend/.test(fc) && /Until payday/.test(fc))
   check(
     'Forecast: the sliders open its settings',
     await s.evaluate(`!!document.querySelector('button[aria-label="Forecast settings"]')`),
@@ -66,6 +66,7 @@ try {
   await s.until(`location.pathname === '/insights/forecast/settings'`, 8000)
   await s.sleep(1500)
   const fs = await text()
+  check('Forecast settings: pay found in history', /found in your history/i.test(fs))
   check('Forecast settings: lists the salary', /Salary/.test(fs) && /Twice a month/.test(fs), fs.slice(0, 200))
   check('no pull on Forecast settings', (await pull()) === 0)
   await s.evaluate(`document.querySelector('.subpage-back').click()`)

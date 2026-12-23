@@ -2,8 +2,8 @@
 
 The live design system is in the app at `/design-system` (developer only:
 Settings, then Design system; on a phone it is under Developer). It draws
-the real components and reads its
-numbers from `src/app/index.css`, `src/app/desktop/pro.css` and
+the real components, pictures every screen (`Screens`), lists every shared
+part (`All components`) and reads its numbers from `src/app/index.css`, `src/app/desktop/pro.css` and
 `src/shared/ui/motion.ts`, so it cannot drift from the code. This file
 holds the rules and the reason for each. Add a rule here when the owner
 corrects something, with its *why*.
@@ -30,6 +30,16 @@ corrects something, with its *why*.
   open in `Menu`, out of the button that was pressed, with the page still
   there. A sheet is for something you read, search, sort or fill in. *Why:
   blurring the whole screen for "Pin note" is a lot of ceremony.*
+- **A choice that decides the whole form is asked before it.** The + on
+  Recurring opens a menu (bill, income, transfer) and the form opens already
+  being that. *Why: a selector over the amount fought it for the top of the
+  page, and changing it half way rewrote the form under your thumb.*
+- **A page about one thing ends with `ActionList`:** archive, then delete in
+  red, as the last card. A form puts Delete in its title bar. *Why: the same
+  action sat in five places in four looks.*
+- **A row that opens something ends in `RowChevron`;** one that acts in place
+  does not. A row that can be moved has a `DragHandle`. Holding a row may open
+  its menu, but only as a shortcut to something already on screen.
 - **One component per job.** A switch picture inside a row that is itself the
   button is `SwitchTrack`; the control is `Switch`. A big file is a folder
   behind a front door (`src/sync/sync.ts`, `AccountForm.tsx`): callers import the
@@ -67,16 +77,36 @@ corrects something, with its *why*.
   on a 14% wash of its colour. Rows are 40px (16px corners), compact lists 36
   or 32 (12px), a page header 48, the picker 50 with its name underneath.
   Never a hand-written `.cat-tile`; the check flags one.
+- **Never white on the accent.** Words and marks on it are `text-on-primary`,
+  a knob is `--accent-knob`, a spinner is `current`. *Why: Graphite is a
+  near-black accent by day and a pale grey one at night, and white on pale
+  grey cannot be read.* The check flags it.
+- Corners by name: `rounded-xl` for what sits inside a row, `2xl` for cards
+  and fields, `3xl` for a card that is the page's subject, `--radius-sheet`
+  for a sheet, `full` for buttons and chips. No pixel radii; the check flags
+  them.
+- Three opacities for what is not at full strength: 40% cannot be used, 50%
+  is over and done, 60% is busy. *Why: "disabled" was 40 on one screen and 50
+  on the next.*
+- What is behind a panel, by token: `--scrim-soft` beside something still being
+  read, `--scrim` behind a sheet, `--scrim-photo` round a picture, and
+  `--scrim-frost` under words with no panel. *Why: there were eleven, and
+  nobody had chosen any of them.*
 - Depth comes from the surface colour, not from blur or big shadows. In
   Lights out it comes from the edge: the page is true black, a card is a
   breath off it (`#080808`) and its hairline (`--surface-edge`) says where
   it is, on the phone and the computer. *Why: any fill you can see beside
-  black is grey, and it stopped looking like the lights were out.*
+  black is grey, and it stopped looking like the lights were out.* Its greys
+  are neutral, without the slate blue the other looks have.
 - A month is drawn one way: `MonthCalendar`. No lines and no box, since the
   numbers already line up. One disc carries the state: filled is picked,
   tinted is today, and a range runs a band through it. A day with something
   on it is strong and can be pressed; one without is quiet and cannot. One
   thing in a cell: a bill's logo stands in for its number, not under it.
+- Picking one of a few, by how many and what for: `Segmented` for two to four
+  views of the same thing, `RangePills` for how far back a chart looks, `Chip`
+  for filters and for longer or uneven choices, `PickSelect` for a value in a
+  row. An amount in a form is `AmountInput`; a day is `DateField`.
 
 ## Type
 - Inter, named sizes only (`text-13`, never `text-[13px]`); the check fails
@@ -93,15 +123,15 @@ corrects something, with its *why*.
 - **Quick in, slow out:** a press answers in 90ms and settles over 320ms.
   *Why: equal durations both ways feel rubbery.*
 - Presses use the shared classes, never a hand-written `active:scale-*`:
-  `.press` (buttons, cards: 0.98), `.press-chip` (chips, swatches, small
-  controls: 0.97), `.press-icon` (icon chips: 0.9), `.press-fade` (dims,
+  `.press` (wide buttons, cards: 0.98), `.press-chip` (small buttons, chips,
+  swatches: 0.97), `.press-icon` (icon chips: 0.9), `.press-fade` (dims,
   beside the element's own `active:opacity-*` or `active:bg-*`),
   `.press-grab` (a slider thumb grows to 1.1, so the finger does not hide
   it). `npm run check` fails on `active:scale-*` outside `shared/ui`, and on
   a primitive's control with no press unless a `design-ok:` says why.
 - Every tappable thing answers the moment the finger lands: text links and
-  menu rows dim (`.press-fade`), cards and buttons shrink. `Segmented` and
-  `SegTabs` options dim too; the thumb follows on release. A clickable
+  menu rows dim (`.press-fade`), cards and buttons shrink. `Segmented`
+  options dim too; the thumb follows on release. A clickable
   element is a `<button>`; a pointer-only twin of a real control is a
   `<button tabIndex={-1} aria-hidden>`, never a clickable `<div>`.
 - Curves by name, by role: `--ease-out` (arriving, settling), `--ease-exit`
@@ -122,7 +152,11 @@ corrects something, with its *why*.
   with `design-ok:`.
 - Rows inside a card dim on press; they do not shrink. *Why: a row shrinking
   away from its card's edges reads as the list breaking.*
-- Hover changes colour, never position.
+- Hover changes colour, never position. A theme change happens in one frame.
+  A bar fills by revealing, not by its width.
+- **A message waits to be read.** A toast's time stops while it is held,
+  hovered, focused or the app is in the background. *Why: Undo is no use if it
+  leaves while you reach for it.*
 - Move with `transform`, `opacity` and `clip-path`; never animate `width`,
   `left` or `top`. A row opening its height (`Collapsible`, `Presence`) is
   the one exception. A drag writes the element's style, not React state.
@@ -221,23 +255,23 @@ and grain are allowed here, and only here.*
 - Short in tight spots: "vs last week", not "vs the week before".
 - Plain words. Help lives in `src/features/help/lib/help.ts`, shared with the website.
 
+## Kept true by
+A rule nobody checks is a rule for a month. `npm run check` and the tests
+hold these, and each says what to use instead:
+- **Hand-made parts** (`scripts/checks/designcheck.mjs`): sheets, hairlines,
+  spinners, chevrons, category tiles, segmented controls, presses, curves,
+  durations, type sizes, corners, scrims, disabled opacities, white on the
+  accent, a card inside a sheet, and errors that do not say what to do.
+- **Every shared part is in the design system**
+  (`designSystem/lib/components.test.ts`): a new file in `shared/ui` needs a
+  line saying what it is for and a page that draws it.
+- **Every screen is pictured** (`designSystem/lib/screens.test.ts`): a new
+  route needs a line and a picture, taken with `npm run gallery`.
+
 ## Not settled yet
-The December 2026 polish pass found these; the design system's "To settle"
-page tracks them until each becomes a rule above.
-- Buttons and cards pressing to 0.97 rather than 0.98 (`.press` is shared
-  with the yearly Wrapped, so it waits).
-- Two token sets (`slate-*` with `dark:` pairs on the phone, `--d-*` on the
-  computer), two disabled opacities.
-- Scrims, six looks: Sheet's black at its `scrim` prop, the guide's
-  `bg-black/55`, the QR lightbox's `bg-black/90`, quick log's frosted
-  `bg-white/88`, and on the computer `.d-scrim` (slate at 24%) beside the
-  drawer's and command palette's lighter slate at 18%. Probably two
-  strengths, a dim and a dark, in one `Scrim`.
-- Spinner tones kept only so old screens did not change: `white-40` and
-  `white-25` beside `white`, the `-gap` rings, `slate`. Each should fold
-  into `primary`, `white` or `current` when its screen is next touched.
+- Two token sets: `slate-*` with `dark:` pairs on the phone, `--d-*` on the
+  computer.
+- The computer has its own Segmented, search box, skeletons and `Dialog`
+  beside `Sheet`.
 - Escape is per overlay: two overlays open together each hear it. Sheet
   keeps its own stack; the rest rely on capture and `defaultPrevented`.
-- Radii: Card's 18px default against the 24px house rule.
-- Duplicate primitives: segmented controls, search fields, skeletons,
-  Dialog beside Sheet. (Switch tracks share `SwitchTrack` now.)

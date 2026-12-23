@@ -50,5 +50,6 @@ for (const r of ROUTES) {
   console.log(r, `${was} -> ${left.length}`, left.length ? left : '')
 }
 console.log(`${before} without the rule, ${after} with it`)
+S.check('no text ends on a line of one word', after === 0, `${before} without the rule, ${after} with it`)
 await S.close()
-process.exit(0)
+process.exit(after ? 1 : 0)

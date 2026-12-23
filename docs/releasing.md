@@ -41,9 +41,11 @@ Spendr deploys from `main` on every push, so a push is a release.
    PATCH included.
 3. In `src/features/settings/lib/changelog.ts`, add the previous release's notes as a static
    entry under the current one (`release.test.ts` checks the order and the lengths).
-4. Check: `npm run check`, `npm test`, `npm run lint`, `npm run build`, and look
+4. If anything looks different, `npm run gallery` with a dev server running:
+   it takes the design system's pictures again. Look at the ones that changed.
+5. Check: `npm run check`, `npm test`, `npm run lint`, `npm run build`, and look
    at anything visual in a browser.
-5. Commit as `X.Y.Z: short summary`, then push, and tag it:
+6. Commit as `X.Y.Z: short summary`, then push, and tag it:
    `git tag vX.Y.Z && git push origin main --tags`.
 
 ## Copy rules for release notes

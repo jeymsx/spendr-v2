@@ -13,6 +13,8 @@ const SLUGS = [
   'motion',
   'words',
   'to-settle',
+  'screens',
+  'components',
   'buttons',
   'cards',
   'inputs',
@@ -28,11 +30,13 @@ const TITLES = {
   motion: 'Motion',
   words: 'Words',
   'to-settle': 'To settle',
+  screens: 'Screens',
+  components: 'All components',
   buttons: 'Buttons',
   cards: 'Cards and lists',
   inputs: 'Inputs',
   feedback: 'Status',
-  sheets: 'Sheets',
+  sheets: 'Sheets and menus',
   desktop: 'Desktop kit',
 }
 
@@ -93,10 +97,10 @@ const TIGHT = `(() => {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
     while (w.nextNode()) {
       const n = w.currentNode
-      if (!n.textContent.trim() || n.parentElement.closest('button, a, input, [role=switch]')) continue
+      if (!n.textContent.trim() || n.parentElement.closest('button, a, input, [role=switch], .sr-only')) continue
       const g = document.createRange(); g.selectNodeContents(n); const b = g.getBoundingClientRect()
       if (!b.width) continue
-      l = Math.min(l, b.left - r.left); t = Math.min(t, b.top - r.top); rt = Math.min(rt, r.right - b.right)
+      l = Math.min(l, b.left - r.left); t = Math.min(t, b.top - r.top); rt = Math.min(rt, r.right - Math.min(b.right, n.parentElement.getBoundingClientRect().right))
     }
     if (l === 1e9) continue
     if (l < 10 || t < 8 || rt < 4) out.push(el.tagName.toLowerCase() + '.' + String(el.className).split(' ').slice(0, 3).join('.') + ' left ' + Math.round(l) + ' top ' + Math.round(t) + ' right ' + Math.round(rt))
@@ -149,6 +153,22 @@ try {
         await S.shot(`ds-${mode}-${theme}-index.png`)
       }
 
+      // The pictures are there, and one opens large and closes on Escape.
+      await S.goto(APP + '/design-system/screens', 1500)
+      await S.until(`document.querySelector('#root img[src*="gallery"]')`, 30000)
+      check(
+        `${mode} ${theme}: Screens has a picture of Home`,
+        await S.evaluate(
+          `!![...document.querySelectorAll('button')].find(b => /^Home\\b/.test(b.textContent.trim()) && b.querySelector('img'))`,
+        ),
+      )
+      await S.evaluate(`[...document.querySelectorAll('button')].find(b => b.querySelector('img')).click()`)
+      await S.until(`document.querySelector('.lightbox')`, 5000)
+      check(`${mode} ${theme}: and it opens large`, await S.evaluate(`!!document.querySelector('.lightbox img')`))
+      await S.evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`)
+      await sleep(400)
+      check(`${mode} ${theme}: and closes on Escape`, !(await S.evaluate(`!!document.querySelector('.lightbox')`)))
+
       for (const slug of SLUGS) {
         await S.goto(APP + `/design-system/${slug}`, 1500)
         await S.until(`document.body.innerText.includes(${JSON.stringify(TITLES[slug])})`, 30000)
@@ -185,8 +205,9 @@ try {
 
       // The sheet opens, and closes on Escape.
       await S.goto(APP + '/design-system/sheets', 1500)
+      await S.until(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Open a form')`, 30000)
       await S.evaluate(
-        `[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Open a sheet').click()`,
+        `[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Open a form').click()`,
       )
       await sleep(700)
       check(`${mode} ${theme}: the example sheet opens`, await S.evaluate(`!!document.querySelector('[role=dialog]')`))

@@ -145,8 +145,8 @@ try {
     )
     s.check(
       `${THEME} phone: bills a month leaves transfers out`,
-      /₱15,948\.00/.test(t),
-      t.match(/Bills a month.{0,40}/)?.[0],
+      /bills?, ₱15\.9K a month/.test(t),
+      t.match(/\d+ bills?,.{0,40}/)?.[0],
     )
     await s.shot(`transfers-phone-list-${THEME}.png`)
 
@@ -155,11 +155,11 @@ try {
     await s.until(`/Add transfer/.test(document.body.innerText)`, 20000)
     await s.sleep(800)
     const form = await ev(`(() => ({
-      on: [...document.querySelectorAll('[aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]')].map(e => e.textContent.trim()),
+      title: document.querySelector('h1')?.textContent.trim() ?? '',
       labels: [...document.querySelectorAll('label, p, span')].map(e => e.textContent.trim()),
       category: !!([...document.querySelectorAll('div:not([hidden]) > div')].find(e => e.textContent.trim().startsWith('Category') && e.offsetParent)),
     }))()`)
-    s.check(`${THEME} phone: the form opens on Transfer`, form.on.includes('Transfer'), form.on.join(', '))
+    s.check(`${THEME} phone: the form is a transfer's, and asks no kind`, form.title === 'New transfer', form.title)
     s.check(`${THEME} phone: it asks From and To`, form.labels.includes('From') && form.labels.includes('To'))
     s.check(`${THEME} phone: it asks no category`, !form.category)
     await s.shot(`transfers-phone-form-${THEME}.png`)

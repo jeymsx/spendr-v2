@@ -112,9 +112,7 @@ try {
     `[...document.querySelectorAll('nav button, nav a')].find(e => /Add/.test(e.getAttribute('aria-label') || e.innerText))`,
   )
   await s.sleep(900)
-  await click(
-    `[...document.querySelectorAll('[role=dialog] button, [role=dialog] a')].find(e => /^Expense/.test(e.innerText.trim()))`,
-  )
+  await click(`[...document.querySelectorAll('[role=menuitem]')].find(e => /^Expense/.test(e.innerText.trim()))`)
   await s.sleep(1500)
   const onForm = await path()
   await typeInto('main input[aria-label="Amount"]', '120')
@@ -165,15 +163,41 @@ try {
     `[...document.querySelectorAll('nav button, nav a')].find(e => /Add/.test(e.getAttribute('aria-label') || e.innerText))`,
   )
   await s.sleep(900)
-  await click(
-    `[...document.querySelectorAll('[role=dialog] button, [role=dialog] a')].find(e => /^Expense/.test(e.innerText.trim()))`,
-  )
+  await click(`[...document.querySelectorAll('[role=menuitem]')].find(e => /^Expense/.test(e.innerText.trim()))`)
   await s.sleep(1500)
   await sysBack()
   check(
     'Back from a form the add sheet opened lands on Home in one press',
     (await path()) === '/' && !(await dialogs()),
     `${await path()} ${await dialogs()}`,
+  )
+
+  // 7. A deleted bill's page is left, and Back does not walk into it again.
+  await open(APP + '/recurring', 2500)
+  // The first bill in the list, by its name: the list starts with a calendar.
+  const name = await s.evaluate(
+    `(async () => (await (await import('/src/db/db.ts')).default.recurring.toArray()).find(r => r.active !== false && !['income', 'transfer'].includes(r.type))?.name)()`,
+  )
+  await click(
+    `[...document.querySelectorAll('#app-main button')].findLast(b => b.innerText.includes(${JSON.stringify(name)}))`,
+  )
+  await s.until(`/^\\/recurring\\/\\d+/.test(location.pathname)`, 8000)
+  const bill = await path()
+  await s.sleep(900)
+  await click(byText('/^Delete bill$/'))
+  await s.sleep(900)
+  // Confirmed with a drag; Enter on the control is the same answer.
+  await s.evaluate(`[...document.querySelectorAll('[role=dialog] [role=button]')].at(-1)?.focus()`)
+  await s.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+  await s.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+  const left = await s.until(`location.pathname === '/recurring'`, 8000)
+  await s.sleep(900)
+  const landed = await path()
+  await sysBack()
+  check(
+    'deleting a bill goes to the list, and Back does not reopen it',
+    /^\/recurring\/\d+/.test(bill) && left && (await path()) !== bill,
+    `${bill} -> ${landed} -> ${await path()}`,
   )
 } finally {
   await s.close()

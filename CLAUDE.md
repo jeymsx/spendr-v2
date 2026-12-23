@@ -51,6 +51,12 @@ npm run build
   values. New and changed code uses its primitives, named tokens and the
   shared motion in `shared/ui/motion.ts`; a rule it lacks gets added there first.
   Old code is not migrated just for tokens: it moves when a change touches it.
+- The design system keeps itself true, and the tests fail when it is not:
+  a new part in `shared/ui` needs a line in `designSystem/lib/components.ts`
+  and a page there that draws it; a new route needs a line in
+  `designSystem/lib/screens.ts` and a picture. **Before a release that
+  changed how anything looks, run `npm run gallery`** (needs a dev server,
+  `APP_PORT`), look at what changed in `src/assets/gallery`, and commit it.
 - Every feature needs both layouts: the phone page in `src/features/<feature>/components`, and the
   computer's route in `src/app/desktop/WebApp.tsx` (its own page or the phone's page
   in `PhonePage` / `RouteDrawer`).
@@ -86,6 +92,9 @@ npm run build
   state breaks things only in dev.
 - `src/app/desktop/pro.css` is unlayered, so it beats Tailwind utilities; put desktop
   defaults in `@layer components`.
+- Leaving a page while a sheet or its question is open goes through
+  `leaveThen` (`src/shared/lib/backGuard.ts`): the sheet holds a history step,
+  and a plain `navigate` lands on that step or is undone by it.
 - Never write `balance` directly; it's worked out from the ledger
   (`src/db/balances.ts`).
 - Bash heredocs eat backslashes; write files with an editor tool instead.

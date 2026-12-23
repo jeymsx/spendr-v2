@@ -58,14 +58,17 @@ async function run(mode) {
   await s.goto(APP + '/', 4000)
   await s.evaluate(seed(tag))
   await s.goto(APP + '/transactions', 3500)
+  // A new account is set up first, on its own page; how long that takes is up to the machine.
+  await s.until(`document.querySelector('a[href="/transactions"]')`, 40000)
   // The phone opens on Home with What's New over it: put that away and go by the tab bar.
   if (await s.clickText('Got it')) await sleep(800)
   if (mode === 'phone') {
-    const went = await s.evaluate(
-      `(() => { const a = document.querySelector('a[href="/transactions"]'); a?.click(); return !!a })()`,
-    )
-    if (!went) console.log('no Transactions tab link; at', await s.evaluate('location.pathname'))
-    await sleep(2500)
+    // Pressed until it takes: setting the account up ends by going Home, sometimes after the first press.
+    for (let i = 0; i < 6; i++) {
+      await s.evaluate(`document.querySelector('nav a[href="/transactions"]')?.click()`)
+      if (await s.until(`/QA Jollibee ${tag}/.test(document.body.innerText)`, 6000)) break
+      await s.clickText('Got it')
+    }
   }
   const before = await s.evaluate(cats(tag))
 
