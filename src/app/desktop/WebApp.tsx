@@ -334,6 +334,8 @@ export default function WebApp() {
                 <Route path="backup" element={<SettingsBackup />} />
                 <Route path="changelog" element={<SettingsChangelog />} />
                 <Route path="feedback" element={<SettingsFeedback />} />
+                {/* The phone keeps the developer's rows on a page; here they are in the overview. */}
+                <Route path="developer" element={<Navigate to="/settings" replace />} />
                 {/* Part of Preferences on a computer. */}
                 <Route path="app-lock" element={<Navigate to="/settings/preferences#app-lock" replace />} />
                 <Route path="accent" element={<SettingsAccent />} />
