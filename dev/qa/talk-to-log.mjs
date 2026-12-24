@@ -78,6 +78,8 @@ function kit(s) {
     },
     home: async () => {
       await s.goto(APP + '/', 1800)
+      // A key pressed before the page is drawn has nothing listening for it.
+      await until(`document.querySelector('nav') && document.body.innerText.trim()`, 15000)
       await evaluate(WATCH)
     },
     asked: async () => (await ai()).asked,
