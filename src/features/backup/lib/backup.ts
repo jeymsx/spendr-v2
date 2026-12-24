@@ -497,7 +497,8 @@ export async function restoreBackup(raw: string | object) {
  * are queued deletions belonging to another device, and replaying them here
  * would delete rows you still have. lastSync, seeded and syncedNormalized are
  * this install's own bookkeeping; onboarded is set true by the restore itself,
- * since a database full of your money is not a first run.
+ * since a database full of your money is not a first run. smartLogging is left
+ * out too: it lets something leave the phone, and only a person says yes to that.
  */
 const BACKUP_META_KEYS = [
   'displayName',

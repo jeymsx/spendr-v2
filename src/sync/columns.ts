@@ -91,6 +91,8 @@ const OPTIONAL_COLS: Record<string, string[]> = {
     'forecast_floor',
     'trend_settings',
     'year_plan',
+    // 043. Until it runs, smart logging stays on the device it was turned on.
+    'smart_logging',
   ],
   debts: ['source_tx_id', 'source_category', 'sync_id', 'archived_at'],
   /* 010. Until it runs, a shared bill still posts and still charges the

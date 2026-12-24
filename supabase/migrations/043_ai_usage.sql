@@ -19,8 +19,11 @@
 --
 -- ── 2. The switch ──
 --
--- One nullable column on user_preferences: smart logging on or off, so what
--- somebody chose holds on their other devices too. Null is never asked.
+-- One nullable column on user_preferences, {"on": true, "at": "..."}, so what
+-- somebody chose holds on their other devices too. Null is never asked. It
+-- keeps its own time because the row has only one: a device that changed its
+-- currency would otherwise carry an old answer over a newer one, and turn on
+-- something that was turned off.
 --
 -- ── Before it runs ──
 --
@@ -75,7 +78,7 @@ grant execute on function public.count_ai_use(uuid, integer) to service_role;
 
 -- ── 2 ──
 
-alter table public.user_preferences add column if not exists smart_logging boolean;
+alter table public.user_preferences add column if not exists smart_logging jsonb;
 
 -- ── Check it applied ────────────────────────────────────────────────────────
 -- Read-only. Expect: true, 0, false, false, true, 1.

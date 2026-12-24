@@ -251,6 +251,7 @@ export type RemotePreferences = {
   forecast_floor?: unknown
   trend_settings?: unknown
   year_plan?: unknown
+  smart_logging?: unknown
   updated_at?: string
 }
 

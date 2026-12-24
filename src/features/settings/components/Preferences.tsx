@@ -1,9 +1,11 @@
-import { PauseCircle } from '@untitledui/icons'
+import { Microphone01, PauseCircle } from '@untitledui/icons'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
 import { setBudgetRollover } from '@/features/budget/lib/rolloverSettings'
+import { useSmartLogging } from '@/features/logging/hooks/useSmartLogging'
+import { SMART_DOES, SMART_SENDS } from '@/features/logging/lib/smart/smartLogging'
 import SubPage from '@/shared/components/SubPage'
 import useRates from '@/shared/hooks/useRates'
 import { useReduceMotionChosen } from '@/shared/hooks/useReduceMotion'
@@ -293,7 +295,43 @@ export default function Preferences() {
           />
         </SectionCard>
       </div>
+
+      <SmartLoggingSection />
     </SubPage>
+  )
+}
+
+/**
+ * Smart logging's switch, with what turning it on sends where under it: the
+ * one setting here that lets something leave the phone, so it says so before
+ * it is touched rather than in a policy (logging/lib/smart/smartLogging.ts).
+ * Missing from a copy of the app with no server, which could never use it.
+ */
+function SmartLoggingSection() {
+  const navigate = useNavigate()
+  const smart = useSmartLogging()
+  if (!smart.possible) return null
+  return (
+    <section id="smart-logging" aria-label="Notes and voice" className="mb-8 scroll-mt-6">
+      <SectionHeader>Notes and voice</SectionHeader>
+      <SectionCard>
+        <SettingsRow
+          iconEl={
+            <RowIcon color="blue">
+              <Microphone01 size={18} strokeWidth={1.8} />
+            </RowIcon>
+          }
+          label="Smart logging"
+          sublabel={smart.signedIn ? undefined : 'Sign in to use it'}
+          right={smart.signedIn ? <SwitchTrack on={smart.on} /> : <RowChevron />}
+          checked={smart.signedIn ? smart.on : undefined}
+          onTap={() => (smart.signedIn ? void smart.set(!smart.on) : navigate('/settings/sync'))}
+        />
+      </SectionCard>
+      <p className="mx-5 mt-2.5 text-12 leading-relaxed text-slate-500 dark:text-slate-400">
+        {SMART_DOES} {SMART_SENDS}
+      </p>
+    </section>
   )
 }
 

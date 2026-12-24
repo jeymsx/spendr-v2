@@ -83,6 +83,28 @@ describe('pullPreferences', () => {
     expect(metaStore.get('skipConfirm')!.value).toBe(true)
   })
 
+  /* The row has one time for everything in it. A device that changed its
+     currency sends its old answer about smart logging along, stamped as new. */
+  it('takes the newest answer about smart logging, not the newest row', async () => {
+    metaStore.set('smartLogging', { key: 'smartLogging', value: false, updatedAt: NEW })
+    remote.row = { currency: 'SGD', smart_logging: { on: true, at: OLD }, updated_at: '2026-09-20T00:00:00.000Z' }
+    await pullPreferences('u1')
+    expect(metaStore.get('currency')!.value).toBe('SGD')
+    expect(metaStore.get('smartLogging')!.value).toBe(false)
+
+    remote.row = { smart_logging: { on: true, at: '2026-09-21T00:00:00.000Z' }, updated_at: OLD }
+    await pullPreferences('u1')
+    expect(metaStore.get('smartLogging')!.value).toBe(true)
+  })
+
+  it('never turns smart logging on from something that is not an answer', async () => {
+    for (const smart_logging of [true, 'yes', { on: 'true', at: NEW }, { on: true }, { on: true, at: 'soon' }, null]) {
+      remote.row = { smart_logging, updated_at: NEW }
+      await pullPreferences('u1')
+      expect(metaStore.has('smartLogging')).toBe(false)
+    }
+  })
+
   it('keeps a locally-changed display name and currency too', async () => {
     metaStore.set('displayName', { key: 'displayName', value: 'James', updatedAt: NEW })
     metaStore.set('currency', { key: 'currency', value: 'SGD', updatedAt: NEW })

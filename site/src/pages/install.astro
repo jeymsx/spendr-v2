@@ -92,7 +92,7 @@ const html = (s: string) => s.replace('<svg-share/>', share)
           to update and nothing to download from a store.
         </p>
         <ul class="mt-8 space-y-3" data-reveal style="--d:120ms">
-          {['Works offline, all of it', 'Updates itself the next time you open it', 'Reminders for due dates and bills, once you turn them on', 'Face ID lock, if you want one'].map(t => (
+          {['Works offline', 'Updates itself the next time you open it', 'Reminders for due dates and bills, once you turn them on', 'Face ID lock, if you want one'].map(t => (
             <li class="flex items-center gap-3 text-[1rem]">
               <span class="grid size-6 place-items-center rounded-full bg-[color-mix(in_srgb,var(--color-primary)_16%,transparent)] text-ink"><Icon name="check" size={14} stroke={3} /></span>
               {t}
