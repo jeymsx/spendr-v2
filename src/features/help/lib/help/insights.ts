@@ -37,13 +37,25 @@ export const INSIGHTS: HelpArticle[] = [
     title: 'How do I see where my money went?',
     summary:
       'Insights splits spending by category, lists your biggest expenses and which accounts paid. On a computer, the cash flow chart shows it all at once.',
-    keywords: ['where did my money go', 'top expenses', 'biggest', 'by account', 'cash flow', 'breakdown'],
+    keywords: [
+      'where did my money go',
+      'top expenses',
+      'biggest',
+      'by account',
+      'cash flow',
+      'breakdown',
+      'why over',
+      'overspent',
+    ],
     body: [
       {
         p: 'On Insights, the ring splits your spending by category. Tap a category for its page, with everything filed under it and what you usually spend there.',
       },
       {
         p: 'Top expenses lists every expense in the period, biggest first. By account shows which accounts the money came out of.',
+      },
+      {
+        p: 'When a month went over your limits, or well over your usual, Top expenses starts with why: the categories that did it, and what was different in each, like one big day or more purchases than usual. On a computer it’s on the Spending tab. Usual is the average of the three full months before it.',
       },
       { shot: 'desktop-insights' },
       {

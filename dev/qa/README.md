@@ -88,6 +88,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `reduced-motion` | Reduce motion both ways, the phone's setting and the switch: a sheet opens without rising, the monthly Wrapped's slides arrive without moving; a run with neither sees both move (`MODES`) |
 | `home-wallet` | The computer's net worth card ends level with the cards beside it, at eight widths, and its switch |
 | `left-to-spend` | Left to spend on Home and the plan for a payday: pay that came in is offered a plan once, half of a card, savings and a line of your own each move the number, saving logs nothing, the breakdown adds up, and after that spending lowers it while paying the card, the savings or the bill does not (`PART`, `W`, `THEME`, `STYLE`) |
+| `month-over` | "Why November went ₱4,300 over" on Top expenses: past its usual or its limits it names the categories with a reason each, the figures add up to the title, nothing is cut, and an ordinary month or a longer range says nothing (`PART`, `W`, `THEME`, `STYLE`) |
 | `home-rail` | Home's nine round buttons, in order, scrolling sideways |
 | `first-visit-weight` | A signed-out first visit loads neither supabase-js nor dnd-kit; a stored session is still restored at once; links' names hold their visible words (Lighthouse's label check) |
 | `getting-started` | The Getting started list in Notifications (not Home or Help), its panel and bell row on the computer, its help article |

@@ -3,9 +3,11 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { ForecastChart } from '@/features/insights/components/Charts'
 import Highlights from '@/features/insights/components/Highlights'
+import WhyRows from '@/features/insights/components/WhyRows'
 import useForecast from '@/features/insights/hooks/useForecast'
 import { useInsightsData } from '@/features/insights/hooks/useInsightsData'
 import useTrendSettings from '@/features/insights/hooks/useTrendSettings'
+import useWhyOver from '@/features/insights/hooks/useWhyOver'
 import { FORECAST_SETTINGS_PATH } from '@/features/insights/lib/forecast'
 import { useNetWorthSeries, monthEnds, NET_RANGES, NET_RANGE_WORDS } from '@/features/insights/lib/netWorthOverTime'
 import {
@@ -22,6 +24,7 @@ import {
 } from '@/features/insights/lib/period'
 import { grainTitle, useTrend } from '@/features/insights/lib/trendData'
 import { TREND_SETTINGS_PATH } from '@/features/insights/lib/trendSettings'
+import { whyTitle } from '@/features/insights/lib/whyOver'
 import LeftStat from '@/features/payday/components/desktop/LeftStat'
 import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
 import { useRecapMonth } from '@/features/recap/hooks/useRecapMonth'
@@ -550,6 +553,7 @@ interface SpendingProps {
 
 function Spending({ data, period }: SpendingProps) {
   const navigate = useNavigate()
+  const why = useWhyOver(period)
   const [selected, setSelected] = useState<Transaction | null>(null)
   const counts = useMemo(() => {
     const n: Record<string, number> = {}
@@ -651,6 +655,16 @@ function Spending({ data, period }: SpendingProps) {
           </Panel>
         </div>
         <div className="col-span-5 flex flex-col gap-5">
+          {why && (
+            /* The title is a sentence with a figure in it, so it takes a second line rather than being cut. */
+            <Panel
+              title={<span className="block whitespace-normal text-balance py-4">{whyTitle(why)}</span>}
+              flush
+              bodyClassName="px-2 pb-2"
+            >
+              <WhyRows why={why} />
+            </Panel>
+          )}
           <Panel title="Where it went">
             <CategoryBreakdown data={data} limit={5} />
           </Panel>

@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom'
 
 import { DetailTxRow } from '@/features/accounts/components/DetailParts'
 import { useInsightsData } from '@/features/insights/hooks/useInsightsData'
+import useWhyOver from '@/features/insights/hooks/useWhyOver'
 import { periodPhrase, usePeriod } from '@/features/insights/lib/period'
+import { whyTitle } from '@/features/insights/lib/whyOver'
 import { useArrival, useZoomBack } from '@/features/insights/lib/zoom'
 import TxDetailSheet from '@/features/transactions/components/TxDetailSheet'
 import { editTransaction } from '@/features/transactions/lib/editTransaction'
@@ -18,6 +20,7 @@ import SectionLabel from '@/shared/ui/SectionLabel'
 import { SkeletonList } from '@/shared/ui/Skeleton'
 
 import { PeriodControls } from './PeriodBar'
+import WhyRows from './WhyRows'
 
 import type { Transaction } from '@/types'
 
@@ -31,6 +34,9 @@ import type { Transaction } from '@/types'
  * list does.
  *
  * Refunds are left out: money back is not something you bought.
+ *
+ * A month that went over leads with why (lib/whyOver.ts). Any other month
+ * says nothing about it.
  */
 
 export default function ExpensesPage() {
@@ -44,6 +50,7 @@ export default function ExpensesPage() {
   const periodKey = `${period.range}-${period.month ?? ''}`
   const paged = useInfiniteList(list, { resetKey: periodKey })
   const [selected, setSelected] = useState<Transaction | null>(null)
+  const why = useWhyOver(period)
   const total = list.reduce((s, t) => s + txBase(t), 0)
 
   return (
@@ -57,6 +64,14 @@ export default function ExpensesPage() {
             <EmptyState art="receipt" title={`No expenses ${periodPhrase(period)}`} />
           ) : (
             <>
+              {why && (
+                <div className="mb-6">
+                  <SectionLabel gap="loose">{whyTitle(why)}</SectionLabel>
+                  <Card clip>
+                    <WhyRows why={why} />
+                  </Card>
+                </div>
+              )}
               <SectionLabel gap="loose">
                 {list.length} expense{list.length === 1 ? '' : 's'} · {fmtCompact(total)}
               </SectionLabel>
