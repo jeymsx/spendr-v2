@@ -42,8 +42,11 @@ network to save. Supabase is the copy that other devices sync from.
 - **Migrations:** `supabase/migrations/NNN_name.sql`, numbered, run by hand
   in the Supabase SQL editor, in order. Each one is safe to run twice.
 - **Row-level security:** every table is "own rows only".
-- **Edge function:** `supabase/functions/send-reminders` sends push reminders
+- **Edge functions:** `supabase/functions/send-reminders` sends push reminders
   on a schedule (pg_cron, see `020_push_reminders.sql`).
+  `supabase/functions/spendr-ai` reads a note's lines or a recording for smart
+  logging, through Cloudflare Workers AI; it keeps nothing, and counts each
+  person's day (`043_ai_usage.sql`).
 
 ## Phone and computer
 

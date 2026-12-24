@@ -7,6 +7,8 @@ import http from 'node:http'
 
 import { WebSocketServer } from 'ws'
 
+import { aiState, answerAi, resetAi } from './ai.mjs'
+
 const PORT = Number(process.env.PORT ?? 54321)
 /** Held back before a postgres_changes event goes out, to stand for the database's round trip. */
 const DB_EVENT_DELAY_MS = Number(process.env.DB_EVENT_DELAY_MS ?? 0)
@@ -211,7 +213,17 @@ async function handle(req, res) {
   if (url.pathname === '/__reset') {
     for (const k of Object.keys(tables)) delete tables[k]
     log.length = 0
+    resetAi()
     send(200, {})
+    return
+  }
+  if (url.pathname === '/__ai') {
+    send(200, aiState(body))
+    return
+  }
+  if (url.pathname === '/functions/v1/spendr-ai') {
+    const out = await answerAi(req, body)
+    send(out.status, out.body, out.headers)
     return
   }
   if (url.pathname === '/__rows') {
