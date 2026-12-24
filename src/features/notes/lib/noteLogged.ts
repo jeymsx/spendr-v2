@@ -76,9 +76,9 @@ export function notLogged(entries: ToLog[], logged: string[]): ToLog[] {
 async function change(noteId: number, next: (logged: string[]) => string[]) {
   const note = await db.notes.get(noteId)
   if (!note) return
-  const logged = next(loggedIn(note.doc)).slice(-MOST)
+  const kept = next(loggedIn(note.doc)).slice(-MOST)
   const { logged: _was, ...attrs } = note.doc.attrs ?? {}
-  const doc: NoteDoc = { ...note.doc, attrs: logged.length ? { ...attrs, logged } : attrs }
+  const doc: NoteDoc = { ...note.doc, attrs: kept.length ? { ...attrs, logged: kept } : attrs }
   if (!Object.keys(doc.attrs!).length) delete doc.attrs
   // Not `editedAt`: nobody wrote in it, and the list is sorted by that.
   await db.notes.update(noteId, { doc, updatedAt: new Date().toISOString(), synced: UNSYNCED })

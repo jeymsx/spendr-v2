@@ -81,7 +81,7 @@ export default function Conversation({ said, thinking, onAsk, className = '' }: 
           m.who === 'me' ? (
             <p
               key={m.id}
-              className="ask-rise self-end max-w-[84%] rounded-[20px] px-4 py-2.5 text-15 leading-snug wrap-anywhere bg-slate-100 dark:bg-white/[0.10]"
+              className="ask-rise self-end max-w-[84%] rounded-3xl px-4 py-2.5 text-15 leading-snug wrap-anywhere bg-slate-100 dark:bg-white/[0.10]"
             >
               {m.text}
             </p>

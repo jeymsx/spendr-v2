@@ -85,6 +85,7 @@ const GLOBALS = new Set([
   'CustomEvent',
   'Event',
   'AbortController',
+  'AbortSignal',
   'matchMedia',
   'getComputedStyle',
   'alert',
