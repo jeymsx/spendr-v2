@@ -138,10 +138,18 @@ const goals = () => inDb(s, `return db.goals.count()`)
 const had = await goals()
 await ask('Any tips for getting a laptop for 45,000?')
 await shot('button')
+/** The database is written after the tap, and later still on a busy computer. */
+const settles = async (/** @type {number} */ n) => {
+  const from = Date.now()
+  while ((await goals()) !== n && Date.now() - from < 6000) await sleep(150)
+  return { ok: (await goals()) === n, ms: Date.now() - from }
+}
 await press('Start')
-s.check('one tap starts a goal', (await goals()) === had + 1)
-await press('Undo')
-s.check('and one takes it back', (await goals()) === had)
+const made1 = await settles(had + 1)
+s.check('one tap starts a goal', made1.ok, `${made1.ms} ms`)
+const undo = await press('Undo')
+const back = await settles(had)
+s.check('and one takes it back', undo && back.ok, `${undo ? 'pressed' : 'no Undo to press'}, ${back.ms} ms`)
 
 // ── No help today ──
 await ai({ stop: 'limit-you' })

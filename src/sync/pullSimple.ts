@@ -2,7 +2,7 @@
 
 import db, { SYNCED } from '@/db/db'
 
-import { isPendingDelete } from './deletes'
+import { getPendingDeletes, isPendingDelete } from './deletes'
 import { fetchAllRows } from './pull'
 import { accountPatch, pulledMark, sendOpeningsTheCloudLacks, updateIfUnchanged } from './pullTxs'
 import { followRename } from './push'
@@ -120,6 +120,11 @@ export async function pullSimpleTable<R extends RemoteSyncedRow>(
     const localts = target?.updatedAt ? new Date(target.updatedAt).getTime() : 0
 
     if (!target) {
+      /* Or deleted here while this pull was on its way. `pending` was read
+         before the first request went out, so a goal added and taken back a
+         moment later was not on it, looked new, and came back. The queue is
+         asked again, now that the row is known to be missing. */
+      if (isPendingDelete(await getPendingDeletes(), tableName, row)) continue
       /* New to this device. If the remote row carries no stable id, the row
          we are about to create mints one - and the server would then have no
          way to recognise its own copy, so the next push would insert a

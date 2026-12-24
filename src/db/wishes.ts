@@ -109,8 +109,9 @@ export async function markBought(syncId: string, txId: string | null) {
 export async function deleteWish(id: number) {
   const row = await db.wishes.get(id)
   if (!row) return null
-  await db.wishes.delete(id)
+  // Queued first: a sync that finds the row gone has to find out why, or it puts it back.
   if (row.syncId) await queueRemoteDelete('wishes', { sync_id: row.syncId })
+  await db.wishes.delete(id)
   return row
 }
 

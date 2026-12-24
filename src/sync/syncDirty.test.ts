@@ -1495,6 +1495,42 @@ describe('a pull never lands on a change not yet sent', () => {
   })
 })
 
+describe('a pull never brings back what was deleted while it was on its way', () => {
+  /** Deleted on this device once the pull has asked for its table, as an Undo a moment after adding does. */
+  const deletedMeanwhile = (name: string, id: unknown, syncId: string) => {
+    duringRead = async table => {
+      if (table !== name) return
+      duringRead = null
+      await tables.meta.put({ key: 'pendingDeletes', value: [{ table: name, match: { sync_id: syncId } }] })
+      await tables[name].delete(id)
+    }
+  }
+
+  it.each(['goals', 'wishes', 'debts', 'recurring', 'trips', 'accounts'])('from %s', async name => {
+    const id = await tables[name].add({ name: 'Laptop', syncId: 's1', synced: 1, updatedAt: earlier(9) })
+    server[name] = [{ id: 'r1', user_id: 'u1', sync_id: 's1', name: 'Laptop', updated_at: earlier(9) }]
+    deletedMeanwhile(name, id, 's1')
+    await pullChanges('u1', { only: new Set([name]) })
+    expect(await tables[name].toArray()).toEqual([])
+    // And the cloud has still to hear of it.
+    expect((await tables.meta.get('pendingDeletes')).value).toHaveLength(1)
+  })
+
+  it('nor a note', async () => {
+    const id = await tables.notes.add({ title: 'List', syncId: 'n1', synced: 1, updatedAt: earlier(9) })
+    server.notes = [{ id: 'r1', user_id: 'u1', sync_id: 'n1', title: 'List', body: '', updated_at: earlier(9) }]
+    deletedMeanwhile('notes', id, 'n1')
+    await pullChanges('u1', { only: new Set(['notes']) })
+    expect(await tables.notes.toArray()).toEqual([])
+  })
+
+  it('and still brings one that is new here', async () => {
+    server.goals = [{ id: 'r1', user_id: 'u1', sync_id: 's1', name: 'Laptop', updated_at: earlier(9) }]
+    await pullChanges('u1', { only: new Set(['goals']) })
+    expect(await tables.goals.toArray()).toMatchObject([{ name: 'Laptop', syncId: 's1' }])
+  })
+})
+
 describe('a device that changes hands', () => {
   beforeEach(async () => {
     await tables.meta.put({ key: 'syncedWith', value: 'somebody-else' })

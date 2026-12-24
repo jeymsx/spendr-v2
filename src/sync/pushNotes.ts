@@ -3,7 +3,7 @@
 import db, { SYNCED, TRASH_DAYS } from '@/db/db'
 
 import { upsertWithoutUnknown } from './columns'
-import { isPendingDelete, queueRemoteDelete } from './deletes'
+import { getPendingDeletes, isPendingDelete, queueRemoteDelete } from './deletes'
 import { rowToNote, rowToTrash } from './fromRemote'
 import { fetchAllRows } from './pull'
 import { pullSimpleTable } from './pullSimple'
@@ -129,7 +129,8 @@ export async function pullNotes(userId: string, pending: PendingDelete[], { firs
          typed in does not wait. The newer words stay, still marked unsent,
          and go up in the push that follows. */
       if (mine?.id != null) await updateIfUnchanged(db.notes, mine, rowToNote(row))
-      else await db.notes.add(rowToNote(row))
+      // Nor one deleted since `pending` was read (see pullSimpleTable).
+      else if (!isPendingDelete(await getPendingDeletes(), 'notes', row)) await db.notes.add(rowToNote(row))
     }
   }
 }

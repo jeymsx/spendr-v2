@@ -52,8 +52,9 @@ export async function act(action: Writes, { now, carryAll }: { now: Date; carryA
       return async () => {
         const row = await db.goals.get(id)
         if (!row) return
-        await db.goals.delete(id)
+        // Queued first: a sync that finds the goal gone has to find out why, or it puts it back.
         await deleteGoalRemote(row.name, row.syncId ?? null)
+        await db.goals.delete(id)
       }
     }
     case 'limits': {
