@@ -13,6 +13,7 @@ interface QuickParsed {
   account?: string | null
   fromAccount?: string | null
   toAccount?: string | null
+  tags?: string[]
 }
 
 /** What the add page is handed: the parse, its names resolved to the rows the pickers hold. */
@@ -25,6 +26,7 @@ export interface QuickPrefill {
   account: Account | null
   fromAccount: Account | null
   toAccount: Account | null
+  tags: string[]
 }
 
 /**
@@ -88,6 +90,7 @@ export function useQuickPrefill({
       account: byName(accounts, prefill.account),
       fromAccount: byName(accounts, prefill.fromAccount),
       toAccount: byName(accounts, prefill.toAccount),
+      tags: prefill.tags ?? [],
     })
   }, [prefill, location.key, categories, accounts])
 

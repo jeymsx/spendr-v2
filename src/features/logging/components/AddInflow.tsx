@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import db, { UNSYNCED } from '@/db/db'
+import { changeTags, fieldsFor } from '@/db/tags'
 import { applyBalanceEffect, saveTemplate, updateTransaction } from '@/db/txHelpers'
 import AccountPickerSheet from '@/features/accounts/components/AccountPickerSheet'
 import AccountSelectRow from '@/features/accounts/components/AccountSelectRow'
@@ -10,6 +11,9 @@ import { isEverydayAccount } from '@/features/accounts/lib/accountMeta'
 import CategoryRail from '@/features/categories/components/CategoryRail'
 import { useCategoryGuess, guessLabel } from '@/features/logging/hooks/useCategoryGuess'
 import { useQuickPrefill } from '@/features/logging/hooks/useQuickPrefill'
+import DescriptionField from '@/features/tags/components/DescriptionField'
+import { useEntryTags } from '@/features/tags/hooks/useEntryTags'
+import { takeTags } from '@/features/tags/lib/tags'
 import ConversionChip from '@/shared/components/ConversionChip'
 import DiscardSheet from '@/shared/components/DiscardSheet'
 import { IconChevronLeft, IconTemplate } from '@/shared/components/Icons'
@@ -19,12 +23,12 @@ import { useMetaRow, useTables } from '@/shared/hooks/useTable'
 import { baseDecimals, zeroAmount } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { homeAfterSave } from '@/shared/lib/navTrail'
+import { cleanTags } from '@/shared/lib/tagWords'
 import { isoToDateInput, dateInputToIso } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
 import AmountInput from '@/shared/ui/AmountInput'
 import Button from '@/shared/ui/Button'
 import DateField from '@/shared/ui/DateField'
-import { fieldFrame } from '@/shared/ui/Field'
 import IconButton from '@/shared/ui/IconButton'
 import PinnedTop from '@/shared/ui/PinnedTop'
 import SectionLabel from '@/shared/ui/SectionLabel'
@@ -73,6 +77,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
   const [amountStr, setAmountStr] = useState('0')
   const [description, setDescription] = useState('')
   const [date, setDate] = useState(() => localDateStr(new Date()))
+  const { tags, setTags, clearTags, changed: tagsChanged } = useEntryTags({ day: date, type: 'inflow', editTx })
   const [category, setCategory] = useState<Category | null>(null)
   const [account, setAccount] = useState<Account | null>(null)
   const [catError, setCatError] = useState(false)
@@ -129,12 +134,13 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
   // Whether leaving would lose something - see AddExpense.
   const dirty = isEdit
     ? !!account &&
-      (parseMoney(amountStr) !== Math.abs(editTx!.amount ?? 0) ||
+      (tagsChanged ||
+        parseMoney(amountStr) !== Math.abs(editTx!.amount ?? 0) ||
         description.trim() !== String(editTx!.description ?? '').trim() ||
         (!!category && category.name !== editTx!.category) ||
         account.name !== editTx!.account ||
         date !== isoToDateInput(editTx!.date))
-    : parseMoney(amountStr) > 0 || description.trim() !== '' || catChosen
+    : parseMoney(amountStr) > 0 || description.trim() !== '' || catChosen || tagsChanged
   const leaveGuard = useLeaveGuard(dirty, onCancel ?? back)
   useEffect(() => {
     if (catChosen || isEdit) return
@@ -161,6 +167,8 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
     apply: p => {
       setAmountStr(p.amount != null ? numToMoneyStr(p.amount) : '0')
       setDescription(p.description || '')
+      if (p.tags.length) setTags(p.tags)
+      else clearTags()
       setCategory(p.category ?? null)
       setCatChosen(!!p.category)
       setAccount(p.account ?? null)
@@ -232,18 +240,23 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
 
   async function handleSave(templateData: Template | null) {
     setSaving(true)
+    // A # word still in the description is a tag, not part of the name.
+    const said = takeTags(description)
+    const note = said.text.trim()
+    const wanted = cleanTags([...tags, ...said.tags])
     try {
       /* An edit changes this row and adds nothing, so it returns before the
          insert below. txId is untouched - other rows point at it. */
       if (isEdit) {
         await updateTransaction(editTx!, {
           amount,
-          description: description.trim(),
+          description: note,
           category: category!.name,
           account: account!.name,
           // Never null here: the row has a date, and the field always holds one.
           date: dateInputToIso(date, editTx!.date) as string,
         })
+        await changeTags([editTx!], { add: wanted, remove: (editTx!.tags ?? []).filter(t => !wanted.includes(t)) })
         showToast('Income updated')
         leaveGuard.leave(() => {
           if (onSaved) onSaved()
@@ -257,15 +270,17 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
       const txDate = new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds())
       const dateISO = txDate.toISOString()
       const updISO = now.toISOString()
+      const tagged = await fieldsFor(wanted)
       await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
         await db.transactions.add({
           txId: crypto.randomUUID(),
           type: 'inflow',
           amount,
-          description: description.trim(),
+          description: note,
           category: category!.name,
           account: account!.name,
           date: dateISO,
+          ...tagged,
           synced: UNSYNCED,
           updatedAt: updISO,
         })
@@ -354,20 +369,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
       {/* ── Form fields ── */}
       <div className="px-4 flex flex-col gap-4">
         {/* Description */}
-        <div>
-          <SectionLabel>Description</SectionLabel>
-          <div className={fieldFrame()}>
-            <input
-              type="text"
-              placeholder="Optional"
-              value={description}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDescription(e.target.value)}
-              className="flex-1 bg-transparent text-sm text-slate-800 dark:text-white
-                placeholder-slate-400 dark:placeholder-slate-500 outline-none min-w-0"
-              maxLength={100}
-            />
-          </div>
-        </div>
+        <DescriptionField value={description} onChange={setDescription} tags={tags} onTags={setTags} day={date} />
 
         {/* ── Category ──
             A row you swipe, not a field that opens a sheet. The sheet was

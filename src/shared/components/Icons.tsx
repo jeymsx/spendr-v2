@@ -328,6 +328,7 @@ import {
   Gift01,
   Archive,
   RefreshCcw01,
+  Hash01,
 } from '@untitledui/icons'
 
 type UuiIcon = typeof Bell01
@@ -345,6 +346,7 @@ export const IconMotion = uui(PauseCircle) // Reduce motion, in What's New
 export const IconX = uui(XClose) // dismiss, and the error toast
 export const IconTick = uui(Check) // distinct from IconCheck above, hand-drawn
 export const IconTrash = uui(Trash01)
+export const IconHash = uui(Hash01) // a tag on an entry
 export const IconArchive = uui(Archive) // put away, still there
 export const IconUnarchive = uui(RefreshCcw01) // and brought back
 export const IconCloud = uui(Cloud01) // an account's data, when a device first meets it

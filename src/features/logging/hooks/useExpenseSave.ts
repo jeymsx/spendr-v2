@@ -1,3 +1,4 @@
+import { changeTags, fieldsFor } from '@/db/tags'
 import { checkOverdraw, saveTemplate, updateTransaction } from '@/db/txHelpers'
 import { markBought } from '@/db/wishes'
 import {
@@ -8,7 +9,9 @@ import {
   postSplitWithReceivables,
 } from '@/features/logging/lib/expenseSave'
 import { localDateStr } from '@/features/logging/lib/terms'
+import { takeTags } from '@/features/tags/lib/tags'
 import { homeAfterSave } from '@/shared/lib/navTrail'
+import { cleanTags } from '@/shared/lib/tagWords'
 import { dateInputToIso } from '@/shared/lib/txDate'
 
 import type { SplitLeg } from '@/features/logging/components/AddExpenseCategory'
@@ -23,6 +26,7 @@ export interface ExpenseSaveInput {
   editTx: Transaction | null
   amount: number
   description: string
+  tags: string[]
   date: string
   category: Category | null
   account: Account | null
@@ -56,6 +60,7 @@ export function useExpenseSave({
   editTx,
   amount,
   description,
+  tags,
   date,
   category,
   account,
@@ -159,6 +164,10 @@ export function useExpenseSave({
 
   async function handleSave(templateData: Template | null) {
     setSaving(true)
+    // A # word still in the description is a tag, not part of the name.
+    const said = takeTags(description)
+    const note = said.text.trim()
+    const wanted = cleanTags([...tags, ...said.tags])
     try {
       /* Editing changes THIS row and nothing else. It never adds one, which
          is why it returns before any of the machinery below: that code posts
@@ -169,13 +178,15 @@ export function useExpenseSave({
       if (isEdit) {
         await updateTransaction(editTx!, {
           amount,
-          description: description.trim(),
+          description: note,
           category: category!.name,
           account: account!.name,
           // A plan's payment keeps a date ahead; anything else is capped at now.
           // Never null here: the row has a date, and the field always holds one.
           date: dateInputToIso(date, editTx!.date, undefined, editsPlanPayment) as string,
         })
+        // By themselves, since a tag on one month of a plan is on all of it.
+        await changeTags([editTx!], { add: wanted, remove: (editTx!.tags ?? []).filter(t => !wanted.includes(t)) })
         showToast('Expense updated')
         leaveGuard.leave(() => {
           if (onSaved) onSaved()
@@ -187,7 +198,7 @@ export function useExpenseSave({
       const now = new Date()
       const updISO = now.toISOString()
       const count = isInstallment ? installMonths : 1
-      const note = description.trim()
+      const tagged = await fieldsFor(wanted)
 
       const rows = buildExpenseRows({
         amount,
@@ -198,6 +209,7 @@ export function useExpenseSave({
         count,
         now,
         updISO,
+        tagged,
       })
 
       /* One receivable per person, each pointing at this purchase so that
@@ -219,6 +231,7 @@ export function useExpenseSave({
           splitLegs,
           shares,
           updISO,
+          tagged,
         })
         if (templateData) await saveTemplate(templateData)
         if (wishSyncId)

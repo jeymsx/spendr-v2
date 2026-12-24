@@ -13,13 +13,14 @@ import { useExpenseSave } from '@/features/logging/hooks/useExpenseSave'
 import { useGuessAutoPick } from '@/features/logging/hooks/useGuessAutoPick'
 import { useQuickPrefill } from '@/features/logging/hooks/useQuickPrefill'
 import { expensePlan } from '@/features/logging/lib/expensePlan'
+import DescriptionField from '@/features/tags/components/DescriptionField'
+import { useEntryTags } from '@/features/tags/hooks/useEntryTags'
 import { useBack } from '@/shared/hooks/useBack'
 import { useMetaRow, useTables } from '@/shared/hooks/useTable'
 import { baseDecimals } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
-import { fieldFrame } from '@/shared/ui/Field'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
 import AddExpenseAmount from './AddExpenseAmount'
@@ -110,6 +111,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
     setPeopleSplit,
     divideSummary,
   } = useExpenseFormState()
+  const { tags, setTags, clearTags, changed: tagsChanged } = useEntryTags({ day: date, type: 'expense', editTx })
 
   // Not investments or loans: money reaches those by a transfer, never a purchase.
   const accounts = useTables(['accounts'], rows => rows.filter(isEverydayAccount), [], [])
@@ -138,6 +140,8 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
     apply: p => {
       setAmountStr(p.amount != null ? numToMoneyStr(p.amount) : '0')
       setDescription(p.description || '')
+      if (p.tags.length) setTags(p.tags)
+      else clearTags()
       setCategory(p.category ?? null)
       setCatChosen(!!p.category)
       setAccount(p.account ?? null)
@@ -180,6 +184,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
     splitLegs,
     people,
     installMonths,
+    tagsChanged,
     goBack: onCancel ?? back,
   })
   useGuessAutoPick({ guess, guessedId, catChosen, isEdit, splitLegs, setCategory, setGuessedId, setCatError })
@@ -236,6 +241,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
     editTx,
     amount,
     description,
+    tags,
     date,
     category,
     account,
@@ -306,20 +312,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
       {/* ── Form fields ── */}
       <div className="px-4 flex flex-col gap-4">
         {/* Description */}
-        <div>
-          <SectionLabel>Description</SectionLabel>
-          <div className={fieldFrame()}>
-            <input
-              type="text"
-              placeholder="Optional"
-              value={description}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDescription(e.target.value)}
-              className="flex-1 bg-transparent text-sm text-slate-800 dark:text-white
-                placeholder-slate-400 dark:placeholder-slate-500 outline-none min-w-0"
-              maxLength={100}
-            />
-          </div>
-        </div>
+        <DescriptionField value={description} onChange={setDescription} tags={tags} onTags={setTags} day={date} />
 
         <AddExpenseCategory
           catError={catError}

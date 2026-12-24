@@ -5,7 +5,7 @@ import db, { UNSYNCED } from '@/db/db'
 
 import { OverdrawError, checkOverdraw } from './overdraw'
 
-import type { Template } from '@/types'
+import type { Template, Transaction } from '@/types'
 
 /**
  * Write a quick-transaction template, replacing one of the same name and type.
@@ -112,6 +112,8 @@ export async function postRefund({
       account,
       date: nowISO,
       refundOf: originalTxId,
+      // And its tags: money back on the hotel is the trip's money back.
+      ...(original.tags?.length ? { tags: original.tags, outsideLimits: original.outsideLimits ?? null } : {}),
       synced: UNSYNCED,
       updatedAt: nowISO,
     })
@@ -143,12 +145,15 @@ export async function postSplitExpense({
   description,
   legs,
   allowOverdraw = false,
+  tagged = {},
 }: {
   account: string
   date?: string
   description?: string
   legs: Array<{ category: string; amount: number }>
   allowOverdraw?: boolean
+  /** On every leg: the purchase is what was tagged, not a part of it. */
+  tagged?: Partial<Pick<Transaction, 'tags' | 'outsideLimits'>>
 }): Promise<{ splitId: string; ids: number[] }> {
   if (!account) throw new Error('A purchase needs an account.')
   const clean = (legs ?? []).filter(l => l?.category && l.amount > 0)
@@ -177,6 +182,7 @@ export async function postSplitExpense({
         account,
         date: nowISO,
         splitId,
+        ...tagged,
         synced: UNSYNCED,
         updatedAt: nowISO,
       })

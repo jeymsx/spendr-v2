@@ -13,6 +13,9 @@ export interface PersonShare {
   category?: string | null
 }
 
+/** An entry's tags, and whether they keep it out of the limits (db/tags.ts fieldsFor). */
+export type TagFields = Pick<Transaction, 'tags' | 'outsideLimits'>
+
 /** Where a share settles: the leg written for a category, and that category. */
 type LegByCategory = Record<string, { txId: string | null; category: string }>
 
@@ -38,6 +41,7 @@ export function buildExpenseRows({
   count,
   now,
   updISO,
+  tagged = {},
 }: {
   amount: number
   note: string
@@ -47,6 +51,7 @@ export function buildExpenseRows({
   count: number
   now: Date
   updISO: string
+  tagged?: TagFields
 }) {
   // One charge per month, each dated a month after the last. Future dating
   // is the point: getCreditStatus treats everything past the cutoff as
@@ -76,6 +81,7 @@ export function buildExpenseRows({
       synced: UNSYNCED,
       updatedAt: updISO,
       ...(installmentId ? { installmentId } : {}),
+      ...tagged,
     })
     dueOn = advanceNextDate(dueOn, 'monthly', firstDay)
   }
@@ -137,6 +143,7 @@ export async function postSplitWithReceivables({
   splitLegs,
   shares,
   updISO,
+  tagged = {},
 }: {
   accountName: string
   date: string
@@ -144,6 +151,7 @@ export async function postSplitWithReceivables({
   splitLegs: SplitLeg[]
   shares: PersonShare[]
   updISO: string
+  tagged?: TagFields
 }) {
   const { ids } = await postSplitExpense({
     account: accountName,
@@ -151,6 +159,7 @@ export async function postSplitWithReceivables({
     description: note || undefined,
     legs: splitLegs,
     allowOverdraw: true,
+    tagged,
   })
   const legRows = await Promise.all(ids.map(id => db.transactions.get(id)))
   const byCategory: LegByCategory = {}

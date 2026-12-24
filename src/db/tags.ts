@@ -33,7 +33,7 @@ async function put(rows: Array<{ id: number; tags: unknown }>, trips: TripRow[])
 /**
  * Put tags on entries, take them off, or both. Transfers are passed over. A
  * month of an installment plan stands for the whole plan, as it does when it
- * is filed under another category.
+ * is filed under another category, and money back on a purchase goes with it.
  *
  * @returns what the rows that changed had before
  */
@@ -49,6 +49,9 @@ export async function changeTags(
     const ids = new Set<number>()
     for (const t of txs)
       for (const row of isInstallmentRow(t) ? findInstallmentGroup(t, all) : [t]) if (row.id != null) ids.add(row.id)
+    const bought = new Set((await db.transactions.bulkGet([...ids])).map(t => t?.txId).filter(Boolean))
+    const back = await db.transactions.filter(t => !!t.refundOf && bought.has(t.refundOf)).toArray()
+    for (const t of back) ids.add(t.id!)
     const rows = (await db.transactions.bulkGet([...ids])).filter((t): t is Transaction => canTag(t))
     const before: Tagged[] = []
     const next: Array<{ id: number; tags: string[] }> = []

@@ -22,6 +22,7 @@ export function useExpenseLeaveGuard({
   splitLegs,
   people,
   installMonths,
+  tagsChanged,
   goBack,
 }: {
   isEdit: boolean
@@ -35,11 +36,13 @@ export function useExpenseLeaveGuard({
   splitLegs: unknown[] | null
   people: unknown[] | null
   installMonths: number
+  tagsChanged: boolean
   goBack: () => void
 }) {
   const dirty = isEdit
     ? !!account &&
-      (parseMoney(amountStr) !== Math.abs(editTx!.amount ?? 0) ||
+      (tagsChanged ||
+        parseMoney(amountStr) !== Math.abs(editTx!.amount ?? 0) ||
         description.trim() !== String(editTx!.description ?? '').trim() ||
         (!!category && category.name !== editTx!.category) ||
         account.name !== editTx!.account ||
@@ -49,6 +52,7 @@ export function useExpenseLeaveGuard({
       catChosen ||
       !!splitLegs?.length ||
       !!people?.length ||
-      installMonths > 0
+      installMonths > 0 ||
+      tagsChanged
   return useLeaveGuard(dirty, goBack)
 }

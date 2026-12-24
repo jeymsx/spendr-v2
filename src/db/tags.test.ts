@@ -106,6 +106,16 @@ describe('tagging entries', () => {
     expect((await get(a))?.synced).toBe(1)
     expect((await get(t))?.tags).toBeUndefined()
   })
+  it('takes the money back on a purchase with it', async () => {
+    const a = await add({ txId: 'hotel', amount: 1800 })
+    const back = await add({ txId: 'back', amount: -300, refundOf: 'hotel' })
+    await changeTags([a], { add: ['baguio'] })
+    expect((await get(back))?.tags).toEqual(['baguio'])
+    // On its own it can still be taken out.
+    await changeTags([back], { remove: ['baguio'] })
+    expect((await get(back))?.tags).toBeNull()
+    expect((await get(a))?.tags).toEqual(['baguio'])
+  })
   it('tags the whole of an installment plan', async () => {
     const months = []
     for (const n of [1, 2, 3])
