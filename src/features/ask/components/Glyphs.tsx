@@ -1,6 +1,6 @@
 import type { Glyph } from '@/features/ask/lib/answer'
 
-const PATHS: Record<Glyph | 'check' | 'send' | 'mic' | 'again', string[]> = {
+const PATHS: Record<Glyph | 'check' | 'send' | 'again', string[]> = {
   gift: ['M4 11h16v9H4z', 'M3 7h18v4H3z', 'M12 7v13', 'M12 7S10.5 3 8 3.5 8 7 12 7Z', 'M12 7s1.5-4 4-3.500S16 7 12 7Z'],
   target: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 16.500a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z'],
   receipt: ['M6 3h12v18l-3-2-3 2-3-2-3 2Z', 'M10 8h4', 'M10 12h4'],
@@ -16,7 +16,6 @@ const PATHS: Record<Glyph | 'check' | 'send' | 'mic' | 'again', string[]> = {
   ],
   check: ['m5 12.5 4.5 4.500L19 7.5'],
   send: ['M12 19V5', 'M5.5 11.5 12 5l6.5 6.5'],
-  mic: ['M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z', 'M5.5 11.500a6.5 6.5 0 0 0 13 0', 'M12 18v3'],
   again: ['M12 5v14', 'M5 12h14'],
 }
 

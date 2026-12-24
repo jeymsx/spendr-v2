@@ -1,60 +1,159 @@
+import { Microphone01 } from '@untitledui/icons'
 import { forwardRef } from 'react'
+import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
 
+import SmartLoggingSheet from '@/features/logging/components/SmartLoggingSheet'
+import FadeText from '@/features/logging/components/voice/FadeText'
+import { COUNT_FROM } from '@/features/logging/lib/voice/talk'
+import { leaveThen } from '@/shared/lib/backGuard'
+import Button from '@/shared/ui/Button'
 import { cx } from '@/shared/ui/cx'
 
 import AskGlyph from './Glyphs'
+
+import type { SmartLogging } from '@/features/logging/hooks/useSmartLogging'
+import type { Voice } from '@/features/logging/hooks/useVoice'
+import type { Talk } from '@/features/logging/lib/voice/talk'
 
 export interface AskFieldProps {
   value: string
   onChange: (value: string) => void
   onSend: () => void
+  voice: Voice
+  smart: SmartLogging
   /** An answer is on its way, or the ledger is still loading. */
   busy?: boolean
   onFocus?: () => void
   onBlur?: () => void
 }
 
-/** Where you ask: one line, with one round button at its end. */
+/** What the field says while it is a microphone. */
+function hearing(talk: Talk, left: number): string {
+  if (talk.at === 'starting') return talk.prompt ? 'Allow the microphone' : 'One second'
+  if (talk.at === 'listening')
+    return left <= COUNT_FROM ? `${left} second${left === 1 ? '' : 's'} left` : 'I’m listening'
+  return 'Reading that'
+}
+
+/**
+ * Where you ask: one line with one round button at its end. Empty, the button
+ * is a microphone; with words in it, it sends them; while it listens, it says
+ * you are done.
+ */
 const AskField = forwardRef<HTMLInputElement, AskFieldProps>(function AskField(
-  { value, onChange, onSend, busy = false, onFocus, onBlur },
+  { value, onChange, onSend, voice, smart, busy = false, onFocus, onBlur },
   ref,
 ) {
-  const ready = !!value.trim() && !busy
+  const navigate = useNavigate()
+  const { talk } = voice
+  const typing = talk.at === 'typing' || talk.at === 'asking'
+  const listening = talk.at === 'listening'
+  const written = !!value.trim()
+  const mic = typing && !written && voice.possible
+  const ready = listening || (typing && !busy && (written || mic))
+  const trouble = talk.at === 'typing' && !written ? talk.trouble : null
+
   return (
-    <form
-      className="ask-field flex h-14 items-center gap-2 rounded-full border pl-5 pr-2"
-      onSubmit={e => {
-        e.preventDefault()
-        if (ready) onSend()
-      }}
-    >
-      {/* 16px, or iOS zooms the page in on it. */}
-      <input
-        ref={ref}
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        onFocus={onFocus}
-        onBlur={onBlur}
-        placeholder="Ask or say anything"
-        aria-label="Ask Spendr"
-        enterKeyHint="send"
-        autoComplete="off"
-        maxLength={300}
-        className="min-w-0 flex-1 bg-transparent text-base outline-none text-slate-900 placeholder:text-slate-500 dark:text-white dark:placeholder:text-slate-300"
-      />
-      {/* design-ok: the field's own round button, one of its three faces (send, talk, stop). */}
-      <button
-        type="submit"
-        aria-label="Send"
-        disabled={!ready}
-        className={cx(
-          'press press-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-quick',
-          ready ? 'bg-primary text-on-primary' : 'text-slate-400 dark:text-slate-500',
-        )}
+    <>
+      {trouble && (
+        <p
+          role="alert"
+          className="ask-rise pb-3 text-center text-13 leading-relaxed text-pretty text-slate-600 dark:text-slate-300"
+        >
+          {trouble}
+        </p>
+      )}
+      <form
+        className="ask-field relative flex h-14 items-center gap-2 rounded-full border pl-5 pr-2"
+        onSubmit={e => {
+          e.preventDefault()
+          if (typing && written && !busy) onSend()
+        }}
       >
-        <AskGlyph name="send" size={18} />
-      </button>
-    </form>
+        {/* 16px, or iOS zooms the page in on it. */}
+        <input
+          ref={ref}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          placeholder="Ask or say anything"
+          aria-label="Ask Spendr"
+          enterKeyHint="send"
+          autoComplete="off"
+          maxLength={300}
+          readOnly={!typing}
+          tabIndex={typing ? undefined : -1}
+          className={cx(
+            'min-w-0 flex-1 bg-transparent text-base outline-none text-slate-900 placeholder:text-slate-500 dark:text-white dark:placeholder:text-slate-300',
+            !typing && 'opacity-0 pointer-events-none',
+          )}
+        />
+        {!typing && (
+          <span className="absolute inset-y-0 left-5 right-14 flex items-center justify-between gap-2 text-base">
+            <span role="status">
+              <FadeText text={hearing(talk, voice.left)} />
+            </span>
+            <Button
+              size="xs"
+              variant="quiet"
+              className="px-3 animate-[fadeIn_var(--dur-base)_var(--ease-out)_both]"
+              onClick={voice.cancel}
+            >
+              Cancel
+            </Button>
+          </span>
+        )}
+        {/* design-ok: the field's own round button, one of its three faces. */}
+        <button
+          type={mic || listening ? 'button' : 'submit'}
+          aria-label={listening ? 'Done talking' : mic ? 'Say it instead' : 'Send'}
+          disabled={!ready}
+          onClick={
+            listening
+              ? voice.done
+              : mic
+                ? () => {
+                    // The keyboard would sit over the light.
+                    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+                    voice.tap()
+                  }
+                : undefined
+          }
+          className={cx(
+            'press press-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-quick',
+            mic
+              ? 'bg-slate-900/[0.06] text-slate-700 dark:bg-white/[0.12] dark:text-white'
+              : ready
+                ? 'bg-primary text-on-primary'
+                : 'text-slate-400 dark:text-slate-500',
+          )}
+        >
+          {mic ? (
+            <Microphone01 size={18} strokeWidth={1.8} />
+          ) : (
+            <AskGlyph name={listening ? 'check' : 'send'} size={18} />
+          )}
+        </button>
+      </form>
+      {createPortal(
+        <SmartLoggingSheet
+          open={talk.at === 'asking'}
+          onClose={() => {
+            if (smart.signedIn && !smart.on) void smart.set(false)
+            voice.cancel()
+          }}
+          onTurnOn={() => {
+            void smart.set(true)
+            voice.carryOn()
+          }}
+          signedIn={smart.signedIn}
+          onSignIn={() => leaveThen(() => navigate('/settings/sync'))}
+        />,
+        document.body,
+      )}
+    </>
   )
 })
 

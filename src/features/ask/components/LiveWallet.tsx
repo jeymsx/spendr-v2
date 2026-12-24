@@ -3,8 +3,6 @@ import { useEffect, useRef } from 'react'
 import WalletFace, { EYES } from '@/shared/components/WalletFace'
 import { useReduceMotion } from '@/shared/hooks/useReduceMotion'
 
-import type { RefObject } from 'react'
-
 /**
  * What the wallet is doing, and so where it looks:
  * `read` follows what is being typed, `think` looks about with its card
@@ -48,7 +46,7 @@ export interface LiveWalletProps {
   /** 0 to 1: how far along the field the caret is. */
   look?: number
   /** 0 to 1: how loud the voice is now. Read each frame, so it never draws React again. */
-  loud?: RefObject<number>
+  level?: () => number
   className?: string
 }
 
@@ -58,7 +56,7 @@ export interface LiveWalletProps {
  * costs nothing. With motion reduced it still smiles and still looks, and
  * goes there at once.
  */
-export default function LiveWallet({ size, mood, look = 0, loud, className }: LiveWalletProps) {
+export default function LiveWallet({ size, mood, look = 0, level, className }: LiveWalletProps) {
   const svg = useRef<SVGSVGElement>(null)
   const reduce = useReduceMotion()
   const now = useRef(REST)
@@ -101,7 +99,7 @@ export default function LiveWallet({ size, mood, look = 0, loud, className }: Li
       frame = 0
       const { mood: m, look: at } = aim.current
       // Still poses when motion is reduced: a look, with nothing on its way there.
-      const want = poseFor(m, reduce ? 0 : t - began, at, loud?.current ?? 0)
+      const want = poseFor(m, reduce ? 0 : t - began, at, level?.() ?? 0)
       const dt = Math.min(64, t - (last || t))
       last = t
       const k = reduce ? 1 : 1 - Math.exp(-dt / 70)
@@ -136,7 +134,7 @@ export default function LiveWallet({ size, mood, look = 0, loud, className }: Li
       clearTimeout(timer)
       wake.current = () => {}
     }
-  }, [reduce, loud])
+  }, [reduce, level])
 
   return <WalletFace ref={svg} size={size} live className={className} />
 }

@@ -7,7 +7,7 @@
 import { session, sleep, APP } from './harness.mjs'
 import { seedIdb } from './seed.mjs'
 
-export const STANDIN = 'http://localhost:54321'
+export const STANDIN = process.env.STANDIN_URL ?? 'http://localhost:54321'
 
 const SESSION = JSON.stringify({
   access_token: 'tokA',

@@ -80,6 +80,14 @@ export function setDone(id: number, key: string, done: Done | null) {
   })
 }
 
+/** An answer that a better one is about to take the place of, and the question it was to. */
+export function takeBack(id: number) {
+  const at = talk.said.findIndex(m => m.id === id)
+  if (at < 0) return
+  const from = talk.said[at - 1]?.who === 'me' ? at - 1 : at
+  set({ ...talk, said: [...talk.said.slice(0, from), ...talk.said.slice(at + 1)] })
+}
+
 export const clearTalk = () => set({ said: [], thinking: false })
 
 /** What the last answer was to, for a question that leans on it. */

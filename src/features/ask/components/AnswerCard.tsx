@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 
 import { act, writes } from '@/features/ask/lib/act'
-import { setDone } from '@/features/ask/lib/talk'
+import { setDone, takeBack } from '@/features/ask/lib/talk'
 import { money, plural } from '@/features/ask/lib/words'
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import SmartLoggingSheet from '@/features/logging/components/SmartLoggingSheet'
@@ -64,10 +64,13 @@ const GlyphTile = ({ name, done = false }: { name: Glyph; done?: boolean }) => (
 
 /** Asks to turn smart logging on, then asks the question that wanted it again. */
 function SmartOffer({
+  id,
   question,
   onAsk,
   onClose,
 }: {
+  /** The answer that is offering it. */
+  id: number
   question: string
   onAsk: (q: string) => void
   onClose: () => void
@@ -81,6 +84,7 @@ function SmartOffer({
     if (!go) return
     const t = setTimeout(() => {
       onClose()
+      takeBack(id)
       onAsk(question)
     })
     return () => clearTimeout(t)
@@ -140,7 +144,7 @@ function Offers({ offers, message, onAsk }: { offers: Offer[]; message: Spendrs;
   return (
     <>
       {rows}
-      {smart !== null && <SmartOffer question={smart} onAsk={onAsk} onClose={() => setSmart(null)} />}
+      {smart !== null && <SmartOffer id={message.id} question={smart} onAsk={onAsk} onClose={() => setSmart(null)} />}
     </>
   )
 }

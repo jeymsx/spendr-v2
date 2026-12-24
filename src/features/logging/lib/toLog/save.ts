@@ -1,5 +1,5 @@
-import db, { UNSYNCED } from '@/db/db'
 import { applyBalanceEffects } from '@/db/balances'
+import db, { UNSYNCED } from '@/db/db'
 import { deleteTxGroup } from '@/db/txHelpers'
 import { receivedLeg } from '@/features/transactions/lib/transferLegs'
 

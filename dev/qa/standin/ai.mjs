@@ -10,12 +10,14 @@
 //   POST /__ai {"stop": "limit-all"}                    off | limit-you | limit-all | failed | signed-out
 //   POST /__ai {"delay": 1500}                          how long it takes
 //   POST /__ai {"lie": true}                            invents amounts, names and entries
+//   POST /__ai {"question": {"do": "left"}}           what a question to Ask Spendr is about
 //   GET  /__ai                                          how many times it was asked, and with what
 //   POST /__reset                                       forgets all of it
 import { createHandler } from '../../../supabase/functions/spendr-ai/index.ts'
 
 const fresh = () => ({
   heard: 'grab 250, kape 180, gcash',
+  question: /** @type {object} */ ({ do: 'lost' }),
   stop: /** @type {string|null} */ (null),
   delay: 0,
   lie: false,
@@ -116,8 +118,9 @@ const pretend = async (/** @type {string} */ url, /** @type {any} */ init) => {
   if (ai.stop === 'limit-all') return Response.json({ errors: [{ code: 3036 }] }, { status: 429 })
   if (ai.stop === 'failed') return Response.json({ errors: [{ code: 5000 }] }, { status: 500 })
   if (url.includes('whisper')) return Response.json({ result: { text: ai.heard }, success: true })
-  const entries = read(JSON.parse(body.messages[1].content))
-  return Response.json({ choices: [{ message: { content: JSON.stringify({ entries }) } }] })
+  const sent = JSON.parse(body.messages[1].content)
+  const said = 'text' in sent ? ai.question : { entries: read(sent) }
+  return Response.json({ choices: [{ message: { content: JSON.stringify(said) } }] })
 }
 
 /**

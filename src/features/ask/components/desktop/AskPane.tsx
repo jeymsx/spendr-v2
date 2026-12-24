@@ -20,7 +20,7 @@ import IconButton from '@/shared/ui/IconButton'
  * over it (web.css .ask-pane).
  */
 export default function AskPane() {
-  const { said, thinking, mood, look, empty, ask, field } = useAskScreen()
+  const { said, thinking, mood, look, level, empty, ask, field } = useAskScreen()
   const name = String(useMeta<string>('userName') ?? '')
     .trim()
     .split(/\s+/)[0]
@@ -33,9 +33,9 @@ export default function AskPane() {
 
   return (
     <aside className="ask-pane" aria-label="Ask Spendr">
-      <AskLight mood={mood} hero={false} />
+      <AskLight mood={mood} level={level} hero={false} />
       <header className="relative z-10 flex h-16 shrink-0 items-center gap-2.5 px-4">
-        <LiveWallet size={34} mood={mood} look={look} />
+        <LiveWallet size={34} mood={mood} look={look} level={level} />
         <h2 className="flex-1 text-15 font-semibold">Ask Spendr</h2>
         {!empty && (
           <IconButton label="New chat" onClick={clearTalk} disabled={thinking}>

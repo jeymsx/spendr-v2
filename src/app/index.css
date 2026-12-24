@@ -4736,7 +4736,6 @@ html.dark .ask-field:focus-within {
 /* Its light: four soft shapes at the foot, drawn once at their full size and
    only moved after that. The one light of its own in the app (DESIGN.md). */
 .ask-light {
-  --loud: 0;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -4773,10 +4772,6 @@ html.dark .ask-light.is-thinking {
 .ask-light.is-hero > span {
   transform: scaleY(1);
 }
-.ask-light.is-listening > span {
-  transform: scaleY(calc(1.25 + var(--loud) * 1.1));
-  transition-duration: 90ms;
-}
 .ask-light > :nth-child(1) {
   left: -20%;
   width: 76%;
@@ -4807,6 +4802,11 @@ html.dark .ask-light > :nth-child(2) {
 }
 html.dark .ask-light > :nth-child(4) {
   background: #a9d8ff;
+}
+/* Quick log's own light has taken over (voice/VoiceLight.tsx). */
+.ask-light.is-listening,
+html.dark .ask-light.is-listening {
+  opacity: 0;
 }
 @keyframes askSway {
   from {

@@ -25,7 +25,7 @@ import LiveWallet from './LiveWallet'
 export default function AskPage() {
   const back = useBack('/')
   const screen = useAskScreen()
-  const { said, thinking, mood, look, empty, ask, field } = screen
+  const { said, thinking, mood, look, level, empty, ask, field } = screen
   const name = String(useMeta<string>('userName') ?? '')
     .trim()
     .split(/\s+/)[0]
@@ -45,7 +45,7 @@ export default function AskPage() {
       )}
       style={vp.open ? { height: vp.height, transform: vp.top ? `translateY(${vp.top}px)` : undefined } : undefined}
     >
-      <AskLight mood={mood} hero={empty && !vp.open} />
+      <AskLight mood={mood} level={level} hero={empty && !vp.open} />
 
       <header className="relative z-10 flex items-center justify-between px-5 pt-safe-header">
         <IconButton label="Back" onClick={back}>
@@ -61,7 +61,7 @@ export default function AskPage() {
 
       <div className={cx('ask-wallet', vp.open && 'is-small')}>
         <div className="ask-float">
-          <LiveWallet size={164} mood={mood} look={look} />
+          <LiveWallet size={164} mood={mood} look={look} level={level} />
         </div>
         <p className="ask-hello" aria-hidden={!empty}>
           {name ? `Hey ${name}!` : 'Hey!'}
