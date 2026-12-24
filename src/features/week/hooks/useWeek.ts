@@ -31,10 +31,14 @@ export default function useWeek(week: Date | null): Week | undefined {
       if (!week || stored === undefined) return undefined
       const now = new Date()
       const tries = readTries(stored)
-      const look = weekLook({ transactions, categories, recurring, trips, tries, week, currency, now })
+      const found = weekLook({ transactions, categories, recurring, trips, tries, week, currency, now })
       const nextWeek = addDays(mondayOf(week), 7)
       const next = isoDay(nextWeek)
-      const said = tries.find(t => t.week === next && t.category === look?.idea?.category)
+      const said = tries.find(t => t.week === next && t.currency === currency)
+      /* What was taken up stays as it was agreed to, though an entry changed
+         since would suggest something else. */
+      const look =
+        found && said?.answer === 'yes' ? { ...found, idea: { category: said.category, limit: said.limit } } : found
       return {
         look,
         next,
