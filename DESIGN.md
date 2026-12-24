@@ -261,8 +261,8 @@ and grain are allowed here, and only here (Ask Spendr’s light aside).*
   shape on three slides in a row (a test checks). Without WebGL, the still
   CSS glow (`YearGlow.tsx`).
 - **Chapters.** The money (coral), the habits (lime), who you were (lilac),
-  Spendr's blue for the opening, plan and close. Each opens with a short line
-  of its own, three seconds long.
+  Spendr's blue for the opening, the one line about the year, the plan and the
+  close. Each opens with a short line of its own, three seconds long.
 - **Each slide stays as long as it takes to read** (`YEAR_SLIDES` in
   `yearTheme.ts`). A counting number holds the clock until it is done;
   share comes in 1.8 seconds into a slide.

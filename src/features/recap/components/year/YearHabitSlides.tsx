@@ -245,3 +245,20 @@ export function YearPersonalitySlide({ y }: YearPersonalitySlideProps) {
     </Beats>
   )
 }
+
+export interface YearLineSlideProps {
+  y: YearWrapped
+}
+
+/** The one sentence about this year that no other slide says, and the figures behind it. */
+export function YearLineSlide({ y }: YearLineSlideProps) {
+  if (!y.line) return null
+  return (
+    <Beats className="justify-center gap-4">
+      <Headline>
+        <span className="break-words tabular-nums">{y.line.text}</span>
+      </Headline>
+      <Caption after={1}>{y.line.sub}</Caption>
+    </Beats>
+  )
+}

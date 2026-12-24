@@ -75,6 +75,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `report-a-bug` | Report a bug from the phone; the developer's inbox on the computer |
 | `year-wrapped` | The yearly Wrapped on phone and computer, light and dark; taking the plan; the plan check in a monthly Wrapped |
 | `year-wrapped-music` | The yearly Wrapped's music: starts on a tap, crossfades between chapters with no gap, survives fast Next and Back, pause and the switch |
+| `year-line` | The one line on the yearly Wrapped: more kept, somewhere new with a long name, a trip, and none for a year with little in it; where it stands and what its share button sends (`PART=phone\|web`) |
 | `design-system` | Every design-system page for the developer, phone and computer, light and dark; anyone else sent back |
 | `gallery` | Not a check of one thing: a picture of every screen, phone and computer, in light, dark and Lights out, for the design system's Screens page (`npm run gallery`; `ON`, `LOOK`, `ONLY`, `PART=1/3`, `ACCENT`, `OUT`). Says so when a screen runs past the edge or logs an error. Not in the default run |
 | `change-the-others` | Recategorising one row offers to move the others like it |

@@ -14,7 +14,7 @@ import { plural } from '@/shared/lib/plural'
 import PlanSheet from './PlanSheet'
 import { YearCardsSlide } from './YearCardsSlide'
 import YearField from './YearField'
-import { YearBadges, YearBudgets, YearDays, YearNetWorth, YearPersonalitySlide } from './YearHabitSlides'
+import { YearBadges, YearBudgets, YearDays, YearLineSlide, YearNetWorth, YearPersonalitySlide } from './YearHabitSlides'
 import { YearPlanSlide } from './YearPlanSlide'
 import { YearBiggest, YearCategories, YearIntro, YearMonths, YearSpent, YearTeaser } from './YearSlides'
 
@@ -36,6 +36,7 @@ const NAMES = {
   badges: 'Badges',
   you: 'Who you were',
   personality: 'Your money personality',
+  line: 'One thing about your year',
   plan: 'Your game plan',
   outro: 'The end of the year',
   cards: 'Cards to share',
@@ -199,6 +200,8 @@ export default function YearStory({
         )
       case 'personality':
         return <YearPersonalitySlide y={y} />
+      case 'line':
+        return <YearLineSlide y={y} />
       case 'plan':
         return <YearPlanSlide y={y} taken={!!taken} onUse={() => setPlanOpen(true)} />
       case 'outro':

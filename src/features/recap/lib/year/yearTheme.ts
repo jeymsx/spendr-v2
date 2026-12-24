@@ -18,8 +18,8 @@
  *
  * The story runs in chapters, each opened by a short line on its own slide:
  * the money (coral), the habits (lime), who you were (lilac), and Spendr's
- * own blue for the opening, the plan and the close. No shape is used on
- * three slides in a row.
+ * own blue for the opening, the line about the year, the plan and the close.
+ * No shape is used on three slides in a row.
  */
 
 export type FieldKind = 'arcs' | 'rings' | 'blobs' | 'fan' | 'portal' | 'stage'
@@ -107,6 +107,7 @@ export const YEAR_SLIDES: Record<string, { theme: keyof typeof YEAR_THEMES; fiel
   badges: { theme: 'lime', field: 'fan', ms: 6500 },
   you: { theme: 'lilac', field: 'arcs', ms: 3500 },
   personality: { theme: 'lilac', field: 'portal', ms: 8000 },
+  line: { theme: 'blue', field: 'rings', ms: 6000 },
   plan: { theme: 'blue', field: 'blobs', ms: 6000 },
   outro: { theme: 'blue', field: 'arcs', ms: 3500 },
   cards: { theme: 'blue', field: 'stage', ms: 0 },
