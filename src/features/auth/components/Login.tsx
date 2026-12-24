@@ -69,7 +69,7 @@ export default function Login() {
   const { loading, signingIn, error, handleGoogleSignIn } = useGoogleLogin()
 
   if (loading) {
-    return <LoadingScreen height="dvh" />
+    return <LoadingScreen />
   }
 
   return (
@@ -104,14 +104,17 @@ export default function Login() {
           <GoogleIcon />
           Sign in with Google
         </Button>
-        {error && (
-          <p role="alert" className="mt-3 text-13 text-center text-red-600 dark:text-red-400">
-            {error}
-          </p>
-        )}
         <Button size="lg" variant="quiet" block className="mt-2" onClick={back}>
           Continue without signing in
         </Button>
+        {/* Hung under the buttons rather than between them, so neither moves. */}
+        <div className="relative">
+          {error && (
+            <p role="alert" className="absolute inset-x-0 top-3 text-13 text-center text-red-600 dark:text-red-400">
+              {error}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   )

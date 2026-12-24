@@ -72,9 +72,28 @@ corrects something, with its *why*.
   never a negative margin to pull something out. *Why: hand-spaced blocks
   drifted on the design system's own first draft; `dev/qa/design-system.mjs`
   now fails on it.*
-- **Nothing jumps.** Skeletons are the size of what they replace; space for
-  things that appear later is reserved. *Why: shifting content is the
-  clearest sign of an unfinished app.*
+- **Nothing jumps.** A page opens with its data already there (`useTable`,
+  see ARCHITECTURE.md) and a form opens already filled in: fill it in a
+  layout effect, before the first paint. Where something really does have to
+  arrive late, its room is there first. *Why: shifting content is the
+  clearest sign of an unfinished app.* `dev/qa/layout-shift.mjs` and
+  `first-draw.mjs` watch for it on every page.
+- **An error takes a place that is already there:** beside the label, in the
+  hint's line, or under the last button. Never a new line in the middle.
+  *Why: it pushed Save away from the thumb on its way to it.*
+- **A button's words never change its width.** One that says "Saving" or
+  "Delete for good?" wears `SteadyLabel`, which is as wide as its longest.
+- **Hiding figures changes ink, not height.** A card with its amounts hidden
+  is the same card to the pixel.
+- **A card decides by its own width,** with a container query, not by the
+  window's. *Why: the net worth card is narrow in a wide window when the
+  sidebar is open, and its four figures broke in it.*
+- **An amount is one word.** It is never cut and never on two lines; its
+  column fits the longest one and the name's column gives up the room
+  (`DataTable` measures it). *Why: the owner saw a minus sign alone above
+  its own figure.*
+- **Centred means centred.** A row centres its words on its tile and its
+  button, and a box round buttons pads all four sides alike.
 
 ## Colour and shape
 - One accent carries every "chosen" and "do this". Everything else is slate
@@ -98,6 +117,12 @@ corrects something, with its *why*.
   a knob is `--accent-knob`, a spinner is `current`. *Why: Graphite is a
   near-black accent by day and a pale grey one at night, and white on pale
   grey cannot be read.* The check flags it.
+- **A face names its own ink.** Something with a face of its own (the net
+  worth card, dark or white by theme) defines its ink beside its background
+  (`--wallet-ink`, `-soft`, `-faint`), and what sits on it uses those names,
+  never `text-white`. *Why: the card turned white in light mode and two of
+  its labels stayed white on it.* `dev/qa/readable-text.mjs` reads every
+  word on every page against what is painted behind it.
 - Corners by name: `rounded-xl` for what sits inside a row, `2xl` for cards
   and fields, `3xl` for a card that is the page's subject, `--radius-sheet`
   for a sheet, `full` for buttons and chips. No pixel radii; the check flags

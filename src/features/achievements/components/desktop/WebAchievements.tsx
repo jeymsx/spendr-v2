@@ -7,6 +7,7 @@ import { Badges, LevelsSheet, Milestones } from '@/features/achievements/compone
 import Guide from '@/features/achievements/components/Guide'
 import { viewerFor } from '@/features/achievements/lib/format'
 import { GlassArt } from '@/shared/components/GlassArt'
+import { plural } from '@/shared/lib/plural'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import { Tabs } from '@/shared/ui/desktop/Controls'
 import { Progress } from '@/shared/ui/desktop/Display'
@@ -98,7 +99,7 @@ export default function WebAchievements() {
             art="trophy"
             hue={accentColor}
             value={`${state.earnedCount} of ${state.total}`}
-            note={`${levels} levels and ${badgesEarned} badges`}
+            note={`${plural(levels, 'level')} and ${plural(badgesEarned, 'badge')}`}
             bar={state.total ? (state.earnedCount / state.total) * 100 : 0}
           />
           {logging && <StreakCard track={logging} art="flame" onOpen={openTrack} />}

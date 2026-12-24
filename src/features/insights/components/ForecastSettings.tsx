@@ -1,8 +1,7 @@
 import { ClockRewind, CoinsHand, Flag05, LineChartUp01, PiggyBank01 } from '@untitledui/icons'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import useForecast, { saveForecastSettings } from '@/features/insights/hooks/useForecast'
 import { INCOME_LOOKBACKS, rhythmLabel, streamDates } from '@/features/insights/lib/incomeStreams'
@@ -11,10 +10,11 @@ import { SettingsRow } from '@/features/settings/components/Shared'
 import { RowDivider, RowIcon, SectionCard, SectionHeader } from '@/features/settings/components/Shared'
 import SubPage from '@/shared/components/SubPage'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { dayName } from '@/shared/lib/dayWords'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { moneyChangeHandler, numToMoneyStr, parseMoney } from '@/shared/lib/money/moneyInput'
+import { plural } from '@/shared/lib/plural'
 import { MONEY_IN } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Button from '@/shared/ui/Button'
@@ -63,7 +63,7 @@ export default function ForecastSettings() {
   const navigate = useNavigate()
   const base = useBaseCurrency()
   const { forecast, settings, floor, recurring } = useForecast(30)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const categories = useTable('categories', [])
   const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
   const [floorOpen, setFloorOpen] = useState(false)
   // A found pay, opened: what it is, and the way to say it is not pay.
@@ -74,7 +74,7 @@ export default function ForecastSettings() {
      which would rebuild the whole forecast for every digit. */
   const [custom, setCustom] = useState('')
   const [typed, setTyped] = useState(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (typed) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCustom(settings.customDaily > 0 ? numToMoneyStr(settings.customDaily) : '')
@@ -390,7 +390,7 @@ export default function ForecastSettings() {
       >
         {picked && (
           <p className="text-13 text-slate-500 dark:text-slate-400">
-            {rhythmLabel(picked)}, about {fmt(picked.amount, base)} each time, from {picked.count} payments
+            {rhythmLabel(picked)}, about {fmt(picked.amount, base)} each time, from {plural(picked.count, 'payment')}
             {picked.account ? ` into ${picked.account}` : ''}.
           </p>
         )}

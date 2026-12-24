@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 
 import { useSyncManager } from '@/app/providers/SyncManager'
-import db from '@/db/db'
 import { helpTopic } from '@/features/help/lib/help'
 import { searchHelp } from '@/features/help/lib/helpSearch'
 import { NEW_RECURRING } from '@/features/recurring/lib/newRecurring'
@@ -11,7 +10,7 @@ import { foldPlans, planFactor } from '@/features/transactions/lib/installments'
 import { searchEverything, txMatches } from '@/features/transactions/lib/search'
 import { amountDisplay } from '@/features/transactions/lib/txMoney'
 import { txRowWords, planWords } from '@/features/transactions/lib/txRow'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTables, newestFirst } from '@/shared/hooks/useTable'
 import { setViewMode } from '@/shared/hooks/useViewMode'
 import { fmt } from '@/shared/lib/money/money'
 import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
@@ -185,18 +184,16 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
   // The field has the focus while it is open, Tab stays in it, and closing hands focus back.
   useFocusTrap(rootRef, true, PALETTE_FOCUS)
 
-  const data = useLiveQuery(
-    async () => {
-      const [accounts, categories, recurring, goals, debts, txs] = await Promise.all([
-        db.accounts.toArray(),
-        db.categories.toArray(),
-        db.recurring.toArray(),
-        db.goals.toArray(),
-        db.debts.toArray(),
-        db.transactions.orderBy('date').reverse().toArray(),
-      ])
-      return { accounts, categories, recurring, goals, debts, txs }
-    },
+  const data = useTables(
+    ['accounts', 'categories', 'recurring', 'goals', 'debts', 'transactions'],
+    (accounts, categories, recurring, goals, debts, all) => ({
+      accounts,
+      categories,
+      recurring,
+      goals,
+      debts,
+      txs: newestFirst(all, 'date'),
+    }),
     [],
     null,
   )

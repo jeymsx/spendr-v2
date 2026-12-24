@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import db from '@/db/db'
 import { foldLoanPayments } from '@/features/accounts/lib/loans'
 import { billCategories } from '@/features/budget/lib/billLimits'
 import { budgetLevel } from '@/features/budget/lib/budgetLevels'
@@ -12,7 +11,7 @@ import { editTransaction } from '@/features/transactions/lib/editTransaction'
 import { isSpend, isIncome, isAdjustment } from '@/features/transactions/lib/flows'
 import { foldPlans, spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useRollover, useTable } from '@/shared/hooks/useTable'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { QUIET } from '@/shared/lib/tones'
@@ -44,11 +43,11 @@ const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'O
 export default function WebCategory() {
   const { name = '' } = useParams()
   const navigate = useNavigate()
-  const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
-  const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
-  const globalRollover = useLiveQuery(async () => !!(await db.meta.get('budgetRollover'))?.value, [], false)
+  const categories = useTable('categories')
+  const accounts = useTable('accounts', [])
+  const transactions = useTable('transactions')
+  const recurring = useTable('recurring', [])
+  const globalRollover = useRollover() ?? false
   const [span, setSpan] = useState('12')
   const [selected, setSelected] = useState<Transaction | null>(null)
 

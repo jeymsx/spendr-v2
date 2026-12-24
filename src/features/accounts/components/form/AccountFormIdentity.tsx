@@ -140,7 +140,13 @@ export default function AccountFormIdentity({
 
       {/* Name */}
       <div>
-        <SectionLabel>Account name</SectionLabel>
+        <SectionLabel
+          error={
+            nameError && (nameError === 'taken' ? 'You already have an account with this name' : 'Name is required')
+          }
+        >
+          Account name
+        </SectionLabel>
         <input
           value={name}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -151,11 +157,6 @@ export default function AccountFormIdentity({
           maxLength={40}
           className={inputClass(nameError !== false)}
         />
-        {nameError && (
-          <p className="text-xs text-red-500 mt-1.5 px-1">
-            {nameError === 'taken' ? 'You already have an account with this name' : 'Name is required'}
-          </p>
-        )}
       </div>
 
       {/* Type */}

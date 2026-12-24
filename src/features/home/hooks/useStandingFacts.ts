@@ -1,14 +1,11 @@
 import { useMemo, useState } from 'react'
 
-import db from '@/db/db'
 import { gatherFacts } from '@/features/home/lib/standing/gather'
 import useForecast from '@/features/insights/hooks/useForecast'
 import { monthEnds, useNetWorthSeries } from '@/features/insights/lib/netWorthOverTime'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useMetaRow, useTable } from '@/shared/hooks/useTable'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
-
-import type { MetaRow } from '@/types'
 
 /**
  * The note's facts, kept current: every table it reads, the forecast, and
@@ -28,15 +25,11 @@ export default function useStandingFacts() {
   const { table: rates } = useRates()
   const series = useNetWorthSeries('6m')
   const { forecast } = useForecast(30)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
-  const recurring = useLiveQuery(() => db.recurring.toArray(), [], undefined)
-  const goals = useLiveQuery(() => db.goals.toArray(), [], undefined)
+  const categories = useTable('categories')
+  const recurring = useTable('recurring')
+  const goals = useTable('goals')
   // The display name is saved as a string under its own key.
-  const nameRow = useLiveQuery(
-    async () => ((await db.meta.get('displayName')) as MetaRow<string> | undefined) ?? null,
-    [],
-    undefined,
-  )
+  const nameRow = useMetaRow<string>('displayName')
 
   const ready =
     !series.loading &&

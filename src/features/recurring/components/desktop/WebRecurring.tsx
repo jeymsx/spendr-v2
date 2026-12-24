@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { payLoan } from '@/db/accountWrites'
-import db from '@/db/db'
 import { postRecurringCharge, deleteTxGroup } from '@/db/txHelpers'
 import LoanPaySheet from '@/features/accounts/components/LoanPaySheet'
 import { isLoan } from '@/features/accounts/lib/accountMeta'
@@ -20,7 +19,7 @@ import { FREQ_LABEL, daysUntil, dueStatus, parseDateLocal, semiDaysLabel } from 
 import { enrichRecurring, monthlyTotal } from '@/features/recurring/lib/recurringList'
 import { isBillRecurring, isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
 import { dueTransfers, transferLine } from '@/features/recurring/lib/transfers'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { dueWords } from '@/shared/lib/dayWords'
 import { fmt } from '@/shared/lib/money/money'
 import { toDateInput } from '@/shared/lib/txDate'
@@ -61,10 +60,10 @@ const isDue = (r: Recurring) => !!r.active && (daysUntil(r.nextDate) ?? 99) <= 0
 export default function WebRecurring() {
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const allRec = useLiveQuery(() => db.recurring.toArray(), [], undefined)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [], [])
+  const allRec = useTable('recurring')
+  const categories = useTable('categories', [])
+  const accounts = useTable('accounts', [])
+  const transactions = useTable('transactions', [])
   const [tab, setTab] = useState('bills')
   const [posting, setPosting] = useState<number | null | undefined>(null)
   const [overdraw, setOverdraw] = useState<{

@@ -41,11 +41,22 @@
   button { background: transparent; color: var(--ink); border: 1px solid var(--line); }
   button.danger { color: #dc2626; border-color: currentColor; }
   button:disabled { opacity: 0.5; cursor: default; }
+  .pick { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; width: fit-content; }
+  .pick a { background: none; color: var(--muted); padding: 10px 14px; }
+  .pick a[aria-current] { background: var(--ink); color: var(--ground); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
 </style>
 
 <main>
   <h1>Sample data</h1>
+  <p>The same app with kinder and harsher data in it. Pick one, then open a page.</p>
+  <nav class="pick" id="pick" aria-label="Which data">
+    <a href="?data=sample">Sample</a>
+    <a href="?data=worst">Worst case</a>
+    <a href="?data=empty">Empty</a>
+    <a href="?data=one">One of each</a>
+    <a href="?data=many">Two years</a>
+  </nav>
   <p id="status">Loading…</p>
   <ul id="log"></ul>
   <div class="links">
@@ -79,8 +90,15 @@
 import db from '/src/db/db.ts'
 import { APP_VERSION } from '/src/features/settings/lib/release.ts'
 import { readNote } from '/src/features/notes/lib/notes.ts'
+import { stateData } from '/dev/qa/state-data.mjs'
+import { worstData } from '/dev/qa/worst-data.mjs'
 
 const TAG = 'sample'
+/* ?data=worst|empty|one|many: the ledgers the browser checks break pages with
+   (dev/qa/worst-case.mjs), to look at by hand. */
+const DATA = new URLSearchParams(location.search).get('data') ?? 'sample'
+const NOW_IN = { worst: 'The worst case is in: the longest names, the largest figures.', empty: 'Nothing is in the ledger.', one: 'One of everything is in.', many: 'Two years are in: 2,900 entries, 25 accounts, 40 categories.' }
+document.querySelector(`#pick a[href="?data=${DATA}"]`)?.setAttribute('aria-current', 'true')
 
 const $status = document.getElementById('status')
 const $log = document.getElementById('log')
@@ -204,13 +222,13 @@ async function removeSample() {
   const touches = (t) => t.demoSeed === TAG || names.has(t.account) || names.has(t.fromAccount) || names.has(t.toAccount)
   const recs = await db.recurring.filter(r => r.demoSeed === TAG || names.has(r.account)).toArray()
   const keys = accts.map(x => x.syncId).filter(Boolean)
-  const tables = [db.accounts, db.balances, db.transactions, db.recurring, db.debts, db.goals, db.templates, db.categories, db.notifications, db.notes, db.note_folders]
+  const tables = [db.accounts, db.balances, db.transactions, db.recurring, db.debts, db.goals, db.templates, db.categories, db.notifications, db.notes, db.note_folders, db.wishes, db.trash]
   await db.transaction('rw', tables, async () => {
     await db.transactions.bulkDelete(await db.transactions.filter(touches).primaryKeys())
     await db.accounts.bulkDelete(accts.map(a => a.id))
     for (const n of names) await db.balances.delete(n)
     await db.recurring.bulkDelete(recs.map(r => r.id))
-    for (const t of [db.debts, db.goals, db.templates, db.categories, db.notes, db.note_folders]) {
+    for (const t of [db.debts, db.goals, db.templates, db.categories, db.notes, db.note_folders, db.wishes, db.trash]) {
       await t.bulkDelete(await t.filter(r => r.demoSeed === TAG).primaryKeys())
     }
     await db.notifications.bulkDelete(await db.notifications.filter(n => keys.some(k => String(n.id).includes(k))).primaryKeys())
@@ -315,7 +333,12 @@ async function seed() {
     log(`Added ${notes.length} notes in ${Object.keys(folderOf).length} folders, with tags (one is in Recently deleted)`)
   })
 
-  status('Sample data loaded. Open the links above.')
+  if (NOW_IN[DATA]) {
+    // Built from strings the checks hand a browser, so they run the same here.
+    await (0, eval)(DATA === 'worst' ? worstData() : stateData(DATA))
+    $log.textContent = ''
+  }
+  status(NOW_IN[DATA] ?? 'Sample data loaded. Open the links above.')
 }
 
 $remove.addEventListener('click', async () => {

@@ -6,7 +6,7 @@ import { DebtFormSheet } from '@/features/debts/components/DebtFormSheet'
 import PersonSheet from '@/features/debts/components/PersonSheet'
 import { getInitials, getAvatarColor, fmtDueDate } from '@/features/debts/components/Shared'
 import { byPerson, outstanding, isSettled } from '@/features/logging/lib/people'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { fmt } from '@/shared/lib/money/money'
 import { usePageTitle } from '@/shared/lib/pageTitle'
 import { useAuth } from '@/shared/providers/AuthContext'
@@ -21,6 +21,7 @@ import Panel from '@/shared/ui/desktop/Panel'
 import Popover, { MenuItem } from '@/shared/ui/desktop/Popover'
 import { DetailSkeleton } from '@/shared/ui/desktop/Skeletons'
 import MiddleTruncate from '@/shared/ui/MiddleTruncate'
+import SteadyLabel from '@/shared/ui/SteadyLabel'
 import { deleteDebtRemote } from '@/sync/sync'
 
 import type { Debt } from '@/types'
@@ -47,7 +48,7 @@ export default function WebDebtPerson() {
   const [confirmId, setConfirmId] = useState<number | null | undefined>(null)
   const [busy, setBusy] = useState(false)
 
-  const allDebts = useLiveQuery(() => db.debts.toArray(), [], undefined)
+  const allDebts = useTable('debts')
   const person = useMemo(
     () => byPerson(allDebts ?? []).find(p => p.key === decodeURIComponent(key ?? '')) ?? null,
     [allDebts, key],
@@ -276,7 +277,7 @@ export default function WebDebtPerson() {
               Cancel
             </Btn>
             <Btn variant="danger-solid" data-autofocus onClick={remove} disabled={busy}>
-              {busy ? 'Deleting…' : 'Delete'}
+              <SteadyLabel of={['Delete', 'Deleting…']} now={busy ? 'Deleting…' : 'Delete'} />
             </Btn>
           </>
         }

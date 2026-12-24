@@ -35,16 +35,20 @@ html.web .web-sidebar-fold {
   width: 2rem;
   height: 2rem;
 }
-html.web .web-sidebar-fold:hover {
+@media (hover: hover) {
+  html.web .web-sidebar-fold:hover {
   background: rgba(15, 23, 42, 0.06);
   color: rgb(15 23 42);
+}
 }
 html.web.dark .web-sidebar-fold {
   color: rgb(148 163 184);
 }
-html.web.dark .web-sidebar-fold:hover {
+@media (hover: hover) {
+  html.web.dark .web-sidebar-fold:hover {
   background: rgba(255, 255, 255, 0.06);
   color: rgb(226 232 240);
+}
 }
 html.web .web-sidebar-fold:focus-visible,
 html.web .web-brand-toggle:focus-visible {
@@ -71,24 +75,34 @@ html.web .web-brand-swap {
 html.web .web-brand-toggle .web-brand {
   transition: opacity 0.15s var(--ease-out);
 }
-html.web .web-brand-toggle:hover .web-brand,
 html.web .web-brand-toggle:focus-visible .web-brand {
   opacity: 0;
 }
-html.web .web-brand-toggle:hover .web-brand-swap,
+@media (hover: hover) {
+  html.web .web-brand-toggle:hover .web-brand {
+  opacity: 0;
+}
+}
 html.web .web-brand-toggle:focus-visible .web-brand-swap {
   opacity: 1;
 }
-html.web .web-brand-toggle:hover {
+@media (hover: hover) {
+  html.web .web-brand-toggle:hover .web-brand-swap {
+  opacity: 1;
+}
+  html.web .web-brand-toggle:hover {
   background: rgba(15, 23, 42, 0.06);
   color: rgb(15 23 42);
+}
 }
 html.web.dark .web-brand-toggle {
   color: rgb(148 163 184);
 }
-html.web.dark .web-brand-toggle:hover {
+@media (hover: hover) {
+  html.web.dark .web-brand-toggle:hover {
   background: rgba(255, 255, 255, 0.06);
   color: rgb(226 232 240);
+}
 }
 
 /* ── Split views ────────────────────────────────────────────────────────────
@@ -131,18 +145,20 @@ html.web .web-scroll[data-top='true'] .subpage-back {
    hovering too, with the same tint, a step fainter. Light and dark apart:
    a row written `enabled:active:bg-slate-50 dark:enabled:active:bg-…`
    matched only the light rule, and in dark mode lit up near-white. */
-html.web:not(.dark) [class*='active:bg-slate-50']:hover:not(:disabled) {
+@media (hover: hover) {
+  html.web:not(.dark) [class*='active:bg-slate-50']:hover:not(:disabled) {
   background-color: rgb(248 250 252 / 0.8);
 }
-html.web:not(.dark) .row-press:has(> .row-main:hover) {
+  html.web:not(.dark) .row-press:has(> .row-main:hover) {
   background-color: rgb(248 250 252 / 0.8);
 }
-html.web.dark .row-press:has(> .row-main:hover) {
+  html.web.dark .row-press:has(> .row-main:hover) {
   background-color: rgb(255 255 255 / 0.035);
 }
-html.web.dark [class*='active:bg-white/']:hover:not(:disabled),
+  html.web.dark [class*='active:bg-white/']:hover:not(:disabled),
 html.web.dark [class*='active:bg-slate-50']:hover:not(:disabled) {
   background-color: rgb(255 255 255 / 0.035);
+}
 }
 
 /* Scrollbars as thin as the phone's are absent: a window still needs one. */
@@ -236,8 +252,10 @@ html.web .web-toast-action {
   background: transparent;
   transition: background-color 0.15s var(--ease-out);
 }
-html.web .web-toast-action:hover {
+@media (hover: hover) {
+  html.web .web-toast-action:hover {
   background: var(--d-hover);
+}
 }
 html.web .web-toast-action:active {
   background: var(--d-press);
@@ -271,9 +289,11 @@ html.web [data-sonner-toaster] .web-toast .web-toast-close svg {
   width: 14px;
   height: 14px;
 }
-html.web [data-sonner-toaster] .web-toast .web-toast-close:hover {
+@media (hover: hover) {
+  html.web [data-sonner-toaster] .web-toast .web-toast-close:hover {
   background: var(--d-hover);
   color: var(--d-text);
+}
 }
 html.web [data-sonner-toaster] .web-toast .web-toast-close:focus-visible {
   outline: none;
@@ -334,11 +354,13 @@ html.web .note-bar-select {
 html.web.dark .note-bar-select {
   background-color: rgba(255, 255, 255, 0.06);
 }
-html.web .note-bar button:not(:disabled):not([aria-pressed='true']):hover {
+@media (hover: hover) {
+  html.web .note-bar button:not(:disabled):not([aria-pressed='true']):hover {
   background: rgba(15, 23, 42, 0.06);
 }
-html.web.dark .note-bar button:not(:disabled):not([aria-pressed='true']):hover {
+  html.web.dark .note-bar button:not(:disabled):not([aria-pressed='true']):hover {
   background: rgba(255, 255, 255, 0.07);
+}
 }
 
 /* ── A list's title, at the left ────────────────────────────────────────────

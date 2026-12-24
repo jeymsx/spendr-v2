@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 
-import db from '@/db/db'
 import { recordNotifications, releaseSeenAt } from '@/db/notifications'
 import { LAST_BACKUP_KEY } from '@/features/backup/lib/backupKey'
 import useForecast from '@/features/insights/hooks/useForecast'
 import { collectNotifications, freshBudgetToast } from '@/features/notifications/lib/notifications'
 import { CURRENT_VERSION, WHATS_NEW_HEADLINE } from '@/features/settings/components/WhatsNewModal'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMeta, useTable, useRollover } from '@/shared/hooks/useTable'
 import { useToast } from '@/shared/providers/ToastContext'
-
-import type { MetaRow } from '@/types'
 
 /** How often to look again while the app stays open, for the 9am items. */
 const TICK_MS = 5 * 60 * 1000
@@ -50,20 +47,16 @@ export default function NotificationSync() {
     }
   }, [])
 
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
-  const recurring = useLiveQuery(() => db.recurring.toArray(), [], undefined)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
-  const badges = useLiveQuery(() => db.badges.toArray(), [], undefined)
-  const challenges = useLiveQuery(() => db.challenges.toArray(), [], undefined)
-  const wishes = useLiveQuery(() => db.wishes.toArray(), [], undefined)
-  const rollover = useLiveQuery(async () => (await db.meta.get('budgetRollover'))?.value ?? false, [], undefined)
+  const accounts = useTable('accounts')
+  const transactions = useTable('transactions')
+  const recurring = useTable('recurring')
+  const categories = useTable('categories')
+  const badges = useTable('badges')
+  const challenges = useTable('challenges')
+  const wishes = useTable('wishes')
+  const rollover = useRollover()
   // When a backup file was last saved here, for the reminder when it is old; null for never.
-  const lastBackup = useLiveQuery(
-    async () => ((await db.meta.get(LAST_BACKUP_KEY)) as MetaRow<string> | undefined)?.value ?? null,
-    [],
-    undefined,
-  )
+  const lastBackup = useMeta<string>(LAST_BACKUP_KEY)
   // The next 30 days, for the warning that money runs short or under the floor.
   const { forecast } = useForecast(30)
   const [tick, setTick] = useState(0)

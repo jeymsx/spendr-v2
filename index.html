@@ -41,8 +41,13 @@
     <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/828x1792-dark.png" />
     <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/750x1334-light.png" />
     <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/750x1334-dark.png" />
-    <!-- No font link: Inter is bundled with the app now (see src/app/main.tsx),
-         so opening Spendr no longer asks Google for anything. -->
+    <!-- Inter is bundled with the app (see src/app/main.tsx), so opening Spendr
+         asks Google for nothing. Its three weights are asked for here as well,
+         ahead of the stylesheet that names them: found only there, they came
+         after the first screen was drawn, and it was drawn twice. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2" />
     <title>Spendr</title>
     <!-- The in-app splash: the icon on the page colour, from the first paint
          until the first real screen, then a short fade (src/shared/lib/splash.ts).

@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import db from '@/db/db'
 import { settleWithPerson, deleteTxGroup } from '@/db/txHelpers'
 import AccountPickerSheet, { AccountChoice } from '@/features/accounts/components/AccountPickerSheet'
 import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { settleSource } from '@/features/debts/lib/settleSource'
 import { outstanding, isSettled } from '@/features/logging/lib/people'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { parseMoney, numToMoneyStr, moneyChangeHandler } from '@/shared/lib/money/moneyInput'
@@ -56,7 +55,7 @@ export interface PersonSheetProps {
 export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetProps) {
   const open = !!person
   const { showToast } = useToast()
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])!
+  const accounts = useTable('accounts', [])!
 
   const [amountStr, setAmountStr] = useState('')
   const [account, setAccount] = useState<Account | null>(null)

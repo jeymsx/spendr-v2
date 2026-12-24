@@ -2,7 +2,6 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { payLoan, recordValue, postFinanceCharge } from '@/db/accountWrites'
-import db from '@/db/db'
 import { postCardPayment } from '@/db/txHelpers'
 import { AccountFormSheet, QrViewerModal, nextOccurrenceDate } from '@/features/accounts/components/Accounts'
 import CardPaymentSheet from '@/features/accounts/components/CardPaymentSheet'
@@ -23,10 +22,11 @@ import { shortDate, TxDescription, TxAmount, TxCategoryText } from '@/features/t
 import TxDetailSheet from '@/features/transactions/components/TxDetailSheet'
 import { editTransaction } from '@/features/transactions/lib/editTransaction'
 import { receivedAmount } from '@/features/transactions/lib/transferLegs'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useTable } from '@/shared/hooks/useTable'
 import { fmt } from '@/shared/lib/money/money'
 import { usePageTitle } from '@/shared/lib/pageTitle'
+import { plural } from '@/shared/lib/plural'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import Btn from '@/shared/ui/desktop/Button'
@@ -87,10 +87,10 @@ export default function WebAccountDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
-  const goals = useLiveQuery(() => db.goals.toArray(), [], [])
+  const accounts = useTable('accounts')
+  const transactions = useTable('transactions')
+  const categories = useTable('categories', [])
+  const goals = useTable('goals', [])
   const base = useBaseCurrency()
   const { table: rates } = useRates()
   const account = (accounts ?? []).find(a => String(a.id) === String(id)) ?? null
@@ -556,7 +556,7 @@ export default function WebAccountDetail() {
                   ? new Date(loanInfo.paidOffBy).toLocaleDateString('en-PH', { month: 'short', year: 'numeric' })
                   : '—'
               }
-              note={loanInfo.monthsLeft != null ? `${loanInfo.monthsLeft} months left` : ' '}
+              note={loanInfo.monthsLeft != null ? `${plural(loanInfo.monthsLeft, 'month')} left` : ' '}
             />
             <Stat label="Paid in so far" value={fmt(loanInfo.paidIn ?? 0, cur)} />
           </>

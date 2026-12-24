@@ -84,7 +84,7 @@ export function TagsSheet({ open, onClose, note, all }: TagsSheetProps) {
         maxLength={TAG_MAX + 8}
         placeholder="payday, ideas, to-buy"
         error={error}
-        hint={error ? null : `${tags.length} of ${MAX_TAGS}`}
+        hint={`${tags.length} of ${MAX_TAGS}`}
         right={draft.trim() ? <TextButton onClick={() => add(draft)}>Add</TextButton> : null}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
           setDraft(e.target.value)

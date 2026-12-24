@@ -12,6 +12,8 @@
 //   DS=1            the design system's own pages instead
 //   PART=2/3        the second third of them, to run three side by side
 //   SHOTS=1         a picture of every page; one that fails is always kept
+//   STYLE=clean     the clean style, which is Lights out in the dark
+//   ACCENT=737373   another accent
 /* global document */
 import { session, APP } from './harness.mjs'
 import { seedIdb } from './seed.mjs'
@@ -27,7 +29,9 @@ const SHEETS = !!process.env.SHEETS
 const DATA = process.env.DATA || 'worst'
 const TEXT = Number(process.env.TEXT || 100)
 /** What the pictures are called, so two ledgers do not overwrite each other. */
-const LOOK = [W, THEME, DATA !== 'worst' && DATA, TEXT !== 100 && TEXT].filter(Boolean).join('-')
+const LOOK = [W, THEME, process.env.STYLE, process.env.ACCENT, DATA !== 'worst' && DATA, TEXT !== 100 && TEXT]
+  .filter(Boolean)
+  .join('-')
 
 const BOTH = [
   '/',
@@ -110,21 +114,27 @@ const ONE = {
   '/recurring/60/edit': '/recurring/1/edit',
   '/accounts/21/edit': '/accounts/1/edit',
 }
-const THERE = {
+const there = data => ({
   ...ONE,
   '/categories/Household%20supplies%20and%20repairs': '/categories/Food',
   '/debts/person/aleksandra%20wi%C5%9Bniewska-kowalczyk':
-    DATA === 'many' ? '/debts/person/person%201' : '/debts/person/jo',
+    data === 'many' ? '/debts/person/person%201' : '/debts/person/jo',
+})
+/* An id that ledger does not have is a page about nothing. */
+const has = p => !/\/2\d(\/|$)|\/[67]0/.test(p)
+/** Every page there is to open, on a phone or a computer, with that ledger in it. */
+export function pagesFor({ phone, data }) {
+  if (process.env.DS) return DESIGN
+  const all = [...BOTH, ...(phone ? ['/notes/deleted'] : ['/insights/spending', '/settings/deleted'])]
+  if (data === 'worst') return all
+  const map = there(data)
+  return [...new Set(all.map(p => map[p] ?? p))].filter(has)
 }
-const has = p => DATA === 'worst' || !/\/2\d(\/|$)|\/[67]0/.test(p)
-const PAGES = process.env.DS
-  ? DESIGN
-  : [...BOTH, ...(PHONE ? ['/notes/deleted'] : ['/insights/spending', '/settings/deleted'])]
 
 /* Runs in the page. What a person could press on it, one of each kind: a
    list's first two rows stand for the rest. Links that only change page are
    left out, since those pages are on the list themselves. */
-function findPresses() {
+export function findPresses() {
   const seen = {}
   let n = 0
   const root = document.querySelector('main, .d-page, .web-pane') ?? document.body
@@ -137,10 +147,15 @@ function findPresses() {
   }
   return n
 }
-const OPENED = '.sheet-panel, .d-drawer, .d-pop, [role="dialog"], [role="menu"]'
+export const OPENED = '.sheet-panel, .d-drawer, .d-pop, [role="dialog"], [role="menu"]'
 
-/** `name` starts the picture files; `after` gets the session once every page has been seen. */
-export async function walkApp({ name, probe, after }) {
+/**
+ * `name` starts the picture files; `after` gets the session once every page
+ * has been seen. `look` is a probe that needs more than the page can tell it,
+ * a picture say: it gets the session and gives back the same list. `height`
+ * is the window's, for one that wants a whole page in view.
+ */
+export async function walkApp({ name, probe = () => '[]', look, after, height }) {
   const s = await session()
 
   let opened = 0
@@ -199,7 +214,7 @@ export async function walkApp({ name, probe, after }) {
   try {
     await s.send('Emulation.setDeviceMetricsOverride', {
       width: W,
-      height: PHONE ? 851 : 900,
+      height: height ?? (PHONE ? 851 : 900),
       deviceScaleFactor: 1,
       mobile: PHONE,
     })
@@ -208,6 +223,8 @@ export async function walkApp({ name, probe, after }) {
     await s.evaluate(seedIdb())
     if (DATA === 'worst') await s.evaluate(worstData())
     else if (DATA !== 'sample') await s.evaluate(stateData(DATA))
+    if (process.env.STYLE === 'clean') await s.evaluate(`localStorage.setItem('spendr-style', 'flat')`)
+    if (process.env.ACCENT) await s.evaluate(`localStorage.setItem('accentColor', '#${process.env.ACCENT}')`)
     await s.evaluate(`localStorage.setItem('spendr-theme', ${JSON.stringify(THEME)});
       localStorage.setItem('spendr-view-mode', ${JSON.stringify(PHONE ? 'mobile' : 'desktop')});
       localStorage.setItem('spendr-sidebar', ${JSON.stringify(process.env.SIDEBAR ?? 'open')})`)
@@ -216,12 +233,13 @@ export async function walkApp({ name, probe, after }) {
     await s.goto(APP + '/', 2500)
     await s.clickText('Back to Home')
     if (TEXT !== 100) await s.evaluate(`document.documentElement.style.fontSize = '${TEXT}%'`)
-    const pages = [...new Set(PAGES.map(p => (DATA === 'worst' ? p : (THERE[p] ?? p))))].filter(has)
+    const pages = pagesFor({ phone: PHONE, data: DATA })
     for (const p of pages.filter((x, i) => (!ONLY || ONLY.includes(x)) && i % PARTS === PART - 1)) {
       const before = s.consoleLog.length
       const settled = await show(p)
       opened++
       const breaks = JSON.parse(await s.evaluate(`(${probe.toString()})()`))
+      if (look) breaks.push(...(await look(s, p)))
       const errors = s.consoleLog.slice(before).filter(l => l.type === 'exception')
       if (!settled) breaks.push('never finished loading')
       if (errors.length) breaks.push('threw: ' + errors[0].text.slice(0, 120))

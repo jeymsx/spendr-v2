@@ -4,7 +4,6 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { createInvestment, createCard } from '@/db/accountWrites'
-import db from '@/db/db'
 import { useAccountFormLeave } from '@/features/accounts/hooks/useAccountFormLeave'
 import { useAccountFormState } from '@/features/accounts/hooks/useAccountFormState'
 import { useCardLedger } from '@/features/accounts/hooks/useCardLedger'
@@ -19,7 +18,7 @@ import {
 import { buildAccountRow, createAccount } from '@/features/accounts/lib/accountRow'
 import DiscardSheet from '@/shared/components/DiscardSheet'
 import SubPage from '@/shared/components/SubPage'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { fmt } from '@/shared/lib/money/money'
 import { parseMoney } from '@/shared/lib/money/moneyInput'
 import { stripInvisible } from '@/shared/lib/nameKey'
@@ -104,7 +103,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
     design,
     customColor,
   } = f
-  const allAccounts = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const allAccounts = useTable('accounts', [])
 
   const isEdit = !!account?.id
 

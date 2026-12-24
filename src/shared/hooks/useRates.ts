@@ -11,10 +11,9 @@ import {
 } from '@/shared/lib/money/fx'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 
-import { useLiveQuery } from './useLiveQuery'
+import { useMetaRow, useTable } from './useTable'
 
 import type { RateTable } from '@/shared/lib/money/fx'
-import type { MetaRow } from '@/types'
 
 /**
  * The exchange-rate table, fetched only if this ledger actually needs one.
@@ -90,7 +89,7 @@ let autoTriedFor = ''
 
 export function useRates() {
   const base = useBaseCurrency()
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
+  const accounts = useTable('accounts')
   /* `?? null` is load-bearing. Dexie's get() resolves to UNDEFINED when the
      row does not exist, which is the same value useLiveQuery returns before
      it has answered at all - so without this, "no rate table has ever been
@@ -98,11 +97,7 @@ export function useRates() {
      below waits forever for a row that is never coming. Which is exactly what
      it did: the first ledger with a dollar account in it sat there saying it
      had no rate rather than going and getting one. */
-  const stored = useLiveQuery(
-    async () => ((await db.meta.get(RATES_META_KEY)) as MetaRow<RateTable> | undefined) ?? null,
-    [],
-    undefined,
-  )
+  const stored = useMetaRow<RateTable>(RATES_META_KEY)
 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)

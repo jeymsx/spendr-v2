@@ -14,7 +14,7 @@ import { feeOf } from '@/features/transactions/lib/transferFee'
 import { rederiveReceived } from '@/features/transactions/lib/transferLegs'
 import { isRefund, refundedAmount, refundableAmount, splitGroup, splitTotal } from '@/features/transactions/lib/txMoney'
 import SwipeConfirm from '@/shared/components/SwipeConfirm'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTables, useTable } from '@/shared/hooks/useTable'
 import { currencyOfTx, repriceForEdit } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { KIND, type KindLook } from '@/shared/lib/tones'
@@ -106,14 +106,14 @@ export default function TxDetailSheet({
 
   // The sheet is handed a single transaction, so the plan's other months are
   // looked up here rather than threaded in from both call sites.
-  const planRows = useLiveQuery(
-    async (): Promise<Transaction[] | null> => {
+  const planRows = useTables(
+    ['transactions'],
+    (all): Transaction[] | null => {
       if (!tx || !isInstallmentRow(tx)) return null
-      const all = await db.transactions.toArray()
       const group = findInstallmentGroup(tx, all)
       return group.length > 1 ? group : null
     },
-    [tx?.id, tx?.installmentId, tx?.description],
+    [tx],
     null,
   )
 
@@ -133,11 +133,8 @@ export default function TxDetailSheet({
      the whole purchase came to. */
   // And for a transfer, whose fee is a row of its own (features/transactions/lib/transferFee.ts).
   const needsAll = canRefund || !!tx?.splitId || tx?.type === 'transfer'
-  const allTxs = useLiveQuery(
-    async (): Promise<Transaction[]> => (needsAll ? db.transactions.toArray() : []),
-    [needsAll, tx?.txId, tx?.splitId],
-    [],
-  )!
+  const everyTx = useTable('transactions')
+  const allTxs = useMemo(() => (needsAll ? (everyTx ?? []) : []), [needsAll, everyTx])
 
   /* A loan payment is two rows - what went to the loan, and its interest
      (features/accounts/lib/loans.ts) - and the lists show them as one. Opened on either half,
@@ -147,8 +144,9 @@ export default function TxDetailSheet({
      as it slid away. */
   const shown = tx ?? lastTx
   const loanHalf = isLoanPayment(shown) || interestLoanOf(shown) != null
-  const loanPair = useLiveQuery(
-    async () => (loanHalf ? loanPairOf(shown!, await db.transactions.toArray()) : null),
+  const loanPair = useTables(
+    ['transactions'],
+    all => (loanHalf ? loanPairOf(shown!, all) : null),
     [loanHalf, shown?.id, shown?.date],
     null,
   )
@@ -174,14 +172,12 @@ export default function TxDetailSheet({
      where() on an unindexed key throws - the same trap deleteTxGroup fell
      into. */
   const groupTxIds = (legs.length ? legs : tx ? [tx] : []).map(t => t.txId).filter((id): id is string => Boolean(id))
-  const shares = useLiveQuery(
-    async () =>
-      groupTxIds.length
-        ? (await db.debts.toArray()).filter(d => d.sourceTxId && groupTxIds.includes(d.sourceTxId))
-        : [],
+  const shares = useTables(
+    ['debts'],
+    rows => rows.filter(d => d.sourceTxId && groupTxIds.includes(d.sourceTxId)),
     [groupTxIds.join(',')],
     [],
-  )!
+  )
 
   const sharedTotal = shares.reduce((s, d) => s + (d.amount ?? 0), 0)
   const sharedLeft = shares.reduce((s, d) => s + outstanding(d), 0)

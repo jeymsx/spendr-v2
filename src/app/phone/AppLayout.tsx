@@ -11,6 +11,7 @@ import QuickLogOverlay from '@/features/logging/components/QuickLogOverlay'
 import WhatsNewModal from '@/features/settings/components/WhatsNewModal'
 import { ViewportProbeGate } from '@/shared/components/ViewportProbe'
 import { useBack } from '@/shared/hooks/useBack'
+import { useDoneKey } from '@/shared/hooks/useDoneKey'
 import { useKeyboardGuard } from '@/shared/hooks/useKeyboardGuard'
 import { formGuarded } from '@/shared/lib/backGuard'
 import { keepStorage } from '@/shared/lib/keepStorage'
@@ -47,6 +48,8 @@ export default function AppLayout() {
   const navigate = useNavigate()
   // The page kept still while you type, and put back if iOS moved it (useKeyboardGuard.ts).
   useKeyboardGuard()
+  // Return on a one-line field puts the keyboard away (useDoneKey.ts).
+  useDoneKey()
 
   /**
    * Whether pulling can actually do anything.

@@ -124,22 +124,26 @@ export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
         ) : (
           <div className="text-center">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Are you sure?</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-              Type <span className="font-bold text-red-500">DELETE</span> to confirm.
-            </p>
+            {error ? (
+              <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400 mb-4">
+                {error}
+              </p>
+            ) : (
+              <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
+                Type <span className="font-bold text-red-500">DELETE</span> to confirm.
+              </p>
+            )}
             <input
               value={input}
               onChange={e => setInput(e.target.value)}
               placeholder="DELETE"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
               aria-label="Type DELETE to confirm"
               className={inputClass()}
               autoFocus
             />
-            {error && (
-              <p role="alert" className="mt-3 text-13 font-medium text-red-600 dark:text-red-400">
-                {error}
-              </p>
-            )}
           </div>
         )}
       </div>

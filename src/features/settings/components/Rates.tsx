@@ -17,6 +17,7 @@ import SearchField from '@/shared/ui/SearchField'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
 import SheetList from '@/shared/ui/SheetList'
+import SteadyLabel from '@/shared/ui/SteadyLabel'
 import Tag from '@/shared/ui/Tag'
 
 import type { RateTable } from '@/shared/lib/money/fx'
@@ -233,7 +234,7 @@ export default function RatesPage() {
                 failed rather than a thing to press. */}
               {canRetry && (
                 <Button onClick={() => refresh()} disabled={busy} size="sm" className="px-4 shrink-0">
-                  {busy ? 'Updating…' : 'Retry'}
+                  <SteadyLabel of={['Retry', 'Updating…']} now={busy ? 'Updating…' : 'Retry'} />
                 </Button>
               )}
             </div>

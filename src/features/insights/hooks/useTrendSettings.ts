@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 
 import db from '@/db/db'
 import { TREND_SETTINGS_KEY, readTrendSettings } from '@/features/insights/lib/trendSettings'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMetaRow } from '@/shared/hooks/useTable'
 
 import type { TrendSettings } from '@/features/insights/lib/trendSettings'
 
@@ -15,7 +15,7 @@ import type { TrendSettings } from '@/features/insights/lib/trendSettings'
  * the line it was set to.
  */
 export default function useTrendSettings() {
-  const row = useLiveQuery(async () => (await db.meta.get(TREND_SETTINGS_KEY)) ?? null, [], undefined)
+  const row = useMetaRow(TREND_SETTINGS_KEY)
   const settings = useMemo(() => readTrendSettings(row?.value), [row])
   return { settings, ready: row !== undefined }
 }

@@ -25,12 +25,8 @@ vi.mock('@/db/db', () => ({
   default: {
     accounts: { toArray: async () => store.accounts },
     // Read by the card preview's exchange rates, and nothing here cares.
-    meta: { get: async () => undefined, put: async () => {} },
-    transactions: {
-      where: (f: keyof Transaction) => ({
-        equals: (v: unknown) => ({ toArray: async () => store.transactions.filter(t => t[f] === v) }),
-      }),
-    },
+    meta: { toArray: async () => [], get: async () => undefined, put: async () => {} },
+    transactions: { toArray: async () => store.transactions },
     transaction: async (_m: unknown, _t: unknown, fn: () => unknown) => fn(),
   },
   UNSYNCED: 0,

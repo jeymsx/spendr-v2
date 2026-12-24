@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import { ForecastChart } from '@/features/insights/components/Charts'
 import Highlights from '@/features/insights/components/Highlights'
 import useForecast from '@/features/insights/hooks/useForecast'
@@ -32,7 +31,7 @@ import { yearWrappedOnHome } from '@/features/recap/lib/yearRecap'
 import { shortDate, TxDescription, TxAmount, TxAccount } from '@/features/transactions/components/desktop/TxParts'
 import TxDetailSheet from '@/features/transactions/components/TxDetailSheet'
 import { editTransaction } from '@/features/transactions/lib/editTransaction'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { cardGradient } from '@/shared/lib/accentTheme'
 import { inSentence } from '@/shared/lib/dayWords'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
@@ -100,7 +99,9 @@ export default function WebInsights() {
 
   return (
     <Page
-      eyebrow={periodBound ? periodName(period) : undefined}
+      /* Every tab has the line, in months or not: without it the tabs moved
+         up 21px under the mouse that had just pressed one of them. */
+      eyebrow={periodBound ? periodName(period) : 'As of today'}
       title="Insights"
       actions={
         periodBound && (
@@ -936,8 +937,8 @@ function Forecast() {
   const { forecast, settings } = useForecast(range.days, Math.min(60, Math.max(14, Math.round(range.days / 3))))
   const safe = useToSpend(forecast)
   const showBand = settings.band && settings.spend !== 'custom'
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const categories = useTable('categories', [])
+  const accounts = useTable('accounts', [])
   const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
   const acctMap = useMemo(() => Object.fromEntries((accounts ?? []).map(a => [a.name, a])), [accounts])
   const short = (d: Date) => d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })

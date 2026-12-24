@@ -14,13 +14,13 @@ import {
   trackView,
 } from '@/features/achievements/lib/achievements'
 import { CHALLENGES, MAX_ACTIVE, challengeDef, judgeChallenge } from '@/features/achievements/lib/challenges'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { useSyncState } from '@/shared/hooks/useSyncState'
+import { useMeta, useRollover, useTable } from '@/shared/hooks/useTable'
 import { useAuth } from '@/shared/providers/AuthContext'
 
 import type { AchievementDef, TrackDef, TrackProgress } from '@/features/achievements/lib/achievements'
 import type { ChallengeCtx, ChallengeDef, ChallengeParams, Judged } from '@/features/achievements/lib/challenges'
-import type { ChallengeRow, MetaRow } from '@/types'
+import type { ChallengeRow } from '@/types'
 
 export interface Celebration {
   id: string
@@ -196,33 +196,23 @@ export interface AchievementProviderProps {
 }
 
 export function AchievementProvider({ children }: AchievementProviderProps) {
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
-  const debts = useLiveQuery(() => db.debts.toArray(), [], undefined)
-  const recurring = useLiveQuery(() => db.recurring.toArray(), [], undefined)
-  const goals = useLiveQuery(() => db.goals.toArray(), [], undefined)
-  const stored = useLiveQuery(() => db.badges.toArray(), [], undefined)
-  const challenges = useLiveQuery(() => db.challenges.toArray(), [], undefined)
-  const activeDays = useLiveQuery(
-    async (): Promise<string[]> => {
-      const row = await db.meta.get('activeDays')
-      return Array.isArray(row?.value) ? row.value : []
-    },
-    [],
-    undefined,
+  const transactions = useTable('transactions')
+  const accounts = useTable('accounts')
+  const categories = useTable('categories')
+  const debts = useTable('debts')
+  const recurring = useTable('recurring')
+  const goals = useTable('goals')
+  const stored = useTable('badges')
+  const challenges = useTable('challenges')
+  const storedDays = useMeta<string[]>('activeDays')
+  // The same list each time it is asked for, so what is worked out from it is not worked out again.
+  const activeDays = useMemo(
+    () => (storedDays === undefined ? undefined : Array.isArray(storedDays) ? storedDays : []),
+    [storedDays],
   )
-  const rollover = useLiveQuery(async () => !!(await db.meta.get('budgetRollover'))?.value, [], undefined)
-  const primedFor = useLiveQuery(
-    async () => ((await db.meta.get(PRIMED_META)) as MetaRow<string> | undefined)?.value ?? null,
-    [],
-    undefined,
-  )
-  const budgetFrom = useLiveQuery(
-    async () => ((await db.meta.get(BUDGET_FROM_META)) as MetaRow<string> | undefined)?.value ?? null,
-    [],
-    undefined,
-  )
+  const rollover = useRollover()
+  const primedFor = useMeta<string>(PRIMED_META)
+  const budgetFrom = useMeta<string>(BUDGET_FROM_META)
 
   const loading = [
     transactions,

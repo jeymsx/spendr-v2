@@ -76,7 +76,7 @@ export default function WalletCard({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-xs font-semibold text-white/60">Net worth</span>
+                  <span className="text-xs font-semibold text-wallet-soft">Net worth</span>
 
                   {/* Only when there is a second reading to switch to. One
                     currency means one answer, and a control that cycles
@@ -90,7 +90,7 @@ export default function WalletCard({
                       onPointerDown={e => e.stopPropagation()}
                       onClick={cycleCurrency}
                       className="flex items-center gap-1 pl-2 pr-1.5 py-0.5 rounded-full
-                          bg-white/[0.12] text-white/75 text-10 font-bold tracking-wide
+                          bg-wallet-fill text-wallet-soft text-10 font-bold tracking-wide
                           press press-chip"
                       aria-label={`Showing in ${shownCurrency}. Tap to switch currency.`}
                     >
@@ -124,7 +124,7 @@ export default function WalletCard({
                     <button
                       onPointerDown={e => e.stopPropagation()}
                       onClick={() => pickSide(walletSide === 'have' ? 'owe' : 'have')}
-                      className="relative hit-slop [--hit-x:-7px] text-white/60 hover:text-white/90 press press-chip"
+                      className="relative hit-slop [--hit-x:-7px] text-wallet-soft hover:text-wallet press press-chip"
                       aria-label={
                         walletSide === 'have'
                           ? 'Showing what you have. Show what you owe.'
@@ -142,7 +142,7 @@ export default function WalletCard({
                   <button
                     onPointerDown={e => e.stopPropagation()}
                     onClick={() => setBalanceHidden(h => !h)}
-                    className="relative hit-slop [--hit-x:-7px] text-white/60 hover:text-white/90 press press-chip"
+                    className="relative hit-slop [--hit-x:-7px] text-wallet-soft hover:text-wallet press press-chip"
                     aria-label={balanceHidden ? 'Show balance' : 'Hide balance'}
                   >
                     {balanceHidden ? <IconEyeOff /> : <IconEye />}
@@ -161,7 +161,7 @@ export default function WalletCard({
                    card. */
                   <span
                     key="shown"
-                    className={`${swap} text-4xl font-semibold tracking-tight text-white tabular-nums whitespace-nowrap`}
+                    className={`${swap} text-4xl font-semibold tracking-tight text-wallet tabular-nums whitespace-nowrap`}
                     /* 36px until the figure would not fit the card, then
                      smaller: ₱12,345,678.90 was cut off mid-digit on a
                      360px phone. A digit is about 0.62 of the type size,
@@ -172,7 +172,7 @@ export default function WalletCard({
                     <RollingNumber id={`home:net:${shownCurrency}`} value={netWorth} format={heroFormat} />
                   </span>
                 ) : (
-                  <span key="hidden" className={`${swap} text-4xl font-semibold tracking-tight text-white/80`}>
+                  <span key="hidden" className={`${swap} text-4xl font-semibold tracking-tight text-wallet-soft`}>
                     {fmtHidden(shownCurrency, 6)}
                   </span>
                 )}
@@ -184,7 +184,7 @@ export default function WalletCard({
               {separated && otherTotals.length > 0 && (
                 <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                   {otherTotals.map(({ code, total }) => (
-                    <span key={code} className="text-sm font-semibold text-white/55 tabular-nums">
+                    <span key={code} className="text-sm font-semibold text-wallet-soft tabular-nums">
                       {revealed ? fmt(total, code) : fmtHidden(code)}
                     </span>
                   ))}
@@ -198,7 +198,7 @@ export default function WalletCard({
                 foreign account AND has no rate for it - and never in
                 separated mode, which does not need one. */}
               {unconverted.length > 0 && (
-                <p className="mt-1.5 text-11 text-amber-200/90 leading-snug">
+                <p className="mt-1.5 text-11 text-wallet-warn leading-snug">
                   {unconverted.join(', ')} not included: no exchange rate yet.
                 </p>
               )}

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 
 import { dbReady, storageProblem } from '@/db/db'
+import { holdTables } from '@/db/held'
 import { useViewMode } from '@/shared/hooks/useViewMode'
 import { PageTitle } from '@/shared/lib/pageTitle'
 import LoadingScreen from '@/shared/ui/LoadingScreen'
@@ -10,7 +11,8 @@ import StorageBlocked from './StorageBlocked'
 
 // Lazy so a phone never downloads the desktop UI, and vice versa is free
 // because App is the eager default.
-const WebApp = lazy(() => import('./desktop/WebApp'))
+const loadWebApp = () => import('./desktop/WebApp')
+const WebApp = lazy(loadWebApp)
 
 /**
  * Picks which UI to mount: the existing mobile app, or the desktop one.
@@ -30,6 +32,22 @@ export default function Shell() {
     })
   }, [])
 
+  /* The first screen waits, behind the splash, until the ledger is in hand:
+     it is then drawn once, whole, instead of as a skeleton that the real page
+     pushes out of the way a moment later (db/held.ts). */
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    let live = true
+    holdTables().then(() => live && setReady(true))
+    return () => {
+      live = false
+    }
+  }, [])
+  // Fetched while the ledger is read, not after it.
+  useEffect(() => {
+    if (mode === 'desktop') loadWebApp().catch(() => {}) // the lazy one below asks again, and reports it
+  }, [mode])
+
   // Marks the document so index.css can restyle the shared sheets as centred
   // modals on desktop. Doing it in CSS rather than in each component keeps one
   // implementation of every sheet — the alternative was a desktop copy of
@@ -41,6 +59,7 @@ export default function Shell() {
   }, [mode])
 
   if (blocked) return <StorageBlocked />
+  if (!ready) return <LoadingScreen booting />
 
   // The browser tab names the page, in either layout (shared/lib/pageTitle.ts).
   if (mode === 'desktop') {

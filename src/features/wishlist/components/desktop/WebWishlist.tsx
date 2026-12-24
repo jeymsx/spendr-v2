@@ -1,15 +1,14 @@
 import { Fragment, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import { IconGift, fmtDay, waitWords, waitedWords, decidedWords } from '@/features/wishlist/components/Shared'
 import { Answers } from '@/features/wishlist/components/WishActions'
 import WishDetailSheet from '@/features/wishlist/components/WishDetailSheet'
 import { useWishActions } from '@/features/wishlist/hooks/useWishActions'
 import { sortWishes, keptTotal } from '@/features/wishlist/lib/wishes'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useTable } from '@/shared/hooks/useTable'
 import { fmt } from '@/shared/lib/money/money'
 import { ACCENT, CATEGORY_FALLBACK } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
@@ -34,7 +33,7 @@ import type { WishRow } from '@/types'
 export default function WebWishlist() {
   const base = useBaseCurrency()
   const { table: rates } = useRates()
-  const wishes = useLiveQuery(() => db.wishes.toArray(), [], undefined)
+  const wishes = useTable('wishes')
   const navigate = useNavigate()
   const actions = useWishActions({ base })
   const [shownId, setShownId] = useState<number | null>(null)

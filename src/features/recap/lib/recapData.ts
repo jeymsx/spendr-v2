@@ -2,10 +2,10 @@ import db from '@/db/db'
 import { debtsCountFrom, netWorthNow } from '@/features/insights/lib/netWorth'
 import { isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTables } from '@/shared/hooks/useTable'
 import { RATES_META_KEY } from '@/shared/lib/money/fx'
 import { txBase } from '@/shared/lib/money/fxContext'
-import { localMonthStartIso } from '@/shared/lib/txDate'
+import { localMonthStartIso, datedBetween } from '@/shared/lib/txDate'
 
 import { buildRecap, parseMonth } from './recap'
 import { YEAR_PLAN_KEY, readYearPlan } from './yearPlan'
@@ -104,18 +104,12 @@ export function recapFrom(
  * where balances may be hidden. `undefined` while it is being read.
  */
 export function useMonthIcons(month: string | null | undefined, count = 3): string[] | undefined {
-  return useLiveQuery(
-    async (): Promise<string[]> => {
+  return useTables(
+    ['transactions', 'categories'],
+    (all, categories): string[] => {
       if (!month) return []
       const { year, month: m } = parseMonth(month)
-      const [rows, categories] = await Promise.all([
-        db.transactions
-          .where('date')
-          .between(localMonthStartIso(year, m), localMonthStartIso(year, m + 1), true, false)
-          .filter(isSpend)
-          .toArray(),
-        db.categories.toArray(),
-      ])
+      const rows = datedBetween(all, localMonthStartIso(year, m), localMonthStartIso(year, m + 1)).filter(isSpend)
       const icon = new Map<string | null | undefined, string | undefined>(categories.map(c => [c.name, c.icon]))
       const spent = new Map<string | null | undefined, number>()
       // A month's window: an installment plan read by its labels (features/transactions/lib/installments).
@@ -129,6 +123,5 @@ export function useMonthIcons(month: string | null | undefined, count = 3): stri
         .slice(0, count)
     },
     [month, count],
-    undefined,
   )
 }

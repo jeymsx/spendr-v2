@@ -2,9 +2,8 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Outlet, Routes, Route, useLocation } from 'react-router-dom'
 
 import SyncManager from '@/app/providers/SyncManager'
-import db from '@/db/db'
 import Dashboard from '@/features/home/components/Dashboard'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMetaRow } from '@/shared/hooks/useTable'
 import LoadingScreen from '@/shared/ui/LoadingScreen'
 
 import AppLayout from './AppLayout'
@@ -89,7 +88,7 @@ export function OnboardingGuard() {
   // db.meta.get() returns `undefined` for missing keys AND useLiveQuery starts
   // with `undefined` while the query is in-flight — use null as the "not found"
   // sentinel so we can tell the two apart.
-  const meta = useLiveQuery(async () => (await db.meta.get('onboarded')) ?? null, [], undefined)
+  const meta = useMetaRow('onboarded')
   const { pathname } = useLocation()
   if (meta === undefined) return <LoadingScreen booting />
   // The design system needs no ledger: on a dev server it opens in a browser

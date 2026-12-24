@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useSyncManager } from '@/app/providers/SyncManager'
-import db from '@/db/db'
 import { TRASH_DAYS } from '@/db/trash'
 import { useAchievements } from '@/features/achievements/components/AchievementContext'
 import { LAST_BACKUP_KEY } from '@/features/backup/lib/backup'
@@ -20,8 +19,9 @@ import { APP_VERSION } from '@/features/settings/lib/release'
 import { DedupeSheet } from '@/features/transactions/components/Dedupe'
 import { planDedupe } from '@/features/transactions/lib/dedupe'
 import { useIsDeveloper } from '@/shared/hooks/useIsDeveloper'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useTable, useTables } from '@/shared/hooks/useTable'
+import { firstLetter } from '@/shared/lib/graphemes'
 import { rateAge } from '@/shared/lib/money/fx'
 import { fmtCompact } from '@/shared/lib/money/money'
 import { shareOrCopy } from '@/shared/lib/share'
@@ -60,6 +60,7 @@ import {
   IZap,
   IHelp,
 } from '@/shared/ui/desktop/Icons'
+import SteadyLabel from '@/shared/ui/SteadyLabel'
 import { isSupabaseConfigured } from '@/sync/supabase'
 
 /**
@@ -97,23 +98,14 @@ export default function WebSettingsOverview() {
   const feedback = useFeedback()
   const newReports = useNewFeedback()
 
-  const meta = useLiveQuery(() => db.meta.toArray(), [], [])
+  const meta = useTable('meta', [])
   // Every key read here holds a string.
   const read = (key: string) => ((meta ?? []).find(m => m.key === key)?.value ?? null) as string | null
-  const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
-  const templateCount = useLiveQuery(() => db.templates.count(), [], undefined)
-  const trashCount = useLiveQuery(() => db.trash.count(), [], 0)
-  const dupPlan = useLiveQuery(
-    async () => {
-      const [debts, recurring, templates] = await Promise.all([
-        db.debts.toArray(),
-        db.recurring.toArray(),
-        db.templates.toArray(),
-      ])
-      return planDedupe({ debts, recurring, templates })
-    },
-    [],
-    null,
+  const categories = useTable('categories')
+  const templateCount = useTable('templates')?.length
+  const trashCount = useTable('trash')?.length ?? 0
+  const dupPlan = useTables(['debts', 'recurring', 'templates'], (debts, recurring, templates) =>
+    planDedupe({ debts, recurring, templates }),
   )
   const dupCount = dupPlan?.total ?? 0
 
@@ -131,7 +123,7 @@ export default function WebSettingsOverview() {
 
   const name = read('displayName') || user?.email?.split('@')[0] || 'You'
   const currency = read('currency') ?? 'PHP'
-  const letter = (name || 'S').trim().charAt(0).toUpperCase() || 'S'
+  const letter = firstLetter(name)
 
   const accent = ACCENT_COLORS.find(c => c.hex.toLowerCase() === accentChoice.toLowerCase())
   const lastSync = read('lastSync')
@@ -509,7 +501,7 @@ export default function WebSettingsOverview() {
               Cancel
             </Btn>
             <Btn variant="danger-solid" data-autofocus onClick={doSignOut} disabled={signingOut}>
-              {signingOut ? 'Signing out…' : 'Sign out'}
+              <SteadyLabel of={['Sign out', 'Signing out…']} now={signingOut ? 'Signing out…' : 'Sign out'} />
             </Btn>
           </>
         }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import db from '@/db/db'
@@ -16,7 +16,7 @@ import PageHeader from '@/shared/components/PageHeader'
 import SubPage from '@/shared/components/SubPage'
 import { useBack } from '@/shared/hooks/useBack'
 import { useBackGuard, useLeaveGuard } from '@/shared/hooks/useBackGuard'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { fmt, baseDecimals, zeroAmount } from '@/shared/lib/money/money'
 import { parseMoney } from '@/shared/lib/money/moneyInput'
 import { moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
@@ -30,6 +30,7 @@ import DateField from '@/shared/ui/DateField'
 import { fieldFrame } from '@/shared/ui/Field'
 import RowChevron from '@/shared/ui/RowChevron'
 import SectionLabel from '@/shared/ui/SectionLabel'
+import SteadyLabel from '@/shared/ui/SteadyLabel'
 import Switch from '@/shared/ui/Switch'
 import { useSwap } from '@/shared/ui/useSwap'
 import { deleteRecurringRemote } from '@/sync/sync'
@@ -91,10 +92,10 @@ export default function RecurringForm() {
   const { showToast } = useToast()
 
   const isEdit = id != null
-  const recs = useLiveQuery(() => db.recurring.toArray(), [], null)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const recs = useTable('recurring', null)
+  const categories = useTable('categories', [])
   // Bills and income land on everyday accounts, not on investments or loans.
-  const allAccounts = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const allAccounts = useTable('accounts', [])
   const accounts = useMemo(() => (allAccounts ?? []).filter(isEverydayAccount), [allAccounts])
   /* A transfer may go further than a bill can come from: into an
      investment, a fund you top up every payday. Never into a loan, whose
@@ -169,9 +170,11 @@ export default function RecurringForm() {
   /* Hydrate once, when the record arrives. Guarded on a ref rather than on
      `editRec` alone: the live query re-emits on every write to the table, and
      re-seeding the fields from the stored row mid-edit would throw away what
-     you had typed the moment anything else touched the database. */
+     you had typed the moment anything else touched the database. Before the
+     first paint, not after it: the record is already held, and a form drawn
+     empty and then filled moves everything under what appeared. */
   const hydrated = useRef(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isEdit || hydrated.current || !editRec) return
     hydrated.current = true
     setKind(editRec.type === 'inflow' ? 'inflow' : editRec.type === 'transfer' ? 'transfer' : 'expense')
@@ -190,7 +193,7 @@ export default function RecurringForm() {
      their tables have loaded - which is usually after the record. Separate
      effect, and it stops as soon as it has matched. */
   const linked = useRef(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isEdit || linked.current || !editRec) return
     if (!categories?.length || !accounts?.length) return
     linked.current = true
@@ -202,7 +205,7 @@ export default function RecurringForm() {
 
   // The same, for a form filled in from a spotted bill: once the tables are in.
   const prefilled = useRef(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isEdit || prefilled.current || !pre || (!pre.category && !pre.account)) return
     if (!categories?.length || !accounts?.length) return
     prefilled.current = true
@@ -381,7 +384,10 @@ export default function RecurringForm() {
               onClick={handleDelete}
               disabled={deleting}
             >
-              {deleting ? 'Deleting…' : confirmDel ? 'Confirm delete' : 'Delete'}
+              <SteadyLabel
+                of={['Delete', 'Deleting…']}
+                now={deleting ? 'Deleting…' : confirmDel ? 'Confirm' : 'Delete'}
+              />
             </Button>
           ) : null
         }

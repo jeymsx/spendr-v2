@@ -53,7 +53,7 @@ export function getDueStatus(dueDate: string | null | undefined, isPaid: boolean
 }
 
 export function getInitials(name: string | null | undefined) {
-  if (!name) return '?'
+  if (!name?.trim()) return '?'
   const parts = name.trim().split(/\s+/)
   if (parts.length === 1) return graphemes(parts[0]).slice(0, 2).join('').toUpperCase()
   return (graphemes(parts[0])[0] + graphemes(parts[parts.length - 1])[0]).toUpperCase()

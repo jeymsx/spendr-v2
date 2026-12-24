@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import db from '@/db/db'
 import ShareSheet from '@/features/recap/components/ShareSheet'
 import StoryShell from '@/features/recap/components/StoryShell'
 import { recapPalette } from '@/features/recap/lib/theme'
@@ -9,7 +8,8 @@ import { SOUND_KEY, createYearMusic } from '@/features/recap/lib/year/yearMusic'
 import { yearCards, yearPictureName } from '@/features/recap/lib/year/yearPicture'
 import { YEAR_BACKDROP, YEAR_SLIDES, toneOf } from '@/features/recap/lib/year/yearTheme'
 import { YEAR_PLAN_KEY, readYearPlan } from '@/features/recap/lib/yearPlan'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMeta } from '@/shared/hooks/useTable'
+import { plural } from '@/shared/lib/plural'
 
 import PlanSheet from './PlanSheet'
 import { YearCardsSlide } from './YearCardsSlide'
@@ -80,7 +80,8 @@ export default function YearStory({
   const backgrounds = useMemo(() => ids.map(() => 'transparent'), [ids])
   const pal = useMemo(() => recapPalette(accent, 'dark'), [accent])
   const [planOpen, setPlanOpen] = useState(false)
-  const stored = useLiveQuery(async () => readYearPlan((await db.meta.get(YEAR_PLAN_KEY))?.value), [], null)
+  const planRow = useMeta(YEAR_PLAN_KEY)
+  const stored = useMemo(() => readYearPlan(planRow), [planRow])
   const taken = stored && stored.year === y.recap.year + 1 ? stored : null
   const year = y.recap.year
 
@@ -189,7 +190,11 @@ export default function YearStory({
         return (
           <YearTeaser
             title="Time to meet your money self."
-            line={`From all ${y.recap.transactionCount.toLocaleString('en-US')} transactions.`}
+            line={
+              y.recap.transactionCount === 1
+                ? 'From your one transaction.'
+                : `From all ${plural(y.recap.transactionCount, 'transaction')}.`
+            }
           />
         )
       case 'personality':

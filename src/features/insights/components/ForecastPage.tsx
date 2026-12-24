@@ -2,7 +2,6 @@ import { Sliders04 } from '@untitledui/icons'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import { toUpcomingItem } from '@/features/home/components/Upcoming'
 import useForecast from '@/features/insights/hooks/useForecast'
 import useToSpend from '@/features/insights/hooks/useToSpend'
@@ -11,7 +10,7 @@ import { AHEAD_RANGES, setInsights, useInsightsState } from '@/features/insights
 import { safeUntilWords } from '@/features/insights/lib/safeWords'
 import { useArrival, useZoomBack } from '@/features/insights/lib/zoom'
 import SubPage from '@/shared/components/SubPage'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { inSentence, onDay } from '@/shared/lib/dayWords'
 import { fmt } from '@/shared/lib/money/money'
 import { CAVEAT, MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
@@ -75,8 +74,8 @@ export default function ForecastPage() {
   const arrival = useArrival(!!forecast)
   const [floorOpen, setFloorOpen] = useState(false)
 
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const categories = useTable('categories', [])
+  const accounts = useTable('accounts', [])
   const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
   const acctByName = useMemo(() => Object.fromEntries((accounts ?? []).map(a => [a.name, a])), [accounts])
 

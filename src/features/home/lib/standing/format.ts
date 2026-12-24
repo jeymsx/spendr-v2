@@ -1,4 +1,5 @@
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
+import { plural } from '@/shared/lib/plural'
 
 /**
  * How a note says money, dates and counts. Whole figures and plain words:
@@ -49,7 +50,7 @@ export function moneyK(n: number, cur?: string): string {
 export const pct = (n: number): string => `${Math.round(num(n))}%`
 
 /** "1 day", "8 days". */
-export const count = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`
+export const count = plural
 
 /**
  * A day inside a sentence: "today", "tomorrow", "on Monday" for the week

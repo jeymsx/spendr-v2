@@ -1,10 +1,9 @@
 import { useDeferredValue, useMemo } from 'react'
 
-import db from '@/db/db'
 import { learnLedger, quickParse } from '@/features/logging/lib/quickParse'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 
-import type { Category, Transaction } from '@/types'
+import type { Category } from '@/types'
 
 /**
  * A category guess, and how it was reached.
@@ -75,7 +74,7 @@ export function useCategoryGuess(
   type: 'expense' | 'inflow',
   categories: Category[],
 ): CategoryGuess | null {
-  const transactions = useLiveQuery<Transaction[] | null>(() => db.transactions.toArray(), [], null)
+  const transactions = useTable('transactions', null)
   const knowledge = useMemo(() => (transactions ? learnLedger(transactions) : null), [transactions])
   // Deferred: typing stays instant, and the guess follows a moment behind.
   const text = useDeferredValue(String(description ?? '').trim())

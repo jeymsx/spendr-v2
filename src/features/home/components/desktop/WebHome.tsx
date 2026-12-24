@@ -1,7 +1,6 @@
 import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import { useAccountsView } from '@/features/accounts/lib/accounts'
 import { foldLoanPayments } from '@/features/accounts/lib/loans'
 import BudgetGauge from '@/features/budget/components/BudgetGauge'
@@ -19,7 +18,7 @@ import { shortDate, TxDescription, TxAmount, TxCategoryText } from '@/features/t
 import { isSpend } from '@/features/transactions/lib/flows'
 import { foldPlans, spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMetaRow, useRollover, useTable } from '@/shared/hooks/useTable'
 import { cardGradient } from '@/shared/lib/accentTheme'
 import { inSentence } from '@/shared/lib/dayWords'
 import { txBase } from '@/shared/lib/money/fxContext'
@@ -33,15 +32,15 @@ import { AreaTrend } from '@/shared/ui/desktop/Charts'
 import { Segmented } from '@/shared/ui/desktop/Controls'
 import DataTable from '@/shared/ui/desktop/DataTable'
 import { Stat, Money, AccountTile, CategoryTile, Progress, Empty, Skeleton, Roll } from '@/shared/ui/desktop/Display'
-import { useFitText } from '@/shared/ui/desktop/fitText'
 import { IChevronRight } from '@/shared/ui/desktop/Icons'
 import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import { CardSkeleton, RowsSkeleton, StatCardSkeleton } from '@/shared/ui/desktop/Skeletons'
+import { useFitText } from '@/shared/ui/fitText'
 import Tag from '@/shared/ui/Tag'
 import { useSwap } from '@/shared/ui/useSwap'
 
-import type { Account, MetaRow } from '@/types'
+import type { Account } from '@/types'
 
 /**
  * Home on a computer: where the money stands, at a glance.
@@ -68,16 +67,12 @@ export default function WebHome() {
   const navigate = useNavigate()
   // Where you stand, in a few sentences: found by clicking the greeting (components/standing).
   const [noteOpen, setNoteOpen] = useState(false)
-  const nameMeta = useLiveQuery<MetaRow<string> | undefined | null>(
-    () => db.meta.get('displayName') as Promise<MetaRow<string> | undefined>,
-    [],
-    null,
-  )
+  const nameMeta = useMetaRow<string>('displayName')
   const name = nameMeta?.value?.trim() || ''
   const { loading, breakdown, groups, txAll, base, credit } = useAccountsView()
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const categories = useTable('categories', [])
   // The default a category with no opinion of its own carries by (features/budget/lib/rollover.ts).
-  const rolloverDefault = useLiveQuery(async () => !!(await db.meta.get('budgetRollover'))?.value, [], false)
+  const rolloverDefault = useRollover() ?? false
   const period = useMemo(() => ({ range: '1m', month: null }), [])
   const month = useInsightsData(period)
   const { forecast } = useForecast(30)
@@ -219,22 +214,22 @@ export default function WebHome() {
             figure. The tab folds the piles away, as on the phone. */}
         {/* The body ends level with the cards beside it; the tab hangs below,
             into the gap before Accounts. */}
-        <div className="wallet d-home-wallet col-span-5 flex min-w-0" style={{ marginBottom: -TAB_H }}>
+        <div className="wallet d-home-wallet @container col-span-5 flex min-w-0" style={{ marginBottom: -TAB_H }}>
           <section
             ref={walletRef}
-            className="wallet-card w-full px-7 pt-6 flex flex-col text-white"
+            className="wallet-card w-full px-7 pt-6 flex flex-col"
             style={{ background: cardGradient(accentColor, theme), clipPath: walletClip }}
             aria-label="Net worth"
           >
             <span className="wallet-stitch" aria-hidden="true" />
             <div className="flex items-center justify-between gap-3">
-              <span className="text-13 font-semibold text-white/70">Net worth</span>
+              <span className="text-13 font-semibold text-wallet-soft">Net worth</span>
               {/* The phone's switch, in the phone's place, turning over with what it shows. */}
               {pilesOpen && (
                 <button
                   type="button"
                   onClick={flipPair}
-                  className="min-[1360px]:hidden relative hit-slop [--hit-x:-7px] rounded text-white/60 hover:text-white/90 press press-chip"
+                  className="@min-[30rem]:hidden relative hit-slop [--hit-x:-7px] rounded text-wallet-soft hover:text-wallet press press-chip"
                   aria-label={
                     pair === 'first'
                       ? 'Showing spending and savings. Show investments and what you owe.'
@@ -267,11 +262,13 @@ export default function WebHome() {
             <div className="flex-1" />
             <div className="wallet-fold -mx-7" data-open={pilesOpen}>
               <div className="pt-5">
-                <div className="wallet-pocket px-7 pt-6 pb-5">
-                  {/* Two at a time in a narrower window: four across left each 54px,
+                <div className="wallet-pocket px-7 pt-6 pb-4">
+                  {/* Two at a time in a narrower card: four across left each 54px,
                       too few for a five-figure balance, and two rows of two made
-                      the wallet taller than the cards beside it. */}
-                  <div key={pair} className={cx('grid grid-cols-2 min-[1360px]:grid-cols-4 gap-x-3', pairSwap)}>
+                      the wallet taller than the cards beside it. The card's own
+                      width decides, not the window's: the side menu open or
+                      larger letters narrow it just as much. */}
+                  <div key={pair} className={cx('grid grid-cols-2 @min-[30rem]:grid-cols-4 gap-x-3', pairSwap)}>
                     <Pile label="Spending" value={breakdown.spending} loading={loading} narrow={pair === 'first'} />
                     <Pile label="Savings" value={breakdown.savings} loading={loading} narrow={pair === 'first'} />
                     <Pile label="Investments" value={breakdown.invested} loading={loading} narrow={pair === 'second'} />
@@ -686,7 +683,7 @@ interface PileProps {
   value: number
   owed?: boolean
   loading?: boolean
-  /** One of the two a narrower window shows. */
+  /** One of the two a narrower card shows. */
   narrow?: boolean
 }
 
@@ -694,9 +691,9 @@ function Pile({ label, value, owed = false, loading = false, narrow = true }: Pi
   // Up to four to a row: a six-figure debt steps its type down rather than losing its end (ui/fitText).
   const fitRef = useFitText<HTMLDivElement>(11)
   return (
-    <div className={cx('min-w-0', !narrow && 'max-[1360px]:hidden')}>
-      <div className="text-12 font-medium text-white/65 truncate">{label}</div>
-      <div ref={fitRef} className="mt-1 text-14 font-semibold d-num truncate text-white">
+    <div className={cx('min-w-0', !narrow && '@max-[30rem]:hidden')}>
+      <div className="text-12 font-medium text-wallet-soft truncate">{label}</div>
+      <div ref={fitRef} className="mt-1 text-14 font-semibold d-num truncate text-wallet">
         {loading ? '—' : `${owed && value ? '−' : ''}${fmt(Math.abs(value || 0))}`}
       </div>
     </div>

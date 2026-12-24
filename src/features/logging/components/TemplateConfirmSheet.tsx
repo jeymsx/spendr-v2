@@ -6,7 +6,7 @@ import { CardThumb, TransferLegs } from '@/features/accounts/components/AccountL
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { receivedLeg } from '@/features/transactions/lib/transferLegs'
 import { IconTemplate } from '@/shared/components/Icons'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt, baseDecimals } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
@@ -36,8 +36,8 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
   const [amountStr, setAmountStr] = useState('')
   const [description, setDescription] = useState('')
 
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const accounts = useTable('accounts', [])
+  const categories = useTable('categories', [])
 
   useEffect(() => {
     if (open && template) {

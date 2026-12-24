@@ -1,7 +1,8 @@
 // The computer Home's net worth card against the cards on its right, from the
 // narrowest window to a wide one: its body ends where they end, only the tab
-// hangs below that line, and nothing in it is cut. Where four figures do not
-// fit it shows two, and the switch beside its title shows the other two.
+// hangs below that line, and nothing in it is cut. A card under 480px has no
+// room for four figures: it shows two, and the switch beside its title shows
+// the other two. Folding them away moves nothing else on the page.
 //
 // Why: at 1211px the card stopped short of the cards beside it and cut its own
 // last two figures in half.
@@ -25,6 +26,8 @@ const look = () =>
     const foot = Math.max(...[...getComputedStyle(card).clipPath.matchAll(/[\\d.]+ ([\\d.]+)(?= ?[HVA])/g)].map(m => +m[1]), ...ys)
     const shown = [...card.querySelectorAll('.wallet-pocket .d-num')].filter(e => e.checkVisibility())
     return {
+      wide: box.width,
+      below: document.querySelector('.d-home-wallet').parentElement.nextElementSibling.getBoundingClientRect().top + scrollY,
       body: box.top + foot - ${TAB_H},
       beside: beside.bottom,
       lowest: Math.max(...shown.map(e => e.getBoundingClientRect().bottom)),
@@ -57,13 +60,24 @@ try {
     await s.sleep(700)
     const r = await look()
     fits(w, r)
-    const four = w >= 1360
+    const four = r.wide >= 480
     s.check(
       `${w}px: shows ${four ? 'all four' : 'two, and the switch'}`,
       r.piles.length === (four ? 4 : 2) && r.flip === !four,
-      r.piles.join(', '),
+      `${Math.round(r.wide)}px wide: ${r.piles.join(', ')}`,
     )
     if (process.env.SHOTS) await s.shot(`home-wallet-${w}.png`)
+    const fold = `document.querySelector('.d-home-wallet .wallet-tab').click()`
+    await s.evaluate(fold)
+    await s.sleep(450)
+    const shut = await look()
+    await s.evaluate(fold)
+    await s.sleep(450)
+    s.check(
+      `${w}px: hiding them moves nothing below`,
+      Math.abs(shut.below - r.below) < 0.1,
+      `${(shut.below - r.below).toFixed(1)}px`,
+    )
   }
 
   await size(1211)

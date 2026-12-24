@@ -4,6 +4,7 @@ import { statementDueDate, paidAhead, nextBillLeft } from '@/features/accounts/l
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import { receivedAmount } from '@/features/transactions/lib/transferLegs'
 import { IconReceipt } from '@/shared/components/Icons'
+import { plural } from '@/shared/lib/plural'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import Collapsible, { useOpenState } from '@/shared/ui/Collapsible'
@@ -62,8 +63,6 @@ function fmtLong(d: Date | null | undefined) {
 function fmtShort(d: Date | null | undefined) {
   return d ? d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : ''
 }
-
-const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 export interface CreditSectionsProps {
   account: Account
@@ -127,7 +126,7 @@ export default function CreditSections({
   /* The count the list row names, and the figure opposite it. */
   const listRow = (n: number, total: number) => (
     <RowWords
-      title={n ? count(n, 'charge', 'charges') : 'No charges'}
+      title={n ? plural(n, 'charge', 'charges') : 'No charges'}
       tone="quiet"
       value={money(total)}
       valueTone="quiet"
@@ -174,7 +173,7 @@ export default function CreditSections({
           <>No due day set</>
         ) : credit.stmtDays < 0 ? (
           <span className="font-semibold text-red-500 dark:text-red-400">
-            {count(Math.abs(credit.stmtDays), 'day', 'days')} overdue{' · '}was due {fmtLong(credit.stmtDue)}
+            {plural(Math.abs(credit.stmtDays), 'day', 'days')} overdue{' · '}was due {fmtLong(credit.stmtDue)}
           </span>
         ) : (
           <>
@@ -184,7 +183,7 @@ export default function CreditSections({
                 credit.stmtDays <= 7 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-700 dark:text-slate-200'
               }`}
             >
-              {credit.stmtDays === 0 ? 'today' : `in ${count(credit.stmtDays, 'day', 'days')}`}
+              {credit.stmtDays === 0 ? 'today' : `in ${plural(credit.stmtDays, 'day', 'days')}`}
             </span>
             , by {fmtLong(credit.stmtDue)}
           </>
@@ -357,7 +356,7 @@ export default function CreditSections({
               </CategoryTile>
             }
             title="Statement history"
-            sub={count(statements.length, 'statement', 'statements')}
+            sub={plural(statements.length, 'statement', 'statements')}
             opens
           />
         </Card>
@@ -431,7 +430,7 @@ export function StatementBody({
           <Divider inset="row" />
           <div className="flex items-baseline justify-between gap-3 px-4 pt-3 pb-1">
             <span className="text-11 font-semibold text-slate-500 dark:text-slate-400">
-              {count(payments.length, 'payment', 'payments')}
+              {plural(payments.length, 'payment', 'payments')}
             </span>
             <span className="text-11 font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
               +{money(paid)}

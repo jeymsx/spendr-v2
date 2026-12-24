@@ -68,16 +68,18 @@ export default function FeedbackSheet({ f }: FeedbackSheetProps) {
           </div>
         )}
 
-        {f.error && (
-          <p role="alert" className="px-1 text-13 font-medium text-red-600 dark:text-red-400">
-            {f.error}
-          </p>
-        )}
-
-        <p className="px-1 text-12 leading-relaxed text-slate-500 dark:text-slate-400">
-          {f.canSend
-            ? 'Goes to the person who makes Spendr, with your name, the app version and your device. None of your money is included.'
-            : 'You’re not signed in, so this opens as an email instead.'}
+        {/* What went wrong is said in the note's place, two lines kept for either. */}
+        <p
+          className={cx(
+            'min-h-[2lh] px-1 text-12 leading-relaxed',
+            f.error ? 'font-medium text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400',
+          )}
+          role={f.error ? 'alert' : undefined}
+        >
+          {f.error ||
+            (f.canSend
+              ? 'Goes to the person who makes Spendr, with your name, the app version and your device. None of your money is included.'
+              : 'You’re not signed in, so this opens as an email instead.')}
         </p>
       </div>
     </Sheet>

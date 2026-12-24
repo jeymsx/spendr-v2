@@ -9,8 +9,8 @@ import DeleteConfirmSheet from '@/shared/components/DeleteConfirmSheet'
 import { IconArchive, IconTrash, IconUnarchive } from '@/shared/components/Icons'
 import SubPage from '@/shared/components/SubPage'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useTable } from '@/shared/hooks/useTable'
 import { leaveThen } from '@/shared/lib/backGuard'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
@@ -92,8 +92,8 @@ export default function GoalDetail() {
     }
   }
 
-  const goalRows = useLiveQuery(() => db.goals.toArray(), [], undefined)
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
+  const goalRows = useTable('goals')
+  const accounts = useTable('accounts')
   const baseCurrency = useBaseCurrency()
   const { table: rates } = useRates()
 

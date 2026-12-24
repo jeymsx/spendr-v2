@@ -27,8 +27,8 @@ const TONE = {
   warn: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
   /** Overdue, money out. */
   bad: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300',
-  /** On a coloured face, whatever the theme. */
-  onColour: 'bg-white/15 text-white',
+  /** On a coloured face, whatever the theme; on the net worth card, in the card's own ink. */
+  onColour: 'bg-wallet-fill text-wallet',
 }
 
 const SIZE = {

@@ -1,14 +1,14 @@
 import { DndContext, closestCenter } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useLayoutEffect, useRef } from 'react'
 
 import db from '@/db/db'
 import { IconPlus, IconTrash } from '@/shared/components/Icons'
 import SubPage from '@/shared/components/SubPage'
 import { useHoldMenu } from '@/shared/hooks/useHoldMenu'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { useSortSensors } from '@/shared/hooks/useSortSensors'
+import { useTable } from '@/shared/hooks/useTable'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
@@ -69,7 +69,7 @@ export function CategoriesPage() {
   const [localExpense, setLocalExpense] = useState<Category[]>([])
   const [localInflow, setLocalInflow] = useState<Category[]>([])
 
-  const categories = useLiveQuery(() => db.categories.toArray(), [])
+  const categories = useTable('categories')
   /* No transactions query any more. This screen read EVERY transaction in the
      database - a live query that re-ran on each new expense - to draw the
      budget bar that used to sit at the top. The bar has gone to the pages
@@ -90,11 +90,13 @@ export function CategoriesPage() {
     [categories],
   )
 
-  // Sync local lists from DB only when not dragging
-  useEffect(() => {
+  /* Sync local lists from DB only when not dragging. Before the first paint:
+     the page opened on "No expense categories" for a frame, and the list
+     then pushed the button under it down the screen. */
+  useLayoutEffect(() => {
     if (!isDraggingRef.current) setLocalExpense(expenseCats)
   }, [expenseCats])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isDraggingRef.current) setLocalInflow(inflowCats)
   }, [inflowCats])
 

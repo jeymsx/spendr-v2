@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
 import { billFormQuery, spotBills } from '@/features/recurring/lib/billSpots'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMeta } from '@/shared/hooks/useTable'
 import { fmt } from '@/shared/lib/money/money'
 import { toDateInput } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -42,13 +42,9 @@ type DismissedRow = MetaRow<string[]>
 export default function BillSpots({ transactions, recurring, categories, className = '' }: BillSpotsProps) {
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const dismissed = useLiveQuery(
-    async () => ((await db.meta.get(DISMISSED_BILLS_KEY)) as DismissedRow | undefined)?.value ?? [],
-    [],
-    null,
-  )
+  const dismissed = useMeta<string[]>(DISMISSED_BILLS_KEY)
   const spots = useMemo(
-    () => (dismissed ? spotBills({ transactions, recurring, dismissed }) : []),
+    () => (dismissed === undefined ? [] : spotBills({ transactions, recurring, dismissed: dismissed ?? [] })),
     [transactions, recurring, dismissed],
   )
   const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])

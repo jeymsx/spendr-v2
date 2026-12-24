@@ -1,8 +1,10 @@
 import { toneHue } from '@/features/achievements/lib/achievements'
 import { GlassBadge } from '@/shared/components/GlassArt'
 import { IconTrophy } from '@/shared/components/Icons'
+import { firstLetter } from '@/shared/lib/graphemes'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import RowChevron from '@/shared/ui/RowChevron'
+import Tag from '@/shared/ui/Tag'
 
 import { ProfileAvatar, RowIcon } from './Shared'
 
@@ -25,7 +27,7 @@ export interface ProfileRowProps {
  * this is; the settings start sooner.
  */
 export function ProfileRow({ name, email, currency, onOpen }: ProfileRowProps) {
-  const letter = (name || 'S').trim().charAt(0).toUpperCase() || 'S'
+  const letter = firstLetter(name)
   return (
     <div className="px-5 pt-2 mb-3">
       <button
@@ -39,9 +41,7 @@ export function ProfileRow({ name, email, currency, onOpen }: ProfileRowProps) {
           <span className="block truncate text-base font-bold text-slate-900 dark:text-white">{name}</span>
           <span className="mt-0.5 flex items-center gap-2 min-w-0">
             {email && <span className="min-w-0 truncate text-xs text-slate-500 dark:text-slate-400">{email}</span>}
-            <span className="shrink-0 text-11 font-semibold px-2 py-0.5 rounded-full bg-primary/10 dark:bg-primary/20 accent-ink">
-              {currency}
-            </span>
+            <Tag tone="accent">{currency}</Tag>
           </span>
         </span>
         <span className="shrink-0 text-slate-400 dark:text-slate-500">

@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
-import db from '@/db/db'
 import { DebtFormSheet } from '@/features/debts/components/DebtFormSheet'
 import { isSettled, owedOn, daysToDue, getInitials, getAvatarColor } from '@/features/debts/components/Shared'
 import { personLine, standing } from '@/features/debts/lib/personLine'
 import { byPerson } from '@/features/logging/lib/people'
 import { dueStatus, parseDateLocal } from '@/features/recurring/lib/recurring'
 import { shortDate } from '@/features/transactions/components/desktop/TxParts'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTables, newestFirst } from '@/shared/hooks/useTable'
 import { fmt } from '@/shared/lib/money/money'
 import Btn from '@/shared/ui/desktop/Button'
 import { Tabs } from '@/shared/ui/desktop/Controls'
@@ -39,7 +38,7 @@ export default function WebDebts() {
   })
   const [showArchived, setShowArchived] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
-  const allDebts = useLiveQuery(() => db.debts.orderBy('createdAt').reverse().toArray(), [], undefined)
+  const allDebts = useTables(['debts'], rows => newestFirst(rows, 'createdAt'))
 
   const rows = useMemo(() => (allDebts ?? []).filter(d => showArchived || !d.archivedAt), [allDebts, showArchived])
   const visible = useMemo(() => (view === 'all' ? rows : rows.filter(d => d.type === view)), [rows, view])

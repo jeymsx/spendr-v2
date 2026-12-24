@@ -21,7 +21,7 @@ import { IconChevronLeft } from '@/shared/components/Icons'
 import { IconTrash } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useRow, useTable, useTables } from '@/shared/hooks/useTable'
 import { leaveThen } from '@/shared/lib/backGuard'
 import { currencyOfAccountName, currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
@@ -42,7 +42,7 @@ import BillMark from './BillMark'
 import TransferMoveSheet from './TransferMoveSheet'
 
 import type { OverdrawError } from '@/db/txHelpers'
-import type { Recurring, Transaction } from '@/types'
+import type { Transaction } from '@/types'
 
 // ── Formatters ─────────────────────────────────────────────────────────────────
 
@@ -162,21 +162,10 @@ export default function RecurringDetail() {
   /**
    * undefined means "still loading"; null means "there is no such bill".
    *
-   * The distinction needs the `?? null`, because Dexie's get() resolves to
-   * undefined for a missing key - the same value useLiveQuery returns before
-   * its first result. Without the coalesce a deleted bill would sit on the
-   * skeleton forever instead of saying it had gone.
-   *
-   * The isFinite guard is for /recurring/abc: Dexie throws on an invalid key
-   * and useLiveQuery rethrows, so an unparseable URL would crash the app
-   * rather than show the not-found state written for exactly that case.
+   * Without the difference a deleted bill would sit on the skeleton for ever
+   * instead of saying it had gone.
    */
-  const rec = useLiveQuery(
-    (): Promise<Recurring | null> =>
-      Number.isFinite(recId) ? db.recurring.get(recId).then(r => r ?? null) : Promise.resolve(null),
-    [recId],
-    undefined,
-  )
+  const rec = useRow('recurring', recId)
   /* A bill is charged to an account, so its figure is in that account's
      currency - the whole page is about this one bill. */
   const billCur = currencyOfAccountName(rec?.account)
@@ -189,8 +178,8 @@ export default function RecurringDetail() {
   const transfer = rec?.type === 'transfer'
   const noun = income ? 'income' : transfer ? 'transfer' : 'bill'
   const [moveOpen, setMoveOpen] = useState(false)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const categories = useTable('categories', [])
+  const accounts = useTable('accounts', [])
 
   /**
    * Every charge this bill has actually posted.
@@ -219,10 +208,10 @@ export default function RecurringDetail() {
    * None of the three is indexed, so this is a cursor scan. That is fine HERE
    * and would not be on a list - one query, one screen, one bill.
    */
-  const charges = useLiveQuery(
-    async (): Promise<Transaction[]> => {
+  const charges = useTables(
+    ['transactions'],
+    (all): Transaction[] => {
       if (!rec) return []
-      const all = await db.transactions.toArray()
       const syncId = rec.syncId
       return all.filter(
         t =>
@@ -236,7 +225,6 @@ export default function RecurringDetail() {
       )
     },
     [recId, rec?.syncId, rec?.name, rec?.category, rec?.type],
-    undefined,
   )
 
   const history = useMemo(() => {

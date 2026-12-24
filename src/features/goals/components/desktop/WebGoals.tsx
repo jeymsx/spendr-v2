@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import GoalFormSheet from '@/features/goals/components/GoalFormSheet'
 import GoalSortSheet from '@/features/goals/components/GoalSortSheet'
 import { GoalRing, fmtTargetDate } from '@/features/goals/components/Shared'
 import { goalLine } from '@/features/goals/lib/goalLine'
 import { allocateGoals, isFundable, pace } from '@/features/goals/lib/goals'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useTable } from '@/shared/hooks/useTable'
 import { fmt } from '@/shared/lib/money/money'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Btn from '@/shared/ui/desktop/Button'
@@ -32,8 +31,8 @@ import type { AllocatedGoal } from '@/types'
  */
 export default function WebGoals() {
   const navigate = useNavigate()
-  const goalRows = useLiveQuery(() => db.goals.toArray(), [], undefined)
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
+  const goalRows = useTable('goals')
+  const accounts = useTable('accounts')
   const base = useBaseCurrency()
   const { table: rates } = useRates()
   const [formOpen, setFormOpen] = useState(false)

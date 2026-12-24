@@ -68,7 +68,10 @@ interface CountProps {
 }
 
 /** The count beside a chip's name. */
-const Count = ({ n }: CountProps) => <span className="tabular-nums opacity-60 font-medium">{n}</span>
+/* Quieter than the name, until its chip is chosen: on the accent there is no quieter to go and still be read. */
+const Count = ({ n }: CountProps) => (
+  <span className="tabular-nums opacity-60 [[aria-pressed=true]_&]:opacity-100 font-medium">{n}</span>
+)
 
 export interface FolderChipsProps {
   folders: NoteFolderRow[]

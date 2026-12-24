@@ -166,3 +166,11 @@ export function txMonthKey(iso: string | null | undefined) {
 export function localMonthStartIso(year: number, month: number) {
   return new Date(year, month, 1).toISOString()
 }
+
+/**
+ * The rows dated from `start` up to, not including, `end`: a month, a year.
+ * Stored dates and these bounds are both UTC ISO strings, which sort as text.
+ */
+export function datedBetween<T extends { date?: string | null }>(rows: readonly T[], start: string, end: string): T[] {
+  return rows.filter(t => !!t.date && t.date >= start && t.date < end)
+}

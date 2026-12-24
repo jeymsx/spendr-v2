@@ -1,11 +1,8 @@
 import { Fragment, createContext, useContext, useEffect, useState } from 'react'
 
-import db from '@/db/db'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMetaRow } from '@/shared/hooks/useTable'
 import { DEFAULT_CURRENCY, isCurrencyCode } from '@/shared/lib/money/currency'
 import { setBaseCurrency } from '@/shared/lib/money/money'
-
-import type { MetaRow } from '@/types'
 
 /**
  * Which currency the ledger is kept in.
@@ -81,11 +78,7 @@ export function CurrencyProvider({ children }: CurrencyProviderProps) {
 
   /* `?? null` so a missing row is distinguishable from a pending read -
      Dexie answers undefined for both. See the same note in useRates. */
-  const stored = useLiveQuery(
-    async () => ((await db.meta.get('currency')) as MetaRow<string> | undefined) ?? null,
-    [],
-    undefined,
-  )
+  const stored = useMetaRow<string>('currency')
 
   useEffect(() => {
     // undefined is "Dexie has not answered yet"; a missing row answers null.

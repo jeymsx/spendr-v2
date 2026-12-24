@@ -11,6 +11,7 @@ import { inspectBackup, restoreBackup } from '@/features/backup/lib/backup'
 import { eraseThisDevice } from '@/features/backup/lib/eraseDevice'
 import { IconTrash, inputClass } from '@/features/settings/components/Shared'
 import { IconUpload } from '@/shared/components/Icons'
+import { plural } from '@/shared/lib/plural'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
@@ -82,7 +83,7 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
     setLoading(true)
     try {
       const res = await restoreBackup(raw!)
-      showToast(`Restored ${res.counts.transactions} transactions`)
+      showToast(`Restored ${plural(res.counts.transactions, 'transaction')}`)
       // Reload so every live query re-reads from scratch rather than
       // reconciling a wholesale table replacement.
       window.location.replace('/')
@@ -177,11 +178,18 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
           <>
             <div className="text-center">
               <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Restore backup</h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Pick a <span className="font-semibold">.json</span> backup. Its contents replace what's on this device.
-              </p>
+              {/* Two lines kept for either, so the sheet does not grow under the button. */}
+              {error ? (
+                <p role="alert" className="min-h-10 text-sm font-medium text-red-600 dark:text-red-400">
+                  {error}
+                </p>
+              ) : (
+                <p className="min-h-10 text-sm text-slate-500 dark:text-slate-400">
+                  Pick a <span className="font-semibold">.json</span> backup. Its contents replace what's on this
+                  device.
+                </p>
+              )}
             </div>
-            {error && <p className="text-xs text-red-500 dark:text-red-400 text-center px-2">{error}</p>}
             {/* The `hidden` ATTRIBUTE as well as the class, because Sheet's
                 Tab trap skips nodes by the attribute: a display:none input
                 left in the ring is focusable to querySelectorAll but not to
@@ -370,6 +378,9 @@ export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
               value={input}
               onChange={e => setInput(e.target.value)}
               placeholder="RESET"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
               className={inputClass()}
               autoFocus
             />

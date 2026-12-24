@@ -4,9 +4,8 @@ import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { fmt } from '@/shared/lib/money/money'
 import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 import { EmptyArt } from '@/shared/ui/EmptyState'
+import { useFitText } from '@/shared/ui/fitText'
 import RollingNumber from '@/shared/ui/RollingNumber'
-
-import { useFitText } from './fitText'
 
 import type { GlyphCat } from '@/features/categories/components/CategoryGlyph'
 import type { Account } from '@/types'

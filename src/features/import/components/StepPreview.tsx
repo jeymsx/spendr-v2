@@ -1,9 +1,8 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 
-import db from '@/db/db'
 import { fmtDateFull } from '@/features/recurring/lib/recurring'
 import { ACCOUNT_TYPE_ICON, IconCashUI, IconCheck, IconInfo } from '@/shared/components/Icons'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { fmt, baseSymbol, zeroAmount } from '@/shared/lib/money/money'
 import { isoToDateInput } from '@/shared/lib/txDate'
 import Button from '@/shared/ui/Button'
@@ -53,8 +52,8 @@ export interface StepPreviewProps {
 export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }: StepPreviewProps) {
   /* Undefined until loaded - an empty default read every account as missing
      for the moment before they were. */
-  const existingAccounts = useLiveQuery(() => db.accounts.toArray(), [])
-  const existingCategories = useLiveQuery(() => db.categories.toArray(), [])
+  const existingAccounts = useTable('accounts')
+  const existingCategories = useTable('categories')
 
   const analysis = useMemo(() => {
     if (!rows) return null
@@ -420,7 +419,7 @@ export interface StepOpeningBalancesProps {
 
 export function StepOpeningBalances({ rows, onBack, onNext }: StepOpeningBalancesProps) {
   // Undefined until loaded: an empty default would make every account new.
-  const existingAccounts = useLiveQuery(() => db.accounts.toArray(), [])
+  const existingAccounts = useTable('accounts')
   const initialized = useRef(false)
 
   // All unique account names referenced in the CSV

@@ -23,6 +23,7 @@ import Sheet from '@/shared/ui/Sheet'
 import SheetList from '@/shared/ui/SheetList'
 import { SkeletonRow } from '@/shared/ui/Skeleton'
 import Spinner, { Spin } from '@/shared/ui/Spinner'
+import SteadyLabel from '@/shared/ui/SteadyLabel'
 import StepBar from '@/shared/ui/StepBar'
 import TextButton from '@/shared/ui/TextButton'
 
@@ -93,6 +94,11 @@ export function Buttons() {
           <IconButton label="Add" variant="plain">
             <IconPlus />
           </IconButton>
+        </Specimen>
+      </DsSection>
+      <DsSection title="SteadyLabel" note="ui/SteadyLabel">
+        <Specimen label="Press it" note="As wide as the longest thing it may say, so what stands beside it stays put.">
+          <SteadyDemo />
         </Specimen>
       </DsSection>
       <DsSection title="TextButton" note="ui/TextButton">
@@ -372,6 +378,25 @@ export function Sheets() {
           ))}
         </SheetList>
       </Sheet>
+    </>
+  )
+}
+
+/** A button that says it is busy for a moment, beside one that must not move. */
+function SteadyDemo() {
+  const [busy, setBusy] = useState(false)
+  const press = () => {
+    setBusy(true)
+    setTimeout(() => setBusy(false), 1200)
+  }
+  return (
+    <>
+      <Button size="sm" className="px-4" onClick={press} disabled={busy}>
+        <SteadyLabel of={['Delete', 'Deleting…']} now={busy ? 'Deleting…' : 'Delete'} />
+      </Button>
+      <Button size="sm" variant="secondary" className="px-4">
+        Cancel
+      </Button>
     </>
   )
 }

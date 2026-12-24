@@ -40,6 +40,9 @@ npm run build
 - A new synced table needs: Dexie version (`src/db/db.ts`), `SYNCED_TABLES`,
   `SMALL_TABLES` with row mappers, the pull, `REALTIME_TABLES`, backups
   (`src/features/backup/lib/backup.ts`) and `clearLocalLedger`. `wishes` is a recent example.
+- Components read tables with `useTable` (`src/shared/hooks/useTable.ts`), not
+  a live query: the rows are read once at start (`src/db/held.ts`; a new table
+  is listed there) and shared, so copy before sorting.
 - The SQL side of a new table is in `supabase/CLAUDE.md`.
 
 ## Writing UI

@@ -2,13 +2,12 @@ import { useState, useMemo, useCallback } from 'react'
 import { Fragment } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import { standing } from '@/features/debts/lib/personLine'
 import { byPerson } from '@/features/logging/lib/people'
 import { IconPlus } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTables, newestFirst } from '@/shared/hooks/useTable'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
@@ -96,7 +95,7 @@ export default function Debts() {
   const [showForm, setShowForm] = useState(false)
   const [editDebt, setEditDebt] = useState<Debt | null>(null)
 
-  const allDebts = useLiveQuery(() => db.debts.orderBy('createdAt').reverse().toArray(), [], undefined)
+  const allDebts = useTables(['debts'], rows => newestFirst(rows, 'createdAt'))
 
   /* Archived people are filed, not deleted, so they are excluded at the
      SOURCE rather than hidden in the list - every figure on this page is a

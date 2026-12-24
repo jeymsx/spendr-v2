@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
 
-import db from '@/db/db'
 import { creditCardBills } from '@/features/accounts/lib/creditBills'
 import { enrichRecurring, frequencyGroups, loanDuesOf, monthlyTotal } from '@/features/recurring/lib/recurringList'
 import { isBillRecurring, isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 
 import type { LoanDue } from '@/features/recurring/lib/recurringList'
 
@@ -13,13 +12,13 @@ import type { LoanDue } from '@/features/recurring/lib/recurringList'
  * payments, read live from the ledger.
  */
 export function useRecurringLists() {
-  const allRec = useLiveQuery(() => db.recurring.toArray(), [], undefined)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const allRec = useTable('recurring')
+  const categories = useTable('categories', [])
   /* For the card statements below. Unfiltered on purpose: the credit
      arithmetic has to see every future charge, which is the one thing
      scheduledCutoff hides from the spending screens. */
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [], [])
+  const accounts = useTable('accounts', [])
+  const transactions = useTable('transactions', [])
 
   // Enrich with the category's icon and colour, which is all the row needs
   // from it.

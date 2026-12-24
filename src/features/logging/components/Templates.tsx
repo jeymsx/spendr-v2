@@ -18,7 +18,7 @@ import { useDeleteTemplate } from '@/features/logging/hooks/useDeleteTemplate'
 import { IconPlus, IconArrowDown } from '@/shared/components/Icons'
 import SubPage from '@/shared/components/SubPage'
 import { useHoldMenu } from '@/shared/hooks/useHoldMenu'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { zeroAmount } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -386,9 +386,9 @@ export function TemplatesPage() {
   const [formOpen, setFormOpen] = useState(false)
   const [editingTpl, setEditingTpl] = useState<Template | null>(null)
 
-  const templates = useLiveQuery(() => db.templates.toArray(), [])
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const templates = useTable('templates')
+  const accounts = useTable('accounts', [])
+  const categories = useTable('categories', [])
 
   const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
 

@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { payLoan, recordValue, postFinanceCharge } from '@/db/accountWrites'
-import db from '@/db/db'
 import { postCardPayment } from '@/db/txHelpers'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { INVESTMENT_KIND_LABEL } from '@/features/accounts/lib/accountMeta'
@@ -19,8 +18,8 @@ import { editTransaction } from '@/features/transactions/lib/editTransaction'
 import { receivedAmount } from '@/features/transactions/lib/transferLegs'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useTable } from '@/shared/hooks/useTable'
 import { MONEY_OUT } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -101,13 +100,13 @@ export default function AccountDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [])
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [])
-  const categories = useLiveQuery(() => db.categories.toArray(), [])
+  const accounts = useTable('accounts')
+  const transactions = useTable('transactions')
+  const categories = useTable('categories')
   // Every goal, not just this account's, because the split depends on them.
   // A goal higher up the list can drain this balance before the goals shown
   // here ever see it, so allocating from a filtered set would overstate them.
-  const goals = useLiveQuery(() => db.goals.toArray(), [], [])
+  const goals = useTable('goals', [])
 
   // Category name -> {icon, color}, so a ledger row can show the same emoji
   // and tint the Transactions page shows.

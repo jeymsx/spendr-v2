@@ -12,8 +12,9 @@ import {
   buildAndDownloadCSV,
 } from '@/features/settings/components/Shared'
 import SubPage from '@/shared/components/SubPage'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { liveAccent } from '@/shared/lib/accentTheme'
+import { plural } from '@/shared/lib/plural'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import IconButton from '@/shared/ui/IconButton'
@@ -49,7 +50,7 @@ function lastTwelveMonths() {
 export default function ReportsPage() {
   const { accentChoice, theme } = useTheme()
   const { showToast } = useToast()
-  const txCount = useLiveQuery(() => db.transactions.count(), [], 0)
+  const txCount = useTable('transactions')?.length ?? 0
   const [months] = useState(lastTwelveMonths)
   const [pick, setPick] = useState(() => `${months[0].year}-${months[0].month}`)
   const [making, setMaking] = useState(false)
@@ -173,7 +174,7 @@ export default function ReportsPage() {
               </RowIcon>
             }
             label="Everything as a spreadsheet"
-            sublabel={sheeting ? 'Preparing the file…' : 'Accounts, transactions, budgets and more'}
+            sublabel={sheeting ? 'Preparing the file…' : 'Accounts, transactions and more'}
             right={sheeting ? <Spinner /> : <RowChevron />}
             onTap={exportWorkbook}
             disabled={sheeting}
@@ -186,11 +187,7 @@ export default function ReportsPage() {
               </RowIcon>
             }
             label="Transactions as CSV"
-            sublabel={
-              exporting
-                ? 'Preparing download…'
-                : `${(txCount ?? 0).toLocaleString('en-PH')} transactions, for any spreadsheet`
-            }
+            sublabel={exporting ? 'Preparing download…' : `${plural(txCount ?? 0, 'transaction')}, for any spreadsheet`}
             right={exporting ? <Spinner /> : <RowChevron />}
             onTap={exportCsv}
             disabled={exporting}

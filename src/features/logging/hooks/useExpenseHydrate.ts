@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
 import { numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { isoToDateInput } from '@/shared/lib/txDate'
@@ -36,7 +36,9 @@ export function useExpenseHydrate({
   setAccount: (v: Account | null) => void
 }) {
   const hydrated = useRef(false)
-  useEffect(() => {
+  /* Before the first paint, not after it: what it fills in is already held, and
+     a form drawn empty and then filled moves everything under what appeared. */
+  useLayoutEffect(() => {
     if (!isEdit || hydrated.current) return
     // Both default to [], so they are there from the first render.
     if (!categories!.length || !accounts!.length) return

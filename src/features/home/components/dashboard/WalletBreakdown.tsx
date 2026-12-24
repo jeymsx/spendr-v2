@@ -41,8 +41,8 @@ export default function WalletBreakdown({
           <div key={walletSide} className={`${sideSwap} grid grid-cols-3 gap-x-3`}>
             {pileTiles.map(tile => (
               <div key={tile.key} className="min-w-0">
-                <p className="text-white/50 text-11 mb-1 truncate">{tile.label}</p>
-                <p key={revealed ? 's' : 'h'} className={`${swap} text-white font-semibold text-sm tabular-nums`}>
+                <p className="text-wallet-faint text-11 mb-1 truncate">{tile.label}</p>
+                <p key={revealed ? 's' : 'h'} className={`${swap} text-wallet font-semibold text-sm tabular-nums`}>
                   {/* Compact from ₱10K: a loan's ₱420,000.00 ran into
                       the next column on a 360px phone, and on a
                       320px one so did -₱99,999.99. The exact
@@ -59,7 +59,7 @@ export default function WalletBreakdown({
                     '••••'
                   )}
                 </p>
-                <p className="text-white/35 text-10 mt-0.5 truncate">{tile.note}</p>
+                <p className="text-wallet-faint text-10 mt-0.5 truncate">{tile.note}</p>
               </div>
             ))}
           </div>

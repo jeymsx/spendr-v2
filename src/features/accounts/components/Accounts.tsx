@@ -22,8 +22,8 @@ import { IconPlus } from '@/shared/components/Icons'
 /* Aliased: this file already has an AccountChip, and it is a different
    thing - a tappable name-and-dot chip in the quick-add sheet. This one
    is the account's card face at row size. */
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useTable } from '@/shared/hooks/useTable'
 import { sumInBase } from '@/shared/lib/money/fx'
 import { fmt, fmtHidden } from '@/shared/lib/money/money'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
@@ -195,10 +195,10 @@ export default function Accounts() {
      balance owed comes from the transactions, so drawing the accounts first
      showed every credit card at nothing owed for a moment. See
      accounts/ListSkeleton.tsx. */
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
+  const accounts = useTable('accounts')
   const baseCurrency = useBaseCurrency()
   const { table: rates } = useRates()
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
+  const transactions = useTable('transactions')
   const nwDebts = useNetWorthDebts()
   const loading = accounts === undefined || transactions === undefined || !nwDebts.ready
 

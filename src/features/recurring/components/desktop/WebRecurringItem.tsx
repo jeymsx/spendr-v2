@@ -15,7 +15,7 @@ import {
   fmtDateFull,
   transferDateLine,
 } from '@/features/recurring/lib/recurring'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useRow, useTable, useTables } from '@/shared/hooks/useTable'
 import { leaveThen } from '@/shared/lib/backGuard'
 import { currencyOfAccountName, currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
@@ -31,10 +31,10 @@ import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import Popover, { MenuItem } from '@/shared/ui/desktop/Popover'
 import { RowsSkeleton, DetailSkeleton } from '@/shared/ui/desktop/Skeletons'
+import SteadyLabel from '@/shared/ui/SteadyLabel'
 import { deleteRecurringRemote } from '@/sync/sync'
 
 import type { OverdrawError } from '@/db/txHelpers'
-import type { Recurring } from '@/types'
 
 /** A desktop chip for a dueStatus tone. */
 const DUE_BADGE: Record<string, string> = { late: 'd-badge-neg', soon: 'd-badge-warn', calm: '' }
@@ -63,19 +63,16 @@ export default function WebRecurringItem() {
   const [confirmDel, setConfirmDel] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
-  const rec = useLiveQuery<Recurring | null>(
-    () => (Number.isFinite(recId) ? db.recurring.get(recId).then(r => r ?? null) : Promise.resolve(null)),
-    [recId],
-    undefined,
-  )
+  const rec = useRow('recurring', recId)
   usePageTitle(rec?.name)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const categories = useTable('categories', [])
+  const accounts = useTable('accounts', [])
   const income = rec?.type === 'inflow'
   /* A transfer moves money between your accounts: moved from the check
      sheet rather than posted, and shown from where to where. */
   const transfer = rec?.type === 'transfer'
   const noun = income ? 'income' : transfer ? 'transfer' : 'bill'
+  const payLabel = income ? 'Mark received' : transfer ? 'Move now' : 'Post now'
   const [moveOpen, setMoveOpen] = useState(false)
   const moveList = useMemo(() => (rec ? [rec] : []), [rec])
   const closeMove = useCallback(() => setMoveOpen(false), [])
@@ -83,10 +80,10 @@ export default function WebRecurringItem() {
 
   // Every charge it has posted: by its stable id, its local id, or - for the
   // year before either existed - its name and category (as the phone's page).
-  const charges = useLiveQuery(
-    async () => {
+  const charges = useTables(
+    ['transactions'],
+    all => {
       if (!rec) return []
-      const all = await db.transactions.toArray()
       return all.filter(
         t =>
           (rec.syncId && t.recurringSyncId === rec.syncId) ||
@@ -99,7 +96,6 @@ export default function WebRecurringItem() {
       )
     },
     [recId, rec?.syncId, rec?.name, rec?.category, rec?.type],
-    undefined,
   )
   const history = useMemo(
     () => (charges ?? []).slice().sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? ''))),
@@ -262,7 +258,7 @@ export default function WebRecurringItem() {
               onClick={() => (transfer ? setMoveOpen(true) : setConfirmPost(true))}
               disabled={posting}
             >
-              {posting ? 'Saving…' : income ? 'Mark received' : transfer ? 'Move now' : 'Post now'}
+              <SteadyLabel of={['Saving…', payLabel]} now={posting ? 'Saving…' : payLabel} />
             </Btn>
           )}
           <Popover
@@ -455,7 +451,7 @@ export default function WebRecurringItem() {
               Cancel
             </Btn>
             <Btn variant="danger-solid" data-autofocus onClick={remove} disabled={deleting}>
-              {deleting ? 'Deleting…' : 'Delete'}
+              <SteadyLabel of={['Delete', 'Deleting…']} now={deleting ? 'Deleting…' : 'Delete'} />
             </Btn>
           </>
         }

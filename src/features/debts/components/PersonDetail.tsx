@@ -8,7 +8,7 @@ import { IconChevronLeft } from '@/shared/components/Icons'
 import { IconArchive, IconPlus, IconUnarchive } from '@/shared/components/Icons'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { fmt } from '@/shared/lib/money/money'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -63,7 +63,7 @@ export default function PersonDetail() {
   const [confirmId, setConfirmId] = useState<number | null | undefined>(null)
   const [busy, setBusy] = useState(false)
 
-  const allDebts = useLiveQuery(() => db.debts.toArray(), [], undefined)
+  const allDebts = useTable('debts')
   const loading = allDebts === undefined
 
   /* Rebuilt from the whole table rather than passed in, so the page is

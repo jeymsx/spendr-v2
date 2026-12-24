@@ -6,8 +6,8 @@ import GoalFormSheet from '@/features/goals/components/GoalFormSheet'
 import { GoalRing, fmtTargetDate, fmtDateFull } from '@/features/goals/components/Shared'
 import { goalLine, inLastMonth } from '@/features/goals/lib/goalLine'
 import { allocateGoals, isFundable, pace, monthsUntil } from '@/features/goals/lib/goals'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useTable } from '@/shared/hooks/useTable'
 import { leaveThen } from '@/shared/lib/backGuard'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { usePageTitle } from '@/shared/lib/pageTitle'
@@ -21,6 +21,7 @@ import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import Popover, { MenuItem, MenuSep } from '@/shared/ui/desktop/Popover'
 import { DetailSkeleton } from '@/shared/ui/desktop/Skeletons'
+import SteadyLabel from '@/shared/ui/SteadyLabel'
 import { deleteGoalRemote } from '@/sync/sync'
 
 /**
@@ -39,8 +40,8 @@ export default function WebGoal() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const goalRows = useLiveQuery(() => db.goals.toArray(), [], undefined)
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
+  const goalRows = useTable('goals')
+  const accounts = useTable('accounts')
   const base = useBaseCurrency()
   const { table: rates } = useRates()
   const [editOpen, setEditOpen] = useState(false)
@@ -312,7 +313,7 @@ export default function WebGoal() {
               Cancel
             </Btn>
             <Btn variant="danger-solid" data-autofocus onClick={remove} disabled={working}>
-              {working ? 'Deleting…' : 'Delete'}
+              <SteadyLabel of={['Delete', 'Deleting…']} now={working ? 'Deleting…' : 'Delete'} />
             </Btn>
           </>
         }

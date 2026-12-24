@@ -72,7 +72,10 @@ export default function WebLogin() {
       <main className="d-login-side">
         <div className="d-login-form">
           <h1 className="d-login-h1">Sign in</h1>
-          <p className="d-login-sub">Use the same Google account as on your phone.</p>
+          {/* What went wrong takes this line's place, so the button stays under the pointer. */}
+          <p className={error ? 'd-login-sub d-neg' : 'd-login-sub'} role={error ? 'alert' : undefined}>
+            {error ?? 'Use the same Google account as on your phone.'}
+          </p>
 
           <Btn size="lg" className="w-full mt-8 d-login-google" onClick={handleGoogleSignIn} disabled={signingIn}>
             {signingIn ? (
@@ -87,11 +90,6 @@ export default function WebLogin() {
               </>
             )}
           </Btn>
-          {error && (
-            <p className="mt-3 text-13 d-neg" role="alert">
-              {error}
-            </p>
-          )}
 
           <div className="d-login-or" aria-hidden="true">
             <span>or</span>

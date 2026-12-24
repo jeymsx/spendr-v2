@@ -7,8 +7,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
  * The notifications list, laid out as the ledger is: a heading and a card
  * per day, a tile on every row.
  *
- * The store is stood in for by the two reads the page makes - newest first,
- * and which are unread - over a fixed list, so what is pinned is the page's
+ * The store is stood in for by a fixed list, so what is pinned is the page's
  * grouping and its words, not Dexie.
  */
 
@@ -41,11 +40,15 @@ const ROWS = [
 vi.mock('@/db/db', () => ({
   default: {
     notifications: {
-      orderBy: () => ({ reverse: () => ({ toArray: async () => [...ROWS].sort((x, y) => y.at.localeCompare(x.at)) }) }),
+      toArray: async () => ROWS,
       where: () => ({ equals: () => ({ primaryKeys: async () => ROWS.filter(r => r.read === 0).map(r => r.id) }) }),
     },
     // No Getting started list on this device (features/onboarding/hooks/useGettingStarted).
-    meta: { get: async () => undefined },
+    meta: { toArray: async () => [] },
+    accounts: { toArray: async () => [] },
+    transactions: { toArray: async () => [] },
+    categories: { toArray: async () => [] },
+    recurring: { toArray: async () => [] },
   },
 }))
 vi.mock('@/db/notifications', () => ({ markRead: async () => {} }))

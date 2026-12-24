@@ -9,7 +9,7 @@ import GettingStartedPin from '@/features/onboarding/components/GettingStartedPi
 import useGettingStarted, { useShowChecklistParam } from '@/features/onboarding/hooks/useGettingStarted'
 import WhatsNewModal from '@/features/settings/components/WhatsNewModal'
 import SubPage from '@/shared/components/SubPage'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTables, newestFirst } from '@/shared/hooks/useTable'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
@@ -43,7 +43,7 @@ export default function Notifications() {
   const gettingStarted = useGettingStarted()
   // The help centre's way of bringing the list back (?checklist=show).
   useShowChecklistParam()
-  const rows = useLiveQuery(() => db.notifications.orderBy('at').reverse().toArray(), [], undefined)
+  const rows = useTables(['notifications'], all => newestFirst(all, 'at'))
   const [whatsNewOpen, setWhatsNewOpen] = useState(false)
 
   /* The ids that were unread on arrival - read once, before anything is

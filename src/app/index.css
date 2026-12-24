@@ -3,6 +3,38 @@
 /* The website (site/) is its own Astro project with its own Tailwind. */
 @source not "../../site";
 
+/* What the words are drawn in until Inter arrives: the device's own plain
+   font, stretched to Inter's measure, so nothing re-wraps or slides when the
+   two change places. On a first visit every amount jumped 7px. Worked out from
+   the font files (Inter's average letter over Arial's), one per weight. */
+@font-face {
+  font-family: 'Inter Stand-in';
+  font-weight: 400;
+  src: local('Arial'), local('ArialMT'), local('Roboto');
+  size-adjust: 107.48%;
+  ascent-override: 90.14%;
+  descent-override: 22.44%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Stand-in';
+  font-weight: 500;
+  src: local('Arial'), local('ArialMT'), local('Roboto');
+  size-adjust: 108.61%;
+  ascent-override: 89.2%;
+  descent-override: 22.21%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Stand-in';
+  font-weight: 600;
+  src: local('Arial'), local('ArialMT'), local('Roboto');
+  size-adjust: 109.72%;
+  ascent-override: 88.29%;
+  descent-override: 21.98%;
+  line-gap-override: 0%;
+}
+
 :root {
   --color-primary: #2d9dff;
   --color-primary-rgb: 45, 157, 255;
@@ -107,6 +139,9 @@ html {
      has to be readable at any eyesight), but a double tap is two taps, not a
      zoom - so a quick second tap on a stepper or a key never jumps the page. */
   touch-action: manipulation;
+  /* Text keeps the size it was given when the phone is turned on its side. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   min-height: 100dvh;
   background-color: #f8fafc; /* light default */
 }
@@ -166,7 +201,7 @@ html.dark.accent-custom::before {
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', 'Inter Stand-in', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior: none;
@@ -849,6 +884,23 @@ html.dark body {
      figure; content is padded clear of the stitching in turn. */
   --wallet-tab-h: 22px;
   padding-bottom: calc(var(--wallet-tab-h) + 18px);
+
+  /* What it writes in, named here beside the face it is written on: figures,
+     labels, notes. The card is white in one style, and its words went to ink
+     there from a list of the whites it used; two shades were not on the list
+     and stayed white on white. text-wallet, text-wallet-soft and
+     text-wallet-faint, never text-white, so there is no list to forget. */
+  --wallet-ink: #ffffff;
+  --wallet-soft: rgba(255, 255, 255, 0.82);
+  --wallet-faint: rgba(255, 255, 255, 0.78);
+  --wallet-fill: rgba(255, 255, 255, 0.15);
+  --wallet-warn: rgba(253, 230, 138, 0.9);
+  color: var(--wallet-ink);
+}
+/* On a dark face a lighter touch is enough to read. */
+html.dark .wallet-card {
+  --wallet-soft: rgba(255, 255, 255, 0.65);
+  --wallet-faint: rgba(255, 255, 255, 0.5);
 }
 
 /* The lift, on a wrapper so it follows the clipped silhouette - including the
@@ -873,7 +925,7 @@ html.dark body {
   align-items: flex-end;
   justify-content: center;
   padding-bottom: 5px;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--wallet-soft);
   background: none;
   border: 0;
   cursor: pointer;
@@ -881,7 +933,7 @@ html.dark body {
 }
 
 .wallet-tab:active {
-  color: rgba(255, 255, 255, 0.95);
+  color: var(--wallet-ink);
 }
 
 .wallet-tab > svg {
@@ -970,6 +1022,31 @@ html.dark body {
 @media (prefers-reduced-motion: reduce) {
   .wallet-fold {
     transition: none;
+  }
+}
+
+/* On a computer the card is as tall as the cards beside it, open or shut, so
+   its pocket slides down out of sight and its place is kept. Folding it to
+   nothing took 8px off the row, and the whole page under it stepped up. */
+html.web .wallet-fold,
+html.web .wallet-fold[data-open='false'] {
+  grid-template-rows: 1fr;
+}
+html.web .wallet-fold .wallet-pocket {
+  transition:
+    transform 260ms var(--ease-settle),
+    opacity 200ms var(--ease-out),
+    visibility 0s;
+}
+html.web .wallet-fold[data-open='false'] .wallet-pocket {
+  transform: translateY(100%);
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, 0s, 260ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.web .wallet-fold[data-open='false'] .wallet-pocket {
+    transform: none;
   }
 }
 
@@ -2364,10 +2441,18 @@ input[type='date']::-webkit-datetime-edit {
   line-height: 1;
 }
 
-/* ── Tap highlight ────────────────────────────────────── */
+/* ── A control is held, not read ──────────────────────────
+   No flash on a tap, and no link preview or image menu rising out of a button
+   held a moment too long. A link that leaves the app keeps its menu: copying
+   the address is what holding one is for. */
 button,
 a {
   -webkit-tap-highlight-color: transparent;
+}
+button,
+[role='button'],
+a[href^='/'] {
+  -webkit-touch-callout: none;
 }
 
 /* ── Disable text selection (native app feel) ─────────── */
@@ -2644,12 +2729,14 @@ html.web .sheet-close {
     background-color 0.15s,
     color 0.15s;
 }
-html.web .sheet-close:hover {
+@media (hover: hover){
+  html.web .sheet-close:hover {
   background: rgba(var(--color-primary-rgb), 0.08);
   color: rgb(15 23 42);
 }
-html.web.dark .sheet-close:hover {
+  html.web.dark .sheet-close:hover {
   color: #fff;
+}
 }
 html.web .sheet-close:focus-visible {
   outline: none;
@@ -4157,37 +4244,14 @@ html.flat.dark .wallet-pocket {
     inset 0 8px 12px -8px rgba(0, 0, 0, 0.4);
 }
 
-/* ...and on white, the figures and labels it wrote in white go to ink, each
-   keeping its place in the hierarchy. */
-html.flat:not(.dark) .wallet-card .text-white,
-html.flat:not(.dark) .wallet-card [class~='hover:text-white/90']:hover {
-  color: #0f172a;
-}
-html.flat:not(.dark) .wallet-card [class~='text-white/80'] {
-  color: #334155;
-}
-html.flat:not(.dark) .wallet-card [class~='text-white/75'] {
-  color: #475569;
-}
-html.flat:not(.dark) .wallet-card [class~='text-white/60'],
-html.flat:not(.dark) .wallet-card [class~='text-white/55'],
-html.flat:not(.dark) .wallet-card [class~='text-white/50'] {
-  color: #64748b;
-}
-html.flat:not(.dark) .wallet-card [class~='text-white/35'] {
-  color: #94a3b8;
-}
-html.flat:not(.dark) .wallet-card [class~='bg-white/[0.12]'] {
-  background-color: rgba(15, 23, 42, 0.06);
-}
-html.flat:not(.dark) .wallet-card [class~='text-amber-200/90'] {
-  color: #b45309;
-}
-html.flat:not(.dark) .wallet-card > .wallet-tab {
-  color: #64748b;
-}
-html.flat:not(.dark) .wallet-card > .wallet-tab:active {
-  color: #0f172a;
+/* ...and on white it writes in ink. The faint one is the soft one here: any
+   paler and ten-pixel notes cannot be read on white. */
+html.flat:not(.dark) .wallet-card {
+  --wallet-ink: #0f172a;
+  --wallet-soft: #64748b;
+  --wallet-faint: #64748b;
+  --wallet-fill: rgba(15, 23, 42, 0.06);
+  --wallet-warn: #b45309;
 }
 
 /* ── A note (features/notes/components/NoteEditor.tsx) ───────────────────────────────────

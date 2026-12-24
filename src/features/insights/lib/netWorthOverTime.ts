@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
 
-import db from '@/db/db'
 import useNetWorthDebts from '@/features/insights/hooks/useNetWorthDebts'
 import useNetWorthNow from '@/features/insights/hooks/useNetWorthNow'
 import { monthKeyOf } from '@/features/recap/lib/recap'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { txBase } from '@/shared/lib/money/fxContext'
 
 import { TREND_RANGES, buildNetWorthTrend, netWorthMoves } from './trend'
@@ -38,8 +37,8 @@ export const NET_RANGE_WORDS: Record<string, string> = {
 
 /** `key`: one of NET_RANGES. */
 export function useNetWorthSeries(key: string) {
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
-  const txs = useLiveQuery(() => db.transactions.toArray(), [], undefined)
+  const accounts = useTable('accounts')
+  const txs = useTable('transactions')
   const { include, debts } = useNetWorthDebts()
   const range = NET_RANGES.find(r => r.key === key) ?? NET_RANGES[2]
   /* Today's figure, read the way the wallet reads it - so the right-hand

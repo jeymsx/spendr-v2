@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import { downloadBackupJson, LAST_BACKUP_KEY } from '@/features/backup/lib/backup'
 import {
   IconDatabase,
@@ -16,7 +15,7 @@ import {
 } from '@/features/settings/components/Shared'
 import { IconUpload } from '@/shared/components/Icons'
 import SubPage from '@/shared/components/SubPage'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMeta } from '@/shared/hooks/useTable'
 import { storageKept } from '@/shared/lib/keepStorage'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
@@ -44,11 +43,7 @@ export default function BackupRestorePage() {
   const [restoreOpen, setRestoreOpen] = useState(false)
   const [resetOpen, setResetOpen] = useState(false)
   // When the last file was saved here, and whether the browser keeps the data.
-  const lastBackup = useLiveQuery(
-    async () => ((await db.meta.get(LAST_BACKUP_KEY))?.value ?? null) as string | null,
-    [],
-    null,
-  )
+  const lastBackup = useMeta<string>(LAST_BACKUP_KEY) ?? null
   const [kept, setKept] = useState<boolean | null>(null)
   useEffect(() => {
     storageKept().then(setKept)
@@ -104,13 +99,16 @@ export default function BackupRestorePage() {
             onTap={() => setRestoreOpen(true)}
           />
         </SectionCard>
-        {kept !== null && (
-          <p className="mx-5 mt-2 text-12 text-slate-500 dark:text-slate-400">
-            {kept
+        {/* The browser answers a moment after the page is drawn, so the line's
+            room is there before its words: two lines on a phone, one on the
+            computer. Without it, Import dropped 44px as you reached for it. */}
+        <p className="mx-5 mt-2 min-h-9 sm:min-h-[18px] text-12 leading-[18px] text-slate-500 dark:text-slate-400">
+          {kept === null
+            ? ''
+            : kept
               ? 'This browser keeps your data unless you clear it.'
               : 'This browser may clear your data if the phone runs low on space, so keep a backup.'}
-          </p>
-        )}
+        </p>
       </div>
 
       <div className="mb-8">

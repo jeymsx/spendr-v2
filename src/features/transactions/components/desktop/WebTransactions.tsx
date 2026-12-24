@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
-import db from '@/db/db'
 import { postRefund } from '@/db/txHelpers'
 import RefundSheet from '@/features/transactions/components/RefundSheet'
 import TxDetailSheet from '@/features/transactions/components/TxDetailSheet'
@@ -13,7 +12,7 @@ import { useTxTableRows } from '@/features/transactions/hooks/useTxTableRows'
 import { editTransaction } from '@/features/transactions/lib/editTransaction'
 import { exportCsv } from '@/features/transactions/lib/exportTxCsv'
 import { NO_FILTERS, avgPerDay, canRefundTx } from '@/features/transactions/lib/webTxTable'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { newestFirst, useTable, useTables } from '@/shared/hooks/useTable'
 import { currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -52,10 +51,10 @@ export default function WebTransactions() {
   const { showToast } = useToast()
   const [params, setParams] = useSearchParams()
 
-  const txAll = useLiveQuery(() => db.transactions.orderBy('date').reverse().toArray(), [], undefined)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
-  const trashCount = useLiveQuery(() => db.trash.count(), [], 0)
+  const txAll = useTables(['transactions'], rows => newestFirst(rows, 'date'))
+  const categories = useTable('categories')
+  const accounts = useTable('accounts', [])
+  const trashCount = useTable('trash')?.length ?? 0
 
   const { search, setSearch, setSeenQ, q, filters, setFilters } = useTxFilterState(params)
   const [sort, setSort] = useState<{ key: string; dir: 'asc' | 'desc' }>({ key: 'date', dir: 'desc' })

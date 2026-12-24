@@ -41,9 +41,14 @@ truth for a device that is already set up.
   declared once in `src/types/rows`.
 - **Writes:** `src/db/*` (transactions in `src/db/tx`, balances, trash, bills,
   wishes, accounts). Pages call these rather than writing tables directly.
-- **Reads:** pages subscribe to Dexie with live queries
-  (`src/shared/hooks/useLiveQuery`), so a write anywhere, including a pull from
-  another device, redraws what shows it.
+- **Reads:** a component reads a table with `useTable`, `useTables` or
+  `useRow` (`src/shared/hooks/useTable`), never with a live query of its own.
+  `src/db/held` reads each table once, behind the splash, and keeps it live, so
+  a page has its rows on its very first frame and a write anywhere, including
+  a pull from another device, redraws what shows it. The rows are shared:
+  copy before sorting or changing them (a dev server freezes them, so a slip
+  throws). `useLiveQuery` is left for the two story pages, which do slow work
+  of their own.
 - **Without Supabase settings** the app runs signed out, on the device only.
   That is a supported mode: CI builds it with no secrets.
 

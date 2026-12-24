@@ -2,7 +2,6 @@ import { useState, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useSyncManager } from '@/app/providers/SyncManager'
-import db from '@/db/db'
 import { TRASH_DAYS } from '@/db/trash'
 import { useAchievements } from '@/features/achievements/components/AchievementContext'
 import FeedbackSheet from '@/features/feedback/components/FeedbackSheet'
@@ -20,8 +19,8 @@ import PageHeader from '@/shared/components/PageHeader'
 import { toggleProbe } from '@/shared/components/ViewportProbe'
 import { useBack } from '@/shared/hooks/useBack'
 import { useIsDeveloper } from '@/shared/hooks/useIsDeveloper'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useTable, useTables } from '@/shared/hooks/useTable'
 import { rateAge } from '@/shared/lib/money/fx'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useTheme } from '@/shared/providers/ThemeContext'
@@ -116,7 +115,7 @@ export default function Settings() {
   const [loggingOut, setLoggingOut] = useState(false)
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false)
 
-  const meta = useLiveQuery(() => db.meta.toArray(), [], [])
+  const meta = useTable('meta', [])
   const displayName = useMemo(() => ((meta ?? []).find(m => m.key === 'displayName')?.value ?? '') as string, [meta])
   const currency = useMemo(() => ((meta ?? []).find(m => m.key === 'currency')?.value ?? 'PHP') as string, [meta])
   const lastSync = useMemo(() => ((meta ?? []).find(m => m.key === 'lastSync')?.value ?? null) as string | null, [meta])
@@ -132,20 +131,11 @@ export default function Settings() {
      should make the row that offers it disappear rather than sit there
      claiming work that is done. planDedupe is pure and runs over three small
      tables, so this costs a pass over a few dozen rows. */
-  const dupPlan = useLiveQuery(
-    async () => {
-      const [debts, recurring, templates] = await Promise.all([
-        db.debts.toArray(),
-        db.recurring.toArray(),
-        db.templates.toArray(),
-      ])
-      return planDedupe({ debts, recurring, templates })
-    },
-    [],
-    null,
+  const dupPlan = useTables(['debts', 'recurring', 'templates'], (debts, recurring, templates) =>
+    planDedupe({ debts, recurring, templates }),
   )
   const dupCount = dupPlan?.total ?? 0
-  const trashCount = useLiveQuery(() => db.trash.count(), [], 0)
+  const trashCount = useTable('trash')?.length ?? 0
 
   const accentName = ACCENT_COLORS.find(c => c.hex === accentChoice)?.name ?? 'Custom'
   const syncSub = !user

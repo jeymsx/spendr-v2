@@ -1,13 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
-import db from '@/db/db'
 import { creditStatements } from '@/features/accounts/lib/creditStatements'
 import TxDetailSheet from '@/features/transactions/components/TxDetailSheet'
 import { editTransaction } from '@/features/transactions/lib/editTransaction'
 import SubPage from '@/shared/components/SubPage'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { fmt } from '@/shared/lib/money/money'
 import Collapsible, { useOpenState } from '@/shared/ui/Collapsible'
 import { cx } from '@/shared/ui/cx'
@@ -49,9 +48,9 @@ export default function StatementHistory() {
   const navigate = useNavigate()
   const back = useBack(`/accounts/${id}`)
 
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [])
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [])
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const accounts = useTable('accounts')
+  const transactions = useTable('transactions')
+  const categories = useTable('categories', [])
   const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
   const [selectedTx, setSelectedTx] = useState<DetailTx | null>(null)
 

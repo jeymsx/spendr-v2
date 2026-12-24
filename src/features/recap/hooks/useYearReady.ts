@@ -1,7 +1,6 @@
-import db from '@/db/db'
 import { wrappedYear, yearWrappedOnHome } from '@/features/recap/lib/yearRecap'
 import { YEAR_SEEN_KEY } from '@/features/recap/lib/yearSeen'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMetaRow } from '@/shared/hooks/useTable'
 
 import { useYearHasActivity } from './useYearHasActivity'
 
@@ -18,7 +17,7 @@ export function useYearReady(): { year: number; due: boolean | undefined } {
   const year = wrappedYear(now)
   const days = yearWrappedOnHome(now)
   const active = useYearHasActivity(days ? year : null)
-  const seen = useLiveQuery(async () => (await db.meta.get(YEAR_SEEN_KEY)) ?? null, [], undefined)
+  const seen = useMetaRow(YEAR_SEEN_KEY)
   if (!days) return { year, due: false }
   if (active === undefined || seen === undefined) return { year, due: undefined }
   return { year, due: active && Number(seen?.value ?? 0) < year }

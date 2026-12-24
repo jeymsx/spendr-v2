@@ -10,9 +10,10 @@ import { discardIfBlank, restoreNote, saveNote, setPinned, trashNote, daysLeft }
 import { noteStamp } from '@/features/notes/lib/noteText'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useRow, useTable } from '@/shared/hooks/useTable'
 import { rememberKeyboard } from '@/shared/lib/keyboard'
 import { releaseKeyboard } from '@/shared/lib/keyboardHold'
+import { plural } from '@/shared/lib/plural'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
@@ -91,11 +92,7 @@ export default function NoteEditor() {
   const location = useLocation()
   const fresh = !!(location.state as { fresh?: boolean } | null)?.fresh
   // null: looked, and it is not there. undefined: still looking.
-  const note = useLiveQuery(
-    async () => (Number.isFinite(noteId) ? ((await db.notes.get(noteId)) ?? null) : null),
-    [noteId],
-    undefined,
-  )
+  const note = useRow('notes', noteId)
 
   if (note === undefined) {
     return (
@@ -146,7 +143,7 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
   /** The sheet open over the note for filing it: its folder, or its tags. */
   const [filing, setFiling] = useState<'folder' | 'tags' | null>(null)
   const folders = useFolders()
-  const allNotes = useLiveQuery(() => db.notes.toArray(), [], [] as NoteRow[])
+  const allNotes = useTable('notes', [])
   const folderName = note.folder ? ((folders ?? []).find(f => f.syncId === note.folder)?.name ?? null) : null
 
   /* Where the last touch on the note landed. The caret is going there, but
@@ -433,7 +430,7 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
         <div className="px-5 mb-4">
           <Card padding="md" className="flex items-center gap-3">
             <p className="flex-1 text-13 text-slate-600 dark:text-slate-300">
-              In Recently deleted. It goes for good in {daysLeft(note.deletedAt as string)} days.
+              In Recently deleted. It goes for good in {plural(daysLeft(note.deletedAt as string), 'day')}.
             </p>
             <Button size="sm" className="px-4 shrink-0" onClick={() => restoreNote(noteId)}>
               Put back

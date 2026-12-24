@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
 
-import db from '@/db/db'
 import useNetWorthDebts from '@/features/insights/hooks/useNetWorthDebts'
 import { netWorthBreakdown } from '@/features/insights/lib/netWorth'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useTable } from '@/shared/hooks/useTable'
 import { sumInBase } from '@/shared/lib/money/fx'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 
@@ -60,8 +59,8 @@ export function accountValue(a: Account, credit: Record<string, CreditStatus>) {
 }
 
 export function useAccountsView() {
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
-  const txAll = useLiveQuery(() => db.transactions.toArray(), [], undefined)
+  const accounts = useTable('accounts')
+  const txAll = useTable('transactions')
   const base = useBaseCurrency()
   const { table: rates } = useRates()
   const nwDebts = useNetWorthDebts()

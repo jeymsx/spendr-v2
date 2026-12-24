@@ -1,6 +1,5 @@
-import db from '@/db/db'
 import { debtsCountFrom } from '@/features/insights/lib/netWorth'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMetaRow, useTable } from '@/shared/hooks/useTable'
 
 import type { Debt } from '@/types'
 
@@ -24,8 +23,8 @@ const NONE: Debt[] = []
  * would also strand their settlements in the net-worth history.
  */
 export default function useNetWorthDebts(): { include: boolean; debts: Debt[]; ready: boolean } {
-  const pref = useLiveQuery(async () => (await db.meta.get('netWorthDebts')) ?? null, [], undefined)
-  const debts = useLiveQuery(() => db.debts.toArray(), [], undefined)
+  const pref = useMetaRow('netWorthDebts')
+  const debts = useTable('debts')
   const include = debtsCountFrom(pref)
   return {
     include,

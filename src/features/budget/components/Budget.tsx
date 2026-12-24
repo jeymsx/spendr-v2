@@ -24,7 +24,7 @@ import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { roundMoney } from '@/shared/lib/money/currency'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt, fmtCompact, baseSymbol } from '@/shared/lib/money/money'
@@ -214,9 +214,9 @@ export default function Budget() {
   const navigate = useNavigate()
   const back = useBack('/')
   const { accentColor } = useTheme()
-  const categories = useLiveQuery(() => db.categories.toArray(), [])
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [])
-  const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
+  const categories = useTable('categories')
+  const transactions = useTable('transactions')
+  const recurring = useTable('recurring', [])
 
   /* One clock reading for the whole render.
 
@@ -235,7 +235,7 @@ export default function Budget() {
     const [y, m] = lastMonth.split('-').map(Number)
     return y === now.getFullYear() ? MONTHS[m - 1] : `${MONTHS[m - 1]} ${y}`
   })()
-  const meta = useLiveQuery(() => db.meta.toArray(), [], [])
+  const meta = useTable('meta', [])
   const globalRollover = useMemo(
     () => ((meta ?? []).find(m => m.key === 'budgetRollover')?.value ?? false) as boolean,
     [meta],
@@ -247,8 +247,8 @@ export default function Budget() {
      silence October. */
   const stampKey = sweptKey(lastMonth)
   const swept = useMemo(() => sweepOutcome((meta ?? []).find(m => m.key === stampKey)?.value), [meta, stampKey])
-  const goals = useLiveQuery(() => db.goals.toArray(), [], [])
-  const accountRows = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const goals = useTable('goals', [])
+  const accountRows = useTable('accounts', [])
   const leftovers = useMemo(
     () =>
       sweepable({

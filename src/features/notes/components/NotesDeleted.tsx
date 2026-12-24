@@ -1,13 +1,13 @@
 import { FlipBackward, Trash01 } from '@untitledui/icons'
 import { useEffect, useMemo, useState } from 'react'
 
-import db, { TRASH_DAYS } from '@/db/db'
+import { TRASH_DAYS } from '@/db/db'
 import { daysLeft, deleteNoteForever, emptyNotesTrash, purgeNotes, restoreNote } from '@/features/notes/lib/notes'
 import { notePreview } from '@/features/notes/lib/noteText'
 import SubPage from '@/shared/components/SubPage'
 import SwipeConfirm from '@/shared/components/SwipeConfirm'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTables, newestFirst } from '@/shared/hooks/useTable'
 import { useToast } from '@/shared/providers/ToastContext'
 import Card from '@/shared/ui/Card'
 import EmptyState from '@/shared/ui/EmptyState'
@@ -42,16 +42,7 @@ function deletedWhen(iso: string, now: Date) {
 export default function NotesDeleted() {
   const back = useBack('/notes')
   const { showToast } = useToast()
-  const notes = useLiveQuery(
-    () =>
-      db.notes
-        .orderBy('editedAt')
-        .reverse()
-        .filter(n => !!n.deletedAt)
-        .toArray(),
-    [],
-    undefined,
-  )
+  const notes = useTables(['notes'], rows => newestFirst(rows, 'editedAt').filter(n => !!n.deletedAt))
   const [now] = useState(() => new Date())
   const [emptying, setEmptying] = useState(false)
   const [busy, setBusy] = useState(false)

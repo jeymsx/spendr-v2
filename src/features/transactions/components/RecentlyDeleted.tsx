@@ -1,7 +1,6 @@
 import { FlipBackward, Trash01 } from '@untitledui/icons'
 import { useEffect, useMemo, useState } from 'react'
 
-import db from '@/db/db'
 import {
   MissingAccountError,
   TRASH_DAYS,
@@ -18,7 +17,7 @@ import { txGlyphCat } from '@/features/transactions/lib/txRow'
 import SubPage from '@/shared/components/SubPage'
 import SwipeConfirm from '@/shared/components/SwipeConfirm'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { newestFirst, useTable, useTables } from '@/shared/hooks/useTable'
 import { fmt } from '@/shared/lib/money/money'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
@@ -60,8 +59,8 @@ const daysLeftWords = (n: number) => (n <= 1 ? 'Last day' : `${n} days left`)
 export default function RecentlyDeleted() {
   const back = useBack('/transactions')
   const { showToast } = useToast()
-  const entries = useLiveQuery(() => db.trash.orderBy('deletedAt').reverse().toArray(), [], undefined)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const entries = useTables(['trash'], rows => newestFirst(rows, 'deletedAt'))
+  const categories = useTable('categories', [])
   const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
   const [now] = useState(() => new Date())
   const [picked, setPicked] = useState<number | null>(null)

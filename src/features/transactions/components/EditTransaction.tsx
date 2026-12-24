@@ -1,13 +1,12 @@
 import { useParams } from 'react-router-dom'
 
-import db from '@/db/db'
 import AddExpense from '@/features/logging/components/AddExpense'
 import AddInflow from '@/features/logging/components/AddInflow'
 import Transfer from '@/features/logging/components/Transfer'
 import { isRefund } from '@/features/transactions/lib/txMoney'
 import { IconChevronLeft } from '@/shared/components/Icons'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useRow } from '@/shared/hooks/useTable'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
@@ -68,11 +67,9 @@ export default function EditTransaction({ id: idProp, onDone }: EditTransactionP
   const goBack = useBack()
   const back = onDone ?? goBack
 
-  /* `?? null` matters: Dexie resolves a MISS to undefined, and undefined is
-     also what this starts as while the read is in flight. Without it a
-     deleted row and a row still loading are the same value, so the page sits
-     blank for ever instead of saying it is gone. */
-  const tx = useLiveQuery(async () => (id ? ((await db.transactions.get(Number(id))) ?? null) : null), [id], undefined)
+  /* undefined while it is being read, null when it is gone: the page says so
+     for the second and must not flash it for the first. */
+  const tx = useRow('transactions', id ? Number(id) : null)
 
   // Still reading. A flash of "not found" over a row that exists is worse
   // than a blank moment.

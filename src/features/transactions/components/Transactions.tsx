@@ -2,7 +2,6 @@ import { AnimatePresence } from 'motion/react'
 import { useState, useMemo, useDeferredValue } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import { moveToTrash, restoreFromTrash } from '@/db/trash'
 import { recategorize } from '@/db/txHelpers'
 import { foldLoanPayments, unfoldLoanPayment } from '@/features/accounts/lib/loans'
@@ -15,7 +14,7 @@ import { announceRefile } from '@/features/transactions/lib/refileToast'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { searchEverything, txMatches } from '@/features/transactions/lib/search'
 import { inDateRange, groupByDate, PAGE_SIZE, DATE_OPTS } from '@/features/transactions/lib/shared'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { newestFirst, useTable, useTables } from '@/shared/hooks/useTable'
 import { currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { baseSymbol } from '@/shared/lib/money/money'
@@ -50,9 +49,9 @@ export default function Transactions() {
   /* undefined until read, not [], so the first frame can tell "still loading"
      from "no transactions". Categories wait too: a row drawn before them
      has no glyph to show and swaps it in a frame later. */
-  const txAll = useLiveQuery(() => db.transactions.orderBy('date').reverse().toArray(), [], undefined)
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
-  const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
+  const txAll = useTables(['transactions'], rows => newestFirst(rows, 'date'))
+  const accounts = useTable('accounts', [])
+  const categories = useTable('categories')
   const loading = txAll === undefined || categories === undefined
 
   const [search, setSearch] = useState('')
@@ -69,7 +68,7 @@ export default function Transactions() {
   // Opened from a swipe on a plan's payment: straight to the delete confirmation.
   const [detailIntent, setDetailIntent] = useState<'detail' | 'delete'>('detail')
   const [quickCatTx, setQuickCatTx] = useState<Transaction | null>(null)
-  const trashCount = useLiveQuery(() => db.trash.count(), [], 0)
+  const trashCount = useTable('trash')?.length ?? 0
   const [amountMin, setAmountMin] = useState<number | null>(null)
   const [amountMax, setAmountMax] = useState<number | null>(null)
   const [viewMode, setViewMode] = useState('list')
@@ -98,22 +97,11 @@ export default function Transactions() {
   // The filter re-scans the whole history, so let React keep the input
   // responsive and apply results a tick behind rather than blocking every
   // keystroke on a full pass.
-  /* Only fetched once the query is long enough to search with, so the page
-     does not read four extra tables on every visit for a feature most visits
-     never use. */
-  const wantsWide = search.trim().length >= 2
-  const wideData = useLiveQuery(
-    async () =>
-      wantsWide
-        ? {
-            recurring: await db.recurring.toArray(),
-            goals: await db.goals.toArray(),
-            debts: await db.debts.toArray(),
-          }
-        : null,
-    [wantsWide],
-    null,
-  )
+  const wideData = useTables(['recurring', 'goals', 'debts'], (recurring, goals, debts) => ({
+    recurring,
+    goals,
+    debts,
+  }))
 
   const deferredSearch = useDeferredValue(search)
 

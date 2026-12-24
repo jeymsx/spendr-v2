@@ -11,6 +11,14 @@ export default {
         /* Text on the accent: white, or ink on a pale accent (ThemeContext, onAccent). */
         'on-primary': 'var(--color-on-primary, #ffffff)',
         'primary-dark': 'var(--color-primary, #2D9DFF)',
+        /* Words on the net worth card, whose face is the accent in one style
+           and white in another: index.css sets them with the face. Off the
+           card they are white, for any other coloured face. */
+        wallet: 'var(--wallet-ink, #ffffff)',
+        'wallet-soft': 'var(--wallet-soft, rgba(255, 255, 255, 0.65))',
+        'wallet-faint': 'var(--wallet-faint, rgba(255, 255, 255, 0.5))',
+        'wallet-fill': 'var(--wallet-fill, rgba(255, 255, 255, 0.15))',
+        'wallet-warn': 'var(--wallet-warn, rgba(253, 230, 138, 0.9))',
         navy: '#0b0f14',
         /* The app's three surfaces. Defined in index.css and swapped under
            html.dark, so `bg-page` is correct in both themes and a call site

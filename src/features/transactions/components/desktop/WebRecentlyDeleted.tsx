@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import db from '@/db/db'
 import { MissingAccountError, TRASH_DAYS, describeEntry, emptyTrash, purgeTrash, restoreFromTrash } from '@/db/trash'
 import { useDeferredForget } from '@/features/transactions/hooks/useDeferredForget'
 import { txRowTone } from '@/features/transactions/lib/shared'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { newestFirst, useTable, useTables } from '@/shared/hooks/useTable'
 import { fmt } from '@/shared/lib/money/money'
 import { useToast } from '@/shared/providers/ToastContext'
 import Btn from '@/shared/ui/desktop/Button'
@@ -16,6 +15,7 @@ import { IChevronLeft, ITrash, IX, IUndo } from '@/shared/ui/desktop/Icons'
 import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import { RowsSkeleton } from '@/shared/ui/desktop/Skeletons'
+import SteadyLabel from '@/shared/ui/SteadyLabel'
 
 import { TxAccount, TxDescription } from './TxParts'
 
@@ -52,9 +52,9 @@ export interface WebRecentlyDeletedProps {
 
 export default function WebRecentlyDeleted({ inPane = false }: WebRecentlyDeletedProps) {
   const { showToast } = useToast()
-  const entries = useLiveQuery(() => db.trash.orderBy('deletedAt').reverse().toArray(), [], undefined)
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const entries = useTables(['trash'], rows => newestFirst(rows, 'deletedAt'))
+  const categories = useTable('categories', [])
+  const accounts = useTable('accounts', [])
   const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
   const acctMap = useMemo(() => Object.fromEntries((accounts ?? []).map(a => [a.name, a])), [accounts])
   const [now] = useState(() => new Date())
@@ -301,7 +301,7 @@ export default function WebRecentlyDeleted({ inPane = false }: WebRecentlyDelete
             Cancel
           </Btn>
           <Btn variant="danger-solid" data-autofocus onClick={forget} disabled={busy}>
-            {busy ? 'Deleting…' : 'Delete for good'}
+            <SteadyLabel of={['Delete for good', 'Deleting…']} now={busy ? 'Deleting…' : 'Delete for good'} />
           </Btn>
         </>
       }

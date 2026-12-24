@@ -29,8 +29,9 @@ export default function DashboardHeader({
           them dropped it ~8px below where the same chip sits on every other
           page. Aligned to the top, it lands on the same line as the back
           button on Budget, Goals and the rest. */}
-      <header className="flex items-start justify-between px-5 pt-safe-header pb-2">
-        <div>
+      <header className="flex items-start justify-between gap-3 px-5 pt-safe-header pb-2">
+        {/* A long name wraps; it used to push Settings off the screen. */}
+        <div className="min-w-0 wrap-anywhere">
           <h1 className="text-xl tracking-tight text-slate-500 dark:text-slate-400">
             {/* Nothing says it is a button, on purpose: it is a thing to find. */}
             <button

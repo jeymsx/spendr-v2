@@ -1,7 +1,6 @@
 import { Navigate } from 'react-router-dom'
 
-import db from '@/db/db'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTables, newestFirst } from '@/shared/hooks/useTable'
 import { Empty } from '@/shared/ui/desktop/Display'
 
 /**
@@ -10,15 +9,10 @@ import { Empty } from '@/shared/ui/desktop/Display'
 
 /** Opens the newest note - a pinned one first - as a mail app opens the first message. */
 export function NotesIndex() {
-  const first = useLiveQuery(
-    async () => {
-      const all = await db.notes.orderBy('editedAt').reverse().toArray()
-      const live = all.filter(n => !n.deletedAt && (n.text ?? '').trim())
-      return live.find(n => n.pinned) ?? live[0] ?? false
-    },
-    [],
-    undefined,
-  )
+  const first = useTables(['notes'], rows => {
+    const live = newestFirst(rows, 'editedAt').filter(n => !n.deletedAt && (n.text ?? '').trim())
+    return live.find(n => n.pinned) ?? live[0] ?? false
+  })
   if (first === undefined) return null
   // None at all: the list says so itself, and the card says what goes in it.
   if (!first) return <Empty art="note" title="No note open" body="Pick one from the list, or start a new one." />

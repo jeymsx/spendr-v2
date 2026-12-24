@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import db, { UNSYNCED } from '@/db/db'
@@ -14,8 +14,8 @@ import DiscardSheet from '@/shared/components/DiscardSheet'
 import { IconChevronLeft, IconTemplate, IconWarning, IconArrowDown } from '@/shared/components/Icons'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLeaveGuard } from '@/shared/hooks/useBackGuard'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useMetaRow, useTable } from '@/shared/hooks/useTable'
 import { fmt, baseSymbol, baseDecimals, zeroAmount } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { homeAfterSave } from '@/shared/lib/navTrail'
@@ -104,8 +104,8 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
   const [receivedStr, setReceivedStr] = useState('')
   const [receivedTouched, setReceivedTouched] = useState(false)
 
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [], [])
+  const accounts = useTable('accounts', [])
+  const transactions = useTable('transactions', [])
   /* Quick log hands its parse over as router state; this fills the form once
      the accounts have loaded, so the names it matched can be resolved. */
   useQuickPrefill({
@@ -129,7 +129,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
     },
   })
 
-  const skipConfirmMeta = useLiveQuery(() => db.meta.get('skipConfirm'), [], null)
+  const skipConfirmMeta = useMetaRow<boolean>('skipConfirm')
   const skipConfirm = skipConfirmMeta?.value ?? false
 
   const amountInputRef = useRef<HTMLInputElement>(null)
@@ -186,7 +186,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
   /* Filling the form from the transfer being edited. Waits for the accounts,
      guarded by a ref - see AddExpense for why both. */
   const hydrated = useRef(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isEdit || hydrated.current) return
     // Defaults to [], so it is there from the first render.
     if (!accounts!.length) return
@@ -210,7 +210,7 @@ export default function Transfer({ onCancel, onSaved, editTx = null }: TransferP
      Filled into the fee field once the rows have loaded. */
   const editFee = useMemo(() => (isEdit ? feeOf(editTx, transactions) : null), [isEdit, editTx, transactions])
   const feeHydrated = useRef(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isEdit || feeHydrated.current || !transactions!.length) return
     feeHydrated.current = true
     setFeeStr(editFee ? numToMoneyStr(editFee.amount ?? 0) : '0')

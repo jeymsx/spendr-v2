@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 
-import db from '@/db/db'
 import { quickActionCounts } from '@/features/home/components/Shared'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useTable } from '@/shared/hooks/useTable'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import {
   IHome,
@@ -108,11 +107,11 @@ export default function WebSidebar() {
     })
 
   // The phone's quick-action badges, read the same way (dashboard/shared.tsx).
-  const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
-  const debts = useLiveQuery(() => db.debts.toArray(), [], [])
-  const goals = useLiveQuery(() => db.goals.toArray(), [], [])
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
-  const wishes = useLiveQuery(() => db.wishes.toArray(), [], [])
+  const recurring = useTable('recurring', [])
+  const debts = useTable('debts', [])
+  const goals = useTable('goals', [])
+  const accounts = useTable('accounts', [])
+  const wishes = useTable('wishes', [])
   const base = useBaseCurrency()
   const { table: rates } = useRates()
   const counts = useMemo(

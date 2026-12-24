@@ -2,13 +2,14 @@ import { lazy, Suspense, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useSyncManager } from '@/app/providers/SyncManager'
-import db from '@/db/db'
 import { syncedLabel } from '@/features/settings/components/Shared'
 import WhatsNewModal from '@/features/settings/components/WhatsNewModal'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMeta, useMetaRow, useTables } from '@/shared/hooks/useTable'
 import { setViewMode } from '@/shared/hooks/useViewMode'
+import { firstLetter } from '@/shared/lib/graphemes'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useTheme } from '@/shared/providers/ThemeContext'
+import Count from '@/shared/ui/Count'
 import Btn from '@/shared/ui/desktop/Button'
 import { MOD } from '@/shared/ui/desktop/Controls'
 import {
@@ -32,8 +33,6 @@ import Popover, { MenuItem, MenuSep, MenuLabel } from '@/shared/ui/desktop/Popov
 
 import { useAddFlow } from './addFlowContext'
 import { usePalette } from './paletteContext'
-
-import type { MetaRow } from '@/types'
 
 const NotificationsPanel = lazy(() =>
   import('@/features/notifications/components/desktop/NotificationsPopover').then(m => ({
@@ -75,11 +74,7 @@ function SyncIndicator() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const { status, runSync } = useSyncManager()
-  const lastSync = useLiveQuery(
-    async () => ((await db.meta.get('lastSync')) as MetaRow<string> | undefined)?.value ?? null,
-    [],
-    null,
-  )
+  const lastSync = useMeta<string>('lastSync') ?? null
   const signedIn = !!user?.id
   const syncing = status === 'syncing'
   const text = !signedIn
@@ -127,7 +122,7 @@ function SyncIndicator() {
  */
 function Bell() {
   // Never undefined: it starts at its default of 0.
-  const unread = useLiveQuery(() => db.notifications.where('read').equals(0).count(), [], 0) ?? 0
+  const unread = useTables(['notifications'], rows => rows.filter(n => n.read === 0).length, [], 0)
   const [whatsNew, setWhatsNew] = useState(false)
   return (
     <span className="relative inline-flex">
@@ -160,14 +155,7 @@ function Bell() {
           </Suspense>
         )}
       </Popover>
-      {unread > 0 && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-10 font-semibold leading-4 text-center tabular-nums ring-2 ring-[var(--d-panel)]"
-        >
-          {unread > 9 ? '9+' : unread}
-        </span>
-      )}
+      <Count n={unread} className="absolute -top-0.5 -right-0.5 [--count-ring:var(--d-panel)]" />
       {whatsNew && <WhatsNewModal onClose={() => setWhatsNew(false)} />}
     </span>
   )
@@ -215,13 +203,9 @@ function AccountMenu() {
   const navigate = useNavigate()
   const { theme, setTheme } = useTheme()
   const { user } = useAuth()
-  const nameMeta = useLiveQuery<MetaRow<string> | undefined | null>(
-    () => db.meta.get('displayName') as Promise<MetaRow<string> | undefined>,
-    [],
-    null,
-  )
+  const nameMeta = useMetaRow<string>('displayName')
   const name = nameMeta?.value?.trim() || ''
-  const initial = (name || user?.email || 'S').trim().charAt(0).toUpperCase()
+  const initial = firstLetter(name || user?.email)
   return (
     <Popover
       role="menu"
@@ -231,7 +215,7 @@ function AccountMenu() {
       trigger={
         <button
           type="button"
-          className="d-avatar ml-1 w-9 h-9 rounded-full flex items-center justify-center text-14 font-bold text-on-primary focus-visible:outline-none focus-visible:shadow-[var(--d-ring)]"
+          className="d-avatar ml-1 w-(--d-control) h-(--d-control) rounded-full flex items-center justify-center text-14 font-bold text-on-primary focus-visible:outline-none focus-visible:shadow-[var(--d-ring)]"
           style={{ background: 'var(--d-accent)' }}
           aria-label="Your account"
         >

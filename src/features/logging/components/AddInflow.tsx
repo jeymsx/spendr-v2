@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import db, { UNSYNCED } from '@/db/db'
@@ -15,7 +15,7 @@ import DiscardSheet from '@/shared/components/DiscardSheet'
 import { IconChevronLeft, IconTemplate } from '@/shared/components/Icons'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLeaveGuard } from '@/shared/hooks/useBackGuard'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMetaRow, useTables } from '@/shared/hooks/useTable'
 import { baseDecimals, zeroAmount } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { homeAfterSave } from '@/shared/lib/navTrail'
@@ -84,15 +84,14 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
   const [dupWarning, setDupWarning] = useState(false)
 
   // Not investments or loans: money reaches those by a transfer, not as income.
-  const accounts = useLiveQuery(async () => (await db.accounts.toArray()).filter(isEverydayAccount), [], [])
+  const accounts = useTables(['accounts'], rows => rows.filter(isEverydayAccount), [], [])
   const creditAvailMap = useCreditAvailMap(accounts)
-  const categories = useLiveQuery(
-    () =>
-      db.categories
-        .where('type')
-        .equals('inflow')
-        .toArray()
-        .then(cs => cs.sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name))),
+  const categories = useTables(
+    ['categories'],
+    rows =>
+      rows
+        .filter(c => c.type === 'inflow')
+        .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name)),
     [],
     [],
   )
@@ -100,7 +99,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
   /* Filling the form from the row being edited. Waits for the lookups,
      guarded by a ref - see AddExpense for why both. */
   const hydrated = useRef(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isEdit || hydrated.current) return
     // Both default to [], so they are there from the first render.
     if (!categories!.length || !accounts!.length) return
@@ -171,7 +170,7 @@ export default function AddInflow({ onCancel, onSaved, editTx = null }: AddInflo
     },
   })
 
-  const skipConfirmMeta = useLiveQuery(() => db.meta.get('skipConfirm'), [], null)
+  const skipConfirmMeta = useMetaRow<boolean>('skipConfirm')
   const skipConfirm = skipConfirmMeta?.value ?? false
 
   const amountInputRef = useRef<HTMLInputElement>(null)

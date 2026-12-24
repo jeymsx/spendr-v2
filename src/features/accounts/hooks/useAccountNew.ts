@@ -2,13 +2,12 @@ import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { createInvestment, createCard } from '@/db/accountWrites'
-import db from '@/db/db'
 import { defaultRole, buildAccountRow, createAccount } from '@/features/accounts/components/Accounts'
 import { GRADIENT_PRESETS } from '@/features/accounts/lib/accountBrands'
 import { initialDraft, loanTerms, presetsMatching } from '@/features/accounts/lib/newAccountFlow'
 import { useBack } from '@/shared/hooks/useBack'
 import { useBackGuard, useLeaveGuard } from '@/shared/hooks/useBackGuard'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { parseMoney } from '@/shared/lib/money/moneyInput'
 import { nameKey, stripInvisible } from '@/shared/lib/nameKey'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -23,7 +22,7 @@ import type { PhAccountPreset } from '@/features/accounts/lib/phAccounts'
 export function useAccountNew() {
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const accounts = useTable('accounts', [])
 
   const [step, setStep] = useState(0)
   const [saving, setSaving] = useState(false)

@@ -1,4 +1,5 @@
 import db, { UNSYNCED } from '@/db/db'
+import { plural } from '@/shared/lib/plural'
 
 import type { Category } from '@/types'
 
@@ -55,12 +56,11 @@ export async function categoryUsage(name: string): Promise<CategoryUsage> {
  * category". Only the kinds that are there are named.
  */
 export function usageWords(usage: Omit<CategoryUsage, 'total'>) {
-  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
   const parts = [
-    usage.transactions && count(usage.transactions, 'transaction', 'transactions'),
-    usage.bills && count(usage.bills, 'bill', 'bills'),
-    usage.templates && count(usage.templates, 'template', 'templates'),
-    usage.debts && count(usage.debts, 'debt', 'debts'),
+    usage.transactions && plural(usage.transactions, 'transaction'),
+    usage.bills && plural(usage.bills, 'bill'),
+    usage.templates && plural(usage.templates, 'template'),
+    usage.debts && plural(usage.debts, 'debt'),
   ].filter(Boolean)
   const total = usage.transactions + usage.bills + usage.templates + usage.debts
   const list =

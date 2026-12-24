@@ -29,6 +29,7 @@ async function lay() {
     'notes',
     'note_folders',
     'trash',
+    'meta',
   ].filter(n => db.objectStoreNames.contains(n))
   const tx = db.transaction(names, 'readwrite')
   const now = new Date()
@@ -45,8 +46,12 @@ async function lay() {
     return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
   }
   const put = (store, row) => {
-    if (names.includes(store)) tx.objectStore(store).put({ syncId: crypto.randomUUID(), updatedAt: stamp, ...row })
+    if (names.includes(store))
+      tx.objectStore(store).put({ syncId: crypto.randomUUID(), updatedAt: stamp, demoSeed: 'sample', ...row })
   }
+
+  for (const key of ['displayName', 'userName'])
+    tx.objectStore('meta').put({ key, value: 'Aleksandra Wiśniewska-Kowalczyk', updatedAt: stamp })
 
   // 40 characters is what the account form takes.
   const SAVINGS = 'BPI Family Savings Payroll Account Joint'
@@ -95,7 +100,7 @@ async function lay() {
 
   // 30 characters is what the category form takes.
   const cats = [
-    ['Household supplies and repairs', 'expense', '#0ea5e9', 125000],
+    ['Household supplies and repairs', 'expense', '#0ea5e9', 96500.5],
     ['Paghahandasalubong', 'expense', '#8b5cf6', 1],
     ['Freelance design retainers', 'inflow', '#22c55e', 0],
   ]
@@ -106,7 +111,14 @@ async function lay() {
   let id = 9000
   const row = r => {
     if (names.includes('transactions'))
-      tx.objectStore('transactions').put({ id: id++, txId: crypto.randomUUID(), synced: 0, updatedAt: stamp, ...r })
+      tx.objectStore('transactions').put({
+        id: id++,
+        txId: crypto.randomUUID(),
+        synced: 0,
+        updatedAt: stamp,
+        demoSeed: 'sample',
+        ...r,
+      })
   }
   // 100 characters is what a description takes.
   const LONG = 'Replacement inverter aircon for the master bedroom with installation, bracket and two-year warranty'
@@ -121,6 +133,27 @@ async function lay() {
     amount: 1499,
     date: iso(-2),
   })
+  // Words typed or pasted by someone else: two lines in one, a stack of marks
+  // over the letters, markup that is only text, right to left, no words at all,
+  // and a category that has since been deleted.
+  const typed = [
+    ['Line one of the receipt\nLine two of it', 'Food'],
+    ['Phở bò Đặng Thị Ngọc Hân', 'Food'],
+    ['Cable <b>HDMI</b> &amp; **adapter**', 'Shopping'],
+    ['نور الهدى عبد الرحمن', 'Others'],
+    ['', 'Food'],
+    ['Old gym membership', 'A category since deleted'],
+  ]
+  typed.forEach(([description, category], i) =>
+    row({
+      type: 'expense',
+      category,
+      description,
+      account: i === 5 ? 'An account since closed' : 'Cash',
+      amount: 95 + i,
+      date: iso(0),
+    }),
+  )
   row({
     type: 'transfer',
     category: 'Transfer',

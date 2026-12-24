@@ -20,7 +20,7 @@ import useMoneyAllows from '@/features/insights/hooks/useMoneyAllows'
 import { isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { roundMoney } from '@/shared/lib/money/currency'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
@@ -112,12 +112,12 @@ function monthLabel(key: string, withYear = true) {
 export default function WebBudget() {
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
-  const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
-  const meta = useLiveQuery(() => db.meta.toArray(), [], [])
-  const goals = useLiveQuery(() => db.goals.toArray(), [], [])
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
+  const categories = useTable('categories')
+  const transactions = useTable('transactions')
+  const recurring = useTable('recurring', [])
+  const meta = useTable('meta', [])
+  const goals = useTable('goals', [])
+  const accounts = useTable('accounts', [])
   const thisMonth = monthKey(new Date())
   const [month, setMonth] = useState(thisMonth)
   const isNow = month === thisMonth

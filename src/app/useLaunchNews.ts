@@ -1,10 +1,9 @@
 import { useCallback, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
-import db from '@/db/db'
 import { useYearReady } from '@/features/recap/hooks/useYearReady'
 import { APP_VERSION } from '@/features/settings/lib/release'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMetaRow } from '@/shared/hooks/useTable'
 
 import { pickLaunchNews } from './launchNews'
 
@@ -14,7 +13,7 @@ export function useLaunchNews() {
   const [said, setSaid] = useState(false)
   const year = useYearReady()
   // undefined while it is being read, null when it was never written.
-  const notesSeen = useLiveQuery(async () => (await db.meta.get('whatsNewSeen')) ?? null, [], undefined)
+  const notesSeen = useMetaRow('whatsNewSeen')
   const news = pickLaunchNews({
     said,
     onHome: pathname === '/',

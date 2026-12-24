@@ -5,33 +5,29 @@ import db from '@/db/db'
 import { GETTING_STARTED_KEY, progressOf, stepsFrom } from '@/features/onboarding/lib/gettingStarted'
 import { isBillRecurring } from '@/features/recurring/lib/recurring'
 import { isIncome, isSpend } from '@/features/transactions/lib/flows'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMeta, useTables } from '@/shared/hooks/useTable'
 
 import type { Facts } from '@/features/onboarding/lib/gettingStarted'
 import type { GettingStartedState } from '@/features/onboarding/lib/gettingStarted'
-import type { MetaRow } from '@/types'
+import type { Account, Category, MetaRow, Recurring, Transaction } from '@/types'
 
 /**
  * What the ledger shows, for the Getting started list (features/onboarding/lib/gettingStarted.ts).
- *
- * Six questions, each answered by the first row that fits rather than by
- * reading a table: six booleans do not need the whole ledger read, and the
- * notifications open quickly because nothing there reads it.
  */
-export async function readFacts(): Promise<Facts> {
-  const [accounts, spent, earned, moved, budgeted, bills] = await Promise.all([
-    db.accounts.count(),
-    db.transactions.where('type').equals('expense').filter(isSpend).first(),
-    db.transactions.where('type').equals('inflow').filter(isIncome).first(),
-    db.transactions.where('type').equals('transfer').first(),
-    db.categories
-      .where('budget')
-      .above(0)
-      .filter(c => c.type !== 'inflow' && c.type !== 'transfer')
-      .first(),
-    db.recurring.filter(isBillRecurring).first(),
-  ])
-  return { accounts, spent: !!spent, earned: !!earned, moved: !!moved, budgeted: !!budgeted, bills: !!bills }
+export function factsFrom(
+  accounts: readonly Account[],
+  txs: readonly Transaction[],
+  categories: readonly Category[],
+  recurring: readonly Recurring[],
+): Facts {
+  return {
+    accounts: accounts.length,
+    spent: txs.some(t => t.type === 'expense' && isSpend(t)),
+    earned: txs.some(t => t.type === 'inflow' && isIncome(t)),
+    moved: txs.some(t => t.type === 'transfer'),
+    budgeted: categories.some(c => (c.budget ?? 0) > 0 && c.type !== 'inflow' && c.type !== 'transfer'),
+    bills: recurring.some(isBillRecurring),
+  }
 }
 
 async function patchState(patch: Partial<GettingStartedState>) {
@@ -61,14 +57,14 @@ export const hideGettingStarted = () => patchState({ hidden: true })
  * everything under it, or draws "0 of 6" for a frame before the real count.
  */
 export default function useGettingStarted() {
-  const state = useLiveQuery(
-    async () => ((await db.meta.get(GETTING_STARTED_KEY)) as MetaRow<GettingStartedState> | undefined)?.value ?? null,
-    [],
-    undefined,
-  )
+  const state = useMeta<GettingStartedState>(GETTING_STARTED_KEY)
   const on = !!state?.since && !state.hidden
   // Nothing is asked of the ledger for a list that is not there.
-  const facts = useLiveQuery(() => (on ? readFacts() : Promise.resolve(null)), [on], undefined)
+  const facts = useTables(
+    ['accounts', 'transactions', 'categories', 'recurring'],
+    (accounts, txs, categories, recurring) => (on ? factsFrom(accounts, txs, categories, recurring) : null),
+    [on],
+  )
   const steps = on && facts ? stepsFrom(facts) : null
   return {
     ready: state !== undefined && (!on || !!facts),

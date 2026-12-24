@@ -1,14 +1,13 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { quickParse, learnLedger } from '@/features/logging/lib/quickParse'
 import { IconTick, IconWarning, IconBell } from '@/shared/components/Icons'
 import { useBackGuard } from '@/shared/hooks/useBackGuard'
 import { useDialogFocus } from '@/shared/hooks/useDialogFocus'
 import { useEscape } from '@/shared/hooks/useEscape'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { EASE_SHEET, prefersReducedMotion } from '@/shared/ui/motion'
@@ -188,11 +187,11 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
   const [text, setText] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
-  const txAll = useLiveQuery(() => db.transactions.toArray(), [], [])
-  const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
-  const templates = useLiveQuery(() => db.templates.toArray(), [], [])
+  const accounts = useTable('accounts', [])
+  const categories = useTable('categories', [])
+  const txAll = useTable('transactions', [])
+  const recurring = useTable('recurring', [])
+  const templates = useTable('templates', [])
 
   /**
    * Everything this user's own ledger can teach the parser: which category
@@ -462,6 +461,7 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
             }}
             placeholder={examples.expense ?? '150 jollibee'}
             inputMode="text"
+            enterKeyHint="go"
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}

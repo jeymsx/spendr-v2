@@ -65,6 +65,7 @@ export const PHONE_COMPONENTS: ComponentEntry[] = [
   { name: 'SwatchRail', job: 'Picks a colour', page: 'inputs' },
   { name: 'SwipeRow', job: 'A row that swipes to delete', page: 'cards' },
   { name: 'Switch', job: 'On or off, at once', page: 'inputs' },
+  { name: 'SteadyLabel', job: 'Words that change on a button that does not', page: 'buttons' },
   { name: 'Tag', job: 'A word about the thing beside it', page: 'cards' },
   { name: 'TextButton', job: 'Words you press, with no box', page: 'buttons' },
 ]

@@ -9,7 +9,7 @@ import { groupByDay, timeOf } from '@/features/notifications/lib/notifications'
 import GettingStartedPanel from '@/features/onboarding/components/desktop/GettingStartedPanel'
 import useGettingStarted, { useShowChecklistParam } from '@/features/onboarding/hooks/useGettingStarted'
 import WhatsNewModal from '@/features/settings/components/WhatsNewModal'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTables, newestFirst } from '@/shared/hooks/useTable'
 import Btn from '@/shared/ui/desktop/Button'
 import { Empty } from '@/shared/ui/desktop/Display'
 import { ICheck, IChevronRight } from '@/shared/ui/desktop/Icons'
@@ -35,7 +35,7 @@ export default function WebNotifications() {
   const gettingStarted = useGettingStarted()
   // The help centre's way of bringing the list back (?checklist=show).
   useShowChecklistParam()
-  const rows = useLiveQuery(() => db.notifications.orderBy('at').reverse().toArray(), [], undefined)
+  const rows = useTables(['notifications'], all => newestFirst(all, 'at'))
   const [whatsNewOpen, setWhatsNewOpen] = useState(false)
   const [newIds, setNewIds] = useState<Set<string>>(new Set())
   useEffect(() => {

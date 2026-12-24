@@ -117,7 +117,9 @@ export default function Field({
   label,
   /** Shown under it, muted. */
   hint = null,
-  /** A string turns the frame red and replaces the hint. */
+  /** A string turns the frame red. It is said in the hint's place, or beside
+   *  the label when there is no hint: never on a line of its own, which would
+   *  push the rest of the form down as it appeared. */
   error = null,
   /** Leading content inside the frame - an icon, a currency mark. */
   left = null,
@@ -139,13 +141,18 @@ export default function Field({
   const id = idProp ?? autoId
   const msgId = `${id}-msg`
   const invalid = !!error
+  const below = hint ? error || hint : null
 
   return (
     <div className={cx('w-full', className)}>
       {/* htmlFor only when this wraps a real input: pointing a label at a
           <button> or a native date picker that a caller passed as children
           would name something it does not own. */}
-      {label && <SectionLabel htmlFor={children ? null : id}>{label}</SectionLabel>}
+      {label && (
+        <SectionLabel htmlFor={children ? null : id} error={hint ? null : error && <span id={msgId}>{error}</span>}>
+          {label}
+        </SectionLabel>
+      )}
 
       <div className={cx(fieldFrame(invalid), disabled && 'opacity-40')}>
         {left && <span className="shrink-0 flex items-center text-slate-400 dark:text-slate-500">{left}</span>}
@@ -169,7 +176,7 @@ export default function Field({
         {right && <span className="shrink-0 flex items-center text-slate-400 dark:text-slate-500">{right}</span>}
       </div>
 
-      {(error || hint) && (
+      {below && (
         <p
           id={msgId}
           className={cx(
@@ -177,7 +184,7 @@ export default function Field({
             invalid ? 'text-red-500 dark:text-red-400' : 'text-slate-400 dark:text-slate-500',
           )}
         >
-          {error || hint}
+          {below}
         </p>
       )}
     </div>

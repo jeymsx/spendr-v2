@@ -1,14 +1,13 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
 import { goalLine } from '@/features/goals/lib/goalLine'
 import { allocateGoals, isFundable } from '@/features/goals/lib/goals'
 import LimitMeter from '@/shared/components/LimitMeter'
 import SubPage from '@/shared/components/SubPage'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useTable } from '@/shared/hooks/useTable'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Button from '@/shared/ui/Button'
@@ -236,8 +235,8 @@ export default function Goals() {
   const [sortOpen, setSortOpen] = useState(false)
   const [showArchived, setShowArchived] = useState(false)
 
-  const goalRows = useLiveQuery(() => db.goals.toArray(), [], undefined)
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
+  const goalRows = useTable('goals')
+  const accounts = useTable('accounts')
   const baseCurrency = useBaseCurrency()
   const { table: rates } = useRates()
 

@@ -18,6 +18,10 @@ import { IArrowDown, IArrowUp } from './Icons'
  * name, the columns marked `optional` step out (fitColumns.ts), by the room
  * the table has rather than the window's, since a page may put panels beside it.
  *
+ * An amount is the exception: it is never cut and never on two lines. A
+ * number's column is at least as wide as the longest one showing in it, footer
+ * included, and the column that shares gives up the room.
+ *
  * Long lists render in steps of `pageSize` as the end scrolls into view, so
  * a ledger of thousands opens at once.
  *
@@ -122,7 +126,21 @@ export default function DataTable<T>({
     ro.observe(box)
     return () => ro.disconnect()
   }, [])
-  const columns = useMemo(() => fitColumns(allColumns, room, selectable), [allColumns, room, selectable])
+  /* What the longest number in each column needs, where that is more than the
+     width the page gave it. Only ever wider while the table is up, so paging
+     further down a list does not move the columns back and forth. */
+  const [needs, setNeeds] = useState<Record<string, number>>({})
+  const columns = useMemo(
+    () =>
+      fitColumns(
+        allColumns.map(c =>
+          typeof c.width === 'number' && needs[c.key] > c.width ? { ...c, width: needs[c.key] } : c,
+        ),
+        room,
+        selectable,
+      ),
+    [allColumns, needs, room, selectable],
+  )
 
   const shown = useMemo(() => {
     let n = 0
@@ -151,6 +169,26 @@ export default function DataTable<T>({
     io.observe(el)
     return () => io.disconnect()
   }, [more, pageSize, shown.length])
+
+  // Before the first paint, so no column is seen widening.
+  useLayoutEffect(() => {
+    const table = tableRef.current
+    if (!table) return
+    const wider: Record<string, number> = {}
+    for (const tr of table.querySelectorAll<HTMLTableRowElement>('tbody tr[data-row], tfoot tr')) {
+      let at = selectable ? -1 : 0
+      for (const td of tr.cells) {
+        const c = columns[at]
+        // A cell across several columns has room of its own.
+        if (c?.align === 'right' && typeof c.width === 'number' && td.colSpan === 1 && td.scrollWidth > td.clientWidth)
+          wider[c.key] = Math.max(wider[c.key] ?? 0, td.scrollWidth + 2)
+        at += td.colSpan
+      }
+    }
+    // The table is on screen by now and this is what it measured, not something to work out from props.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (Object.keys(wider).length) setNeeds(n => ({ ...n, ...wider }))
+  }, [columns, shown, footer, selectable])
 
   const allKeys = useMemo(() => dataRows.map(rowKey), [dataRows, rowKey])
   const allOn = selectable && allKeys.length > 0 && allKeys.every(k => selected?.has(k))

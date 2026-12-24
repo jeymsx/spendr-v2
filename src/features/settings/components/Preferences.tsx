@@ -5,9 +5,9 @@ import { useNavigate } from 'react-router-dom'
 import db from '@/db/db'
 import { setBudgetRollover } from '@/features/budget/lib/rolloverSettings'
 import SubPage from '@/shared/components/SubPage'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
 import { useReduceMotionChosen } from '@/shared/hooks/useReduceMotion'
+import { useTable } from '@/shared/hooks/useTable'
 import { setViewMode, getViewPreference } from '@/shared/hooks/useViewMode'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import { setReduceMotion, systemReducesMotion } from '@/shared/ui/motion'
@@ -41,7 +41,7 @@ import { ACCENT_COLORS, IconPalette, RowDivider, RowIcon, SectionCard, SectionHe
 export default function Preferences() {
   const navigate = useNavigate()
   const { theme, setTheme, style, setStyle, accentColor, accentChoice } = useTheme()
-  const meta = useLiveQuery(() => db.meta.toArray(), [], [])
+  const meta = useTable('meta', [])
   const fx = useRates()
   const [view, setView] = useState(getViewPreference)
 

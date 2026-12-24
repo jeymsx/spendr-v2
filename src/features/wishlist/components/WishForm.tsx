@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
-import db from '@/db/db'
 import { addWish, updateWish } from '@/db/wishes'
 import { useWishActions } from '@/features/wishlist/hooks/useWishActions'
 import { coolDaysFor, coolUntilFrom, dayKey, readShared, cleanLink } from '@/features/wishlist/lib/wishes'
@@ -9,7 +8,7 @@ import DiscardSheet from '@/shared/components/DiscardSheet'
 import { IconChevronLeft } from '@/shared/components/Icons'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLeaveGuard } from '@/shared/hooks/useBackGuard'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useRow } from '@/shared/hooks/useTable'
 import { baseDecimals, zeroAmount, fmt } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
@@ -51,7 +50,7 @@ export default function WishForm() {
   const base = useBaseCurrency()
 
   /* The wish being edited; undefined while it loads, null when there is none. */
-  const wish = useLiveQuery(async () => (isEdit ? ((await db.wishes.get(Number(id))) ?? null) : null), [id], undefined)
+  const wish = useRow('wishes', isEdit ? Number(id) : null)
 
   const [price, setPrice] = useState('0')
   const [name, setName] = useState('')
@@ -64,9 +63,9 @@ export default function WishForm() {
   const [linkName, setLinkName] = useState('')
   const [saving, setSaving] = useState(false)
 
-  // Filled once from the wish being edited.
+  // Filled once from the wish being edited, before the first paint.
   const hydrated = useRef(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isEdit || hydrated.current || !wish) return
     hydrated.current = true
     setPrice(numToMoneyStr(wish.price ?? 0))

@@ -8,8 +8,8 @@ import {
   forecastOptions,
   readForecastSettings,
 } from '@/features/insights/lib/forecastSettings'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import useRates from '@/shared/hooks/useRates'
+import { useMetaRow, useTable } from '@/shared/hooks/useTable'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 
 import type { ForecastSettings } from '@/features/insights/lib/forecastSettings'
@@ -30,12 +30,12 @@ export const FLOOR_KEY = FORECAST_FLOOR_KEY
  * @param historyDays  days of what already happened, for a chart
  */
 export default function useForecast(horizonDays = 30, historyDays = 0) {
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
-  const recurring = useLiveQuery(() => db.recurring.toArray(), [], undefined)
-  const debts = useLiveQuery(() => db.debts.toArray(), [], undefined)
-  const floorRow = useLiveQuery(async () => (await db.meta.get(FLOOR_KEY)) ?? null, [], undefined)
-  const settingsRow = useLiveQuery(async () => (await db.meta.get(FORECAST_SETTINGS_KEY)) ?? null, [], undefined)
+  const accounts = useTable('accounts')
+  const transactions = useTable('transactions')
+  const recurring = useTable('recurring')
+  const debts = useTable('debts')
+  const floorRow = useMetaRow(FLOOR_KEY)
+  const settingsRow = useMetaRow(FORECAST_SETTINGS_KEY)
   const base = useBaseCurrency()
   const { table: rates } = useRates()
 

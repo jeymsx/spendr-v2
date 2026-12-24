@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import { DetailTxRow } from '@/features/accounts/components/DetailParts'
 import {
   RANGE_TITLE,
@@ -23,7 +22,7 @@ import { foldPlans, spendingRows } from '@/features/transactions/lib/installment
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import SubPage from '@/shared/components/SubPage'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useRollover, useTable } from '@/shared/hooks/useTable'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
@@ -31,6 +30,7 @@ import { txMonthKey } from '@/shared/lib/txDate'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
+import { useFitText } from '@/shared/ui/fitText'
 import { ListEnd, useInfiniteList } from '@/shared/ui/InfiniteList'
 import ProgressBar from '@/shared/ui/ProgressBar'
 import RangePills from '@/shared/ui/RangePills'
@@ -88,11 +88,11 @@ export default function CategoryDetail() {
   const [trendRange, setTrendRange] = useState('1m')
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null)
 
-  const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], [])
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [], undefined)
-  const recurring = useLiveQuery(() => db.recurring.toArray(), [], [])
-  const globalRollover = useLiveQuery(async () => !!(await db.meta.get('budgetRollover'))?.value, [], false)
+  const categories = useTable('categories')
+  const accounts = useTable('accounts', [])
+  const transactions = useTable('transactions')
+  const recurring = useTable('recurring', [])
+  const globalRollover = useRollover() ?? false
 
   /* One clock reading for the whole render, like the Budget page - otherwise
      the month total and the cutoff can straddle midnight, and every memo
@@ -128,6 +128,7 @@ export default function CategoryDetail() {
   // on it - calling a salary "spent" would be nonsense.
   const isInflow = cat?.type === 'inflow'
   const verb = isInflow ? 'Received' : 'Spent'
+  const spentRef = useFitText<HTMLParagraphElement>(15)
 
   /* This month's figure is the Budget row's figure: only the rows that are
      this category's kind of money. A debt repaid into Food is an inflow filed
@@ -206,9 +207,12 @@ export default function CategoryDetail() {
             <Card padding="md">
               <div className="flex items-center gap-3.5">
                 <CategoryTile cat={cat} size={48} glyph={24} />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-11 font-semibold text-slate-400 dark:text-slate-500">{verb} this month</p>
-                  <p className="text-28 font-bold tabular-nums text-slate-900 dark:text-white leading-tight">
+                  <p
+                    ref={spentRef}
+                    className="text-28 font-bold tabular-nums text-slate-900 dark:text-white leading-tight truncate"
+                  >
                     {fmt(monthTotal)}
                   </p>
                 </div>

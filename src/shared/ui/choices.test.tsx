@@ -85,7 +85,7 @@ describe('ActionList', () => {
     )
     const [first, last] = screen.getAllByRole('button')
     expect(first.textContent).toBe('Archive goal')
-    expect(last.className).toContain('text-red-600')
+    expect(last.innerHTML).toContain('text-red-600')
     fireEvent.click(first)
     expect(archive).toHaveBeenCalledTimes(1)
     expect(remove).not.toHaveBeenCalled()

@@ -1,7 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
 import AccountSelectRow from '@/features/accounts/components/AccountSelectRow'
 import { useCreditAvailMap } from '@/features/accounts/hooks/useCreditAvailMap'
 import { isEverydayAccount } from '@/features/accounts/lib/accountMeta'
@@ -15,7 +14,7 @@ import { useGuessAutoPick } from '@/features/logging/hooks/useGuessAutoPick'
 import { useQuickPrefill } from '@/features/logging/hooks/useQuickPrefill'
 import { expensePlan } from '@/features/logging/lib/expensePlan'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMetaRow, useTables } from '@/shared/hooks/useTable'
 import { baseDecimals } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -113,15 +112,14 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
   } = useExpenseFormState()
 
   // Not investments or loans: money reaches those by a transfer, never a purchase.
-  const accounts = useLiveQuery(async () => (await db.accounts.toArray()).filter(isEverydayAccount), [], [])
+  const accounts = useTables(['accounts'], rows => rows.filter(isEverydayAccount), [], [])
   const creditAvailMap = useCreditAvailMap(accounts)
-  const categories = useLiveQuery(
-    () =>
-      db.categories
-        .where('type')
-        .equals('expense')
-        .toArray()
-        .then(cs => cs.sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name))),
+  const categories = useTables(
+    ['categories'],
+    rows =>
+      rows
+        .filter(c => c.type === 'expense')
+        .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || a.name.localeCompare(b.name)),
     [],
     [],
   )
@@ -186,7 +184,7 @@ export default function AddExpense({ onCancel, onSaved, editTx = null }: AddExpe
   })
   useGuessAutoPick({ guess, guessedId, catChosen, isEdit, splitLegs, setCategory, setGuessedId, setCatError })
 
-  const skipConfirmMeta = useLiveQuery(() => db.meta.get('skipConfirm'), [], null)
+  const skipConfirmMeta = useMetaRow<boolean>('skipConfirm')
   const skipConfirm = skipConfirmMeta?.value ?? false
 
   const amountInputRef = useRef<HTMLInputElement>(null)

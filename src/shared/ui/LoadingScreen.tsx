@@ -22,20 +22,15 @@ export interface LoadingScreenProps {
   booting?: boolean
   /** `page` is the phone's ground; `desktop` the computer's `--d-bg`. */
   surface?: 'page' | 'desktop'
-  /**
-   * `screen` (100vh) or `dvh`, which follows the phone's toolbars. Login used
-   * dvh and the rest screen; kept as they were.
-   */
-  height?: 'screen' | 'dvh'
 }
 
-export default function LoadingScreen({ booting = false, surface = 'page', height = 'screen' }: LoadingScreenProps) {
+export default function LoadingScreen({ booting = false, surface = 'page' }: LoadingScreenProps) {
   return (
     <div
       data-booting={booting ? 'true' : undefined}
       className={cx(
-        height === 'dvh' ? 'min-h-dvh' : 'min-h-screen',
-        'flex items-center justify-center',
+        // What is on screen, not 100vh: that counts what the browser's bar covers, and the ring sat low.
+        'min-h-dvh flex items-center justify-center',
         surface === 'desktop' ? 'bg-[var(--d-bg)]' : 'bg-page',
       )}
     >

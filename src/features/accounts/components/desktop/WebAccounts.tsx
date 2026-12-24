@@ -10,6 +10,7 @@ import { shortDate } from '@/features/transactions/components/desktop/TxParts'
 import { inSentence } from '@/shared/lib/dayWords'
 import { sumInBase } from '@/shared/lib/money/fx'
 import { fmt } from '@/shared/lib/money/money'
+import { plural } from '@/shared/lib/plural'
 import Btn from '@/shared/ui/desktop/Button'
 import { Segmented } from '@/shared/ui/desktop/Controls'
 import DataTable from '@/shared/ui/desktop/DataTable'
@@ -86,7 +87,6 @@ export default function WebAccounts() {
   }, [nwNow, nwTxs, nwDebts, nwInclude])
 
   const notes = useMemo(() => {
-    const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
     const net =
       monthChange == null
         ? undefined
@@ -154,7 +154,14 @@ export default function WebAccounts() {
   return (
     <Page
       title="Accounts"
-      subtitle={loading ? ' ' : `${groups.reduce((n, g) => n + g.rows.length, 0)} accounts`}
+      subtitle={
+        loading
+          ? ' '
+          : plural(
+              groups.reduce((n, g) => n + g.rows.length, 0),
+              'account',
+            )
+      }
       actions={
         <>
           <Segmented

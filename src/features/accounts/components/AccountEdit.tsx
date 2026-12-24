@@ -1,12 +1,9 @@
 import { Navigate, useParams } from 'react-router-dom'
 
-import db from '@/db/db'
 import { useBack } from '@/shared/hooks/useBack'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useRow } from '@/shared/hooks/useTable'
 
 import { AccountFormSheet } from './Accounts'
-
-import type { Account } from '@/types'
 
 /**
  * Editing an account, as its own page.
@@ -25,13 +22,10 @@ export default function AccountEdit() {
   const { id } = useParams()
   const back = useBack()
 
-  /* 'loading' as the default, because Dexie returns undefined for a row that
-     is not there and useLiveQuery would otherwise report "missing" for the
-     one paint before the query resolves - long enough to redirect off the
-     page you just opened. */
-  const account = useLiveQuery<Account | undefined | 'loading'>(() => db.accounts.get(Number(id)), [id], 'loading')
+  const account = useRow('accounts', Number(id))
 
-  if (account === 'loading') return null
+  // Not known yet, which is not the same as gone: that would send you off the page you just opened.
+  if (account === undefined) return null
 
   // Deleted from this page, or a stale link. Either way there is nothing to
   // edit, and the list is the honest place to land.

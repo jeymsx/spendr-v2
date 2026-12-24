@@ -1,8 +1,6 @@
 import db from '@/db/db'
 import { NUDGE_KEY, parseNudge } from '@/features/notifications/lib/nudge'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
-
-import type { MetaRow } from '@/types'
+import { useMeta } from '@/shared/hooks/useTable'
 
 /**
  * The daily check-in's setting, read and written. The rules are features/notifications/lib/nudge.ts.
@@ -11,11 +9,7 @@ import type { MetaRow } from '@/types'
  * the database is still being read.
  */
 export function useNudge(): string | null | undefined {
-  return useLiveQuery(
-    async () => ((await db.meta.get(NUDGE_KEY)) as MetaRow<string> | undefined)?.value ?? null,
-    [],
-    undefined,
-  )
+  return useMeta<string>(NUDGE_KEY)
 }
 
 /**

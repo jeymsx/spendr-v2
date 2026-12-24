@@ -2,14 +2,14 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useSyncManager } from '@/app/providers/SyncManager'
-import db from '@/db/db'
 import { DeleteAccountSheet } from '@/features/auth/components/DeleteAccount'
 import SubPage from '@/shared/components/SubPage'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { useAuth } from '@/shared/providers/AuthContext'
 import Button from '@/shared/ui/Button'
 import EmptyState, { EmptyArt } from '@/shared/ui/EmptyState'
 import { Spin } from '@/shared/ui/Spinner'
+import SteadyLabel from '@/shared/ui/SteadyLabel'
 
 import { IconSyncing, syncedLabel } from './Shared'
 
@@ -29,7 +29,7 @@ export default function SyncPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const { status, runSync, live } = useSyncManager()
-  const meta = useLiveQuery(() => db.meta.toArray(), [], [])
+  const meta = useTable('meta', [])
   const read = (key: string) => ((meta ?? []).find(m => m.key === key)?.value ?? null) as string | null
   const lastSync = read('lastSync')
   // Delete my account: at the foot of the page, out of the way, where the account is.
@@ -74,7 +74,7 @@ export default function SyncPage() {
               <Spin on={status === 'syncing'} className="inline-flex">
                 <IconSyncing size={16} />
               </Spin>
-              {status === 'syncing' ? 'Syncing…' : 'Sync now'}
+              <SteadyLabel of={['Sync now', 'Syncing…']} now={status === 'syncing' ? 'Syncing…' : 'Sync now'} />
             </span>
           </Button>
         </div>

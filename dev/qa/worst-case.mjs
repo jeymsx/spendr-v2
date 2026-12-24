@@ -88,6 +88,14 @@ function findBreaks() {
       }
     }
     if (ellipsis && /^[-−+]?\s*[₱$]\s?[\d,.]+[KM]?$/.test(n.data.trim())) say('amount shortened', el)
+    /* A figure is one word. A browser may end a line after its minus sign, and
+       that is a separate piece of text, so the whole figure is looked at. */
+    if (/^[-−+]?\s*[₱$]\s?[\d,.]+[KM]?$/.test(el.textContent.trim())) {
+      const whole = document.createRange()
+      whole.selectNodeContents(el)
+      const tops = [...whole.getClientRects()].filter(b => b.width > 1).map(b => b.top)
+      if (tops.length && Math.max(...tops) - Math.min(...tops) > 8) say('amount on two lines', el)
+    }
     if (sideways) continue
     const card = el.closest(CARD)
     if (card) {

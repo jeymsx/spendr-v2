@@ -261,6 +261,7 @@ function CustomAccountSheet({ open, initialName, onClose, onAdd, taken }: Custom
       <div className="flex flex-col gap-4 pb-1">
         <input
           type="text"
+          enterKeyHint="done"
           value={name}
           onChange={e => setName(e.target.value)}
           onKeyDown={e => {

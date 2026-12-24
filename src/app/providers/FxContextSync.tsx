@@ -1,13 +1,11 @@
 import { useEffect } from 'react'
 
-import db from '@/db/db'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useMetaRow, useTable } from '@/shared/hooks/useTable'
 import { RATES_META_KEY } from '@/shared/lib/money/fx'
 import { setFxContext } from '@/shared/lib/money/fxContext'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 
 import type { RateTable } from '@/shared/lib/money/fx'
-import type { MetaRow } from '@/types'
 
 /**
  * Keeps shared/lib/money/fxContext's snapshot current. Renders nothing.
@@ -32,12 +30,8 @@ import type { MetaRow } from '@/types'
  */
 export default function FxContextSync() {
   const base = useBaseCurrency()
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
-  const stored = useLiveQuery(
-    async () => ((await db.meta.get(RATES_META_KEY)) as MetaRow<RateTable> | undefined) ?? null,
-    [],
-    undefined,
-  )
+  const accounts = useTable('accounts')
+  const stored = useMetaRow<RateTable>(RATES_META_KEY)
 
   useEffect(() => {
     /* Partial updates are fine and are the normal case on a cold start: the

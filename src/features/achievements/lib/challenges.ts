@@ -4,6 +4,7 @@ import { isIncome, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { getFxContext, txBase } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
+import { plural } from '@/shared/lib/plural'
 import { isoToDateInput } from '@/shared/lib/txDate'
 
 import { addDays, dayKey, daysBetween } from './achievements'
@@ -191,8 +192,6 @@ export function niceAmount(x: number) {
   const step = x >= 10000 ? 500 : x >= 1000 ? 100 : 50
   return Math.max(step, Math.round(x / step) * step)
 }
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 /** "Saturday". */
 const weekday = (day: string) => new Date(`${day}T00:00:00`).toLocaleDateString('en-US', { weekday: 'long' })

@@ -6,7 +6,7 @@ import DiscardSheet from '@/shared/components/DiscardSheet'
 import SubPage from '@/shared/components/SubPage'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLeaveGuard } from '@/shared/hooks/useBackGuard'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { currencyOf, symbolOf } from '@/shared/lib/money/currency'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
@@ -125,7 +125,7 @@ function ProfileForm({ displayName: initName, currency: initCurrency }: ProfileF
  * breaks on a refresh or a back button.
  */
 export function ProfilePage() {
-  const meta = useLiveQuery(() => db.meta.toArray(), [], undefined)
+  const meta = useTable('meta')
   // Undefined until Dexie answers. Rendering the form against defaults first
   // would flash "PHP" at somebody whose ledger is in dollars.
   if (meta === undefined) return <div className="pb-page" />

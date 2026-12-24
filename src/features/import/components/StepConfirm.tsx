@@ -1,9 +1,8 @@
 import { useState, useMemo } from 'react'
 
-import db from '@/db/db'
 import { runImport } from '@/features/import/lib/runImport'
 import { IconImport, IconBankUI, IconSparkle } from '@/shared/components/Icons'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { fmt } from '@/shared/lib/money/money'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
@@ -29,8 +28,8 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
 
   /* Undefined until they have loaded: an empty default made every account in
      the file read as missing for the moment before they did. */
-  const existingAccounts = useLiveQuery(() => db.accounts.toArray(), [])
-  const existingCategories = useLiveQuery(() => db.categories.toArray(), [])
+  const existingAccounts = useTable('accounts')
+  const existingCategories = useTable('categories')
 
   /* The rows that will be written. The ones with a problem were listed in the
      preview and are left out (runImport), so nothing here counts them. */
@@ -154,18 +153,6 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
         )}
       </div>
 
-      {error && (
-        <div
-          className="mb-4 flex items-start gap-3 px-4 py-3.5 rounded-2xl
-          bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20"
-        >
-          <span className="text-red-500 shrink-0 mt-0.5">
-            <IconWarning />
-          </span>
-          <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
-        </div>
-      )}
-
       <div className="flex gap-3">
         <Button variant="secondary" className="flex-1" onClick={onBack} disabled={importing}>
           <IconArrowLeft />
@@ -182,6 +169,20 @@ export function StepConfirm({ rows, openingBalances, creditLimits, onBack, onDon
           )}
         </Button>
       </div>
+
+      {/* Under the buttons, which stay where they were pressed. */}
+      {error && (
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-3 px-4 py-3.5 rounded-2xl
+          bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20"
+        >
+          <span className="text-red-500 shrink-0 mt-0.5">
+            <IconWarning />
+          </span>
+          <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+        </div>
+      )}
     </div>
   )
 }

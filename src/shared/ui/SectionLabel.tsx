@@ -88,6 +88,7 @@ export type SectionLabelGap = keyof typeof GAP
 export interface SectionLabelProps {
   children?: React.ReactNode
   hint?: React.ReactNode
+  error?: React.ReactNode
   action?: React.ReactNode
   htmlFor?: string | null
   inset?: SectionLabelInset
@@ -99,6 +100,9 @@ export default function SectionLabel({
   children,
   /** One sentence under the label, for what the screen does not show. */
   hint = null,
+  /** What is wrong with the field under it. Said here, where there is room for
+   *  it already, so nothing below moves when it comes. */
+  error = null,
   /** A control on the label's right - an InfoButton, a "See all". */
   action = null,
   htmlFor = null,
@@ -111,6 +115,18 @@ export default function SectionLabel({
   const Tag: React.ElementType = htmlFor ? 'label' : 'p'
   const pad = INSET[inset] ?? INSET.field
   const below = GAP[gap] ?? GAP.normal
+
+  if (error)
+    return (
+      <div className={cx('flex items-baseline gap-2', pad, below, className)}>
+        <Tag htmlFor={htmlFor ?? undefined} className={cx(BASE, 'shrink-0')}>
+          {children}
+        </Tag>
+        <p role="alert" className="min-w-0 text-xs font-medium text-red-500 dark:text-red-400">
+          {error}
+        </p>
+      </div>
+    )
 
   if (!hint && !action) {
     return (

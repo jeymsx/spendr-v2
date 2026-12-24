@@ -110,6 +110,9 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function Sear
       <input
         ref={ref}
         type="text"
+        enterKeyHint="search"
+        autoCorrect="off"
+        spellCheck={false}
         placeholder={placeholder}
         value={value}
         onChange={onChange}

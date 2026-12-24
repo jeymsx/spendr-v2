@@ -11,7 +11,7 @@ import useGettingStarted from '@/features/onboarding/hooks/useGettingStarted'
 import WhatsNewModal from '@/features/settings/components/WhatsNewModal'
 import { IconChevronRight } from '@/shared/components/Icons'
 import { useEscape } from '@/shared/hooks/useEscape'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTables, useTable, newestFirst } from '@/shared/hooks/useTable'
 
 import type { NotificationRow } from '@/types'
 
@@ -41,9 +41,8 @@ export interface NotificationsPanelProps {
 export function NotificationsPanel({ onClose, onWhatsNew }: NotificationsPanelProps) {
   const navigate = useNavigate()
   const gettingStarted = useGettingStarted()
-  const rows = useLiveQuery(() => db.notifications.orderBy('at').reverse().limit(READ).toArray(), [], undefined)
-  // Never undefined: it starts at its default of 0.
-  const total = useLiveQuery(() => db.notifications.count(), [], 0) ?? 0
+  const rows = useTables(['notifications'], all => newestFirst(all, 'at').slice(0, READ))
+  const total = useTable('notifications')?.length ?? 0
 
   // The ids unread on opening, read once before anything is marked (see Notifications.tsx).
   const [newIds, setNewIds] = useState<Set<string>>(new Set())

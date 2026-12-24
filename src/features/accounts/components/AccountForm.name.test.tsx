@@ -27,8 +27,8 @@ const update = vi.fn(async (..._a: unknown[]) => 1)
 vi.mock('@/db/db', () => ({
   default: {
     accounts: { toArray: async () => store.accounts, update: (...a: unknown[]) => update(...a) },
-    meta: { get: async () => undefined, put: async () => {} },
-    transactions: { where: () => ({ equals: () => ({ toArray: async () => [] }) }) },
+    meta: { toArray: async () => [], get: async () => undefined, put: async () => {} },
+    transactions: { toArray: async () => [] },
     transaction: async (_m: unknown, _t: unknown, fn: () => unknown) => fn(),
   },
   UNSYNCED: 0,

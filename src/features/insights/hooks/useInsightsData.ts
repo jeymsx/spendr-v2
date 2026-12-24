@@ -1,15 +1,14 @@
 import { useMemo } from 'react'
 
-import db from '@/db/db'
 import { generateTrivia } from '@/features/insights/components/Trivia'
 import { MONTHS_SHORT, periodName, periodWindow, previousWindow } from '@/features/insights/lib/period'
 import { monthKeyOf } from '@/features/recap/lib/recap'
 import { isIncome, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable, useTables } from '@/shared/hooks/useTable'
 import { txBase } from '@/shared/lib/money/fxContext'
-import { isoToDateInput, localMonthStartIso } from '@/shared/lib/txDate'
+import { isoToDateInput, localMonthStartIso, datedBetween } from '@/shared/lib/txDate'
 
 import type { Period } from '@/features/insights/lib/period'
 import type { Account, Category, Transaction } from '@/types'
@@ -69,18 +68,15 @@ export function useInsightsData(period: Period) {
   const win = useMemo(() => periodWindow(period), [period])
   const before = useMemo(() => previousWindow(period), [period])
 
-  const rangeTxs = useLiveQuery<Transaction[] | null>(
-    () => db.transactions.where('date').between(win.start, win.end, true, false).toArray(),
-    [win.start, win.end],
-    null,
-  )
-  const prevTxs = useLiveQuery<Transaction[] | null>(
-    async () => (before ? db.transactions.where('date').between(before.start, before.end, true, false).toArray() : []),
+  const rangeTxs = useTables(['transactions'], all => datedBetween(all, win.start, win.end), [win.start, win.end], null)
+  const prevTxs = useTables(
+    ['transactions'],
+    all => (before ? datedBetween(all, before.start, before.end) : []),
     [before?.start, before?.end],
     null,
   )
-  const categories = useLiveQuery(() => db.categories.toArray(), [], undefined)
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
+  const categories = useTable('categories')
+  const accounts = useTable('accounts')
 
   /* The first read only. A change of period keeps the last one's rows on
      screen until the next arrive, so rangeTxs is null exactly once. The

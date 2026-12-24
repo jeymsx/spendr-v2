@@ -1,6 +1,6 @@
 /** Fills the account form's fields each time it opens. Part of ../components/form/AccountFormSheet.tsx. */
 
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 
 import { PALETTE, defaultRole } from '@/features/accounts/lib/accountMeta'
 import { getBaseCurrency } from '@/shared/lib/money/money'
@@ -22,7 +22,9 @@ export function useHydrateAccountForm(
   prefill: AccountPrefill | null,
   f: AccountFormState,
 ) {
-  useEffect(() => {
+  /* Before the first paint, not after it: what it fills in is already held, and
+     a form drawn empty and then filled moves everything under what appeared. */
+  useLayoutEffect(() => {
     if (!open) return
     // Hydrate-on-open. The sheet renders null when closed but stays
     // mounted through its own exit animation, so the parent can neither

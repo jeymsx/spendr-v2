@@ -272,9 +272,11 @@ html.web .d-nav-item {
     background-color 0.15s var(--ease-out),
     color 0.15s var(--ease-out);
 }
-html.web .d-nav-item:hover {
+@media (hover: hover) {
+  html.web .d-nav-item:hover {
   background: var(--d-hover);
   color: var(--d-text);
+}
 }
 html.web .d-nav-item.is-active {
   background: rgba(var(--color-primary-rgb), 0.12);
@@ -297,8 +299,10 @@ html.web .d-nav-icon {
   justify-content: center;
   color: var(--d-text-3);
 }
-html.web .d-nav-item:hover .d-nav-icon {
+@media (hover: hover) {
+  html.web .d-nav-item:hover .d-nav-icon {
   color: var(--d-text-2);
+}
 }
 html.web .d-sidebar.is-collapsed .d-nav-item {
   justify-content: center;
@@ -368,8 +372,10 @@ html.web .d-search-trigger {
     border-color 0.15s,
     background-color 0.15s;
 }
-html.web .d-search-trigger:hover {
+@media (hover: hover) {
+  html.web .d-search-trigger:hover {
   border-color: var(--d-border-strong);
+}
 }
 html.web .d-search-trigger:focus-visible {
   outline: none;
@@ -629,8 +635,10 @@ html.web .d-avatar {
     box-shadow 0.15s,
     scale 0.32s var(--ease-out);
 }
-html.web .d-avatar:hover {
+@media (hover: hover) {
+  html.web .d-avatar:hover {
   filter: brightness(1.08);
+}
 }
 html.web .d-avatar:active {
   scale: 0.97;
@@ -658,17 +666,21 @@ html.web .d-btn-primary {
   background: var(--d-accent);
   color: var(--color-on-primary, #fff);
 }
-html.web .d-btn-primary:hover:not(:disabled) {
+@media (hover: hover) {
+  html.web .d-btn-primary:hover:not(:disabled) {
   background: color-mix(in srgb, var(--d-accent) 90%, #000);
+}
 }
 html.web .d-btn-secondary {
   background: var(--d-panel);
   border-color: var(--d-border-strong);
   color: var(--d-text);
 }
-html.web .d-btn-secondary:hover:not(:disabled) {
+@media (hover: hover) {
+  html.web .d-btn-secondary:hover:not(:disabled) {
   background: var(--d-hover);
   border-color: rgba(var(--color-primary-rgb), 0.35);
+}
 }
 html.web.dark .d-btn-secondary {
   background: rgba(255, 255, 255, 0.04);
@@ -677,9 +689,11 @@ html.web .d-btn-ghost {
   background: transparent;
   color: var(--d-text-2);
 }
-html.web .d-btn-ghost:hover:not(:disabled) {
+@media (hover: hover) {
+  html.web .d-btn-ghost:hover:not(:disabled) {
   background: var(--d-hover);
   color: var(--d-text);
+}
 }
 html.web .d-btn-ghost[aria-expanded='true'] {
   background: var(--d-press);
@@ -689,17 +703,21 @@ html.web .d-btn-tint {
   background: rgba(var(--color-primary-rgb), 0.12);
   color: var(--d-ink);
 }
-html.web .d-btn-tint:hover:not(:disabled) {
+@media (hover: hover) {
+  html.web .d-btn-tint:hover:not(:disabled) {
   background: rgba(var(--color-primary-rgb), 0.18);
+}
 }
 html.web .d-btn-danger {
   background: var(--d-panel);
   border-color: var(--d-border-strong);
   color: var(--d-neg);
 }
-html.web .d-btn-danger:hover:not(:disabled) {
+@media (hover: hover) {
+  html.web .d-btn-danger:hover:not(:disabled) {
   background: color-mix(in srgb, var(--d-neg) 8%, var(--d-panel));
   border-color: color-mix(in srgb, var(--d-neg) 40%, var(--d-border-strong));
+}
 }
 html.web.dark .d-btn-danger {
   background: rgba(255, 255, 255, 0.04);
@@ -828,8 +846,10 @@ html.web .d-seg-item {
     color 0.2s var(--ease-out),
     box-shadow 0.2s var(--ease-out);
 }
-html.web .d-seg-item:hover {
+@media (hover: hover) {
+  html.web .d-seg-item:hover {
   color: var(--d-text);
+}
 }
 html.web .d-seg-item[aria-pressed='true'],
 html.web .d-seg-item[aria-selected='true'] {
@@ -865,9 +885,11 @@ html.web .d-tab {
     background-color 0.15s,
     color 0.15s;
 }
-html.web .d-tab:hover {
+@media (hover: hover) {
+  html.web .d-tab:hover {
   background: var(--d-hover);
   color: var(--d-text);
+}
 }
 html.web .d-tab[aria-selected='true'] {
   background: rgba(var(--color-primary-rgb), 0.12);
@@ -929,8 +951,10 @@ html.web .d-th-sort {
   cursor: pointer;
   transition: color 0.15s;
 }
-html.web .d-th-sort:hover {
+@media (hover: hover) {
+  html.web .d-th-sort:hover {
   color: var(--d-text-2);
+}
 }
 html.web .d-th-sort:focus-visible {
   outline: none;
@@ -954,6 +978,12 @@ html.web .d-table tbody tr[data-row] td {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* An amount is one word. A browser may break a line after a minus sign, and
+   left it alone above its figure when a column was a few pixels short. */
+html.web .d-table td.is-num,
+html.web .d-table tfoot td {
+  white-space: nowrap;
+}
 html.web .d-table td:first-child {
   padding-left: 24px;
 }
@@ -966,8 +996,10 @@ html.web .d-table tbody tr:last-child td {
 html.web .d-table tbody tr.is-clickable {
   cursor: pointer;
 }
-html.web .d-table tbody tr:hover td {
+@media (hover: hover) {
+  html.web .d-table tbody tr:hover td {
   background: var(--d-hover);
+}
 }
 html.web .d-table tbody tr.is-selected td,
 html.web .d-table tbody tr.is-active td {
@@ -995,15 +1027,19 @@ html.web .d-table .d-group-row td {
 html.web.dark .d-table .d-group-row td {
   background: rgba(var(--color-primary-rgb), 0.05);
 }
-html.web.flat.dark .d-table .d-group-row td,
-html.web.flat.dark .d-table tbody tr.d-group-row:hover td {
+html.web.flat.dark .d-table .d-group-row td {
   background: rgba(255, 255, 255, 0.035);
 }
-html.web .d-table tbody tr.d-group-row:hover td {
+@media (hover: hover) {
+  html.web.flat.dark .d-table tbody tr.d-group-row:hover td {
+  background: rgba(255, 255, 255, 0.035);
+}
+  html.web .d-table tbody tr.d-group-row:hover td {
   background: var(--d-subtle);
 }
-html.web.dark .d-table tbody tr.d-group-row:hover td {
+  html.web.dark .d-table tbody tr.d-group-row:hover td {
   background: rgba(var(--color-primary-rgb), 0.05);
+}
 }
 html.web .d-table tfoot td {
   height: 52px;
@@ -1062,8 +1098,10 @@ html.web.dark .d-check {
   border-color: rgba(255, 255, 255, 0.22);
   background-color: rgba(255, 255, 255, 0.03);
 }
-html.web .d-check:hover {
+@media (hover: hover) {
+  html.web .d-check:hover {
   border-color: rgba(var(--color-primary-rgb), 0.65);
+}
 }
 html.web .d-check:checked,
 html.web .d-check:indeterminate {
@@ -1274,9 +1312,11 @@ html.web .d-cal-step {
     background-color 0.12s,
     color 0.12s;
 }
-html.web .d-cal-step:hover:not(:disabled) {
+@media (hover: hover) {
+  html.web .d-cal-step:hover:not(:disabled) {
   background: var(--d-hover);
   color: var(--d-text);
+}
 }
 html.web .d-cal-step:disabled {
   opacity: 0.4;
@@ -1315,8 +1355,10 @@ html.web .d-cal-day {
     background-color 0.12s,
     color 0.12s;
 }
-html.web .d-cal-day:hover:not(:disabled) {
+@media (hover: hover) {
+  html.web .d-cal-day:hover:not(:disabled) {
   background: var(--d-hover);
+}
 }
 html.web .d-cal-day.is-out {
   color: var(--d-text-3);
@@ -1326,12 +1368,19 @@ html.web .d-cal-day.is-today {
   font-weight: 700;
   background: rgba(var(--color-primary-rgb), 0.12);
 }
-html.web .d-cal-day.is-on,
-html.web .d-cal-day.is-on:hover {
+html.web .d-cal-day.is-on {
   background: var(--d-accent);
   color: var(--color-on-primary, #fff);
   font-weight: 600;
   box-shadow: none;
+}
+@media (hover: hover) {
+  html.web .d-cal-day.is-on:hover {
+  background: var(--d-accent);
+  color: var(--color-on-primary, #fff);
+  font-weight: 600;
+  box-shadow: none;
+}
 }
 html.web .d-cal-day:disabled {
   opacity: 0.4;
@@ -1415,8 +1464,10 @@ html.web .d-flow-row {
   color: var(--d-text);
   transition: background-color 0.12s;
 }
-html.web .d-flow-row:hover {
+@media (hover: hover) {
+  html.web .d-flow-row:hover {
   background: var(--d-hover);
+}
 }
 html.web .d-flow-row:focus-visible {
   outline: none;
@@ -1470,11 +1521,16 @@ html.web .d-menu-item {
 html.web .d-menu-item > svg {
   color: var(--d-text-3);
 }
-html.web .d-menu-item:hover,
 html.web .d-menu-item:focus-visible,
 html.web .d-menu-item[data-active='true'] {
   background: var(--d-hover);
   outline: none;
+}
+@media (hover: hover) {
+  html.web .d-menu-item:hover {
+  background: var(--d-hover);
+  outline: none;
+}
 }
 html.web .d-menu-item.is-danger {
   color: var(--d-neg);
@@ -1506,10 +1562,15 @@ html.web .d-acct-item {
 html.web .d-acct-item.is-child {
   padding-left: 34px;
 }
-html.web .d-acct-item:hover,
 html.web .d-acct-item:focus-visible {
   background: var(--d-hover);
   outline: none;
+}
+@media (hover: hover) {
+  html.web .d-acct-item:hover {
+  background: var(--d-hover);
+  outline: none;
+}
 }
 html.web .d-acct-item[aria-checked='true'] {
   background: var(--d-selected);
@@ -1850,9 +1911,11 @@ html.web .d-link {
   color: var(--d-ink);
   font-weight: 600;
 }
-html.web .d-link:hover {
+@media (hover: hover) {
+  html.web .d-link:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
 }
 
 html.web .d-swatch {
@@ -1957,10 +2020,12 @@ html.web .d-card-more {
     color 0.15s,
     background-color 0.15s;
 }
-html.web .d-card-more:hover {
+@media (hover: hover) {
+  html.web .d-card-more:hover {
   border-color: rgba(var(--color-primary-rgb), 0.6);
   color: var(--d-ink);
   background: var(--d-hover);
+}
 }
 /* "View all accounts": a card in the row, not a slot left empty. The accounts
    that did not fit are stacked at the top of it, the way in at the foot. */
@@ -1978,8 +2043,10 @@ html.web .d-card-all {
 }
 /* Hover changes colour, never position (DESIGN.md): the border takes the
    accent, as the help centre's topics and the card beside it do. */
-html.web .d-card-all:hover {
+@media (hover: hover) {
+  html.web .d-card-all:hover {
   border-color: rgba(var(--color-primary-rgb), 0.5);
+}
 }
 html.web .d-card-all:focus-visible {
   outline: none;
@@ -2038,8 +2105,10 @@ html.web .d-card-all-go {
   color: var(--d-ink);
   transition: background-color 0.15s;
 }
-html.web .d-card-all:hover .d-card-all-go {
+@media (hover: hover) {
+  html.web .d-card-all:hover .d-card-all-go {
   background: rgba(var(--color-primary-rgb), 0.14);
+}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2090,9 +2159,11 @@ html.web .d-phone .page-header > .subpage-back {
   box-shadow: none;
   color: var(--d-text-2);
 }
-html.web .d-phone .page-header > .subpage-back:hover {
+@media (hover: hover) {
+  html.web .d-phone .page-header > .subpage-back:hover {
   background: var(--d-hover);
   color: var(--d-text);
+}
 }
 
 /* The phone's card faces at a desktop column's width read a size too loud:
@@ -2345,8 +2416,10 @@ html.web .d-set-ach {
   text-align: left;
   transition: background-color 0.15s;
 }
-html.web .d-set-ach:hover {
+@media (hover: hover) {
+  html.web .d-set-ach:hover {
   background: var(--d-hover);
+}
 }
 html.web .d-set-ach:focus-visible {
   outline: none;
@@ -2408,12 +2481,14 @@ html.web .d-set-line + .d-set-line::before {
   background: var(--d-border);
   transition: opacity 0.15s;
 }
-html.web button.d-set-line:hover {
+@media (hover: hover) {
+  html.web button.d-set-line:hover {
   background: var(--d-hover);
 }
-html.web button.d-set-line:hover::before,
+  html.web button.d-set-line:hover::before,
 html.web button.d-set-line:hover + .d-set-line::before {
   opacity: 0;
+}
 }
 html.web button.d-set-line:focus-visible {
   outline: none;
@@ -2614,8 +2689,10 @@ html.web .d-ach-card .d-stat-note {
 html.web .d-ach-card.is-button {
   transition: border-color 0.15s;
 }
-html.web .d-ach-card.is-button:hover {
+@media (hover: hover) {
+  html.web .d-ach-card.is-button:hover {
   border-color: rgba(var(--color-primary-rgb), 0.35);
+}
 }
 html.web .d-ach-card.is-button:focus-visible {
   outline: none;
@@ -2685,8 +2762,10 @@ html.web .d-wrapped-note {
 }
 /* Hover changes colour, never position (DESIGN.md): on the gradient that is
    the words coming up to full white, the way in reading clearer. */
-html.web .d-wrapped-tile:hover :is(.d-wrapped-label, .d-wrapped-note) {
+@media (hover: hover) {
+  html.web .d-wrapped-tile:hover :is(.d-wrapped-label, .d-wrapped-note) {
   color: #fff;
+}
 }
 html.web .d-wrapped-art {
   position: absolute;
@@ -2724,8 +2803,10 @@ html.web .d-notif-row {
   text-align: left;
   transition: background-color 0.15s;
 }
-html.web .d-notif-row:not(:disabled):hover {
+@media (hover: hover) {
+  html.web .d-notif-row:not(:disabled):hover {
   background: var(--d-hover);
+}
 }
 html.web .d-notif-row:focus-visible {
   outline: none;
@@ -2806,8 +2887,10 @@ html.web .d-accent .accent-frame {
 }
 /* Hover changes colour, never position (DESIGN.md): the card's hairline
    takes the accent it previews. */
-html.web .d-accent:hover .accent-frame {
+@media (hover: hover) {
+  html.web .d-accent:hover .accent-frame {
   border-color: color-mix(in srgb, var(--swatch) 50%, transparent);
+}
 }
 html.web .d-accent.is-on .accent-frame {
   box-shadow:
@@ -2966,9 +3049,11 @@ html.web .d-gs-step {
     background-color 0.15s var(--ease-out),
     border-color 0.15s var(--ease-out);
 }
-html.web .d-gs-step:not(.is-done):hover {
+@media (hover: hover) {
+  html.web .d-gs-step:not(.is-done):hover {
   background: var(--d-hover);
   border-color: var(--d-border-strong);
+}
 }
 html.web .d-gs-step:focus-visible {
   outline: none;
@@ -3045,8 +3130,10 @@ html.web .d-help-quick a {
   text-underline-offset: 3px;
   opacity: 0.92;
 }
-html.web .d-help-quick a:hover {
+@media (hover: hover) {
+  html.web .d-help-quick a:hover {
   opacity: 1;
+}
 }
 
 html.web .d-help-h2 {
@@ -3075,8 +3162,10 @@ html.web .d-help-topic {
   transition: border-color 0.15s var(--ease-out);
 }
 /* Colour only: hover never moves a thing (DESIGN.md). */
-html.web .d-help-topic:hover {
+@media (hover: hover) {
+  html.web .d-help-topic:hover {
   border-color: rgba(var(--color-primary-rgb), 0.35);
+}
 }
 html.web .d-help-topic:focus-visible {
   outline: none;
@@ -3110,8 +3199,10 @@ html.web .d-help-row {
   color: var(--d-text-3);
   transition: background-color 0.15s var(--ease-out);
 }
-html.web .d-help-row:hover {
+@media (hover: hover) {
+  html.web .d-help-row:hover {
   background: var(--d-hover);
+}
 }
 html.web .d-help-row:focus-visible {
   outline: none;
@@ -3151,9 +3242,11 @@ html.web .d-help-crumbs a {
   font-weight: 600;
   color: var(--d-ink);
 }
-html.web .d-help-crumbs a:hover {
+@media (hover: hover) {
+  html.web .d-help-crumbs a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
 }
 html.web .d-help-shelf {
   display: grid;
@@ -3184,9 +3277,11 @@ html.web .d-help-nav-topic {
     background-color 0.15s var(--ease-out),
     color 0.15s var(--ease-out);
 }
-html.web .d-help-nav-topic:hover {
+@media (hover: hover) {
+  html.web .d-help-nav-topic:hover {
   background: var(--d-hover);
   color: var(--d-text);
+}
 }
 html.web .d-help-nav-topic.is-open {
   color: var(--d-text);
@@ -3210,9 +3305,11 @@ html.web .d-help-nav-item {
     background-color 0.15s var(--ease-out),
     color 0.15s var(--ease-out);
 }
-html.web .d-help-nav-item:hover {
+@media (hover: hover) {
+  html.web .d-help-nav-item:hover {
   background: var(--d-hover);
   color: var(--d-text);
+}
 }
 html.web .d-help-nav-item.is-on {
   background: var(--d-selected);

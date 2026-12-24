@@ -30,7 +30,7 @@ const dismiss = vi.fn()
 
 vi.mock('@/db/db', () => ({
   default: {
-    trash: { orderBy: () => ({ reverse: () => ({ toArray: async () => entries }) }) },
+    trash: { toArray: async () => entries },
     categories: { toArray: async () => [] },
   },
   dbReady: Promise.resolve(),

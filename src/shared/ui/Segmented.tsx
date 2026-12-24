@@ -102,7 +102,9 @@ export default function Segmented<V extends string | number>({ options, value, o
             }`}
         >
           {o.label}
-          {!!o.count && <span className="ml-1 tabular-nums opacity-70">{o.count}</span>}
+          {!!o.count && (
+            <span className={`ml-1 tabular-nums ${value === o.value ? 'font-medium' : 'opacity-70'}`}>{o.count}</span>
+          )}
         </button>
       ))}
     </div>

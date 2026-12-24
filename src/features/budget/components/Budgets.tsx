@@ -10,7 +10,7 @@ import DiscardSheet from '@/shared/components/DiscardSheet'
 import SubPage from '@/shared/components/SubPage'
 import { useBack } from '@/shared/hooks/useBack'
 import { useLeaveGuard } from '@/shared/hooks/useBackGuard'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import { baseSymbol } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -46,9 +46,9 @@ export function BudgetsPage() {
      database to colour a progress bar and print a "spent" figure under each
      row - both of which the Budget page shows already, and this screen now
      hangs off that page. Setting a limit is the one job here. */
-  const categories = useLiveQuery(() => db.categories.toArray(), [])
+  const categories = useTable('categories')
   /* The default a category with no opinion of its own falls back to. */
-  const meta = useLiveQuery(() => db.meta.toArray(), [], [])
+  const meta = useTable('meta', [])
   const globalRollover = useMemo(
     () => ((meta ?? []).find(m => m.key === 'budgetRollover')?.value ?? false) as boolean,
     [meta],

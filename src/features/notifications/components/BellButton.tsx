@@ -1,8 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import db from '@/db/db'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTables } from '@/shared/hooks/useTable'
 import Count from '@/shared/ui/Count'
 import IconButton from '@/shared/ui/IconButton'
 
@@ -31,7 +30,7 @@ const onDesktop = () => typeof document !== 'undefined' && document.documentElem
 export default function BellButton() {
   const navigate = useNavigate()
   // The default, 0, stands in until the first count arrives.
-  const unread = useLiveQuery(() => db.notifications.where('read').equals(0).count(), [], 0)!
+  const unread = useTables(['notifications'], rows => rows.filter(n => n.read === 0).length, [], 0)
   const label = unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'
   const [desktop] = useState(onDesktop)
   const [open, setOpen] = useState(false)

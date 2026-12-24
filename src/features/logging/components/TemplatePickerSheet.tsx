@@ -1,7 +1,6 @@
-import db from '@/db/db'
 import { useDeleteTemplate } from '@/features/logging/hooks/useDeleteTemplate'
 import { useHoldMenu } from '@/shared/hooks/useHoldMenu'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import { useTable } from '@/shared/hooks/useTable'
 import EmptyState from '@/shared/ui/EmptyState'
 import Sheet from '@/shared/ui/Sheet'
 import SheetList from '@/shared/ui/SheetList'
@@ -26,8 +25,8 @@ export default function TemplatePickerSheet({ open, onClose, type, onSelect }: T
   const remove = useDeleteTemplate()
   const menu = useHoldMenu<PickedTemplate>()
 
-  const rawTemplates = useLiveQuery(() => db.templates.toArray(), [])
-  const categories = useLiveQuery(() => db.categories.toArray(), [], [])
+  const rawTemplates = useTable('templates')
+  const categories = useTable('categories', [])
 
   const templates = (rawTemplates ?? [])
     .filter(t => !type || t.type === type)

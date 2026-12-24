@@ -5,6 +5,7 @@ import { Art } from '@/features/recap/components/Art'
 import { useYearTone } from '@/features/recap/hooks/useYearTone'
 import { AFTER_COUNT, RULE, dayName, money } from '@/features/recap/lib/year/yearSlideKit'
 import { YEAR_TEXT } from '@/features/recap/lib/year/yearTheme'
+import { plural } from '@/shared/lib/plural'
 
 import { BadgeMarquee } from './slides/BadgeMarquee'
 import { Beat, Beats, Later } from './slides/Beats'
@@ -56,7 +57,7 @@ export function YearDays({ y }: YearDaysProps) {
         {r.longestNoSpend && (
           <Fact
             after={AFTER_COUNT + 0.9}
-            value={`${r.longestNoSpend.days} days`}
+            value={plural(r.longestNoSpend.days, 'day')}
             label="Longest run without spending"
             note={`${dayName(r.longestNoSpend.from)} to ${dayName(r.longestNoSpend.to)}`}
           />
@@ -145,7 +146,7 @@ export function YearNetWorth({ y }: YearNetWorthProps) {
       <Body after={0.9}>
         From <T>{money(nw.start, currency)}</T> to <T>{money(nw.end, currency)}</T>. Up in <T>{nw.monthsUp}</T>
         {' of '}
-        {y.recap.activeMonths} months.
+        {plural(y.recap.activeMonths, 'month')}.
       </Body>
       <NetWorthChart path={path} end={end} label={money(nw.end, currency)} color={key} />
     </Beats>

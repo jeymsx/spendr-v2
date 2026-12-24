@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 
-import db from '@/db/db'
 import { useNudge } from '@/features/notifications/hooks/useNudge'
 import { REMINDERS_CHANGED, refreshSubscription, syncReminders } from '@/features/notifications/lib/push'
 import { buildReminders } from '@/features/notifications/lib/reminders'
-import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { useSyncState } from '@/shared/hooks/useSyncState'
+import { useTable } from '@/shared/hooks/useTable'
 
 /**
  * Keeps the server's reminder list in step with the ledger. Renders nothing.
@@ -36,10 +35,10 @@ export interface ReminderSyncProps {
 }
 
 export default function ReminderSync({ userId }: ReminderSyncProps) {
-  const accounts = useLiveQuery(() => db.accounts.toArray(), [], undefined)
-  const txs = useLiveQuery(() => db.transactions.toArray(), [], undefined)
-  const recurring = useLiveQuery(() => db.recurring.toArray(), [], undefined)
-  const wishes = useLiveQuery(() => db.wishes.toArray(), [], undefined)
+  const accounts = useTable('accounts')
+  const txs = useTable('transactions')
+  const recurring = useTable('recurring')
+  const wishes = useTable('wishes')
   const nudge = useNudge()
   const { caughtUp } = useSyncState()
   /* Bumped when the connection comes back, so an upload that failed offline

@@ -1,12 +1,13 @@
 import { useState, useRef, useCallback } from 'react'
 
 import { parseCSV } from '@/features/import/lib/csv'
-import { IconUpload } from '@/shared/components/Icons'
+import { IconUpload, IconWarning } from '@/shared/components/Icons'
 import Card from '@/shared/ui/Card'
+import { cx } from '@/shared/ui/cx'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Spinner from '@/shared/ui/Spinner'
 
-import { IconWarning, SPENDR_REQUIRED_COLS } from './Shared'
+import { SPENDR_REQUIRED_COLS } from './Shared'
 
 import type { CsvFormat, ImportRow } from '@/features/import/lib/csv'
 
@@ -109,11 +110,30 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
           </>
         ) : (
           <>
-            <span className={dragging ? 'text-primary' : 'text-slate-400 dark:text-slate-500'}>
-              <IconUpload size={28} strokeWidth="1.5" />
+            <span
+              className={
+                dragging
+                  ? 'text-primary'
+                  : error
+                    ? 'text-red-500 dark:text-red-400'
+                    : 'text-slate-400 dark:text-slate-500'
+              }
+            >
+              {error && !dragging ? (
+                <IconWarning size={28} strokeWidth="1.5" />
+              ) : (
+                <IconUpload size={28} strokeWidth="1.5" />
+              )}
             </span>
-            <span className="text-15 font-semibold text-slate-800 dark:text-slate-100">
-              {dragging ? 'Drop it here' : 'Choose a CSV file'}
+            {/* What was wrong with the last file, said in the box it is chosen from. */}
+            <span
+              role={error && !dragging ? 'alert' : undefined}
+              className={cx(
+                'px-6 text-15 font-semibold text-balance',
+                error && !dragging ? 'text-red-600 dark:text-red-400' : 'text-slate-800 dark:text-slate-100',
+              )}
+            >
+              {dragging ? 'Drop it here' : (error ?? 'Choose a CSV file')}
             </span>
             {/* Only a mouse can drag a file here. */}
             {!dragging && (
@@ -125,20 +145,6 @@ export function StepFilePicker({ onParsed }: StepFilePickerProps) {
         )}
       </button>
       <input ref={inputRef} type="file" accept=".csv" onChange={onFileChange} className="hidden" tabIndex={-1} />
-
-      {/* Error */}
-      {error && (
-        <div
-          role="alert"
-          className="mt-4 flex items-start gap-3 px-4 py-3.5 rounded-2xl
-          bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20"
-        >
-          <span className="text-red-500 dark:text-red-400 shrink-0 mt-0.5">
-            <IconWarning />
-          </span>
-          <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
-        </div>
-      )}
 
       {/* The computer's page lists these beside the importer, with what each is for. */}
       <Card padding="md" className="mt-5 [.web-embed_&]:hidden">

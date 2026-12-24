@@ -2,6 +2,7 @@ import { FEEDBACK_KINDS, MAX_MESSAGE, feedbackTitle } from '@/features/feedback/
 import Btn from '@/shared/ui/desktop/Button'
 import { Segmented } from '@/shared/ui/desktop/Controls'
 import Dialog from '@/shared/ui/desktop/Dialog'
+import SteadyLabel from '@/shared/ui/SteadyLabel'
 import Switch from '@/shared/ui/Switch'
 
 import type { FeedbackForm } from '@/features/feedback/hooks/useFeedback'
@@ -29,7 +30,7 @@ export default function FeedbackDialog({ f }: FeedbackDialogProps) {
             Cancel
           </Btn>
           <Btn variant="primary" onClick={f.send} disabled={f.sending || !f.message.trim()}>
-            {f.sending ? 'Sending…' : f.canSend ? 'Send' : 'Email it'}
+            <SteadyLabel of={['Send', 'Sending…']} now={f.sending ? 'Sending…' : f.canSend ? 'Send' : 'Email it'} />
           </Btn>
         </>
       }
@@ -63,15 +64,15 @@ export default function FeedbackDialog({ f }: FeedbackDialogProps) {
             <Switch on={f.attachLog} onChange={f.setAttachLog} label="Include the error log" />
           </label>
         )}
-        {f.error && (
-          <p role="alert" className="font-medium d-neg">
-            {f.error}
-          </p>
-        )}
-        <p className="text-12 text-[var(--d-text-3)]">
-          {f.canSend
-            ? 'Goes to the person who makes Spendr, with your name, the app version and your device. None of your money is included.'
-            : 'You’re not signed in, so this opens as an email instead.'}
+        {/* What went wrong is said in the note's place, two lines kept for either. */}
+        <p
+          className={`min-h-[2lh] text-12 ${f.error ? 'font-medium d-neg' : 'text-[var(--d-text-3)]'}`}
+          role={f.error ? 'alert' : undefined}
+        >
+          {f.error ||
+            (f.canSend
+              ? 'Goes to the person who makes Spendr, with your name, the app version and your device. None of your money is included.'
+              : 'You’re not signed in, so this opens as an email instead.')}
         </p>
       </div>
     </Dialog>
