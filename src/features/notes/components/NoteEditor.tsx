@@ -1,5 +1,5 @@
 import { EditorContent, useEditor } from '@tiptap/react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import db from '@/db/db'
@@ -8,6 +8,7 @@ import { NOTE_EXTENSIONS } from '@/features/notes/lib/extensions'
 import { keepCaretClear } from '@/features/notes/lib/keyboardRoom'
 import { discardIfBlank, restoreNote, saveNote, setPinned, trashNote, daysLeft } from '@/features/notes/lib/notes'
 import { noteStamp } from '@/features/notes/lib/noteText'
+import { docOf, takeDoc } from '@/features/notes/lib/openDoc'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
 import { useRow, useTable } from '@/shared/hooks/useTable'
@@ -25,7 +26,7 @@ import { FilingPills } from './filing/FilingPills'
 import { MoveToFolderSheet } from './filing/MoveToFolderSheet'
 import { TagsSheet } from './filing/TagsSheet'
 import FormatControls, { formatCommands, useFormatState } from './FormatControls'
-import { IconBin, IconChecklist, IconFolder, IconMore, IconPin, IconShare, IconTag } from './Icons'
+import { IconBin, IconChecklist, IconFolder, IconMore, IconNoLog, IconPin, IconShare, IconTag } from './Icons'
 
 import type { MenuAnchor } from '@/shared/ui/Menu'
 import type { NoteDoc, NoteRow } from '@/types'
@@ -73,6 +74,10 @@ import type { Editor, JSONContent } from '@tiptap/react'
  * something has, what is here wins when it saves, the way every synced table
  * settles a conflict (the newer write).
  */
+
+/* Its own piece: it brings the parser and the list with it, and the note
+   should open without waiting for either. */
+const NoteToLog = lazy(() => import('./NoteToLog'))
 
 /** How long typing pauses before the note is written, in ms. */
 const SAVE_AFTER = 400
@@ -142,6 +147,9 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
   const [menuAt, setMenuAt] = useState<MenuAnchor | null>(null)
   /** The sheet open over the note for filing it: its folder, or its tags. */
   const [filing, setFiling] = useState<'folder' | 'tags' | null>(null)
+  /** Stops offering to log this note's lines, while there are some (NoteToLog). */
+  const [stopOffer, setStopOffer] = useState<(() => void) | null>(null)
+  const onOffer = useCallback((stop: (() => void) | null) => setStopOffer(() => stop), [])
   const folders = useFolders()
   const allNotes = useTable('notes', [])
   const folderName = note.folder ? ((folders ?? []).find(f => f.syncId === note.folder)?.name ?? null) : null
@@ -226,8 +234,7 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
          the note opens - and saving that stamped editedAt on every note
          merely opened, so opening one moved it to the top of the list. */
       if (transaction && !transaction.docChanged) return
-      // The editor's whole document: its top node always has a type, 'doc'.
-      latest.current = e.getJSON() as NoteDoc
+      latest.current = docOf(e)
       dirty.current = true
       if (timer.current) clearTimeout(timer.current)
       timer.current = setTimeout(() => {
@@ -266,14 +273,13 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
     editor?.setEditable(!readOnly, false)
   }, [editor, readOnly])
 
-  // A newer copy from another device, taken when nothing here is waiting.
+  // A newer copy, from another device or from logging its lines (openDoc.ts).
   useEffect(() => {
     if (!editor || editor.isDestroyed) return
-    if (note.updatedAt === written.current || dirty.current) return
-    written.current = note.updatedAt
-    if (JSON.stringify(editor.getJSON()) === JSON.stringify(note.doc)) return
-    latest.current = note.doc
-    editor.commands.setContent(note.doc as JSONContent, { emitUpdate: false })
+    if (note.updatedAt === written.current) return
+    takeDoc(editor, note.doc, { words: !dirty.current })
+    latest.current = docOf(editor)
+    if (!dirty.current) written.current = note.updatedAt
   }, [editor, note.updatedAt, note.doc])
 
   // Leaving the app mid-sentence: write it now, not in 400ms that may never come.
@@ -470,6 +476,12 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
         <EditorContent editor={editor} />
       </div>
 
+      {!readOnly && (
+        <Suspense fallback={null}>
+          <NoteToLog note={note} hidden={writing} flush={flush} onOffer={onOffer} />
+        </Suspense>
+      )}
+
       {formatOpen && editor && !desktop && <FormatPanel editor={editor} onClose={closeFormat} />}
 
       <Menu at={menuAt} onClose={() => setMenuAt(null)} label="Note options">
@@ -482,6 +494,11 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
         <MenuItem icon={<IconTag size={18} />} onSelect={() => setFiling('tags')}>
           Tags
         </MenuItem>
+        {stopOffer && (
+          <MenuItem icon={<IconNoLog size={18} />} onSelect={stopOffer}>
+            Don’t offer to log
+          </MenuItem>
+        )}
         {canShare && (
           <MenuItem icon={<IconShare size={18} />} onSelect={share}>
             Share

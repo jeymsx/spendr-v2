@@ -21,6 +21,8 @@ export interface OverdrawWarningSheetProps {
   accountName?: string | null
   balance?: number | null
   amount?: number | null
+  /** Over a sheet that is itself over something. */
+  z?: number
 }
 
 export default function OverdrawWarningSheet({
@@ -30,6 +32,7 @@ export default function OverdrawWarningSheet({
   accountName,
   balance = 0,
   amount = 0,
+  z = 110,
 }: OverdrawWarningSheetProps) {
   const saveAnyway = useSaveAnyway(onClose, onSaveAnyway)
 
@@ -46,7 +49,7 @@ export default function OverdrawWarningSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      z={110}
+      z={z}
       ariaLabel="Not enough balance"
       footer={
         <div className="flex flex-col gap-2.5">

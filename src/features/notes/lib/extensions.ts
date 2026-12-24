@@ -1,6 +1,7 @@
 import Highlight from '@tiptap/extension-highlight'
 import { BulletList, TaskItem, TaskList } from '@tiptap/extension-list'
 import { Placeholder } from '@tiptap/extensions'
+import { Extension } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 
 /**
@@ -23,6 +24,17 @@ import StarterKit from '@tiptap/starter-kit'
  * than a second kind of list, so switching between the two keeps every item
  * and its nesting exactly where it is.
  */
+
+/**
+ * Which of its lines have been logged (noteLogged.ts), kept on the document.
+ * Never drawn, and not in what is copied out of the note.
+ */
+export const NoteLogged = Extension.create({
+  name: 'noteLogged',
+  addGlobalAttributes() {
+    return [{ types: ['doc'], attributes: { logged: { default: null, rendered: false } } }]
+  },
+})
 
 /** A bulleted list that can be drawn with dashes instead. */
 export const NoteBulletList = BulletList.extend({
@@ -69,6 +81,7 @@ export const NOTE_EXTENSIONS = [
       HTMLAttributes: { rel: 'noopener noreferrer nofollow', target: '_blank' },
     },
   }),
+  NoteLogged,
   NoteBulletList,
   TaskList,
   TaskItem.configure({

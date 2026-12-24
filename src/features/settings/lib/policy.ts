@@ -40,9 +40,14 @@ export interface PolicySection {
  * theirs; and the cloud sync section says the developer does not access
  * synced data - James's statement of practice, in his words, which is his to
  * make and to keep.
+ *
+ * December 2026: smart logging, the first thing here that sends what somebody
+ * wrote or said to be read by another company. The short version is
+ * SMART_SENDS (features/logging/lib/smart/smartLogging.ts), shown before it is
+ * turned on; the two change together.
  */
 export const PRIVACY_SECTIONS: PolicySection[] = [
-  { h: null, b: 'Last updated: October 2026' },
+  { h: null, b: 'Last updated: December 2026' },
   {
     h: 'What is stored, and where',
     b: 'Everything you enter - transactions, accounts, budgets, goals, bills, templates, the people in your debts, and any account QR images - is stored on your device. It stays there unless you use one of the features listed below.',
@@ -67,6 +72,10 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
   {
     h: 'Reminders',
     b: 'Only if you turn them on, which needs cloud sync. Your device works out which card payments and bills are coming up, and stores a short reminder for each in the same database: when to send it, and its text, such as "BPI Credit due today, ₱3,000.00 to pay". If you turn on the daily check-in, it also stores one "Anything to log today?" note for each of the next two weeks, and the time you chose for it; logging something on a day withdraws that day’s note. It also stores your device’s push address. When a reminder is due, Spendr’s server sends it through your device’s push service (Apple, Google or Mozilla), encrypted so that service cannot read it. The server reads only these reminders, never your transactions or balances. Turning reminders off, or signing out, removes the device’s push address.',
+  },
+  {
+    h: 'Smart logging',
+    b: 'Only if you turn it on, which needs you to be signed in. When you log from a note, the lines your device cannot work out by itself are sent to be read. When you log by voice, the recording is sent, up to 30 seconds of it, and its words after that if your device cannot work them out. The names of your categories and accounts go with the lines, so an expense can be matched to them. They pass through Spendr’s server to Cloudflare, whose AI models turn them into text, and Cloudflare handles them under its own terms. Spendr’s server keeps none of it, only how many times you used smart logging that day, because everyone shares one daily limit. Nothing that comes back is saved until you tap to save it. Your balances, your transactions and the rest of your notes are never sent. The microphone is on only while the app says it is listening. Turn smart logging off in Settings › Preferences and nothing more is sent.',
   },
   {
     h: 'Reports you send',

@@ -25,11 +25,11 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Where is my data kept?',
-    a: 'On your device. If you turn on sync, a copy is kept in a database that no other user can read, so it can reach your other devices. The <a href="/privacy">privacy policy</a> lists everything the app ever contacts.',
+    a: 'On your device. If you turn on sync, a copy is kept in a database that no other user can read, so it can reach your other devices. If you turn on smart logging, the note lines or short recording you log from are sent to Cloudflare to be read. The <a href="/privacy">privacy policy</a> lists everything the app ever contacts.',
   },
   {
     q: 'Does it work offline?',
-    a: 'All of it. Everything is stored on your phone, so logging, budgets and Insights work without a connection.',
+    a: 'Yes. Everything is stored on your phone, so logging, budgets and Insights work without a connection. Only syncing, reminders, exchange rates and smart logging need one.',
   },
   {
     q: 'Can I use it on my computer?',

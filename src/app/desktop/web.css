@@ -37,18 +37,18 @@ html.web .web-sidebar-fold {
 }
 @media (hover: hover) {
   html.web .web-sidebar-fold:hover {
-  background: rgba(15, 23, 42, 0.06);
-  color: rgb(15 23 42);
-}
+    background: rgba(15, 23, 42, 0.06);
+    color: rgb(15 23 42);
+  }
 }
 html.web.dark .web-sidebar-fold {
   color: rgb(148 163 184);
 }
 @media (hover: hover) {
   html.web.dark .web-sidebar-fold:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: rgb(226 232 240);
-}
+    background: rgba(255, 255, 255, 0.06);
+    color: rgb(226 232 240);
+  }
 }
 html.web .web-sidebar-fold:focus-visible,
 html.web .web-brand-toggle:focus-visible {
@@ -80,29 +80,29 @@ html.web .web-brand-toggle:focus-visible .web-brand {
 }
 @media (hover: hover) {
   html.web .web-brand-toggle:hover .web-brand {
-  opacity: 0;
-}
+    opacity: 0;
+  }
 }
 html.web .web-brand-toggle:focus-visible .web-brand-swap {
   opacity: 1;
 }
 @media (hover: hover) {
   html.web .web-brand-toggle:hover .web-brand-swap {
-  opacity: 1;
-}
+    opacity: 1;
+  }
   html.web .web-brand-toggle:hover {
-  background: rgba(15, 23, 42, 0.06);
-  color: rgb(15 23 42);
-}
+    background: rgba(15, 23, 42, 0.06);
+    color: rgb(15 23 42);
+  }
 }
 html.web.dark .web-brand-toggle {
   color: rgb(148 163 184);
 }
 @media (hover: hover) {
   html.web.dark .web-brand-toggle:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: rgb(226 232 240);
-}
+    background: rgba(255, 255, 255, 0.06);
+    color: rgb(226 232 240);
+  }
 }
 
 /* ── Split views ────────────────────────────────────────────────────────────
@@ -147,18 +147,18 @@ html.web .web-scroll[data-top='true'] .subpage-back {
    matched only the light rule, and in dark mode lit up near-white. */
 @media (hover: hover) {
   html.web:not(.dark) [class*='active:bg-slate-50']:hover:not(:disabled) {
-  background-color: rgb(248 250 252 / 0.8);
-}
+    background-color: rgb(248 250 252 / 0.8);
+  }
   html.web:not(.dark) .row-press:has(> .row-main:hover) {
-  background-color: rgb(248 250 252 / 0.8);
-}
+    background-color: rgb(248 250 252 / 0.8);
+  }
   html.web.dark .row-press:has(> .row-main:hover) {
-  background-color: rgb(255 255 255 / 0.035);
-}
+    background-color: rgb(255 255 255 / 0.035);
+  }
   html.web.dark [class*='active:bg-white/']:hover:not(:disabled),
-html.web.dark [class*='active:bg-slate-50']:hover:not(:disabled) {
-  background-color: rgb(255 255 255 / 0.035);
-}
+  html.web.dark [class*='active:bg-slate-50']:hover:not(:disabled) {
+    background-color: rgb(255 255 255 / 0.035);
+  }
 }
 
 /* Scrollbars as thin as the phone's are absent: a window still needs one. */
@@ -254,8 +254,8 @@ html.web .web-toast-action {
 }
 @media (hover: hover) {
   html.web .web-toast-action:hover {
-  background: var(--d-hover);
-}
+    background: var(--d-hover);
+  }
 }
 html.web .web-toast-action:active {
   background: var(--d-press);
@@ -291,9 +291,9 @@ html.web [data-sonner-toaster] .web-toast .web-toast-close svg {
 }
 @media (hover: hover) {
   html.web [data-sonner-toaster] .web-toast .web-toast-close:hover {
-  background: var(--d-hover);
-  color: var(--d-text);
-}
+    background: var(--d-hover);
+    color: var(--d-text);
+  }
 }
 html.web [data-sonner-toaster] .web-toast .web-toast-close:focus-visible {
   outline: none;
@@ -330,6 +330,25 @@ html.web .quick-log-go {
   justify-self: end;
 }
 
+/* ── A note's "7 to log" (features/notes/components/NoteToLog.tsx) ──
+   In the note's own card, at the bottom of what can be seen of it, where the
+   phone has it over the tab bar. */
+html.web .d-note-card:has(.note-to-log) {
+  display: flex;
+  flex-direction: column;
+}
+html.web .d-note-card:has(.note-to-log) > .pb-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+html.web .note-to-log {
+  position: sticky;
+  inset-inline: auto;
+  bottom: 24px;
+  margin-top: auto;
+}
+
 /* ── A note's formatting bar (features/notes/components/NoteEditor.tsx, FormatControls) ──
    One row, on a raised strip that stays at the top of the note as it
    scrolls: it was two rows on a dark band the width of the page. */
@@ -356,11 +375,11 @@ html.web.dark .note-bar-select {
 }
 @media (hover: hover) {
   html.web .note-bar button:not(:disabled):not([aria-pressed='true']):hover {
-  background: rgba(15, 23, 42, 0.06);
-}
+    background: rgba(15, 23, 42, 0.06);
+  }
   html.web.dark .note-bar button:not(:disabled):not([aria-pressed='true']):hover {
-  background: rgba(255, 255, 255, 0.07);
-}
+    background: rgba(255, 255, 255, 0.07);
+  }
 }
 
 /* ── A list's title, at the left ────────────────────────────────────────────

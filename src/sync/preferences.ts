@@ -7,6 +7,7 @@ import {
   readForecastSettings,
 } from '@/features/insights/lib/forecastSettings'
 import { TREND_SETTINGS_KEY, readTrendSettings } from '@/features/insights/lib/trendSettings'
+import { SMART_LOGGING_KEY, readSmartChoice } from '@/features/logging/lib/smart/smartLogging'
 import { NUDGE_KEY } from '@/features/notifications/lib/nudge'
 import { YEAR_PLAN_KEY, readYearPlan } from '@/features/recap/lib/yearPlan'
 import { lookChosenAt } from '@/shared/lib/lookStamp'
@@ -21,18 +22,29 @@ import type { RemotePreferences } from '@/types'
 // ── User preferences ─────────────────────────────────────────────────────────
 
 export async function pushPreferences(userId: string) {
-  const [nameMeta, currencyMeta, skipMeta, rolloverMeta, nudgeMeta, forecastMeta, floorMeta, trendMeta, planMeta] =
-    await Promise.all([
-      db.meta.get('displayName'),
-      db.meta.get('currency'),
-      db.meta.get('skipConfirm'),
-      db.meta.get('budgetRollover'),
-      db.meta.get(NUDGE_KEY),
-      db.meta.get(FORECAST_SETTINGS_KEY),
-      db.meta.get(FORECAST_FLOOR_KEY),
-      db.meta.get(TREND_SETTINGS_KEY),
-      db.meta.get(YEAR_PLAN_KEY),
-    ])
+  const [
+    nameMeta,
+    currencyMeta,
+    skipMeta,
+    rolloverMeta,
+    nudgeMeta,
+    forecastMeta,
+    floorMeta,
+    trendMeta,
+    planMeta,
+    smartMeta,
+  ] = await Promise.all([
+    db.meta.get('displayName'),
+    db.meta.get('currency'),
+    db.meta.get('skipConfirm'),
+    db.meta.get('budgetRollover'),
+    db.meta.get(NUDGE_KEY),
+    db.meta.get(FORECAST_SETTINGS_KEY),
+    db.meta.get(FORECAST_FLOOR_KEY),
+    db.meta.get(TREND_SETTINGS_KEY),
+    db.meta.get(YEAR_PLAN_KEY),
+    db.meta.get(SMART_LOGGING_KEY),
+  ])
   const accentColor = localStorage.getItem('accentColor') ?? DEFAULT_ACCENT
   /* 'spendr-theme' - ThemeContext namespaces its key. Theme and accent both
      live in localStorage rather than Dexie because they have to be readable
@@ -54,6 +66,7 @@ export async function pushPreferences(userId: string) {
     floorMeta,
     trendMeta,
     planMeta,
+    smartMeta,
   ]
     .map(m => (m?.updatedAt ? new Date(m.updatedAt).getTime() : 0))
     .reduce((a, b) => Math.max(a, b), Math.max(lookChosenAt('theme'), lookChosenAt('accent')))
@@ -82,6 +95,10 @@ export async function pushPreferences(userId: string) {
     trend_settings: trendMeta?.value ?? null,
     /* 038. The year's game plan, once taken (features/recap/lib/yearPlanStore.ts). */
     year_plan: planMeta?.value ?? null,
+    /* 043. Smart logging, on or off, with the time it was chosen: this row
+       has one stamp for everything in it, and a newer currency must not carry
+       an older answer about what may leave the phone. */
+    smart_logging: typeof smartMeta?.value === 'boolean' ? { on: smartMeta.value, at: smartMeta.updatedAt } : null,
     updated_at: new Date(localTs || Date.now()).toISOString(),
   }
   const { error } = await (await getSupabase()).from('user_preferences').upsert(row, { onConflict: 'user_id' })
@@ -201,5 +218,13 @@ export async function pullPreferences(userId: string, { first = false }: { first
   const plan = data.year_plan != null ? readYearPlan(data.year_plan) : null
   if (plan && !(await localIsNewer(YEAR_PLAN_KEY))) {
     await db.meta.put({ key: YEAR_PLAN_KEY, value: plan, updatedAt: data.updated_at })
+  }
+  // By its own time rather than the row's: the newest answer wins, whichever device gave it.
+  const smart = readSmartChoice(data.smart_logging)
+  if (smart) {
+    const mine = (await db.meta.get(SMART_LOGGING_KEY))?.updatedAt
+    if (!mine || Date.parse(smart.at) > Date.parse(mine)) {
+      await db.meta.put({ key: SMART_LOGGING_KEY, value: smart.on, updatedAt: smart.at })
+    }
   }
 }

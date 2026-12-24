@@ -21,10 +21,9 @@
  *      maybe a date. That is a regex and a lookup, not a reasoning problem.
  *
  *   4. It would send your spending to a third party. The privacy policy in
- *      Settings promises no analytics and that your financial data goes
- *      nowhere unless you turn on sync - and a model
- *      reading every line you type would break that. The promise is worth
- *      more than this feature.
+ *      Settings promises that nothing leaves unless you turn on the feature
+ *      that sends it, and a model reading every line you type would break
+ *      that. Typing here never sends anything, whatever is turned on.
  *
  * And one reason a parser is actually BETTER: it can learn from your own
  * ledger. `learnLedger` reads what you have historically done with a merchant,
@@ -33,10 +32,9 @@
  * more accurate the longer you use the app, which is the opposite of how a
  * fixed prompt behaves.
  *
- * Where a model would genuinely help is the long tail - "split the 900 dinner
- * three ways", "gas 1200 charge to maya credit next friday". The intended shape
- * for that is: parse locally, and when confidence is low, OFFER to ask a model
- * rather than doing it silently. That is a v2, and it stays opt-in.
+ * Where a model helps is the long tail, in a note or something said out loud.
+ * That is smart logging (./smart/smartLogging.ts): off until turned on, and
+ * even then only the lines this parser could not settle are sent.
  */
 /* The front door: callers and tests import from here; the work lives in
    ./quickParse/: learn (what the ledger teaches), text (amounts, fees and

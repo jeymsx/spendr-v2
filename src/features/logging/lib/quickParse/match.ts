@@ -1,5 +1,6 @@
 /** Matching a quick entry to names, allowing for typos, and reading its date. Part of features/logging/lib/quickParse.ts. */
 
+import { dayKey, readDays } from './dates'
 import { isNoise, norm } from './text'
 
 /** A word that was a near miss for something known (nearestMiss). */
@@ -32,7 +33,7 @@ export function matchName(text: string, names: string[]): string | null {
  * learned key on every keystroke, and a nine-month ledger can carry a few
  * thousand of them.
  */
-function withinEdits(a: string, b: string, max: number) {
+export function withinEdits(a: string, b: string, max: number) {
   if (a === b) return true
   if (Math.abs(a.length - b.length) > max) return false
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
@@ -106,25 +107,30 @@ export function nearestMiss(text: string, pairs: Array<[string, string]>): NearM
   return best
 }
 
-/** "yesterday", "today", or nothing. Deliberately small - see the note. */
+/** Today and the day before, as people write them. */
+const YESTERDAY = /\b(yesterday|kahapon|last night|kagabi)\b/
+const TODAY = /\b(today|ngayon|kanina|tonight|this morning)\b/
+
+/** "yesterday", "today", a day written out, or nothing. Deliberately small - see the note. */
 export function readDate(text: string, today: Date): { date: string; word: string | null } {
   const hay = norm(text)
   const base = new Date(today)
   base.setHours(0, 0, 0, 0)
-  const iso = (d: Date) =>
-    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-  if (/\byesterday\b|\bkahapon\b/.test(hay)) {
+  const before = YESTERDAY.exec(hay)
+  if (before) {
     const d = new Date(base)
     d.setDate(d.getDate() - 1)
-    return { date: iso(d), word: /kahapon/.test(hay) ? 'kahapon' : 'yesterday' }
+    return { date: dayKey(d), word: before[1] }
   }
-  if (/\btoday\b|\bngayon\b/.test(hay)) {
-    return { date: iso(base), word: /ngayon/.test(hay) ? 'ngayon' : 'today' }
-  }
+  const now = TODAY.exec(hay)
+  if (now) return { date: dayKey(base), word: now[1] }
+  // "dec 17", "12/17": the last one there was.
+  const written = readDays(text, base)
+  if (written) return { date: written.days[0], word: norm(written.raw) }
   // Weekday names are deliberately NOT handled. "last friday" and "friday"
   // mean different things, the ambiguity is genuine, and getting it wrong puts
   // a transaction on a date you did not choose - which is worse than making
   // you tap the date field.
-  return { date: iso(base), word: null }
+  return { date: dayKey(base), word: null }
 }

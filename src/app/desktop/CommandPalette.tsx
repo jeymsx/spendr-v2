@@ -152,6 +152,12 @@ const PAGES = [
     Icon: ILock,
     keywords: 'settings security face id passkey pin',
   },
+  {
+    to: '/settings/preferences#smart-logging',
+    label: 'Smart logging',
+    Icon: ISliders,
+    keywords: 'settings notes voice microphone ai',
+  },
   { to: '/settings/accent', label: 'Accent colour', Icon: IPalette, keywords: 'settings color theme' },
   { to: '/settings/privacy', label: 'Privacy & terms', Icon: IFileText, keywords: 'settings policy legal' },
   { to: '/settings/categories', label: 'Categories', Icon: ITag, keywords: 'settings' },

@@ -2,9 +2,10 @@
 
 import { INFLOW_WORDS, SEED_MERCHANTS } from '@/features/logging/lib/quickParseSeed'
 
+import { matchAccount } from './accounts'
 import { AMOUNT_OUTLIER_FACTOR, MIN_ROWS_FOR_AMOUNT } from './learn'
 import { matchName, nearestMiss, readDate } from './match'
-import { norm, readAmount, readFee } from './text'
+import { isNoise, norm, readAmount, readFee } from './text'
 
 import type { Knowledge, ParseCtx } from './text'
 import type { Recurring, Template } from '@/types'
@@ -47,6 +48,8 @@ export interface QuickParseResult {
   /** An existing bill this probably IS. */
   recurringMatch: Partial<Recurring> | null
   templateMatch: Partial<Template> | null
+  /** An account the line names that is not one of yours: "bpi cred" with only BPI Savings. */
+  unknownAccount?: string
   /** It almost parsed as a transfer: see where it is set. */
   transferIssue?: { reason: 'same-account'; account: string } | { reason: 'unknown-account'; typed: string }
   matched: QuickParseMatched
@@ -115,6 +118,8 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
   const catNames = categories.map(c => c?.name).filter((n): n is string => Boolean(n))
   const hasCategory = (name: string) => catNames.some(c => c === name)
   const hasAccount = (name: string) => acctNames.some(a => a === name)
+  // Words with a meaning of their own, so never half of an account's name.
+  const taken = [...catNames, ...know.keys]
 
   // ── Fee, before anything else ──
   // Removed from the string first so the fee's number cannot be read as THE
@@ -156,8 +161,9 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
   // side of them is an account you hold.
   const xfer = /\bfrom\s+(.+?)\s+to\s+(.+?)$/i.exec(rest) || /\b(.+?)\s+to\s+(.+?)$/i.exec(rest)
   if (xfer) {
-    const a = matchName(xfer[1], acctNames)
-    const b = matchName(xfer[2], acctNames)
+    const side = (s: string) => matchAccount(s, accounts, taken)?.name ?? matchName(s, acctNames)
+    const a = side(xfer[1])
+    const b = side(xfer[2])
 
     /*
       When it ALMOST parsed as a transfer, say so.
@@ -170,9 +176,15 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
 
       Only raised when at least one side IS a real account, which is what
       separates a near-miss transfer from ordinary English: "150 lunch to go"
-      and "500 gift to mom" resolve on neither side and say nothing.
+      and "500 gift to mom" resolve on neither side and say nothing. And only
+      when that side says nothing else: "jeep to work (cash)" went to work.
     */
-    if (!(a && b && a !== b) && (a || b)) {
+    const only = (s: string, name: string) =>
+      !norm(s)
+        .replace(norm(name), ' ')
+        .split(' ')
+        .some(w => !isNoise(w) && !/^(account|acct|wallet)$/.test(w))
+    if (a && b ? a === b : (a && only(xfer[1], a)) || (b && only(xfer[2], b))) {
       result.transferIssue =
         a && b
           ? { reason: 'same-account', account: a }
@@ -192,19 +204,25 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
     }
   }
 
-  const inflowWord = INFLOW_WORDS.find(w => norm(rest).includes(w))
+  // Whole words: a soldering iron is not something sold.
+  const inflowWord = INFLOW_WORDS.find(w => new RegExp(`(^|\\s)${w}(s|ed)?(\\s|$)`).test(norm(rest)))
   if (inflowWord) {
     result.type = 'inflow'
     result.matched.type = { via: 'word', value: inflowWord }
   }
 
   // ── Account, as typed ──
-  // Longest-first matching means "maya savings" beats "maya".
-  const acct = matchName(rest, acctNames)
+  // The one with the most of its name in the line, so "maya savings" beats
+  // "maya", and "bpi cred" is the card (./accounts.ts).
+  const acct = matchAccount(rest, accounts, taken)
   if (acct) {
-    result.account = acct
-    result.matched.account = { via: 'name', value: acct }
-    rest = norm(rest).replace(norm(acct), ' ').replace(/\s+/g, ' ').trim()
+    if (acct.name) {
+      result.account = acct.name
+      result.matched.account = acct.exact
+        ? { via: 'name', value: acct.name }
+        : { via: 'typo', value: acct.name, typed: acct.said }
+    } else result.unknownAccount = acct.said
+    rest = norm(rest).replace(acct.said, ' ').replace(/\s+/g, ' ').trim()
   }
 
   // ── Date ──
@@ -320,7 +338,8 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
   // ── Account, inferred ──
   // Only when you did not name one. The phrase that identified the merchant is
   // the same key the account index is under, so this costs one lookup.
-  if (!result.account && phrase) {
+  // And not when you named one that is not here: what you usually do is no answer to that.
+  if (!result.account && !result.unknownAccount && phrase) {
     const a = know.account[phrase]
     if (a && hasAccount(a)) {
       result.account = a
@@ -405,9 +424,10 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
   // ── Description: whatever is left, tidied ──
   const leftover = rest
     .replace(/\b(transfer|from|to|for|at|paid|pay|spent|bought)\b/gi, ' ')
+    .replace(/\(\s*\)/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim()
-  result.description = leftover ? leftover.replace(/\b\w/g, c => c.toUpperCase()) : ''
+    .replace(/^[^\p{L}\d]+|[^\p{L}\d)]+$/gu, '')
+  result.description = leftover.replace(/(^|[\s/(-])\p{L}/gu, c => c.toUpperCase())
 
   // Confident enough to skip the review step: an amount, and a category or a
   // description worth keeping.

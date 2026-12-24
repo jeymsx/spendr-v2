@@ -198,6 +198,7 @@ const PERSONAL_META_KEYS = [
   'gettingStarted',
   'deletedTxIds',
   'yearPlan',
+  'smartLogging',
 ]
 
 /**

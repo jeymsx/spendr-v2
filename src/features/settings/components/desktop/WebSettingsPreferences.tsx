@@ -13,12 +13,15 @@ import { SectionHeader } from '@/features/settings/components/Shared'
  * page lit in the column.
  *
  * #app-lock - where the old App lock address, the overview's App lock line
- * and the command palette land - scrolls the section into view.
+ * and the command palette land - scrolls the section into view, and so does
+ * #smart-logging, for the palette and the help centre.
  */
 export default function WebSettingsPreferences() {
   const { hash } = useLocation()
   useEffect(() => {
-    if (hash === '#app-lock') document.getElementById('app-lock')?.scrollIntoView({ block: 'start' })
+    if (hash === '#app-lock' || hash === '#smart-logging') {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+    }
   }, [hash])
   return (
     <>
