@@ -3,7 +3,7 @@ import { isInstallmentRow, spendingRows } from '@/features/transactions/lib/inst
 import { txBase } from '@/shared/lib/money/fxContext'
 import { isoToDateInput, txMonthKey } from '@/shared/lib/txDate'
 
-import { MONTH_NAMES, foldLabel, isPurchase, monthKeyOf, purchasesIn } from './recap'
+import { MONTH_NAMES, foldLabel, monthKeyOf, purchasesIn } from './recap'
 import { median } from './yearRecap'
 
 import type { PriceOf } from './recap'

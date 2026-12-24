@@ -4717,7 +4717,9 @@ html.dark .ask-hello {
 .ask-foot.is-tight {
   padding-bottom: 10px;
 }
+/* Half its height on one line, so it is a capsule there and keeps those corners as it grows. */
 .ask-field {
+  border-radius: 28px;
   background: rgb(255 255 255 / 0.88);
   border-color: var(--surface-edge);
   transition: border-color 150ms var(--ease-out);

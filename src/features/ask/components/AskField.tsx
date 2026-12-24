@@ -83,7 +83,7 @@ const AskField = forwardRef<HTMLTextAreaElement, AskFieldProps>(function AskFiel
         </p>
       )}
       <form
-        className="ask-field relative flex min-h-14 items-end gap-2 rounded-[28px] border py-[7px] pl-5 pr-2"
+        className="ask-field relative flex min-h-14 items-end gap-2 border py-[7px] pl-5 pr-2"
         onSubmit={e => {
           e.preventDefault()
           if (typing && written && !busy) onSend()

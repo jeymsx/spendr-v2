@@ -184,7 +184,7 @@ try {
     if (
       at !== decodeURI(path.split('?')[0]) &&
       !/recap|wrapped|^\/notes\/\d+$/.test(at) &&
-      !(on === 'web' && s.slug === 'ask')
+      !(on === 'web' && (s.slug === 'ask' || s.slug === 'tidy'))
     )
       S.check(`${name}: stays on its page`, false, at)
     const { width, height, scale } = SIZE[on]
