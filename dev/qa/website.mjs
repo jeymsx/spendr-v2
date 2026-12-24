@@ -1,6 +1,10 @@
-// The website after the 1.0 update: the features page's saving section, the
+// The website: the features page's saving, Ask Spendr and trips sections, the
 // home page's What's new and FAQ, at a phone and a desktop width, both themes.
+import { readFileSync } from 'node:fs'
+
 import { session, sleep } from './harness.mjs'
+
+const VERSION = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version
 
 const BASE = `http://localhost:${process.env.SITE_PORT ?? 4325}`
 for (const [label, w, h, mobile] of [
@@ -37,11 +41,33 @@ for (const [label, w, h, mobile] of [
       `[...document.querySelectorAll('#debts img')].map(i => i.complete && i.naturalWidth > 0)`,
     )
     s.check(`${label} ${theme}: its screens load`, imgs.length > 0 && imgs.every(Boolean), JSON.stringify(imgs))
+    for (const [id, words] of [
+      ['ask', /Can I buy this\?/],
+      ['trips', /Trips with a budget/],
+    ]) {
+      await s.evaluate(
+        `window.scrollTo(0, document.getElementById('${id}').getBoundingClientRect().top + window.scrollY - 20)`,
+      )
+      await sleep(700)
+      await s.shot(`site-${id}-${label}-${theme}.png`)
+      s.check(
+        `${label} ${theme}: the ${id} section`,
+        words.test(await s.evaluate(`document.getElementById('${id}').innerText`)),
+      )
+      const shots = await s.evaluate(
+        `[...document.querySelectorAll('#${id} img')].map(i => i.complete && i.naturalWidth > 0)`,
+      )
+      s.check(`${label} ${theme}: its screen loads`, shots.length > 0 && shots.every(Boolean), JSON.stringify(shots))
+    }
+    s.check(
+      `${label} ${theme}: nothing sticks out sideways`,
+      await s.evaluate('document.documentElement.scrollWidth <= innerWidth'),
+    )
     await s.goto(BASE + '/', 2500)
     const home = await s.evaluate('document.body.textContent')
     s.check(
-      `${label} ${theme}: home has 1.0 in What's new, and the new FAQ`,
-      /Spendr 1\.0/.test(home) && /Can I delete my account\?/.test(home),
+      `${label} ${theme}: home has this version in What's new, and the FAQ`,
+      home.includes(`Version ${VERSION}`) && /Does it use AI\?/.test(home),
     )
     const errors = s.consoleLog.filter(l => l.type === 'error' || l.type === 'exception')
     s.check(`${label} ${theme}: no errors`, errors.length === 0, JSON.stringify(errors.slice(0, 2)))
