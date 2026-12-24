@@ -13,6 +13,8 @@ import RollingNumber from './RollingNumber'
 
 let now = 0
 let frames: FrameRequestCallback[] = []
+/** Each by its number, so a roll that is stopped stays stopped. */
+let asked: FrameRequestCallback[] = []
 function flush(max = 200) {
   for (let i = 0; i < max && frames.length; i++) {
     const cb = frames.shift()
@@ -24,12 +26,15 @@ function flush(max = 200) {
 beforeEach(() => {
   now = 0
   frames = []
+  asked = []
   vi.spyOn(performance, 'now').mockImplementation(() => now)
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
     frames.push(cb)
-    return frames.length
+    return asked.push(cb)
   })
-  vi.stubGlobal('cancelAnimationFrame', () => {})
+  vi.stubGlobal('cancelAnimationFrame', (n: number) => {
+    frames = frames.filter(cb => cb !== asked[n - 1])
+  })
 })
 afterEach(() => {
   cleanup()
@@ -66,6 +71,18 @@ describe('RollingNumber', () => {
     expect(mid).toBeLessThan(250)
     flush()
     expect(container.textContent).toBe('P250.00')
+  })
+
+  it('is right when a value goes away and comes back before a frame has passed', () => {
+    /* A card payment writes the transaction and the balances, and the two
+       reach a screen one after the other: left to spend went 15,500, 19,300
+       and 15,500 again within a moment, and stayed on 19,300. */
+    const { container, rerender } = render(<RollingNumber id="t3c" value={15500} format={peso} />)
+    rerender(<RollingNumber id="t3c" value={19300} format={peso} />)
+    rerender(<RollingNumber id="t3c" value={15500} format={peso} />)
+    expect(container.textContent).toBe('P15500.00')
+    flush()
+    expect(container.textContent).toBe('P15500.00')
   })
 
   it('never runs backwards, even when the first frame is stamped before the roll began', () => {
