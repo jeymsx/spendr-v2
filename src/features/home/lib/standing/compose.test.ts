@@ -240,7 +240,7 @@ describe('what is missing is left out, not made up', () => {
 
   it('says nothing about bills or pay when there is no forecast', () => {
     const text = noteText(composeNote({ ...SAMPLE_FACTS, plan: null }))
-    expect(text).not.toMatch(/salary|in bills|safe to spend/)
+    expect(text).not.toMatch(/salary|in bills|left to spend until/)
   })
 
   it('says nothing about last month when there was none', () => {
@@ -341,7 +341,7 @@ function randomFacts(r: () => number) {
         .map(name => ({ name, budget: money(), spent: money(), fixed: r() < 0.2 })),
     })),
     plan: maybe(() => ({
-      safe: maybe(money),
+      left: maybe(money),
       payDate: maybe(date),
       payName: maybe(() => pick(['Salary', 'Paycheck', 'GCash sale', ''])),
       payAmount: maybe(money),

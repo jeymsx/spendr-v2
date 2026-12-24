@@ -89,8 +89,8 @@ export function candidatesA(c: Ctx): Candidate[] {
 
   // Today and what is left to spend: one line, the one that is different every day.
   if (m.hasBudget && m.remaining > 0) {
-    // The tighter of the budget and the money, as the Safe to spend card has it.
-    const a = Math.min(m.allowance ?? 0, plan?.safePerDay || Infinity)
+    // The tighter of the budget and what there is until payday.
+    const a = Math.min(m.allowance ?? 0, plan?.leftPerDay || Infinity)
     let tokens: Token[]
     if (m.daysLeft === 1) {
       tokens = s`Last day of ${c.month}, with ${fig($(m.remaining))} left.`
@@ -146,8 +146,8 @@ export function candidatesA(c: Ctx): Candidate[] {
   }
 
   // What the cash allows until the next pay - when it is the tighter limit, or the only one.
-  if (plan && plan.safe != null && plan.safe > 0) {
-    const tighter = m.hasBudget && m.remaining > 0 && plan.safe < m.remaining * 0.9
+  if (plan && plan.left != null && plan.left > 0) {
+    const tighter = m.hasBudget && m.remaining > 0 && plan.left < m.remaining * 0.9
     if (!m.hasBudget || tighter) {
       const until = plan.payDate ? s` until payday ${dateTok(plan.payDate, now)}` : s` over the next two weeks`
       add(out, {
@@ -157,10 +157,10 @@ export function candidatesA(c: Ctx): Candidate[] {
         prio: tighter ? 92 : 75,
         order: 2,
         tokens: tighter
-          ? s`Only ${fig($(plan.safe), 'warn')} to spare${until}.`
-          : plan.safePerDay
-            ? s`${fig($(plan.safePerDay))} a day is safe to spend${until}.`
-            : s`${fig($(plan.safe))} is safe to spend${until}.`,
+          ? s`Only ${fig($(plan.left), 'warn')} left to spend${until}.`
+          : plan.leftPerDay
+            ? s`${fig($(plan.leftPerDay))} a day left to spend${until}.`
+            : s`${fig($(plan.left))} left to spend${until}.`,
       })
     }
   }

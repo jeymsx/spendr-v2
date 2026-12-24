@@ -40,7 +40,7 @@ export function standingOf(f: StandingFacts, m: Metrics): Level {
   if ((f.txCount ?? 0) < FRESH_BELOW) return LEVELS.fresh
 
   const plan = f.plan
-  if (plan?.shortOn || (plan && plan.safe != null && plan.safe <= 0)) return LEVELS.short
+  if (plan?.shortOn || (plan && plan.left != null && plan.left <= 0)) return LEVELS.short
 
   const crowded = plan?.liquid != null && plan.liquid > 0 && m.billsTotal >= plan.liquid * 0.6
   const spentEarly = m.hasBudget && m.remaining <= 0 && m.daysLeft > 3

@@ -12,17 +12,17 @@ export const BUDGETS: HelpArticle[] = [
     topic: 'budgets',
     title: 'How do I see how my budget is going?',
     summary:
-      'Press the Budget card on Home for this month: what’s left, what you can spend a day, and each category against its limit.',
+      'Press Budget on Home for this month: what’s left, what you can spend a day, and each category against its limit.',
     keywords: ['remaining', 'per day', 'over budget', 'category spending', 'how much left', 'budget page'],
     body: [
       {
-        p: 'Once a category has a limit, Home shows a Budget card with how much of this month’s budget you’ve used. Press it for the Budget page.',
+        p: 'Budget is the first of the round buttons on Home. Once a category has a limit, its page shows how much of this month’s budget you’ve used.',
       },
       {
         p: 'The top shows what you’ve spent against your limits, then Remaining, Days left and A day: what you can spend each day and still stay within it. By category lists each one, fullest first, with what’s left or how far over it is. A category turns amber at 80% of its limit and red once it is over. A limit that’s there for a bill, like rent, doesn’t turn amber: it says Paid in full.',
       },
       {
-        p: 'If your money is tighter than your budget, a line under those figures says what your money allows a day. Home shows the lower of the two as Safe to spend.',
+        p: 'If your money is tighter than your budget, a line under those figures says what your money allows a day until payday. It’s the same figure as Left to spend on Home.',
       },
       { shot: 'budget' },
       {

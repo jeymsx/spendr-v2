@@ -13,8 +13,8 @@ import { txMonthKey } from '@/shared/lib/txDate'
 import type { Category, Recurring, Transaction } from '@/types'
 
 /**
- * This month's budget on Home: each category's limit and spending, and the
- * one figure for the whole month.
+ * This month's budget on Home, for the greeting's hint: each category's limit
+ * and what has been spent of it.
  * @param txAll Every transaction, or undefined while they load.
  * @param categories Every category.
  * @param rolloverDefault Whether a category with no opinion of its own carries over.
@@ -33,7 +33,7 @@ export default function useHomeBudget(
   }, [txAll])
 
   /* Each category's limit IN FORCE this month, carry included - what the
-     Budget page shows - so the card, the greeting hint and the page agree. It
+     Budget page shows - so the greeting hint and the page agree. It
      was the bare limit, so with rollover on a category could read "over" on
      Home against an allowance the page said was comfortable. Spending
      categories only: an inflow category's stray budget is not a limit. */
@@ -55,13 +55,5 @@ export default function useHomeBudget(
     })
   }, [categories, monthExpenses, txAll, rolloverDefault, recurring])
 
-  // One figure for the whole month, for the home card. The per-category
-  // detail lives on /budget now rather than as eight chips here.
-  const budgetTotals = useMemo(() => {
-    const budget = budgetCategories.reduce((sum, c) => sum + (c.budget ?? 0), 0)
-    const spent = budgetCategories.reduce((sum, c) => sum + (c.spent ?? 0), 0)
-    return { budget, spent, pct: budget > 0 ? (spent / budget) * 100 : 0 }
-  }, [budgetCategories])
-
-  return { budgetCategories, budgetTotals }
+  return budgetCategories
 }

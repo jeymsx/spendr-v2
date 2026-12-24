@@ -17,7 +17,7 @@ export interface FloorSheetProps {
 
 /**
  * The floor: the balance you do not want to go below. The forecast warns
- * the day it would, and "safe to spend" leaves it untouched. Zero means none.
+ * the day it would, and left to spend leaves it untouched. Zero means none.
  *
  * Opened from the Forecast page and from its settings, so it lives here
  * rather than inside either.

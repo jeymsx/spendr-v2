@@ -34,6 +34,26 @@ export function IconTarget() {
   )
 }
 
+/** A dial with its needle: the budget, as the computer's sidebar draws it. */
+export function IconGauge() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 14l4-4" />
+      <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+    </svg>
+  )
+}
+
 export function IconBanknote() {
   return (
     <svg
@@ -239,33 +259,34 @@ export function QuickAction({ to, icon, label, badge = 0, className = '' }: Quic
  * back - though each disc IS the card material, so the row still belongs to
  * the same surface family as the panels around it.
  *
- * ── Eight, and a rail ──
+ * ── Nine, and a rail ──
  *
  * It was six columns across the page's width, gap-1 apart. It still is, for
- * the first six: each door is a sixth of the row, less the gaps, so Goals to
- * Quick log sit exactly where six columns put them and nothing is cut. The
- * other two (0.24.0) wait past the right edge, and the row scrolls to them.
+ * the first six: each door is a sixth of the row, less the gaps, so Budget to
+ * Challenges sit exactly where six columns put them and nothing is cut. The
+ * other three wait past the right edge, and the row scrolls to them.
  * The ends feather as they are scrolled past (FadeScroller) rather than
  * slicing a disc down the middle - only 20px, the page's own gutter, so the
- * fade lives in the margin and never dims Quick log - and only at an end that
+ * fade lives in the margin and never dims Challenges - and only at an end that
  * has more beyond it, so the row at rest has a hard left edge.
  *
  * ── The order ──
  *
- * Goals, Debts, Recurring and Wishlist first: places with a backlog, and the
- * only way into them from Home. Then Challenges, which otherwise sat behind
+ * Budget first: it had a card of its own on this page, which left to spend has
+ * now, so this is the way in. Then Goals, Debts, Recurring and Wishlist: places
+ * with a backlog, and the only way into them from Home. Then Challenges, which otherwise sat behind
  * Settings › Achievements; Quick log, which otherwise meant knowing to hold
  * the + (it opens with `?log=quick`, the address the daily check-in's
  * notification already uses); the Forecast, which is otherwise two taps into
  * Insights; and Notes. Expense, Income and Transfer gave their discs up: the +
  * reaches all three, so here they were only ever saving a tap.
  *
- * Only the first four carry a count. They are PLACES, and a place can have a
- * backlog - for the wishlist, wishes whose wait is over. A challenge under
- * way, a forecast or a note is nothing to act on, and Quick log is a verb.
+ * Only those four carry a count. They are PLACES, and a place can have a
+ * backlog - for the wishlist, wishes whose wait is over. A budget, a challenge
+ * under way, a forecast or a note is nothing to act on, and Quick log is a verb.
  *
  * Every glyph is the same quiet grey, not coloured by what it means. Several
- * hues among eight discs would read as a legend, when the only thing being
+ * hues among nine discs would read as a legend, when the only thing being
  * encoded is "these go to different pages" - the labels say that, and the
  * destination pages carry the semantics.
  */
@@ -282,6 +303,7 @@ export default function QuickActions({ counts = {} }: QuickActionsProps) {
        on a disc's corner, which a scrolling row would otherwise clip. */
     <section className="mt-6">
       <FadeScroller axis="x" fade={20} style={RAIL_TOUCH} className="flex gap-1 px-5 pt-2 pb-1" aria-label="Shortcuts">
+        <QuickAction className={door} to="/budget" icon={<IconGauge />} label="Budget" />
         <QuickAction className={door} to="/goals" icon={<IconTarget />} label="Goals" badge={counts.goals} />
         <QuickAction className={door} to="/debts" icon={<IconBanknote />} label="Debts" badge={counts.debts} />
         <QuickAction className={door} to="/recurring" icon={<IconRepeat />} label="Recurring" badge={counts.bills} />

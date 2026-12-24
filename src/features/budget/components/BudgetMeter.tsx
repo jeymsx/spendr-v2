@@ -62,6 +62,8 @@ export function budgetTone(pct: number, accentHex?: string | null, level: Budget
 export interface BudgetMeterProps {
   /** Share of the limit used; may exceed 100. */
   pct?: number
+  /** Where it stands, for a caller that knows more than the share (budgetTone). */
+  level?: BudgetLevel
   segments?: number
   height?: number
   className?: string
@@ -70,6 +72,7 @@ export interface BudgetMeterProps {
 
 export default function BudgetMeter({
   pct = 0,
+  level,
   segments = 26,
   height = 28,
   className = '',
@@ -81,7 +84,7 @@ export default function BudgetMeter({
   // that actually happened, or the meter denies something the number above
   // it is reporting.
   const lit = clamped > 0 ? Math.max(1, Math.round((clamped / 100) * segments)) : 0
-  const { color } = budgetTone(pct)
+  const { color } = budgetTone(pct, null, level)
 
   return (
     <div className={`flex items-stretch gap-[5px] ${className}`} style={{ height }} aria-hidden={ariaHidden}>

@@ -1,4 +1,4 @@
-// The daily amount is the same on Home, Insights and Forecast and never above Budget's; an overdue card says so; a paid bill is not a warning; milestones, badges and picked challenges.
+// Left to spend is the same on Home and Forecast, and Budget says when the money is tighter; an overdue card says so; a paid bill is not a warning; milestones, badges and picked challenges.
 // PART=phone|desktop, W=width, THEME=light|dark, STYLE=vivid|flat.
 import { session, sleep, APP } from './harness.mjs'
 
@@ -28,8 +28,8 @@ const open = async (path, ready, name) => {
   await S.shot(`daily-${name}-${tag}.png`)
   return text()
 }
-/** The figure under a "Safe to spend" label. */
-const safeOf = t => t.match(/Safe to spend\s*₱([\d,.K]+)/)?.[1]
+/** What a day comes to under a "Left to spend" label. */
+const dayOf = t => t.match(/Left to spend[\s\S]{0,60}?₱([\d,.]+) a day/)?.[1]
 const click = label =>
   S.evaluate(
     `(() => { const b = [...document.querySelectorAll('#root button, [role=dialog] button')].find(b => b.innerText.trim().startsWith(${JSON.stringify(label)})); b?.click(); return !!b })()`,
@@ -51,19 +51,19 @@ try {
     localStorage.setItem('spendr-view-mode', '${PART}'); localStorage.setItem('spendr-theme', '${THEME}'); localStorage.setItem('spendr-style', '${STYLE}')
   })()`)
 
-  const home = await open('/', '/Safe to spend/', 'home')
-  const forecast = await open('/insights/forecast', '/Safe to spend/', 'forecast')
+  const home = await open('/', '/Left to spend/', 'home')
+  const forecast = await open('/insights/forecast', '/Left to spend/', 'forecast')
   const budget = await open('/budget', '/By category/', 'budget')
   const day = budget.match(/₱([\d,.]+)\s*(?:A day|a day to stay within)/)?.[1]
   check(
     'Home and Forecast say the same amount',
-    safeOf(home) && safeOf(home) === safeOf(forecast),
-    `${safeOf(home)} / ${safeOf(forecast)}`,
+    dayOf(home) && dayOf(home) === dayOf(forecast),
+    `${dayOf(home)} / ${dayOf(forecast)}`,
   )
   check(
-    'and it is the budget’s, or Budget says the money is tighter',
-    safeOf(home) === day || /Your money allows/.test(budget),
-    `${safeOf(home)} / ${day}`,
+    'and Budget says so only when that is less than the budget allows',
+    Number(dayOf(home)?.replace(/,/g, '')) < Number(day?.replace(/,/g, '')) === /Your money allows/.test(budget),
+    `${dayOf(home)} / ${day}`,
   )
   if (!PHONE) {
     const cut = await S.evaluate(

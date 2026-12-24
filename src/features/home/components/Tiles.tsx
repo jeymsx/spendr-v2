@@ -1,24 +1,19 @@
-import { Link } from 'react-router-dom'
-
 import BrandMark from '@/features/accounts/components/BrandMark'
 import BrandWatermark from '@/features/accounts/components/BrandWatermark'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { INVESTMENT_KIND_LABEL } from '@/features/accounts/lib/accountMeta'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
 import { interestCarried } from '@/features/accounts/lib/loans'
-import BudgetMeter, { budgetTone } from '@/features/budget/components/BudgetMeter'
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import { planFactor } from '@/features/transactions/lib/installments'
 import { isRefund } from '@/features/transactions/lib/txMoney'
 import { txRowWords, planWords } from '@/features/transactions/lib/txRow'
 import { currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt, fmtHidden } from '@/shared/lib/money/money'
-import Card from '@/shared/ui/Card'
 import { EmptyArt } from '@/shared/ui/EmptyState'
 import ListRow from '@/shared/ui/ListRow'
 import { RowDivider } from '@/shared/ui/Presence'
 import RollingNumber from '@/shared/ui/RollingNumber'
-import RowChevron from '@/shared/ui/RowChevron'
 import { useSwap } from '@/shared/ui/useSwap'
 
 import { ACCOUNT_ICON, fmtDate } from './Shared'
@@ -106,75 +101,7 @@ export function AccountCard({ acct, hidden, onClick, stmt }: AccountCardProps) {
   )
 }
 
-// ── Quick add button ───────────────────────────────────────────────────────────
-
-// ── Budget summary tile ───────────────────────────────────────────────────────
-
-/**
- * The month's budget in one line.
- *
- * The headline is a percentage rather than an amount on purpose: "using 65%"
- * is a judgement you can act on without doing arithmetic, where "₱13,400 of
- * ₱20,600" is two numbers you have to divide first. The amounts are still
- * there underneath for anyone who wants them.
- *
- * With no budgets set this becomes the prompt to set one, because an empty
- * meter would imply everything is fine when nothing is being tracked at all.
- */
-export interface BudgetSummaryTileProps {
-  totals: { budget: number; spent: number; pct: number }
-}
-
-export function BudgetSummaryTile({ totals }: BudgetSummaryTileProps) {
-  const hasBudget = totals.budget > 0
-  const pct = Math.round(totals.pct)
-  const { textClass } = budgetTone(totals.pct)
-
-  if (!hasBudget) {
-    return (
-      /* Straight to the limits, not the settings index: that is a list of a
-         dozen other things, and the one you came for is a tap further. */
-      <Card as={Link} to="/settings/budgets" padding="md" interactive className="block">
-        <p className="text-15 text-slate-800 dark:text-white">
-          No <span className="font-bold">spending budget</span> set
-        </p>
-        <p className="text-12 text-slate-500 dark:text-slate-400 mt-0.5">
-          <span className="font-semibold text-primary">Set a monthly limit</span> for a category
-        </p>
-        <BudgetMeter pct={0} className="mt-3.5" />
-      </Card>
-    )
-  }
-
-  return (
-    <Card
-      as={Link}
-      to="/budget"
-      padding="md"
-      interactive
-      className="block"
-      // The visible words, in order, as a link's name must hold them.
-      aria-label={`Budget, ${pct}% used, ${fmt(totals.spent)} of ${fmt(totals.budget)}`}
-    >
-      <div className="flex items-start gap-3">
-        <div className="flex-1 min-w-0">
-          <p className="text-15 text-slate-800 dark:text-white">
-            <span className={`font-bold ${textClass}`}>{pct}%</span> used
-          </p>
-          {/* Keeps the two lines' words apart for the link's name check; between blocks it draws nothing. */}{' '}
-          <p className="text-12 text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-            {fmt(totals.spent)} of {fmt(totals.budget)}
-          </p>
-        </div>
-        <RowChevron className="mt-0.5" />
-      </div>
-
-      <BudgetMeter pct={totals.pct} className="mt-3.5" />
-    </Card>
-  )
-}
-
-// ── Budget chip (compact 2-col grid) ──────────────────────────────────────────
+// ── Recent ─────────────────────────────────────────────────────────────────────
 
 /** A row as Recent lists it: an installment plan folded to its purchase, a loan payment with its interest. */
 export type TxRowTx = LoanFolded<Transaction & { plan?: PlanLead }>

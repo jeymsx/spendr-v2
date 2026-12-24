@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { gatherFacts } from '@/features/home/lib/standing/gather'
 import useForecast from '@/features/insights/hooks/useForecast'
 import { monthEnds, useNetWorthSeries } from '@/features/insights/lib/netWorthOverTime'
+import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
 import useRates from '@/shared/hooks/useRates'
 import { useMetaRow, useTable } from '@/shared/hooks/useTable'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
@@ -25,6 +26,7 @@ export default function useStandingFacts() {
   const { table: rates } = useRates()
   const series = useNetWorthSeries('6m')
   const { forecast } = useForecast(30)
+  const left = useLeftToSpend()
   const categories = useTable('categories')
   const recurring = useTable('recurring')
   const goals = useTable('goals')
@@ -34,6 +36,7 @@ export default function useStandingFacts() {
   const ready =
     !series.loading &&
     !!forecast &&
+    !!left &&
     categories !== undefined &&
     recurring !== undefined &&
     goals !== undefined &&
@@ -59,6 +62,7 @@ export default function useStandingFacts() {
       includeDebts,
       rates,
       forecast,
+      left,
       worthChange: ends[0]?.change ?? null,
     })
   }, [
@@ -72,6 +76,7 @@ export default function useStandingFacts() {
     includeDebts,
     current,
     forecast,
+    left,
     categories,
     recurring,
     goals,

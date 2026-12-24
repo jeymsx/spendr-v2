@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import useForecast, { saveForecastSettings } from '@/features/insights/hooks/useForecast'
 import { INCOME_LOOKBACKS, rhythmLabel, streamDates } from '@/features/insights/lib/incomeStreams'
-import { safeFigure } from '@/features/insights/lib/safeWords'
+import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
 import { SettingsRow } from '@/features/settings/components/Shared'
 import { RowDivider, RowIcon, SectionCard, SectionHeader } from '@/features/settings/components/Shared'
 import SubPage from '@/shared/components/SubPage'
@@ -63,6 +63,7 @@ export default function ForecastSettings() {
   const navigate = useNavigate()
   const base = useBaseCurrency()
   const { forecast, settings, floor, recurring } = useForecast(30)
+  const left = useLeftToSpend()
   const categories = useTable('categories', [])
   const catMap = useMemo(() => Object.fromEntries((categories ?? []).map(c => [c.name, c])), [categories])
   const [floorOpen, setFloorOpen] = useState(false)
@@ -89,7 +90,7 @@ export default function ForecastSettings() {
     saveForecastSettings(patch).catch(e => console.error('[ForecastSettings] save failed:', e))
   }
 
-  if (!forecast) {
+  if (!forecast || !left) {
     return (
       <SubPage title="Forecast settings" onBack={back}>
         <SkeletonHero className="mb-6" />
@@ -124,10 +125,9 @@ export default function ForecastSettings() {
           <StatTrio
             items={[
               {
-                label: safeFigure(forecast).unit ? 'Money allows a day' : 'Safe to spend',
-                value: (
-                  <RollingNumber id="fs:safe" value={safeFigure(forecast).value} format={v => fmtCompact(v, base)} />
-                ),
+                label: left.left < 0 ? 'Short' : 'Left to spend',
+                value: <RollingNumber id="fs:left" value={Math.abs(left.left)} format={v => fmtCompact(v, base)} />,
+                tone: left.left < 0 ? 'text-amber-600 dark:text-amber-400' : undefined,
               },
               {
                 label: 'Tightest day',
@@ -146,7 +146,9 @@ export default function ForecastSettings() {
             ]}
           />
         </Card>
-        <p className="mt-2 text-center text-12 text-slate-500 dark:text-slate-400">Next 30 days</p>
+        <p className="mt-2 text-center text-12 text-slate-500 dark:text-slate-400">
+          Pay and the tightest day are for the next 30 days
+        </p>
       </section>
 
       {/* ── Pay ── */}

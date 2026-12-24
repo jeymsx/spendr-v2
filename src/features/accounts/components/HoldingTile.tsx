@@ -24,7 +24,7 @@ import type { Account } from '@/types'
  * Every other account is drawn as a payment card because it behaves like
  * one: you spend from it, and there is usually a real debit or credit card
  * behind it. An MP2 or a car loan is neither, and the app already keeps both
- * out of everything spendable - safe to spend, goals, the everyday piles. A
+ * out of everything spendable - left to spend, goals, the everyday piles. A
  * card face said the opposite. So these are the page's own tiles instead,
  * the surface Insights' Explore grid uses, and the brand survives as the
  * logo square in the corner: BDO still looks like BDO.

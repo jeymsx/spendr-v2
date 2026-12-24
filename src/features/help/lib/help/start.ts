@@ -63,14 +63,14 @@ export const START: HelpArticle[] = [
     topic: 'start',
     title: 'Where do I find everything?',
     summary:
-      'The bar at the bottom holds Home, Transactions, Add, Accounts and Insights. Goals, Debts, Recurring, the bell and Settings are on Home.',
+      'The bar at the bottom holds Home, Transactions, Add, Accounts and Insights. Budget, Goals, Debts, Recurring, the bell and Settings are on Home.',
     keywords: ['navigation', 'menu', 'tabs', 'where is', 'settings', 'sidebar', 'lost'],
     body: [
       {
         p: 'On a phone, the bar at the bottom holds Home, Transactions, the + button, Accounts and Insights. Press the tab you are already on to jump back to the top.',
       },
       {
-        p: 'Home holds the rest. The bell and Settings sit at the top right. The row of round buttons scrolls sideways: Goals, Debts, Recurring, Wishlist, Challenges, Quick log, Forecast and Notes. The Budget card opens your Budget page, and Achievements is also at the top of Settings.',
+        p: 'Home holds the rest. The bell and Settings sit at the top right. The row of round buttons scrolls sideways: Budget, Goals, Debts, Recurring, Wishlist, Challenges, Quick log, Forecast and Notes. Achievements is also at the top of Settings.',
       },
       {
         p: 'A number on Goals, Debts or Recurring means one of them needs you: a goal that has reached its target, a debt due within a week, or a bill due soon.',
@@ -165,7 +165,7 @@ export const START: HelpArticle[] = [
         ],
       },
       {
-        p: 'Your pay comes again, so add it to Recurring as well. Spendr then expects it in the forecast and Safe to spend, and you mark it received each payday.',
+        p: 'Your pay comes again, so add it to Recurring as well. Spendr then knows how long your money has to last, and you mark it received each payday.',
       },
       {
         tip: 'Got money back for something you bought? Use Refund on that purchase instead, so it counts as spending less rather than as income.',
@@ -229,7 +229,7 @@ export const START: HelpArticle[] = [
         p: 'Only spending categories have a limit. An income category, like Salary, isn’t listed, because there is nothing to stay under.',
       },
       {
-        p: 'Home then shows a Budget card with how much of the month’s budget is used. Press it for the Budget page, where each category shows what is left and what you can spend a day.',
+        p: 'Then press Budget, in the row of round buttons on Home, for the Budget page: each category shows what is left and what you can spend a day.',
       },
       { tip: 'A category turns amber at 80% of its limit, and the bell tells you then, and again if it goes over.' },
       { p: 'On a computer, open Budget in the sidebar and press Edit limits.' },

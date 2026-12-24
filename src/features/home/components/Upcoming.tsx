@@ -1,23 +1,19 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 
 import { BrandSquare } from '@/features/accounts/components/HoldingTile'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
-import { SAFE_WINDOW_DAYS } from '@/features/insights/lib/forecast'
+import { WINDOW_DAYS } from '@/features/payday/lib/payPeriod'
 import BillMark from '@/features/recurring/components/BillMark'
-import { GlassArt } from '@/shared/components/GlassArt'
-import { IconCardUI } from '@/shared/components/Icons'
+import { IconCardUI, IconWarning } from '@/shared/components/Icons'
 import { onDay } from '@/shared/lib/dayWords'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
-import { DEFAULT_ACCENT, MONEY_OUT } from '@/shared/lib/tones'
-import { useTheme } from '@/shared/providers/ThemeContext'
+import { DEFAULT_ACCENT } from '@/shared/lib/tones'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import ListRow from '@/shared/ui/ListRow'
-import RollingNumber from '@/shared/ui/RollingNumber'
 import SectionHeading from '@/shared/ui/SectionHeading'
 
 import type { buildForecast, ForecastEvent } from '@/features/insights/lib/forecast'
-import type { ToSpend } from '@/features/insights/lib/safeWords'
 import type { Account, Category } from '@/types'
 
 /** One row of what lands next, as toUpcomingItem maps a forecast event. */
@@ -275,46 +271,31 @@ export function UpcomingRow({ item, isLast }: UpcomingRowProps) {
 }
 
 /**
- * What the next month holds: the one figure that answers "can I spend
- * today?", and the next few things that land.
+ * What the next month holds: the next few things that land, and a word when
+ * the money is heading for less than nothing.
  *
- * It replaces a list capped at two upcoming bills, which said what was due
- * but not whether you could cover it. The figure is Latr's "safe to spend":
- * the lowest your money gets before the next payday, less the floor you set
- * on the forecast - so a salary on the 15th and rent on the 12th are read in
- * the right order. The whole walk is a tap away on the Forecast page.
+ * The figure that used to head it is the page's own card now
+ * (features/payday/components/LeftToSpendCard.tsx). What is left here is what
+ * that number cannot say, because it stops at the next payday: that the month
+ * after it does not add up. The whole walk is a tap away on the Forecast page.
  *
  * Without a payday on the Recurring list the forecast is guessing, so it
  * says so and offers the one thing that fixes it.
  */
-/* The Safe to spend coins: a stack with a ₱ coin leaning on it. The band's
-   bottom edge cuts through the stack, and the frame starts far enough above
-   the card for the coin to stand clear of it. Coins rather than the wallet
-   it was: money to spend, just as plainly, in a shape compact enough to do
-   both at this size - the wallet's tall box had to be half again as big. */
-const WALLET_SIZE = 'min(144px, 40vw)'
-const WALLET_RISE = 'calc(min(144px, 40vw) * -0.12)'
-
 export interface UpcomingSectionProps {
   forecast: ReturnType<typeof buildForecast> | null | undefined
-  /** Safe to spend, the budget counted in: insights/hooks/useToSpend. */
-  safe: ToSpend | null
   items: UpcomingItem[]
 }
 
-export default function UpcomingSection({ forecast, safe, items }: UpcomingSectionProps) {
+export default function UpcomingSection({ forecast, items }: UpcomingSectionProps) {
   const navigate = useNavigate()
-  const { accentColor } = useTheme()
-  if (!forecast || !safe) return null
+  if (!forecast) return null
   const noIncome = !forecast.hasIncome
   const short = forecast.firstNegative
-  /* Under the floor before payday. Safe to spend is nought then, and the
-     line under it said "above your floor" - the opposite of what had
-     happened, with ₱38,845 left against a ₱50,000 floor. */
+  // Under the floor before payday, which the floor was set to be told about.
   const day0 = forecast.days[0]?.date
   const windowEnd =
-    forecast.safeUntil ??
-    (day0 ? new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() + SAFE_WINDOW_DAYS) : null)
+    forecast.payday ?? (day0 ? new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() + WINDOW_DAYS) : null)
   const under =
     !short &&
     forecast.floor > 0 &&
@@ -322,75 +303,45 @@ export default function UpcomingSection({ forecast, safe, items }: UpcomingSecti
     (!windowEnd || forecast.firstBelowFloor.date < windowEnd)
       ? forecast.firstBelowFloor
       : null
+  const warning = short
+    ? `Runs short ${onDay(short.date)}`
+    : under
+      ? under.iso === forecast.days[0]?.iso
+        ? `Below your ${fmtCompact(forecast.floor)} floor`
+        : `Dips below your ${fmtCompact(forecast.floor)} floor ${onDay(under.date)}`
+      : null
+  const above = !!warning || noIncome
+  // A card with nothing in it is not drawn: a new ledger that has set its payday has nothing due yet.
+  if (!above && items.length === 0) return null
 
   return (
     <section className="px-5 mt-8">
       <SectionHeading inset="none" gap="none" actionLabel="Forecast" actionTo="/insights/forecast">
         Next 30 days
       </SectionHeading>
-      {/* Not `clip`: the coins below stand up out of the card's top edge.
-          The band and the last row round their own corners instead, so a
-          pressed tint still keeps to the card's shape. */}
-      <Card className="mt-3">
-        <Link
-          to="/insights/forecast"
-          className="press press-fade relative block rounded-t-2xl px-4 pt-4 pb-3.5 active:bg-slate-50 dark:active:bg-white/[0.04]"
-        >
-          {/* Glass coins, standing up out of the card and cut off only by the
-              band's bottom edge - so the figure is not a lone number on an
-              empty band. In the accent, or red when the money runs out. The
-              frame is what clips it: it starts above the card and ends where
-              the band does. Decoration: no taps, nothing read. */}
-          <span
-            className="pointer-events-none absolute right-1.5 bottom-0 overflow-hidden"
-            style={{ top: WALLET_RISE, width: WALLET_SIZE }}
-            aria-hidden="true"
-          >
-            <GlassArt
-              name="coins"
-              hue={short ? MONEY_OUT : accentColor}
-              size={200}
-              style={{ width: WALLET_SIZE, height: WALLET_SIZE }}
-              className="absolute left-0 top-0"
-            />
-          </span>
-          <span className="relative block pr-28 text-11 font-semibold text-slate-500 dark:text-slate-400">
-            Safe to spend
-          </span>
-          <span className="relative block pr-28 mt-1 text-22 leading-none font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
-            <RollingNumber id="home:safe" value={safe.value} format={(v: number) => fmt(v)} />
-            {safe.unit && <span className="text-13 font-medium text-slate-500 dark:text-slate-400"> {safe.unit}</span>}
-          </span>
-          <span
-            className={`relative block pr-28 mt-1.5 text-12 ${
-              short
-                ? 'text-red-500 dark:text-red-400 font-medium'
-                : under
-                  ? 'text-amber-600 dark:text-amber-400 font-medium'
-                  : 'text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            {short
-              ? `Runs short ${onDay(short.date)}`
-              : under
-                ? under.iso === forecast.days[0]?.iso
-                  ? `Below your ${fmtCompact(forecast.floor)} floor`
-                  : `Dips below your ${fmtCompact(forecast.floor)} floor ${onDay(under.date)}`
-                : safe.line}
-          </span>
-        </Link>
-        {noIncome && (
-          <>
-            <Divider inset="row" />
-            <ListRow
-              onClick={() => navigate('/recurring/new?type=income')}
-              tone="accent"
-              title="Add your payday to see what’s ahead"
-              titleLines="all"
-            />
-          </>
+      <Card clip className="mt-3">
+        {warning && (
+          <ListRow
+            onClick={() => navigate('/insights/forecast')}
+            icon={
+              <span className={short ? 'text-red-500 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}>
+                <IconWarning size={18} />
+              </span>
+            }
+            title={warning}
+            opens
+          />
         )}
-        {items.length > 0 && <Divider />}
+        {warning && noIncome && <Divider inset="icon" />}
+        {noIncome && (
+          <ListRow
+            onClick={() => navigate('/recurring/new?type=income')}
+            tone="accent"
+            title="Add your payday to see what’s ahead"
+            titleLines="all"
+          />
+        )}
+        {above && items.length > 0 && <Divider />}
         {items.map((item, i) => (
           <UpcomingRow key={item.key} item={item} isLast={i === items.length - 1} />
         ))}

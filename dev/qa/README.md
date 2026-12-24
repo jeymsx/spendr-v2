@@ -67,8 +67,8 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `settings-phone` | The phone's Settings: what everybody sees, Recently deleted only while it holds something, the developer's page (`W`, `THEME`) |
 | `year-ready` | The pop-up that says the year's Wrapped is ready: when it shows, once, and never with What's New |
 | `orphans` | Text that ends on a line of one word, counted with and without the app's wrapping rule |
-| `insights-pages` | Net worth and Forecast: the figures on each page agree, the sum adds up, and Safe to spend says the same everywhere (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
-| `one-daily-amount` | Home, Insights and Forecast give one daily amount, never above Budget’s; an overdue card says so; a paid bill is no warning; milestones, badges and picked challenges (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
+| `insights-pages` | Net worth and Forecast: the figures on each page agree, the sum adds up, and Left to spend says the same everywhere (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
+| `one-daily-amount` | Home and Forecast give one Left to spend, and Budget says when the money is tighter; an overdue card says so; a paid bill is no warning; milestones, badges and picked challenges (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
 | `clearer-lists` | Recurring gives real dates, with suggestions below your own bills; Debts say what for and when; each day in Transactions says what it came to; Goals say what each needs a month; a day’s badges and milestones share a line; nothing cut, squeezed away or overlapping (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
 | `live-sync` | Two devices: an expense on the phone reaches the laptop live |
 | `balances` | Two devices: every balance ends where the ledger says |
@@ -87,7 +87,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `pinned-top` | A page's pinned header is clear at rest, even with the window left moved as the iPhone keyboard leaves it, and frosts once scrolled |
 | `reduced-motion` | Reduce motion both ways, the phone's setting and the switch: a sheet opens without rising, the monthly Wrapped's slides arrive without moving; a run with neither sees both move (`MODES`) |
 | `home-wallet` | The computer's net worth card ends level with the cards beside it, at eight widths, and its switch |
-| `home-rail` | Home's eight round buttons, in order, scrolling sideways |
+| `home-rail` | Home's nine round buttons, in order, scrolling sideways |
 | `first-visit-weight` | A signed-out first visit loads neither supabase-js nor dnd-kit; a stored session is still restored at once; links' names hold their visible words (Lighthouse's label check) |
 | `getting-started` | The Getting started list in Notifications (not Home or Help), its panel and bell row on the computer, its help article |
 | `notes`, `note-order` | Folders, tags and search; opening a note doesn't reorder the list |

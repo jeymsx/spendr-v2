@@ -232,7 +232,7 @@ describe('the forecast, with pay from history', () => {
       ...over,
     })
 
-  it('lays the paydays out and runs safe to spend up to the next one', () => {
+  it('lays the paydays out and knows the next one', () => {
     const f = run()
     const pays = f.events.filter(e => e.kind === 'income')
     expect(pays.map(e => [e.date.getDate(), e.amount, e.learned, e.to])).toEqual([
@@ -240,7 +240,7 @@ describe('the forecast, with pay from history', () => {
       [30, 20000, true, FORECAST_SETTINGS_PATH],
     ])
     expect(f.hasIncome).toBe(true)
-    expect(f.safeUntil?.getDate()).toBe(15)
+    expect(f.payday?.getDate()).toBe(15)
     expect(f.days.at(-1)?.balance).toBe(20000 + 18000 + 20000)
   })
 

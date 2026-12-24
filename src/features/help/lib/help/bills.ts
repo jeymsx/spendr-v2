@@ -41,10 +41,12 @@ export const BILLS: HelpArticle[] = [
     topic: 'bills',
     title: 'How do I add my payday?',
     summary:
-      'Add your pay to Recurring as Income, with how often it comes. The forecast and Safe to spend then count on it, and you mark it received each payday.',
+      'Add your pay to Recurring as Income, with how often it comes. The forecast and Left to spend then count to it, and you mark it received each payday.',
     keywords: ['salary', 'sahod', 'sweldo', 'payday', '15th and 30th', 'kinsenas', 'income schedule'],
     body: [
-      { p: 'Your pay is what Safe to spend and the forecast count on, so tell Spendr when it comes.' },
+      {
+        p: 'Left to spend counts the days to your next pay, and the forecast adds it in, so tell Spendr when it comes.',
+      },
       {
         steps: [
           'Open Recurring from Home, press +, and choose Income.',

@@ -1,4 +1,4 @@
-// Home's shortcuts as a sideways rail: eight doors in order, the row scrolls
+// Home's shortcuts as a sideways rail: nine doors in order, the row scrolls
 // with feathered ends, and Challenges, Quick log, Forecast and Notes go where
 // they should.
 import { session, sleep, APP } from './harness.mjs'
@@ -48,9 +48,19 @@ const labels = await s.evaluate(
   `[...${rail}.querySelectorAll('a')].map(a => a.textContent.replace(/\\d+/g, '').trim())`,
 )
 s.check(
-  'eight doors, in order',
+  'nine doors, in order',
   JSON.stringify(labels) ===
-    JSON.stringify(['Goals', 'Debts', 'Recurring', 'Wishlist', 'Challenges', 'Quick log', 'Forecast', 'Notes']),
+    JSON.stringify([
+      'Budget',
+      'Goals',
+      'Debts',
+      'Recurring',
+      'Wishlist',
+      'Challenges',
+      'Quick log',
+      'Forecast',
+      'Notes',
+    ]),
   JSON.stringify(labels),
 )
 const geo = await s.evaluate(
@@ -61,7 +71,7 @@ const fit = await s.evaluate(
   `(() => { const r = ${rail}.getBoundingClientRect(); return [...${rail}.querySelectorAll('a')].map(a => { const b = a.getBoundingClientRect(); return { label: a.textContent.replace(/\\d+/g, '').trim(), left: Math.round(b.left), right: Math.round(b.right), inView: b.left >= r.left + 19 && b.right <= r.right - 19 } }) })()`,
 )
 s.check(
-  'Goals to Quick log are all in view at rest, Forecast and Notes past the edge',
+  'Budget to Challenges are all in view at rest, Quick log at the edge, the rest past it',
   fit.slice(0, 6).every(f => f.inView) && !fit[6].inView && !fit[7].inView,
   JSON.stringify(fit.map(f => f.label + ':' + f.left + '-' + f.right)),
 )

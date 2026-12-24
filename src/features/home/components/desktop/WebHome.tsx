@@ -11,16 +11,16 @@ import { AccountCard, IconFlipSides } from '@/features/home/components/Tiles'
 import { useWalletClip, TAB_H } from '@/features/home/components/Wallet'
 import useForecast from '@/features/insights/hooks/useForecast'
 import { useInsightsData } from '@/features/insights/hooks/useInsightsData'
-import useToSpend from '@/features/insights/hooks/useToSpend'
 import { useNetWorthSeries, monthEnds, NET_RANGES, NET_RANGE_WORDS } from '@/features/insights/lib/netWorthOverTime'
 import { changeOf } from '@/features/insights/lib/period'
+import LeftStat from '@/features/payday/components/desktop/LeftStat'
+import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
 import { shortDate, TxDescription, TxAmount, TxCategoryText } from '@/features/transactions/components/desktop/TxParts'
 import { isSpend } from '@/features/transactions/lib/flows'
 import { foldPlans, spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { useMetaRow, useRollover, useTable } from '@/shared/hooks/useTable'
 import { cardGradient } from '@/shared/lib/accentTheme'
-import { inSentence } from '@/shared/lib/dayWords'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
 import { QUIET } from '@/shared/lib/tones'
@@ -46,14 +46,14 @@ import type { Account } from '@/types'
  * Home on a computer: where the money stands, at a glance.
  *
  * Four figures across the top - net worth and how it has moved this month,
- * what this month has spent and brought in, what is safe to spend before
+ * what this month has spent and brought in, what is left to spend before
  * payday. Under them the net worth over time beside the accounts, and what
  * just happened beside what is coming and the budget.
  *
  * Every figure is the phone's own reading: the wallet's net worth
  * (features/insights/lib/netWorth via data/accounts), Insights' month (useInsightsData),
- * the forecast's safe to spend and next 30 days (useForecast), Home's
- * budget and Recent rules.
+ * left to spend (features/payday), the forecast's next 30 days (useForecast),
+ * Home's budget and Recent rules.
  */
 const WALLET_CORNERS = { top: 24, bottom: 24 }
 
@@ -76,7 +76,7 @@ export default function WebHome() {
   const period = useMemo(() => ({ range: '1m', month: null }), [])
   const month = useInsightsData(period)
   const { forecast } = useForecast(30)
-  const safe = useToSpend(forecast)
+  const left = useLeftToSpend()
   const [range, setRange] = useState('6m')
   const { accentColor, theme } = useTheme()
   // The phone's silhouette with the desktop cards' 24px corners.
@@ -170,9 +170,6 @@ export default function WebHome() {
 
   const spentChange = month.previous ? changeOf(month.totalSpent, month.previous.spent) : null
   const net = month.totalEarned - month.totalSpent
-  const payday = forecast?.safeUntil
-    ? new Date(forecast.safeUntil).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
-    : null
   const today = new Date().toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric' })
   const monthName = new Date().toLocaleDateString('en-PH', { month: 'long' })
 
@@ -186,7 +183,7 @@ export default function WebHome() {
   const shownCards = cards.length <= cols ? cards : cards.slice(0, Math.max(1, cols - 1))
   const budgetLeft = budget.total - budget.spent
   // The figures wait for every read they are made of, so none shows a zero first.
-  const waiting = loading || month.loading || !safe
+  const waiting = loading || month.loading || !left
 
   return (
     <Page
@@ -338,24 +335,7 @@ export default function WebHome() {
                 value={<Roll id="home:earned" value={month.totalEarned} />}
                 note={`${net >= 0 ? '+' : '−'}${fmt(Math.abs(net))} after spending`}
               />
-              <Stat
-                label="Safe to spend"
-                value={safe == null ? '—' : <Roll id="home:safe-to-spend" value={safe.value} />}
-                tone={forecast?.firstNegative ? 'neg' : null}
-                note={
-                  forecast?.firstNegative
-                    ? 'You may run short before payday'
-                    : safe?.from === 'budget'
-                      ? safe.value > 0
-                        ? `A day, ${inSentence(safe.line)}`
-                        : safe.line
-                      : safe?.unit
-                        ? `A day, ${payday ? `until payday, ${payday}` : 'for the next 2 weeks'}`
-                        : payday
-                          ? `Until payday, ${payday}`
-                          : 'For the next 2 weeks'
-                }
-              />
+              <LeftStat l={left} />
               <Stat
                 label="Budget left"
                 value={budget.total ? <Roll id="home:budget-left" value={Math.abs(budgetLeft)} /> : '—'}

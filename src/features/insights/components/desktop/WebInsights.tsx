@@ -5,7 +5,6 @@ import { ForecastChart } from '@/features/insights/components/Charts'
 import Highlights from '@/features/insights/components/Highlights'
 import useForecast from '@/features/insights/hooks/useForecast'
 import { useInsightsData } from '@/features/insights/hooks/useInsightsData'
-import useToSpend from '@/features/insights/hooks/useToSpend'
 import useTrendSettings from '@/features/insights/hooks/useTrendSettings'
 import { FORECAST_SETTINGS_PATH } from '@/features/insights/lib/forecast'
 import { useNetWorthSeries, monthEnds, NET_RANGES, NET_RANGE_WORDS } from '@/features/insights/lib/netWorthOverTime'
@@ -23,6 +22,8 @@ import {
 } from '@/features/insights/lib/period'
 import { grainTitle, useTrend } from '@/features/insights/lib/trendData'
 import { TREND_SETTINGS_PATH } from '@/features/insights/lib/trendSettings'
+import LeftStat from '@/features/payday/components/desktop/LeftStat'
+import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
 import { useRecapMonth } from '@/features/recap/hooks/useRecapMonth'
 import { artUrl } from '@/features/recap/lib/assets'
 import { primeYearMusic } from '@/features/recap/lib/year/yearMusic'
@@ -33,7 +34,6 @@ import TxDetailSheet from '@/features/transactions/components/TxDetailSheet'
 import { editTransaction } from '@/features/transactions/lib/editTransaction'
 import { useTable } from '@/shared/hooks/useTable'
 import { cardGradient } from '@/shared/lib/accentTheme'
-import { inSentence } from '@/shared/lib/dayWords'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import { CAVEAT, MONEY_IN, MONEY_OUT, QUIET } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
@@ -935,7 +935,7 @@ function Forecast() {
   const kept = useInsightsState()
   const range = AHEAD_RANGES.find(r => r.key === kept.ahead) ?? AHEAD_RANGES[0]
   const { forecast, settings } = useForecast(range.days, Math.min(60, Math.max(14, Math.round(range.days / 3))))
-  const safe = useToSpend(forecast)
+  const left = useLeftToSpend()
   const showBand = settings.band && settings.spend !== 'custom'
   const categories = useTable('categories', [])
   const accounts = useTable('accounts', [])
@@ -956,7 +956,7 @@ function Forecast() {
     return [...past, ...ahead]
   }, [forecast, showBand])
 
-  if (!forecast || !safe)
+  if (!forecast || !left)
     return (
       <>
         <StatsSkeleton />
@@ -970,34 +970,21 @@ function Forecast() {
   return (
     <>
       <div className="d-stats grid grid-cols-4 gap-5 mb-8">
-        <Stat
-          label="Safe to spend"
-          value={<Roll id="insights:safe-to-spend" value={safe.value} />}
-          tone={neg ? 'neg' : null}
-          note={
-            // The budget is the tighter of the two: the money's own figure is what the rest of the page is about.
-            safe.money != null
-              ? `A day, by your budget. Your money allows ${fmt(safe.money, base)}`
-              : safe.unit
-                ? `A day, ${inSentence(safe.line)}`
-                : safe.line
-          }
-        />
+        <LeftStat l={left} />
         <Stat
           label="Tightest day"
           value={low ? <Money value={low.balance} colour roll="insights:lowest-point" /> : '—'}
           note={low ? `On ${short(low.date)}` : ' '}
         />
         <Stat
-          label={forecast.safeSum.left < 0 ? 'Short by' : 'To spare'}
-          value={<Roll id="insights:to-spare" value={Math.abs(forecast.safeSum.left)} />}
-          tone={forecast.safeSum.left < 0 ? 'neg' : null}
+          label="Everyday spending"
+          value={forecast.dailySpend ? <Roll id="insights:everyday" value={forecast.dailySpend} /> : '—'}
           note={
-            forecast.safeSum.left < 0
-              ? forecast.floor > 0
-                ? 'Below your floor'
-                : 'Before payday'
-              : `${forecast.floor > 0 ? 'Above your floor' : 'Before payday'}${forecast.safeSum.mostlySavings ? ', mostly savings' : ''}`
+            forecast.dailySpend
+              ? `A day, ${settings.spend === 'custom' ? 'set by you' : settings.spend === 'cautious' ? 'from a busier week' : 'from your usual week'}`
+              : settings.spend === 'custom'
+                ? 'Set to none'
+                : 'Needs a few weeks of spending'
           }
         />
         <Stat

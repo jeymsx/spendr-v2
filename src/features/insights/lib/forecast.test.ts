@@ -57,7 +57,7 @@ describe('the forecast walk', () => {
     expect(f.days.at(-1)!.balance).toBe(20000 - 15000 + 25000 + 25000)
   })
 
-  it('safe to spend is the low point before payday, less the floor', () => {
+  it('knows the next payday, and how low the money goes before it', () => {
     const recurring = [
       { id: 1, name: 'Rent', amount: 15000, frequency: 'monthly', nextDate: iso(9, 12), active: true, account: 'BPI' },
       {
@@ -71,9 +71,9 @@ describe('the forecast walk', () => {
         account: 'BPI',
       },
     ]
-    expect(run({ recurring }).safeToSpend).toBe(5000)
-    expect(run({ recurring, floor: 2000 }).safeToSpend).toBe(3000)
-    expect(run({ recurring }).safeUntil!.getDate()).toBe(15)
+    const f = run({ recurring })
+    expect(f.payday!.getDate()).toBe(15)
+    expect(f.days.find(d => d.date.getDate() === 14)!.balance).toBe(5000)
   })
 
   it('names the first day below the floor, and the first below zero', () => {
@@ -223,9 +223,9 @@ function round(n: number) {
   return Math.round(n * 100) / 100
 }
 
-/* Found in review: safe to spend looked for payday only as far as the chart
+/* Found in review: payday was looked for only as far as the chart
    did, so Home (30 days) and the Forecast page on 3M disagreed about today. */
-describe('safe to spend does not depend on the range shown', () => {
+describe('the next payday does not depend on the range shown', () => {
   it('finds a payday 40 days out on every range, and says the same figure', () => {
     const recurring = [
       { id: 1, name: 'Rent', amount: 15000, frequency: 'monthly', nextDate: iso(10, 5), active: true, account: 'BPI' },
@@ -242,10 +242,8 @@ describe('safe to spend does not depend on the range shown', () => {
     ]
     const month = run({ recurring, horizonDays: 30 })
     const quarter = run({ recurring, horizonDays: 90 })
-    expect(month.safeUntil?.getDate()).toBe(20)
-    expect(quarter.safeUntil?.getDate()).toBe(20)
-    expect(month.safeToSpend).toBe(quarter.safeToSpend)
-    expect(month.safeToSpend).toBe(5000)
+    expect(month.payday?.getDate()).toBe(20)
+    expect(quarter.payday?.getDate()).toBe(20)
     // What is drawn still stops at the range: 31 days, and nothing after them.
     expect(month.days).toHaveLength(31)
     expect(month.events.every(e => e.date <= month.days.at(-1)!.date)).toBe(true)
@@ -336,70 +334,5 @@ describe('what actually happened, before today', () => {
   it('comes with the forecast only when asked for', () => {
     expect(run().past).toEqual([])
     expect(run({ historyDays: 5 }).past).toHaveLength(6)
-  })
-})
-
-describe('safe to spend, a day at a time', () => {
-  const pay = {
-    id: 2,
-    name: 'Salary',
-    type: 'inflow',
-    amount: 25000,
-    frequency: 'semimonthly',
-    nextDate: iso(9, 15),
-    active: true,
-    account: 'BPI',
-  }
-  const rent = {
-    id: 1,
-    name: 'Rent',
-    amount: 15000,
-    frequency: 'monthly',
-    nextDate: iso(9, 12),
-    active: true,
-    account: 'BPI',
-  }
-  const daily = { spend: 'custom', customDaily: 500 } as const
-
-  it('is your usual day while that keeps you above the floor', () => {
-    const f = run({ recurring: [pay], ...daily, floor: 2000 })
-    expect(f.safePerDay).toBe(500)
-    // Four days to payday, Sep 11 to 14.
-    expect(f.safeSum).toMatchObject({ days: 4, everyday: 2000, due: 0, left: 16000 })
-  })
-
-  it('is less than usual when the usual would go under it', () => {
-    // 20,000 less 15,000 rent leaves 1,000 over the floor for the four days.
-    const f = run({ recurring: [rent, pay], ...daily, floor: 4000 })
-    expect(f.safePerDay).toBe(250)
-    expect(f.safeToSpend).toBe(0)
-    expect(f.safeSum.left).toBe(-1000)
-  })
-
-  it('is nothing when you are under the floor already', () => {
-    expect(run({ recurring: [pay], ...daily, floor: 30000 }).safePerDay).toBe(0)
-  })
-
-  it('is the usual to the centavo, not one under it', () => {
-    const f = run({ recurring: [pay], spend: 'custom', customDaily: 1061.36 })
-    expect(f.safePerDay).toBe(1061.36)
-  })
-
-  it('has no pace without a usual day to go by', () => {
-    expect(run({ recurring: [pay] }).safePerDay).toBeNull()
-  })
-
-  it('adds up, line by line, to the figure it explains', () => {
-    const f = run({ recurring: [rent, pay], ...daily, floor: 1000 })
-    const { due, comingIn, everyday, left } = f.safeSum
-    expect(f.safeSum.dueCount).toBe(1)
-    expect(f.start + comingIn - due - everyday - 1000).toBe(left)
-    expect(left).toBe(f.safeToSpend)
-  })
-
-  it('says when the money is mostly savings', () => {
-    const cash = { id: 9, name: 'Cash', type: 'cash', balance: 800, currency: 'PHP' }
-    expect(run({ accounts: [bank, cash] }).safeSum.mostlySavings).toBe(true)
-    expect(run({ accounts: [bank, cash], countSavings: false }).safeSum.mostlySavings).toBe(false)
   })
 })

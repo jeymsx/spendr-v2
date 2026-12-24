@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
-import { render, screen, cleanup } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 
 /**
- * The line under the greeting, and the Home budget card's empty state.
+ * The line under the greeting.
  *
  * The hint said "almost full" at 85% while the phone's meter went amber at 75%
  * and the bell warned at 80%; it read the bare limit rather than the one in
@@ -16,11 +14,9 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
 
 const { getContextHint, shortAmount } = await import('./Shared')
-const { BudgetSummaryTile } = await import('./Tiles')
 const { setBaseCurrency } = await import('@/shared/lib/money/money')
 
 afterEach(() => {
-  cleanup()
   setBaseCurrency('PHP')
 })
 
@@ -110,27 +106,5 @@ describe('shortAmount, for the chips and the hint', () => {
     expect(getContextHint([tx], [], []).text).toBe('₱2.5M spent today')
     const small = { ...tx, amount: 450 }
     expect(getContextHint([small], [], []).text).toBe('₱450 spent today')
-  })
-})
-
-describe('the Home budget card with no budget set', () => {
-  const renderTile = () =>
-    render(
-      <MemoryRouter>
-        <BudgetSummaryTile totals={{ budget: 0, spent: 0, pct: 0 }} />
-      </MemoryRouter>,
-    )
-
-  /** It went to the settings index, a list of a dozen other things. */
-  it('goes straight to the budget limits', () => {
-    renderTile()
-    expect(screen.getByRole('link').getAttribute('href')).toBe('/settings/budgets')
-  })
-
-  it('says what to do in one short line', () => {
-    renderTile()
-    expect(screen.getByText('Set a monthly limit')).toBeTruthy()
-    expect(screen.getByText(/for a category/)).toBeTruthy()
-    expect(screen.queryByText(/in Settings/)).toBeNull()
   })
 })
