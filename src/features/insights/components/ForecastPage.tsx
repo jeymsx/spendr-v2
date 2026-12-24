@@ -8,6 +8,7 @@ import { FORECAST_SETTINGS_PATH } from '@/features/insights/lib/forecast'
 import { AHEAD_RANGES, setInsights, useInsightsState } from '@/features/insights/lib/period'
 import { useArrival, useZoomBack } from '@/features/insights/lib/zoom'
 import { LeftOut, LeftRows } from '@/features/payday/components/LeftBreakdown'
+import PlanSheet from '@/features/payday/components/plan/PlanSheet'
 import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
 import { leftNote, leftWords, periodWords } from '@/features/payday/lib/leftWords'
 import SubPage from '@/shared/components/SubPage'
@@ -75,6 +76,7 @@ export default function ForecastPage() {
   // Grown out of its card once its figures are in (zoom.ts).
   const arrival = useArrival(!!forecast)
   const [floorOpen, setFloorOpen] = useState(false)
+  const [planOpen, setPlanOpen] = useState(false)
 
   const categories = useTable('categories', [])
   const accounts = useTable('accounts', [])
@@ -188,7 +190,13 @@ export default function ForecastPage() {
 
         {/* ── What left to spend adds up from ── */}
         <section className="mt-8">
-          <SectionHeading subtitle={periodWords(left.period)}>What it adds up from</SectionHeading>
+          <SectionHeading
+            subtitle={periodWords(left.period)}
+            actionLabel={left.period.planned ? 'Change the plan' : 'Plan it'}
+            onAction={() => setPlanOpen(true)}
+          >
+            What it adds up from
+          </SectionHeading>
           <Card clip className="mx-5">
             <LeftRows l={left} />
             {(left.uncounted.length > 0 || left.missing.length > 0) && <Divider />}
@@ -275,6 +283,7 @@ export default function ForecastPage() {
         </section>
       </div>
 
+      <PlanSheet open={planOpen} onClose={() => setPlanOpen(false)} />
       <FloorSheet open={floorOpen} onClose={() => setFloorOpen(false)} floor={floor} currency={base} />
     </SubPage>
   )

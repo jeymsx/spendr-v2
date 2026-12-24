@@ -3,6 +3,7 @@ import db, { BOOKKEEPING, SYNCED_TABLES } from '@/db/db'
 import { FORECAST_FLOOR_KEY, FORECAST_SETTINGS_KEY } from '@/features/insights/lib/forecastSettings'
 import { TREND_SETTINGS_KEY } from '@/features/insights/lib/trendSettings'
 import { NUDGE_KEY } from '@/features/notifications/lib/nudge'
+import { PAYDAY_PLAN_KEY } from '@/features/payday/lib/paydayPlan'
 import { YEAR_PLAN_KEY } from '@/features/recap/lib/yearPlan'
 
 import { isWritingRemote } from './syncSignal'
@@ -62,6 +63,7 @@ export const SYNCED_META_KEYS = new Set([
   FORECAST_FLOOR_KEY,
   TREND_SETTINGS_KEY,
   YEAR_PLAN_KEY,
+  PAYDAY_PLAN_KEY,
 ])
 
 /**

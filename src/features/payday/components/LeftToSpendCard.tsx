@@ -1,5 +1,5 @@
 import BudgetMeter from '@/features/budget/components/BudgetMeter'
-import { figuresFor, leftWords, periodWords } from '@/features/payday/lib/leftWords'
+import { figuresFor, freshPay, leftWords, periodWords } from '@/features/payday/lib/leftWords'
 import Card from '@/shared/ui/Card'
 import RollingNumber from '@/shared/ui/RollingNumber'
 import RowChevron from '@/shared/ui/RowChevron'
@@ -18,13 +18,21 @@ import type { LeftToSpend } from '@/features/payday/lib/leftToSpend'
 export interface LeftToSpendCardProps {
   l: LeftToSpend
   onOpen: () => void
+  onPlan: () => void
 }
 
-export default function LeftToSpendCard({ l, onOpen }: LeftToSpendCardProps) {
+export default function LeftToSpendCard({ l, onOpen, onPlan }: LeftToSpendCardProps) {
   const words = leftWords(l)
   return (
     <section className="px-5 mt-8">
-      <SectionHeading inset="none" gap="none" subtitle={periodWords(l.period)}>
+      <SectionHeading
+        inset="none"
+        gap="none"
+        subtitle={periodWords(l.period)}
+        // For the first days after pay lands, until it is planned.
+        actionLabel={freshPay(l) ? 'Plan it' : null}
+        onAction={onPlan}
+      >
         Left to spend
       </SectionHeading>
       <Card as="button" type="button" onClick={onOpen} padding="md" interactive className="block mt-3">

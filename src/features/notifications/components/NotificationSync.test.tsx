@@ -37,6 +37,9 @@ vi.mock('@/shared/hooks/useLiveQuery', () => ({
   useLiveQuery: (_q: unknown, _d: unknown, initial: unknown) => (initial === undefined ? [] : initial),
 }))
 vi.mock('@/features/insights/hooks/useForecast', () => ({ default: () => ({ forecast: { events: [] } }) }))
+vi.mock('@/features/payday/hooks/useLeftToSpend', () => ({ default: () => undefined }))
+const go = vi.fn()
+vi.mock('react-router-dom', () => ({ useNavigate: () => go }))
 vi.mock('@/features/settings/components/WhatsNewModal', () => ({ CURRENT_VERSION: '0.0.0', WHATS_NEW_HEADLINE: '' }))
 vi.mock('@/features/backup/lib/backup', () => ({ LAST_BACKUP_KEY: 'lastBackup' }))
 vi.mock('@/db/notifications', () => ({
@@ -89,6 +92,33 @@ describe('the toast for fresh budget alerts', () => {
     await runPass()
     expect(showToast).toHaveBeenCalledTimes(1)
     expect(showToast.mock.calls[0][0]).toBe('3 budgets need a look')
+  })
+
+  it('offers the plan when pay came in today, and opens it', async () => {
+    found.fresh = [
+      {
+        id: 'payday:2026-09-20',
+        kind: 'payday',
+        title: 'Your pay is in',
+        body: '',
+        url: '/?plan=payday',
+        at: NOW.toISOString(),
+      },
+    ]
+    await runPass()
+    expect(showToast).toHaveBeenCalledTimes(1)
+    const [message, type, options] = showToast.mock.calls[0]
+    expect([message, type]).toEqual(['Your pay is in', 'success'])
+    expect(options).toMatchObject({ actionLabel: 'Plan it', ifIdle: true })
+    options.onAction()
+    expect(go).toHaveBeenCalledWith('/?plan=payday')
+  })
+
+  it('leaves pay found days later to the bell', async () => {
+    const at = new Date(NOW.getTime() - 2 * 864e5).toISOString()
+    found.fresh = [{ id: 'payday:2026-09-18', kind: 'payday', title: 'Your pay is in', body: '', url: '/', at }]
+    await runPass()
+    expect(showToast).not.toHaveBeenCalled()
   })
 
   it('is silent when nothing budget-related is fresh', async () => {

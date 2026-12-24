@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import { recordNotifications, releaseSeenAt } from '@/db/notifications'
 import { LAST_BACKUP_KEY } from '@/features/backup/lib/backupKey'
 import useForecast from '@/features/insights/hooks/useForecast'
-import { collectNotifications, freshBudgetToast } from '@/features/notifications/lib/notifications'
+import { collectNotifications, freshBudgetToast, freshPayday } from '@/features/notifications/lib/notifications'
+import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
+import { freshPay } from '@/features/payday/lib/leftWords'
 import { CURRENT_VERSION, WHATS_NEW_HEADLINE } from '@/features/settings/components/WhatsNewModal'
 import { useMeta, useTable, useRollover } from '@/shared/hooks/useTable'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -30,6 +33,7 @@ const SETTLE_MS = 800
  * is the moment it is useful: right after logging the expense that crossed
  * the line. Only in the tab on screen, and never over a toast with a button
  * on it - an Undo knocked off the screen by a budget alert is an Undo lost.
+ * Pay that comes in is offered its plan the same way, once.
  */
 export default function NotificationSync() {
   const { showToast } = useToast()
@@ -38,6 +42,11 @@ export default function NotificationSync() {
   useEffect(() => {
     toastRef.current = showToast
   }, [showToast])
+  const navigate = useNavigate()
+  const goRef = useRef(navigate)
+  useEffect(() => {
+    goRef.current = navigate
+  }, [navigate])
   const mounted = useRef(true)
   // Set in the effect, not only cleared: React mounts twice in development.
   useEffect(() => {
@@ -59,6 +68,12 @@ export default function NotificationSync() {
   const lastBackup = useMeta<string>(LAST_BACKUP_KEY)
   // The next 30 days, for the warning that money runs short or under the floor.
   const { forecast } = useForecast(30)
+  // Pay that has just come in, for the once a payday the plan is offered.
+  const left = useLeftToSpend()
+  const payday = useMemo(() => {
+    const landed = left && freshPay(left)
+    return landed ? { landed, period: left.period } : null
+  }, [left])
   const [tick, setTick] = useState(0)
 
   useEffect(() => {
@@ -96,6 +111,7 @@ export default function NotificationSync() {
           globalRollover: !!rollover,
           whatsNew: seenAt ? { version: CURRENT_VERSION, headline: WHATS_NEW_HEADLINE, at: seenAt } : null,
           forecast,
+          payday,
           lastBackup,
           now,
         })
@@ -107,12 +123,34 @@ export default function NotificationSync() {
            toast at a time, so several in a loop left only the last on screen. */
         const message = freshBudgetToast(fresh, now, FRESH_MS)
         if (message) toastRef.current(message, 'warning', { ifIdle: true })
+        const pay = message ? null : freshPayday(fresh, now)
+        if (pay?.url) {
+          const { url } = pay
+          toastRef.current(pay.title, 'success', {
+            actionLabel: 'Plan it',
+            onAction: () => goRef.current(url),
+            ifIdle: true,
+          })
+        }
       } catch (e) {
         console.warn('[notifications] could not record:', (e as Error | undefined)?.message ?? e)
       }
     }, SETTLE_MS)
     return () => clearTimeout(t)
-  }, [accounts, transactions, recurring, categories, badges, challenges, wishes, rollover, lastBackup, forecast, tick])
+  }, [
+    accounts,
+    transactions,
+    recurring,
+    categories,
+    badges,
+    challenges,
+    wishes,
+    rollover,
+    lastBackup,
+    forecast,
+    payday,
+    tick,
+  ])
 
   return null
 }

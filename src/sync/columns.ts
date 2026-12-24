@@ -91,6 +91,7 @@ const OPTIONAL_COLS: Record<string, string[]> = {
     'forecast_floor',
     'trend_settings',
     'year_plan',
+    'payday_plan',
   ],
   debts: ['source_tx_id', 'source_category', 'sync_id', 'archived_at'],
   /* 010. Until it runs, a shared bill still posts and still charges the

@@ -2,10 +2,11 @@ import { dayName } from '@/shared/lib/dayWords'
 import { formatWhole } from '@/shared/lib/money/currency'
 import { fmt, getBaseCurrency } from '@/shared/lib/money/money'
 
+import { daysBetween, startOfDay } from './days'
 import { SHORT_WINDOW_DAYS } from './payPeriod'
 
 import type { CardTaken, LeftToSpend } from './leftToSpend'
-import type { PayPeriod } from './payPeriod'
+import type { Landed, PayPeriod } from './payPeriod'
 
 /**
  * Left to spend, as every screen says it: Home, Insights, the Forecast page
@@ -96,6 +97,25 @@ export function leftNote(l: LeftToSpend, now: Date = new Date()): string {
   return l.left > 0.005 && l.period.days === 1 ? periodWords(l.period, now) : w.line
 }
 
+/** How long after pay lands planning it is still offered on its own. */
+const FRESH_DAYS = 3
+
+/**
+ * Pay that has just come in and has no plan yet, or null: when the app
+ * offers one without being asked, on Home and once in the bell.
+ *
+ * Only pay with a next one to run to. Somebody paid by the job or by the day
+ * can plan from the card whenever they like; asked after every one, they
+ * would be asked all the time.
+ */
+export function freshPay(l: LeftToSpend, now: Date = new Date()): Landed | null {
+  const { landed, planned, kind } = l.period
+  if (!landed || planned || kind !== 'payday') return null
+  // First the account it landed in has to be counted, which Home says.
+  if (l.uncounted.some(u => u.pay)) return null
+  return daysBetween(landed.date, now) <= FRESH_DAYS ? landed : null
+}
+
 /** One line of the sum. */
 export interface LeftRow {
   key: string
@@ -127,7 +147,7 @@ export function cardLine(c: CardTaken, now: Date = new Date()): string {
   if (!c.toPay.billed) return 'Not billed yet, already counted'
   const { due } = c.toPay
   if (!due) return 'Already counted'
-  const late = due < new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const late = due < startOfDay(now)
   return `Already counted, ${late ? 'was due' : 'due'} ${shortDay(due)}`
 }
 

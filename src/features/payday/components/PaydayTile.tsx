@@ -14,7 +14,7 @@ export interface PaydayTileProps {
 export default function PaydayTile({ kind, name }: PaydayTileProps) {
   // Named as categories, so they wear the glyph and the colour people know them by.
   if (kind === 'bills') return <CategoryTile cat={{ name: 'Bills', color: 'var(--color-red-400)' }} />
-  if (kind === 'line') return <CategoryTile cat={{ name, color: 'var(--color-violet-400)' }} emoji="📌" />
+  if (kind === 'line') return <CategoryTile cat={{ name, color: 'var(--color-violet-400)' }} emoji="💰" />
   const [color, icon] = {
     money: [MONEY_IN, <IconCashUI key="i" size={19} />],
     keep: [CATEGORY_FALLBACK, <IconLock key="i" size={18} />],
