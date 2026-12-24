@@ -1,3 +1,5 @@
+import { cleanTags } from '@/shared/lib/tagWords'
+
 import { isSettled } from './entry'
 
 import type { ToLog } from './entry'
@@ -28,6 +30,7 @@ export function mergeLine(mine: ToLog[], sent: SentEntry[]): ToLog[] {
   // It sees a different number of things in the line. Believed only where the phone was not sure itself.
   if (mine.every(isSettled) || real.some(s => !s.amount)) return mine
   const first = mine[0]
+  const tags = cleanTags(mine.flatMap(e => e.tags ?? []))
   return real.map((s, i) =>
     fill(
       {
@@ -42,6 +45,7 @@ export function mergeLine(mine: ToLog[], sent: SentEntry[]): ToLog[] {
         toAccount: s.to,
         day: first.day,
         fee: null,
+        ...(tags.length && s.type !== 'transfer' ? { tags } : {}),
       },
       s,
     ),

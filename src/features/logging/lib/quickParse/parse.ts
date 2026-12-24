@@ -1,6 +1,7 @@
 /** quickParse: "150 jollibee" to a transaction. Part of features/logging/lib/quickParse.ts. */
 
 import { INFLOW_WORDS, SEED_MERCHANTS } from '@/features/logging/lib/quickParseSeed'
+import { takeTags } from '@/features/tags/lib/tags'
 
 import { matchAccount } from './accounts'
 import { AMOUNT_OUTLIER_FACTOR, MIN_ROWS_FOR_AMOUNT } from './learn'
@@ -48,6 +49,8 @@ export interface QuickParseResult {
   /** An existing bill this probably IS. */
   recurringMatch: Partial<Recurring> | null
   templateMatch: Partial<Template> | null
+  /** Its #tags. Never on a transfer. */
+  tags: string[]
   /** An account the line names that is not one of yours: "bpi cred" with only BPI Savings. */
   unknownAccount?: string
   /** It almost parsed as a transfer: see where it is set. */
@@ -92,7 +95,8 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
     keys: Object.keys(merchantMap ?? {}),
   }
 
-  const text = String(input ?? '').trim()
+  // Its #tags first: "#japan2027" is a word, not an amount.
+  const { text, tags } = takeTags(String(input ?? '').trim())
   /* Every field starts null and is filled as evidence arrives, so the literal
      on its own infers `null` as the type of each - which makes every later
      assignment an error. Declared instead. */
@@ -110,6 +114,7 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
     amountFlag: null, // { median, n, phrase } when it is wildly off your usual
     recurringMatch: null, // an existing bill this probably IS
     templateMatch: null,
+    tags,
     matched: {}, // what each field came from, for the preview
   }
   if (!text) return result
@@ -199,6 +204,8 @@ export function quickParse(input: string | null | undefined, ctx: ParseCtx = {})
       result.matched.toAccount = b
       result.date = readDate(rest, today).date
       result.description = ''
+      // Money between your own accounts is not for anything.
+      result.tags = []
       result.confident = result.amount != null
       return result
     }

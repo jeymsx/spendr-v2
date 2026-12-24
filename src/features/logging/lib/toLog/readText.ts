@@ -3,6 +3,8 @@ import { matchAccount } from '@/features/logging/lib/quickParse/accounts'
 import { amountSpots, bestAmount } from '@/features/logging/lib/quickParse/amounts'
 import { readDays } from '@/features/logging/lib/quickParse/dates'
 import { isNoise, norm } from '@/features/logging/lib/quickParse/text'
+import { takeTags } from '@/features/tags/lib/tags'
+import { cleanTags } from '@/shared/lib/tagWords'
 
 import { digitsForWords } from './numberWords'
 
@@ -44,7 +46,7 @@ const likely = (text: string): AmountSpot[] => {
 
 /** Whether the words are only an account, a day, or what goes around one. */
 function isAside(text: string, ctx: ParseCtx): boolean {
-  let left = norm(text)
+  let left = norm(takeTags(text).text)
   if (!left) return true
   const acct = matchAccount(text, ctx.accounts ?? [])
   if (acct) left = left.replace(acct.said, ' ')
@@ -170,7 +172,8 @@ export function nameOf(text: string, spot: AmountSpot | null, said: Array<string
 }
 
 /** One thing, with everything the phone can tell about it. */
-export function readThing(text: string, line: number, ctx: ParseCtx): Omit<ToLog, 'key'> {
+export function readThing(said: string, line: number, ctx: ParseCtx): Omit<ToLog, 'key'> {
+  const { text, tags } = takeTags(said)
   const p = quickParse(text, ctx)
   const transfer = p.type === 'transfer'
   const spots = likely(text)
@@ -185,7 +188,7 @@ export function readThing(text: string, line: number, ctx: ParseCtx): Omit<ToLog
   const day = p.matched.date ? p.date : null
   return {
     line,
-    said: text,
+    said,
     type: p.type as ToLog['type'],
     what: transfer
       ? ''
@@ -211,6 +214,7 @@ export function readThing(text: string, line: number, ctx: ParseCtx): Omit<ToLog
     ...(typed ? { accountSaid: typed } : {}),
     ...(p.unknownAccount ? { unknownAccount: p.unknownAccount } : {}),
     ...(amounts ? { amounts } : {}),
+    ...(tags.length && !transfer ? { tags } : {}),
   }
 }
 
@@ -231,6 +235,7 @@ export function readText(text: string, line: number, ctx: ParseCtx): ToLog[] {
     const acct = matchAccount(about, accounts)
     const when = quickParse(about, { today })
     for (const e of read) {
+      if (when.tags.length && e.type !== 'transfer') e.tags = cleanTags([...(e.tags ?? []), ...when.tags])
       if (acct && e.type !== 'transfer' && !namesItsAccount(e, accounts)) {
         e.account = acct.name
         if (!acct.name) e.unknownAccount ??= acct.said
@@ -245,6 +250,10 @@ export function readText(text: string, line: number, ctx: ParseCtx): ToLog[] {
   if (read.length > 1 && end?.account && namesItsAccount(end, accounts)) {
     for (const e of read) if (!e.account && !e.unknownAccount && e.type !== 'transfer') e.account = end.account
   }
+  // And so is a tag at the end, when it is the only one: "grab 250, kape 180 #baguio".
+  if (end?.tags && /#[^\s]+\s*$/.test(text) && read.every(e => e === end || !e.tags)) {
+    for (const e of read) if (e.type !== 'transfer') e.tags = end.tags
+  }
   return read.map((e, i) => ({ key: `${line}.${i}`, ...e }))
 }
 
@@ -257,4 +266,8 @@ const namesItsAccount = (e: Omit<ToLog, 'key'>, accounts: NonNullable<ParseCtx['
  * are asked about (hooks/useSmartRead.ts).
  */
 export const readSpeech = (text: string, ctx: ParseCtx): ToLog[] =>
-  readText(digitsForWords(text), 0, ctx).map((e, i) => ({ ...e, line: i + 1, key: `${i + 1}.0` }))
+  readText(digitsForWords(text.replace(/\bhash\s?tag\s+/gi, '#')), 0, ctx).map((e, i) => ({
+    ...e,
+    line: i + 1,
+    key: `${i + 1}.0`,
+  }))

@@ -31,6 +31,8 @@ export interface ToLog {
   unknownAccount?: string
   /** Every number that could be the amount, when it could be more than one. */
   amounts?: number[]
+  /** Written with a #. In a list, with the trip its day falls in as well (list.ts). */
+  tags?: string[]
   /** Left out of this time, by the person. */
   skip?: boolean
 }

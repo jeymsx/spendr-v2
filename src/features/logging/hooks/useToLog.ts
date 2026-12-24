@@ -18,6 +18,7 @@ import type { Fix, Fixes, ListItem } from '@/features/logging/lib/toLog/list'
  */
 export function useToLog(open: boolean, read: ToLog[], startDay: string) {
   const txs = useTable('transactions', [])
+  const trips = useTable('trips')
   const [fixes, setFixes] = useState<Fixes>({})
   const [day, setDay] = useState(startDay)
   const [account, setAccount] = useState<string | null>(null)
@@ -32,16 +33,16 @@ export function useToLog(open: boolean, read: ToLog[], startDay: string) {
       setDay(startDay)
       setAccount(null)
       setAt(null)
-      const now = listOf(read, {}, { day: startDay, account: null }, txs ?? [])
+      const now = listOf(read, {}, { day: startDay, account: null, trips }, txs ?? [])
       setFirst(new Set(now.filter(needsLook).map(i => i.entry.line)))
     }
   }
 
   const items = useMemo<ListItem[]>(() => {
-    const all = listOf(read, fixes, { day, account }, txs ?? [])
+    const all = listOf(read, fixes, { day, account, trips }, txs ?? [])
     const rank = (i: ListItem) => (first.has(i.entry.line) ? 0 : 1)
     return all.sort((a, b) => rank(a) - rank(b))
-  }, [read, fixes, day, account, txs, first])
+  }, [read, fixes, day, account, trips, txs, first])
 
   const index = at === null ? -1 : items.findIndex(i => i.entry.key === at)
   return {
@@ -50,6 +51,7 @@ export function useToLog(open: boolean, read: ToLog[], startDay: string) {
     setDay,
     account,
     setAccount,
+    trips,
     /** The one that is open, and where it is in the list; null and -1 on the list itself. */
     one: index < 0 ? null : items[index],
     index,

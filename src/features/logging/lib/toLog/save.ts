@@ -1,12 +1,13 @@
 import { applyBalanceEffects } from '@/db/balances'
 import db, { UNSYNCED } from '@/db/db'
 import { deleteTxGroup } from '@/db/txHelpers'
+import { tagFields } from '@/features/tags/lib/tags'
 import { receivedLeg } from '@/features/transactions/lib/transferLegs'
 
 import { categoryOf, missing } from './entry'
 
 import type { ToLog } from './entry'
-import type { Category, Transaction } from '@/types'
+import type { Category, Transaction, TripRow } from '@/types'
 
 /**
  * Logging a whole list at once: the same rows and the same balance moves the
@@ -23,7 +24,12 @@ type NewRow = Transaction & { txId: string }
  */
 export function rowsFor(
   entries: ToLog[],
-  { day, categories, now = new Date() }: { day: string; categories: Category[]; now?: Date },
+  {
+    day,
+    categories,
+    trips = [],
+    now = new Date(),
+  }: { day: string; categories: Category[]; trips?: readonly TripRow[]; now?: Date },
 ): NewRow[] {
   const updatedAt = now.toISOString()
   const at = (date: string, nth: number) => {
@@ -44,6 +50,7 @@ export function rowsFor(
         description: e.what,
         category: categoryOf(e, categories),
         account: e.account!,
+        ...(e.tags?.length ? tagFields(e.tags, trips) : {}),
       })
       return
     }

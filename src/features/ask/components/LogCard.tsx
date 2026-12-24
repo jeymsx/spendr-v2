@@ -32,6 +32,7 @@ export default function LogCard({ text, message, last }: { text: string; message
   const recurring = useTable('recurring', []) as Recurring[]
   const templates = useTable('templates', []) as Template[]
   const txs = useTable('transactions', []) as Transaction[]
+  const trips = useTable('trips')
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const done = message.done.card
@@ -47,15 +48,15 @@ export default function LogCard({ text, message, last }: { text: string; message
   const [entries] = useState(() => readText(text, 0, { accounts, categories, recurring, templates, knowledge }))
   const items = useMemo(
     // Once logged, the rows it made would look like the ones being logged.
-    () => listOf(entries, {}, { day: today, account: null }, done ? [] : txs),
-    [entries, today, txs, done],
+    () => listOf(entries, {}, { day: today, account: null, trips }, done ? [] : txs),
+    [entries, today, trips, txs, done],
   )
   const ready = items.filter(i => !i.waiting).map(i => i.entry)
   const settled = ready.length === items.length
 
   async function log() {
     if (busy) return
-    const rows = rowsFor(ready, { day: today, categories })
+    const rows = rowsFor(ready, { day: today, categories, trips })
     // What needs an answer is asked in the sheet, which has the questions.
     if (!settled || overdrawnBy(rows, accounts)) {
       setOpen(true)

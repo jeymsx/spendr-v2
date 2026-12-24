@@ -21,6 +21,8 @@ export interface TagSheetProps {
   note?: string | null
   /** What the button at the end does, when it does more than close. */
   action?: { label: string; onClick: () => void; disabled?: boolean }
+  /** Over another sheet, which has its own. */
+  z?: number
 }
 
 /**
@@ -28,7 +30,17 @@ export interface TagSheetProps {
  * filled in, and stays where it is, so a second tap to undo a slip lands on
  * the same spot.
  */
-export default function TagSheet({ open, onClose, tags, onChange, day, title = 'Tags', note, action }: TagSheetProps) {
+export default function TagSheet({
+  open,
+  onClose,
+  tags,
+  onChange,
+  day,
+  title = 'Tags',
+  note,
+  action,
+  z,
+}: TagSheetProps) {
   const [draft, setDraft] = useState('')
   const [error, setError] = useState<string | null>(null)
   // Ones made here, which nothing carries yet, so they are not among the choices.
@@ -90,6 +102,7 @@ export default function TagSheet({ open, onClose, tags, onChange, day, title = '
       open={open}
       onClose={onClose}
       title={title}
+      z={z}
       footer={
         <Button block onClick={action ? action.onClick : onClose} disabled={action?.disabled}>
           {action?.label ?? 'Done'}

@@ -23,16 +23,27 @@ const typed = (n: number, currency: string) => numToMoneyStr(n, currency).replac
 const ROW =
   'relative w-full flex items-center justify-between gap-4 min-h-[58px] py-2 border-t border-edge dark:border-white/[0.07] text-left'
 
-function RowBody({ label, value, note }: { label: string; value: string | null; note?: string }) {
+function RowBody({
+  label,
+  value,
+  note,
+  empty,
+}: {
+  label: string
+  value: string | null
+  note?: string
+  /** What it says with nothing chosen, where that is fine. Without it, it asks. */
+  empty?: string
+}) {
   return (
     <>
       <span className="shrink-0 text-15 text-slate-500 dark:text-slate-400">{label}</span>
       <span className="min-w-0 flex items-center gap-2 text-right">
         <span className="min-w-0">
           <span
-            className={`block truncate text-15 font-semibold ${value ? 'text-slate-900 dark:text-white' : 'accent-ink'}`}
+            className={`block truncate text-15 font-semibold ${value ? 'text-slate-900 dark:text-white' : empty ? 'text-slate-500 dark:text-slate-400' : 'accent-ink'}`}
           >
-            {value ?? 'Choose'}
+            {value ?? empty ?? 'Choose'}
           </span>
           {note && <span className="block truncate text-12 text-slate-500 dark:text-slate-400">{note}</span>}
         </span>
@@ -42,13 +53,15 @@ function RowBody({ label, value, note }: { label: string; value: string | null; 
   )
 }
 
-export type Picking = 'category' | 'account' | 'toAccount'
+export type Picking = 'category' | 'account' | 'toAccount' | 'tags'
 
 export interface OneToLogProps {
   item: ListItem
   categories: Category[]
   onFix: (change: Fix) => void
   onPick: (what: Picking) => void
+  /** This person uses tags, so there is a row for them. */
+  tagged?: boolean
   /** It was said, rather than written. */
   spoken?: boolean
   /** Set to put the caret in the amount, for a button outside that needs one. */
@@ -61,7 +74,7 @@ export interface OneToLogProps {
  * use. What is changed here is kept as it is changed; the sheet's footer only
  * moves on.
  */
-export default function OneToLog({ item, categories, onFix, onPick, spoken, amountRef }: OneToLogProps) {
+export default function OneToLog({ item, categories, onFix, onPick, tagged, spoken, amountRef }: OneToLogProps) {
   const { entry, waiting, like } = item
   const currency = currencyOfAccountName(entry.account)
   const [amount, setAmount] = useState(() => (entry.amount ? typed(entry.amount, currency) : ''))
@@ -177,6 +190,11 @@ export default function OneToLog({ item, categories, onFix, onPick, spoken, amou
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer [color-scheme:light] dark:[color-scheme:dark]"
         />
       </div>
+      {tagged && !transfer && (
+        <button type="button" className={`${ROW} press press-fade`} onClick={() => onPick('tags')}>
+          <RowBody label="Tags" value={entry.tags?.map(t => `#${t}`).join(' ') ?? null} empty="None" />
+        </button>
+      )}
     </div>
   )
 }

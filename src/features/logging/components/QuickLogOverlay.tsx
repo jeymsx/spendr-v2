@@ -11,6 +11,8 @@ import { smartTrouble } from '@/features/logging/lib/smart/askSmart'
 import { localDateStr } from '@/features/logging/lib/terms'
 import { readSpeech } from '@/features/logging/lib/toLog/readText'
 import { trailsHold, wordsFor } from '@/features/logging/lib/voice/talk'
+import { useTagChoices } from '@/features/tags/hooks/useTagChoices'
+import { dropTyping, tagsOn, typingTag } from '@/features/tags/lib/tags'
 import { IconTick, IconWarning, IconBell } from '@/shared/components/Icons'
 import { useBackGuard } from '@/shared/hooks/useBackGuard'
 import { useDialogFocus } from '@/shared/hooks/useDialogFocus'
@@ -216,6 +218,7 @@ const NOTHING_SAID: Said = { entries: [], lines: new Map() }
 export default function QuickLogOverlay({ onClose, hold = null }: QuickLogOverlayProps) {
   const navigate = useNavigate()
   const [text, setText] = useState('')
+  const [today] = useState(() => localDateStr(new Date()))
   const inputRef = useRef<HTMLInputElement>(null)
 
   const accounts = useTable('accounts', [])
@@ -246,6 +249,18 @@ export default function QuickLogOverlay({ onClose, hold = null }: QuickLogOverla
     [text, accounts, categories, recurring, templates, knowledge],
   )
 
+  /* The tag being typed is offered from the ones there are, and the trip that
+     is on is shown before it is saved with one: the add form puts it there. */
+  const trips = useTable('trips')
+  const typedTag = parsed.type === 'transfer' ? null : typingTag(text)
+  const day = parsed.date ?? today
+  const choices = useTagChoices(day, typedTag)
+  const offered = choices.filter(c => c.tag !== typedTag && !parsed.tags.includes(c.tag)).slice(0, 3)
+  const onTrip = useMemo(
+    () => (parsed.type === 'expense' ? tagsOn(trips, day).filter(t => !parsed.tags.includes(t)) : []),
+    [parsed, trips, day],
+  )
+
   const examples = useMemo(() => examplesFor(txAll, accounts), [txAll, accounts])
 
   // ── Saying it instead ──
@@ -271,7 +286,6 @@ export default function QuickLogOverlay({ onClose, hold = null }: QuickLogOverla
     },
   })
   const { talk, hush } = voice
-  const [today] = useState(() => localDateStr(new Date()))
   const typing = talk.at === 'typing'
   /** Under a sheet. The page behind is that sheet's to blur, so all of this steps out of its way. */
   const covered = talk.at === 'asking' || talk.at === 'list'
@@ -390,9 +404,11 @@ export default function QuickLogOverlay({ onClose, hold = null }: QuickLogOverla
     // Navigate first, dissolve second. The destination is then revealed
     // THROUGH the fading scrim rather than after it, which is the difference
     // between a transition and two separate events.
-    navigate(dest.to, { state: { prefill: parsed } })
+    // Tags typed join the trip's own; with none typed, the form works the trip out by its date.
+    const tags = parsed.tags.length ? [...parsed.tags, ...onTrip] : []
+    navigate(dest.to, { state: { prefill: { ...parsed, tags } } })
     dismiss()
-  }, [parsed, navigate, dismiss])
+  }, [parsed, onTrip, navigate, dismiss])
 
   /* Straight to the bill's own page, which is where posting a charge lives. */
   const goBill = useCallback(() => {
@@ -652,10 +668,39 @@ export default function QuickLogOverlay({ onClose, hold = null }: QuickLogOverla
                     )}
                     {parsed.matched.date && <Chip>{parsed.matched.date}</Chip>}
                     {parsed.description && !parsed.category && <Chip>{parsed.description}</Chip>}
+                    {parsed.tags.map(t => (
+                      <Chip key={t}>#{t}</Chip>
+                    ))}
+                    {onTrip.map(t => (
+                      <Chip key={t} tone="guess" title="its dates are on">
+                        #{t}
+                      </Chip>
+                    ))}
                   </>
                 )}
               </div>
             </div>
+
+            {typing && offered.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {offered.map(c => (
+                  <Button
+                    key={c.tag}
+                    size="xs"
+                    variant="tint"
+                    className="pointer-events-auto px-3"
+                    // Kept from taking the caret, which would shut the keyboard.
+                    onPointerDown={e => e.preventDefault()}
+                    onClick={() => {
+                      setText(`${dropTyping(text)} #${c.tag} `.trimStart())
+                      inputRef.current?.focus({ preventScroll: true })
+                    }}
+                  >
+                    #{c.tag}
+                  </Button>
+                ))}
+              </div>
+            )}
 
             {/* The honest bit: say what is still missing rather than presenting
               a filled-looking form that is not. */}

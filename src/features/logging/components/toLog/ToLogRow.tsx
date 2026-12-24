@@ -32,7 +32,7 @@ function about({ entry: e, waiting }: ListItem, categories: Category[], day: str
   const where =
     e.type === 'transfer'
       ? `${e.account ?? 'From'} to ${e.toAccount ?? 'where to?'}${e.fee ? ` · ${moneyWords(e.fee, e.account)} fee` : ''}`
-      : [categoryOf(e, categories), e.account].filter(Boolean).join(' · ')
+      : [categoryOf(e, categories), e.account, e.tags?.map(t => `#${t}`).join(' ')].filter(Boolean).join(' · ')
   return e.day && e.day !== day ? `${where} · ${shortDay(e.day)}` : where
 }
 

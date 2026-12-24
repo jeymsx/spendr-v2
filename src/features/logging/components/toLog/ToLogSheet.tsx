@@ -7,6 +7,8 @@ import { useToLog } from '@/features/logging/hooks/useToLog'
 import { categoryFor } from '@/features/logging/lib/toLog/entry'
 import { loggedWords, logWords, takesAccount } from '@/features/logging/lib/toLog/list'
 import { overdrawnBy, rowsFor, saveRows, unsaveRows } from '@/features/logging/lib/toLog/save'
+import TagSheet from '@/features/tags/components/TagSheet'
+import { useTagChoices } from '@/features/tags/hooks/useTagChoices'
 import { useTable } from '@/shared/hooks/useTable'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
@@ -88,6 +90,7 @@ export default function ToLogSheet({
   const list = useToLog(open, entries, startDay)
   const { items, one, index } = list
 
+  const tagged = useTagChoices(startDay, open ? '' : null).length > 0
   const [picking, setPicking] = useState<Picking | 'all' | null>(null)
   const [over, setOver] = useState<ReturnType<typeof overdrawnBy>>(null)
   const amountRef = useRef<HTMLInputElement>(null)
@@ -102,7 +105,7 @@ export default function ToLogSheet({
 
   async function log(anyway = false) {
     if (saving.current) return
-    const rows = rowsFor(ready, { day: list.day, categories })
+    const rows = rowsFor(ready, { day: list.day, categories, trips: list.trips })
     const short = anyway ? null : overdrawnBy(rows, accounts)
     if (short) {
       setOver(short)
@@ -215,6 +218,7 @@ export default function ToLogSheet({
               categories={categories}
               onFix={change => list.fix(one.entry.key, change)}
               onPick={setPicking}
+              tagged={tagged || !!one.entry.tags}
               spoken={spoken}
               amountRef={amountRef}
             />
@@ -257,8 +261,16 @@ export default function ToLogSheet({
         selected={one ? categoryFor(one.entry, categories) : null}
         onSelect={c => one && list.fix(one.entry.key, { category: c.name })}
       />
+      <TagSheet
+        open={open && picking === 'tags' && !!one}
+        onClose={() => setPicking(null)}
+        tags={one?.entry.tags ?? []}
+        onChange={tags => one && list.fix(one.entry.key, { tags })}
+        day={one?.entry.day ?? list.day}
+        z={z + 10}
+      />
       <AccountPickerSheet
-        open={open && !!picking && picking !== 'category'}
+        open={open && !!picking && picking !== 'category' && picking !== 'tags'}
         onClose={() => setPicking(null)}
         accounts={accounts}
         selected={accounts.find(a => a.name === picked) ?? null}
