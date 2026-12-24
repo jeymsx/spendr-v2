@@ -10,6 +10,7 @@ import {
   cleanName,
   stripInvisible,
 } from '@/features/import/components/Shared'
+import { cleanTags } from '@/shared/lib/tagWords'
 
 /**
  * ── A row the importer cannot trust is not written ──
@@ -414,6 +415,7 @@ type CarriedKey =
   | 'baseAmount'
   | 'baseCurrency'
   | 'adjust'
+  | 'tags'
 
 export interface CarriedFields {
   refundOf?: string
@@ -425,6 +427,7 @@ export interface CarriedFields {
   baseAmount?: number
   baseCurrency?: string
   adjust?: string
+  tags?: string[]
 }
 
 /** The column each carried field is under, in Spendr's own layout. */
@@ -438,6 +441,7 @@ const SPENDR_NAMES: Record<CarriedKey, string> = {
   baseAmount: 'baseAmount',
   baseCurrency: 'baseCurrency',
   adjust: 'adjust',
+  tags: 'tags',
 }
 /** ... and in the table layout. */
 const TABLE_NAMES: Record<CarriedKey, string> = {
@@ -450,6 +454,7 @@ const TABLE_NAMES: Record<CarriedKey, string> = {
   baseAmount: 'base_amount',
   baseCurrency: 'base_currency',
   adjust: 'adjust',
+  tags: 'tags',
 }
 
 /**
@@ -467,6 +472,7 @@ const TABLE_NAMES: Record<CarriedKey, string> = {
  *                                     worth in the ledger's currency that day
  *   adjust                            a row that moved a balance without being
  *                                     income or spending
+ *   tags                              its words, with a space between
  *
  * `names` is the column each field is under.
  */
@@ -495,6 +501,9 @@ function carriedFields(row: CsvRecord, names: Record<CarriedKey, string>): Carri
   if (baseAmount != null) out.baseAmount = baseAmount
   if (text('baseCurrency')) out.baseCurrency = text('baseCurrency').toUpperCase()
   if (text('adjust') === 'correction' || text('adjust') === 'value') out.adjust = text('adjust')
+  // Typed by hand they may come with commas, or their #.
+  const tags = cleanTags(text('tags').split(/[\s,;]+/))
+  if (tags.length) out.tags = tags
   return out
 }
 

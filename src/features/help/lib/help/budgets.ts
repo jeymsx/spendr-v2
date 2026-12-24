@@ -34,7 +34,7 @@ export const BUDGETS: HelpArticle[] = [
       { tip: 'On a computer, Budget is in the sidebar, and you can step back through earlier months.' },
       { go: '/budget', label: 'Open Budget' },
     ],
-    related: ['set-budget', 'budget-alerts', 'sweep-leftovers'],
+    related: ['set-budget', 'budget-alerts', 'tags-and-trips'],
   },
   {
     id: 'budget-alerts',
@@ -59,6 +59,57 @@ export const BUDGETS: HelpArticle[] = [
       },
     ],
     related: ['set-budget', 'budget-page', 'notifications'],
+  },
+  {
+    id: 'tags-and-trips',
+    topic: 'budgets',
+    title: 'How do I keep track of what a trip cost?',
+    summary:
+      'Tag its expenses: type # in Description, like #baguio. Give the tag its dates and a budget, and Spendr tags what you log on those days for you.',
+    keywords: [
+      'tag',
+      'tags',
+      'hashtag',
+      'trip',
+      'travel',
+      'vacation',
+      'event',
+      'group expenses',
+      'label',
+      'one-off',
+      'party',
+      'wedding',
+    ],
+    body: [
+      {
+        p: 'A category says what an expense was. A tag says what it was for. Food in Baguio is still Food, and also #baguio, so you can see what the whole trip cost.',
+      },
+      {
+        steps: [
+          'Add an expense, and press the # inside Description.',
+          'Type a name, or pick one you’ve used.',
+          'Press Review, then save it as you always do.',
+        ],
+      },
+      {
+        p: 'An expense can have more than one tag. It counts in each tag’s total, and once in what you spent. Money in can be tagged too, and it lowers the total, like when friends pay you back. Transfers can’t be tagged.',
+      },
+      {
+        p: 'To tag things you already logged, hold a row in Transactions, pick the others and press Tag. On a computer, tick the rows and press Tag at the top of the table.',
+      },
+      {
+        p: 'For a trip, open Budget and look under Trips. Give it a name, its dates and a budget. What you log on those days starts with its tag, and you can take it off before you save. Its page shows what’s left, what that is a day, and where the money went. Add past ones lists what you spent on those days without the tag.',
+      },
+      {
+        p: 'A trip stays out of your monthly limits, so one weekend away doesn’t turn Food red. It still counts in what you spent. To count it in your limits, open the trip, press Edit and turn off Leave out of monthly limits. A tag with no dates and no budget always counts in them.',
+      },
+      {
+        p: 'To see a tag again, search # and its name in Transactions, or switch Insights from Categories to Tags.',
+      },
+      { tip: 'Deleting a tag never deletes an expense. It only takes the word off them.' },
+      { go: '/budget', label: 'Open Budget' },
+    ],
+    related: ['budget-page', 'manage-categories', 'edit-transaction'],
   },
   {
     id: 'rollover',

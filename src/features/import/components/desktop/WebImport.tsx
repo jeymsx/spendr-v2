@@ -48,6 +48,7 @@ const OPTIONAL_COLS = [
   'baseAmount',
   'baseCurrency',
   'adjust',
+  'tags',
 ]
 
 const Mono = ({ children }: { children: React.ReactNode }) => (

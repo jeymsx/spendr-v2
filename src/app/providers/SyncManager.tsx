@@ -4,6 +4,7 @@ import { Outlet } from 'react-router-dom'
 import db, { getUnsyncedTxs } from '@/db/db'
 import NotificationSync from '@/features/notifications/components/NotificationSync'
 import ReminderSync from '@/features/notifications/components/ReminderSync'
+import TagSync from '@/features/tags/components/TagSync'
 import { setSyncState } from '@/shared/hooks/useSyncState'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
@@ -722,6 +723,7 @@ export default function SyncManager() {
       {user?.id && isSupabaseConfigured && <ReminderSync userId={user.id} />}
       {/* The notifications list is worked out on the device and needs neither. */}
       <NotificationSync />
+      <TagSync />
       <Outlet />
       <FirstSyncSheet info={user?.id ? firstSync : null} busy={choosing} onChoose={choose} onSignOut={leave} />
     </SyncContext.Provider>

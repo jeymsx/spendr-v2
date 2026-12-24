@@ -431,6 +431,7 @@ describe('what is stored for a row', () => {
         baseAmount: -29000,
         baseCurrency: 'PHP',
         adjust: 'correction',
+        tags: ['baguio'],
       }),
       '2026-10-08T00:00:00.000Z',
     )
@@ -444,6 +445,7 @@ describe('what is stored for a row', () => {
       baseAmount: -29000,
       baseCurrency: 'PHP',
       adjust: 'correction',
+      tags: ['baguio'],
       synced: 0,
       updatedAt: '2026-10-08T00:00:00.000Z',
     })
@@ -459,6 +461,7 @@ describe('what is stored for a row', () => {
       'baseAmount',
       'baseCurrency',
       'adjust',
+      'tags',
     ]) {
       expect(plain).not.toHaveProperty(k)
     }

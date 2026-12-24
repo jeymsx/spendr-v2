@@ -26,6 +26,7 @@ export function exportCsv(rows: Row[], catMap: Record<string, GlyphCategory>) {
     'Amount',
     'Currency',
     'Amount (base)',
+    'Tags',
   ]
   // csvCell quotes every text cell and defuses a leading = + - @ (a description
   // of =HYPERLINK(...) would otherwise run in Excel); the amounts below are
@@ -47,6 +48,7 @@ export function exportCsv(rows: Row[], catMap: Record<string, GlyphCategory>) {
         Number(signed.toFixed(2)),
         currency,
         Number(((sign === '−' ? -1 : 1) * Math.abs(txBase(t))).toFixed(2)),
+        (t.tags ?? []).join(' '),
       ]
         .map(csvCell)
         .join(','),

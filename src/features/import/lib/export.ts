@@ -35,6 +35,9 @@
  * back as a peso one, priced at today's rate, and a balance correction came
  * back as income.
  *
+ * tags are the row's words, with a space between. A trip's dates and budget are
+ * a table of their own, so they are in a backup and not here.
+ *
  * What a CSV cannot carry is the other tables a row points at: the debt a
  * share created, the bill that posted a charge, the credit statement it
  * belongs to. Those are in a backup.
@@ -62,6 +65,7 @@ export const CSV_HEADERS = [
   'baseAmount',
   'baseCurrency',
   'adjust',
+  'tags',
 ]
 
 /**
@@ -132,6 +136,8 @@ export function transactionsToCsv(transactions: ReadonlyArray<Partial<Transactio
         figure(t.baseAmount),
         csvCell(t.baseCurrency),
         csvCell(t.adjust),
+        // Words with no spaces in them, so spaces between.
+        csvCell((t.tags ?? []).join(' ')),
       ].join(','),
     ),
   ]

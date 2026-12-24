@@ -8,6 +8,7 @@ import { fmt } from '@/shared/lib/money/money'
 import AmountHero from '@/shared/ui/AmountHero'
 import DetailRow from '@/shared/ui/DetailRow'
 import Tag, { type TagTone } from '@/shared/ui/Tag'
+import TextButton from '@/shared/ui/TextButton'
 
 import type { Account, Category, Debt, Transaction } from '@/types'
 
@@ -227,14 +228,14 @@ export default function TxDetailView({
               <DetailRow
                 label="Tags"
                 value={
-                  <button
-                    type="button"
+                  <TextButton
+                    size="inherit"
                     onClick={onTags}
                     aria-label={tags.length ? `Tags: ${tags.join(', ')}` : 'Add a tag'}
-                    className="relative hit-slop press press-fade active:opacity-60 text-right font-semibold text-primary"
+                    className="text-right"
                   >
                     {tags.length ? tags.map(t => `#${t}`).join(' ') : 'Add'}
-                  </button>
+                  </TextButton>
                 }
                 wrap
                 padded={false}

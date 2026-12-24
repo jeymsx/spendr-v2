@@ -163,6 +163,7 @@ export default function DescriptionField({ value, onChange, tags, onTags, day }:
             className="menu-pop card-solid absolute left-0 top-full mt-2 z-20 w-60 max-w-full p-1.5 rounded-2xl"
             style={{ transformOrigin: '40px 0' }}
           >
+            {/* design-ok: an option of a listbox, which the caret stays out of */}
             {options.map((t, i) => (
               <button
                 key={t}

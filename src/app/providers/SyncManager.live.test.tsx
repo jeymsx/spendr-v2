@@ -114,6 +114,7 @@ vi.mock('@/db/db', () => ({
 }))
 vi.mock('@/features/notifications/components/ReminderSync', () => ({ default: () => null }))
 vi.mock('@/features/notifications/components/NotificationSync', () => ({ default: () => null }))
+vi.mock('@/features/tags/components/TagSync', () => ({ default: () => null }))
 vi.mock('./FirstSyncSheet', () => ({ default: () => null }))
 
 const { default: SyncManager, useSyncManager } = await import('./SyncManager')

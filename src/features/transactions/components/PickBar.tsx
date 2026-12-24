@@ -48,7 +48,7 @@ export default function PickBar({ rows, onTag, onCategory, onDelete }: PickBarPr
           onClick={a.onClick}
           disabled={a.off}
           className={cx(
-            'press press-fade flex-1 h-14 flex flex-col items-center justify-center gap-1.5 text-12 font-semibold disabled:opacity-35',
+            'press press-fade flex-1 h-14 flex flex-col items-center justify-center gap-1.5 text-12 font-semibold disabled:opacity-40',
             a.tone || 'text-slate-700 dark:text-slate-200',
           )}
         >

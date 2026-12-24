@@ -45,6 +45,7 @@ vi.mock('@/db/db', () => ({
     recurring: { toArray: async () => store.recurring },
     meta: { toArray: async () => store.rows, put: async () => {} },
     goals: { toArray: async () => [] },
+    trips: { toArray: async () => [] },
     accounts: { toArray: async () => [] },
   },
   UNSYNCED: 0,

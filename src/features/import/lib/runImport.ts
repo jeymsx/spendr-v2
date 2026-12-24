@@ -44,6 +44,7 @@ const CARRIED = [
   'baseAmount',
   'baseCurrency',
   'adjust',
+  'tags',
 ] as const satisfies ReadonlyArray<keyof CarriedFields>
 
 /**

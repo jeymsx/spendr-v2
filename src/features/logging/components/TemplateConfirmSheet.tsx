@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react'
 
 import db, { UNSYNCED } from '@/db/db'
+import { fieldsFor } from '@/db/tags'
 import { applyBalanceEffect } from '@/db/txHelpers'
 import { CardThumb, TransferLegs } from '@/features/accounts/components/AccountLine'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
+import { tagRows } from '@/features/tags/lib/tagRows'
+import { tagsOn } from '@/features/tags/lib/tags'
 import { receivedLeg } from '@/features/transactions/lib/transferLegs'
 import { IconTemplate } from '@/shared/components/Icons'
 import { useTable } from '@/shared/hooks/useTable'
@@ -11,6 +14,7 @@ import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt, baseDecimals } from '@/shared/lib/money/money'
 import { parseMoney, moneyChangeHandler, numToMoneyStr } from '@/shared/lib/money/moneyInput'
 import { KIND, type KindLook } from '@/shared/lib/tones'
+import { toDateInput } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
 import AmountHero from '@/shared/ui/AmountHero'
 import AmountInput from '@/shared/ui/AmountInput'
@@ -38,6 +42,7 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
 
   const accounts = useTable('accounts', [])
   const categories = useTable('categories', [])
+  const trips = useTable('trips', [])
 
   useEffect(() => {
     if (open && template) {
@@ -115,8 +120,14 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
           })
         })
       } else {
-        await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
-          await db.transactions.add({
+        /* An expense on a trip's days starts with the trip's tag, as it does
+           on the form; there is no field here to show it in, so it is said
+           after, with the way out. */
+        const tags = template!.type === 'expense' ? tagsOn(trips, toDateInput(now)) : []
+        const tagged = await fieldsFor(tags)
+        const id = await db.transaction('rw', [db.transactions, db.accounts, db.balances], async () => {
+          const added = await db.transactions.add({
+            ...tagged,
             txId: crypto.randomUUID(),
             type: template!.type,
             amount,
@@ -128,7 +139,18 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
             updatedAt: updISO,
           })
           await applyBalanceEffect({ type: template!.type, amount, account: template!.account })
+          return added
         })
+        if (tags.length) {
+          const row = await db.transactions.get(id)
+          const words = tags.map(t => `#${t}`).join(' ')
+          showToast(`Saved to ${words}`, 'success', {
+            actionLabel: tags.length === 1 ? `Not ${words}` : 'No tags',
+            onAction: () => row && tagRows(showToast, [row], { remove: tags }),
+          })
+          onClose()
+          return
+        }
       }
       showToast('Transaction saved')
       onClose()

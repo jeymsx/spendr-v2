@@ -8,9 +8,9 @@ import { rangeWords } from '@/shared/lib/months'
 import { isoToDateInput, toDateInput } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
-import Card from '@/shared/ui/Card'
 import ListRow from '@/shared/ui/ListRow'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import type { Transaction } from '@/types'
 
@@ -67,7 +67,7 @@ export default function MissedSheet({ open, onClose, tag, rows }: MissedSheetPro
       }
     >
       <div className="pb-2">
-        <Card clip>
+        <SheetList>
           {rows.map((t, i) => (
             <ListRow
               key={t.id}
@@ -80,7 +80,7 @@ export default function MissedSheet({ open, onClose, tag, rows }: MissedSheetPro
               onClick={() => toggle(t.id!)}
             />
           ))}
-        </Card>
+        </SheetList>
       </div>
     </Sheet>
   )

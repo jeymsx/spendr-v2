@@ -159,6 +159,7 @@ describe('what a row carries through', () => {
     'baseAmount',
     'baseCurrency',
     'adjust',
+    'tags',
   ]
 
   it('reads every field the export writes, under its own name', () => {
@@ -182,6 +183,7 @@ describe('what a row carries through', () => {
       baseAmount: -2900,
       baseCurrency: 'php',
       adjust: 'value',
+      tags: ['baguio', 'year-end'],
     }
     const { rows } = parseCSV(transactionsToCsv([full]))
     expect(rows[0]).toMatchObject({
@@ -194,6 +196,7 @@ describe('what a row carries through', () => {
       baseAmount: -2900,
       baseCurrency: 'PHP',
       adjust: 'value',
+      tags: ['baguio', 'year-end'],
       payment: 'Card',
       amount: -50,
     })
@@ -236,6 +239,14 @@ describe('what a row carries through', () => {
     expect(parseCSV(transactionsToCsv([{ ...base, toAmount: 0, toCurrency: 'PHP' }])).rows[0]).not.toHaveProperty(
       'toAmount',
     )
+  })
+
+  it('reads tags somebody typed by hand, with commas or their #', () => {
+    const csv = [
+      'txId,type,date,description,category,payment,account,fromAccount,toAccount,amount,tags',
+      'x,expense,2026-09-10T04:00:00.000Z,,Food,,Cash,,,5,"#Baguio, gifts"',
+    ].join('\n')
+    expect(parseCSV(csv).rows[0].tags).toEqual(['baguio', 'gifts'])
   })
 
   it('ignores an adjust value it does not know', () => {

