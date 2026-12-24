@@ -228,6 +228,46 @@ describe('pullPreferences', () => {
     expect((metaStore.get('forecastSettings')!.value as { income?: string }).income).toBe('recurring')
   })
 
+  /* 042: the plan for this payday, so the phone and the laptop say the same
+     is left to spend - checked on the way in, like the rest. */
+  it('brings the payday plan across, cleaned up, unless one was made here since', async () => {
+    const plan = {
+      from: '2026-12-15',
+      until: '2026-12-30',
+      keep: 0,
+      savings: 5000,
+      cards: { c1: { choice: 'half', putOff: 3800, through: '2026-12-11' }, c2: { choice: 'most' } },
+      lines: [
+        { id: 'a', name: 'Gifts', amount: 900 },
+        { id: 'b', name: '', amount: 50 },
+      ],
+      currency: 'PHP',
+      madeAt: NEW,
+    }
+    remote.row = { payday_plan: plan, updated_at: NEW }
+    await pullPreferences('u1')
+    expect(metaStore.get('paydayPlan')!.value).toEqual({
+      ...plan,
+      cards: { c1: plan.cards.c1 },
+      lines: [plan.lines[0]],
+    })
+
+    const mine = { ...plan, savings: 7000 }
+    metaStore.set('paydayPlan', { key: 'paydayPlan', value: mine, updatedAt: '2026-09-15T00:00:00.000Z' })
+    await pullPreferences('u1')
+    expect(metaStore.get('paydayPlan')!.value).toEqual(mine)
+  })
+
+  it('leaves a plan alone when the server has none, or one it cannot read', async () => {
+    const mine = { key: 'paydayPlan', value: { savings: 1 }, updatedAt: OLD }
+    metaStore.set('paydayPlan', mine)
+    remote.row = { payday_plan: null, updated_at: NEW }
+    await pullPreferences('u1')
+    remote.row = { payday_plan: { from: 'soon' }, updated_at: NEW }
+    await pullPreferences('u1')
+    expect(metaStore.get('paydayPlan')).toEqual(mine)
+  })
+
   /* 029: the Trend chart's settings travel the same way. */
   it('brings the trend settings across, cleaned up', async () => {
     remote.row = {

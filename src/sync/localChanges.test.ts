@@ -280,6 +280,8 @@ describe('watchLocalChanges', () => {
       'forecastSettings',
       'forecastFloor',
       'trendSettings',
+      'yearPlan',
+      'paydayPlan',
     ]) {
       expect(SYNCED_META_KEYS.has(k), k).toBe(true)
     }

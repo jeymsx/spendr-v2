@@ -9,6 +9,7 @@ import {
 import { TREND_SETTINGS_KEY, readTrendSettings } from '@/features/insights/lib/trendSettings'
 import { SMART_LOGGING_KEY, readSmartChoice } from '@/features/logging/lib/smart/smartLogging'
 import { NUDGE_KEY } from '@/features/notifications/lib/nudge'
+import { PAYDAY_PLAN_KEY, readPaydayPlan } from '@/features/payday/lib/paydayPlan'
 import { YEAR_PLAN_KEY, readYearPlan } from '@/features/recap/lib/yearPlan'
 import { lookChosenAt } from '@/shared/lib/lookStamp'
 import { DEFAULT_ACCENT } from '@/shared/lib/tones'
@@ -33,6 +34,7 @@ export async function pushPreferences(userId: string) {
     trendMeta,
     planMeta,
     smartMeta,
+    paydayMeta,
   ] = await Promise.all([
     db.meta.get('displayName'),
     db.meta.get('currency'),
@@ -44,6 +46,7 @@ export async function pushPreferences(userId: string) {
     db.meta.get(TREND_SETTINGS_KEY),
     db.meta.get(YEAR_PLAN_KEY),
     db.meta.get(SMART_LOGGING_KEY),
+    db.meta.get(PAYDAY_PLAN_KEY),
   ])
   const accentColor = localStorage.getItem('accentColor') ?? DEFAULT_ACCENT
   /* 'spendr-theme' - ThemeContext namespaces its key. Theme and accent both
@@ -67,6 +70,7 @@ export async function pushPreferences(userId: string) {
     trendMeta,
     planMeta,
     smartMeta,
+    paydayMeta,
   ]
     .map(m => (m?.updatedAt ? new Date(m.updatedAt).getTime() : 0))
     .reduce((a, b) => Math.max(a, b), Math.max(lookChosenAt('theme'), lookChosenAt('accent')))
@@ -99,6 +103,9 @@ export async function pushPreferences(userId: string) {
        has one stamp for everything in it, and a newer currency must not carry
        an older answer about what may leave the phone. */
     smart_logging: typeof smartMeta?.value === 'boolean' ? { on: smartMeta.value, at: smartMeta.updatedAt } : null,
+    /* 042. The plan for this payday (features/payday/lib/paydayPlan.ts), so the
+       phone and the laptop say the same thing is left to spend. */
+    payday_plan: paydayMeta?.value ?? null,
     updated_at: new Date(localTs || Date.now()).toISOString(),
   }
   const { error } = await (await getSupabase()).from('user_preferences').upsert(row, { onConflict: 'user_id' })
@@ -226,5 +233,9 @@ export async function pullPreferences(userId: string, { first = false }: { first
     if (!mine || Date.parse(smart.at) > Date.parse(mine)) {
       await db.meta.put({ key: SMART_LOGGING_KEY, value: smart.on, updatedAt: smart.at })
     }
+  }
+  const payday = data.payday_plan != null ? readPaydayPlan(data.payday_plan) : null
+  if (payday && !(await localIsNewer(PAYDAY_PLAN_KEY))) {
+    await db.meta.put({ key: PAYDAY_PLAN_KEY, value: payday, updatedAt: data.updated_at })
   }
 }

@@ -5,6 +5,9 @@ import { challengeDef } from '@/features/achievements/lib/challenges'
 import { billCategories } from '@/features/budget/lib/billLimits'
 import { budgetLevel, isBudgeted, BUDGET_NEAR_PCT } from '@/features/budget/lib/budgetLevels'
 import { effectiveLimit } from '@/features/budget/lib/rollover'
+import { isoDay } from '@/features/payday/lib/days'
+import { plainMoney, untilWords } from '@/features/payday/lib/leftWords'
+import { PLAN_URL } from '@/features/payday/lib/planLink'
 import { addMonths, monthKeyOf, wrappedMessage } from '@/features/recap/lib/recap'
 import { isBillRecurring, parseDateLocal } from '@/features/recurring/lib/recurring'
 import { dueTransfers, MOVE_URL, transferMessage } from '@/features/recurring/lib/transfers'
@@ -18,6 +21,7 @@ import { txMonthKey } from '@/shared/lib/txDate'
 import { cardStatements, cardUrl, CARD_LEAD_DAYS, REMINDER_HOUR, stableKey } from './reminders'
 
 import type { buildForecast } from '@/features/insights/lib/forecast'
+import type { Landed, PayPeriod } from '@/features/payday/lib/payPeriod'
 import type { Account, Category, ChallengeRow, Recurring, Transaction, WishRow } from '@/types'
 
 /**
@@ -83,6 +87,7 @@ export type NotificationKind =
   | 'forecast-short'
   | 'backup-stale'
   | 'wish-ready'
+  | 'payday'
 
 export interface FeedItem {
   id: string
@@ -140,6 +145,9 @@ export interface NotificationInput {
   /** the next 30 days, when the caller has worked it out - for the warning
    *  that money runs short, or under the floor */
   forecast?: ReturnType<typeof buildForecast> | null
+  /** pay that has just come in and is not planned yet (payday/lib/leftWords freshPay),
+   *  with the payday it runs to */
+  payday?: { landed: Landed; period: PayPeriod } | null
   /** when a backup file was last saved, or null for never; undefined leaves
    *  the reminder out */
   lastBackup?: string | null
@@ -158,6 +166,7 @@ export function collectNotifications({
   globalRollover = false,
   whatsNew = null,
   forecast = null,
+  payday = null,
   lastBackup = undefined,
   now = new Date(),
 }: NotificationInput = {}): FeedItem[] {
@@ -367,6 +376,20 @@ export function collectNotifications({
         url: '/insights/forecast',
       })
     }
+  }
+
+  // ── Pay that came in: once for each payday, by the day it landed ──
+  if (payday) {
+    const { landed, period } = payday
+    offer({
+      id: `payday:${isoDay(landed.date)}`,
+      kind: 'payday',
+      // Pay has a day and no hour: today's is dated when it is first seen.
+      at: (dayHeading(landed.date, now) === 'Today' ? now : at9(landed.date)).toISOString(),
+      title: 'Your pay is in',
+      body: `Plan the ${plainMoney(landed.amount)} ${untilWords(period, now)}`,
+      url: PLAN_URL,
+    })
   }
 
   // ── Backups: a file of your own once the last one is two weeks old ──
@@ -641,6 +664,14 @@ export function freshBudgetToast(fresh: FeedItem[] | null | undefined, now: Date
   const names = [...byName.keys()].join(' and ')
   const overs = [...byName.values()].filter(Boolean).length
   return `${names} ${overs === 0 ? 'are near their limits' : overs === byName.size ? 'are over budget' : 'need a look'}`
+}
+
+/**
+ * The pay a pass has just found, when it came in today: worth offering the
+ * plan on the spot. Found later, on a first sync say, it waits in the bell.
+ */
+export function freshPayday(fresh: FeedItem[] | null | undefined, now: Date): FeedItem | null {
+  return (fresh ?? []).find(n => n.kind === 'payday' && dayHeading(new Date(n.at), now) === 'Today') ?? null
 }
 
 /**

@@ -95,6 +95,7 @@ const OPTIONAL_COLS: Record<string, string[]> = {
     'forecast_floor',
     'trend_settings',
     'year_plan',
+    'payday_plan',
     // 043. Until it runs, smart logging stays on the device it was turned on.
     'smart_logging',
   ],

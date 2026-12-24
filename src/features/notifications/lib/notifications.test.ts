@@ -7,6 +7,7 @@ import {
   groupByDay,
   timeOf,
   freshBudgetToast,
+  freshPayday,
 } from './notifications'
 
 import type { FeedItem, NotificationInput } from './notifications'
@@ -656,6 +657,49 @@ describe('backups', () => {
     expect(collectNotifications({ transactions: entries(20), now: NOW }).some(n => n.kind === 'backup-stale')).toBe(
       false,
     )
+  })
+})
+
+describe('the bell, for pay that came in', () => {
+  const payday = {
+    landed: { date: new Date(2026, 11, 15), amount: 24000 },
+    period: {
+      from: new Date(2026, 11, 15),
+      until: new Date(2026, 11, 30),
+      days: 15,
+      kind: 'payday' as const,
+      landed: { date: new Date(2026, 11, 15), amount: 24000 },
+      planned: false,
+    },
+  }
+  const pays = (feed: FeedItem[]) => feed.filter(n => n.kind === 'payday')
+
+  it('offers the plan once for each payday, and opens it', () => {
+    const today = new Date(2026, 11, 15, 8)
+    const [first, ...rest] = pays(collectNotifications({ payday, now: today }))
+    expect(rest).toEqual([])
+    expect(first).toMatchObject({
+      id: 'payday:2026-12-15',
+      at: today.toISOString(),
+      title: 'Your pay is in',
+      body: 'Plan the ₱24,000 until Dec 30',
+      url: '/?plan=payday',
+    })
+    // The same id two days on, so the list does not get it twice.
+    const [later] = pays(collectNotifications({ payday, now: new Date(2026, 11, 17, 10) }))
+    expect(later.id).toBe(first.id)
+  })
+
+  it('says nothing without any', () => {
+    expect(pays(collectNotifications({ payday: null, now: new Date(2026, 11, 15, 8) }))).toEqual([])
+  })
+
+  it('is worth a toast on the day, and only then', () => {
+    const now = new Date(2026, 11, 15, 20)
+    const found = collectNotifications({ payday, now: new Date(2026, 11, 15, 8) })
+    expect(freshPayday(found, now)?.id).toBe('payday:2026-12-15')
+    expect(freshPayday(found, new Date(2026, 11, 16, 8))).toBeNull()
+    expect(freshPayday([], now)).toBeNull()
   })
 })
 

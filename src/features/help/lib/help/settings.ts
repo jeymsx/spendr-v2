@@ -26,6 +26,7 @@ export const SETTINGS: HelpArticle[] = [
         p: 'Credit cards and loans: three days before the due date, on the day, and the day after if the statement is still unpaid. A card needs its due day set for these.',
       },
       { p: 'Bills: on the day they are due, and the day after if you have not posted them yet.' },
+      { p: 'Paydays: when your pay comes in, once, with a way to plan it.' },
       { p: 'Budgets: when a category reaches 80% of its limit, and again when it goes over.' },
       { p: 'The forecast: once a month, if money could run short or drop below your floor in the next 30 days.' },
       { p: 'Backups: when your last backup file is two weeks old, once you have logged at least 10 entries.' },

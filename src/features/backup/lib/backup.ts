@@ -530,6 +530,7 @@ const BACKUP_META_KEYS = [
   'trendSettings',
   'dismissedBills',
   'yearPlan',
+  'paydayPlan',
 ]
 
 /**

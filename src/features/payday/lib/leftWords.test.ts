@@ -5,6 +5,7 @@ import {
   dayMoney,
   fewNames,
   figuresFor,
+  freshPay,
   leftNote,
   leftRows,
   leftWords,
@@ -181,5 +182,30 @@ describe('how money is written', () => {
     expect(fewNames([])).toBe('')
     expect(fewNames(['A', 'B'])).toBe('A and B')
     expect(fewNames(['A', 'B', 'C', 'D'])).toBe('A, B and 2 more')
+  })
+})
+
+describe('pay that has just come in', () => {
+  const day = (n: number) => new Date(2026, 11, n, 12)
+
+  it('is offered a plan for its first days', () => {
+    expect(freshPay(run({ now: day(15) }), day(15))?.amount).toBe(24000)
+    expect(freshPay(run({ now: day(18) }), day(18))).not.toBeNull()
+    expect(freshPay(run({ now: day(19) }), day(19))).toBeNull()
+  })
+
+  it('is not once there is a plan, or with no next payday to plan to', () => {
+    const plan = {
+      from: '2026-12-15',
+      until: '2026-12-30',
+      keep: 0,
+      savings: 0,
+      cards: {},
+      lines: [],
+      currency: 'PHP',
+      madeAt: '',
+    }
+    expect(freshPay(run({ now: day(15), plan }), day(15))).toBeNull()
+    expect(freshPay(run({ now: day(15), recurring: [] }), day(15))).toBeNull()
   })
 })

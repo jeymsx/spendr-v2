@@ -39,12 +39,15 @@ const GAP = { none: '', tight: 'mb-1', normal: 'mb-2', loose: 'mb-3' }
 /** The page gutter, for a heading that is not already inside one. */
 const INSET = { none: '', gutter: 'px-5' }
 
+const ACTION = 'relative hit-slop [--hit-x:-8px] text-xs font-medium text-primary shrink-0 active:opacity-70'
+
 export interface SectionHeadingProps {
   children?: React.ReactNode
   subtitle?: React.ReactNode
   action?: React.ReactNode
   actionLabel?: React.ReactNode
   actionTo?: string | null
+  onAction?: () => void
   align?: 'baseline' | 'center'
   inset?: keyof typeof INSET
   gap?: keyof typeof GAP
@@ -60,6 +63,8 @@ export default function SectionHeading({
   /** A route away from here. Rendered as the app's "See all" link. */
   actionLabel = null,
   actionTo = null,
+  /** The same words for something that opens over the page instead. */
+  onAction,
   align = 'baseline',
   inset = 'gutter',
   gap = 'loose',
@@ -83,12 +88,14 @@ export default function SectionHeading({
       {action}
 
       {actionLabel && actionTo && (
-        <Link
-          to={actionTo}
-          className="press press-fade relative hit-slop [--hit-x:-8px] text-xs font-medium text-primary shrink-0 active:opacity-70"
-        >
+        <Link to={actionTo} className={cx('press press-fade', ACTION)}>
           {actionLabel}
         </Link>
+      )}
+      {actionLabel && onAction && (
+        <button type="button" onClick={onAction} className={cx('press press-fade', ACTION)}>
+          {actionLabel}
+        </button>
       )}
     </div>
   )

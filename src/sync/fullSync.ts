@@ -199,6 +199,7 @@ const PERSONAL_META_KEYS = [
   'deletedTxIds',
   'yearPlan',
   'smartLogging',
+  'paydayPlan',
 ]
 
 /**

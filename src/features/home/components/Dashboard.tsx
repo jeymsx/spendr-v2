@@ -15,7 +15,9 @@ import { combinedParentBalances } from '@/features/home/lib/homeAccounts'
 import { pileTilesFor } from '@/features/home/lib/pileTiles'
 import LeftSheet from '@/features/payday/components/LeftSheet'
 import LeftToSpendCard from '@/features/payday/components/LeftToSpendCard'
+import PlanSheet from '@/features/payday/components/plan/PlanSheet'
 import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
+import usePlanLink from '@/features/payday/hooks/usePlanLink'
 import LazyWrappedCard from '@/features/recap/components/LazyWrappedCard'
 import { YearWrappedCard } from '@/features/recap/components/year/YearWrappedEntry'
 import { isIncomeRecurring } from '@/features/recurring/lib/recurring'
@@ -53,6 +55,8 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
   const [noteOpen, setNoteOpen] = useState(false)
   // What left to spend is made of.
   const [leftOpen, setLeftOpen] = useState(false)
+  const [planOpen, setPlanOpen] = useState(false)
+  usePlanLink(() => setPlanOpen(true))
 
   // ── Live queries ─────────────────────────────────────────────────────────────
   const {
@@ -216,8 +220,17 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
      page is a door in the row above. */
   const leftSection = (
     <>
-      <LeftToSpendCard l={left} onOpen={() => setLeftOpen(true)} />
-      <LeftSheet open={leftOpen} onClose={() => setLeftOpen(false)} l={left} />
+      <LeftToSpendCard l={left} onOpen={() => setLeftOpen(true)} onPlan={() => setPlanOpen(true)} />
+      <LeftSheet
+        open={leftOpen}
+        onClose={() => setLeftOpen(false)}
+        l={left}
+        onPlan={() => {
+          setLeftOpen(false)
+          setPlanOpen(true)
+        }}
+      />
+      <PlanSheet open={planOpen} onClose={() => setPlanOpen(false)} />
     </>
   )
   const templatesSection = (

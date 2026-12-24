@@ -55,6 +55,10 @@ export default function RollingNumber({ value, format, id, className = '' }: Rol
     shown.set(id, value)
     onScreen.current = { id, v: value }
     if (!text || text.nodeType !== Node.TEXT_NODE) return
+    /* The roll this one interrupts has just put its own last figure here, over
+       the one React rendered. Without a new roll to replace it - a value that
+       went away and came straight back - it would stay. */
+    text.nodeValue = formatRef.current(value)
     if (from == null || !Number.isFinite(from) || !Number.isFinite(value)) return
     if (Math.abs(from - value) < 0.005 || prefersReducedMotion()) return
     if (typeof requestAnimationFrame !== 'function') return

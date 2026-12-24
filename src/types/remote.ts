@@ -266,6 +266,7 @@ export type RemotePreferences = {
   trend_settings?: unknown
   year_plan?: unknown
   smart_logging?: unknown
+  payday_plan?: unknown
   updated_at?: string
 }
 

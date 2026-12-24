@@ -4,6 +4,7 @@ import { FORECAST_FLOOR_KEY, FORECAST_SETTINGS_KEY } from '@/features/insights/l
 import { TREND_SETTINGS_KEY } from '@/features/insights/lib/trendSettings'
 import { SMART_LOGGING_KEY } from '@/features/logging/lib/smart/smartLogging'
 import { NUDGE_KEY } from '@/features/notifications/lib/nudge'
+import { PAYDAY_PLAN_KEY } from '@/features/payday/lib/paydayPlan'
 import { YEAR_PLAN_KEY } from '@/features/recap/lib/yearPlan'
 
 import { isWritingRemote } from './syncSignal'
@@ -64,6 +65,7 @@ export const SYNCED_META_KEYS = new Set([
   TREND_SETTINGS_KEY,
   YEAR_PLAN_KEY,
   SMART_LOGGING_KEY,
+  PAYDAY_PLAN_KEY,
 ])
 
 /**

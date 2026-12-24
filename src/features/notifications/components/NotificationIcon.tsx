@@ -131,6 +131,14 @@ const GLYPHS = {
       <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
     </>
   ),
+  // A note with a coin on it: pay that came in.
+  pay: (
+    <>
+      <rect x="2" y="6" width="20" height="12" rx="2" />
+      <circle cx="12" cy="12" r="2.5" />
+      <path d="M6 12h.01M18 12h.01" />
+    </>
+  ),
   // A wrapped present: a wish whose wait is over.
   gift: (
     <>
@@ -172,6 +180,7 @@ export const NOTIFICATION_KINDS: Partial<Record<string, { glyph: keyof typeof GL
   'forecast-short': { glyph: 'dip', tone: 'late' },
   'backup-stale': { glyph: 'save', tone: 'news' },
   'wish-ready': { glyph: 'gift', tone: 'news' },
+  payday: { glyph: 'pay', tone: 'good' },
 }
 
 export interface NotificationIconProps {

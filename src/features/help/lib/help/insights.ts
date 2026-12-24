@@ -166,7 +166,9 @@ export const INSIGHTS: HelpArticle[] = [
       {
         p: 'A card purchase comes off the day you buy it, so paying the card later doesn’t change the number. Marking a bill as paid doesn’t either: it was already taken off. Pay isn’t counted until it lands.',
       },
-      { p: 'Press it to see what it adds up from.' },
+      {
+        p: 'Press it to see what it adds up from, or to plan this payday: how much of a card to pay, and what to save.',
+      },
       {
         p: 'With no payday to count to, it looks at the next 2 weeks. If more is due than you have, it says how much you’re short by.',
       },
@@ -177,7 +179,53 @@ export const INSIGHTS: HelpArticle[] = [
         tip: 'A floor in Forecast settings is kept out of the number too, unless your savings already cover it.',
       },
     ],
-    related: ['forecast', 'add-payday', 'add-bill'],
+    related: ['plan-payday', 'forecast', 'add-payday', 'add-bill'],
+  },
+  {
+    id: 'plan-payday',
+    topic: 'insights',
+    title: 'How do I plan a payday?',
+    summary:
+      'Press Left to spend on Home, then Plan this payday. Check what comes off your pay before the next one, and press Use this plan.',
+    keywords: [
+      'salary',
+      'sahod',
+      'sweldo',
+      'plan',
+      'set aside',
+      'half of the card',
+      'pay card in two paydays',
+      'minimum payment',
+      'envelope',
+      'budget my salary',
+    ],
+    body: [
+      {
+        p: 'When your pay comes in, Spendr offers to plan it, once, and the offer stays in the bell. You can also open it any time from Left to spend.',
+      },
+      {
+        p: 'Every line is already filled in: your bills until the next payday, your credit cards, savings, and what’s left to spend. If it looks right, press Use this plan. The next payday starts from the one before.',
+      },
+      {
+        steps: [
+          'Press a card to choose All of it, Half now, half next payday, Only the minimum, or Another amount.',
+          'Press Savings to say how much of this pay you want to put away.',
+          'Press Add another line for anything else, like groceries or money for family.',
+          'Press the date if your next payday is another day.',
+        ],
+      },
+      {
+        p: 'Half now, half next payday still pays the bill by its due date. When the due date comes before your next payday it can’t, and the row says so.',
+      },
+      {
+        p: 'Name a line after a category and what you spend there comes off the line first, so it isn’t counted twice.',
+      },
+      {
+        tip: 'A plan doesn’t move money or log anything. It only decides what Left to spend says. Move the savings and pay the card yourself, and log it as you always do.',
+      },
+      { go: '/?plan=payday', label: 'Plan this payday' },
+    ],
+    related: ['safe-to-spend', 'add-payday', 'pay-credit-card'],
   },
   {
     id: 'wrapped',
