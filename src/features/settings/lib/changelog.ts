@@ -32,6 +32,33 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ kind, title, desc }) => ({ kind, title, desc })),
   },
   {
+    version: '1.9.0',
+    date: '2026-12-24',
+    items: [
+      {
+        kind: 'new',
+        title: 'Your week',
+        desc: 'Each Monday, see how last week compared with your usual, and one thing to try.',
+      },
+      {
+        kind: 'new',
+        title: 'Tidy entries',
+        desc: 'Find wrong categories and misspelled names, and fix them all in one tap.',
+      },
+      {
+        kind: 'new',
+        title: 'One line about your year',
+        desc: 'Your yearly Wrapped now points out one thing that stood out.',
+      },
+      {
+        kind: 'improved',
+        title: 'Check what you said',
+        desc: 'In Ask Spendr, your words land in the box first, so you can fix them.',
+      },
+      SMALL_FIXES,
+    ],
+  },
+  {
     version: '1.8.0',
     date: '2026-12-24',
     items: [

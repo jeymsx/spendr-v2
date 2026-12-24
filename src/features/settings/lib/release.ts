@@ -20,7 +20,7 @@ import { version } from '../../../../package.json'
 export const APP_VERSION = version
 
 /** When this release went out, 'YYYY-MM-DD'. */
-export const RELEASE_DATE = '2026-12-24'
+export const RELEASE_DATE = '2026-12-25'
 
 export type ReleaseKind = 'new' | 'improved' | 'fixed'
 
@@ -42,28 +42,28 @@ export const SMALL_FIXES: ReleaseNote = { icon: 'settings', kind: 'fixed', title
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    icon: 'calendar',
+    icon: 'sparkle',
     kind: 'new',
-    title: 'Your week',
-    desc: 'Each Monday, see how last week compared with your usual, and one thing to try.',
+    title: 'Advice from Ask Spendr',
+    desc: 'Ask how to pay off a card or save more, answered with your own numbers.',
   },
   {
-    icon: 'categories',
+    icon: 'wallet',
     kind: 'new',
-    title: 'Tidy entries',
-    desc: 'Find wrong categories and misspelled names, and fix them all in one tap.',
+    title: 'Split money coming in',
+    desc: 'Tell Ask Spendr what you’re expecting, and it shows how to divide it.',
   },
   {
-    icon: 'gift',
-    kind: 'new',
-    title: 'One line about your year',
-    desc: 'Your yearly Wrapped now points out one thing that stood out.',
-  },
-  {
-    icon: 'compose',
+    icon: 'notes',
     kind: 'improved',
-    title: 'Check what you said',
-    desc: 'In Ask Spendr, your words land in the box first, so you can fix them.',
+    title: 'Talk for a minute',
+    desc: 'Record up to 60 seconds, with a countdown and a button to say the rest.',
+  },
+  {
+    icon: 'trash',
+    kind: 'fixed',
+    title: 'Deleted things stay deleted',
+    desc: 'Something you delete while Spendr is syncing no longer comes back.',
   },
   SMALL_FIXES,
 ]

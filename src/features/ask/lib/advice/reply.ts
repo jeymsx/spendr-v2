@@ -151,7 +151,7 @@ function offersFrom(sent: unknown, said: string, ledger: Ledger): Offer[] {
         id: 'payday',
         icon: 'calendar',
         title: 'Plan this payday',
-        note: 'What goes to cards, savings and you',
+        note: 'Cards, savings, then you',
         label: 'Plan',
         action: { do: 'open', to: PLAN_URL },
       })
