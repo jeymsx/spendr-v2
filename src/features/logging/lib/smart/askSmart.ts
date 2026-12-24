@@ -4,7 +4,7 @@ import type { Heard, SentEntry, SentLine } from './types'
 
 /**
  * Asking spendr-ai (supabase/functions/spendr-ai), the only thing here that
- * reaches the network. Whoever calls this has checked that smart logging is
+ * reaches the network. Whoever calls this has checked that smart reading is
  * on (hooks/useSmartLogging).
  *
  * It answers with a code rather than throwing: every way it can fail is an
@@ -79,13 +79,13 @@ export function limitsReset(now = new Date()): string {
 export function smartTrouble(code: SmartCode, now = new Date()): string {
   switch (code) {
     case 'off':
-      return 'Smart logging isn’t available right now'
+      return 'Smart reading isn’t available right now'
     case 'signed-out':
-      return 'Sign in again to use smart logging'
+      return 'Sign in again to use smart reading'
     case 'limit-you':
-      return `You’ve used today’s smart logging. It’s back after ${limitsReset(now)}`
+      return `You’ve used today’s smart reading. It’s back after ${limitsReset(now)}`
     case 'limit-all':
-      return `Smart logging is used up for today. It’s back after ${limitsReset(now)}`
+      return `Smart reading is used up for today. It’s back after ${limitsReset(now)}`
     case 'offline':
       return 'You’re offline'
     case 'too-long':

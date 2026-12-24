@@ -55,7 +55,8 @@ export function trip(intent: Extract<Intent, { do: 'trip' }>, { trips, left: l, 
         },
       ],
     },
-    after: 'What you log on those days gets the tag, and your monthly limits stay as they are.',
+    after:
+      'What you log on those days gets the tag, and your monthly limits stay as they are. If Reminders is on, I’ll tell you what’s left at 9 each night.',
     glad: after == null || after >= 0,
   }
 }

@@ -49,7 +49,7 @@ export function missing(e: ToLog): Missing | null {
 
 /**
  * Whether the phone read all of it by itself. What it could not is worth
- * asking smart logging about; an amount that is simply not there is not, and
+ * asking smart reading about; an amount that is simply not there is not, and
  * neither is an account nobody named.
  */
 export function isSettled(e: ToLog): boolean {

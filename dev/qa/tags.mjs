@@ -1,11 +1,11 @@
 // Tags and trips. `PART=form` types them, taps them and takes them off on the
 // add forms, before, during and after a trip's dates; the other parts are the
-// pages that read them.
+// pages that read them. `quick` is the same words typed into quick log.
 //   PART=form THEME=dark node dev/qa/tags.mjs
 import { APP, session, sleep } from './harness.mjs'
 
 const THEME = process.env.THEME ?? 'dark'
-const PARTS = (process.env.PART ?? 'form,pick,page,insights,web').split(',')
+const PARTS = (process.env.PART ?? 'form,quick,pick,page,insights,web').split(',')
 const DAY = n => {
   const d = new Date()
   d.setDate(d.getDate() + n)
@@ -75,7 +75,7 @@ const fresh = async () => {
   await s.send('Page.navigate', { url: APP + '/dev/seed-sample-data.html' })
   await s.until(`document.getElementById('status')?.textContent.startsWith('Sample data loaded')`, 60000)
   await s.evaluate(
-    `localStorage.setItem('spendr-view-mode', 'phone'); localStorage.setItem('spendr-theme', '${THEME}')`,
+    `localStorage.setItem('spendr-view-mode', 'phone'); localStorage.setItem('spendr-theme', '${THEME === 'light' ? 'light' : 'dark'}'); localStorage.setItem('spendr-style', '${THEME === 'black' ? 'flat' : 'vivid'}')`,
   )
 }
 
@@ -471,6 +471,48 @@ if (PARTS.includes('insights')) {
     s.check(`and on the computer's ${name}`, /#baguio/.test(await text()) && /₱1,420\.00/.test(await text()))
     await s.shot(`tags-web-insights-${name}-${THEME}.png`)
   }
+}
+
+// Typed into quick log, and what the add form does with them.
+if (PARTS.includes('quick')) {
+  await fresh()
+  await trip()
+  const LOG = `document.querySelector('[aria-label="Quick log"][role=dialog]')`
+  const words = () => s.evaluate(`${LOG}?.innerText.replace(/\\s+/g, ' ') ?? ''`)
+  const openLog = async () => {
+    await s.goto(APP + '/?log=quick', 1200)
+    await s.until(`document.activeElement?.getAttribute('aria-label') === 'Quick log'`, 8000)
+  }
+  await openLog()
+  await type('taho 60 cash')
+  const known = await words()
+  s.check('the trip that is on shows before it is logged', /#baguio/.test(known), known)
+  await s.shot(`tags-quick-trip-${THEME}.png`)
+  await type(' #gi')
+  s.check(
+    'typing # offers one you have',
+    await s.until(`[...${LOG}.querySelectorAll('button')].some(b => b.textContent === '#gifts')`, 2000),
+  )
+  await s.shot(`tags-quick-typing-${THEME}.png`)
+  await click(`[...${LOG}.querySelectorAll('button')].find(b => b.textContent === '#gifts')`)
+  await sleep(300)
+  const field = await s.evaluate(`${LOG}.querySelector('input').value`)
+  s.check(
+    'picking it finishes the word, and the caret stays',
+    field === 'taho 60 cash #gifts ' && (await s.evaluate(`document.activeElement === ${LOG}.querySelector('input')`)),
+    field,
+  )
+  await s.shot(`tags-quick-${THEME}.png`)
+  await press('Enter', 'Enter', 13)
+  await s.until(DESC, 8000)
+  await sleep(700)
+  const form = await s.evaluate(`document.querySelector('[aria-label^="Tags: "]')?.getAttribute('aria-label') ?? null`)
+  s.check(
+    'the form has both, and neither is in the name',
+    /gifts/.test(form ?? '') && /baguio/.test(form ?? '') && !/#/.test(await value()),
+    `${form} / ${await value()}`,
+  )
+  await s.shot(`tags-quick-form-${THEME}.png`)
 }
 
 const errors = s.consoleLog.filter(

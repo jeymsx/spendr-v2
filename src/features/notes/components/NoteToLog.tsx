@@ -50,8 +50,8 @@ export interface NoteToLogProps {
  * and the list of them (features/logging/components/toLog/ToLogSheet.tsx) over
  * the note.
  *
- * Found on this phone, for free, with no smart logging and no signal
- * (notes/lib/noteLines.ts). Smart logging, when it is on, reads only the lines
+ * Found on this phone, for free, with no smart reading and no signal
+ * (notes/lib/noteLines.ts). Smart reading, when it is on, reads only the lines
  * the phone could not settle, and only once the list is open.
  *
  * What is logged is remembered on the note, beside its words
@@ -115,7 +115,7 @@ export default function NoteToLog({ note, hidden, flush, onOffer }: NoteToLogPro
   }
 
   /* The words kept are the lines' own, as the phone read them, so that the
-     next reading finds them. Smart logging can say one line is two things:
+     next reading finds them. Smart reading can say one line is two things:
      that line is done when all of what came of it is. */
   function settled(done: ToLog[]): string[] {
     const keys = new Set(done.map(e => e.key))

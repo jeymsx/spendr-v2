@@ -77,7 +77,15 @@ export const SETTINGS: HelpArticle[] = [
     title: 'How do I get reminders when Spendr is closed?',
     summary:
       'Turn on Reminders to get a notification on your phone before card, loan and bill due dates. It needs you signed in with Google.',
-    keywords: ['push notifications', 'notify me', 'due date reminder', 'alarm', 'remind me', 'phone notification'],
+    keywords: [
+      'push notifications',
+      'notify me',
+      'trip',
+      'due date reminder',
+      'alarm',
+      'remind me',
+      'phone notification',
+    ],
     body: [
       {
         p: 'Reminders put a notification on your phone before card payments and bills are due, even when Spendr is closed. A server sends them, so they need you signed in with Google.',
@@ -91,7 +99,7 @@ export const SETTINGS: HelpArticle[] = [
         ],
       },
       {
-        p: 'Cards and loans are reminded three days before and on the due day, and bills and recurring transfers on the day, all at 9:00 AM. You also get one on the 1st when your Wrapped is ready.',
+        p: 'Cards and loans are reminded three days before and on the due day, and bills and recurring transfers on the day, all at 9:00 AM. You also get one on the 1st when your Wrapped is ready. During a trip with a budget, one says what’s left of it at 9:00 PM each night, in place of the daily check-in.',
       },
       {
         p: 'Remind me is set on each device, so turn it on on every phone that should get them. Budget alerts, forecast warnings and backup reminders stay in the bell inside Spendr.',
@@ -283,7 +291,7 @@ export const SETTINGS: HelpArticle[] = [
     topic: 'settings',
     title: 'What does Spendr do with my data?',
     summary:
-      'It stays on your device unless you sign in to sync or turn on smart logging. No analytics, no ads, no tracking, and no connection to your bank.',
+      'It stays on your device unless you sign in to sync or turn on smart reading. No analytics, no ads, no tracking, and no connection to your bank.',
     keywords: ['privacy policy', 'safe', 'secure', 'data', 'tracking', 'terms', 'delete my data'],
     body: [
       {
@@ -293,7 +301,7 @@ export const SETTINGS: HelpArticle[] = [
         p: 'A few features reach out, and only when you use them. Cloud sync keeps a copy of your data in Spendr’s database so it can reach your other devices, and no other user can read it. Reminders store a short note for each one, such as a card’s due date and amount. Exchange rates are downloaded only if you hold an account in another currency, and the request carries nothing but your main currency’s code.',
       },
       {
-        p: 'Smart logging is off until you turn it on. When you log from a note or by voice, it sends the lines or the recording to Cloudflare to be read, with the names of your categories and accounts. Spendr doesn’t keep them, and your balances and transactions are never sent.',
+        p: 'Smart reading is off until you turn it on. When you log from a note or by voice, or ask Ask Spendr something it can’t work out by itself, it sends the lines, the recording or the question to Cloudflare to be read, with the names of your categories, accounts and tags. Spendr doesn’t keep them, and your balances and transactions are never sent.',
       },
       {
         p: 'If Spendr ever crashes, a short description of the error stays on your device. It is only sent if you include it in a bug report.',

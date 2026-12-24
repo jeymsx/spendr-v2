@@ -86,9 +86,9 @@ values; never put a service role key here.
 3. Turn on Google under Authentication, then Providers.
 4. For push reminders, deploy `supabase/functions/send-reminders` (its header
    lists the secrets it needs; `node scripts/vapid-keys.mjs` makes the keys).
-5. For smart logging, deploy `supabase/functions/spendr-ai` with JWT
+5. For smart reading, deploy `supabase/functions/spendr-ai` with JWT
    verification off. Its header lists the two Cloudflare secrets it needs.
-   Without it, everything else works and smart logging says it isn't available.
+   Without it, everything else works and smart reading says it isn't available.
 
 ## Scripts
 

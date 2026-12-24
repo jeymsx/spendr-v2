@@ -18,7 +18,7 @@ export interface SmartLogging {
   set: (on: boolean) => Promise<unknown>
 }
 
-/** Whether smart logging may be used, and its switch (lib/smart/smartLogging.ts). */
+/** Whether smart reading may be used, and its switch (lib/smart/smartLogging.ts). */
 export function useSmartLogging(): SmartLogging {
   const chosen = useMeta<boolean>(SMART_LOGGING_KEY)
   const signedIn = !!useAuthIfAny()?.user

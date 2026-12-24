@@ -32,6 +32,33 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ kind, title, desc }) => ({ kind, title, desc })),
   },
   {
+    version: '1.7.0',
+    date: '2026-12-24',
+    items: [
+      {
+        kind: 'new',
+        title: 'Bills calendar',
+        desc: 'Recurring now shows your month, with each bill’s logo on its day.',
+      },
+      {
+        kind: 'improved',
+        title: 'Clearer Net worth and Forecast',
+        desc: 'Both now show how the numbers add up, and what is safe to spend.',
+      },
+      {
+        kind: 'new',
+        title: 'Graphite and cleaner cards',
+        desc: 'A new grey accent, a darker Lights out, and light cards without the shadow.',
+      },
+      {
+        kind: 'improved',
+        title: 'Steadier pages',
+        desc: 'Pages open complete, and nothing jumps while they load.',
+      },
+      SMALL_FIXES,
+    ],
+  },
+  {
     version: '1.6.0',
     date: '2026-12-23',
     items: [

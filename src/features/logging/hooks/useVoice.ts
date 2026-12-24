@@ -32,7 +32,7 @@ export interface Voice {
   level: () => number
   /** The microphone beside the box: start listening, asking first if it has to. */
   tap: () => void
-  /** Smart logging was just turned on: carry on. */
+  /** Smart reading was just turned on: carry on. */
   carryOn: () => void
   /** What was said is all of it: read it. */
   done: () => void

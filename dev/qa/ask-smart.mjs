@@ -50,7 +50,7 @@ await sleep(500)
 await shot('turn-on')
 await press('Turn on')
 await s.until(
-  `${replies}.length && !/Turn on smart logging/.test(document.querySelector('[role=log]').innerText)`,
+  `${replies}.length && !/Turn on smart reading/.test(document.querySelector('[role=log]').innerText)`,
   12000,
 )
 await sleep(1200)

@@ -9,11 +9,12 @@ import { spendingRows } from '@/features/transactions/lib/installments'
 import { readyAt, wishBody } from '@/features/wishlist/lib/wishes'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
-import { txMonthKey } from '@/shared/lib/txDate'
+import { toDateInput, txMonthKey } from '@/shared/lib/txDate'
 
 import { nudgeReminders } from './nudge'
+import { tripReminders } from './tripReminders'
 
-import type { Account, Recurring, Transaction, WishRow } from '@/types'
+import type { Account, Recurring, Transaction, TripRow, WishRow } from '@/types'
 
 /**
  * The reminders a ledger is owed, worked out on the device.
@@ -49,7 +50,9 @@ import type { Account, Recurring, Transaction, WishRow } from '@/types'
  *   The daily check-in, if it is on: at the time chosen, on each day nothing
  *   has been logged by then (features/notifications/lib/nudge.ts).
  *
- * All at 9 in the morning, local time, except the check-in - stored as an
+ *   What is left of a trip, at 9 on each of its nights (./tripReminders.ts).
+ *
+ * The rest at 9 in the morning, local time - stored as an
  * absolute instant, so the server needs no idea what time zone anybody is in.
  *
  * ── Tags ──
@@ -157,6 +160,7 @@ export function buildReminders({
   recurring = [],
   nudge = null,
   wishes = [],
+  trips = [],
   now = new Date(),
 }: {
   accounts?: Account[]
@@ -164,6 +168,7 @@ export function buildReminders({
   recurring?: Recurring[]
   nudge?: unknown
   wishes?: WishRow[]
+  trips?: TripRow[]
   now?: Date
 } = {}): Reminder[] {
   const until = now.getTime() + HORIZON_DAYS * DAY_MS
@@ -310,14 +315,17 @@ export function buildReminders({
   }
 
   /* The daily check-in, when it is on (features/notifications/lib/nudge.ts): two weeks of them,
-     today's left out once today has something logged. */
-  const nudges = nudgeReminders({ nudge, transactions, now })
+     today's left out once today has something logged, and a trip's own days
+     left to what the trip has to say (tripReminders.ts). */
+  const nights = tripReminders({ trips, transactions, now, until })
+  const taken = new Set(nights.map(r => toDateInput(new Date(r.fireAt))))
+  const nudges = nudgeReminders({ nudge, transactions, now }).filter(r => !taken.has(toDateInput(new Date(r.fireAt))))
 
   /* The cap is for a ledger of daily bills. It must not cost the one
      reminder a month that is not a bill, so the recaps are kept outside it -
      and the check-ins, which were asked for by name and must neither be
      crowded out by bills nor crowd a bill out. */
-  return [...out.sort(byTime).slice(0, MAX_REMINDERS - recaps.length), ...recaps, ...nudges].sort(byTime)
+  return [...out.sort(byTime).slice(0, MAX_REMINDERS - recaps.length), ...recaps, ...nights, ...nudges].sort(byTime)
 }
 
 /**

@@ -39,6 +39,7 @@ export default function ReminderSync({ userId }: ReminderSyncProps) {
   const txs = useTable('transactions')
   const recurring = useTable('recurring')
   const wishes = useTable('wishes')
+  const trips = useTable('trips')
   const nudge = useNudge()
   const { caughtUp } = useSyncState()
   /* Bumped when the connection comes back, so an upload that failed offline
@@ -61,14 +62,14 @@ export default function ReminderSync({ userId }: ReminderSyncProps) {
   }, [userId])
 
   useEffect(() => {
-    if (!accounts || !txs || !recurring || !wishes || nudge === undefined || !caughtUp) return
+    if (!accounts || !txs || !recurring || !wishes || !trips || nudge === undefined || !caughtUp) return
     const t = setTimeout(() => {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return
-      const list = buildReminders({ accounts, transactions: txs, recurring, nudge, wishes })
+      const list = buildReminders({ accounts, transactions: txs, recurring, nudge, wishes, trips })
       syncReminders(userId, list).catch(e => console.warn('[reminders] sync:', e?.message ?? e))
     }, 3000)
     return () => clearTimeout(t)
-  }, [userId, accounts, txs, recurring, wishes, nudge, caughtUp, tick])
+  }, [userId, accounts, txs, recurring, wishes, trips, nudge, caughtUp, tick])
 
   return null
 }

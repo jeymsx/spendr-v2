@@ -32,7 +32,7 @@ const wouldHelp = (question: string): Answer => ({
       {
         id: 'smart',
         icon: 'help',
-        title: 'Turn on smart logging',
+        title: 'Turn on smart reading',
         note: 'See what it sends first',
         label: 'See',
         action: { do: 'smart', question },

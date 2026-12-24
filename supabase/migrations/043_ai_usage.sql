@@ -1,4 +1,4 @@
--- 043 - Smart logging: a daily count for each person, and its switch.
+-- 043 - Smart reading: a daily count for each person, and its switch.
 --
 -- ── 1. The count ──
 --
@@ -30,7 +30,7 @@
 -- The app works without it. The column is optional (OPTIONAL_COLS), so the
 -- switch stays on the device it was turned on; and spendr-ai answers `off`
 -- when it cannot count, so nothing is sent to Cloudflare. RUN THIS BEFORE
--- DEPLOYING spendr-ai, or smart logging will say it is not available.
+-- DEPLOYING spendr-ai, or smart reading will say it is not available.
 --
 -- Safe to run twice. Nothing existing is rewritten.
 

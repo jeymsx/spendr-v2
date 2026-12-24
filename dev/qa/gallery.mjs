@@ -38,7 +38,7 @@ const CLOCK = `(() => {
   window.Date = Then
 })()`
 
-/** What the sample data leaves empty: bills with logos, a wish, a challenge under way. */
+/** What the sample data leaves empty: bills with logos, a wish, a challenge under way, a trip. */
 const EXTRAS = `(async () => {
   const { default: db } = await import('/src/db/db.ts')
   await db.meta.put({ key: 'whatsNewSeen', value: (await (await fetch('/package.json')).json()).version })
@@ -50,6 +50,11 @@ const EXTRAS = `(async () => {
   ])
   const wish = (name, price, more) => ({ syncId: 'g-' + name, name, price, status: 'waiting', createdAt: stamp, updatedAt: stamp, synced: 0, ...more })
   await db.wishes.bulkAdd([wish('Running shoes', 5495, { coolUntil: day(-1) }), wish('Headphones', 8990, { coolUntil: day(6) })])
+  // A trip that is on, made of what was already logged on its days, so no total anywhere moves.
+  await db.trips.add({ syncId: 'g-baguio', tag: 'baguio', start: day(-3), end: day(1), budget: 9000, currency: 'PHP', outside: false, createdAt: stamp, updatedAt: stamp, synced: 0 })
+  const from = new Date(day(-3) + 'T00:00').toISOString()
+  const onIt = await db.transactions.filter(t => t.type === 'expense' && t.date >= from && t.date <= stamp && !t.installmentId && !/Rent|Bills/.test(t.category ?? '')).toArray()
+  for (const t of onIt) await db.transactions.update(t.id, { tags: ['baguio'] })
 })()`
 
 const S = await session()
@@ -134,7 +139,9 @@ try {
       )
       await sleep(150)
     }
-    fresh = !!s.press || /recap|wrapped|onboarding|login/.test(path)
+    // Ask Spendr opens beside the page on a computer, and stays: the next page is loaded without it.
+    fresh = !!s.press || /recap|wrapped|onboarding|login|^\/ask/.test(path)
+    if (on === 'web') await S.evaluate(`localStorage.removeItem('spendr-ask-open')`)
     const drawn = await settled()
     if (!drawn) {
       S.check(`${name}: opens within a minute`, false)
@@ -174,7 +181,11 @@ try {
     )
     if (wide > 0) S.check(`${name}: nothing past the right edge`, false, `${wide}px`)
     if (logged.length) S.check(`${name}: nothing logged as an error`, false, logged[0].text.slice(0, 160))
-    if (at !== decodeURI(path.split('?')[0]) && !/recap|wrapped|^\/notes\/\d+$/.test(at))
+    if (
+      at !== decodeURI(path.split('?')[0]) &&
+      !/recap|wrapped|^\/notes\/\d+$/.test(at) &&
+      !(on === 'web' && s.slug === 'ask')
+    )
       S.check(`${name}: stays on its page`, false, at)
     const { width, height, scale } = SIZE[on]
     const { data } = await S.send('Page.captureScreenshot', {

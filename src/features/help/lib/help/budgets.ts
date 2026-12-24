@@ -92,13 +92,16 @@ export const BUDGETS: HelpArticle[] = [
         ],
       },
       {
+        p: 'It works in quick log, in a note and by voice too: “taho 60 cash #baguio”, or say “hashtag Baguio”.',
+      },
+      {
         p: 'An expense can have more than one tag. It counts in each tag’s total, and once in what you spent. Money in can be tagged too, and it lowers the total, like when friends pay you back. Transfers can’t be tagged.',
       },
       {
         p: 'To tag things you already logged, hold a row in Transactions, pick the others and press Tag. On a computer, tick the rows and press Tag at the top of the table.',
       },
       {
-        p: 'For a trip, open Budget and look under Trips. Give it a name, its dates and a budget. What you log on those days starts with its tag, and you can take it off before you save. Its page shows what’s left, what that is a day, and where the money went. Add past ones lists what you spent on those days without the tag.',
+        p: 'For a trip, open Budget and look under Trips. Give it a name, its dates and a budget. What you log on those days starts with its tag, and you can take it off before you save. Its page shows what’s left, what that is a day, and where the money went. With Reminders on, your phone tells you what’s left at 9 each night of the trip. Add past ones lists what you spent on those days without the tag.',
       },
       {
         p: 'A trip stays out of your monthly limits, so one weekend away doesn’t turn Food red. It still counts in what you spent. To count it in your limits, open the trip, press Edit and turn off Leave out of monthly limits. A tag with no dates and no budget always counts in them.',

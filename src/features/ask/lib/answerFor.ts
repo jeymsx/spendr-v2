@@ -66,17 +66,17 @@ export function answerFor(intent: Intent, ledger: Ledger): Answer {
       return debts(ledger)
     case 'tidy':
       return {
-        say: 'I can look for entries with a wrong name or category. You check each one before anything changes.',
+        say: 'I can’t do that for you yet. In Transactions you can select several entries and change their category together.',
         card: {
           kind: 'offers',
           offers: [
             {
               id: 'tidy',
               icon: 'broom',
-              title: 'Tidy old entries',
-              note: 'Names and categories',
-              label: 'Look',
-              action: { do: 'open', to: '/tidy' },
+              title: 'Fix several at once',
+              note: 'In Transactions',
+              label: 'Open',
+              action: { do: 'open', to: '/transactions' },
             },
           ],
         },

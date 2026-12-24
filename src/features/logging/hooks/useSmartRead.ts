@@ -13,7 +13,7 @@ import type { ToLog } from '@/features/logging/lib/toLog/entry'
 const NOBODY: ReadonlySet<number> = new Set()
 
 export interface SmartRead {
-  /** What was read, with smart logging's part put in as it arrives. */
+  /** What was read, with smart reading's part put in as it arrives. */
   entries: ToLog[]
   /** The lines the phone could not settle by itself. */
   unclear: number
@@ -24,7 +24,7 @@ export interface SmartRead {
 }
 
 /**
- * Has smart logging read the lines the phone could not settle, and only those.
+ * Has smart reading read the lines the phone could not settle, and only those.
  *
  * @param lines  each line's words by its number, as they are sent
  * @param ask  it is turned on, and the list is in front of somebody

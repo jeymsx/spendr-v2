@@ -62,7 +62,7 @@ const GlyphTile = ({ name, done = false }: { name: Glyph; done?: boolean }) => (
   </CategoryTile>
 )
 
-/** Asks to turn smart logging on, then asks the question that wanted it again. */
+/** Asks to turn smart reading on, then asks the question that wanted it again. */
 function SmartOffer({
   id,
   question,

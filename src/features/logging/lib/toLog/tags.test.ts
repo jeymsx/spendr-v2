@@ -58,7 +58,7 @@ describe('a # in a note, or said', () => {
   it('can be spoken', () => {
     expect(readSpeech('grab 250 hashtag Baguio', ctx)[0]).toMatchObject({ what: 'Grab', amount: 250, tags: ['baguio'] })
   })
-  it('stays when smart logging splits the line', () => {
+  it('stays when smart reading splits the line', () => {
     const mine = readText('sari sari 120 45 #baguio', 0, ctx)
     const read = mergeLine(mine, [
       { type: 'expense', what: 'Chips', amount: 75, category: null, account: null, to: null, date: null },

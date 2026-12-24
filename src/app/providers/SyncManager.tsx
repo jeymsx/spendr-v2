@@ -207,6 +207,9 @@ function SyncIndicator({ status, errMsg }: SyncIndicatorProps) {
    make each of those one trip rather than several. */
 const PUSH_WAIT = 300
 const PULL_WAIT = 250
+/* The tries at catching up once back online, when one does not go through. A
+   connection that has just returned often fails its first request or two. */
+const CATCH_UP_WAITS = [3000, 10_000, 30_000]
 
 // Module-level lock — survives React StrictMode double-mount so two concurrent
 // fullSync calls never race on the same empty IndexedDB and create duplicates.
@@ -602,14 +605,30 @@ export default function SyncManager() {
     const onVisible = () => {
       if (document.visibilityState === 'visible') schedulePull('*')
     }
-    // Back online: whatever was tried and failed while offline gets its tries back.
+    /* Back online: a whole sync, both ways, since anything may have happened
+       elsewhere. It is held to: one that fails, or finds another sync running
+       (which may only be sending what was saved here), is tried again. Left at
+       one try, what the other devices did stayed unseen until the next focus. */
+    let again: ReturnType<typeof setTimeout> | undefined
+    let ended = false
+    const catchUp = async (tried: number) => {
+      if (navigator.onLine === false) return
+      const done = await runSync({ silent: true, light: true, auto: true })
+      if (done || ended || tried >= CATCH_UP_WAITS.length) return
+      clearTimeout(again)
+      again = setTimeout(() => catchUp(tried + 1), CATCH_UP_WAITS[tried])
+    }
     const onOnline = () => {
+      // Whatever was tried and failed while offline gets its tries back.
       followUp.current.rechecks = 0
-      runSync({ silent: true, light: true, auto: true })
+      clearTimeout(again)
+      void catchUp(0)
     }
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('online', onOnline)
     return () => {
+      ended = true
+      clearTimeout(again)
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('online', onOnline)
     }

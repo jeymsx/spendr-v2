@@ -46,7 +46,7 @@ export interface ToLogSheetProps {
   intro?: React.ReactNode
   /** Under the list: an offer, or what went wrong. */
   after?: React.ReactNode
-  /** The lines smart logging is reading now (entry.ts `line`). Not logged until it has. */
+  /** The lines smart reading is reading now (entry.ts `line`). Not logged until it has. */
   reading?: ReadonlySet<number>
   /**
    * What to do about the ones that were logged and the ones left out, once

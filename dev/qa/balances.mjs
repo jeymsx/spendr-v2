@@ -1,6 +1,6 @@
 // Two devices, one account: does every account balance end where the ledger says it should?
 import { APP, session, sleep } from './harness.mjs'
-const API = 'http://localhost:54321'
+const API = process.env.STANDIN_URL ?? 'http://localhost:54321'
 const rows = async t => (await fetch(`${API}/__rows?table=${t}`)).json()
 await fetch(`${API}/__reset`)
 

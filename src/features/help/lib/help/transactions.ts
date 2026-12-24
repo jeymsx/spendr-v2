@@ -12,11 +12,11 @@ export const TRANSACTIONS: HelpArticle[] = [
     topic: 'transactions',
     title: 'How do I find a transaction?',
     summary:
-      'Search Transactions by description, category, account or amount, narrow it down with Filter, or use the calendar to see a day at a time.',
+      'Search Transactions by description, category, account, tag or amount, narrow it down with Filter, or use the calendar to see a day at a time.',
     keywords: ['search', 'filter', 'look up', 'calendar', 'date range', 'amount range', 'history'],
     body: [
       {
-        p: 'Open Transactions and type in Search. It looks through each transaction’s description, category, account and amount, so 1850 and 1,850 both find ₱1,850. Matching accounts, categories, bills, goals and people show above the results too.',
+        p: 'Open Transactions and type in Search. It looks through each transaction’s description, category, account and amount, so 1850 and 1,850 both find ₱1,850. Type # for a tag, like #baguio. Matching accounts, categories, bills, goals and people show above the results too.',
       },
       {
         p: 'The chips under the search show All, Expense, Income or Transfer. Press Filter for more: an amount range, a date range (This week, This month, Last month or Custom), one or more accounts, and a category. This week starts on Monday. Then press the button at the foot, which says how many it found.',
@@ -30,7 +30,7 @@ export const TRANSACTIONS: HelpArticle[] = [
       },
       { go: '/transactions', label: 'Open Transactions' },
     ],
-    related: ['edit-transaction', 'transactions-on-computer', 'budget-page'],
+    related: ['edit-transaction', 'tags-and-trips', 'transactions-on-computer', 'budget-page'],
   },
   {
     id: 'edit-transaction',
@@ -53,7 +53,7 @@ export const TRANSACTIONS: HelpArticle[] = [
     ],
     body: [
       {
-        p: 'Tap a transaction to see it in full, then press Edit. You can change the amount, description, category, account and date. Press Save changes when you are done.',
+        p: 'Tap a transaction to see it in full, then press Edit. You can change the amount, description, tags, category, account and date. Press Save changes when you are done.',
       },
       {
         p: 'To refile one quickly, tap the category icon on the left of its row and pick another. It is filed straight away, with Undo on the message that follows. For an installment purchase, every payment in the plan moves together.',
@@ -62,6 +62,9 @@ export const TRANSACTIONS: HelpArticle[] = [
         p: 'If other transactions with the same description are still in the old category, the message offers to move them too: press Move 2 more (or however many there are), and Undo after that puts them all back. On a computer, the same happens when you change one row’s category in the table.',
       },
       { p: 'Transfers, refunds and debt payments have no category to change, so their icon does nothing.' },
+      {
+        p: 'To change several at once, hold a row, or press the select button at the top, and pick the others. You can move them to another category, tag them or delete them together.',
+      },
       {
         p: 'Edit isn’t offered on a refund, a loan payment or a balance correction. To change a refund, delete it and record it again from the purchase.',
       },

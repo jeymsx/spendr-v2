@@ -99,7 +99,7 @@ export async function pushPreferences(userId: string) {
     trend_settings: trendMeta?.value ?? null,
     /* 038. The year's game plan, once taken (features/recap/lib/yearPlanStore.ts). */
     year_plan: planMeta?.value ?? null,
-    /* 043. Smart logging, on or off, with the time it was chosen: this row
+    /* 043. Smart reading, on or off, with the time it was chosen: this row
        has one stamp for everything in it, and a newer currency must not carry
        an older answer about what may leave the phone. */
     smart_logging: typeof smartMeta?.value === 'boolean' ? { on: smartMeta.value, at: smartMeta.updatedAt } : null,

@@ -41,7 +41,7 @@ export interface ToLogRowProps {
   categories: Category[]
   /** The list's own day: one that differs says so. */
   day: string
-  /** Smart logging is reading its line. */
+  /** Smart reading is reading its line. */
   reading?: boolean
   onOpen: () => void
   line?: boolean

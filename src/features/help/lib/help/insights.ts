@@ -6,6 +6,48 @@
 import type { HelpArticle } from '@/features/help/lib/help'
 
 export const INSIGHTS: HelpArticle[] = [
+  // ── Ask Spendr ──────────────────────────────────────────────────────────────
+  {
+    id: 'ask-spendr',
+    topic: 'insights',
+    title: 'What can I ask Spendr?',
+    summary:
+      'Ask what you can spend, where your money went, or if you can afford something. It answers from your own entries, and can set things up for you.',
+    keywords: [
+      'ask',
+      'assistant',
+      'chat',
+      'question',
+      'ai',
+      'afford',
+      'can i buy',
+      'realistic budget',
+      'plan a trip',
+      'advice',
+    ],
+    body: [
+      {
+        p: 'On your phone, press Ask in the row of round buttons on Home. On a computer, Ask Spendr is in the sidebar and opens beside the page you’re on. Type your question, or press the microphone and say it.',
+      },
+      {
+        p: 'You can ask in English, Tagalog or both. Like “what can I spend today?”, “can I afford new shoes, 3,300?”, “where did my salary go?”, “is my budget realistic?” or “baguio this weekend, 6k”.',
+      },
+      {
+        p: 'Some answers come with a button, like setting up a trip, changing a budget limit, adding to your wishlist or logging what you said. Nothing changes until you press it, and you can undo it there.',
+      },
+      {
+        p: 'The figures are worked out on your device from what you logged. Most questions never leave it. If Spendr can’t work out what a question means, it offers to turn on smart reading, which sends the question to be read. Your balances and transactions are never sent.',
+      },
+      {
+        p: 'Smart reading has a limit of 50 uses a day, shared by questions, notes and voice. If it runs out, Spendr still answers the questions it can work out by itself.',
+      },
+      {
+        tip: 'The conversation is only there while Spendr is open. It isn’t saved or synced.',
+      },
+      { go: '/ask', label: 'Ask Spendr' },
+    ],
+    related: ['safe-to-spend', 'tags-and-trips', 'privacy'],
+  },
   // ── Insights and Wrapped ────────────────────────────────────────────────────
   {
     id: 'insights-overview',

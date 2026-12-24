@@ -38,7 +38,7 @@ export default function PickBar({ rows, onTag, onCategory, onDelete }: PickBarPr
     <div
       role="toolbar"
       aria-label="Selected transactions"
-      className="pick-bar fixed bottom-0 inset-x-0 z-[55] flex px-2 border-t bg-white border-slate-200/70 dark:bg-navy dark:border-white/[0.06]"
+      className="pick-bar fixed bottom-0 inset-x-0 z-[55] flex px-2 border-t bg-white/90 border-slate-200/70 dark:bg-navy/90 dark:border-white/[0.06] backdrop-filter backdrop-blur-xl"
       style={{ paddingTop: '8px', paddingBottom: '16px' }}
     >
       {acts.map(a => (

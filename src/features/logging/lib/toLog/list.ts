@@ -14,7 +14,7 @@ import type { Transaction, TripRow } from '@/types'
 /**
  * A list of things to log, as it stands: what was read, with what the person
  * has changed over it. Kept apart from what was read, so that an answer from
- * smart logging that comes in late never undoes something changed by hand.
+ * smart reading that comes in late never undoes something changed by hand.
  */
 export interface Fix {
   amount?: number | null
