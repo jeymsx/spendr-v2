@@ -6,6 +6,7 @@ import {
   Dotpoints01,
   Pin01,
   Share01,
+  SlashCircle01,
   DotsHorizontal,
   Trash01,
   Folder,
@@ -81,6 +82,7 @@ export const IconBin = pack(Trash01)
 export const IconFolder = pack(Folder)
 export const IconFolderPlus = pack(FolderPlus)
 export const IconTag = pack(Tag01)
+export const IconNoLog = pack(SlashCircle01)
 export const IconTick = pack(Check)
 export const IconAdd = pack(Plus)
 export const IconClose = pack(XClose)
