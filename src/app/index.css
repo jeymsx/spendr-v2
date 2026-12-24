@@ -1412,7 +1412,7 @@ html.web .wallet-fold[data-open='false'] .wallet-pocket {
      naming two made the whole declaration unparseable - no animation applied
      and every lit tick stayed at the opacity: 0 above it. The fan rendered
      with only its grey half visible. */
-  animation: gaugeTickIn 0.28s ease-out both;
+  animation: gaugeTickIn 0.28s var(--ease-out) both;
 }
 
 @keyframes gaugeTickIn {
@@ -1530,8 +1530,8 @@ html.web .wallet-fold[data-open='false'] .wallet-pocket {
   --ease-settle: cubic-bezier(0.2, 0.7, 0.3, 1);
   /* Something a thumb already set moving, or that arrives with that speed. */
   --ease-swipe: cubic-bezier(0.2, 0.9, 0.25, 1);
-  /* Leaving: starts gently and accelerates away. */
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* Leaving: on its way from the first frame. */
+  --ease-exit: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   /* Moving in place, symmetric: a row opening, a ring filling. */
   --ease-move: cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -2572,7 +2572,8 @@ html.web
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .quick-in {
+  .quick-in,
+  .all-set-card {
     animation: none;
   }
 }
@@ -2627,7 +2628,7 @@ html.web .sheet-panel {
   animation: webModalIn 0.18s var(--ease-sheet) forwards;
 }
 html.web .sheet-panel-exit {
-  animation: webModalOut 0.14s ease forwards;
+  animation: webModalOut 0.14s var(--ease-exit) forwards;
 }
 
 /* The translate stays in every keyframe — otherwise the centring transform is
@@ -2672,14 +2673,31 @@ html.web .sheet-panel-exit {
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.975);
     transition:
-      opacity 0.14s ease,
-      transform 0.14s ease;
+      opacity 0.14s var(--ease-exit),
+      transform 0.14s var(--ease-exit);
   }
   @starting-style {
     html.web .sheet-panel {
       opacity: 0;
       transform: translate(-50%, -50%) scale(0.965);
     }
+  }
+}
+
+/* A click goes to the page from the moment a modal or a menu starts to
+   leave. On a phone it does not: the second tap of a double one would land
+   on what was underneath (ui/tapGuard.ts). */
+html.web .fixed[data-leaving] {
+  pointer-events: none;
+}
+
+/* The phone's reduce rules are outranked by the ones above. */
+@media (prefers-reduced-motion: reduce) {
+  html.web .sheet-panel,
+  html.web .sheet-panel-exit {
+    animation: none;
+    transition: none;
+    transform: translate(-50%, -50%);
   }
 }
 
@@ -2710,7 +2728,8 @@ html.web .sheet-panel .sheet-head,
 html.web .sheet-panel-exit .sheet-head {
   padding: 0 20px 14px 24px;
 }
-html.web .sheet-panel .sheet-head > h3 {
+html.web .sheet-panel .sheet-head > h3,
+html.web .sheet-panel-exit .sheet-head > h3 {
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -2729,14 +2748,14 @@ html.web .sheet-close {
     background-color 0.15s,
     color 0.15s;
 }
-@media (hover: hover){
+@media (hover: hover) {
   html.web .sheet-close:hover {
-  background: rgba(var(--color-primary-rgb), 0.08);
-  color: rgb(15 23 42);
-}
+    background: rgba(var(--color-primary-rgb), 0.08);
+    color: rgb(15 23 42);
+  }
   html.web.dark .sheet-close:hover {
-  color: #fff;
-}
+    color: #fff;
+  }
 }
 html.web .sheet-close:focus-visible {
   outline: none;
@@ -3518,10 +3537,18 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
+/* Every dot is the long one, cut down to a round one until it is its turn:
+   growing by its width laid the row out again on every frame. */
 .look-dot {
+  width: 16px;
+  height: 6px;
+  clip-path: inset(0 5px round 3px);
   transition:
-    width 0.24s var(--ease-out),
+    clip-path 0.24s var(--ease-out),
     background-color 0.24s var(--ease-out);
+}
+.look-dot[data-on] {
+  clip-path: inset(0 round 3px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3656,13 +3683,13 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
    last. */
 .grow-x {
   transform-origin: left center;
-  animation: growX 0.7s var(--ease-swipe) both;
+  animation: growX var(--dur-slower) var(--ease-swipe) both;
 }
 .grow-y {
-  animation: growY 0.55s var(--ease-swipe) both;
+  animation: growY var(--dur-morph) var(--ease-swipe) both;
 }
 .balance-short {
-  animation: fadeIn 0.35s ease-out 0.45s both;
+  animation: fadeIn var(--dur-slow) var(--ease-out) 0.3s both;
 }
 @keyframes growX {
   from {
@@ -3747,10 +3774,10 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
    over to face you, the words rise in after it, and paper drifts down the
    whole time. Eased to a stop, never past it. */
 .celebrate {
-  animation: celebrateFade 0.35s ease-out both;
+  animation: celebrateFade 0.35s var(--ease-out) both;
 }
 .celebrate-fade {
-  animation: celebrateFade 0.6s ease-out both;
+  animation: celebrateFade 0.6s var(--ease-out) both;
 }
 .celebrate-in {
   animation: celebrateIn 1s var(--ease-swipe) both;
@@ -3880,7 +3907,7 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
 }
 
 .guide-scrim {
-  animation: guideScrim 0.22s ease-out both;
+  animation: guideScrim 0.22s var(--ease-out) both;
 }
 .guide-card {
   animation: guideCard 0.38s var(--ease-out) both;
@@ -3897,7 +3924,7 @@ html.flat.dark .swipe-row[data-lifted='true'] > .swipe-face {
 .guide-light {
   --guide-off: #f1f5f9;
   --guide-off-ink: #64748b;
-  animation: guideLight 0.35s ease-out both;
+  animation: guideLight 0.35s var(--ease-out) both;
 }
 .dark .guide-light {
   --guide-off: rgba(255, 255, 255, 0.07);
@@ -3982,7 +4009,7 @@ html.app-covered body::after {
   pointer-events: none;
 }
 .lock-swap {
-  animation: lockSwap 0.32s var(--ease-out) both;
+  animation: lockSwap 0.22s var(--ease-out) both;
 }
 
 /* The PIN: dots that fill, and round keys a thumb can find. The keys press

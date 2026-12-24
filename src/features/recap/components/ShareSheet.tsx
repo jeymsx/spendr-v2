@@ -431,11 +431,12 @@ export default function ShareSheet({
             >
               {lookName}
             </p>
-            <div aria-hidden="true" className="mt-2 flex gap-1.5">
+            <div aria-hidden="true" className="mt-2 flex">
               {looks.map(l => (
                 <span
                   key={l}
-                  className={`look-dot h-1.5 rounded-full ${l === look ? 'w-4 bg-slate-900 dark:bg-white' : 'w-1.5 bg-slate-300 dark:bg-white/25'}`}
+                  data-on={l === look ? '' : undefined}
+                  className={`look-dot ${l === look ? 'bg-slate-900 dark:bg-white' : 'bg-slate-300 dark:bg-white/25'}`}
                 />
               ))}
             </div>

@@ -298,7 +298,7 @@ export function CalendarHeat({ month, days, selected, busiest, onSelect }: Calen
                           width: Math.max(16, Math.round(cell * 0.62)),
                           height: Math.max(16, Math.round(cell * 0.62)),
                         }}
-                        initial={{ opacity: 0, scale: 0, rotate: -30 }}
+                        initial={{ opacity: 0, scale: 0.4, rotate: -30 }}
                         animate={{ opacity: 1, scale: 1, rotate: 0 }}
                         transition={{ ...SPRING, delay: 0.9 }}
                       />

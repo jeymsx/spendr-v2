@@ -35,8 +35,12 @@ const bezier = (p: Bezier) => `cubic-bezier(${p.join(', ')})`
 /** Arrivals and settles: fast out of the gate, a long soft landing. */
 export const EASE_OUT_ARR: Bezier = [0.22, 1, 0.36, 1]
 export const EASE_OUT = bezier(EASE_OUT_ARR)
-/** Leaving: starts gently and accelerates away rather than settling. */
-export const EASE_EXIT_ARR: Bezier = [0.4, 0, 1, 1]
+/**
+ * Leaving: gone from the first frame, and quicker than it came. It used to
+ * start gently and speed up, which held a thing at full strength for the
+ * first third of its leaving - the moment after a tap, when the eye is on it.
+ */
+export const EASE_EXIT_ARR: Bezier = [0.25, 0.46, 0.45, 0.94]
 export const EASE_EXIT = bezier(EASE_EXIT_ARR)
 /**
  * Moving in place - a row opening or closing its height, and the rows under

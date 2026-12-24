@@ -3,6 +3,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { Art } from '@/features/recap/components/Art'
 import { usePlanSteps } from '@/features/recap/hooks/usePlanSteps'
 import { useYearTone } from '@/features/recap/hooks/useYearTone'
+import { EXIT } from '@/features/recap/lib/theme'
 import { EASE_OUT, RISE, RULE } from '@/features/recap/lib/year/yearSlideKit'
 
 import { Beat } from './slides/Beats'
@@ -75,7 +76,7 @@ export function YearPlanSlide({ y, taken, onUse }: YearPlanSlideProps) {
         )}
 
         {/* Each move on its own: its picture, then what to do. */}
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {move && (
             <motion.div
               key={move.kind}
@@ -87,7 +88,7 @@ export function YearPlanSlide({ y, taken, onUse }: YearPlanSlideProps) {
                 filter: 'blur(0px)',
                 transition: { duration: 0.6, ease: EASE_OUT, delay: step === 1 ? 0.5 : 0 },
               }}
-              exit={{ opacity: 0, y: -28, filter: 'blur(8px)', transition: { duration: 0.4, ease: 'easeIn' } }}
+              exit={{ opacity: 0, y: -28, filter: 'blur(8px)', transition: EXIT }}
             >
               <div className="relative w-full h-[26cqh]">
                 <Art

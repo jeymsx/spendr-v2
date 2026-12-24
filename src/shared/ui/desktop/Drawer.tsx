@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { useEscape } from '@/shared/hooks/useEscape'
+
+import { EASE_OUT, prefersReducedMotion } from '../motion'
 
 import Btn from './Button'
 import { IX } from './Icons'
@@ -25,10 +27,40 @@ const FIRST_FIELD = [
  * where it was on close (ui/useFocusTrap). A phone sheet opened from inside
  * it (a confirm, a picker) sits above it, and Escape there closes only that.
  *
- * It stays on screen for a short exit after `open` goes false, so a caller
- * that keeps it rendered gets the slide out; one that unmounts it (a route
- * changing) closes at once.
+ * It stays on screen for a short exit after `open` goes false. One that is
+ * taken off the page while open - a form at its own address, closed by Back or
+ * by saving - leaves the same way: see `leaveBehind`.
  */
+/**
+ * The panel and its scrim, put back for as long as they take to leave. React
+ * has let go of them by the time this runs, so they are only a picture: out
+ * of reach of a pointer, the keyboard and a screen reader, and under any
+ * panel that has taken their place. Each starts from how it looked when it
+ * was taken away, so one closed while it was still sliding in turns round.
+ */
+function leaveBehind(parts: Array<{ el: HTMLElement; opacity: string; transform: string; to: string }>) {
+  // Only in the computer's layout: the phone's has no rules for it.
+  if (!document.documentElement.classList.contains('web')) return
+  for (const { el, opacity, transform, to } of parts) {
+    // Still there: React checking its effects in development, or hiding the page while part of it loads.
+    if (el.isConnected || typeof (el as Partial<HTMLElement>).animate !== 'function') continue
+    el.inert = true
+    el.setAttribute('aria-hidden', 'true')
+    el.style.pointerEvents = 'none'
+    el.style.zIndex = '179'
+    document.body.appendChild(el)
+    const go = el.animate(
+      [
+        { opacity, transform },
+        { opacity: 0, transform: to },
+      ],
+      { duration: EXIT_MS, easing: EASE_OUT, fill: 'forwards' },
+    )
+    const done = () => el.remove()
+    go.finished.then(done, done)
+  }
+}
+
 export interface DrawerProps {
   open: boolean
   onClose: () => void
@@ -42,6 +74,7 @@ export interface DrawerProps {
 
 export default function Drawer({ open, onClose, title, actions, footer, children, width, label }: DrawerProps) {
   const ref = useRef<HTMLDivElement>(null)
+  const scrim = useRef<HTMLDivElement>(null)
   /* 'open' | 'exiting' | 'closed', a phase rather than a flag, as in
      shared/ui/Sheet.tsx: the render where `open` turns false must still
      draw the panel, or there is nothing left for the exit to animate. */
@@ -57,6 +90,27 @@ export default function Drawer({ open, onClose, title, actions, footer, children
     const t = window.setTimeout(() => setPhase('closed'), EXIT_MS)
     return () => window.clearTimeout(t)
   }, [open])
+
+  // How it looked is read before it is taken off the page, and it is put back once React is done.
+  const openNow = useRef(open)
+  useLayoutEffect(() => {
+    openNow.current = open
+  }, [open])
+  useLayoutEffect(
+    () => () => {
+      if (!openNow.current || prefersReducedMotion()) return
+      const parts = [
+        { el: scrim.current, to: 'none' },
+        { el: ref.current, to: 'translateX(12px)' },
+      ].flatMap(({ el, to }) => {
+        if (!el) return []
+        const { opacity, transform } = getComputedStyle(el)
+        return [{ el, opacity, transform, to }]
+      })
+      queueMicrotask(() => leaveBehind(parts))
+    },
+    [],
+  )
 
   useFocusTrap(ref, open, FIRST_FIELD)
 
@@ -76,6 +130,7 @@ export default function Drawer({ open, onClose, title, actions, footer, children
   return createPortal(
     <>
       <div
+        ref={scrim}
         className={`d-drawer-scrim d-scrim${exiting ? ' is-exiting' : ''}`}
         onClick={exiting ? undefined : onClose}
         aria-hidden="true"

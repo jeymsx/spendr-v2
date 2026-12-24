@@ -369,7 +369,7 @@ export function CardDesignGallery({ draft, set }: CardDesignGalleryProps) {
       {/* Design dots. Tapping one scrolls the rail, so the gallery stays the
           single source of which design is on - no second piece of state that
           could disagree with the scroll position. */}
-      <div className="flex items-center justify-center gap-2 mt-3">
+      <div className="flex items-center justify-center mt-3">
         {CARD_DESIGNS.map((d, i) => (
           // design-ok: a pager over a gallery. Each dot is a design you can press, not a step.
           <button
@@ -379,11 +379,14 @@ export function CardDesignGallery({ draft, set }: CardDesignGalleryProps) {
             aria-label={d.name}
             aria-pressed={i === activeIdx}
             /* Drawn as 6px dots, touched at 30px tall (as far as the gap to the rail
-               allows) and the full gap wide. */
-            className={`relative hit-slop [--hit-y:-12px] [--hit-x:-4px] rounded-full transition-[width,background-color] ease-[var(--ease-out)] duration-base ${
-              i === activeIdx ? 'w-5 h-1.5 bg-primary' : 'w-1.5 h-1.5 bg-slate-300 dark:bg-white/25'
-            }`}
-          />
+               allows) and the whole way to the next one. */
+            className="relative hit-slop [--hit-y:-12px] [--hit-x:0px]"
+          >
+            <span
+              data-on={i === activeIdx ? '' : undefined}
+              className={`look-dot block ${i === activeIdx ? 'bg-primary' : 'bg-slate-300 dark:bg-white/25'}`}
+            />
+          </button>
         ))}
       </div>
     </>

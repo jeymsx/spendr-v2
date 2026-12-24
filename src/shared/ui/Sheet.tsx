@@ -231,7 +231,9 @@ export default function Sheet({
 
   /* A sheet with a height of its own never floats - see the prop's note. */
   const isDocked = docked || !!maxHeight
-  const closing = phase === 'exiting'
+  /* From `open` and not from the phase, which is a frame behind it: a sheet
+     closed while it was still rising rose for one more frame first. */
+  const closing = !open && phase !== 'closed'
   useScrollLock(open || closing)
 
   /* Where the screen actually ends once the keyboard is over it. Hooks run
@@ -454,6 +456,7 @@ export default function Sheet({
   return (
     <div
       className="fixed inset-0"
+      data-leaving={closing ? '' : undefined}
       style={keyboardOpen ? { zIndex: z, top: kb.top, height: kb.height, bottom: 'auto' } : { zIndex: z }}
     >
       {/* The scrim fades out with the panel. It used to hold at full

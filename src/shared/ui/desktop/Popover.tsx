@@ -11,10 +11,15 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 
+import { useKept, usePresent } from '@/shared/hooks/useLeaving'
+
 import { focusables, trapTab } from './useFocusTrap'
 
 /** How long a mouse rests on a hover trigger before it opens: long enough to tell passing from meaning it. */
 const HOVER_OPEN_MS = 120
+
+/** How long it takes to leave: quicker than its 160ms entrance (pro.css `.d-pop[data-leaving]`). */
+const EXIT_MS = 120
 
 /** What a menu item needs from the menu it is in: a way to close it - and,
  *  for a popover opened from inside this one, whose it is (`owner`). */
@@ -43,7 +48,9 @@ export const usePopover = () => useContext(PopoverCtx)
  * measured, and nothing hidden takes focus. A dialog's first control has it
  * (or the panel, when it has none), and Tab stays inside it: it is portalled
  * to the end of the body, so Tab from the trigger would never reach it.
- * Closing a popover that had the focus hands it back to the trigger.
+ * Closing a popover that had the focus hands it back to the trigger, and it
+ * fades where it stood, showing what it last showed; opened again on the way
+ * out, it turns round. Nothing in it can be pressed by then.
  *
  * It grows from the corner nearest its trigger: `place()` marks the side it
  * opened on and the edge it lines up with (`data-side`, `data-align`), and
@@ -116,6 +123,8 @@ export default function Popover({
     [onOpenChange],
   )
   const close = useCallback(() => setOpen(false), [setOpen])
+  const present = usePresent(open, EXIT_MS)
+  const shown = useKept(open, children)
   useEffect(() => {
     if (!open) {
       byHover.current = false
@@ -204,16 +213,17 @@ export default function Popover({
 
   /* Back to the trigger as it closes, when the focus was in it: otherwise
      the popover leaves with the focus and drops it on the body. Not when
-     the focus has gone on somewhere else (a press on another field). The
-     popover is already gone when this runs, so "in it" is remembered. */
+     the focus has gone on somewhere else (a press on another field). What
+     had it may be gone by the time this runs, so "in it" is remembered. */
   const hadFocus = useRef(false)
   useEffect(() => {
     if (!open) return
+    const pop = popRef.current
     return () => {
       if (!hadFocus.current) return
       hadFocus.current = false
       const at = document.activeElement
-      if (!at || at === document.body) triggerRef.current?.focus({ preventScroll: true })
+      if (!at || at === document.body || pop?.contains(at)) triggerRef.current?.focus({ preventScroll: true })
     }
   }, [open])
 
@@ -308,13 +318,15 @@ export default function Popover({
   return (
     <>
       {triggerEl}
-      {open &&
+      {present &&
         createPortal(
           <PopoverCtx.Provider value={{ close, owner: popId }}>
             <div
               ref={popRef}
               id={popId}
               data-owner={owner ?? undefined}
+              data-leaving={open ? undefined : ''}
+              aria-hidden={open ? undefined : true}
               role={role}
               aria-label={label}
               // A dialog with nothing to focus takes the focus itself, so Tab and Escape still reach it.
@@ -332,7 +344,7 @@ export default function Popover({
                 ...(pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, visibility: 'hidden' as const }),
               }}
             >
-              {typeof children === 'function' ? children(close) : children}
+              {typeof shown === 'function' ? shown(close) : shown}
             </div>
           </PopoverCtx.Provider>,
           document.body,

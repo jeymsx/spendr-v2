@@ -208,9 +208,16 @@ corrects something, with its *why*.
   `left` or `top`. A row opening its height (`Collapsible`, `Presence`) is
   the one exception. A drag writes the element's style, not React state.
   *Why: layout every frame drops frames on a phone.*
-- What opens and closes (sheets, popovers, drawers) runs on transitions from
-  `@starting-style`, not keyframes. *Why: closing half way then turns round
-  from where it is instead of jumping to its first frame.*
+- What opens and closes (sheets, menus, popovers, dialogs, drawers) runs on
+  transitions from `@starting-style`, not keyframes. *Why: closing half way
+  then turns round from where it is instead of jumping to its first frame.*
+- **What opens is seen leaving,** quicker than it came, still showing what it
+  showed (`usePresent`, `useKept`), and stops taking presses the moment it
+  starts to go. *Why: a thing gone in one frame reads as a glitch, and a
+  press lost to a fading scrim reads as a dead button.*
+- Leaving starts at once: `--ease-exit` is as quick off the mark as the
+  curves that arrive. *Why: a slow start holds a thing at full strength just
+  after the tap that sent it away.*
 - **Reduce motion: nothing slides, grows or blurs.** The phone's setting
   reaches CSS through a `prefers-reduced-motion` rule beside each moving
   rule: a slide or blur becomes a short fade, a loop stops, a small shift

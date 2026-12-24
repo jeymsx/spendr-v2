@@ -125,6 +125,13 @@ function Reveal({ open, id, labelledBy, children }: RevealProps) {
      development mode runs every effect twice on mount, and a flag cleared by
      the first run let the second animate a card that had not moved. */
   const was = useRef(open)
+  /* How it looked when it was asked to turn round: the next way starts
+     there, not from shut or from open. */
+  const at = useRef<{ height: number; opacity: string } | null>(null)
+  const look = (el: HTMLElement) => ({
+    height: el.getBoundingClientRect().height,
+    opacity: el.firstElementChild ? getComputedStyle(el.firstElementChild).opacity : '1',
+  })
 
   useLayoutEffect(() => {
     if (was.current === open) return
@@ -141,7 +148,7 @@ function Reveal({ open, id, labelledBy, children }: RevealProps) {
       setPresent(false)
       return
     }
-    const from = el.getBoundingClientRect().height
+    const { height: from, opacity } = look(el)
     el.style.overflow = 'hidden'
     // Held shut once there, for the frame before React takes it away.
     const shut = el.animate([{ height: `${from}px` }, { height: '0px' }], {
@@ -152,7 +159,7 @@ function Reveal({ open, id, labelledBy, children }: RevealProps) {
     const inner = el.firstElementChild
     const fade = inner?.animate(
       [
-        { opacity: 1, filter: 'blur(0px)' },
+        { opacity, filter: 'blur(0px)' },
         { opacity: 0, filter: 'blur(3px)' },
       ],
       { duration: 180, easing: EASE_EXIT, fill: 'forwards' },
@@ -168,6 +175,7 @@ function Reveal({ open, id, labelledBy, children }: RevealProps) {
     )
     return () => {
       live = false
+      at.current = look(el)
       shut.cancel()
       fade?.cancel()
       el.style.overflow = ''
@@ -180,13 +188,18 @@ function Reveal({ open, id, labelledBy, children }: RevealProps) {
     setEntering(false)
     const el = box.current
     if (!el || !canAnimate(el)) return
+    const from = at.current
+    at.current = null
     const to = el.getBoundingClientRect().height
     el.style.overflow = 'hidden'
-    const grow = el.animate([{ height: '0px' }, { height: `${to}px` }], { duration: 300, easing: EASE_MOVE })
+    const grow = el.animate([{ height: `${from?.height ?? 0}px` }, { height: `${to}px` }], {
+      duration: 300,
+      easing: EASE_MOVE,
+    })
     const inner = el.firstElementChild
     inner?.animate(
       [
-        { opacity: 0, filter: 'blur(4px)' },
+        { opacity: from?.opacity ?? 0, filter: from ? 'blur(0px)' : 'blur(4px)' },
         { opacity: 1, filter: 'blur(0px)' },
       ],
       { duration: 300, easing: EASE_OUT },

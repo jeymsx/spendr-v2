@@ -55,6 +55,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `layout-shift` | Every page of a build on a slow phone connection with nothing cached: anything that moves without being asked, with what moved and from where (`DIST`, `HOW=load\|go\|press`, `W`, `ONLY`, `PART=1/3`, `LABEL`, `VIDEO=1`). `press` also presses each button on the page. Not in the default run |
 | `first-draw` | Leaves each page and comes back, watching every frame: no grey lines, and the page is its full height from the first one (`W`, `DATA`, `PART`). Not in the default run |
 | `readable-text` | Every word on every page against what is painted round it: nothing below 2.2:1 (`W`, `THEME`, `STYLE`, `ACCENT`, `DATA`, `DS=1` for the design system, `LEAST`, `PART`). Not in the default run |
+| `interrupt` | Everything that opens, caught half way: closed while opening, opened again while closing, pressed over and over. It turns round from where it is, the page behind can be pressed at once, and it ends as the last press left it (`W`, `PART`, `ONLY=modal`) |
 | `empty-ledger` | With no data, every page's skeleton gives way to its empty state |
 | `tap-targets` | A list, not a pass or fail: anything under 32px a finger has to hit, with where to find it. Not in the default run |
 | `phone-popups` | What covers a phone's screen and is not a sheet: the achievements guide, an account's QR code and quick log fit, take focus, and close on system Back; a closing sheet takes no taps; an amount changed after a split goes back to the split (`W`, 320 by default) |
@@ -100,6 +101,19 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `spending-dialogs-wrapped` | 1.0.1's fixes: Spending's columns, dialog buttons, Wrapped's share icon |
 | `csp` | The production build under `vercel.json`'s headers: no Content Security Policy refusals. Needs `npx vite build` first (not `npm run build` while a dev server runs: it rewrites `public/flags`, which crashed one); not in the default run |
 | `website` | The website's features page and home. Needs the site on :4325 (`cd site && npm run dev -- --port 4325`); not in the default run |
+
+## The parts they share
+
+- `harness.mjs` opens Chrome; `seed.mjs` writes a small ledger, and
+  `worst-data.mjs` and `state-data.mjs` lay another over it: the longest
+  words and largest amounts, nothing at all, one of each, two years of use.
+  `dev/seed-sample-data.html` has a button for each, to look by hand.
+- `walk.mjs` opens every page in turn for the checks that look at all of
+  them. Its switches work on each: `W`, `THEME`, `STYLE=clean`,
+  `ACCENT=737373`, `DATA=worst|empty|one|many|sample`, `TEXT=200` (large
+  text), `ONLY=/a,/b`, `PART=1/3`, `SHOTS=1`, `DS=1`.
+- `serve.mjs` serves a finished build, for what a dev server is too slow to
+  measure.
 
 ## Keeping them current
 

@@ -136,7 +136,7 @@ export default function Menu({ at, onClose, label, align = 'end', width = 216, c
 
   if (!live) return null
   return createPortal(
-    <div className="fixed inset-0 z-[260]">
+    <div className="fixed inset-0 z-[260]" data-leaving={open ? undefined : ''}>
       {/* On the press, not the release: a menu opened by holding a finger down
           is let go of over this. */}
       <div className="absolute inset-0 touch-none" onPointerDown={onClose} onContextMenu={e => e.preventDefault()} />

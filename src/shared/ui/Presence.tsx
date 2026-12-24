@@ -126,10 +126,19 @@ export function PresenceItem({ appear = 'none', className = '', children }: Pres
     return () => rise.cancel()
   }, [arrival])
 
-  // Out.
+  /* Out - and back, when it is wanted again on the way: an Undo pressed while
+     the row is still closing opens it from where it had got to. */
+  const caught = useRef<Keyframe | null>(null)
   useEffect(() => {
-    if (isPresent) return
     const el = ref.current
+    if (isPresent) {
+      const from = caught.current
+      caught.current = null
+      if (!from || !el || !canAnimate(el)) return
+      const back = el.animate([from, { ...openBox(el), opacity: 1 }], { duration: 300, easing: EASE_MOVE })
+      clipDuring(el, [back])
+      return () => back.cancel()
+    }
     if (!el || !canAnimate(el)) {
       safeToRemove?.()
       return
@@ -149,6 +158,7 @@ export function PresenceItem({ appear = 'none', className = '', children }: Pres
       () => {},
     )
     return () => {
+      caught.current = { ...openBox(el), opacity: getComputedStyle(el).opacity }
       fade.cancel()
       close.cancel()
     }

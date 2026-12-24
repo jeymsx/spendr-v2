@@ -339,7 +339,7 @@ export function Shape() {
 
 const CURVES = [
   { name: 'Out', note: 'Arrivals and settles. EASE_OUT, --ease-out', value: EASE_OUT },
-  { name: 'Exit', note: 'Leaving: starts gently, accelerates away. EASE_EXIT, --ease-exit', value: EASE_EXIT },
+  { name: 'Exit', note: 'Leaving: on its way from the first frame. EASE_EXIT, --ease-exit', value: EASE_EXIT },
   { name: 'Move', note: 'A row opening or closing in place. EASE_MOVE, --ease-move', value: EASE_MOVE },
   { name: 'Sheet', note: 'A surface arriving from an edge. EASE_SHEET, --ease-sheet', value: EASE_SHEET },
   { name: 'Settle', note: 'A press letting go. EASE_SETTLE, --ease-settle', value: EASE_SETTLE },

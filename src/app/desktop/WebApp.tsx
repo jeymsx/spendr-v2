@@ -362,7 +362,8 @@ export default function WebApp() {
               key={r.path}
               path={r.path}
               element={
-                <RouteDrawer label={r.label} width={r.width}>
+                // Keyed, so one form followed by another is a new panel and not the first one changing its width.
+                <RouteDrawer key={r.path} label={r.label} width={r.width}>
                   {r.el}
                 </RouteDrawer>
               }
