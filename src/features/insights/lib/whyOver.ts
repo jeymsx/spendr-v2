@@ -2,7 +2,7 @@ import { isBudgeted } from '@/features/budget/lib/budgetLevels'
 import { effectiveLimit } from '@/features/budget/lib/rollover'
 import { plainMoney, shortDay } from '@/features/payday/lib/leftWords'
 import { addMonths, monthKeyOf, monthLabel } from '@/features/recap/lib/recap'
-import { isIncome, isSpend } from '@/features/transactions/lib/flows'
+import { isIncome, isLimitSpend, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { txMonthKey } from '@/shared/lib/txDate'
@@ -106,7 +106,7 @@ export function whyOver({
   const limited = categories.filter(isBudgeted).map(cat => {
     // The stored rows, as the Budget page gives it: it adds up installments itself.
     const { effective } = effectiveLimit({ cat, txs: transactions, month, globalDefault: globalRollover })
-    return { name: cat.name, spent: cost(byName.get(cat.name)?.now ?? []), line: effective }
+    return { name: cat.name, spent: cost((byName.get(cat.name)?.now ?? []).filter(isLimitSpend)), line: effective }
   })
   const usual = known
     ? [...byName].map(([name, c]) => ({ name, spent: cost(c.now), line: cost(c.past) / before.length }))
@@ -121,6 +121,13 @@ export function whyOver({
   const over = Math.round(sum(list.map(x => x.spent - x.line)))
   if (over < 1) return null
 
+  /* A trip kept out of the limits did not break them. Against a usual month
+     it counts, as it does in every total. */
+  const nowOf = (name: string) => {
+    const now = byName.get(name)?.now ?? []
+    return than === 'limits' ? now.filter(isLimitSpend) : now
+  }
+
   // ── Who did it ──
   const rows = list
     .map(x => ({ ...x, over: Math.round(x.spent - x.line) }))
@@ -128,16 +135,16 @@ export function whyOver({
     .filter((x, i) => x.over > 0 && (i === 0 || x.over >= over * LEAST_SHARE))
     .slice(0, MOST_ROWS)
     .map((x): WhyRow => {
-      const c = byName.get(x.name) ?? { now: [], past: [] }
+      const past = byName.get(x.name)?.past ?? []
       return {
         name: x.name || 'No category',
         category: catOf.get(x.name) ?? null,
         over: x.over,
-        reason: reasonFor(c.now, c.past, known ? before.length : 0, x.over, priceOf),
+        reason: reasonFor(nowOf(x.name), past, known ? before.length : 0, x.over, priceOf),
       }
     })
 
-  const named = rows.flatMap(r => byName.get(r.category?.name ?? (r.name === 'No category' ? '' : r.name))?.now ?? [])
+  const named = rows.flatMap(r => nowOf(r.category?.name ?? (r.name === 'No category' ? '' : r.name)))
   return {
     month,
     running: month === monthKeyOf(now),

@@ -208,3 +208,18 @@ describe('what goes under it', () => {
     expect(whyFoot(w!)).toBe('Everything else was ₱950 more than usual.')
   })
 })
+
+describe('a trip kept out of the limits', () => {
+  const rows = usually([['Food', 3000, 8]])
+  const trip = spend('Food', 9000, 11, 15, { tags: ['baguio'], outsideLimits: true })
+
+  it('is not why they were broken', () => {
+    const limits = { categories: [cat('Food', 3000)] }
+    expect(why([...rows, spend('Food', 3000, 11, 8), trip], limits)).not.toMatchObject({ than: 'limits' })
+    expect(why([...rows, spend('Food', 3500, 11, 8), trip], limits)).toMatchObject({ than: 'limits', over: 500 })
+  })
+
+  it('still makes it a dearer month than usual', () => {
+    expect(why([...rows, spend('Food', 3000, 11, 8), trip])).toMatchObject({ than: 'usual', over: 9000 })
+  })
+})
