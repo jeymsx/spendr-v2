@@ -309,7 +309,7 @@ export function Shape() {
           ))}
         </Specimen>
         <TokenList
-          rows={['--scrim-soft', '--scrim', '--scrim-photo', '--scrim-frost'].map((v, i) => ({
+          rows={['--scrim-soft', '--scrim', '--scrim-photo', '--scrim-frost', '--scrim-veil'].map((v, i) => ({
             name: ['Beside something still read', 'Behind a sheet', 'Round a picture', 'Under words with no panel'][i],
             note: v,
             lead: <Swatch color={`var(${v})`} ring />,

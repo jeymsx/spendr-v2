@@ -1,3 +1,5 @@
+import { LOCKED_INFLOW } from '@/features/categories/lib/phCategories'
+
 import type { Category } from '@/types'
 
 /**
@@ -7,7 +9,7 @@ import type { Category } from '@/types'
  */
 export interface ToLog {
   key: string
-  /** The line of the note it came from; 0 for something said. */
+  /** The line of the note it came from; for something said, which of the things it was. */
   line: number
   /** The words it came from, as they were written or said. */
   said: string
@@ -53,17 +55,24 @@ export function isSettled(e: ToLog): boolean {
   return e.type === 'transfer' || !!e.category
 }
 
-/** The category it is filed under: its own, or the catch-all, which every list has. */
-export function categoryOf(e: ToLog, categories: Array<Partial<Category>>): string {
+/**
+ * The category it is filed under: its own, or the catch-all, which every list
+ * has: Others, and for money in, Income. Of its own kind, since money in and
+ * money out can each have an Others.
+ */
+export function categoryFor<C extends Partial<Category>>(e: ToLog, categories: C[]): C | undefined {
   const type = e.type === 'inflow' ? 'inflow' : 'expense'
   const of = categories.filter(c => (c.type ?? 'expense') === type)
   return (
-    of.find(c => c.name === e.category)?.name ??
-    of.find(c => c.name === 'Others')?.name ??
-    of.find(c => c.name && c.name !== 'Transfer Fee')?.name ??
-    'Others'
+    of.find(c => c.name === e.category) ??
+    (type === 'inflow' ? of.find(c => c.name === LOCKED_INFLOW.name) : undefined) ??
+    of.find(c => c.name === 'Others') ??
+    of.find(c => c.name && c.name !== 'Transfer Fee')
   )
 }
+
+export const categoryOf = (e: ToLog, categories: Array<Partial<Category>>): string =>
+  categoryFor(e, categories)?.name ?? 'Others'
 
 /** Its name in the list. */
 export const titleOf = (e: ToLog, categories: Array<Partial<Category>>): string =>

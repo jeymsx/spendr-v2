@@ -26,6 +26,7 @@ import Navbar from './Navbar'
 import { canPullToSync } from './pullToSync'
 import { useNotesEdge, WhilePeeking } from './useNotesEdge'
 
+import type { Hold } from '@/features/logging/lib/voice/talk'
 import type { MenuAnchor } from '@/shared/ui/Menu'
 
 // Notes, drawn under the finger while the right-edge swipe brings it in (useNotesEdge).
@@ -41,7 +42,8 @@ function PageFallback() {
 
 export default function AppLayout() {
   const [addAt, setAddAt] = useState<MenuAnchor | null>(null)
-  const [quickOpen, setQuickOpen] = useState(false)
+  /** Quick log, open; with the finger on the + when that is what opened it. */
+  const [quick, setQuick] = useState<{ hold: Hold | null } | null>(null)
   const { runSync } = useSyncManager()
   const { user } = useAuth()
   const { showToast } = useToast()
@@ -125,7 +127,7 @@ export default function AppLayout() {
     const rest = params.toString()
     navigate({ pathname: location.pathname, search: rest ? `?${rest}` : '' }, { replace: true })
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setQuickOpen(true)
+    setQuick({ hold: null })
   }, [location.search, location.pathname, navigate])
 
   /* Past setup, so the ledger is worth keeping: ask the browser not to clear
@@ -656,15 +658,15 @@ export default function AppLayout() {
           </>
         )}
 
-        <Navbar onAddClick={setAddAt} onQuickLog={() => setQuickOpen(true)} adding={!!addAt} />
+        <Navbar onAddClick={setAddAt} onQuickLog={hold => setQuick({ hold })} adding={!!addAt} />
         <AddMenu at={addAt} onClose={() => setAddAt(null)} />
 
         {/* Hold the + to get here. Rendered at the LAYOUT level, so it can blur
           the whole app including the navbar - the navbar is a sibling of
           <main>, so a page-level overlay could never cover it. */}
-        {quickOpen && <QuickLogOverlay onClose={() => setQuickOpen(false)} />}
+        {quick && <QuickLogOverlay hold={quick.hold} onClose={() => setQuick(null)} />}
         {launch.news === 'whats-new' && <WhatsNewModal onClose={launch.done} />}
-        {launch.news === 'year' && !addAt && !quickOpen && (
+        {launch.news === 'year' && !addAt && !quick && (
           <Suspense fallback={null}>
             <YearReadyModal year={launch.year} onClose={launch.done} />
           </Suspense>

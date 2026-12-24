@@ -1575,9 +1575,13 @@ html.web .wallet-fold[data-open='false'] .wallet-pocket {
   /* Behind words written straight on the page, with no panel: quick log and
      Home's note. The page's own ground, blurred, so they stay readable. */
   --scrim-frost: rgb(255 255 255 / 0.88);
+  /* Behind quick log's question. Thinner, so the page is still there behind
+     it: at full strength on Lights out it was a plain black screen. */
+  --scrim-veil: rgb(255 255 255 / 0.8);
 }
 .dark {
   --scrim-frost: rgb(0 0 0 / 0.88);
+  --scrim-veil: rgb(0 0 0 / 0.7);
 }
 
 /* The same durations as Tailwind utilities: duration-base, active:duration-

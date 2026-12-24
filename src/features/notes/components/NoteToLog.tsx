@@ -13,6 +13,7 @@ import { noteSpending } from '@/features/notes/lib/noteLines'
 import { forgetLogged, loggedIn, notLogged, rememberLogged } from '@/features/notes/lib/noteLogged'
 import WalletFace from '@/shared/components/WalletFace'
 import { useTable } from '@/shared/hooks/useTable'
+import { leaveThen } from '@/shared/lib/backGuard'
 import { plural } from '@/shared/lib/plural'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
@@ -79,8 +80,10 @@ export default function NoteToLog({ note, hidden, flush, onOffer }: NoteToLogPro
   )
   // After the typing, never in its way.
   const doc = useDeferredValue(note.doc)
-  const edited = localDateStr(new Date(note.editedAt ?? Date.now()))
-  const stale = Date.now() - new Date(note.editedAt ?? Date.now()).getTime() > FRESH_DAYS * 86_400_000
+  const [now] = useState(() => Date.now())
+  const editedAt = new Date(note.editedAt ?? now)
+  const edited = localDateStr(editedAt)
+  const stale = now - editedAt.getTime() > FRESH_DAYS * 86_400_000
 
   const found = useMemo<Opened>(() => {
     if (stale) return NOTHING
@@ -149,7 +152,7 @@ export default function NoteToLog({ note, hidden, flush, onOffer }: NoteToLogPro
   const offer = unclear > 0 && smart.possible && !smart.on && !smart.answered
   const failed = trouble && trouble !== 'off' && reading.size === 0
   const after = (offer || failed) && (
-    <div className="pt-3 pb-1 text-center text-13 text-slate-500 dark:text-slate-400">
+    <div className="pt-3 pb-1 text-center text-balance text-13 text-slate-500 dark:text-slate-400">
       {offer && (
         <p>
           {plural(unclear, 'line isn’t', 'lines aren’t')} clear.{' '}
@@ -208,7 +211,7 @@ export default function NoteToLog({ note, hidden, flush, onOffer }: NoteToLogPro
           setAsking(false)
           void smart.set(true)
         }}
-        onSignIn={() => navigate('/settings/sync')}
+        onSignIn={() => leaveThen(() => navigate('/settings/sync'))}
       />
     </>
   )

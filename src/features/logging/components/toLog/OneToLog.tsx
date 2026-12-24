@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
-import { categoryOf, titleOf } from '@/features/logging/lib/toLog/entry'
 import { dupWhen } from '@/features/logging/lib/dupWhen'
+import { categoryOf, titleOf } from '@/features/logging/lib/toLog/entry'
+import { moneyWords } from '@/features/logging/lib/toLog/list'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
-import { baseDecimals, fmt, zeroAmount } from '@/shared/lib/money/money'
+import { baseDecimals, zeroAmount } from '@/shared/lib/money/money'
 import { moneyChangeHandler, numToMoneyStr, parseMoney } from '@/shared/lib/money/moneyInput'
 import AmountInput from '@/shared/ui/AmountInput'
 import Chip from '@/shared/ui/Chip'
@@ -15,6 +16,9 @@ import { ToLogTile } from './ToLogRow'
 
 import type { Fix, ListItem } from '@/features/logging/lib/toLog/list'
 import type { Category } from '@/types'
+
+/** An amount as somebody would type it: 185, and 12.50 rather than 12.5. */
+const typed = (n: number, currency: string) => numToMoneyStr(n, currency).replace(/\.\d$/, cents => `${cents}0`)
 
 const ROW =
   'relative w-full flex items-center justify-between gap-4 min-h-[58px] py-2 border-t border-edge dark:border-white/[0.07] text-left'
@@ -45,6 +49,8 @@ export interface OneToLogProps {
   categories: Category[]
   onFix: (change: Fix) => void
   onPick: (what: Picking) => void
+  /** It was said, rather than written. */
+  spoken?: boolean
   /** Set to put the caret in the amount, for a button outside that needs one. */
   amountRef: React.RefObject<HTMLInputElement>
 }
@@ -55,10 +61,10 @@ export interface OneToLogProps {
  * use. What is changed here is kept as it is changed; the sheet's footer only
  * moves on.
  */
-export default function OneToLog({ item, categories, onFix, onPick, amountRef }: OneToLogProps) {
+export default function OneToLog({ item, categories, onFix, onPick, spoken, amountRef }: OneToLogProps) {
   const { entry, waiting, like } = item
   const currency = currencyOfAccountName(entry.account)
-  const [amount, setAmount] = useState(() => (entry.amount ? numToMoneyStr(entry.amount, currency) : ''))
+  const [amount, setAmount] = useState(() => (entry.amount ? typed(entry.amount, currency) : ''))
   const nameRef = useRef<HTMLInputElement>(null)
 
   /* Opened to add an amount: the caret goes there at once. In a layout effect,
@@ -94,8 +100,8 @@ export default function OneToLog({ item, categories, onFix, onPick, amountRef }:
         {entry.amounts && (
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {[...new Set(entry.amounts)].map(n => (
-              <Chip key={n} on={entry.amount === n} onClick={() => setTo(numToMoneyStr(n, currency))}>
-                {fmt(n, currency)}
+              <Chip key={n} on={entry.amount === n} onClick={() => setTo(typed(n, currency))}>
+                {moneyWords(n, entry.account)}
               </Chip>
             ))}
           </div>
@@ -114,7 +120,7 @@ export default function OneToLog({ item, categories, onFix, onPick, amountRef }:
             aria-label="What it was"
             autoCapitalize="sentences"
             enterKeyHint="done"
-            className="mt-3 w-full bg-transparent text-center outline-none text-17 font-semibold text-slate-900 dark:text-white
+            className="mt-3 w-full truncate bg-transparent text-center outline-none text-17 font-semibold text-slate-900 dark:text-white
               placeholder-slate-400 dark:placeholder-slate-500"
           />
         )}
@@ -134,13 +140,21 @@ export default function OneToLog({ item, categories, onFix, onPick, amountRef }:
         <RowBody
           label={transfer ? 'From' : 'Account'}
           value={entry.account}
-          note={wrote ? `You wrote “${wrote}”` : undefined}
+          note={wrote ? `You ${spoken ? 'said' : 'wrote'} “${wrote}”` : undefined}
         />
       </button>
       {transfer && (
         <button type="button" className={`${ROW} press press-fade`} onClick={() => onPick('toAccount')}>
           <RowBody label="To" value={entry.toAccount} />
         </button>
+      )}
+      {transfer && !!entry.fee && (
+        <div className={ROW}>
+          <span className="text-15 text-slate-500 dark:text-slate-400">Fee</span>
+          <span className="text-15 font-semibold text-slate-900 dark:text-white">
+            {moneyWords(entry.fee, entry.account)}
+          </span>
+        </div>
       )}
       <div className={ROW}>
         <RowBody label="Day" value={longDay(entry.day ?? daysAgo(0))} />

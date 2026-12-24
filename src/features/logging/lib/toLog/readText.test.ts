@@ -49,6 +49,10 @@ describe('one line, one thing', () => {
     ['cat food 150', 'Cat food 150'],
     ['1/2 kilo pork 190', '1/2 kilo pork 190'],
     ['tita’s 60th bday gift - 500', 'Tita’s 60th bday gift 500'],
+    ['nag-grab ako 250 gcash', 'Grab 250 GCash'],
+    ['car downpayment 345,678.90 bpi', 'Car downpayment 345678.9 BPI'],
+    ['lot 12,345,678.90', 'Lot 12345678.9'],
+    ['nag jollibee kami 480', 'Jollibee 480'],
   ])('%s', (text, expected) => {
     expect(line(text)).toEqual([expected])
   })
@@ -74,7 +78,9 @@ describe('one line, one thing', () => {
 
   it('leaves two amounts for the person to choose from', () => {
     const [e] = readText('dinner 500 600', 0, ctx)
-    expect([e.amount, e.amounts, e.what]).toEqual([null, [500, 600], expect.stringContaining('Dinner')])
+    expect([e.amount, e.amounts, e.what]).toEqual([null, [500, 600], 'Dinner'])
+    // The account after them does not make the second a thing of its own.
+    expect(readText('dinner 500 600 cash', 0, ctx).map(t => [t.amounts, t.account])).toEqual([[[500, 600], 'Cash']])
   })
 
   it('says which account it could not place', () => {

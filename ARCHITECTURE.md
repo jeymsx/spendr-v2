@@ -116,6 +116,8 @@ runs.
   heard (migration 030); the Broadcast channel's policies are migration 031.
 - **Edge function:** `supabase/functions/send-reminders` sends push
   reminders on a schedule (pg_cron, see `020_push_reminders.sql`).
+  `supabase/functions/spendr-ai` reads a note's lines or a recording, for
+  somebody who has turned smart logging on (`043_ai_usage.sql`).
 
 ## Backup and restore
 
@@ -236,7 +238,7 @@ src/
 | `home` | Dashboard and its parts, WebHome, the standing note |
 | `accounts` | Accounts, AccountDetail, AccountNew, AccountEdit, statement history, credit cards and cycles, loans, investments, account brands and card designs |
 | `transactions` | Transactions list, detail and edit, Recently deleted, search, dedupe, flows, transfer fees and legs, installments |
-| `logging` | AddExpense, AddInflow, Transfer, the quick log and its parser, templates, the category guess, splits and people |
+| `logging` | AddExpense, AddInflow, Transfer, the quick log and its parser, talking to it, the list of things to log, smart logging, templates, the category guess, splits and people |
 | `categories` | CategoryDetail, the category manager and form, PH categories |
 | `budget` | Budget, settings budgets, budget levels, rollover |
 | `payday` | Left to spend, the figure Home leads with: the days until payday, what each card takes, the sum and its words, and the plan for a payday |

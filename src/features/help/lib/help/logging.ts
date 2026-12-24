@@ -12,8 +12,8 @@ export const LOGGING: HelpArticle[] = [
     topic: 'logging',
     title: 'How does quick log work?',
     summary:
-      'Press Quick log on Home, or hold the + button, and type it the way you’d say it, like “150 jollibee”. Spendr fills in the form for you to check and save.',
-    keywords: ['hold plus', 'fast entry', 'shortcut', 'type it', 'quick add', 'one line'],
+      'Press Quick log on Home, or hold the + button, and type it the way you’d say it, like “150 jollibee”. Keep holding and you can say it instead.',
+    keywords: ['hold plus', 'fast entry', 'shortcut', 'type it', 'quick add', 'one line', 'voice', 'microphone'],
     body: [
       {
         p: 'Quick log turns a line of text into a filled-in form. Press Quick log in the row of round buttons on Home, or press and hold the + button at the bottom until it opens, then type what happened.',
@@ -29,9 +29,72 @@ export const LOGGING: HelpArticle[] = [
         p: 'As you type, chips show what Spendr understood. A solid chip is something you typed, and a dashed one is a guess. Press the tick, or Enter, to open the form filled in. Nothing is saved until you review it there.',
       },
       { tip: 'If what you type matches a bill on Recurring, quick log offers to post that bill instead.' },
+      {
+        p: 'To say it instead, keep holding the + until it says “I’m listening”, talk, and let go. The microphone button beside the box does the same.',
+      },
       { p: 'On a computer, press Q, or choose Quick log from the Add menu.' },
     ],
-    related: ['add-expense', 'category-guess', 'daily-check-in', 'log-on-computer'],
+    related: ['say-it', 'add-expense', 'category-guess', 'log-on-computer'],
+  },
+  {
+    id: 'say-it',
+    topic: 'logging',
+    title: 'Can I say an expense instead of typing it?',
+    summary:
+      'Yes. Hold the + button until it says “I’m listening”, say what you spent, and let go. Check the list, then log it.',
+    keywords: ['voice', 'talk', 'speak', 'microphone', 'mic', 'smart logging', 'dictate', 'listening'],
+    body: [
+      {
+        steps: [
+          'Hold the + button. Keep holding until the words change to “I’m listening”.',
+          'Say what you spent. Like “grab 250, kape 180, gcash”. You can say several at once.',
+          'Let go. Spendr shows what it heard as a list. Tap one to change it or skip it.',
+          'Log them. Nothing is saved until you do. One Undo takes all of them back.',
+        ],
+      },
+      {
+        p: 'Changed your mind? Slide your finger away before you let go, and the recording is thrown away. You have about 30 seconds each time.',
+      },
+      {
+        p: 'On a computer, press Q and then the microphone beside the box. It works on your phone too, for when holding is awkward.',
+      },
+      {
+        p: 'Talking needs smart logging, which is off until you turn it on. Spendr asks the first time, and the switch is in Settings › Preferences. You also need to be signed in and online.',
+      },
+      {
+        tip: 'If Spendr isn’t allowed to use the microphone, turn it on for Spendr in your browser’s site settings. On an iPhone, close Spendr and open it again to be asked.',
+      },
+    ],
+    related: ['quick-log', 'log-from-note', 'privacy'],
+  },
+  {
+    id: 'log-from-note',
+    topic: 'logging',
+    title: 'Can I log expenses I wrote in a note?',
+    summary:
+      'Yes. Open the note and tap the button at the bottom, like “7 to log”. Check the list and log them all at once.',
+    keywords: ['notes', 'list', 'to log', 'several expenses', 'many at once', 'trip', 'smart logging'],
+    body: [
+      {
+        p: 'Write one expense to a line, the way you’d type it in quick log: “jeep 26 cash”, “lunch 145 gcash”. When a note has lines that look like spending, a small button says how many there are to log.',
+      },
+      {
+        steps: [
+          'Open the list. Tap the button. The lines are listed with their category, account and amount.',
+          'Pick the day. If the note doesn’t give one, choose Today, Yesterday or another day.',
+          'Check them. Tap a line to change it or skip it. A line with no amount asks for one.',
+          'Log them. They’re saved together, and one Undo takes all of them back.',
+        ],
+      },
+      {
+        p: 'Spendr remembers which lines you logged, so it only offers new ones. If one looks like something you already logged, the list says so and leaves it out. Your note’s words never change.',
+      },
+      {
+        p: 'Spendr reads the lines on your device, with no internet. For the ones it can’t work out, you can turn on smart logging in Settings › Preferences.',
+      },
+      { tip: 'Not a list of expenses? Open the note’s menu and choose Don’t offer to log.' },
+    ],
+    related: ['say-it', 'quick-log', 'privacy'],
   },
   {
     id: 'review-before-saving',

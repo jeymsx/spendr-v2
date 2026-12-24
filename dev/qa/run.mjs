@@ -23,7 +23,9 @@ const STANDIN = process.env.STANDIN_URL ?? 'http://localhost:54321'
    pass or a fail, and gallery rewrites the design system's pictures. Name them to run them. */
 const NOT_BY_DEFAULT = new Set([
   'harness',
+  'fake-mic',
   'seed',
+  'seeded',
   'worst-data',
   'state-data',
   'walk',

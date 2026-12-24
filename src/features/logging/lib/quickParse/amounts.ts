@@ -51,7 +51,7 @@ const COUNT_AFTER =
 /** 7-Eleven, however it is written. */
 const SEVEN_ELEVEN = /\b7\s*[-/]?\s*eleven\b|\b7[-/]11\b/gi
 
-function isSomethingElse(n: number, before: string, after: string, digits: string): boolean {
+function isSomethingElse(n: number, before: string, after: string, written: string): boolean {
   // Glued to letters: s24, 2go, 3-in-1, 32nd, 10pm. "250grab" only wants its space.
   if (/\p{L}$/u.test(before)) return true
   if (n < 10 && /^-?\p{L}/u.test(after)) return true
@@ -70,8 +70,8 @@ function isSomethingElse(n: number, before: string, after: string, digits: strin
   if (/(?:^|\s)x\s?$/i.test(before) || /^\s?x\s?\d/i.test(after)) return true
   // "1." and "2)" in front of a line.
   if (n <= 99 && !before.trim() && /^[.)]\s/.test(after)) return true
-  // A phone or reference number.
-  return digits.length >= 10
+  // A phone or reference number: nobody writes commas or centavos in one.
+  return /^\d{10,}$/.test(written)
 }
 
 /** Every number that could be the money, in the order they are written. */

@@ -55,7 +55,7 @@ function isAside(text: string, ctx: ParseCtx): boolean {
 }
 
 /** One piece with nothing between its things: "jeep 13 kape 45". */
-function cutByNumbers(text: string, { from, to }: Span): Span[] {
+function cutByNumbers(text: string, { from, to }: Span, ctx: ParseCtx): Span[] {
   const piece = text.slice(from, to)
   const spots = likely(piece)
   if (spots.length < 2) return [{ from, to }]
@@ -66,11 +66,13 @@ function cutByNumbers(text: string, { from, to }: Span): Span[] {
   const cuts = leading ? spots.slice(1).map(s => s.at) : spots.slice(0, -1).map(s => s.at + s.len)
   const edges = [0, ...cuts, piece.length]
   const parts = edges.slice(1).map((end, i) => ({ from: from + edges[i], to: from + end }))
-  // Every part has to say what it was: "dinner 500 600" does not.
+  // Every part has to say what it was: "dinner 500 600 cash" does not.
   const says = (p: Span) => {
     const part = text.slice(p.from, p.to)
     const s = bestAmount(amountSpots(part))
-    return !!s && (part.slice(0, s.at) + part.slice(s.at + s.len)).replace(/[^\p{L}]/gu, '').length > 1
+    if (!s) return false
+    const rest = `${part.slice(0, s.at)} ${part.slice(s.at + s.len)}`
+    return rest.replace(/[^\p{L}]/gu, '').length > 1 && !isAside(rest, ctx)
   }
   return parts.every(says) ? parts : [{ from, to }]
 }
@@ -120,7 +122,7 @@ export function splitThings(text: string, ctx: ParseCtx): { things: string[]; be
     else things.push({ from: waiting, to: text.length })
   }
   return {
-    things: things.flatMap(t => cutByNumbers(text, t)).map(t => text.slice(t.from, t.to).trim()),
+    things: things.flatMap(t => cutByNumbers(text, t, ctx)).map(t => text.slice(t.from, t.to).trim()),
     before: before.trim(),
     after: after.trim(),
   }
@@ -128,6 +130,8 @@ export function splitThings(text: string, ctx: ParseCtx): { things: string[]; be
 
 const VERB =
   /^(?:i\s+|we\s+)?(?:just\s+|also\s+|then\s+)?(?:paid|spent|bought|got|had|nagbayad|bumili|gumastos)\b\s*(?:(?:for|on|at|a|an|some|the|ng|sa|ako|kami)\s+)*/i
+/** "Nag-grab ako", "nag jollibee kami": it was Grab, and Jollibee. */
+const NAG = /^nag(?:-\s*|\s+)(\S+)(?:\s+(?:ako|kami|tayo|kanina)\b)*/i
 const LEAD = /^(?:(?:for|on|at|sa|ng|to|the|and|then|tapos|pati|saka)\s+)+/i
 const TAIL = /(?:\s+(?:from|sa|via|using|gamit|with|on|by|for|at|ng|and|tapos|to|the|my|yung|na))+$/i
 
@@ -152,6 +156,7 @@ export function nameOf(text: string, spot: AmountSpot | null, said: Array<string
     .replace(/\s+/g, ' ')
     .trim()
     .replace(VERB, '')
+    .replace(NAG, '$1')
     .replace(LEAD, '')
   for (let was = ''; was !== s;) {
     was = s
@@ -172,6 +177,10 @@ export function readThing(text: string, line: number, ctx: ParseCtx): Omit<ToLog
   const best = bestAmount(spots)
   const rivals = spots.filter(s => s !== best && best && best.weight - s.weight < 3)
   const amounts = !transfer && p.fee === null && rivals.length ? spots.map(s => s.amount) : undefined
+  // While it could be either number, neither is part of its name.
+  const words = amounts
+    ? spots.reduce((s, x) => (x === best ? s : s.slice(0, x.at) + ' '.repeat(x.len) + s.slice(x.at + x.len)), text)
+    : text
   const typed = p.matched.account?.via === 'typo' ? p.matched.account.typed : undefined
   const day = p.matched.date ? p.date : null
   return {
@@ -181,7 +190,7 @@ export function readThing(text: string, line: number, ctx: ParseCtx): Omit<ToLog
     what: transfer
       ? ''
       : nameOf(
-          text,
+          words,
           best,
           [
             typed ?? (p.matched.account?.via === 'name' ? p.matched.account.value : undefined) ?? p.unknownAccount,
@@ -242,5 +251,10 @@ export function readText(text: string, line: number, ctx: ParseCtx): ToLog[] {
 const namesItsAccount = (e: Omit<ToLog, 'key'>, accounts: NonNullable<ParseCtx['accounts']>) =>
   !!e.unknownAccount || matchAccount(e.said, accounts)?.name === e.account
 
-/** Something said: the same, once its amounts are digits. */
-export const readSpeech = (text: string, ctx: ParseCtx): ToLog[] => readText(digitsForWords(text), 0, ctx)
+/**
+ * Something said: the same, once its amounts are digits. Each thing in it
+ * counts as a line of its own, so that when one is not clear, only its words
+ * are asked about (hooks/useSmartRead.ts).
+ */
+export const readSpeech = (text: string, ctx: ParseCtx): ToLog[] =>
+  readText(digitsForWords(text), 0, ctx).map((e, i) => ({ ...e, line: i + 1, key: `${i + 1}.0` }))

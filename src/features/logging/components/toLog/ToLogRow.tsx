@@ -1,6 +1,6 @@
 import CategoryTile from '@/features/categories/components/CategoryTile'
-import { categoryOf, titleOf } from '@/features/logging/lib/toLog/entry'
-import { amountWords } from '@/features/logging/lib/toLog/list'
+import { categoryFor, categoryOf, titleOf } from '@/features/logging/lib/toLog/entry'
+import { amountWords, moneyWords } from '@/features/logging/lib/toLog/list'
 import { IconTransferUI } from '@/shared/components/Icons'
 import { ACCENT } from '@/shared/lib/tones'
 import Button from '@/shared/ui/Button'
@@ -20,8 +20,7 @@ export function ToLogTile({ entry, categories }: { entry: ToLog; categories: Cat
       </CategoryTile>
     )
   }
-  const name = categoryOf(entry, categories)
-  return <CategoryTile cat={categories.find(c => c.name === name)} />
+  return <CategoryTile cat={categoryFor(entry, categories)} />
 }
 
 /** The second line: where it is filed and what paid, or what is in the way. */
@@ -32,7 +31,7 @@ function about({ entry: e, waiting }: ListItem, categories: Category[], day: str
   if (e.unknownAccount && !e.account) return `No account called “${e.unknownAccount}”`
   const where =
     e.type === 'transfer'
-      ? [e.account ?? 'From', e.toAccount ?? 'where to?'].join(' to ')
+      ? `${e.account ?? 'From'} to ${e.toAccount ?? 'where to?'}${e.fee ? ` · ${moneyWords(e.fee, e.account)} fee` : ''}`
       : [categoryOf(e, categories), e.account].filter(Boolean).join(' · ')
   return e.day && e.day !== day ? `${where} · ${shortDay(e.day)}` : where
 }
