@@ -60,7 +60,7 @@ const fresh = async (width, height, mode) => {
 if (PARTS.includes('phone')) {
   await fresh(393, 851, 'phone')
   await s.goto(APP + '/', 2500)
-  s.check('Home has a way in', await s.evaluate(`!!document.querySelector('a[href="/ask"]')`))
+  s.check('Home has a way in', await s.until(`document.querySelector('a[href="/ask"]')`, 20000))
   await s.goto(APP + '/ask', 500)
   await s.until(`document.querySelector('.ask-page')`, 20000)
   await sleep(1500)
