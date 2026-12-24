@@ -1,5 +1,7 @@
 import { amountSpots } from '@/features/logging/lib/quickParse/amounts'
 
+import { LOOKS, USUAL_LOOKS } from './advice/advice'
+import { comingIn } from './coming'
 import { PERIODS } from './intent'
 import { supposes } from './understand'
 
@@ -68,6 +70,18 @@ export function checkIntent(sent: unknown, said: string, known: Known): Intent |
       return written.length && !supposes(said) ? { do: 'log', text: said } : null
     case 'help':
       return { do: 'help', words: said }
+    case 'share':
+      return { do: 'share', amount: comingIn(said.toLowerCase()) }
+    case 'invest':
+    case 'expert':
+    case 'other':
+      return { do: 'gate', about: sent.do, amount: null }
+    case 'loan':
+      return { do: 'gate', about: 'loan', amount }
+    case 'advice': {
+      const look = LOOKS.filter(l => Array.isArray(sent.look) && sent.look.includes(l))
+      return { do: 'advice', look: look.length ? look : USUAL_LOOKS, asked: said, told: null }
+    }
     default:
       return null
   }

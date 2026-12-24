@@ -7,8 +7,6 @@ import { getBaseCurrency } from '@/shared/lib/money/money'
 import { median, usualMonths } from '../ledger'
 import { bold, money } from '../words'
 
-import { notCounted } from './money'
-
 import type { Answer, Fact } from '../answer'
 import type { Intent } from '../intent'
 import type { Ledger } from '../ledger'
@@ -56,7 +54,9 @@ export interface Sharing {
 }
 
 export function shareOut(total: number, ledger: Ledger, days: number): Sharing {
-  const { left: l, recurring } = ledger
+  const { recurring } = ledger
+  // What is short is not known while the account they live on is left out of it.
+  const l = ledger.left?.uncounted.some(u => u.pay) ? null : ledger.left
   const bills = recurring.filter(r => r.active !== false && isBillRecurring(r))
   const billed = new Set(bills.map(r => r.category).filter(Boolean))
   const u = usualMonths(ledger)
@@ -71,7 +71,7 @@ export function shareOut(total: number, ledger: Ledger, days: number): Sharing {
       id: 'bills',
       amount: (bills.reduce((s, r) => s + toMonthlyAmount(r.amount, r.frequency ?? 'monthly'), 0) * days) / MONTH,
     },
-    { id: 'cards', amount: (l?.cards ?? []).reduce((s, c) => s + c.putOff, 0) },
+    { id: 'cards', amount: (ledger.left?.cards ?? []).reduce((s, c) => s + c.putOff, 0) },
     { id: 'days', amount: knowsDays ? (everyday * days) / MONTH : 0 },
   ]
   let rest = total
@@ -102,9 +102,6 @@ function stretch({ left: l }: Ledger): number {
 
 export function share({ amount }: Extract<Intent, { do: 'share' }>, ledger: Ledger): Answer {
   const { left: l, goals, accounts } = ledger
-  const missing = l ? notCounted(l) : null
-  if (missing) return missing
-
   const planned = amount == null ? (l?.coming ?? []) : []
   const total = amount ?? roundMoney(planned.reduce((s, p) => s + p.amount, 0))
   if (!(total > 0))
@@ -125,6 +122,7 @@ export function share({ amount }: Extract<Intent, { do: 'share' }>, ledger: Ledg
       },
     }
 
+  const apart = l?.uncounted.find(u => u.pay)?.account.name
   const s = shareOut(total, ledger, amount == null ? STRETCH : stretch(ledger))
   const goal = allocateGoals({ goals, accounts, base: getBaseCurrency() }).active.find(g => g.remaining > 0.5)
   const words: Record<Share['id'], Omit<Fact, 'id' | 'value'>> = {
@@ -149,7 +147,9 @@ export function share({ amount }: Extract<Intent, { do: 'share' }>, ledger: Ledg
       kind: 'facts',
       facts: s.shares.map(x => ({ id: x.id, ...words[x.id], value: money(x.amount) })),
     },
-    after: `${s.knowsDays ? '' : 'I don’t know your everyday spending yet, so set some aside for that too. '}This is only a plan. Nothing is logged until it lands.`,
+    after: `${s.knowsDays ? '' : 'I don’t know your everyday spending yet, so set some aside for that too. '}${
+      apart ? `${apart} counts as savings, so I can’t see if you’re already short on something due. ` : ''
+    }This is only a plan. Nothing is logged until it lands.`,
     next: ['What bills are due?', 'Can I save more?'],
     glad: s.short < 1,
   }

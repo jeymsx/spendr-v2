@@ -3,6 +3,7 @@ import { normalizeTag } from '@/shared/lib/tagWords'
 
 import { asksToShare, comingIn } from './coming'
 import { readAhead, readBy } from './days'
+import { gateOf } from './gates'
 
 import type { About, Intent, Known, Period } from './intent'
 
@@ -119,13 +120,19 @@ export function understand(said: string, known: Known): Intent | null {
   if (has(/^(hi|hello|hey|yo|kumusta|kamusta|good (morning|afternoon|evening))( spendr)?$/)) return { do: 'hello' }
   if (has(/^(thanks|thank you|salamat|ty|nice|great|ok thanks|okay thanks)( po| spendr)?$/)) return { do: 'thanks' }
 
+  // Left to somebody else, and said so before anything is sent.
+  const about = asks || supposes(text) ? gateOf(text) : null
+  if (about) return { do: 'gate', about, amount: about === 'loan' ? amount : null }
+
   // What to do with money that is coming, before the words it shares with Help, limits and saving.
   if (asksToShare(text, supposes(text), asks)) return { do: 'share', amount: comingIn(text) }
 
   // How to do something in the app, before anything that shares its words.
   if (
     has(/^(how (do|can|to)|paano|pano|where (do|can) i (find|see|change|set|turn|add))\b/) &&
-    !has(/\b(save (more|money|\d)|afford|spend(ing)? less)\b/)
+    !has(
+      /\b(save (more|money|\d)|afford|spend(ing)? less|pay (it |them |this )?(off|down)|get out of|stop|sooner|faster|manage|improve|prioriti[sz]e)\b/,
+    )
   )
     return { do: 'help', words: text }
 
@@ -198,7 +205,9 @@ export function understand(said: string, known: Known): Intent | null {
     return { do: 'debts' }
   if (
     has(/\b(credit cards?|cards?|spaylater|paylater|card bill)\b/) &&
-    has(/\b(owe|pay|due|bills?|balance|utang|bayaran|bayad|much)\b/)
+    has(/\b(owe|pay|due|bills?|balance|utang|bayaran|bayad|much)\b/) &&
+    // How to be rid of it is another question.
+    !has(/\b(how (do|can|should) i|should i|which|first|sooner|faster|pay (it |them |this )?(off|down)|paano|pano)\b/)
   )
     return { do: 'cards' }
 

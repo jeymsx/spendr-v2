@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import {
-  amountsIn, checkEntries, createHandler, wavSeconds,
+  ADVICE_MODEL, amountsIn, checkEntries, createHandler, wavSeconds,
   APP_ORIGINS, CODES, DAILY_LIMIT, MAX_LINE, MAX_LINES, SPEECH_MODEL, TEXT_MODEL,
 } from './index'
 import type { ReadInput } from './index'
@@ -332,7 +332,7 @@ describe('hearing a recording', () => {
 
 describe('a question', () => {
   const ASK = { task: 'ask', text: 'kaya ko na ba ang ps5 na 28,000?', categories: ['Food'], accounts: ['GCash'], tags: ['baguio'], today: '2026-12-18' }
-  const EMPTY = { what: '', amount: null, category: null, account: null, tag: null, period: null, start: null, end: null }
+  const EMPTY = { what: '', amount: null, category: null, account: null, tag: null, period: null, start: null, end: null, look: [] }
 
   it('is sorted, with only its words and the names sent', async () => {
     const p = pretend({ question: { do: 'buy', what: 'ps5', amount: 28000 } })
@@ -356,9 +356,81 @@ describe('a question', () => {
     expect((await ask('baguio jan 9-12', { ...days, end: '2027-01-02' })).body.question).toMatchObject({ end: null })
   })
 
+  it('says which totals advice needs, from the ones there are', async () => {
+    const look = ['cards', 'passwords', 'income']
+    const out = await send(pretend({ question: { do: 'advice', look } }), post(ASK))
+    expect(out.body.question).toEqual({ ...EMPTY, do: 'advice', look: ['income', 'cards'] })
+    expect((await send(pretend({ question: { do: 'left', look } }), post(ASK))).body.question.look).toEqual([])
+  })
+
   it('fails rather than pass on a kind it does not have', async () => {
     expect((await send(pretend({ question: { do: 'pay everything' } }), post(ASK))).body.code).toBe('failed')
     expect((await send(pretend(), post({ ...ASK, text: 'x'.repeat(1201) }))).body.code).toBe('too-long')
     expect((await send(pretend(), post({ ...ASK, text: '  ' }))).body.code).toBe('failed')
+  })
+})
+
+describe('advice', () => {
+  const FACTS = [
+    { id: 'spare', what: 'Usually left over, in a month', value: '₱6,000 over' },
+    { id: 'cards', what: 'Owed on credit cards, all together', value: '₱18,000' },
+    { id: 'clear', what: 'Months to clear the cards from what is usually left over', value: '3 months' },
+  ]
+  const ADVISE = { task: 'advise', text: 'how do i pay off my card sooner?', before: [], facts: FACTS, today: '2026-12-18' }
+  const GOOD = { say: 'About 3 months, if the ₱6,000 left over goes to the card.', used: ['spare', 'clear', 'secret'], do: [{ do: 'payday', why: 'x' }] }
+  /** Says each of these in turn. */
+  const inTurn = (...said: unknown[]) => {
+    const p = pretend()
+    let n = 0
+    const doFetch = (async (url: any, init: any) => {
+      const res = await p.doFetch(url, init)
+      return String(url).includes('chat')
+        ? Response.json({ choices: [{ message: { content: JSON.stringify(said[Math.min(n++, said.length - 1)]) } }] })
+        : res
+    }) as unknown as typeof fetch
+    return { ...p, doFetch }
+  }
+
+  it('is written from the totals it was given, and only those are sent', async () => {
+    const p = inTurn(GOOD)
+    const out = await send(p, post({ ...ADVISE, transactions: [{ amount: 1 }], balance: 9 }))
+    expect(out.body).toEqual({
+      ok: true, task: 'advise',
+      advice: { say: GOOD.say, used: ['spare', 'clear'], do: [{ do: 'payday' }], off: false },
+    })
+    const { task: _, ...sent } = ADVISE
+    expect(JSON.parse(p.asked()[0].body.messages[1].content)).toEqual(sent)
+    expect(p.asked()[0].body.model).toBe(ADVICE_MODEL)
+  })
+
+  it('is written again when a number in it is nobody’s, and refused the second time', async () => {
+    const made = { ...GOOD, say: 'Put ₱4,300 a month on it.' }
+    const again = inTurn(made, GOOD)
+    expect((await send(again, post(ADVISE))).body.advice.say).toBe(GOOD.say)
+    expect(again.asked()).toHaveLength(2)
+    expect(again.asked()[1].body.messages.at(-1).content).toContain('4300')
+    const never = inTurn(made)
+    expect((await send(never, post(ADVISE))).body.code).toBe('failed')
+    expect(never.asked()).toHaveLength(2)
+  })
+
+  it('says nothing about what is not theirs', async () => {
+    const out = await send(inTurn({ say: 'The president is…', off: true }), post(ADVISE))
+    expect(out.body.advice).toEqual({ say: '', used: [], do: [], off: true })
+  })
+
+  it('takes totals of the right shape and size, and no more', async () => {
+    const code = async (more: object) => {
+      const p = inTurn(GOOD)
+      const { body } = await send(p, post({ ...ADVISE, ...more }))
+      expect(p.asked()).toHaveLength(0)
+      return body.code
+    }
+    expect(await code({ facts: [] })).toBe('failed')
+    expect(await code({ facts: [{ id: 'a', what: 'b' }] })).toBe('failed')
+    expect(await code({ facts: [{ id: 'a', what: 'b', value: 'x'.repeat(201) }] })).toBe('failed')
+    expect(await code({ facts: Array.from({ length: 41 }, () => FACTS[0]) })).toBe('too-long')
+    expect(await code({ before: [{ asked: 'a', told: 'b' }, { asked: 'a', told: 'b' }, { asked: 'a', told: 'b' }] })).toBe('too-long')
+    expect(await code({ text: 'x'.repeat(1201) })).toBe('too-long')
   })
 })

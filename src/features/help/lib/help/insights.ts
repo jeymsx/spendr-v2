@@ -36,10 +36,16 @@ export const INSIGHTS: HelpArticle[] = [
         p: 'Some answers come with a button, like setting up a trip, changing a budget limit, adding to your wishlist or logging what you said. Nothing changes until you press it, and you can undo it there.',
       },
       {
-        p: 'The figures are worked out on your device from what you logged. Most questions never leave it. If Spendr can’t work out what a question means, it offers to turn on smart reading, which sends the question to be read. Your balances and transactions are never sent.',
+        p: 'The figures are worked out on your device from what you logged. Most questions never leave it. If Spendr can’t work out what a question means, it offers to turn on smart reading, which sends the question to be read, but not your balances or transactions.',
       },
       {
-        p: 'Smart reading has a limit of 50 uses a day, shared by questions, notes and voice. If it runs out, Spendr still answers the questions it can work out by itself.',
+        p: 'For advice, like “how do I pay off my card sooner?”, it asks you to turn on advice first. That sends the question with only the totals it needs, such as what you usually spend and what you owe on cards. You see the figures the answer leans on, and can ask a follow-up like “why?”.',
+      },
+      {
+        p: 'It won’t pick stocks or crypto, decide on a loan for you, or answer tax, legal or medical questions. For a loan, it can show what the payments would leave you each month.',
+      },
+      {
+        p: 'Smart reading has a limit of 50 uses a day, shared by questions, notes and voice. Advice usually takes two. If it runs out, Spendr still answers the questions it can work out by itself.',
       },
       {
         tip: 'The conversation is only there while Spendr is open. It isn’t saved or synced.',

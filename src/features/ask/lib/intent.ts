@@ -1,3 +1,6 @@
+import type { Look } from './advice/advice'
+import type { Gate } from './gates'
+
 /**
  * What somebody wants from Ask Spendr, once their words have been read.
  *
@@ -68,6 +71,10 @@ export type Intent =
   | { do: 'help'; words: string }
   | { do: 'hello' }
   | { do: 'thanks' }
+  /** Left to somebody else to answer (gates.ts). A loan has a payment to work out. */
+  | { do: 'gate'; about: Gate; amount: number | null }
+  /** Wants totals put into words (advice/advice.ts). `told` is what it said, for the next question. */
+  | { do: 'advice'; look: Look[]; asked: string; told: string | null }
   /** Not something it can answer. */
   | { do: 'lost' }
 

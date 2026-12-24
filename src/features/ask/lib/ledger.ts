@@ -158,6 +158,15 @@ export function usualMonths(ledger: Pick<Ledger, 'transactions' | 'now'>, throug
 /** What a category usually takes in a month: the middle one, so one big month does not set it. */
 export const usualFor = (u: Usual, category: string): number => roundMoney(median(u.by.get(category) ?? []))
 
+/** What an ordinary month brings in, takes, and leaves. Null until there are months enough to say. */
+export function usualBalance(ledger: Pick<Ledger, 'transactions' | 'now'>) {
+  const u = usualMonths(ledger)
+  if (u.months.length < 2) return null
+  const income = roundMoney(median(u.income))
+  const out = roundMoney(median(u.months.map((_, i) => [...u.by.values()].reduce((s, row) => s + row[i], 0))))
+  return { income, out, spare: roundMoney(income - out) }
+}
+
 // ── This month's limits ─────────────────────────────────────────────────────
 
 export interface LimitNow {

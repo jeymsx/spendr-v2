@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 
 import { useAskScreen } from '@/features/ask/hooks/useAskScreen'
-import { STARTERS } from '@/features/ask/lib/answerFor'
 import { clearTalk } from '@/features/ask/lib/talk'
+import { STARTERS } from '@/features/ask/lib/words'
 import { IconChevronLeft } from '@/shared/components/Icons'
 import { useBack } from '@/shared/hooks/useBack'
 import { useKeyboardInset } from '@/shared/hooks/useKeyboardInset'

@@ -20,9 +20,9 @@ import type { Category } from '@/types'
 export type Undo = () => Promise<void>
 
 /** The ones that write something. Opening a page, a form or a question is the caller's. */
-export type Writes = Exclude<Action, { do: 'open' } | { do: 'form' } | { do: 'smart' }>
+export type Writes = Exclude<Action, { do: 'open' } | { do: 'form' } | { do: 'smart' } | { do: 'advice' }>
 
-export const writes = (a: Action): a is Writes => a.do !== 'open' && a.do !== 'form' && a.do !== 'smart'
+export const writes = (a: Action): a is Writes => !['open', 'form', 'smart', 'advice'].includes(a.do)
 
 export async function act(action: Writes, { now, carryAll }: { now: Date; carryAll: boolean }): Promise<Undo> {
   switch (action.do) {

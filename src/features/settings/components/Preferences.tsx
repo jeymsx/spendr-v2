@@ -1,8 +1,10 @@
-import { Microphone01, PauseCircle } from '@untitledui/icons'
+import { MessageQuestionCircle, Microphone01, PauseCircle } from '@untitledui/icons'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
+import { useAdvice } from '@/features/ask/hooks/useAdvice'
+import { ADVICE_DOES, ADVICE_SENDS } from '@/features/ask/lib/advice/advice'
 import { setBudgetRollover } from '@/features/budget/lib/rolloverSettings'
 import { useSmartLogging } from '@/features/logging/hooks/useSmartLogging'
 import { SMART_DOES, SMART_SENDS } from '@/features/logging/lib/smart/smartLogging'
@@ -310,7 +312,9 @@ export default function Preferences() {
 function SmartLoggingSection() {
   const navigate = useNavigate()
   const smart = useSmartLogging()
+  const advice = useAdvice()
   if (!smart.possible) return null
+  const signIn = () => navigate('/settings/sync')
   return (
     <section id="smart-logging" aria-label="Notes, voice and questions" className="mb-8 scroll-mt-6">
       <SectionHeader>Notes, voice and questions</SectionHeader>
@@ -325,11 +329,30 @@ function SmartLoggingSection() {
           sublabel={smart.signedIn ? undefined : 'Sign in to use it'}
           right={smart.signedIn ? <SwitchTrack on={smart.on} /> : <RowChevron />}
           checked={smart.signedIn ? smart.on : undefined}
-          onTap={() => (smart.signedIn ? void smart.set(!smart.on) : navigate('/settings/sync'))}
+          onTap={() => (smart.signedIn ? void smart.set(!smart.on) : signIn())}
         />
       </SectionCard>
       <p className="mx-5 mt-2.5 text-12 leading-relaxed text-slate-500 dark:text-slate-400">
         {SMART_DOES} {SMART_SENDS}
+      </p>
+      <div className="mt-5">
+        <SectionCard>
+          <SettingsRow
+            iconEl={
+              <RowIcon color="blue">
+                <MessageQuestionCircle size={18} strokeWidth={1.8} />
+              </RowIcon>
+            }
+            label="Advice"
+            sublabel={smart.signedIn ? undefined : 'Sign in to use it'}
+            right={smart.signedIn ? <SwitchTrack on={advice.on} /> : <RowChevron />}
+            checked={smart.signedIn ? advice.on : undefined}
+            onTap={() => (smart.signedIn ? void advice.set(!advice.on) : signIn())}
+          />
+        </SectionCard>
+      </div>
+      <p className="mx-5 mt-2.5 text-12 leading-relaxed text-slate-500 dark:text-slate-400">
+        {ADVICE_DOES} {ADVICE_SENDS}
       </p>
     </section>
   )

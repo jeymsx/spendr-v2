@@ -11,6 +11,7 @@
 //   POST /__ai {"delay": 1500}                          how long it takes
 //   POST /__ai {"lie": true}                            invents amounts, names and entries
 //   POST /__ai {"question": {"do": "left"}}           what a question to Ask Spendr is about
+//   POST /__ai {"advice": {"say": "Wait."}}             what its advice says; {{id}} is that total's figure
 //   GET  /__ai                                          how many times it was asked, and with what
 //   POST /__reset                                       forgets all of it
 import { createHandler } from '../../../supabase/functions/spendr-ai/index.ts'
@@ -18,6 +19,7 @@ import { createHandler } from '../../../supabase/functions/spendr-ai/index.ts'
 const fresh = () => ({
   heard: 'grab 250, kape 180, gcash',
   question: /** @type {object} */ ({ do: 'lost' }),
+  advice: /** @type {any} */ ({ say: 'Wait until payday, then decide.', used: ['left'], do: [] }),
   stop: /** @type {string|null} */ (null),
   delay: 0,
   lie: false,
@@ -102,6 +104,15 @@ function read({ lines, categories, accounts }) {
   })
 }
 
+/** What it was told to say, with the figures it was sent: the first number of a total. @param {{facts: Array<{id: string, value: string}>}} sent */
+const advise = ({ facts }) => ({
+  ...ai.advice,
+  say: String(ai.advice.say).replace(/\{\{(.+?)\}\}/g, (all, id) => {
+    const value = facts.find(f => f.id === id)?.value ?? all
+    return /^\S*\d\S*(?: months?| days?)?/.exec(value)?.[0].replace(/,$/, '') ?? value
+  }),
+})
+
 /** Supabase and Cloudflare, as the function sees them. @type {any} */
 const pretend = async (/** @type {string} */ url, /** @type {any} */ init) => {
   const body = init?.body ? JSON.parse(init.body) : null
@@ -119,7 +130,7 @@ const pretend = async (/** @type {string} */ url, /** @type {any} */ init) => {
   if (ai.stop === 'failed') return Response.json({ errors: [{ code: 5000 }] }, { status: 500 })
   if (url.includes('whisper')) return Response.json({ result: { text: ai.heard }, success: true })
   const sent = JSON.parse(body.messages[1].content)
-  const said = 'text' in sent ? ai.question : { entries: read(sent) }
+  const said = 'facts' in sent ? advise(sent) : 'text' in sent ? ai.question : { entries: read(sent) }
   return Response.json({ choices: [{ message: { content: JSON.stringify(said) } }] })
 }
 

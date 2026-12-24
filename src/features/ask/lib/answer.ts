@@ -23,6 +23,8 @@ export type Action =
   | { do: 'form'; what: string; amount: number }
   /** Asks about smart reading, and asks the question again once it is on. */
   | { do: 'smart'; question: string }
+  /** The same for advice, which needs smart reading too. */
+  | { do: 'advice'; question: string }
 
 export type Glyph = 'gift' | 'target' | 'receipt' | 'calendar' | 'card' | 'bag' | 'chart' | 'broom' | 'help'
 
@@ -63,7 +65,8 @@ export interface Fact {
 export type Card =
   | { kind: 'offers'; offers: Offer[] }
   | { kind: 'changes'; changes: Change[] }
-  | { kind: 'facts'; facts: Fact[]; more?: { label: string; to: string } }
+  /** Figures, and what can be done about them under it. */
+  | { kind: 'facts'; facts: Fact[]; more?: { label: string; to: string }; offers?: Offer[] }
   /** Read into entries by the same reader as quick log, and logged from here. */
   | { kind: 'log'; text: string }
 

@@ -10,8 +10,12 @@ export interface SmartLoggingSheetProps {
   /** Signed out: its button goes to sign in, since the server answers nobody else. */
   signedIn: boolean
   onSignIn: () => void
+  /** Something else that sends more, asked for the same way: advice (features/ask/lib/advice). */
+  about?: { title: string; does: string; sends: string }
   z?: number
 }
+
+const READING = { title: 'Turn on smart reading?', does: SMART_DOES, sends: SMART_SENDS }
 
 /**
  * Asked the first time something needs smart reading: what it does, exactly
@@ -25,13 +29,14 @@ export default function SmartLoggingSheet({
   onTurnOn,
   signedIn,
   onSignIn,
+  about = READING,
   z = 120,
 }: SmartLoggingSheetProps) {
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title="Turn on smart reading?"
+      title={about.title}
       z={z}
       footer={
         <div className="flex gap-3">
@@ -45,8 +50,8 @@ export default function SmartLoggingSheet({
       }
     >
       <div className="space-y-3 pb-2 text-15 leading-relaxed text-slate-600 dark:text-slate-300">
-        <p>{SMART_DOES}</p>
-        <p>{SMART_SENDS}</p>
+        <p>{about.does}</p>
+        <p>{about.sends}</p>
         <p>{signedIn ? 'You can turn it off any time in Preferences.' : 'It needs you to be signed in.'}</p>
       </div>
     </Sheet>

@@ -145,7 +145,7 @@ export function budgets(ledger: Ledger): Answer {
 }
 
 /** What a category could give up: from the usual month down to its lightest ones. */
-function cuts(ledger: Ledger, u: Usual) {
+export function cuts(ledger: Ledger, u: Usual) {
   const now = limitsNow(ledger)
   const bills = new Set(now.filter(l => l.forBill).map(l => l.category))
   const set = new Map(now.map(l => [l.category, l.set]))

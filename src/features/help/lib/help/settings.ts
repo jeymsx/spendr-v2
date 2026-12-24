@@ -291,7 +291,7 @@ export const SETTINGS: HelpArticle[] = [
     topic: 'settings',
     title: 'What does Spendr do with my data?',
     summary:
-      'It stays on your device unless you sign in to sync or turn on smart reading. No analytics, no ads, no tracking, and no connection to your bank.',
+      'It stays on your device unless you sign in to sync, or turn on smart reading or advice. No analytics, no ads, no tracking, and no connection to your bank.',
     keywords: ['privacy policy', 'safe', 'secure', 'data', 'tracking', 'terms', 'delete my data'],
     body: [
       {
@@ -301,7 +301,10 @@ export const SETTINGS: HelpArticle[] = [
         p: 'A few features reach out, and only when you use them. Cloud sync keeps a copy of your data in Spendr’s database so it can reach your other devices, and no other user can read it. Reminders store a short note for each one, such as a card’s due date and amount. Exchange rates are downloaded only if you hold an account in another currency, and the request carries nothing but your main currency’s code.',
       },
       {
-        p: 'Smart reading is off until you turn it on. When you log from a note or by voice, or ask Ask Spendr something it can’t work out by itself, it sends the lines, the recording or the question to Cloudflare to be read, with the names of your categories, accounts and tags. Spendr doesn’t keep them, and your balances and transactions are never sent.',
+        p: 'Smart reading is off until you turn it on. When you log from a note or by voice, or ask Ask Spendr something it can’t work out by itself, it sends the lines, the recording or the question to Cloudflare to be read, with the names of your categories, accounts and tags. Spendr doesn’t keep them, and smart reading never sends your balances or transactions.',
+      },
+      {
+        p: 'Advice in Ask Spendr has its own switch, and is off until you turn it on too. It sends your question with only the totals it needs, like what you usually spend on food. Your entries are never sent, and your goals go without their names.',
       },
       {
         p: 'If Spendr ever crashes, a short description of the error stays on your device. It is only sent if you include it in a bug report.',

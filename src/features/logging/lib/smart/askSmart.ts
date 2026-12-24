@@ -61,6 +61,19 @@ export const askToUnderstand = (
   signal?: AbortSignal,
 ) => ask<{ question: unknown }>({ task: 'ask', ...input }, signal)
 
+/** Totals put into words. What comes back still has to go through readAdvice (features/ask/lib/advice/reply.ts). */
+export const askForAdvice = (
+  input: {
+    text: string
+    /** Asked and answered just before, for a question that leans on it. */
+    before: Array<{ asked: string; told: string }>
+    facts: Array<{ id: string; what: string; value: string }>
+    /** YYYY-MM-DD, this device's day. */
+    today: string
+  },
+  signal?: AbortSignal,
+) => ask<{ advice: unknown }>({ task: 'advise', ...input }, signal)
+
 /** A recording (lib/voice/wav.ts) into words. */
 export const askToHear = (audio: string, signal?: AbortSignal) => ask<Heard>({ task: 'hear', audio }, signal)
 

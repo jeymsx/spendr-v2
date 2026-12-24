@@ -40,7 +40,7 @@ const NO_ACCOUNTS: Answer = {
  * figure. "All of it is spoken for" would be wrong, and so would a guess at
  * what the account is for: that is one tap, and theirs to give.
  */
-export function notCounted(l: NonNullable<Ledger['left']>): Answer | null {
+function notCounted(l: NonNullable<Ledger['left']>): Answer | null {
   const pays = l.uncounted.filter(u => u.pay)
   const out = pays.length > 0 ? pays : l.left <= 0.005 ? l.uncounted : []
   const offers = out.flatMap(({ account, pay }): Offer[] =>

@@ -5,6 +5,9 @@ import { getBaseCurrency } from '@/shared/lib/money/money'
 export const money = (v: number, currency?: string | null): string =>
   formatWhole(Math.abs(v) < 0.5 ? 0 : v, currency ?? getBaseCurrency())
 
+/** Offered on an empty page, and again when a question was not understood. */
+export const STARTERS = ['What can I spend today?', 'Can I save more?', 'Where did my salary go?']
+
 /** The same, bold. */
 export const bold = (v: number, currency?: string | null): string => `**${money(v, currency)}**`
 

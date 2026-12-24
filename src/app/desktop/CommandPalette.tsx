@@ -157,7 +157,7 @@ const PAGES = [
     to: '/settings/preferences#smart-logging',
     label: 'Smart reading',
     Icon: ISliders,
-    keywords: 'settings notes voice microphone ask questions ai',
+    keywords: 'settings notes voice microphone ask questions ai advice',
   },
   { to: '/settings/accent', label: 'Accent colour', Icon: IPalette, keywords: 'settings color theme' },
   { to: '/settings/privacy', label: 'Privacy & terms', Icon: IFileText, keywords: 'settings policy legal' },

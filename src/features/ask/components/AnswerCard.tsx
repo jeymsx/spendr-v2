@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 
+import { useAdvice } from '@/features/ask/hooks/useAdvice'
 import { act, writes } from '@/features/ask/lib/act'
+import { ADVICE_DOES, ADVICE_SENDS } from '@/features/ask/lib/advice/advice'
 import { setDone, takeBack } from '@/features/ask/lib/talk'
 import { money, plural } from '@/features/ask/lib/words'
 import CategoryTile from '@/features/categories/components/CategoryTile'
@@ -56,19 +58,23 @@ function useDoing(message: Spendrs) {
   }
 }
 
+const ADVICE_SHEET = { title: 'Turn on advice?', does: ADVICE_DOES, sends: ADVICE_SENDS }
+
 const GlyphTile = ({ name, done = false }: { name: Glyph; done?: boolean }) => (
   <CategoryTile color={done ? MONEY_IN : ACCENT}>
     <AskGlyph name={done ? 'check' : name} />
   </CategoryTile>
 )
 
-/** Asks to turn smart reading on, then asks the question that wanted it again. */
+/** Asks to turn smart reading on, or advice, then asks the question that wanted it again. */
 function SmartOffer({
   id,
+  what,
   question,
   onAsk,
   onClose,
 }: {
+  what: 'smart' | 'advice'
   /** The answer that is offering it. */
   id: number
   question: string
@@ -77,9 +83,11 @@ function SmartOffer({
 }) {
   const navigate = useNavigate()
   const smart = useSmartLogging()
+  const advice = useAdvice()
+  const { on, signedIn, set } = what === 'advice' ? advice : smart
   const [chosen, setChosen] = useState(false)
   // Asked again only once the choice has come back from the database, or it would be asked with it still off.
-  const go = chosen && smart.on
+  const go = chosen && on
   useEffect(() => {
     if (!go) return
     const t = setTimeout(() => {
@@ -94,10 +102,11 @@ function SmartOffer({
     <SmartLoggingSheet
       open={!chosen}
       onClose={onClose}
-      signedIn={smart.signedIn}
+      about={what === 'advice' ? ADVICE_SHEET : undefined}
+      signedIn={signedIn}
       onTurnOn={() => {
         setChosen(true)
-        void smart.set(true)
+        void set(true)
       }}
       onSignIn={() => leaveThen(() => navigate('/settings/sync'))}
     />,
@@ -108,11 +117,12 @@ function SmartOffer({
 /** Rows with a button each. Pressed, a row says what it did and offers the way back. */
 function Offers({ offers, message, onAsk }: { offers: Offer[]; message: Spendrs; onAsk: (q: string) => void }) {
   const navigate = useNavigate()
-  const [smart, setSmart] = useState<string | null>(null)
+  const [smart, setSmart] = useState<{ what: 'smart' | 'advice'; question: string } | null>(null)
   const { busy, make, undo } = useDoing(message)
   const press = (o: Offer) => {
     if (o.action.do === 'open') navigate(o.action.to)
-    else if (o.action.do === 'smart') setSmart(o.action.question)
+    else if (o.action.do === 'smart' || o.action.do === 'advice')
+      setSmart({ what: o.action.do, question: o.action.question })
     else if (o.action.do === 'form')
       navigate('/expense', { state: { prefill: { description: o.action.what, amount: o.action.amount } } })
     else make(o.id, o.action)
@@ -144,7 +154,15 @@ function Offers({ offers, message, onAsk }: { offers: Offer[]; message: Spendrs;
   return (
     <>
       {rows}
-      {smart !== null && <SmartOffer id={message.id} question={smart} onAsk={onAsk} onClose={() => setSmart(null)} />}
+      {smart !== null && (
+        <SmartOffer
+          id={message.id}
+          what={smart.what}
+          question={smart.question}
+          onAsk={onAsk}
+          onClose={() => setSmart(null)}
+        />
+      )}
     </>
   )
 }
@@ -245,7 +263,16 @@ function Changes({ changes, message, last }: { changes: Change[]; message: Spend
   )
 }
 
-function Facts({ facts, more }: { facts: Fact[]; more?: { label: string; to: string } }) {
+function Facts({
+  facts,
+  more,
+  open = false,
+}: {
+  facts: Fact[]
+  more?: { label: string; to: string }
+  /** Something comes under them, so the last has a line too. */
+  open?: boolean
+}) {
   const navigate = useNavigate()
   const categories = useTable('categories', []) as Category[]
   return (
@@ -253,7 +280,7 @@ function Facts({ facts, more }: { facts: Fact[]; more?: { label: string; to: str
       {facts.map((f, i) => (
         <ListRow
           key={f.id}
-          line={i < facts.length - 1}
+          line={open || i < facts.length - 1}
           onClick={f.to ? () => navigate(f.to!) : undefined}
           tile={
             f.category ? (
@@ -299,7 +326,12 @@ export default function AnswerCard({
     <Card padding="none" className="overflow-hidden shrink-0">
       {card.kind === 'offers' && <Offers offers={card.offers} message={message} onAsk={onAsk} />}
       {card.kind === 'changes' && <Changes changes={card.changes} message={message} last={last} />}
-      {card.kind === 'facts' && <Facts facts={card.facts} more={card.more} />}
+      {card.kind === 'facts' && (
+        <>
+          <Facts facts={card.facts} more={card.more} open={!!card.offers?.length} />
+          {!!card.offers?.length && <Offers offers={card.offers} message={message} onAsk={onAsk} />}
+        </>
+      )}
       {card.kind === 'log' && <LogCard text={card.text} message={message} last={last} />}
     </Card>
   )

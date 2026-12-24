@@ -44,7 +44,9 @@ export interface PolicySection {
  * December 2026: smart reading, the first thing here that sends what somebody
  * wrote or said to be read by another company. The short version is
  * SMART_SENDS (features/logging/lib/smart/smartLogging.ts), shown before it is
- * turned on; the two change together.
+ * turned on; the two change together. Advice came with it, which sends totals:
+ * its short version is ADVICE_SENDS (features/ask/lib/advice/advice.ts), and
+ * what goes is features/ask/lib/advice/facts.ts.
  */
 export const PRIVACY_SECTIONS: PolicySection[] = [
   { h: null, b: 'Last updated: December 2026' },
@@ -75,7 +77,11 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
   },
   {
     h: 'Smart reading',
-    b: 'Only if you turn it on, which needs you to be signed in. When you log from a note, the lines your device cannot work out by itself are sent to be read. When you log by voice, the recording is sent, up to 60 seconds of it, and its words after that if your device cannot work them out. When you ask Ask Spendr something, the question is sent only if your device cannot work out what it means. The names of your categories, accounts and tags go with them, so an expense or a question can be matched to yours. The answer itself is worked out on your device. They pass through Spendr’s server to Cloudflare, whose AI models read them, and Cloudflare handles them under its own terms. Spendr’s server keeps none of it, only how many times you used it that day, because everyone shares one daily limit. Nothing that comes back is saved until you tap to save it. Your balances, your transactions and the rest of your notes are never sent. The microphone is on only while the app says it is listening. Turn smart reading off in Settings › Preferences and nothing more is sent.',
+    b: 'Only if you turn it on, which needs you to be signed in. When you log from a note, the lines your device cannot work out by itself are sent to be read. When you log by voice, the recording is sent, up to 60 seconds of it, and its words after that if your device cannot work them out. When you ask Ask Spendr something, the question is sent only if your device cannot work out what it means. The names of your categories, accounts and tags go with them, so an expense or a question can be matched to yours. The answer itself is worked out on your device. They pass through Spendr’s server to Cloudflare, whose AI models read them, and Cloudflare handles them under its own terms. Spendr’s server keeps none of it, only how many times you used it that day, because everyone shares one daily limit. Nothing that comes back is saved until you tap to save it. Smart reading never sends your balances, your transactions or the rest of your notes. The microphone is on only while the app says it is listening. Turn smart reading off in Settings › Preferences and nothing more is sent.',
+  },
+  {
+    h: 'Advice',
+    b: 'Only if you turn it on, which turns smart reading on too. When you ask Ask Spendr for advice, your device works out the totals the question needs and sends them with it. They can be what you have left to spend, what usually comes in and goes out, what you are expecting in the next 30 days, your usual spending and limits in each category, what your bills come to, what you owe on cards and the card bill due first, what is still to go on each goal and by when, and what you owe people or are owed in all. If you have only one card, what you owe on cards is what you owe on that one. If your last question was for advice too, it goes with its answer, so you can ask a follow-up. Your entries, the names of your bills and goals, and the people in your debts are not part of the totals. They pass through Spendr’s server to Cloudflare in the same way as smart reading, and the server keeps none of them. The answer is checked on your device, and its words are not shown if they have a number that was not in the totals or your question. Nothing changes until you tap it. Whether advice is on is remembered on this device only. Turn it off in Settings › Preferences and no more totals are sent.',
   },
   {
     h: 'Reports you send',

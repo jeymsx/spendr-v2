@@ -89,7 +89,7 @@ export const GROUPS: Group[] = [
       { icon: 'shopping-bag', title: 'Can I buy this?', body: 'Give it a price and it tells you what buying it would leave until payday. If it’s too much, put it on your wishlist or save up for it.' },
       { icon: 'zoom-question', title: 'Where did my money go?', body: 'What you spent, what grew, and whether your budget matches how you really spend.' },
       { icon: 'hand-click', title: 'Answers you can act on', body: 'Change a limit, start a goal, set up a trip or log what you spent, right from the answer. Nothing changes until you tap, and every change has an Undo.' },
-      { icon: 'device-mobile', title: 'Worked out on your device', body: 'Your balances and transactions stay there. Smart reading, for voice and for questions Spendr can’t work out alone, is off until you turn it on, and needs you to be signed in.' },
+      { icon: 'device-mobile', title: 'Worked out on your device', body: 'Most answers never leave it. Smart reading, for voice and harder questions, and advice, which sends only totals, are off until you turn them on, and need you to be signed in.' },
     ],
   },
   {

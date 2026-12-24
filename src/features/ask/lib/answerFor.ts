@@ -1,16 +1,15 @@
 import { searchHelp } from '@/features/help/lib/helpSearch'
 
+import { gate } from './answers/gate'
 import { budgets, categories, limit, limits, save } from './answers/limits'
 import { balance, bills, buy, cards, debts, left, spent, where } from './answers/money'
 import { goal, trip, wish } from './answers/plans'
 import { share } from './answers/share'
+import { STARTERS } from './words'
 
 import type { Answer } from './answer'
 import type { Intent } from './intent'
 import type { Ledger } from './ledger'
-
-/** Offered on an empty page, and again when a question was not understood. */
-export const STARTERS = ['What can I spend today?', 'Can I save more?', 'Where did my salary go?']
 
 const SMALL_WORDS = /\b(how|do|can|does|to|i|a|an|the|my|in|on|find|where|is|paano|pano|ko|ba|ang|ng|see)\b/gi
 
@@ -45,6 +44,8 @@ export function answerFor(intent: Intent, ledger: Ledger): Answer {
       return save(intent, ledger)
     case 'share':
       return share(intent, ledger)
+    case 'gate':
+      return gate(intent, ledger)
     case 'limits':
       return limits(ledger)
     case 'budgets':
@@ -104,6 +105,7 @@ export function filledWith(intent: Intent, amount: number): Intent | null {
     case 'wish':
     case 'goal':
     case 'share':
+    case 'gate':
       return intent.amount == null ? { ...intent, amount } : null
     case 'limit':
       return intent.category && intent.amount == null ? { ...intent, amount } : null
