@@ -1,8 +1,9 @@
 import { readAmount } from '@/features/logging/lib/quickParse/text'
 
 import { filledWith } from './answerFor'
+import { asksToShare } from './coming'
 import { readAhead } from './days'
-import { nameIn, periodIn, plainly } from './understand'
+import { nameIn, periodIn, plainly, supposes } from './understand'
 
 import type { Intent, Known } from './intent'
 
@@ -14,6 +15,8 @@ import type { Intent, Known } from './intent'
 export function followUp(said: string, known: Known, last: Intent | null): Intent | null {
   if (!last) return null
   const text = plainly(said)
+  // A question of its own, whatever came before it.
+  if (asksToShare(text, supposes(text), true)) return null
 
   const onlyAmount =
     /^(?:mga |around |about |it's |its )?(?:₱|php |p)?\s?[\d.,]+\s?k?(?: ?(?:pesos?|php|po|lang))*$/.test(text)
@@ -31,7 +34,7 @@ export function followUp(said: string, known: Known, last: Intent | null): Inten
   if (last.do === 'buy' && last.amount != null && waits && !/\d/.test(text)) return { ...last, when: 'payday' }
 
   if (!/^(what if|how about|what about|and|e+h|paano kung|kung|pano kung)\b/.test(text)) return null
-  if (last.do === 'buy' || last.do === 'save') {
+  if (last.do === 'buy' || last.do === 'save' || last.do === 'share') {
     const amount = readAmount(text)?.amount
     return amount ? { ...last, amount } : null
   }

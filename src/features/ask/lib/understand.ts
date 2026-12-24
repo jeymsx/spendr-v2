@@ -1,6 +1,7 @@
 import { readAmount } from '@/features/logging/lib/quickParse/text'
 import { normalizeTag } from '@/shared/lib/tagWords'
 
+import { asksToShare, comingIn } from './coming'
 import { readAhead, readBy } from './days'
 
 import type { About, Intent, Known, Period } from './intent'
@@ -117,6 +118,9 @@ export function understand(said: string, known: Known): Intent | null {
 
   if (has(/^(hi|hello|hey|yo|kumusta|kamusta|good (morning|afternoon|evening))( spendr)?$/)) return { do: 'hello' }
   if (has(/^(thanks|thank you|salamat|ty|nice|great|ok thanks|okay thanks)( po| spendr)?$/)) return { do: 'thanks' }
+
+  // What to do with money that is coming, before the words it shares with Help, limits and saving.
+  if (asksToShare(text, supposes(text), asks)) return { do: 'share', amount: comingIn(text) }
 
   // How to do something in the app, before anything that shares its words.
   if (

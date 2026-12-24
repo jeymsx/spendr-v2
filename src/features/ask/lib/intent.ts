@@ -43,6 +43,8 @@ export type Intent =
   | { do: 'where'; period: Period }
   /** Can I save this much more a month? */
   | { do: 'save'; amount: number | null }
+  /** What should I do with money that is coming? Without an amount, what is planned. */
+  | { do: 'share'; amount: number | null }
   /** How are my limits doing this month? */
   | { do: 'limits' }
   /** Are my limits realistic? */

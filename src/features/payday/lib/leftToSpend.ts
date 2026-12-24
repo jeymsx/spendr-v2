@@ -94,6 +94,15 @@ export interface Uncounted {
   pay: boolean
 }
 
+/** Pay that is expected, and not in yet. */
+export interface Coming {
+  name: string
+  amount: number
+  date: Date
+}
+/** How far ahead it is listed. */
+const COMING_DAYS = 30
+
 export interface LeftToSpend {
   period: PayPeriod
   /** The answers used: the plan's, or what the next one starts from. */
@@ -103,6 +112,8 @@ export interface LeftToSpend {
   keep: number
   bills: DueItem[]
   billsTotal: number
+  /** Pay expected in the next 30 days. Never part of `left`. */
+  coming: Coming[]
   cards: CardTaken[]
   /** Still to be moved to savings. */
   savings: number
@@ -218,6 +229,10 @@ export function leftToSpend({
   const bills: DueItem[] = events
     .filter(isBillEvent)
     .map(({ key, name, amount, date, overdue, category, to }) => ({ key, name, amount, date, overdue, category, to }))
+
+  const coming: Coming[] = events
+    .filter(e => e.kind === 'income' && e.sign > 0 && daysBetween(today, e.date) <= COMING_DAYS)
+    .map(({ name, amount, date }) => ({ name, amount, date }))
 
   // ── Transfers that take money out of what you spend from ──
   const loansListed = new Set(events.filter(e => e.kind === 'loan').map(e => e.account))
@@ -362,6 +377,7 @@ export function leftToSpend({
     keep: answers.keep,
     bills,
     billsTotal,
+    coming,
     cards,
     savings,
     saved,
@@ -422,10 +438,12 @@ function findUncounted({
     if (landed && isIncome(t) && isoDay(new Date(at)) === isoDay(landed)) pays.add(t.account)
     if (isEverydaySpend(t)) used.set(t.account, (used.get(t.account) ?? 0) + 1)
   }
-  return accounts
-    .filter(a => bucketOf(a) === 'savings' && (a.balance ?? 0) > 0.005)
-    .filter(a => pays.has(a.name) || (used.get(a.name) ?? 0) >= USED)
-    .map(account => ({ account, pay: pays.has(account.name) }))
-    // Where the pay lands first: the one to settle before any other.
-    .sort((a, b) => Number(b.pay) - Number(a.pay))
+  return (
+    accounts
+      .filter(a => bucketOf(a) === 'savings' && (a.balance ?? 0) > 0.005)
+      .filter(a => pays.has(a.name) || (used.get(a.name) ?? 0) >= USED)
+      .map(account => ({ account, pay: pays.has(account.name) }))
+      // Where the pay lands first: the one to settle before any other.
+      .sort((a, b) => Number(b.pay) - Number(a.pay))
+  )
 }

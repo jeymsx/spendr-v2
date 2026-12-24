@@ -3,6 +3,7 @@ import { searchHelp } from '@/features/help/lib/helpSearch'
 import { budgets, categories, limit, limits, save } from './answers/limits'
 import { balance, bills, buy, cards, debts, left, spent, where } from './answers/money'
 import { goal, trip, wish } from './answers/plans'
+import { share } from './answers/share'
 
 import type { Answer } from './answer'
 import type { Intent } from './intent'
@@ -42,6 +43,8 @@ export function answerFor(intent: Intent, ledger: Ledger): Answer {
       return where(intent.period, ledger)
     case 'save':
       return save(intent, ledger)
+    case 'share':
+      return share(intent, ledger)
     case 'limits':
       return limits(ledger)
     case 'budgets':
@@ -100,6 +103,7 @@ export function filledWith(intent: Intent, amount: number): Intent | null {
     case 'buy':
     case 'wish':
     case 'goal':
+    case 'share':
       return intent.amount == null ? { ...intent, amount } : null
     case 'limit':
       return intent.category && intent.amount == null ? { ...intent, amount } : null
