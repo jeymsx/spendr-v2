@@ -55,6 +55,7 @@ export const REALTIME_TABLES = [
   'note_folders',
   'notes',
   'wishes',
+  'trips',
   'user_preferences',
   'deletions',
 ]

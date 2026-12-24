@@ -1,7 +1,7 @@
 import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { isBudgeted } from '@/features/budget/lib/budgetLevels'
 import { allocateGoals } from '@/features/goals/lib/goals'
-import { isIncome, isSpend } from '@/features/transactions/lib/flows'
+import { isIncome, isLimitSpend, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { isoToDateInput } from '@/shared/lib/txDate'
@@ -48,6 +48,7 @@ import type { Account, AllocatedGoal, Category, Debt, Goal, Recurring, Transacti
 export interface MonthStat {
   inflow: number
   expense: number
+  /** What a limit is measured against: a trip kept out of the limits is not in it. */
   byCategory: Record<string, number>
 }
 
@@ -183,6 +184,7 @@ export function monthStats(transactions: Transaction[], today: Date): Map<string
     if (isIncome(t)) row.inflow += amt
     else if (isSpend(t)) {
       row.expense += amt
+      if (!isLimitSpend(t)) continue
       // A row with no category is keyed as JavaScript keys it: 'undefined' or 'null'.
       const cat = t.category as string
       row.byCategory[cat] = (row.byCategory[cat] ?? 0) + amt

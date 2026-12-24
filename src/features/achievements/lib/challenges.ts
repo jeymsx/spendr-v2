@@ -1,6 +1,6 @@
 import { budgetLevel } from '@/features/budget/lib/budgetLevels'
 import { effectiveLimit } from '@/features/budget/lib/rollover'
-import { isIncome, isSpend } from '@/features/transactions/lib/flows'
+import { isIncome, isLimitSpend, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { getFxContext, txBase } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
@@ -565,7 +565,7 @@ function judgeBudgetMonth(ctx: ChallengeCtx, row: ChallengeRow): Judged {
   const cats = limited(categories)
   let inside = 0
   for (const cat of cats) {
-    const rows = spendingRows(transactions).filter(t => isSpend(t) && t.category === cat.name)
+    const rows = spendingRows(transactions).filter(t => isLimitSpend(t) && t.category === cat.name)
     const { effective } = effectiveLimit({ cat, txs: rows, month, globalDefault: globalRollover })
     const spent = rows
       .filter(t => (isoToDateInput(t.date ?? '') || '').slice(0, 7) === month && isoToDateInput(t.date ?? '') <= now)
@@ -705,7 +705,11 @@ function suggestCap(ctx: ChallengeCtx, L: Ledger, now: string): Suggestion | nul
       month,
       globalDefault: ctx.globalRollover ?? false,
     })
-    const spent = spentBetween(L, `${month}-01`, now, cat.name)
+    // Against the limit, so without what a trip cost.
+    const spent = spendingRows(ctx.transactions)
+      .filter(t => isLimitSpend(t) && t.category === cat.name)
+      .filter(t => isoToDateInput(t.date).startsWith(month) && isoToDateInput(t.date) <= now)
+      .reduce((s, t) => s + txBase(t), 0)
     // What the week would start with already on it: today's, and anything scheduled.
     const committed = spentBetween(L, now, addDays(now, 6), cat.name)
     return [

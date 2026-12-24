@@ -2,7 +2,7 @@ import { LOAN_INTEREST } from '@/features/accounts/lib/loans'
 import { achievementDef } from '@/features/achievements/lib/achievements'
 import { effectiveLimit } from '@/features/budget/lib/rollover'
 import { netWorthMoves } from '@/features/insights/lib/trend'
-import { isAdjustment, isFlowRow, isIncome, isSpend } from '@/features/transactions/lib/flows'
+import { isAdjustment, isFlowRow, isIncome, isLimitSpend, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { roundMoney } from '@/shared/lib/money/currency'
 import { txBase } from '@/shared/lib/money/fxContext'
@@ -333,6 +333,10 @@ export function buildRecap({
     const name = t.category || 'Uncategorized'
     byCat.set(name, (byCat.get(name) ?? 0) + priceOf(t))
   }
+  // What the limits are measured against: all of it but what a trip cost (transactions/lib/flows.ts).
+  const inLimits = new Map<string, number>()
+  for (const t of expenses)
+    if (isLimitSpend(t) && t.category) inLimits.set(t.category, (inLimits.get(t.category) ?? 0) + priceOf(t))
   const catMeta = new Map(categories.map(c => [c.name, c]))
   /** The emoji the category was given, for the slides to draw it by. */
   const iconOf = (name: string) => catMeta.get(name)?.icon ?? null
@@ -401,7 +405,7 @@ export function buildRecap({
     avgPerDay: trackedDays > 0 ? money(Math.max(0, spent) / trackedDays) : 0,
     biggest: biggestPurchase(bought, money, iconOf),
     goTo: goToPlace(bought, money, iconOf),
-    budgets: budgetSummary({ categories, posted, month, byCat, globalRollover, money }),
+    budgets: budgetSummary({ categories, posted, month, inLimits, globalRollover, money }),
     // Every row, scheduled ones too: see netWorthOver.
     netWorth: netWorthOver({ month, transactions, netWorthNow, priceOf, money, debts, includeDebts }),
     badges: badgesIn(badges, month),
@@ -581,14 +585,14 @@ function budgetSummary({
   categories,
   posted,
   month,
-  byCat,
+  inLimits,
   globalRollover,
   money,
 }: {
   categories: Category[]
   posted: Transaction[]
   month: string
-  byCat: Map<string, number>
+  inLimits: Map<string, number>
   globalRollover: boolean
   money: (v: number) => number
 }): Recap['budgets'] {
@@ -597,7 +601,7 @@ function budgetSummary({
   const rows = budgeted
     .map(c => {
       const { effective } = effectiveLimit({ cat: c, txs: posted, month, globalDefault: globalRollover })
-      const spent = money(Math.max(0, byCat.get(c.name) ?? 0))
+      const spent = money(Math.max(0, inLimits.get(c.name) ?? 0))
       return { name: c.name, icon: c.icon ?? null, limit: effective, spent, over: spent > effective }
     })
     .sort((a, b) => Number(b.over) - Number(a.over) || b.spent - b.limit - (a.spent - a.limit))

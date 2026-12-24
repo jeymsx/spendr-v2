@@ -46,6 +46,7 @@ const SYNCED_TABLES = [
   'notes',
   'note_folders',
   'wishes',
+  'trips',
 ]
 
 /** A row of any table, as the stand-in keeps it: the marks sync.ts reads, and whatever else the table has. */
@@ -212,6 +213,7 @@ const NAMES = [
   'notes',
   'note_folders',
   'wishes',
+  'trips',
   'balances',
   'notifications',
 ]

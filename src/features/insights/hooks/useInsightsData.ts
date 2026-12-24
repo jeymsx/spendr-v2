@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { generateTrivia } from '@/features/insights/components/Trivia'
 import { MONTHS_SHORT, periodName, periodWindow, previousWindow } from '@/features/insights/lib/period'
 import { monthKeyOf } from '@/features/recap/lib/recap'
-import { isIncome, isSpend } from '@/features/transactions/lib/flows'
+import { isIncome, isLimitSpend, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { useTable, useTables } from '@/shared/hooks/useTable'
@@ -264,6 +264,8 @@ export function useInsightsData(period: Period) {
     if (period.range !== '1m') return []
     const spentByCat: Record<string, number> = {}
     for (const tx of expenses) {
+      // Against a limit, so without what a trip cost (transactions/lib/flows.ts).
+      if (!isLimitSpend(tx)) continue
       const key = tx.category as string
       spentByCat[key] = (spentByCat[key] ?? 0) + txBase(tx)
     }

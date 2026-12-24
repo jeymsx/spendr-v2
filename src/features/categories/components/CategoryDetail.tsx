@@ -135,10 +135,21 @@ export default function CategoryDetail() {
      under Food - it belongs in the list below, and it is not spending. */
   const counts = isInflow ? isIncome : isSpend
   const monthKeyNow = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-  const monthTotal = useMemo(() => {
+  const monthAll = useMemo(() => {
     if (!spendTxs) return 0
     return spendTxs.filter(t => counts(t) && txMonthKey(t.date) === monthKeyNow).reduce((sum, t) => sum + txBase(t), 0)
   }, [spendTxs, counts, monthKeyNow])
+  // What of it was on a trip kept out of the limits: said on its own, so the figure is still the Budget row's.
+  const onTrips = useMemo(
+    () =>
+      !isInflow && (cat?.budget ?? 0) > 0
+        ? (spendTxs ?? [])
+            .filter(t => isSpend(t) && t.outsideLimits && txMonthKey(t.date) === monthKeyNow)
+            .reduce((sum, t) => sum + txBase(t), 0)
+        : 0,
+    [spendTxs, isInflow, cat, monthKeyNow],
+  )
+  const monthTotal = monthAll - onTrips
 
   /* What the chart and its "usual" line are drawn from: the same rows less
      balance corrections and investment value updates, which are filed under a
@@ -228,6 +239,11 @@ export default function CategoryDetail() {
                     {' · '}
                     {left >= 0 ? `${fmtCompact(left)} left` : `${fmtCompact(-left)} over`}
                   </p>
+                  {onTrips > 0 && (
+                    <p className="mt-1 text-11 tabular-nums text-slate-500 dark:text-slate-400">
+                      {fmt(onTrips)} more on trips, outside this limit
+                    </p>
+                  )}
                 </>
               ) : (
                 /* Not an error, and not a nudge either. A category with no

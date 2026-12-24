@@ -40,6 +40,7 @@ const FIRST: TableName[] = [
   'debts',
   'templates',
   'wishes',
+  'trips',
   'badges',
   'challenges',
   'notifications',

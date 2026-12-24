@@ -19,7 +19,7 @@ import {
 } from '@/features/budget/lib/rollover'
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import useMoneyAllows from '@/features/insights/hooks/useMoneyAllows'
-import { isSpend } from '@/features/transactions/lib/flows'
+import { isLimitSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import PageHeader from '@/shared/components/PageHeader'
@@ -288,7 +288,7 @@ export default function Budget() {
     const cutoff = scheduledCutoff()
     // An installment plan is spent in full the month it was bought (features/transactions/lib/installments).
     return spendingRows(transactions ?? []).filter(
-      t => isSpend(t) && txMonthKey(t.date) === pfx && (t.date ?? '') <= cutoff,
+      t => isLimitSpend(t) && txMonthKey(t.date) === pfx && (t.date ?? '') <= cutoff,
     )
   }, [transactions, now])
 

@@ -168,6 +168,7 @@ async function clearLocalLedger() {
     db.note_folders,
     db.notifications,
     db.wishes,
+    db.trips,
   ]
   await db.transaction('rw', [...tables, db.meta], async () => {
     for (const t of tables) await t.clear()

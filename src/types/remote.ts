@@ -66,6 +66,9 @@ export type RemoteTransaction = RemoteRowBase & {
   to_amount?: number | null
   to_currency?: string | null
   adjust?: string | null
+  /** text[] (041). */
+  tags?: string[] | null
+  outside_limits?: boolean | null
   synced?: boolean
 }
 
@@ -234,6 +237,17 @@ export type RemoteWish = RemoteRowBase & {
   decided_at?: string | null
   tx_id?: string | null
   goal_name?: string | null
+  created_at?: string | null
+}
+
+export type RemoteTrip = RemoteRowBase & {
+  sync_id?: string | null
+  tag?: string | null
+  starts_on?: string | null
+  ends_on?: string | null
+  budget?: number | string | null
+  currency?: string | null
+  outside_limits?: boolean | null
   created_at?: string | null
 }
 

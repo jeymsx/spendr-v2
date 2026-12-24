@@ -19,6 +19,7 @@ import type {
   Template,
   Transaction,
   TrashRow,
+  TripRow,
   WishRow,
 } from '@/types'
 
@@ -79,6 +80,7 @@ const BACKUP_TABLES = [
   'notes',
   'note_folders',
   'wishes',
+  'trips',
 ]
 
 /* Badges are the one table a restore MERGES rather than replaces - look for
@@ -200,6 +202,7 @@ export async function restoreBackup(raw: string | object) {
     oldRecurring,
     oldDebts,
     oldWishes,
+    oldTrips,
   ] = await Promise.all([
     db.transactions.toArray(),
     db.accounts.toArray(),
@@ -213,6 +216,7 @@ export async function restoreBackup(raw: string | object) {
     db.recurring.toArray(),
     db.debts.toArray(),
     db.wishes.toArray(),
+    db.trips.toArray(),
   ])
 
   /* Each call names the table it is restoring. A backup file is parsed JSON,
@@ -251,6 +255,8 @@ export async function restoreBackup(raw: string | object) {
   const folders = stamp(data.note_folders as NoteFolderRow[] | undefined)
   // The wishlist (features/wishlist/lib/wishes.ts), from a file made since it existed.
   const wishes = stamp(data.wishes as WishRow[] | undefined)
+  // What tags were given dates and a budget (features/tags/lib/tags.ts), likewise.
+  const trips = stamp(data.trips as TripRow[] | undefined)
 
   const keptTxIds = new Set(transactions.map(t => t.txId).filter(Boolean))
   // A file with no transactions in it has nothing to say about them: none are dropped.
@@ -284,6 +290,7 @@ export async function restoreBackup(raw: string | object) {
   const keptRecurringIds = new Set(recurring.map(r => r.syncId).filter(Boolean))
   const keptDebtIds = new Set(debts.map(d => d.syncId).filter(Boolean))
   const keptWishIds = new Set(wishes.map(w => w.syncId).filter(Boolean))
+  const keptTripIds = new Set(trips.map(t => t.syncId).filter(Boolean))
 
   await db.transaction(
     'rw',
@@ -304,6 +311,7 @@ export async function restoreBackup(raw: string | object) {
       db.notes,
       db.note_folders,
       db.wishes,
+      db.trips,
     ],
     async () => {
       /* The notifications list is about the ledger it was worked out from. A
@@ -357,6 +365,10 @@ export async function restoreBackup(raw: string | object) {
       if (Array.isArray(data.wishes)) {
         await db.wishes.clear()
         await db.wishes.bulkAdd(wishes)
+      }
+      if (Array.isArray(data.trips)) {
+        await db.trips.clear()
+        await db.trips.bulkAdd(trips)
       }
       // Merged, not replaced - see the note by BACKUP_TABLES. bulkPut so a badge already held
       // locally keeps its row rather than colliding on the `key` primary key.
@@ -442,6 +454,11 @@ export async function restoreBackup(raw: string | object) {
   if (Array.isArray(data.wishes)) {
     for (const w of oldWishes) {
       if (w.syncId && !keptWishIds.has(w.syncId)) await queueRemoteDelete('wishes', { sync_id: w.syncId })
+    }
+  }
+  if (Array.isArray(data.trips)) {
+    for (const t of oldTrips) {
+      if (t.syncId && !keptTripIds.has(t.syncId)) await queueRemoteDelete('trips', { sync_id: t.syncId })
     }
   }
   /* Bills and debts too, which were missing here: a bill added after the
@@ -565,6 +582,7 @@ export async function buildBackupPayload() {
     notes,
     note_folders,
     wishes,
+    trips,
   ] = await Promise.all([
     db.transactions.toArray(),
     db.accounts.toArray(),
@@ -579,6 +597,7 @@ export async function buildBackupPayload() {
     db.notes.toArray(),
     db.note_folders.toArray(),
     db.wishes.toArray(),
+    db.trips.toArray(),
   ])
 
   const meta = (await db.meta.toArray())
@@ -602,6 +621,7 @@ export async function buildBackupPayload() {
     notes,
     note_folders,
     wishes,
+    trips,
     /* Added in version 2. A version 1 file simply has neither, and the
        restore leaves the current settings alone rather than blanking them. */
     meta,

@@ -86,6 +86,13 @@ export interface Transaction {
   /** Set on a card's finance charge when it is logged, so it is still known
    *  as one after its category is changed. See features/accounts/lib/financeCharge.ts. */
   financeCharge?: boolean
+  /** 041. Words that group entries across categories, as shared/lib/tagWords.ts
+   *  spells them. Null or absent for none. See features/tags/lib/tags.ts. */
+  tags?: string[] | null
+  /** 041. Set on spending that belongs to a trip kept out of the monthly
+   *  limits. Worked out from its tags by db/tags.ts, never by hand; read
+   *  through isLimitSpend (features/transactions/lib/flows.ts). */
+  outsideLimits?: boolean | null
 }
 
 /** One debt's share of a settlement: keyed on syncId, with the local id only
@@ -458,6 +465,30 @@ export interface WishRow {
   txId?: string | null
   /** The goal it became, when saved up for. */
   goalName?: string | null
+  createdAt?: string | null
+  updatedAt?: string
+  syncedAt?: string
+  synced?: SyncedFlag
+}
+
+/**
+ * What a tag was given beyond its word: dates, a budget, or both
+ * (features/tags/lib/tags.ts). A trip, a renovation, a wedding. While its
+ * dates are on, new entries start with its tag.
+ */
+export interface TripRow {
+  id?: number
+  syncId?: string
+  /** The tag it belongs to, as transactions.tags holds it. */
+  tag: string
+  /** 'YYYY-MM-DD', both or neither. */
+  start?: string | null
+  end?: string | null
+  /** In `currency`, the ledger's when it was set. Null for none. */
+  budget?: number | null
+  currency?: string | null
+  /** Its spending stays out of the monthly category limits. Absent reads as true. */
+  outside?: boolean | null
   createdAt?: string | null
   updatedAt?: string
   syncedAt?: string

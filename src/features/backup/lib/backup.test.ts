@@ -46,6 +46,7 @@ const good: Record<string, unknown> = {
   ],
   note_folders: [{ id: 1, syncId: 'f-1', name: 'Money' }],
   wishes: [{ id: 1, syncId: 'w-1', name: 'Earbuds', price: 8990, status: 'waiting', coolUntil: '2026-10-20' }],
+  trips: [{ id: 1, syncId: 'tr-1', tag: 'baguio', start: '2026-07-03', end: '2026-07-05', budget: 6000 }],
 }
 
 describe('inspectBackup', () => {

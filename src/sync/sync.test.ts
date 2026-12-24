@@ -26,7 +26,9 @@ import {
   rowToNote,
   folderToRow,
   rowToFolder,
+  tripToRow,
   wishToRow,
+  rowToTrip,
   rowToWish,
   isPendingDelete,
   isLocalIdConflict,
@@ -770,6 +772,54 @@ describe('note folders', () => {
         ['user_id', 'sync_id'],
       ),
     ).toEqual(['folder_sync_id'])
+  })
+})
+
+describe('tags and trips (041)', () => {
+  const tx = { txId: 't-1', type: 'expense', amount: 5, date: '2026-07-04T04:00:00.000Z', account: 'Cash' }
+  const KEYS = { tx_id: 't-1', type: 'expense', transaction_date: tx.date, amount: 5 }
+
+  it('sends an entry its tags, and none as nothing at all', () => {
+    const row = toSupabaseRow({ ...tx, tags: ['baguio'], outsideLimits: true }, UID)
+    expect(row).toMatchObject({ tags: ['baguio'], outside_limits: true })
+    expect(toSupabaseRow({ ...tx, tags: [] }, UID)).toMatchObject({ tags: null, outside_limits: null })
+    expect(toSupabaseRow(tx, UID)).toMatchObject({ tags: null, outside_limits: null })
+  })
+
+  it('takes them from the cloud, and one taken off there comes off here', () => {
+    expect(toDexieRecord({ ...KEYS, tags: ['Baguio'], outside_limits: true })).toMatchObject({
+      tags: ['baguio'],
+      outsideLimits: true,
+    })
+    expect(toDexieRecord({ ...KEYS, tags: null, outside_limits: null })).toMatchObject({
+      tags: null,
+      outsideLimits: null,
+    })
+  })
+
+  it('does not touch them for a cloud that has no such columns yet', () => {
+    const row = toDexieRecord(KEYS)
+    expect('tags' in row).toBe(false)
+    expect('outsideLimits' in row).toBe(false)
+  })
+
+  it('a trip survives the round trip, a budget of none included', () => {
+    const trip = {
+      syncId: 'trip-1',
+      tag: 'baguio',
+      start: '2026-07-03',
+      end: '2026-07-05',
+      budget: 6000,
+      currency: 'PHP',
+      outside: false,
+      createdAt: '2026-07-01T00:00:00.000Z',
+      updatedAt: '2026-07-02T00:00:00.000Z',
+    }
+    expect(rowToTrip(tripToRow(trip, UID))).toEqual({ ...trip, synced: SYNCED })
+    expect(rowToTrip(tripToRow({ ...trip, budget: null, outside: null }, UID))).toMatchObject({
+      budget: null,
+      outside: true,
+    })
   })
 })
 

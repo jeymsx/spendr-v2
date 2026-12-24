@@ -85,6 +85,9 @@ export function toSupabaseRow(r: Transaction, userId: string): RemoteTransaction
        or spent - 'correction' or 'value'. See features/transactions/lib/flows.ts. Null on every
        other row. */
     adjust: r.adjust ?? null,
+    // 041. The words it is tagged with, and whether its trip stays out of the limits.
+    tags: r.tags?.length ? r.tags : null,
+    outside_limits: r.outsideLimits ? true : null,
     synced: true,
     updated_at: r.updatedAt ?? new Date().toISOString(),
   }

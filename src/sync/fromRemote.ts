@@ -2,6 +2,7 @@
 
 import { SYNCED } from '@/db/db'
 import { noteTitle, docText } from '@/features/notes/lib/noteText'
+import { cleanTags, normalizeTag } from '@/shared/lib/tagWords'
 
 import type {
   Account,
@@ -17,6 +18,7 @@ import type {
   Template,
   Transaction,
   TrashRow,
+  TripRow,
   WishRow,
   WishStatus,
   RemoteAccount,
@@ -30,6 +32,7 @@ import type {
   RemoteTemplate,
   RemoteTransaction,
   RemoteTrash,
+  RemoteTrip,
   RemoteWish,
 } from '@/types'
 
@@ -73,6 +76,9 @@ export function toDexieRecord(row: KnownRemoteTransaction): Transaction {
     ...('to_amount' in row ? { toAmount: row.to_amount ?? null, toCurrency: row.to_currency ?? null } : {}),
     // 023. Only when set - a row is never un-marked - for the same reason as above.
     ...(row.adjust ? { adjust: row.adjust } : {}),
+    // 041. Only when the cloud has the columns, null included: taking a tag off is an edit too.
+    ...('tags' in row ? { tags: row.tags?.length ? cleanTags(row.tags) : null } : {}),
+    ...('outside_limits' in row ? { outsideLimits: row.outside_limits ? true : null } : {}),
     synced: SYNCED,
     updatedAt: row.updated_at,
   }
@@ -317,6 +323,22 @@ export function rowToWish(row: RemoteWish): WishRow {
     decidedAt: row.decided_at ?? null,
     txId: row.tx_id ?? null,
     goalName: row.goal_name ?? null,
+    createdAt: row.created_at ?? null,
+    updatedAt: row.updated_at,
+    synced: SYNCED,
+  }
+}
+
+export function rowToTrip(row: RemoteTrip): TripRow {
+  const budget = Number(row.budget)
+  return {
+    ...syncIdOf(row),
+    tag: normalizeTag(row.tag),
+    start: row.starts_on ?? null,
+    end: row.ends_on ?? null,
+    budget: row.budget != null && Number.isFinite(budget) ? budget : null,
+    currency: row.currency ?? null,
+    outside: row.outside_limits !== false,
     createdAt: row.created_at ?? null,
     updatedAt: row.updated_at,
     synced: SYNCED,

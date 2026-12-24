@@ -16,6 +16,7 @@ import {
   rowToGoal,
   rowToRecurring,
   rowToTemplate,
+  rowToTrip,
   rowToWish,
   toDexieRecord,
 } from './fromRemote'
@@ -269,6 +270,11 @@ export async function syncFromSupabase(
   if (wants('wishes'))
     await optionalSync('wishes pull', () =>
       pullSimpleTable('wishes', db.wishes, rowToWish, null, userId, null, pending, opts),
+    )
+
+  if (wants('trips'))
+    await optionalSync('trips pull', () =>
+      pullSimpleTable('trips', db.trips, rowToTrip, null, userId, null, pending, opts),
     )
 
   // Guarantee system categories exist locally even if never pushed to Supabase

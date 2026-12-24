@@ -58,6 +58,17 @@ export function isSpend(tx?: FlowRow | null): boolean {
 }
 
 /**
+ * Spending that a monthly limit is measured against: all of it, except what
+ * belongs to a trip that was kept out of the limits (041, db/tags.ts). Every
+ * screen that compares spending with a limit asks this one, so the Budget
+ * page, Home, the alerts and Wrapped cannot disagree. Totals of what was spent
+ * still ask isSpend: a trip is money spent.
+ */
+export function isLimitSpend(tx?: FlowRow | null): boolean {
+  return isSpend(tx) && !tx?.outsideLimits
+}
+
+/**
  * Income: an inflow row that is money you actually received.
  */
 export function isIncome(tx?: FlowRow | null): boolean {

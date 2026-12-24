@@ -8,6 +8,7 @@ import type {
   NoteRow,
   Template,
   TrashRow,
+  TripRow,
   WishRow,
   RemoteBadge,
   RemoteChallenge,
@@ -16,6 +17,7 @@ import type {
   RemoteNoteFolder,
   RemoteTemplate,
   RemoteTrash,
+  RemoteTrip,
   RemoteWish,
 } from '@/types'
 
@@ -178,6 +180,22 @@ export function wishToRow(r: WishRow, userId: string): RemoteWish {
     decided_at: r.decidedAt ?? null,
     tx_id: r.txId ?? null,
     goal_name: r.goalName ?? null,
+    created_at: r.createdAt ?? null,
+    updated_at: r.updatedAt ?? new Date().toISOString(),
+  }
+}
+
+/** A tag's dates and budget (features/tags/lib/tags.ts, migrations/041_tags.sql). Known by its stable id alone, like a wish. */
+export function tripToRow(r: TripRow, userId: string): RemoteTrip {
+  return {
+    user_id: userId,
+    sync_id: r.syncId ?? null,
+    tag: r.tag ?? '',
+    starts_on: r.start ?? null,
+    ends_on: r.end ?? null,
+    budget: r.budget ?? null,
+    currency: r.currency ?? null,
+    outside_limits: r.outside !== false,
     created_at: r.createdAt ?? null,
     updated_at: r.updatedAt ?? new Date().toISOString(),
   }

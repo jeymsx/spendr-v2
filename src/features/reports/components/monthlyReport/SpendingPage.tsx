@@ -45,7 +45,7 @@ export function SpendingPage({ year, month, summary, categoryBreakdown, colors }
           </View>
 
           {categoryBreakdown.map((cat, i) => {
-            const overBudget = cat.budget != null && cat.total > cat.budget
+            const overBudget = cat.budget != null && cat.inLimit > cat.budget
             const barWidth = Math.max((cat.pct / 100) * BAR_MAX_WIDTH, 0)
 
             return (

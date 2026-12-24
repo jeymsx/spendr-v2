@@ -80,7 +80,11 @@ const OPTIONAL_COLS: Record<string, string[]> = {
     'to_amount',
     'to_currency',
     'adjust',
+    'tags',
+    'outside_limits',
   ],
+  /* 041's tags and outside_limits. Until it runs, an entry's tags stay on the
+     device that gave them. */
   /* 024's daily_nudge too. Until it runs, the check-in's time stays on the
      device it was set on. */
   user_preferences: [

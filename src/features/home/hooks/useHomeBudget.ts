@@ -4,7 +4,7 @@ import { billCategories } from '@/features/budget/lib/billLimits'
 import { isBudgeted } from '@/features/budget/lib/budgetLevels'
 import { effectiveLimit } from '@/features/budget/lib/rollover'
 import { monthPrefix } from '@/features/home/components/Shared'
-import { isSpend } from '@/features/transactions/lib/flows'
+import { isLimitSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { txBase } from '@/shared/lib/money/fxContext'
@@ -29,7 +29,9 @@ export default function useHomeBudget(
   const monthExpenses = useMemo(() => {
     const pfx = monthPrefix()
     const cutoff = scheduledCutoff()
-    return spendingRows(txAll || []).filter(t => isSpend(t) && txMonthKey(t.date) === pfx && (t.date ?? '') <= cutoff)
+    return spendingRows(txAll || []).filter(
+      t => isLimitSpend(t) && txMonthKey(t.date) === pfx && (t.date ?? '') <= cutoff,
+    )
   }, [txAll])
 
   /* Each category's limit IN FORCE this month, carry included - what the

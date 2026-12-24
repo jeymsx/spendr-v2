@@ -72,10 +72,14 @@ export default function WebCategory() {
     return spendingRows(transactions ?? []).filter(t => t.category === name && (t.date ?? '') <= cutoff)
   }, [transactions, name])
 
-  const monthTotal = useMemo(
-    () => spendTxs.filter(t => counts(t) && txMonthKey(t.date) === thisMonth).reduce((s, t) => s + txBase(t), 0),
+  const monthRows = useMemo(
+    () => spendTxs.filter(t => counts(t) && txMonthKey(t.date) === thisMonth),
     [spendTxs, counts, thisMonth],
   )
+  // What of it was on a trip kept out of the limits: said on its own, so the figure is still the Budget row's.
+  const onTrips =
+    !isInflow && (cat?.budget ?? 0) > 0 ? monthRows.reduce((s, t) => s + (t.outsideLimits ? txBase(t) : 0), 0) : 0
+  const monthTotal = monthRows.reduce((s, t) => s + txBase(t), 0) - onTrips
   const limit = useMemo(() => {
     if (!cat || isInflow || !((cat.budget ?? 0) > 0)) return 0
     return effectiveLimit({ cat, txs: transactions ?? [], month: thisMonth, globalDefault: globalRollover }).effective
@@ -159,7 +163,9 @@ export default function WebCategory() {
           <Stat
             label={`${verb} this month`}
             value={fmt(monthTotal)}
-            note={limit ? `${Math.round(pct)}% of the limit` : ' '}
+            note={
+              onTrips > 0 ? `And ${fmt(onTrips)} on trips` : limit ? `${Math.round(pct)}% of the limit` : ' '
+            }
           >
             {limit > 0 && (
               <Progress

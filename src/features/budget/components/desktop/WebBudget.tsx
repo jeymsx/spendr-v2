@@ -17,7 +17,7 @@ import {
   SWEPT_DISMISSED,
 } from '@/features/budget/lib/rollover'
 import useMoneyAllows from '@/features/insights/hooks/useMoneyAllows'
-import { isSpend } from '@/features/transactions/lib/flows'
+import { isLimitSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { useTable } from '@/shared/hooks/useTable'
@@ -105,7 +105,7 @@ function monthLabel(key: string, withYear = true) {
  * it is used - with the months before it a step away.
  *
  * The phone's rules throughout: a limit is the EFFECTIVE limit, with any
- * rollover carried in (features/budget/lib/rollover effectiveLimit); spending is isSpend in
+ * rollover carried in (features/budget/lib/rollover effectiveLimit); spending is isLimitSpend in
  * the ledger's currency up to the end of today; last month's leftovers are
  * offered to a goal (SweepSheet, the phone's own) until kept or dismissed.
  */
@@ -148,7 +148,7 @@ export default function WebBudget() {
     const m: Record<string, number> = {}
     // An installment plan is spent in full the month it was bought (features/transactions/lib/installments).
     for (const t of spendingRows(transactions ?? [])) {
-      if (!isSpend(t) || monthKey(t.date) !== month || (t.date ?? '') > cutoff) continue
+      if (!isLimitSpend(t) || monthKey(t.date) !== month || (t.date ?? '') > cutoff) continue
       m[t.category as string] = (m[t.category as string] ?? 0) + txBase(t)
     }
     return m
@@ -208,7 +208,7 @@ export default function WebBudget() {
     const cutoff = scheduledCutoff()
     const by: Record<string, number> = {}
     for (const t of spendingRows(transactions ?? [])) {
-      if (!isSpend(t) || !limited.has(t.category as string) || (t.date ?? '') > cutoff) continue
+      if (!isLimitSpend(t) || !limited.has(t.category as string) || (t.date ?? '') > cutoff) continue
       const k = monthKey(t.date)
       by[k] = (by[k] ?? 0) + txBase(t)
     }

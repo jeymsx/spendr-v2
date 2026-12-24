@@ -20,6 +20,7 @@ import type {
   Template,
   Transaction,
   TrashRow,
+  TripRow,
   WishRow,
 } from '@/types'
 
@@ -49,6 +50,7 @@ export type SpendrDB = Dexie & {
   notes: Table<NoteRow, number>
   note_folders: Table<NoteFolderRow, number>
   wishes: Table<WishRow, number>
+  trips: Table<TripRow, number>
 }
 
 // The one cast the typing needs: Dexie cannot know the tables until .stores() runs.
@@ -305,6 +307,17 @@ db.version(18).stores({
   wishes: '++id, syncId, status',
 })
 
+/* v19 - What a tag was given beyond its word (features/tags/lib/tags.ts).
+ *
+ * A tag itself needs no table: transactions hold `tags`, a list of words, as
+ * a plain property, and the whole ledger is in hand anyway (db/held.ts). A
+ * tag given dates or a budget - a trip - has a row here. Named as on the
+ * server (041_tags.sql) so the deletion log finds it. Synced, and in backups
+ * too. */
+db.version(19).stores({
+  trips: '++id, syncId, tag',
+})
+
 /** How long Recently deleted keeps a deletion, in days. */
 export const TRASH_DAYS = 30
 
@@ -321,6 +334,7 @@ export const SYNCED_TABLES: string[] = [
   'notes',
   'note_folders',
   'wishes',
+  'trips',
 ]
 
 /** How a row is FILED, as opposed to what it says. Changing only these is not

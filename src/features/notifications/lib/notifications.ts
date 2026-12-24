@@ -8,7 +8,7 @@ import { effectiveLimit } from '@/features/budget/lib/rollover'
 import { addMonths, monthKeyOf, wrappedMessage } from '@/features/recap/lib/recap'
 import { isBillRecurring, parseDateLocal } from '@/features/recurring/lib/recurring'
 import { dueTransfers, MOVE_URL, transferMessage } from '@/features/recurring/lib/transfers'
-import { isFlowRow, isSpend } from '@/features/transactions/lib/flows'
+import { isFlowRow, isLimitSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { isReady, readyAt, wishBody } from '@/features/wishlist/lib/wishes'
 import { currencyOfAccountName, txBase } from '@/shared/lib/money/fxContext'
@@ -539,7 +539,7 @@ export function budgetCrossings({
   const byCategory = new Map<string | null | undefined, Transaction[]>()
   // An installment plan is spent in full the day it was bought (features/transactions/lib/installments).
   for (const t of spendingRows(transactions)) {
-    if (!isSpend(t) || !names.has(t.category)) continue
+    if (!isLimitSpend(t) || !names.has(t.category)) continue
     const list = byCategory.get(t.category) ?? []
     list.push(t)
     byCategory.set(t.category, list)

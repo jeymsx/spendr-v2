@@ -40,6 +40,7 @@ export {
   trashToRow,
   noteToRow,
   folderToRow,
+  tripToRow,
   wishToRow,
   templateToRow,
 } from './toRemoteMore'
@@ -54,6 +55,7 @@ export {
   rowToChallenge,
   rowToNote,
   rowToFolder,
+  rowToTrip,
   rowToWish,
   rowToTrash,
 } from './fromRemote'

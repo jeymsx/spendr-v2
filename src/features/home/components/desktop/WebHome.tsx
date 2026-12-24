@@ -15,7 +15,7 @@ import useToSpend from '@/features/insights/hooks/useToSpend'
 import { useNetWorthSeries, monthEnds, NET_RANGES, NET_RANGE_WORDS } from '@/features/insights/lib/netWorthOverTime'
 import { changeOf } from '@/features/insights/lib/period'
 import { shortDate, TxDescription, TxAmount, TxCategoryText } from '@/features/transactions/components/desktop/TxParts'
-import { isSpend } from '@/features/transactions/lib/flows'
+import { isLimitSpend } from '@/features/transactions/lib/flows'
 import { foldPlans, spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { useMetaRow, useRollover, useTable } from '@/shared/hooks/useTable'
@@ -148,7 +148,7 @@ export default function WebHome() {
     const cutoff = scheduledCutoff()
     const spentBy: Record<string, number> = {}
     for (const t of spendingRows(txAll)) {
-      if (isSpend(t) && txMonthKey(t.date) === pfx && (t.date ?? '') <= cutoff)
+      if (isLimitSpend(t) && txMonthKey(t.date) === pfx && (t.date ?? '') <= cutoff)
         spentBy[t.category as string] = (spentBy[t.category as string] ?? 0) + txBase(t)
     }
     /* The limit IN FORCE this month, carry included, as the Budget page shows

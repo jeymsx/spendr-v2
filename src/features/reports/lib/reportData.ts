@@ -7,7 +7,7 @@ import { getCreditStatus, getNextCycleRange, cutoffDayOf } from '@/features/acco
 import { isBudgeted } from '@/features/budget/lib/budgetLevels'
 import { debtsCountFrom } from '@/features/insights/lib/netWorth'
 import { debtsNetAt } from '@/features/insights/lib/trend'
-import { isIncome, isSpend } from '@/features/transactions/lib/flows'
+import { isIncome, isLimitSpend, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { receivedAmount } from '@/features/transactions/lib/transferLegs'
@@ -106,23 +106,26 @@ export async function fetchReportData(year: number, month: number, base = '', ra
   const savingsRate = totalIncome > 0 ? (netSavings / totalIncome) * 100 : 0
 
   // Category breakdown
-  const catTotals: Record<string, { total: number; count: number }> = {}
+  const catTotals: Record<string, { total: number; inLimit: number; count: number }> = {}
   for (const tx of expenses) {
     // A row with no category is keyed as JavaScript always keyed it: 'null' or 'undefined'.
     const category = tx.category as string
     if (!catTotals[category]) {
-      catTotals[category] = { total: 0, count: 0 }
+      catTotals[category] = { total: 0, inLimit: 0, count: 0 }
     }
     catTotals[category].total += txBase(tx)
+    if (isLimitSpend(tx)) catTotals[category].inLimit += txBase(tx)
     catTotals[category].count += 1
   }
 
   const categoryBreakdown = Object.entries(catTotals)
-    .map(([name, { total, count }]) => {
+    .map(([name, { total, inLimit, count }]) => {
       const cat = catMap[name]
       return {
         name,
         total,
+        // What its limit is measured against: a trip's part is not.
+        inLimit,
         count,
         pct: totalExpenses > 0 ? (total / totalExpenses) * 100 : 0,
         color: cat?.color ?? '#6366f1',

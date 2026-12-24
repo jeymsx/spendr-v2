@@ -8,7 +8,7 @@ import { pushNotes, pushTrash } from './pushNotes'
 import { pushTable, unsentRows } from './pushTable'
 import { getSupabase } from './supabase'
 import { accountToRow, categoryToRow, debtToRow, recurringToRow, toSupabaseRow } from './toRemote'
-import { badgeToRow, challengeToRow, folderToRow, goalToRow, templateToRow, wishToRow } from './toRemoteMore'
+import { badgeToRow, challengeToRow, folderToRow, goalToRow, templateToRow, tripToRow, wishToRow } from './toRemoteMore'
 import { WATERMARK_KEY, getWatermarks } from './watermarks'
 
 import type { SyncedTable, ToCloudRow } from './pushTable'
@@ -245,6 +245,7 @@ export const SMALL_TABLES: Record<string, SmallTable> = {
   challenges: { table: () => db.challenges, toRow: challengeToRow, on: 'user_id,sync_id', label: 'challenges push' },
   note_folders: { table: () => db.note_folders, toRow: folderToRow, on: 'user_id,sync_id', label: 'note folders push' },
   wishes: { table: () => db.wishes, toRow: wishToRow, on: 'user_id,sync_id', label: 'wishes push' },
+  trips: { table: () => db.trips, toRow: tripToRow, on: 'user_id,sync_id', label: 'trips push' },
 }
 
 /** The steps for the two tables that keep their own marks, by their optionalSync names. */
@@ -298,6 +299,7 @@ export async function syncToSupabase(userId: string, { only = null }: { only?: S
   await optionalSync(TRASH_STEP, () => pushTrash(userId))
   if (wants('note_folders')) await pushOptional('note_folders', userId)
   if (wants('wishes')) await pushOptional('wishes', userId)
+  if (wants('trips')) await pushOptional('trips', userId)
   await optionalSync(NOTES_STEP, () => pushNotes(userId))
   if (wants('meta')) await pushPreferences(userId)
 }

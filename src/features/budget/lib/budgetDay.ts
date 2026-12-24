@@ -1,4 +1,4 @@
-import { isSpend } from '@/features/transactions/lib/flows'
+import { isLimitSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { roundMoney } from '@/shared/lib/money/currency'
 import { txBase } from '@/shared/lib/money/fxContext'
@@ -58,7 +58,7 @@ export function budgetDay({
   let inLimits = 0
   let all = 0
   for (const t of spendingRows(transactions)) {
-    if (!isSpend(t) || (t.date ?? '') > cutoff) continue
+    if (!isLimitSpend(t) || (t.date ?? '') > cutoff) continue
     const amount = txBase(t)
     const limit = names.has(t.category)
     if (limit && txMonthKey(t.date) === month) spent += amount

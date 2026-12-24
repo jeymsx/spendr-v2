@@ -49,7 +49,7 @@
  * (limitIn).
  */
 
-import { isSpend } from '@/features/transactions/lib/flows'
+import { isLimitSpend, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { txBase } from '@/shared/lib/money/fxContext'
 
@@ -102,13 +102,14 @@ export function rollsOver(cat: RolloverFlag | null | undefined, globalDefault = 
  * Spend per month for one category, as { '2026-09': 4210.5 }.
  *
  * Refunds are negative expenses, so they subtract here with no special case,
- * which is the whole reason they are stored that way.
+ * which is the whole reason they are stored that way. What a trip cost is left
+ * out: it has a budget of its own (isLimitSpend).
  */
 export function spendByMonth(txs: Transaction[] | null | undefined, categoryName: string): Record<string, number> {
   const out: Record<string, number> = {}
   // An installment plan is spent in full the month it was bought (features/transactions/lib/installments).
   for (const tx of spendingRows(txs ?? [])) {
-    if (!isSpend(tx) || tx.category !== categoryName) continue
+    if (!isLimitSpend(tx) || tx.category !== categoryName) continue
     const k = monthKey(tx.date)
     out[k] = Math.round(((out[k] ?? 0) + txBase(tx)) * 100) / 100
   }

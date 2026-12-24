@@ -3,7 +3,7 @@ import { billCategories } from '@/features/budget/lib/billLimits'
 import { allocateGoals } from '@/features/goals/lib/goals'
 import { netWorthBreakdown } from '@/features/insights/lib/netWorth'
 import { isBillRecurring } from '@/features/recurring/lib/recurring'
-import { isIncome, isSpend } from '@/features/transactions/lib/flows'
+import { isIncome, isLimitSpend, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { isoToDateInput, txMonthKey } from '@/shared/lib/txDate'
@@ -140,6 +140,10 @@ export function gatherFacts({
     const name = t.category || 'Uncategorized'
     byCat.set(name, (byCat.get(name) ?? 0) + txBase(t))
   }
+  // The part of it the limits are measured against: a trip's spending is not (transactions/lib/flows.ts).
+  const inLimits = new Map<string, number>()
+  for (const t of monthSpend)
+    if (isLimitSpend(t) && t.category) inLimits.set(t.category, (inLimits.get(t.category) ?? 0) + txBase(t))
   const byCategory = [...byCat.entries()]
     .map(([n, value]) => ({ name: n, value }))
     .filter(c => c.value > 0)
@@ -175,7 +179,7 @@ export function gatherFacts({
     .map(c => ({
       name: c.name,
       budget: num(c.budget),
-      spent: byCat.get(c.name) ?? 0,
+      spent: inLimits.get(c.name) ?? 0,
       fixed: billCats.has(c.name),
       forBill: billLimits.has(c.name),
     }))
