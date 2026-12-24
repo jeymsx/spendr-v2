@@ -1,19 +1,39 @@
+import { Microphone01 } from '@untitledui/icons'
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
+import { useSmartLogging } from '@/features/logging/hooks/useSmartLogging'
+import { useSmartRead } from '@/features/logging/hooks/useSmartRead'
+import { useVoice } from '@/features/logging/hooks/useVoice'
 import { quickParse, learnLedger } from '@/features/logging/lib/quickParse'
+import { smartTrouble } from '@/features/logging/lib/smart/askSmart'
+import { localDateStr } from '@/features/logging/lib/terms'
+import { readSpeech } from '@/features/logging/lib/toLog/readText'
+import { trailsHold, wordsFor } from '@/features/logging/lib/voice/talk'
 import { IconTick, IconWarning, IconBell } from '@/shared/components/Icons'
 import { useBackGuard } from '@/shared/hooks/useBackGuard'
 import { useDialogFocus } from '@/shared/hooks/useDialogFocus'
 import { useEscape } from '@/shared/hooks/useEscape'
 import { useTable } from '@/shared/hooks/useTable'
+import { leaveThen } from '@/shared/lib/backGuard'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
+import Button from '@/shared/ui/Button'
+import { cx } from '@/shared/ui/cx'
+import IconButton from '@/shared/ui/IconButton'
 import { EASE_SHEET, prefersReducedMotion } from '@/shared/ui/motion'
 import { quietTaps } from '@/shared/ui/tapGuard'
 
+import SmartLoggingSheet from './SmartLoggingSheet'
+import ToLogSheet from './toLog/ToLogSheet'
+import FadeText from './voice/FadeText'
+import VoiceDisc from './voice/VoiceDisc'
+import VoiceLight from './voice/VoiceLight'
+
 import type { MatchVia } from '@/features/logging/lib/quickParse/parse'
+import type { ToLog } from '@/features/logging/lib/toLog/entry'
+import type { Hold } from '@/features/logging/lib/voice/talk'
 import type { Account, Transaction } from '@/types'
 
 /* Always a magnitude - this row never shows a sign - so it is fmt() of an
@@ -50,6 +70,8 @@ function readViewport() {
  * animation that is not playing is just lag.
  */
 const EXIT_MS = 200
+/** And the list's, which is a sheet's (shared/ui/Sheet.tsx). */
+const SHEET_EXIT_MS = 240
 const exitDelay = () => (prefersReducedMotion() ? 0 : EXIT_MS)
 
 const TYPE_COPY: Record<string, { verb: string; to: string }> = {
@@ -180,9 +202,18 @@ export function examplesFor(
  */
 export interface QuickLogOverlayProps {
   onClose: () => void
+  /** The finger still on the + that opened it: held on, it listens instead (hooks/useVoice.ts). */
+  hold?: Hold | null
 }
 
-export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
+/** What was said, as things to log, and the words each came from. */
+interface Said {
+  entries: ToLog[]
+  lines: ReadonlyMap<number, string>
+}
+const NOTHING_SAID: Said = { entries: [], lines: new Map() }
+
+export default function QuickLogOverlay({ onClose, hold = null }: QuickLogOverlayProps) {
   const navigate = useNavigate()
   const [text, setText] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -217,6 +248,37 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
 
   const examples = useMemo(() => examplesFor(txAll, accounts), [txAll, accounts])
 
+  // ── Saying it instead ──
+  const smart = useSmartLogging()
+  const [said, setSaid] = useState<Said>(NOTHING_SAID)
+  const voice = useVoice({
+    hold,
+    smart,
+    onType: () => {
+      inputRef.current?.focus({ preventScroll: true })
+      // Again in a moment: a sheet that was over this gives the focus back to where it was.
+      setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60)
+    },
+    onHeard: words => {
+      const entries = readSpeech(words, { accounts, categories, recurring, templates, knowledge })
+      // No amount anywhere in it: into the box, where it can be put right.
+      if (!entries.some(e => e.amount || e.amounts)) {
+        setText(words)
+        return false
+      }
+      setSaid({ entries, lines: new Map(entries.map(e => [e.line, e.said])) })
+      return true
+    },
+  })
+  const { talk, hush } = voice
+  const [today] = useState(() => localDateStr(new Date()))
+  const typing = talk.at === 'typing'
+  /** Under a sheet. The page behind is that sheet's to blur, so all of this steps out of its way. */
+  const covered = talk.at === 'asking' || talk.at === 'list'
+  const byTap = 'by' in talk && talk.by === 'tap'
+  const read = useSmartRead(said.entries, said.lines, smart.on && (talk.at === 'heard' || talk.at === 'list'))
+  const [head, under] = wordsFor(talk, voice.left)
+
   /*
     Leaving takes 200ms, and the component has to stay mounted for it.
 
@@ -234,13 +296,16 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
   const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => clearTimeout(exitTimer.current ?? undefined), [])
 
+  const listed = talk.at === 'list'
   const dismiss = useCallback(() => {
     if (exitTimer.current) return // already on its way out
+    hush()
     // The tick's second tap belongs to the tick, not the tab bar under it.
     quietTaps()
     setClosing(true)
-    exitTimer.current = setTimeout(onClose, exitDelay())
-  }, [onClose])
+    // The list leaves a little slower than the question does.
+    exitTimer.current = setTimeout(onClose, listed ? SHEET_EXIT_MS : exitDelay())
+  }, [onClose, hush, listed])
   // System Back closes it, as it closes a sheet (shared/lib/backGuard.ts).
   useBackGuard(true, () => {
     dismiss()
@@ -250,16 +315,19 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
   // every time without a reset effect - which is what an `open` prop plus
   // `setText('')` on close was doing, at the cost of a setState inside an
   // effect body and one stale render of last time's text.
+  const [startsTyping] = useState(typing)
   useEffect(() => {
+    // Held: the box waits for the finger to lift.
+    if (!startsTyping) return
     // A frame's delay, or iOS opens the keyboard before the overlay has
     // painted and the field jumps.
     const t = setTimeout(() => inputRef.current?.focus(), 80)
     return () => clearTimeout(t)
-  }, [])
+  }, [startsTyping])
 
-  useEscape(dismiss, { target: 'document' })
+  useEscape(dismiss, { target: 'document', enabled: !covered })
   const boxRef = useRef<HTMLDivElement>(null)
-  useDialogFocus(boxRef, true, { focusIn: false })
+  useDialogFocus(boxRef, !covered, { focusIn: false })
 
   /*
     Where the visible slice of the screen actually is.
@@ -348,23 +416,29 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
   const overlap = contentH ? contentTop + contentH - (vp.keyboardTop - KEYBOARD_GAP) : 0
 
   return (
-    /* design-ok: not a sheet. A full-screen gesture surface with its own
+    <>
+      {/* design-ok: not a sheet. A full-screen gesture surface with its own
        enter and exit, positioned against the visual viewport rather than
-       the layout viewport - see the note above; Sheet does not do that. */
-    <div
-      ref={boxRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Quick log"
-      className={`fixed inset-0 z-[200] transition-opacity duration-base ease-out
-        ${closing ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
-      style={{ touchAction: 'none' }}
-    >
-      {/*
-        Very dark, lightly blurred. The app behind survives as faint structure
+       the layout viewport - see the note above; Sheet does not do that. */}
+      <div
+        ref={boxRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Quick log"
+        aria-hidden={covered || undefined}
+        className={cx(
+          'fixed inset-0 transition-opacity duration-base ease-out',
+          covered ? 'z-[110]' : 'z-[200]',
+          closing || covered ? 'opacity-0 pointer-events-none' : 'opacity-100',
+        )}
+        style={{ touchAction: 'none' }}
+      >
+        {/*
+        Dark, lightly blurred. The app behind survives as faint structure
         rather than as fog: at 40px of blur it became a milky nothing, which
         reads as a screen you have been taken TO. This reads as a surface
-        pulled over the top, which is what it is.
+        pulled over the top, which is what it is. Nor so dark that nothing
+        survives: on Lights out it was a plain black screen.
 
         Theme-aware because it has to be. The old version got away with white
         text in both themes only BECAUSE the scrim was heavy enough to turn a
@@ -380,13 +454,16 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
         the first tap on the page underneath - which, after a navigation,
         is exactly when you are most likely to make one.
       */}
-      <div
-        className="sheet-overlay absolute inset-0
-          bg-(--scrim-frost) backdrop-blur-[10px]"
-        onClick={dismiss}
-      />
+        <div
+          className="sheet-overlay absolute inset-0
+          bg-(--scrim-veil) backdrop-blur-[10px]"
+          onClick={() => {
+            if (!trailsHold(hold)) dismiss()
+          }}
+        />
+        <VoiceLight on={talk.at === 'listening' && !talk.away} level={voice.level} />
 
-      {/*
+        {/*
         Sized to the VISIBLE viewport and centred inside it, so the content
         sits in the middle of what you can actually see rather than the middle
         of a window whose bottom half the keyboard is covering.
@@ -395,14 +472,14 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
         what lets a tap on the empty space around the text fall through to the
         scrim and close.
       */}
-      {/* quick-log, quick-log-go: inert hooks for the desktop, which centres
+        {/* quick-log, quick-log-go: inert hooks for the desktop, which centres
           this in a column (src/app/desktop/web.css). */}
-      <div className="quick-in quick-log relative h-full pointer-events-none flex flex-col justify-center px-6">
-        {/* pointer-events-none by default, with only the parts you actually
+        <div className="quick-in quick-log relative h-full pointer-events-none flex flex-col justify-center px-6">
+          {/* pointer-events-none by default, with only the parts you actually
             touch turning them back on. Text is not one of those: the heading
             is full-width, so leaving it interactive made the whole horizontal
             band at heading height a dead zone where tapping did nothing. */}
-        {/*
+          {/*
           Centred in the WINDOW, not in what the keyboard leaves - so opening
           the keyboard does not move the text at all, which is the whole point
           of measuring rather than re-centring. It only shifts if it would
@@ -410,21 +487,21 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
           never past the status bar: the CSS max() is there because
           env(safe-area-inset-top) cannot be read from JavaScript.
         */}
-        <div
-          ref={contentRef}
-          className="pointer-events-none"
-          style={
-            overlap > 0
-              ? {
-                  transform:
-                    `translateY(calc(-1 * min(${Math.round(overlap)}px, ` +
-                    `max(0px, ${Math.round(contentTop)}px - env(safe-area-inset-top) - 16px))))`,
-                  transition: `transform var(--dur-base) ${EASE_SHEET}`,
-                }
-              : { transition: `transform var(--dur-base) ${EASE_SHEET}` }
-          }
-        >
-          {/*
+          <div
+            ref={contentRef}
+            className="pointer-events-none"
+            style={
+              overlap > 0
+                ? {
+                    transform:
+                      `translateY(calc(-1 * min(${Math.round(overlap)}px, ` +
+                      `max(0px, ${Math.round(contentTop)}px - env(safe-area-inset-top) - 16px))))`,
+                    transition: `transform var(--dur-base) ${EASE_SHEET}`,
+                  }
+                : { transition: `transform var(--dur-base) ${EASE_SHEET}` }
+            }
+          >
+            {/*
             A question, not a label.
 
             "QUICK LOG" in small caps told you which screen you were on, which
@@ -436,14 +513,18 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
             be wrong for the inflows and transfers that are a quarter of this
             ledger.
           */}
-          <h2
-            className="text-28 leading-[1.25] font-medium tracking-[-0.01em]
+            <h2
+              className="text-28 leading-[1.25] font-medium tracking-[-0.01em]
             text-slate-900 dark:text-white"
-          >
-            What do you want to log?
-          </h2>
+            >
+              <FadeText text={head} />
+            </h2>
+            {/* The same, for whoever cannot see it. Without the seconds, which would be read out one by one. */}
+            <p role="status" className="sr-only">
+              {typing ? '' : wordsFor(talk, Infinity).filter(Boolean).join('. ')}
+            </p>
 
-          {/*
+            {/*
             Left-aligned, and that is a bug fix rather than a preference.
             Centred, an EMPTY field puts the caret in the middle of the
             placeholder - the bar blinks between "jo" and "llibee" and reads
@@ -452,106 +533,170 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
             No rule underneath either. The line was announcing "this is a form
             field", which is the opposite of the intent.
           */}
-          <input
-            ref={inputRef}
-            value={text}
-            onChange={e => setText(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Enter' && ready) go()
-            }}
-            placeholder={examples.expense ?? '150 jollibee'}
-            inputMode="text"
-            enterKeyHint="go"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            aria-label="Quick log"
-            className="pointer-events-auto mt-3 w-full bg-transparent outline-none
-              text-22 leading-snug font-normal
-              text-slate-700 dark:text-white/85
-              placeholder-slate-400 dark:placeholder-white/30"
-          />
+            <div className="relative mt-3">
+              <div className={cx('flex items-center gap-3 transition-opacity duration-base', !typing && 'opacity-0')}>
+                <input
+                  ref={inputRef}
+                  tabIndex={typing ? undefined : -1}
+                  value={text}
+                  onChange={e => setText(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && ready) go()
+                  }}
+                  placeholder={examples.expense ?? '150 jollibee'}
+                  inputMode="text"
+                  enterKeyHint="go"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  aria-label="Quick log"
+                  className={cx(
+                    typing && 'pointer-events-auto',
+                    'flex-1 min-w-0 bg-transparent outline-none text-22 leading-snug font-normal',
+                    'text-slate-700 dark:text-white/85 placeholder-slate-400 dark:placeholder-white/35',
+                  )}
+                />
+                {/* Beside the box, and gone once there are words in it. */}
+                {voice.possible && (
+                  <IconButton
+                    label="Say it instead"
+                    variant="plain"
+                    size="xl"
+                    onClick={() => {
+                      inputRef.current?.blur()
+                      voice.tap()
+                    }}
+                    tabIndex={typing && !text ? undefined : -1}
+                    aria-hidden={!typing || !!text}
+                    className={cx(
+                      // Its height is the box's own, so nothing moves for it.
+                      '-my-2 bg-slate-900/[0.06] text-slate-700 dark:bg-white/[0.1] dark:text-white',
+                      'transition-opacity duration-quick',
+                      text ? 'opacity-0 pointer-events-none' : typing && 'pointer-events-auto',
+                    )}
+                  >
+                    <Microphone01 size={20} strokeWidth={1.8} />
+                  </IconButton>
+                )}
+              </div>
+              {!typing && (
+                <div
+                  className={cx(
+                    'absolute inset-x-0 top-0 text-22 leading-snug',
+                    talk.at === 'heard' ? 'text-slate-700 dark:text-white/85' : 'text-slate-600 dark:text-white/60',
+                  )}
+                >
+                  <FadeText text={under} className="line-clamp-5" />
+                </div>
+              )}
+            </div>
 
-          {/* What it understood. Deliberately shows the TYPE first: getting an
+            {/* What it understood. Deliberately shows the TYPE first: getting an
               expense when you meant a transfer is the one mistake that is
               annoying to undo. */}
-          <div className="mt-6 min-h-[64px] flex flex-wrap items-start justify-start gap-2">
-            {!text.trim() ? (
-              <p className="text-13 leading-relaxed text-slate-600 dark:text-white/40">
-                {/* The placeholder already shows the expense example. */}
-                {examples.transfer && <>Or &ldquo;{examples.transfer}&rdquo;</>}
-              </p>
-            ) : (
-              <>
-                <Chip tone="accent">{dest.verb}</Chip>
-                {parsed.amount != null && <Chip>{money(parsed.amount, parsed.account)}</Chip>}
-                {parsed.type === 'transfer' ? (
-                  <>
-                    {parsed.fromAccount && <Chip>from {parsed.fromAccount}</Chip>}
-                    {parsed.toAccount && <Chip>to {parsed.toAccount}</Chip>}
-                    {parsed.fee != null && <Chip>{money(parsed.fee, parsed.account)} fee</Chip>}
-                  </>
+            <div className="relative mt-6">
+              {!typing && talk.at !== 'heard' && (byTap || talk.at === 'reading') && (
+                <Button
+                  size="xs"
+                  variant="secondary"
+                  className={cx(
+                    'pointer-events-auto absolute top-0 left-0 px-4 animate-[fadeIn_var(--dur-base)_var(--ease-out)_both]',
+                    // Reading takes a second or two. Cancel is for when it takes longer.
+                    talk.at === 'reading' && '[animation-delay:1.5s]',
+                  )}
+                  onClick={voice.cancel}
+                >
+                  Cancel
+                </Button>
+              )}
+              <div
+                aria-hidden={!typing}
+                className={cx(
+                  'min-h-[64px] flex flex-wrap items-start justify-start gap-2 transition-opacity duration-base',
+                  !typing && 'opacity-0',
+                )}
+              >
+                {talk.at === 'typing' && talk.trouble && !text.trim() ? (
+                  <p role="alert" className="text-13 leading-relaxed text-pretty text-slate-700 dark:text-white/75">
+                    {talk.trouble}
+                  </p>
+                ) : !text.trim() ? (
+                  <p className="text-13 leading-relaxed text-slate-600 dark:text-white/50">
+                    {/* The placeholder already shows the expense example. */}
+                    {examples.transfer && <>Or &ldquo;{examples.transfer}&rdquo;</>}
+                  </p>
                 ) : (
                   <>
-                    {parsed.category && (
-                      <Chip tone={toneFor(parsed.matched.category)} title={why(parsed.matched.category)}>
-                        <CategoryGlyph cat={cat} size={13} color={false} />
-                        {parsed.category}
-                      </Chip>
+                    <Chip tone="accent">{dest.verb}</Chip>
+                    {parsed.amount != null && <Chip>{money(parsed.amount, parsed.account)}</Chip>}
+                    {parsed.type === 'transfer' ? (
+                      <>
+                        {parsed.fromAccount && <Chip>from {parsed.fromAccount}</Chip>}
+                        {parsed.toAccount && <Chip>to {parsed.toAccount}</Chip>}
+                        {parsed.fee != null && <Chip>{money(parsed.fee, parsed.account)} fee</Chip>}
+                      </>
+                    ) : (
+                      <>
+                        {parsed.category && (
+                          <Chip tone={toneFor(parsed.matched.category)} title={why(parsed.matched.category)}>
+                            <CategoryGlyph cat={cat} size={13} color={false} />
+                            {parsed.category}
+                          </Chip>
+                        )}
+                        {parsed.account && (
+                          <Chip tone={toneFor(parsed.matched.account)} title={why(parsed.matched.account)}>
+                            {parsed.account}
+                          </Chip>
+                        )}
+                      </>
                     )}
-                    {parsed.account && (
-                      <Chip tone={toneFor(parsed.matched.account)} title={why(parsed.matched.account)}>
-                        {parsed.account}
-                      </Chip>
-                    )}
+                    {parsed.matched.date && <Chip>{parsed.matched.date}</Chip>}
+                    {parsed.description && !parsed.category && <Chip>{parsed.description}</Chip>}
                   </>
                 )}
-                {parsed.matched.date && <Chip>{parsed.matched.date}</Chip>}
-                {parsed.description && !parsed.category && <Chip>{parsed.description}</Chip>}
-              </>
-            )}
-          </div>
+              </div>
+            </div>
 
-          {/* The honest bit: say what is still missing rather than presenting
+            {/* The honest bit: say what is still missing rather than presenting
               a filled-looking form that is not. */}
-          {text.trim() && !ready && (
-            <p className="flex items-center gap-1.5 text-12 text-amber-800 dark:text-amber-300/80">
-              <IconWarning size={13} /> Needs an amount
-            </p>
-          )}
-          {ready && !parsed.category && parsed.type === 'expense' && !parsed.transferIssue && (
-            <p className="text-12 text-slate-600 dark:text-white/40">No category matched</p>
-          )}
+            {text.trim() && !ready && (
+              <p className="flex items-center gap-1.5 text-12 text-amber-800 dark:text-amber-300/80">
+                <IconWarning size={13} /> Needs an amount
+              </p>
+            )}
+            {ready && !parsed.category && parsed.type === 'expense' && !parsed.transferIssue && (
+              <p className="text-12 text-slate-600 dark:text-white/50">No category matched</p>
+            )}
 
-          {/* It ALMOST parsed as a transfer. Falling through to an expense in
+            {/* It ALMOST parsed as a transfer. Falling through to an expense in
               silence is how money ends up moving the wrong way: the form looks
               filled in, and the single field that is wrong is the costly one. */}
-          {parsed.transferIssue && (
-            <p className="flex items-start gap-1.5 text-12 text-amber-800 dark:text-amber-300/80">
-              <span className="mt-[2px] shrink-0">
-                <IconWarning size={13} />
-              </span>
-              {parsed.transferIssue.reason === 'same-account'
-                ? `Both sides read as ${parsed.transferIssue.account}. A transfer needs two different accounts`
-                : `No account called “${parsed.transferIssue.typed}”. Logging this as an expense`}
-            </p>
-          )}
+            {parsed.transferIssue && (
+              <p className="flex items-start gap-1.5 text-12 text-amber-800 dark:text-amber-300/80">
+                <span className="mt-[2px] shrink-0">
+                  <IconWarning size={13} />
+                </span>
+                {parsed.transferIssue.reason === 'same-account'
+                  ? `Both sides read as ${parsed.transferIssue.account}. A transfer needs two different accounts`
+                  : `No account called “${parsed.transferIssue.typed}”. Logging this as an expense`}
+              </p>
+            )}
 
-          {/* Your usual amount for this merchant, when what you typed is
+            {/* Your usual amount for this merchant, when what you typed is
               nowhere near it. A hint, never a block: the parser has no idea
               whether today's Grab really was nine thousand pesos. It exists
               for the dropped or duplicated zero, which is cheap to catch here
               and expensive to find in a statement three weeks on. */}
-          {parsed.amountFlag && (
-            <p className="flex items-center gap-1.5 text-12 text-amber-800 dark:text-amber-300/80">
-              <IconWarning size={13} />
-              {parsed.amountFlag.direction === 'high' ? 'Much more' : 'Much less'}
-              {' than your usual '}
-              {titleCase(parsed.amountFlag.phrase)} ({money(parsed.amountFlag.median, parsed.account)})
-            </p>
-          )}
+            {parsed.amountFlag && (
+              <p className="flex items-center gap-1.5 text-12 text-amber-800 dark:text-amber-300/80">
+                <IconWarning size={13} />
+                {parsed.amountFlag.direction === 'high' ? 'Much more' : 'Much less'}
+                {' than your usual '}
+                {titleCase(parsed.amountFlag.phrase)} ({money(parsed.amountFlag.median, parsed.account)})
+              </p>
+            )}
 
-          {/* You already have a bill by this name.
+            {/* You already have a bill by this name.
 
               Offered rather than substituted: "549 netflix" might be the
               monthly charge, or a gift card bought at a counter. Only you know
@@ -562,22 +707,22 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
               expense - it advances nextDate and stamps recurringId, which is
               what makes the bill's history real. Log it by hand and the bill
               sits there looking unpaid. */}
-          {parsed.recurringMatch && (
-            <button
-              onClick={goBill}
-              className="pointer-events-auto mt-3 inline-flex items-center gap-2 px-3.5 py-2 rounded-full
+            {parsed.recurringMatch && (
+              <button
+                onClick={goBill}
+                className="pointer-events-auto mt-3 inline-flex items-center gap-2 px-3.5 py-2 rounded-full
                 text-13 font-medium
                 text-slate-700 bg-slate-900/[0.05] border border-slate-900/10
                 dark:text-white/85 dark:bg-white/[0.08] dark:border-white/15
                 press"
-            >
-              <IconBell size={13} />
-              Post the {parsed.recurringMatch.name} bill instead
-            </button>
-          )}
-        </div>
+              >
+                <IconBell size={13} />
+                Post the {parsed.recurringMatch.name} bill instead
+              </button>
+            )}
+          </div>
 
-        {/*
+          {/*
           Confirm, as a disc in the bottom-right corner.
 
           A full-width bar under the text was the wrong shape for this. It is
@@ -594,21 +739,71 @@ export default function QuickLogOverlay({ onClose }: QuickLogOverlayProps) {
           the bottom of the window, so the keyboard's height is added to its
           offset to keep it sitting just above the keys.
         */}
-        <button
-          onClick={go}
-          disabled={!ready}
-          aria-label={`Review ${dest.verb.toLowerCase()}`}
-          style={{ bottom: `calc(${Math.round(keyboardInset)}px + 1.5rem)` }}
-          className="quick-log-go pointer-events-auto absolute right-6
-            w-14 h-14 rounded-full bg-primary text-on-primary
-            flex items-center justify-center
-            shadow-[0_8px_28px_-8px_rgba(0,0,0,0.55)]
-            disabled:opacity-40 disabled:shadow-none
-            press press-chip"
-        >
-          <IconTick size={22} />
-        </button>
+          <button
+            onClick={go}
+            disabled={!ready}
+            aria-label={`Review ${dest.verb.toLowerCase()}`}
+            aria-hidden={!typing}
+            style={{ bottom: `calc(${Math.round(keyboardInset)}px + 1.5rem)` }}
+            className={cx(
+              'quick-log-go absolute right-6 w-14 h-14 rounded-full bg-primary text-on-primary',
+              'flex items-center justify-center shadow-[0_8px_28px_-8px_rgba(0,0,0,0.55)] press press-chip',
+              typing ? 'pointer-events-auto disabled:opacity-40 disabled:shadow-none' : 'pointer-events-none opacity-0',
+            )}
+          >
+            <IconTick size={22} />
+          </button>
+        </div>
+
+        <VoiceDisc
+          at={hold}
+          shown={talk.at === 'holding' || talk.at === 'listening' || (talk.at === 'starting' && !talk.prompt)}
+          on={talk.at === 'listening'}
+          away={talk.at === 'listening' && talk.away}
+          onDone={talk.at === 'listening' && byTap ? voice.done : null}
+        />
       </div>
-    </div>
+
+      <SmartLoggingSheet
+        open={talk.at === 'asking' && !closing}
+        onClose={() => {
+          // Letting go of the + is not an answer.
+          if (trailsHold(hold)) return
+          // Not asked again by a long hold. The microphone still does.
+          if (smart.signedIn && !smart.on) void smart.set(false)
+          voice.cancel()
+        }}
+        onTurnOn={() => {
+          void smart.set(true)
+          voice.carryOn()
+        }}
+        signedIn={smart.signedIn}
+        onSignIn={() => {
+          leaveThen(() => navigate('/settings/sync'))
+          dismiss()
+        }}
+      />
+      <ToLogSheet
+        open={talk.at === 'list' && !closing}
+        onClose={dismiss}
+        title={`${read.entries.length} to log`}
+        intro={
+          <p className="-mt-1 mb-1 text-13 leading-relaxed text-pretty text-slate-500 dark:text-slate-400">
+            You said “{talk.at === 'list' ? talk.words : ''}”
+          </p>
+        }
+        after={
+          read.trouble && read.trouble !== 'off' && read.reading.size === 0 ? (
+            <p role="status" className="pt-3 pb-1 text-center text-balance text-13 text-slate-500 dark:text-slate-400">
+              {smartTrouble(read.trouble)}.
+            </p>
+          ) : null
+        }
+        entries={read.entries}
+        reading={read.reading}
+        days={[today]}
+        day={today}
+      />
+    </>
   )
 }

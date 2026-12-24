@@ -7,7 +7,7 @@ import type { Category } from '@/types'
  */
 export interface ToLog {
   key: string
-  /** The line of the note it came from; 0 for something said. */
+  /** The line of the note it came from; for something said, which of the things it was. */
   line: number
   /** The words it came from, as they were written or said. */
   said: string

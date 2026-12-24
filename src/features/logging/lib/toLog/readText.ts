@@ -128,6 +128,8 @@ export function splitThings(text: string, ctx: ParseCtx): { things: string[]; be
 
 const VERB =
   /^(?:i\s+|we\s+)?(?:just\s+|also\s+|then\s+)?(?:paid|spent|bought|got|had|nagbayad|bumili|gumastos)\b\s*(?:(?:for|on|at|a|an|some|the|ng|sa|ako|kami)\s+)*/i
+/** "Nag-grab ako", "nag jollibee kami": it was Grab, and Jollibee. */
+const NAG = /^nag(?:-\s*|\s+)(\S+)(?:\s+(?:ako|kami|tayo|kanina)\b)*/i
 const LEAD = /^(?:(?:for|on|at|sa|ng|to|the|and|then|tapos|pati|saka)\s+)+/i
 const TAIL = /(?:\s+(?:from|sa|via|using|gamit|with|on|by|for|at|ng|and|tapos|to|the|my|yung|na))+$/i
 
@@ -152,6 +154,7 @@ export function nameOf(text: string, spot: AmountSpot | null, said: Array<string
     .replace(/\s+/g, ' ')
     .trim()
     .replace(VERB, '')
+    .replace(NAG, '$1')
     .replace(LEAD, '')
   for (let was = ''; was !== s;) {
     was = s
@@ -242,5 +245,10 @@ export function readText(text: string, line: number, ctx: ParseCtx): ToLog[] {
 const namesItsAccount = (e: Omit<ToLog, 'key'>, accounts: NonNullable<ParseCtx['accounts']>) =>
   !!e.unknownAccount || matchAccount(e.said, accounts)?.name === e.account
 
-/** Something said: the same, once its amounts are digits. */
-export const readSpeech = (text: string, ctx: ParseCtx): ToLog[] => readText(digitsForWords(text), 0, ctx)
+/**
+ * Something said: the same, once its amounts are digits. Each thing in it
+ * counts as a line of its own, so that when one is not clear, only its words
+ * are asked about (hooks/useSmartRead.ts).
+ */
+export const readSpeech = (text: string, ctx: ParseCtx): ToLog[] =>
+  readText(digitsForWords(text), 0, ctx).map((e, i) => ({ ...e, line: i + 1, key: `${i + 1}.0` }))

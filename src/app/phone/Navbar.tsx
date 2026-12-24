@@ -7,6 +7,7 @@ import { anchorOf } from '@/shared/ui/Menu'
 import { prefersReducedMotion } from '@/shared/ui/motion'
 import { quietTaps, tapsQuiet } from '@/shared/ui/tapGuard'
 
+import type { Hold } from '@/features/logging/lib/voice/talk'
 import type { MenuAnchor } from '@/shared/ui/Menu'
 
 /* ── SVG icon primitives ───────────────────────────────── */
@@ -237,7 +238,8 @@ export interface NavbarProps {
   onAddClick?: (at: MenuAnchor) => void
   /** Its menu is open: the plus turns to a cross. */
   adding?: boolean
-  onQuickLog?: () => void
+  /** Held: quick log opens, with the finger still down (features/logging/hooks/useVoice.ts). */
+  onQuickLog?: (hold: Hold) => void
 }
 
 export default function Navbar({ onAddClick, onQuickLog, adding = false }: NavbarProps) {
@@ -262,6 +264,8 @@ export default function Navbar({ onAddClick, onQuickLog, adding = false }: Navba
     (e: React.PointerEvent<HTMLButtonElement>) => {
       heldRef.current = false
       downAt.current = { x: e.clientX, y: e.clientY }
+      const plus = e.currentTarget.getBoundingClientRect()
+      const { clientX: fromX, clientY: fromY } = e
       timer.current = setTimeout(() => {
         heldRef.current = true
         timer.current = null
@@ -273,7 +277,26 @@ export default function Navbar({ onAddClick, onQuickLog, adding = false }: Navba
         } catch {
           /* unsupported, or denied */
         }
-        onQuickLog?.()
+        const hold: Hold = {
+          down: true,
+          upAt: 0,
+          fromX,
+          fromY,
+          x: plus.left + plus.width / 2,
+          y: plus.top + plus.height / 2,
+        }
+        /* Kept true here, not by quick log: the finger can lift before quick
+           log has drawn, and it would never hear of it. On the window, since a
+           mouse lets go over whatever has opened under it. */
+        const lift = () => {
+          hold.down = false
+          hold.upAt = performance.now()
+          window.removeEventListener('pointerup', lift)
+          window.removeEventListener('pointercancel', lift)
+        }
+        window.addEventListener('pointerup', lift)
+        window.addEventListener('pointercancel', lift)
+        onQuickLog?.(hold)
       }, HOLD_MS)
     },
     [onQuickLog],

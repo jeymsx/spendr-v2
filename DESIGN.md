@@ -132,7 +132,8 @@ corrects something, with its *why*.
   on the next.*
 - What is behind a panel, by token: `--scrim-soft` beside something still being
   read, `--scrim` behind a sheet, `--scrim-photo` round a picture, and
-  `--scrim-frost` under words with no panel. *Why: there were eleven, and
+  `--scrim-frost` under words with no panel. Quick log's question has
+  `--scrim-veil`, thinner, so the page is still there behind it. *Why: there were eleven, and
   nobody had chosen any of them.*
 - **A card is its edge, never a shadow.** By day it is white with a 1px line
   round it (`border-edge`); fields and icon buttons wear the same line. A

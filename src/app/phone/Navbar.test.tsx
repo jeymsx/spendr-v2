@@ -5,6 +5,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 import Navbar from './Navbar'
 
+import type { Hold } from '@/features/logging/lib/voice/talk'
+
 /**
  * The + button, and the Android report that tapping it did nothing.
  *
@@ -22,6 +24,9 @@ vi.mock('@/shared/hooks/useKeyboardInset', () => ({
 }))
 
 const HOLD_MS = 420
+
+/** What quick log is told about the finger. */
+const holdOf = (fn: ReturnType<typeof vi.fn>) => fn.mock.calls[0][0] as Hold
 
 function setup() {
   const onAddClick = vi.fn()
@@ -88,6 +93,19 @@ describe('Navbar +', () => {
     fireEvent.pointerUp(btn, { pointerType: 'touch', clientX: 100, clientY: 800 })
     fireEvent.click(btn)
     expect(onAddClick).not.toHaveBeenCalled()
+  })
+
+  it('tells quick log when the finger lifts, wherever it does', () => {
+    const { btn, onQuickLog } = setup()
+    fireEvent.pointerDown(btn, { pointerType: 'mouse', clientX: 100, clientY: 800 })
+    act(() => {
+      vi.advanceTimersByTime(HOLD_MS + 10)
+    })
+    const hold = holdOf(onQuickLog)
+    expect(hold).toMatchObject({ down: true, fromX: 100, fromY: 800 })
+    // A mouse lets go over quick log, which has opened under it.
+    fireEvent.pointerUp(window)
+    expect(hold.down).toBe(false)
   })
 
   it('a tap after a hold adds again', () => {

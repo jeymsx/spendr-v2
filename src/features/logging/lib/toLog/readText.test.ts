@@ -49,6 +49,8 @@ describe('one line, one thing', () => {
     ['cat food 150', 'Cat food 150'],
     ['1/2 kilo pork 190', '1/2 kilo pork 190'],
     ['tita’s 60th bday gift - 500', 'Tita’s 60th bday gift 500'],
+    ['nag-grab ako 250 gcash', 'Grab 250 GCash'],
+    ['nag jollibee kami 480', 'Jollibee 480'],
   ])('%s', (text, expected) => {
     expect(line(text)).toEqual([expected])
   })
