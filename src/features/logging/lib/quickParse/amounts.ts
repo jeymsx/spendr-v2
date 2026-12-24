@@ -48,6 +48,12 @@ const MEASURE_AFTER = /^(?:\s?(?:kgs?|kilos?|km|ml|litres?|liters?|gb|mb)\b|(?:g
 const COUNT_AFTER =
   /^\s?(?:pcs?|pieces?|packs?|pax|persons?|people|katao|tickets?|bottles?|cans?|cups?|box(?:es)?|hrs?|hours?|mins?|minutes?|days?|araw|nights?|gabi|weeks?|months?|yrs?|years?|pairs?|heads?|%)(?![\p{L}])/iu
 
+/** A year rather than two thousand pesos: "this 2026", "since 2025", "dec 24, 2026". */
+const YEAR_BEFORE = new RegExp(
+  String.raw`(?:^|[^\p{L}])(?:this|last|next|in|year|since|until|till|taong|noong|ngayong|${MONTH}\.?(?:\s*\d{1,2},?)?)\s*$`,
+  'iu',
+)
+
 /** 7-Eleven, however it is written. */
 const SEVEN_ELEVEN = /\b7\s*[-/]?\s*eleven\b|\b7[-/]11\b/gi
 
@@ -65,6 +71,7 @@ function isSomethingElse(n: number, before: string, after: string, written: stri
   if (n <= 12 && PLACE_BEFORE.test(before)) return true
   if (n <= 99 && MODEL_BEFORE.test(before)) return true
   if (NUMBERED_BEFORE.test(before)) return true
+  if (/^20[23]\d$/.test(written) && YEAR_BEFORE.test(before) && !/cash\s*in\s*$/i.test(before)) return true
   if (MEASURE_AFTER.test(after)) return true
   if (n <= 99 && COUNT_AFTER.test(after)) return true
   if (/(?:^|\s)x\s?$/i.test(before) || /^\s?x\s?\d/i.test(after)) return true

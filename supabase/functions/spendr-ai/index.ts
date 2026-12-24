@@ -96,7 +96,8 @@ export const MAX_SECONDS = 30
 const MAX_AUDIO = Math.ceil(((MAX_SECONDS + 1) * 32_000 + 44) / 3) * 4
 /** Nothing it accepts is longer than a recording and a little around it. */
 const MAX_BODY = MAX_AUDIO + 2_000
-const MAX_HEARD = 600
+/** More than anybody says in thirty seconds; the app says so when it is more than a question can be. */
+const MAX_HEARD = 1_200
 
 /** The app gives up after 20 seconds, so this does first and says why. */
 const TIMEOUT_MS = 17_000
@@ -299,7 +300,7 @@ export const PERIODS = [
 ] as const
 export type Period = (typeof PERIODS)[number]
 
-export const MAX_QUESTION = 300
+export const MAX_QUESTION = 600
 
 export interface QuestionInput { text: string, categories: string[], accounts: string[], tags: string[], today: string }
 /** The question, sorted. What it leaves empty the app asks for, or does without. */

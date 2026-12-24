@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import { askToHear, smartTrouble } from '@/features/logging/lib/smart/askSmart'
 import { canRecord, LONGEST_MS, micAllowed, micTrouble, openMic } from '@/features/logging/lib/voice/mic'
-import { HEARD_MS, isAway, LEFT, LOST, SILENT, TALK_MS } from '@/features/logging/lib/voice/talk'
+import { FULL_MS, HEARD_MS, isAway, LEFT, LOST, SILENT, TALK_MS } from '@/features/logging/lib/voice/talk'
 import { isSilent, toBase64, toWav } from '@/features/logging/lib/voice/wav'
 
 import type { SmartLogging } from './useSmartLogging'
@@ -86,9 +86,9 @@ export function useVoice({ hold, smart, onType, onHeard }: VoiceOptions): Voice 
   }, [])
 
   const type = useCallback(
-    (trouble?: string) => {
+    (trouble?: string, full = false) => {
       hush()
-      go({ at: 'typing', ...(trouble ? { trouble } : {}) })
+      go({ at: 'typing', ...(trouble ? { trouble } : {}), ...(full ? { full } : {}) })
       latest.current.onType()
     },
     [hush, go],
@@ -133,39 +133,42 @@ export function useVoice({ hold, smart, onType, onHeard }: VoiceOptions): Voice 
     [hold, hush, go, type],
   )
 
-  const done = useCallback(async () => {
-    const recording = mic.current
-    if (!recording) return
-    mic.current = null
-    const mine = attempt.current
-    go({ at: 'reading' })
-    let samples: Float32Array
-    try {
-      samples = await recording.finish()
-    } catch (e) {
-      console.error('[useVoice] could not read the recording:', e)
-      if (mine === attempt.current) type(micTrouble(null))
-      return
-    }
-    if (mine !== attempt.current) return
-    if (isSilent(samples)) {
-      type(SILENT)
-      return
-    }
-    const wait = (sending.current = new AbortController())
-    const late = setTimeout(() => wait.abort(), PATIENCE_MS)
-    const reply = await askToHear(toBase64(toWav(samples)), wait.signal)
-    clearTimeout(late)
-    if (mine !== attempt.current) return
-    if (!reply.ok) {
-      type(`${smartTrouble(reply.code)}.`)
-      return
-    }
-    const words = reply.text.trim()
-    if (!words) type(SILENT)
-    else if (latest.current.onHeard(words)) go({ at: 'heard', words })
-    else type()
-  }, [go, type])
+  const done = useCallback(
+    async (full = false) => {
+      const recording = mic.current
+      if (!recording) return
+      mic.current = null
+      const mine = attempt.current
+      go({ at: 'reading' })
+      let samples: Float32Array
+      try {
+        samples = await recording.finish()
+      } catch (e) {
+        console.error('[useVoice] could not read the recording:', e)
+        if (mine === attempt.current) type(micTrouble(null))
+        return
+      }
+      if (mine !== attempt.current) return
+      if (isSilent(samples)) {
+        type(SILENT)
+        return
+      }
+      const wait = (sending.current = new AbortController())
+      const late = setTimeout(() => wait.abort(), PATIENCE_MS)
+      const reply = await askToHear(toBase64(toWav(samples)), wait.signal)
+      clearTimeout(late)
+      if (mine !== attempt.current) return
+      if (!reply.ok) {
+        type(`${smartTrouble(reply.code)}.`)
+        return
+      }
+      const words = reply.text.trim()
+      if (!words) type(SILENT)
+      else if (latest.current.onHeard(words)) go({ at: 'heard', words, ...(full ? { full } : {}) })
+      else type(undefined, full)
+    },
+    [go, type],
+  )
 
   const begin = useCallback(
     (by: By) => {
@@ -232,7 +235,7 @@ export function useVoice({ hold, smart, onType, onHeard }: VoiceOptions): Voice 
     if (!listening) return
     const end = Date.now() + LONGEST_MS
     const tick = setInterval(() => setLeft(Math.max(0, Math.ceil((end - Date.now()) / 1000))), 250)
-    const full = setTimeout(() => void done(), LONGEST_MS)
+    const full = setTimeout(() => void done(true), LONGEST_MS)
     const gone = () => {
       if (document.visibilityState === 'hidden') type(LEFT)
     }
@@ -249,7 +252,7 @@ export function useVoice({ hold, smart, onType, onHeard }: VoiceOptions): Voice 
 
   useEffect(() => {
     if (talk.at !== 'heard') return
-    const t = setTimeout(() => go({ at: 'list', words: talk.words }), HEARD_MS)
+    const t = setTimeout(() => go({ at: 'list', words: talk.words }), talk.full ? FULL_MS : HEARD_MS)
     return () => clearTimeout(t)
   }, [talk, go])
 

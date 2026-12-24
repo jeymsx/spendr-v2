@@ -53,7 +53,7 @@ export const LOGGING: HelpArticle[] = [
         ],
       },
       {
-        p: 'Changed your mind? Slide your finger away before you let go, and the recording is thrown away. You have about 30 seconds each time.',
+        p: 'Changed your mind? Slide your finger away before you let go, and the recording is thrown away. You have 30 seconds each time. It counts down the last 10, and says so if the time runs out.',
       },
       {
         p: 'On a computer, press Q and then the microphone beside the box. It works on your phone too, for when holding is awkward.',

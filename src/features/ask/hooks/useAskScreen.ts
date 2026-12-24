@@ -28,9 +28,9 @@ export function useAskScreen() {
     hold: null,
     smart,
     onType: () => {},
-    // What was heard goes in the field, to be read and put right before it is sent.
+    // What was heard goes in the field, to be read and put right before it is sent, after whatever is there already.
     onHeard: words => {
-      setTyped(words)
+      setTyped(was => [was.trim(), words].filter(Boolean).join(' '))
       return false
     },
   })

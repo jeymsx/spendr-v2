@@ -96,6 +96,12 @@ describe('which number is the money', () => {
     ['call ana 09171234567', null],
     ['iphone 15', null],
     ['dec 17', null],
+    // A year, and not two thousand pesos
+    ['let’s say this 2026', null],
+    ['insurance dec 24, 2026 4,000', 4000],
+    ['since 2025 dues 300', 300],
+    ['cash in 2025', 2025],
+    ['shoes 2030', 2030],
     ['3 nights hotel', null],
     ['souvenirs', null],
     ['pasalubong for mama', null],

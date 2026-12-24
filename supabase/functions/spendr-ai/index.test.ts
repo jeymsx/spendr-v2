@@ -358,7 +358,7 @@ describe('a question', () => {
 
   it('fails rather than pass on a kind it does not have', async () => {
     expect((await send(pretend({ question: { do: 'pay everything' } }), post(ASK))).body.code).toBe('failed')
-    expect((await send(pretend(), post({ ...ASK, text: 'x'.repeat(301) }))).body.code).toBe('too-long')
+    expect((await send(pretend(), post({ ...ASK, text: 'x'.repeat(601) }))).body.code).toBe('too-long')
     expect((await send(pretend(), post({ ...ASK, text: '  ' }))).body.code).toBe('failed')
   })
 })

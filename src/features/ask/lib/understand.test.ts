@@ -59,6 +59,20 @@ describe('things said rather than asked', () => {
     expect(read('jollibee 185')).toEqual({ do: 'log', text: 'jollibee 185' })
   })
 
+  it('never logs what is imagined, still to come, or asked advice about', () => {
+    for (const said of [
+      'Let’s say that this 2026, I will get 18,000 for my salary, 5,000 from freelance and 30,000 for my bonus',
+      'if i get 20,000 on friday',
+      'I’m going to get 5,000 next week',
+      'kung may bonus ako na 10k',
+      'suppose rent goes up 2,000',
+      'expecting 30,000 this month, any advice',
+    ])
+      expect(read(said)?.do, said).not.toBe('log')
+    expect(read('got my salary, 18,000')).toMatchObject({ do: 'log' })
+    expect(read('spent 200 at jollibee')).toMatchObject({ do: 'log' })
+  })
+
   it('takes a place, days ahead and money as a trip', () => {
     expect(read('baguio this weekend, 6k')).toEqual({
       do: 'trip',

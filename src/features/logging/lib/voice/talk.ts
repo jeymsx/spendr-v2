@@ -9,15 +9,17 @@
  *   reading     being read into words
  *   heard       "Got it", and the words
  *   list        the list to log them from
+ *
+ * `full` is that the time ran out, so there may have been more to say.
  */
 export type Talk =
-  | { at: 'typing'; trouble?: string }
+  | { at: 'typing'; trouble?: string; full?: true }
   | { at: 'holding' }
   | { at: 'asking' }
   | { at: 'starting'; by: By; prompt: boolean }
   | { at: 'listening'; by: By; away: boolean }
   | { at: 'reading' }
-  | { at: 'heard'; words: string }
+  | { at: 'heard'; words: string; full?: true }
   | { at: 'list'; words: string }
 
 /** Held down, or tapped once to start and once to stop. */
@@ -42,8 +44,10 @@ export const TALK_MS = 530
 export const AWAY_PX = 90
 /** Long enough to read what was heard, before the list takes its place. */
 export const HEARD_MS = 950
+/** And that the time ran out, as well. */
+export const FULL_MS = 2400
 /** The last of the time there is, counted out loud. */
-export const COUNT_FROM = 5
+export const COUNT_FROM = 10
 
 /** The click a phone sends after a finger lifts, which belongs to the +, not to what has opened over it. */
 export const trailsHold = (h: Hold | null, now = performance.now()) => !!h && (h.down || now - h.upAt < 400)
@@ -52,6 +56,8 @@ export const isAway = (h: Hold, x: number, y: number) => Math.hypot(x - h.fromX,
 
 export const SILENT = 'I didn’t hear anything. Try again, or type it.'
 export const LEFT = 'That stopped when you left Spendr. Try again, or type it.'
+/** It stopped listening by itself, which nobody talking would have noticed. */
+export const FULL = 'That’s 30 seconds'
 export const LOST = 'The microphone stopped. Try again, or type it.'
 
 /** What the screen says at each step: the big line, and the one under it. */
@@ -71,6 +77,7 @@ export function wordsFor(talk: Talk, left: number): [string, string] {
     case 'reading':
       return ['Reading that', '']
     case 'heard':
+      return [talk.full ? FULL : 'Got it', talk.words]
     case 'list':
       return ['Got it', talk.words]
     default:

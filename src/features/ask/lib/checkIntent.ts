@@ -1,6 +1,7 @@
 import { amountSpots } from '@/features/logging/lib/quickParse/amounts'
 
 import { PERIODS } from './intent'
+import { supposes } from './understand'
 
 import type { Intent, Known } from './intent'
 
@@ -62,9 +63,9 @@ export function checkIntent(sent: unknown, said: string, known: Known): Intent |
       return what ? { do: 'goal', what, amount, by: day(sent.end) } : null
     case 'balance':
       return { do: 'balance', account: own(known.accounts, sent.account) }
-    // Only what has an amount in it can be logged.
+    // Only what has an amount in it can be logged, and only once it has happened.
     case 'log':
-      return written.length ? { do: 'log', text: said } : null
+      return written.length && !supposes(said) ? { do: 'log', text: said } : null
     case 'help':
       return { do: 'help', words: said }
     default:

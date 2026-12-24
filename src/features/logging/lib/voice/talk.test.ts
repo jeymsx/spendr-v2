@@ -17,7 +17,11 @@ describe('what the screen says', () => {
 
   it('the last seconds, and one of them is not "1 seconds"', () => {
     const at = (left: number) => wordsFor({ at: 'listening', by: 'hold', away: false }, left)[1]
-    expect([6, 5, 1].map(at)).toEqual(['Let go when you’re done', '5 seconds left', '1 second left'])
+    expect([11, 10, 1].map(at)).toEqual(['Let go when you’re done', '10 seconds left', '1 second left'])
+  })
+
+  it('that the time ran out, over what it caught', () => {
+    expect(wordsFor({ at: 'heard', words: 'grab 250', full: true }, 0)).toEqual(['That’s 30 seconds', 'grab 250'])
   })
 
   it('that it is waiting for a yes to the microphone, only when it is', () => {

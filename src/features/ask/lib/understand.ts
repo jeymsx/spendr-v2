@@ -35,6 +35,16 @@ export const plainly = (s: string): string =>
 const QUESTION =
   /^(what|whats|what's|where|why|when|who|which|how|can|could|should|would|will|is|are|am|do|does|did|have|has|may|show|tell|ano|anong|saan|bakit|magkano|ilan|paano|pano|sino|kailan|pwede|puwede|kaya|kakayanin|meron|okay|ok) ?\b/
 
+/**
+ * Something imagined or still to come: "let's say I get 20,000", "kung may bonus
+ * ako". It has amounts in it and none of them has happened, so it is never
+ * something to log.
+ */
+const SUPPOSING =
+  /\b(let'?s (say|assume|pretend)|lets (say|assume|pretend)|say (i|that|na)|suppos(e|ing)|assum(e|ing)|imagine|pretend|hypothetically|what if|if|in case|kung|kapag|pag|sakaling|kunwari|halimbawa|i( wi|')ll (get|have|receive|earn|be|need|spend|pay|save)|(i'?m |i am )?(going to|gonna|about to) (get|have|receive|earn|spend|pay|save)|(i'?m |i am )?(expecting|planning)|i (expect|plan)|makukuha|matatanggap|magkakaroon|should|advice|advise|suggest|recommend)\b/
+
+export const supposes = (said: string): boolean => SUPPOSING.test(plainly(said))
+
 const PERIOD_WORDS: Array<[RegExp, Period]> = [
   [/\b(yesterday|kahapon)\b/, 'yesterday'],
   [/\b(last week|nakaraang linggo|nung isang linggo)\b/, 'last week'],
@@ -216,6 +226,6 @@ export function understand(said: string, known: Known): Intent | null {
     return { do: 'balance', account }
 
   // A statement with an amount is something that happened.
-  if (!asks && amount != null) return { do: 'log', text: said.trim() }
+  if (!asks && amount != null && !supposes(said)) return { do: 'log', text: said.trim() }
   return null
 }

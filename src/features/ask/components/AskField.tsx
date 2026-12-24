@@ -1,14 +1,15 @@
 import { Microphone01 } from '@untitledui/icons'
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 
 import SmartLoggingSheet from '@/features/logging/components/SmartLoggingSheet'
 import FadeText from '@/features/logging/components/voice/FadeText'
-import { COUNT_FROM } from '@/features/logging/lib/voice/talk'
+import { COUNT_FROM, FULL } from '@/features/logging/lib/voice/talk'
 import { leaveThen } from '@/shared/lib/backGuard'
 import Button from '@/shared/ui/Button'
 import { cx } from '@/shared/ui/cx'
+import IconButton from '@/shared/ui/IconButton'
 
 import AskGlyph from './Glyphs'
 
@@ -27,6 +28,14 @@ export interface AskFieldProps {
   onFocus?: () => void
   onBlur?: () => void
 }
+
+/** The most one question can be; the server takes the same (supabase/functions/spendr-ai). */
+export const LONGEST = 600
+/** How near the end it starts to say so. */
+const NEARLY = 60
+
+/** The microphone, beside words or instead of them. */
+const QUIET_ROUND = 'bg-slate-900/[0.06] text-slate-700 dark:bg-white/[0.12] dark:text-white'
 
 /** What the field says while it is a microphone. */
 function hearing(talk: Talk, left: number): string {
@@ -52,8 +61,27 @@ const AskField = forwardRef<HTMLTextAreaElement, AskFieldProps>(function AskFiel
   const listening = talk.at === 'listening'
   const written = !!value.trim()
   const mic = typing && !written && voice.possible
-  const ready = listening || (typing && !busy && (written || mic))
-  const trouble = talk.at === 'typing' && !written ? talk.trouble : null
+  const room = LONGEST - value.trim().length
+  const ready = listening || (typing && !busy && (mic || (written && room >= 0)))
+
+  /* What is said above the box is about the last time it listened, until the
+     words are changed. The microphone stays for the rest until they are sent. */
+  const [changed, setChanged] = useState<Talk | null>(null)
+  const [sent, setSent] = useState<Talk | null>(null)
+  const full = talk.at === 'typing' && !!talk.full && written && talk !== sent
+  const trouble = talk.at === 'typing' && talk !== changed ? talk.trouble : null
+  const count =
+    !typing || room > NEARLY
+      ? null
+      : room < 0
+        ? `${-room} ${room === -1 ? 'character' : 'characters'} too many. Shorten it to send.`
+        : `${room} ${room === 1 ? 'character' : 'characters'} left`
+  const note = trouble ?? count ?? (full && talk !== changed ? `${FULL}. Tap the mic to say the rest.` : null)
+  const say = () => {
+    // The keyboard would sit over the light.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    voice.tap()
+  }
 
   const box = useRef<HTMLTextAreaElement>(null)
   useImperativeHandle(ref, () => box.current!)
@@ -74,19 +102,22 @@ const AskField = forwardRef<HTMLTextAreaElement, AskFieldProps>(function AskFiel
 
   return (
     <>
-      {trouble && (
+      {note && (
         <p
-          role="alert"
+          role={trouble ? 'alert' : 'status'}
           className="ask-rise pb-3 text-center text-13 leading-relaxed text-pretty text-slate-600 dark:text-slate-300"
         >
-          {trouble}
+          {note}
         </p>
       )}
       <form
         className="ask-field relative flex min-h-14 items-end gap-2 border py-[7px] pl-5 pr-2"
         onSubmit={e => {
           e.preventDefault()
-          if (typing && written && !busy) onSend()
+          if (!typing || !written || busy || room < 0) return
+          setSent(talk)
+          setChanged(talk)
+          onSend()
         }}
       >
         {/* The words again, unseen, give the box its height. 16px, or iOS zooms the page in on it. */}
@@ -101,7 +132,10 @@ const AskField = forwardRef<HTMLTextAreaElement, AskFieldProps>(function AskFiel
             ref={box}
             rows={1}
             value={value}
-            onChange={e => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))}
+            onChange={e => {
+              setChanged(talk)
+              onChange(e.target.value.replace(/\s*\n\s*/g, ' '))
+            }}
             onKeyDown={e => {
               // Enter sends, unless it is picking a word from a keyboard's list.
               if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
@@ -114,7 +148,6 @@ const AskField = forwardRef<HTMLTextAreaElement, AskFieldProps>(function AskFiel
             aria-label="Ask Spendr"
             enterKeyHint="send"
             autoComplete="off"
-            maxLength={600}
             readOnly={!typing}
             tabIndex={typing ? undefined : -1}
             className={cx(
@@ -138,29 +171,27 @@ const AskField = forwardRef<HTMLTextAreaElement, AskFieldProps>(function AskFiel
             </Button>
           </span>
         )}
+        {full && voice.possible && (
+          <IconButton
+            label="Say the rest"
+            variant="plain"
+            size="lg"
+            onClick={say}
+            disabled={busy}
+            className={QUIET_ROUND}
+          >
+            <Microphone01 size={18} strokeWidth={1.8} />
+          </IconButton>
+        )}
         {/* design-ok: the field's own round button, one of its three faces. */}
         <button
           type={mic || listening ? 'button' : 'submit'}
           aria-label={listening ? 'Done talking' : mic ? 'Say it instead' : 'Send'}
           disabled={!ready}
-          onClick={
-            listening
-              ? voice.done
-              : mic
-                ? () => {
-                    // The keyboard would sit over the light.
-                    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-                    voice.tap()
-                  }
-                : undefined
-          }
+          onClick={listening ? voice.done : mic ? say : undefined}
           className={cx(
             'press press-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-quick',
-            mic
-              ? 'bg-slate-900/[0.06] text-slate-700 dark:bg-white/[0.12] dark:text-white'
-              : ready
-                ? 'bg-primary text-on-primary'
-                : 'text-slate-400 dark:text-slate-500',
+            mic ? QUIET_ROUND : ready ? 'bg-primary text-on-primary' : 'text-slate-400 dark:text-slate-500',
           )}
         >
           {mic ? (

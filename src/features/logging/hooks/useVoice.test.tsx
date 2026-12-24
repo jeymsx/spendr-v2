@@ -195,7 +195,15 @@ describe('what is said', () => {
     await wait(29_500)
     expect(mic.finish).toHaveBeenCalled()
     await wait(0)
-    expect(v.at().at).toBe('heard')
+    expect(v.at()).toEqual({ at: 'heard', words: 'grab 250', full: true })
+  })
+
+  it('too long, with nothing in it to log: back to typing, and that the time ran out', async () => {
+    const v = await listening(newMic())
+    v.onHeard.mockReturnValue(false)
+    await wait(29_500)
+    await wait(0)
+    expect(v.at()).toEqual({ at: 'typing', full: true })
   })
 
   it('the app is left: thrown away, and it says so', async () => {

@@ -37,6 +37,7 @@ describe('checkIntent', () => {
     expect(read({ do: 'transfer everything' }, 'hi')).toBeNull()
     expect(read(null, 'hi')).toBeNull()
     expect(read({ do: 'log' }, 'I went to the mall')).toBeNull()
+    expect(read({ do: 'log' }, 'if I get 20,000 on friday')).toBeNull()
     expect(read({ do: 'trip', what: '' }, 'plan a trip')).toBeNull()
   })
 })
