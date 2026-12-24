@@ -24,7 +24,7 @@ export default function AskPane() {
   const name = String(useMeta<string>('userName') ?? '')
     .trim()
     .split(/\s+/)[0]
-  const input = useRef<HTMLInputElement>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
 
   // Opened to be typed in. Not after a reload, which nobody asked anything of.
   useEffect(() => {

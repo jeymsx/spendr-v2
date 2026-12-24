@@ -16,7 +16,8 @@ function useLogWords(message: Spendrs): string | null {
   const left = useLedger()?.left
   if (message.answer.card?.kind !== 'log') return null
   if (!message.done.card) return 'Is this right?'
-  if (!left?.hasSpending) return 'Logged.'
+  // Nor when the account they live on is not in it: nothing left would be wrong.
+  if (!left?.hasSpending || (left.left <= 0.5 && left.uncounted.length > 0)) return 'Logged.'
   return left.left > 0.5
     ? `Logged. You have ${bold(left.left)} left ${untilWords(left.period)}.`
     : `Logged. Nothing extra is left ${untilWords(left.period)}.`
@@ -68,6 +69,19 @@ export default function Conversation({ said, thinking, onAsk, className = '' }: 
     el.scrollTo({ top: el.scrollHeight, behavior: seen.current && !prefersReducedMotion() ? 'smooth' : 'auto' })
     seen.current = said.length
   }, [said.length, thinking])
+
+  // The box below grows with what is in it. Somebody at the end stays at the end.
+  useEffect(() => {
+    const el = box.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    let was = el.clientHeight
+    const watch = new ResizeObserver(() => {
+      if (el.scrollTop + was >= el.scrollHeight - 8) el.scrollTop = el.scrollHeight
+      was = el.clientHeight
+    })
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
 
   return (
     <div

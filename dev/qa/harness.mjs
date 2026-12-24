@@ -169,7 +169,7 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
     const el = document.querySelector(${JSON.stringify(selector)})
     if (!el) return false
     el.focus()
-    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+    const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set
     set.call(el, ${JSON.stringify(value)})
     el.dispatchEvent(new Event('input', { bubbles: true }))
     return true

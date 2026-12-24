@@ -28,9 +28,9 @@ export function useAskScreen() {
     hold: null,
     smart,
     onType: () => {},
-    // What was heard is asked, and the field goes back to being a field.
+    // What was heard goes in the field, to be read and put right before it is sent.
     onHeard: words => {
-      void ask(words)
+      setTyped(words)
       return false
     },
   })

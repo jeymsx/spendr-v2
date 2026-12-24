@@ -25,7 +25,7 @@ const wait = async (/** @type {number} */ n) => {
 const count = () => s.evaluate(`${replies}.length`)
 const ask = async (/** @type {string} */ q) => {
   const n = await count()
-  await s.typeInto('input[aria-label="Ask Spendr"]', q)
+  await s.typeInto('textarea[aria-label="Ask Spendr"]', q)
   await sleep(150)
   await s.evaluate(`document.querySelector('[aria-label="Send"]').click()`)
   return wait(n)
@@ -59,7 +59,7 @@ s.check(
   'in place of the offer, not after it',
   await s.evaluate(`document.querySelectorAll('[role=log] .self-end').length === 1`),
 )
-s.check('turned on, it is asked again and answered', /Not yet|You can|₱/.test(read), read.slice(0, 160))
+s.check('turned on, it is asked again and answered', /I can’t tell yet/.test(read), read.slice(0, 160))
 const [sent] = (await ai()).asked
 const said = sent ? JSON.parse(sent.body.messages[1].content) : {}
 s.check(
@@ -69,7 +69,17 @@ s.check(
 )
 await shot('read')
 
-await ask('How much do I have left?')
+// The pay lands in an account that counts as savings: one tap counts it, one takes it back.
+const role = () => inDb(s, `return (await db.accounts.toArray()).find(a => a.name === 'BPI')?.role ?? null`)
+const wasRole = await role()
+await press('Count: Count BPI')
+s.check('one tap counts the account', (await role()) === 'spending')
+await press('Undo: ')
+s.check('and one takes it back', (await role()) === wasRole)
+await press('Count: Count BPI')
+await shot('counted')
+const known = await ask('How much do I have left?')
+s.check('counted, there is a figure', /₱/.test(known), known.slice(0, 120))
 s.check('a question the phone knows is not sent', (await ai()).asked.length === 1)
 
 await ai({ stop: 'limit-you' })
@@ -87,18 +97,56 @@ await shot('listening')
 await press('Done talking')
 await sleep(400)
 await shot('reading')
+const box = () => s.evaluate(`document.querySelector('.ask-field textarea').value`)
+/** What was said, once it is in the box, with nothing sent yet. */
+const landed = async (/** @type {string} */ words) =>
+  (await s.until(`document.querySelector('.ask-field textarea').value === ${JSON.stringify(words)}`, 8000)) !== false &&
+  (await box()) === words &&
+  (await count()) === n
+s.check('what was said is in the box, not sent', await landed('How much do I have left?'))
+await sleep(300)
+await shot('landed')
+await press('Send')
 const heard = await wait(n)
 s.check('what was said is asked', /₱/.test(heard), heard.slice(0, 120))
 s.check(
   'and shown as mine',
   await s.evaluate(`[...document.querySelectorAll('[role=log] .self-end')].at(-1)?.innerText.startsWith('How much')`),
 )
+// As long as anybody says in half a minute: all of it can be read, and the button stays put.
+const long =
+  'Nag-grab ako ng two fifty kanina tapos nag-lunch kami sa Jollibee, mga four hundred eighty yun, then coffee one eighty, at nagbayad din ako ng parking na sixty pesos sa mall'
+await ai({ heard: long, delay: 0 })
+n = await count()
+await press('Say it instead')
+await s.until(`document.querySelector('.ask-field [role=status]')?.innerText.includes('listening')`, 8000)
+await sleep(700)
+await press('Done talking')
+s.check('a long one lands whole', await landed(long))
+await sleep(300)
+s.check(
+  'and the box grows to show it',
+  await s.evaluate(
+    `(() => { const t = document.querySelector('.ask-field textarea'); return t.scrollHeight - t.clientHeight <= 1 })()`,
+  ),
+)
+s.check(
+  'with the last answer still in view',
+  await s.evaluate(
+    `(() => { const l = document.querySelector('[role=log]'); return l.scrollHeight - l.scrollTop - l.clientHeight < 3 })()`,
+  ),
+)
+await shot('landed-long')
+await s.typeInto('textarea[aria-label="Ask Spendr"]', '')
+await sleep(200)
 await ai({ heard: 'grab 250, kape 180, gcash', delay: 0 })
 n = await count()
 await press('Say it instead')
 await s.until(`document.querySelector('.ask-field [role=status]')?.innerText.includes('listening')`, 8000)
 await sleep(700)
 await press('Done talking')
+s.check('and so is spending said aloud', await landed('grab 250, kape 180, gcash'))
+await press('Send')
 const log = await wait(n)
 s.check('spending said aloud is a list to log', /250/.test(log) && /180/.test(log), log.slice(0, 120))
 await shot('voice-log')
@@ -122,3 +170,5 @@ s.check(
     .join(' | '),
 )
 await s.close()
+// The pretend microphone can hold the process open.
+process.exit()

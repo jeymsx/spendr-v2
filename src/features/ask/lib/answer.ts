@@ -14,6 +14,8 @@ export type Action =
   | { do: 'move-wish'; id: number; name: string; until: WishRow['coolUntil'] }
   | { do: 'goal'; name: string; target: number; by: string | null }
   | { do: 'limits'; limits: Array<{ category: string; to: number }> }
+  /** Counts an account as one that is spent from. */
+  | { do: 'count'; id: number; name: string }
   | { do: 'trip'; tag: string; start: string | null; end: string | null; budget: number }
   /** Leaves for a page; nothing is written. */
   | { do: 'open'; to: string }

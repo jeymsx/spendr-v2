@@ -640,6 +640,12 @@ describe('an account that counts as savings and is lived on', () => {
     expect(r.uncounted.map(u => [u.account.name, u.pay])).toEqual([['Payroll', true]])
   })
 
+  it('puts the one pay lands in first', () => {
+    const buys = [14, 15, 16].map(d => buy(100, on(12, d), { account: piggy.name }))
+    const r = run({ accounts: [piggy, wallet, payroll], transactions: [{ ...paid, account: 'Payroll' }, ...buys] })
+    expect(r.uncounted.map(u => u.account.name)).toEqual(['Payroll', piggy.name])
+  })
+
   it('is offered when it is spent from often, and left alone otherwise', () => {
     const buys = [14, 15, 16].map(d => buy(100, on(12, d), { account: 'Payroll' }))
     const often = run({ accounts: [wallet, payroll], transactions: [paid, ...buys] })

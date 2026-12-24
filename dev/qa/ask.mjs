@@ -9,7 +9,7 @@ const PARTS = (process.env.PART ?? 'phone,web').split(',')
 const s = await session()
 const db = work => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); ${work} })()`)
 const type = async words => {
-  await s.evaluate(`document.querySelector('input[aria-label="Ask Spendr"]').focus()`)
+  await s.evaluate(`document.querySelector('textarea[aria-label="Ask Spendr"]').focus()`)
   for (const c of words) {
     await s.send('Input.insertText', { text: c })
     await sleep(12)

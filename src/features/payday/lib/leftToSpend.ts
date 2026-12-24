@@ -426,4 +426,6 @@ function findUncounted({
     .filter(a => bucketOf(a) === 'savings' && (a.balance ?? 0) > 0.005)
     .filter(a => pays.has(a.name) || (used.get(a.name) ?? 0) >= USED)
     .map(account => ({ account, pay: pays.has(account.name) }))
+    // Where the pay lands first: the one to settle before any other.
+    .sort((a, b) => Number(b.pay) - Number(a.pay))
 }
