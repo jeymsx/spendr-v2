@@ -552,8 +552,19 @@ html.web .d-panel-head {
 html.web .d-panel-head.is-bare {
   min-height: 56px;
 }
-/* The title keeps its width and the meta line beside it gives way first;
-   the title only truncates when it alone is wider than the head. */
+/* The title keeps its width and the meta line beside it gives way first, whole:
+   with no room for it, it wraps to a second line that is not shown, rather
+   than leaving a "+." behind. The title only truncates when it alone is wider
+   than the head. */
+html.web .d-panel-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  min-width: 0;
+  max-height: 26px;
+  overflow: hidden;
+}
 html.web .d-panel-title {
   font-size: 17px;
   font-weight: 700;
@@ -563,6 +574,7 @@ html.web .d-panel-title {
   max-width: 100%;
 }
 html.web .d-panel-meta {
+  max-width: 100%;
   font-size: 13px;
   color: var(--d-text-3);
 }

@@ -35,7 +35,7 @@ export default function Panel({
     <Tag className={`d-panel ${className}`} {...rest}>
       {(title || actions) && (
         <div className={`d-panel-head${bare ? ' is-bare' : ''}`}>
-          <div className="flex items-baseline gap-2 min-w-0">
+          <div className="d-panel-name">
             {title && <h2 className="d-panel-title truncate">{title}</h2>}
             {meta && <span className="d-panel-meta truncate">{meta}</span>}
           </div>

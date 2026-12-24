@@ -215,7 +215,7 @@ function AccountMenu() {
       trigger={
         <button
           type="button"
-          className="d-avatar ml-1 w-(--d-control) h-(--d-control) rounded-full flex items-center justify-center text-14 font-bold text-on-primary focus-visible:outline-none focus-visible:shadow-[var(--d-ring)]"
+          className="d-avatar ml-1 shrink-0 w-(--d-control) h-(--d-control) rounded-full flex items-center justify-center text-14 font-bold text-on-primary focus-visible:outline-none focus-visible:shadow-[var(--d-ring)]"
           style={{ background: 'var(--d-accent)' }}
           aria-label="Your account"
         >
