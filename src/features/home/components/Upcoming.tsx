@@ -83,7 +83,8 @@ export function toUpcomingItem(
   if (e.kind === 'card') {
     return {
       ...common,
-      meta: 'Already counted',
+      // Not "Already counted": a plan for the payday can leave half of it for the next one.
+      meta: 'Card statement',
       icon: <IconCardUI size={17} />,
       color: acctByName[e.name]?.color ?? null,
       ...(e.overdue ? { status: 'Overdue', late: true } : {}),
