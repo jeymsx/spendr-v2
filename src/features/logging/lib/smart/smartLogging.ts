@@ -32,4 +32,4 @@ export const SMART_DOES =
   'Turns lines in a note, or what you say, into expenses for you to check, and reads the questions Ask Spendr can’t work out by itself.'
 
 export const SMART_SENDS =
-  'Those lines, that question, or a recording of up to 30 seconds go to Cloudflare to be read, with the names of your categories, accounts and tags. Spendr doesn’t keep them, and your balances and transactions are never sent.'
+  'Those lines, that question, or a recording of up to 60 seconds go to Cloudflare to be read, with the names of your categories, accounts and tags. Spendr doesn’t keep them, and your balances and transactions are never sent.'

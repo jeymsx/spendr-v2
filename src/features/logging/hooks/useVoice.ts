@@ -10,7 +10,7 @@ import type { Mic } from '@/features/logging/lib/voice/mic'
 import type { By, Hold, Talk } from '@/features/logging/lib/voice/talk'
 
 /** The server gives up at 20 seconds. This is for one that never answers. */
-const PATIENCE_MS = 25_000
+const PATIENCE_MS = 45_000
 
 export interface VoiceOptions {
   /** The finger still on the +; null when quick log was opened some other way. */

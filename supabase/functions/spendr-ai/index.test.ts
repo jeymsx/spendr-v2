@@ -309,9 +309,9 @@ describe('hearing a recording', () => {
     expect(body.vad_filter).toBe(true)
   })
 
-  it('takes thirty seconds and no more', async () => {
-    expect((await send(pretend(), post({ task: 'hear', audio: wav(30) }))).status).toBe(200)
-    for (const s of [30.8, 45]) {
+  it('takes a minute and no more', async () => {
+    expect((await send(pretend(), post({ task: 'hear', audio: wav(60) }))).status).toBe(200)
+    for (const s of [60.8, 90]) {
       const p = pretend()
       expect((await send(p, post({ task: 'hear', audio: wav(s) }))).body.code).toBe('too-long')
       expect(p.asked()).toHaveLength(0)
@@ -358,7 +358,7 @@ describe('a question', () => {
 
   it('fails rather than pass on a kind it does not have', async () => {
     expect((await send(pretend({ question: { do: 'pay everything' } }), post(ASK))).body.code).toBe('failed')
-    expect((await send(pretend(), post({ ...ASK, text: 'x'.repeat(601) }))).body.code).toBe('too-long')
+    expect((await send(pretend(), post({ ...ASK, text: 'x'.repeat(1201) }))).body.code).toBe('too-long')
     expect((await send(pretend(), post({ ...ASK, text: '  ' }))).body.code).toBe('failed')
   })
 })

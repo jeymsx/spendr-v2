@@ -13,7 +13,7 @@
  *   POST {task: "read", lines, categories, accounts, today}
  *        lines of a note (or of something said), read into entries
  *   POST {task: "hear", audio}
- *        a recording of at most 30 seconds, read into words
+ *        a recording of at most 60 seconds, read into words
  *   POST {task: "ask", text, categories, accounts, tags, today}
  *        a question to Ask Spendr, sorted into one the app can answer. The
  *        answer is the app's: no figure is sent here, and none comes back
@@ -59,7 +59,7 @@
 
 /** Reads the lines. Small, quick and cheap: about 50 of the 10,000 free units a note. */
 export const TEXT_MODEL = '@cf/openai/gpt-oss-20b'
-/** Hears the recordings. About 23 units for thirty seconds. */
+/** Hears the recordings. About 46 units for a minute. */
 export const SPEECH_MODEL = '@cf/openai/whisper-large-v3-turbo'
 /** What one person may ask for in a day. The free units are shared by everybody. */
 export const DAILY_LIMIT = 50
@@ -91,16 +91,18 @@ export const MAX_LINES = 40
 export const MAX_LINE = 200
 export const MAX_NAMES = 120
 export const MAX_NAME = 60
-export const MAX_SECONDS = 30
-/** Thirty seconds of the app's own recordings, in base64, with room for the header. */
+export const MAX_SECONDS = 60
+/** A minute of the app's own recordings, in base64, with room for the header. */
 const MAX_AUDIO = Math.ceil(((MAX_SECONDS + 1) * 32_000 + 44) / 3) * 4
 /** Nothing it accepts is longer than a recording and a little around it. */
 const MAX_BODY = MAX_AUDIO + 2_000
-/** More than anybody says in thirty seconds; the app says so when it is more than a question can be. */
-const MAX_HEARD = 1_200
+/** More than anybody says in a minute; the app says so when it is more than a question can be. */
+const MAX_HEARD = 2_400
 
 /** The app gives up after 20 seconds, so this does first and says why. */
 const TIMEOUT_MS = 17_000
+/** And after 45 on a recording, which takes longer to send as well as to hear. */
+const HEAR_TIMEOUT_MS = 25_000
 /** An entry is about 60 tokens; the rest is the model's own thinking, which counts too. */
 const MAX_TOKENS = 4_000
 
@@ -300,7 +302,7 @@ export const PERIODS = [
 ] as const
 export type Period = (typeof PERIODS)[number]
 
-export const MAX_QUESTION = 600
+export const MAX_QUESTION = 1_200
 
 export interface QuestionInput { text: string, categories: string[], accounts: string[], tags: string[], today: string }
 /** The question, sorted. What it leaves empty the app asks for, or does without. */
@@ -374,7 +376,7 @@ export function checkSorted(content: unknown, input: QuestionInput): Question | 
 
 type Reply = Record<string, unknown>
 /** Asks Cloudflare, and gives back its reply or what went wrong. */
-type Ask = (path: string, body: unknown) => Promise<{ reply: any } | { code: Code }>
+type Ask = (path: string, body: unknown, wait?: number) => Promise<{ reply: any } | { code: Code }>
 
 interface Task<T> {
   /** What was sent, tidied, or what is wrong with it. */
@@ -420,7 +422,7 @@ const TASKS: Record<string, Task<any>> = {
     async run({ audio }: { audio: string }, ask) {
       const out = await ask(`ai/run/${SPEECH_MODEL}`, {
         audio, task: 'transcribe', vad_filter: true, condition_on_previous_text: false, initial_prompt: HINT,
-      })
+      }, HEAR_TIMEOUT_MS)
       if ('code' in out) return out.code
       const text = out.reply?.result?.text
       return typeof text === 'string' ? { text: tidy(text).slice(0, MAX_HEARD) } : 'failed'
@@ -477,7 +479,7 @@ export function createHandler(env: Record<string, string | undefined>, doFetch: 
     Vary: 'Origin',
   })
 
-  const ask: Ask = async (path, body) => {
+  const ask: Ask = async (path, body, wait = TIMEOUT_MS) => {
     let res: Response
     let reply: any
     try {
@@ -485,7 +487,7 @@ export function createHandler(env: Record<string, string | undefined>, doFetch: 
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(wait),
       })
       reply = await res.json().catch(() => null)
     } catch { return { code: 'failed' } }

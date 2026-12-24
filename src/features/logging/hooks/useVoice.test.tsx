@@ -2,6 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { LONGEST_MS } from '@/features/logging/lib/voice/mic'
 import { TALK_MS } from '@/features/logging/lib/voice/talk'
 
 import { useVoice } from './useVoice'
@@ -192,7 +193,7 @@ describe('what is said', () => {
   it('too long: it is read without waiting for the finger', async () => {
     const mic = newMic()
     const v = await listening(mic)
-    await wait(29_500)
+    await wait(LONGEST_MS)
     expect(mic.finish).toHaveBeenCalled()
     await wait(0)
     expect(v.at()).toEqual({ at: 'heard', words: 'grab 250', full: true })
@@ -201,7 +202,7 @@ describe('what is said', () => {
   it('too long, with nothing in it to log: back to typing, and that the time ran out', async () => {
     const v = await listening(newMic())
     v.onHeard.mockReturnValue(false)
-    await wait(29_500)
+    await wait(LONGEST_MS)
     await wait(0)
     expect(v.at()).toEqual({ at: 'typing', full: true })
   })

@@ -8,7 +8,7 @@
 // that nothing was sent that should not have been.
 //
 // Signed in, so it needs the stand-in ('sb-localhost-auth-token'). It takes
-// about four minutes: one recording runs its whole thirty seconds.
+// about five minutes: one recording runs its whole minute.
 import { fakeMic, micPermission } from './fake-mic.mjs'
 import { sleep, APP } from './harness.mjs'
 import { LOOKS, seeded, wear, inDb, ai } from './seeded.mjs'
@@ -104,7 +104,7 @@ await k.home()
 await k.down()
 check('held, it says to keep holding', await k.says('What do you want to log?. Keep holding to talk'))
 check('held on, it asks before it listens', await k.has(/Turn on smart reading\?/))
-check('and says what leaves the phone', await k.has(/a recording of up to 30 seconds go to Cloudflare/))
+check('and says what leaves the phone', await k.has(/a recording of up to 60 seconds go to Cloudflare/))
 check('the microphone has not been touched', (await k.opened()) === 0)
 await k.up()
 await sleep(500)
@@ -316,7 +316,7 @@ check(
   'the last five seconds are counted',
   await until(
     `/[1-5] seconds? left/.test(document.querySelector('[aria-label="Quick log"][role=dialog]')?.innerText)`,
-    28000,
+    58000,
   ),
 )
 check('and then it reads what it has, finger down or not', await k.has(/2 to log/, 12000))

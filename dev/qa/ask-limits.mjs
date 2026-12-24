@@ -1,10 +1,10 @@
-// How much Ask Spendr can take, and that it says so: thirty seconds of talking
+// How much Ask Spendr can take, and that it says so: sixty seconds of talking
 // ends with a note and a way to say the rest, a long question counts down, and
 // one that is too long is kept whole and not sent. And what is only imagined
 // is never offered as something to log. Why: the owner talked for longer than
 // it listened, and nothing on the screen said it had stopped.
 //
-// Signed in, so it needs the stand-in ('sb-localhost-auth-token'). It really talks for 30 seconds.
+// Signed in, so it needs the stand-in ('sb-localhost-auth-token'). It talks for 15 of the 60 seconds: the page's clock is wound on for the rest.
 //   LOOK=phone-dark node dev/qa/ask-limits.mjs
 import { fakeMic, micPermission } from './fake-mic.mjs'
 import { APP, sleep } from './harness.mjs'
@@ -37,18 +37,18 @@ const listening = () =>
 
 // ── Typing more than it takes ──
 const line = 'I want to know if I can still afford this with what is left of my salary. '
-await s.typeInto(field, line.repeat(8).slice(0, 560))
+await s.typeInto(field, line.repeat(18).slice(0, 1160))
 await sleep(200)
 s.check('near the end it counts', /^4[01] characters left$/.test(await note()), await note())
 await shot('near')
-await s.typeInto(field, line.repeat(9).slice(0, 640))
+await s.typeInto(field, line.repeat(19).slice(0, 1240))
 await sleep(200)
 s.check(
   'past it, it says by how much',
   /^\d+ characters too many\. Shorten it to send\.$/.test(await note()),
   await note(),
 )
-s.check('nothing is cut', (await box()).length === 640, String((await box()).length))
+s.check('nothing is cut', (await box()).length === 1240, String((await box()).length))
 s.check('and it cannot be sent', !(await has('Send')))
 await shot('over')
 await s.typeInto(field, '')
@@ -58,17 +58,28 @@ s.check('empty, there is no note', (await note()) === '', await note())
 // ── Talking until the time runs out ──
 const first = 'Let’s say I get my salary of 18,000 and a bonus of 16,000 this 2026'
 await ai({ heard: first, delay: 0 })
+/* A minute, wound on to its last 15 seconds: the timer that ends it and the clock it counts by. */
+await s.evaluate(`(() => {
+  const later = window.setTimeout
+  const now = Date.now.bind(Date)
+  window.setTimeout = (f, ms, ...rest) => {
+    if (ms !== 59500) return later(f, ms, ...rest)
+    window.setTimeout = later
+    Date.now = () => now() + 45000
+    return later(() => { Date.now = now; f() }, 14500)
+  }
+})()`)
 await press('Say it instead')
 if (await s.evaluate(`!!document.querySelector('[role=dialog]')`)) await press('Turn on')
 s.check('it listens', !!(await listening()))
-await sleep(20500)
+await sleep(6000)
 const near = await saying()
 s.check('the last ten seconds are counted', /^(\d|10) seconds? left/.test(near), near.replace(/\n/g, ' / '))
 await shot('counting')
 await s.until(`document.querySelector('.ask-field textarea').value`, 14000)
 await sleep(500)
 s.check('what was said is kept', (await box()) === first, await box())
-s.check('it says the time ran out', /30 seconds/.test(await note()), await note())
+s.check('it says the time ran out', /60 seconds/.test(await note()), await note())
 s.check('and there is a way to say the rest', await has('Say the rest'))
 await shot('ran-out')
 await ai({ heard: 'how should I split it?', delay: 0 })

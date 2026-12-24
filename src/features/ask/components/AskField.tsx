@@ -30,7 +30,7 @@ export interface AskFieldProps {
 }
 
 /** The most one question can be; the server takes the same (supabase/functions/spendr-ai). */
-export const LONGEST = 600
+export const LONGEST = 1200
 /** How near the end it starts to say so. */
 const NEARLY = 60
 

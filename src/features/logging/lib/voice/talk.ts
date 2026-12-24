@@ -57,7 +57,7 @@ export const isAway = (h: Hold, x: number, y: number) => Math.hypot(x - h.fromX,
 export const SILENT = 'I didn’t hear anything. Try again, or type it.'
 export const LEFT = 'That stopped when you left Spendr. Try again, or type it.'
 /** It stopped listening by itself, which nobody talking would have noticed. */
-export const FULL = 'That’s 30 seconds'
+export const FULL = 'That’s 60 seconds'
 export const LOST = 'The microphone stopped. Try again, or type it.'
 
 /** What the screen says at each step: the big line, and the one under it. */

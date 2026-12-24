@@ -11,8 +11,8 @@ import { resample } from './wav'
 /** What phones record in: WebM on Android and Chrome, MP4 on an iPhone, Ogg on older Firefox. */
 const KINDS = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']
 
-/** The longest recording there can be; the server reads 30 seconds and no more. */
-export const LONGEST_MS = 29_500
+/** The longest recording there can be; the server reads 60 seconds and no more. */
+export const LONGEST_MS = 59_500
 
 export interface Mic {
   /** How loud it is right now, 0 to 1. */
