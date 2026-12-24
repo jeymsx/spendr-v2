@@ -30,13 +30,13 @@ export default function VoiceDisc({ at, shown, on, away, onDone }: VoiceDiscProp
         'absolute w-[72px] h-[72px] -ml-9 rounded-full flex items-center justify-center',
         'transition-[opacity,transform,background-color] duration-base ease-out',
         at ? '-mt-9' : 'left-1/2 bottom-[calc(40px+env(safe-area-inset-bottom,0px))]',
-        away ? 'bg-slate-600 text-white dark:bg-slate-700' : 'bg-primary text-on-primary',
+        away ? 'bg-slate-600 dark:bg-slate-700' : 'bg-primary text-on-primary',
         shown ? 'opacity-100' : 'opacity-0',
         live ? 'pointer-events-auto' : 'pointer-events-none',
         on ? 'transform-none' : '[transform:scale(0.8)]',
       )}
     >
-      <span className="w-11 h-11 rounded-full bg-white/25 flex items-center justify-center">
+      <span className={cx('w-11 h-11 rounded-full bg-white/25 flex items-center justify-center', away && 'text-white')}>
         {away ? <XClose size={20} strokeWidth={2} /> : <Microphone01 size={20} strokeWidth={2} />}
       </span>
     </button>

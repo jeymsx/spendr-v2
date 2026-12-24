@@ -87,7 +87,7 @@ export default function OneToLog({ item, categories, onFix, onPick, spoken, amou
     <div>
       <div className="flex flex-col items-center text-center pt-8 pb-7">
         <ToLogTile entry={entry} categories={categories} />
-        <div className="mt-4 w-full text-[40px] leading-none text-slate-900 dark:text-white">
+        <div className="mt-4 w-full text-38 leading-none text-slate-900 dark:text-white">
           <AmountInput
             ref={amountRef}
             value={amount}

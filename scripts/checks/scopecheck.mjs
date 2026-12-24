@@ -80,6 +80,7 @@ const GLOBALS = new Set([
   'MutationObserver',
   'ResizeObserver',
   'IntersectionObserver',
+  'MediaRecorder',
   'KeyboardEvent',
   'MouseEvent',
   'CustomEvent',
