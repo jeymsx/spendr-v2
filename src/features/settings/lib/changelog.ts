@@ -32,6 +32,33 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ kind, title, desc }) => ({ kind, title, desc })),
   },
   {
+    version: '1.8.0',
+    date: '2026-12-24',
+    items: [
+      {
+        kind: 'new',
+        title: 'Left to spend',
+        desc: 'Home shows what’s yours until payday, after bills and what your cards owe.',
+      },
+      {
+        kind: 'new',
+        title: 'Ask Spendr',
+        desc: 'Ask what you can afford or where your money went, and get a real answer.',
+      },
+      {
+        kind: 'new',
+        title: 'Tags and trips',
+        desc: 'Type # on an expense to group it, and give a trip its own budget.',
+      },
+      {
+        kind: 'new',
+        title: 'Say what you spent',
+        desc: 'Hold the + button and say it, and Spendr writes it down for you to check.',
+      },
+      SMALL_FIXES,
+    ],
+  },
+  {
     version: '1.7.0',
     date: '2026-12-24',
     items: [

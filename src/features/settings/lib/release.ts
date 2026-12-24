@@ -42,28 +42,28 @@ export const SMALL_FIXES: ReleaseNote = { icon: 'settings', kind: 'fixed', title
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    icon: 'wallet',
+    icon: 'calendar',
     kind: 'new',
-    title: 'Left to spend',
-    desc: 'Home shows what’s yours until payday, after bills and what your cards owe.',
-  },
-  {
-    icon: 'sparkle',
-    kind: 'new',
-    title: 'Ask Spendr',
-    desc: 'Ask what you can afford or where your money went, and get a real answer.',
+    title: 'Your week',
+    desc: 'Each Monday, see how last week compared with your usual, and one thing to try.',
   },
   {
     icon: 'categories',
     kind: 'new',
-    title: 'Tags and trips',
-    desc: 'Type # on an expense to group it, and give a trip its own budget.',
+    title: 'Tidy entries',
+    desc: 'Find wrong categories and misspelled names, and fix them all in one tap.',
+  },
+  {
+    icon: 'gift',
+    kind: 'new',
+    title: 'One line about your year',
+    desc: 'Your yearly Wrapped now points out one thing that stood out.',
   },
   {
     icon: 'compose',
-    kind: 'new',
-    title: 'Say what you spent',
-    desc: 'Hold the + button and say it, and Spendr writes it down for you to check.',
+    kind: 'improved',
+    title: 'Check what you said',
+    desc: 'In Ask Spendr, your words land in the box first, so you can fix them.',
   },
   SMALL_FIXES,
 ]
