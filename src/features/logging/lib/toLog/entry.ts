@@ -1,0 +1,76 @@
+import type { Account, Category } from '@/types'
+
+/**
+ * One thing waiting to be logged, read from a line of a note or from something
+ * said. Nothing here is saved: a list of these is shown (components/ToLogSheet)
+ * and a person says yes to it (toLog/save.ts).
+ */
+export interface ToLog {
+  key: string
+  /** The line of the note it came from; 0 for something said. */
+  line: number
+  /** The words it came from, as they were written or said. */
+  said: string
+  type: 'expense' | 'inflow' | 'transfer'
+  /** What it was, or '' when the words say nothing more than the amount. */
+  what: string
+  amount: number | null
+  category: string | null
+  /** Paid from, received in, or, for a transfer, where it leaves. */
+  account: string | null
+  /** For a transfer, where it goes. */
+  toAccount: string | null
+  /** YYYY-MM-DD when the words give a day. */
+  day: string | null
+  fee: number | null
+  /** Named, shortened or misspelled: "bpi cred" for BPI Credit, for saying what was read. */
+  accountSaid?: string
+  /** Named, and not one of yours. */
+  unknownAccount?: string
+  /** Every number that could be the amount, when it could be more than one. */
+  amounts?: number[]
+  /** Left out of this time, by the person. */
+  skip?: boolean
+}
+
+/** What it still needs before it can be saved, the first of them, or null. */
+export type Missing = 'amount' | 'account' | 'toAccount'
+
+export function missing(e: ToLog): Missing | null {
+  if (!e.amount) return 'amount'
+  if (!e.account) return 'account'
+  if (e.type === 'transfer' && (!e.toAccount || e.toAccount === e.account)) return 'toAccount'
+  return null
+}
+
+/**
+ * Whether the phone read all of it by itself. What it could not is worth
+ * asking smart logging about; an amount that is simply not there is not, and
+ * neither is an account nobody named.
+ */
+export function isSettled(e: ToLog): boolean {
+  if (e.amounts || e.unknownAccount) return false
+  return e.type === 'transfer' || !!e.category
+}
+
+/** The category it is filed under: its own, or the catch-all, which every list has. */
+export function categoryOf(e: ToLog, categories: Array<Partial<Category>>): string {
+  const type = e.type === 'inflow' ? 'inflow' : 'expense'
+  const of = categories.filter(c => (c.type ?? 'expense') === type)
+  return (
+    of.find(c => c.name === e.category)?.name ??
+    of.find(c => c.name === 'Others')?.name ??
+    of.find(c => c.name && c.name !== 'Transfer Fee')?.name ??
+    'Others'
+  )
+}
+
+/** Its name in the list. */
+export const titleOf = (e: ToLog, categories: Array<Partial<Category>>): string =>
+  e.what || (e.type === 'transfer' ? 'Transfer' : categoryOf(e, categories))
+
+/** What the reader needs to know about a person's ledger. Everything stays here. */
+export interface Ledger {
+  accounts: Account[]
+  categories: Category[]
+}
