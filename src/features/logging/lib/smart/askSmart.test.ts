@@ -73,7 +73,11 @@ describe('the words', () => {
   })
 
   it('reads a choice only when it is one', () => {
-    expect(readSmartChoice({ on: false, at: '2026-12-18T04:00:00Z' })).toEqual({ on: false, at: '2026-12-18T04:00:00Z' })
-    for (const v of [null, undefined, true, 'on', {}, { on: 1, at: '2026-12-18' }]) expect(readSmartChoice(v)).toBeNull()
+    expect(readSmartChoice({ on: false, at: '2026-12-18T04:00:00Z' })).toEqual({
+      on: false,
+      at: '2026-12-18T04:00:00Z',
+    })
+    for (const v of [null, undefined, true, 'on', {}, { on: 1, at: '2026-12-18' }])
+      expect(readSmartChoice(v)).toBeNull()
   })
 })

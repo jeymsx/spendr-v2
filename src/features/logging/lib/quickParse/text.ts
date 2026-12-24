@@ -3,6 +3,9 @@
 import { STOPWORDS } from '@/features/logging/lib/quickParseSeed'
 import { SINGLE_MARKS } from '@/shared/lib/money/currency'
 
+import { amountSpots, bestAmount } from './amounts'
+
+import type { AmountSpot } from './amounts'
 import type { Account, Category, Recurring, Template } from '@/types'
 
 /**
@@ -52,29 +55,8 @@ export interface ParseCtx {
   today?: Date
 }
 
-/* Built once, and with String.raw - see the note on FEE_AFTER below for why
-   interpolating a pattern is a trap and what makes this spelling safe. */
-const SUFFIXED = new RegExp(String.raw`(?:^|[\s${SINGLE_MARKS}phpPHP])(\d[\d,]*(?:\.\d+)?)\s*([km])\b`, 'i')
-
-/** "1.5k" -> 1500, "1,200" -> 1200, "150.75" -> 150.75 */
-export function readAmount(text: string): { amount: number; at: number; len: number; raw: string } | null {
-  // The k/m suffix has to be tried first: a bare \d+ would match the 1 of 1.5k
-  // and leave ".5k" behind as description.
-  const suffixed = SUFFIXED.exec(text)
-  if (suffixed) {
-    const n = parseFloat(suffixed[1].replace(/,/g, ''))
-    const mult = suffixed[2].toLowerCase() === 'k' ? 1e3 : 1e6
-    return { amount: n * mult, at: suffixed.index, len: suffixed[0].length, raw: suffixed[0] }
-  }
-  const plain = /(\d[\d,]*(?:\.\d{1,2})?)/.exec(text)
-  if (!plain) return null
-  return {
-    amount: parseFloat(plain[1].replace(/,/g, '')),
-    at: plain.index,
-    len: plain[0].length,
-    raw: plain[0],
-  }
-}
+/** "1.5k" -> 1500, "1,200" -> 1200, "150.75" -> 150.75, and "7-eleven" -> nothing (./amounts.ts). */
+export const readAmount = (text: string): AmountSpot | null => bestAmount(amountSpots(text))
 
 /**
  * A transfer fee, tacked onto the end the way people actually write one:
