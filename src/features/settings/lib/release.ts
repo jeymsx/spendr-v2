@@ -20,7 +20,7 @@ import { version } from '../../../../package.json'
 export const APP_VERSION = version
 
 /** When this release went out, 'YYYY-MM-DD'. */
-export const RELEASE_DATE = '2026-12-23'
+export const RELEASE_DATE = '2026-12-24'
 
 export type ReleaseKind = 'new' | 'improved' | 'fixed'
 
@@ -42,28 +42,28 @@ export const SMALL_FIXES: ReleaseNote = { icon: 'settings', kind: 'fixed', title
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    icon: 'gift',
+    icon: 'calendar',
     kind: 'new',
-    title: 'Your year is ready',
-    desc: 'Spendr Wrapped opens in January with your whole year, plus a plan for 2027.',
+    title: 'Bills calendar',
+    desc: 'Recurring now shows your month, with each bill’s logo on its day.',
   },
   {
-    icon: 'settings',
+    icon: 'chart',
     kind: 'improved',
-    title: 'Shorter Settings',
-    desc: 'Settings on your phone now takes less scrolling.',
+    title: 'Clearer Net worth and Forecast',
+    desc: 'Both now show how the numbers add up, and what is safe to spend.',
+  },
+  {
+    icon: 'sparkle',
+    kind: 'new',
+    title: 'Graphite and cleaner cards',
+    desc: 'A new grey accent, a darker Lights out, and light cards without the shadow.',
   },
   {
     icon: 'wallet',
     kind: 'improved',
-    title: 'Lights out wallet',
-    desc: 'In Lights out, the main card on Home keeps its stitching and texture.',
-  },
-  {
-    icon: 'chart',
-    kind: 'fixed',
-    title: 'Net worth by month',
-    desc: 'This month now matches today’s total, and installments count when you bought them.',
+    title: 'Steadier pages',
+    desc: 'Pages open complete, and nothing jumps while they load.',
   },
   SMALL_FIXES,
 ]

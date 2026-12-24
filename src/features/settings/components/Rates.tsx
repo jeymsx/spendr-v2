@@ -126,7 +126,11 @@ function Converter({ base, table, onPick, code, amount, onAmount }: ConverterPro
       <SectionLabel>When you spend</SectionLabel>
 
       <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/[0.04]">
-        <button type="button" onClick={onPick} className="flex items-center gap-2 shrink-0 active:opacity-60">
+        <button
+          type="button"
+          onClick={onPick}
+          className="press press-fade flex items-center gap-2 shrink-0 active:opacity-60"
+        >
           <CurrencyFlag code={code} size={24} />
           <span className="text-15 font-semibold text-slate-800 dark:text-white">{code}</span>
           <RowChevron />
@@ -274,7 +278,7 @@ export default function RatesPage() {
               <button
                 type="button"
                 onClick={() => setAllOpen(true)}
-                className="w-full flex items-center justify-center gap-1 px-4 py-3.5
+                className="press press-fade w-full flex items-center justify-center gap-1 px-4 py-3.5
                   text-13 font-semibold text-slate-500 dark:text-slate-400
                   active:bg-slate-50 dark:active:bg-white/[0.04]"
               >

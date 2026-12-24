@@ -35,7 +35,7 @@ const ON_TOP = new Set(['logging', 'nospend'])
 const CLOSEST = 3
 
 const ROW =
-  'w-full text-left px-4 py-3 transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.03] active:bg-slate-50 dark:active:bg-white/[0.04]'
+  'press press-fade w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] active:bg-slate-50 dark:active:bg-white/[0.04]'
 const LINE = 'border-t border-slate-100 dark:border-white/[0.07]'
 
 /** What is left to a level, in its track's own words: "₱430.00 to go", "16 entries to go", "1 win to go". */

@@ -235,7 +235,7 @@ export default function WishForm() {
                 href={cleanLink(link)!}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="shrink-0 text-12 font-semibold accent-ink active:opacity-60"
+                className="press press-fade shrink-0 text-12 font-semibold accent-ink active:opacity-60"
               >
                 Open
               </a>

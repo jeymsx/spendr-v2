@@ -97,6 +97,7 @@ const GLOBALS = new Set([
   'process',
   'import',
   'HTMLElement',
+  'HTMLInputElement',
   'Node',
   'Text',
   'DOMParser',

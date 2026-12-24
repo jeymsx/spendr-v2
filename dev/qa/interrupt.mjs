@@ -10,7 +10,6 @@
 // The page watches itself, a frame at a time, with animations running at a
 // fifth of their speed: a headless tab skips frames, and a 160ms fade is over
 // before one is looked at.
-/* global document, location, performance, window, getComputedStyle, requestAnimationFrame, KeyboardEvent, PointerEvent, localStorage */
 import { APP, session, sleep } from './harness.mjs'
 import { seedIdb } from './seed.mjs'
 

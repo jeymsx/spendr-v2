@@ -5,7 +5,7 @@
 //
 //   W=393  THEME=dark  DATA=worst|one|sample  ONLY=/a,/b  PART=2/3   as in walk.mjs
 //   APP=<url>   another server: a build, to compare with (serve.mjs)
-/* global document, window, requestAnimationFrame */
+/* global document, location, history, dispatchEvent, PopStateEvent, requestAnimationFrame */
 import { walkApp } from './walk.mjs'
 
 /* Runs in the page: goes there, and writes down each frame that differs. */

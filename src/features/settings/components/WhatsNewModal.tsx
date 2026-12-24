@@ -2,27 +2,28 @@ import db from '@/db/db'
 import { markRead } from '@/db/notifications'
 import { APP_VERSION, RELEASE_NOTES } from '@/features/settings/lib/release'
 import {
-  IconSparkle,
+  IconBankUI,
   IconBarChart,
   IconBell,
+  IconCalendar,
+  IconCardUI,
+  IconCategories,
+  IconCompose,
+  IconContrast,
+  IconDesktop,
+  IconGiftUI,
+  IconLock,
+  IconMotion,
+  IconNotes,
+  IconPhoneUI,
+  IconReceipt,
+  IconSettings,
+  IconSparkle,
   IconTarget,
   IconTransferUI,
-  IconTrophy,
-  IconContrast,
-  IconSettings,
-  IconLock,
   IconTrash,
-  IconCategories,
-  IconMotion,
+  IconTrophy,
   IconWalletUI,
-  IconBankUI,
-  IconDesktop,
-  IconNotes,
-  IconCardUI,
-  IconReceipt,
-  IconCompose,
-  IconPhoneUI,
-  IconGiftUI,
 } from '@/shared/components/Icons'
 import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
@@ -64,6 +65,7 @@ const ICONS: Partial<Record<string, React.ComponentType<{ size?: number }>>> = {
   compose: IconCompose,
   phone: IconPhoneUI,
   gift: IconGiftUI,
+  calendar: IconCalendar,
 }
 const WHATS_NEW = RELEASE_NOTES.map(n => ({
   Icon: ICONS[n.icon] ?? IconSparkle,

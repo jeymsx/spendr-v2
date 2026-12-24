@@ -11,7 +11,7 @@
 //
 // The switches (W, THEME, SHEETS, ONLY, PART, SHOTS) are walk.mjs's.
 // ROWS=1 also prints what every list row on every page is made of.
-/* global document, getComputedStyle, Range */
+/* global document, window, location, getComputedStyle */
 import { walkApp } from './walk.mjs'
 
 /* Runs in the page. */

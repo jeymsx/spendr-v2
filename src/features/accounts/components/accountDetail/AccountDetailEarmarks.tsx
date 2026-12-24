@@ -31,7 +31,7 @@ export default function AccountDetailEarmarks({ goalSplit, acctFmt }: AccountDet
             <SectionLabel>
               Funding {goalSplit.goals.length} goal{goalSplit.goals.length === 1 ? '' : 's'}
             </SectionLabel>
-            <Link to="/goals" className="text-11 font-medium text-primary active:opacity-70">
+            <Link to="/goals" className="press press-fade text-11 font-medium text-primary active:opacity-70">
               Manage
             </Link>
           </div>

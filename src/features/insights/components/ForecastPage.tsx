@@ -234,7 +234,7 @@ export default function ForecastPage() {
             <button
               type="button"
               onClick={() => setFloorOpen(true)}
-              className="w-full text-left active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
+              className="press press-fade w-full text-left active:bg-slate-50 dark:active:bg-white/[0.04]"
             >
               <DetailRow
                 label="Floor"
@@ -311,7 +311,7 @@ function Tunable({ onOpen, children }: TunableProps) {
     <button
       type="button"
       onClick={onOpen}
-      className="w-full text-left active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
+      className="press press-fade w-full text-left active:bg-slate-50 dark:active:bg-white/[0.04]"
     >
       {children}
     </button>

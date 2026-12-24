@@ -104,8 +104,8 @@ export default function AddExpenseCategory({
           <button
             type="button"
             onClick={() => setDivideOpen(true)}
-            className="mt-2 w-full flex items-center gap-2 py-2 px-1 rounded-2xl text-left
-              active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
+            className="press press-fade mt-2 w-full flex items-center gap-2 py-2 px-1 rounded-2xl text-left
+              active:bg-slate-50 dark:active:bg-white/[0.04]"
           >
             <span className="flex-1 min-w-0 text-xs font-semibold text-primary">
               {divideSummary ?? 'Split or share'}

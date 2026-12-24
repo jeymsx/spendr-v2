@@ -90,7 +90,7 @@ export default function WishDetailSheet({ wish, open, onClose, onEdit, onBuy }: 
                   href={link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="accent-ink font-semibold active:opacity-60"
+                  className="press press-fade accent-ink font-semibold active:opacity-60"
                 >
                   {hostOf(link)}
                 </a>

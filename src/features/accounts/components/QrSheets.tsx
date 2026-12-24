@@ -130,10 +130,10 @@ export function QrCropSheet({ open, onClose, onConfirm, initialSrc = null }: QrC
         {!imgSrc ? (
           <button
             onClick={() => fileRef.current?.click()}
-            className="w-full flex flex-col items-center gap-3 py-12 rounded-3xl
+            className="press press-fade w-full flex flex-col items-center gap-3 py-12 rounded-3xl
               border-2 border-dashed border-slate-200 dark:border-white/10
               text-slate-400 dark:text-slate-500
-              active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
+              active:bg-slate-50 dark:active:bg-white/[0.04]"
           >
             <svg
               width="32"
@@ -243,8 +243,8 @@ export function QrViewerModal({ open, onClose, qrImage, accountName }: QrViewerM
       />
       <button
         onClick={onClose}
-        className="mt-8 px-8 py-3 rounded-full text-sm font-semibold text-white
-          bg-white/10 active:bg-white/20 transition-colors"
+        className="press press-fade mt-8 px-8 py-3 rounded-full text-sm font-semibold text-white
+          bg-white/10 active:bg-white/20"
       >
         Done
       </button>

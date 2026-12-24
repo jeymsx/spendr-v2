@@ -44,7 +44,7 @@ export default function AccountsRail({
           </div>
           <Link
             to="/accounts"
-            className="relative hit-slop [--hit-x:-8px] text-xs font-medium text-primary dark:text-primary active:opacity-70"
+            className="press press-fade relative hit-slop [--hit-x:-8px] text-xs font-medium text-primary dark:text-primary active:opacity-70"
           >
             See all
           </Link>

@@ -1,7 +1,6 @@
 // Two devices, one account: does every account balance end where the ledger says it should?
-import { session, APP } from './harness.mjs'
+import { APP, session, sleep } from './harness.mjs'
 const API = 'http://localhost:54321'
-const sleep = ms => new Promise(r => setTimeout(r, ms))
 const rows = async t => (await fetch(`${API}/__rows?table=${t}`)).json()
 await fetch(`${API}/__reset`)
 

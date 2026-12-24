@@ -85,7 +85,7 @@ export default function SectionHeading({
       {actionLabel && actionTo && (
         <Link
           to={actionTo}
-          className="relative hit-slop [--hit-x:-8px] text-xs font-medium text-primary shrink-0 active:opacity-70"
+          className="press press-fade relative hit-slop [--hit-x:-8px] text-xs font-medium text-primary shrink-0 active:opacity-70"
         >
           {actionLabel}
         </Link>

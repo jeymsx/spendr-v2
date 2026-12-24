@@ -1,9 +1,8 @@
 // Two devices, one account, live: the phone's first sync fills the cloud, both
 // listen on every table, and an expense saved on the phone reaches the laptop
 // within seconds, with a toast and the figures rolling up.
-import { session, APP } from './harness.mjs'
+import { APP, session, sleep } from './harness.mjs'
 const API = 'http://localhost:54321'
-const sleep = ms => new Promise(r => setTimeout(r, ms))
 const DELAY = Number(process.env.DB_EVENT_DELAY_MS ?? 0)
 const num = s => Number(String(s).replace(/[^\d.]/g, ''))
 const peso = n => '₱' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })

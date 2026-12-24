@@ -334,7 +334,7 @@ export default function UpcomingSection({ forecast, safe, items }: UpcomingSecti
       <Card className="mt-3">
         <Link
           to="/insights/forecast"
-          className="relative block rounded-t-2xl px-4 pt-4 pb-3.5 active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
+          className="press press-fade relative block rounded-t-2xl px-4 pt-4 pb-3.5 active:bg-slate-50 dark:active:bg-white/[0.04]"
         >
           {/* Glass coins, standing up out of the card and cut off only by the
               band's bottom edge - so the figure is not a lone number on an

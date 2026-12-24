@@ -154,7 +154,7 @@ function CategoryRow({ cat }: CategoryRowProps) {
     <Link
       to={`/categories/${encodeURIComponent(cat.name)}`}
       data-web-id={`category-${cat.name}`}
-      className="block px-4 py-3.5 active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
+      className="press press-fade block px-4 py-3.5 active:bg-slate-50 dark:active:bg-white/[0.04]"
     >
       <div className="flex items-center gap-3">
         {/* relative, so the badge can hang off the tile's corner. The tile

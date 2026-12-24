@@ -32,6 +32,33 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ kind, title, desc }) => ({ kind, title, desc })),
   },
   {
+    version: '1.6.0',
+    date: '2026-12-23',
+    items: [
+      {
+        kind: 'new',
+        title: 'Your year is ready',
+        desc: 'Spendr Wrapped opens in January with your whole year, plus a plan for 2027.',
+      },
+      {
+        kind: 'improved',
+        title: 'Shorter Settings',
+        desc: 'Settings on your phone now takes less scrolling.',
+      },
+      {
+        kind: 'improved',
+        title: 'Lights out wallet',
+        desc: 'In Lights out, the main card on Home keeps its stitching and texture.',
+      },
+      {
+        kind: 'fixed',
+        title: 'Net worth by month',
+        desc: 'This month now matches today’s total, and installments count when you bought them.',
+      },
+      SMALL_FIXES,
+    ],
+  },
+  {
     version: '1.5.2',
     date: '2026-12-23',
     items: [

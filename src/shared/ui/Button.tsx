@@ -58,10 +58,11 @@ const VARIANT = {
    *  a Delete that sits next to something more important. */
   dangerTint:
     'bg-red-50 text-red-600 active:bg-red-100 ' + 'dark:bg-red-500/[0.10] dark:text-red-400 dark:active:bg-red-500/20',
-  /** A hairline and no fill: the quieter half of a pair on a busy surface. */
+  /** A hairline and no fill: the quieter half of a pair on a busy surface.
+   *  Drawn inside the edge: a border made it 2px taller than its neighbour. */
   outline:
-    'border border-slate-200 text-slate-700 active:bg-slate-100 ' +
-    'dark:border-white/[0.10] dark:text-slate-300 dark:active:bg-white/[0.06]',
+    'inset-ring inset-ring-slate-200 text-slate-700 active:bg-slate-100 ' +
+    'dark:inset-ring-white/[0.10] dark:text-slate-300 dark:active:bg-white/[0.06]',
   /** No fill at all - a dismissal under something more prominent. */
   quiet: 'text-slate-500 active:bg-slate-100 ' + 'dark:text-slate-400 dark:active:bg-white/[0.06]',
 }

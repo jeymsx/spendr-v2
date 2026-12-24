@@ -61,7 +61,7 @@ export const HelpSearchBox = forwardRef<HTMLInputElement, HelpSearchBoxProps>(fu
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="shrink-0 -mr-1 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 active:bg-slate-100 tap-44 [--tap-gap:6px]"
+          className="press press-fade shrink-0 -mr-1 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 active:bg-slate-100 tap-44 [--tap-gap:6px]"
         >
           <svg
             width="14"

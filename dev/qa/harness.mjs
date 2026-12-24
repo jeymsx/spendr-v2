@@ -18,7 +18,10 @@ export const SCRATCH = OUT
 /** The dev server under test: APP=http://... in full, or APP_PORT. */
 export const APP = process.env.APP ?? `http://localhost:${process.env.APP_PORT ?? 5190}`
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-export const sleep = ms => new Promise(r => setTimeout(r, ms))
+/* SLOW=3 waits three times as long for everything, for a computer that is busy
+   with something else: a page that takes a minute to load is not a failure. */
+const SLOW = Number(process.env.SLOW ?? 1)
+export const sleep = ms => new Promise(r => setTimeout(r, ms * SLOW))
 
 /** A port nothing is listening on, from the system. */
 const freePort = () =>
@@ -115,7 +118,8 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
       }
       listeners.push(fn)
     })
-  const timeout = (ms, what) => new Promise((_, rej) => setTimeout(() => rej(new Error(`timed out: ${what}`)), ms))
+  const timeout = (ms, what) =>
+    new Promise((_, rej) => setTimeout(() => rej(new Error(`timed out: ${what}`)), ms * SLOW))
   const evaluate = async expression => {
     const r = await Promise.race([
       send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }),
@@ -137,7 +141,7 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
     writeFileSync(join(SCRATCH, name), Buffer.from(data, 'base64'))
   }
   const until = async (expr, ms = 8000) => {
-    const end = Date.now() + ms
+    const end = Date.now() + ms * SLOW
     while (Date.now() < end) {
       try {
         if (await evaluate(`!!(${expr})`)) return true

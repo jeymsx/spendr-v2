@@ -342,8 +342,8 @@ export default function TxConfirmSheet({
               onClick={() => setSaveTemplate(v => !v)}
               role="switch"
               aria-checked={saveTemplate}
-              className="w-full flex items-center justify-between gap-4 py-3
-                active:opacity-60 transition-opacity"
+              className="press press-fade w-full flex items-center justify-between gap-4 py-3
+                active:opacity-60"
             >
               <div className="flex items-center gap-2">
                 <svg

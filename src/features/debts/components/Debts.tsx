@@ -337,8 +337,8 @@ export default function Debts() {
                   <button
                     type="button"
                     onClick={() => setShowArchived(v => !v)}
-                    className="mt-3 w-full text-center text-12 text-slate-400 dark:text-slate-500
-                      active:opacity-60 transition-opacity"
+                    className="press press-fade mt-3 w-full text-center text-12 text-slate-400 dark:text-slate-500
+                      active:opacity-60"
                   >
                     {showArchived ? 'Hide archived' : `Show ${archivedCount} archived`}
                   </button>

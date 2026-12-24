@@ -221,7 +221,7 @@ export function BudgetsPage() {
                     title="Carry unspent, and overspending, into next month"
                     className={[
                       'shrink-0 w-8 h-8 rounded-full flex items-center justify-center tap-44 [--tap-gap:6px]',
-                      'transition-colors',
+                      'press press-fade',
                       carriesOver(cat)
                         ? 'bg-primary/[0.12] text-primary dark:bg-primary/[0.18]'
                         : 'text-slate-300 dark:text-slate-600 active:bg-slate-100 dark:active:bg-white/[0.06]',

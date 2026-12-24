@@ -43,8 +43,8 @@ export default function SearchResults({ groups }: SearchResultsProps) {
               <Link
                 key={`${g.group}-${item.id}`}
                 to={item.to}
-                className="flex items-center gap-3 px-4 py-2.5
-                  active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
+                className="press press-fade flex items-center gap-3 px-4 py-2.5
+                  active:bg-slate-50 dark:active:bg-white/[0.04]"
               >
                 <span className="flex-1 min-w-0">
                   <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">

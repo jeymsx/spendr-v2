@@ -10,6 +10,7 @@
 //   W=1440  THEME=dark  DATA=worst  ONLY=/a,/b  PART=2/3   as in walk.mjs
 //   VIDEO=1      a film of each page, what jumps outlined in red
 //   LABEL=before the folder its report goes in
+/* global document, window */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'

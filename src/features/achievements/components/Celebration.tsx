@@ -207,7 +207,7 @@ export default function Celebration({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className={`w-11 h-11 -mr-2 rounded-full flex items-center justify-center ${dark ? 'text-white/85 active:bg-white/10' : 'text-slate-800 active:bg-black/5'}`}
+                className={`press press-fade w-11 h-11 -mr-2 rounded-full flex items-center justify-center ${dark ? 'text-white/85 active:bg-white/10' : 'text-slate-800 active:bg-black/5'}`}
               >
                 <svg
                   width="20"
@@ -360,7 +360,7 @@ export default function Celebration({
           <button
             type="button"
             onClick={mode === 'earned' ? (onHome ?? onClose) : onClose}
-            className={`h-12 px-6 rounded-full text-15 font-semibold ${dark ? 'text-white/85 active:bg-white/10' : 'text-slate-700 active:bg-black/5'}`}
+            className={`press h-12 px-6 rounded-full text-15 font-semibold ${dark ? 'text-white/85 active:bg-white/10' : 'text-slate-700 active:bg-black/5'}`}
           >
             {mode === 'earned' ? 'Back to Home' : locked ? 'Close' : 'Done'}
           </button>

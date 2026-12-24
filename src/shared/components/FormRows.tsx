@@ -130,7 +130,10 @@ export interface RowPickerProps {
 
 export function RowPicker({ label, dot, icon, placeholder, onClick }: RowPickerProps) {
   return (
-    <button onClick={onClick} className="flex-1 min-w-0 flex items-center justify-end gap-2 active:opacity-60">
+    <button
+      onClick={onClick}
+      className="press press-fade flex-1 min-w-0 flex items-center justify-end gap-2 active:opacity-60"
+    >
       {dot && <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: dot }} />}
       {icon && <span className="text-15 leading-none shrink-0">{icon}</span>}
       <span

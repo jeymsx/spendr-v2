@@ -122,7 +122,7 @@ export default function AccountFormBalance({
               type="button"
               onClick={() => setCurrencyOpen(true)}
               disabled={saving}
-              className="mt-3 flex items-center gap-2 px-1 active:opacity-60"
+              className="press press-fade mt-3 flex items-center gap-2 px-1 active:opacity-60"
             >
               <span className="text-12 text-slate-400 dark:text-slate-500">Currency</span>
               <span className="text-12 font-semibold text-slate-700 dark:text-slate-200">

@@ -70,10 +70,10 @@ export default function AccountFormQr({
             <button
               type="button"
               onClick={pickQrFile}
-              className="w-full h-12 flex items-center justify-center gap-2.5 rounded-full
+              className="press press-fade w-full h-12 flex items-center justify-center gap-2.5 rounded-full
               border border-dashed border-slate-300 dark:border-white/20
               text-slate-500 dark:text-slate-400
-              active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
+              active:bg-slate-50 dark:active:bg-white/[0.04]"
             >
               <svg
                 width="18"

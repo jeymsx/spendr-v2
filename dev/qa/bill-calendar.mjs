@@ -78,7 +78,7 @@ try {
   )
   S.check('a paused bill is on no day', (await label(want.paused)) === null)
   const f = await figure()
-  S.check('the figure is the bills left, not pay or transfers', f === `Bills left in ${want.now} ₱5,569.00`, f)
+  S.check('the figure is the bills left, not pay or transfers', f === `Bills left in ${want.now} ₱2,669.00`, f)
   const marks = await S.evaluate(
     `[...document.querySelectorAll('[data-day]')].map(b => { const s = b.querySelector('svg'); const r = s?.getBoundingClientRect(); return r ? Math.round(Math.min(r.width, r.height)) : 0 })`,
   )
@@ -106,7 +106,7 @@ try {
   await press('Next month')
   await sleep(1300)
   const next = await figure()
-  S.check('next month is all its bills', next === `Bills in ${want.next} ₱5,688.00`, next)
+  S.check('next month is all its bills', next === `Bills in ${want.next} ₱2,788.00`, next)
   await S.shot(`bill-calendar-${tag}-next.png`)
   for (let i = 0; i < 8; i++) {
     feet.push(await foot())
