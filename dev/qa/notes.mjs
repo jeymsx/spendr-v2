@@ -10,9 +10,10 @@ const chips = () =>
   s.evaluate(
     `[...document.querySelectorAll('.note-filing [aria-label="Folders"] button')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())`,
   )
+// A row's first words: spans hold its title and its second line, so the first with none inside it.
 const titles = () =>
   s.evaluate(
-    `[...document.querySelectorAll('.d-twopane-list [data-web-id]')].map(b => b.querySelector('span').textContent.trim())`,
+    `[...document.querySelectorAll('.d-twopane-list [data-web-id]')].map(b => [...b.querySelectorAll('span')].find(x => !x.querySelector('span') && x.textContent.trim()).textContent.trim())`,
   )
 const type = async (sel, text) => {
   await s.evaluate(`document.querySelector(${JSON.stringify(sel)}).focus()`)
