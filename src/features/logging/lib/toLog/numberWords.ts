@@ -93,7 +93,7 @@ export function digitsForWords(text: string): string {
       }
       // "2 thousand": digits only ever start one.
       const after: Said | null = j + 1 < words.length ? kindOf(words[j + 1].w) : null
-      const digits = !last && after?.n === 0 && /^\d+$/.test(w)
+      const digits: boolean = !last && after?.n === 0 && /^\d+$/.test(w)
       const k: Said | null = kindOf(w) ?? (digits ? { kind: 'unit', n: Number(w) } : null)
       if (!k || (k.kind === 'thousand' && w === 'k' && !last)) break
       if (k.kind === 'hundred') {

@@ -1,4 +1,4 @@
-import type { Account, Category } from '@/types'
+import type { Category } from '@/types'
 
 /**
  * One thing waiting to be logged, read from a line of a note or from something
@@ -68,9 +68,3 @@ export function categoryOf(e: ToLog, categories: Array<Partial<Category>>): stri
 /** Its name in the list. */
 export const titleOf = (e: ToLog, categories: Array<Partial<Category>>): string =>
   e.what || (e.type === 'transfer' ? 'Transfer' : categoryOf(e, categories))
-
-/** What the reader needs to know about a person's ledger. Everything stays here. */
-export interface Ledger {
-  accounts: Account[]
-  categories: Category[]
-}

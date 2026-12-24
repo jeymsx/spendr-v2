@@ -8,6 +8,7 @@ import { NOTE_EXTENSIONS } from '@/features/notes/lib/extensions'
 import { keepCaretClear } from '@/features/notes/lib/keyboardRoom'
 import { discardIfBlank, restoreNote, saveNote, setPinned, trashNote, daysLeft } from '@/features/notes/lib/notes'
 import { noteStamp } from '@/features/notes/lib/noteText'
+import { docOf, takeDoc } from '@/features/notes/lib/openDoc'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
 import { useRow, useTable } from '@/shared/hooks/useTable'
@@ -226,8 +227,7 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
          the note opens - and saving that stamped editedAt on every note
          merely opened, so opening one moved it to the top of the list. */
       if (transaction && !transaction.docChanged) return
-      // The editor's whole document: its top node always has a type, 'doc'.
-      latest.current = e.getJSON() as NoteDoc
+      latest.current = docOf(e)
       dirty.current = true
       if (timer.current) clearTimeout(timer.current)
       timer.current = setTimeout(() => {
@@ -266,14 +266,13 @@ function NoteBody({ note, back, fresh }: NoteBodyProps) {
     editor?.setEditable(!readOnly, false)
   }, [editor, readOnly])
 
-  // A newer copy from another device, taken when nothing here is waiting.
+  // A newer copy, from another device or from logging its lines (openDoc.ts).
   useEffect(() => {
     if (!editor || editor.isDestroyed) return
-    if (note.updatedAt === written.current || dirty.current) return
-    written.current = note.updatedAt
-    if (JSON.stringify(editor.getJSON()) === JSON.stringify(note.doc)) return
-    latest.current = note.doc
-    editor.commands.setContent(note.doc as JSONContent, { emitUpdate: false })
+    if (note.updatedAt === written.current) return
+    takeDoc(editor, note.doc, { words: !dirty.current })
+    latest.current = docOf(editor)
+    if (!dirty.current) written.current = note.updatedAt
   }, [editor, note.updatedAt, note.doc])
 
   // Leaving the app mid-sentence: write it now, not in 400ms that may never come.
