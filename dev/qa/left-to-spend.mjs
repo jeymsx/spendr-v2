@@ -240,6 +240,12 @@ try {
     next.setMonth(next.getMonth() + 1)
     await db.recurring.update(power.id, { nextDate: next.getFullYear() + '-' + String(next.getMonth() + 1).padStart(2, '0') + '-' + String(next.getDate()).padStart(2, '0') })`)
   await homeSays('nor does paying the bill', 15500)
+  // The whole card, clear of the bar at the foot of the phone.
+  if (PHONE)
+    await S.evaluate(
+      `[...document.querySelectorAll('h2, h3')].find(e => /^Left to spend/.test(e.textContent))?.scrollIntoView({ block: 'center' })`,
+    )
+  await sleep(600)
   await shot('later')
 
   await S.goto(APP + '/insights/forecast', 2500)

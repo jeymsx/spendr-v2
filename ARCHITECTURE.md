@@ -242,7 +242,7 @@ src/
 | `categories` | CategoryDetail, the category manager and form, PH categories |
 | `budget` | Budget, settings budgets, budget levels, rollover |
 | `payday` | Left to spend, the figure Home leads with: the days until payday, what each card takes, the sum and its words, and the plan for a payday |
-| `insights` | Insights and its subpages, trend, net worth, cash flow, forecast and income streams |
+| `insights` | Insights and its subpages, trend, net worth, cash flow, forecast, income streams, and why a month went over (`lib/whyOver.ts`) |
 | `goals` | Goals, GoalDetail |
 | `debts` | Debts, person detail |
 | `recurring` | Recurring, RecurringDetail, RecurringForm, bills, bill brands |
