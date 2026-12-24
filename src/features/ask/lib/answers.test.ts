@@ -309,6 +309,10 @@ describe('everything else', () => {
     expect(seen.size).toBeGreaterThan(8)
   })
 
+  it('sends tidying to a page the app has', () => {
+    expect(card(ask({ do: 'tidy' }), 'offers').offers[0].action).toEqual({ do: 'open', to: '/transactions' })
+  })
+
   it('never says an em dash, and never a raw number', () => {
     const all: Intent[] = [
       { do: 'left' },

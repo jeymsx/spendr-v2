@@ -1,4 +1,4 @@
-// Home's shortcuts as a sideways rail: nine doors in order, the row scrolls
+// Home's shortcuts as a sideways rail: ten doors in order, the row scrolls
 // with feathered ends, and Challenges, Quick log, Forecast and Notes go where
 // they should.
 import { session, sleep, APP } from './harness.mjs'
@@ -48,9 +48,10 @@ const labels = await s.evaluate(
   `[...${rail}.querySelectorAll('a')].map(a => a.textContent.replace(/\\d+/g, '').trim())`,
 )
 s.check(
-  'nine doors, in order',
+  'ten doors, in order',
   JSON.stringify(labels) ===
     JSON.stringify([
+      'Ask',
       'Budget',
       'Goals',
       'Debts',

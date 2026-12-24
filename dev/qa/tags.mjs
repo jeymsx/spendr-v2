@@ -75,7 +75,7 @@ const fresh = async () => {
   await s.send('Page.navigate', { url: APP + '/dev/seed-sample-data.html' })
   await s.until(`document.getElementById('status')?.textContent.startsWith('Sample data loaded')`, 60000)
   await s.evaluate(
-    `localStorage.setItem('spendr-view-mode', 'phone'); localStorage.setItem('spendr-theme', '${THEME}')`,
+    `localStorage.setItem('spendr-view-mode', 'phone'); localStorage.setItem('spendr-theme', '${THEME === 'light' ? 'light' : 'dark'}'); localStorage.setItem('spendr-style', '${THEME === 'black' ? 'flat' : 'vivid'}')`,
   )
 }
 
