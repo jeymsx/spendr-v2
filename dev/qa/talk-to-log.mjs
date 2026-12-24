@@ -103,12 +103,12 @@ await k.smart(null)
 await k.home()
 await k.down()
 check('held, it says to keep holding', await k.says('What do you want to log?. Keep holding to talk'))
-check('held on, it asks before it listens', await k.has(/Turn on smart logging\?/))
+check('held on, it asks before it listens', await k.has(/Turn on smart reading\?/))
 check('and says what leaves the phone', await k.has(/a recording of up to 30 seconds, go to Cloudflare/))
 check('the microphone has not been touched', (await k.opened()) === 0)
 await k.up()
 await sleep(500)
-check('letting go leaves the question up', await k.has(/Turn on smart logging\?/))
+check('letting go leaves the question up', await k.has(/Turn on smart reading\?/))
 await k.tap(/Not now/)
 check('Not now: straight to typing', await k.typing())
 await s.shot('talk-not-now.png')
@@ -118,7 +118,7 @@ await sleep(1500)
 check('after Not now a long hold only opens the box', (await k.status()) === '' && !(await k.has(/Turn on smart/, 300)))
 await k.up()
 await k.tap(/Say it instead/)
-check('the microphone beside it still asks', await k.has(/Turn on smart logging\?/))
+check('the microphone beside it still asks', await k.has(/Turn on smart reading\?/))
 await k.tap(/Turn on/)
 check('Turn on carries on, and listens', await k.says('I’m listening. Tap when you’re done'))
 await sleep(500)
@@ -258,7 +258,7 @@ check(
 await k.shut()
 
 for (const [stop, re, name] of /** @type {Array<[string, RegExp, string]>} */ ([
-  ['limit-you', /You’ve used today’s smart logging. It’s back after/, 'your limit for the day'],
+  ['limit-you', /You’ve used today’s smart reading. It’s back after/, 'your limit for the day'],
   ['limit-all', /used up for today. It’s back after/, 'everybody’s limit for the day'],
   ['failed', /That didn’t work. Try again/, 'a failure'],
 ])) {

@@ -42,7 +42,7 @@ describe('the security headers', () => {
     expect(csp).toMatch(/object-src 'none'/)
   })
 
-  // Smart logging listens (features/logging/hooks/useVoice.ts). Nothing framed here may, and the rest stays shut.
+  // Smart reading listens (features/logging/hooks/useVoice.ts). Nothing framed here may, and the rest stays shut.
   it('allow the microphone to our own page only', () => {
     const allowed = headers['Permissions-Policy'].split(', ').filter((p: string) => !p.endsWith('=()'))
     expect(allowed).toEqual(['microphone=(self)'])

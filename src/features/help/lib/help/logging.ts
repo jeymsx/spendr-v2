@@ -42,7 +42,7 @@ export const LOGGING: HelpArticle[] = [
     title: 'Can I say an expense instead of typing it?',
     summary:
       'Yes. Hold the + button until it says “I’m listening”, say what you spent, and let go. Check the list, then log it.',
-    keywords: ['voice', 'talk', 'speak', 'microphone', 'mic', 'smart logging', 'dictate', 'listening'],
+    keywords: ['voice', 'talk', 'speak', 'microphone', 'mic', 'smart reading', 'dictate', 'listening'],
     body: [
       {
         steps: [
@@ -59,7 +59,7 @@ export const LOGGING: HelpArticle[] = [
         p: 'On a computer, press Q and then the microphone beside the box. It works on your phone too, for when holding is awkward.',
       },
       {
-        p: 'Talking needs smart logging, which is off until you turn it on. Spendr asks the first time, and the switch is in Settings › Preferences. You also need to be signed in and online.',
+        p: 'Talking needs smart reading, which is off until you turn it on. Spendr asks the first time, and the switch is in Settings › Preferences. You also need to be signed in and online.',
       },
       {
         tip: 'If Spendr isn’t allowed to use the microphone, turn it on for Spendr in your browser’s site settings. On an iPhone, close Spendr and open it again to be asked.',
@@ -73,7 +73,7 @@ export const LOGGING: HelpArticle[] = [
     title: 'Can I log expenses I wrote in a note?',
     summary:
       'Yes. Open the note and tap the button at the bottom, like “7 to log”. Check the list and log them all at once.',
-    keywords: ['notes', 'list', 'to log', 'several expenses', 'many at once', 'trip', 'smart logging'],
+    keywords: ['notes', 'list', 'to log', 'several expenses', 'many at once', 'trip', 'smart reading'],
     body: [
       {
         p: 'Write one expense to a line, the way you’d type it in quick log: “jeep 26 cash”, “lunch 145 gcash”. When a note has lines that look like spending, a small button says how many there are to log.',
@@ -90,7 +90,7 @@ export const LOGGING: HelpArticle[] = [
         p: 'Spendr remembers which lines you logged, so it only offers new ones. If one looks like something you already logged, the list says so and leaves it out. Your note’s words never change.',
       },
       {
-        p: 'Spendr reads the lines on your device, with no internet. For the ones it can’t work out, you can turn on smart logging in Settings › Preferences.',
+        p: 'Spendr reads the lines on your device, with no internet. For the ones it can’t work out, you can turn on smart reading in Settings › Preferences.',
       },
       { tip: 'Not a list of expenses? Open the note’s menu and choose Don’t offer to log.' },
     ],

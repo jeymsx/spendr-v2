@@ -144,14 +144,14 @@ export const SYNC: HelpArticle[] = [
     topic: 'sync',
     title: 'Does Spendr work without internet?',
     summary:
-      'Yes. Everything you log is saved on your device first. Signing in, syncing, reminders, exchange rates and smart logging wait until you’re back online.',
+      'Yes. Everything you log is saved on your device first. Signing in, syncing, reminders, exchange rates and smart reading wait until you’re back online.',
     keywords: ['no signal', 'no data', 'airplane mode', 'without internet', 'no load', 'updates'],
     body: [
       {
         p: 'Everything you log, check or change is saved on your device, so Spendr works the same with no signal. Your balances, budgets and Insights are all worked out on the phone itself.',
       },
       {
-        p: 'A few things need a connection: signing in, syncing with your other devices, turning on reminders, downloading exchange rates and smart logging. If you’re signed in, what you changed offline syncs by itself once you’re back online.',
+        p: 'A few things need a connection: signing in, syncing with your other devices, turning on reminders, downloading exchange rates and smart reading. If you’re signed in, what you changed offline syncs by itself once you’re back online.',
       },
       { p: 'Your first monthly PDF report needs a connection too. After that, reports work offline.' },
       {

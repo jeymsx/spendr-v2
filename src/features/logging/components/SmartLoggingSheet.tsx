@@ -14,7 +14,7 @@ export interface SmartLoggingSheetProps {
 }
 
 /**
- * Asked the first time something needs smart logging: what it does, exactly
+ * Asked the first time something needs smart reading: what it does, exactly
  * what leaves the phone, and Turn on or Not now. The same words as beside its
  * switch in Preferences (lib/smart/smartLogging.ts). Whoever opens it carries
  * on with what the person was doing, either way.
@@ -31,7 +31,7 @@ export default function SmartLoggingSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="Turn on smart logging?"
+      title="Turn on smart reading?"
       z={z}
       footer={
         <div className="flex gap-3">

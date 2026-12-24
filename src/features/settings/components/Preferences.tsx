@@ -302,7 +302,7 @@ export default function Preferences() {
 }
 
 /**
- * Smart logging's switch, with what turning it on sends where under it: the
+ * Smart reading's switch, with what turning it on sends where under it: the
  * one setting here that lets something leave the phone, so it says so before
  * it is touched rather than in a policy (logging/lib/smart/smartLogging.ts).
  * Missing from a copy of the app with no server, which could never use it.
@@ -312,8 +312,8 @@ function SmartLoggingSection() {
   const smart = useSmartLogging()
   if (!smart.possible) return null
   return (
-    <section id="smart-logging" aria-label="Notes and voice" className="mb-8 scroll-mt-6">
-      <SectionHeader>Notes and voice</SectionHeader>
+    <section id="smart-logging" aria-label="Notes, voice and questions" className="mb-8 scroll-mt-6">
+      <SectionHeader>Notes, voice and questions</SectionHeader>
       <SectionCard>
         <SettingsRow
           iconEl={
@@ -321,7 +321,7 @@ function SmartLoggingSection() {
               <Microphone01 size={18} strokeWidth={1.8} />
             </RowIcon>
           }
-          label="Smart logging"
+          label="Smart reading"
           sublabel={smart.signedIn ? undefined : 'Sign in to use it'}
           right={smart.signedIn ? <SwitchTrack on={smart.on} /> : <RowChevron />}
           checked={smart.signedIn ? smart.on : undefined}

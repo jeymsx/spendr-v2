@@ -19,7 +19,7 @@ export type Action =
   | { do: 'open'; to: string }
   /** The add form, filled in. */
   | { do: 'form'; what: string; amount: number }
-  /** Asks about smart logging, and asks the question again once it is on. */
+  /** Asks about smart reading, and asks the question again once it is on. */
   | { do: 'smart'; question: string }
 
 export type Glyph = 'gift' | 'target' | 'receipt' | 'calendar' | 'card' | 'bag' | 'chart' | 'broom' | 'help'

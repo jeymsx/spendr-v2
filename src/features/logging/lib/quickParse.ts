@@ -33,7 +33,7 @@
  * fixed prompt behaves.
  *
  * Where a model helps is the long tail, in a note or something said out loud.
- * That is smart logging (./smart/smartLogging.ts): off until turned on, and
+ * That is smart reading (./smart/smartLogging.ts): off until turned on, and
  * even then only the lines this parser could not settle are sent.
  */
 /* The front door: callers and tests import from here; the work lives in

@@ -92,7 +92,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `home-rail` | Home's nine round buttons, in order, scrolling sideways |
 | `first-visit-weight` | A signed-out first visit loads neither supabase-js nor dnd-kit; a stored session is still restored at once; links' names hold their visible words (Lighthouse's label check) |
 | `getting-started` | The Getting started list in Notifications (not Home or Help), its panel and bell row on the computer, its help article |
-| `log-from-note` | A note's "7 to log": what it offers and what it leaves alone, one by one, smart logging asked for once and sent only the unclear lines, the rows and balances, one Undo, never offered twice; all six looks. Needs the stand-in |
+| `log-from-note` | A note's "7 to log": what it offers and what it leaves alone, one by one, smart reading asked for once and sent only the unclear lines, the rows and balances, one Undo, never offered twice; all six looks. Needs the stand-in |
 | `talk-to-log` | Hold the + and say it, or the microphone beside the box: every way in and out, the microphone off after each, nothing sent that should not be, refused, missing, silent, offline, used up; all six looks. Needs the stand-in; about four minutes, one recording runs its whole time |
 | `notes`, `note-order` | Folders, tags and search; opening a note doesn't reorder the list |
 | `tags` | Tags and trips: # in Description on the forms, picking several rows, Budget's trips and a tag's page (rename, delete, Undo, past ones), search, the filter, Insights by tag, and the computer (`PART=form\|pick\|page\|insights\|web`, all by default; `THEME`) |

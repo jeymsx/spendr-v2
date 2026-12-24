@@ -1,9 +1,9 @@
 import { isIncome, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
-import { roundMoney } from '@/shared/lib/money/currency'
+import { formatWhole, roundMoney } from '@/shared/lib/money/currency'
 import { convert } from '@/shared/lib/money/fx'
 import { getFxContext, txBase } from '@/shared/lib/money/fxContext'
-import { fmt, fmtCompact, getBaseCurrency } from '@/shared/lib/money/money'
+import { fmt, getBaseCurrency } from '@/shared/lib/money/money'
 import { rangeWords } from '@/shared/lib/months'
 import { cleanTags, MAX_TAGS, normalizeTag, tagCounts } from '@/shared/lib/tagWords'
 import { isoToDateInput } from '@/shared/lib/txDate'
@@ -317,5 +317,5 @@ export function perDayWords(money: TripMoney | null, trip: TripRow | null, today
   const ahead = tripPhase(trip, today) === 'ahead'
   const days = daysCounted(ahead ? trip.start : today, trip.end)
   if (days === 1) return ahead ? null : 'Its last day'
-  return `${fmtCompact(money.perDay)} a day for ${days} ${ahead ? 'days' : 'more days'}`
+  return `${formatWhole(Math.floor(money.perDay), getBaseCurrency())} a day for ${days} ${ahead ? 'days' : 'more days'}`
 }

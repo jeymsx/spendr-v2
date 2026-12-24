@@ -104,7 +104,7 @@ function howSure(entries: ToLog[], text: string, ctx: ParseCtx): Sure {
 
 export interface NoteSpending {
   entries: ToLog[]
-  /** The words of each line offered, by its number: what smart logging is sent when a line is not clear. */
+  /** The words of each line offered, by its number: what smart reading is sent when a line is not clear. */
   lines: Map<number, string>
   /** The days its title gives, YYYY-MM-DD: none, one, or a run of them. */
   days: string[]

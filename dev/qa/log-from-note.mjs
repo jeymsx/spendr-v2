@@ -1,6 +1,6 @@
 // "7 to log": a note's expenses, found on the phone and logged from a list over
 // the note. What it offers and what it leaves alone; going through one by one;
-// that nothing is sent until smart logging is turned on, and only the lines the
+// that nothing is sent until smart reading is turned on, and only the lines the
 // phone could not read then; the rows and balances it writes; one Undo; that a
 // line is offered once, on this device and the next; and how all of it looks at
 // both widths in light, dark and Lights out.
@@ -130,7 +130,7 @@ await tap(/Skip/)
 check('the last one goes back to the list', await has(/7 from this note/))
 check('and a skipped one is out of the count', await has(/Log 6 for ₱3,106/))
 
-// ── Smart logging: asked for once, and then only the unclear lines ──
+// ── Smart reading: asked for once, and then only the unclear lines ──
 check('it says what it could not read, and offers to', await has(/2 lines aren’t clear/))
 await tap(/Read them for me/)
 check('the offer says what leaves the phone, before anything does', await has(/go to Cloudflare to be read/))

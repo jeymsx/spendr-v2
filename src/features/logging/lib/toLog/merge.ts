@@ -6,7 +6,7 @@ import type { ToLog } from './entry'
 import type { SentEntry } from '@/features/logging/lib/smart/types'
 
 /**
- * What smart logging read, put with what the phone had already read.
+ * What smart reading read, put with what the phone had already read.
  *
  * The phone's own reading stays wherever it was sure: an account it matched, a
  * category this person files it under. The answer only fills what was empty -

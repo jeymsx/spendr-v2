@@ -167,7 +167,7 @@ describe('logged already', () => {
   })
 })
 
-describe('what smart logging adds', () => {
+describe('what smart reading adds', () => {
   const sent = (over: Partial<SentEntry> = {}): SentEntry => ({
     line: 1,
     type: 'expense',

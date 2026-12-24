@@ -3,7 +3,7 @@
  *
  *   typing      the box, as it always was
  *   holding     the + is still held, and it is not listening yet
- *   asking      turn on smart logging?
+ *   asking      turn on smart reading?
  *   starting    waiting for the microphone, and for a yes to it the first time
  *   listening   recording
  *   reading     being read into words

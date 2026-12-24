@@ -96,7 +96,7 @@ const OPTIONAL_COLS: Record<string, string[]> = {
     'trend_settings',
     'year_plan',
     'payday_plan',
-    // 043. Until it runs, smart logging stays on the device it was turned on.
+    // 043. Until it runs, smart reading stays on the device it was turned on.
     'smart_logging',
   ],
   debts: ['source_tx_id', 'source_category', 'sync_id', 'archived_at'],
