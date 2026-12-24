@@ -671,6 +671,23 @@ export default function QuickLogOverlay({ onClose, hold = null }: QuickLogOverla
                     {parsed.tags.map(t => (
                       <Chip key={t}>#{t}</Chip>
                     ))}
+                    {/* In the row, where the word being typed is, so nothing moves for them. */}
+                    {typing &&
+                      offered.map(c => (
+                        <button
+                          key={c.tag}
+                          type="button"
+                          // Kept from taking the caret, which would shut the keyboard.
+                          onPointerDown={e => e.preventDefault()}
+                          onClick={() => {
+                            setText(`${dropTyping(text)} #${c.tag} `.trimStart())
+                            inputRef.current?.focus({ preventScroll: true })
+                          }}
+                          className="press press-chip relative before:absolute before:-inset-x-1 before:-inset-y-2.5"
+                        >
+                          <Chip tone="accent">#{c.tag}</Chip>
+                        </button>
+                      ))}
                     {onTrip.map(t => (
                       <Chip key={t} tone="guess" title="its dates are on">
                         #{t}
@@ -680,27 +697,6 @@ export default function QuickLogOverlay({ onClose, hold = null }: QuickLogOverla
                 )}
               </div>
             </div>
-
-            {typing && offered.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {offered.map(c => (
-                  <Button
-                    key={c.tag}
-                    size="xs"
-                    variant="tint"
-                    className="pointer-events-auto px-3"
-                    // Kept from taking the caret, which would shut the keyboard.
-                    onPointerDown={e => e.preventDefault()}
-                    onClick={() => {
-                      setText(`${dropTyping(text)} #${c.tag} `.trimStart())
-                      inputRef.current?.focus({ preventScroll: true })
-                    }}
-                  >
-                    #{c.tag}
-                  </Button>
-                ))}
-              </div>
-            )}
 
             {/* The honest bit: say what is still missing rather than presenting
               a filled-looking form that is not. */}
