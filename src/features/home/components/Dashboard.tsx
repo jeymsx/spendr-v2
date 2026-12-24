@@ -21,6 +21,7 @@ import usePlanLink from '@/features/payday/hooks/usePlanLink'
 import LazyWrappedCard from '@/features/recap/components/LazyWrappedCard'
 import { YearWrappedCard } from '@/features/recap/components/year/YearWrappedEntry'
 import { isIncomeRecurring } from '@/features/recurring/lib/recurring'
+import WeekLink from '@/features/week/components/WeekLink'
 import { useTheme } from '@/shared/providers/ThemeContext'
 
 import AccountsRail from './dashboard/AccountsRail'
@@ -277,6 +278,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
           </div>
         </div>
         {templateSheet}
+        <WeekLink />
       </div>
     )
   }
@@ -293,6 +295,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
       {upcomingSection}
       {recentSection}
       {templateSheet}
+      <WeekLink />
     </div>
   )
 }

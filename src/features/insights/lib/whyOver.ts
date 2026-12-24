@@ -162,9 +162,12 @@ export function whyOver({
  * One day that stands out, first, because it is the one people remember. Then
  * whichever did more of it: buying more often, or paying more each time.
  *
+ * Also what the weekly summary says of a week (features/week/lib/weekLook.ts),
+ * where `past` is weeks.
+ *
  * @param months  how many months `past` covers; 0 when there is no usual yet
  */
-function reasonFor(
+export function reasonFor(
   now: Transaction[],
   past: Transaction[],
   months: number,

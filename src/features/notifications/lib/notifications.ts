@@ -13,6 +13,7 @@ import { isBillRecurring, parseDateLocal } from '@/features/recurring/lib/recurr
 import { dueTransfers, MOVE_URL, transferMessage } from '@/features/recurring/lib/transfers'
 import { isFlowRow, isLimitSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
+import { weekBody, weekTitle, weekUrl } from '@/features/week/lib/weekWords'
 import { isReady, readyAt, wishBody } from '@/features/wishlist/lib/wishes'
 import { currencyOfAccountName, txBase } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
@@ -22,6 +23,7 @@ import { cardStatements, cardUrl, CARD_LEAD_DAYS, REMINDER_HOUR, stableKey } fro
 
 import type { buildForecast } from '@/features/insights/lib/forecast'
 import type { Landed, PayPeriod } from '@/features/payday/lib/payPeriod'
+import type { WeekLook } from '@/features/week/lib/weekLook'
 import type { Account, Category, ChallengeRow, Recurring, Transaction, WishRow } from '@/types'
 
 /**
@@ -88,6 +90,7 @@ export type NotificationKind =
   | 'backup-stale'
   | 'wish-ready'
   | 'payday'
+  | 'week'
 
 export interface FeedItem {
   id: string
@@ -148,6 +151,9 @@ export interface NotificationInput {
   /** pay that has just come in and is not planned yet (payday/lib/leftWords freshPay),
    *  with the payday it runs to */
   payday?: { landed: Landed; period: PayPeriod } | null
+  /** the week that just ended, and the morning to say so (week/lib/weekTime.ts): null when the
+   *  summary is turned off, or there is too little to go by */
+  week?: { look: WeekLook; on: Date } | null
   /** when a backup file was last saved, or null for never; undefined leaves
    *  the reminder out */
   lastBackup?: string | null
@@ -167,6 +173,7 @@ export function collectNotifications({
   whatsNew = null,
   forecast = null,
   payday = null,
+  week = null,
   lastBackup = undefined,
   now = new Date(),
 }: NotificationInput = {}): FeedItem[] {
@@ -389,6 +396,18 @@ export function collectNotifications({
       title: 'Your pay is in',
       body: `Plan the ${plainMoney(landed.amount)} ${untilWords(period, now)}`,
       url: PLAN_URL,
+    })
+  }
+
+  // ── The week that just ended: once, and never the day pay comes in ──
+  if (week) {
+    offer({
+      id: `week:${isoDay(week.look.from)}`,
+      kind: 'week',
+      at: at9(week.on).toISOString(),
+      title: weekTitle(week.look),
+      body: weekBody(week.look),
+      url: weekUrl(week.look.from),
     })
   }
 

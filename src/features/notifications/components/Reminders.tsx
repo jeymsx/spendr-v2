@@ -13,6 +13,8 @@ import {
 } from '@/features/notifications/lib/push'
 import { REMINDER_HOUR } from '@/features/notifications/lib/reminders'
 import { RowIcon, SettingsRow } from '@/features/settings/components/Shared'
+import { setWeekSummary, WEEK_SUMMARY_KEY } from '@/features/week/lib/weekStore'
+import { useMeta } from '@/shared/hooks/useTable'
 import { isIos } from '@/shared/lib/platform'
 import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
@@ -146,7 +148,10 @@ export function useReminderSettings(user: { id?: string } | null | undefined) {
     await setNudge(checkIn ?? DEFAULT_NUDGE)
   }
 
-  return { user, open, setOpen, support, on, busy, pending, note, turnOn, turnOff, test, checkIn, setCheckIn }
+  // The week's summary, on the bell of this device (features/week).
+  const week = useMeta<string>(WEEK_SUMMARY_KEY) !== 'off'
+
+  return { user, open, setOpen, support, on, busy, pending, note, turnOn, turnOff, test, checkIn, setCheckIn, week }
 }
 
 export type ReminderSettings = ReturnType<typeof useReminderSettings>
@@ -310,6 +315,17 @@ export function RemindersSheet({ r }: RemindersSheetProps) {
               />
             </label>
           )}
+          <Divider inset="row" />
+          {/* Inside Spendr only, so it needs no account and no permission. */}
+          <div className="flex items-center gap-3 px-4 py-3.5">
+            <span className="flex-1 min-w-0">
+              <span className="block text-15 font-semibold text-slate-800 dark:text-white">Weekly summary</span>
+              <span className="block text-12 text-slate-500 dark:text-slate-400 mt-0.5">
+                On the bell, Monday mornings
+              </span>
+            </span>
+            <Switch on={r.week} onChange={(next: boolean) => void setWeekSummary(next)} label="Weekly summary" />
+          </div>
           <div className="px-4 pt-3">
             {r.user ? (
               <Button block variant="tint" onClick={r.test} disabled={!r.on} loading={r.pending === 'test'}>

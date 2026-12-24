@@ -181,6 +181,7 @@ export const NOTIFICATION_KINDS: Partial<Record<string, { glyph: keyof typeof GL
   'backup-stale': { glyph: 'save', tone: 'news' },
   'wish-ready': { glyph: 'gift', tone: 'news' },
   payday: { glyph: 'pay', tone: 'good' },
+  week: { glyph: 'calendar', tone: 'news' },
 }
 
 export interface NotificationIconProps {

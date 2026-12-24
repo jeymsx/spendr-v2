@@ -19,6 +19,7 @@ import { shortDate, TxDescription, TxAmount, TxCategoryText } from '@/features/t
 import { isLimitSpend } from '@/features/transactions/lib/flows'
 import { foldPlans, spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
+import WeekLink from '@/features/week/components/WeekLink'
 import { useMetaRow, useRollover, useTable } from '@/shared/hooks/useTable'
 import { cardGradient } from '@/shared/lib/accentTheme'
 import { txBase } from '@/shared/lib/money/fxContext'
@@ -609,6 +610,7 @@ export default function WebHome() {
           <StandingNote onClose={() => setNoteOpen(false)} />
         </Suspense>
       )}
+      <WeekLink />
     </Page>
   )
 }

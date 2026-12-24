@@ -6,9 +6,15 @@ import { LAST_BACKUP_KEY } from '@/features/backup/lib/backupKey'
 import useForecast from '@/features/insights/hooks/useForecast'
 import { collectNotifications, freshBudgetToast, freshPayday } from '@/features/notifications/lib/notifications'
 import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
+import { addDays } from '@/features/payday/lib/days'
 import { freshPay } from '@/features/payday/lib/leftWords'
 import { CURRENT_VERSION, WHATS_NEW_HEADLINE } from '@/features/settings/components/WhatsNewModal'
+import { mondayOf, weekLook } from '@/features/week/lib/weekLook'
+import { makeWayForPay, PAY_SAID_KEY, WEEK_SUMMARY_KEY } from '@/features/week/lib/weekStore'
+import { saidOn } from '@/features/week/lib/weekTime'
+import { readTries, WEEK_TRIES_KEY } from '@/features/week/lib/weekTry'
 import { useMeta, useTable, useRollover } from '@/shared/hooks/useTable'
+import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import { useToast } from '@/shared/providers/ToastContext'
 
 /** How often to look again while the app stays open, for the 9am items. */
@@ -74,6 +80,12 @@ export default function NotificationSync() {
     const landed = left && freshPay(left)
     return landed ? { landed, period: left.period } : null
   }, [left])
+  // The week that just ended, unless it was turned off (features/week).
+  const trips = useTable('trips')
+  const weekSummary = useMeta<string>(WEEK_SUMMARY_KEY)
+  const tries = useMeta<unknown>(WEEK_TRIES_KEY)
+  const paidOn = useMeta<string>(PAY_SAID_KEY)
+  const currency = useBaseCurrency()
   const [tick, setTick] = useState(0)
 
   useEffect(() => {
@@ -90,9 +102,21 @@ export default function NotificationSync() {
 
   useEffect(() => {
     if (
-      [accounts, transactions, recurring, categories, badges, challenges, wishes, rollover, lastBackup].some(
-        v => v === undefined,
-      )
+      [
+        accounts,
+        transactions,
+        recurring,
+        categories,
+        badges,
+        challenges,
+        wishes,
+        rollover,
+        lastBackup,
+        trips,
+        weekSummary,
+        tries,
+        paidOn,
+      ].some(v => v === undefined)
     )
       return
     if (!forecast) return
@@ -100,6 +124,21 @@ export default function NotificationSync() {
       const now = new Date()
       try {
         const seenAt = await releaseSeenAt(CURRENT_VERSION, now)
+        const monday = mondayOf(now)
+        // Without left to spend there is no knowing whether today is a payday.
+        const look =
+          weekSummary !== 'off' && left && transactions && categories
+            ? weekLook({
+                transactions,
+                categories,
+                recurring,
+                trips,
+                tries: readTries(tries),
+                week: addDays(monday, -7),
+                currency,
+                now,
+              })
+            : null
         const candidates = collectNotifications({
           accounts,
           transactions,
@@ -112,10 +151,14 @@ export default function NotificationSync() {
           whatsNew: seenAt ? { version: CURRENT_VERSION, headline: WHATS_NEW_HEADLINE, at: seenAt } : null,
           forecast,
           payday,
+          week: look && { look, on: saidOn(monday, { period: left?.period, paidOn }) },
           lastBackup,
           now,
         })
         const fresh = await recordNotifications(candidates, now)
+        // One message a day from these two, and pay is the one that cannot wait.
+        if (fresh.some(n => n.kind === 'payday'))
+          await makeWayForPay(now).catch(e => console.warn('[notifications] the week could not wait:', e))
         /* Recorded is recorded: a newer pass will not offer these again, so
            a change that landed meanwhile must not swallow the toast. */
         if (!mounted.current || document.visibilityState !== 'visible') return
@@ -149,6 +192,12 @@ export default function NotificationSync() {
     lastBackup,
     forecast,
     payday,
+    left,
+    trips,
+    weekSummary,
+    tries,
+    paidOn,
+    currency,
     tick,
   ])
 

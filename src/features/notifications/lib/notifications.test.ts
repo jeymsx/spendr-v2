@@ -733,3 +733,43 @@ describe('the bell, for transfers to move', () => {
     expect(moves(feed)).toHaveLength(1)
   })
 })
+
+describe('the bell, for the week that just ended', () => {
+  const look = {
+    from: new Date(2026, 11, 14),
+    to: new Date(2026, 11, 20),
+    spent: 6240,
+    usual: 5140,
+    size: 'more' as const,
+    rows: [],
+    apart: [],
+    tried: null,
+    idea: null,
+  }
+  const weeks = (now: Date, on = new Date(2026, 11, 21)) =>
+    collectNotifications({ week: { look, on }, now }).filter(n => n.kind === 'week')
+
+  it('is said once, from 9 on Monday, and opens the week', () => {
+    expect(weeks(new Date(2026, 11, 21, 8, 59))).toEqual([])
+    const [first, ...rest] = weeks(new Date(2026, 11, 21, 9, 1))
+    expect(rest).toEqual([])
+    expect(first).toMatchObject({
+      id: 'week:2026-12-14',
+      title: 'Your week, Dec 14 to 20',
+      body: '₱6,240 spent, ₱1,100 more than usual.',
+      url: '/?week=2026-12-14',
+    })
+    // The same one all week, so it is only ever recorded once.
+    expect(weeks(new Date(2026, 11, 26, 20))[0].id).toBe(first.id)
+  })
+
+  it('waits for the morning it was given', () => {
+    const tuesday = new Date(2026, 11, 22)
+    expect(weeks(new Date(2026, 11, 21, 20), tuesday)).toEqual([])
+    expect(weeks(new Date(2026, 11, 22, 9, 1), tuesday)).toHaveLength(1)
+  })
+
+  it('is not there when it is turned off', () => {
+    expect(collectNotifications({ week: null, now: new Date(2026, 11, 21, 10) })).toEqual([])
+  })
+})

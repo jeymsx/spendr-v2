@@ -27,6 +27,7 @@ export const SETTINGS: HelpArticle[] = [
       },
       { p: 'Bills: on the day they are due, and the day after if you have not posted them yet.' },
       { p: 'Paydays: when your pay comes in, once, with a way to plan it.' },
+      { p: 'Your week: a short look at the one that just ended, on Monday morning.' },
       { p: 'Budgets: when a category reaches 80% of its limit, and again when it goes over.' },
       { p: 'The forecast: once a month, if money could run short or drop below your floor in the next 30 days.' },
       { p: 'Backups: when your last backup file is two weeks old, once you have logged at least 10 entries.' },
@@ -38,7 +39,37 @@ export const SETTINGS: HelpArticle[] = [
       },
       { go: '/notifications', label: 'Open notifications' },
     ],
-    related: ['reminders', 'budget-alerts', 'backup-restore'],
+    related: ['reminders', 'weekly-summary', 'budget-alerts', 'backup-restore'],
+  },
+  {
+    id: 'weekly-summary',
+    topic: 'settings',
+    title: 'What is the weekly summary?',
+    summary:
+      'On Monday morning the bell has a short look at the week that just ended: what you spent next to a usual week, and what made the difference.',
+    keywords: ['week', 'weekly', 'monday', 'summary', 'usual week', 'try this week', 'recap'],
+    body: [
+      {
+        p: 'It compares your everyday spending from Monday to Sunday with a usual week of yours, and names the one or two categories that made the difference. An ordinary week just says so.',
+      },
+      {
+        p: 'A usual week is the average of up to eight weeks before it. When there are enough of them, the most and the least expensive are left out, so one big purchase does not change it. It needs three full weeks of entries to start.',
+      },
+      {
+        p: 'Bills, installments and trips kept out of your limits are not part of the comparison. They are listed under the figure instead.',
+      },
+      {
+        p: 'When something you buy often came to more than usual, it may suggest one thing to try, such as keeping it within a usual week. Press Try it and the next summary says how it went, or Not this week to leave that category alone for a month.',
+      },
+      {
+        p: 'If your pay comes in that Monday, the summary waits a day.',
+      },
+      {
+        tip: 'To turn it off, open Settings › Reminders and switch off Weekly summary. That is set on each device.',
+      },
+      { go: '/notifications', label: 'Open notifications' },
+    ],
+    related: ['notifications', 'reminders'],
   },
   {
     id: 'reminders',

@@ -40,6 +40,12 @@ vi.mock('@/features/insights/hooks/useForecast', () => ({ default: () => ({ fore
 vi.mock('@/features/payday/hooks/useLeftToSpend', () => ({ default: () => undefined }))
 const go = vi.fn()
 vi.mock('react-router-dom', () => ({ useNavigate: () => go }))
+const makeWayForPay = vi.fn(async (_now: Date) => {})
+vi.mock('@/features/week/lib/weekStore', () => ({
+  makeWayForPay: (now: Date) => makeWayForPay(now),
+  PAY_SAID_KEY: 'paySaidOn',
+  WEEK_SUMMARY_KEY: 'weekSummary',
+}))
 vi.mock('@/features/settings/components/WhatsNewModal', () => ({ CURRENT_VERSION: '0.0.0', WHATS_NEW_HEADLINE: '' }))
 vi.mock('@/features/backup/lib/backup', () => ({ LAST_BACKUP_KEY: 'lastBackup' }))
 vi.mock('@/db/notifications', () => ({
@@ -92,6 +98,16 @@ describe('the toast for fresh budget alerts', () => {
     await runPass()
     expect(showToast).toHaveBeenCalledTimes(1)
     expect(showToast.mock.calls[0][0]).toBe('3 budgets need a look')
+  })
+
+  it('has the week wait only when pay came in', async () => {
+    found.fresh = [alert('Food', 'budget-warn')]
+    await runPass()
+    expect(makeWayForPay).not.toHaveBeenCalled()
+    cleanup()
+    found.fresh = [{ id: 'payday:2026-09-20', kind: 'payday', title: '', body: '', at: NOW.toISOString() }]
+    await runPass()
+    expect(makeWayForPay).toHaveBeenCalledTimes(1)
   })
 
   it('offers the plan when pay came in today, and opens it', async () => {

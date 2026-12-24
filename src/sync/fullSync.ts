@@ -201,6 +201,8 @@ const PERSONAL_META_KEYS = [
   'smartLogging',
   'paydayPlan',
   'tidyLeft',
+  'weekSummary',
+  'weekTries',
 ]
 
 /**
