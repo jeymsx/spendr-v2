@@ -42,7 +42,7 @@ export function Principles() {
             },
             {
               rule: 'Calm, not loud',
-              why: 'Money is stressful enough. No glows, no gradients, no bounce. The one exception is the fun of Wrapped.',
+              why: 'Money is stressful enough. No glows, no gradients, no bounce. Two exceptions: the fun of Wrapped, and the light under Ask Spendr, which shows it’s listening or thinking.',
             },
             {
               rule: 'Lists are cards',

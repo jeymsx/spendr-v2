@@ -732,3 +732,55 @@ describe('the stream itself', () => {
     expect(h.pullChanges).not.toHaveBeenCalled()
   })
 })
+
+describe('back online', () => {
+  const online = () => act(async () => void window.dispatchEvent(new Event('online')))
+  /** The syncs that read everything, as catching up must. */
+  const whole = () => h.fullSync.mock.calls.filter(([, o]) => !(o as { quick?: boolean }).quick).length
+
+  it('tries again when the first request fails, as one often does on a connection just back', async () => {
+    await ready()
+    h.fullSync.mockImplementationOnce(async () => {
+      throw new Error('Failed to fetch')
+    })
+    await online()
+    await tick(100)
+    expect(whole()).toBe(2)
+    await tick(3000)
+    expect(whole()).toBe(3)
+    // Caught up: nothing more is asked.
+    await tick(40_000)
+    expect(whole()).toBe(3)
+  })
+
+  it('catches up once a sync that was already running has ended', async () => {
+    await ready()
+    let finish = () => {}
+    h.fullSync.mockImplementationOnce(
+      () => new Promise(resolve => (finish = () => resolve({ added: [], first: false }))),
+    )
+    h.local!('budgets')
+    await tick(400)
+    expect(whole()).toBe(1)
+    await online()
+    finish()
+    await tick(3500)
+    // Not only this device's own change going up: what the others did meanwhile is read.
+    expect(whole()).toBe(2)
+  })
+
+  it('gives up after a few tries, and does not try while there is no connection', async () => {
+    await ready()
+    h.fullSync.mockImplementation(async () => {
+      throw new Error('Failed to fetch')
+    })
+    await online()
+    await tick(120_000)
+    expect(whole()).toBe(1 + 4)
+
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    await online()
+    await tick(120_000)
+    expect(whole()).toBe(1 + 4)
+  })
+})
