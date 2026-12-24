@@ -300,7 +300,7 @@ export function Cards() {
           </div>
         </Specimen>
         <Specimen label="What it means" note="Only where the words on the screen cannot say it.">
-          <InfoButton title="Safe to spend">What is left of your budget, shared over the days left.</InfoButton>
+          <InfoButton title="A day">What is left of your budget, shared over the days left.</InfoButton>
         </Specimen>
       </DsSection>
       <DsSection title="Figures" note="ui/AmountHero, StatTrio">

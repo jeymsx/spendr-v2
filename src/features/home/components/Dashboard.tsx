@@ -13,11 +13,13 @@ import useWalletCurrency from '@/features/home/hooks/useWalletCurrency'
 import useWalletState from '@/features/home/hooks/useWalletState'
 import { combinedParentBalances } from '@/features/home/lib/homeAccounts'
 import { pileTilesFor } from '@/features/home/lib/pileTiles'
+import LeftSheet from '@/features/payday/components/LeftSheet'
+import LeftToSpendCard from '@/features/payday/components/LeftToSpendCard'
+import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
 import LazyWrappedCard from '@/features/recap/components/LazyWrappedCard'
 import { YearWrappedCard } from '@/features/recap/components/year/YearWrappedEntry'
 import { isIncomeRecurring } from '@/features/recurring/lib/recurring'
 import { useTheme } from '@/shared/providers/ThemeContext'
-import SectionHeading from '@/shared/ui/SectionHeading'
 
 import AccountsRail from './dashboard/AccountsRail'
 import DashboardHeader from './dashboard/DashboardHeader'
@@ -28,7 +30,6 @@ import WalletCard from './dashboard/WalletCard'
 import QuickActions from './QuickActions'
 import { getContextHint } from './Shared'
 import DashboardSkeleton from './Skeleton'
-import { BudgetSummaryTile } from './Tiles'
 import UpcomingSection from './Upcoming'
 
 import type { Template } from '@/types'
@@ -50,6 +51,8 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
   const [quickConfirmOpen, setQuickConfirmOpen] = useState(false)
   // Where you stand, in a few sentences: found by tapping the greeting (components/standing).
   const [noteOpen, setNoteOpen] = useState(false)
+  // What left to spend is made of.
+  const [leftOpen, setLeftOpen] = useState(false)
 
   // ── Live queries ─────────────────────────────────────────────────────────────
   const {
@@ -76,7 +79,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
 
   const { recentTx, recentRows } = useRecentTransactions(txAll, layout)
 
-  const { budgetCategories, budgetTotals } = useHomeBudget(txAll, categories, rolloverDefault, recurring)
+  const budgetCategories = useHomeBudget(txAll, categories, rolloverDefault, recurring)
 
   const upcomingRecurring = useMemo(
     () =>
@@ -100,7 +103,8 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
     return map
   }, [accounts, txAll])
 
-  const { forecast, safe, upcomingItems } = useHomeUpcoming(accounts, catMap)
+  const { forecast, upcomingItems } = useHomeUpcoming(accounts, catMap)
+  const left = useLeftToSpend()
 
   const actionCounts = useQuickActionCounts({
     recurring,
@@ -148,6 +152,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
     txAll === undefined ||
     !nwDebts.ready ||
     !forecast ||
+    !left ||
     rolloverDefault === undefined ||
     (wrappedDays && recapMonth === undefined)
   ) {
@@ -207,20 +212,12 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
       )}
     </>
   )
-  const budgetSection = (
+  /* Where the budget's card was: one number until the next payday. The Budget
+     page is a door in the row above. */
+  const leftSection = (
     <>
-      {/* ── Budget ────────────────────────────────────────────────────────────
-          One line and one meter, tapping through to the full breakdown. It
-          was a grid of eight per-category chips, which is a lot of screen
-          for a question you usually only want a yes-or-no answer to. ── */}
-      <section className="px-5 mt-8">
-        <SectionHeading inset="none" gap="none" subtitle="This month">
-          Budget
-        </SectionHeading>
-        <div className="mt-3">
-          <BudgetSummaryTile totals={budgetTotals} />
-        </div>
-      </section>
+      <LeftToSpendCard l={left} onOpen={() => setLeftOpen(true)} />
+      <LeftSheet open={leftOpen} onClose={() => setLeftOpen(false)} l={left} />
     </>
   )
   const templatesSection = (
@@ -235,7 +232,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
   )
   const upcomingSection = (
     <>
-      <UpcomingSection forecast={forecast} safe={safe} items={upcomingItems} />
+      <UpcomingSection forecast={forecast} items={upcomingItems} />
     </>
   )
   const recentSection = <RecentSection recentTx={recentTx} recentRows={recentRows} catMap={catMap} layout={layout} />
@@ -262,7 +259,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
           <div className="home-column">
             {wrappedSection}
             {upcomingSection}
-            {budgetSection}
+            {leftSection}
             {templatesSection}
           </div>
         </div>
@@ -278,7 +275,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
       {accountsSection}
       {quickActions}
       {wrappedSection}
-      {budgetSection}
+      {leftSection}
       {templatesSection}
       {upcomingSection}
       {recentSection}

@@ -1643,6 +1643,23 @@ html.web .d-stat-value {
   letter-spacing: -0.02em;
   color: var(--d-text);
 }
+/* A figure that opens what it is made of (features/payday LeftStat): the panel
+   is the button, so the ring and the border follow its corners. */
+html.web .d-stat-open {
+  border-radius: var(--d-r-lg);
+}
+html.web .d-stat-open .d-panel {
+  transition: border-color 0.15s;
+}
+@media (hover: hover) {
+  html.web .d-stat-open:hover .d-panel {
+    border-color: rgba(var(--color-primary-rgb), 0.35);
+  }
+}
+html.web .d-stat-open:focus-visible {
+  outline: none;
+  box-shadow: var(--d-ring);
+}
 /* Two lines before it gives up, rather than one: on a narrow card the
    line under a figure was cut mid-word ("Spending, savings and investme…"). */
 html.web .d-stat-note.is-one {

@@ -5,7 +5,7 @@
  *
  * Latr (the sibling planner) answers this with one function, buildProjection:
  * expand everything planned into dated events, walk a balance forward one day
- * at a time, and read everything - the chart, the tightest day, safe to spend
+ * at a time, and read everything - the chart, the tightest day, the warnings
  * - off that one walk so no two figures can disagree. This is that idea,
  * trimmed to what Spendr already knows, with no second copy of anything:
  *
@@ -82,13 +82,11 @@ const DAY_MS = 864e5
 const LOOKBACK_WEEKS = 12
 /** Weeks of history needed before everyday spending is estimated at all. */
 const MIN_WEEKS = 3
-/** How far "safe to spend" looks when there is no payday to look to. */
-export const SAFE_WINDOW_DAYS = 14
 /** Where found pay leads when tapped: the settings page that lists it. */
 export const FORECAST_SETTINGS_PATH = '/insights/forecast/settings'
 
 /**
- * How far ahead "safe to spend" looks for the next payday - fixed, whatever
+ * How far ahead the next payday is looked for - fixed, whatever
  * range the chart shows. Found in review: it looked as far as the chart did,
  * so a payday 40 days out made Home (30 days) and the Forecast page on 3M
  * give two different figures for the same today. 45 covers a monthly pay
@@ -120,21 +118,6 @@ export interface ForecastEvent {
   repeats?: boolean
   /** Pay found in the ledger's history, not on Recurring. */
   learned?: boolean
-}
-
-/** Safe to spend as a sum, from today to the lowest day before payday. */
-export interface SafeSum {
-  /** Days of everyday spending in it. */
-  days: number
-  /** Bills, loan payments and debts landing by then. */
-  due: number
-  dueCount: number
-  comingIn: number
-  everyday: number
-  /** What is left over the floor: below zero when it dips under. */
-  left: number
-  /** Whether more of the money sits in savings than in what you spend from. */
-  mostlySavings: boolean
 }
 
 /** One day of the walk, with its likely range. */
@@ -199,8 +182,8 @@ export function buildForecast({
   ignoredStreams = [],
 }: ForecastInput) {
   const today = startOfDay(now)
-  /* The walk runs at least as far as the payday lookahead, so safe to spend
-     is worked out over the same days whatever the chart shows; what is
+  /* The walk runs at least as far as the payday lookahead, so the next
+     payday is found over the same days whatever the chart shows; what is
      returned is trimmed to the chart's horizon. */
   const walkDays = Math.max(horizonDays, PAYDAY_LOOKAHEAD_DAYS)
   const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + walkDays)
@@ -534,50 +517,9 @@ export function buildForecast({
   const firstNegative = shown.find(d => d.balance < 0) ?? null
   const firstBelowFloor = floor > 0 ? (shown.find(d => d.balance < floor) ?? null) : null
 
-  /* Safe to spend: the most you could spend today and still not dip below
-     your floor before the next pay arrives - so the lowest point BEFORE
-     payday, less the floor. Without a payday, the next two weeks. */
+  // The next pay counted on. What there is to spend until then is payday/lib/leftToSpend.ts.
   const payLimit = new Date(today.getFullYear(), today.getMonth(), today.getDate() + PAYDAY_LOOKAHEAD_DAYS)
   const nextPay = events.find(e => e.kind === 'income' && e.counted && e.date > today && e.date <= payLimit) ?? null
-  const windowEnd = nextPay
-    ? Math.round((startOfDay(nextPay.date).getTime() - today.getTime()) / DAY_MS) - 1
-    : SAFE_WINDOW_DAYS
-  const windowDays = days.slice(0, Math.max(1, Math.min(days.length, windowEnd + 1)))
-  const windowLow = windowDays.reduce((lo, d) => Math.min(lo, d.balance), Infinity)
-  const safeToSpend = round2(Math.max(0, windowLow - floor))
-
-  /* The same money as a daily pace, which is what the screens lead with. The
-     whole of it reads as an amount to go and spend, and with savings counted
-     it can be many times what is in your wallet. So: your usual day,
-     or less when keeping to it would take you under the floor before then -
-     the most each day could cost with every day of the window still above it. */
-  let safePerDay: number | null = null
-  if (dailySpend) {
-    safePerDay = windowDays[0].balance < floor ? 0 : dailySpend
-    windowDays.forEach((d, i) => {
-      if (i > 0 && d.balance < floor) safePerDay = Math.min(safePerDay ?? 0, dailySpend + (d.balance - floor) / i)
-    })
-    // Rounded down when it is less than usual, and left exactly alone when it is the usual.
-    if (safePerDay < dailySpend) safePerDay = Math.floor(Math.max(0, safePerDay) * 100 + 1e-6) / 100
-  }
-
-  /* How that figure is reached, line by line, up to the window's lowest day:
-     what the Forecast page adds up, so its card ends on the same number. */
-  const lowIndex = windowDays.findIndex(d => d.balance === windowLow)
-  const untilLow = events.filter(
-    e => e.counted && isoDay(e.date) >= windowDays[0].iso && isoDay(e.date) <= windowDays[lowIndex].iso,
-  )
-  const sumOf = (list: ForecastEvent[]) => round2(list.reduce((s, e) => s + e.amount, 0))
-  const due = untilLow.filter(e => e.sign < 0)
-  const safeSum: SafeSum = {
-    days: lowIndex,
-    due: sumOf(due),
-    dueCount: due.length,
-    comingIn: round2(sumOf(untilLow.filter(e => e.sign > 0)) + (dailyIncome || 0) * lowIndex),
-    everyday: round2((dailySpend ?? 0) * lowIndex),
-    left: round2(windowLow - floor),
-    mostlySavings: countSavings && worth.savings > Math.max(0, worth.spending),
-  }
 
   return {
     start,
@@ -599,12 +541,8 @@ export function buildForecast({
     lowest,
     firstNegative,
     firstBelowFloor,
-    safeToSpend,
-    /** The same, as the most a day could cost: your usual day, or less. Null with no usual day to go by. */
-    safePerDay,
-    safeSum,
-    /** The payday "safe to spend" runs up to, or null for the two-week window. */
-    safeUntil: nextPay?.date ?? null,
+    /** The next payday, or null with none in sight. */
+    payday: nextPay?.date ?? null,
     dailySpend,
     /** Your usual day and a busier one, whatever the estimate in use - for the settings page. */
     typicalSpend,
@@ -793,7 +731,7 @@ function weeklySpend(transactions: Transaction[], now: Date, priceOf: PriceOf, s
 }
 
 /** A row that is day-to-day spending, not something the forecast lays out on its own. */
-function isEverydaySpend(t: Transaction): boolean {
+export function isEverydaySpend(t: Transaction): boolean {
   if (!isSpend(t)) return false
   if (t.recurringId != null || t.recurringSyncId) return false // a bill, projected as one
   if (isInstallmentRow(t)) return false // on the card already

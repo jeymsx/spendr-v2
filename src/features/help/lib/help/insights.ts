@@ -124,7 +124,7 @@ export const INSIGHTS: HelpArticle[] = [
       },
       { shot: 'forecast' },
       {
-        p: 'The page shows your tightest day, and warns if money could run out or drop below your floor. Until payday adds up what you have to spare, and Coming up lists what lands, by date.',
+        p: 'The page leads with Left to spend, the same figure as Home, and shows what it adds up from. The line under it shows your tightest day, and warns if money could run out or drop below your floor. Coming up lists what lands, by date.',
       },
       {
         steps: [
@@ -140,36 +140,41 @@ export const INSIGHTS: HelpArticle[] = [
     related: ['safe-to-spend', 'add-payday', 'notifications'],
   },
   {
+    // Its first name, kept: links to the article already use it.
     id: 'safe-to-spend',
     topic: 'insights',
-    title: 'What does Safe to spend mean?',
+    title: 'What does Left to spend mean?',
     summary:
-      'How much you can spend before payday without running short or dropping below your floor, with every bill due before then still covered.',
+      'What is still yours until your next payday, after the bills due before it and what your cards already owe. Cash and card purchases both come off it.',
     keywords: [
+      'safe to spend',
       'how much can i spend',
+      'how much do i have left',
       'a day',
-      'to spare',
       'before payday',
-      'next 30 days',
       'spending money',
       'allowance',
+      'petsa de peligro',
     ],
     body: [
       {
-        p: 'Safe to spend is on Home, under Next 30 days. It’s a pace for each day: your usual day of spending, or less if keeping to that would take you below your floor before payday. Keep to it, and every bill before payday is still covered.',
+        p: 'Left to spend is on Home. It’s one number until your next payday, with what that comes to a day under it.',
       },
       {
-        p: 'If most of your spending has a limit and your budget leaves less than that, it shows the budget’s figure instead, with Left in your budget under it. Forecast then says what your money allows as well.',
+        p: 'It starts from the money in the accounts you spend from: cash, e-wallets, and banks set to spending. Then it takes off the bills, loan payments and debts due before payday, and what each credit card owes. What’s left is yours to spend. Savings and investments are left alone.',
       },
       {
-        p: 'Forecast shows the sum behind it. It starts from your cash and banks, less what your cards owe, then takes off the bills due, your everyday spending and your floor. What’s left is To spare. It says when most of that is your savings.',
+        p: 'A card purchase comes off the day you buy it, so paying the card later doesn’t change the number. Marking a bill as paid doesn’t either: it was already taken off. Pay isn’t counted until it lands.',
+      },
+      { p: 'Press it to see what it adds up from.' },
+      {
+        p: 'With no payday to count to, it looks at the next 2 weeks. If more is due than you have, it says how much you’re short by.',
       },
       {
-        p: 'The line under it says how far it looks: Until payday, or For the next 2 weeks when no payday is coming. It turns red if money could run short, and amber if you could dip below your floor.',
+        tip: 'Does your salary go to a bank that counts as savings? The list says so. Press Count it, or open the account, press Edit and choose Spending.',
       },
-      { p: 'Below it are the next few things due: bills, card statements, loan payments and pay.' },
       {
-        tip: 'Seeing Add your payday to see what’s ahead? Spendr hasn’t found your pay yet. Add it on Recurring as Income.',
+        tip: 'A floor in Forecast settings is kept out of the number too, unless your savings already cover it.',
       },
     ],
     related: ['forecast', 'add-payday', 'add-bill'],

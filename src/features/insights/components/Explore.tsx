@@ -16,7 +16,7 @@ import { CHART_COLORS } from './Charts'
 import type { InsightsData, AccountShare } from '@/features/insights/hooks/useInsightsData'
 import type { buildForecast } from '@/features/insights/lib/forecast'
 import type { useNetWorthSeries } from '@/features/insights/lib/netWorthOverTime'
-import type { ToSpend } from '@/features/insights/lib/safeWords'
+import type { LeftToSpend } from '@/features/payday/lib/leftToSpend'
 
 /**
  * The rest of Insights, as four cards that each open a page: how the
@@ -183,11 +183,11 @@ export interface ExploreProps {
   range: string
   netWorth: ReturnType<typeof useNetWorthSeries>
   forecast?: ReturnType<typeof buildForecast> | null
-  /** Safe to spend, the budget counted in: insights/hooks/useToSpend. */
-  safe?: ToSpend | null
+  /** The figure Home leads with: payday/hooks/useLeftToSpend. */
+  left?: LeftToSpend | null
 }
 
-export default function Explore({ data, range, netWorth, forecast = null, safe = null }: ExploreProps) {
+export default function Explore({ data, range, netWorth, forecast = null, left = null }: ExploreProps) {
   const { daily, multiBarData, rankedExpenses, accountBreakdown, catMap } = data
 
   // ── Trend: the spending's shape, and its busiest day or month ──
@@ -307,13 +307,13 @@ export default function Explore({ data, range, netWorth, forecast = null, safe =
         {/* The one card that looks forward, full width under the four that
             look back - it is a different question, and it keeps its own
             range, as Net worth does. */}
-        {forecast && safe && (
+        {forecast && left && (
           <Tile
             to="/insights/forecast"
             zoom="forecast"
             title="Forecast"
             wide
-            label={`Forecast. Safe to spend ${fmt(safe.value)} ${safe.unit}`.trim()}
+            label={`Forecast. ${left.left < 0 ? 'Short by' : 'Left to spend'} ${fmt(Math.abs(left.left))}`}
             caption={
               forecast.firstNegative ? (
                 <span className="text-red-500 dark:text-red-400">
@@ -327,10 +327,15 @@ export default function Explore({ data, range, netWorth, forecast = null, safe =
           >
             <span className="flex items-end gap-4">
               <span className="flex flex-col shrink-0">
-                <span className="text-11 text-slate-500 dark:text-slate-400">Safe to spend</span>
-                <span className="text-17 font-semibold text-slate-900 dark:text-white tabular-nums">
-                  {fmtCompact(safe.value)}
-                  {safe.unit && <span className="text-11 font-medium text-slate-500 dark:text-slate-400"> a day</span>}
+                <span className="text-11 text-slate-500 dark:text-slate-400">
+                  {left.left < 0 ? 'Short by' : 'Left to spend'}
+                </span>
+                <span
+                  className={`text-17 font-semibold tabular-nums ${
+                    left.left < 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'
+                  }`}
+                >
+                  {fmtCompact(Math.abs(left.left))}
                 </span>
               </span>
               <span className="flex-1 min-w-0">

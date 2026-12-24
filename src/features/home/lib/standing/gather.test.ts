@@ -136,8 +136,7 @@ const txs = [
 ] as unknown as Transaction[]
 
 const forecast = {
-  safeToSpend: 84313,
-  safeUntil: new Date(2026, 9, 15),
+  payday: new Date(2026, 9, 15),
   start: 92262,
   floor: 0,
   firstNegative: null as { date: Date } | null,
@@ -173,7 +172,15 @@ const forecast = {
   ],
 }
 
-const base = { now: NOW, name: ' James ', base: 'PHP', txs, accounts, categories, forecast, worthChange: -13280 }
+const left = {
+  left: 21400,
+  perDay: 1070,
+  hasSpending: true,
+  uncounted: [] as unknown[],
+  period: { kind: 'payday', until: new Date(2026, 9, 15) },
+}
+
+const base = { now: NOW, name: ' James ', base: 'PHP', txs, accounts, categories, forecast, left, worthChange: -13280 }
 
 describe('gatherFacts: what happened', () => {
   const f = gatherFacts(base)
@@ -236,8 +243,9 @@ describe('gatherFacts: what is planned and what it is worth', () => {
     ])
   })
 
-  it('takes the bills, the pay and the safe figure from the forecast', () => {
-    expect(f.plan?.safe).toBe(84313)
+  it('takes the bills and the pay from the forecast, and left to spend from Home', () => {
+    expect(f.plan?.left).toBe(21400)
+    expect(f.plan?.leftPerDay).toBe(1070)
     expect(f.plan?.payDate).toEqual(new Date(2026, 9, 15))
     expect(f.plan?.payName).toBe('Salary')
     expect(f.plan?.payAmount).toBe(24000)
@@ -246,6 +254,19 @@ describe('gatherFacts: what is planned and what it is worth', () => {
       ['BPI Credit', 4608, 'card'],
     ])
     expect(f.plan?.liquid).toBe(92262)
+  })
+
+  it('leaves the figure out while the account they live on is not in it', () => {
+    const plan = gatherFacts({ ...base, left: { ...left, left: -900, uncounted: [{}] } }).plan
+    expect(plan?.left).toBeNull()
+    expect(plan?.leftPerDay).toBeNull()
+  })
+
+  it('names the pay on the day Home counts to, not a small one before it', () => {
+    const allowance = { ...forecast.events[1], name: 'Allowance', amount: 500, date: new Date(2026, 9, 13) }
+    const plan = gatherFacts({ ...base, forecast: { ...forecast, events: [allowance, ...forecast.events] } }).plan
+    expect(plan?.payName).toBe('Salary')
+    expect(plan?.payDate).toEqual(new Date(2026, 9, 15))
   })
 
   it('has no plan until the forecast is ready', () => {

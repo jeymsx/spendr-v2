@@ -57,7 +57,7 @@ try {
   check('Home: found pay in Next 30 days', /Usual pay|Until payday/.test(home), home.slice(0, 200))
   await open(APP + '/insights/forecast', 3000)
   const fc = await text()
-  check('Forecast: what is safe to spend, until payday', /Safe to spend/.test(fc) && /Until payday/.test(fc))
+  check('Forecast: what is left to spend, and from what', /Left to spend/.test(fc) && /What it adds up from/.test(fc))
   check(
     'Forecast: the sliders open its settings',
     await s.evaluate(`!!document.querySelector('button[aria-label="Forecast settings"]')`),

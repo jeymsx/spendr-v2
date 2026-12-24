@@ -72,38 +72,46 @@ try {
 
     await open('/insights/forecast', '/Coming up/')
     t = await text()
-    check('leads with a day’s worth', /Safe to spend\s+₱[\d,.]+\s+a day/.test(t), t.slice(0, 200))
-    const sum = pesos(t.slice(t.indexOf('Cash and banks'), t.indexOf('Coming up')).replace(/days? of ₱[\d,.]+/g, ''))
+    const figure = t.match(/Left to spend\s+₱([\d,.]+)/)?.[1]
+    check('leads with what is left to spend', !!figure && /₱[\d,.]+ a day until/.test(t), t.slice(0, 200))
+    // The second line of a row is about it, not in the sum: "₱24,000 came in Dec 15".
+    const sum = pesos(
+      t
+        .slice(t.indexOf('In your spending accounts'), t.indexOf('What the line counts'))
+        .replace(/₱[\d,.]+ (?=[a-z])/g, '')
+        .replace(/(₱[\d,]+)(?![\d,.])/g, '$1.00'),
+    )
     const left = sum.pop()
     check('the sum adds up', near(Math.abs(sum.reduce((a, b) => a + b, 0)), left), `${sum} = ${left}`)
     check('nothing runs off the side', !(await fits()), await fits())
     await S.shot(`forecast-top-${tag}.png`)
-    await shotAt('Until payday', `forecast-sum-${tag}.png`)
+    await shotAt('What it adds up from', `forecast-sum-${tag}.png`)
     await shotAt('Coming up', `forecast-ahead-${tag}.png`)
 
     await open('/', '/Next 30 days/')
-    check('Home says the same', /Safe to spend\s+₱[\d,.]+\s+a day/.test(await text()))
+    check('Home says the same', (await text()).includes(`₱${figure?.replace(/\.00$/, '')} left`), figure)
     await shotAt('Next 30 days', `forecast-home-${tag}.png`)
     await open('/insights', '/Forecast/')
-    check('and so does Insights', /Safe to spend\s+₱[\d,.]+K?\s+a day/.test(await text()))
+    check('and so does Insights', /Left to spend\s+₱[\d,.]+K?/.test(await text()))
     await S.evaluate(
       `document.querySelector('a[href="/insights/forecast"], [aria-label^="Forecast"]')?.scrollIntoView({ block: 'center' })`,
     )
     await sleep(600)
     await S.shot(`forecast-tile-${tag}.png`)
   } else {
-    await open('/', '/Safe to spend/')
-    check('Home gives it by the day', /A day, until payday/.test(await text()))
+    await open('/', '/Left to spend/')
+    const home = (await text()).match(/Left to spend\s+₱([\d,.]+)/)?.[1]
+    check('Home gives it, and by the day', !!home && /₱[\d,.]+ a day until/.test(await text()))
     await S.shot(`forecast-home-${tag}.png`)
     await open('/insights?tab=forecast', '/Insights/')
     // Pressed until it answers: the tabs are drawn a moment before they can be pressed.
     await S.until(
-      `(() => { if (/To spare|Short by/.test(document.getElementById('root').innerText)) return true; [...document.querySelectorAll('button, a')].find(b => b.textContent.trim() === 'Forecast' && !b.closest('nav'))?.click(); return false })()`,
+      `(() => { if (/Tightest day/.test(document.getElementById('root').innerText)) return true; [...document.querySelectorAll('button, a')].find(b => b.textContent.trim() === 'Forecast' && !b.closest('nav'))?.click(); return false })()`,
       20000,
     )
     await sleep(1000)
     const t = await text()
-    check('Insights gives the pace and what is spare', /A day, until payday/.test(t) && /To spare|Short by/.test(t), t)
+    check('Insights gives the same figure', t.match(/Left to spend\s+₱([\d,.]+)/)?.[1] === home, t)
     await S.shot(`forecast-${tag}.png`)
   }
 } catch (e) {

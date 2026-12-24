@@ -58,10 +58,10 @@ export interface BudgetFact {
 }
 
 export interface PlanFact {
-  /** Safe to spend, from the forecast. */
-  safe: number | null
-  /** The same as a daily pace, with a usual day to go by. */
-  safePerDay?: number | null
+  /** Left to spend until payday, the figure Home leads with. Below zero when more is due than there is. */
+  left: number | null
+  /** What that is a day. */
+  leftPerDay?: number | null
   payDate: Date | null
   payName: string | null
   payAmount: number | null

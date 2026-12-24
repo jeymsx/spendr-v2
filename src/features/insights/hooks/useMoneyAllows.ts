@@ -1,23 +1,21 @@
-import useForecast from '@/features/insights/hooks/useForecast'
-import { safeFigure, safeUntilWords } from '@/features/insights/lib/safeWords'
-import { inSentence } from '@/shared/lib/dayWords'
-import { fmt } from '@/shared/lib/money/money'
+import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
+import { dayMoney, untilWords } from '@/features/payday/lib/leftWords'
 
 /**
  * What the Budget page says when the money is the tighter of the two: "Your
- * money allows ₱300.00 a day until payday, Dec 29".
+ * money allows ₱300 a day until Dec 29".
  *
- * Home shows the lower of the budget and the money (safeWords.ts toSpend). With
- * the budget the lower one, both pages have the same figure. With the money,
- * the budget's own "A day" is more than Home said is safe, so the page that
- * shows it has to say so.
+ * The budget is what you meant to spend this month, and left to spend is what
+ * there is until payday. When a day of the budget is more than a day of the
+ * money, the page that shows the budget has to say so.
  *
  * @param perDay  what the budget leaves a day
  */
 export default function useMoneyAllows(perDay: number): string | null {
-  const { forecast } = useForecast(30)
-  if (!forecast) return null
-  const money = safeFigure(forecast)
-  if (!money.unit || money.value >= perDay) return null
-  return `Your money allows ${fmt(money.value)} ${money.unit} ${inSentence(safeUntilWords(forecast))}`
+  const left = useLeftToSpend()
+  if (!left || !left.hasSpending || left.perDay >= perDay) return null
+  // The account they live on is not in it, so the figure would only mislead.
+  if (left.uncounted.length > 0) return null
+  if (left.left <= 0.005) return `Your money is spoken for ${untilWords(left.period)}`
+  return `Your money allows ${dayMoney(left.perDay)} a day ${untilWords(left.period)}`
 }

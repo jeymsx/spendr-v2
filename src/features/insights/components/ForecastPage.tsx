@@ -4,22 +4,24 @@ import { useNavigate } from 'react-router-dom'
 
 import { toUpcomingItem } from '@/features/home/components/Upcoming'
 import useForecast from '@/features/insights/hooks/useForecast'
-import useToSpend from '@/features/insights/hooks/useToSpend'
 import { FORECAST_SETTINGS_PATH } from '@/features/insights/lib/forecast'
 import { AHEAD_RANGES, setInsights, useInsightsState } from '@/features/insights/lib/period'
-import { safeUntilWords } from '@/features/insights/lib/safeWords'
 import { useArrival, useZoomBack } from '@/features/insights/lib/zoom'
+import { LeftOut, LeftRows } from '@/features/payday/components/LeftBreakdown'
+import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
+import { leftNote, leftWords, periodWords } from '@/features/payday/lib/leftWords'
 import SubPage from '@/shared/components/SubPage'
 import { useTable } from '@/shared/hooks/useTable'
-import { inSentence, onDay } from '@/shared/lib/dayWords'
+import { onDay } from '@/shared/lib/dayWords'
 import { fmt } from '@/shared/lib/money/money'
 import { CAVEAT, MONEY_IN, MONEY_OUT } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
-import DetailRow from '@/shared/ui/DetailRow'
+import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
+import ListRow from '@/shared/ui/ListRow'
 import RangePills from '@/shared/ui/RangePills'
 import RollingNumber from '@/shared/ui/RollingNumber'
 import SectionHeading from '@/shared/ui/SectionHeading'
@@ -46,10 +48,10 @@ const short = (d: Date) => DAY_LABEL.format(d)
  *
  * Top to bottom it answers three questions, in the order people ask them:
  *
- *   Can I spend today?   Safe to spend, as a pace for each day, and until when.
+ *   Can I spend today?   Left to spend, the figure Home leads with, and until when.
  *   When is it tight?    The line, the floor on it, the tightest day.
- *   What makes it so?    The sum up to payday, then every bill, payday and
- *                        payment ahead.
+ *   What makes it so?    What left to spend adds up from, what the line
+ *                        counts, then every bill, payday and payment ahead.
  *
  * Nothing on it is typed in here except the floor - everything comes from
  * Recurring, your loans, your debts, your cards and the pay your history
@@ -66,7 +68,7 @@ export default function ForecastPage() {
   /* How much of the past leads into the projection: about a third of the
      chart, so today sits left of centre and most of the width is ahead. */
   const { forecast, floor, settings } = useForecast(range.days, Math.min(60, Math.max(14, Math.round(range.days / 3))))
-  const safe = useToSpend(forecast)
+  const left = useLeftToSpend()
   /* The likely range is a setting, and has nothing to draw around a figure
      you set yourself - that is what you said, not a guess from weeks that vary. */
   const showBand = settings.band && settings.spend !== 'custom'
@@ -108,7 +110,7 @@ export default function ForecastPage() {
     </IconButton>
   )
 
-  if (!forecast || !safe) {
+  if (!forecast || !left) {
     return (
       <SubPage title="Forecast" onBack={back} action={tune}>
         <div className={arrival}>
@@ -123,10 +125,10 @@ export default function ForecastPage() {
   const neg = forecast.firstNegative
   const under = forecast.firstBelowFloor
   const color = neg ? MONEY_OUT : under ? CAVEAT : MONEY_IN
-  const sum = forecast.safeSum
-  /* Keeping to the usual day would go under the floor before payday, so the
-     pace is less than usual: said, or it reads as the usual one. */
-  const slower = forecast.safePerDay != null && forecast.dailySpend != null && forecast.safePerDay < forecast.dailySpend
+  const words = leftWords(left)
+  // Less a day than your usual day costs: said, or it reads as the usual one.
+  const usual = forecast.dailySpend ?? 0
+  const slower = !words.sentence && left.perDay < usual
   const tuneIt = () => navigate(FORECAST_SETTINGS_PATH)
 
   return (
@@ -134,27 +136,18 @@ export default function ForecastPage() {
       <div className={arrival}>
         {/* ── Can I spend today? ── */}
         <section className="px-5 text-center">
-          <SectionLabel inset="none">Safe to spend</SectionLabel>
-          <p className="mt-2 text-38 leading-none font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
-            <RollingNumber id="forecast:safe" value={safe.value} format={v => fmt(v, base)} />
-            {safe.unit && (
-              <span className="text-17 font-medium tracking-normal text-slate-500 dark:text-slate-400">
-                {' '}
-                {safe.unit}
-              </span>
-            )}
+          <SectionLabel inset="none">Left to spend</SectionLabel>
+          <p
+            className={`mt-2 text-38 leading-none font-semibold tracking-tight tabular-nums ${
+              words.short ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'
+            }`}
+          >
+            <RollingNumber id="forecast:left" value={left.left} format={v => fmt(v, base)} />
           </p>
-          <p className="mt-2 text-13 text-slate-500 dark:text-slate-400">{safe.line}</p>
-          {/* The budget is the tighter of the two, so what the money itself
-              allows is said under it: it is what the rest of the page is about. */}
-          {safe.money != null && (
-            <p className="mt-1 text-13 text-slate-500 dark:text-slate-400 text-balance">
-              Your money allows {fmt(safe.money, base)} a day {inSentence(safeUntilWords(forecast))}
-            </p>
-          )}
-          {safe.money == null && slower && (
+          <p className="mt-2 text-13 text-slate-500 dark:text-slate-400">{leftNote(left)}</p>
+          {slower && (
             <p className="mt-1 text-13 font-medium text-amber-600 dark:text-amber-400">
-              Your usual is {fmt(forecast.dailySpend ?? 0, base)} a day
+              Your usual is {fmt(usual, base)} a day
             </p>
           )}
         </section>
@@ -193,72 +186,13 @@ export default function ForecastPage() {
           </div>
         </section>
 
-        {/* ── The sum, from today to the lowest day before payday ── */}
+        {/* ── What left to spend adds up from ── */}
         <section className="mt-8">
-          <SectionHeading>{forecast.safeUntil ? 'Until payday' : 'The next 2 weeks'}</SectionHeading>
+          <SectionHeading subtitle={periodWords(left.period)}>What it adds up from</SectionHeading>
           <Card clip className="mx-5">
-            <DetailRow
-              label={settings.savings ? 'Cash and banks' : 'Spending accounts'}
-              value={fmt(forecast.start, base)}
-              sub="Less what cards owe"
-            />
-            {sum.comingIn > 0.005 && <DetailRow label="Coming in" value={`+${fmt(sum.comingIn, base)}`} />}
-            {sum.due > 0.005 && (
-              <DetailRow
-                label="Bills due"
-                value={`−${fmt(sum.due, base)}`}
-                sub={sum.dueCount === 1 ? '1 payment' : `${sum.dueCount} payments`}
-              />
-            )}
-            {!(sum.days === 0 && forecast.dailySpend) && (
-              <Tunable onOpen={tuneIt}>
-                <DetailRow
-                  label="Everyday spending"
-                  value={
-                    forecast.dailySpend
-                      ? `−${fmt(sum.everyday, base)}`
-                      : settings.spend === 'custom'
-                        ? 'None'
-                        : 'Not yet'
-                  }
-                  sub={
-                    forecast.dailySpend
-                      ? `${sum.days} ${sum.days === 1 ? 'day' : 'days'} of ${fmt(forecast.dailySpend, base)}`
-                      : settings.spend === 'custom'
-                        ? 'Set by you'
-                        : 'Needs a few weeks of spending'
-                  }
-                />
-              </Tunable>
-            )}
-            <button
-              type="button"
-              onClick={() => setFloorOpen(true)}
-              className="press press-fade w-full text-left active:bg-slate-50 dark:active:bg-white/[0.04]"
-            >
-              <DetailRow
-                label="Floor"
-                value={floor > 0 ? `−${fmt(floor, base)}` : 'None'}
-                sub="The least you want to keep"
-              />
-            </button>
-            <div className="flex items-baseline justify-between gap-4 px-4 py-3.5">
-              <span className="text-14 font-semibold text-slate-800 dark:text-white">
-                {sum.left < 0 ? 'Short by' : 'To spare'}
-              </span>
-              <span className="text-right">
-                <span
-                  className={`block text-15 font-bold tabular-nums ${
-                    sum.left < 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'
-                  }`}
-                >
-                  {fmt(Math.abs(sum.left), base)}
-                </span>
-                {sum.left > 0 && sum.mostlySavings && (
-                  <span className="block mt-0.5 text-11 text-slate-400 dark:text-slate-500">Mostly your savings</span>
-                )}
-              </span>
-            </div>
+            <LeftRows l={left} />
+            {(left.uncounted.length > 0 || left.missing.length > 0) && <Divider />}
+            <LeftOut l={left} />
           </Card>
           {!forecast.hasIncome && (
             <Card padding="md" className="mt-3 mx-5">
@@ -279,6 +213,52 @@ export default function ForecastPage() {
           )}
         </section>
 
+        {/* ── What the line counts besides what is coming up ── */}
+        <section className="mt-8">
+          <SectionHeading>What the line counts</SectionHeading>
+          <Card clip className="mx-5">
+            <ListRow
+              onClick={tuneIt}
+              title="Starts from"
+              sub={`${settings.savings ? 'Cash and banks' : 'Spending accounts'}, less what cards owe`}
+              value={fmt(forecast.start, base)}
+              opens
+              line
+            />
+            <ListRow
+              onClick={tuneIt}
+              title="Everyday spending"
+              sub={
+                forecast.dailySpend
+                  ? settings.spend === 'custom'
+                    ? 'Set by you'
+                    : settings.spend === 'cautious'
+                      ? 'From a busier week than usual'
+                      : 'From your usual week'
+                  : settings.spend === 'custom'
+                    ? 'Set by you'
+                    : 'Needs a few weeks of spending'
+              }
+              value={
+                forecast.dailySpend
+                  ? `${fmt(forecast.dailySpend, base)} a day`
+                  : settings.spend === 'custom'
+                    ? 'None'
+                    : 'Not yet'
+              }
+              opens
+              line
+            />
+            <ListRow
+              onClick={() => setFloorOpen(true)}
+              title="Floor"
+              sub="The least you want to keep"
+              value={floor > 0 ? fmt(floor, base) : 'None'}
+              opens
+            />
+          </Card>
+        </section>
+
         {/* ── Every event ahead, by day ── */}
         <section className="mt-8">
           <SectionHeading>Coming up</SectionHeading>
@@ -297,23 +277,5 @@ export default function ForecastPage() {
 
       <FloorSheet open={floorOpen} onClose={() => setFloorOpen(false)} floor={floor} currency={base} />
     </SubPage>
-  )
-}
-
-interface TunableProps {
-  onOpen: () => void
-  children: React.ReactNode
-}
-
-/** A row of the sum that opens the settings behind it. */
-function Tunable({ onOpen, children }: TunableProps) {
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="press press-fade w-full text-left active:bg-slate-50 dark:active:bg-white/[0.04]"
-    >
-      {children}
-    </button>
   )
 }

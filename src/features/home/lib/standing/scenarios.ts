@@ -73,7 +73,7 @@ export const SAMPLE_FACTS: StandingFacts = {
     ],
   },
   plan: {
-    safe: 84313,
+    left: 84313,
     payDate: new Date(2026, 9, 15),
     payName: 'Salary',
     payAmount: 24000,
@@ -192,7 +192,7 @@ export const SCENARIOS: Scenario[] = [
       },
       budget: budgetWith({ Rent: 6100, Groceries: 3100, Food: 2200, Transpo: 1800, Personal: 1000 }),
       plan: {
-        safe: 61000,
+        left: 61000,
         payDate: new Date(2026, 9, 31),
         payName: 'Salary',
         payAmount: 52000,
@@ -238,7 +238,7 @@ export const SCENARIOS: Scenario[] = [
       },
       budget: budgetWith({ Food: 7900, Shopping: 3900, Groceries: 4100, Transpo: 1600, Personal: 1100, Bills: 2000 }),
       plan: {
-        safe: 38000,
+        left: 38000,
         payDate: new Date(2026, 9, 15),
         payName: 'Salary',
         payAmount: 24000,
@@ -282,7 +282,7 @@ export const SCENARIOS: Scenario[] = [
         Health: 1800,
       }),
       plan: {
-        safe: 2600,
+        left: 2600,
         payDate: new Date(2026, 9, 31),
         payName: 'Salary',
         payAmount: 24000,
@@ -331,7 +331,7 @@ export const SCENARIOS: Scenario[] = [
       },
       budget: budgetWith({ Rent: 14000, Food: 5600, Groceries: 4400, Transpo: 2400, Shopping: 2200, Bills: 1800 }),
       plan: {
-        safe: 0,
+        left: 0,
         payDate: new Date(2026, 9, 15),
         payName: 'Salary',
         payAmount: 24000,
@@ -392,7 +392,7 @@ export const SCENARIOS: Scenario[] = [
         Health: 1600,
       }),
       plan: {
-        safe: 22000,
+        left: 22000,
         payDate: new Date(2026, 9, 31),
         payName: 'Salary',
         payAmount: 52000,
@@ -422,7 +422,7 @@ export const SCENARIOS: Scenario[] = [
       },
       budget: budgetWith({ Rent: 12000, Food: 3100, Groceries: 2100, Transpo: 900, Personal: 700, Shopping: 1000 }),
       plan: {
-        safe: 78000,
+        left: 78000,
         payDate: new Date(2026, 9, 15),
         payName: 'Salary',
         payAmount: 24000,
@@ -469,7 +469,7 @@ export const SCENARIOS: Scenario[] = [
       },
       budget: budgetWith({ Rent: 12000, Groceries: 400 }),
       plan: {
-        safe: 91000,
+        left: 91000,
         payDate: new Date(2026, 9, 15),
         payName: 'Salary',
         payAmount: 24000,
@@ -508,7 +508,7 @@ export const SCENARIOS: Scenario[] = [
         Health: 1500,
       }),
       plan: {
-        safe: 70000,
+        left: 70000,
         payDate: new Date(2026, 10, 15),
         payName: 'Salary',
         payAmount: 24000,
@@ -601,7 +601,7 @@ export const SCENARIOS: Scenario[] = [
       },
       budget: budgetWith({}),
       plan: {
-        safe: 60000,
+        left: 60000,
         payDate: new Date(2026, 9, 15),
         payName: 'Salary',
         payAmount: 24000,
@@ -635,7 +635,7 @@ export const SCENARIOS: Scenario[] = [
       },
       budget: null,
       plan: {
-        safe: 84313,
+        left: 84313,
         payDate: new Date(2026, 9, 15),
         payName: 'Salary',
         payAmount: 24000,
@@ -678,7 +678,7 @@ export const SCENARIOS: Scenario[] = [
       worth: { total: -14200, spending: 3100, savings: 0, invested: 0, owed: 17300, owedToYou: 0, changeMonth: -2200 },
       cards: [{ name: 'BPI Credit', owed: 17300, limit: 25000, free: 7700 }],
       plan: {
-        safe: 900,
+        left: 900,
         payDate: new Date(2026, 9, 31),
         payName: 'Salary',
         payAmount: 30000,
@@ -713,7 +713,7 @@ export const SCENARIOS: Scenario[] = [
         Health: 1200,
       }),
       plan: {
-        safe: 70000,
+        left: 70000,
         payDate: new Date(2026, 9, 15),
         payName: 'Salary',
         payAmount: 24000,
@@ -749,7 +749,7 @@ export const SCENARIOS: Scenario[] = [
         Health: 1200,
       }),
       plan: {
-        safe: 40000,
+        left: 40000,
         payDate: new Date(2026, 9, 15),
         payName: 'Salary',
         payAmount: 24000,
@@ -780,7 +780,7 @@ export const SCENARIOS: Scenario[] = [
       },
       budget: budgetWith({ Rent: 12000, Food: 2400, Groceries: 1800, Transpo: 800, Personal: 800 }),
       plan: {
-        safe: 64000,
+        left: 64000,
         payDate: new Date(2026, 10, 1),
         payName: 'Salary',
         payAmount: 52000,
@@ -810,7 +810,7 @@ export const SCENARIOS: Scenario[] = [
       },
       budget: budgetWith({ Rent: 12000, Food: 8600, Groceries: 2600, Transpo: 1200, Shopping: 2500, Bills: 800 }),
       plan: {
-        safe: 60000,
+        left: 60000,
         payDate: new Date(2026, 9, 31),
         payName: 'Salary',
         payAmount: 52000,
@@ -884,7 +884,7 @@ export const SCENARIOS: Scenario[] = [
         ],
       },
       plan: {
-        safe: 2400,
+        left: 2400,
         payDate: new Date(2026, 9, 15),
         payName: 'Paycheck',
         payAmount: 2100,
@@ -936,7 +936,7 @@ export const SCENARIOS: Scenario[] = [
       },
       budget: budgetWith({ Rent: 12000, Food: 3900, Groceries: 3100, Transpo: 1700, Personal: 1000, Bills: 2400 }),
       plan: {
-        safe: 82000,
+        left: 82000,
         payDate: new Date(2026, 10, 1),
         payName: 'Salary',
         payAmount: 52000,

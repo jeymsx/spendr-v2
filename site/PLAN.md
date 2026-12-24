@@ -60,7 +60,7 @@ Tarsi's structure, Spendr's content:
 
 | # | Tarsi | Spendr |
 | --- | --- | --- |
-| 1 | Hero: headline, store buttons, "30,000+ people" | "Every peso, accounted for.": **Open Spendr** and **Add to home screen**, three true promises (free, no account needed, works offline), two phones with the demo ledger, and a Safe to spend card, a transaction and a badge floating beside them |
+| 1 | Hero: headline, store buttons, "30,000+ people" | "Every peso, accounted for.": **Open Spendr** and **Add to home screen**, three true promises (free, no account needed, works offline), two phones with the demo ledger, and a Left to spend card, a transaction and a badge floating beside them |
 | 2 | "Backed by" | The 29 banks and e-wallets and 35 investments and loans the app knows by name, as moving rows, with the not-affiliated line |
 | 3 | Three benefits | Three benefits with the app's glass pictures: see where it goes; stay ahead of the month; pay off and save up |
 | 4 | Screenshot carousel | Store-style cards of real screens, drifting past, with a pause button |

@@ -27,13 +27,20 @@ export type ForecastEventLike = Partial<Pick<ForecastEvent, 'name' | 'amount' | 
 /** The forecast, as much of it as the note reads (features/insights/lib/forecast.ts buildForecast). */
 export interface ForecastLike {
   events?: ForecastEventLike[]
-  safeToSpend?: number | null
-  safePerDay?: number | null
-  safeUntil?: Date | null
+  payday?: Date | null
   start?: number | null
   floor?: number | null
   firstNegative?: { date: Date } | null
   firstBelowFloor?: { date: Date } | null
+}
+
+/** Left to spend, as much of it as the note reads (features/payday/lib/leftToSpend.ts). */
+export interface LeftLike {
+  left: number
+  perDay: number
+  hasSpending: boolean
+  uncounted: readonly unknown[]
+  period: { kind: string; until: Date }
 }
 
 /** The kinds of event the note lists as due. */
@@ -67,6 +74,7 @@ export function gatherFacts({
   includeDebts = true,
   rates = null,
   forecast = null,
+  left = null,
   worthChange = null,
 }: {
   now: Date
@@ -85,6 +93,8 @@ export function gatherFacts({
   rates?: RateTable | null
   /** features/insights/lib/forecast.ts buildForecast, or null while it is being worked out. */
   forecast?: ForecastLike | null
+  /** What Home leads with. */
+  left?: LeftLike | null
   /** How net worth has moved since the 1st. */
   worthChange?: number | null
 }): StandingFacts {
@@ -188,13 +198,17 @@ export function gatherFacts({
   let plan: PlanFact | null = null
   if (forecast) {
     const events = forecast.events ?? []
+    // The payday Home counts to, so a small allowance before it is not named as the salary.
+    const payday = left?.period.kind === 'payday' ? left.period.until : (forecast.payday ?? null)
     const pay = events
-      .filter(e => e.sign === 1 && e.kind === 'income' && e.date >= new Date(y, m, day))
+      .filter(e => e.sign === 1 && e.kind === 'income' && e.date >= (payday ?? new Date(y, m, day)))
       .sort((a, b) => +a.date - +b.date)[0]
+    // Not said when it leaves out the account they live on: Home says that instead.
+    const money = left?.hasSpending && left.uncounted.length === 0 ? left : null
     plan = {
-      safe: typeof forecast.safeToSpend === 'number' ? forecast.safeToSpend : null,
-      safePerDay: forecast.safePerDay ?? null,
-      payDate: forecast.safeUntil ?? pay?.date ?? null,
+      left: money?.left ?? null,
+      leftPerDay: money && money.left > 0 ? money.perDay : null,
+      payDate: payday ?? pay?.date ?? null,
       payName: pay?.name ?? null,
       payAmount: pay ? num(pay.amount) : null,
       bills: events
