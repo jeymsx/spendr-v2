@@ -1,100 +1,11 @@
 // Every screen with the realistic worst case (worst-data.mjs): nothing wider
 // than its page, no table past its panel, nothing spilling out of its card, no
 // words cut off without an ellipsis, no amount shortened, no words on top of
-// each other.
-//
-//   W=1440          a computer; under 760 is a phone (W=393)
-//   THEME=dark
-//   SHEETS=1        also press what is on each page, and check what opens
-//   ONLY=/a,/b      just these pages
-//   PART=2/3        the second third of them, to run three side by side
-//   SHOTS=1         a picture of every page; one that fails is always kept
+// each other. The same with nothing in the ledger, one of everything, and years
+// of it (DATA=empty, one, many), which is where "1 accounts" and a page that
+// never stops loading hide. The switches are walk.mjs's.
 /* global document, getComputedStyle, NodeFilter */
-import { session, APP } from './harness.mjs'
-import { seedIdb } from './seed.mjs'
-import { worstData } from './worst-data.mjs'
-
-const W = Number(process.env.W || 1440)
-const PHONE = W < 760
-const THEME = process.env.THEME || 'light'
-const ONLY = process.env.ONLY?.split(',')
-const [PART, PARTS] = (process.env.PART || '1/1').split('/').map(Number)
-const SHEETS = !!process.env.SHEETS
-
-const BOTH = [
-  '/',
-  '/transactions',
-  '/accounts',
-  '/accounts/21',
-  '/accounts/22',
-  '/accounts/23',
-  '/accounts/25',
-  '/insights',
-  '/insights/trend',
-  '/insights/net-worth',
-  '/insights/forecast',
-  '/budget',
-  '/categories/Household%20supplies%20and%20repairs',
-  '/goals',
-  '/goals/90',
-  '/recurring',
-  '/recurring/60',
-  '/recurring/70',
-  '/recurring/60/edit',
-  '/debts',
-  '/debts/person/aleksandra%20wi%C5%9Bniewska-kowalczyk',
-  '/wishlist',
-  '/notes',
-  '/notifications',
-  '/expense',
-  '/inflow',
-  '/import',
-  '/accounts/new',
-  '/accounts/21/edit',
-  '/accounts/22/statements',
-  '/achievements',
-  '/help',
-  '/insights/accounts',
-  '/insights/expenses',
-  '/insights/forecast/settings',
-  '/insights/trend/settings',
-  '/recurring/new',
-  '/transactions/deleted',
-  '/transfer',
-  '/settings',
-  '/settings/categories',
-  '/settings/budgets',
-  '/settings/templates',
-  '/settings/accent',
-  '/settings/app-lock',
-  '/settings/backup',
-  '/settings/changelog',
-  '/settings/feedback',
-  '/settings/preferences',
-  '/settings/profile',
-  '/settings/rates',
-  '/settings/reports',
-  '/settings/sync',
-]
-const PAGES = [...BOTH, ...(PHONE ? ['/notes/deleted'] : ['/insights/spending', '/settings/deleted'])]
-
-/* Runs in the page. What a person could press on it, one of each kind: a
-   list's first two rows stand for the rest. Links that only change page are
-   left out, since those pages are on the list themselves. */
-function findPresses() {
-  const seen = {}
-  let n = 0
-  const root = document.querySelector('main, .d-page, .web-pane') ?? document.body
-  for (const el of root.querySelectorAll('button, [role="button"], tr[data-row], select')) {
-    el.removeAttribute('data-press')
-    if (el.disabled || el.tagName === 'SELECT' || !el.checkVisibility?.()) continue
-    const kind = el.tagName + el.className.toString()
-    if ((seen[kind] = (seen[kind] ?? 0) + 1) > 2 || n >= 14) continue
-    el.setAttribute('data-press', String(n++))
-  }
-  return n
-}
-const OPENED = '.sheet-panel, .d-drawer, .d-pop, [role="dialog"], [role="menu"]'
+import { walkApp } from './walk.mjs'
 
 /* Runs in the page. What a person would point at, not every stray pixel: a
    box inside something that scrolls sideways is where it should be. */
@@ -216,8 +127,22 @@ function findBreaks() {
         const y = Math.min(a.b.bottom, b.b.bottom) - Math.max(a.b.top, b.b.top)
         if (x > 3 && y > 6) say(`on top of "${b.el.textContent.trim().slice(0, 24)}"`, a.el, x)
       }
-  if (/\b(NaN|undefined|Invalid Date)\b/.test(document.body.innerText))
-    out.push('NaN, undefined or Invalid Date on the page')
+  const read = document.body.innerText
+  for (const bad of read.match(/\bNaN\b|\bundefined\b|\bnull\b|Invalid Date|\[object Object\]|\uFFFD/g) ?? [])
+    out.push(`"${bad}" on the page`)
+  // A figure as the machine keeps it: 0.30000000000000004.
+  for (const raw of read.match(/\d\.\d{4,}/g) ?? []) out.push(`a raw figure: ${raw}`)
+  // Half an emoji, which draws as a box.
+  if (/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(read))
+    out.push('half an emoji on the page')
+  // "1 accounts", "2 day left".
+  const FINE = /^(is|was|has|this|less|across|as|its|always|plus|minus|pass|gas|yes|us|vs|ms|gems|series)$/
+  for (const m of read.matchAll(/(?<![\d.,₱$/:+−-] ?)\b1 ([a-z]{2,}s)\b/g))
+    if (!FINE.test(m[1])) out.push(`"1 ${m[1]}"`)
+  for (const m of read.matchAll(
+    /(?<![\d.,₱$/:]) ?\b(0|[2-9]|\d{2,}) (day|month|week|year|account|transaction|entry|entries?|bill|note|row|goal|person|item|payment|statement|category|template|error)\b(?! )/g,
+  ))
+    if (m[2] !== 'entries') out.push(`"${m[1]} ${m[2]}"`)
   // One wide table breaks every row in it: three of a kind say enough.
   const counts = {}
   const few = out.filter(b => (counts[b.split(':')[0]] = (counts[b.split(':')[0]] ?? 0) + 1) <= 3)
@@ -225,92 +150,4 @@ function findBreaks() {
   return JSON.stringify(few)
 }
 
-const s = await session()
-
-let opened = 0
-const show = async p => {
-  // Moved to inside the app, as a tap does: a reload a page took five minutes.
-  await s.evaluate(
-    `history.pushState({}, '', ${JSON.stringify(p)}); dispatchEvent(new PopStateEvent('popstate')); true`,
-  )
-  await s.sleep(250)
-  /* The page's own words, twice the same. The menu bar alone is words enough
-     to look like a page, and an empty page breaks nowhere: this once passed
-     every phone page before it had loaded. */
-  const settled = await s.until(
-    `(() => {
-      const root = document.querySelector('main, .d-page, .web-pane') ?? document.body
-      const text = root.innerText.replace('Pull to sign in', '').trim()
-      const now = location.pathname + text
-      const same = window.__qaText === now
-      window.__qaText = now
-      return same && text.length > 20 && !document.querySelector('.d-skel, .skeleton, [aria-busy="true"]')
-    })()`,
-    15000,
-  )
-  await s.sleep(400)
-  return settled
-}
-
-/** Presses each kind of button on a page and checks whatever opens over it. */
-async function pressEverything(p) {
-  const n = await s.evaluate(`(${findPresses.toString()})()`)
-  const here = await s.evaluate('location.pathname + location.search')
-  for (let i = 0; i < n; i++) {
-    const label = await s.evaluate(
-      `(() => { const b = document.querySelector('[data-press="${i}"]'); if (!b) return null; const t = (b.getAttribute('aria-label') || b.textContent).trim().replace(/\\s+/g, ' ').slice(0, 40); b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return t })()`,
-    )
-    if (label == null) continue
-    await s.sleep(600)
-    if (await s.evaluate(`!!document.querySelector(${JSON.stringify(OPENED)})`)) {
-      const breaks = JSON.parse(await s.evaluate(`(${findBreaks.toString()})()`))
-      s.check(`${p} > ${label}`, breaks.length === 0, breaks.join(' | '))
-      if (breaks.length) await s.shot(`worst-${W}-${THEME}${p.replace(/[^\w]+/g, '_')}-press${i}.png`)
-      for (const type of ['keyDown', 'keyUp'])
-        await s.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
-      await s.sleep(450)
-    }
-    const stuck = await s.evaluate(`!!document.querySelector(${JSON.stringify(OPENED)})`)
-    if (stuck || (await s.evaluate('location.pathname + location.search')) !== here) {
-      if (stuck) await s.goto(APP + p, 1500)
-      await show(p)
-      await s.evaluate(`(${findPresses.toString()})()`)
-    }
-  }
-}
-try {
-  await s.send('Emulation.setDeviceMetricsOverride', {
-    width: W,
-    height: PHONE ? 851 : 900,
-    deviceScaleFactor: 1,
-    mobile: PHONE,
-  })
-  if (!PHONE) await s.send('Emulation.setTouchEmulationEnabled', { enabled: false })
-  await s.goto(APP + '/', 2500)
-  await s.evaluate(seedIdb())
-  await s.evaluate(worstData())
-  await s.evaluate(`localStorage.setItem('spendr-theme', ${JSON.stringify(THEME)});
-    localStorage.setItem('spendr-view-mode', ${JSON.stringify(PHONE ? 'mobile' : 'desktop')});
-    localStorage.setItem('spendr-sidebar', ${JSON.stringify(process.env.SIDEBAR ?? 'open')})`)
-  // The first load after the ledger lands celebrates badges; they are earned
-  // once, so one visit clears the way for the rest.
-  await s.goto(APP + '/', 2500)
-  await s.clickText('Back to Home')
-  for (const p of PAGES.filter((x, i) => (!ONLY || ONLY.includes(x)) && i % PARTS === PART - 1)) {
-    const before = s.consoleLog.length
-    const settled = await show(p)
-    opened++
-    const breaks = JSON.parse(await s.evaluate(`(${findBreaks.toString()})()`))
-    const errors = s.consoleLog.slice(before).filter(l => l.type === 'exception')
-    if (!settled) breaks.push('never finished loading')
-    if (errors.length) breaks.push('threw: ' + errors[0].text.slice(0, 120))
-    s.check(p, breaks.length === 0, breaks.join(' | '))
-    if (breaks.length || process.env.SHOTS)
-      await s.shot(`worst-${W}-${THEME}${decodeURIComponent(p).replace(/[^\w]+/g, '_')}.png`)
-    if (SHEETS) await pressEverything(p)
-  }
-  // A mistyped ONLY must not read as a pass.
-  if (!opened) s.check('some page was opened', false, String(process.env.ONLY))
-} finally {
-  await s.close()
-}
+await walkApp({ name: 'worst', probe: findBreaks })

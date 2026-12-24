@@ -3,9 +3,7 @@ import { FREQ_SHORT, dueStatus, DUE_TONE } from '@/features/recurring/lib/recurr
 import { isIncomeRecurring, isTransferRecurring } from '@/features/recurring/lib/recurringWrite'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
-import Divider from '@/shared/ui/Divider'
-import MiddleTruncate from '@/shared/ui/MiddleTruncate'
-import RowChevron from '@/shared/ui/RowChevron'
+import ListRow from '@/shared/ui/ListRow'
 
 import type { EnrichedRecurring } from '@/features/recurring/lib/recurringList'
 
@@ -42,16 +40,12 @@ export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
   const dim = !rec.active
 
   return (
-    <>
-      <button
-        onClick={() => onOpen(rec)}
-        data-web-id={`recurring-${rec.id}`}
-        className="w-full flex items-center gap-3 px-4 py-4 text-left
-          active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-      >
-        {/* The brand's own mark when the name is one we know, the category
-            tile when it is not. Both are the same 40px box, so the row does
-            not reflow between a Netflix and a Meralco. */}
+    <ListRow
+      onClick={() => onOpen(rec)}
+      data-web-id={`recurring-${rec.id}`}
+      /* The brand's own mark when the name is one we know, the category tile
+         when it is not. */
+      tile={
         <BillMark
           name={rec.name}
           cat={rec._cat}
@@ -60,73 +54,44 @@ export default function BillRow({ rec, onOpen, isLast }: BillRowProps) {
           dim={dim}
           boxClass="w-10 h-10 rounded-2xl"
         />
-
-        {/* Two lines, each sharing its own width: a long amount shortens the
-            name beside it, and not the date and account under that. */}
-        <span className="flex-1 min-w-0">
-          <span className="flex items-baseline justify-between gap-3 text-14 font-semibold">
-            <MiddleTruncate
-              text={rec.name}
-              className={`min-w-0 ${dim ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-white'}`}
-            />
+      }
+      title={rec.name}
+      cut="middle"
+      tone={dim ? 'quiet' : 'plain'}
+      value={`${income ? '+' : ''}${fmt(rec.amount, currencyOfAccountName(rec.account))}`}
+      valueTone={dim ? 'quiet' : income ? 'in' : 'plain'}
+      sub={
+        /* Paused replaces the date rather than sitting beside it. A paused
+           bill's "next" date is not going to happen, and showing one anyway is
+           the kind of detail that quietly misleads. */
+        dim ? (
+          `${where} · Paused`
+        ) : (
+          <>
             <span
-              className={`shrink-0 tabular-nums ${
-                dim
-                  ? 'text-slate-400 dark:text-slate-500'
-                  : income
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-slate-800 dark:text-white'
-              }`}
+              className={
+                income
+                  ? undefined
+                  : transfer && due?.tone === 'late'
+                    ? DUE_TONE.soon
+                    : DUE_TONE[due?.tone as keyof typeof DUE_TONE]
+              }
             >
-              {income ? '+' : ''}
-              {fmt(rec.amount, currencyOfAccountName(rec.account))}
+              {income && due?.tone === 'late' && due.days < 0
+                ? 'Not marked yet'
+                : transfer && due?.tone === 'late' && due.days < 0
+                  ? 'Not moved yet'
+                  : (due?.when ?? 'No date')}
             </span>
-          </span>
-          <span className="flex items-baseline justify-between gap-3 mt-0.5 text-11">
-            <span className="min-w-0 truncate">
-              {/* Paused replaces the date rather than sitting beside it. A
-                  paused bill's "next" date is not going to happen, and showing
-                  one anyway is the kind of detail that quietly misleads. */}
-              {dim ? (
-                <span className="text-slate-500 dark:text-slate-400">{where} · Paused</span>
-              ) : (
-                <>
-                  <span
-                    className={
-                      income
-                        ? 'text-slate-500 dark:text-slate-400'
-                        : transfer && due?.tone === 'late'
-                          ? DUE_TONE.soon
-                          : (DUE_TONE[due?.tone as keyof typeof DUE_TONE] ?? 'text-slate-500 dark:text-slate-400')
-                    }
-                  >
-                    {income && due?.tone === 'late' && due.days < 0
-                      ? 'Not marked yet'
-                      : transfer && due?.tone === 'late' && due.days < 0
-                        ? 'Not moved yet'
-                        : (due?.when ?? 'No date')}
-                  </span>
-                  {/* The account, and not the frequency: "Monthly" would say
-                      again what the /mo beside it does. */}
-                  <span className="text-slate-500 dark:text-slate-400">
-                    {' · '}
-                    {where}
-                  </span>
-                </>
-              )}
-            </span>
-            <span className="shrink-0 text-slate-400 dark:text-slate-500">
-              /{FREQ_SHORT[rec.frequency] ?? rec.frequency}
-            </span>
-          </span>
-        </span>
-
-        <RowChevron />
-      </button>
-      {/* Inset to the tile, not to the card: the row is led by a 40px mark,
-          so a full-width rule would cut the card rather than separate two
-          bills inside it. */}
-      {!isLast && <Divider inset="glyph" />}
-    </>
+            {/* The account, and not the frequency: "Monthly" would say again
+                what the /mo beside it does. */}
+            {` · ${where}`}
+          </>
+        )
+      }
+      note={`/${FREQ_SHORT[rec.frequency] ?? rec.frequency}`}
+      opens
+      line={!isLast}
+    />
   )
 }

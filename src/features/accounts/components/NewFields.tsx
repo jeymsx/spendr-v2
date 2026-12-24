@@ -64,7 +64,7 @@ export function BrandTile({ preset, selected, onPick }: BrandTileProps) {
         {selected && (
           <span
             className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-white text-primary
-            flex items-center justify-center shadow"
+            flex items-center justify-center"
           >
             <IconCheck />
           </span>
@@ -78,28 +78,5 @@ export function BrandTile({ preset, selected, onPick }: BrandTileProps) {
         {preset.name}
       </span>
     </button>
-  )
-}
-
-/** The step indicator. Rendered above the card on the final step and below
- *  it on the others, so it is a component rather than two copies. */
-export interface StepProgressProps {
-  steps: string[]
-  index: number
-  className?: string
-}
-
-export function StepProgress({ steps, index, className = '' }: StepProgressProps) {
-  return (
-    <div className={`px-5 flex items-center gap-1.5 ${className}`} role="presentation">
-      {steps.map((s, i) => (
-        <span
-          key={s}
-          className={`h-1 flex-1 rounded-full transition-colors duration-slow ${
-            i <= index ? 'bg-primary' : 'bg-slate-200 dark:bg-white/[0.10]'
-          }`}
-        />
-      ))}
-    </div>
   )
 }

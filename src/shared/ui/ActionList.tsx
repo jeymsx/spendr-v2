@@ -1,8 +1,5 @@
-import { Fragment } from 'react'
-
 import Card from './Card'
-import { cx } from './cx'
-import Divider from './Divider'
+import ListRow from './ListRow'
 
 export interface PageAction {
   label: string
@@ -33,22 +30,16 @@ export default function ActionList({ actions, note, className }: ActionListProps
     <div className={className}>
       <Card padding="none" className="overflow-hidden">
         {actions.map((a, i) => (
-          <Fragment key={a.label}>
-            {i > 0 && <Divider inset="row" />}
-            <button
-              type="button"
-              onClick={a.onSelect}
-              disabled={a.disabled}
-              className={cx(
-                'row-press w-full min-h-12 px-4 flex items-center gap-3 text-left text-14 font-medium',
-                'active:bg-slate-50 dark:active:bg-white/[0.04] disabled:opacity-40',
-                a.danger ? 'text-red-600 dark:text-red-400' : 'text-slate-800 dark:text-slate-100',
-              )}
-            >
-              <span className={cx('shrink-0', !a.danger && 'text-slate-500 dark:text-slate-400')}>{a.icon}</span>
-              {a.label}
-            </button>
-          </Fragment>
+          <ListRow
+            key={a.label}
+            icon={a.icon}
+            title={a.label}
+            titleLines="all"
+            tone={a.danger ? 'danger' : 'plain'}
+            onClick={a.onSelect}
+            disabled={a.disabled}
+            line={i < actions.length - 1}
+          />
         ))}
       </Card>
       {note && <p className="mt-2.5 px-4 text-12 text-slate-500 dark:text-slate-400">{note}</p>}

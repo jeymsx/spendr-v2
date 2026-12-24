@@ -191,10 +191,7 @@ function BellBadge() {
   return (
     <span
       className="mx-auto w-16 h-16 rounded-full flex items-center justify-center text-white"
-      style={{
-        background: 'linear-gradient(145deg, #fcd34d, #f59e0b)',
-        boxShadow: '0 10px 24px -10px rgba(245, 158, 11, 0.7)',
-      }}
+      style={{ background: 'linear-gradient(145deg, #fcd34d, #f59e0b)' }}
     >
       <svg
         width="30"

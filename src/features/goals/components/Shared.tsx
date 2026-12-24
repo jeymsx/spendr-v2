@@ -342,7 +342,7 @@ export function AccountPickRail({
               'border press',
               on
                 ? 'border-primary bg-primary/[0.07] dark:bg-primary/[0.12]'
-                : 'border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-white/[0.04]',
+                : 'border-edge dark:border-white/[0.08] bg-white dark:bg-white/[0.04]',
             )}
           >
             <AccountChip acct={a} />

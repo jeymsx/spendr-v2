@@ -5,8 +5,10 @@
  * and the site can never tell two different stories.
  */
 import { PRIVACY_SECTIONS, TERMS_SECTIONS } from '@/features/settings/lib/policy'
+import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
 import Sheet from '@/shared/ui/Sheet'
+import Tag from '@/shared/ui/Tag'
 
 // ── Policy sheet ──────────────────────────────────────────────────────────────
 
@@ -55,26 +57,15 @@ export function PolicySheet({ open, type, onClose }: PolicySheetProps) {
       maxHeight="88vh"
       title={title}
       titleAction={
-        <button
-          onClick={onClose}
-          className="shrink-0 text-xs font-semibold
-            text-slate-600 dark:text-slate-300
-            px-3 py-1.5 rounded-xl
-            bg-slate-100 dark:bg-white/[0.08]
-            active:bg-slate-200 dark:active:bg-white/[0.14] transition-colors"
-        >
+        <Button size="xs" variant="secondary" className="px-4" onClick={onClose}>
           Done
-        </button>
+        </Button>
       }
     >
       <div className="pt-2">
-        <span
-          className="inline-block text-xs font-bold
-            px-2 py-0.5 rounded-full mb-4
-            bg-primary/10 dark:bg-primary/20 text-primary"
-        >
+        <Tag tone="accent" className="mb-4">
           {badge}
-        </span>
+        </Tag>
 
         {/* Intro callout */}
         {intro && (

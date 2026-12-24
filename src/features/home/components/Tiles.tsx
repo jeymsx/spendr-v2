@@ -15,6 +15,7 @@ import { currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt, fmtHidden } from '@/shared/lib/money/money'
 import Card from '@/shared/ui/Card'
 import { EmptyArt } from '@/shared/ui/EmptyState'
+import ListRow from '@/shared/ui/ListRow'
 import { RowDivider } from '@/shared/ui/Presence'
 import RollingNumber from '@/shared/ui/RollingNumber'
 import RowChevron from '@/shared/ui/RowChevron'
@@ -197,38 +198,19 @@ export function TxRow({ tx, cat, glyph = cat, isLast }: TxRowProps) {
   const refund = isRefund(tx)
   const isExpense = tx.type === 'expense' && !refund
   const isInflow = tx.type === 'inflow' || refund
-  const amountCls = isExpense
-    ? 'text-red-500 dark:text-red-400'
-    : isInflow
-      ? 'text-emerald-600 dark:text-emerald-400'
-      : 'text-primary'
   // U+2212, the minus the Transactions list and Next 30 days use, not a hyphen.
   const amountSign = isExpense ? '−' : isInflow ? '+' : ''
 
   return (
     <>
-      <div className="flex items-center gap-3 px-4 py-3.5">
-        {/* category icon */}
-        <CategoryTile cat={glyph} glyph={18} />
-
-        {/* description + account */}
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">{title}</p>
-          <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
-            {where}
-            {kind ? ` · ${kind}` : ''}
-          </p>
-        </div>
-
-        {/* amount + date */}
-        <div className="text-right shrink-0">
-          <p className={`text-sm font-semibold tabular-nums ${amountCls}`}>
-            {amountSign}
-            {fmt(Math.abs((tx.amount ?? 0) * planFactor(tx) + interestCarried(tx)), currencyOfTx(tx))}
-          </p>
-          <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5">{fmtDate(tx.date)}</p>
-        </div>
-      </div>
+      <ListRow
+        tile={<CategoryTile cat={glyph} />}
+        title={title}
+        sub={`${where}${kind ? ` · ${kind}` : ''}`}
+        value={`${amountSign}${fmt(Math.abs((tx.amount ?? 0) * planFactor(tx) + interestCarried(tx)), currencyOfTx(tx))}`}
+        valueTone={isExpense ? 'out' : isInflow ? 'in' : 'accent'}
+        note={fmtDate(tx.date)}
+      />
       {/* A slot rather than a condition: when the last row leaves, the one
         above it loses its line with the same motion - ui/Presence.tsx. */}
       <RowDivider hidden={isLast} />

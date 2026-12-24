@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo, useCallback, useEffect } from 'react'
+import { useRef, useState, useMemo, useCallback } from 'react'
 
 /* ── The wallet silhouette ────────────────────────────────────────────────────
    Builds the clip path for the net-worth wallet: a rounded body with a tab
@@ -99,6 +99,11 @@ export function rememberedWalletHeight() {
  * ref, attached nothing, and - with empty deps - never ran again once the real
  * card appeared. A callback ref fires on every attach and detach, so it cannot
  * miss a node that arrives late.
+ *
+ * The detach is also the only clean-up. An effect that let go of the observer
+ * as well did it straight after the first render on a dev server, where
+ * StrictMode runs every effect's clean-up once, and nothing took hold of it
+ * again: the outline kept its first size and cut the card off as it grew.
  */
 export function useWalletClip(
   corners: { top?: number; bottom?: number } = {},
@@ -145,8 +150,6 @@ export function useWalletClip(
     },
     [rTop, rBot],
   )
-
-  useEffect(() => () => roRef.current?.disconnect(), [])
 
   const clipPath = useMemo(
     () => (box ? `path("${walletPath(box.w, box.h, rTop, rBot)}")` : undefined),

@@ -35,6 +35,7 @@ import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Skeleton, { SkeletonList, SkeletonRow } from '@/shared/ui/Skeleton'
+import Tag from '@/shared/ui/Tag'
 import { deleteRecurringRemote } from '@/sync/sync'
 
 import BillMark from './BillMark'
@@ -460,14 +461,7 @@ export default function RecurringDetail() {
                 {/* Paused still says so - it changes what every date on this
                     page means - but as a chip in a column the name already
                     occupies, so saying it costs no height. */}
-                {!rec.active && (
-                  <span
-                    className="shrink-0 px-2 py-0.5 rounded-full text-11 font-semibold
-                    bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
-                  >
-                    Paused
-                  </span>
-                )}
+                {!rec.active && <Tag tone="warn">Paused</Tag>}
               </div>
 
               <p

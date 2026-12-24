@@ -8,8 +8,8 @@ import { fieldSurface } from './Field'
  *
  * ── Why it is not just `<Field left={<IconSearch/>}>` ──
  *
- * A field is 52px, and a search bar is not - it sits above a list it filters
- * rather than in a column of things you fill in, and at 52px it reads as the
+ * A field is 48px, and a search bar is not - it sits above a list it filters
+ * rather than in a column of things you fill in, and at 48px it reads as the
  * subject of the screen instead of a way to narrow one. So this is 38px with
  * a 13px value, and it takes the fill, hairline and lift from `fieldSurface`
  * so the two cannot drift apart on colour.
@@ -17,7 +17,7 @@ import { fieldSurface } from './Field'
  * ── What it settles ──
  *
  * Four search boxes, three looks. Transactions had this one. The account
- * creation flow used the 52px form field with an icon absolutely positioned
+ * creation flow used the 48px form field with an icon absolutely positioned
  * over it, so the one screen where you search for your bank looked like a
  * form rather than a search. The quick-add sheet and onboarding were 40px
  * `rounded-2xl` boxes on a flat slate fill, each with a clear button drawn as

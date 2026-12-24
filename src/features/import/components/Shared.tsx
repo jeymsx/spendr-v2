@@ -238,29 +238,3 @@ export function IconSuccess() {
     </svg>
   )
 }
-
-// ── Step indicator ─────────────────────────────────────────────────────────────
-
-export interface StepDotsProps {
-  step: number
-}
-
-export function StepDots({ step }: StepDotsProps) {
-  return (
-    <div className="flex items-center justify-center gap-1.5" aria-hidden="true">
-      {[1, 2, 3, 4].map(s => (
-        <div
-          key={s}
-          className={[
-            'rounded-full transition-[width,background-color] ease-[var(--ease-out)] duration-slow',
-            s === step
-              ? 'w-6 h-2 bg-primary'
-              : s < step
-                ? 'w-2 h-2 bg-primary/40'
-                : 'w-2 h-2 bg-slate-200 dark:bg-white/10',
-          ].join(' ')}
-        />
-      ))}
-    </div>
-  )
-}

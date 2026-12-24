@@ -2,6 +2,7 @@
 
 import { IconTrash } from '@/shared/components/Icons'
 import Button from '@/shared/ui/Button'
+import TextButton from '@/shared/ui/TextButton'
 
 import AccountFormBalance from './AccountFormBalance'
 import AccountFormIdentity from './AccountFormIdentity'
@@ -167,11 +168,9 @@ export default function AccountFormBody({
                 Cancel/Save pair is Sheet's footer, pinned under the body so
                 it cannot scroll out of reach. */}
           {isPage && (
-            <div className="flex gap-3 pt-2">
-              <Button className="flex-1" onClick={handleSave} disabled={saving}>
-                {saving ? 'Saving…' : isEdit ? 'Save' : 'Add account'}
-              </Button>
-            </div>
+            <Button size="lg" block className="mt-2" onClick={handleSave} loading={saving}>
+              {isEdit ? 'Save' : 'Add account'}
+            </Button>
           )}
 
           {/* Last, and quiet. Text on the page rather than a filled red
@@ -179,15 +178,9 @@ export default function AccountFormBody({
                 solid red block competes with Save for the eye every time
                 someone comes here to change a credit limit. */}
           {isPage && isEdit && (
-            <button
-              onClick={handleDeleteCheck}
-              disabled={saving}
-              className="mt-1 mx-auto px-4 py-2.5 rounded-xl text-13 font-semibold
-                  text-red-500 dark:text-red-400 disabled:opacity-40
-                  active:bg-red-50 dark:active:bg-red-500/10 transition-colors"
-            >
+            <TextButton tone="danger" className="mt-3 mx-auto" onClick={handleDeleteCheck} disabled={saving}>
               Delete account
-            </button>
+            </TextButton>
           )}
         </div>
       )}

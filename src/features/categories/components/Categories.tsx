@@ -9,7 +9,8 @@ import { EXPENSE_PRESETS, INFLOW_PRESETS } from '@/features/categories/lib/phCat
 import { IconTick } from '@/shared/components/Icons'
 import { fmt } from '@/shared/lib/money/money'
 import { useToast } from '@/shared/providers/ToastContext'
-import RowChevron from '@/shared/ui/RowChevron'
+import Button from '@/shared/ui/Button'
+import ListRow from '@/shared/ui/ListRow'
 import Sheet from '@/shared/ui/Sheet'
 import Spinner from '@/shared/ui/Spinner'
 
@@ -32,28 +33,19 @@ export interface CategoryRowProps {
 export function CategoryRow({ cat, onTap, bind }: CategoryRowProps) {
   const { className, ...hold } = bind(cat)
   return (
-    <button
-      type="button"
+    <ListRow
       onClick={() => onTap(cat)}
       {...hold}
-      className={`w-full flex items-center gap-3 pl-2 pr-4 py-3 text-left press press-fade
-        active:bg-slate-50 dark:active:bg-white/[0.04] ${className}`}
-    >
-      {/* The mapped icon, not the stored emoji. This list is for scanning,
-          and every other list in the app shows the icon; the emoji is still
-          what you EDIT, in the form sheet, which is where it belongs. */}
-      <CategoryTile cat={cat} emoji="🏷️" />
-      <span className="block flex-1 min-w-0">
-        <span className="block text-sm font-semibold text-slate-800 dark:text-white truncate">{cat.name}</span>
-        {/* Not for an inflow category: the form once offered it a limit, and the stray number would read as one. */}
-        {isBudgeted(cat) && (
-          <span className="block text-12 text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-            {fmt(cat.budget)} / mo
-          </span>
-        )}
-      </span>
-      <RowChevron />
-    </button>
+      className={className}
+      /* The mapped icon, not the stored emoji. This list is for scanning, and
+         every other list in the app shows the icon; the emoji is still what you
+         EDIT, in the form sheet, which is where it belongs. */
+      tile={<CategoryTile cat={cat} emoji="🏷️" />}
+      title={cat.name}
+      // Not for an inflow category: the form once offered it a limit, and the stray number would read as one.
+      sub={isBudgeted(cat) && `${fmt(cat.budget)} / mo`}
+      opens
+    />
   )
 }
 
@@ -107,9 +99,9 @@ export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategor
       maxHeight="75vh"
       title="Browse presets"
       titleAction={
-        <button onClick={onClose} className="text-xs font-medium text-slate-500 dark:text-slate-400 active:opacity-60">
+        <Button size="xs" variant="secondary" className="px-4" onClick={onClose}>
           Done
-        </button>
+        </Button>
       }
     >
       <div className="pt-0.5">
@@ -127,7 +119,7 @@ export function CategoryPresetsSheet({ open, onClose, activeTab, existingCategor
                   'transition-[color,background-color,border-color,opacity,box-shadow,scale] duration-instant',
                   exists
                     ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400 cursor-default'
-                    : 'bg-white dark:bg-white/[0.04] border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-400 press press-chip',
+                    : 'bg-white dark:bg-white/[0.04] border-edge dark:border-white/[0.08] text-slate-600 dark:text-slate-400 press press-chip',
                 ].join(' ')}
               >
                 <CategoryGlyph cat={preset} size={15} color={!exists} />

@@ -116,7 +116,7 @@ export function Inputs() {
               { value: 'dec', label: 'December 2026' },
               { value: 'nov', label: 'November 2026' },
             ]}
-            className="w-full h-10 px-3 rounded-xl flex items-center justify-between text-14 text-left bg-white dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.09]"
+            className="w-full h-10 px-3 rounded-xl flex items-center justify-between text-14 text-left bg-white dark:bg-white/[0.05] border border-edge dark:border-white/[0.09]"
           />
         </Specimen>
         <Specimen label="SwatchRail" note="A colour." className="block">

@@ -3,6 +3,7 @@ import { fmt } from '@/shared/lib/money/money'
 import Chip from '@/shared/ui/Chip'
 import Rail from '@/shared/ui/Rail'
 import SectionLabel from '@/shared/ui/SectionLabel'
+import TextButton from '@/shared/ui/TextButton'
 
 import type { statementFor } from '@/features/accounts/lib/creditBills'
 import type { Account } from '@/types'
@@ -67,9 +68,9 @@ export default function AddExpenseInstallment({
           <SectionLabel>Installment</SectionLabel>
           <p className="text-11 text-slate-500 dark:text-slate-400 px-1">
             Installments can&apos;t be split.{' '}
-            <button type="button" onClick={clearDivision} className="font-semibold text-primary active:opacity-60">
+            <TextButton size="inherit" onClick={clearDivision}>
               Remove the split
-            </button>{' '}
+            </TextButton>{' '}
             to pay in installments.
           </p>
         </div>

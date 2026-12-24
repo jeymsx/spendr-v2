@@ -66,16 +66,18 @@ export default function AccountSelectRow({
       : `Balance: ${fmt(account.balance ?? 0, account.currency)}`
 
   return (
+    // design-ok: a field, in the text fields' own frame, not a row of a list.
     <button
       type="button"
       onClick={onClick}
       aria-label={ariaLabel ? `${ariaLabel}: ${account?.name ?? 'none selected'}` : undefined}
       /* The same frame as the text fields it sits between - capsule, filled,
          hairline - because it is a field: it names a value and opens a picker
-         to change it. It keeps its own height rather than the frame's 52px,
-         since a card thumbnail and two lines of text need more room. */
+         to change it. It is 64px rather than the frame's 48, as a row of
+         two lines is everywhere, and 64 before one is picked too: the form
+         under it moved when an account was chosen. */
       className={[
-        fieldFrame(error).replace('h-[52px]', 'py-2.5').replace('px-5', 'pl-4 pr-2.5'),
+        fieldFrame(error).replace('h-12', 'h-16').replace('px-5', 'pl-4 pr-2.5'),
         'w-full text-left',
         'active:bg-slate-50 dark:active:bg-primary/[0.12]',
       ].join(' ')}
@@ -101,14 +103,14 @@ export default function AccountSelectRow({
 
       <span className="flex-1 min-w-0">
         <span
-          className={`block text-sm truncate ${
+          className={`block text-14 leading-5 truncate ${
             account ? 'font-semibold text-slate-800 dark:text-white' : 'font-medium text-slate-400 dark:text-slate-500'
           }`}
         >
           {account?.name ?? emptyText}
         </span>
         {(sub || (error && !account)) && (
-          <span className="block text-11 truncate tabular-nums text-slate-400 dark:text-slate-500">
+          <span className="block mt-0.5 text-12 leading-4 truncate tabular-nums text-slate-500 dark:text-slate-400">
             {error && !account ? (
               <span className="text-red-500 dark:text-red-400 font-medium tabular-nums">{errorText}</span>
             ) : (

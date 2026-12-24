@@ -146,7 +146,7 @@ export default function ReportsPage() {
                 value={pick}
                 onChange={e => setPick(e.target.value)}
                 options={months.map(m => ({ value: `${m.year}-${m.month}`, label: m.label }))}
-                className="flex-1 min-w-0 flex items-center justify-between gap-2 text-sm text-left bg-white dark:bg-primary/[0.07] border border-slate-200/80 dark:border-primary/[0.14] rounded-xl px-3 h-10 outline-none"
+                className="flex-1 min-w-0 flex items-center justify-between gap-2 text-sm text-left bg-white dark:bg-primary/[0.07] border border-edge dark:border-primary/[0.14] rounded-xl px-3 h-10 outline-none"
                 style={{ colorScheme: theme === 'dark' ? 'dark' : 'light' }}
               />
               <IconButton

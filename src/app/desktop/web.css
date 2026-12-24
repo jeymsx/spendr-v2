@@ -134,6 +134,12 @@ html.web .web-scroll[data-top='true'] .subpage-back {
 html.web:not(.dark) [class*='active:bg-slate-50']:hover:not(:disabled) {
   background-color: rgb(248 250 252 / 0.8);
 }
+html.web:not(.dark) .row-press:has(> .row-main:hover) {
+  background-color: rgb(248 250 252 / 0.8);
+}
+html.web.dark .row-press:has(> .row-main:hover) {
+  background-color: rgb(255 255 255 / 0.035);
+}
 html.web.dark [class*='active:bg-white/']:hover:not(:disabled),
 html.web.dark [class*='active:bg-slate-50']:hover:not(:disabled) {
   background-color: rgb(255 255 255 / 0.035);
@@ -308,7 +314,8 @@ html.web .quick-log-go {
    One row, on a raised strip that stays at the top of the note as it
    scrolls: it was two rows on a dark band the width of the page. */
 html.web .note-desk-bar {
-  padding: 0.3rem;
+  /* 32px of buttons, to a computer bar's 40 with its edge. */
+  padding: 3px;
   border-radius: 0.875rem;
   background: rgba(255, 255, 255, 0.86);
   border: 1px solid rgba(15, 23, 42, 0.07);

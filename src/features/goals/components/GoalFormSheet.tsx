@@ -22,7 +22,7 @@ import type { Account, Goal } from '@/types'
  *
  * Every input here used to be hand-rolled: a 15px text box at radius 16 with
  * its own border and focus colour, declared four times in this file. The app
- * settled that argument in ui/Field - 52px, capsule, filled, label above - and
+ * settled that argument in ui/Field - 48px, capsule, filled, label above - and
  * this form was simply written before it, so a goal was the one thing you
  * could edit on a screen that looked like a different app's.
  *
@@ -180,7 +180,7 @@ export default function GoalFormSheet({
                       border press press-icon ${
                         icon === g
                           ? 'bg-primary/[0.12] border-primary'
-                          : 'bg-white dark:bg-primary/[0.07] border-slate-200/80 dark:border-primary/[0.14]'
+                          : 'bg-white dark:bg-primary/[0.07] border-edge dark:border-primary/[0.14]'
                       }`}
                   aria-label={g}
                   aria-pressed={icon === g}

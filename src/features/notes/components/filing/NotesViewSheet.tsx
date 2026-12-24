@@ -1,7 +1,8 @@
-import { IconFolder, IconTag, IconTick } from '@/features/notes/components/Icons'
+import { IconFolder, IconTag } from '@/features/notes/components/Icons'
 import { useNotesPrefs } from '@/features/notes/lib/notesPrefs'
 import { IconNotes } from '@/shared/components/Icons'
 import Button from '@/shared/ui/Button'
+import ListRow from '@/shared/ui/ListRow'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
 import SheetList from '@/shared/ui/SheetList'
@@ -50,16 +51,12 @@ export function NotesViewSheet({ open, onClose }: NotesViewSheetProps) {
       </SheetList>
       <SectionLabel className="mt-5">Show</SectionLabel>
       <SheetList>
-        <div className="flex items-center gap-3 px-4 py-3.5">
-          <span className="text-slate-500 dark:text-slate-400">
-            <IconTag size={20} />
-          </span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-14 font-medium text-slate-800 dark:text-slate-100">Tags</span>
-            <span className="block text-12 text-slate-500 dark:text-slate-400">Filter notes by tag</span>
-          </span>
-          <Switch on={prefs.tags} label="Show tags" onChange={(on: boolean) => setPrefs({ tags: on })} />
-        </div>
+        <ListRow
+          icon={<IconTag size={20} />}
+          title="Tags"
+          sub="Filter notes by tag"
+          right={<Switch on={prefs.tags} label="Show tags" onChange={(on: boolean) => setPrefs({ tags: on })} />}
+        />
       </SheetList>
     </Sheet>
   )
@@ -75,24 +72,5 @@ interface ChoiceRowProps {
 
 /** One of two ways, with what it does. */
 function ChoiceRow({ label, hint, on, onPress, children }: ChoiceRowProps) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={on}
-      onClick={onPress}
-      className="press press-fade w-full flex items-center gap-3 px-4 py-3.5 text-left active:bg-slate-50 dark:active:bg-white/[0.04]"
-    >
-      <span className="text-slate-500 dark:text-slate-400">{children}</span>
-      <span className="flex-1 min-w-0">
-        <span className="block text-14 font-medium text-slate-800 dark:text-slate-100">{label}</span>
-        <span className="block text-12 text-slate-500 dark:text-slate-400">{hint}</span>
-      </span>
-      {on && (
-        <span className="text-primary">
-          <IconTick size={18} />
-        </span>
-      )}
-    </button>
-  )
+  return <ListRow role="radio" onClick={onPress} icon={children} title={label} sub={hint} picked={on} />
 }

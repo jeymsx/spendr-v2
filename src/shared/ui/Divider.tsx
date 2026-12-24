@@ -20,7 +20,7 @@ import { cx } from './cx'
  * where its box starts - otherwise it cuts the card in half rather than
  * separating two things inside it. That means the inset depends on what the
  * row contains, and there were three answers in the wild: `mx-4` for a plain
- * row, `ml-14 mr-4` for a row with a leading 40px tile, and nothing at all
+ * row, `ml-[68px] mr-4` for a row with a leading 40px tile, and nothing at all
  * for a full-bleed rule between sections. All three are right; naming them
  * is what stops a fourth appearing.
  *
@@ -37,8 +37,11 @@ const INSET = {
   row: 'mx-4',
   /** Between sections at the page gutter. */
   gutter: 'mx-5',
-  /** Between rows led by a 40px glyph tile - starts under the text. */
-  glyph: 'ml-14 mr-4',
+  /** Between rows led by a tile: 16 + 40 + 12, where the words start. It was
+   *  56, which is under the tile's own right edge. */
+  glyph: 'ml-[68px] mr-4',
+  /** Between rows led by a bare 20px icon, as an ActionList's are. */
+  icon: 'ml-12 mr-4',
 }
 
 export type DividerInset = keyof typeof INSET

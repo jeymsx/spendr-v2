@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 
-import AccountPickerSheet, { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
+import AccountPickerSheet, { AccountChoice } from '@/features/accounts/components/AccountPickerSheet'
 import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { refundableAmount, refundedAmount } from '@/features/transactions/lib/txMoney'
 import FadeScroller from '@/shared/components/FadeScroller'
@@ -15,7 +15,6 @@ import Button from '@/shared/ui/Button'
 import Chip from '@/shared/ui/Chip'
 import DetailRow from '@/shared/ui/DetailRow'
 import { RAIL_TOUCH } from '@/shared/ui/Rail'
-import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 
 import type { Account, Transaction } from '@/types'
@@ -141,21 +140,7 @@ export default function RefundSheet({
             {already > 0 && <DetailRow label="Already back" value={fmt(already, cur)} padded={false} isLast />}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setPickerOpen(true)}
-            className="w-full flex items-center gap-3 mb-1 py-2 -mx-1 px-1 rounded-2xl
-              active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-          >
-            {to ? <AccountChip acct={to} size="sm" /> : null}
-            <span className="flex-1 min-w-0 text-left">
-              <span className="block text-11 text-slate-400 dark:text-slate-500">Coming back to</span>
-              <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">
-                {to?.name ?? 'Choose an account'}
-              </span>
-            </span>
-            <RowChevron />
-          </button>
+          <AccountChoice acct={to} label="Coming back to" onClick={() => setPickerOpen(true)} />
 
           {/* Said, not blocked. A shop can hand back more than you paid, and a
               shared bill can be settled generously - both are real, and the

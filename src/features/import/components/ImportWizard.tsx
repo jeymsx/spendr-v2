@@ -6,8 +6,9 @@ import { useBack } from '@/shared/hooks/useBack'
 import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
 import IconButton from '@/shared/ui/IconButton'
+import StepBar from '@/shared/ui/StepBar'
 
-import { IconSuccess, StepDots } from './Shared'
+import { IconSuccess } from './Shared'
 import { StepConfirm } from './StepConfirm'
 import { StepFilePicker } from './StepFilePicker'
 import { StepPreview, StepOpeningBalances } from './StepPreview'
@@ -155,7 +156,7 @@ export default function ImportWizard() {
         </header>
         {step < 5 && (
           <div className="px-4 pb-3">
-            <StepDots step={step} />
+            <StepBar at={step - 1} count={4} label="Import" className="w-32 mx-auto" />
           </div>
         )}
         <Divider />

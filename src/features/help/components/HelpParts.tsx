@@ -5,7 +5,7 @@ import { HELP_TOPICS, WIDE_SHOTS, helpTopic, articlesIn } from '@/features/help/
 import { shotUrl } from '@/features/help/lib/helpShots'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import Card from '@/shared/ui/Card'
-import Divider from '@/shared/ui/Divider'
+import ListRow from '@/shared/ui/ListRow'
 import RowChevron from '@/shared/ui/RowChevron'
 
 import HelpGlyph, { GlyphTile } from './HelpGlyph'
@@ -39,7 +39,7 @@ export const HelpSearchBox = forwardRef<HTMLInputElement, HelpSearchBoxProps>(fu
   return (
     // White in both themes: it sits on the accent, where a dark field reads as a hole in it.
     <label
-      className={`help-search flex items-center gap-3 h-12 px-4 rounded-full bg-white text-slate-900 shadow-[0_6px_24px_-8px_rgba(15,23,42,0.35)] ${className}`}
+      className={`help-search flex items-center gap-3 h-12 px-4 rounded-full bg-white text-slate-900 ${className}`}
     >
       <span className="text-slate-400 shrink-0">
         <HelpGlyph name="search" size={18} />
@@ -93,25 +93,22 @@ export function ArticleRows({ articles, onOpen, showTopic = false, className = '
   return (
     <Card radius="3xl" clip className={className}>
       {articles.map((a, i) => (
-        <div key={a.id}>
-          {i > 0 && <Divider inset="row" />}
-          <button
-            type="button"
-            onClick={() => onOpen(a)}
-            className="help-row w-full flex items-center gap-3 px-4 py-3.5 text-left active:bg-slate-50 dark:active:bg-white/[0.03] transition-colors"
-          >
-            <span className="flex-1 min-w-0">
-              {showTopic && (
-                <span className="block text-11 font-semibold accent-ink mb-0.5">{helpTopic(a.topic)?.title}</span>
-              )}
-              <span className="block text-15 font-semibold leading-snug text-slate-900 dark:text-white">{a.title}</span>
-              <span className="block mt-0.5 text-13 leading-snug text-slate-500 dark:text-slate-400 line-clamp-2">
-                {a.summary}
-              </span>
-            </span>
-            <RowChevron />
-          </button>
-        </div>
+        <ListRow
+          key={a.id}
+          onClick={() => onOpen(a)}
+          className="help-row"
+          title={
+            <>
+              {showTopic && <span className="block text-12 leading-4 accent-ink">{helpTopic(a.topic)?.title}</span>}
+              {a.title}
+            </>
+          }
+          titleLines="all"
+          sub={a.summary}
+          subLines={2}
+          opens
+          line={i < articles.length - 1}
+        />
       ))}
     </Card>
   )
@@ -256,7 +253,7 @@ export function HelpBody({ article, renderGo }: HelpBodyProps) {
                 className={
                   wide
                     ? 'block w-full h-auto rounded-2xl ring-1 ring-slate-900/10 dark:ring-white/10'
-                    : 'block mx-auto w-full max-w-[236px] h-auto rounded-4xl ring-1 ring-slate-900/10 dark:ring-white/10 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)]'
+                    : 'block mx-auto w-full max-w-[236px] h-auto rounded-4xl ring-1 ring-slate-900/10 dark:ring-white/10'
                 }
               />
               {b.caption && (

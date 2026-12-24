@@ -3,7 +3,7 @@ import { dueWords } from '@/shared/lib/dayWords'
 import { currencyOfAccountName } from '@/shared/lib/money/fxContext'
 import { fmt, fmtCompact } from '@/shared/lib/money/money'
 import Button from '@/shared/ui/Button'
-import Divider from '@/shared/ui/Divider'
+import ListRow from '@/shared/ui/ListRow'
 
 import type { LoanDue } from '@/features/recurring/lib/recurringList'
 import type { Account } from '@/types'
@@ -41,47 +41,23 @@ export default function LoanDueRow({ due, onPay, onOpen, isLast }: LoanDueRowPro
   const label = !status.overdue && status.paidThisCycle ? 'Paid' : dueWords(status.nextDue!).text
 
   return (
-    <>
-      <div className="w-full flex items-center gap-3 pr-4">
-        <button
-          type="button"
-          onClick={() => onOpen?.(account)}
-          aria-label={`Open ${account.name}${status.paidThisCycle ? `, paid, next due ${next}` : ''}`}
-          className="flex-1 min-w-0 flex items-center gap-3 pl-4 py-4 text-left
-            active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-        >
-          <BrandSquare acct={account} size={40} className="rounded-2xl" />
-
-          {/* As a card statement's row: two lines, each sharing its own width.
-              The interest is under the amount, where a card puts its minimum:
-              the one part of the payment that is spending. */}
-          <span className="flex-1 min-w-0">
-            <span className="flex items-baseline justify-between gap-3 text-14 font-semibold text-slate-800 dark:text-white">
-              <span className="min-w-0 truncate">{account.name}</span>
-              <span className="shrink-0 tabular-nums">{fmt(status.next!.amount, cur)}</span>
-            </span>
-            <span className="flex flex-wrap items-baseline justify-between gap-x-2 mt-0.5 text-11">
-              <span className={tone}>{label}</span>
-              <span className="tabular-nums text-slate-400 dark:text-slate-500">
-                {status.next!.interest > 0.005 ? `${fmtCompact(status.next!.interest, cur)} interest` : 'no interest'}
-              </span>
-            </span>
-          </span>
-        </button>
-
-        <Button
-          size="xs"
-          variant="tint"
-          className="shrink-0 px-3"
-          onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
-            e.stopPropagation()
-            onPay(due)
-          }}
-        >
+    <ListRow
+      onClick={() => onOpen?.(account)}
+      aria-label={`Open ${account.name}${status.paidThisCycle ? `, paid, next due ${next}` : ''}`}
+      tile={<BrandSquare acct={account} size={40} className="rounded-2xl" />}
+      title={account.name}
+      value={fmt(status.next!.amount, cur)}
+      sub={<span className={tone}>{label}</span>}
+      subLines="all"
+      /* The interest is under the amount, where a card puts its minimum: the
+         one part of the payment that is spending. */
+      note={status.next!.interest > 0.005 ? `${fmtCompact(status.next!.interest, cur)} interest` : 'no interest'}
+      action={
+        <Button size="xs" variant="tint" className="px-3" onClick={() => onPay(due)}>
           Pay
         </Button>
-      </div>
-      {!isLast && <Divider inset="glyph" />}
-    </>
+      }
+      line={!isLast}
+    />
   )
 }

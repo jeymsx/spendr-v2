@@ -118,11 +118,15 @@ export default function WebNotifications() {
                           <NotificationIcon kind={n.kind} />
                           <span className="flex-1 min-w-0">
                             <span
-                              className={`block text-14 text-[var(--d-text)] ${isNew ? 'font-semibold' : 'font-medium'}`}
+                              className={`block text-14 leading-5 text-[var(--d-text)] ${isNew ? 'font-semibold' : 'font-medium'}`}
                             >
                               {n.title}
                             </span>
-                            {n.body && <span className="block mt-0.5 text-13 text-[var(--d-text-2)]">{n.body}</span>}
+                            {n.body && (
+                              <span className="block mt-0.5 text-13 leading-[18px] text-[var(--d-text-2)]">
+                                {n.body}
+                              </span>
+                            )}
                           </span>
                           <span className="shrink-0 flex items-center gap-2 text-12 d-num text-[var(--d-text-3)]">
                             {isNew && <span className="w-2 h-2 rounded-full bg-[var(--d-accent)]" aria-hidden="true" />}

@@ -9,6 +9,7 @@ import { EASE_SETTLE } from '@/shared/ui/motion'
 import Rail from '@/shared/ui/Rail'
 import SearchField from '@/shared/ui/SearchField'
 import Sheet from '@/shared/ui/Sheet'
+import TextButton from '@/shared/ui/TextButton'
 
 import { AccountCard, STACK_STRIP } from './ListCard'
 
@@ -267,15 +268,15 @@ export function QuickAddSheet({ open, onClose, onPickPreset, onCustom }: QuickAd
           {filtered.length === 0 ? (
             <div className="py-12 text-center">
               <p className="text-sm text-slate-400 dark:text-slate-500">No results for "{query}"</p>
-              <button
+              <TextButton
+                className="mt-3"
                 onClick={() => {
                   onClose()
                   setTimeout(onCustom, 260)
                 }}
-                className="mt-3 text-xs font-semibold text-primary active:opacity-70"
               >
-                + Create custom account
-              </button>
+                Create a custom account
+              </TextButton>
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">

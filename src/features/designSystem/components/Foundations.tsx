@@ -73,6 +73,7 @@ const SURFACES = [
   { name: 'Page', v: '--surface-page', note: 'What the app sits on. bg-page' },
   { name: 'Panel', v: '--surface-panel', note: 'A sheet or modal. bg-panel' },
   { name: 'Lifted', v: '--surface-lifted', note: 'Floats above a panel. bg-lifted' },
+  { name: 'Edge', v: '--surface-edge', note: 'The 1px line round a card or a field. border-edge' },
 ]
 
 const DESKTOP_TOKENS = [
@@ -441,8 +442,9 @@ export function Motion() {
           >
             Text, dims
           </div>
+          {/* design-ok: a thumb floats over its track, so it keeps its shadow. */}
           <div
-            className="press press-grab w-5 h-5 rounded-full bg-white border border-slate-200 dark:border-white/20 shadow-[0_1px_6px_rgba(0,0,0,0.25)]"
+            className="press press-grab w-5 h-5 rounded-full bg-white border border-edge dark:border-white/20 shadow-[0_1px_6px_rgba(0,0,0,0.25)]"
             role="presentation"
             title="Slider thumb, 1.1"
           />

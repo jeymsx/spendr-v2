@@ -5,6 +5,7 @@ import AmountHero from '@/shared/ui/AmountHero'
 import Button from '@/shared/ui/Button'
 import DetailRow from '@/shared/ui/DetailRow'
 import Sheet from '@/shared/ui/Sheet'
+import Tag from '@/shared/ui/Tag'
 
 import { fmtDay } from './Shared'
 
@@ -54,9 +55,9 @@ export default function WishDetailSheet({ wish, open, onClose, onEdit, onBuy }: 
     <Sheet open={open} onClose={onClose} ariaLabel={`${wish.name}, on your wishlist`} footer={footer}>
       <div>
         <div className="flex justify-center">
-          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-11 font-semibold ${look.badge}`}>
+          <Tag tone={look.tag} size="lg">
             {look.label}
-          </span>
+          </Tag>
         </div>
 
         <AmountHero color={look.color} className="mt-5 mb-6">
@@ -109,22 +110,22 @@ const LOOK = {
   waiting: {
     label: 'Cooling off',
     color: CATEGORY_FALLBACK,
-    badge: 'bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300',
+    tag: 'neutral' as const,
   },
   ready: {
     label: 'Ready to decide',
     color: ACCENT,
-    badge: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',
+    tag: 'accent' as const,
   },
   skipped: {
     label: 'Skipped',
     color: MONEY_IN,
-    badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400',
+    tag: 'good' as const,
   },
   bought: {
     label: 'Bought',
     color: CATEGORY_FALLBACK,
-    badge: 'bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300',
+    tag: 'neutral' as const,
   },
 }
 

@@ -25,6 +25,7 @@ import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
+import ListRow from '@/shared/ui/ListRow'
 import { RowDivider } from '@/shared/ui/Presence'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
@@ -158,30 +159,18 @@ export default function RecentlyDeleted() {
                 return (
                   <div key={entry.id}>
                     <SwipeRow label={`Delete ${name} for good`} onDelete={() => forgetWithUndo(entry.id!)}>
-                      <div className="flex items-center">
-                        <button
-                          type="button"
-                          onClick={() => setPicked(entry.id!)}
-                          className="press press-fade flex-1 min-w-0 flex items-center gap-3 pl-4 pr-2 py-3 text-left active:bg-slate-50 dark:active:bg-white/[0.04]"
-                        >
-                          <CategoryTile cat={glyph} dim={0.7} />
-                          <span className="flex-1 min-w-0">
-                            <span className="block text-13 font-semibold text-slate-800 dark:text-slate-100 truncate leading-snug">
-                              {name}
-                            </span>
-                            <span className="block text-11 text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                              {extra || deletedWhen(entry.deletedAt, now)} · {daysLeftWords(daysLeft)}
-                            </span>
-                          </span>
-                          <span className={`shrink-0 text-13 font-bold tabular-nums ${cls}`}>
-                            {sign}
-                            {fmt(Math.abs(total), currency)}
-                          </span>
-                        </button>
-                        <IconButton label={`Put back ${name}`} onClick={() => putBack(entry.id!)} className="mr-3">
-                          <FlipBackward size={17} strokeWidth={1.9} />
-                        </IconButton>
-                      </div>
+                      <ListRow
+                        onClick={() => setPicked(entry.id!)}
+                        tile={<CategoryTile cat={glyph} dim={0.7} />}
+                        title={name}
+                        sub={`${extra || deletedWhen(entry.deletedAt, now)} · ${daysLeftWords(daysLeft)}`}
+                        value={<span className={cls}>{`${sign}${fmt(Math.abs(total), currency)}`}</span>}
+                        action={
+                          <IconButton label={`Put back ${name}`} onClick={() => putBack(entry.id!)}>
+                            <FlipBackward size={17} strokeWidth={1.9} />
+                          </IconButton>
+                        }
+                      />
                     </SwipeRow>
                     <RowDivider hidden={i === list.length - 1} />
                   </div>

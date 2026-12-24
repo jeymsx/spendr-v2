@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 
 import { IconGift } from '@/features/wishlist/components/Shared'
 import FadeScroller from '@/shared/components/FadeScroller'
+import Count from '@/shared/ui/Count'
 import { RAIL_TOUCH } from '@/shared/ui/Rail'
 
 // ── Quick actions ──────────────────────────────────────────────────────────────
@@ -222,16 +223,7 @@ export function QuickAction({ to, icon, label, badge = 0, className = '' }: Quic
             Capped at 9+. The disc has to stay a disc - a three-digit count
             would stretch it into a pill, and past nine the exact number stops
             being the point anyway. */}
-        {badge > 0 && (
-          <span
-            className="qa-badge absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1
-              rounded-full flex items-center justify-center
-              text-10 font-bold tabular-nums leading-none"
-            aria-hidden="true"
-          >
-            {badge > 9 ? '9+' : badge}
-          </span>
-        )}
+        <Count n={badge} className="absolute -top-1.5 -right-1.5" />
       </span>
     </Link>
   )

@@ -1,7 +1,7 @@
 import { personLine } from '@/features/debts/lib/personLine'
 import { DUE_TONE } from '@/features/recurring/lib/recurring'
 import { fmt } from '@/shared/lib/money/money'
-import RowChevron from '@/shared/ui/RowChevron'
+import ListRow from '@/shared/ui/ListRow'
 
 import { getInitials, getAvatarColor } from './Shared'
 
@@ -44,75 +44,54 @@ export default function PersonRow({ person, onOpen }: PersonRowProps) {
   const line = personLine(person)
 
   return (
-    <button
-      type="button"
+    <ListRow
       onClick={() => onOpen(person)}
       data-web-id={`person-${person.key}`}
-      className="row-press w-full flex items-center gap-3 px-4 py-3.5 text-left"
-    >
-      <span
-        className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center
+      tile={
+        <span
+          className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center
             text-12 font-bold text-white ${square ? 'opacity-50' : ''}`}
-        style={{ background: getAvatarColor(person.label) }}
-        aria-hidden="true"
-      >
-        {getInitials(person.label)}
-      </span>
-
-      {/* Two lines, each sharing its own width: a long amount shortens the
-            name beside it, and not the date under that. */}
-      <span className="flex-1 min-w-0">
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 truncate text-14 font-semibold text-slate-800 dark:text-white">{person.label}</span>
-          <span
-            className={`shrink-0 text-15 font-bold tabular-nums ${
-              owed
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : ahead
-                  ? 'text-red-600 dark:text-red-400'
-                  : 'text-slate-400 dark:text-slate-500'
-            }`}
-          >
-            {square ? '—' : fmt(Math.abs(person.net))}
-          </span>
+          style={{ background: getAvatarColor(person.label) }}
+          aria-hidden="true"
+        >
+          {getInitials(person.label)}
         </span>
-        <span className="flex items-baseline justify-between gap-3 mt-0.5 text-12 text-slate-500 dark:text-slate-400">
-          {square ? (
-            <span className="min-w-0 truncate">
-              All square · {person.rows.length} {person.rows.length === 1 ? 'entry' : 'entries'}
+      }
+      title={person.label}
+      value={square ? '—' : fmt(Math.abs(person.net))}
+      valueTone={owed ? 'in' : ahead ? 'out' : 'quiet'}
+      subLines={square ? 1 : 'all'}
+      sub={
+        square ? (
+          `All square · ${person.rows.length} ${person.rows.length === 1 ? 'entry' : 'entries'}`
+        ) : (
+          /* Side by side where both fit, and the date under it where they do
+             not: squeezed onto one line at 320px, what it was for was gone.
+             Each part carries its own dot, and the one that starts a line hangs
+             off the left edge, out of sight. */
+          <span className="block overflow-hidden">
+            <span className="flex flex-wrap -ml-3">
+              {[line.what, line.due].map(
+                (words, i) =>
+                  words && (
+                    <span
+                      key={i}
+                      className={`relative min-w-0 max-w-full truncate pl-3 before:absolute before:left-1 before:font-normal before:text-slate-500 dark:before:text-slate-400 before:content-['·'] ${
+                        i === 1 && line.tone !== 'calm' ? DUE_TONE[line.tone] : ''
+                      }`}
+                    >
+                      {words}
+                    </span>
+                  ),
+              )}
             </span>
-          ) : (
-            <>
-              {/* Side by side where both fit, and the date under it where they
-                    do not: squeezed onto one line at 320px, what it was for was
-                    gone. Each part carries its own dot, and the one that starts
-                    a line hangs off the left edge, out of sight. */}
-              <span className="min-w-0 overflow-hidden">
-                <span className="flex flex-wrap -ml-3">
-                  {[line.what, line.due].map(
-                    (words, i) =>
-                      words && (
-                        <span
-                          key={i}
-                          className={`relative min-w-0 max-w-full truncate pl-3 before:absolute before:left-1 before:font-normal before:text-slate-500 dark:before:text-slate-400 before:content-['·'] ${
-                            i === 1 && line.tone !== 'calm' ? DUE_TONE[line.tone] : ''
-                          }`}
-                        >
-                          {words}
-                        </span>
-                      ),
-                  )}
-                </span>
-              </span>
-              {/* Not "Paid ahead": below zero is anything you owe them, which
-                    is almost always a plain debt. Their page says the same. */}
-              <span className="shrink-0">{owed ? 'Owes you' : 'You owe'}</span>
-            </>
-          )}
-        </span>
-      </span>
-
-      <RowChevron />
-    </button>
+          </span>
+        )
+      }
+      /* Not "Paid ahead": below zero is anything you owe them, which is almost
+         always a plain debt. Their page says the same. */
+      note={square ? undefined : owed ? 'Owes you' : 'You owe'}
+      opens
+    />
   )
 }

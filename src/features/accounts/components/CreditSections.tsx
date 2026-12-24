@@ -8,9 +8,11 @@ import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import Collapsible, { useOpenState } from '@/shared/ui/Collapsible'
 import Divider from '@/shared/ui/Divider'
+import ListRow from '@/shared/ui/ListRow'
 import ProgressBar from '@/shared/ui/ProgressBar'
-import RowChevron from '@/shared/ui/RowChevron'
+import RowWords from '@/shared/ui/RowWords'
 import SectionLabel from '@/shared/ui/SectionLabel'
+import Tag from '@/shared/ui/Tag'
 
 import { DetailTxRow } from './DetailParts'
 import { fmtCycleDate } from './Shared'
@@ -19,6 +21,7 @@ import type { CreditData } from './AccountDetail'
 import type { DetailTx } from './DetailParts'
 import type { Statement } from '@/features/accounts/lib/creditStatements'
 import type { GlyphCategory } from '@/features/transactions/lib/txRow'
+import type { TagTone } from '@/shared/ui/Tag'
 import type { Account } from '@/types'
 
 /**
@@ -123,12 +126,12 @@ export default function CreditSections({
 
   /* The count the list row names, and the figure opposite it. */
   const listRow = (n: number, total: number) => (
-    <span className="flex items-baseline justify-between gap-3">
-      <span className="text-13 font-medium text-slate-600 dark:text-slate-300">
-        {n ? count(n, 'charge', 'charges') : 'No charges'}
-      </span>
-      <span className="text-13 font-semibold tabular-nums text-slate-600 dark:text-slate-300">{money(total)}</span>
-    </span>
+    <RowWords
+      title={n ? count(n, 'charge', 'charges') : 'No charges'}
+      tone="quiet"
+      value={money(total)}
+      valueTone="quiet"
+    />
   )
 
   // ── The leading card ──
@@ -283,32 +286,18 @@ export default function CreditSections({
 
   // ── The folded cards ──
 
-  const heading = ({ title, sub, aside }: { title: string; sub: string; aside: React.ReactNode }) => (
-    <span className="flex items-center justify-between gap-3">
-      <span className="min-w-0">
-        <span className="block text-13 font-semibold text-slate-800 dark:text-slate-100 truncate">{title}</span>
-        <span className="block mt-0.5 text-11 tabular-nums text-slate-500 dark:text-slate-400 truncate">{sub}</span>
-      </span>
-      <span className="shrink-0 flex items-center gap-2">{aside}</span>
-    </span>
-  )
-
   const lastFolded = credit.hasStatement ? (
     <Collapsible
       open={lastOpen}
       onToggle={toggleLast}
-      header={heading({
-        title: 'Last statement',
-        sub: lastRange,
-        aside: (
-          <>
-            {credit.stmtPaid && <StatusPill status="paid" />}
-            <span className="text-13 font-bold tabular-nums text-slate-700 dark:text-slate-200">
-              {money(credit.thisTotal)}
-            </span>
-          </>
-        ),
-      })}
+      header={
+        <RowWords
+          title="Last statement"
+          tag={credit.stmtPaid && <StatusPill status="paid" />}
+          sub={lastRange}
+          value={money(credit.thisTotal)}
+        />
+      }
     >
       {lastBody}
     </Collapsible>
@@ -318,15 +307,7 @@ export default function CreditSections({
     <Collapsible
       open={currentOpen}
       onToggle={toggleCurrent}
-      header={heading({
-        title: 'Current cycle',
-        sub: currentRange,
-        aside: (
-          <span className="text-13 font-bold tabular-nums text-slate-700 dark:text-slate-200">
-            {money(credit.nextStatementTotal)}
-          </span>
-        ),
-      })}
+      header={<RowWords title="Current cycle" sub={currentRange} value={money(credit.nextStatementTotal)} />}
     >
       {currentBody}
     </Collapsible>
@@ -339,15 +320,14 @@ export default function CreditSections({
       <Collapsible
         open={laterOpen}
         onToggle={toggleLater}
-        header={heading({
-          title: 'Scheduled later',
-          sub: `After ${fmtCycleDate(credit.nextCycleEnd)}`,
-          aside: (
-            <span className="text-13 font-bold tabular-nums text-slate-500 dark:text-slate-400">
-              {money(credit.laterTotal)}
-            </span>
-          ),
-        })}
+        header={
+          <RowWords
+            title="Scheduled later"
+            sub={`After ${fmtCycleDate(credit.nextCycleEnd)}`}
+            value={money(credit.laterTotal)}
+            valueTone="quiet"
+          />
+        }
       >
         <StatementBody
           charges={credit.laterCharges}
@@ -369,23 +349,17 @@ export default function CreditSections({
 
       {statements.length > 0 && (
         <Card clip>
-          <button
-            type="button"
+          <ListRow
             onClick={() => navigate(`/accounts/${account.id}/statements`)}
-            className="press press-fade w-full flex items-center gap-3 px-4 py-3.5 text-left
-              active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-          >
-            <CategoryTile>
-              <IconReceipt size={18} className="cat-glyph" />
-            </CategoryTile>
-            <span className="flex-1 min-w-0">
-              <span className="block text-13 font-semibold text-slate-800 dark:text-slate-100">Statement history</span>
-              <span className="block mt-0.5 text-11 text-slate-500 dark:text-slate-400 truncate">
-                {count(statements.length, 'statement', 'statements')}
-              </span>
-            </span>
-            <RowChevron />
-          </button>
+            tile={
+              <CategoryTile>
+                <IconReceipt size={18} className="cat-glyph" />
+              </CategoryTile>
+            }
+            title="Statement history"
+            sub={count(statements.length, 'statement', 'statements')}
+            opens
+          />
         </Card>
       )}
     </div>
@@ -403,23 +377,14 @@ export interface StatusPillProps {
  * Paid, due, overdue: a statement's standing in a word.
  */
 export function StatusPill({ status, partly = false }: StatusPillProps) {
-  const amber = 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
-  const red = 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300'
-  const looks: Partial<Record<Statement['status'], [string, string]>> = {
-    paid: ['Paid', 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'],
-    due: ['Due', amber],
-    overdue: ['Overdue', red],
-    carried: partly ? ['Part paid', amber] : ['Unpaid', red],
+  const looks: Partial<Record<Statement['status'], [string, TagTone]>> = {
+    paid: ['Paid', 'good'],
+    due: ['Due', 'warn'],
+    overdue: ['Overdue', 'bad'],
+    carried: partly ? ['Part paid', 'warn'] : ['Unpaid', 'bad'],
   }
   const look = looks[status]
-  if (!look) return null
-  return (
-    <span
-      className={`shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-10 font-semibold tracking-wide ${look[1]}`}
-    >
-      {look[0]}
-    </span>
-  )
+  return look ? <Tag tone={look[1]}>{look[0]}</Tag> : null
 }
 
 export interface StatementBodyProps {

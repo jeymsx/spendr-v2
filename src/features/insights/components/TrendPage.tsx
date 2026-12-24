@@ -13,8 +13,8 @@ import SubPage from '@/shared/components/SubPage'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { fmtCompact } from '@/shared/lib/money/money'
 import Card from '@/shared/ui/Card'
-import Divider from '@/shared/ui/Divider'
 import IconButton from '@/shared/ui/IconButton'
+import ListRow from '@/shared/ui/ListRow'
 import SectionHeading from '@/shared/ui/SectionHeading'
 
 import MonthBars from './MonthBars'
@@ -50,6 +50,7 @@ interface CompareRowProps {
   before: number
   goodWhenUp: boolean
   signed?: boolean
+  line?: boolean
 }
 
 /**
@@ -57,7 +58,7 @@ interface CompareRowProps {
  * went - as a share for spending and income, and as an amount for net, which
  * can cross zero, where a percentage stops meaning anything.
  */
-function CompareRow({ label, now, before, goodWhenUp, signed = false }: CompareRowProps) {
+function CompareRow({ label, now, before, goodWhenUp, signed = false, line = false }: CompareRowProps) {
   const money = (v: number) => `${signed ? (v >= 0 ? '+' : '−') : ''}${fmtCompact(Math.abs(v))}`
   let text = ''
   let tone = 'text-slate-400 dark:text-slate-500'
@@ -77,14 +78,13 @@ function CompareRow({ label, now, before, goodWhenUp, signed = false }: CompareR
     }
   }
   return (
-    <div className="flex items-center gap-3 px-4 py-3">
-      <span className="flex-1 min-w-0 text-13 text-slate-600 dark:text-slate-300 truncate">{label}</span>
-      <span className="text-right shrink-0">
-        <span className="block text-13 font-semibold text-slate-900 dark:text-white tabular-nums">{money(now)}</span>
-        <span className="block text-11 text-slate-400 dark:text-slate-500 tabular-nums">was {money(before)}</span>
-      </span>
-      <span className={`w-16 text-right shrink-0 text-12 font-semibold tabular-nums ${tone}`}>{text}</span>
-    </div>
+    <ListRow
+      title={label}
+      value={money(now)}
+      note={`was ${money(before)}`}
+      right={<span className={`w-14 text-right text-12 font-semibold tabular-nums ${tone}`}>{text}</span>}
+      line={line}
+    />
   )
 }
 
@@ -134,41 +134,17 @@ function PeriodList({ sums }: { sums: PeriodSum[] }) {
           const even = Math.abs(left) < 0.5
           const share = m.income > 0 ? Math.round((Math.abs(left) / m.income) * 100) : null
           return (
-            <div key={m.key}>
-              <div className="flex items-center gap-3 px-4 py-3">
-                <span className="flex-1 min-w-0">
-                  <span className="block text-13 font-medium text-slate-800 dark:text-white truncate">
-                    {nameOf(m.key)}
-                    {m.key === current ? ', so far' : ''}
-                  </span>
-                  <span className="block text-11 text-slate-500 dark:text-slate-400 tabular-nums">
-                    {m.income || m.expense
-                      ? `${fmtCompact(m.income)} in, ${fmtCompact(m.expense)} spent`
-                      : 'Nothing logged'}
-                  </span>
-                </span>
-                <span
-                  className={`text-right shrink-0 tabular-nums ${
-                    even
-                      ? 'text-slate-400 dark:text-slate-500'
-                      : left > 0
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-amber-600 dark:text-amber-400'
-                  }`}
-                >
-                  <span className="block text-13 font-semibold">
-                    {even ? '' : left > 0 ? '+' : '−'}
-                    {fmtCompact(even ? 0 : Math.abs(left))}
-                  </span>
-                  {share != null && !even && (
-                    <span className="block text-11">
-                      {share}% {left > 0 ? 'kept' : 'over'}
-                    </span>
-                  )}
-                </span>
-              </div>
-              {i < rows.length - 1 && <Divider inset="row" />}
-            </div>
+            <ListRow
+              key={m.key}
+              title={`${nameOf(m.key)}${m.key === current ? ', so far' : ''}`}
+              sub={
+                m.income || m.expense ? `${fmtCompact(m.income)} in, ${fmtCompact(m.expense)} spent` : 'Nothing logged'
+              }
+              value={`${even ? '' : left > 0 ? '+' : '−'}${fmtCompact(even ? 0 : Math.abs(left))}`}
+              valueTone={even ? 'quiet' : left > 0 ? 'in' : 'warn'}
+              note={share != null && !even ? `${share}% ${left > 0 ? 'kept' : 'over'}` : undefined}
+              line={i < rows.length - 1}
+            />
           )
         })}
       </Card>
@@ -243,10 +219,8 @@ export default function TrendPage() {
           <section className="mt-8">
             <SectionHeading>vs {prev.label}</SectionHeading>
             <Card clip className="mx-5">
-              <CompareRow label="Spent" now={data.totalSpent} before={prev.spent} goodWhenUp={false} />
-              <Divider inset="row" />
-              <CompareRow label="Came in" now={data.totalEarned} before={prev.earned} goodWhenUp />
-              <Divider inset="row" />
+              <CompareRow label="Spent" now={data.totalSpent} before={prev.spent} goodWhenUp={false} line />
+              <CompareRow label="Came in" now={data.totalEarned} before={prev.earned} goodWhenUp line />
               <CompareRow label="Net" now={net} before={prev.earned - prev.spent} goodWhenUp signed />
             </Card>
           </section>

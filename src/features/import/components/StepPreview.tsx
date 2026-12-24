@@ -11,6 +11,7 @@ import Card from '@/shared/ui/Card'
 import DetailRow from '@/shared/ui/DetailRow'
 import Divider from '@/shared/ui/Divider'
 import SectionLabel from '@/shared/ui/SectionLabel'
+import Tag from '@/shared/ui/Tag'
 
 import { WarnBanner, TypeBadge } from './Bits'
 import { IconArrowLeft, fmtBytes, VALID_TYPES, IconFile, LIMITS, canImport, nameIndex } from './Shared'
@@ -233,18 +234,10 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
         <SectionLabel>Accounts in file</SectionLabel>
         <div className="flex flex-wrap gap-2">
           {accountNames.names.map(a => (
-            <span
-              key={a}
-              className={[
-                'text-xs font-medium px-3 py-1.5 rounded-full',
-                missingAccounts.has(a)
-                  ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/25'
-                  : 'bg-slate-100 dark:bg-white/[0.07] text-slate-600 dark:text-slate-300',
-              ].join(' ')}
-            >
+            <Tag key={a} size="lg" tone={missingAccounts.has(a) ? 'warn' : 'neutral'}>
               {a}
               {missingAccounts.has(a) ? ' *' : ''}
-            </span>
+            </Tag>
           ))}
         </div>
       </div>
@@ -254,18 +247,10 @@ export function StepPreview({ rows, format, fileName, fileSize, onBack, onNext }
         <SectionLabel>Categories in file</SectionLabel>
         <div className="flex flex-wrap gap-2">
           {categoryNames.names.map(c => (
-            <span
-              key={c}
-              className={[
-                'text-xs font-medium px-3 py-1.5 rounded-full',
-                missingCategories.has(c)
-                  ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/25'
-                  : 'bg-slate-100 dark:bg-white/[0.07] text-slate-600 dark:text-slate-300',
-              ].join(' ')}
-            >
+            <Tag key={c} size="lg" tone={missingCategories.has(c) ? 'warn' : 'neutral'}>
               {c}
               {missingCategories.has(c) ? ' *' : ''}
-            </span>
+            </Tag>
           ))}
         </div>
       </div>

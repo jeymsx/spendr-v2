@@ -6,6 +6,7 @@ import { parseMoney } from '@/shared/lib/money/moneyInput'
 import Card from '@/shared/ui/Card'
 import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 import ProgressBar from '@/shared/ui/ProgressBar'
+import Tag from '@/shared/ui/Tag'
 import { useSwap } from '@/shared/ui/useSwap'
 
 import BrandWatermark from './BrandWatermark'
@@ -63,12 +64,6 @@ export function BrandSquare({ acct, size = 36, className = '' }: BrandSquareProp
   )
 }
 
-const CHIP = {
-  amber: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-  red: 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300',
-  green: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-}
-
 export interface HoldingTileProps {
   acct: HoldingAcct
   /** investmentStatus or loanStatus; without it the tile shows what the
@@ -108,12 +103,12 @@ export function HoldingTile({
 
   const flag = loan
     ? loanSt?.overdue
-      ? { text: 'Overdue', tone: 'red' as const }
+      ? { text: 'Overdue', tone: 'bad' as const }
       : loanSt && loanSt.owed <= 0.005
-        ? { text: 'Paid off', tone: 'green' as const }
+        ? { text: 'Paid off', tone: 'good' as const }
         : null
     : investSt?.stale
-      ? { text: 'Old value', tone: 'amber' as const }
+      ? { text: 'Old value', tone: 'warn' as const }
       : null
 
   const swap = useSwap(hidden)
@@ -179,11 +174,7 @@ export function HoldingTile({
     >
       <span className="flex items-start justify-between gap-2">
         <BrandSquare acct={acct} />
-        {flag && (
-          <span className={`px-2 py-0.5 rounded-full text-10 font-semibold whitespace-nowrap ${CHIP[flag.tone]}`}>
-            {flag.text}
-          </span>
-        )}
+        {flag && <Tag tone={flag.tone}>{flag.text}</Tag>}
       </span>
       <MiddleTruncate
         text={acct.name || (loan ? 'New loan' : 'New investment')}

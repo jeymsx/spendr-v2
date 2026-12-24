@@ -67,7 +67,8 @@ export default function Collapsible({
         className={cx(
           'press press-fade w-full flex items-center gap-3 text-left transition-colors',
           'active:bg-slate-50 dark:active:bg-white/[0.04]',
-          top ? 'px-4 py-3' : 'px-4 py-3.5',
+          // A row's two heights: the card's own head has two lines, its foot one.
+          top ? 'px-4 py-3 min-h-12' : 'px-4 py-3 min-h-16',
         )}
       >
         <span className="flex-1 min-w-0">{header}</span>

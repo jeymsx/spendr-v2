@@ -1,3 +1,6 @@
+import { KIND } from '@/shared/lib/tones'
+import Tag from '@/shared/ui/Tag'
+
 import { IconWarning } from './Shared'
 
 // ── Small helpers ──────────────────────────────────────────────────────────────
@@ -24,23 +27,11 @@ export function WarnBanner({ title, body }: WarnBannerProps) {
   )
 }
 
-export const TYPE_STYLES: Record<string, string> = {
-  expense: 'bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400',
-  inflow: 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
-  transfer: 'bg-blue-100 dark:bg-primary/15 text-blue-600 dark:text-primary',
-}
-
 export interface TypeBadgeProps {
   type: string | null | undefined
 }
 
 export function TypeBadge({ type }: TypeBadgeProps) {
-  return (
-    <span
-      className={`text-10 font-semibold px-2 py-0.5 rounded-full ${TYPE_STYLES[String(type)] ?? 'bg-slate-100 dark:bg-white/10 text-slate-500'}`}
-    >
-      {/* The type 'inflow' is Income on screen. */}
-      {type === 'inflow' ? 'income' : type || '?'}
-    </span>
-  )
+  const kind = KIND[type as keyof typeof KIND]
+  return <Tag tone={kind?.tag ?? 'neutral'}>{kind?.label ?? (type || '?')}</Tag>
 }

@@ -161,7 +161,7 @@ describe('Divider', () => {
     expect((row.firstChild as HTMLElement).className).toContain('mx-4')
     cleanup()
     const { container: glyph } = render(<Divider inset="glyph" />)
-    expect((glyph.firstChild as HTMLElement).className).toContain('ml-14')
+    expect((glyph.firstChild as HTMLElement).className).toContain('ml-[68px]')
   })
 
   it('falls back to full bleed on an unknown inset rather than throwing', () => {

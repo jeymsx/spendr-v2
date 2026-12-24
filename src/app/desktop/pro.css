@@ -27,7 +27,7 @@ html.web {
   --d-hover: rgba(var(--color-primary-rgb), 0.05);
   --d-press: rgba(var(--color-primary-rgb), 0.09);
   --d-selected: rgba(var(--color-primary-rgb), 0.1);
-  --d-border: rgba(15, 23, 42, 0.075);
+  --d-border: var(--surface-edge);
   --d-border-strong: rgba(15, 23, 42, 0.14);
   --d-text: #0f172a;
   --d-text-2: #475569;
@@ -39,7 +39,8 @@ html.web {
   /* The accent as text: a step darker, so it reads on white (the app's .accent-ink). */
   --d-ink: color-mix(in srgb, var(--color-primary) 72%, black);
   --d-ring: 0 0 0 3px rgba(var(--color-primary-rgb), 0.28);
-  --d-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  /* None in light: the hairline is the card (index.css, --surface-edge). */
+  --d-card-shadow: none;
   --d-shadow-pop:
     0 0 0 1px rgba(15, 23, 42, 0.06), 0 16px 40px -12px rgba(15, 23, 42, 0.22), 0 2px 6px -2px rgba(15, 23, 42, 0.08);
   --d-r-sm: 10px;
@@ -561,6 +562,10 @@ html.web .d-panel-meta {
 }
 html.web .d-panel-body {
   padding: 4px 24px 24px;
+}
+/* With no title row over it, the same room above as below. */
+html.web .d-panel-body:first-child {
+  padding-top: 24px;
 }
 html.web .d-panel-foot {
   padding: 14px 24px;
@@ -2729,8 +2734,9 @@ html.web .d-notif-row:focus-visible {
 html.web .d-notif-row:disabled {
   cursor: default;
 }
-html.web section:last-child > ul > li:last-child > .d-notif-row {
-  padding-bottom: 18px;
+/* Its room at the foot is the list's, so the last row is as tall as the rest. */
+html.web section:last-child > ul:has(.d-notif-row) {
+  padding-bottom: 6px;
 }
 
 /* ── The privacy policy and the terms (pages/WebSettingsPolicy): numbered
@@ -2861,12 +2867,16 @@ html.web .d-note-card:has(.note-desk-bar) .pinned-top {
 }
 html.web .d-note-card:has(.note-desk-bar) .page-header {
   position: absolute;
-  top: 3px;
+  top: 0;
   right: 20px;
   display: flex;
   align-items: center;
   padding: 0;
   min-height: 0;
+}
+html.web .d-note-card:has(.note-desk-bar) .page-header button {
+  width: var(--d-control);
+  height: var(--d-control);
 }
 html.web .d-note-card:has(.note-desk-bar) .note-desk-bar {
   margin-right: 60px;

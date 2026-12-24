@@ -266,6 +266,7 @@ export default function Celebration({
 
           {/* What it is. */}
           <div className="relative w-full max-w-[360px] flex flex-col items-center text-center pb-2">
+            {/* design-ok: on a badge's own colours, which no Tag tone is for. */}
             <span
               className={`celebrate-rise inline-flex items-center h-7 px-3 rounded-full text-12 font-semibold ${dark ? 'bg-white/10 text-white/85' : 'bg-white/80 text-slate-700'}`}
               style={{ animationDelay: '420ms' }}

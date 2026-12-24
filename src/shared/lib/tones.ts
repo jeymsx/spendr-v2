@@ -64,7 +64,8 @@ export interface KindLook {
   noun: string
   sign: string
   color: string
-  badge: string
+  /** The tone of its <Tag>. */
+  tag: 'good' | 'bad' | 'accent'
 }
 
 export const KIND: Record<'expense' | 'inflow' | 'transfer', KindLook> = {
@@ -73,21 +74,21 @@ export const KIND: Record<'expense' | 'inflow' | 'transfer', KindLook> = {
     noun: 'expense',
     sign: '−',
     color: MONEY_OUT,
-    badge: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400',
+    tag: 'bad',
   },
   inflow: {
     label: 'Income',
     noun: 'income',
     sign: '+',
     color: MONEY_IN,
-    badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400',
+    tag: 'good',
   },
   transfer: {
     label: 'Transfer',
     noun: 'transfer',
     sign: '',
     color: ACCENT,
-    badge: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',
+    tag: 'accent',
   },
 }
 

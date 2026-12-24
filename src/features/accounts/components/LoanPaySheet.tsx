@@ -13,10 +13,9 @@ import AmountInput from '@/shared/ui/AmountInput'
 import Chip from '@/shared/ui/Chip'
 import DetailRow from '@/shared/ui/DetailRow'
 import { RAIL_TOUCH } from '@/shared/ui/Rail'
-import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
 
-import AccountPickerSheet, { AccountChip } from './AccountPickerSheet'
+import AccountPickerSheet, { AccountChoice } from './AccountPickerSheet'
 
 import type { Account } from '@/types'
 
@@ -165,21 +164,7 @@ export default function LoanPaySheet({
               You need a cash, e-wallet, bank or savings account in {cur} to pay from.
             </p>
           ) : (
-            <button
-              type="button"
-              onClick={() => setPickerOpen(true)}
-              className="w-full flex items-center gap-3 mb-1 py-2 -mx-1 px-1 rounded-2xl
-                active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-            >
-              {from ? <AccountChip acct={from} size="sm" /> : null}
-              <span className="flex-1 min-w-0 text-left">
-                <span className="block text-11 text-slate-400 dark:text-slate-500">Paying from</span>
-                <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">
-                  {from?.name ?? 'Choose an account'}
-                </span>
-              </span>
-              <RowChevron />
-            </button>
+            <AccountChoice acct={from} label="Paying from" onClick={() => setPickerOpen(true)} />
           )}
 
           {short > 0 && (

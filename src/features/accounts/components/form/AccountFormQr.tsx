@@ -1,3 +1,4 @@
+import Button from '@/shared/ui/Button'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
 export interface AccountFormQrProps {
@@ -45,7 +46,7 @@ export default function AccountFormQr({
                 type="button"
                 onClick={pickQrFile}
                 className="shrink-0 rounded-2xl overflow-hidden bg-white
-                border border-slate-200/80 dark:border-white/10
+                border border-edge dark:border-white/10
                 press press-chip"
                 aria-label="Replace payment QR"
               >
@@ -56,24 +57,12 @@ export default function AccountFormQr({
                   Show it to get paid without opening your bank app.
                 </p>
                 <div className="flex items-center gap-2 mt-3">
-                  <button
-                    type="button"
-                    onClick={pickQrFile}
-                    className="px-3.5 py-2 rounded-xl text-xs font-semibold
-                    text-primary bg-primary/[0.08] dark:bg-primary/[0.12]
-                    active:bg-primary/[0.15] transition-colors"
-                  >
+                  <Button size="xs" variant="tint" className="px-4" onClick={pickQrFile}>
                     Replace
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQrImage(null)}
-                    className="px-3.5 py-2 rounded-xl text-xs font-semibold
-                    text-red-500 dark:text-red-400
-                    active:bg-red-50 dark:active:bg-red-500/10 transition-colors"
-                  >
+                  </Button>
+                  <Button size="xs" variant="dangerTint" className="px-4" onClick={() => setQrImage(null)}>
                     Remove
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -81,9 +70,9 @@ export default function AccountFormQr({
             <button
               type="button"
               onClick={pickQrFile}
-              className="w-full flex items-center justify-center gap-2.5 py-5 rounded-2xl
-              border-2 border-dashed border-slate-200 dark:border-white/10
-              text-slate-400 dark:text-slate-500
+              className="w-full h-12 flex items-center justify-center gap-2.5 rounded-full
+              border border-dashed border-slate-300 dark:border-white/20
+              text-slate-500 dark:text-slate-400
               active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
             >
               <svg

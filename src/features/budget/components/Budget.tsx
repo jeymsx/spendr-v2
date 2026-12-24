@@ -35,11 +35,13 @@ import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
+import ListRow from '@/shared/ui/ListRow'
 import ProgressBar from '@/shared/ui/ProgressBar'
 import RowChevron from '@/shared/ui/RowChevron'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import { SkeletonHero, SkeletonList } from '@/shared/ui/Skeleton'
 import StatTrio from '@/shared/ui/StatTrio'
+import TextButton from '@/shared/ui/TextButton'
 
 import BudgetGauge from './BudgetGauge'
 import { budgetTone } from './BudgetMeter'
@@ -499,18 +501,13 @@ export default function Budget() {
               leftover has already been kept, and sweeping it would move the
               same money twice. See features/budget/lib/rollover.ts. */}
           {leftovers.total > 0 && swept === SWEPT_DISMISSED && (
-            <div className="px-5 mt-6">
-              <button
-                type="button"
-                onClick={() => setSweepOpen(true)}
-                className="w-full flex items-baseline justify-between gap-3 py-1 text-left
-                  active:opacity-70 transition-opacity"
-              >
-                <span className="text-12 text-slate-400 dark:text-slate-500">
-                  {fmt(leftovers.total)} unspent last month
-                </span>
-                <span className="text-12 font-semibold text-primary shrink-0">Keep it</span>
-              </button>
+            <div className="px-5 mt-6 flex items-baseline justify-between gap-3">
+              <span className="min-w-0 text-12 text-slate-500 dark:text-slate-400">
+                {fmt(leftovers.total)} unspent last month
+              </span>
+              <TextButton size="sm" className="shrink-0" onClick={() => setSweepOpen(true)}>
+                Keep it
+              </TextButton>
             </div>
           )}
 
@@ -572,28 +569,20 @@ export default function Budget() {
               <div className="px-5">
                 <Card clip>
                   {unbudgeted.slice(0, 8).map((c, i) => (
-                    <div key={c.name}>
-                      {/* Tappable for the same reason the budgeted rows are:
-                          a category with no limit still has a history, and
-                          this is often where you go to find out whether it
-                          needs one. */}
-                      <Link
-                        to={`/categories/${encodeURIComponent(c.name)}`}
-                        data-web-id={`category-${c.name}`}
-                        className="flex items-center gap-3 px-4 py-3
-                          active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-                      >
-                        <CategoryTile cat={c} size={36} glyph={18} />
-                        <p className="flex-1 min-w-0 text-14 font-semibold text-slate-800 dark:text-slate-100 truncate">
-                          {c.name}
-                        </p>
-                        <p className="text-14 font-bold tabular-nums text-slate-700 dark:text-slate-200 shrink-0">
-                          {fmt(c.spent)}
-                        </p>
-                        <RowChevron className="-mr-1" />
-                      </Link>
-                      {i < Math.min(unbudgeted.length, 8) - 1 && <Divider inset="row" />}
-                    </div>
+                    /* Tappable for the same reason the budgeted rows are:
+                       a category with no limit still has a history, and this
+                       is often where you go to find out whether it needs one. */
+                    <ListRow
+                      key={c.name}
+                      as={Link}
+                      to={`/categories/${encodeURIComponent(c.name)}`}
+                      data-web-id={`category-${c.name}`}
+                      tile={<CategoryTile cat={c} />}
+                      title={c.name}
+                      value={fmt(c.spent)}
+                      opens
+                      line={i < Math.min(unbudgeted.length, 8) - 1}
+                    />
                   ))}
                 </Card>
                 {/* No "Set limits in Settings" link. It pointed at the settings

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import db from '@/db/db'
 import { settleWithPerson, deleteTxGroup } from '@/db/txHelpers'
-import AccountPickerSheet, { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
+import AccountPickerSheet, { AccountChoice } from '@/features/accounts/components/AccountPickerSheet'
 import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { settleSource } from '@/features/debts/lib/settleSource'
 import { outstanding, isSettled } from '@/features/logging/lib/people'
@@ -16,9 +16,9 @@ import { useToast } from '@/shared/providers/ToastContext'
 import AmountHero from '@/shared/ui/AmountHero'
 import AmountInput from '@/shared/ui/AmountInput'
 import Button from '@/shared/ui/Button'
-import Divider from '@/shared/ui/Divider'
-import RowChevron from '@/shared/ui/RowChevron'
+import ListRow from '@/shared/ui/ListRow'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import { getInitials, getAvatarColor } from './Shared'
 
@@ -209,59 +209,32 @@ export default function PersonSheet({ person, onClose, onEditRow }: PersonSheetP
 
           {/* What the number is made of. A balance you cannot see the parts
               of is a number you have to trust rather than check. */}
-          <div className="mt-4 mb-5 max-h-[180px] overflow-y-auto no-scrollbar">
-            {rows.map((d, i) => {
-              const left = outstanding(d)
-              const done = isSettled(d)
-              return (
-                <div key={d.id}>
-                  {i > 0 && <Divider />}
-                  <button
-                    type="button"
+          <div className="mt-4 mb-3 max-h-[192px] overflow-y-auto no-scrollbar">
+            <SheetList className="mx-0">
+              {rows.map((d, i) => {
+                const done = isSettled(d)
+                return (
+                  <ListRow
+                    key={d.id}
                     onClick={() => onEditRow?.(d)}
-                    className={`w-full flex items-center gap-3 py-2 text-left
-                      active:opacity-60 transition-opacity ${done ? 'opacity-50' : ''}`}
-                  >
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-13 font-medium text-slate-700 dark:text-slate-200 truncate">
-                        {d.notes || d.name}
-                      </span>
-                      <span className="block text-10 text-slate-400 dark:text-slate-500">
-                        {d.type === 'i_owe' ? 'You owe' : 'Owes you'}
-                        {done ? ' · settled' : ''}
-                      </span>
-                    </span>
-                    <span
-                      className="shrink-0 text-13 font-semibold tabular-nums
-                      text-slate-700 dark:text-slate-200"
-                    >
-                      {fmt(done ? (d.amount ?? 0) : left)}
-                    </span>
-                  </button>
-                </div>
-              )
-            })}
+                    dim={done}
+                    title={d.notes || d.name}
+                    sub={`${d.type === 'i_owe' ? 'You owe' : 'Owes you'}${done ? ' · settled' : ''}`}
+                    value={fmt(done ? (d.amount ?? 0) : outstanding(d))}
+                    line={i < rows.length - 1}
+                  />
+                )
+              })}
+            </SheetList>
           </div>
 
           {!square && (
             <>
-              <button
-                type="button"
+              <AccountChoice
+                acct={account}
+                label={theyOwe ? 'Landing in' : 'Paying from'}
                 onClick={() => setPickerOpen(true)}
-                className="w-full flex items-center gap-3 mb-3 py-2 -mx-1 px-1 rounded-2xl
-                  active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-              >
-                {account ? <AccountChip acct={account} size="sm" /> : null}
-                <span className="flex-1 min-w-0 text-left">
-                  <span className="block text-11 text-slate-400 dark:text-slate-500">
-                    {theyOwe ? 'Landing in' : 'Paying from'}
-                  </span>
-                  <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">
-                    {account?.name ?? 'Choose an account'}
-                  </span>
-                </span>
-                <RowChevron />
-              </button>
+              />
 
               {amount > Math.abs(net) + 0.005 && (
                 <p className="mb-2 text-11 text-slate-400 dark:text-slate-500">

@@ -16,7 +16,7 @@ import SectionLabel from './SectionLabel'
  *
  * This is the add-forms' version, because that is the one that already read as
  * designed rather than generated - with the radius taken to a capsule to match
- * the buttons. 52px tall, label above in sentence case, filled, a hairline
+ * the buttons. 48px tall, label above in sentence case, filled, a hairline
  * border, and the same inset highlight in dark that the app's other surfaces
  * use.
  *
@@ -38,20 +38,24 @@ import SectionLabel from './SectionLabel'
    a chart or a group of cards. Field renders it below. */
 
 /**
- * The frame every field wears: capsule, filled, hairline, 52px.
+ * The frame every field wears: capsule, filled, hairline, 48px.
+ *
+ * 48 and not the 52 it was: a switcher, a row of a sheet and a form's button
+ * are 48, and they all stand in the same column as fields. Four pixels
+ * between neighbours the same width reads as a mistake.
  *
  * Exported because plenty of "fields" in this app are not inputs - the
  * account row opens a picker, the date row holds a native date control, the
  * category row is a button. They take the frame and skip the rest.
  */
 export function fieldFrame(invalid = false) {
-  return cx('flex items-center gap-3 px-5 h-[52px] rounded-full', fieldSurface(invalid))
+  return cx('flex items-center gap-3 px-5 h-12 rounded-full', fieldSurface(invalid))
 }
 
 /**
- * The fill, hairline and lift, without the size.
+ * The fill and the hairline, without the size.
  *
- * Split out of fieldFrame for the one control that is a field but not 52px
+ * Split out of fieldFrame for the one control that is a field but not 48px
  * tall: a search bar is a 38px capsule, and `cx` deliberately does not
  * resolve conflicts, so a caller cannot shrink a frame that names its own
  * height. Rather than let SearchField copy three colour strings and drift,
@@ -64,9 +68,9 @@ export function fieldFrame(invalid = false) {
 export function fieldSurface(invalid = false) {
   return cx(
     'bg-white dark:bg-primary/[0.07]',
-    'shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(var(--color-primary-rgb),0.08)]',
+    'dark:shadow-[inset_0_1px_0_rgba(var(--color-primary-rgb),0.08)]',
     'border transition-colors duration-quick',
-    invalid ? 'border-red-300 dark:border-red-500/45' : 'border-slate-200/80 dark:border-primary/[0.14]',
+    invalid ? 'border-red-300 dark:border-red-500/45' : 'border-edge dark:border-primary/[0.14]',
     /* Where the caret is. The hairline turns primary while the field - or
        the input inside a frame - has focus, so a form says which line is
        being typed into. :focus-visible, not :focus, so a frame that is a

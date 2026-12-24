@@ -22,6 +22,7 @@ import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
+import ListRow from '@/shared/ui/ListRow'
 import { RowDivider } from '@/shared/ui/Presence'
 import SearchField from '@/shared/ui/SearchField'
 import SectionLabel from '@/shared/ui/SectionLabel'
@@ -433,8 +434,7 @@ function NoteRowButton({ note, now, onOpen, folder = null }: NoteRowButtonProps)
   const preview = notePreview(note.text ?? '')
   const tags = note.tags ?? []
   return (
-    <button
-      type="button"
+    <ListRow
       onClick={onOpen}
       data-web-id={`note-${note.id}`}
       draggable={canDrag() || undefined}
@@ -442,27 +442,28 @@ function NoteRowButton({ note, now, onOpen, folder = null }: NoteRowButtonProps)
         e.dataTransfer.setData(NOTE_DRAG, String(note.id))
         e.dataTransfer.effectAllowed = 'move'
       }}
-      className="press press-fade w-full min-w-0 text-left px-4 py-3 active:bg-slate-50 dark:active:bg-white/[0.04]"
-    >
-      <span className="block text-15 font-semibold text-slate-800 dark:text-white truncate">
-        {note.title || 'New note'}
-      </span>
-      <span className="mt-0.5 flex items-baseline gap-2 min-w-0 text-13">
-        <span className="shrink-0 font-medium text-slate-600 dark:text-slate-300 tabular-nums">
-          {noteWhen(note.editedAt, now)}
-        </span>
-        <span className="truncate text-slate-500 dark:text-slate-400">{preview || 'No additional text'}</span>
-      </span>
-      {(folder || tags.length > 0) && (
-        <span className="mt-1 flex items-center gap-2 min-w-0 text-12 text-slate-400 dark:text-slate-500">
-          {folder && (
-            <span className="shrink-0 inline-flex items-center gap-1">
-              <IconFolder size={12} /> {folder}
+      title={note.title || 'New note'}
+      sub={
+        <>
+          <span className="flex items-baseline gap-2 min-w-0">
+            <span className="shrink-0 font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+              {noteWhen(note.editedAt, now)}
+            </span>
+            <span className="truncate">{preview || 'No additional text'}</span>
+          </span>
+          {(folder || tags.length > 0) && (
+            <span className="mt-1 flex items-center gap-2 min-w-0">
+              {folder && (
+                <span className="min-w-0 inline-flex items-center gap-1">
+                  <IconFolder size={12} /> <span className="truncate">{folder}</span>
+                </span>
+              )}
+              {tags.length > 0 && <span className="truncate">{tags.map(t => `#${t}`).join(' ')}</span>}
             </span>
           )}
-          {tags.length > 0 && <span className="truncate">{tags.map(t => `#${t}`).join(' ')}</span>}
-        </span>
-      )}
-    </button>
+        </>
+      }
+      subLines="all"
+    />
   )
 }

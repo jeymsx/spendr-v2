@@ -4,6 +4,7 @@ import { crashReport, readCrashes, recordCrash } from '@/features/feedback/lib/c
 import { deviceIsDeveloper } from '@/shared/lib/developer'
 import { shareOrCopy } from '@/shared/lib/share'
 import Button from '@/shared/ui/Button'
+import TextButton from '@/shared/ui/TextButton'
 
 import { version as APP_VERSION } from '../../package.json'
 
@@ -127,14 +128,9 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
 
         {/* The developer's alone: to anyone else it is a link to nowhere. */}
         {developer && (
-          <button
-            type="button"
-            onClick={this.share}
-            className="mt-4 text-xs font-medium text-slate-500 dark:text-slate-400 underline
-              underline-offset-2 active:opacity-60"
-          >
+          <TextButton tone="quiet" size="sm" className="mt-4" onClick={this.share}>
             {this.state.shared || 'Send error details'}
-          </button>
+          </TextButton>
         )}
       </div>
     )

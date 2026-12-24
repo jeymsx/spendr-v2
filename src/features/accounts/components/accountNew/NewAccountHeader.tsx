@@ -1,6 +1,6 @@
-import { StepProgress } from '@/features/accounts/components/NewFields'
 import IconButton from '@/shared/ui/IconButton'
 import PinnedTop from '@/shared/ui/PinnedTop'
+import StepBar from '@/shared/ui/StepBar'
 
 export interface NewAccountHeaderProps {
   step: number
@@ -68,7 +68,7 @@ export function NewAccountHeader({ step, steps, current, back }: NewAccountHeade
             middle of the viewport, and the block centres in what is left. On
             every other step the card stays a running preview pinned under the
             header. ── */}
-        <StepProgress steps={steps} index={steps.indexOf(current)} className="relative shrink-0" />
+        <StepBar at={steps.indexOf(current)} count={steps.length} label="New account" className="relative shrink-0" />
       </PinnedTop>
     </>
   )

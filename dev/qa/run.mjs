@@ -26,6 +26,7 @@ const NOT_BY_DEFAULT = new Set([
   'seed',
   'worst-data',
   'worst-case',
+  'even-heights',
   'run',
   'csp',
   'website',

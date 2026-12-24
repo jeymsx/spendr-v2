@@ -6,6 +6,7 @@ import { impliedRate } from '@/features/transactions/lib/transferLegs'
 import { fmt } from '@/shared/lib/money/money'
 import AmountHero from '@/shared/ui/AmountHero'
 import DetailRow from '@/shared/ui/DetailRow'
+import Tag, { type TagTone } from '@/shared/ui/Tag'
 
 import type { Account, Category, Debt, Transaction } from '@/types'
 
@@ -13,7 +14,7 @@ import type { Account, Category, Debt, Transaction } from '@/types'
 export interface TxTypeConfig {
   label: string
   color: string
-  badge: string
+  tag: TagTone
   sign: string
 }
 
@@ -77,9 +78,9 @@ export default function TxDetailView({
               the only thing naming what you are looking at, so it sits
               where the name goes rather than hard left. */}
           <div className="flex justify-center">
-            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-11 font-semibold ${cfg.badge}`}>
+            <Tag tone={cfg.tag} size="lg">
               {payment ? 'Loan payment' : cfg.label}
-            </span>
+            </Tag>
           </div>
 
           <AmountHero color={cfg.color} className="mt-5 mb-6">

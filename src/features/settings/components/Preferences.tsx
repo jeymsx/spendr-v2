@@ -327,11 +327,7 @@ function StyleChoice({ value, current, dark, label, hint, onPick }: StyleChoiceP
       : { background: 'rgba(var(--color-primary-rgb), 0.12)', border: '1px solid rgba(var(--color-primary-rgb), 0.22)' }
     : flat
       ? { background: '#ffffff', border: '1px solid rgba(0,0,0,0.06)' }
-      : {
-          background: '#ffffff',
-          border: '1px solid rgba(var(--color-primary-rgb), 0.16)',
-          boxShadow: '0 2px 8px rgba(var(--color-primary-rgb), 0.12)',
-        }
+      : { background: '#ffffff', border: '1px solid rgba(15,23,42,0.09)' }
   const line = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.10)'
   /* The hero is where the two differ most - the net-worth wallet in your
      accent, or a plain panel with its figure in ink - so the preview's top

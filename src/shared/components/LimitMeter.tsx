@@ -147,6 +147,7 @@ export default function LimitMeter({
         />
 
         {clamped > 0 && (
+          // design-ok: a knob floats over its track, so it keeps its shadow.
           <span
             aria-hidden="true"
             className="absolute top-1/2 rounded-full bg-white

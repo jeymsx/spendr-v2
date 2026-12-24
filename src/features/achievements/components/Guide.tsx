@@ -9,6 +9,7 @@ import { glassPalette } from '@/shared/lib/glass'
 import Button from '@/shared/ui/Button'
 import { keepTabInside } from '@/shared/ui/focus'
 import IconButton from '@/shared/ui/IconButton'
+import StepBar from '@/shared/ui/StepBar'
 
 import type { AchievementsState, ChallengeItem, TrackItem } from '@/features/achievements/lib/format'
 
@@ -133,14 +134,7 @@ export default function Guide({ open, onClose, state }: GuideProps) {
           border border-slate-100 dark:border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.32)]"
       >
         <div className="flex items-center justify-between pl-5 pr-3 pt-3">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            {steps.map((_, i) => (
-              <span
-                key={i}
-                className={`h-1.5 rounded-full transition-[width,background-color] ease-[var(--ease-out)] duration-slow ${i === step ? 'w-5 bg-primary' : 'w-1.5 bg-slate-200 dark:bg-white/[0.14]'}`}
-              />
-            ))}
-          </div>
+          <StepBar at={step} count={steps.length} label="Guide" className="w-28" />
           <IconButton label="Close" variant="plain" onClick={close}>
             <svg
               width="18"
@@ -281,6 +275,7 @@ function MilestonesPicture({ track }: MilestonesPictureProps) {
           const on = t.earned
           const delay = on ? 0.3 + lit++ * 0.16 : 0
           return (
+            // design-ok: part of the picture. It lights up in the badge's own colour.
             <span
               key={t.n}
               className={`h-7 min-w-[40px] px-2.5 rounded-full inline-flex items-center justify-center text-12 font-bold tabular-nums ${

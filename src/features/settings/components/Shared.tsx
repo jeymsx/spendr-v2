@@ -28,6 +28,7 @@ import { GRAPHITE_ACCENT } from '@/shared/lib/tones'
 import { toDateInput } from '@/shared/lib/txDate'
 import Divider from '@/shared/ui/Divider'
 import { fieldFrame } from '@/shared/ui/Field'
+import ListRow from '@/shared/ui/ListRow'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
 import type { Transaction } from '@/types'
@@ -415,35 +416,23 @@ export function SettingsRow({
   checked,
 }: SettingsRowProps) {
   const tappable = !!onTap
-  const Wrap = tappable ? 'button' : 'div'
   /* A row that turns something on or off says so: without the role a screen
      reader heard "Skip confirmation, button" and never whether it was on. */
   const toggle = tappable && typeof checked === 'boolean'
   return (
-    <Wrap
-      {...(tappable ? { type: 'button', onClick: onTap, disabled } : {})}
+    <ListRow
+      onClick={onTap}
+      disabled={tappable && disabled}
+      dim={!tappable && disabled}
+      tile={iconEl}
+      title={label}
+      titleLines="all"
+      tone={destructive ? 'danger' : 'plain'}
+      sub={sublabel}
+      subLines={2}
+      right={right}
       {...(toggle ? { role: 'switch', 'aria-checked': checked } : {})}
-      className={[
-        'w-full flex items-center gap-4 px-4 py-3.5 text-left select-none transition-colors',
-        tappable && !disabled ? 'cursor-pointer active:bg-slate-50 dark:active:bg-white/[0.04]' : 'cursor-default',
-        disabled ? 'opacity-40' : '',
-      ].join(' ')}
-    >
-      {iconEl}
-      <div className="flex-1 min-w-0">
-        <p
-          className={`text-sm font-semibold ${
-            destructive ? 'text-red-600 dark:text-red-400' : 'text-slate-800 dark:text-white'
-          }`}
-        >
-          {label}
-        </p>
-        {sublabel && (
-          <p className="text-12 leading-snug text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">{sublabel}</p>
-        )}
-      </div>
-      {right !== undefined && <div className="shrink-0 ml-1 text-slate-400 dark:text-slate-500">{right}</div>}
-    </Wrap>
+    />
   )
 }
 

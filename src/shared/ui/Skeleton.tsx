@@ -65,7 +65,7 @@ export interface SkeletonRowProps {
 
 export function SkeletonRow({ lines = 2, className = '' }: SkeletonRowProps) {
   return (
-    <div className={cx('flex items-center gap-3 px-4 h-[68px]', className)}>
+    <div className={cx('flex items-center gap-3 px-4 h-16', className)}>
       <Skeleton className="w-10 h-10 rounded-2xl shrink-0" />
       <div className="flex-1 min-w-0 flex flex-col gap-1.5">
         <Skeleton className="h-[13px] w-1/2 rounded-md" />

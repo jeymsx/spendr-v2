@@ -7,13 +7,9 @@ import Button from '@/shared/ui/Button'
    screen, a thumb's width from Back. */
 export function SheetDeleteAction({ onClick }: { onClick: () => void }) {
   return (
-    <button
-      onClick={onClick}
-      className="text-xs font-semibold text-red-500 dark:text-red-400 px-3 py-1.5 rounded-xl
-        bg-red-50 dark:bg-red-500/10 active:bg-red-100 dark:active:bg-red-500/20 transition-colors"
-    >
+    <Button size="xs" variant="dangerTint" className="px-4" onClick={onClick}>
       Delete
-    </button>
+    </Button>
   )
 }
 

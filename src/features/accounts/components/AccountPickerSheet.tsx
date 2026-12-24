@@ -3,7 +3,7 @@ import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { TYPE_LABEL } from '@/features/accounts/lib/accountMeta'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
 import { fmt } from '@/shared/lib/money/money'
-import MiddleTruncate from '@/shared/ui/MiddleTruncate'
+import ListRow from '@/shared/ui/ListRow'
 import Sheet from '@/shared/ui/Sheet'
 import SheetList from '@/shared/ui/SheetList'
 
@@ -146,7 +146,14 @@ export default function AccountPickerSheet({
             <AccountRow acct={item} selected={selected} creditAvailMap={creditAvailMap} onPick={pick} />
             {parentNames.has(item.name) &&
               sortByOrder(selectable.filter(a => a.parentName === item.name)).map(acct => (
-                <ChildRow key={acct.id} acct={acct} selected={selected} creditAvailMap={creditAvailMap} onPick={pick} />
+                <AccountRow
+                  key={acct.id}
+                  acct={acct}
+                  child
+                  selected={selected}
+                  creditAvailMap={creditAvailMap}
+                  onPick={pick}
+                />
               ))}
           </div>
         ))}
@@ -155,120 +162,81 @@ export default function AccountPickerSheet({
   )
 }
 
-// ── Full account row (parent or flat) ─────────────────────────────────────────
+// ── One account ──────────────────────────────────────────────────────────────
 
 interface AccountRowProps {
   acct: Account
+  /** Under its parent, a step in. */
+  child?: boolean
   selected?: Account | null
   creditAvailMap?: Record<string, number>
   onPick: (acct: Account) => void
 }
 
-function AccountRow({ acct, selected, creditAvailMap, onPick }: AccountRowProps) {
+function AccountRow({ acct, child = false, selected, creditAvailMap, onPick }: AccountRowProps) {
   const isCredit = acct.type === 'credit'
-  const isSelected = selected?.id === acct.id
-  const displayBal = isCredit ? fmt(creditAvailMap?.[acct.name] ?? 0, acct.currency) : fmt(acct.balance, acct.currency)
-  const balLabel = isCredit ? 'available' : 'balance'
-
+  const face = <AccountChip acct={acct} size="sm" />
   return (
-    <button
+    <ListRow
       onClick={() => onPick(acct)}
-      className={[
-        'flex items-center gap-3 w-full px-4 py-3 text-left',
-        'press press-fade',
-        isSelected ? 'bg-primary/[0.08] dark:bg-primary/[0.15]' : 'active:bg-slate-100 dark:active:bg-white/[0.07]',
-      ].join(' ')}
-    >
-      <AccountChip acct={acct} />
-
-      <div className="flex-1 min-w-0">
-        <MiddleTruncate text={acct.name ?? ''} className="text-sm font-semibold text-slate-800 dark:text-white" />
-        <p className="text-xs text-slate-400 dark:text-slate-500">{TYPE_LABEL[acct.type] ?? acct.type}</p>
-      </div>
-
-      <div className="text-right shrink-0">
-        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 tabular-nums">{displayBal}</p>
-        <p className="text-10 text-slate-400 dark:text-slate-500">{balLabel}</p>
-      </div>
-
-      {isSelected && (
-        <svg
-          className="text-primary shrink-0 ml-1"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      )}
-    </button>
+      picked={selected?.id === acct.id}
+      /* A child is led by a dot, which carries the hierarchy, and keeps its own
+         card face: a sub-account of "Maya" is exactly where a name alone is
+         ambiguous. */
+      tile={
+        child ? (
+          <span className="flex items-center gap-3">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-white/20" aria-hidden="true" />
+            {face}
+          </span>
+        ) : (
+          face
+        )
+      }
+      title={acct.name ?? ''}
+      cut="middle"
+      sub={TYPE_LABEL[acct.type] ?? acct.type}
+      value={fmt(isCredit ? (creditAvailMap?.[acct.name] ?? 0) : acct.balance, acct.currency)}
+      note={isCredit ? 'available' : 'balance'}
+    />
   )
 }
 
-// ── Child row (indented, under its parent) ───────────────────────────────────
-
-interface ChildRowProps {
-  acct: Account
-  selected?: Account | null
-  creditAvailMap?: Record<string, number>
-  onPick: (acct: Account) => void
+export interface AccountChoiceProps {
+  acct?: Account | null
+  /** What it is for: "Paying from", "Landing in". */
+  label: string
+  onClick: () => void
 }
 
-function ChildRow({ acct, selected, creditAvailMap, onPick }: ChildRowProps) {
-  const isCredit = acct.type === 'credit'
-  const isSelected = selected?.id === acct.id
-  const displayBal = isCredit ? fmt(creditAvailMap?.[acct.name] ?? 0, acct.currency) : fmt(acct.balance, acct.currency)
-  const balLabel = isCredit ? 'available' : 'balance'
-
+/**
+ * The account some money leaves or lands in, on a sheet where that is the one
+ * thing left to choose: it opens <AccountPickerSheet>. In a form, among
+ * fields, it is AccountSelectRow.
+ *
+ * Five sheets had this same row typed out: paying a card, a loan or a person,
+ * moving what a budget had left, and a refund.
+ */
+export function AccountChoice({ acct, label, onClick }: AccountChoiceProps) {
   return (
-    <button
-      onClick={() => onPick(acct)}
-      className={[
-        'flex items-center gap-3 w-full pl-4 pr-4 py-3 text-left',
-        'press press-fade',
-        isSelected ? 'bg-primary/[0.08] dark:bg-primary/[0.15]' : 'active:bg-slate-100 dark:active:bg-white/[0.07]',
-      ].join(' ')}
-    >
-      {/* A hairline connector, then the child's own face at the smaller size.
-          The indent and the shorter chip carry the hierarchy that the old
-          hollow dot carried - and the child gets to look like a card too,
-          which matters most here: a sub-account of "Maya" is exactly the case
-          where a name alone is ambiguous. */}
-      <span className="w-3 shrink-0 flex items-center justify-center" aria-hidden="true">
-        <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-white/20" />
-      </span>
-      <AccountChip acct={acct} size="sm" />
-
-      <div className="flex-1 min-w-0">
-        <MiddleTruncate text={acct.name ?? ''} className="text-13 font-medium text-slate-700 dark:text-slate-200" />
-        <p className="text-11 text-slate-400 dark:text-slate-500">{TYPE_LABEL[acct.type] ?? acct.type}</p>
-      </div>
-
-      <div className="text-right shrink-0">
-        <p className="text-13 font-semibold text-slate-600 dark:text-slate-300 tabular-nums">{displayBal}</p>
-        <p className="text-10 text-slate-400 dark:text-slate-500">{balLabel}</p>
-      </div>
-
-      {isSelected && (
-        <svg
-          className="text-primary shrink-0 ml-1"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      )}
-    </button>
+    <SheetList className="mb-2">
+      <ListRow
+        onClick={onClick}
+        aria-label={`${label}: ${acct?.name ?? 'choose an account'}`}
+        tile={
+          acct ? (
+            <AccountChip acct={acct} size="sm" />
+          ) : (
+            <span className="w-10 h-7 rounded-lg border border-dashed border-slate-300 dark:border-white/20" />
+          )
+        }
+        title={acct?.name ?? 'Choose an account'}
+        cut="middle"
+        sub={label}
+        value={acct && acct.type !== 'credit' ? fmt(acct.balance ?? 0, acct.currency) : undefined}
+        valueTone="quiet"
+        opens
+      />
+    </SheetList>
   )
 }

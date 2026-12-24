@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
+import Count from '@/shared/ui/Count'
 import IconButton from '@/shared/ui/IconButton'
 
 import { BellGlyph } from './NotificationIcon'
@@ -58,16 +59,7 @@ export default function BellButton() {
           <NotificationsPopover onClose={close} />
         </Suspense>
       )}
-      {unread > 0 && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1
-            rounded-full bg-red-500 text-white text-10 font-semibold leading-[18px] text-center tabular-nums
-            ring-2 ring-slate-50 dark:ring-slate-950"
-        >
-          {unread > 9 ? '9+' : unread}
-        </span>
-      )}
+      <Count n={unread} className="absolute -top-0.5 -right-0.5" />
     </span>
   )
 }

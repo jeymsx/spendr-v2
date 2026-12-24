@@ -29,6 +29,8 @@ import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
 import RowChevron from '@/shared/ui/RowChevron'
 import Sheet from '@/shared/ui/Sheet'
+import Tag from '@/shared/ui/Tag'
+import TextButton from '@/shared/ui/TextButton'
 import { isSupabaseConfigured } from '@/sync/supabase'
 
 import { PolicySheet } from './Policy'
@@ -244,11 +246,7 @@ export default function Settings() {
                 }
                 right={
                   <span className="flex items-center gap-2">
-                    {(fx.stale || fx.error) && (
-                      <span className="text-11 font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                        {fx.error ? 'retry' : 'stale'}
-                      </span>
-                    )}
+                    {(fx.stale || fx.error) && <Tag tone="warn">{fx.error ? 'Retry' : 'Stale'}</Tag>}
                     <RowChevron />
                   </span>
                 }
@@ -471,29 +469,17 @@ export default function Settings() {
           © {new Date().getFullYear()} James Sablay · <span onClick={tapVersion}>v{APP_VERSION}</span>
         </p>
         <p className="flex items-center gap-2 text-11 text-slate-400 dark:text-slate-500">
-          <button
-            type="button"
-            onClick={() => navigate('/settings/changelog')}
-            className="relative hit-slop [--hit-x:-8px] font-semibold accent-ink underline-offset-2 active:underline"
-          >
+          <TextButton size="inherit" link onClick={() => navigate('/settings/changelog')}>
             What’s new
-          </button>
+          </TextButton>
           <span aria-hidden="true">·</span>
-          <button
-            type="button"
-            onClick={() => setPolicyOpen('privacy')}
-            className="relative hit-slop [--hit-x:-8px] font-semibold accent-ink underline-offset-2 active:underline"
-          >
+          <TextButton size="inherit" link onClick={() => setPolicyOpen('privacy')}>
             Privacy
-          </button>
+          </TextButton>
           <span aria-hidden="true">·</span>
-          <button
-            type="button"
-            onClick={() => setPolicyOpen('terms')}
-            className="relative hit-slop [--hit-x:-8px] font-semibold accent-ink underline-offset-2 active:underline"
-          >
+          <TextButton size="inherit" link onClick={() => setPolicyOpen('terms')}>
             Terms
-          </button>
+          </TextButton>
         </p>
       </div>
 

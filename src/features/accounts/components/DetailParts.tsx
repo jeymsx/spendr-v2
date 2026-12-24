@@ -15,6 +15,8 @@ import { fmt } from '@/shared/lib/money/money'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
+import ListRow from '@/shared/ui/ListRow'
+import Tag from '@/shared/ui/Tag'
 
 import { fmtTxDate, fmtTxTime } from './Shared'
 
@@ -193,50 +195,23 @@ export function DetailTxRow({
   // deleted — scheduled installments are filtered out of the Transactions
   // list, so this ledger is their only route to TxDetailSheet.
   return (
-    <button
-      type="button"
-      onClick={() => onSelect?.(tx)}
-      disabled={!onSelect}
-      className="w-full text-left flex items-center gap-3 px-4 py-3
-        enabled:active:bg-slate-50 dark:enabled:active:bg-white/[0.04] transition-colors"
-    >
-      {/* The same tile the Transactions page draws, so a row means the same
-          thing on both screens. It was a hex wash of its own, a shade off in
-          each theme, with the emoji for a transfer. */}
-      <CategoryTile cat={glyph} glyph={18} />
-
-      <span className="flex-1 min-w-0">
-        <span className="flex items-center gap-2">
-          <span className="text-13 font-semibold text-slate-800 dark:text-slate-100 truncate leading-snug">
-            {label}
-          </span>
-          {isTransferFee && (
-            <span className="shrink-0 text-10 font-semibold tracking-wide px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400">
-              Fee
-            </span>
-          )}
-          {/* Money arriving on a card reads as a payment unless it says
-              otherwise, and a refund is not one. */}
-          {refunded && (
-            <span className="shrink-0 text-10 font-semibold tracking-wide px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400">
-              Refund
-            </span>
-          )}
-        </span>
-        <span className="block text-11 text-slate-500 dark:text-slate-400 truncate mt-0.5">
-          {/* One tone, a space either side of the dot - as Home's Recent has it. */}
-          {fmtTxDate(tx.date)}
-          {meta ? ` · ${meta}` : ''}
-        </span>
-      </span>
-
-      <span className="text-right shrink-0">
-        <span className={`block text-13 font-bold tabular-nums ${color}`}>
+    <ListRow
+      onClick={onSelect && (() => onSelect(tx))}
+      /* The same tile the Transactions page draws, so a row means the same
+         thing on both screens. */
+      tile={<CategoryTile cat={glyph} />}
+      title={label}
+      /* Money arriving on a card reads as a payment unless it says otherwise,
+         and a refund is not one. */
+      tag={isTransferFee ? <Tag tone="warn">Fee</Tag> : refunded ? <Tag tone="good">Refund</Tag> : null}
+      sub={`${fmtTxDate(tx.date)}${meta ? ` · ${meta}` : ''}`}
+      value={
+        <span className={color}>
           {sign}
           {fmt(magnitude, currency)}
         </span>
-        <span className="block text-10 text-slate-500 dark:text-slate-400 mt-0.5">{fmtTxTime(tx.date)}</span>
-      </span>
-    </button>
+      }
+      note={fmtTxTime(tx.date)}
+    />
   )
 }

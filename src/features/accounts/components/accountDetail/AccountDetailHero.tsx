@@ -4,6 +4,7 @@ import LimitMeter from '@/shared/components/LimitMeter'
 import Button from '@/shared/ui/Button'
 import RollingNumber from '@/shared/ui/RollingNumber'
 import SectionLabel from '@/shared/ui/SectionLabel'
+import Tag from '@/shared/ui/Tag'
 
 import type { AcctFmt, CreditData, InvestmentStatus, LoanInfo } from '@/features/accounts/components/AccountDetail'
 import type { Account } from '@/types'
@@ -101,12 +102,9 @@ export default function AccountDetailHero({
             <p className="mt-2 text-13 text-slate-500 dark:text-slate-400">
               {valuedAgo(invStatus.valuedAt)}
               {invStatus.stale && (
-                <span
-                  className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-11 font-semibold
-                  bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 align-middle"
-                >
+                <Tag tone="warn" className="ml-2">
                   Old value
-                </span>
+                </Tag>
               )}
             </p>
             {invStatus.paidIn > 0.005 && (

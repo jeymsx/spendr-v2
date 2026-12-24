@@ -12,7 +12,7 @@ import { DEFAULT_ACCENT, MONEY_OUT } from '@/shared/lib/tones'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
-import MiddleTruncate from '@/shared/ui/MiddleTruncate'
+import ListRow from '@/shared/ui/ListRow'
 import RollingNumber from '@/shared/ui/RollingNumber'
 import SectionHeading from '@/shared/ui/SectionHeading'
 
@@ -222,18 +222,15 @@ export function UpcomingRow({ item, isLast }: UpcomingRowProps) {
   const status = item.status ?? fmtUpcoming(item.date)
   const late = item.status ? item.late : status === 'Overdue'
   return (
-    <>
-      <button
-        onClick={() => item.to && navigate(item.to)}
-        className={`w-full text-left flex items-center gap-3 px-4 py-3.5${isLast ? ' rounded-b-2xl' : ''}
-        active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors`}
-      >
-        <span className="relative shrink-0">
+    <ListRow
+      onClick={() => item.to && navigate(item.to)}
+      tone="quiet"
+      tile={
+        <span className="relative">
           {/* The brand's mark where the item carries one, the tinted tile
-            otherwise - both 40px, so the row does not reflow between a
-            Spotify and a "Gym". The fade lives out here rather than on
-            either one, because BillMark sets its own inline opacity and a
-            utility class underneath it would never apply. */}
+              otherwise. The fade lives out here rather than on either one,
+              because BillMark sets its own inline opacity and a utility class
+              underneath it would never apply. */}
           {item.mark ? (
             <span className="block opacity-70" aria-hidden="true">
               {item.mark}
@@ -248,13 +245,10 @@ export function UpcomingRow({ item, isLast }: UpcomingRowProps) {
             </span>
           )}
           {/* Bottom-right, overlapping the corner, ringed in the row's own
-            background so it reads as punched out rather than stuck on. The
-            ring colour lives in index.css next to the .card rules it is
-            derived from - see .upcoming-badge. */}
-          <span
-            className="upcoming-badge absolute -bottom-0.5 -right-0.5 w-[15px] h-[15px]
-          rounded-full flex items-center justify-center"
-          >
+              background so it reads as punched out rather than stuck on. The
+              ring colour lives in index.css next to the .card rules it is
+              derived from - see .upcoming-badge. */}
+          <span className="upcoming-badge absolute -bottom-0.5 -right-0.5 w-[15px] h-[15px] rounded-full flex items-center justify-center">
             {item.kind === 'recurring' ? (
               <IconRepeatBadge />
             ) : item.kind === 'learned' ? (
@@ -264,22 +258,19 @@ export function UpcomingRow({ item, isLast }: UpcomingRowProps) {
             )}
           </span>
         </span>
-
-        <span className="flex-1 min-w-0">
-          <MiddleTruncate text={item.name} className="text-sm font-medium text-slate-600 dark:text-slate-300" />
-          <span className="block text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-            <span className={late ? 'text-red-500 dark:text-red-400 font-semibold' : ''}>{status}</span>
-            {item.meta ? ` · ${item.meta}` : ''}
-          </span>
-        </span>
-
-        <span className="text-sm font-semibold tabular-nums shrink-0 text-slate-500 dark:text-slate-400">
-          {item.sign > 0 ? '+' : '−'}
-          {fmt(item.amount)}
-        </span>
-      </button>
-      {!isLast && <Divider inset="glyph" />}
-    </>
+      }
+      title={item.name}
+      cut="middle"
+      sub={
+        <>
+          <span className={late ? 'text-red-500 dark:text-red-400 font-semibold' : ''}>{status}</span>
+          {item.meta ? ` · ${item.meta}` : ''}
+        </>
+      }
+      value={`${item.sign > 0 ? '+' : '−'}${fmt(item.amount)}`}
+      valueTone="quiet"
+      line={!isLast}
+    />
   )
 }
 
@@ -391,14 +382,12 @@ export default function UpcomingSection({ forecast, safe, items }: UpcomingSecti
         {noIncome && (
           <>
             <Divider inset="row" />
-            <button
-              type="button"
+            <ListRow
               onClick={() => navigate('/recurring/new?type=income')}
-              className={`w-full text-left px-4 py-3 text-xs font-semibold text-primary
-                active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors${items.length ? '' : ' rounded-b-2xl'}`}
-            >
-              Add your payday to see what&apos;s ahead
-            </button>
+              tone="accent"
+              title="Add your payday to see what’s ahead"
+              titleLines="all"
+            />
           </>
         )}
         {items.length > 0 && <Divider />}

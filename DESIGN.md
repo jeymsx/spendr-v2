@@ -37,6 +37,23 @@ corrects something, with its *why*.
 - **A page about one thing ends with `ActionList`:** archive, then delete in
   red, as the last card. A form puts Delete in its title bar. *Why: the same
   action sat in five places in four looks.*
+- **A row of a list is a `ListRow`.** 64px with a tile or a second line, 48px
+  for one line of words; the name is 14px, the line under it 12px, and both
+  start 68px in whatever the tile. It has every state (rest, hover, press,
+  focus, picked, busy, disabled, done), and a figure in it is never cut. The
+  head of a card that folds is its words alone, `RowWords`. *Why:
+  there were 35 by hand, 60 to 82px tall, and lists that sit under each other
+  could be seen not to match.*
+- **Things side by side are one height.** The steps are 36, 40, 44, 48 and
+  64px. A field, a `Segmented`, a one-line row and a large `Button` are all
+  48, so a button under a field is `size="lg"`. On the computer everything in
+  a bar is `--d-control`. `dev/qa/even-heights.mjs` measures it on every page.
+  *Why: a 40px button beside a 36px picture looks like a mistake even to
+  someone who cannot say what is wrong.*
+- **A word about something is a `Tag`,** a number on a corner is a `Count`,
+  words you press are a `TextButton`, and progress through steps is a
+  `StepBar`. *Why: 22 tags came in nine sizes, and 14 text links pressed in
+  four different ways or not at all.*
 - **A row that opens something ends in `RowChevron`;** one that acts in place
   does not. A row that can be moved has a `DragHandle`. Holding a row may open
   its menu, but only as a shortcut to something already on screen.
@@ -92,6 +109,11 @@ corrects something, with its *why*.
   read, `--scrim` behind a sheet, `--scrim-photo` round a picture, and
   `--scrim-frost` under words with no panel. *Why: there were eleven, and
   nobody had chosen any of them.*
+- **A card is its edge, never a shadow.** By day it is white with a 1px line
+  round it (`border-edge`); fields and icon buttons wear the same line. A
+  shadow is for what floats over the page or is being carried: a menu, a
+  sheet, a toast, a dragged row, the knob on a slider. *Why: the owner found
+  the light cards' drop shadow looked odd next to how clean a plain edge is.*
 - Depth comes from the surface colour, not from blur or big shadows. In
   Lights out it comes from the edge: the page is true black, a card is a
   breath off it (`#080808`) and its hairline (`--surface-edge`) says where
@@ -261,7 +283,11 @@ hold these, and each says what to use instead:
 - **Hand-made parts** (`scripts/checks/designcheck.mjs`): sheets, hairlines,
   spinners, chevrons, category tiles, segmented controls, presses, curves,
   durations, type sizes, corners, scrims, disabled opacities, white on the
-  accent, a card inside a sheet, and errors that do not say what to do.
+  accent, a card inside a sheet, list rows, tags, text links, filled buttons,
+  step dots, a shadow or a hand-mixed edge on a card, and errors that do not
+  say what to do.
+- **Neighbours match** (`dev/qa/even-heights.mjs`): every page is measured for
+  things side by side, and rows of one list, that are not one height.
 - **Every shared part is in the design system**
   (`designSystem/lib/components.test.ts`): a new file in `shared/ui` needs a
   line saying what it is for and a page that draws it.

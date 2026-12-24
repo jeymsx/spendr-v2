@@ -6,6 +6,7 @@ import { setNoteTags } from '@/features/notes/lib/notes'
 import Button from '@/shared/ui/Button'
 import Field from '@/shared/ui/Field'
 import Sheet from '@/shared/ui/Sheet'
+import TextButton from '@/shared/ui/TextButton'
 
 import type { NoteRow } from '@/types'
 
@@ -84,13 +85,7 @@ export function TagsSheet({ open, onClose, note, all }: TagsSheetProps) {
         placeholder="payday, ideas, to-buy"
         error={error}
         hint={error ? null : `${tags.length} of ${MAX_TAGS}`}
-        right={
-          draft.trim() ? (
-            <button type="button" className="text-13 font-semibold text-primary" onClick={() => add(draft)}>
-              Add
-            </button>
-          ) : null
-        }
+        right={draft.trim() ? <TextButton onClick={() => add(draft)}>Add</TextButton> : null}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
           setDraft(e.target.value)
           setError(null)

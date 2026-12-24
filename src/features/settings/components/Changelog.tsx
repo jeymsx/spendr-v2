@@ -2,6 +2,7 @@ import { CHANGELOG } from '@/features/settings/lib/changelog'
 import SubPage from '@/shared/components/SubPage'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
+import Tag from '@/shared/ui/Tag'
 
 import KindLabel from './KindLabel'
 
@@ -27,11 +28,7 @@ export default function ChangelogPage() {
             <h2 className="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
               Version {release.version}
             </h2>
-            {i === 0 && (
-              <span className="text-11 font-semibold px-2 py-0.5 rounded-full bg-primary/10 dark:bg-primary/20 accent-ink">
-                Latest
-              </span>
-            )}
+            {i === 0 && <Tag tone="accent">Latest</Tag>}
             <Divider className="flex-1" />
             <span className="text-11 text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
               {fmtDay(release.date)}

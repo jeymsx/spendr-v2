@@ -13,6 +13,7 @@ import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
+import ListRow from '@/shared/ui/ListRow'
 
 import NotificationIcon from './NotificationIcon'
 
@@ -123,41 +124,30 @@ export default function Notifications() {
                   const isNew = n.ids.some(id => newIds.has(id))
                   return (
                     <li key={n.id}>
-                      <button
-                        type="button"
+                      <ListRow
                         onClick={() => open(n)}
-                        className="w-full flex items-start gap-3 px-4 py-3 text-left
-                          active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-                      >
-                        <NotificationIcon kind={n.kind} />
-                        {/* Two lines of text are 36px beside a 40px tile: the
-                            2px down centres them on it, and a longer row
-                            grows from the tile's top edge. A title alone is
-                            centred on the tile outright. */}
-                        <span className={`flex-1 min-w-0 ${n.body ? 'pt-0.5' : 'self-center'}`}>
-                          <span className="flex items-start justify-between gap-3">
-                            <span
-                              className={`min-w-0 break-words text-13 leading-snug text-slate-800 dark:text-slate-100 ${isNew ? 'font-semibold' : 'font-medium'}`}
-                            >
-                              {n.title}
-                            </span>
-                            <span className="shrink-0 flex items-center gap-1.5 h-[18px] text-10 text-slate-500 dark:text-slate-400 tabular-nums">
-                              {isNew && (
-                                <span className="w-2 h-2 rounded-full bg-current accent-ink" aria-hidden="true" />
-                              )}
-                              {timeOf(n.at)}
-                            </span>
+                        align="top"
+                        tile={<NotificationIcon kind={n.kind} />}
+                        title={
+                          <span className={isNew ? undefined : 'font-medium'}>
+                            {n.title}
+                            {isNew && <span className="sr-only">New</span>}
                           </span>
-                          {n.body && (
-                            <span className="block mt-0.5 text-12 leading-snug text-slate-500 dark:text-slate-400 break-words">
-                              {n.body}
-                            </span>
-                          )}
-                        </span>
-                        {isNew && <span className="sr-only">New</span>}
-                      </button>
-                      {/* Under the text, not under the tile, as the ledger's are. */}
-                      {i < lines.length - 1 && <Divider inset="glyph" />}
+                        }
+                        titleLines="all"
+                        value={
+                          <span className="flex items-center gap-1.5 text-12 font-normal">
+                            {isNew && (
+                              <span className="w-2 h-2 rounded-full bg-current accent-ink" aria-hidden="true" />
+                            )}
+                            {timeOf(n.at)}
+                          </span>
+                        }
+                        valueTone="quiet"
+                        sub={n.body}
+                        subLines="all"
+                        line={i < lines.length - 1}
+                      />
                     </li>
                   )
                 })}

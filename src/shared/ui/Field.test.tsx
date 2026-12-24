@@ -60,13 +60,13 @@ describe('Field', () => {
     expect(document.getElementById(input.getAttribute('aria-describedby')!)!.textContent).toBe('0 = no budget')
   })
 
-  it('wears the shared frame: a capsule, 52px, filled', () => {
+  it('wears the shared frame: a capsule, 48px, filled', () => {
     // The look is the point of the component, so the three things that make a
     // field recognisable as one are pinned here.
     const { container } = render(<Field label="Name" value="" onChange={() => {}} />)
     const frame = container.querySelector('input')!.parentElement!.className
     expect(frame).toContain('rounded-full')
-    expect(frame).toContain('h-[52px]')
+    expect(frame).toContain('h-12')
     expect(frame).toContain('bg-white')
   })
 

@@ -4,6 +4,7 @@ import { monthWord } from '@/shared/lib/months'
 import Card from '@/shared/ui/Card'
 import EmptyState from '@/shared/ui/EmptyState'
 import SectionLabel from '@/shared/ui/SectionLabel'
+import TextButton from '@/shared/ui/TextButton'
 
 import MonthList from './MonthList'
 
@@ -43,13 +44,9 @@ export default function MonthTab({ cal, dueSections }: MonthTabProps) {
         gap="tight"
         action={
           day ? (
-            <button
-              type="button"
-              onClick={clearDay}
-              className="press relative hit-slop text-12 font-semibold text-primary shrink-0"
-            >
+            <TextButton size="sm" onClick={clearDay}>
               Whole month
-            </button>
+            </TextButton>
           ) : null
         }
       >

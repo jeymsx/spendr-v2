@@ -12,6 +12,7 @@ import { LEVELS } from '@/features/home/lib/standing/level'
 import { SCENARIOS, SCENARIO_ACCOUNTS, SCENARIO_CATEGORIES } from '@/features/home/lib/standing/scenarios'
 import { setBaseCurrency } from '@/shared/lib/money/money'
 import { CurrencyProvider } from '@/shared/providers/CurrencyContext'
+import Tag from '@/shared/ui/Tag'
 
 import type { Note } from '@/features/home/lib/standing/compose'
 import type { LevelId } from '@/features/home/lib/standing/level'
@@ -53,7 +54,7 @@ function Pick({ label, options, value, onChange }: PickProps) {
             type="button"
             onClick={() => onChange(v)}
             aria-pressed={value === v}
-            className={`px-3 py-1 rounded-full text-12 font-semibold ${value === v ? 'bg-white text-slate-900 shadow-sm dark:bg-white/20 dark:text-white' : 'text-slate-500 dark:text-white/55'}`}
+            className={`px-3 py-1 rounded-full text-12 font-semibold ${value === v ? 'bg-white text-slate-900 dark:bg-white/20 dark:text-white' : 'text-slate-500 dark:text-white/55'}`}
           >
             {text}
           </button>
@@ -97,9 +98,7 @@ function Card({ id, title, blurb, level, note, wide }: CardProps) {
       <header style={{ width: wide ? 640 : 390 }}>
         <div className="flex items-baseline gap-2">
           <h3 className="text-15 font-semibold text-slate-900 dark:text-white">{title}</h3>
-          <span className="text-11 font-semibold rounded-full px-2 py-0.5 bg-slate-900/[0.07] dark:bg-white/10 text-slate-600 dark:text-white/70">
-            {LEVELS[level]?.label ?? level}
-          </span>
+          <Tag>{LEVELS[level]?.label ?? level}</Tag>
         </div>
         <p className="mt-0.5 text-12 text-slate-500 dark:text-white/50">{blurb}</p>
       </header>
@@ -130,9 +129,7 @@ function Live({ wide, salt }: LiveProps) {
       <header style={{ width: wide ? 640 : 390 }}>
         <div className="flex items-baseline gap-2">
           <h3 className="text-15 font-semibold text-slate-900 dark:text-white">This device, live</h3>
-          <span className="text-11 font-semibold rounded-full px-2 py-0.5 bg-slate-900/[0.07] dark:bg-white/10 text-slate-600 dark:text-white/70">
-            {note.level.label}
-          </span>
+          <Tag>{note.level.label}</Tag>
         </div>
         <p className="mt-0.5 text-12 text-slate-500 dark:text-white/50">
           Read from IndexedDB on this origin just now. Seed the sample data to see its October.

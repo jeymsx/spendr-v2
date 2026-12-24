@@ -13,6 +13,7 @@ import Card from '@/shared/ui/Card'
 import { cx } from '@/shared/ui/cx'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
+import ListRow from '@/shared/ui/ListRow'
 import MonthCalendar from '@/shared/ui/MonthCalendar'
 
 import DayHeading from './DayHeading'
@@ -56,28 +57,19 @@ function TxRow({ tx: row, catMap, onClick }: TxRowProps) {
   const kind = plan ? `${fmt(plan.each, currency)} × ${plan.count}` : words.kind
   const cls = TONE_BY_NAME[tone]
   return (
-    <button
+    <ListRow
       onClick={() => onClick(tx)}
-      className="w-full flex items-center gap-3 px-4 py-3 text-left
-        active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-    >
-      <CategoryTile cat={glyph} glyph={16} />
-      <div className="flex-1 min-w-0">
-        <p className="text-13 font-semibold text-slate-800 dark:text-slate-100 truncate leading-snug">{title}</p>
-        <p className="text-11 text-slate-400 dark:text-slate-500 truncate mt-0.5">
-          {/* One tone, a space either side of the dot - as Home's Recent has it. */}
-          {where}
-          {kind ? ` · ${kind}` : ''}
-        </p>
-      </div>
-      <div className="text-right shrink-0">
-        <p className={`text-13 font-bold tabular-nums ${cls}`}>
+      tile={<CategoryTile cat={glyph} />}
+      title={title}
+      sub={`${where}${kind ? ` · ${kind}` : ''}`}
+      value={
+        <span className={cls}>
           {sign}
           {fmt(magnitude * planFactor(row) + interestCarried(row), currency)}
-        </p>
-        <p className="text-10 text-slate-400 dark:text-slate-500 mt-0.5">{fmtTime(tx.date)}</p>
-      </div>
-    </button>
+        </span>
+      }
+      note={fmtTime(tx.date)}
+    />
   )
 }
 

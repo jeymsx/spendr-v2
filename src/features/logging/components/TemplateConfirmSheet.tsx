@@ -18,6 +18,7 @@ import Button from '@/shared/ui/Button'
 import DetailRow from '@/shared/ui/DetailRow'
 import { fieldFrame } from '@/shared/ui/Field'
 import Sheet from '@/shared/ui/Sheet'
+import Tag from '@/shared/ui/Tag'
 
 import type { Template } from '@/types'
 
@@ -200,9 +201,9 @@ export default function TemplateConfirmSheet({ open, onClose, template }: Templa
           screens. */}
       <div>
         <div className="flex items-center justify-center gap-2">
-          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-11 font-semibold ${cfg.badge}`}>
+          <Tag tone={cfg.tag} size="lg">
             {cfg.label}
-          </span>
+          </Tag>
           <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">
             <IconTemplate size={13} className="inline-block mr-1 -mt-px" />
             {template.name}

@@ -18,6 +18,8 @@ export default {
         page: 'var(--surface-page, #f8fafc)',
         panel: 'var(--surface-panel, #ffffff)',
         lifted: 'var(--surface-lifted, #ffffff)',
+        /* The hairline round whatever sits on the page: border-edge. */
+        edge: 'var(--surface-edge, rgba(15, 23, 42, 0.09))',
         /* The dark lifted surface, unconditionally. Onboarding is drawn in the
            dark palette whatever the theme setting - 28 unconditional
            `text-white`, not one `dark:` variant - so a theme-aware token would

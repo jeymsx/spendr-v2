@@ -54,11 +54,13 @@ export default function Segmented<V extends string | number>({ options, value, o
      the thumb both, so the thumb's curve sits concentric inside the track's
      rather than cutting across it. The track keeps its fill and hairline: the
      unchosen half has to read as part of one control, not as empty space
-     beside a button. */
+     beside a button.
+
+     48px, which is a field's height: in a form it stands between them. */
   return (
     <div
-      className="relative flex p-1 rounded-full bg-slate-100 dark:bg-white/[0.06]
-        border border-slate-200/70 dark:border-white/[0.06]"
+      className="relative flex h-12 p-1 rounded-full bg-slate-100 dark:bg-white/[0.06]
+        border border-edge dark:border-white/[0.06]"
       role="radiogroup"
       aria-label={label}
       /* Left and right move the choice, the way a radio group does with a
@@ -77,7 +79,7 @@ export default function Segmented<V extends string | number>({ options, value, o
       <span
         aria-hidden="true"
         className="absolute top-1 bottom-1 rounded-full bg-primary
-          shadow-sm transition-transform duration-base ease-[var(--ease-out)] motion-reduce:transition-none"
+          transition-transform duration-base ease-[var(--ease-out)] motion-reduce:transition-none"
         style={{
           width: `calc((100% - 8px) / ${options.length})`,
           left: 4,
@@ -94,7 +96,7 @@ export default function Segmented<V extends string | number>({ options, value, o
           onClick={() => onChange(o.value)}
           /* The thumb answers once the finger lifts; the dim answers the
              moment it lands. */
-          className={`relative z-10 flex-1 min-w-0 px-1 py-2 text-13 font-semibold rounded-full hit-slop [--hit-y:-4px] [--hit-x:0px]
+          className={`relative z-10 flex-1 min-w-0 px-1 text-13 font-semibold rounded-full hit-slop [--hit-y:-4px] [--hit-x:0px]
             press press-fade active:opacity-60 ${
               value === o.value ? 'text-on-primary' : 'text-slate-500 dark:text-slate-400'
             }`}

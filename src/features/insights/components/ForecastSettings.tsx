@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
-import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
+import CategoryTile from '@/features/categories/components/CategoryTile'
 import useForecast, { saveForecastSettings } from '@/features/insights/hooks/useForecast'
 import { INCOME_LOOKBACKS, rhythmLabel, streamDates } from '@/features/insights/lib/incomeStreams'
 import { safeFigure } from '@/features/insights/lib/safeWords'
@@ -19,6 +19,7 @@ import { MONEY_IN } from '@/shared/lib/tones'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
+import ListRow from '@/shared/ui/ListRow'
 import MoneyField from '@/shared/ui/MoneyField'
 import RollingNumber from '@/shared/ui/RollingNumber'
 import RowChevron from '@/shared/ui/RowChevron'
@@ -416,36 +417,21 @@ function StreamRow({ stream, cat, currency, today, onOpen }: StreamRowProps) {
   const next = streamDates(stream, new Date(today.getFullYear(), today.getMonth() + 3, today.getDate())).find(
     x => x.date >= today,
   )
-  const Wrap = onOpen ? 'button' : 'div'
   return (
-    <Wrap
-      {...(onOpen ? { type: 'button', onClick: onOpen } : {})}
-      className={`w-full flex items-center gap-4 px-4 py-3.5 text-left select-none transition-colors${onOpen ? ' active:bg-slate-50 dark:active:bg-white/[0.04]' : ''}`}
-    >
-      <span
-        className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-        style={{ backgroundColor: (cat?.color ?? MONEY_IN) + '1f' }}
-        aria-hidden="true"
-      >
-        <CategoryGlyph cat={cat} size={17} emoji="💰" />
-      </span>
-      <span className="flex-1 min-w-0">
-        <span className="block text-sm font-semibold text-slate-800 dark:text-white truncate">{stream.name}</span>
-        <span className="block mt-0.5 text-xs text-slate-500 dark:text-slate-400">{rhythmLabel(stream)}</span>
-      </span>
-      <span className="shrink-0 text-right">
-        <span className="block text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">
-          {fmt(stream.amount, currency)}
-        </span>
-        {next && (
-          <span className="block mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            {/* "Today" on payday, not "Next Sep 30" on the 30th. */}
-            {['Today', 'Tomorrow'].includes(dayName(next.date, today))
-              ? dayName(next.date, today)
-              : `Next ${DAY.format(next.date)}`}
-          </span>
-        )}
-      </span>
-    </Wrap>
+    <ListRow
+      onClick={onOpen ?? undefined}
+      tile={<CategoryTile cat={cat} color={cat?.color ?? MONEY_IN} size={36} emoji="💰" />}
+      title={stream.name}
+      sub={rhythmLabel(stream)}
+      subLines="all"
+      value={fmt(stream.amount, currency)}
+      // "Today" on payday, not "Next Sep 30" on the 30th.
+      note={
+        next &&
+        (['Today', 'Tomorrow'].includes(dayName(next.date, today))
+          ? dayName(next.date, today)
+          : `Next ${DAY.format(next.date)}`)
+      }
+    />
   )
 }

@@ -1,3 +1,5 @@
+import Button from '@/shared/ui/Button'
+
 export interface NewAccountActionProps {
   last: boolean
   saving: boolean
@@ -18,30 +20,16 @@ export interface NewAccountActionProps {
  * ~350px gutter, so it floated with an inch of dead space either side and
  * read as a suggestion rather than the way forward. Filling the gutter is
  * what iOS does with a primary action, and it makes the target the full
- * width of the thumb's reach. px-8 stays as the floor for the label.
+ * width of the thumb's reach.
  */
 export function NewAccountAction({ last, saving, nameProblem, canAdvance, save, next }: NewAccountActionProps) {
   return last ? (
-    <button
-      onClick={save}
-      disabled={saving || !!nameProblem}
-      className="w-full px-8 py-3 min-h-[44px] rounded-full
-        text-15 font-semibold text-on-primary bg-primary
-        shadow-[0_6px_20px_-4px_rgba(0,0,0,0.45)]
-        disabled:opacity-40 press"
-    >
-      {saving ? 'Adding…' : 'Add account'}
-    </button>
+    <Button size="lg" block onClick={save} disabled={!!nameProblem} loading={saving}>
+      Add account
+    </Button>
   ) : (
-    <button
-      onClick={next}
-      disabled={!canAdvance}
-      className="w-full px-8 py-3 min-h-[44px] rounded-full
-        text-15 font-semibold text-on-primary bg-primary
-        shadow-[0_6px_20px_-4px_rgba(0,0,0,0.45)]
-        disabled:opacity-40 press"
-    >
+    <Button size="lg" block onClick={next} disabled={!canAdvance}>
       Continue
-    </button>
+    </Button>
   )
 }

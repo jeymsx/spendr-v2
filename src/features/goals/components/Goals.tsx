@@ -1,4 +1,4 @@
-import { Fragment, useState, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
@@ -17,10 +17,12 @@ import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
 import InfoButton from '@/shared/ui/InfoButton'
+import ListRow from '@/shared/ui/ListRow'
 import ProgressBar from '@/shared/ui/ProgressBar'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Skeleton, { SkeletonHero, SkeletonStatTrio } from '@/shared/ui/Skeleton'
 import StatTrio from '@/shared/ui/StatTrio'
+import TextButton from '@/shared/ui/TextButton'
 
 import GoalFormSheet from './GoalFormSheet'
 import GoalSortSheet from './GoalSortSheet'
@@ -465,12 +467,9 @@ export default function Goals() {
           {archived.length > 0 && (
             <section className="mt-8">
               <div className="px-5">
-                <button
-                  onClick={() => setShowArchived(v => !v)}
-                  className="text-13 font-semibold text-slate-500 dark:text-slate-400 active:opacity-60"
-                >
+                <TextButton tone="quiet" aria-expanded={showArchived} onClick={() => setShowArchived(v => !v)}>
                   {showArchived ? 'Hide' : 'Show'} archived ({archived.length})
-                </button>
+                </TextButton>
               </div>
               {showArchived && (
                 <div className="px-5 mt-2.5">
@@ -480,25 +479,26 @@ export default function Goals() {
                       live goal would say it is still in the running. */}
                   <Card clip>
                     {archived.map((g, i) => (
-                      <Fragment key={g.id}>
-                        <button
-                          onClick={() => openGoal(g)}
-                          data-web-id={`goal-${g.id}`}
-                          className="w-full flex items-center gap-3 px-4 py-3 text-left active:opacity-70"
-                        >
-                          <span className="text-[16px] leading-none opacity-50" aria-hidden="true">
+                      <ListRow
+                        key={g.id}
+                        onClick={() => openGoal(g)}
+                        data-web-id={`goal-${g.id}`}
+                        tone="quiet"
+                        icon={
+                          <span className="text-16 leading-none opacity-50" aria-hidden="true">
                             {g.icon || '🎯'}
                           </span>
-                          <span className="flex-1 min-w-0 text-13 font-medium text-slate-500 dark:text-slate-400 truncate">
-                            {g.name}
-                          </span>
-                          <span className="text-12 tabular-nums text-slate-400 dark:text-slate-500 shrink-0">
+                        }
+                        title={g.name}
+                        value={
+                          <span className="text-12 font-normal">
                             {g.targetDate ? `${fmtTargetDate(g.targetDate)} · ` : ''}
                             {fmtCompact(g.target)}
                           </span>
-                        </button>
-                        {i < archived.length - 1 && <Divider inset="row" />}
-                      </Fragment>
+                        }
+                        valueTone="quiet"
+                        line={i < archived.length - 1}
+                      />
                     ))}
                   </Card>
                 </div>

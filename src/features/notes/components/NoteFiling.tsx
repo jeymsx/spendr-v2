@@ -6,10 +6,10 @@ import FadeScroller from '@/shared/components/FadeScroller'
 import { IconChevronLeft, IconNotes } from '@/shared/components/Icons'
 import Card from '@/shared/ui/Card'
 import Chip from '@/shared/ui/Chip'
-import Divider from '@/shared/ui/Divider'
 import IconButton from '@/shared/ui/IconButton'
+import ListRow from '@/shared/ui/ListRow'
 import { RAIL_TOUCH } from '@/shared/ui/Rail'
-import RowChevron from '@/shared/ui/RowChevron'
+import TextButton from '@/shared/ui/TextButton'
 
 import { IconFolder, IconFolderPlus, IconMore } from './Icons'
 
@@ -160,20 +160,18 @@ interface NavRowProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
  */
 function NavRow({ icon, label, count, accent = false, onPress, className = '', ...rest }: NavRowProps) {
   return (
-    <button
-      type="button"
+    <ListRow
       onClick={onPress}
-      className={`press press-fade w-full flex items-center gap-3 px-4 py-3.5 text-left text-15 font-medium active:bg-slate-50 dark:active:bg-white/[0.04]
-        ${accent ? 'text-primary' : 'text-slate-800 dark:text-slate-100'} ${className}`}
+      className={className}
       {...rest}
-    >
-      <span className={accent ? '' : 'text-primary'}>{icon}</span>
-      <span className="flex-1 min-w-0 truncate">{label}</span>
-      {count != null && (
-        <span className="text-13 font-medium tabular-nums text-slate-400 dark:text-slate-500">{count}</span>
-      )}
-      {!accent && <RowChevron />}
-    </button>
+      icon={<span className="text-primary">{icon}</span>}
+      title={label}
+      tone={accent ? 'accent' : 'plain'}
+      value={count != null && <span className="font-medium">{count}</span>}
+      valueTone="quiet"
+      opens={!accent}
+      line={!accent}
+    />
   )
 }
 
@@ -197,19 +195,16 @@ export function FolderList({ folders, counts, total, onOpen, onNewFolder, onDrop
           {...target('all', null)}
         />
         {folders.map(f => (
-          <div key={f.syncId}>
-            <Divider inset="row" />
-            <NavRow
-              icon={<IconFolder size={20} />}
-              label={f.name}
-              count={counts.get(String(f.syncId)) ?? 0}
-              onPress={() => onOpen(String(f.syncId))}
-              {...target(String(f.syncId), f.syncId ?? null)}
-              {...bind(f)}
-            />
-          </div>
+          <NavRow
+            key={f.syncId}
+            icon={<IconFolder size={20} />}
+            label={f.name}
+            count={counts.get(String(f.syncId)) ?? 0}
+            onPress={() => onOpen(String(f.syncId))}
+            {...target(String(f.syncId), f.syncId ?? null)}
+            {...bind(f)}
+          />
         ))}
-        <Divider inset="row" />
         <NavRow accent icon={<IconFolderPlus size={20} />} label="New folder" onPress={onNewFolder} />
       </Card>
     </section>
@@ -232,13 +227,9 @@ export function FolderHeader({ name, count, onBack, onMore = null }: FolderHeade
   return (
     <div className="px-5 mb-2">
       <div className="flex items-center gap-3 -ml-1.5">
-        <button
-          type="button"
-          onClick={onBack}
-          className="press press-fade inline-flex items-center gap-0.5 h-8 pl-1 pr-2 rounded-full text-14 font-semibold text-primary active:opacity-60"
-        >
+        <TextButton className="h-9 text-14" size="inherit" onClick={onBack}>
           <IconChevronLeft size={18} /> Folders
-        </button>
+        </TextButton>
         <span className="flex-1" />
         {onMore && <FolderOptionsButton onPress={onMore} />}
       </div>

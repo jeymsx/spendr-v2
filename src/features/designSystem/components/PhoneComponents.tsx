@@ -12,6 +12,7 @@ import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import Field from '@/shared/ui/Field'
 import IconButton from '@/shared/ui/IconButton'
+import ListRow from '@/shared/ui/ListRow'
 import { LoadingPane } from '@/shared/ui/LoadingScreen'
 import Menu, { anchorOf, MenuItem, MenuSep } from '@/shared/ui/Menu'
 import MonthCalendar from '@/shared/ui/MonthCalendar'
@@ -22,6 +23,8 @@ import Sheet from '@/shared/ui/Sheet'
 import SheetList from '@/shared/ui/SheetList'
 import { SkeletonRow } from '@/shared/ui/Skeleton'
 import Spinner, { Spin } from '@/shared/ui/Spinner'
+import StepBar from '@/shared/ui/StepBar'
+import TextButton from '@/shared/ui/TextButton'
 
 import { DsSection, Lead, Rules, Specimen } from './Kit'
 
@@ -92,6 +95,22 @@ export function Buttons() {
           </IconButton>
         </Specimen>
       </DsSection>
+      <DsSection title="TextButton" note="ui/TextButton">
+        <Specimen
+          label="Words you press"
+          note="For the small thing beside a heading or under a list. Drawn as words, touched at 44px."
+        >
+          <TextButton>Show all 12</TextButton>
+          <TextButton tone="quiet">Hide archived</TextButton>
+          <TextButton tone="danger">Delete account</TextButton>
+          <TextButton disabled>Cannot be used</TextButton>
+        </Specimen>
+        <Specimen label="In a sentence" className="block">
+          <p className="text-13 text-slate-500 dark:text-slate-400">
+            It takes the sentence’s own size. <TextButton size="inherit">Like this</TextButton>
+          </p>
+        </Specimen>
+      </DsSection>
       <DsSection title="Rules">
         <Rules
           items={[
@@ -142,6 +161,16 @@ export function Feedback() {
           <ProgressBar value={78} color={CAVEAT} />
           <ProgressBar value={112} color={MONEY_OUT} />
         </Card>
+      </DsSection>
+      <DsSection title="Steps" note="ui/StepBar">
+        <Specimen
+          label="How far through"
+          note="Bars, not dots that stretch: nothing changes width."
+          className="flex flex-col gap-4"
+        >
+          <StepBar at={0} count={4} label="First step" className="w-32" />
+          <StepBar at={2} count={4} label="Third step" className="w-32" />
+        </Specimen>
       </DsSection>
       <DsSection title="A figure that changes" note="ui/RollingNumber">
         <Specimen label="Counts to its new value" note="Only when the same figure changes, never on arrival.">
@@ -339,14 +368,7 @@ export function Sheets() {
       <Sheet open={list} onClose={() => setList(false)} title="Move to">
         <SheetList>
           {['Money', 'Ideas', 'Shopping'].map(name => (
-            <button
-              key={name}
-              type="button"
-              onClick={() => setList(false)}
-              className="w-full min-h-12 px-4 text-left text-15 font-medium text-slate-800 dark:text-slate-100"
-            >
-              {name}
-            </button>
+            <ListRow key={name} title={name} onClick={() => setList(false)} />
           ))}
         </SheetList>
       </Sheet>

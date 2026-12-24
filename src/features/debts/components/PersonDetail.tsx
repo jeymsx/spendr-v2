@@ -16,10 +16,9 @@ import ActionList from '@/shared/ui/ActionList'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
 import DetailRow from '@/shared/ui/DetailRow'
-import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
-import RowChevron from '@/shared/ui/RowChevron'
+import ListRow from '@/shared/ui/ListRow'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import { deleteDebtRemote } from '@/sync/sync'
 
@@ -220,37 +219,25 @@ export default function PersonDetail() {
               const left = outstanding(d)
               const done = isSettled(d)
               return (
-                <div key={d.id}>
-                  {i > 0 && <Divider />}
-                  <div className={done ? 'opacity-50' : ''}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditDebt(d)
-                        setFormOpen(true)
-                      }}
-                      className="row-press w-full min-w-0 flex items-center gap-2 py-3 px-4 text-left"
-                    >
-                      <span className="flex-1 min-w-0">
-                        <span className="block text-14 font-medium text-slate-800 dark:text-white truncate">
-                          {d.notes || d.name || person.label}
-                        </span>
-                        <span className="block text-11 text-slate-400 dark:text-slate-500 truncate">
-                          {d.type === 'i_owe' ? 'You owe' : 'Owes you'}
-                          {done ? ' · settled' : ''}
-                          {d.dueDate ? ` · ${fmtDueDate(d.dueDate)}` : ''}
-                        </span>
-                      </span>
-                      <span
-                        className="shrink-0 text-14 font-semibold tabular-nums
-                        text-slate-700 dark:text-slate-200"
-                      >
-                        {fmt(done ? (d.amount ?? 0) : left)}
-                      </span>
-                      <RowChevron />
-                    </button>
-                  </div>
-                </div>
+                <ListRow
+                  key={d.id}
+                  onClick={() => {
+                    setEditDebt(d)
+                    setFormOpen(true)
+                  }}
+                  dim={done}
+                  title={d.notes || d.name || person.label}
+                  sub={[
+                    d.type === 'i_owe' ? 'You owe' : 'Owes you',
+                    done && 'settled',
+                    d.dueDate && fmtDueDate(d.dueDate),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  value={fmt(done ? (d.amount ?? 0) : left)}
+                  opens
+                  line={i < rows.length - 1}
+                />
               )
             })}
           </Card>

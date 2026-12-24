@@ -1,6 +1,7 @@
 import { TYPE_OPTS } from '@/features/transactions/lib/shared'
 import FadeScroller from '@/shared/components/FadeScroller'
 import Chip from '@/shared/ui/Chip'
+import Count from '@/shared/ui/Count'
 
 // ── Quick type filter (always visible) ────────────────────────────────────────
 
@@ -47,14 +48,7 @@ export function QuickTypeFilter({ typeFilter, setTypeFilter, onOpenFilters, acti
           <line x1="11" y1="18" x2="13" y2="18" />
         </svg>
         Filter
-        {activeFilterCount > 0 && (
-          <span
-            className="min-w-4 h-4 px-1 rounded-full bg-on-primary text-primary
-            text-10 font-bold flex items-center justify-center tabular-nums"
-          >
-            {activeFilterCount}
-          </span>
-        )}
+        <Count n={activeFilterCount} tone="onAccent" />
       </Chip>
 
       {/* A hairline between the action and the selection. They sit in one row

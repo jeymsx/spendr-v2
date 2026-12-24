@@ -11,6 +11,7 @@ import DetailRow from '@/shared/ui/DetailRow'
 import Divider from '@/shared/ui/Divider'
 import Sheet from '@/shared/ui/Sheet'
 import { SwitchTrack } from '@/shared/ui/Switch'
+import Tag from '@/shared/ui/Tag'
 
 import type { Account, Category } from '@/types'
 
@@ -238,16 +239,9 @@ export default function TxConfirmSheet({
               value={
                 <span className="flex flex-wrap items-center justify-end gap-1.5">
                   {splitLegs.map(l => (
-                    <span
-                      key={l.category}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-full
-                        text-11 font-semibold bg-slate-100 dark:bg-white/[0.07]
-                        text-slate-700 dark:text-slate-200"
-                    >
-                      <CategoryGlyph cat={catByName?.[l.category]} size={12} />
-                      {l.category}
-                      <span className="tabular-nums text-slate-400 dark:text-slate-500">{fmt(l.amount, cur)}</span>
-                    </span>
+                    <Tag key={l.category} icon={<CategoryGlyph cat={catByName?.[l.category]} size={12} />}>
+                      {l.category} <span className="tabular-nums font-medium opacity-70">{fmt(l.amount, cur)}</span>
+                    </Tag>
                   ))}
                 </span>
               }
@@ -276,15 +270,9 @@ export default function TxConfirmSheet({
               value={
                 <span className="flex flex-wrap items-center justify-end gap-1.5">
                   {people.map(p => (
-                    <span
-                      key={p.name}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-full
-                        text-11 font-semibold bg-emerald-50 dark:bg-emerald-500/[0.12]
-                        text-emerald-700 dark:text-emerald-300"
-                    >
-                      {p.name}
-                      <span className="tabular-nums opacity-70">{fmt(p.amount, cur)}</span>
-                    </span>
+                    <Tag key={p.name} tone="good">
+                      {p.name} <span className="tabular-nums font-medium opacity-70">{fmt(p.amount, cur)}</span>
+                    </Tag>
                   ))}
                 </span>
               }

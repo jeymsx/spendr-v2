@@ -2,9 +2,7 @@ import { markWhere, markWords } from '@/features/recurring/lib/billMonth'
 import { DUE_TONE } from '@/features/recurring/lib/recurring'
 import { fmt } from '@/shared/lib/money/money'
 import Card from '@/shared/ui/Card'
-import Divider from '@/shared/ui/Divider'
-import MiddleTruncate from '@/shared/ui/MiddleTruncate'
-import RowChevron from '@/shared/ui/RowChevron'
+import ListRow from '@/shared/ui/ListRow'
 
 import MarkIcon from './MarkIcon'
 
@@ -33,34 +31,23 @@ export default function MonthList({ marks, onOpen }: MonthListProps) {
       {marks.map((m, i) => {
         const { text, tone } = markWords(m)
         return (
-          <div key={m.key}>
-            <button
-              type="button"
-              onClick={() => onOpen(m)}
-              className="w-full flex items-center gap-3 px-4 py-4 text-left active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-            >
-              <MarkIcon mark={m} size="row" />
-              <span className="flex-1 min-w-0">
-                <span className="flex items-baseline justify-between gap-3 text-14 font-semibold">
-                  <MiddleTruncate text={m.name} className="min-w-0 text-slate-800 dark:text-white" />
-                  <span
-                    className={`shrink-0 tabular-nums ${
-                      m.kind === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-white'
-                    }`}
-                  >
-                    {m.kind === 'income' ? '+' : ''}
-                    {fmt(m.amount, m.currency)}
-                  </span>
-                </span>
-                <span className="block mt-0.5 text-11 truncate">
-                  <span className={TONE[tone]}>{text}</span>
-                  <span className="text-slate-500 dark:text-slate-400"> · {markWhere(m)}</span>
-                </span>
-              </span>
-              <RowChevron />
-            </button>
-            {i < marks.length - 1 && <Divider inset="glyph" />}
-          </div>
+          <ListRow
+            key={m.key}
+            onClick={() => onOpen(m)}
+            tile={<MarkIcon mark={m} size="row" />}
+            title={m.name}
+            cut="middle"
+            value={`${m.kind === 'income' ? '+' : ''}${fmt(m.amount, m.currency)}`}
+            valueTone={m.kind === 'income' ? 'in' : 'plain'}
+            sub={
+              <>
+                <span className={TONE[tone]}>{text}</span>
+                {` · ${markWhere(m)}`}
+              </>
+            }
+            opens
+            line={i < marks.length - 1}
+          />
         )
       })}
     </Card>

@@ -7,6 +7,7 @@ import { fmt } from '@/shared/lib/money/money'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import ProgressBar from '@/shared/ui/ProgressBar'
+import RowWords from '@/shared/ui/RowWords'
 
 import type { AccountShare } from '@/features/insights/hooks/useInsightsData'
 
@@ -62,15 +63,10 @@ export function AccountBreakdown({ data, total, animKey }: AccountBreakdownProps
               />
             )}
             <div className="flex-1 min-w-0">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-13 font-semibold text-slate-800 dark:text-white truncate">{d.name}</span>
-                <span className="text-13 font-semibold text-slate-700 dark:text-slate-200 tabular-nums shrink-0">
-                  {fmt(d.value)}
-                </span>
-              </div>
-              <div className="mt-2 flex items-center gap-2.5">
+              <RowWords title={d.name} value={fmt(d.value)} />
+              <div className="mt-1 flex items-center gap-2.5">
                 <ProgressBar className="flex-1" value={ready ? (d.value / max) * 100 : 0} color={d.color} />
-                <span className="w-9 text-right text-11 font-semibold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                <span className="w-9 text-right text-12 leading-4 text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
                   {share}%
                 </span>
               </div>

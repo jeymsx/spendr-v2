@@ -17,8 +17,10 @@ import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
+import ListRow from '@/shared/ui/ListRow'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import { SkeletonHero, SkeletonList } from '@/shared/ui/Skeleton'
+import TextButton from '@/shared/ui/TextButton'
 
 import { IconGift, waitWords, waitedWords, decidedWords } from './Shared'
 import { Answers } from './WishActions'
@@ -120,11 +122,9 @@ export default function Wishlist() {
                 <Card clip>
                   {ready.map((w, i) => (
                     <Fragment key={w.id}>
-                      <div className="px-4 py-3">
-                        <WishLine wish={w} sub={waitedWords(w, now)} tone="ready" onOpen={() => openWish(w)} />
-                        <div className="mt-3">
-                          <Answers wish={w} onSkip={actions.skip} onBuy={actions.buy} />
-                        </div>
+                      <WishLine wish={w} sub={waitedWords(w, now)} tone="ready" onOpen={() => openWish(w)} />
+                      <div className="px-4 pb-4">
+                        <Answers wish={w} onSkip={actions.skip} onBuy={actions.buy} />
                       </div>
                       {i < ready.length - 1 && <Divider />}
                     </Fragment>
@@ -142,12 +142,14 @@ export default function Wishlist() {
               <div className="px-5">
                 <Card clip>
                   {cooling.map((w, i) => (
-                    <Fragment key={w.id}>
-                      <div className="px-4 py-3">
-                        <WishLine wish={w} sub={waitWords(w, now)} tone="waiting" onOpen={() => openWish(w)} />
-                      </div>
-                      {i < cooling.length - 1 && <Divider inset="row" />}
-                    </Fragment>
+                    <WishLine
+                      key={w.id}
+                      wish={w}
+                      sub={waitWords(w, now)}
+                      tone="waiting"
+                      onOpen={() => openWish(w)}
+                      line={i < cooling.length - 1}
+                    />
                   ))}
                 </Card>
               </div>
@@ -161,13 +163,9 @@ export default function Wishlist() {
                 gap="loose"
                 action={
                   decided.length > DECIDED_SHOWN ? (
-                    <button
-                      type="button"
-                      onClick={() => setAllDecided(v => !v)}
-                      className="text-13 font-semibold accent-ink active:opacity-60"
-                    >
+                    <TextButton aria-expanded={allDecided} onClick={() => setAllDecided(v => !v)}>
                       {allDecided ? 'Show fewer' : `Show all ${decided.length}`}
-                    </button>
+                    </TextButton>
                   ) : null
                 }
               >
@@ -176,12 +174,14 @@ export default function Wishlist() {
               <div className="px-5">
                 <Card clip>
                   {shownDecided.map((w, i) => (
-                    <Fragment key={w.id}>
-                      <div className="px-4 py-3">
-                        <WishLine wish={w} sub={decidedWords(w)} tone="decided" onOpen={() => openWish(w)} />
-                      </div>
-                      {i < shownDecided.length - 1 && <Divider inset="row" />}
-                    </Fragment>
+                    <WishLine
+                      key={w.id}
+                      wish={w}
+                      sub={decidedWords(w)}
+                      tone="decided"
+                      onOpen={() => openWish(w)}
+                      line={i < shownDecided.length - 1}
+                    />
                   ))}
                 </Card>
               </div>
@@ -216,36 +216,30 @@ interface WishLineProps {
   sub: string
   tone: 'ready' | 'waiting' | 'decided'
   onOpen: () => void
+  line?: boolean
 }
 
-function WishLine({ wish, sub, tone, onOpen }: WishLineProps) {
+function WishLine({ wish, sub, tone, onOpen, line }: WishLineProps) {
   const kept = wish.status === 'skipped'
   return (
-    <button type="button" onClick={onOpen} className="w-full flex items-center gap-3 text-left active:opacity-70">
-      <CategoryTile color={tone === 'waiting' ? CATEGORY_FALLBACK : ACCENT} dim={tone === 'decided' ? 0.6 : undefined}>
-        <span className="cat-glyph flex">
-          <IconGift />
-        </span>
-      </CategoryTile>
-      <span className="flex-1 min-w-0">
-        <span
-          className={`block text-sm font-semibold truncate ${tone === 'decided' ? 'text-slate-500 dark:text-slate-400' : 'text-slate-900 dark:text-white'}`}
+    <ListRow
+      onClick={onOpen}
+      tile={
+        <CategoryTile
+          color={tone === 'waiting' ? CATEGORY_FALLBACK : ACCENT}
+          dim={tone === 'decided' ? 0.6 : undefined}
         >
-          {wish.name}
-        </span>
-        <span className="block mt-0.5 text-12 text-slate-500 dark:text-slate-400 truncate">{sub}</span>
-      </span>
-      <span
-        className={`shrink-0 text-sm font-semibold tabular-nums ${
-          kept
-            ? 'text-emerald-600 dark:text-emerald-400'
-            : tone === 'decided'
-              ? 'text-slate-400 dark:text-slate-500'
-              : 'text-slate-900 dark:text-white'
-        }`}
-      >
-        {fmt(wish.price, wish.currency || undefined)}
-      </span>
-    </button>
+          <span className="cat-glyph flex">
+            <IconGift />
+          </span>
+        </CategoryTile>
+      }
+      tone={tone === 'decided' ? 'quiet' : 'plain'}
+      title={wish.name}
+      sub={sub}
+      value={fmt(wish.price, wish.currency || undefined)}
+      valueTone={kept ? 'in' : tone === 'decided' ? 'quiet' : 'plain'}
+      line={line}
+    />
   )
 }

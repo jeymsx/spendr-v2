@@ -4,7 +4,7 @@ import { GlyphTile } from '@/features/help/components/HelpGlyph'
 import HelpGlyph from '@/features/help/components/HelpGlyph'
 import { MONEY_IN } from '@/shared/lib/tones'
 import Button from '@/shared/ui/Button'
-import RowChevron from '@/shared/ui/RowChevron'
+import ListRow from '@/shared/ui/ListRow'
 import Sheet from '@/shared/ui/Sheet'
 import SheetList from '@/shared/ui/SheetList'
 
@@ -61,26 +61,17 @@ export default function GettingStartedSheet({ open, onClose, gs }: GettingStarte
       </p>
       <SheetList>
         {gs.steps.map(s => (
-          <button
+          <ListRow
             key={s.id}
-            type="button"
-            onClick={() => !s.done && go(s.to)}
-            disabled={s.done}
-            className="w-full flex items-center gap-3 px-4 py-3 text-left enabled:active:bg-slate-100 dark:enabled:active:bg-white/[0.04] transition-colors"
-          >
-            <GlyphTile name={s.done ? 'check' : s.glyph} color={s.done ? MONEY_IN : undefined} on={s.done} />
-            <span className="flex-1 min-w-0">
-              <span
-                className={`block text-15 font-semibold leading-snug ${s.done ? 'text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}`}
-              >
-                {s.title}
-              </span>
-              <span className="block text-13 text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
-                {s.done ? 'Done' : (s.blocked ?? s.hint)}
-              </span>
-            </span>
-            {!s.done && <RowChevron />}
-          </button>
+            onClick={s.done ? undefined : () => go(s.to)}
+            dim={s.done}
+            tile={<GlyphTile name={s.done ? 'check' : s.glyph} color={s.done ? MONEY_IN : undefined} on={s.done} />}
+            title={s.title}
+            titleLines="all"
+            sub={s.done ? 'Done' : (s.blocked ?? s.hint)}
+            subLines="all"
+            opens={!s.done}
+          />
         ))}
       </SheetList>
       <p className="mt-4 flex items-center gap-1.5 text-13 text-slate-500 dark:text-slate-400">

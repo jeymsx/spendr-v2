@@ -10,6 +10,7 @@ import {
 } from '@/features/accounts/lib/accountMeta'
 import { onDesktop } from '@/features/accounts/lib/accountRow'
 import { IconCard } from '@/shared/components/Icons'
+import Button from '@/shared/ui/Button'
 import Chip from '@/shared/ui/Chip'
 import Rail from '@/shared/ui/Rail'
 import SectionLabel from '@/shared/ui/SectionLabel'
@@ -128,18 +129,12 @@ export default function AccountFormIdentity({
           {/* One button rather than a design row inline. The gallery is
             six full card faces and a colour row; opening it in place
             would push every field on this page below the fold. */}
-          <button
-            type="button"
-            onClick={() => setStyleOpen(true)}
-            className="mx-auto mt-4 flex items-center gap-2 px-4 py-2 rounded-full
-            text-xs font-semibold text-primary
-            bg-primary/[0.08] dark:bg-primary/[0.14]
-            border border-primary/20 dark:border-primary/25
-            press press-chip"
-          >
-            <IconCard size={14} />
-            Customise card
-          </button>
+          <div className="mt-4 flex justify-center">
+            <Button size="sm" variant="tint" className="px-4" onClick={() => setStyleOpen(true)}>
+              <IconCard size={14} />
+              Customise card
+            </Button>
+          </div>
         </div>
       )}
 
@@ -169,7 +164,7 @@ export default function AccountFormIdentity({
         {isEdit ? (
           <p
             className="h-[48px] flex items-center px-4 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-300
-            bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.09]"
+            bg-slate-50 dark:bg-white/[0.04] border border-edge dark:border-white/[0.09]"
           >
             {TYPE_LABEL[type]}
             <span className="ml-2 text-xs text-slate-400 dark:text-slate-500 font-normal">(cannot change)</span>

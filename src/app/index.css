@@ -49,12 +49,20 @@
   --surface-page: #f8fafc; /* slate-50 */
   --surface-panel: #ffffff;
   --surface-lifted: #ffffff;
+
+  /* The one hairline round everything that sits on the page: a card, a field,
+     a round button. In light it is all that marks them. They used to throw a
+     soft shadow as well, and a page of white cards each with a grey smudge
+     under it looked dusty. A shadow means floating now: a menu, a sheet,
+     something being carried. */
+  --surface-edge: rgba(15, 23, 42, 0.09);
 }
 
 html.dark {
   --surface-page: var(--dark-page);
   --surface-panel: var(--dark-panel);
   --surface-lifted: var(--dark-lifted);
+  --surface-edge: rgba(var(--color-primary-rgb), 0.1);
 }
 
 /* ── Reduce motion, from Spendr's own switch ──────────────
@@ -209,30 +217,10 @@ html.dark body {
   flex-direction: column;
 }
 
-/* ── Glass card ───────────────────────────────────────── */
-.glass-card {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  @apply shadow-sm;
-}
-
-.dark .glass-card {
-  background: rgba(var(--color-primary-rgb), 0.07);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(var(--color-primary-rgb), 0.18);
-  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.3);
-}
-
 /* ── Card surface — iOS-style material ───────────────── */
 .card {
   background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.072);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.07),
-    0 1px 2px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--surface-edge);
 }
 
 .dark .card {
@@ -1329,9 +1317,6 @@ html.dark body {
 .cat-tile[data-on='true'],
 .dark .cat-tile[data-on='true'] {
   background: var(--cat-color, #64748b);
-  /* The colour's own light, so the tile lifts off the form rather than
-     sitting flat on it. Short and tight - a category tile is 50px. */
-  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--cat-color, #64748b) 55%, transparent);
 }
 
 .cat-tile[data-on='true'] .cat-glyph,
@@ -1442,16 +1427,6 @@ html.dark body {
    clears every bar in both themes (4.83 on the text, 4.62 light and 3.98 dark
    on the fill), so one value covers the set and there is no dark: variant to
    keep in step. Same outcome as the slate-500 glyph on the disc beneath it. */
-.qa-badge {
-  background: #dc2626;
-  color: #ffffff;
-  box-shadow: 0 0 0 2px #f8fafc;
-}
-
-.dark .qa-badge {
-  box-shadow: 0 0 0 2px #0b0f14;
-}
-
 /* ── Sheet scroll lock — prevents iOS scroll bleed-through */
 #app-main.scroll-locked {
   overflow: hidden;
@@ -4027,6 +4002,8 @@ html.flat {
   --surface-page: #f2f2f7;
   --surface-panel: #ffffff;
   --surface-lifted: #ffffff;
+  /* Fainter: white on this grey already stands apart. */
+  --surface-edge: rgba(0, 0, 0, 0.06);
   background-color: #f2f2f7;
 }
 html.flat body {
@@ -4070,8 +4047,7 @@ html.flat.dark::before {
    seeing, and backdrop-filter costs a repaint of everything under it. */
 html.flat .card {
   background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--surface-edge);
 }
 html.flat.dark .card,
 html.flat.dark.accent-custom .card {
@@ -4086,18 +4062,6 @@ html.flat.dark .card-solid {
   border: 1px solid var(--surface-edge);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
-html.flat .glass-card {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-html.flat.dark .glass-card {
-  background: var(--surface-panel);
-  border: 1px solid var(--surface-edge);
-  box-shadow: none;
-}
-
 /* A category's tile keeps its own colour - that is data - on a neutral
    ground instead of the blue-grey one. Not the selected tile: its fill is how
    you can tell which category you are about to save under, and this rule
@@ -4156,8 +4120,7 @@ html.flat.dark [class~='dark:bg-navy/60'] {
    clipped silhouette - tab and fillets included. */
 html.flat .wallet {
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.06)) drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.06))
-    drop-shadow(1px 0 0 rgba(0, 0, 0, 0.06)) drop-shadow(-1px 0 0 rgba(0, 0, 0, 0.06))
-    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.05));
+    drop-shadow(1px 0 0 rgba(0, 0, 0, 0.06)) drop-shadow(-1px 0 0 rgba(0, 0, 0, 0.06));
 }
 html.flat .wallet-card {
   background: #ffffff !important;

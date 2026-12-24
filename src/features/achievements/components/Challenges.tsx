@@ -10,10 +10,12 @@ import { moneyChangeHandler, numToMoneyStr, parseMoney } from '@/shared/lib/mone
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
+import ListRow from '@/shared/ui/ListRow'
 import MoneyField from '@/shared/ui/MoneyField'
 import ProgressBar from '@/shared/ui/ProgressBar'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
+import Tag from '@/shared/ui/Tag'
 
 import type { ChallengeCtx, ChallengeDef, ChallengeParams } from '@/features/achievements/lib/challenges'
 import type { AchievementsState, CatalogueItem, ChallengeItem } from '@/features/achievements/lib/format'
@@ -110,37 +112,27 @@ export default function Challenges({ state, categories, onViewWon }: ChallengesP
           </SectionLabel>
           <Card clip className="mx-5">
             {finished.slice(0, 12).map((row, i) => (
-              <button
+              <ListRow
                 key={row.id}
-                type="button"
                 onClick={() => (row.status === 'won' ? onViewWon(row) : setOpen(row))}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 text-left active:bg-slate-50 dark:active:bg-white/[0.04] ${i ? 'border-t border-slate-100 dark:border-white/[0.07]' : ''}`}
-              >
-                <GlassBadge
-                  glyph={row.def.glyph}
-                  hue={toneHue(row.def.tone)}
-                  shape="shield"
-                  locked={row.status !== 'won'}
-                  size={40}
-                />
-                <span className="flex-1 min-w-0">
-                  <span className="block text-13 font-semibold text-slate-800 dark:text-slate-100 truncate">
-                    {row.def.name}
-                  </span>
-                  <span className="block text-11 text-slate-500 dark:text-slate-400">
-                    {fmtWindow(row.startDay, row.endDay)}
-                  </span>
-                </span>
-                <span
-                  className={`shrink-0 text-12 font-semibold ${
-                    row.status === 'won'
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                >
-                  {row.status === 'won' ? 'Won' : row.status === 'quit' ? 'Gave up' : 'Missed'}
-                </span>
-              </button>
+                tile={
+                  <GlassBadge
+                    glyph={row.def.glyph}
+                    hue={toneHue(row.def.tone)}
+                    shape="shield"
+                    locked={row.status !== 'won'}
+                    size={40}
+                  />
+                }
+                title={row.def.name}
+                sub={fmtWindow(row.startDay, row.endDay)}
+                right={
+                  <Tag tone={row.status === 'won' ? 'good' : 'neutral'}>
+                    {row.status === 'won' ? 'Won' : row.status === 'quit' ? 'Gave up' : 'Missed'}
+                  </Tag>
+                }
+                line={i < Math.min(finished.length, 12) - 1}
+              />
             ))}
           </Card>
         </section>
@@ -214,8 +206,8 @@ function OfferCard({ entry, title, body, full, onStart }: OfferCardProps) {
         {!blocked && (
           <div className="mt-2.5">
             {running ? (
-              <span className="inline-flex h-8 items-center px-3 rounded-full text-12 font-semibold bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300">
-                Running
+              <span className="flex items-center h-9">
+                <Tag size="lg">Running</Tag>
               </span>
             ) : (
               <Button size="xs" variant="tint" className="px-4" disabled={full} onClick={onStart}>

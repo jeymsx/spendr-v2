@@ -60,6 +60,10 @@
  * chevrons and white on the accent. Rule 21 is about words: an error that
  * says it failed and stops there.
  *
+ * Rules 22 to 27 are the parts that had no primitive until later that month:
+ * list rows (35 by hand, no two features alike), tags, words you press, filled
+ * buttons, step dots, and the shadows and edges of a card.
+ *
  *   npm run design
  *   node scripts/designcheck.mjs src/features/budget/components/Budget.tsx
  */
@@ -529,6 +533,77 @@ for (const file of files) {
         if (drawn && CHEVRON.test(drawn.trim())) {
           report(file, line, 'chevron', 'a chevron drawn by hand - use <RowChevron>, or IconChevronRight in a control')
         }
+      }
+
+      // Wrapped has a look of its own (DESIGN.md), so these leave it alone.
+      const has = re => !NAMED_EXEMPT_PATH.test(file) && re.test(classes)
+      const pressable = tag === 'button' || tag === 'Link' || tag === 'NavLink'
+
+      // ── 22. A list row, written by hand ─────────────────────────────────
+      // Names at 13, 14 or 15px, rows of one shape at 60 to 82px, and half of
+      // them silent under a thumb. <ListRow> has two heights and every state.
+      if (
+        pressable &&
+        has(/\bw-full\b/) &&
+        has(/\btext-left\b/) &&
+        has(/\b(?:flex|px-\d)/) &&
+        !has(/\bjustify-center\b|\brounded-(?:2xl|3xl|full)\b/)
+      ) {
+        report(file, line, 'row', 'a list row by hand - use <ListRow>, which has the heights and the states')
+      }
+
+      // ── 23. A tag, written by hand ──────────────────────────────────────
+      // 22 of these in nine paddings, 16 to 24px tall.
+      if (
+        /^(?:span|p|div)$/.test(tag) &&
+        has(/\brounded-full\b/) &&
+        has(/\btext-(?:10|11|12|xs)\b/) &&
+        has(/\bfont-(?:semibold|bold|medium)\b/) &&
+        has(/(?:^|\s)px-/) &&
+        has(/\bbg-/)
+      ) {
+        report(file, line, 'tag', 'a tag by hand - use <Tag>, or <Count> for a number on a corner')
+      }
+
+      // ── 24. Words you press, written by hand ────────────────────────────
+      // Bare coloured words: some dimmed under a thumb, some did nothing, and
+      // few were 44px to touch.
+      if (
+        tag === 'button' &&
+        has(/\bfont-(?:semibold|medium|bold)\b|\bunderline\b/) &&
+        has(/\btext-primary\b|\baccent-ink\b|\btext-red-\d|\bunderline\b/) &&
+        !has(/(?:^|\s)bg-|(?:^|\s)border|\bw-full\b|(?:^|\s)w-\d|\brounded-/)
+      ) {
+        report(file, line, 'text-button', 'words you press, by hand - use <TextButton>')
+      }
+
+      // ── 25. A filled button, written by hand ────────────────────────────
+      if (
+        tag === 'button' &&
+        has(/(?:^|\s)px-/) &&
+        has(/\bfont-(?:semibold|bold)\b/) &&
+        has(/(?:^|\s)bg-(?:primary|red-\d+|slate-100)(?:\s|$|\/)/) &&
+        has(/\brounded-(?:full|xl|2xl)\b/)
+      ) {
+        report(file, line, 'button', 'a button by hand - use <Button>, or <Chip> for one that stays on')
+      }
+
+      // ── 26. Step dots, written by hand ──────────────────────────────────
+      // Four sets, in three sizes. A dot that grows into a pill as you go is
+      // the giveaway, and it is a width being animated.
+      if (has(/\brounded-full\b/) && has(/\bh-(?:1|1\.5|2)\b/) && has(/\bw-[1-3](?:\.5)?\b/) && has(/\bw-(?:[4-8])\b/)) {
+        report(file, line, 'step-dots', 'step dots by hand - use <StepBar>')
+      }
+
+      // ── 27. A card with a shadow, or an edge of its own ─────────────────
+      // By day a card is its 1px edge. A shadow is for what floats: a menu, a
+      // sheet, a thing being dragged.
+      const surface = has(/(?:^|\s)bg-white(?:\s|$)/) && has(/\brounded-(?:xl|2xl|3xl|full)\b/)
+      if (surface && has(/(?:^|\s)shadow(?:-(?!none)\S+)?(?=\s|$)/)) {
+        report(file, line, 'card-shadow', 'a shadow on a surface - an edge says where it is: border border-edge')
+      }
+      if (surface && has(/(?:^|\s)border-slate-(?:100|200)/)) {
+        report(file, line, 'card-edge', "a surface's edge by hand - use border-edge, which follows the look")
       }
 
       // ── 1. A new bottom sheet, written by hand ──────────────────────────

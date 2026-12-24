@@ -81,14 +81,14 @@ export default function DetailRow({
             <p
               className={cx(
                 // Values are what someone copies: a reference, a name, a figure.
-                'selectable text-14 font-medium',
+                'selectable text-14 leading-5 font-medium',
                 wrap ? 'whitespace-normal break-words' : 'truncate',
                 tone || 'text-slate-800 dark:text-white',
               )}
             >
               {value}
             </p>
-            {sub && <p className="text-11 text-slate-400 dark:text-slate-500 mt-0.5">{sub}</p>}
+            {sub && <p className="mt-1 text-12 leading-4 text-slate-500 dark:text-slate-400">{sub}</p>}
           </div>
         </div>
       </div>

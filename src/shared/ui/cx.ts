@@ -13,3 +13,6 @@ export function cx(...parts: unknown[]): string {
 }
 
 export default cx
+
+/** There is something here to draw: an optional part of a row that was given. */
+export const has = (x: unknown) => x != null && x !== false && x !== ''

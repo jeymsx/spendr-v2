@@ -6,6 +6,7 @@ import { IconTrash, inputClass } from '@/features/settings/components/Shared'
 import { useAuth } from '@/shared/providers/AuthContext'
 import Button from '@/shared/ui/Button'
 import Sheet from '@/shared/ui/Sheet'
+import TextButton from '@/shared/ui/TextButton'
 
 export interface DeleteAccountSheetProps {
   open: boolean
@@ -110,16 +111,15 @@ export function DeleteAccountSheet({ open, onClose }: DeleteAccountSheetProps) {
               budgets, bills, goals, debts and reminders. This device is erased too, and your other devices stop
               syncing. It can&apos;t be undone.
             </p>
-            <button
-              type="button"
+            <TextButton
+              className="mt-3"
               onClick={() => {
                 onClose()
                 navigate('/settings/backup')
               }}
-              className="mt-3 text-13 font-semibold accent-ink press press-fade active:opacity-60"
             >
               Save a backup first
-            </button>
+            </TextButton>
           </div>
         ) : (
           <div className="text-center">

@@ -51,7 +51,7 @@ const PRESS = 'press press-icon'
 const VARIANT = {
   /** The default: a raised neutral chip, for back and toolbar actions. */
   surface:
-    'bg-white text-slate-600 border border-slate-200/80 shadow-sm ' +
+    'bg-white text-slate-600 border border-edge ' +
     'dark:bg-primary/[0.10] dark:text-white dark:border-primary/[0.20] ' +
     'dark:shadow-[inset_0_1px_0_rgba(var(--color-primary-rgb),0.12)]',
   /** Filled with the accent - an add button, a confirm. */

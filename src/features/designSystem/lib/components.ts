@@ -25,6 +25,7 @@ export const PHONE_COMPONENTS: ComponentEntry[] = [
   { name: 'Card', job: 'What everything on a page sits on', page: 'cards' },
   { name: 'Chip', job: 'A filter or a choice among many, on or off', page: 'inputs' },
   { name: 'Collapsible', job: 'A row that opens to show more', page: 'cards' },
+  { name: 'Count', job: 'A number on a corner', page: 'cards' },
   { name: 'DateField', job: 'A day, in a form', page: 'inputs' },
   { name: 'DateInput', job: 'The date picker itself, under DateField', unseen: 'Drawn by DateField' },
   { name: 'DetailRow', job: 'A label and its value', page: 'cards' },
@@ -35,6 +36,7 @@ export const PHONE_COMPONENTS: ComponentEntry[] = [
   { name: 'IconButton', job: 'An icon you press', page: 'buttons' },
   { name: 'InfiniteList', job: 'More rows as you reach the end', unseen: 'It is the rows it loads' },
   { name: 'InfoButton', job: 'What a heading means, when it needs saying', page: 'cards' },
+  { name: 'ListRow', job: 'One thing in a list', page: 'cards' },
   { name: 'LoadingScreen', job: 'Waiting for a whole screen, or part of one', page: 'feedback' },
   { name: 'Menu', job: 'A few actions, out of the button', page: 'sheets' },
   { name: 'MiddleTruncate', job: 'A long name, cut in its middle', page: 'cards' },
@@ -49,6 +51,7 @@ export const PHONE_COMPONENTS: ComponentEntry[] = [
   { name: 'RangePills', job: '7D, 1M, 3M: how far back a chart looks', page: 'inputs' },
   { name: 'RollingNumber', job: 'A figure that counts to its new value', page: 'feedback' },
   { name: 'RowChevron', job: 'This row opens something', page: 'cards' },
+  { name: 'RowWords', job: 'A row’s words, for the head of a folding card', page: 'cards' },
   { name: 'SearchField', job: 'Search', page: 'inputs' },
   { name: 'SectionHeading', job: 'Names a part of a page', page: 'cards' },
   { name: 'SectionLabel', job: 'Names a field or a card', page: 'cards' },
@@ -58,9 +61,12 @@ export const PHONE_COMPONENTS: ComponentEntry[] = [
   { name: 'Skeleton', job: 'The shape of what is coming', page: 'feedback' },
   { name: 'Spinner', job: 'Busy, beside words', page: 'feedback' },
   { name: 'StatTrio', job: 'Two or three figures side by side', page: 'cards' },
+  { name: 'StepBar', job: 'How far through a few steps', page: 'feedback' },
   { name: 'SwatchRail', job: 'Picks a colour', page: 'inputs' },
   { name: 'SwipeRow', job: 'A row that swipes to delete', page: 'cards' },
   { name: 'Switch', job: 'On or off, at once', page: 'inputs' },
+  { name: 'Tag', job: 'A word about the thing beside it', page: 'cards' },
+  { name: 'TextButton', job: 'Words you press, with no box', page: 'buttons' },
 ]
 
 export const DESKTOP_COMPONENTS: ComponentEntry[] = [

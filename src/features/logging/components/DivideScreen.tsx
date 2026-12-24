@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 
 import CategoryTile from '@/features/categories/components/CategoryTile'
-import { IconChevronLeft } from '@/shared/components/Icons'
+import { IconChevronLeft, IconPlus } from '@/shared/components/Icons'
 import { useBackGuard } from '@/shared/hooks/useBackGuard'
 import { fmt, baseSymbol, baseDecimals, zeroAmount } from '@/shared/lib/money/money'
 import { moneyChangeHandler, parseMoney } from '@/shared/lib/money/moneyInput'
@@ -9,8 +9,10 @@ import { useTheme } from '@/shared/providers/ThemeContext'
 import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
 import IconButton from '@/shared/ui/IconButton'
+import ListRow from '@/shared/ui/ListRow'
 import PickSelect from '@/shared/ui/PickSelect'
 import Segmented from '@/shared/ui/Segmented'
+import SheetList from '@/shared/ui/SheetList'
 
 import PeopleSplit, { EMPTY_SPLIT, resolveSplitValue } from './PeopleSplit'
 
@@ -315,15 +317,15 @@ export default function DivideScreen({
             ))}
 
             <Divider />
-            <button
-              type="button"
-              onClick={addLeg}
-              disabled={freeCats.length === 0}
-              className="press press-fade active:opacity-60 w-full py-3 text-left text-14 font-semibold text-primary
-                disabled:opacity-40 disabled:text-slate-400"
-            >
-              + Add category
-            </button>
+            <SheetList>
+              <ListRow
+                onClick={addLeg}
+                disabled={freeCats.length === 0}
+                tone="accent"
+                icon={<IconPlus size={18} />}
+                title="Add category"
+              />
+            </SheetList>
 
             <div className="mt-2 flex items-baseline justify-between">
               <span className="text-12 text-slate-400 dark:text-slate-500">

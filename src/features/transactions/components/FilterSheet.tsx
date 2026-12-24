@@ -11,6 +11,7 @@ import { txGlyphCat, txRowWords, planWords } from '@/features/transactions/lib/t
 import { fmt } from '@/shared/lib/money/money'
 import Button from '@/shared/ui/Button'
 import Chip from '@/shared/ui/Chip'
+import ListRow from '@/shared/ui/ListRow'
 import RangeCalendar from '@/shared/ui/RangeCalendar'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
@@ -293,83 +294,26 @@ export function TxRow<T extends TxRowRow>({ tx: row, catMap, onClick, onCategory
   // An installment plan's purchase: its whole price (features/transactions/lib/installments).
   const magnitude = own * planFactor(row) + interestCarried(row)
   const plan = planWords(row)
-  const tile = <CategoryTile cat={glyph} />
-
-  if (onCategory && canRecategorize(tx)) {
-    /* The pressed tint belongs to the whole row, tile included - row-press in
-       index.css draws it on this wrapper when the body is pressed. On the
-       body button alone it stopped short of the tile, a highlight with a
-       bite out of it. */
-    return (
-      <div className="row-press flex items-stretch">
-        <button
-          type="button"
-          onClick={() => onCategory(tx)}
-          aria-label={`Change category${(cat?.name ?? tx.category) ? `, now ${cat?.name ?? tx.category}` : ''}`}
-          className="press shrink-0 flex items-center pl-4 py-3 [--press-scale:0.92]"
-        >
-          {tile}
-        </button>
-        <button
-          type="button"
-          onClick={() => onClick(tx)}
-          className="row-main press press-fade flex-1 min-w-0 flex items-center gap-3 pl-3 pr-4 py-3 text-left"
-        >
-          <RowBody tx={tx} cat={cat} cls={cls} sign={sign} magnitude={magnitude} currency={currency} plan={plan} />
-        </button>
-      </div>
-    )
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={() => onClick(tx)}
-      /* press-fade: the tint comes in fast and fades out slowly - index.css. */
-      className="press press-fade w-full flex items-center gap-3 px-4 py-3 text-left
-        active:bg-slate-50 dark:active:bg-white/[0.04]"
-    >
-      {tile}
-      <RowBody tx={tx} cat={cat} cls={cls} sign={sign} magnitude={magnitude} currency={currency} plan={plan} />
-    </button>
-  )
-}
-
-interface RowBodyProps {
-  tx: TxRowRow
-  cat: Category | undefined
-  cls: string
-  sign: string
-  magnitude: number
-  currency: string
-  plan?: ReturnType<typeof planWords>
-}
-
-/** A row's words and figure: what it was, where from, how much, when. */
-function RowBody({ tx, cat, cls, sign, magnitude, currency, plan = null }: RowBodyProps) {
   const words = txRowWords(tx, cat)
   // A plan's purchase: its name, and its term where its kind would be.
-  const title = plan?.title ?? words.title
-  const { where } = words
   const kind = plan ? `${fmt(plan.each, currency)} × ${plan.count}` : words.kind
-  return (
-    <>
-      <div className="flex-1 min-w-0">
-        <p className="text-13 font-semibold text-slate-800 dark:text-slate-100 truncate leading-snug">{title}</p>
-        <p className="text-11 text-slate-500 dark:text-slate-400 truncate mt-0.5">
-          {/* One tone, a space either side of the dot - as Home's Recent has it. */}
-          {where}
-          {kind ? ` · ${kind}` : ''}
-        </p>
-      </div>
+  const now = cat?.name ?? tx.category
 
-      <div className="text-right shrink-0">
-        <p className={`text-13 font-bold tabular-nums ${cls}`}>
+  return (
+    <ListRow
+      onClick={() => onClick(tx)}
+      tile={<CategoryTile cat={glyph} />}
+      onTile={onCategory && canRecategorize(tx) ? () => onCategory(tx) : undefined}
+      tileLabel={`Change category${now ? `, now ${now}` : ''}`}
+      title={plan?.title ?? words.title}
+      sub={`${words.where}${kind ? ` · ${kind}` : ''}`}
+      value={
+        <span className={cls}>
           {sign}
           {fmt(magnitude, currency)}
-        </p>
-        <p className="text-10 text-slate-500 dark:text-slate-400 mt-0.5">{fmtTime(tx.date)}</p>
-      </div>
-    </>
+        </span>
+      }
+      note={fmtTime(tx.date)}
+    />
   )
 }

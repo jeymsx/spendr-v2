@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import AccountPickerSheet, { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
+import AccountPickerSheet, { AccountChoice } from '@/features/accounts/components/AccountPickerSheet'
 import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import { useAccountChoice } from '@/shared/hooks/usePaymentDefaults'
@@ -9,8 +9,9 @@ import { fmt } from '@/shared/lib/money/money'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Button from '@/shared/ui/Button'
 import Divider from '@/shared/ui/Divider'
-import RowChevron from '@/shared/ui/RowChevron'
+import ListRow from '@/shared/ui/ListRow'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import type { SweepRow } from '@/features/budget/lib/rollover'
 import type { Account, Goal } from '@/types'
@@ -158,48 +159,24 @@ export default function SweepSheet({
               {/* One row per goal rather than a picker sheet: there are rarely
                   more than a handful, and a sheet over a sheet has no clear
                   way back. */}
-              {fundable.map(g => (
-                <button
-                  key={g.id}
-                  type="button"
-                  onClick={() => setGoal(g)}
-                  className={[
-                    'w-full flex items-center gap-3 py-2.5 px-3 -mx-1 mb-1 rounded-2xl text-left',
-                    'transition-colors',
-                    goal?.id === g.id
-                      ? 'bg-primary/[0.08] dark:bg-primary/[0.14]'
-                      : 'active:bg-slate-50 dark:active:bg-white/[0.04]',
-                  ].join(' ')}
-                >
-                  <span className="text-18 shrink-0" aria-hidden="true">
-                    {g.icon ?? '🎯'}
-                  </span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">
-                      {g.name}
-                    </span>
-                    <span className="block text-11 text-slate-400 dark:text-slate-500 truncate">
-                      Funded by {(g.accounts ?? []).join(', ')}
-                    </span>
-                  </span>
-                </button>
-              ))}
+              <SheetList className="mb-2">
+                {fundable.map(g => (
+                  <ListRow
+                    key={g.id}
+                    onClick={() => setGoal(g)}
+                    picked={goal?.id === g.id}
+                    tile={
+                      <span className="w-10 text-center text-20 leading-none" aria-hidden="true">
+                        {g.icon ?? '🎯'}
+                      </span>
+                    }
+                    title={g.name}
+                    sub={`Funded by ${(g.accounts ?? []).join(', ')}`}
+                  />
+                ))}
+              </SheetList>
 
-              <button
-                type="button"
-                onClick={() => setPickerOpen(true)}
-                className="w-full flex items-center gap-3 mt-2 py-2 -mx-1 px-1 rounded-2xl
-                  active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-              >
-                {from ? <AccountChip acct={from} size="sm" /> : null}
-                <span className="flex-1 min-w-0 text-left">
-                  <span className="block text-11 text-slate-400 dark:text-slate-500">Moving from</span>
-                  <span className="block text-14 font-semibold text-slate-800 dark:text-white truncate">
-                    {from?.name ?? 'Choose an account'}
-                  </span>
-                </span>
-                <RowChevron />
-              </button>
+              <AccountChoice acct={from} label="Moving from" onClick={() => setPickerOpen(true)} />
             </>
           )}
         </div>

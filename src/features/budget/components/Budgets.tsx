@@ -162,7 +162,7 @@ export function BudgetsPage() {
               <label
                 key={cat.id}
                 className={[
-                  'flex items-center gap-3 px-4 h-[58px] cursor-text',
+                  'flex items-center gap-3 px-4 h-16 cursor-text',
                   i > 0 ? 'border-t border-slate-100 dark:border-white/[0.06]' : '',
                   isDirty ? 'bg-primary/[0.04] dark:bg-primary/[0.07]' : '',
                 ].join(' ')}
@@ -289,7 +289,7 @@ export function BudgetsPage() {
     <SubPage title="Budget limits" onBack={leaveGuard.tryLeave}>
       <div className="pt-4">{listBody}</div>
       <div className="px-5 -mt-3">
-        <Button block onClick={saveAll} disabled={!hasPendingChanges} loading={saving}>
+        <Button block size="lg" onClick={saveAll} disabled={!hasPendingChanges} loading={saving}>
           {saving ? 'Saving…' : 'Save changes'}
         </Button>
       </div>

@@ -1,9 +1,11 @@
 import { fmtShort, trackAmount } from '@/features/achievements/lib/format'
 import { GlassBadge } from '@/shared/components/GlassArt'
 import Card from '@/shared/ui/Card'
+import ListRow from '@/shared/ui/ListRow'
 import ProgressBar from '@/shared/ui/ProgressBar'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import type { AchievementItem, TrackItem } from '@/features/achievements/lib/format'
 
@@ -144,40 +146,30 @@ export function LevelsSheet({ track, achievements, onClose, onOpen }: LevelsShee
           <p className="text-13 text-slate-500 dark:text-slate-400">
             {track.about}. {track.view.earnedCount} of {track.view.tiers.length} levels reached.
           </p>
-          <div className="mt-3 -mx-2">
+          <SheetList className="mt-3">
             {track.view.tiers.map(tier => {
               const def = byKey.get(tier.key)
               if (!def) return null
               const day = fmtShort(def.earnedAt)
               return (
-                <button
+                <ListRow
                   key={tier.key}
-                  type="button"
                   onClick={() => onOpen(def, track)}
-                  className="w-full flex items-center gap-3 px-2 py-2 rounded-xl text-left transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.03] active:bg-slate-50 dark:active:bg-white/[0.04]"
-                >
-                  <GlassBadge
-                    glyph={track.glyph}
-                    hue={track.hue}
-                    shape="circle"
-                    locked={!tier.earned}
-                    size={44}
-                    className="shrink-0"
-                  />
-                  <span
-                    className={`flex-1 min-w-0 truncate text-14 font-semibold ${
-                      tier.earned ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'
-                    }`}
-                  >
-                    {def.name}
-                  </span>
-                  <span className="shrink-0 text-12 text-slate-500 dark:text-slate-400 tabular-nums">
-                    {tier.earned ? `Reached${day ? ` ${day}` : ''}` : toGo(track, tier.n)}
-                  </span>
-                </button>
+                  tone={tier.earned ? 'plain' : 'quiet'}
+                  tile={
+                    <GlassBadge glyph={track.glyph} hue={track.hue} shape="circle" locked={!tier.earned} size={40} />
+                  }
+                  title={def.name}
+                  value={
+                    <span className="text-12 font-normal">
+                      {tier.earned ? `Reached${day ? ` ${day}` : ''}` : toGo(track, tier.n)}
+                    </span>
+                  }
+                  valueTone="quiet"
+                />
               )
             })}
-          </div>
+          </SheetList>
         </div>
       )}
     </Sheet>

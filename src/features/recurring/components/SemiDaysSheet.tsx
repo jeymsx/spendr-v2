@@ -66,6 +66,7 @@ export default function SemiDaysSheet({ open, onClose, value, onPick }: SemiDays
             const on = picked.includes(day)
             const last = day === 31
             return (
+              // design-ok: a day of a month, drawn as MonthCalendar draws one.
               <button
                 key={day}
                 type="button"

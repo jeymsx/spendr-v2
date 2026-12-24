@@ -16,6 +16,7 @@ import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
 import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
+import ListRow from '@/shared/ui/ListRow'
 import RangePills from '@/shared/ui/RangePills'
 import SectionHeading from '@/shared/ui/SectionHeading'
 import SectionLabel from '@/shared/ui/SectionLabel'
@@ -159,35 +160,25 @@ export default function NetWorthPage() {
                     current={thisMonth}
                   />
                   {months.map((m, i) => (
-                    <div key={m.key}>
-                      <div className="flex items-center gap-3 px-4 py-3">
-                        <span className="flex-1 min-w-0 text-13 font-medium text-slate-800 dark:text-white truncate">
-                          {monthName(m.key)}
-                          {m.key === thisMonth ? ', so far' : ''}
-                        </span>
-                        <span className="text-right shrink-0">
-                          <span className="block text-13 font-semibold text-slate-900 dark:text-white tabular-nums">
-                            {fmt(m.value, base)}
+                    <ListRow
+                      key={m.key}
+                      title={`${monthName(m.key)}${m.key === thisMonth ? ', so far' : ''}`}
+                      value={fmt(m.value, base)}
+                      note={
+                        m.change == null ? undefined : Math.abs(m.change) < 0.005 ? (
+                          'No change'
+                        ) : (
+                          <span
+                            className={
+                              m.change > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
+                            }
+                          >
+                            {`${m.change > 0 ? '+' : '−'}${fmt(Math.abs(m.change), base)}`}
                           </span>
-                          {m.change != null && (
-                            <span
-                              className={`block text-11 font-semibold tabular-nums ${
-                                Math.abs(m.change) < 0.005
-                                  ? 'text-slate-400 dark:text-slate-500'
-                                  : m.change > 0
-                                    ? 'text-emerald-600 dark:text-emerald-400'
-                                    : 'text-red-500 dark:text-red-400'
-                              }`}
-                            >
-                              {Math.abs(m.change) < 0.005
-                                ? 'No change'
-                                : `${m.change > 0 ? '+' : '−'}${fmt(Math.abs(m.change), base)}`}
-                            </span>
-                          )}
-                        </span>
-                      </div>
-                      {i < months.length - 1 && <Divider inset="row" />}
-                    </div>
+                        )
+                      }
+                      line={i < months.length - 1}
+                    />
                   ))}
                 </Card>
                 <div className="mt-2">
@@ -459,33 +450,21 @@ function Piles({ rows, base, onOpen }: PilesProps) {
   return (
     <>
       {rows.map((r, i) => (
-        <div key={r.key}>
-          <button
-            type="button"
-            onClick={() => onOpen(r.to)}
-            className="press press-fade w-full flex items-center gap-3 px-4 py-3 text-left active:bg-slate-50 dark:active:bg-white/[0.04]"
-          >
-            <CategoryTile color={r.color} size={36}>
-              <r.Icon size={17} />
+        <ListRow
+          key={r.key}
+          onClick={() => onOpen(r.to)}
+          tile={
+            <CategoryTile color={r.color}>
+              <r.Icon size={18} />
             </CategoryTile>
-            <span className="flex-1 min-w-0">
-              <span className="block text-13 font-medium text-slate-800 dark:text-white truncate">{r.label}</span>
-              {r.note && <span className="block text-11 text-slate-400 dark:text-slate-500 truncate">{r.note}</span>}
-            </span>
-            <span className="text-right shrink-0">
-              <span className="block text-13 font-semibold tabular-nums text-slate-900 dark:text-white">
-                {fmt(r.value, base)}
-              </span>
-              {/* No share for an empty pile: "₱0.00 · 0%" says nothing twice. */}
-              {shared && r.value > 0.005 && (
-                <span className="block text-11 tabular-nums text-slate-400 dark:text-slate-500">
-                  {sharePct(r.value, total)}
-                </span>
-              )}
-            </span>
-          </button>
-          {i < rows.length - 1 && <Divider inset="glyph" />}
-        </div>
+          }
+          title={r.label}
+          sub={r.note}
+          value={fmt(r.value, base)}
+          // No share for an empty pile: "₱0.00 · 0%" says nothing twice.
+          note={shared && r.value > 0.005 ? sharePct(r.value, total) : undefined}
+          line={i < rows.length - 1}
+        />
       ))}
     </>
   )

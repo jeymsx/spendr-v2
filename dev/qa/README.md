@@ -50,6 +50,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `phone-smoke` | The main screens, empty screens, pull to sync, Back on a cold page, What's New |
 | `desktop-sweep` | Every desktop page: loads, no errors, nothing too wide, a title at the top (`W`, `THEME`) |
 | `narrow-desktop` | At 1100 with the sidebar open, nothing wider than its page or cut off (`W`, `SIDEBAR`) |
+| `even-heights` | Every page: things side by side, fields over buttons, and the rows of one list are one height (`W`, `THEME`, `ONLY=/a,/b`, `PART=1/2`). `ROWS=1` lists the rows it measured, and `SHEETS=1` also measures what each button opens. Not in the default run while it is slow: about a minute and a half in two parts |
 | `worst-case` | Every page with the longest names and largest amounts that could really be typed: nothing past its panel, cut off, overlapping, or squeezed out of its table (`W`, `THEME`, `ONLY=/a,/b`, `PART=1/3`, `SHOTS=1`). `SHEETS=1` also presses the buttons on each page and checks what opens. Not in the default run while it is slow: about two minutes in three parts |
 | `empty-ledger` | With no data, every page's skeleton gives way to its empty state |
 | `tap-targets` | A list, not a pass or fail: anything under 32px a finger has to hit, with where to find it. Not in the default run |
@@ -81,6 +82,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `polish-pass` | The December 2026 polish pass: Home's figure fits at 360, an over-limit card says "over", a sheet caught mid-rise turns round, 36px tabs, desktop text selection, a palette that opens without animating (`THEME`) |
 | `pinned-top` | A page's pinned header is clear at rest, even with the window left moved as the iPhone keyboard leaves it, and frosts once scrolled |
 | `reduced-motion` | Reduce motion both ways, the phone's setting and the switch: a sheet opens without rising, the monthly Wrapped's slides arrive without moving; a run with neither sees both move (`MODES`) |
+| `home-wallet` | The computer's net worth card ends level with the cards beside it, at eight widths, and its switch |
 | `home-rail` | Home's eight round buttons, in order, scrolling sideways |
 | `first-visit-weight` | A signed-out first visit loads neither supabase-js nor dnd-kit; a stored session is still restored at once; links' names hold their visible words (Lighthouse's label check) |
 | `getting-started` | The Getting started list in Notifications (not Home or Help), its panel and bell row on the computer, its help article |

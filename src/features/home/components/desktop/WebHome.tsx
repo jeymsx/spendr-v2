@@ -8,7 +8,7 @@ import BudgetGauge from '@/features/budget/components/BudgetGauge'
 import { isBudgeted } from '@/features/budget/lib/budgetLevels'
 import { effectiveLimit, monthKey } from '@/features/budget/lib/rollover'
 import { getGreeting } from '@/features/home/components/Shared'
-import { AccountCard } from '@/features/home/components/Tiles'
+import { AccountCard, IconFlipSides } from '@/features/home/components/Tiles'
 import { useWalletClip, TAB_H } from '@/features/home/components/Wallet'
 import useForecast from '@/features/insights/hooks/useForecast'
 import { useInsightsData } from '@/features/insights/hooks/useInsightsData'
@@ -27,6 +27,7 @@ import { fmt } from '@/shared/lib/money/money'
 import { QUIET } from '@/shared/lib/tones'
 import { txMonthKey } from '@/shared/lib/txDate'
 import { useTheme } from '@/shared/providers/ThemeContext'
+import { cx } from '@/shared/ui/cx'
 import Btn from '@/shared/ui/desktop/Button'
 import { AreaTrend } from '@/shared/ui/desktop/Charts'
 import { Segmented } from '@/shared/ui/desktop/Controls'
@@ -37,6 +38,8 @@ import { IChevronRight } from '@/shared/ui/desktop/Icons'
 import Page from '@/shared/ui/desktop/Page'
 import Panel from '@/shared/ui/desktop/Panel'
 import { CardSkeleton, RowsSkeleton, StatCardSkeleton } from '@/shared/ui/desktop/Skeletons'
+import Tag from '@/shared/ui/Tag'
+import { useSwap } from '@/shared/ui/useSwap'
 
 import type { Account, MetaRow } from '@/types'
 
@@ -90,6 +93,24 @@ export default function WebHome() {
       return true
     }
   })
+  /* In a window too narrow for all four, which two show: remembered, like the fold. */
+  const [pair, setPair] = useState(() => {
+    try {
+      return localStorage.getItem('netWorthPair') === 'second' ? 'second' : 'first'
+    } catch {
+      return 'first'
+    }
+  })
+  const pairSwap = useSwap(pair)
+  const flipPair = () => {
+    const next = pair === 'first' ? 'second' : 'first'
+    setPair(next)
+    try {
+      localStorage.setItem('netWorthPair', next)
+    } catch {
+      /* private mode */
+    }
+  }
   const series = useNetWorthSeries(range)
   // The wallet's figure is the page's biggest type; a seven-figure fortune steps down to fit (ui/fitText).
   const netWorthRef = useFitText<HTMLDivElement>(30)
@@ -206,7 +227,29 @@ export default function WebHome() {
             aria-label="Net worth"
           >
             <span className="wallet-stitch" aria-hidden="true" />
-            <div className="text-13 font-semibold text-white/70">Net worth</div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-13 font-semibold text-white/70">Net worth</span>
+              {/* The phone's switch, in the phone's place, turning over with what it shows. */}
+              {pilesOpen && (
+                <button
+                  type="button"
+                  onClick={flipPair}
+                  className="min-[1360px]:hidden relative hit-slop [--hit-x:-7px] rounded text-white/60 hover:text-white/90 press press-chip"
+                  aria-label={
+                    pair === 'first'
+                      ? 'Showing spending and savings. Show investments and what you owe.'
+                      : 'Showing investments and what you owe. Show spending and savings.'
+                  }
+                >
+                  <span
+                    className="block transition-transform duration-slow ease-[var(--ease-settle)] motion-reduce:transition-none"
+                    style={{ transform: pair === 'second' ? 'scaleY(-1)' : 'none' }}
+                  >
+                    <IconFlipSides />
+                  </span>
+                </button>
+              )}
+            </div>
             <div
               ref={netWorthRef}
               className="mt-2 text-[48px] leading-[54px] font-semibold tracking-[-0.03em] whitespace-nowrap d-figure"
@@ -215,23 +258,30 @@ export default function WebHome() {
             </div>
             {thisMonthChange != null && (
               <div className="mt-3">
-                <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-white/15 text-12 font-semibold d-num">
+                <Tag tone="onColour" size="lg" className="d-num">
                   {thisMonthChange >= 0 ? '+' : '−'}
                   {fmt(Math.abs(thisMonthChange))} this month
-                </span>
+                </Tag>
               </div>
             )}
             <div className="flex-1" />
             <div className="wallet-fold -mx-7" data-open={pilesOpen}>
               <div className="pt-5">
                 <div className="wallet-pocket px-7 pt-6 pb-5">
-                  {/* Two by two in a narrower window: four across left each 54px, too
-                      few for a five-figure balance at the smallest size. */}
-                  <div className="grid grid-cols-2 min-[1360px]:grid-cols-4 gap-x-3 gap-y-4">
-                    <Pile label="Spending" value={breakdown.spending} loading={loading} />
-                    <Pile label="Savings" value={breakdown.savings} loading={loading} />
-                    <Pile label="Investments" value={breakdown.invested} loading={loading} />
-                    <Pile label="You owe" value={breakdown.credit + breakdown.loans} owed loading={loading} />
+                  {/* Two at a time in a narrower window: four across left each 54px,
+                      too few for a five-figure balance, and two rows of two made
+                      the wallet taller than the cards beside it. */}
+                  <div key={pair} className={cx('grid grid-cols-2 min-[1360px]:grid-cols-4 gap-x-3', pairSwap)}>
+                    <Pile label="Spending" value={breakdown.spending} loading={loading} narrow={pair === 'first'} />
+                    <Pile label="Savings" value={breakdown.savings} loading={loading} narrow={pair === 'first'} />
+                    <Pile label="Investments" value={breakdown.invested} loading={loading} narrow={pair === 'second'} />
+                    <Pile
+                      label="You owe"
+                      value={breakdown.credit + breakdown.loans}
+                      owed
+                      loading={loading}
+                      narrow={pair === 'second'}
+                    />
                   </div>
                 </div>
               </div>
@@ -636,13 +686,15 @@ interface PileProps {
   value: number
   owed?: boolean
   loading?: boolean
+  /** One of the two a narrower window shows. */
+  narrow?: boolean
 }
 
-function Pile({ label, value, owed = false, loading = false }: PileProps) {
+function Pile({ label, value, owed = false, loading = false, narrow = true }: PileProps) {
   // Up to four to a row: a six-figure debt steps its type down rather than losing its end (ui/fitText).
   const fitRef = useFitText<HTMLDivElement>(11)
   return (
-    <div className="min-w-0">
+    <div className={cx('min-w-0', !narrow && 'max-[1360px]:hidden')}>
       <div className="text-12 font-medium text-white/65 truncate">{label}</div>
       <div ref={fitRef} className="mt-1 text-14 font-semibold d-num truncate text-white">
         {loading ? '—' : `${owed && value ? '−' : ''}${fmt(Math.abs(value || 0))}`}

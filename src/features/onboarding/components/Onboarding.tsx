@@ -34,6 +34,7 @@ import { useTheme } from '@/shared/providers/ThemeContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import IconButton from '@/shared/ui/IconButton'
 import Spinner from '@/shared/ui/Spinner'
+import StepBar from '@/shared/ui/StepBar'
 import { isSupabaseConfigured } from '@/sync/supabase'
 import { fullSync } from '@/sync/sync'
 
@@ -568,7 +569,14 @@ export default function Onboarding() {
                   </svg>
                 </IconButton>
               </span>
-              <Progress count={dots.length} at={at} />
+              {/* Not on the welcome or the last screen, which are not steps so much
+                  as the way in and the way out. Its place is kept. */}
+              <div
+                className={`w-32 transition-opacity duration-slow ${at >= 0 ? '' : 'opacity-0'}`}
+                aria-hidden={at < 0}
+              >
+                <StepBar at={at} count={dots.length} label="Setup" onDark />
+              </div>
               <span className="w-9" aria-hidden="true" />
             </div>
 
@@ -595,41 +603,5 @@ export default function Onboarding() {
         <div ref={setHost} />
       </div>
     </MotionConfig>
-  )
-}
-
-interface ProgressProps {
-  count: number
-  at: number
-}
-
-/**
- * Where setup is: a dot per step, the current one drawn out into a pill -
- * the one behind shrinking back as the next grows, on the same spring as
- * everything else. Hidden on the welcome and the last screen, which are not
- * steps so much as the way in and the way out.
- */
-function Progress({ count, at }: ProgressProps) {
-  const shown = at >= 0
-  return (
-    <div
-      className={`flex items-center gap-1.5 transition-opacity duration-slow ${shown ? '' : 'opacity-0'}`}
-      role="progressbar"
-      aria-label="Setup"
-      aria-valuemin={1}
-      aria-valuemax={count}
-      aria-valuenow={shown ? at + 1 : undefined}
-      aria-hidden={shown ? undefined : true}
-    >
-      {Array.from({ length: count }, (_, i) => (
-        <motion.span
-          key={i}
-          initial={false}
-          animate={{ width: i === at ? 22 : 6 }}
-          transition={SPRING}
-          className={`block h-1.5 rounded-full transition-colors duration-slow ${i === at ? 'bg-primary' : i < at ? 'bg-primary/55' : 'bg-white/20'}`}
-        />
-      ))}
-    </div>
   )
 }

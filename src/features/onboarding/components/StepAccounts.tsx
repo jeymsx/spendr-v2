@@ -8,6 +8,7 @@ import Button from '@/shared/ui/Button'
 import SearchField from '@/shared/ui/SearchField'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
+import TextButton from '@/shared/ui/TextButton'
 
 import { Heading, Overlay, StepBody, StepFooter } from './Parts'
 
@@ -76,7 +77,7 @@ export const StepAccounts = forwardRef<HTMLHeadingElement, StepAccountsProps>(fu
                 <PreviewCard draft={{ ...acct, currency }} />
                 <span
                   className={`absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center
-                      bg-primary text-on-primary shadow-md transition-[opacity,scale] duration-base ease-[var(--ease-out)] ${on ? 'opacity-100 scale-100' : 'opacity-0 scale-90 motion-reduce:scale-100'}`}
+                      bg-primary text-on-primary transition-[opacity,scale] duration-base ease-[var(--ease-out)] ${on ? 'opacity-100 scale-100' : 'opacity-0 scale-90 motion-reduce:scale-100'}`}
                   aria-hidden="true"
                 >
                   <IconTick size={12} />
@@ -111,13 +112,9 @@ export const StepAccounts = forwardRef<HTMLHeadingElement, StepAccountsProps>(fu
                 <p className="text-14 text-slate-400">
                   Nothing called “{query}
                   {'”. '}
-                  <button
-                    type="button"
-                    className="text-primary font-semibold press press-fade active:opacity-60"
-                    onClick={() => setAdding(true)}
-                  >
+                  <TextButton size="inherit" tone="onDark" onClick={() => setAdding(true)}>
                     Add it yourself
-                  </button>
+                  </TextButton>
                 </p>
               )
             ) : (

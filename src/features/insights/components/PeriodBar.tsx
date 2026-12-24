@@ -2,6 +2,7 @@ import { MONTHS_SHORT, RANGES, monthOfPeriod, usePeriod } from '@/features/insig
 import { monthKeyOf, addMonths, parseMonth } from '@/features/recap/lib/recap'
 import { IconChevronLeft, IconChevronRight } from '@/shared/components/Icons'
 import RangePills from '@/shared/ui/RangePills'
+import Tag from '@/shared/ui/Tag'
 
 /**
  * The period controls, on the overview and on every page it opens: the
@@ -39,9 +40,7 @@ export function MonthNav({ month, onMonth, className = '' }: MonthNavProps) {
         <span className="text-13 font-semibold text-slate-600 dark:text-slate-300">
           {MONTHS_SHORT[m]} {year}
         </span>
-        {!isCurrent && (
-          <span className="text-10 font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">Now</span>
-        )}
+        {!isCurrent && <Tag tone="accent">Now</Tag>}
       </button>
       <button
         type="button"

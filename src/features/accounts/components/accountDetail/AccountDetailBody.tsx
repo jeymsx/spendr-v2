@@ -1,14 +1,12 @@
 import { TYPE_LABEL, fmt } from '@/features/accounts/components/Accounts'
-import BrandMark from '@/features/accounts/components/BrandMark'
 import CreditSections from '@/features/accounts/components/CreditSections'
 import { TxList } from '@/features/accounts/components/DetailBits'
-import { accountBrand } from '@/features/accounts/lib/accountBrands'
+import { BrandSquare } from '@/features/accounts/components/HoldingTile'
 import { ordinal } from '@/features/recurring/lib/recurring'
 import Button from '@/shared/ui/Button'
 import Card from '@/shared/ui/Card'
-import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
-import RowChevron from '@/shared/ui/RowChevron'
+import ListRow from '@/shared/ui/ListRow'
 import SectionLabel from '@/shared/ui/SectionLabel'
 
 import type { AcctFmt, CreditData, LoanInfo, RunningTx } from '@/features/accounts/components/AccountDetail'
@@ -97,32 +95,17 @@ export default function AccountDetailBody({
             <SectionLabel gap="loose">Sub-accounts · {children.length}</SectionLabel>
             <Card clip className="mb-3">
               {children.map((child, i) => (
-                <div key={child.id}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/accounts/${child.id}`)}
-                    className="w-full text-left flex items-center gap-3 px-4 py-3.5
-                      active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors"
-                  >
-                    <span
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0"
-                      style={{
-                        background: `linear-gradient(135deg, ${accountBrand(child).from}, ${accountBrand(child).to})`,
-                      }}
-                    >
-                      <BrandMark mark={accountBrand(child).mark} size={16} />
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-13 font-semibold text-slate-800 dark:text-slate-100 truncate">{child.name}</p>
-                      <p className="text-10 text-slate-500 dark:text-slate-400">{TYPE_LABEL[child.type]}</p>
-                    </div>
-                    <p className="text-13 font-bold tabular-nums text-slate-700 dark:text-slate-200">
-                      {fmt(child.balance ?? 0, child.currency)}
-                    </p>
-                    <RowChevron />
-                  </button>
-                  {i < children.length - 1 && <Divider inset="row" />}
-                </div>
+                <ListRow
+                  key={child.id}
+                  onClick={() => navigate(`/accounts/${child.id}`)}
+                  tile={<BrandSquare acct={child} size={40} className="rounded-2xl" />}
+                  title={child.name}
+                  cut="middle"
+                  sub={TYPE_LABEL[child.type]}
+                  value={fmt(child.balance ?? 0, child.currency)}
+                  opens
+                  line={i < children.length - 1}
+                />
               ))}
             </Card>
             <Button

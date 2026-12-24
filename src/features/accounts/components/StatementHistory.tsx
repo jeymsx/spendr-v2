@@ -10,8 +10,10 @@ import { useBack } from '@/shared/hooks/useBack'
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery'
 import { fmt } from '@/shared/lib/money/money'
 import Collapsible, { useOpenState } from '@/shared/ui/Collapsible'
+import { cx } from '@/shared/ui/cx'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
+import RowWords from '@/shared/ui/RowWords'
 import { SkeletonList } from '@/shared/ui/Skeleton'
 
 import { StatementBody, StatusPill } from './CreditSections'
@@ -197,28 +199,20 @@ function StatementCard({
       onToggle={toggle}
       label={`${fmtCycleDate(s.cycleStart)} to ${fmtCycleDate(s.cycleEnd)} statement, ${money(figure)}, ${spoken}`}
       header={
-        <span className="flex items-center justify-between gap-3">
-          <span className="min-w-0">
-            <span className="block text-13 font-semibold text-slate-800 dark:text-slate-100 tabular-nums truncate">
-              {fmtCycleDate(s.cycleStart)} – {fmtCycleDate(s.cycleEnd)}
-            </span>
-            <span className="mt-1 flex items-center gap-1.5 min-w-0">
+        <RowWords
+          title={`${fmtCycleDate(s.cycleStart)} – ${fmtCycleDate(s.cycleEnd)}`}
+          sub={
+            <span className="flex items-center gap-1.5 min-w-0">
               <StatusPill status={s.status} partly={s.paid > EPS} />
               <span
-                className={`text-11 truncate ${
-                  s.status === 'overdue'
-                    ? 'font-semibold text-red-500 dark:text-red-400'
-                    : 'text-slate-500 dark:text-slate-400'
-                }`}
+                className={cx('truncate', s.status === 'overdue' && 'font-semibold text-red-500 dark:text-red-400')}
               >
                 {line}
               </span>
             </span>
-          </span>
-          <span className="shrink-0 text-14 font-bold tabular-nums text-slate-800 dark:text-slate-100">
-            {money(figure)}
-          </span>
-        </span>
+          }
+          value={money(figure)}
+        />
       }
     >
       <Divider inset="row" />

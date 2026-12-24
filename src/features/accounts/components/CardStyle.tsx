@@ -371,6 +371,7 @@ export function CardDesignGallery({ draft, set }: CardDesignGalleryProps) {
           could disagree with the scroll position. */}
       <div className="flex items-center justify-center gap-2 mt-3">
         {CARD_DESIGNS.map((d, i) => (
+          // design-ok: a pager over a gallery. Each dot is a design you can press, not a step.
           <button
             key={d.key}
             type="button"

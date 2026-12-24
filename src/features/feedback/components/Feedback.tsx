@@ -18,17 +18,16 @@ import Card from '@/shared/ui/Card'
 import Divider from '@/shared/ui/Divider'
 import EmptyState from '@/shared/ui/EmptyState'
 import Segmented from '@/shared/ui/Segmented'
+import Tag from '@/shared/ui/Tag'
+import TextButton from '@/shared/ui/TextButton'
 
 import type { FeedbackRow } from '@/features/feedback/lib/feedback'
+import type { TagTone } from '@/shared/ui/Tag'
 
 /** How long a deleted report can be put back before it is gone for good. */
 const UNDO_MS = 6000
 
-const KIND_TONE: Record<string, string> = {
-  bug: 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300',
-  idea: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-  other: 'bg-slate-100 text-slate-600 dark:bg-white/[0.08] dark:text-slate-300',
-}
+const KIND_TONE: Record<string, TagTone> = { bug: 'bad', idea: 'warn', other: 'neutral' }
 
 /** Anything as plain text, for what came from the cloud: a row can be written by hand. */
 const text = (v: unknown) =>
@@ -254,9 +253,7 @@ function Report({ r, first, onToggle, onDelete }: ReportProps) {
   return (
     <article className={`px-4 py-3.5 ${first ? '' : 'border-t border-slate-100 dark:border-white/[0.07]'}`}>
       <div className="flex items-center gap-2">
-        <span className={`text-11 font-semibold px-2 py-0.5 rounded-full ${KIND_TONE[r.kind] ?? KIND_TONE.other}`}>
-          {kindLabel(r.kind)}
-        </span>
+        <Tag tone={KIND_TONE[r.kind] ?? 'neutral'}>{kindLabel(r.kind)}</Tag>
         {/* The address, always: it is the account's own, while the name is
             whatever its owner has set it to be. */}
         <span className="flex-1 min-w-0 truncate text-13 text-slate-500 dark:text-slate-400">
@@ -277,14 +274,9 @@ function Report({ r, first, onToggle, onDelete }: ReportProps) {
 
       {log.length > 0 && (
         <div className="mt-2">
-          <button
-            type="button"
-            onClick={() => setShowLog(s => !s)}
-            aria-expanded={showLog}
-            className="text-12 font-semibold accent-ink press press-fade active:opacity-60"
-          >
+          <TextButton size="sm" onClick={() => setShowLog(s => !s)} aria-expanded={showLog}>
             {showLog ? 'Hide' : 'Show'} {log.length} error{log.length === 1 ? '' : 's'}
-          </button>
+          </TextButton>
           {showLog && (
             <ul className="mt-2 flex flex-col gap-2">
               {log.map((e, i) => (
