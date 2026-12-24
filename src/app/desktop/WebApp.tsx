@@ -54,6 +54,7 @@ const AccountEdit = lazy(() => import('@/features/accounts/components/AccountEdi
 const StatementHistory = lazy(() => import('@/features/accounts/components/StatementHistory'))
 const WebBudget = lazy(() => import('@/features/budget/components/desktop/WebBudget'))
 const WebCategory = lazy(() => import('@/features/categories/components/desktop/WebCategory'))
+const WebTag = lazy(() => import('@/features/tags/components/desktop/WebTag'))
 const WebDebtPerson = lazy(() => import('@/features/debts/components/desktop/WebDebtPerson'))
 const WebGoal = lazy(() => import('@/features/goals/components/desktop/WebGoal'))
 const WebGoals = lazy(() => import('@/features/goals/components/desktop/WebGoals'))
@@ -235,6 +236,7 @@ export default function WebApp() {
               {/* ── Plans ── */}
               <Route path="/budget" element={<WebBudget />} />
               <Route path="/categories/:name" element={<WebCategory />} />
+              <Route path="/tags/:tag" element={<WebTag />} />
               <Route path="/goals" element={<WebGoals />} />
               <Route path="/wishlist" element={<WebWishlist />} />
               <Route

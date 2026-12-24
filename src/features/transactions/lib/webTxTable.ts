@@ -19,12 +19,21 @@ export interface Filters {
   to: string
   accounts: string[]
   category: string | null
+  tag: string | null
 }
 
 /** A row as the table lists it: a plan as its purchase, a loan payment as one row. */
 export type Row = LoanFolded<ReturnType<typeof foldPlans<Transaction>>[number]>
 
-export const NO_FILTERS: Filters = { type: 'all', range: 'all', from: '', to: '', accounts: [], category: null }
+export const NO_FILTERS: Filters = {
+  type: 'all',
+  range: 'all',
+  from: '',
+  to: '',
+  accounts: [],
+  category: null,
+  tag: null,
+}
 
 export function savedFilters(): Filters {
   try {

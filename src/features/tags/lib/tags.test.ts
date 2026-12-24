@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { spendingRows } from '@/features/transactions/lib/installments'
+
 import {
   daysCounted,
   dropTyping,
@@ -148,7 +150,10 @@ describe('adding them up', () => {
         tags: ['camping'],
       }),
     )
-    expect(tagTotals(plan)).toEqual([{ tag: 'camping', net: 1500, spent: 1500, received: 0, count: 1 }])
+    const total = { tag: 'camping', net: 1500, spent: 1500, received: 0, count: 1 }
+    expect(tagTotals(spendingRows(plan))).toEqual([total])
+    // As a page reads them: the plan's rows already folded, and narrowed after.
+    expect(tagTotals(spendingRows(plan).filter(t => t.tags?.includes('camping')))).toEqual([total])
     expect(rowsWith(plan, 'camping')).toHaveLength(1)
   })
   it('knows two lists that say the same', () => {

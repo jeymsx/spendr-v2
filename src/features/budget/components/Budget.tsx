@@ -19,6 +19,7 @@ import {
 } from '@/features/budget/lib/rollover'
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import useMoneyAllows from '@/features/insights/hooks/useMoneyAllows'
+import TripsSection from '@/features/tags/components/TripsSection'
 import { isLimitSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
@@ -594,6 +595,7 @@ export default function Budget() {
           )}
         </>
       )}
+      {!loading && <TripsSection />}
       <SweepSheet
         open={sweepOpen}
         onClose={() => setSweepOpen(false)}

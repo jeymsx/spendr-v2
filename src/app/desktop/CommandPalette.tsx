@@ -13,11 +13,13 @@ import { txRowWords, planWords } from '@/features/transactions/lib/txRow'
 import { useTables, newestFirst } from '@/shared/hooks/useTable'
 import { setViewMode } from '@/shared/hooks/useViewMode'
 import { fmt } from '@/shared/lib/money/money'
+import { tagCounts } from '@/shared/lib/tagWords'
 import { CATEGORY_FALLBACK } from '@/shared/lib/tones'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useTheme } from '@/shared/providers/ThemeContext'
 import { AccountTile, CategoryTile } from '@/shared/ui/desktop/Display'
 import {
+  IHash,
   ISearch,
   IHome,
   IList,
@@ -192,6 +194,7 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
       recurring,
       goals,
       debts,
+      tags: tagCounts(all).map(t => t.tag),
       txs: newestFirst(all, 'date'),
     }),
     [],
@@ -345,6 +348,8 @@ function CommandPalette({ initial, onClose }: CommandPaletteProps) {
               <AccountTile account={acctByName.get(label)} size="sm" />
             ) : g.group === 'Categories' ? (
               <CategoryTile cat={catByName.get(label)} size="sm" />
+            ) : g.group === 'Tags' ? (
+              <IHash />
             ) : g.group === 'Goals' ? (
               <ITarget />
             ) : g.group === 'Recurring' ? (

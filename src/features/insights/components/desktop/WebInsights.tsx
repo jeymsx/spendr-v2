@@ -291,6 +291,47 @@ function WrappedTile({ month }: WrappedTileProps) {
   )
 }
 
+type By = 'category' | 'tag'
+const BREAKDOWNS: Array<{ value: By; label: string }> = [
+  { value: 'category', label: 'Categories' },
+  { value: 'tag', label: 'Tags' },
+]
+
+/** Categories or tags, offered once the period has a tag in it. */
+function useBreakdown(data: Data) {
+  const [by, setBy] = useState<By>('category')
+  const any = data.tagSegments.length > 0
+  return {
+    byTag: any && by === 'tag',
+    pick: any ? <Segmented options={BREAKDOWNS} value={by} onChange={setBy} label="Break down by" /> : null,
+  }
+}
+
+/** What each tag cost. No ring: an expense can carry two, so these are not slices of one whole. */
+function TagBreakdown({ data }: { data: Data }) {
+  return (
+    <div className="flex flex-col gap-1">
+      {data.tagSegments.map(t => {
+        const pct = (t.value / (data.totalSpent || 1)) * 100
+        return (
+          <Link
+            key={t.name}
+            to={`/tags/${encodeURIComponent(t.name)}`}
+            className="flex items-center gap-4 h-10 px-3 -mx-3 rounded-xl hover:bg-[var(--d-hover)]"
+          >
+            <span className="w-40 shrink-0 truncate text-14 text-[var(--d-text)]">#{t.name}</span>
+            <Progress className="flex-1" value={pct} />
+            <span className="text-13 d-num text-[var(--d-text-3)] w-10 text-right">{Math.round(pct)}%</span>
+            <span className="text-14 font-semibold d-num text-[var(--d-text)] w-28 text-right whitespace-nowrap">
+              {fmt(t.value)}
+            </span>
+          </Link>
+        )
+      })}
+    </div>
+  )
+}
+
 /** Where the money went: a ring, and the categories beside it. */
 interface CategoryBreakdownProps {
   data: Data
@@ -408,6 +449,7 @@ interface OverviewProps {
 function Overview({ data, period }: OverviewProps) {
   const navigate = useNavigate()
   const [selected, setSelected] = useState<Transaction | null>(null)
+  const breakdown = useBreakdown(data)
   const daily = period.range === '1m' || period.range === '7d'
   return (
     <>
@@ -418,22 +460,27 @@ function Overview({ data, period }: OverviewProps) {
           className="col-span-7"
           title="Where it went"
           meta={
-            data.categorySegments.length
-              ? `${data.categorySegments.length} ${data.categorySegments.length === 1 ? 'category' : 'categories'}`
-              : null
+            breakdown.byTag
+              ? `${data.tagSegments.length} ${data.tagSegments.length === 1 ? 'tag' : 'tags'}`
+              : data.categorySegments.length
+                ? `${data.categorySegments.length} ${data.categorySegments.length === 1 ? 'category' : 'categories'}`
+                : null
           }
           actions={
-            <Btn
-              size="sm"
-              variant="ghost"
-              iconRight={<IChevronRight size={14} />}
-              onClick={() => navigate('/insights/spending')}
-            >
-              Spending
-            </Btn>
+            <>
+              {breakdown.pick}
+              <Btn
+                size="sm"
+                variant="ghost"
+                iconRight={<IChevronRight size={14} />}
+                onClick={() => navigate('/insights/spending')}
+              >
+                Spending
+              </Btn>
+            </>
           }
         >
-          <CategoryBreakdown data={data} />
+          {breakdown.byTag ? <TagBreakdown data={data} /> : <CategoryBreakdown data={data} />}
         </Panel>
         {/* As tall as Where it went beside it, however many categories that
             lists: the chart fills its panel (drawn in a box laid over the
@@ -551,6 +598,7 @@ interface SpendingProps {
 function Spending({ data, period }: SpendingProps) {
   const navigate = useNavigate()
   const [selected, setSelected] = useState<Transaction | null>(null)
+  const breakdown = useBreakdown(data)
   const counts = useMemo(() => {
     const n: Record<string, number> = {}
     for (const t of data.expenses) n[t.category as string] = (n[t.category as string] ?? 0) + 1
@@ -564,58 +612,109 @@ function Spending({ data, period }: SpendingProps) {
           at their own heights. */}
       <div className="grid grid-cols-12 gap-5 mb-8 items-start">
         <div className="col-span-7 min-w-0 flex flex-col gap-5">
-          <Panel title="By category" flush>
-            <DataTable
-              label="Spending by category"
-              rows={data.categorySegments}
-              rowKey={c => c.name}
-              onRowClick={c => navigate(`/categories/${encodeURIComponent(c.name)}`)}
-              empty={
-                <Empty art="receipt" size="sm" title="Nothing spent" body={`Nothing spent ${periodPhrase(period)}.`} />
-              }
-              columns={[
-                {
-                  key: 'name',
-                  header: 'Category',
-                  render: c => (
-                    <span className="flex items-center gap-3 min-w-0">
-                      <CategoryTile cat={data.catMap[c.name] ?? c} size="sm" />
-                      <span className="truncate font-medium">{c.name}</span>
-                    </span>
-                  ),
-                },
-                {
-                  key: 'share',
-                  header: 'Share',
-                  width: 200,
-                  optional: true,
-                  render: c => {
-                    const pct = (c.value / (data.totalSpent || 1)) * 100
-                    return (
-                      <span className="flex items-center gap-3">
-                        <Progress className="flex-1" value={pct} color={c.color} />
-                        <span className="w-10 text-right text-13 d-num d-cell-muted">{Math.round(pct)}%</span>
-                      </span>
-                    )
+          <Panel title={breakdown.byTag ? 'By tag' : 'By category'} actions={breakdown.pick} flush>
+            {breakdown.byTag ? (
+              <DataTable
+                label="Spending by tag"
+                rows={data.tagSegments}
+                rowKey={t => t.name}
+                onRowClick={t => navigate(`/tags/${encodeURIComponent(t.name)}`)}
+                columns={[
+                  {
+                    key: 'name',
+                    header: 'Tag',
+                    render: t => <span className="truncate font-medium">#{t.name}</span>,
                   },
-                },
-                {
-                  key: 'count',
-                  header: 'Rows',
-                  width: 80,
-                  optional: true,
-                  align: 'right',
-                  render: c => <span className="d-num d-cell-muted">{counts[c.name] ?? 0}</span>,
-                },
-                {
-                  key: 'amt',
-                  header: 'Spent',
-                  width: 140,
-                  align: 'right',
-                  render: c => <span className="d-num font-semibold">{fmt(c.value)}</span>,
-                },
-              ]}
-            />
+                  {
+                    key: 'share',
+                    header: 'Share',
+                    width: 200,
+                    optional: true,
+                    render: t => {
+                      const pct = (t.value / (data.totalSpent || 1)) * 100
+                      return (
+                        <span className="flex items-center gap-3">
+                          <Progress className="flex-1" value={pct} />
+                          <span className="w-10 text-right text-13 d-num d-cell-muted">{Math.round(pct)}%</span>
+                        </span>
+                      )
+                    },
+                  },
+                  {
+                    key: 'count',
+                    header: 'Rows',
+                    width: 80,
+                    optional: true,
+                    align: 'right',
+                    render: t => <span className="d-num d-cell-muted">{t.count}</span>,
+                  },
+                  {
+                    key: 'amt',
+                    header: 'Spent',
+                    width: 140,
+                    align: 'right',
+                    render: t => <span className="d-num font-semibold">{fmt(t.value)}</span>,
+                  },
+                ]}
+              />
+            ) : (
+              <DataTable
+                label="Spending by category"
+                rows={data.categorySegments}
+                rowKey={c => c.name}
+                onRowClick={c => navigate(`/categories/${encodeURIComponent(c.name)}`)}
+                empty={
+                  <Empty
+                    art="receipt"
+                    size="sm"
+                    title="Nothing spent"
+                    body={`Nothing spent ${periodPhrase(period)}.`}
+                  />
+                }
+                columns={[
+                  {
+                    key: 'name',
+                    header: 'Category',
+                    render: c => (
+                      <span className="flex items-center gap-3 min-w-0">
+                        <CategoryTile cat={data.catMap[c.name] ?? c} size="sm" />
+                        <span className="truncate font-medium">{c.name}</span>
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'share',
+                    header: 'Share',
+                    width: 200,
+                    optional: true,
+                    render: c => {
+                      const pct = (c.value / (data.totalSpent || 1)) * 100
+                      return (
+                        <span className="flex items-center gap-3">
+                          <Progress className="flex-1" value={pct} color={c.color} />
+                          <span className="w-10 text-right text-13 d-num d-cell-muted">{Math.round(pct)}%</span>
+                        </span>
+                      )
+                    },
+                  },
+                  {
+                    key: 'count',
+                    header: 'Rows',
+                    width: 80,
+                    optional: true,
+                    align: 'right',
+                    render: c => <span className="d-num d-cell-muted">{counts[c.name] ?? 0}</span>,
+                  },
+                  {
+                    key: 'amt',
+                    header: 'Spent',
+                    width: 140,
+                    align: 'right',
+                    render: c => <span className="d-num font-semibold">{fmt(c.value)}</span>,
+                  },
+                ]}
+              />
+            )}
           </Panel>
           <Panel
             title="Every expense"

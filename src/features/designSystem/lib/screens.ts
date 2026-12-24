@@ -82,6 +82,7 @@ export const SCREEN_GROUPS: ScreenGroup[] = [
       { slug: 'recurring-edit', title: 'Edit a bill', path: '/recurring/{bill:Spotify}/edit' },
       { slug: 'budget', title: 'Budget', path: '/budget' },
       { slug: 'category', title: 'A category', path: '/categories/Food' },
+      { slug: 'tag', title: 'A trip', path: '/tags/baguio' },
       { slug: 'goals', title: 'Goals', path: '/goals' },
       { slug: 'goal', title: 'A goal', path: '/goals/{goal}' },
       { slug: 'debts', title: 'Debts', path: '/debts' },

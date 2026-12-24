@@ -1,7 +1,10 @@
 import { isIncome, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { roundMoney } from '@/shared/lib/money/currency'
-import { txBase } from '@/shared/lib/money/fxContext'
+import { convert } from '@/shared/lib/money/fx'
+import { getFxContext, txBase } from '@/shared/lib/money/fxContext'
+import { fmt, fmtCompact, getBaseCurrency } from '@/shared/lib/money/money'
+import { rangeWords } from '@/shared/lib/months'
 import { cleanTags, MAX_TAGS, normalizeTag, tagCounts } from '@/shared/lib/tagWords'
 import { isoToDateInput } from '@/shared/lib/txDate'
 
@@ -169,11 +172,14 @@ export interface TagTotal {
 /**
  * What each tag comes to over these rows, dearest first. A row with two tags
  * counts in both, so these do not add up to the whole.
+ *
+ * `rows` as spending (features/transactions/lib/installments.ts spendingRows):
+ * a plan is its whole price, once. Not done here, since a plan put through
+ * that twice is multiplied twice.
  */
 export function tagTotals(rows: Transaction[]): TagTotal[] {
   const by = new Map<string, TagTotal>()
-  // An installment plan is spent in full the day it was bought (features/transactions/lib/installments).
-  for (const t of spendingRows(rows)) {
+  for (const t of rows) {
     if (!t.tags?.length) continue
     const out = isSpend(t)
     if (!out && !isIncome(t)) continue
@@ -267,4 +273,49 @@ export function missedBy(transactions: Transaction[], trip: TripRow): Transactio
         isOn(trip, isoToDateInput(t.date)),
     )
     .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+}
+
+/** A trip's budget in the ledger's currency, whatever that was when it was set. 0 for none. */
+export function tripBudget(trip: TripRow | null | undefined): number {
+  const set = Number(trip?.budget) || 0
+  if (!(set > 0)) return 0
+  const base = getBaseCurrency()
+  // With no rate to hand its face value stands, as an entry's does (fxContext.ts txBase).
+  return roundMoney(convert(set, trip?.currency ?? base, base, getFxContext().rates) ?? set)
+}
+
+/** What each category took of these rows, dearest first. Money in is not spending, and is left out. */
+export function spendByCategory(rows: Transaction[]): Array<{ category: string; spent: number; count: number }> {
+  const by = new Map<string, { category: string; spent: number; count: number }>()
+  for (const t of rows) {
+    if (!isSpend(t)) continue
+    const category = t.category || 'Uncategorized'
+    const row = by.get(category) ?? { category, spent: 0, count: 0 }
+    row.spent += txBase(t)
+    // A refund takes from the figure and is not another purchase.
+    if (t.amount > 0) row.count++
+    by.set(category, row)
+  }
+  return [...by.values()].map(r => ({ ...r, spent: roundMoney(r.spent) })).sort((a, b) => b.spent - a.spent)
+}
+
+/** A tag's figure in words, for the head of its page and its row on Budget. */
+export function tagHeadline(net: number, money: TripMoney | null): string {
+  if (!money) return net < 0 ? `${fmt(-net)} came back` : `${fmt(net)} spent`
+  return money.over ? `${fmt(-money.left)} over` : `${fmt(money.left)} left`
+}
+
+/** The line under it: out of what, and when. */
+export function tagSubline(net: number, money: TripMoney | null, trip: TripRow | null, today: string): string {
+  const days = trip ? rangeWords({ from: trip.start ?? '', to: trip.end ?? '' }, today) : null
+  return [money ? `${fmt(net)} of ${fmt(money.budget)}` : null, days].filter(Boolean).join(' · ')
+}
+
+/** What is left over the days to go: "₱1,510 a day for 2 more days". Null when there is no such thing to say. */
+export function perDayWords(money: TripMoney | null, trip: TripRow | null, today: string): string | null {
+  if (!money?.perDay || !trip?.end || !trip.start) return null
+  const ahead = tripPhase(trip, today) === 'ahead'
+  const days = daysCounted(ahead ? trip.start : today, trip.end)
+  if (days === 1) return ahead ? null : 'Its last day'
+  return `${fmtCompact(money.perDay)} a day for ${days} ${ahead ? 'days' : 'more days'}`
 }

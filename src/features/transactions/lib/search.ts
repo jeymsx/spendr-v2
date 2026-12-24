@@ -47,6 +47,8 @@ export interface SearchItem {
 export interface SearchData {
   accounts?: Partial<Account>[]
   categories?: Category[]
+  /** The words themselves (features/tags/lib/tags.ts tagChoices). */
+  tags?: string[]
   recurring?: Partial<Recurring>[]
   goals?: Partial<Goal>[]
   debts?: Partial<Debt>[]
@@ -157,6 +159,13 @@ export function searchEverything(rawQuery: string, data: SearchData = {}, limit 
   )
 
   add(
+    'Tags',
+    data.tags,
+    t => scoreText(t, q.replace(/^#/, '')),
+    t => ({ label: `#${t}`, to: `/tags/${encodeURIComponent(t)}` }),
+  )
+
+  add(
     'Recurring',
     data.recurring,
     r => Math.max(scoreAny([r.name, r.category, r.account], q), scoreAmount(r.amount, q)),
@@ -193,8 +202,10 @@ export function searchEverything(rawQuery: string, data: SearchData = {}, limit 
  */
 export function txMatches(tx: Partial<Transaction>, q: string) {
   if (!q) return true
+  // "#bag" asks for a tag and nothing else; without the # a tag is one more thing to match.
+  if (q.startsWith('#')) return scoreAny(tx.tags ?? [], q.slice(1)) > 0 || q === '#'
   return (
-    scoreAny([tx.description, tx.category, tx.account, tx.fromAccount, tx.toAccount], q) > 0 ||
+    scoreAny([tx.description, tx.category, tx.account, tx.fromAccount, tx.toAccount, ...(tx.tags ?? [])], q) > 0 ||
     scoreAmount(tx.amount, q) > 0
   )
 }

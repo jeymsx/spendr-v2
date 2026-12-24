@@ -17,6 +17,7 @@ import {
   SWEPT_DISMISSED,
 } from '@/features/budget/lib/rollover'
 import useMoneyAllows from '@/features/insights/hooks/useMoneyAllows'
+import TripsPanel from '@/features/tags/components/desktop/TripsPanel'
 import { isLimitSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
@@ -454,6 +455,7 @@ export default function WebBudget() {
         </Panel>
 
         <div className="col-span-4 d-stack-side flex flex-col gap-5 min-w-0">
+          <TripsPanel />
           <Panel title="Last 6 months" meta="Spent in limited categories">
             <Bars data={history} height={190} valueLabel="Spent" empty={{ title: 'Nothing spent yet' }} />
           </Panel>

@@ -1,6 +1,7 @@
 import { CardThumb, TransferLegs } from '@/features/accounts/components/AccountLine'
 import CategoryGlyph from '@/features/categories/components/CategoryGlyph'
 import { isSettled, outstanding } from '@/features/logging/lib/people'
+import { canTag } from '@/features/tags/lib/tags'
 import { fmtDisplayDate, fmtTime } from '@/features/transactions/lib/format'
 import { impliedRate } from '@/features/transactions/lib/transferLegs'
 import { fmt } from '@/shared/lib/money/money'
@@ -44,6 +45,8 @@ export interface TxDetailViewProps {
   acctMap: Partial<Record<string, Account>>
   fromAcct?: Account | null
   toAcct?: Account | null
+  tags: string[]
+  onTags: () => void
 }
 
 /** A transaction sheet's detail: what it was, where from, and what you can do with it. Part of ../TxDetailSheet.tsx. */
@@ -67,6 +70,8 @@ export default function TxDetailView({
   acctMap,
   fromAcct,
   toAcct,
+  tags,
+  onTags,
 }: TxDetailViewProps) {
   return (
     <>
@@ -212,6 +217,26 @@ export default function TxDetailView({
                     ? 'Settled up'
                     : shares.map(d => `${d.contact || d.name} ${fmt(outstanding(d), txCur)}`).join(' · ')
                 }
+                padded={false}
+                isLast
+              />
+            )}
+            {/* Changed right here rather than on the form: a tag is put on
+                long after the fact more often than anything else is. */}
+            {!payment && canTag(rec) && (
+              <DetailRow
+                label="Tags"
+                value={
+                  <button
+                    type="button"
+                    onClick={onTags}
+                    aria-label={tags.length ? `Tags: ${tags.join(', ')}` : 'Add a tag'}
+                    className="relative hit-slop press press-fade active:opacity-60 text-right font-semibold text-primary"
+                  >
+                    {tags.length ? tags.map(t => `#${t}`).join(' ') : 'Add'}
+                  </button>
+                }
+                wrap
                 padded={false}
                 isLast
               />

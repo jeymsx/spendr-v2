@@ -178,17 +178,25 @@ export function PresenceItem({ appear = 'none', className = '', children }: Pres
  * list's layout is exactly what `{!isLast && <Divider />}` gave.
  */
 export interface RowDividerProps {
+  /** Beside rows that can be picked: between two that are, their tint runs
+   *  through under the line; at the edge of one, the tint is the boundary and
+   *  the line is not drawn. */
+  between?: 'picked' | 'edge'
   hidden: boolean
   inset?: DividerInset
 }
 
-export function RowDivider({ hidden, inset = 'glyph' }: RowDividerProps) {
+export function RowDivider({ hidden, inset = 'glyph', between }: RowDividerProps) {
   return (
     <div
       aria-hidden="true"
-      className={cx('overflow-hidden transition-[height,opacity] duration-slow', hidden ? 'h-0 opacity-0' : 'h-px')}
+      className={cx(
+        'overflow-hidden transition-[height,opacity] duration-slow',
+        hidden ? 'h-0 opacity-0' : 'h-px',
+        between === 'picked' && 'bg-primary/[0.08] dark:bg-primary/[0.15]',
+      )}
     >
-      <Divider inset={inset} />
+      <Divider inset={inset} className={between === 'edge' ? 'opacity-0' : ''} />
     </div>
   )
 }

@@ -33,6 +33,7 @@ const AccountEdit = lazy(() => import('@/features/accounts/components/AccountEdi
 const StatementHistory = lazy(() => import('@/features/accounts/components/StatementHistory'))
 const Budget = lazy(() => import('@/features/budget/components/Budget'))
 const CategoryDetail = lazy(() => import('@/features/categories/components/CategoryDetail'))
+const TagPage = lazy(() => import('@/features/tags/components/TagPage'))
 const Debts = lazy(() => import('@/features/debts/components/Debts'))
 const EditTransaction = lazy(() => import('@/features/transactions/components/EditTransaction'))
 const PersonDetail = lazy(() => import('@/features/debts/components/PersonDetail'))
@@ -140,6 +141,7 @@ export default function App() {
                   reachable by its own URL. Encoded at the call site, because
                   a category may be called "Food & Drink". */}
               <Route path="/categories/:name" element={<CategoryDetail />} />
+              <Route path="/tags/:tag" element={<TagPage />} />
               <Route path="/accounts" element={<Accounts />} />
               <Route path="/accounts/new" element={<AccountNew />} />
               <Route path="/accounts/:id" element={<AccountDetail />} />

@@ -170,6 +170,32 @@ export function StatPair({ income, spent }: StatPairProps) {
   )
 }
 
+export interface TagLegendProps {
+  segments: Array<{ name: string; value: number }>
+}
+
+/** The categories' key, by tag instead: each opens its page. */
+export function TagLegend({ segments }: TagLegendProps) {
+  return (
+    <div
+      className={`px-5 grid gap-x-4 ${segments.length === 1 ? 'grid-cols-1' : 'grid-cols-2 max-[359px]:grid-cols-1'}`}
+    >
+      {segments.map(seg => (
+        <Link
+          key={seg.name}
+          to={`/tags/${encodeURIComponent(seg.name)}`}
+          className="press press-fade flex items-center gap-2 min-w-0 py-1.5 active:opacity-60"
+        >
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-400 truncate">#{seg.name}</span>
+          <span className="text-xs font-semibold text-slate-800 dark:text-white tabular-nums shrink-0 ml-auto">
+            {fmt(seg.value)}
+          </span>
+        </Link>
+      ))}
+    </div>
+  )
+}
+
 export interface CategoryLegendProps {
   segments: Array<{ name: string; value: number; color: string }>
   selected: number | null

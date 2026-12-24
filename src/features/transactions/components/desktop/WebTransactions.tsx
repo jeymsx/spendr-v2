@@ -74,7 +74,12 @@ export default function WebTransactions() {
   })
 
   const narrowed =
-    q !== '' || filters.type !== 'all' || filters.range !== 'all' || filters.accounts.length > 0 || !!filters.category
+    q !== '' ||
+    filters.type !== 'all' ||
+    filters.range !== 'all' ||
+    filters.accounts.length > 0 ||
+    !!filters.category ||
+    !!filters.tag
   const scope = narrowed ? 'Filtered' : 'All time'
   const filterKey = JSON.stringify([q, filters, sort])
 

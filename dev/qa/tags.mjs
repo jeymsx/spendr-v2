@@ -165,6 +165,299 @@ if (PARTS.includes('form')) {
   s.check('money in starts with none', (await pill()) === null)
 }
 
+/** Where an element is, to put a finger or a mouse on it. */
+const at = expr =>
+  s.evaluate(
+    `(() => { const e = ${expr}; if (!e) return null; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`,
+  )
+const holdOn = async expr => {
+  const p = await at(expr)
+  await s.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] })
+  await sleep(700)
+  await s.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sleep(500)
+}
+const row = name =>
+  `[...document.querySelectorAll('button')].find(b => b.textContent.includes(${JSON.stringify(name)}))`
+const title = () => s.evaluate(`document.querySelector('h1')?.textContent`)
+const button = name =>
+  `[...document.querySelectorAll('button')].find(b => b.textContent.trim() === '${name}' && !b.disabled)`
+const toast = () => s.evaluate(`document.querySelector('.toast-host')?.innerText ?? ''`)
+/** Three purchases a day apart, and a transfer, all today and yesterday. */
+const purchases = () =>
+  db(`
+    const cash = await db.accounts.where('name').equals('Cash').first() ?? await db.accounts.toCollection().first();
+    const base = { type: 'expense', account: cash.name, accountId: cash.id, category: 'Food', synced: 0 };
+    const now = Date.now();
+    const rows = [['Bus fare', 480], ['Strawberry taho', 120], ['Session Road dinner', 940]].map(([description, amount], i) => ({ ...base, description, amount, date: new Date(now - i * 60000).toISOString() }));
+    rows.push({ type: 'transfer', description: 'To savings', amount: 500, fromAccount: cash.name, toAccount: 'Maya Savings', date: new Date(now - 240000).toISOString(), synced: 0 });
+    await db.transactions.bulkAdd(rows); return rows.length`)
+const tagsOf = name =>
+  db(`return (await db.transactions.filter(t => t.description === '${name}').last())?.tags?.join() ?? null`)
+
+if (PARTS.includes('pick')) {
+  await purchases()
+  await s.goto(APP + '/transactions', 1500)
+  await s.until(row('Bus fare'))
+  const before = await s.evaluate(`${row('Bus fare')}.getBoundingClientRect().height`)
+  await holdOn(row('Strawberry taho'))
+  s.check('holding a row picks it', (await title()) === '1 selected', await title())
+  s.check('and does not open it', !(await s.evaluate(`!!document.querySelector('[role=dialog]')`)))
+  await click(row('Session Road'))
+  await click(row('Bus fare'))
+  await sleep(300)
+  s.check('taps pick more', (await title()) === '3 selected', await title())
+  s.check(
+    'rows are as tall as they were',
+    (await s.evaluate(`${row('Bus fare')}.getBoundingClientRect().height`)) === before,
+  )
+  await s.shot(`tags-pick-${THEME}.png`)
+  await click(row('To savings'))
+  await sleep(200)
+  await click(button('Tag'))
+  await sleep(700)
+  await s.shot(`tags-pick-sheet-${THEME}.png`)
+  const words = await s.evaluate(`document.querySelector('[role=dialog]')?.innerText ?? ''`)
+  s.check(
+    'the sheet says how many, and what is left out',
+    /Tag 3 expenses/.test(words) && /One transfer is left out/.test(words),
+    words.slice(0, 90),
+  )
+  await s.evaluate(`[...document.querySelectorAll('input')].find(i => i.placeholder === 'gifts').focus()`)
+  await type('baguio')
+  await press('Enter', 'Enter', 13)
+  await click(button('Save'))
+  await sleep(900)
+  s.check(
+    'all three have it',
+    (await tagsOf('Bus fare')) === 'baguio' && (await tagsOf('Session Road dinner')) === 'baguio',
+  )
+  s.check('the transfer does not', (await tagsOf('To savings')) === null)
+  s.check(
+    'it says so, and picking has ended',
+    /3 tagged #baguio/.test(await toast()) && (await title()) === 'Transactions',
+    await toast(),
+  )
+  await click(`[...document.querySelectorAll('.toast-host button')].find(b => /Undo/.test(b.textContent))`)
+  await sleep(700)
+  s.check('Undo takes it back off', (await tagsOf('Bus fare')) === null)
+
+  await click(`document.querySelector('[aria-label="Select transactions"]')`)
+  await sleep(300)
+  s.check('the button starts it with none', (await title()) === 'Select transactions')
+  s.check(
+    'and nothing to press yet',
+    await s.evaluate(`[...document.querySelectorAll('[role=toolbar] button')].every(b => b.disabled)`),
+  )
+  await s.evaluate('history.back()')
+  await sleep(500)
+  s.check('Back ends it, on the same page', (await title()) === 'Transactions')
+
+  // One row's own details.
+  await click(row('Strawberry taho'))
+  await sleep(800)
+  await click(`document.querySelector('[role=dialog] [aria-label="Add a tag"]')`)
+  await sleep(800)
+  await s.evaluate(`[...document.querySelectorAll('input')].find(i => i.placeholder === 'gifts').focus()`)
+  await type('baguio')
+  await press('Enter', 'Enter', 13)
+  await s.shot(`tags-detail-sheet-${THEME}.png`)
+  await click(button('Save'))
+  await sleep(900)
+  s.check(
+    'one tagged from its details, shown there',
+    (await tagsOf('Strawberry taho')) === 'baguio' &&
+      (await s.evaluate(`!!document.querySelector('[aria-label="Tags: baguio"]')`)),
+  )
+  await s.shot(`tags-detail-${THEME}.png`)
+}
+
+/** A trip on now with a budget, some of its spending tagged and some not. */
+const trip = async () => {
+  await purchases()
+  await db(`const m = await import('/src/db/tags.ts');
+    const rows = await db.transactions.filter(t => ['Bus fare', 'Session Road dinner'].includes(t.description)).toArray();
+    await m.saveTrip('baguio', { start: '${DAY(-1)}', end: '${DAY(1)}', budget: 6000 });
+    await m.changeTags(rows, { add: ['baguio'] });
+    await m.changeTags(await db.transactions.orderBy('date').reverse().filter(t => t.description === 'Uniqlo').limit(2).toArray(), { add: ['gifts'] })`)
+}
+const text = () => s.evaluate('document.body.innerText')
+
+if (PARTS.includes('page')) {
+  await s.goto(APP + '/budget', 1500)
+  await s.until(`/Plan a trip/.test(document.body.innerText)`, 15000)
+  await s.evaluate(
+    `[...document.querySelectorAll('button')].find(b => /Plan a trip/.test(b.textContent)).scrollIntoView({ block: 'center' })`,
+  )
+  await sleep(300)
+  await s.shot(`tags-budget-none-${THEME}.png`)
+  await trip()
+  await sleep(500)
+  await s.evaluate(`document.querySelector('a[href="/tags/baguio"]').scrollIntoView({ block: 'center' })`)
+  await sleep(700)
+  await s.shot(`tags-budget-${THEME}.png`)
+  s.check('Budget lists it with what is left', /₱4,580\.00 left/.test(await text()))
+  await click(`document.querySelector('a[href="/tags/baguio"]')`)
+  await sleep(1200)
+  const page = await text()
+  s.check(
+    'its page says the same',
+    /₱4,580\.00 left/.test(page) && /₱1,420\.00 of ₱6,000\.00/.test(page),
+    page.slice(0, 160).replace(/\n+/g, ' | '),
+  )
+  s.check('and what is left a day', /a day for 2 more days/.test(page))
+  await s.shot(`tags-page-${THEME}.png`)
+  await click(button('Add past ones'))
+  await s.until(`document.querySelector('[role=dialog]')`)
+  await sleep(800)
+  await s.shot(`tags-missed-${THEME}.png`)
+  const offered = await s.evaluate(`document.querySelector('[role=dialog]').innerText`)
+  s.check(
+    'offers what was spent on those days, not what is tagged',
+    /Strawberry taho/.test(offered) && !/Bus fare|To savings/.test(offered),
+  )
+  await click(`[...document.querySelectorAll('[role=dialog] button')].find(b => /^Add \\d/.test(b.textContent.trim()))`)
+  await sleep(900)
+  s.check('and adds them', (await tagsOf('Strawberry taho')) === 'baguio')
+
+  await click(button('Edit'))
+  await sleep(800)
+  await s.shot(`tags-edit-${THEME}.png`)
+  await s.typeInto('[role=dialog] input[placeholder="baguio"]', 'Sagada 2026')
+  await click(button('Save changes'))
+  await sleep(1500)
+  s.check(
+    'renamed, the page follows',
+    (await s.evaluate('location.pathname')) === '/tags/sagada-2026' && (await tagsOf('Bus fare')) === 'sagada-2026',
+    await s.evaluate('location.pathname'),
+  )
+  await click(button('Edit'))
+  await sleep(800)
+  await click(button('Delete'))
+  await sleep(1200)
+  s.check(
+    'deleted, its expenses stay',
+    (await tagsOf('Bus fare')) === null &&
+      (await db(`return db.trips.count()`)) === 0 &&
+      (await s.evaluate('location.pathname')) === '/budget',
+    await s.evaluate('location.pathname'),
+  )
+  await click(`[...document.querySelectorAll('.toast-host button')].find(b => /Undo/.test(b.textContent))`)
+  await sleep(900)
+  s.check(
+    'Undo brings it all back',
+    (await tagsOf('Bus fare')) === 'sagada-2026' && (await db(`return db.trips.count()`)) === 1,
+  )
+
+  // Found again in the ledger.
+  await s.goto(APP + '/transactions', 1500)
+  await s.until(`/Bus fare/.test(document.body.innerText)`, 15000)
+  await s.typeInto('input[enterkeyhint="search"]', '#saga')
+  await sleep(900)
+  const found = await text()
+  s.check(
+    '#saga finds the tag and what has it',
+    /#sagada-2026/.test(found) && /Bus fare/.test(found) && !/To savings/.test(found),
+  )
+  await s.shot(`tags-search-${THEME}.png`)
+  await s.evaluate(`document.querySelector('[aria-label="Clear search"]')?.click()`)
+  await sleep(300)
+  await click(`[...document.querySelectorAll('button')].find(b => /^Filter/.test(b.textContent.trim()))`)
+  await sleep(800)
+  await s.evaluate(
+    `[...document.querySelectorAll('[role=dialog] button')].find(b => b.textContent === '#gifts').click()`,
+  )
+  await sleep(500)
+  await s.shot(`tags-filter-${THEME}.png`)
+  await click(
+    `[...document.querySelectorAll('[role=dialog] button')].find(b => /^Show 2 transactions/.test(b.textContent.trim()))`,
+  )
+  await sleep(700)
+  s.check('the filter leaves only its own', /#gifts/.test(await text()) && !/Bus fare/.test(await text()))
+}
+
+// The computer: Budget, the page, the Tag menu on ticked rows, the filter and the palette.
+if (PARTS.includes('web')) {
+  await trip()
+  await s.evaluate(`localStorage.setItem('spendr-view-mode', 'desktop')`)
+  await s.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+  await s.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+  await s.goto(APP + '/budget', 1500)
+  await s.until(`document.querySelector('a[href="/tags/baguio"]')`, 15000)
+  await sleep(700)
+  await s.shot(`tags-web-budget-${THEME}.png`)
+  s.check('Budget lists it', /₱4,580\.00 left/.test(await text()))
+  await click(`document.querySelector('a[href="/tags/baguio"]')`)
+  await s.until(`/Where it went/.test(document.body.innerText)`, 15000)
+  await sleep(900)
+  await s.shot(`tags-web-page-${THEME}.png`)
+  const page = await text()
+  s.check('its page adds up', /₱1,420\.00/.test(page) && /₱4,580\.00/.test(page) && /24% of its budget/.test(page))
+  await click(button('Edit'))
+  await sleep(800)
+  await s.shot(`tags-web-edit-${THEME}.png`)
+  await press('Escape', 'Escape', 27)
+  await sleep(600)
+
+  await s.goto(APP + '/transactions', 1500)
+  await s.until(`/Strawberry taho/.test(document.body.innerText)`, 15000)
+  await sleep(500)
+  await s.evaluate(`[...document.querySelectorAll('tbody tr')].filter(r => /Strawberry|Jollibee/.test(r.textContent)).slice(0, 2)
+    .forEach(r => r.querySelector('input[type=checkbox], [role=checkbox]').click())`)
+  await sleep(500)
+  await click(button('Tag'))
+  await sleep(500)
+  await s.shot(`tags-web-menu-${THEME}.png`)
+  await click(
+    `[...document.querySelectorAll('[role=menu] [role^=menuitem], [role=menu] button')].find(b => /baguio/.test(b.textContent))`,
+  )
+  await sleep(900)
+  s.check('the Tag menu tags what is ticked', (await tagsOf('Strawberry taho')) === 'baguio')
+  await click(`document.querySelector('[aria-label="Clear selection"]')`)
+  await sleep(400)
+  await click(button('All tags'))
+  await sleep(500)
+  await click(
+    `[...document.querySelectorAll('[role=menu] [role^=menuitem], [role=menu] button')].find(b => /gifts/.test(b.textContent))`,
+  )
+  await sleep(900)
+  await s.shot(`tags-web-filter-${THEME}.png`)
+  const rows = await s.evaluate(`[...document.querySelectorAll('tbody tr')].map(r => r.innerText).join('|')`)
+  s.check('the filter leaves only its own', /Uniqlo/.test(rows) && !/Bus fare/.test(rows))
+}
+
+// Insights by tag, in both layouts.
+if (PARTS.includes('insights')) {
+  await trip()
+  await s.goto(APP + '/insights', 1500)
+  await s.until(`[...document.querySelectorAll('[role=radio]')].some(b => b.textContent === 'Tags')`, 15000)
+  await sleep(600)
+  await s.evaluate(
+    `[...document.querySelectorAll('[role=radio]')].find(b => b.textContent === 'Tags').scrollIntoView({ block: 'center' })`,
+  )
+  await sleep(300)
+  await s.shot(`tags-insights-cat-${THEME}.png`)
+  await click(`[...document.querySelectorAll('[role=radio]')].find(b => b.textContent === 'Tags')`)
+  await sleep(500)
+  await s.shot(`tags-insights-${THEME}.png`)
+  s.check('Insights breaks down by tag', /#baguio\s*₱1,420\.00/.test(await text()) && /#gifts/.test(await text()))
+  await s.evaluate(`localStorage.setItem('spendr-view-mode', 'desktop')`)
+  await s.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+  for (const [path, name] of [
+    ['/insights', 'overview'],
+    ['/insights/spending', 'spending'],
+  ]) {
+    await s.goto(APP + path, 1500)
+    await s.until(button('Tags'), 15000)
+    await click(button('Tags'))
+    await sleep(700)
+    await s.evaluate(`(${button('Tags')}).scrollIntoView({ block: 'center' })`)
+    await sleep(300)
+    s.check(`and on the computer's ${name}`, /#baguio/.test(await text()) && /₱1,420\.00/.test(await text()))
+    await s.shot(`tags-web-insights-${name}-${THEME}.png`)
+  }
+}
+
 const errors = s.consoleLog.filter(
   l => l.type === 'exception' || (l.type === 'error' && !/WebSocket|ERR_|Failed to load|supabase/i.test(l.text)),
 )

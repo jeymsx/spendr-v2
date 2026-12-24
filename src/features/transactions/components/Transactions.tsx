@@ -6,6 +6,9 @@ import { moveToTrash, restoreFromTrash } from '@/db/trash'
 import { recategorize } from '@/db/txHelpers'
 import { foldLoanPayments, unfoldLoanPayment } from '@/features/accounts/lib/loans'
 import CategoryPickerSheet from '@/features/categories/components/CategoryPickerSheet'
+import TagRowsSheet from '@/features/tags/components/TagRowsSheet'
+import { useTagChoices } from '@/features/tags/hooks/useTagChoices'
+import { usePickRows } from '@/features/transactions/hooks/usePickRows'
 import { totalsByDay } from '@/features/transactions/lib/dayTotals'
 import { editTransaction } from '@/features/transactions/lib/editTransaction'
 import { findInstallmentGroup, isInstallmentRow, foldPlans, planFactor } from '@/features/transactions/lib/installments'
@@ -13,7 +16,9 @@ import { othersLike } from '@/features/transactions/lib/othersLike'
 import { announceRefile } from '@/features/transactions/lib/refileToast'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
 import { searchEverything, txMatches } from '@/features/transactions/lib/search'
-import { inDateRange, groupByDate, PAGE_SIZE, DATE_OPTS } from '@/features/transactions/lib/shared'
+import { inDateRange, groupByDate, PAGE_SIZE, DATE_OPTS, canRecategorize } from '@/features/transactions/lib/shared'
+import { IconCheckCircle } from '@/shared/components/Icons'
+import { useHold } from '@/shared/hooks/useHold'
 import { newestFirst, useTable, useTables } from '@/shared/hooks/useTable'
 import { currencyOfTx } from '@/shared/lib/money/fxContext'
 import { fmt } from '@/shared/lib/money/money'
@@ -22,6 +27,7 @@ import { monthOf, rangeWords } from '@/shared/lib/months'
 import { toDateInput } from '@/shared/lib/txDate'
 import { useToast } from '@/shared/providers/ToastContext'
 import Card from '@/shared/ui/Card'
+import { cx } from '@/shared/ui/cx'
 import EmptyState from '@/shared/ui/EmptyState'
 import IconButton from '@/shared/ui/IconButton'
 import { ListEnd, useInfiniteList } from '@/shared/ui/InfiniteList'
@@ -29,12 +35,14 @@ import { PresenceItem, RowDivider, useRowMotion } from '@/shared/ui/Presence'
 import Rail from '@/shared/ui/Rail'
 import SearchField from '@/shared/ui/SearchField'
 import SwipeRow from '@/shared/ui/SwipeRow'
+import TextButton from '@/shared/ui/TextButton'
 
 import CalendarView from './CalendarView'
 import DayHeading from './DayHeading'
 import { FilterModal, TxRow } from './FilterSheet'
 import FilterTag from './FilterTag'
 import LedgerSkeleton from './ListSkeleton'
+import PickBar from './PickBar'
 import { QuickTypeFilter } from './QuickFilter'
 import SearchResults from './SearchResults'
 import TxDetailSheet from './TxDetailSheet'
@@ -60,6 +68,7 @@ export default function Transactions() {
   // "GCash or Maya" was two passes and a mental merge.
   const [accountFilters, setAccountFilters] = useState<string[]>([])
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
+  const [tagFilter, setTagFilter] = useState<string | null>(null)
   const [dateRange, setDateRange] = useState('all')
   const [customFrom, setCustomFrom] = useState('')
   const [customTo, setCustomTo] = useState('')
@@ -85,6 +94,7 @@ export default function Transactions() {
     typeFilter,
     accountFilters.join('\u001f'),
     categoryFilter,
+    tagFilter,
     dateRange,
     customFrom,
     customTo,
@@ -105,6 +115,9 @@ export default function Transactions() {
 
   const deferredSearch = useDeferredValue(search)
 
+  const choices = useTagChoices(toDateInput(new Date()))
+  const tags = useMemo(() => choices.map(c => c.tag), [choices])
+
   /* Everything that is not a transaction. The ledger below answers the same
      query on its own. */
   const wideHits = useMemo(
@@ -115,8 +128,9 @@ export default function Transactions() {
         recurring: wideData?.recurring,
         goals: wideData?.goals,
         debts: wideData?.debts,
+        tags,
       }),
-    [deferredSearch, accounts, categories, wideData],
+    [deferredSearch, accounts, categories, wideData, tags],
   )
 
   /* An installment plan as its purchase, once, its whole price - and its
@@ -159,6 +173,7 @@ export default function Transactions() {
       )
         return false
       if (categoryFilter && tx.category !== categoryFilter) return false
+      if (tagFilter && !tx.tags?.includes(tagFilter)) return false
       if (!inDateRange(tx, dateRange, customFrom, customTo)) return false
       if (amountMin != null && (tx.amount ?? 0) * planFactor(tx) < amountMin) return false
       if (amountMax != null && (tx.amount ?? 0) * planFactor(tx) > amountMax) return false
@@ -170,6 +185,7 @@ export default function Transactions() {
     typeFilter,
     accountFilters,
     categoryFilter,
+    tagFilter,
     dateRange,
     customFrom,
     customTo,
@@ -181,6 +197,14 @@ export default function Transactions() {
      features/accounts/lib/loans.ts foldLoanPayments. Only what the list draws: the calendar,
      the filter's count and every total still read filteredTx. */
   const shownTx = useMemo(() => foldLoanPayments(filteredTx), [filteredTx])
+
+  /* Several at once: holding a row, or the button by the title, starts it. */
+  const pick = usePickRows(shownTx, txAll ?? [], showToast)
+  const hold = useHold<number>(id => {
+    if (!pick.picking) pick.start(id)
+  })
+  const [pickSheet, setPickSheet] = useState<'tag' | 'category' | null>(null)
+  const pickKind = pick.rows.find(canRecategorize)?.type
 
   /* A page at a time, the next one added before you reach the end - no
      "Load more" to tap. See shared/ui/InfiniteList. */
@@ -204,6 +228,7 @@ export default function Transactions() {
     typeFilter,
     accountFilters.join('\u001f'),
     categoryFilter,
+    tagFilter,
     dateRange,
     customFrom,
     customTo,
@@ -217,6 +242,7 @@ export default function Transactions() {
     (dateRange !== 'all' ? 1 : 0) +
     (accountFilters.length ? 1 : 0) +
     (categoryFilter ? 1 : 0) +
+    (tagFilter ? 1 : 0) +
     (amountMin != null || amountMax != null ? 1 : 0)
   /* Whether anything at all is narrowing the list - the search, the type
      chips or the filter sheet - which is what an empty list means depends
@@ -290,6 +316,7 @@ export default function Transactions() {
     setCustomTo('')
     setAccountFilters([])
     setCategoryFilter(null)
+    setTagFilter(null)
     setAmountMin(null)
     setAmountMax(null)
   }
@@ -297,57 +324,77 @@ export default function Transactions() {
   return (
     <div className="pb-4">
       {/* ── Header ── */}
-      <div className="flex items-center justify-between px-5 pt-safe-header pb-4">
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Transactions</h1>
-        <div className="flex items-center gap-2">
+      {/* While rows are being picked it says how many, and stays in sight:
+          the way out has to be there however far down the list you are. */}
+      <div
+        className={cx(
+          'flex items-center justify-between px-5 pt-safe-header pb-4',
+          pick.picking && 'sticky top-0 z-30 bg-page',
+        )}
+      >
+        <h1
+          aria-live="polite"
+          className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums"
+        >
+          {pick.picking ? (pick.rows.length ? `${pick.rows.length} selected` : 'Select transactions') : 'Transactions'}
+        </h1>
+        <div className={cx('flex items-center gap-2', pick.picking && 'h-9')}>
+          {pick.picking && <TextButton onClick={pick.end}>Cancel</TextButton>}
+          {!pick.picking && viewMode === 'list' && shownTx.length > 0 && (
+            <IconButton label="Select transactions" variant="surface" onClick={() => pick.start()}>
+              <IconCheckCircle size={16} />
+            </IconButton>
+          )}
           {/* Single view mode toggle — icon swaps between list and calendar.
 
               The accent fill is the one header accent left in the app, and it
               is not chrome: it means calendar mode is ON. Same for the filter
               button beside it. */}
-          <IconButton
-            label={viewMode === 'list' ? 'Switch to calendar view' : 'Switch to list view'}
-            variant={viewMode === 'calendar' ? 'primary' : 'surface'}
-            onClick={() => setViewMode(viewMode === 'list' ? 'calendar' : 'list')}
-          >
-            {viewMode === 'list' ? (
-              /* Calendar icon — shown in list mode to indicate "switch to calendar" */
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-            ) : (
-              /* List icon — shown in calendar mode to indicate "switch to list" */
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="8" y1="6" x2="21" y2="6" />
-                <line x1="8" y1="12" x2="21" y2="12" />
-                <line x1="8" y1="18" x2="21" y2="18" />
-                <line x1="3" y1="6" x2="3.01" y2="6" />
-                <line x1="3" y1="12" x2="3.01" y2="12" />
-                <line x1="3" y1="18" x2="3.01" y2="18" />
-              </svg>
-            )}
-          </IconButton>
+          {!pick.picking && (
+            <IconButton
+              label={viewMode === 'list' ? 'Switch to calendar view' : 'Switch to list view'}
+              variant={viewMode === 'calendar' ? 'primary' : 'surface'}
+              onClick={() => setViewMode(viewMode === 'list' ? 'calendar' : 'list')}
+            >
+              {viewMode === 'list' ? (
+                /* Calendar icon — shown in list mode to indicate "switch to calendar" */
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              ) : (
+                /* List icon — shown in calendar mode to indicate "switch to list" */
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="8" y1="6" x2="21" y2="6" />
+                  <line x1="8" y1="12" x2="21" y2="12" />
+                  <line x1="8" y1="18" x2="21" y2="18" />
+                  <line x1="3" y1="6" x2="3.01" y2="6" />
+                  <line x1="3" y1="12" x2="3.01" y2="12" />
+                  <line x1="3" y1="18" x2="3.01" y2="18" />
+                </svg>
+              )}
+            </IconButton>
+          )}
         </div>
       </div>
 
@@ -397,6 +444,7 @@ export default function Transactions() {
             </FilterTag>
           ))}
           {categoryFilter && <FilterTag onRemove={() => setCategoryFilter(null)}>{categoryFilter}</FilterTag>}
+          {tagFilter && <FilterTag onRemove={() => setTagFilter(null)}>{`#${tagFilter}`}</FilterTag>}
           {(amountMin != null || amountMax != null) && (
             <FilterTag
               onRemove={() => {
@@ -459,21 +507,29 @@ export default function Transactions() {
                           <SwipeRow
                             label={`Delete ${tx.description || tx.category || 'transaction'}`}
                             onDelete={() => swipeDelete(unfoldLoanPayment(tx))}
+                            disabled={pick.picking}
                           >
-                            <TxRow
-                              tx={tx}
-                              catMap={catMap}
-                              onClick={t => {
-                                setDetailIntent('detail')
-                                setSelectedTx(t)
-                              }}
-                              onCategory={setQuickCatTx}
-                            />
+                            <div {...hold.bind(tx.id!)}>
+                              <TxRow
+                                tx={tx}
+                                catMap={catMap}
+                                picked={pick.picking ? pick.has(tx.id!) : undefined}
+                                onClick={t => {
+                                  if (pick.picking) {
+                                    pick.toggle(t.id!)
+                                    return
+                                  }
+                                  setDetailIntent('detail')
+                                  setSelectedTx(t)
+                                }}
+                                onCategory={pick.picking ? undefined : setQuickCatTx}
+                              />
+                            </div>
                           </SwipeRow>
                           {/* Under the text, not under the tile: the row is led
                               by a 40px glyph, so the line starts where the row's
                               content does rather than cutting the card in half. */}
-                          <RowDivider hidden={i === txs.length - 1} />
+                          <RowDivider hidden={i === txs.length - 1} between={pick.between(tx.id!, txs[i + 1]?.id)} />
                         </PresenceItem>
                       ))}
                     </AnimatePresence>
@@ -524,6 +580,27 @@ export default function Transactions() {
         }
       />
 
+      {pick.picking && (
+        <PickBar
+          rows={pick.rows}
+          onTag={() => setPickSheet('tag')}
+          onCategory={() => setPickSheet('category')}
+          onDelete={pick.remove}
+        />
+      )}
+      <TagRowsSheet open={pickSheet === 'tag'} onClose={() => setPickSheet(null)} rows={pick.rows} onDone={pick.end} />
+      <CategoryPickerSheet
+        open={pickSheet === 'category'}
+        onClose={() => setPickSheet(null)}
+        title="Change category"
+        categories={(categories ?? []).filter(c => c.type === pickKind)}
+        selected={null}
+        onSelect={cat => {
+          setPickSheet(null)
+          pick.refile(cat)
+        }}
+      />
+
       {/* ── Filter sheet ── */}
       <FilterModal
         open={filterOpen}
@@ -539,6 +616,9 @@ export default function Transactions() {
         setAccountFilters={setAccountFilters}
         categoryFilter={categoryFilter}
         setCategoryFilter={setCategoryFilter}
+        tags={tags}
+        tagFilter={tagFilter}
+        setTagFilter={setTagFilter}
         amountMin={amountMin}
         setAmountMin={setAmountMin}
         amountMax={amountMax}

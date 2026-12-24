@@ -234,6 +234,11 @@ export const IEdit = (p: IconProps) => (
     <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" />
   </Svg>
 )
+export const IHash = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M9.5 3 7 21M17 3l-2.5 18M4 8.5h17M3 15.5h17" />
+  </Svg>
+)
 export const ITag = (p: IconProps) => (
   <Svg {...p}>
     <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" />

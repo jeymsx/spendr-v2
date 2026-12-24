@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { generateTrivia } from '@/features/insights/components/Trivia'
 import { MONTHS_SHORT, periodName, periodWindow, previousWindow } from '@/features/insights/lib/period'
 import { monthKeyOf } from '@/features/recap/lib/recap'
+import { tagTotals } from '@/features/tags/lib/tags'
 import { isIncome, isLimitSpend, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
@@ -31,6 +32,13 @@ export interface CategorySegment {
   value: number
   color: string
   icon: string
+}
+
+/** What one tag came to in the period. */
+export interface TagSegment {
+  name: string
+  value: number
+  count: number
 }
 
 /** One account's share of the period's spending. */
@@ -130,6 +138,16 @@ export function useInsightsData(period: Period) {
       .filter(s => s.value > 0)
       .sort((a, b) => b.value - a.value)
   }, [expenses, catMap])
+
+  /* What each tag cost, less what came back in for it. Not slices of the
+     whole: an expense can carry two, and most carry none. */
+  const tagSegments = useMemo(
+    (): TagSegment[] =>
+      tagTotals(posted)
+        .filter(t => t.net > 0)
+        .map(t => ({ name: t.tag, value: t.net, count: t.count })),
+    [posted],
+  )
 
   // ── Day by day: 1M and 7D ──
   const daily = useMemo((): Array<{ day: number | string; label: string; expense: number; income: number }> => {
@@ -304,6 +322,7 @@ export function useInsightsData(period: Period) {
     totalEarned,
     previous,
     categorySegments,
+    tagSegments,
     daily,
     lived,
     multiBarData,

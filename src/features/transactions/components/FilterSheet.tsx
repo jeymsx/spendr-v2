@@ -17,6 +17,7 @@ import SectionLabel from '@/shared/ui/SectionLabel'
 import Sheet from '@/shared/ui/Sheet'
 
 import { AmountRangeFilter } from './AmountRange'
+import PickTick from './PickTick'
 
 import type { PlanTx } from '@/features/transactions/lib/installments'
 import type { Account, Category } from '@/types'
@@ -41,6 +42,10 @@ export interface FilterModalProps {
   setAccountFilters: Setter<string[]>
   categoryFilter: string | null
   setCategoryFilter: Setter<string | null>
+  /** The tags there are, most used first; with none, the filter is not offered. */
+  tags: string[]
+  tagFilter: string | null
+  setTagFilter: Setter<string | null>
   amountMin: number | null
   setAmountMin: Setter<number | null>
   amountMax: number | null
@@ -69,6 +74,9 @@ export function FilterModal({
   setAccountFilters,
   categoryFilter,
   setCategoryFilter,
+  tags,
+  tagFilter,
+  setTagFilter,
   amountMin,
   setAmountMin,
   amountMax,
@@ -257,6 +265,24 @@ export function FilterModal({
             />
           </div>
         )}
+
+        {tags.length > 0 && typeFilter !== 'transfer' && (
+          <div>
+            <SectionLabel>Tag</SectionLabel>
+            <div className="flex flex-wrap gap-2">
+              {tags.map(t => (
+                <Chip
+                  key={t}
+                  on={tagFilter === t}
+                  onClick={() => setTagFilter(prev => (prev === t ? null : t))}
+                  className="max-w-full"
+                >
+                  <span className="truncate">#{t}</span>
+                </Chip>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </Sheet>
   )
@@ -268,6 +294,8 @@ export interface TxRowProps<T extends TxRowRow = TxRowRow> {
   catMap: Record<string, Category>
   onClick: (tx: T) => void
   onCategory?: (tx: T) => void
+  /** Several rows are being picked, and whether this is one: a tick takes the tile's place and a tap picks. */
+  picked?: boolean
 }
 
 /**
@@ -284,7 +312,7 @@ export interface TxRowProps<T extends TxRowRow = TxRowRow> {
  * A loan payment folded into one row (features/accounts/lib/loans.ts foldLoanPayments) shows
  * the whole payment, and hands its handlers the transaction it stands for.
  */
-export function TxRow<T extends TxRowRow>({ tx: row, catMap, onClick, onCategory }: TxRowProps<T>) {
+export function TxRow<T extends TxRowRow>({ tx: row, catMap, onClick, onCategory, picked }: TxRowProps<T>) {
   const tx = unfoldLoanPayment(row)
   // String(): the key a missing category was always looked up under.
   const cat = catMap[String(tx.category)]
@@ -302,7 +330,9 @@ export function TxRow<T extends TxRowRow>({ tx: row, catMap, onClick, onCategory
   return (
     <ListRow
       onClick={() => onClick(tx)}
-      tile={<CategoryTile cat={glyph} />}
+      tile={picked === undefined ? <CategoryTile cat={glyph} /> : <PickTick on={picked} />}
+      aria-pressed={picked}
+      className={picked ? 'bg-primary/[0.08] dark:bg-primary/[0.15]' : ''}
       onTile={onCategory && canRecategorize(tx) ? () => onCategory(tx) : undefined}
       tileLabel={`Change category${now ? `, now ${now}` : ''}`}
       title={plan?.title ?? words.title}

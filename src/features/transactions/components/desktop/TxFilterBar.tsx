@@ -1,8 +1,10 @@
+import { useTagChoices } from '@/features/tags/hooks/useTagChoices'
 import { DATE_OPTS } from '@/features/transactions/lib/shared'
+import { toDateInput } from '@/shared/lib/txDate'
 import Btn from '@/shared/ui/desktop/Button'
 import { Segmented, SearchInput } from '@/shared/ui/desktop/Controls'
 import { AccountTile, CategoryTile } from '@/shared/ui/desktop/Display'
-import { ICalendar, IChevronDown, ITag, IX, IWallet } from '@/shared/ui/desktop/Icons'
+import { ICalendar, IChevronDown, IGrid, IHash, IX, IWallet } from '@/shared/ui/desktop/Icons'
 import Popover, { MenuItem, MenuSep } from '@/shared/ui/desktop/Popover'
 import RangeCalendar from '@/shared/ui/RangeCalendar'
 
@@ -35,6 +37,7 @@ export function TxFilterBar({
   narrowed,
   onClear,
 }: FilterBarProps) {
+  const tags = useTagChoices(toDateInput(new Date()))
   const rangeLabel =
     filters.range === 'custom'
       ? [filters.from && shortDate(`${filters.from}T00:00:00`), filters.to && shortDate(`${filters.to}T00:00:00`)]
@@ -57,7 +60,7 @@ export function TxFilterBar({
       <Segmented
         label="Type"
         value={filters.type}
-        onChange={v => setFilters({ type: v, category: null })}
+        onChange={v => setFilters({ type: v, category: null, ...(v === 'transfer' ? { tag: null } : {}) })}
         options={[
           { value: 'all', label: 'All' },
           { value: 'expense', label: 'Expenses' },
@@ -160,7 +163,7 @@ export function TxFilterBar({
             <Btn
               size="sm"
               variant={filters.category ? 'secondary' : 'ghost'}
-              icon={<ITag size={14} />}
+              icon={<IGrid size={14} />}
               iconRight={<IChevronDown size={13} />}
             >
               <span className="truncate">{filters.category ?? 'All categories'}</span>
@@ -180,6 +183,35 @@ export function TxFilterBar({
                 onSelect={() => setFilters({ category: c.name })}
               >
                 {c.name}
+              </MenuItem>
+            ))}
+          </div>
+        </Popover>
+      )}
+      {filters.type !== 'transfer' && (tags.length > 0 || filters.tag) && (
+        <Popover
+          role="menu"
+          label="Tag"
+          width={220}
+          trigger={
+            <Btn
+              size="sm"
+              variant={filters.tag ? 'secondary' : 'ghost'}
+              icon={<IHash size={14} />}
+              iconRight={<IChevronDown size={13} />}
+            >
+              <span className="truncate">{filters.tag ?? 'All tags'}</span>
+            </Btn>
+          }
+        >
+          <div className="max-h-[340px] overflow-y-auto">
+            <MenuItem checked={!filters.tag} onSelect={() => setFilters({ tag: null })}>
+              All tags
+            </MenuItem>
+            <MenuSep />
+            {tags.map(t => (
+              <MenuItem key={t.tag} checked={filters.tag === t.tag} onSelect={() => setFilters({ tag: t.tag })}>
+                #{t.tag}
               </MenuItem>
             ))}
           </div>

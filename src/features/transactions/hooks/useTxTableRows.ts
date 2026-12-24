@@ -53,6 +53,7 @@ export function useTxTableRows({ txAll, categories, accounts, q, filters, sort }
       )
         return false
       if (f.category && tx.category !== f.category) return false
+      if (f.tag && !tx.tags?.includes(f.tag)) return false
       if (!inDateRange(tx, f.range, f.from, f.to)) return false
       return true
     })

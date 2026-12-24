@@ -1,6 +1,8 @@
 import { useState } from 'react'
 
 import { unfoldLoanPayment, interestCarried } from '@/features/accounts/lib/loans'
+import TagMenu from '@/features/tags/components/desktop/TagMenu'
+import { canTag } from '@/features/tags/lib/tags'
 import { isInstallmentRow } from '@/features/transactions/lib/installments'
 import { fmtTime } from '@/features/transactions/lib/shared'
 import { isRefund } from '@/features/transactions/lib/txMoney'
@@ -10,14 +12,14 @@ import { fmt } from '@/shared/lib/money/money'
 import Btn from '@/shared/ui/desktop/Button'
 import { Amount, AccountTile, CategoryTile } from '@/shared/ui/desktop/Display'
 import Drawer from '@/shared/ui/desktop/Drawer'
-import { ITrash, IEdit, ITransfer, IUndo } from '@/shared/ui/desktop/Icons'
+import { IChevronDown, ITrash, IEdit, ITransfer, IUndo } from '@/shared/ui/desktop/Icons'
 
 import { TxCategoryCell } from './TxCategoryCell'
 import { moneyOf } from './TxParts'
 
 import type { GlyphCategory } from '@/features/transactions/lib/txRow'
 import type { Row } from '@/features/transactions/lib/webTxTable'
-import type { Account, Category } from '@/types'
+import type { Account, Category, Transaction } from '@/types'
 
 /**
  * A row's details beside the list.
@@ -143,6 +145,28 @@ export function TxDrawer({
                 <dd className="flex items-center gap-2">
                   <AccountTile account={acctMap[row.account as string] ?? { name: row.account }} size="sm" />
                   {row.account}
+                </dd>
+              </>
+            )}
+            {canTag(tx) && (
+              <>
+                <dt>Tags</dt>
+                <dd>
+                  <TagMenu
+                    rows={[tx as Transaction]}
+                    trigger={
+                      <button
+                        type="button"
+                        aria-label={tx.tags?.length ? `Tags: ${tx.tags.join(', ')}` : 'Add a tag'}
+                        className="group inline-flex items-center gap-1.5 max-w-full min-h-8 py-1 px-2.5 -mx-2.5 rounded-full text-left hover:bg-[var(--d-hover)] text-[var(--d-text-2)] hover:text-[var(--d-text)]"
+                      >
+                        <span className="min-w-0 break-words">
+                          {tx.tags?.length ? tx.tags.map(t => `#${t}`).join(' ') : 'Add'}
+                        </span>
+                        <IChevronDown size={12} className="opacity-0 group-hover:opacity-70 shrink-0" />
+                      </button>
+                    }
+                  />
                 </dd>
               </>
             )}

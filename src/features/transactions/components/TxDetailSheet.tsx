@@ -8,6 +8,7 @@ import AccountPickerSheet from '@/features/accounts/components/AccountPickerShee
 import { interestLoanOf, isLoanPayment, loanPairOf } from '@/features/accounts/lib/loans'
 import CategoryPickerSheet from '@/features/categories/components/CategoryPickerSheet'
 import { outstanding } from '@/features/logging/lib/people'
+import TagRowsSheet from '@/features/tags/components/TagRowsSheet'
 import { isAdjustment } from '@/features/transactions/lib/flows'
 import { findInstallmentGroup, isInstallmentRow, storedRow } from '@/features/transactions/lib/installments'
 import { feeOf } from '@/features/transactions/lib/transferFee'
@@ -220,6 +221,7 @@ export default function TxDetailSheet({
 
   // nested pickers
   const [showCatPicker, setShowCatPicker] = useState(false)
+  const [showTags, setShowTags] = useState(false)
   const [showAcctPicker, setShowAcctPicker] = useState(false)
   const [showFromPicker, setShowFromPicker] = useState(false)
   const [showToPicker, setShowToPicker] = useState(false)
@@ -553,6 +555,8 @@ export default function TxDetailSheet({
             acctMap={acctMap}
             fromAcct={fromAcct}
             toAcct={toAcct}
+            tags={everyTx?.find(t => t.id === rec.id)?.tags ?? rec.tags ?? []}
+            onTags={() => setShowTags(true)}
           />
 
           <TxDetailEdit
@@ -611,6 +615,11 @@ export default function TxDetailSheet({
           inside one z-indexed element. Fixed and empty, so it takes no space
           and catches no taps when every picker is closed. ── */}
       <div className="fixed" style={{ zIndex: zIndex + 1 }}>
+        <TagRowsSheet
+          open={showTags}
+          onClose={() => setShowTags(false)}
+          rows={everyTx?.filter(t => t.id === rec.id) ?? []}
+        />
         <CategoryPickerSheet
           open={showCatPicker}
           onClose={() => setShowCatPicker(false)}

@@ -17,6 +17,8 @@ export interface TagSheetProps {
   /** The entry's day, 'YYYY-MM-DD': what is on then comes first. */
   day: string
   title?: string
+  /** A line under the title, for what the choice does not reach. */
+  note?: string | null
   /** What the button at the end does, when it does more than close. */
   action?: { label: string; onClick: () => void; disabled?: boolean }
 }
@@ -26,7 +28,7 @@ export interface TagSheetProps {
  * filled in, and stays where it is, so a second tap to undo a slip lands on
  * the same spot.
  */
-export default function TagSheet({ open, onClose, tags, onChange, day, title = 'Tags', action }: TagSheetProps) {
+export default function TagSheet({ open, onClose, tags, onChange, day, title = 'Tags', note, action }: TagSheetProps) {
   const [draft, setDraft] = useState('')
   const [error, setError] = useState<string | null>(null)
   // Ones made here, which nothing carries yet, so they are not among the choices.
@@ -95,6 +97,7 @@ export default function TagSheet({ open, onClose, tags, onChange, day, title = '
       }
     >
       <div className="flex flex-col gap-5 pb-2">
+        {note && <p className="-mt-1 text-13 leading-snug text-slate-500 dark:text-slate-400 text-pretty">{note}</p>}
         <Field
           label="Find or add a tag"
           value={draft}

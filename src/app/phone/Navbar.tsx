@@ -179,7 +179,7 @@ function litTab(pathname: string): string | null {
   if (pathname === '/') return (lastLit = '/')
   const hit = TAB_OF.find(([p]) => pathname === p || pathname.startsWith(`${p}/`))
   if (hit) return (lastLit = hit[1])
-  if (pathname.startsWith('/categories/')) return lastLit
+  if (pathname.startsWith('/categories/') || pathname.startsWith('/tags/')) return lastLit
   return null
 }
 
@@ -363,7 +363,7 @@ export default function Navbar({ onAddClick, onQuickLog, adding = false }: Navba
   return (
     <nav
       className={[
-        'fixed bottom-0 inset-x-0 z-50',
+        'app-nav fixed bottom-0 inset-x-0 z-50',
         'flex items-center justify-around',
         'px-2',
         'bg-white/90 border-t border-slate-200/70',

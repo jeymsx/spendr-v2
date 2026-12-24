@@ -1,10 +1,12 @@
 import { isLoanPayment, unfoldLoanPayment } from '@/features/accounts/lib/loans'
+import TagMenu from '@/features/tags/components/desktop/TagMenu'
+import { canTag } from '@/features/tags/lib/tags'
 import { totalsOf } from '@/features/transactions/lib/dayTotals'
 import { canRecategorize } from '@/features/transactions/lib/shared'
 import { fmt } from '@/shared/lib/money/money'
 import Btn from '@/shared/ui/desktop/Button'
 import { CategoryTile } from '@/shared/ui/desktop/Display'
-import { IChevronDown, ITrash, ITag, IX } from '@/shared/ui/desktop/Icons'
+import { IChevronDown, IGrid, IHash, ITrash, IX } from '@/shared/ui/desktop/Icons'
 import Popover, { MenuItem, MenuLabel } from '@/shared/ui/desktop/Popover'
 
 import type { Row } from '@/features/transactions/lib/webTxTable'
@@ -42,6 +44,21 @@ export function TxBulkBar({ rows, categories, onClear, onRefile, onDelete }: Bul
         {earned ? <span className="d-pos">+{fmt(earned)}</span> : null}
       </span>
       <div className="flex-1" />
+      <TagMenu
+        rows={rows}
+        align="end"
+        trigger={
+          <Btn
+            size="sm"
+            icon={<IHash size={14} />}
+            iconRight={<IChevronDown size={13} />}
+            disabled={!rows.some(canTag)}
+            title={rows.some(canTag) ? undefined : 'Transfers have no tags'}
+          >
+            Tag
+          </Btn>
+        }
+      />
       <Popover
         role="menu"
         label="File under"
@@ -50,7 +67,7 @@ export function TxBulkBar({ rows, categories, onClear, onRefile, onDelete }: Bul
         trigger={
           <Btn
             size="sm"
-            icon={<ITag size={14} />}
+            icon={<IGrid size={14} />}
             iconRight={<IChevronDown size={13} />}
             disabled={!options.length}
             title={

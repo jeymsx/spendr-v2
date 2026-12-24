@@ -2241,6 +2241,12 @@ html {
   transition-delay: 0s;
 }
 /* own-top: a page that pins a top of its own, New account and the importer. */
+/* While rows are being picked, what can be done to them stands where the tabs
+   are (features/transactions/components/PickBar.tsx). Hidden rather than
+   covered: the round button stands taller than the bar. */
+body:has(.pick-bar) .app-nav {
+  visibility: hidden;
+}
 #app-main:has(.pinned-top, .own-top) ~ .status-frost {
   display: none;
 }

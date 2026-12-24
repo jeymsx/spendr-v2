@@ -19,13 +19,20 @@ import { useRecapMonth } from '@/features/recap/hooks/useRecapMonth'
 import { useYearHasActivity } from '@/features/recap/hooks/useYearHasActivity'
 import { addMonths, monthKeyOf, wrappedOnHome } from '@/features/recap/lib/recap'
 import RangePills from '@/shared/ui/RangePills'
+import Segmented from '@/shared/ui/Segmented'
 
 import Explore from './Explore'
 import Highlights, { shownHighlights } from './Highlights'
 import { MonthNav } from './PeriodBar'
 import { DonutSkeleton, ExploreSkeleton, HighlightsSkeleton, LegendSkeleton, StatPairSkeleton } from './Skeleton'
-import { CategoryLegend, DonutHero, StatPair } from './Summary'
+import { CategoryLegend, DonutHero, StatPair, TagLegend } from './Summary'
 import WrappedLink from './WrappedLink'
+
+type By = 'category' | 'tag'
+const BREAKDOWNS: Array<{ value: By; label: string }> = [
+  { value: 'category', label: 'Categories' },
+  { value: 'tag', label: 'Tags' },
+]
 
 /* The pages the Explore cards open, fetched while this one is read, so a
    tap never waits on a download behind the card that is opening. */
@@ -72,6 +79,7 @@ function preloadPages() {
  */
 export default function Insights() {
   const { period, setRange, setMonth } = usePeriod()
+  const [by, setBy] = useState<By>('category')
   const kept = useInsightsState()
   const data = useInsightsData(period)
   const netWorth = useNetWorthSeries(kept.net)
@@ -135,6 +143,8 @@ export default function Insights() {
   const lastYear = new Date().getFullYear() - 1
   const lastYearReady = useYearHasActivity(lastYear) === true
   const highlights = shownHighlights(data.trivia)
+  // A period with nothing tagged in it goes back to categories by itself.
+  const byTag = by === 'tag' && data.tagSegments.length > 0
 
   return (
     <div className="flex flex-col" style={{ minHeight: 'calc(100dvh - 80px)' }}>
@@ -167,7 +177,18 @@ export default function Insights() {
 
         {(loading || data.categorySegments.length > 0) && (
           <div className="mt-4">
-            {loading ? <LegendSkeleton /> : <CategoryLegend segments={data.categorySegments} selected={selected} />}
+            {!loading && data.tagSegments.length > 0 && (
+              <div className="px-5 mb-3">
+                <Segmented options={BREAKDOWNS} value={by} onChange={setBy} label="Break down by" />
+              </div>
+            )}
+            {loading ? (
+              <LegendSkeleton />
+            ) : byTag ? (
+              <TagLegend segments={data.tagSegments} />
+            ) : (
+              <CategoryLegend segments={data.categorySegments} selected={selected} />
+            )}
           </div>
         )}
 
