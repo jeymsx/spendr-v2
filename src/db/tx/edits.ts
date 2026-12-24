@@ -134,3 +134,71 @@ export async function refile(before: Filed[]) {
       await db.transactions.update(id, { category, updatedAt: stamp, synced: UNSYNCED })
   })
 }
+
+/** An entry's name or category as it was, and what it became, for an undo. */
+export interface Amended {
+  id: number
+  category?: { was: Transaction['category']; now: string }
+  description?: { was: string | undefined; now: string }
+}
+
+/**
+ * Put the names and categories of many entries right at once (Tidy entries):
+ * all or none, each stamped so the change syncs. As with recategorize nothing
+ * else about them moves, so no balance does either. Money back on a purchase
+ * goes with it to its new category, or it would come off one the purchase was
+ * never in.
+ *
+ * Read again as it writes: an entry deleted in the meantime is passed over.
+ */
+export async function amendEntries(
+  changes: Array<{ id: number; category?: string; description?: string }>,
+): Promise<Amended[]> {
+  const stamp = new Date().toISOString()
+  return db.transaction('rw', db.transactions, async () => {
+    const rows = await db.transactions.bulkGet(changes.map(c => c.id))
+    const before: Amended[] = []
+    const moved = new Map<string, { was: Transaction['category']; now: string }>()
+    for (const [i, { id, category, description }] of changes.entries()) {
+      const row = rows[i]
+      if (!row) continue
+      const was: Amended = { id }
+      if (category !== undefined && category !== row.category) {
+        was.category = { was: row.category, now: category }
+        if (row.txId) moved.set(row.txId, was.category)
+      }
+      if (description !== undefined && description !== row.description)
+        was.description = { was: row.description, now: description }
+      if (was.category || was.description) before.push(was)
+    }
+    if (moved.size)
+      for (const back of await db.transactions.filter(t => !!t.refundOf && moved.has(t.refundOf)).toArray()) {
+        const of = moved.get(back.refundOf!)!
+        if (back.category === of.was) before.push({ id: back.id!, category: { was: back.category, now: of.now } })
+      }
+    for (const { id, category, description } of before)
+      await db.transactions.update(id, {
+        ...(category ? { category: category.now } : {}),
+        ...(description ? { description: description.now } : {}),
+        updatedAt: stamp,
+        synced: UNSYNCED,
+      })
+    return before
+  })
+}
+
+/** Put back what amendEntries changed, leaving alone what has been edited since. */
+export async function unamend(before: Amended[]) {
+  const stamp = new Date().toISOString()
+  await db.transaction('rw', db.transactions, async () => {
+    const rows = await db.transactions.bulkGet(before.map(b => b.id))
+    for (const [i, { id, category, description }] of before.entries()) {
+      const row = rows[i]
+      if (!row) continue
+      const back: Partial<Transaction> = {}
+      if (category && row.category === category.now) back.category = category.was
+      if (description && row.description === description.now) back.description = description.was
+      if (Object.keys(back).length) await db.transactions.update(id, { ...back, updatedAt: stamp, synced: UNSYNCED })
+    }
+  })
+}

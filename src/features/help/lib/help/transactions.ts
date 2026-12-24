@@ -121,6 +121,47 @@ export const TRANSACTIONS: HelpArticle[] = [
     related: ['delete-transaction', 'backup-restore'],
   },
   {
+    id: 'tidy-entries',
+    topic: 'transactions',
+    title: 'Fix wrong categories and misspelled names',
+    summary:
+      'Tidy entries finds old transactions whose category or name doesn’t match the rest, and fixes the ones you tick in one go.',
+    keywords: [
+      'tidy',
+      'clean up',
+      'typo',
+      'spelling',
+      'wrong category',
+      'others',
+      'uncategorised',
+      'recategorise',
+      'bulk edit',
+    ],
+    body: [
+      {
+        p: 'Spendr looks at your own entries. If Jollibee is almost always in Food, one in Others is listed, and so is one typed Jolibee. It is all worked out on your device.',
+      },
+      {
+        steps: [
+          'Open Settings › Tidy entries.',
+          'Untick anything you want to keep as it is. The clear cases come ticked; the ones Spendr is less sure about don’t.',
+          'Press Fix. Undo is on the message for a few seconds.',
+        ],
+      },
+      {
+        p: 'Open one to see each entry with its date and amount. Press Leave these if they are right the way they are, and Spendr won’t suggest them again on this device.',
+      },
+      {
+        p: 'Only the category or the name changes, never an amount, a date, an account or a balance. Transfers, balance adjustments and installments are left out, and so are the categories of split or tagged transactions.',
+      },
+      {
+        tip: 'If a bill or a template uses a name, its spelling is the one Spendr suggests, so the bill keeps finding its payments.',
+      },
+      { go: '/tidy', label: 'Open Tidy entries' },
+    ],
+    related: ['merge-duplicates', 'delete-transaction'],
+  },
+  {
     id: 'merge-duplicates',
     topic: 'transactions',
     title: 'Why does Settings say Merge duplicates?',

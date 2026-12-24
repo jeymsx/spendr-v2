@@ -222,6 +222,15 @@ export const IRefresh = (p: IconProps) => (
     <path d="M21 3v5h-5" />
   </Svg>
 )
+export const IBroom = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 2.5v7" />
+    <path d="M5 14.5v-1a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v1Z" />
+    <path d="M5 14.5l-1.5 7h17l-1.5-7" />
+    <path d="M9.2 21.5l.5-3" />
+    <path d="M14.8 21.5l-.5-3" />
+  </Svg>
+)
 export const ITrash = (p: IconProps) => (
   <Svg {...p}>
     <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />

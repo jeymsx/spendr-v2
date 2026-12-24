@@ -95,6 +95,7 @@ const SettingsSync = lazy(() => import('@/features/settings/components/Sync'))
 const SettingsReports = lazy(() => import('@/features/reports/components/Reports'))
 const SettingsBackup = lazy(() => import('@/features/backup/components/BackupRestore'))
 const SettingsChangelog = lazy(() => import('@/features/settings/components/Changelog'))
+const SettingsTidy = lazy(() => import('@/features/tidy/components/TidyPage'))
 const SettingsFeedback = lazy(() => import('@/features/feedback/components/Feedback'))
 const SettingsProfile = lazy(() =>
   import('@/features/settings/components/Profile').then(m => ({ default: m.ProfilePage })),
@@ -329,6 +330,8 @@ export default function WebApp() {
               <Route path="/help/topic/:topicId" element={<WebHelp />} />
               <Route path="/help/:articleId" element={<WebHelp />} />
 
+              {/* A page of its own on the phone, a section of Settings here. */}
+              <Route path="/tidy" element={<Navigate to="/settings/tidy" replace />} />
               <Route path="/settings" element={<WebSettings />}>
                 <Route index element={<SettingsOverview />} />
                 <Route path="profile" element={<SettingsProfile />} />
@@ -347,6 +350,7 @@ export default function WebApp() {
                 <Route path="budgets" element={<SettingsBudgets />} />
                 <Route path="rates" element={<SettingsRates />} />
                 <Route path="templates" element={<SettingsTemplates />} />
+                <Route path="tidy" element={<SettingsTidy inPane />} />
                 <Route path="deleted" element={<RecentlyDeleted inPane />} />
                 <Route path="privacy" element={<SettingsPolicy type="privacy" />} />
                 <Route path="terms" element={<SettingsPolicy type="terms" />} />

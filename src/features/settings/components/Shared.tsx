@@ -202,6 +202,27 @@ export function IconDownload() {
   )
 }
 
+export function IconBroom() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 2.5v7" />
+      <path d="M5 14.5v-1a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v1Z" />
+      <path d="M5 14.5l-1.5 7h17l-1.5-7" />
+      <path d="M9.2 21.5l.5-3" />
+      <path d="M14.8 21.5l-.5-3" />
+    </svg>
+  )
+}
+
 export function IconTrash() {
   return (
     <svg

@@ -46,6 +46,7 @@ import {
   ICornerDownLeft,
   ITag,
   IBell,
+  IBroom,
   ISliders,
   ILock,
   IPalette,
@@ -163,6 +164,7 @@ const PAGES = [
   { to: '/settings/categories', label: 'Categories', Icon: ITag, keywords: 'settings' },
   { to: '/settings/budgets', label: 'Budget limits', Icon: IGauge, keywords: 'settings edit budgets' },
   { to: '/settings/backup', label: 'Backup and restore', Icon: ISettings, keywords: 'export' },
+  { to: '/settings/tidy', label: 'Tidy entries', Icon: IBroom, keywords: 'settings clean up typo wrong category' },
   { to: '/settings/sync', label: 'Cloud sync', Icon: IRefresh, keywords: 'sign in account cloud' },
   { to: '/help', label: 'Help centre', Icon: IHelp, keywords: 'faq support questions how answers' },
 ]

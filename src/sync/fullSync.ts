@@ -200,6 +200,7 @@ const PERSONAL_META_KEYS = [
   'yearPlan',
   'smartLogging',
   'paydayPlan',
+  'tidyLeft',
 ]
 
 /**

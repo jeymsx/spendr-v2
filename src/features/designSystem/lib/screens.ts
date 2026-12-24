@@ -135,6 +135,7 @@ export const SCREEN_GROUPS: ScreenGroup[] = [
       { slug: 'sync', title: 'Cloud sync', path: '/settings/sync' },
       { slug: 'reports', title: 'Reports and exports', path: '/settings/reports' },
       { slug: 'backup', title: 'Backup and restore', path: '/settings/backup' },
+      { slug: 'tidy', title: 'Tidy entries', path: '/tidy' },
       { slug: 'import', title: 'Import', path: '/import' },
       { slug: 'changelog', title: 'What’s new', path: '/settings/changelog' },
       { slug: 'help', title: 'Help', path: '/help' },
@@ -154,11 +155,12 @@ export const NOT_PICTURED = [
   // Only a device with no data gets as far as this one.
   '/onboarding',
   '/settings/developer',
-  // The same page at another address: a month's, this year's, the other policy, the deleted in Settings.
+  // The same page at another address: a month's, this year's, the other policy, the deleted and Tidy entries in Settings.
   '/recap/:month',
   '/wrapped',
   '/settings/terms',
   '/settings/deleted',
+  '/settings/tidy',
   '/settings/feedback',
   '/design-system',
   '/design-system/:slug',

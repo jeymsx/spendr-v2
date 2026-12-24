@@ -45,6 +45,7 @@ const GoalDetail = lazy(() => import('@/features/goals/components/GoalDetail'))
 const Recurring = lazy(() => import('@/features/recurring/components/Recurring'))
 const RecurringDetail = lazy(() => import('@/features/recurring/components/RecurringDetail'))
 const RecurringForm = lazy(() => import('@/features/recurring/components/RecurringForm'))
+const TidyPage = lazy(() => import('@/features/tidy/components/TidyPage'))
 const Achievements = lazy(() => import('@/features/achievements/components/Achievements'))
 const Notifications = lazy(() => import('@/features/notifications/components/Notifications'))
 const Recap = lazy(() => import('@/features/recap/components/RecapPage'))
@@ -188,6 +189,9 @@ export default function App() {
               <Route path="/settings/rates" element={<SettingsRates />} />
               <Route path="/settings/profile" element={<SettingsProfile />} />
               <Route path="/settings/templates" element={<SettingsTemplates />} />
+              <Route path="/tidy" element={<TidyPage />} />
+              {/* Where the computer keeps it. */}
+              <Route path="/settings/tidy" element={<Navigate to="/tidy" replace />} />
               <Route path="/import" element={<ImportWizard />} />
               {/* The help centre (features/help/lib/help.ts). /help/<id> is an answer: the same
                   address the website gives it. */}

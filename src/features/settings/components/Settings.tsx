@@ -37,6 +37,7 @@ import {
   APP_VERSION,
   ACCENT_COLORS,
   syncedLabel,
+  IconBroom,
   IconTag,
   IconCloud,
   IconTarget,
@@ -331,6 +332,17 @@ export default function Settings() {
               <RowDivider />
             </>
           )}
+          <SettingsRow
+            iconEl={
+              <RowIcon color="violet">
+                <IconBroom />
+              </RowIcon>
+            }
+            label="Tidy entries"
+            right={<RowChevron />}
+            onTap={() => navigate('/tidy')}
+          />
+          <RowDivider />
           <SettingsRow
             iconEl={
               <RowIcon color="blue">

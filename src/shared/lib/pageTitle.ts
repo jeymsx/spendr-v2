@@ -71,6 +71,8 @@ const NAMES: Array<[string, string]> = [
   ['/settings/budgets', 'Budget limits'],
   ['/settings/rates', 'Exchange rates'],
   ['/settings/templates', 'Quick templates'],
+  ['/settings/tidy', 'Tidy entries'],
+  ['/tidy', 'Tidy entries'],
   ['/settings/deleted', 'Recently deleted'],
   ['/settings/privacy', 'Privacy policy'],
   ['/settings/terms', 'Terms of use'],

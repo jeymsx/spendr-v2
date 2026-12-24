@@ -238,6 +238,7 @@ src/
 | `home` | Dashboard and its parts, WebHome, the standing note |
 | `accounts` | Accounts, AccountDetail, AccountNew, AccountEdit, statement history, credit cards and cycles, loans, investments, account brands and card designs |
 | `transactions` | Transactions list, detail and edit, Recently deleted, search, dedupe, flows, transfer fees and legs, installments |
+| `tidy` | Tidy entries: which categories and names do not match the rest of the ledger (`lib/fixes.ts`), and fixing them together |
 | `logging` | AddExpense, AddInflow, Transfer, the quick log and its parser, talking to it, the list of things to log, smart logging, templates, the category guess, splits and people |
 | `categories` | CategoryDetail, the category manager and form, PH categories |
 | `budget` | Budget, settings budgets, budget levels, rollover |

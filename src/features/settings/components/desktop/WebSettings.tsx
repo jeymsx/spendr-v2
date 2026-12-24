@@ -10,6 +10,7 @@ import {
   ISliders,
   IRefresh,
   ITag,
+  IBroom,
   IGauge,
   IZap,
   IGlobe,
@@ -81,6 +82,7 @@ const GROUPS: Array<{ label: string; items: NavItem[] }> = [
     items: [
       { to: '/settings/reports', label: 'Reports and exports', Icon: IDownload },
       { to: '/settings/backup', label: 'Backup and restore', Icon: IShield },
+      { to: '/settings/tidy', label: 'Tidy entries', Icon: IBroom },
       { to: '/settings/deleted', label: 'Recently deleted', Icon: ITrash },
     ],
   },

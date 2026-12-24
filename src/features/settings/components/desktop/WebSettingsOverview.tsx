@@ -34,6 +34,7 @@ import { Progress } from '@/shared/ui/desktop/Display'
 import {
   IAlert,
   IBell,
+  IBroom,
   IChevronRight,
   ICopy,
   IDownload,
@@ -349,6 +350,7 @@ export default function WebSettingsOverview() {
             value="Monthly report, spreadsheet, CSV"
           />
           <LinkRow icon={<IShield size={17} />} label="Backup and restore" to="/settings/backup" value={backupLine} />
+          <LinkRow icon={<IBroom size={17} />} label="Tidy entries" to="/settings/tidy" value="Names and categories" />
           <LinkRow
             icon={<ITrash size={17} />}
             label="Recently deleted"
