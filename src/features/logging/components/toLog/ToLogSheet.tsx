@@ -4,7 +4,7 @@ import AccountPickerSheet from '@/features/accounts/components/AccountPickerShee
 import CategoryPickerSheet from '@/features/categories/components/CategoryPickerSheet'
 import OverdrawWarningSheet from '@/features/logging/components/OverdrawWarningSheet'
 import { useToLog } from '@/features/logging/hooks/useToLog'
-import { categoryOf } from '@/features/logging/lib/toLog/entry'
+import { categoryFor } from '@/features/logging/lib/toLog/entry'
 import { loggedWords, logWords, takesAccount } from '@/features/logging/lib/toLog/list'
 import { overdrawnBy, rowsFor, saveRows, unsaveRows } from '@/features/logging/lib/toLog/save'
 import { useTable } from '@/shared/hooks/useTable'
@@ -250,7 +250,7 @@ export default function ToLogSheet({
         open={open && picking === 'category' && !!one}
         onClose={() => setPicking(null)}
         categories={categories.filter(c => (c.type ?? 'expense') === (one?.entry.type ?? 'expense'))}
-        selected={one ? categories.find(c => c.name === categoryOf(one.entry, categories)) : null}
+        selected={one ? categoryFor(one.entry, categories) : null}
         onSelect={c => one && list.fix(one.entry.key, { category: c.name })}
       />
       <AccountPickerSheet

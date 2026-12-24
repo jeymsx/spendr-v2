@@ -24,6 +24,7 @@ const STANDIN = process.env.STANDIN_URL ?? 'http://localhost:54321'
 const NOT_BY_DEFAULT = new Set([
   'harness',
   'seed',
+  'seeded',
   'worst-data',
   'state-data',
   'walk',

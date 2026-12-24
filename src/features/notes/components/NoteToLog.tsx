@@ -149,7 +149,7 @@ export default function NoteToLog({ note, hidden, flush, onOffer }: NoteToLogPro
   const offer = unclear > 0 && smart.possible && !smart.on && !smart.answered
   const failed = trouble && trouble !== 'off' && reading.size === 0
   const after = (offer || failed) && (
-    <div className="pt-3 pb-1 text-center text-13 text-slate-500 dark:text-slate-400">
+    <div className="pt-3 pb-1 text-center text-balance text-13 text-slate-500 dark:text-slate-400">
       {offer && (
         <p>
           {plural(unclear, 'line isn’t', 'lines aren’t')} clear.{' '}

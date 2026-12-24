@@ -1,5 +1,5 @@
 import CategoryTile from '@/features/categories/components/CategoryTile'
-import { categoryOf, titleOf } from '@/features/logging/lib/toLog/entry'
+import { categoryFor, categoryOf, titleOf } from '@/features/logging/lib/toLog/entry'
 import { amountWords } from '@/features/logging/lib/toLog/list'
 import { IconTransferUI } from '@/shared/components/Icons'
 import { ACCENT } from '@/shared/lib/tones'
@@ -20,8 +20,7 @@ export function ToLogTile({ entry, categories }: { entry: ToLog; categories: Cat
       </CategoryTile>
     )
   }
-  const name = categoryOf(entry, categories)
-  return <CategoryTile cat={categories.find(c => c.name === name)} />
+  return <CategoryTile cat={categoryFor(entry, categories)} />
 }
 
 /** The second line: where it is filed and what paid, or what is in the way. */

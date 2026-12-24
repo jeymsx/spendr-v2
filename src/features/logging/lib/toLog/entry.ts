@@ -53,17 +53,22 @@ export function isSettled(e: ToLog): boolean {
   return e.type === 'transfer' || !!e.category
 }
 
-/** The category it is filed under: its own, or the catch-all, which every list has. */
-export function categoryOf(e: ToLog, categories: Array<Partial<Category>>): string {
+/**
+ * The category it is filed under: its own, or the catch-all, which every list
+ * has. Of its own kind, since money in and money out can each have an Others.
+ */
+export function categoryFor<C extends Partial<Category>>(e: ToLog, categories: C[]): C | undefined {
   const type = e.type === 'inflow' ? 'inflow' : 'expense'
   const of = categories.filter(c => (c.type ?? 'expense') === type)
   return (
-    of.find(c => c.name === e.category)?.name ??
-    of.find(c => c.name === 'Others')?.name ??
-    of.find(c => c.name && c.name !== 'Transfer Fee')?.name ??
-    'Others'
+    of.find(c => c.name === e.category) ??
+    of.find(c => c.name === 'Others') ??
+    of.find(c => c.name && c.name !== 'Transfer Fee')
   )
 }
+
+export const categoryOf = (e: ToLog, categories: Array<Partial<Category>>): string =>
+  categoryFor(e, categories)?.name ?? 'Others'
 
 /** Its name in the list. */
 export const titleOf = (e: ToLog, categories: Array<Partial<Category>>): string =>
