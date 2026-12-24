@@ -55,7 +55,7 @@ function isAside(text: string, ctx: ParseCtx): boolean {
 }
 
 /** One piece with nothing between its things: "jeep 13 kape 45". */
-function cutByNumbers(text: string, { from, to }: Span): Span[] {
+function cutByNumbers(text: string, { from, to }: Span, ctx: ParseCtx): Span[] {
   const piece = text.slice(from, to)
   const spots = likely(piece)
   if (spots.length < 2) return [{ from, to }]
@@ -66,11 +66,13 @@ function cutByNumbers(text: string, { from, to }: Span): Span[] {
   const cuts = leading ? spots.slice(1).map(s => s.at) : spots.slice(0, -1).map(s => s.at + s.len)
   const edges = [0, ...cuts, piece.length]
   const parts = edges.slice(1).map((end, i) => ({ from: from + edges[i], to: from + end }))
-  // Every part has to say what it was: "dinner 500 600" does not.
+  // Every part has to say what it was: "dinner 500 600 cash" does not.
   const says = (p: Span) => {
     const part = text.slice(p.from, p.to)
     const s = bestAmount(amountSpots(part))
-    return !!s && (part.slice(0, s.at) + part.slice(s.at + s.len)).replace(/[^\p{L}]/gu, '').length > 1
+    if (!s) return false
+    const rest = `${part.slice(0, s.at)} ${part.slice(s.at + s.len)}`
+    return rest.replace(/[^\p{L}]/gu, '').length > 1 && !isAside(rest, ctx)
   }
   return parts.every(says) ? parts : [{ from, to }]
 }
@@ -120,7 +122,7 @@ export function splitThings(text: string, ctx: ParseCtx): { things: string[]; be
     else things.push({ from: waiting, to: text.length })
   }
   return {
-    things: things.flatMap(t => cutByNumbers(text, t)).map(t => text.slice(t.from, t.to).trim()),
+    things: things.flatMap(t => cutByNumbers(text, t, ctx)).map(t => text.slice(t.from, t.to).trim()),
     before: before.trim(),
     after: after.trim(),
   }
@@ -175,6 +177,10 @@ export function readThing(text: string, line: number, ctx: ParseCtx): Omit<ToLog
   const best = bestAmount(spots)
   const rivals = spots.filter(s => s !== best && best && best.weight - s.weight < 3)
   const amounts = !transfer && p.fee === null && rivals.length ? spots.map(s => s.amount) : undefined
+  // While it could be either number, neither is part of its name.
+  const words = amounts
+    ? spots.reduce((s, x) => (x === best ? s : s.slice(0, x.at) + ' '.repeat(x.len) + s.slice(x.at + x.len)), text)
+    : text
   const typed = p.matched.account?.via === 'typo' ? p.matched.account.typed : undefined
   const day = p.matched.date ? p.date : null
   return {
@@ -184,7 +190,7 @@ export function readThing(text: string, line: number, ctx: ParseCtx): Omit<ToLog
     what: transfer
       ? ''
       : nameOf(
-          text,
+          words,
           best,
           [
             typed ?? (p.matched.account?.via === 'name' ? p.matched.account.value : undefined) ?? p.unknownAccount,

@@ -787,6 +787,7 @@ export default function QuickLogOverlay({ onClose, hold = null }: QuickLogOverla
         open={talk.at === 'list' && !closing}
         onClose={dismiss}
         title={`${read.entries.length} to log`}
+        spoken
         intro={
           <p className="-mt-1 mb-1 text-13 leading-relaxed text-pretty text-slate-500 dark:text-slate-400">
             You said “{talk.at === 'list' ? talk.words : ''}”

@@ -80,14 +80,14 @@ export const needsLook = ({ entry, waiting }: ListItem) =>
   waiting === 'amount' || waiting === 'toAccount' || waiting === 'already' || !!entry.unknownAccount
 
 /** An amount as it was written: "₱26" for 26, and centavos only where there are some. */
-function money(n: number, account: string | null) {
+export function moneyWords(n: number, account: string | null) {
   const currency = currencyOfAccountName(account)
   return Number.isInteger(n) ? formatWhole(n, currency) : fmt(n, currency)
 }
 
 /** Its amount as a list shows it: money in has its plus. */
 export const amountWords = (e: ToLog) =>
-  e.amount ? `${e.type === 'inflow' ? '+' : ''}${money(e.amount, e.account)}` : ''
+  e.amount ? `${e.type === 'inflow' ? '+' : ''}${moneyWords(e.amount, e.account)}` : ''
 
 /**
  * The button at the bottom: "Log 6 for ₱3,156", "Log both for ₱430", "Log ₱95".
@@ -100,7 +100,7 @@ export function logWords(ready: ToLog[], of: number): string {
   const count = n === 2 && of === 2 ? 'both' : String(n)
   if (kinds.size > 1) return `Log ${count}`
   const sum = Math.round(ready.reduce((s, e) => s + (e.amount ?? 0), 0) * 100) / 100
-  const all = money(sum, ready[0].account)
+  const all = moneyWords(sum, ready[0].account)
   return n === 1 && of === 1 ? `Log ${all}` : `Log ${count} for ${all}`
 }
 

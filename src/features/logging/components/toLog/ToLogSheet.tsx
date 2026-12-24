@@ -38,6 +38,8 @@ export interface ToLogSheetProps {
   days?: string[]
   /** YYYY-MM-DD: the day it starts on. */
   day: string
+  /** They were said, not written. */
+  spoken?: boolean
   /** A line above the list: what was said. */
   intro?: React.ReactNode
   /** Under the list: an offer, or what went wrong. */
@@ -73,6 +75,7 @@ export default function ToLogSheet({
   entries,
   days = [],
   day: startDay,
+  spoken,
   intro,
   after,
   reading = NONE,
@@ -212,6 +215,7 @@ export default function ToLogSheet({
               categories={categories}
               onFix={change => list.fix(one.entry.key, change)}
               onPick={setPicking}
+              spoken={spoken}
               amountRef={amountRef}
             />
           </>

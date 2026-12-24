@@ -97,7 +97,7 @@ function howSure(entries: ToLog[], text: string, ctx: ParseCtx): Sure {
   }
   if (first.type === 'inflow') return first.account || spot.weight >= 4 ? 'sure' : null
   // A sentence with a number in it is a sentence.
-  if (said.split(' ').length > 12) return null
+  if (said.split(' ').filter(w => /\p{L}/u.test(w)).length > 12) return null
   if (entries.some(e => e.category || e.account || e.unknownAccount) || spot.weight >= 3) return 'sure'
   return spot.weight >= 0 ? 'maybe' : null
 }

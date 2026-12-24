@@ -1,6 +1,6 @@
 import CategoryTile from '@/features/categories/components/CategoryTile'
 import { categoryFor, categoryOf, titleOf } from '@/features/logging/lib/toLog/entry'
-import { amountWords } from '@/features/logging/lib/toLog/list'
+import { amountWords, moneyWords } from '@/features/logging/lib/toLog/list'
 import { IconTransferUI } from '@/shared/components/Icons'
 import { ACCENT } from '@/shared/lib/tones'
 import Button from '@/shared/ui/Button'
@@ -31,7 +31,7 @@ function about({ entry: e, waiting }: ListItem, categories: Category[], day: str
   if (e.unknownAccount && !e.account) return `No account called “${e.unknownAccount}”`
   const where =
     e.type === 'transfer'
-      ? [e.account ?? 'From', e.toAccount ?? 'where to?'].join(' to ')
+      ? `${e.account ?? 'From'} to ${e.toAccount ?? 'where to?'}${e.fee ? ` · ${moneyWords(e.fee, e.account)} fee` : ''}`
       : [categoryOf(e, categories), e.account].filter(Boolean).join(' · ')
   return e.day && e.day !== day ? `${where} · ${shortDay(e.day)}` : where
 }

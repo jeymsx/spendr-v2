@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { isSilent, RATE, resample, toBase64, toWav } from './wav'
-
 import { wavSeconds } from '../../../../../supabase/functions/spendr-ai/index'
+
+import { isSilent, RATE, resample, toBase64, toWav } from './wav'
 
 const tone = (seconds: number, loud: number, rate = RATE) =>
   Float32Array.from({ length: seconds * rate }, (_, i) => loud * Math.sin((i / rate) * 2 * Math.PI * 220))

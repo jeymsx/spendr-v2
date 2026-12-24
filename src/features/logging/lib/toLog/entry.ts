@@ -1,3 +1,5 @@
+import { LOCKED_INFLOW } from '@/features/categories/lib/phCategories'
+
 import type { Category } from '@/types'
 
 /**
@@ -55,13 +57,15 @@ export function isSettled(e: ToLog): boolean {
 
 /**
  * The category it is filed under: its own, or the catch-all, which every list
- * has. Of its own kind, since money in and money out can each have an Others.
+ * has: Others, and for money in, Income. Of its own kind, since money in and
+ * money out can each have an Others.
  */
 export function categoryFor<C extends Partial<Category>>(e: ToLog, categories: C[]): C | undefined {
   const type = e.type === 'inflow' ? 'inflow' : 'expense'
   const of = categories.filter(c => (c.type ?? 'expense') === type)
   return (
     of.find(c => c.name === e.category) ??
+    (type === 'inflow' ? of.find(c => c.name === LOCKED_INFLOW.name) : undefined) ??
     of.find(c => c.name === 'Others') ??
     of.find(c => c.name && c.name !== 'Transfer Fee')
   )
