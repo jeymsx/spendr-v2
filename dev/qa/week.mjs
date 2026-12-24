@@ -68,8 +68,8 @@ const fill = (name, pay = [], next = [], keep = false) =>
     for (let i = 1; i <= 8; i++) usual.forEach(([d, c, a]) => put(14 - 7 * i + d, c, a))
     if (usual.length) put(14 - 7 * 11, 'Food', 100)
     week.forEach(([d, c, a, more]) => put(14 + d, c, a, more))
-    ${JSON.stringify(next)}.forEach(([d, c, a]) => put(21 + d, c, a))
-    ${JSON.stringify(pay)}.forEach(d => put(d, 'Salary', 9000, { type: 'inflow', description: 'Salary', recurringId: 88 }))
+    ;${JSON.stringify(next)}.forEach(([d, c, a]) => put(21 + d, c, a))
+    ;${JSON.stringify(pay)}.forEach(d => put(d, 'Salary', 9000, { type: 'inflow', description: 'Salary', recurringId: 88 }))
     await db.transactions.clear()
     await db.recurring.clear()
     await db.trips.clear()
@@ -220,6 +220,7 @@ if (PARTS.includes('phone')) {
         : /Shopping came to ₱2,000/.test(then) && /You were trying for ₱1,200/.test(then),
       then,
     )
+    s.check(`and leaves it at that: ${how}`, !/Try this week/.test(then), then)
     await s.shot(`week-phone-went-${how}-${THEME}.png`)
   }
 
@@ -273,6 +274,8 @@ if (PARTS.includes('phone')) {
       `document.querySelector('[role=switch][aria-label="Weekly summary"]').getAttribute('aria-checked')`,
     )) === 'false',
   )
+  // The week before was on the bell already, and stays: only new ones stop.
+  await db('await db.notifications.clear()')
   await at(21, 10)
   s.check('and the bell stays quiet', (await weeks()).length === 0)
 

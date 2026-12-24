@@ -226,6 +226,12 @@ describe('how it went', () => {
     expect(w.tried!.kept).toBe(false)
     expect(w.rows.some(r => r.name === 'Shopping')).toBe(false)
   })
+
+  it('gives what was just tried a week off', () => {
+    const rows = [...usually(5, USUAL), ...DEAR]
+    expect(look(rows, { tries: [answer({ week: '2026-12-14' })] })!.idea).toBeNull()
+    expect(look(rows, { tries: [answer({ week: '2026-12-07' })] })!.idea).not.toBeNull()
+  })
 })
 
 it('adds up what is being tried from this Monday on', () => {

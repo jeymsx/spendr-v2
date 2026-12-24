@@ -262,6 +262,8 @@ export function weekLook({
       .filter(t => t.answer === 'no' && t.week < nextWeek && t.week >= isoDay(addDays(end, -7 * QUIET_WEEKS)))
       .map(t => t.category),
   )
+  // Just tried: asked for again the moment it did not work out, it would be nagging.
+  if (tried) quiet.add(tried.category)
   const habit = all.find(
     c =>
       size !== 'usual' &&
