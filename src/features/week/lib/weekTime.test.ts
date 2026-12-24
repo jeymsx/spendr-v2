@@ -4,41 +4,42 @@ import { saidOn } from './weekTime'
 
 import type { PayPeriod } from '@/features/payday/lib/payPeriod'
 
-const MONDAY = new Date(2026, 11, 21)
+/** A day of this week in December 2026: the 21st is a Monday. */
+const at = (day: number, hour = 10) => new Date(2026, 11, day, hour)
 const period = (over: Partial<PayPeriod>): PayPeriod => ({
-  from: new Date(2026, 11, 15),
-  until: new Date(2026, 11, 30),
+  from: at(15, 0),
+  until: at(30, 0),
   days: 9,
   kind: 'payday',
   landed: null,
   planned: false,
   ...over,
 })
-const day = (over: Parameters<typeof saidOn>[1]) => saidOn(MONDAY, over).getDate()
+const day = (now: Date, over: Parameters<typeof saidOn>[1] = {}) => saidOn(now, over).getDate()
 
 describe('saidOn', () => {
-  it('is Monday', () => {
-    expect(day({})).toBe(21)
-    expect(day({ period: period({}) })).toBe(21)
+  it('is this morning', () => {
+    expect(day(at(21))).toBe(21)
+    expect(day(at(21), { period: period({}) })).toBe(21)
+    expect(saidOn(at(21), {}).getHours()).toBe(0)
   })
 
-  it('waits a day for pay that came in, planned or not', () => {
-    const landed = { date: new Date(2026, 11, 21, 8), amount: 20000 }
-    expect(day({ period: period({ landed }) })).toBe(22)
-    expect(day({ period: period({ landed, planned: true }) })).toBe(22)
+  it('is tomorrow once "Your pay is in" was said today, whichever day that is', () => {
+    expect(day(at(21), { paidOn: '2026-12-21' })).toBe(22)
+    expect(day(at(24), { paidOn: '2026-12-24' })).toBe(25)
   })
 
-  it('and for pay expected that day', () => {
-    expect(day({ period: period({ until: MONDAY }) })).toBe(22)
-    expect(day({ period: period({ until: MONDAY, kind: 'waiting' }) })).toBe(22)
+  it('is today again the day after, dated today', () => expect(day(at(22), { paidOn: '2026-12-21' })).toBe(22))
+
+  it('waits one day for pay expected on the Monday, and not all week for pay that is late', () => {
+    expect(day(at(21), { period: period({ until: at(21, 0), kind: 'waiting' }) })).toBe(22)
+    expect(day(at(22), { period: period({ until: at(22, 0), kind: 'waiting' }) })).toBe(22)
     // Without a payday it is only a stretch of two weeks.
-    expect(day({ period: period({ until: MONDAY, kind: 'window' }) })).toBe(21)
+    expect(day(at(21), { period: period({ until: at(21, 0), kind: 'window' }) })).toBe(21)
   })
 
-  it('and for pay that was only logged that day', () => expect(day({ paidOn: '2026-12-21' })).toBe(22))
-
-  it('but no later than Thursday', () => {
-    const landed = { date: new Date(2026, 11, 22), amount: 1 }
-    expect(day({ paidOn: '2026-12-21', period: period({ landed, until: new Date(2026, 11, 23) }) })).toBe(24)
+  it('does not wait for money that is not announced', () => {
+    const landed = { date: at(21, 0), amount: 500 }
+    expect(day(at(21), { period: period({ landed, kind: 'window' }) })).toBe(21)
   })
 })

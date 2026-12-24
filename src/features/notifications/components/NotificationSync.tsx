@@ -10,7 +10,7 @@ import { addDays } from '@/features/payday/lib/days'
 import { freshPay } from '@/features/payday/lib/leftWords'
 import { CURRENT_VERSION, WHATS_NEW_HEADLINE } from '@/features/settings/components/WhatsNewModal'
 import { mondayOf, weekLook } from '@/features/week/lib/weekLook'
-import { makeWayForPay, PAY_SAID_KEY, WEEK_SUMMARY_KEY } from '@/features/week/lib/weekStore'
+import { makeWayForPay, paySaidOn, WEEK_SUMMARY_KEY } from '@/features/week/lib/weekStore'
 import { saidOn } from '@/features/week/lib/weekTime'
 import { readTries, WEEK_TRIES_KEY } from '@/features/week/lib/weekTry'
 import { useMeta, useTable, useRollover } from '@/shared/hooks/useTable'
@@ -84,7 +84,6 @@ export default function NotificationSync() {
   const trips = useTable('trips')
   const weekSummary = useMeta<string>(WEEK_SUMMARY_KEY)
   const tries = useMeta<unknown>(WEEK_TRIES_KEY)
-  const paidOn = useMeta<string>(PAY_SAID_KEY)
   const currency = useBaseCurrency()
   const [tick, setTick] = useState(0)
 
@@ -115,7 +114,6 @@ export default function NotificationSync() {
         trips,
         weekSummary,
         tries,
-        paidOn,
       ].some(v => v === undefined)
     )
       return
@@ -151,14 +149,21 @@ export default function NotificationSync() {
           whatsNew: seenAt ? { version: CURRENT_VERSION, headline: WHATS_NEW_HEADLINE, at: seenAt } : null,
           forecast,
           payday,
-          week: look && { look, on: saidOn(monday, { period: left?.period, paidOn }) },
+          week: look && { look, on: saidOn(now, { period: left?.period, paidOn: await paySaidOn() }) },
           lastBackup,
           now,
         })
-        const fresh = await recordNotifications(candidates, now)
-        // One message a day from these two, and pay is the one that cannot wait.
-        if (fresh.some(n => n.kind === 'payday'))
-          await makeWayForPay(now).catch(e => console.warn('[notifications] the week could not wait:', e))
+        /* The week goes last: one message a day from it and "Your pay is in",
+           and pay is the one that cannot wait. */
+        const fresh = await recordNotifications(
+          candidates.filter(n => n.kind !== 'week'),
+          now,
+        )
+        const weeks = candidates.filter(n => n.kind === 'week')
+        // Neither may cost the pass its toast, so a failure here is only noted.
+        const late = (e: unknown) => console.warn('[notifications] the week was not settled:', e)
+        if (fresh.some(n => n.kind === 'payday')) await makeWayForPay(now).catch(late)
+        else if (weeks.length) await recordNotifications(weeks, now).catch(late)
         /* Recorded is recorded: a newer pass will not offer these again, so
            a change that landed meanwhile must not swallow the toast. */
         if (!mounted.current || document.visibilityState !== 'visible') return
@@ -196,7 +201,6 @@ export default function NotificationSync() {
     trips,
     weekSummary,
     tries,
-    paidOn,
     currency,
     tick,
   ])

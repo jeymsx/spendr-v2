@@ -26,6 +26,9 @@ const alert = (category: string, kind: 'budget-warn' | 'budget-over') => ({
 })
 
 const found: { fresh: Array<Record<string, unknown>> } = { fresh: [] }
+/** What the pass offered to be recorded; only the week's is ever looked at here. */
+const offered: { list: Array<{ id: string; kind: string }> } = { list: [] }
+const record = vi.fn(async (_candidates: Array<{ kind: string }>) => found.fresh)
 const showToast = vi.fn()
 
 vi.mock('@/db/db', () => ({ default: {}, UNSYNCED: 0, SYNCED: 1, SYNCED_TABLES: [] }))
@@ -43,19 +46,19 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => go }))
 const makeWayForPay = vi.fn(async (_now: Date) => {})
 vi.mock('@/features/week/lib/weekStore', () => ({
   makeWayForPay: (now: Date) => makeWayForPay(now),
-  PAY_SAID_KEY: 'paySaidOn',
+  paySaidOn: async () => null,
   WEEK_SUMMARY_KEY: 'weekSummary',
 }))
 vi.mock('@/features/settings/components/WhatsNewModal', () => ({ CURRENT_VERSION: '0.0.0', WHATS_NEW_HEADLINE: '' }))
 vi.mock('@/features/backup/lib/backup', () => ({ LAST_BACKUP_KEY: 'lastBackup' }))
 vi.mock('@/db/notifications', () => ({
   releaseSeenAt: async () => null,
-  recordNotifications: async () => found.fresh,
+  recordNotifications: (candidates: Array<{ kind: string }>) => record(candidates),
 }))
 // The pass's candidates are beside the point; what it recorded is what matters.
 vi.mock('@/features/notifications/lib/notifications', async importOriginal => ({
   ...(await importOriginal()),
-  collectNotifications: () => [],
+  collectNotifications: () => offered.list,
 }))
 
 const { default: NotificationSync } = await import('./NotificationSync')
@@ -101,13 +104,19 @@ describe('the toast for fresh budget alerts', () => {
   })
 
   it('has the week wait only when pay came in', async () => {
+    const weeksRecorded = () => record.mock.calls.filter(([c]) => c.some(n => n.kind === 'week')).length
+    offered.list = [{ id: 'week:2026-09-07', kind: 'week' }]
     found.fresh = [alert('Food', 'budget-warn')]
     await runPass()
     expect(makeWayForPay).not.toHaveBeenCalled()
+    expect(weeksRecorded()).toBe(1)
     cleanup()
+    record.mockClear()
     found.fresh = [{ id: 'payday:2026-09-20', kind: 'payday', title: '', body: '', at: NOW.toISOString() }]
     await runPass()
     expect(makeWayForPay).toHaveBeenCalledTimes(1)
+    expect(weeksRecorded()).toBe(0)
+    offered.list = []
   })
 
   it('offers the plan when pay came in today, and opens it', async () => {

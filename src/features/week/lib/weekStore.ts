@@ -9,9 +9,15 @@ import type { MetaRow } from '@/types'
 /** 'off' when it was turned off on this device; anything else is on. */
 export const WEEK_SUMMARY_KEY = 'weekSummary'
 /** The last day "Your pay is in" was said, 'YYYY-MM-DD'. */
-export const PAY_SAID_KEY = 'paySaidOn'
+const PAY_SAID_KEY = 'paySaidOn'
 
 export const setWeekSummary = (on: boolean) => db.meta.put({ key: WEEK_SUMMARY_KEY, value: on ? 'on' : 'off' })
+
+/** That day, asked of the database itself: a pass right after pay was said must not miss it. */
+export async function paySaidOn(): Promise<string | null> {
+  const row = (await db.meta.get(PAY_SAID_KEY)) as MetaRow<string> | undefined
+  return row?.value ?? null
+}
 
 /** Answer "Try this week": the one answer that week keeps. */
 export async function answerTry(next: WeekTry) {

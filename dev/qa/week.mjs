@@ -241,7 +241,13 @@ if (PARTS.includes('phone')) {
     `${await pays()} pay, ${(await weeks()).length} week`,
   )
   await at(22, 10)
-  s.check('and comes on Tuesday', (await weeks()).length === 1)
+  s.check('and comes on Tuesday, still news', (await weeks()).length === 1 && !(await weeks())[0].read)
+  // Somebody who only opens it on a Thursday, which is payday.
+  await fill('dear', [10, 17, 24])
+  await at(24, 10)
+  s.check('first opened on a payday: pay only', (await pays()) >= 1 && (await weeks()).length === 0)
+  await at(25, 10)
+  s.check('and the week the day after', (await weeks()).length === 1)
   await fill('dear')
   await at(21, 10)
   s.check('said at nine', (await weeks()).length === 1)
