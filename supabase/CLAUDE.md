@@ -1,7 +1,7 @@
 # The cloud side (supabase/)
 
 `migrations/` is the database, one numbered SQL file per change.
-`functions/send-reminders` is the only server code.
+`functions/send-reminders` and `functions/spendr-ai` are the only server code.
 
 ## Migrations
 
@@ -44,3 +44,12 @@ It never reads a transaction, an account or a balance: the phone uploads only
 the time and the words. It has no imports, so Vitest runs it
 (`index.test.ts`) and it can be pasted into the dashboard's function editor as
 one file. Its secrets are listed at the top of `index.ts`.
+
+## spendr-ai
+
+The one way from the app to Cloudflare Workers AI, for smart reading: a note's
+lines, a recording, or a question to Ask Spendr. It saves none of what it is
+given and never sees a balance. Deploy it with JWT verification off: it checks
+the session with Supabase Auth itself, on every call. It needs 043, which
+counts each person's uses in a day. One file with no imports, like
+send-reminders, tested in `index.test.ts`, with its secrets listed at the top.

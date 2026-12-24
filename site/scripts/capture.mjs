@@ -122,7 +122,7 @@ const PAGES = [
   ['home', '/', showBalance], ['transactions', '/transactions'], ['accounts', '/accounts'], ['card', '/accounts/9'],
   ['budget', '/budget'], ['recurring', '/recurring'], ['debts', '/debts'], ['goals', '/goals'], ['wishlist', '/wishlist'],
   ['insights', '/insights', null, 2400], ['networth', '/insights/net-worth', null, 2400],
-  ['forecast', '/insights/forecast', null, 2400], ['achievements', '/achievements?tab=badges', null, 2000],
+  ['forecast', '/insights/forecast', null, 2400], ['trip', '/tags/tagaytay'], ['achievements', '/achievements?tab=badges', null, 2000],
 ]
 const SLIDES = ['intro', 'receipt', 'kept', 'top', 'busiest', 'biggest', 'goto', 'budgets', 'networth', 'badges', 'personality', 'summary']
 
@@ -144,7 +144,7 @@ for (const theme of WHICH === 'both' ? ['dark', 'light'] : [WHICH]) {
     await page.getByRole('radio', { name: 'Coffee' }).click()
     await page.getByRole('button', { name: 'Select account' }).click()
     await wait(page, 900)
-    await page.getByRole('button', { name: /^GCash E-wallet/ }).click()
+    await page.getByRole('button', { name: /^GCash/ }).click()
     await wait(page, 900)
     await page.evaluate(() => { document.activeElement?.blur?.(); document.querySelector('#app-main')?.scrollTo(0, 0) })
     await wait(page, 400)
@@ -154,6 +154,18 @@ for (const theme of WHICH === 'both' ? ['dark', 'light'] : [WHICH]) {
     if (!want(name)) continue
     await quickLog(page, phrase)
     await save(page, name, theme)
+  }
+  // Ask Spendr works its answers out on the device, so this one is real too.
+  if (want('ask')) {
+    await page.goto(BASE + '/ask')
+    await page.waitForSelector('textarea[aria-label="Ask Spendr"]', { timeout: 20000 })
+    await wait(page, 1200)
+    await page.locator('textarea[aria-label="Ask Spendr"]').fill('Can I buy a phone for 35,000?')
+    await page.keyboard.press('Enter')
+    await page.waitForFunction(() => document.querySelectorAll('[role=log] .flex-col.gap-3').length > 0, null, { timeout: 10000 })
+    await page.evaluate(() => document.activeElement?.blur?.())
+    await wait(page, 1600)
+    await save(page, 'ask', theme)
   }
   // Wrapped is the same in both themes, so it is captured once.
   if (theme === 'dark' && want('wrapped')) {

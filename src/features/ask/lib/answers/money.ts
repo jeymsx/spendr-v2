@@ -35,7 +35,43 @@ const NO_ACCOUNTS: Answer = {
   },
 }
 
+/**
+ * Said in place of a no, when the account somebody lives on is not in the
+ * figure. "All of it is spoken for" would be wrong, and so would a guess at
+ * what the account is for: that is one tap, and theirs to give.
+ */
+function notCounted(l: NonNullable<Ledger['left']>): Answer | null {
+  const pays = l.uncounted.filter(u => u.pay)
+  const out = pays.length > 0 ? pays : l.left <= 0.005 ? l.uncounted : []
+  const offers = out.flatMap(({ account, pay }): Offer[] =>
+    account.id == null
+      ? []
+      : [
+          {
+            id: `count-${account.id}`,
+            icon: 'card',
+            title: `Count ${account.name}`,
+            note: pay ? 'Your pay lands there' : 'You spend from it',
+            label: 'Count',
+            action: { do: 'count', id: account.id, name: account.name },
+            done: { title: `${account.name} is counted`, note: 'Now ask me again' },
+          },
+        ],
+  )
+  if (offers.length === 0) return null
+  const [first] = out
+  return {
+    say:
+      offers.length > 1
+        ? 'I can’t tell yet. You live on accounts that count as savings, so they’re not in what you have left.'
+        : `I can’t tell yet. ${first.account.name} counts as savings, so it’s not in what you have left.`,
+    card: { kind: 'offers', offers },
+  }
+}
+
 export function left({ left: l, now }: Ledger): Answer {
+  const missing = l && l.left <= 0.005 ? notCounted(l) : null
+  if (missing) return missing
   if (!l || !l.hasSpending) return NO_ACCOUNTS
   const w = leftWords(l)
   const until = untilWords(l.period, now)
@@ -84,7 +120,10 @@ export function buy(intent: Extract<Intent, { do: 'buy' }>, ledger: Ledger): Ans
   const { what, amount } = intent
   const name = what || 'This'
   if (amount == null || !(amount > 0)) return { say: priceOf(what) }
-  if (!l || !l.hasSpending) return NO_ACCOUNTS
+  if (!l) return NO_ACCOUNTS
+  const missing = l.left - amount < -0.5 ? notCounted(l) : null
+  if (missing) return missing
+  if (!l.hasSpending) return NO_ACCOUNTS
 
   const until = untilWords(l.period, now)
   const payday = l.period.kind === 'payday' ? l.period.until : null

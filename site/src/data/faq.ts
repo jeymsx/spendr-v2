@@ -28,6 +28,10 @@ export const FAQ: { q: string; a: string }[] = [
     a: 'On your device. If you turn on sync, a copy is kept in a database that no other user can read, so it can reach your other devices. If you turn on smart reading, the note lines, short recording or question you give it are sent to Cloudflare to be read. The <a href="/privacy">privacy policy</a> lists everything the app ever contacts.',
   },
   {
+    q: 'Does it use AI?',
+    a: 'Only if you turn it on. Ask Spendr works out most answers on your device. Smart reading adds AI for voice, for messy notes and for questions it can’t work out alone: up to 50 uses a day, off until you say yes, and it needs you to be signed in. Your balances and transactions are never sent.',
+  },
+  {
     q: 'Does it work offline?',
     a: 'Yes. Everything is stored on your phone, so logging, budgets and Insights work without a connection. Only syncing, reminders, exchange rates and smart reading need one.',
   },

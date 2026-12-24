@@ -79,6 +79,8 @@ const SHOT_ALT: Record<string, string> = {
   networth: 'Net worth',
   forecast: 'The forecast',
   achievements: 'Achievements',
+  ask: 'Ask Spendr, answering a question',
+  trip: 'A trip’s page',
   desktop: 'Spendr’s Home on a computer',
   'desktop-insights': 'Insights on a computer',
 }

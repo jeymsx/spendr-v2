@@ -27,7 +27,7 @@ export const INSIGHTS: HelpArticle[] = [
     ],
     body: [
       {
-        p: 'On your phone, press Ask in the row of round buttons on Home. On a computer, Ask Spendr is in the sidebar and opens beside the page you’re on. Type your question, or press the microphone and say it.',
+        p: 'On your phone, press Ask in the row of round buttons on Home. On a computer, Ask Spendr is in the sidebar and opens beside the page you’re on. Type your question, or press the microphone and say it. What you said is written in the box first, so you can fix a word before you send it.',
       },
       {
         p: 'You can ask in English, Tagalog or both. Like “what can I spend today?”, “can I afford new shoes, 3,300?”, “where did my salary go?”, “is my budget realistic?” or “baguio this weekend, 6k”.',

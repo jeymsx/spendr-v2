@@ -31,6 +31,8 @@ export const GROUPS: Group[] = [
     ],
     items: [
       { icon: 'bolt', title: 'Quick log', body: 'Tap Quick log on Home, or hold the +, and type “185 starbucks”. It fills in the amount, the category and the account, and learns as you go.' },
+      { icon: 'microphone', title: 'Say it instead', body: 'Keep holding the + and say what you spent. Spendr writes it down for you to check before anything is logged.' },
+      { icon: 'notes', title: 'Log from a note', body: 'Keep a list in Notes and log it when you’re ready, one entry at a time or all at once.' },
       { icon: 'category', title: 'Categories under your thumb', body: 'A row you swipe, every category in its own colour and icon, right on the form.' },
       { icon: 'template', title: 'Templates', body: 'Save the ones you log every week, and add them again in a tap.' },
       { icon: 'replace', title: 'Fix a category once', body: 'Change one transaction’s category and Spendr offers to move the others with the same description too.' },
@@ -74,6 +76,33 @@ export const GROUPS: Group[] = [
       { icon: 'shield-check', title: 'Left to spend', body: 'One number on Home until your next payday, after your bills and what your cards owe. Cash and card purchases both come off it.' },
       { icon: 'timeline', title: 'The forecast', body: 'Your balance day by day until payday and beyond, with the likely range drawn around it.' },
       { icon: 'pig-money', title: 'Leftovers, put to work', body: 'What you didn’t spend last month can go straight into a goal.' },
+    ],
+  },
+  {
+    id: 'ask',
+    nav: 'Ask Spendr',
+    eyebrow: 'Ask Spendr',
+    title: 'Ask before you buy.',
+    lede: 'Type a question or say it. The answer comes from your own numbers, with something you can do about it.',
+    shots: [{ name: 'ask', alt: 'Ask Spendr, answering whether a ₱35,000 phone fits before payday' }],
+    items: [
+      { icon: 'shopping-bag', title: 'Can I buy this?', body: 'Give it a price and it tells you what buying it would leave until payday. If it’s too much, put it on your wishlist or save up for it.' },
+      { icon: 'zoom-question', title: 'Where did my money go?', body: 'What you spent, what grew, and whether your budget matches how you really spend.' },
+      { icon: 'hand-click', title: 'Answers you can act on', body: 'Change a limit, start a goal, set up a trip or log what you spent, right from the answer. Nothing changes until you tap, and every change has an Undo.' },
+      { icon: 'device-mobile', title: 'Worked out on your device', body: 'Your balances and transactions stay there. Smart reading, for voice and for questions Spendr can’t work out alone, is off until you turn it on, and needs you to be signed in.' },
+    ],
+  },
+  {
+    id: 'trips',
+    nav: 'Tags & trips',
+    eyebrow: 'Tags and trips',
+    title: 'One trip, one total.',
+    lede: 'A tag groups what belongs together, whatever the category: a trip, a move, a birthday.',
+    shots: [{ name: 'trip', alt: 'A trip to Tagaytay: what is left of its budget, and where the money went' }],
+    items: [
+      { icon: 'hash', title: 'Tag as you type', body: 'Add #baguio to a description, or tag several transactions at once. The tag gets a page with its total.' },
+      { icon: 'plane', title: 'Trips with a budget', body: 'Give a tag its dates and a budget. Expenses on those days get the tag, and you see what’s left for each day.' },
+      { icon: 'calendar-off', title: 'Your usual month stays usual', body: 'Keep a trip out of your monthly limits, so one week away doesn’t blow your budget.' },
     ],
   },
   {

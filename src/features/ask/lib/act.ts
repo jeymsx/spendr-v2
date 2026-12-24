@@ -3,6 +3,7 @@ import { restoreTrip, saveTrip } from '@/db/tags'
 import { addWish, deleteWish, updateWish } from '@/db/wishes'
 import { monthKey, planLimitSave } from '@/features/budget/lib/rollover'
 import { nextRank } from '@/features/goals/lib/goals'
+import { countAsSpending } from '@/features/payday/lib/countAsSpending'
 import { deleteGoalRemote } from '@/sync/deletes'
 
 import type { Action } from './answer'
@@ -87,6 +88,13 @@ export async function act(action: Writes, { now, carryAll }: { now: Date; carryA
             await db.categories.update(id, { ...patch, updatedAt: stamp, synced: UNSYNCED })
         })
       }
+    }
+    case 'count': {
+      const account = await db.accounts.get(action.id)
+      if (!account) return async () => {}
+      await countAsSpending(account)
+      return async () =>
+        void (await db.accounts.update(action.id, { role: account.role, updatedAt: new Date().toISOString() }))
     }
     case 'trip': {
       const was = await saveTrip(action.tag, { start: action.start, end: action.end, budget: action.budget })

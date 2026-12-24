@@ -110,6 +110,27 @@ describe('what is left', () => {
   })
 })
 
+describe('when the account you live on counts as savings', () => {
+  const payroll: Account = { id: 9, name: 'Payroll', type: 'bank', role: 'savings', balance: 40000 }
+  const paidInto = [...past, ...december].map(t => (t.type === 'inflow' ? { ...t, account: 'Payroll' } : t))
+  const living = (cash: number) =>
+    ledger({ accounts: [{ ...accounts[0], balance: cash }, payroll], transactions: paidInto })
+  const shoes = (amount: number): Intent => ({ do: 'buy', what: 'Shoes', amount, when: 'now' })
+
+  it('offers to count it, and never says it is all spoken for', () => {
+    for (const intent of [{ do: 'left' } as Intent, shoes(4500)]) {
+      const a = ask(intent, living(0))
+      expect(a.say).toBe('I can’t tell yet. Payroll counts as savings, so it’s not in what you have left.')
+      expect(card(a, 'offers').offers.map(o => o.action)).toEqual([{ do: 'count', id: 9, name: 'Payroll' }])
+    }
+  })
+
+  it('still says yes to what the rest covers', () => {
+    expect(ask(shoes(2000), living(20000)).say).toMatch(/^Yes/)
+    expect(ask(shoes(23500), living(20000)).say).toMatch(/^I can’t tell yet/)
+  })
+})
+
 describe('buying something', () => {
   const buy = (amount: number | null, when: 'now' | 'payday' = 'now') => ask({ do: 'buy', what: 'Shoes', amount, when })
 

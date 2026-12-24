@@ -1,5 +1,5 @@
 import { Microphone01 } from '@untitledui/icons'
-import { forwardRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 
@@ -33,15 +33,16 @@ function hearing(talk: Talk, left: number): string {
   if (talk.at === 'starting') return talk.prompt ? 'Allow the microphone' : 'One second'
   if (talk.at === 'listening')
     return left <= COUNT_FROM ? `${left} second${left === 1 ? '' : 's'} left` : 'I’m listening'
-  return 'Reading that'
+  return 'Writing it down'
 }
 
 /**
- * Where you ask: one line with one round button at its end. Empty, the button
- * is a microphone; with words in it, it sends them; while it listens, it says
- * you are done.
+ * Where you ask: a box with one round button at its end. Empty, the button is
+ * a microphone; with words in it, it sends them; while it listens, it says you
+ * are done. What was said lands in the box, to be read and put right before it
+ * goes, so the box grows to show all of it.
  */
-const AskField = forwardRef<HTMLInputElement, AskFieldProps>(function AskField(
+const AskField = forwardRef<HTMLTextAreaElement, AskFieldProps>(function AskField(
   { value, onChange, onSend, voice, smart, busy = false, onFocus, onBlur },
   ref,
 ) {
@@ -54,6 +55,23 @@ const AskField = forwardRef<HTMLInputElement, AskFieldProps>(function AskField(
   const ready = listening || (typing && !busy && (written || mic))
   const trouble = talk.at === 'typing' && !written ? talk.trouble : null
 
+  const box = useRef<HTMLTextAreaElement>(null)
+  useImperativeHandle(ref, () => box.current!)
+
+  /* What was said has just landed. With a keyboard to hand, the cursor goes
+     after it. On a phone the keyboard would only cover the answer above. */
+  const was = useRef(talk.at)
+  useEffect(() => {
+    const landed = was.current === 'reading' && talk.at === 'typing' && written
+    was.current = talk.at
+    const el = box.current
+    if (!landed || !el) return
+    el.scrollTop = el.scrollHeight
+    if (!window.matchMedia('(pointer: fine)').matches) return
+    el.focus()
+    el.setSelectionRange(el.value.length, el.value.length)
+  }, [talk.at, written])
+
   return (
     <>
       {trouble && (
@@ -65,31 +83,46 @@ const AskField = forwardRef<HTMLInputElement, AskFieldProps>(function AskField(
         </p>
       )}
       <form
-        className="ask-field relative flex h-14 items-center gap-2 rounded-full border pl-5 pr-2"
+        className="ask-field relative flex min-h-14 items-end gap-2 rounded-[28px] border py-[7px] pl-5 pr-2"
         onSubmit={e => {
           e.preventDefault()
           if (typing && written && !busy) onSend()
         }}
       >
-        {/* 16px, or iOS zooms the page in on it. */}
-        <input
-          ref={ref}
-          value={value}
-          onChange={e => onChange(e.target.value)}
-          onFocus={onFocus}
-          onBlur={onBlur}
-          placeholder="Ask or say anything"
-          aria-label="Ask Spendr"
-          enterKeyHint="send"
-          autoComplete="off"
-          maxLength={300}
-          readOnly={!typing}
-          tabIndex={typing ? undefined : -1}
-          className={cx(
-            'min-w-0 flex-1 bg-transparent text-base outline-none text-slate-900 placeholder:text-slate-500 dark:text-white dark:placeholder:text-slate-300',
-            !typing && 'opacity-0 pointer-events-none',
-          )}
-        />
+        {/* The words again, unseen, give the box its height. 16px, or iOS zooms the page in on it. */}
+        <span className="grid min-w-0 flex-1 text-base leading-6">
+          <span
+            aria-hidden="true"
+            className="invisible col-start-1 row-start-1 max-h-[208px] overflow-hidden whitespace-pre-wrap break-words py-2"
+          >
+            {typing ? `${value} ` : ' '}
+          </span>
+          <textarea
+            ref={box}
+            rows={1}
+            value={value}
+            onChange={e => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))}
+            onKeyDown={e => {
+              // Enter sends, unless it is picking a word from a keyboard's list.
+              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+              e.preventDefault()
+              e.currentTarget.form?.requestSubmit()
+            }}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            placeholder="Ask or say anything"
+            aria-label="Ask Spendr"
+            enterKeyHint="send"
+            autoComplete="off"
+            maxLength={600}
+            readOnly={!typing}
+            tabIndex={typing ? undefined : -1}
+            className={cx(
+              'col-start-1 row-start-1 h-full w-full min-w-0 resize-none overflow-y-auto no-scrollbar break-words bg-transparent py-2 outline-none text-slate-900 placeholder:text-slate-500 dark:text-white dark:placeholder:text-slate-300',
+              !typing && 'opacity-0 pointer-events-none',
+            )}
+          />
+        </span>
         {!typing && (
           <span className="absolute inset-y-0 left-5 right-14 flex items-center justify-between gap-2 text-base">
             <span role="status">
