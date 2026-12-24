@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { leaveThen } from '@/shared/lib/backGuard'
 
@@ -14,11 +14,15 @@ const Celebration = lazy(() => import('./Celebration'))
  *
  * Keyed by the achievement, so each arrives with its own entrance and its own
  * picture rather than inheriting the last one's finished animations.
+ *
+ * The yearly Wrapped is a screen of its own that plays by itself, so one
+ * earned meanwhile waits in the queue until it is closed.
  */
 export default function Moments() {
   const { celebrating, dismissCelebration } = useAchievements()
   const navigate = useNavigate()
-  if (!celebrating) return null
+  const { pathname } = useLocation()
+  if (!celebrating || /^\/wrapped(\/|$)/.test(pathname)) return null
   return (
     <Suspense fallback={null}>
       <Celebration

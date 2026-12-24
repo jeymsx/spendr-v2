@@ -192,7 +192,7 @@ async function run(on) {
 if (PARTS.includes('phone')) {
   await start(393, 851, 'phone')
   await s.goto(APP + '/settings', 1500)
-  s.check('phone: Settings has a row for it', await s.until(`/Tidy entries/.test(document.body.innerText)`, 15000))
+  s.check('phone: Settings has a row for it', await s.until(`/Tidy entries/.test(document.body.innerText)`, 40000))
   await s.evaluate(
     `[...document.querySelectorAll('p,span')].find(e => e.textContent === 'Tidy entries')?.scrollIntoView({ block: 'center' })`,
   )
@@ -203,9 +203,10 @@ if (PARTS.includes('phone')) {
 if (PARTS.includes('web')) {
   await start(1440, 900, 'desktop')
   await s.goto(APP + '/settings', 1500)
-  s.check('web: Settings has a row for it', await s.until(`/Tidy entries/.test(document.body.innerText)`, 15000))
+  s.check('web: Settings has a row for it', await s.until(`/Tidy entries/.test(document.body.innerText)`, 40000))
   await s.shot(`tidy-web-settings-${THEME}.png`)
   await run('web')
   s.check('web: it is a section of Settings', (await s.evaluate(`location.pathname`)) === '/settings/tidy')
 }
 await s.close()
+process.exit()

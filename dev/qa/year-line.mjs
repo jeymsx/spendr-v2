@@ -67,8 +67,9 @@ const slideName = () =>
   s.evaluate(`document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? ''`)
 const open = async () => {
   await s.goto(APP + '/wrapped/2026', 1500)
+  // It plays by itself, so a slow page can be past the first slide by the time it is seen.
   const up = await s.until(
-    `/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`,
+    `/Slide \\d+ of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`,
     30000,
   )
   await key(' ')
@@ -79,7 +80,8 @@ const open = async () => {
 const walk = async stop => {
   const names = []
   const total = Number((await slideName()).match(/of (\d+)/)?.[1] ?? 0)
-  for (let i = 1; i <= total; i++) {
+  const from = Number((await slideName()).match(/Slide (\d+)/)?.[1] ?? 1)
+  for (let i = from; i <= total; i++) {
     names.push((await slideName()).replace(/^Slide \d+ of \d+: /, '').replace(/, paused$/, ''))
     if (stop?.test(names.at(-1))) break
     if (i < total) await key('ArrowRight')
@@ -154,3 +156,4 @@ for (const part of PARTS) {
   }
 }
 await s.close()
+process.exit()

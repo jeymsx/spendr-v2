@@ -1,11 +1,11 @@
 // The weekly summary: on the bell once, on Monday morning, a day later when pay comes in; what it says;
 // "Try it" followed up the Monday after; and the switch that turns it off.
-//   PART=phone,web THEME=light|dark|black node dev/qa/week.mjs
+//   PART=phone,days,switch,looks,web THEME=light|dark|black node dev/qa/week.mjs
 //   THEME=black is Lights out
 import { APP, session, sleep } from './harness.mjs'
 
 const THEME = process.env.THEME ?? 'dark'
-const PARTS = (process.env.PART ?? 'phone,web').split(',')
+const PARTS = (process.env.PART ?? 'phone,days,switch,looks,web').split(',')
 
 const s = await session()
 const db = work => s.evaluate(`(async () => { const { default: db } = await import('/src/db/db.ts'); ${work} })()`)
@@ -223,6 +223,10 @@ if (PARTS.includes('phone')) {
     s.check(`and leaves it at that: ${how}`, !/Try this week/.test(then), then)
     await s.shot(`week-phone-went-${how}-${THEME}.png`)
   }
+}
+
+if (PARTS.includes('days')) {
+  await start(393, 851, 'phone')
 
   // Not this week.
   await fill('dear')
@@ -257,11 +261,14 @@ if (PARTS.includes('phone')) {
   s.check('pay at noon takes back one nobody has read', (await weeks()).length === 0 && (await pays()) >= 1)
   await at(22, 10)
   s.check('to say it again on Tuesday, once', (await weeks()).length === 1)
+}
 
-  // Off.
+if (PARTS.includes('switch')) {
+  await start(393, 851, 'phone')
   await fill('dear')
   await setNow(20, 10)
   await s.goto(APP + '/settings', 1500)
+  await s.until(`[...document.querySelectorAll('button')].some(b => /^Reminders/.test(b.textContent))`, 40000)
   await s.evaluate(`[...document.querySelectorAll('button')].find(b => /^Reminders/.test(b.textContent))?.click()`)
   await s.until(`document.querySelector('[role=switch][aria-label="Weekly summary"]')`, 8000)
   await sleep(700)
@@ -278,7 +285,10 @@ if (PARTS.includes('phone')) {
   await db('await db.notifications.clear()')
   await at(21, 10)
   s.check('and the bell stays quiet', (await weeks()).length === 0)
+}
 
+if (PARTS.includes('looks')) {
+  await start(393, 851, 'phone')
   await fill('empty')
   await at(21, 10)
   s.check('an empty ledger is left alone', (await weeks()).length === 0)
@@ -306,3 +316,4 @@ if (PARTS.includes('web')) {
   await looks('web')
 }
 await s.close()
+process.exit()
