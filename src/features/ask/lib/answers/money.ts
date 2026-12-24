@@ -1,11 +1,11 @@
-import { dayMoney, leftWords, untilWords } from '@/features/payday/lib/leftWords'
 import { isSettled, outstanding } from '@/features/logging/lib/people'
+import { dayMoney, leftWords, untilWords } from '@/features/payday/lib/leftWords'
 import { spendByCategory } from '@/features/tags/lib/tags'
+import { coolDaysFor } from '@/features/wishlist/lib/wishes'
 import { onDay } from '@/shared/lib/dayWords'
 import { roundMoney } from '@/shared/lib/money/currency'
 import { txBase } from '@/shared/lib/money/fxContext'
 import { isoToDateInput } from '@/shared/lib/txDate'
-import { coolDaysFor } from '@/features/wishlist/lib/wishes'
 
 import { median, rangeOf, shortDay, spentIn, total, usualMonths } from '../ledger'
 import { bold, listed, money, plural, priceOf, sentence } from '../words'
@@ -264,7 +264,10 @@ export function spent({ about, period }: Extract<Intent, { do: 'spent' }>, ledge
   const on = name ? ` on ${name}` : ''
   const when = range ? ` ${range.words}` : ''
   if (!rows.length)
-    return { say: `Nothing${on}${when}.`, next: period === 'last month' ? undefined : [`How much last month${on}?`] }
+    return {
+      say: `Nothing${on}${when}.`,
+      next: period === 'last month' ? undefined : [`How much did I spend${on} last month?`],
+    }
 
   const sum = total(rows)
   const bought = rows.filter(t => t.amount > 0)

@@ -12,7 +12,8 @@ corrects something, with its *why*.
 - **Simple beats more.** Two people use Spendr daily. *Why: a feature that
   makes logging slower is a loss even when it is clever.*
 - **Calm.** No glows, no gradients, no bounce. Wrapped is the one place that
-  is allowed to be fun, and the yearly one may glow. *Why: money is
+  is allowed to be fun, and the yearly one may glow. Ask Spendr has a light
+  at its foot, blue whatever the accent is, that rises when it listens. *Why: money is
   stressful enough.*
 - **Rounded, blue, big type.** Big rounded cards, pill buttons, one accent
   (blue by default, picked in Settings), navy at night, large figures. The
@@ -248,7 +249,7 @@ corrects something, with its *why*.
 ## The yearly Wrapped
 It follows a study of Spotify Wrapped's design language, in Spendr's own type
 and art. *Why: the owner chose that look in December 2026; glows, gradients
-and grain are allowed here, and only here.*
+and grain are allowed here, and only here (Ask Spendr’s light aside).*
 - **One dark ground, one key colour a slide.** Every word on a slide is in
   its key: headline, figures, captions. White is only for the story's
   controls, the hint and a list's picked-out row; a headline is never white.

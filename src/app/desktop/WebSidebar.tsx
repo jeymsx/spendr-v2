@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 
+import { setAskOpen, useAskOpen } from '@/features/ask/lib/askPane'
 import { quickActionCounts } from '@/features/home/components/Shared'
+import WalletFace from '@/shared/components/WalletFace'
 import useRates from '@/shared/hooks/useRates'
 import { useTable } from '@/shared/hooks/useTable'
 import { useBaseCurrency } from '@/shared/providers/CurrencyContext'
@@ -93,6 +95,26 @@ function NavItem({ to, label, Icon, badge = 0, end = false, also, collapsed = fa
   )
 }
 
+/** Ask Spendr is not a page here: it opens beside whichever one is up. */
+function AskItem({ collapsed }: { collapsed: boolean }) {
+  const open = useAskOpen()
+  return (
+    <button
+      type="button"
+      className={`d-nav-item d-nav-ask${open ? ' is-active' : ''}`}
+      aria-pressed={open}
+      aria-label={collapsed ? 'Ask Spendr' : undefined}
+      title={collapsed ? 'Ask Spendr' : undefined}
+      onClick={() => setAskOpen(!open)}
+    >
+      <span className="d-nav-icon" aria-hidden="true">
+        <WalletFace size={22} />
+      </span>
+      <span className="d-nav-label flex-1 truncate">Ask Spendr</span>
+    </button>
+  )
+}
+
 export default function WebSidebar() {
   const [collapsed, setCollapsed] = useState(initiallyCollapsed)
   const toggle = () =>
@@ -173,7 +195,10 @@ export default function WebSidebar() {
 
       <nav className="d-nav flex-1 min-h-0 overflow-y-auto no-scrollbar" aria-label="Spendr">
         {money.map(i => (
-          <NavItem key={i.to} {...i} end={i.to === '/'} collapsed={collapsed} />
+          <Fragment key={i.to}>
+            <NavItem {...i} end={i.to === '/'} collapsed={collapsed} />
+            {i.to === '/' && <AskItem collapsed={collapsed} />}
+          </Fragment>
         ))}
         <p className="d-nav-heading">Plan</p>
         {plans.map(i => (

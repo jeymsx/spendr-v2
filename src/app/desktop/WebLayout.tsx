@@ -5,15 +5,18 @@ import ErrorBoundary from '@/app/ErrorBoundary'
 import { useLaunchNews } from '@/app/useLaunchNews'
 import { AchievementProvider } from '@/features/achievements/components/AchievementContext'
 import Moments from '@/features/achievements/components/Moments'
+import { useAskOpen } from '@/features/ask/lib/askPane'
 import WhatsNewModal from '@/features/settings/components/WhatsNewModal'
 import { keepStorage } from '@/shared/lib/keepStorage'
 import { RouteSkeleton } from '@/shared/ui/desktop/Skeletons'
 
 import { AddFlowProvider } from './AddFlow'
 import { CommandProvider } from './CommandPalette'
+import { useRoom } from './useRoom'
 import WebSidebar from './WebSidebar'
 import WebTopBar from './WebTopBar'
 
+const AskPane = lazy(() => import('@/features/ask/components/desktop/AskPane'))
 // Two weeks a year: fetched only then.
 const YearReadyModal = lazy(() => import('@/features/recap/components/year/YearReadyModal'))
 
@@ -45,6 +48,8 @@ function Chrome() {
   const section = sectionOf(location.pathname)
   // The year's Wrapped being ready, or What's New, as the phone's AppLayout shows them.
   const launch = useLaunchNews()
+  const asking = useAskOpen()
+  useRoom(asking)
 
   return (
     <div className="d-shell web-shell h-[100dvh] flex overflow-hidden">
@@ -62,6 +67,12 @@ function Chrome() {
           </div>
         </main>
       </div>
+
+      {asking && (
+        <Suspense fallback={null}>
+          <AskPane />
+        </Suspense>
+      )}
 
       {launch.news === 'whats-new' && <WhatsNewModal onClose={launch.done} />}
       {launch.news === 'year' && (

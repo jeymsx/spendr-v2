@@ -42,6 +42,7 @@ export const SCREEN_GROUPS: ScreenGroup[] = [
     label: 'Every day',
     screens: [
       { slug: 'home', title: 'Home', path: '/' },
+      { slug: 'ask', title: 'Ask Spendr', path: '/ask' },
       { slug: 'add-menu', title: 'Add', path: '/', only: 'phone', press: ['Add transaction'] },
       { slug: 'expense', title: 'New expense', path: '/expense' },
       { slug: 'income', title: 'New income', path: '/inflow' },

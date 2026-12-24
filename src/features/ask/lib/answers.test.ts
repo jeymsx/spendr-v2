@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { leftToSpend } from '@/features/payday/lib/leftToSpend'
 
 import { answerFor, filledWith } from './answerFor'
+import { followUp } from './followUp'
 import { fullMonths, niceLimit, rangeOf, usualFor, usualMonths } from './ledger'
+import { understand } from './understand'
 
 import type { Answer, Card } from './answer'
 import type { Intent } from './intent'
@@ -277,6 +279,34 @@ describe('everything else', () => {
 
   it('says what it can do when it cannot answer', () => {
     expect(ask({ do: 'lost' }).next?.length).toBeGreaterThan(0)
+  })
+
+  it('can read every question it suggests', () => {
+    const known = { categories: categories.map(c => c.name), accounts: ['GCash'], tags: [], now: NOW }
+    const empty = ledger({ transactions: december.slice(0, 1), categories: categories.map(c => ({ ...c, budget: 0 })) })
+    const asked: Intent[] = [
+      { do: 'left' },
+      { do: 'hello' },
+      { do: 'lost' },
+      { do: 'limits' },
+      { do: 'budgets' },
+      { do: 'save', amount: null },
+      { do: 'where', period: 'this month' },
+      { do: 'spent', about: { category: 'Groceries' }, period: null },
+      { do: 'buy', what: 'Shoes', amount: 18500, when: 'now' },
+      { do: 'buy', what: 'Shoes', amount: 90000, when: 'now' },
+      { do: 'goal', what: 'Laptop', amount: 45000, by: '2027-06-01' },
+    ]
+    const seen = new Set<string>()
+    for (const l of [ledger(), empty])
+      for (const intent of asked)
+        for (const q of ask(intent, l).next ?? []) {
+          seen.add(q)
+          const read = followUp(q, known, intent) ?? understand(q, known)
+          expect(read, q).not.toBeNull()
+          expect(read!.do, q).not.toBe('log')
+        }
+    expect(seen.size).toBeGreaterThan(8)
   })
 
   it('never says an em dash, and never a raw number', () => {

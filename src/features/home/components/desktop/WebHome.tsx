@@ -489,7 +489,7 @@ export default function WebHome() {
 
       <div className="grid grid-cols-12 gap-5">
         <Panel
-          className="col-span-7 xl:col-span-8"
+          className="col-span-7 roomy:col-span-8"
           title="Recent"
           actions={
             <Btn
@@ -531,7 +531,7 @@ export default function WebHome() {
 
         {/* As tall as the transactions beside it: the panel stretches to the
             row, and its categories spread evenly into the room. */}
-        <div className="col-span-5 xl:col-span-4 flex flex-col gap-5 min-w-0">
+        <div className="col-span-5 roomy:col-span-4 flex flex-col gap-5 min-w-0">
           <Panel
             className="flex-1 flex flex-col"
             bodyClassName="flex-1 flex flex-col"

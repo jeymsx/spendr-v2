@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 
 import { IconGift } from '@/features/wishlist/components/Shared'
 import FadeScroller from '@/shared/components/FadeScroller'
+import WalletFace from '@/shared/components/WalletFace'
 import Count from '@/shared/ui/Count'
 import { RAIL_TOUCH } from '@/shared/ui/Rail'
 
@@ -303,6 +304,7 @@ export default function QuickActions({ counts = {} }: QuickActionsProps) {
        on a disc's corner, which a scrolling row would otherwise clip. */
     <section className="mt-6">
       <FadeScroller axis="x" fade={20} style={RAIL_TOUCH} className="flex gap-1 px-5 pt-2 pb-1" aria-label="Shortcuts">
+        <QuickAction className={door} to="/ask" icon={<WalletFace size={26} />} label="Ask" />
         <QuickAction className={door} to="/budget" icon={<IconGauge />} label="Budget" />
         <QuickAction className={door} to="/goals" icon={<IconTarget />} label="Goals" badge={counts.goals} />
         <QuickAction className={door} to="/debts" icon={<IconBanknote />} label="Debts" badge={counts.debts} />

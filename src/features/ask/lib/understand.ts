@@ -131,7 +131,11 @@ export function understand(said: string, known: Known): Intent | null {
   )
     return { do: 'categories' }
 
+  // "Set food to 6,000" says enough without the word.
+  if (category && amount != null && has(/^(set|change|raise|lower|cut) .*\bto\b/))
+    return { do: 'limit', category, amount }
   if (has(limitWord)) {
+    if (has(/\b(suggest|recommend|make me|help me)\b/)) return { do: 'budgets' }
     // "Set food to 6,000", "lower my food limit to 6k", and not "is 6,000 ok for food".
     if (
       category &&

@@ -37,6 +37,7 @@ const TagPage = lazy(() => import('@/features/tags/components/TagPage'))
 const Debts = lazy(() => import('@/features/debts/components/Debts'))
 const EditTransaction = lazy(() => import('@/features/transactions/components/EditTransaction'))
 const PersonDetail = lazy(() => import('@/features/debts/components/PersonDetail'))
+const AskPage = lazy(() => import('@/features/ask/components/AskPage'))
 const Goals = lazy(() => import('@/features/goals/components/Goals'))
 const Wishlist = lazy(() => import('@/features/wishlist/components/Wishlist'))
 const WishForm = lazy(() => import('@/features/wishlist/components/WishForm'))
@@ -122,6 +123,7 @@ export default function App() {
               <Route path="/transfer" element={<Transfer />} />
               <Route path="/transactions/:id/edit" element={<EditTransaction />} />
               <Route path="/transactions" element={<Transactions />} />
+              <Route path="/ask" element={<AskPage />} />
               <Route path="/transactions/deleted" element={<RecentlyDeleted />} />
               <Route path="/insights" element={<Insights />} />
               {/* What the Insights cards open. They share its period

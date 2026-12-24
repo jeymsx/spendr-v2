@@ -1,5 +1,6 @@
 // Narrow windows: at 1100px with the sidebar open, no page is wider than
-// itself and no stat or panel title is cut off. SIDEBAR=open|collapsed
+// itself and no stat or panel title is cut off. SIDEBAR=open|collapsed.
+// ASK=1 W=1440 is a laptop with Ask Spendr's pane open beside the page.
 import { session, APP } from './harness.mjs'
 import { seedIdb } from './seed.mjs'
 const W = Number(process.env.W || 1100)
@@ -35,7 +36,7 @@ try {
     .catch(() => '0.0.0')
   await s.evaluate(seedIdb({ version }))
   await s.evaluate(
-    `localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-sidebar', ${JSON.stringify(SIDEBAR)})`,
+    `localStorage.setItem('spendr-view-mode', 'desktop'); localStorage.setItem('spendr-sidebar', ${JSON.stringify(SIDEBAR)}); localStorage.setItem('spendr-ask-open', '${process.env.ASK ?? 0}')`,
   )
   for (const p of PAGES) {
     await s.send('Page.navigate', { url: APP + p })

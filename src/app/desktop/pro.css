@@ -1134,21 +1134,19 @@ html.web .d-toolbar {
 }
 /* On a narrower window the filters tighten rather than wrap to a second
    row - which would make the bar taller than the selection bar. */
-@media (max-width: 1279px) {
-  html.web .d-toolbar {
-    flex-wrap: nowrap;
-    gap: 8px;
-    padding: 14px 16px;
-  }
-  html.web .d-toolbar .d-seg-item {
-    padding: 0 10px;
-  }
-  html.web .d-toolbar .d-btn-sm {
-    padding: 0 10px;
-  }
-  html.web .d-toolbar .d-btn-sm > span.truncate {
-    max-width: 110px;
-  }
+html.web.room-1279 .d-toolbar {
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 14px 16px;
+}
+html.web.room-1279 .d-toolbar .d-seg-item {
+  padding: 0 10px;
+}
+html.web.room-1279 .d-toolbar .d-btn-sm {
+  padding: 0 10px;
+}
+html.web.room-1279 .d-toolbar .d-btn-sm > span.truncate {
+  max-width: 110px;
 }
 
 /* Money. */
@@ -2237,73 +2235,70 @@ html.web .web-pane-detail[data-root='true'] .page-header {
 }
 
 /* A narrower window: the figures a size smaller, so four still fit across. */
-@media (max-width: 1279px) {
-  html.web .d-stat-value {
-    font-size: 22px;
-    line-height: 28px;
-  }
-  html.web .d-stat-note {
-    font-size: 12px;
-  }
+html.web.room-1279 .d-stat-value {
+  font-size: 22px;
+  line-height: 28px;
+}
+html.web.room-1279 .d-stat-note {
+  font-size: 12px;
 }
 /* A narrow window with the sidebar open (under 1280px, the page about
    800px across): a row of four figures becomes two by two, and a page's
    main column and its side column go 7 and 5 rather than 8 and 4, so the
    side panels have room for their titles and figures. With the sidebar
    folded the page has its width back, and the four stay four. */
-@media (max-width: 1279px) {
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-stats > .col-span-2 {
-    grid-column: span 2 / span 2;
-  }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-main {
-    grid-column: span 7 / span 7;
-  }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-side {
-    grid-column: span 5 / span 5;
-  }
-  /* A table too wide for seven columns (Budget's) takes the row, and the
-     side panels go under it, side by side. */
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-stack {
-    grid-column: span 12 / span 12;
-  }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-stack-side {
-    grid-column: span 12 / span 12;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    padding-top: 0;
-  }
-  /* The range switch beside a chart's title, and Transactions' filters,
-     tighter: the filters drop their leading icons, which their labels
-     already say. */
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-panel-head .d-seg-item {
-    padding: 0 9px;
-  }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-btn-sm:not(.d-btn-icon) > svg:first-child {
-    display: none;
-  }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-btn-sm > span.truncate {
-    max-width: 92px;
-  }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-input-wrap {
-    min-width: 120px;
-  }
+html.web.room-1279:has(.d-sidebar:not(.is-collapsed)) .d-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html.web.room-1279:has(.d-sidebar:not(.is-collapsed)) .d-stats > .col-span-2 {
+  grid-column: span 2 / span 2;
+}
+html.web.room-1279:has(.d-sidebar:not(.is-collapsed)) .d-main {
+  grid-column: span 7 / span 7;
+}
+html.web.room-1279:has(.d-sidebar:not(.is-collapsed)) .d-side {
+  grid-column: span 5 / span 5;
+}
+/* A table too wide for seven columns (Budget's) takes the row, and the
+   side panels go under it, side by side. */
+html.web.room-1279:has(.d-sidebar:not(.is-collapsed)) .d-stack {
+  grid-column: span 12 / span 12;
+}
+html.web.room-1279:has(.d-sidebar:not(.is-collapsed)) .d-stack-side {
+  grid-column: span 12 / span 12;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  padding-top: 0;
+}
+/* The range switch beside a chart's title, and Transactions' filters,
+   tighter: the filters drop their leading icons, which their labels
+   already say. */
+html.web.room-1279:has(.d-sidebar:not(.is-collapsed)) .d-panel-head .d-seg-item {
+  padding: 0 9px;
+}
+html.web.room-1279:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-btn-sm:not(.d-btn-icon) > svg:first-child {
+  display: none;
+}
+html.web.room-1279:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-btn-sm > span.truncate {
+  max-width: 92px;
+}
+html.web.room-1279:has(.d-sidebar:not(.is-collapsed)) .d-toolbar .d-input-wrap {
+  min-width: 120px;
 }
 /* Narrower still, the filters no longer fit one row, least of all with Clear
    among them, and ran 24px out of their card. Search takes a row of its own,
    and the bar over picked rows is as tall, so the table still does not jump. */
-@media (max-width: 1219px) {
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-tx-table .d-toolbar {
-    flex-wrap: wrap;
-    min-height: 118px;
-  }
-  html.web:has(.d-sidebar:not(.is-collapsed)) .d-tx-table .d-toolbar .d-input-wrap {
-    flex-basis: 100%;
-    max-width: none;
-  }
+html.web.room-1179:has(.d-sidebar:not(.is-collapsed)) .d-panel-head .d-seg-item {
+  padding: 0 6px;
+}
+html.web.room-1219:has(.d-sidebar:not(.is-collapsed)) .d-tx-table .d-toolbar {
+  flex-wrap: wrap;
+  min-height: 118px;
+}
+html.web.room-1219:has(.d-sidebar:not(.is-collapsed)) .d-tx-table .d-toolbar .d-input-wrap {
+  flex-basis: 100%;
+  max-width: none;
 }
 
 /* ── Two panes in a page: Settings' sections and the one open, Notes' list
@@ -2808,11 +2803,9 @@ html.web .d-wrapped-art {
   height: 80px;
   rotate: -8deg;
 }
-@media (max-width: 1279px) {
-  html.web .d-wrapped-value {
-    font-size: 22px;
-    line-height: 28px;
-  }
+html.web.room-1279 .d-wrapped-value {
+  font-size: 22px;
+  line-height: 28px;
 }
 
 /* ── Notifications (pages/WebNotifications): a day's heading, then its rows. */
@@ -3110,10 +3103,8 @@ html.web .d-gs-step-hint {
   line-height: 18px;
   color: var(--d-text-3);
 }
-@media (max-width: 1179px) {
-  html.web .d-gs-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+html.web.room-1179 .d-gs-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* ── The help centre (pages/WebHelp) ─────────────────────────────────────────
@@ -3214,10 +3205,8 @@ html.web .d-help-topic-blurb {
   line-height: 18px;
   color: var(--d-text-3);
 }
-@media (max-width: 1279px) {
-  html.web .d-help-topics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+html.web.room-1279 .d-help-topics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 html.web .d-help-rows > li + li {

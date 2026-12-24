@@ -307,10 +307,8 @@ html.web.web-toaster .toast-host {
 }
 
 /* A narrow window gives the list less, so its page keeps enough. */
-@media (max-width: 1179px) {
-  html.web .web-pane-list {
-    width: 360px !important;
-  }
+html.web.room-1179 .web-pane-list {
+  width: 360px !important;
 }
 
 /* ── Quick log (features/logging/components/QuickLogOverlay) ─────────────────────────────────
@@ -460,11 +458,59 @@ html.web .web-ach-streaks > .grid {
 html.web .web-ach-streaks > .grid > * {
   border-radius: 24px;
 }
+html.web.room-1279 .web-ach-badges .ach-earned {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html.web.room-1279 .web-ach-challenges section > .flex-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ── Ask Spendr's pane (features/ask/components/desktop/AskPane.tsx) ───────
+   Beside the page, which narrows to make room for it. A window too small
+   for both gets it over the page instead. */
+html.web .ask-pane {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 384px;
+  margin: 12px 12px 12px 0;
+  overflow: hidden;
+  border: 1px solid var(--surface-edge);
+  border-radius: 24px;
+  background: var(--surface-panel, #fff);
+  color: var(--d-text);
+}
+html.web.dark .ask-pane {
+  border-color: rgb(255 255 255 / 0.08);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.web .ask-pane {
+    animation: askPaneIn 260ms var(--ease-out);
+  }
+}
+@keyframes askPaneIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
 @media (max-width: 1279px) {
-  html.web .web-ach-badges .ach-earned {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  html.web .ask-pane {
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    box-shadow: var(--d-shadow-pop, 0 16px 48px rgb(15 23 42 / 0.18));
   }
-  html.web .web-ach-challenges section > .flex-col {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+}
+/* Lit, not filled: the filled one is the page you are on, and this is beside it. */
+html.web .d-sidebar .d-nav-item.d-nav-ask.is-active {
+  background: transparent;
+}
+html.web .d-nav-ask {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
 }

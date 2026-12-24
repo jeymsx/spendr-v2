@@ -71,10 +71,10 @@ export default function WebImport() {
         </div>
       </header>
 
-      <div className="flex flex-col xl:flex-row gap-6 xl:items-start min-w-0">
+      <div className="flex flex-col roomy:flex-row gap-6 roomy:items-start min-w-0">
         {/* The wizard. Capped rather than full-width: it is a single column of
             fields and a wide one is harder to read, not easier. */}
-        <div className="w-full xl:flex-1 min-w-0 xl:max-w-[720px]">
+        <div className="w-full roomy:flex-1 min-w-0 roomy:max-w-[720px]">
           <div className="web-embed d-panel">
             <Suspense fallback={<LoadingPane className="py-24" />}>
               <ImportWizard />
@@ -83,7 +83,7 @@ export default function WebImport() {
         </div>
 
         {/* Reference — the thing a phone has no room for. */}
-        <aside className="w-full xl:w-[340px] shrink-0 flex flex-col gap-6 xl:sticky xl:top-8">
+        <aside className="w-full roomy:w-[340px] shrink-0 flex flex-col gap-6 roomy:sticky roomy:top-8">
           <Panel title="What you can import">
             <ul
               className="flex flex-col gap-3 text-xs leading-relaxed

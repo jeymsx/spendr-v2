@@ -40,6 +40,8 @@ function wav(seconds: number, change: (head: DataView) => void = () => {}) {
 }
 
 interface Pretend {
+  /** What it says of a question. */
+  question?: unknown
   user?: string | null
   over?: boolean | 'missing'
   entries?: unknown
@@ -50,7 +52,7 @@ interface Pretend {
 }
 
 /** Supabase and Cloudflare, answering what the test says, and every call kept. */
-function pretend({ user = 'user-1', over = false, entries = [], heard = 'grab 250', refuse, down }: Pretend = {}) {
+function pretend({ user = 'user-1', over = false, entries = [], heard = 'grab 250', question, refuse, down }: Pretend = {}) {
   const calls: Array<{ url: string, headers: Record<string, string>, body: any }> = []
   const doFetch = vi.fn(async (url: any, init: any) => {
     calls.push({ url: String(url), headers: init?.headers ?? {}, body: init?.body ? JSON.parse(init.body) : null })
@@ -63,7 +65,7 @@ function pretend({ user = 'user-1', over = false, entries = [], heard = 'grab 25
     if (down) throw new Error('network')
     if (refuse) return Response.json({ errors: [{ code: refuse.code, message: 'account acct says no' }] }, { status: refuse.status })
     if (String(url).includes('whisper')) return Response.json({ result: { text: heard }, success: true })
-    return Response.json({ choices: [{ message: { content: JSON.stringify({ entries }) } }] })
+    return Response.json({ choices: [{ message: { content: JSON.stringify(question ?? { entries }) } }] })
   })
   return { doFetch: doFetch as unknown as typeof fetch, calls, asked: () => calls.filter(c => c.url.includes('cloudflare')) }
 }
@@ -159,7 +161,7 @@ describe('when it stops', () => {
   })
 
   it('counts nothing for a request it would not have answered', async () => {
-    for (const body of ['not json', { task: 'ask' }, { task: 'toString' }, { ...READ, lines: [] }, { ...READ, today: 'soon' }]) {
+    for (const body of ['not json', { task: 'ask' }, { task: 'sum' }, { task: 'toString' }, { ...READ, lines: [] }, { ...READ, today: 'soon' }]) {
       const p = pretend()
       expect((await send(p, post(body))).body).toEqual({ ok: false, code: 'failed' })
       expect(p.calls).toHaveLength(1)
@@ -325,5 +327,38 @@ describe('hearing a recording', () => {
     for (const audio of other) {
       expect((await send(pretend(), post({ task: 'hear', audio }))).body.code).toBe('failed')
     }
+  })
+})
+
+describe('a question', () => {
+  const ASK = { task: 'ask', text: 'kaya ko na ba ang ps5 na 28,000?', categories: ['Food'], accounts: ['GCash'], tags: ['baguio'], today: '2026-12-18' }
+  const EMPTY = { what: '', amount: null, category: null, account: null, tag: null, period: null, start: null, end: null }
+
+  it('is sorted, with only its words and the names sent', async () => {
+    const p = pretend({ question: { do: 'buy', what: 'ps5', amount: 28000 } })
+    const out = await send(p, post({ ...ASK, balance: 134584 }))
+    expect(out.body).toEqual({ ok: true, task: 'ask', question: { ...EMPTY, do: 'buy', what: 'ps5', amount: 28000 } })
+    const { task: _, ...sent } = ASK
+    expect(JSON.parse(p.asked()[0].body.messages[1].content)).toEqual(sent)
+  })
+
+  it('keeps nothing the question does not say', async () => {
+    const said = { do: 'spent', what: 'yacht', amount: 9, category: 'Yachts', account: 'gcash', tag: 'BAGUIO', period: 'forever', start: '2026-12-01', end: '2026-12-02' }
+    const out = await send(pretend({ question: said }), post(ASK))
+    expect(out.body.question).toEqual({ ...EMPTY, do: 'spent', account: 'GCash', tag: 'baguio' })
+  })
+
+  it('takes days only where some are spoken of, the right way round', async () => {
+    const days = { do: 'trip', what: 'baguio', start: '2027-01-09', end: '2027-01-12' }
+    const ask = (text: string, question: object) => send(pretend({ question }), post({ ...ASK, text }))
+    expect((await ask('baguio jan 9-12', days)).body.question).toMatchObject({ start: '2027-01-09', end: '2027-01-12' })
+    expect((await ask('baguio soon', days)).body.question).toMatchObject({ start: null, end: null })
+    expect((await ask('baguio jan 9-12', { ...days, end: '2027-01-02' })).body.question).toMatchObject({ end: null })
+  })
+
+  it('fails rather than pass on a kind it does not have', async () => {
+    expect((await send(pretend({ question: { do: 'pay everything' } }), post(ASK))).body.code).toBe('failed')
+    expect((await send(pretend(), post({ ...ASK, text: 'x'.repeat(301) }))).body.code).toBe('too-long')
+    expect((await send(pretend(), post({ ...ASK, text: '  ' }))).body.code).toBe('failed')
   })
 })

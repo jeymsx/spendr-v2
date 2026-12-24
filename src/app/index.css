@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+
+/* The computer's page with room to spread out: what `xl:` means, counting the
+   pane that can be open beside it (app/desktop/useRoom.ts). */
+@custom-variant roomy (html:not(.room-1279) &);
 @config "../../tailwind.config.js";
 /* The website (site/) is its own Astro project with its own Tailwind. */
 @source not "../../site";
@@ -4618,4 +4622,233 @@ html.dark.accent-custom:not(.flat) .swipe-ahead {
 html.web .swipe-ahead,
 html.web .swipe-ahead-dim {
   display: none;
+}
+
+/* ── Ask Spendr (features/ask) ─────────────────────────────────────────────
+   A page of its own on the phone: the whole screen, with the tab bar down
+   out of the way. Still in the page's own scroller rather than fixed over
+   it, so the edge swipe takes it back like any other page. */
+.pb-nav:has(> .ask-page) {
+  padding-bottom: 0;
+}
+.ask-page {
+  height: 100dvh;
+}
+.app-nav {
+  transition: translate var(--dur-slow, 300ms) var(--ease-out);
+}
+html:has(.ask-page) .app-nav {
+  translate: 0 110%;
+  visibility: hidden;
+  transition:
+    translate var(--dur-slow, 300ms) var(--ease-out),
+    visibility 0s 300ms;
+}
+
+/* The wallet: large in the middle while there is nothing said, then small
+   between the header's two buttons. One element that only ever changes its
+   transform, from the middle of its top edge. */
+.ask-wallet {
+  --big: 164px;
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  width: var(--big);
+  margin-left: calc(var(--big) / -2);
+  transform: translateY(0) scale(0.366);
+  transform-origin: top center;
+  transition: transform 460ms var(--ease-sheet, cubic-bezier(0.32, 0.72, 0, 1));
+  pointer-events: none;
+}
+.ask-page.is-new .ask-wallet:not(.is-small) {
+  transform: translateY(clamp(72px, 17dvh, 150px)) scale(1);
+}
+.ask-hello {
+  position: absolute;
+  left: -58px;
+  top: -30px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--surface-edge);
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.94);
+  transform-origin: bottom right;
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+html.dark .ask-hello {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.14);
+}
+.ask-page.is-new .ask-wallet:not(.is-small) .ask-hello {
+  opacity: 1;
+  transform: none;
+  transition-delay: 260ms;
+}
+.ask-greeting {
+  position: relative;
+  margin-top: calc(clamp(72px, 17dvh, 150px) + 164px - 8px);
+  margin-bottom: auto;
+}
+.ask-page.is-new:has(.is-small) .ask-greeting {
+  margin-top: 40px;
+}
+/* The conversation slides under the wallet, and thins out before it gets there. */
+.ask-page .ask-talk {
+  margin-top: 30px;
+}
+.ask-talk {
+  padding-block: 16px 20px;
+  mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 20px), transparent);
+}
+.ask-foot {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+}
+.ask-foot.is-tight {
+  padding-bottom: 10px;
+}
+.ask-field {
+  background: rgb(255 255 255 / 0.88);
+  border-color: var(--surface-edge);
+  transition: border-color 150ms var(--ease-out);
+}
+.ask-field:focus-within {
+  border-color: rgba(var(--color-primary-rgb), 0.55);
+}
+html.dark .ask-field {
+  background: rgb(0 0 0 / 0.45);
+  border-color: rgb(255 255 255 / 0.16);
+}
+html.dark .ask-field:focus-within {
+  border-color: rgba(var(--color-primary-rgb), 0.7);
+}
+
+/* Its light: four soft shapes at the foot, drawn once at their full size and
+   only moved after that. The one light of its own in the app (DESIGN.md). */
+.ask-light {
+  --loud: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.3;
+  transition: opacity 500ms var(--ease-out);
+  animation: fadeIn 600ms var(--ease-out);
+}
+html.dark .ask-light {
+  opacity: 0.42;
+}
+.ask-light.is-hero {
+  opacity: 0.58;
+}
+html.dark .ask-light.is-hero {
+  opacity: 0.82;
+}
+.ask-light.is-thinking {
+  opacity: 0.46;
+}
+html.dark .ask-light.is-thinking {
+  opacity: 0.6;
+}
+.ask-light > span {
+  position: absolute;
+  bottom: -76px;
+  height: 180px;
+  border-radius: 50%;
+  filter: blur(38px);
+  transform-origin: bottom;
+  transform: scaleY(0.66);
+  transition: transform 500ms var(--ease-out);
+}
+.ask-light.is-hero > span {
+  transform: scaleY(1);
+}
+.ask-light.is-listening > span {
+  transform: scaleY(calc(1.25 + var(--loud) * 1.1));
+  transition-duration: 90ms;
+}
+.ask-light > :nth-child(1) {
+  left: -20%;
+  width: 76%;
+  background: #5fb0ff;
+}
+.ask-light > :nth-child(2) {
+  left: 44%;
+  width: 76%;
+  background: #7cc0ff;
+}
+.ask-light > :nth-child(3) {
+  left: 10%;
+  width: 80%;
+  background: #2d9dff;
+}
+.ask-light > :nth-child(4) {
+  left: 24%;
+  width: 52%;
+  height: 70px;
+  bottom: -28px;
+  background: #d3ebff;
+}
+html.dark .ask-light > :nth-child(1) {
+  background: #0f4fd0;
+}
+html.dark .ask-light > :nth-child(2) {
+  background: #1261e6;
+}
+html.dark .ask-light > :nth-child(4) {
+  background: #a9d8ff;
+}
+@keyframes askSway {
+  from {
+    translate: -14% 0;
+  }
+  to {
+    translate: 14% 0;
+  }
+}
+@keyframes askFloat {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(3px);
+  }
+}
+@keyframes askRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ask-light.is-thinking > span {
+    animation: askSway 850ms var(--ease-in-out, ease-in-out) infinite alternate;
+  }
+  .ask-float {
+    animation: askFloat 1.7s ease-in-out infinite alternate;
+  }
+  .ask-rise {
+    animation: askRise 320ms var(--ease-out);
+  }
+}
+.ask-wait {
+  animation: fadeIn 260ms var(--ease-out) 120ms backwards;
+}
+html.reduce-motion .ask-light > span,
+html.reduce-motion .ask-float,
+html.reduce-motion .ask-rise {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-wallet,
+  .ask-hello,
+  .ask-light > span {
+    transition: none;
+  }
 }

@@ -48,6 +48,19 @@ export const askToRead = (
   signal?: AbortSignal,
 ) => ask<{ entries: SentEntry[] }>({ task: 'read', ...input }, signal)
 
+/** A question to Ask Spendr, sorted. What comes back still has to go through checkIntent. */
+export const askToUnderstand = (
+  input: {
+    text: string
+    categories: string[]
+    accounts: string[]
+    tags: string[]
+    /** YYYY-MM-DD, this device's day. */
+    today: string
+  },
+  signal?: AbortSignal,
+) => ask<{ question: unknown }>({ task: 'ask', ...input }, signal)
+
 /** A recording (lib/voice/wav.ts) into words. */
 export const askToHear = (audio: string, signal?: AbortSignal) => ask<Heard>({ task: 'hear', audio }, signal)
 

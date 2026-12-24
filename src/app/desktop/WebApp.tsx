@@ -6,6 +6,7 @@ import SyncManager from '@/app/providers/SyncManager'
 import Page from '@/shared/ui/desktop/Page'
 import LoadingScreen from '@/shared/ui/LoadingScreen'
 
+import AskHere from './AskHere'
 import PhonePage from './PhonePage'
 import WebLayout from './WebLayout'
 import { NotesIndex } from './WebSections'
@@ -146,6 +147,7 @@ export default function WebApp() {
               <Route path="/" element={<WebHome />} />
 
               {/* ── Money ── */}
+              <Route path="/ask" element={<AskHere />} />
               <Route path="/transactions" element={<WebTransactions />} />
               <Route path="/transactions/deleted" element={<RecentlyDeleted />} />
               <Route
