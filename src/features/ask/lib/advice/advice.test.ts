@@ -4,7 +4,7 @@ import { leftToSpend } from '@/features/payday/lib/leftToSpend'
 
 import { LOOKS, wantsAdvice } from './advice'
 import { factsFor } from './facts'
-import { numbersIn, readAdvice } from './reply'
+import { madeUp, numbersIn, readAdvice } from './reply'
 
 import type { Ledger } from '../ledger'
 import type { Look } from './advice'
@@ -117,6 +117,57 @@ describe('what is sent for advice', () => {
     const after = facts.find(f => f.id === 'monthly:1')!
     expect(numbersIn(spare.value)[0] - numbersIn(after.value)[0]).toBe(2000)
   })
+
+  it('says what is spent, what is a limit, and that a month already past it cannot be cut', () => {
+    const of = (name: string) => all().find(f => f.id === `category:${name}`)!.value
+    expect(of('Shopping')).toContain('₱9,345 spent so far this month')
+    expect(of('Shopping')).toContain('limit ₱6,000')
+    expect(of('Shopping')).toContain('could go down to ₱5,000 a month from next month, ₱')
+    const [usual, , , to, less] = numbersIn(of('Shopping'))
+    expect(usual - to).toBe(less)
+    expect(of('Food')).toContain('₱0 spent so far this month, limit ₱7,500')
+    const none = { ...ledger, categories: categories.map(c => ({ ...c, budget: undefined })) } as unknown as Ledger
+    expect(factsFor(['limits'], 'why?', none).find(f => f.id === 'category:Shopping')!.value).toContain('no limit set')
+  })
+
+  it('is short enough to be taken, however large the amounts', () => {
+    const rich = {
+      ...ledger,
+      transactions: transactions.map(t => ({ ...t, amount: t.amount * 98765 })),
+      categories: categories.map(c => ({ ...c, budget: 123456789 })),
+    } as unknown as Ledger
+    for (const f of factsFor(LOOKS, 'can i spend 98,765,432?', rich)) {
+      expect(f.what.length).toBeLessThanOrEqual(200)
+      expect(f.value.length).toBeLessThanOrEqual(200)
+    }
+  })
+})
+
+describe('what nobody gave it', () => {
+  const given =
+    'goal 2 ₱15,500 to go ; How long the cards take to clear 3 months ; What that is a day, for 12 days ₱520 ; ₱8,300 over'
+  it.each([
+    ['Pay it and you cut the 3-month payoff time to about two months.', ['2 month']],
+    ['You could be done in 2 months.', ['2 month']],
+    ['Mababayaran mo ito sa loob ng dalawang buwan.', ['2 month']],
+    ['Give it a couple of weeks.', ['2 week']],
+    ['That saves you two thousand pesos.', ['2 thousand']],
+    ['With the remaining ₱4,050 you can start goal 2.', ['4050']],
+  ])('is found: %s', (say, found) => expect(madeUp(say, given)).toEqual(found))
+
+  it.each([
+    'It takes 3 months, so put the ₱8,300 on goal 2.',
+    'The 3‑month timeline holds, and three months is not long.',
+    'You have 12 days left. Take it one day at a time, in two steps.',
+    'Put ₱8,300 monthly on it. That is 8,300 pesos sa isang buwan.',
+    'Magtabi ng ₱520 araw-araw.',
+  ])('is not found: %s', say => expect(madeUp(say, given)).toEqual([]))
+
+  it('is not a length of time they named themselves', () => {
+    expect(madeUp('In 2 months you can start.', 'what if i wait two months?')).toEqual([])
+    expect(madeUp('In two months you can start.', 'what if i wait two months?')).toEqual([])
+    expect(madeUp('In two months you can start.', 'what if i wait 2 months?')).toEqual([])
+  })
 })
 
 describe('what comes back', () => {
@@ -139,6 +190,7 @@ describe('what comes back', () => {
   it.each([
     ['a number nobody gave it', 'Put away ₱4,321 a month.'],
     ['a sum of its own', 'That is 87% of your pay.'],
+    ['a length of time of its own, in words', 'You will be done in about eleven months.'],
     ['a link', 'See https://example.com for more.'],
     ['nothing', ''],
   ])('is not shown with %s', (_, say) => {
@@ -161,6 +213,13 @@ describe('what comes back', () => {
       { do: 'limits', limits: [{ category: 'Shopping', to: 5000 }] },
     ])
     expect(offers([{ do: 'limit', category: 'Food' }, { do: 'delete everything' }])).toEqual([])
+  })
+
+  it('may repeat what was just said, so "Why?" has an answer', () => {
+    const say = 'Rent of ₱9,111 leaves you ₱777 short.'
+    const before = [{ asked: 'should i move out for 9,111 a month?', told: 'Not yet. You would be ₱777 short.' }]
+    expect(readAdvice({ say, used: [] }, 'why?', facts, ledger, before).told).toBe(say)
+    expect(readAdvice({ say, used: [] }, 'why?', facts, ledger).told).toBeNull()
   })
 
   it('says so when it is not about their money', () => {

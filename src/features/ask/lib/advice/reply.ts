@@ -13,10 +13,11 @@ import type { Known } from './facts'
 /**
  * Advice as it came back, held to what was sent.
  *
- * Every number in it has to be one of the totals or be in the question. One
- * that is not was made up, and then none of the words are shown: the totals
- * are, which are right whatever the AI made of them. What it suggests doing is
- * picked from a short list, and the figures in it are worked out here.
+ * Every number and every length of time in it has to be one of the totals or
+ * be in the question. One that is not was made up, and then none of the words
+ * are shown: the totals are, which are right whatever the AI made of them.
+ * What it suggests doing is picked from a short list, and the figures in it
+ * are worked out here.
  */
 
 const LONGEST = 900
@@ -34,6 +35,75 @@ export function numbersIn(text: string): number[] {
   })
 }
 
+/** Numbers in words that get a unit after them. "Isang buwan" is left out: it is also how "a month" is said. */
+const IN_WORDS: Record<string, number> = {
+  one: 1,
+  two: 2,
+  'a couple of': 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  dalawang: 2,
+  tatlong: 3,
+  apat: 4,
+  limang: 5,
+  anim: 6,
+  pitong: 7,
+  walong: 8,
+  siyam: 9,
+  sampung: 10,
+}
+const TIMES: Record<string, string> = {
+  day: 'day',
+  week: 'week',
+  month: 'month',
+  year: 'year',
+  araw: 'day',
+  linggo: 'week',
+  buwan: 'month',
+  taon: 'year',
+}
+const COUNTED = new RegExp(
+  `([₱$€£¥]\\s?)?\\b(\\d+(?:[.,]\\d+)*|${Object.keys(IN_WORDS).join('|')})(?:[\\s\\-\\u2010-\\u2015]+(?:na|more|full|whole|extra))*[\\s\\-\\u2010-\\u2015]+(${Object.keys(TIMES).join('|')}|hundred|thousand|percent|peso|libo|daan)(?:s|ng)?\\b`,
+  'gi',
+)
+
+/**
+ * Every length of time in it, and every amount written in words: "3 months",
+ * "two months" and "dalawang buwan". A 2 alone may be right, as in "goal 2",
+ * where "2 months" is somebody's own sum.
+ */
+function countedIn(text: string): string[] {
+  return [...text.matchAll(COUNTED)].flatMap(([, money, n, unit]) => {
+    const digits = /^\d/.test(n)
+    const count = digits ? parseFloat(n.replace(/,/g, '')) : IN_WORDS[n.toLowerCase()]
+    const time = TIMES[unit.toLowerCase()]
+    // "₱500 monthly" and "500 pesos" are amounts, which are held to the totals as numbers. "One day" is a manner of speaking.
+    if (money || (digits && !time) || (count === 1 && time === 'day')) return []
+    return [`${count} ${time ?? unit.toLowerCase()}`]
+  })
+}
+
+/** What is in the words and in nothing that was given: sums of its own. The function checks the same. */
+export function madeUp(words: string, given: string): string[] {
+  const counted = new Set(countedIn(given))
+  // "Two months" in the question may come back as "2 months".
+  const numbers = new Set([...numbersIn(given), ...[...counted].map(parseFloat)])
+  return [
+    ...numbersIn(words)
+      .filter(n => !numbers.has(n))
+      .map(String),
+    ...countedIn(words).filter(c => !counted.has(c)),
+  ]
+}
+
 const NOT_SAID: Answer = { say: 'I can only help with your money and with Spendr.', next: STARTERS }
 
 /** Amounts bold, whatever it had bold before. */
@@ -49,7 +119,13 @@ export interface Read {
   told: string | null
 }
 
-export function readAdvice(sent: unknown, said: string, facts: readonly Known[], ledger: Ledger): Read {
+export function readAdvice(
+  sent: unknown,
+  said: string,
+  facts: readonly Known[],
+  ledger: Ledger,
+  before: ReadonlyArray<{ asked: string; told: string }> = [],
+): Read {
   const reply = isObject(sent) ? sent : {}
   if (reply.off === true) return { answer: NOT_SAID, told: null }
 
@@ -60,10 +136,11 @@ export function readAdvice(sent: unknown, said: string, facts: readonly Known[],
           .replace(/\s+/g, ' ')
           .trim()
       : ''
-  const right = new Set([...facts.flatMap(f => numbersIn(`${f.what} ${f.value}`)), ...numbersIn(said)])
+  // What was said just before was held to the totals then, and "Why?" is answered with it.
+  const given = [said, ...facts.map(f => `${f.what} ${f.value}`), ...before.flatMap(b => [b.asked, b.told])].join(' ; ')
   const mine = numbersIn(words)
   const ok =
-    words.length > 0 && words.length <= LONGEST && !/https?:|www\./i.test(words) && mine.every(n => right.has(n))
+    words.length > 0 && words.length <= LONGEST && !/https?:|www\./i.test(words) && !madeUp(words, given).length
 
   /* The rows are the totals its words lean on: the ones it says it used, and
      any whose figure it wrote. */

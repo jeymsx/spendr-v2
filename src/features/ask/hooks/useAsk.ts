@@ -142,7 +142,7 @@ export function useAsk() {
       )
       if (!reply.ok && reply.code !== 'failed') return `${smartTrouble(reply.code)}.`
       // Nothing it could stand behind: the figures are right all the same, and are shown.
-      const { answer, told } = readAdvice(reply.ok ? reply.advice : null, text, facts, current())
+      const { answer, told } = readAdvice(reply.ok ? reply.advice : null, text, facts, current(), before)
       sayBack(answer, { do: 'advice', look, asked: text, told })
       return null
     }

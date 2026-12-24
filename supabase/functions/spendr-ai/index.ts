@@ -412,12 +412,12 @@ The message you get is JSON: today's date, their question, what was said just be
 Reply with only a JSON object: {"say":"","used":[],"do":[],"off":false}
 
 say: the answer, in 2 to 4 short sentences and under 70 words, in the language they wrote in. The answer comes first, then why, then the one step that helps most. Plain words, warm and honest, like a friend who is good with money. No lists, no headings, no greeting, and no scolding about what is already spent.
-Numbers: copy each one exactly as it is written in the facts or in the question. Never add, subtract, multiply, divide, round, estimate or convert. When the figure you want is not there, say it without a figure. When the facts are not enough to answer, say what is missing.
-What is due already, bills and card payments come before savings, and savings before wants. Paying a card in full comes before saving more.
+Numbers: copy each one exactly as it is written in the facts or in the question, in digits and never in words. Never add, subtract, multiply, divide, round, estimate or convert. Never say what is left after paying something, how long something takes, how much sooner it is or how much it saves, unless a fact says exactly that. What is spent so far this month is already gone, and is never a limit. When the figure you want is not there, say it without a figure. When the facts are not enough to answer, say what is missing.
+What is due already, bills and card payments come before savings, and savings before wants. Paying a card in full comes before saving more. When they name several things, say where each one comes in that order, with none left out.
 Their goals are written "goal 1", "goal 2". Write them the same way.
 Never name or suggest an investment, a stock, a fund, a coin, a bank, a lender or a product. Never tell them to borrow, or not to: say what it does to their month. Tax, law and health need an expert, so say that.
 used: the ids of the facts your answer leans on, the most important first.
-do: at most two things the app can offer as a button, only when they follow from what you said. {"do":"limit","category":"..."} lowers one category's limit, only for a category whose fact says what it could go down to. {"do":"goal","name":"..."} and {"do":"wish","name":"..."} are for one thing they named, in their own words. {"do":"bill"} adds a bill they mentioned that repeats. {"do":"payday"} plans what a salary goes to.
+do: at most two things the app can offer as a button, only when they follow from what you said. {"do":"limit","category":"..."} lowers one category's limit, only for a category in the facts, by its name there, whose fact says what it could go down to. {"do":"goal","name":"..."} and {"do":"wish","name":"..."} are for one thing they named, in their own words. {"do":"bill"} adds a bill they mentioned that repeats. {"do":"payday"} plans what a salary goes to.
 off: true, with everything else empty, when the question is not about their money or the app.`
 
 export function checkFacts(body: Record<string, unknown>): AdviceInput | Code {
@@ -449,10 +449,39 @@ const everyNumber = (s: string) =>
   [...s.matchAll(/(\d[\d,]*(?:\.\d+)?)(?:\s?(k|m)\b)?/gi)].map(([, n, times]) =>
     Math.round(parseFloat(n.replace(/,/g, '')) * (times ? (/k/i.test(times) ? 1e3 : 1e6) : 1) * 100) / 100)
 
+/** Numbers in words that get a unit after them. "Isang buwan" is left out: it is also how "a month" is said. */
+const IN_WORDS: Record<string, number> = {
+  one: 1, two: 2, 'a couple of': 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  dalawang: 2, tatlong: 3, apat: 4, limang: 5, anim: 6, pitong: 7, walong: 8, siyam: 9, sampung: 10,
+}
+const TIMES: Record<string, string> = {
+  day: 'day', week: 'week', month: 'month', year: 'year', araw: 'day', linggo: 'week', buwan: 'month', taon: 'year',
+}
+const COUNTED = new RegExp(
+  `([₱$€£¥]\\s?)?\\b(\\d+(?:[.,]\\d+)*|${Object.keys(IN_WORDS).join('|')})(?:[\\s\\-\\u2010-\\u2015]+(?:na|more|full|whole|extra))*[\\s\\-\\u2010-\\u2015]+(${Object.keys(TIMES).join('|')}|hundred|thousand|percent|peso|libo|daan)(?:s|ng)?\\b`,
+  'gi',
+)
+
+/**
+ * Every length of time in it, and every amount written in words: "3 months",
+ * "two months" and "dalawang buwan". A 2 alone may be right, as in "goal 2",
+ * where "2 months" is somebody's own sum.
+ */
+function countedIn(text: string): string[] {
+  return [...text.matchAll(COUNTED)].flatMap(([, money, n, unit]) => {
+    const digits = /^\d/.test(n)
+    const count = digits ? parseFloat(n.replace(/,/g, '')) : IN_WORDS[n.toLowerCase()]
+    const time = TIMES[unit.toLowerCase()]
+    // "₱500 monthly" and "500 pesos" are amounts, which are held to the totals as numbers. "One day" is a manner of speaking.
+    if (money || (digits && !time) || (count === 1 && time === 'day')) return []
+    return [`${count} ${time ?? unit.toLowerCase()}`]
+  })
+}
+
 export interface AdviceSaid { say: string, used: string[], do: Array<Record<string, string>>, off: boolean }
 
-/** What it wrote, and the numbers in it that are nobody's. The app checks them again. */
-export function checkSaid(content: unknown, input: AdviceInput): { said: AdviceSaid, made: number[] } | null {
+/** What it wrote, and the numbers and lengths of time in it that are nobody's. The app checks them again. */
+export function checkSaid(content: unknown, input: AdviceInput): { said: AdviceSaid, made: string[] } | null {
   if (typeof content !== 'string') return null
   let a: unknown
   try { a = JSON.parse(content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1)) } catch { return null }
@@ -460,7 +489,13 @@ export function checkSaid(content: unknown, input: AdviceInput): { said: AdviceS
   const off = a.off === true
   const say = typeof a.say === 'string' ? tidy(a.say) : ''
   if ((!say && !off) || say.length > MAX_ADVICE) return null
-  const theirs = new Set(everyNumber([input.text, ...input.facts.map(f => `${f.what} ${f.value}`)].join(' ; ')))
+  // What was said just before was held to the totals then, and "Why?" is answered with it.
+  const given = [
+    input.text, ...input.facts.map(f => `${f.what} ${f.value}`), ...input.before.flatMap(b => [b.asked, b.told]),
+  ].join(' ; ')
+  const counted = new Set(countedIn(given))
+  // "Two months" in the question may come back as "2 months".
+  const numbers = new Set([...everyNumber(given), ...[...counted].map(parseFloat)])
   return {
     said: {
       say: off ? '' : say,
@@ -472,7 +507,9 @@ export function checkSaid(content: unknown, input: AdviceInput): { said: AdviceS
         }))),
       off,
     },
-    made: off ? [] : everyNumber(say).filter(n => !theirs.has(n)),
+    made: off
+      ? []
+      : [...everyNumber(say).filter(n => !numbers.has(n)).map(String), ...countedIn(say).filter(c => !counted.has(c))],
   }
 }
 
@@ -543,7 +580,7 @@ const TASKS: Record<string, Task<any>> = {
           {
             role: 'user',
             content: read
-              ? `These numbers are not in the facts or the question: ${read.made.slice(0, 6).join(', ')}. Write the same JSON again without them.`
+              ? `These are not in the facts or the question: ${read.made.slice(0, 6).join(', ')}. Write the same JSON again without them, in digits or in words.`
               : 'That was not the JSON object that was asked for. Reply with only it.',
           },
         )

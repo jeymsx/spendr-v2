@@ -414,6 +414,32 @@ describe('advice', () => {
     expect(never.asked()).toHaveLength(2)
   })
 
+  it.each([
+    ['in words', 'That cuts the 3-month payoff time to about two months.', '2 month'],
+    ['in Tagalog', 'Mababayaran mo ito sa loob ng dalawang buwan.', '2 month'],
+    ['as an amount', 'You save two thousand pesos.', '2 thousand'],
+  ])('is written again when it did a sum of its own %s', async (_, say, told) => {
+    const p = inTurn({ ...GOOD, say }, GOOD)
+    expect((await send(p, post(ADVISE))).body.advice.say).toBe(GOOD.say)
+    expect(p.asked()[1].body.messages.at(-1).content).toContain(told)
+  })
+
+  it('may say a length of time it was given, in digits or in words', async () => {
+    for (const say of ['It takes three months.', 'The 3‑month timeline holds.', 'Put ₱6,000 monthly on it.']) {
+      const p = inTurn({ ...GOOD, say })
+      expect((await send(p, post(ADVISE))).body.advice.say).toBe(say)
+      expect(p.asked()).toHaveLength(1)
+    }
+  })
+
+  it('may repeat what was just said, so "Why?" has an answer', async () => {
+    const say = 'Rent of ₱9,111 leaves you ₱777 short.'
+    const before = [{ asked: 'should i move out for 9,111 a month?', told: 'Not yet. You would be ₱777 short.' }]
+    const p = inTurn({ ...GOOD, say })
+    expect((await send(p, post({ ...ADVISE, text: 'why?', before }))).body.advice.say).toBe(say)
+    expect(p.asked()).toHaveLength(1)
+  })
+
   it('says nothing about what is not theirs', async () => {
     const out = await send(inTurn({ say: 'The president is…', off: true }), post(ADVISE))
     expect(out.body.advice).toEqual({ say: '', used: [], do: [], off: true })

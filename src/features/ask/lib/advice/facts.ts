@@ -119,17 +119,22 @@ export function factsFor(look: readonly Look[], said: string, ledger: Ledger): K
     for (const { name, usual } of names) {
       const limit = limits.get(name)
       const cut = can.get(name)
+      const spent = soFar.get(name) ?? 0
+      const to = cut ? niceLimit(cut.usual - cut.gives) : 0
+      // Told only "so far", it read what is spent as the limit, and a month already past the lower one as one to cut.
+      // Not told what a cut frees, it picked the one that frees the least.
       const parts = [
         usual > 0 && `usually ${money(usual)} a month`,
-        `${money(soFar.get(name) ?? 0)} so far this month`,
-        limit && `limit ${money(limit.limit)}`,
-        cut && `could go down to ${money(niceLimit(cut.usual - cut.gives))}, as in their lightest months`,
+        `${money(spent)} spent so far this month`,
+        limit ? `limit ${money(limit.limit)}` : 'no limit set',
+        cut &&
+          `could go down to ${money(to)} a month${spent > to ? ' from next month' : ''}, ${money(usual - to)} less than usual, as in their lightest months`,
       ].filter(Boolean)
       add(`category:${name}`, name, parts.join(', '), {
         category: name,
         title: name,
         note: usual > 0 ? 'Usually, in a month' : 'This month',
-        value: money(usual > 0 ? usual : (soFar.get(name) ?? 0)),
+        value: money(usual > 0 ? usual : spent),
         to: `/categories/${encodeURIComponent(name)}`,
       })
     }
@@ -177,7 +182,8 @@ export function factsFor(look: readonly Look[], said: string, ledger: Ledger): K
     if (month && month.spare > 0 && owed >= 1)
       add(
         'clear',
-        'Months to clear the cards from what is usually left over, with no new charges and before interest',
+        // "From what is left over" was read as a time that paying the left over would shorten.
+        'How long the cards take to clear when all of what is usually left over already goes to them, with no new charges and before interest',
         plural(Math.ceil(owed / month.spare), 'month'),
         { icon: 'target', title: 'To clear your cards', note: 'With what’s usually left over' },
       )
