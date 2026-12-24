@@ -18,7 +18,7 @@
   their rows. When a change touches existing rows, try it first against a
   copy (PGlite, `@electric-sql/pglite`, with a small `auth` schema shim).
 - The app has to work before it runs: new tables sync through
-  `optionalSync`, new columns go in `OPTIONAL_COLS` (`src/lib/sync.js`).
+  `optionalSync`, new columns go in `OPTIONAL_COLS` (`src/sync/columns.ts`).
 
 ## A new synced table
 
@@ -31,7 +31,7 @@ Copy `037_wishes.sql`. Each table has:
 - row level security with one "own rows only" policy on
   `(select auth.uid()) = user_id`; the `select` makes Postgres work it out
   once per query instead of once per row (036);
-- the triggers `record_deletion` (019), `record_history` (025),
+- the triggers `record_deletion` (014, 044), `record_history` (025, 044),
   `skip_stale_update` (032) and `enforce_row_cap` (035);
 - a place in the `supabase_realtime` publication (030).
 
