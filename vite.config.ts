@@ -33,7 +33,19 @@ export default defineConfig({
       // then be deleted - invalidates the module graph and the dev server
       // serves a blank page with no console error, which looks exactly like a
       // bug in whatever you changed last. That cost real debugging time.
-      ignored: ['**/scripts/**'],
+      //
+      // The rest is never part of the app: other copies of the repo in
+      // .claude/worktrees (about 1,300 source files each), and what the website
+      // and the service worker plugin write. Named from this folder and not as
+      // '**/.claude/**', which would leave a dev server started inside one of
+      // those copies deaf to its own source.
+      ignored: [
+        '**/scripts/**',
+        ...['.claude', 'site/dist', 'site/.astro', 'dev-dist'].map(folder =>
+          // As the watcher spells a path, on Windows too.
+          fileURLToPath(new URL(`./${folder}/**`, import.meta.url)).replace(/\\/g, '/'),
+        ),
+      ],
     },
   },
   build: {
