@@ -18,6 +18,12 @@ npm run lint
 npm run build
 ```
 
+`check`, `test` and `build` wait their turn, two at a time on this computer: use
+them rather than `npx vitest run` or `npx vite build` for a whole run, and give
+them time instead of starting another. `npm test -- <file>` does not wait. Save
+a long run's output to a file and read that, rather than running it again to see
+a different part.
+
 ## Pushing and versions
 
 - **Never push until the owner says so.** Commit locally; a push deploys.
