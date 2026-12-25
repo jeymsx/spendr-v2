@@ -62,6 +62,15 @@ jobs:
       - name: Checkers
         run: npm run check -- --no-types
 
+      # What lint found last time, file by file, so only changed files are read
+      # again. After npm ci, which empties node_modules. A new lockfile or
+      # config starts over.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.cache/eslint
+          key: eslint-${{ hashFiles('package-lock.json', 'eslint.config.js') }}-${{ github.sha }}
+          restore-keys: eslint-${{ hashFiles('package-lock.json', 'eslint.config.js') }}-
+
       - name: Lint
         run: npm run lint
 

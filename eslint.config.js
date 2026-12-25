@@ -30,8 +30,9 @@ import tseslint from 'typescript-eslint'
 export default [
   /* supabase/ is the edge function: Deno TypeScript, with its own runtime and
      globals, linted by nothing here before the app moved to TypeScript and
-     left out now for the same reason. */
-  { ignores: ['dist/**', 'dev-dist/**', 'node_modules/**', 'dev/local/**', 'site/**', 'supabase/**'] },
+     left out now for the same reason. .claude/ holds other copies of the repo
+     (git worktrees), each linted from its own folder. */
+  { ignores: ['.claude/**', 'dist/**', 'dev-dist/**', 'node_modules/**', 'dev/local/**', 'site/**', 'supabase/**'] },
 
   js.configs.recommended,
 
