@@ -6,6 +6,8 @@
     "moduleResolution": "bundler",
     "strict": true,
     "noEmit": true,
+    "incremental": true,
+    "tsBuildInfoFile": "./.cache/tsc/node.tsbuildinfo",
     "skipLibCheck": true,
     "types": ["node"]
   },
