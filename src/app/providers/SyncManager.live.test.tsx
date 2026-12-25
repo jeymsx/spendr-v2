@@ -733,6 +733,92 @@ describe('the stream itself', () => {
   })
 })
 
+describe('coming back to the app', () => {
+  const visible = () => document.dispatchEvent(new Event('visibilitychange'))
+  const focus = () => window.dispatchEvent(new Event('focus'))
+  /** The window is visible, then it has the focus. */
+  const comeBack = () => act(async () => void (visible(), focus()))
+  /** The other way round, as Safari has it. */
+  const comeBackFocusFirst = () => act(async () => void (focus(), visible()))
+
+  it.each([
+    ['visible first', comeBack],
+    ['focus first', comeBackFocusFirst],
+  ])('reads the account once, not once for the sync and again for a pull: %s', async (_order, back) => {
+    await ready()
+    await back()
+    await tick(3000)
+    expect(h.fullSync).toHaveBeenCalledTimes(2)
+    expect(h.pullChanges).not.toHaveBeenCalled()
+  })
+
+  it('pulls when it becomes visible with a sync well under way, which may have read the tables already', async () => {
+    await ready()
+    let finish = () => {}
+    h.fullSync.mockImplementationOnce(
+      () => new Promise(resolve => (finish = () => resolve({ added: [], first: false }))),
+    )
+    await act(async () => void focus())
+    await tick(2000)
+    await act(async () => void visible())
+    finish()
+    await tick(1000)
+    expect(h.pullChanges).toHaveBeenCalledTimes(1)
+  })
+
+  it('still pulls when the sync is not due, as on a second visit within the minute', async () => {
+    await ready()
+    await comeBack()
+    await tick(3000)
+    await comeBack()
+    await tick(3000)
+    expect(h.fullSync).toHaveBeenCalledTimes(2)
+    expect(h.pullChanges).toHaveBeenCalledTimes(1)
+    expect(h.pullChanges).toHaveBeenCalledWith('u1', { onAdded: expect.any(Function), only: null })
+  })
+
+  it('pulls what is heard while that sync is running: it may have read the table already', async () => {
+    await ready()
+    let finish = () => {}
+    h.fullSync.mockImplementationOnce(
+      () => new Promise(resolve => (finish = () => resolve({ added: [], first: false }))),
+    )
+    await comeBack()
+    await tick(100)
+    h.stream!.onChange('goals')
+    await tick(500)
+    expect(h.pullChanges).not.toHaveBeenCalled()
+    finish()
+    await tick(1000)
+    expect(h.pullChanges).toHaveBeenCalledTimes(1)
+    expect(h.pullChanges).toHaveBeenCalledWith('u1', { onAdded: expect.any(Function), only: new Set(['goals']) })
+  })
+
+  it.each([
+    ['visible first', comeBack],
+    ['focus first', comeBackFocusFirst],
+  ])('does the pull after all when that sync does not finish: %s', async (_order, back) => {
+    await ready()
+    h.fullSync.mockRejectedValueOnce(new Error('Failed to fetch'))
+    await back()
+    await tick(1000)
+    expect(h.pullChanges).toHaveBeenCalledTimes(1)
+    expect(h.pullChanges).toHaveBeenCalledWith('u1', { onAdded: expect.any(Function), only: null })
+  })
+
+  it('leaves a waiting pull alone when only this device’s own changes are going up', async () => {
+    await ready()
+    h.local!('budgets')
+    await tick(100)
+    // Due 50ms after the push has started, so it is waiting when that happens.
+    h.stream!.onChange('goals')
+    await tick(3000)
+    expect(h.fullSync).toHaveBeenCalledTimes(2)
+    expect(h.pullChanges).toHaveBeenCalledTimes(1)
+    expect(h.pullChanges).toHaveBeenCalledWith('u1', { onAdded: expect.any(Function), only: new Set(['goals']) })
+  })
+})
+
 describe('back online', () => {
   const online = () => act(async () => void window.dispatchEvent(new Event('online')))
   /** The syncs that read everything, as catching up must. */
