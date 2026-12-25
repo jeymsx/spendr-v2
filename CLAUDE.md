@@ -27,6 +27,11 @@ npm run build
   `src/features/settings/lib/release.ts` and move the last release into `src/features/settings/lib/changelog.ts`.
   Steps in [docs/releasing.md](docs/releasing.md).
 - Work on a branch, merge to `main` fast-forward, then push both.
+- A second copy to work in: `node scripts/tools/worktree.mjs add <branch>`, and
+  `remove <name>` when done. It shares the installed packages, so don't run
+  `npm ci` in one, and never clear one with `git worktree remove` or `rm -rf`:
+  they can follow the link and empty the real `node_modules`. `npm ci` or
+  `npm install` in the main copy changes them all, so finish the others first.
 - No attribution lines in commit messages.
 
 ## Database changes

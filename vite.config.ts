@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { lstatSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
@@ -6,7 +7,17 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const HERE = fileURLToPath(new URL('.', import.meta.url))
+const MODULES = fileURLToPath(new URL('./node_modules', import.meta.url))
+/** A copy of the repo that shares the main one's packages (scripts/tools/worktree.mjs). */
+const shared = lstatSync(MODULES, { throwIfNoEntry: false })?.isSymbolicLink() ?? false
+
 export default defineConfig({
+  /* What Vite and Vitest bundle ahead is kept in node_modules by default, and
+     each throws away what was made for another folder. Copies that share one
+     would keep clearing it under each other, a running dev server included.
+     It ends in node_modules so that lint and the rest leave it alone there too. */
+  cacheDir: shared ? '.vite/node_modules' : undefined,
   resolve: {
     /* @/ is src/, for an import that leaves its own folder. The same alias is
        in tsconfig.json (paths) and in the website's Astro config, which builds
@@ -14,6 +25,8 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: {
+    // The fonts are served from node_modules, which a linked copy has outside its own folder.
+    fs: shared ? { allow: [HERE, realpathSync(MODULES)] } : undefined,
     watch: {
       // scripts/ holds the AST checkers, which are run against src rather than
       // being part of it. Without this, editing one - or having one appear and
