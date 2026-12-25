@@ -1,5 +1,5 @@
-# Dependencies
-node_modules/
+# Dependencies. No slash: in a linked worktree it is a link, not a folder.
+node_modules
 
 # Build output
 dist/
