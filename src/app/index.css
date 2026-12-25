@@ -1,11 +1,13 @@
-@import 'tailwindcss';
+/* Classes are looked for in the app only, the files `content` names in
+   tailwind.config.js. Left to itself Tailwind reads the whole repo, so an edit
+   to a browser check, a doc or a migration reloaded every open page, and a
+   class quoted in one was shipped. */
+@import 'tailwindcss' source(none);
 
 /* The computer's page with room to spread out: what `xl:` means, counting the
    pane that can be open beside it (app/desktop/useRoom.ts). */
 @custom-variant roomy (html:not(.room-1279) &);
 @config "../../tailwind.config.js";
-/* The website (site/) is its own Astro project with its own Tailwind. */
-@source not "../../site";
 
 /* What the words are drawn in until Inter arrives: the device's own plain
    font, stretched to Inter's measure, so nothing re-wraps or slides when the
