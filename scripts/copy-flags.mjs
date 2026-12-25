@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { cp, mkdir, readdir, rm } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, readdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -24,6 +24,13 @@ import { fileURLToPath } from 'node:url'
  * nobody can review. public/flags is gitignored and rebuilt by predev and
  * prebuild, so the copy is always the version in node_modules.
  *
+ * Only what differs is written. Deleting and rewriting all 266 on every start
+ * and every build was 266 files for the virus scanner to read again, and took
+ * the folder away from a dev server that was running.
+ *
+ * Only the pictures: the package's flags.css draws flags as CSS backgrounds,
+ * which nothing here does, and it was 200KB in everybody's offline copy.
+ *
  * ── 1x1, not 3x2 ──
  *
  * They are drawn in a circle. A 3:2 flag cropped to a circle loses a third of
@@ -44,9 +51,18 @@ if (!existsSync(from)) {
   process.exit(0)
 }
 
-await rm(to, { recursive: true, force: true })
 await mkdir(to, { recursive: true })
-await cp(from, to, { recursive: true })
+const flags = (await readdir(from)).filter(f => f.endsWith('.svg'))
+const wanted = new Set(flags)
+const there = new Set(await readdir(to))
 
-const n = (await readdir(to)).filter(f => f.endsWith('.svg')).length
-console.log(`[flags] ${n} flags -> public/flags`)
+// Gone from the package, or never a flag.
+for (const name of there) if (!wanted.has(name)) await rm(join(to, name), { recursive: true, force: true })
+
+let written = 0
+for (const name of flags) {
+  if (there.has(name) && (await readFile(join(from, name))).equals(await readFile(join(to, name)))) continue
+  await copyFile(join(from, name), join(to, name))
+  written++
+}
+console.log(`[flags] ${flags.length} flags in public/flags, ${written} written`)
