@@ -1,6 +1,6 @@
 // Runs browser checks and adds them up.
 //
-//   node dev/qa/run.mjs                    every check below except csp, website, tap-targets and gallery
+//   node dev/qa/run.mjs                    every check except the ones in NOT_BY_DEFAULT
 //   node dev/qa/run.mjs wishlist notes     just these
 //   node dev/qa/run.mjs --jobs 3           three at a time
 //
@@ -13,14 +13,17 @@
 // so with --jobs they run side by side, each in its own Chrome.
 import { spawn } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
+import { freemem } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const STANDIN = process.env.STANDIN_URL ?? 'http://localhost:54321'
-/* Not checks, or not for every run: csp needs a production build, website
-   needs the site's dev server, tap-targets is a list to read rather than a
-   pass or a fail, and gallery rewrites the design system's pictures. Name them to run them. */
+/* Not checks, or not for every run: csp and layout-shift need a production
+   build, website needs the site's dev server, first-draw, readable-text,
+   worst-case and even-heights go through every page and take minutes each,
+   tap-targets is a list to read rather than a pass or a fail, and gallery
+   rewrites the design system's pictures. Name them to run them. */
 const NOT_BY_DEFAULT = new Set([
   'harness',
   'fake-mic',
@@ -32,6 +35,9 @@ const NOT_BY_DEFAULT = new Set([
   'serve',
   'worst-case',
   'even-heights',
+  'first-draw',
+  'layout-shift',
+  'readable-text',
   'run',
   'csp',
   'website',
@@ -54,9 +60,27 @@ if (unknown.length) {
   process.exit(2)
 }
 
-/** A check that signs in syncs to the stand-in. */
+/** A check that signs in syncs to the stand-in, and one that empties it would empty it under another. */
 const usesCloud = (/** @type {string} */ name) =>
-  readFileSync(join(HERE, `${name}.mjs`), 'utf8').includes('sb-localhost-auth-token')
+  /sb-localhost-auth-token|__reset/.test(readFileSync(join(HERE, `${name}.mjs`), 'utf8'))
+
+/** Free memory below which no further Chrome is started beside one already running: past it the
+    computer swaps, and healthy checks fail on time alone. */
+const ROOM = 1.5 * 2 ** 30
+let running = 0
+/** @type {Promise<void>} */
+let door = Promise.resolve()
+/* One at a time through the door, each counted before the next one looks: lanes
+   that all looked at once all saw nothing running, and all went in. It stays
+   shut a moment after each, for that Chrome to take its memory. */
+const room = () => {
+  const inside = door.then(async () => {
+    while (running > 0 && freemem() < ROOM) await new Promise(r => setTimeout(r, 2000))
+    running++
+  })
+  door = inside.then(() => new Promise(r => setTimeout(r, 2000)))
+  return inside
+}
 
 /** @type {Array<{name: string, passed: number, total: number, code: number|null, ms: number}>} */
 const rows = []
@@ -76,6 +100,7 @@ async function runOne(/** @type {string} */ name) {
   const killer = setTimeout(() => child.kill(), 15 * 60 * 1000)
   const code = await new Promise(r => child.on('close', r))
   clearTimeout(killer)
+  running--
   // Counted from the PASS and FAIL lines, which every check prints, rather
   // than from the summaries, which not all of them do. A check that stops
   // early prints SCRIPT ERROR, which counts as a failure too.
@@ -93,6 +118,7 @@ const cloud = names.filter(usesCloud)
 const local = names.filter(n => !usesCloud(n))
 const runCloud = async () => {
   for (const name of cloud) {
+    await room()
     await fetch(`${STANDIN}/__reset`, { method: 'POST' }).catch(() => {})
     await runOne(name)
   }
@@ -101,7 +127,12 @@ const queue = [...local]
 const runLocal = () =>
   Promise.all(
     Array.from({ length: JOBS }, async () => {
-      while (queue.length) await runOne(/** @type {string} */ (queue.shift()))
+      while (queue.length) {
+        await room()
+        const name = queue.shift()
+        if (name) await runOne(name)
+        else running-- // The others took the last one while this waited.
+      }
     }),
   )
 // One at a time means one at a time: without --jobs the lanes take turns.

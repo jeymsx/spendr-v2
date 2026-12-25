@@ -117,7 +117,8 @@ node dev/qa/wishlist.mjs                 # one, on its own
 ## The parts they share
 
 - `harness.mjs` opens Chrome (`SLOW=2` waits twice as long for everything, on
-  a busy computer); `seed.mjs` writes a small ledger, and
+  a busy computer), and deletes the profile it made when it closes, along with
+  any over two hours old left by a check that was stopped; `seed.mjs` writes a small ledger, and
   `worst-data.mjs` and `state-data.mjs` lay another over it: the longest
   words and largest amounts, nothing at all, one of each, two years of use.
   `dev/seed-sample-data.html` has a button for each, to look by hand.
