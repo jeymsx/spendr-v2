@@ -78,6 +78,11 @@ Run these before you ask for a review. CI runs the same ones.
 | `npm run build` | The production build |
 | `npm run format:check` | What Prettier would change (not yet gating) |
 
+`check`, `test` and `build` take turns, two at a time across every copy of the
+repo on the computer (`scripts/turn.mjs`). One that says it is waiting is not
+stuck: it goes ahead after five minutes at most. A test run that names its files
+does not wait, and `SPENDR_TURNS=0` runs anything at once.
+
 A green `npm run build` proves nothing on its own: esbuild compiles each
 module alone, and five ReferenceErrors have shipped past one. Run `check`.
 
