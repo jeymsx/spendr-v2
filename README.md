@@ -107,8 +107,9 @@ values; never put a service role key here.
 | `npm run format` | Formats with Prettier |
 | `npm run format:check` | Reports files Prettier would change, without changing them |
 
-CI runs typecheck, check, lint, tests and the build on every push and pull
-request (`.github/workflows/ci.yml`). A green build alone proves nothing: run
+CI runs typecheck, check, lint, tests and the build on every pull request and
+every push to `main` (`.github/workflows/ci.yml`); a branch with no pull request
+can be run from the Actions tab. A green build alone proves nothing: run
 `npm run check` too.
 
 ## Project structure

@@ -11,9 +11,16 @@
 # CI guards what is already pinned; it does not find what was never tested.
 name: CI
 
+# Once for each commit, not once for each name it has. A release pushes its
+# branch, main and a tag at the same commit, and all three ran everything. A
+# branch is checked through its pull request, a draft included, or by hand from
+# the Actions tab: that is also the way for one that conflicts with main, which
+# GitHub does not check until the conflict is gone.
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 # Read-only: CI checks code, it never writes to the repo.
 permissions:
