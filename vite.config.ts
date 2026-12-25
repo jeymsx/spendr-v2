@@ -230,5 +230,21 @@ export default defineConfig({
      component test in them. */
   test: {
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', '.claude/**'],
+    /* One worker for each processor thread less one is the default: 13 on the
+       computer this is written on, each a Node process with its own page and
+       its own copy of the app. They ask for more memory than is free, the
+       machine starts swapping, and files are reported as never having started.
+       A third of the threads is 5 there. CI has a machine to itself and keeps
+       the default. --maxWorkers and VITEST_MAX_WORKERS still win over this. */
+    maxWorkers: process.env.CI ? undefined : '35%',
+    /* The icon package is 1,180 files behind one index, and every test file
+       that draws an icon opened all of them again. Bundled once into
+       node_modules/.vite, it is one file to open. */
+    deps: {
+      optimizer: {
+        ssr: { enabled: true, include: ['@untitledui/icons'] },
+        client: { enabled: true, include: ['@untitledui/icons'] },
+      },
+    },
   },
 })
