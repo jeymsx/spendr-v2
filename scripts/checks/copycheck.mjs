@@ -37,17 +37,13 @@
  * `copy-ok: <reason>` in a comment on the line or in the eight above it, the
  * same convention designcheck.mjs uses.
  *
- *   node scripts/copycheck.mjs
- *   node scripts/copycheck.mjs src/features/budget/components/Budget.tsx
+ *   node scripts/checks/copycheck.mjs
+ *   node scripts/checks/copycheck.mjs src/features/budget/components/Budget.tsx
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-import { parse } from '@babel/parser'
 import _traverse from '@babel/traverse'
 
-import { pluginsFor, SOURCE_FILE, TEST_FILE } from './source.mjs'
+import { runAlone } from './runner.mjs'
+import { TEST_FILE } from './source.mjs'
 
 const traverse = _traverse.default ?? _traverse
 
@@ -78,39 +74,12 @@ const FORMS = [
    heading that has one in it. Nobody reads a test title but us. */
 const EXEMPT_PATH = TEST_FILE
 
-function collect(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name)
-    if (statSync(full).isDirectory()) collect(full, out)
-    else if (SOURCE_FILE.test(name) && !name.endsWith('.mjs')) out.push(full)
-  }
-  return out
-}
-
-const HERE = dirname(fileURLToPath(import.meta.url))
-const files = process.argv.length > 2 ? process.argv.slice(2) : collect(join(HERE, '..', '..', 'src'))
-
 const norm = p => p.replace(/\\/g, '/')
-let problems = 0
 
-for (const file of files) {
-  if (EXEMPT_PATH.test(file) || !/\.(tsx?|jsx?)$/.test(file)) continue
-
-  const src = readFileSync(file, 'utf8')
-  if (!FORMS.some(f => src.includes(f.find))) continue
+function checkFile({ file, src, ast }, say) {
+  if (EXEMPT_PATH.test(file) || !/\.(tsx?|jsx?)$/.test(file)) return
+  if (!FORMS.some(f => src.includes(f.find))) return
   const lines = src.split('\n')
-
-  let ast
-  try {
-    ast = parse(src, {
-      sourceType: 'module',
-      plugins: pluginsFor(file),
-    })
-  } catch (e) {
-    problems++
-    console.log(`PARSE  ${norm(file)}  ${e.message}`)
-    continue
-  }
 
   const waived = line => {
     for (let i = line - 1; i >= 0 && i > line - 9; i--) {
@@ -129,10 +98,9 @@ for (const file of files) {
     if (!bare.trim()) return
     const line = node.loc?.start.line ?? 0
     if (waived(line)) return
-    problems++
     const shown = text.replace(/\s+/g, ' ').trim().slice(0, 90)
-    console.log(
-      `COPY   ${norm(file)}:${line}  ${found.label} in copy - use a full stop, comma, colon or "·"\n         ${shown}`,
+    say(
+      `COPY     ${norm(file)}:${line}  ${found.label} in copy - use a full stop, comma, colon or "·"\n           ${shown}`,
     )
   }
 
@@ -149,9 +117,10 @@ for (const file of files) {
   })
 }
 
-if (problems) {
-  console.log(`\n${problems} problem(s) across ${files.length} files`)
-  process.exit(1)
-} else {
-  console.log(`OK - no em dashes in user-facing copy, across ${files.length} files`)
+export const copycheck = {
+  name: 'copycheck',
+  ok: 'OK - no em dashes in user-facing copy',
+  create: say => ({ file: f => checkFile(f, say) }),
 }
+
+runAlone(copycheck, import.meta.url)

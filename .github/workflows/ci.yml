@@ -2,7 +2,7 @@
 # lint, tests and the build.
 #
 # Order is deliberate: cheapest and most specific first, so a red run tells you
-# what broke without reading a wall of output. `check` is seven AST checkers and
+# what broke without reading a wall of output. `check` is six AST checkers and
 # takes seconds; `build` is the slowest and the least likely to catch anything
 # the others missed.
 #
@@ -44,17 +44,16 @@ jobs:
       # somewhere other than the machine that wrote the lockfile.
       - run: npm ci
 
-      # On its own as well as inside `check`, so a type error shows up as its
-      # own red step, named for what it is, while the app moves to strict
-      # TypeScript. It costs one more tsc run.
+      # On its own, so a type error shows up as its own red step, named for what
+      # it is. `npm run check` would run it again, so the next step leaves it out.
       - name: Typecheck
         run: npm run typecheck
 
-      # tsc, then scope/tdz/hooks/imports/design/copy. The scope checker is the
+      # scope/tdz/hooks/imports/design/copy. The scope checker is the
       # one that earns its place: a green build proves nothing about unbound
       # identifiers, and five ReferenceErrors have shipped past one.
       - name: Checkers
-        run: npm run check
+        run: npm run check -- --no-types
 
       - name: Lint
         run: npm run lint

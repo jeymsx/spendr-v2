@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Run the type checker and the five AST checkers over src/**.
+ * Run the type checker and the six AST checkers over src/**.
  *
  * These exist because `vite build` succeeding proves nothing about whether the
  * app runs: esbuild transforms each module in isolation, so an identifier that
@@ -26,127 +26,75 @@
  * transformed - esbuild strips the types - so it can only ever fail a build,
  * never change one. It runs FIRST because it is the cheapest way to
  * find the largest class of mistake, and because a type error usually
- * explains whatever the other five are about to complain about.
+ * explains whatever the other six are about to complain about.
+ *
+ * The other six run together in this process, over one parse of each file
+ * (runner.mjs), rather than each in a process of its own.
  *
  *   npm run check
- *
- * Collecting the file list here rather than in the npm script is deliberate:
- * `$(...)` command substitution does not work in cmd.exe, and a shell glob
- * would blow the command-line length limit on Windows once src grew.
+ *   npm run check -- --no-types   the AST checkers alone, for CI, where the
+ *                                 type check has just run as its own step
  */
 import { spawnSync } from 'node:child_process'
-import { readdirSync, statSync } from 'node:fs'
-import { join, dirname, relative } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
 
-import { SOURCE_FILE } from './source.mjs'
+import { copycheck } from './copycheck.mjs'
+import { designcheck } from './designcheck.mjs'
+import { hookcheck } from './hookcheck.mjs'
+import { importcheck } from './importcheck.mjs'
+import { collect, runCheckers } from './runner.mjs'
+import { scopecheck } from './scopecheck.mjs'
+import { SRC } from './source.mjs'
+import { tdzcheck } from './tdzcheck.mjs'
 
-const HERE = dirname(fileURLToPath(import.meta.url))
-const ROOT = join(HERE, '..', '..')
-const CHECKERS = [
-  'scopecheck.mjs',
-  'tdzcheck.mjs',
-  'hookcheck.mjs',
-  'importcheck.mjs',
-  'designcheck.mjs',
-  'copycheck.mjs',
-]
+const ROOT = join(SRC, '..')
+const CHECKERS = [scopecheck, tdzcheck, hookcheck, importcheck, designcheck, copycheck]
 
-function collect(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name)
-    if (statSync(full).isDirectory()) collect(full, out)
-    else if (SOURCE_FILE.test(name)) out.push(full)
-  }
-  return out
+let failed = 0
+const ok = (name, verdict) => console.log(`ok    ${name.padEnd(11)} ${verdict}`)
+const fail = (name, verdict, lines) => {
+  failed++
+  console.log(`FAIL  ${name.padEnd(11)} ${verdict}`)
+  for (const line of lines) console.log(`        ${line}`)
 }
 
-const files = collect(join(ROOT, 'src'))
-let failed = 0
-
-const LF = String.fromCharCode(10)
-const TS_ERROR = /error TS[0-9]+/
-
-/* tsc first, and on its own: it takes a config rather than a file list, and
-   its output is one line per error rather than the verdict line the loop
-   below parses. */
-{
+/* tsc first, and in a process of its own, so its memory is given back before
+   the rest starts. Its own file, not npx: npx is npm starting up to find it. */
+if (!process.argv.includes('--no-types')) {
+  const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc')
   const errors = []
   for (const project of ['tsconfig.json', 'tsconfig.node.json']) {
-    const r = spawnSync('npx', ['tsc', '-p', project], {
+    const r = spawnSync(process.execPath, [tsc, '-p', project], {
       cwd: ROOT,
       encoding: 'utf8',
-      shell: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     })
-    const out = ((r.stdout ?? '') + (r.stderr ?? '')).trim()
-    errors.push(...out.split(LF).filter(l => TS_ERROR.test(l)))
+    const out = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim()
+    const found = out.split('\n').filter(l => /error TS[0-9]+/.test(l))
+    errors.push(...found)
+    // Out of memory, or stopped: no error lines, and not a pass either.
+    if (r.status !== 0 && !found.length)
+      errors.push(`tsc did not finish (${r.signal ?? `exit ${r.status}`}) ${out.slice(-300)}`)
   }
   if (errors.length) {
-    failed++
-    console.log(`FAIL  ${'typecheck'.padEnd(11)} ${errors.length} type error(s)`)
-    for (const line of errors.slice(0, 25)) console.log(`        TYPE ${line}`)
-    if (errors.length > 25) console.log(`        ... and ${errors.length - 25} more`)
-  } else {
-    console.log(`ok    ${'typecheck'.padEnd(11)} OK - no type errors, strict`)
-  }
+    const lines = errors.slice(0, 25).map(l => `TYPE ${l}`)
+    if (errors.length > 25) lines.push(`... and ${errors.length - 25} more`)
+    fail('typecheck', `${errors.length} type error(s)`, lines)
+  } else ok('typecheck', 'OK - no type errors, strict')
 }
 
-/* Relative to the root, and run from it. The list is one command line, and
-   Windows caps a command line at 32,767 characters: as absolute paths, 378
-   files came to 32,127 and every checker failed to start ("exit null",
-   ENAMETOOLONG) - on a clean tree. Relative, the same list is a third of that. */
-const relFiles = files.map(f => relative(ROOT, f))
+const files = collect()
+const sources = files.filter(f => !f.endsWith('.css')).length
+const { unread, said } = runCheckers(CHECKERS, files)
 
-/* Relative paths ran out too: at 801 files the list came to 33,500 again.
-   Every checker reads each file on its own, so the list goes in batches,
-   each well under the cap, and the batches' verdicts are added up. */
-const BATCH = 300
-const batches = []
-for (let i = 0; i < relFiles.length; i += BATCH) batches.push(relFiles.slice(i, i + BATCH))
-
-/* designcheck also reads the stylesheets, for curves typed outside the token
-   block. Only designcheck: the others would try to parse CSS as script. */
-const cssFiles = []
-;(function css(dir) {
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name)
-    if (statSync(full).isDirectory()) css(full)
-    else if (name.endsWith('.css')) cssFiles.push(relative(ROOT, full))
-  }
-})(join(ROOT, 'src'))
-
+// A file that does not parse is skipped by every checker, so it is a failure of its own.
+if (unread.length) fail('parse', `${unread.length} file(s) could not be read`, unread)
 for (const checker of CHECKERS) {
-  let out = ''
-  let status = 0
-  for (const batch of checker === 'designcheck.mjs' ? [...batches, cssFiles] : batches) {
-    const r = spawnSync(process.execPath, [join(HERE, checker), ...batch], {
-      cwd: ROOT,
-      encoding: 'utf8',
-      // Not `inherit`: the verdict line has to be parsed, and one checker
-      // prints a leading blank line - a `tail` of its output once hid a real
-      // failure from me, so the summary is built here instead.
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
-    out += (r.stdout ?? '') + (r.stderr ?? '')
-    if (r.status !== 0 && status === 0) status = r.status
-  }
-  const bad = /problem\(s\)/.test(out) || status !== 0
-  const name = checker.replace('.mjs', '')
-  if (bad) {
-    failed++
-    const verdict = out.split('\n').find(l => /problem\(s\)/.test(l)) ?? `exit ${status}`
-    console.log(`FAIL  ${name.padEnd(11)} ${verdict.trim()}`)
-    for (const line of out.split('\n')) {
-      if (/^(UNBOUND|TDZ|HOOK|IMPORT|DESIGN|PARSE|TYPE)/.test(line)) console.log(`        ${line}`)
-    }
-  } else {
-    const verdict = out.split('\n').find(l => l.startsWith('OK')) ?? 'ok'
-    console.log(
-      `ok    ${name.padEnd(11)} ${verdict.trim().replace(/across \d+ files/, `across ${relFiles.length} files`)}`,
-    )
-  }
+  const lines = said.get(checker.name)
+  if (lines.length) fail(checker.name, `${lines.length} problem(s)`, lines)
+  else ok(checker.name, `${checker.ok}, across ${sources} files`)
 }
 
-console.log(`\n${files.length} files checked`)
+console.log(`\n${sources} files checked`)
 process.exit(failed ? 1 : 0)

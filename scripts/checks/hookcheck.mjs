@@ -15,33 +15,14 @@
  *
  *   node hookcheck.mjs src/features/budget/components/Budget.tsx
  */
-import { readFileSync } from 'node:fs'
-
-import { parse } from '@babel/parser'
 import traverse from '@babel/traverse'
 
-import { pluginsFor } from './source.mjs'
+import { runAlone } from './runner.mjs'
 
-const files = process.argv.slice(2)
 const HOOK = /^use[A-Z]/
 const go = traverse.default ?? traverse
 
-let problems = 0
-
-for (const file of files) {
-  const src = readFileSync(file, 'utf8')
-  let ast
-  try {
-    ast = parse(src, {
-      sourceType: 'module',
-      plugins: pluginsFor(file),
-    })
-  } catch (e) {
-    console.log(`PARSE FAIL ${file}: ${e.message}`)
-    problems++
-    continue
-  }
-
+function checkFile({ file, src, ast }, say) {
   go(ast, {
     // Only look at things that can hold hooks: a component or a custom hook.
     Function(path) {
@@ -90,11 +71,10 @@ for (const file of files) {
 
           const line = src.slice(0, call.node.start).split('\n').length
           const guardLine = src.slice(0, firstGuardReturn).split('\n').length
-          console.log(
-            `${file}:${line}  ${hookName}() runs after the early return on line ${guardLine} ` +
+          say(
+            `HOOK     ${file}:${line}  ${hookName}() runs after the early return on line ${guardLine} ` +
               `(in ${name}) - the hook count changes between renders`,
           )
-          problems++
         },
       })
     },
@@ -113,9 +93,10 @@ function fnName(path) {
   return null
 }
 
-console.log(
-  problems === 0
-    ? `\nOK - no hooks after an early return across ${files.length} files`
-    : `\n${problems} rules-of-hooks problem(s)`,
-)
-process.exit(problems === 0 ? 0 : 1)
+export const hookcheck = {
+  name: 'hookcheck',
+  ok: 'OK - no hooks after an early return',
+  create: say => ({ file: f => checkFile(f, say) }),
+}
+
+runAlone(hookcheck, import.meta.url)
