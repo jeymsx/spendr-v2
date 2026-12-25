@@ -32,6 +32,17 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ kind, title, desc }) => ({ kind, title, desc })),
   },
   {
+    version: '1.10.1',
+    date: '2026-12-25',
+    items: [
+      {
+        kind: 'improved',
+        title: 'A smaller app',
+        desc: 'Spendr takes up a little less space on your phone or computer.',
+      },
+    ],
+  },
+  {
     version: '1.10.0',
     date: '2026-12-25',
     items: [

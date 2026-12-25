@@ -43,8 +43,8 @@ export const SMALL_FIXES: ReleaseNote = { icon: 'settings', kind: 'fixed', title
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
     icon: 'phone',
-    kind: 'improved',
-    title: 'A smaller app',
-    desc: 'Spendr takes up a little less space on your phone or computer.',
+    kind: 'fixed',
+    title: 'Bottom bar stays put',
+    desc: 'On iPhone, it sits at the bottom of the screen as soon as you open Spendr.',
   },
 ]

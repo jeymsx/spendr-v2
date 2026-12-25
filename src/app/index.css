@@ -252,6 +252,26 @@ html.dark body {
   background: transparent;
 }
 
+/* Opened from the home screen, an iPhone lays the page out one status bar
+   short: 797 of 844 points. 100dvh and bottom: 0 both follow it, so the tab
+   bar floated above a strip of background until a drag made iOS measure
+   again, and went back up when a keyboard closed. lvh is the whole screen
+   from the start, and a page that tall makes iOS grow the viewport to fit.
+   It has to be the page itself: anything drawn past a short viewport is cut
+   off. (WebKit bugs 254868 and 301108.)
+
+   Only in the installed app: in a Safari tab lvh is the height without the
+   toolbar, and the page would scroll under it. iOS sometimes calls an
+   installed app fullscreen. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    html,
+    body {
+      min-height: 100lvh;
+    }
+  }
+}
+
 #root {
   min-height: 100dvh;
   display: flex;
