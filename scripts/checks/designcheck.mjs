@@ -65,35 +65,14 @@
  * buttons, step dots, and the shadows and edges of a card.
  *
  *   npm run design
- *   node scripts/designcheck.mjs src/features/budget/components/Budget.tsx
+ *   node scripts/checks/designcheck.mjs src/features/budget/components/Budget.tsx
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-import { parse } from '@babel/parser'
 import _traverse from '@babel/traverse'
 
-import { pluginsFor, JSX_FILE, SOURCE_FILE, TEST_FILE } from './source.mjs'
+import { runAlone } from './runner.mjs'
+import { JSX_FILE, SOURCE_FILE, TEST_FILE } from './source.mjs'
 
 const traverse = _traverse.default ?? _traverse
-
-/* Takes file paths, the way the other checkers do so check.mjs can pass its
-   one collected list - and collects src/** itself when run bare, so
-   `npm run design` needs no shell glob (cmd.exe has no $(...), and a glob
-   blows the Windows command-line length limit once src grows). */
-function collect(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name)
-    if (statSync(full).isDirectory()) collect(full, out)
-    else if (SOURCE_FILE.test(name) || /\.css$/.test(name)) out.push(full)
-  }
-  return out
-}
-
-const HERE = dirname(fileURLToPath(import.meta.url))
-const files = process.argv.length > 2 ? process.argv.slice(2) : collect(join(HERE, '..', '..', 'src'))
-let problems = 0
 
 /** The primitives themselves are allowed to spell things out - they are where
  *  the spelling lives. Same for the desktop layer, which has its own idiom,
@@ -138,11 +117,6 @@ const EMPTY_ERROR =
 
 const norm = p => p.replace(/\\/g, '/')
 
-function report(file, line, rule, msg) {
-  problems++
-  console.log(`DESIGN ${norm(file)}:${line}  [${rule}] ${msg}`)
-}
-
 /**
  * Rule 7 in a stylesheet: a cubic-bezier() is allowed only where it defines a
  * custom property (`--ease-out: cubic-bezier(...)`), which is what the token
@@ -150,8 +124,8 @@ function report(file, line, rule, msg) {
  * the same way as in a component, with `design-ok:` on the line or the eight
  * above it.
  */
-function checkCssMotion(file) {
-  const lines = readFileSync(file, 'utf8').split('\n')
+function checkCssMotion(file, src, report) {
+  const lines = src.split('\n')
   lines.forEach((text, i) => {
     if (!text.includes('cubic-bezier(')) return
     if (/^\s*--[\w-]+\s*:/.test(text)) return
@@ -288,18 +262,18 @@ function tagNameOf(node) {
  *  Spinner itself (and tests, which assert on its markup) may spell it. */
 const SPIN_EXEMPT = /[\\/]shared[\\/]ui[\\/]Spinner\.tsx$|\.test\.(tsx?|jsx?)$/
 
-for (const file of files) {
-  if (TEST_FILE.test(file)) continue
+function checkFile({ file, src, ast }, report) {
+  if (TEST_FILE.test(file)) return
   if (/\.css$/.test(file)) {
-    checkCssMotion(file)
-    continue
+    checkCssMotion(file, src, report)
+    return
   }
   // The motion rules (7 and 8) reach every source file, the primitives and
   // the desktop included: a token is as easy to use there as anywhere, and
   // shared/ui is where most of the motion lives. The other rules keep to
   // JSX outside the primitives.
   const uiRules = !EXEMPT_PATH.test(file) && JSX_FILE.test(file)
-  if (!uiRules && !SOURCE_FILE.test(file)) continue
+  if (!uiRules && !SOURCE_FILE.test(file)) return
   // The press rules (9 and 10) reach the primitives and the desktop layer
   // too: those are exactly the files they are about.
   const exempt = EXEMPT_PATH.test(file)
@@ -308,7 +282,6 @@ for (const file of files) {
   // only in JSX: tones.ts itself is where the colours are spelled.
   const namedRules = JSX_FILE.test(file) && !NAMED_EXEMPT_PATH.test(file)
 
-  const src = readFileSync(file, 'utf8')
   const lines = src.split('\n')
 
   /**
@@ -331,18 +304,6 @@ for (const file of files) {
       if (/design-ok:/.test(lines[i] ?? '')) return true
     }
     return false
-  }
-
-  let ast
-  try {
-    ast = parse(src, {
-      sourceType: 'module',
-      plugins: pluginsFor(file),
-    })
-  } catch (e) {
-    problems++
-    console.log(`PARSE  ${norm(file)}  ${e.message}`)
-    continue
   }
 
   // ── 7. A curve typed by hand ──────────────────────────────────────────
@@ -591,7 +552,12 @@ for (const file of files) {
       // ── 26. Step dots, written by hand ──────────────────────────────────
       // Four sets, in three sizes. A dot that grows into a pill as you go is
       // the giveaway, and it is a width being animated.
-      if (has(/\brounded-full\b/) && has(/\bh-(?:1|1\.5|2)\b/) && has(/\bw-[1-3](?:\.5)?\b/) && has(/\bw-(?:[4-8])\b/)) {
+      if (
+        has(/\brounded-full\b/) &&
+        has(/\bh-(?:1|1\.5|2)\b/) &&
+        has(/\bw-[1-3](?:\.5)?\b/) &&
+        has(/\bw-(?:[4-8])\b/)
+      ) {
         report(file, line, 'step-dots', 'step dots by hand - use <StepBar>')
       }
 
@@ -689,9 +655,15 @@ for (const file of files) {
   })
 }
 
-if (problems) {
-  console.log(`\n${problems} problem(s) across ${files.length} files`)
-  process.exit(1)
-} else {
-  console.log(`OK - no hand-rolled UI where a primitive exists, across ${files.length} files`)
+export const designcheck = {
+  name: 'designcheck',
+  ok: 'OK - no hand-rolled UI where a primitive exists',
+  // The stylesheets too, for curves typed outside the token block.
+  css: true,
+  create(say) {
+    const report = (file, line, rule, msg) => say(`DESIGN   ${norm(file)}:${line}  [${rule}] ${msg}`)
+    return { file: f => checkFile(f, report) }
+  },
 }
+
+runAlone(designcheck, import.meta.url)

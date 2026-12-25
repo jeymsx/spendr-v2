@@ -18,32 +18,13 @@
  * declaration. Walking up from the reference to the binding's scope and
  * bailing at the first function scope is what encodes that.
  */
-import { readFileSync } from 'node:fs'
-
-import { parse } from '@babel/parser'
 import _traverse from '@babel/traverse'
 
-import { pluginsFor } from './source.mjs'
+import { runAlone } from './runner.mjs'
 
 const traverse = _traverse.default ?? _traverse
 
-const files = process.argv.slice(2)
-let problems = 0
-
-for (const file of files) {
-  let ast
-  try {
-    ast = parse(readFileSync(file, 'utf8'), {
-      sourceType: 'module',
-      plugins: pluginsFor(file),
-      errorRecovery: true,
-    })
-  } catch (err) {
-    console.log(`${file}: parse failed - ${err.message}`)
-    problems++
-    continue
-  }
-
+function checkFile({ file, ast }, say) {
   traverse(ast, {
     ReferencedIdentifier(path) {
       const binding = path.scope.getBinding(path.node.name)
@@ -71,15 +52,15 @@ for (const file of files) {
 
       const line = path.node.loc?.start.line ?? '?'
       const declLine = decl.loc?.start.line ?? '?'
-      console.log(`${file}:${line}  reads '${path.node.name}' but it is ${binding.kind}-declared at line ${declLine}`)
-      problems++
+      say(`TDZ      ${file}:${line}  reads '${path.node.name}' but it is ${binding.kind}-declared at line ${declLine}`)
     },
   })
 }
 
-console.log(
-  problems
-    ? `\n${problems} temporal-dead-zone problem(s) across ${files.length} files`
-    : `OK - no use-before-declaration across ${files.length} files`,
-)
-process.exit(problems ? 1 : 0)
+export const tdzcheck = {
+  name: 'tdzcheck',
+  ok: 'OK - no use-before-declaration',
+  create: say => ({ file: f => checkFile(f, say) }),
+}
+
+runAlone(tdzcheck, import.meta.url)

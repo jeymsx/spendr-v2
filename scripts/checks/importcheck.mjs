@@ -37,67 +37,41 @@
  * definitively not there.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { extname, join } from 'node:path'
+import { extname, join, relative, resolve } from 'node:path'
 
-import { parse } from '@babel/parser'
+import { parseSource, runAlone } from './runner.mjs'
+import { SOURCE_EXTS, SRC, candidatesFor, localBase } from './source.mjs'
 
-import { pluginsFor, SOURCE_EXTS, candidatesFor, localBase } from './source.mjs'
-
+const ROOT = join(SRC, '..')
 const JS = new Set(SOURCE_EXTS)
 
-function parseFile(file) {
-  return parse(readFileSync(file, 'utf8'), { sourceType: 'module', plugins: pluginsFor(file) })
-}
-
 /**
- * Where a relative specifier actually lands, or null.
+ * What one module exports and imports, as plain names and line numbers.
  *
- * Vite resolves extensionless imports itself, so the source says './icons' and
- * the file is 'icons.jsx'. Directory imports fall back to index, the same
- * order Vite uses.
+ * Read once from the file's syntax tree and kept instead of it: a module is
+ * asked about by every file that imports it, and holding all the trees until
+ * the last file has been read would take over a gigabyte.
  */
-function resolveSpecifier(fromFile, spec) {
-  // './styles.css?inline' and friends - the query is not part of the path, and
-  // a non-JS asset has no exports to check anyway. '@/x' is src/x.
-  const base = localBase(fromFile, spec)
-  if (!base) return null
-
-  const candidates = candidatesFor(base, join)
-  for (const c of candidates) {
-    if (existsSync(c) && statSync(c).isFile() && JS.has(extname(c))) return c
-  }
-  return null
-}
-
-/**
- * Every name a module exports, following re-exports.
- *
- * `seen` breaks cycles: two modules that re-export from each other is legal
- * and would otherwise recurse forever. Returns null when the module cannot be
- * parsed or a star re-export leaves the set incomplete - null means "do not
- * judge imports against this", which is how the checker stays quiet rather
- * than guessing.
- */
-const cache = new Map()
-
-function exportsOf(file, seen = new Set()) {
-  if (cache.has(file)) return cache.get(file)
-  if (seen.has(file)) return new Set() // cycle: contributes nothing, not unknown
-  seen.add(file)
-
-  let ast
-  try {
-    ast = parseFile(file)
-  } catch {
-    cache.set(file, null)
-    return null
-  }
-
+function shapeOf(ast) {
   const names = new Set()
-  let complete = true
+  const stars = []
+  const imports = []
 
   for (const node of ast.program.body) {
     switch (node.type) {
+      case 'ImportDeclaration':
+        imports.push({
+          from: node.source.value,
+          wants: node.specifiers
+            // `import * as ns` takes the whole module - nothing to be wrong about.
+            .filter(s => s.type !== 'ImportNamespaceSpecifier')
+            .map(s => ({
+              name: s.type === 'ImportDefaultSpecifier' ? 'default' : (s.imported.name ?? s.imported.value),
+              line: s.loc?.start.line ?? node.loc?.start.line,
+            })),
+        })
+        break
+
       case 'ExportDefaultDeclaration':
         names.add('default')
         break
@@ -119,23 +93,16 @@ function exportsOf(file, seen = new Set()) {
         break
       }
 
-      case 'ExportAllDeclaration': {
-        // export * from './y' - follow it, or give up honestly.
-        const target = resolveSpecifier(file, node.source.value)
-        const inner = target ? exportsOf(target, seen) : null
-        if (inner) for (const n of inner) names.add(n)
-        else complete = false
+      case 'ExportAllDeclaration':
+        // export * from './y' - followed when somebody asks (exportsOf).
+        stars.push(node.source.value)
         break
-      }
 
       default:
         break
     }
   }
-
-  const result = complete ? names : null
-  cache.set(file, result)
-  return result
+  return { names, stars, imports }
 }
 
 /** `export const { a, b } = …` and `export const [x] = …` are real exports. */
@@ -165,48 +132,112 @@ function suggest(wanted, available) {
   return list.length > 6 ? `${shown}, …` : shown || 'nothing'
 }
 
-const files = process.argv.slice(2)
-let problems = 0
+function create(say) {
+  /** Absolute path -> its shape, or null when it does not parse. */
+  const shapes = new Map()
+  /** Files in the order they were read, so problems come out in that order. */
+  const read = []
+  const landed = new Map()
+  const known = new Map()
 
-for (const file of files) {
-  let ast
-  try {
-    ast = parseFile(file)
-  } catch (e) {
-    console.log(`PARSE FAIL ${file}: ${e.message}`)
-    problems++
-    continue
+  /**
+   * Where a relative specifier actually lands, or null.
+   *
+   * Vite resolves extensionless imports itself, so the source says './icons' and
+   * the file is 'icons.jsx'. Directory imports fall back to index, the same
+   * order Vite uses.
+   */
+  function resolveSpecifier(fromFile, spec) {
+    // './styles.css?inline' and friends - the query is not part of the path, and
+    // a non-JS asset has no exports to check anyway. '@/x' is src/x.
+    const base = localBase(fromFile, spec)
+    if (!base) return null
+    if (!landed.has(base)) {
+      const at = candidatesFor(base, join).find(c => existsSync(c) && statSync(c).isFile() && JS.has(extname(c)))
+      landed.set(base, at ?? null)
+    }
+    return landed.get(base)
   }
 
-  for (const node of ast.program.body) {
-    if (node.type !== 'ImportDeclaration') continue
-    const target = resolveSpecifier(file, node.source.value)
-    if (!target) continue // package, or a non-JS asset
-
-    const available = exportsOf(target)
-    if (!available) continue // unparseable, or an opaque star
-
-    for (const s of node.specifiers) {
-      // `import * as ns` takes the whole module - nothing to be wrong about.
-      if (s.type === 'ImportNamespaceSpecifier') continue
-
-      const wanted = s.type === 'ImportDefaultSpecifier' ? 'default' : (s.imported.name ?? s.imported.value)
-
-      if (available.has(wanted)) continue
-
-      const line = s.loc?.start.line ?? node.loc?.start.line
-      const what = wanted === 'default' ? 'has no default export' : `does not export '${wanted}'`
-      console.log(
-        `IMPORT   ${file}:${line}  ${node.source.value} ${what}` + `  (exports: ${suggest(wanted, available)})`,
-      )
-      problems++
+  /** A module's shape. One that was not in the list (a run over a few files) is read now. */
+  function shape(file) {
+    if (!shapes.has(file)) {
+      let made = null
+      try {
+        made = shapeOf(parseSource(file, readFileSync(file, 'utf8')))
+      } catch {
+        // Its own problem, reported when it is checked. Nothing is judged against it.
+      }
+      shapes.set(file, made)
     }
+    return shapes.get(file)
+  }
+
+  /**
+   * Every name a module exports, following re-exports.
+   *
+   * `seen` breaks cycles: two modules that re-export from each other is legal
+   * and would otherwise recurse forever. Returns null when the module cannot be
+   * parsed or a star re-export leaves the set incomplete - null means "do not
+   * judge imports against this", which is how the checker stays quiet rather
+   * than guessing.
+   */
+  function exportsOf(file, seen = new Set()) {
+    if (known.has(file)) return known.get(file)
+    if (seen.has(file)) return new Set() // cycle: contributes nothing, not unknown
+    seen.add(file)
+
+    const made = shape(file)
+    let names = made && new Set(made.names)
+    for (const from of made?.stars ?? []) {
+      // Follow it, or give up honestly.
+      const target = resolveSpecifier(file, from)
+      const inner = target ? exportsOf(target, seen) : null
+      if (!inner) {
+        names = null
+        break
+      }
+      for (const n of inner) names.add(n)
+    }
+    known.set(file, names)
+    return names
+  }
+
+  return {
+    file({ file, ast }) {
+      const full = resolve(ROOT, file)
+      shapes.set(full, shapeOf(ast))
+      read.push(full)
+    },
+
+    // Judged once every file has been read, so no module is parsed a second
+    // time just because something imports it.
+    end() {
+      for (const file of read) {
+        for (const { from, wants } of shapes.get(file).imports) {
+          const target = resolveSpecifier(file, from)
+          if (!target) continue // package, or a non-JS asset
+
+          const available = exportsOf(target)
+          if (!available) continue // unparseable, or an opaque star
+
+          for (const { name, line } of wants) {
+            if (available.has(name)) continue
+            const what = name === 'default' ? 'has no default export' : `does not export '${name}'`
+            say(
+              `IMPORT   ${relative(ROOT, file)}:${line}  ${from} ${what}` + `  (exports: ${suggest(name, available)})`,
+            )
+          }
+        }
+      }
+    },
   }
 }
 
-console.log(
-  problems === 0
-    ? `\nOK - every import resolves to a real export across ${files.length} files`
-    : `\n${problems} problem(s)`,
-)
-process.exit(problems === 0 ? 0 : 1)
+export const importcheck = {
+  name: 'importcheck',
+  ok: 'OK - every import resolves to a real export',
+  create,
+}
+
+runAlone(importcheck, import.meta.url)

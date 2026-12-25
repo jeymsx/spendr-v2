@@ -5,12 +5,9 @@
  * and an unresolved identifier is legal JS until it runs. Three showToast
  * ReferenceErrors in this codebase shipped past a green build.
  */
-import { readFileSync } from 'node:fs'
-
-import { parse } from '@babel/parser'
 import _traverse from '@babel/traverse'
 
-import { pluginsFor } from './source.mjs'
+import { runAlone } from './runner.mjs'
 
 const traverse = _traverse.default ?? _traverse
 
@@ -177,23 +174,7 @@ const TS_VALUE_WRAPPERS = new Set([
 
 const inTypePosition = path => !!path.findParent(p => p.type.startsWith('TS') && !TS_VALUE_WRAPPERS.has(p.type))
 
-const files = process.argv.slice(2)
-let problems = 0
-
-for (const file of files) {
-  const code = readFileSync(file, 'utf8')
-  let ast
-  try {
-    ast = parse(code, {
-      sourceType: 'module',
-      plugins: pluginsFor(file),
-    })
-  } catch (e) {
-    console.log(`PARSE FAIL ${file}: ${e.message}`)
-    problems++
-    continue
-  }
-
+function checkFile({ file, ast }, say) {
   traverse(ast, {
     ReferencedIdentifier(path) {
       const name = path.node.name
@@ -208,8 +189,7 @@ for (const file of files) {
         !path.scope.hasBinding(name, true)
       ) {
         const line = path.node.loc?.start.line
-        console.log(`SUSPECT  ${file}:${line}  ${name}() resolves to window.${name}`)
-        problems++
+        say(`SUSPECT  ${file}:${line}  ${name}() resolves to window.${name}`)
         return
       }
 
@@ -222,11 +202,15 @@ for (const file of files) {
       if (path.scope.hasBinding(name, true)) return
       if (path.scope.hasGlobal?.(name) && GLOBALS.has(name)) return
       const line = path.node.loc?.start.line
-      console.log(`UNBOUND  ${file}:${line}  ${name}`)
-      problems++
+      say(`UNBOUND  ${file}:${line}  ${name}`)
     },
   })
 }
 
-console.log(problems === 0 ? `\nOK - no unbound identifiers across ${files.length} files` : `\n${problems} problem(s)`)
-process.exit(problems === 0 ? 0 : 1)
+export const scopecheck = {
+  name: 'scopecheck',
+  ok: 'OK - no unbound identifiers',
+  create: say => ({ file: f => checkFile(f, say) }),
+}
+
+runAlone(scopecheck, import.meta.url)
