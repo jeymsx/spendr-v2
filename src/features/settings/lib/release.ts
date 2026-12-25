@@ -42,28 +42,9 @@ export const SMALL_FIXES: ReleaseNote = { icon: 'settings', kind: 'fixed', title
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    icon: 'sparkle',
-    kind: 'new',
-    title: 'Advice from Ask Spendr',
-    desc: 'Ask how to pay off a card or save more, answered with your own numbers.',
-  },
-  {
-    icon: 'wallet',
-    kind: 'new',
-    title: 'Split money coming in',
-    desc: 'Tell Ask Spendr what you’re expecting, and it shows how to divide it.',
-  },
-  {
-    icon: 'notes',
+    icon: 'phone',
     kind: 'improved',
-    title: 'Talk for a minute',
-    desc: 'Record up to 60 seconds, with a countdown and a button to say the rest.',
+    title: 'A smaller app',
+    desc: 'Spendr takes up a little less space on your phone or computer.',
   },
-  {
-    icon: 'trash',
-    kind: 'fixed',
-    title: 'Deleted things stay deleted',
-    desc: 'Something you delete while Spendr is syncing no longer comes back.',
-  },
-  SMALL_FIXES,
 ]

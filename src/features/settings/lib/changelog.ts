@@ -32,6 +32,33 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ kind, title, desc }) => ({ kind, title, desc })),
   },
   {
+    version: '1.10.0',
+    date: '2026-12-25',
+    items: [
+      {
+        kind: 'new',
+        title: 'Advice from Ask Spendr',
+        desc: 'Ask how to pay off a card or save more, answered with your own numbers.',
+      },
+      {
+        kind: 'new',
+        title: 'Split money coming in',
+        desc: 'Tell Ask Spendr what you’re expecting, and it shows how to divide it.',
+      },
+      {
+        kind: 'improved',
+        title: 'Talk for a minute',
+        desc: 'Record up to 60 seconds, with a countdown and a button to say the rest.',
+      },
+      {
+        kind: 'fixed',
+        title: 'Deleted things stay deleted',
+        desc: 'Something you delete while Spendr is syncing no longer comes back.',
+      },
+      SMALL_FIXES,
+    ],
+  },
+  {
     version: '1.9.0',
     date: '2026-12-24',
     items: [
