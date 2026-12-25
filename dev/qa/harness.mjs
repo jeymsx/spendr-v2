@@ -1,7 +1,8 @@
 // Headless Chrome of its own (own port, throwaway profile), driven over CDP.
 // Every check in this folder starts here; see README.md for how to run them.
 import { spawn } from 'node:child_process'
-import { writeFileSync, mkdirSync, mkdtempSync, rmSync, realpathSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -23,6 +24,50 @@ const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application
 const SLOW = Number(process.env.SLOW ?? 1)
 export const sleep = ms => new Promise(r => setTimeout(r, ms * SLOW))
 
+/** `promise`, or an error once `ms` has passed. The timer goes when the
+   promise is settled: one left running kept a finished check's process alive
+   until it rang, up to 45 seconds after its last line. */
+const within = async (promise, ms, what) => {
+  let timer
+  const late = new Promise((_, rej) => {
+    timer = setTimeout(() => rej(new Error(`timed out: ${what}`)), ms * SLOW)
+  })
+  try {
+    return await Promise.race([promise, late])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+const TEMP = realpathSync.native(tmpdir())
+const PROFILE = 'spv-'
+const DISABLE = '--disable-features='
+/** Longer than any check runs. */
+const LEFT_BEHIND = 2 * 60 * 60 * 1000
+
+/**
+ * Deletes the Chrome profiles of checks that were stopped before they could:
+ * each is up to a few hundred megabytes, and nothing else ever cleared them.
+ * A few at a time, so no one check waits for all of them.
+ */
+function sweepProfiles() {
+  let swept = 0
+  for (const name of readdirSync(TEMP)) {
+    if (swept === 5) return
+    if (!name.startsWith(PROFILE)) continue
+    const dir = join(TEMP, name)
+    try {
+      if (Date.now() - statSync(dir).mtimeMs < LEFT_BEHIND) continue
+      // Chrome holds this file open while it runs, so a profile still in use stops here, whole.
+      rmSync(join(dir, 'lockfile'), { force: true })
+      rmSync(dir, { recursive: true, force: true })
+      swept++
+    } catch {
+      /* in use, or gone already: another time */
+    }
+  }
+}
+
 /** A port nothing is listening on, from the system. */
 const freePort = () =>
   new Promise((res, rej) => {
@@ -34,6 +79,12 @@ const freePort = () =>
     })
   })
 
+/** The Chromes this check has open. One that throws never gets to close(), and its Chrome stayed open. */
+const open = new Set()
+process.once('exit', () => {
+  for (const proc of open) proc.kill()
+})
+
 /* The port a check asks for is ignored: each Chrome gets a free one, so
    checks can run side by side, and a new session never talks to the last
    one's Chrome while it is still closing on the same port. */
@@ -43,7 +94,16 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
      CacheStorage files nest deep enough below a profile to pass Windows'
      260-character limit, which fails every caches.open() and so every
      service worker install. Deleted again in close(). */
-  const profile = mkdtempSync(join(realpathSync.native(tmpdir()), 'spv-'))
+  const profile = mkdtempSync(join(TEMP, PROFILE))
+  sweepProfiles()
+  // Chrome heeds only the last --disable-features, so a check's own go in with these.
+  const off = [
+    'OptimizationHints',
+    'OptimizationGuideModelDownloading',
+    'MediaRouter',
+    'Translate',
+    ...extraArgs.filter(arg => arg.startsWith(DISABLE)).map(arg => arg.slice(DISABLE.length)),
+  ]
   const proc = spawn(
     CHROME,
     [
@@ -56,11 +116,22 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
       '--disable-renderer-backgrounding',
       '--disable-backgrounding-occluded-windows',
       '--disable-component-update',
-      ...extraArgs,
+      /* Nothing a check looks at, and each throwaway profile fetched them
+         again: Chrome's own extensions, and its on-device models, which were
+         most of the size of a profile. */
+      '--disable-background-networking',
+      '--disable-default-apps',
+      '--disable-extensions',
+      '--disable-sync',
+      `--disable-features=${off.join(',')}`,
+      ...extraArgs.filter(arg => !arg.startsWith(DISABLE)),
       'about:blank',
     ],
     { stdio: 'ignore' },
   )
+  const gone = new Promise(r => proc.once('exit', r))
+  open.add(proc)
+  proc.once('exit', () => open.delete(proc))
 
   let wsUrl, browserWs
   for (let i = 0; i < 60 && !wsUrl; i++) {
@@ -118,13 +189,12 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
       }
       listeners.push(fn)
     })
-  const timeout = (ms, what) =>
-    new Promise((_, rej) => setTimeout(() => rej(new Error(`timed out: ${what}`)), ms * SLOW))
   const evaluate = async expression => {
-    const r = await Promise.race([
+    const r = await within(
       send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }),
-      timeout(25000, expression.slice(0, 80)),
-    ])
+      25000,
+      expression.slice(0, 80),
+    )
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text)
     return r.result.value
   }
@@ -132,7 +202,7 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
     const loaded = once('Page.loadEventFired')
     await send('Page.navigate', { url })
     // Generous: a cold dev server compiles a route on its first visit.
-    await Promise.race([loaded, timeout(45000, 'load ' + url)])
+    await within(loaded, 45000, 'load ' + url)
     if (process.env.STEPS) console.log('STEP loaded', url)
     await sleep(settle)
   }
@@ -203,18 +273,18 @@ export async function session({ headless = true, extraArgs = [] } = {}) {
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
 
   const close = async () => {
+    /* Asked first: a Chrome that quits takes its helper processes with it, and
+       one that is killed leaves them holding the profile open for seconds. */
+    browser.send('Browser.close').catch(() => {})
+    await within(gone, 5000, 'Chrome closing').catch(async () => {
+      proc.kill()
+      await within(gone, 5000, 'Chrome stopping').catch(() => {})
+    })
     try {
-      page.ws.close()
-      browser.ws.close()
+      // Not rmSync: on Windows that gives up at the first file still held, whatever it is told.
+      await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
     } catch {
-      /* already */
-    }
-    proc.kill()
-    await sleep(800)
-    try {
-      rmSync(profile, { recursive: true, force: true })
-    } catch {
-      /* chrome still holding it */
+      /* still held: sweepProfiles has it later */
     }
     const failed = results.filter(r => !r.ok).length
     console.log(`\n${results.length - failed}/${results.length} passed`)
