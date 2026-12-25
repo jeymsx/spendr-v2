@@ -112,6 +112,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `export-xlsx` | The spreadsheet export and what's in it |
 | `spending-dialogs-wrapped` | 1.0.1's fixes: Spending's columns, dialog buttons, Wrapped's share icon |
 | `csp` | The production build under `vercel.json`'s headers: no Content Security Policy refusals. Needs `npm run build` first; not in the default run |
+| `app-update` | A new version put out while Spendr is open: it comes in by itself on opening and on coming back, waits for a touch, a form or a menu, never loads twice, and still opens with no connection. Needs `npm run build` first (`DIST=<folder>`); not in the default run |
 | `website` | The website's features page and home. Needs the site on :4325 (`cd site && npm run dev -- --port 4325`); not in the default run |
 
 ## The parts they share

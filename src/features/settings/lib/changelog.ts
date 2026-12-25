@@ -32,6 +32,17 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ kind, title, desc }) => ({ kind, title, desc })),
   },
   {
+    version: '1.10.2',
+    date: '2026-12-25',
+    items: [
+      {
+        kind: 'fixed',
+        title: 'Bottom bar stays put',
+        desc: 'On iPhone, it sits at the bottom of the screen as soon as you open Spendr.',
+      },
+    ],
+  },
+  {
     version: '1.10.1',
     date: '2026-12-25',
     items: [

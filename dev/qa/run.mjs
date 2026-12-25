@@ -19,8 +19,8 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const STANDIN = process.env.STANDIN_URL ?? 'http://localhost:54321'
-/* Not checks, or not for every run: csp and layout-shift need a production
-   build, website needs the site's dev server, first-draw, readable-text,
+/* Not checks, or not for every run: csp, app-update and layout-shift need a
+   production build, website needs the site's dev server, first-draw, readable-text,
    worst-case and even-heights go through every page and take minutes each,
    tap-targets is a list to read rather than a pass or a fail, and gallery
    rewrites the design system's pictures. Name them to run them. */
@@ -40,6 +40,7 @@ const NOT_BY_DEFAULT = new Set([
   'readable-text',
   'run',
   'csp',
+  'app-update',
   'website',
   'tap-targets',
   'gallery',

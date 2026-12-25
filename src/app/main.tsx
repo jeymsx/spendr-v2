@@ -13,6 +13,7 @@ import { ToastProvider } from '@/shared/providers/ToastContext'
 
 import { version as APP_VERSION } from '../../package.json'
 
+import { keepUpToDate } from './appUpdate'
 import ErrorBoundary from './ErrorBoundary'
 import FxContextSync from './providers/FxContextSync'
 import Shell from './Shell'
@@ -34,11 +35,11 @@ import './index.css'
  *
  * Every page here is code-split, and the filenames are content-hashed, so a
  * deploy replaces them. A tab left open across a deploy still holds the old
- * import map and asks for a chunk that no longer exists. registerType is
- * 'autoUpdate', which means the new service worker takes over live tabs and
- * drops the previous precache, so the old chunk is gone from both the network
- * and the cache. Clicking anything not yet loaded - the PDF report is the
- * likeliest, since it is only fetched when you export - then fails.
+ * import map and asks for a chunk that no longer exists: once another tab has
+ * let the new version take over (appUpdate.ts), the old precache is dropped,
+ * so the old chunk is gone from both the network and the cache. Clicking
+ * anything not yet loaded - the PDF report is the likeliest, since it is only
+ * fetched when you export - then fails.
  *
  * Reloading picks up the new index.html and its new import map. Guarded by a
  * session flag so a genuinely missing chunk cannot become a reload loop: the
@@ -112,6 +113,9 @@ createRoot(document.getElementById('root') as HTMLElement).render(
     </ErrorBoundary>
   </StrictMode>,
 )
+
+// A new version, without closing the app. A dev server's worker is not one to follow.
+if (import.meta.env.PROD) keepUpToDate()
 
 // index.html's splash stays up until the first real screen, then fades.
 watchForFirstScreen()

@@ -203,6 +203,7 @@ together, so a change to wishes touches one folder.
 src/
   app/                 the shell
     main.tsx           mounts providers, error boundary, app lock
+    appUpdate.ts       brings in a new version by itself, when nothing would be lost
     Shell.tsx          picks the phone or computer layout
     index.css          the global stylesheet and its tokens
     phone/             phone routes (App), AppLayout, Navbar, pull to sync

@@ -48,6 +48,13 @@ network to save. Supabase is the copy that other devices sync from.
   logging, through Cloudflare Workers AI; it keeps nothing, and counts each
   person's day (`043_ai_usage.sql`).
 
+## New versions
+
+The service worker opens the app from the copy on the device and fetches a new
+version behind it. `src/app/appUpdate.ts` looks for one on opening and on coming
+back, and brings it in by itself when nothing would be lost. A feature with
+something a reload would clear says so with `src/shared/lib/holdUpdate.ts`.
+
 ## Phone and computer
 
 - **Phone:** pages in each feature's `src/features/<feature>/components`, routes in `src/app/phone/App.tsx`, shell in

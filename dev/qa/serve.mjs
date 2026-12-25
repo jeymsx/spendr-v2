@@ -21,18 +21,22 @@ const TYPES = {
   '.wasm': 'application/wasm',
 }
 
-/** Serves `dist` on a free port. Gives back its address and how to stop it. */
+/**
+ * Serves `dist` on a free port. Gives back its address, how to stop it, and
+ * how to serve another build in its place, as a deploy does.
+ */
 export async function serveBuild(dist) {
+  let from = dist
   if (!existsSync(join(dist, 'index.html'))) throw new Error(`no build in ${dist}: npx vite build --outDir <folder>`)
   const cfg = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'))
   const rewrite = new RegExp('^' + cfg.rewrites[0].source + '$')
   const kept = new Map()
   const server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
-    let file = join(dist, path)
+    let file = join(from, path)
     if (!(existsSync(file) && statSync(file).isFile())) {
       if (!rewrite.test(path)) return res.writeHead(404).end()
-      file = join(dist, 'index.html')
+      file = join(from, 'index.html')
     }
     for (const h of cfg.headers[0].headers) res.setHeader(h.key, h.value)
     const type = TYPES[extname(file)] ?? 'application/octet-stream'
@@ -47,5 +51,11 @@ export async function serveBuild(dist) {
   })
   await new Promise(r => server.listen(0, '127.0.0.1', () => r(null)))
   const { port } = /** @type {import('node:net').AddressInfo} */ (server.address())
-  return { url: `http://localhost:${port}`, stop: () => server.close() }
+  return {
+    url: `http://localhost:${port}`,
+    stop: () => server.close(),
+    deploy: (/** @type {string} */ next) => {
+      from = next
+    },
+  }
 }

@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
+import { holdUpdateWhile } from '@/shared/lib/holdUpdate'
+
 import type { Undo } from './act'
 import type { Answer } from './answer'
 import type { Intent } from './intent'
@@ -44,11 +46,17 @@ export interface Talk {
 
 let talk: Talk = { said: [], thinking: false }
 let nth = 0
+let lastAt = 0
 const listeners = new Set<() => void>()
 const set = (next: Talk) => {
   talk = next
+  lastAt = Date.now()
   for (const l of listeners) l()
 }
+
+/** A new version would clear it, so it waits while the conversation is still a fresh one. */
+const FRESH_MS = 30 * 60 * 1000
+holdUpdateWhile(() => talk.thinking || (talk.said.length > 0 && Date.now() - lastAt < FRESH_MS))
 
 export const readTalk = (): Talk => talk
 export const useTalk = (): Talk =>

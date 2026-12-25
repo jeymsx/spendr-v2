@@ -80,10 +80,13 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      /* A new version waits until the app asks it to take over
+         (src/app/appUpdate.ts). This said 'autoUpdate' while doing just that:
+         the plugin drops that half of autoUpdate, without a word, for any
+         injectRegister but its own default. */
+      registerType: 'prompt',
       /* The registration script, deferred: as a plain script at the end of <head>
-         it held up the first paint. The worker itself, and autoUpdate, are as
-         before; it registers after the page has parsed instead of during. */
+         it held up the first paint. */
       injectRegister: 'script-defer',
       includeAssets: ['icons/icon-512.png', 'apple-touch-icon.png', 'favicon.png'],
       devOptions: { enabled: true },
