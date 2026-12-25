@@ -111,7 +111,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `cash-flow-chart`, `cash-flow-report` | The cash flow chart's labels; hovering and opening its bands |
 | `export-xlsx` | The spreadsheet export and what's in it |
 | `spending-dialogs-wrapped` | 1.0.1's fixes: Spending's columns, dialog buttons, Wrapped's share icon |
-| `csp` | The production build under `vercel.json`'s headers: no Content Security Policy refusals. Needs `npx vite build` first (not `npm run build` while a dev server runs: it rewrites `public/flags`, which crashed one); not in the default run |
+| `csp` | The production build under `vercel.json`'s headers: no Content Security Policy refusals. Needs `npm run build` first; not in the default run |
 | `website` | The website's features page and home. Needs the site on :4325 (`cd site && npm run dev -- --port 4325`); not in the default run |
 
 ## The parts they share
