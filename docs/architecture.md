@@ -16,7 +16,10 @@ network to save. Supabase is the copy that other devices sync from.
 - **Writes:** `src/db/*.js` (transactions, balances, trash, bills, wishes).
   Pages call these rather than writing tables directly.
 - **Balances are worked out, not stored by hand.** An account's balance is
-  its opening plus its transactions (`src/db/balances.ts`). A direct balance
+  its opening plus its transactions (the arithmetic in
+  `src/features/accounts/lib/balance.ts`, the writes in `src/db/balances.ts`).
+  A card always opens at nothing: what it owed when it was added is a
+  transaction. A direct balance
   write gets undone on the next reconcile.
 
 ## Sync (`src/sync/sync.ts`, `src/app/providers/SyncManager.tsx`)

@@ -32,6 +32,17 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ kind, title, desc }) => ({ kind, title, desc })),
   },
   {
+    version: '1.10.3',
+    date: '2026-12-25',
+    items: [
+      {
+        kind: 'improved',
+        title: 'Updates arrive by themselves',
+        desc: 'Open Spendr and the newest version comes in, with no closing and reopening.',
+      },
+    ],
+  },
+  {
     version: '1.10.2',
     date: '2026-12-25',
     items: [

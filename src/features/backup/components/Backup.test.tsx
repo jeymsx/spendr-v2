@@ -98,8 +98,8 @@ describe('Reset app', () => {
 
 describe('Restore backup', () => {
   /** Pick a file and land on the confirm step. */
-  async function pick(data: Record<string, unknown>) {
-    inspected.current = { data, exportedAt: null, counts: {}, missing: [] }
+  async function pick(data: Record<string, unknown>, oddCards: unknown[] = []) {
+    inspected.current = { data, oddCards, exportedAt: null, counts: {}, missing: [] }
     const { container } = render(<RestoreBackupSheet open onClose={() => {}} />)
     const input = container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement
     fireEvent.change(input, {
@@ -118,5 +118,23 @@ describe('Restore backup', () => {
     await pick({ version: 1, transactions: [] })
     expect(screen.getByText(/Your name, currency and theme stay as they are\./)).toBeTruthy()
     expect(screen.queryByText(/come from the backup too/)).toBeNull()
+  })
+
+  it('asks what a card owes when the file does not add up, and restores the answer', async () => {
+    const { restoreBackup } = await import('@/features/backup/lib/backup')
+    vi.mocked(restoreBackup).mockClear()
+    await pick({ version: 2 }, [{ name: 'Test Card', currency: 'PHP', fileOwes: 2500, ledgerOwes: 500 }])
+    const [ledger, file] = screen.getAllByRole('radio')
+    // What the transactions say, until told otherwise.
+    expect(ledger.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(file)
+    fireEvent.change(screen.getByPlaceholderText('RESTORE'), { target: { value: 'RESTORE' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Replace my data' }))
+    await waitFor(() => expect(restoreBackup).toHaveBeenCalledWith(expect.anything(), { keepOwed: ['Test Card'] }))
+  })
+
+  it('asks nothing about a file that adds up', async () => {
+    await pick({ version: 2 })
+    expect(screen.queryByRole('radio')).toBeNull()
   })
 })

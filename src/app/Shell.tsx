@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 
+import { settleCards } from '@/db/balances'
 import { dbReady, storageProblem } from '@/db/db'
 import { holdTables } from '@/db/held'
 import { useViewMode } from '@/shared/hooks/useViewMode'
@@ -29,6 +30,7 @@ export default function Shell() {
   useEffect(() => {
     dbReady.then(() => {
       if (storageProblem) setBlocked(true)
+      else settleCards().catch(err => console.error('[Balances] could not settle the cards:', err))
     })
   }, [])
 

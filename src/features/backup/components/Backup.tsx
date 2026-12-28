@@ -11,11 +11,13 @@ import { inspectBackup, restoreBackup } from '@/features/backup/lib/backup'
 import { eraseThisDevice } from '@/features/backup/lib/eraseDevice'
 import { IconTrash, inputClass } from '@/features/settings/components/Shared'
 import { IconUpload } from '@/shared/components/Icons'
+import { fmt } from '@/shared/lib/money/money'
 import { plural } from '@/shared/lib/plural'
 import { useAuth } from '@/shared/providers/AuthContext'
 import { useToast } from '@/shared/providers/ToastContext'
 import Button from '@/shared/ui/Button'
 import SectionLabel from '@/shared/ui/SectionLabel'
+import Segmented from '@/shared/ui/Segmented'
 import Sheet from '@/shared/ui/Sheet'
 
 export interface RestoreBackupSheetProps {
@@ -34,6 +36,8 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
   const [raw, setRaw] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [input, setInput] = useState('')
+  // Cards that do not add up in this file, whose own figure is the right one (lib/backup.ts oddCardsIn).
+  const [keepOwed, setKeepOwed] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -53,6 +57,7 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
     setRaw(null)
     setError('')
     setInput('')
+    setKeepOwed([])
     setLoading(false)
   }, [open])
 
@@ -82,7 +87,7 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
   async function handleRestore() {
     setLoading(true)
     try {
-      const res = await restoreBackup(raw!)
+      const res = await restoreBackup(raw!, { keepOwed })
       showToast(`Restored ${plural(res.counts.transactions, 'transaction')}`)
       // Reload so every live query re-reads from scratch rather than
       // reconciling a wholesale table replacement.
@@ -94,6 +99,7 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
     }
   }
 
+  const oddCards = info?.oddCards ?? []
   const c: Record<string, number> = info?.counts ?? {}
   const summary = (
     [
@@ -106,6 +112,8 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
       [c.goals, 'goals'],
       [c.badges, 'badges'],
       [c.challenges, 'challenges'],
+      [c.wishes, 'wishlist'],
+      [c.trips, 'trips'],
       [c.trash, 'recently deleted'],
     ] as Array<[number, string]>
   ).filter(([n]) => n > 0)
@@ -234,6 +242,33 @@ export function RestoreBackupSheet({ open, onClose }: RestoreBackupSheetProps) {
                 </div>
               ))}
             </div>
+
+            {oddCards.map(card => {
+              const kept = keepOwed.includes(card.name)
+              const owes = (n: number) => fmt(Math.max(0, n), card.currency)
+              return (
+                <div key={card.name}>
+                  <SectionLabel>What {card.name} owes</SectionLabel>
+                  <Segmented
+                    label={`What ${card.name} owes`}
+                    value={kept ? 'file' : 'ledger'}
+                    onChange={v =>
+                      setKeepOwed(was => (v === 'file' ? [...was, card.name] : was.filter(n => n !== card.name)))
+                    }
+                    options={[
+                      { value: 'ledger', label: owes(card.ledgerOwes) },
+                      { value: 'file', label: owes(card.fileOwes) },
+                    ]}
+                  />
+                  {/* Two lines kept for either, so choosing moves nothing. */}
+                  <p className="mt-2 px-1 min-h-9 text-12 leading-[18px] text-pretty text-slate-500 dark:text-slate-400">
+                    {kept
+                      ? 'The balance saved in the file. The difference is added as a correction.'
+                      : 'What its charges and payments add up to. The balance saved in the file is different.'}
+                  </p>
+                </div>
+              )
+            })}
 
             <p className="text-xs text-slate-500 dark:text-slate-400 text-center px-1">
               {hasSettings

@@ -1,6 +1,8 @@
-import { ledgerMoves, settleAccount } from '@/db/balances'
+import { cardOwedRow } from '@/db/accountWrites'
 import db, { SYNCED, UNSYNCED } from '@/db/db'
+import { isCard, ledgerMoves, settleAccount } from '@/features/accounts/lib/balance'
 import { PRIMED_META } from '@/features/achievements/lib/achievements'
+import { roundMoney } from '@/shared/lib/money/currency'
 import { toDateInput } from '@/shared/lib/txDate'
 import { queueRemoteDelete, resetLedgerWatermark } from '@/sync/sync'
 
@@ -66,7 +68,7 @@ interface LocalPrefs {
  */
 export const BACKUP_VERSION = 2
 
-const BACKUP_TABLES = [
+export const BACKUP_TABLES = [
   'transactions',
   'accounts',
   'categories',
@@ -125,11 +127,44 @@ export function inspectBackup(raw: string | object) {
 
   return {
     data,
+    oddCards: oddCardsIn(data),
     exportedAt: data.exportedAt ?? null,
     // A missing section counts none; a present one is an array (checked above) or something with a length.
     counts: Object.fromEntries(BACKUP_TABLES.map(t => [t, ((data[t] ?? []) as { length: number }).length])),
     missing: BACKUP_TABLES.filter(t => !Array.isArray(data[t])),
   }
+}
+
+/** A card whose balance in a backup is not what its transactions there come to. */
+export interface OddCard {
+  name: string
+  currency?: string
+  /** What the file's balance says is owed; below zero, a credit. */
+  fileOwes: number
+  /** What the card's charges and payments in the file come to. */
+  ledgerOwes: number
+}
+
+/**
+ * The cards in a backup that do not add up: every file saved between
+ * 2026-05 and 2026-12 from a card that was paid before 2026-09-13 has one
+ * (features/accounts/lib/balance.ts openingOf). The restore asks which
+ * figure is right rather than bringing the wrong one back.
+ *
+ * A file without its transactions has nothing to compare, and names none.
+ */
+export function oddCardsIn(data: BackupFile): OddCard[] {
+  if (!Array.isArray(data.accounts) || !Array.isArray(data.transactions)) return []
+  const moved = ledgerMoves(data.transactions as Transaction[])
+  const out: OddCard[] = []
+  for (const a of data.accounts as Account[]) {
+    if (!isCard(a) || typeof a.balance !== 'number' || !Number.isFinite(a.balance)) continue
+    const ledger = settleAccount(a, moved.get(a.name) ?? 0).balance
+    if (roundMoney(a.balance - ledger, a.currency) === 0) continue
+    // || 0: a card at nothing must not read as minus nothing.
+    out.push({ name: a.name, currency: a.currency, fileOwes: -a.balance || 0, ledgerOwes: -ledger || 0 })
+  }
+  return out
 }
 
 /** A row as a restore writes it: without the note of what the cloud last had. */
@@ -163,9 +198,12 @@ function withoutSyncedAt<T extends object>(row: T): T {
  *
  * Row ids are preserved, because transactions reference recurring.id.
  * `meta` is left untouched, and `balances` is rebuilt from the restored accounts.
+ *
+ * @param keepOwed  the cards from oddCards whose own figure in the file is the
+ *   right one: the difference goes in as a correction, like typing over Owed
  */
-export async function restoreBackup(raw: string | object) {
-  const { data, counts } = inspectBackup(raw)
+export async function restoreBackup(raw: string | object, { keepOwed = [] }: { keepOwed?: string[] } = {}) {
+  const { data, counts, oddCards } = inspectBackup(raw)
   const nowISO = new Date().toISOString()
 
   /**
@@ -228,18 +266,26 @@ export async function restoreBackup(raw: string | object) {
   const recurring = stamp(data.recurring as Recurring[] | undefined)
   const debts = stamp(data.debts as Debt[] | undefined)
   const transactions = stamp(data.transactions as Transaction[] | undefined)
-  /* Each account's opening, worked out from the balance it had in the file and
-     the ledger it will sit beside - a file from before openings has none, and
-     one from after has the same figure this gives. Balances are then worked
-     out from it, so they must add up from the start (db/balances.ts). */
-  const restoredMoves = ledgerMoves(Array.isArray(data.transactions) ? transactions : oldTxs)
+  // The difference on a card whose own figure was kept, as a row that explains it.
+  const corrections = oddCards
+    .filter(c => keepOwed.includes(c.name))
+    .map(c =>
+      cardOwedRow({ accountName: c.name, change: c.fileOwes - c.ledgerOwes, currency: c.currency, nowIso: nowISO }),
+    )
+    .filter(row => row !== null)
+  /* Each account's opening is the file's own. Only a file from before
+     openings (2026-10-09) has none, and then it is what its balance leaves
+     over from its transactions. Balances are worked out from the opening and
+     the ledger they will sit beside, so they add up from the start
+     (features/accounts/lib/balance.ts). */
+  const restoredMoves = ledgerMoves([...(Array.isArray(data.transactions) ? transactions : oldTxs), ...corrections])
   const accounts = stamp(data.accounts as Account[] | undefined).map(a => {
-    const { opening } = settleAccount({ ...a, opening: null }, restoredMoves.get(a.name) ?? 0)
+    const { opening, balance } = settleAccount(a, restoredMoves.get(a.name) ?? 0)
     /* A QR photo is a picture this app made (accounts/QrSheets.tsx), never an
        address: one pointing at another site would be fetched every time the
        account opened, saying so to whoever runs it. */
     const qr = typeof a.qrImage === 'string' && a.qrImage.startsWith('data:image/') ? a.qrImage : null
-    return { ...a, opening, qrImage: qr }
+    return { ...a, opening, balance, qrImage: qr }
   })
   const goals = stamp(data.goals as Goal[] | undefined)
   const badges = stampBadge(data.badges as BadgeRow[] | undefined)
@@ -322,6 +368,7 @@ export async function restoreBackup(raw: string | object) {
         await db.transactions.clear()
         await db.transactions.bulkAdd(transactions)
       }
+      if (corrections.length) await db.transactions.bulkAdd(corrections)
       if (Array.isArray(data.accounts)) {
         await db.accounts.clear()
         await db.accounts.bulkAdd(accounts)
@@ -385,7 +432,7 @@ export async function restoreBackup(raw: string | object) {
       if (Array.isArray(data.meta)) {
         // Rows of key and value, as buildBackupPayload writes them; anything else is skipped below.
         for (const row of data.meta as Array<{ key?: string; value?: unknown } | null | undefined>) {
-          if (!row?.key || !BACKUP_META_KEYS.includes(row.key)) continue
+          if (!isBackedUpSetting(row?.key)) continue
           await db.meta.put({ key: row.key, value: row.value, updatedAt: nowISO })
         }
       }
@@ -517,7 +564,7 @@ export async function restoreBackup(raw: string | object) {
  * since a database full of your money is not a first run. smartLogging is left
  * out too: it lets something leave the phone, and only a person says yes to that.
  */
-const BACKUP_META_KEYS = [
+export const BACKUP_META_KEYS = [
   'displayName',
   'userName',
   'currency',
@@ -531,7 +578,19 @@ const BACKUP_META_KEYS = [
   'dismissedBills',
   'yearPlan',
   'paydayPlan',
+  'dailyNudge',
+  'weekTries',
+  'tidyLeft',
 ]
+
+/**
+ * The settings, and what was done about each month's leftovers
+ * (features/budget/lib/rollover.ts sweptKey). One key a month, so it is known
+ * by its shape. Left out, a restored phone offered to move leftovers into a
+ * goal that the restored ledger shows being moved already.
+ */
+export const isBackedUpSetting = (key: unknown): key is string =>
+  typeof key === 'string' && (BACKUP_META_KEYS.includes(key) || /^swept-\d{4}-\d{2}$/.test(key))
 
 /**
  * Preferences that never reached Dexie.
@@ -602,15 +661,21 @@ export async function buildBackupPayload() {
     db.trips.toArray(),
   ])
 
+  // Worked out as it is written, so a file always adds up, whatever a row was left holding.
+  const moved = ledgerMoves(transactions)
+
   const meta = (await db.meta.toArray())
-    .filter(m => BACKUP_META_KEYS.includes(m.key))
+    .filter(m => isBackedUpSetting(m.key))
     .map(m => ({ key: m.key, value: m.value }))
 
   return {
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
     transactions,
-    accounts,
+    accounts: accounts.map(a => {
+      const { opening, balance } = settleAccount(a, moved.get(a.name) ?? 0)
+      return { ...a, opening, balance }
+    }),
     categories,
     templates,
     recurring,

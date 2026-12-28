@@ -71,6 +71,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `one-daily-amount` | Home and Forecast give one Left to spend, and Budget says when the money is tighter; an overdue card says so; a paid bill is no warning; milestones, badges and picked challenges (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
 | `clearer-lists` | Recurring gives real dates, with suggestions below your own bills; Debts say what for and when; each day in Transactions says what it came to; Goals say what each needs a month; a day’s badges and milestones share a line; nothing cut, squeezed away or overlapping (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
 | `live-sync` | Two devices: an expense on the phone reaches the laptop live |
+| `backup` | A whole account through a backup file and back, every table and setting; a card that does not add up is asked about; a card far over its limit says so |
 | `balances` | Two devices: every balance ends where the ledger says |
 | `report-a-bug` | Report a bug from the phone; the developer's inbox on the computer |
 | `year-wrapped` | The yearly Wrapped on phone and computer, light and dark; taking the plan; the plan check in a monthly Wrapped |

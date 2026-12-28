@@ -287,7 +287,7 @@ export async function recordCardOwed(
  */
 export async function createCard(row: Account, owed = 0) {
   await db.transaction('rw', [db.accounts, db.balances, db.transactions], async () => {
-    await db.accounts.add({ ...row, balance: 0, opening: await openingFor(row.name, 0, row.currency) })
+    await db.accounts.add({ ...row, balance: 0, opening: 0 })
     await db.balances.put({ account: row.name, balance: 0 })
     await recordCardOwed(row.name, Math.max(0, Number(owed) || 0), row.currency)
   })

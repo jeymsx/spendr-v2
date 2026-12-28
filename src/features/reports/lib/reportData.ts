@@ -2,6 +2,7 @@ import { createElement, type ReactElement } from 'react'
 
 import db from '@/db/db'
 import { bucketOf } from '@/features/accounts/lib/accountMeta'
+import { moveOn } from '@/features/accounts/lib/balance'
 import { statementDueDate } from '@/features/accounts/lib/creditBills'
 import { getCreditStatus, getNextCycleRange, cutoffDayOf } from '@/features/accounts/lib/creditCycle'
 import { isBudgeted } from '@/features/budget/lib/budgetLevels'
@@ -10,7 +11,6 @@ import { debtsNetAt } from '@/features/insights/lib/trend'
 import { isIncome, isLimitSpend, isSpend } from '@/features/transactions/lib/flows'
 import { spendingRows } from '@/features/transactions/lib/installments'
 import { scheduledCutoff } from '@/features/transactions/lib/scheduled'
-import { receivedAmount } from '@/features/transactions/lib/transferLegs'
 import { DEFAULT_CURRENCY } from '@/shared/lib/money/currency'
 import { RATES_META_KEY, sumInBase } from '@/shared/lib/money/fx'
 import { txBase } from '@/shared/lib/money/fxContext'
@@ -203,25 +203,7 @@ export async function fetchReportData(year: number, month: number, base = '', ra
   const endingBalances: Record<string, number> = {}
   for (const acct of accounts) {
     let bal = acct.balance ?? 0
-    for (const tx of afterMonthTxs) {
-      const a = tx.amount ?? 0
-      if (tx.type === 'expense') {
-        if (tx.account === acct.name) bal += a // reverse: expense reduced balance
-      } else if (tx.type === 'inflow') {
-        if (tx.account === acct.name) bal -= a // reverse: inflow increased balance
-      } else if (tx.type === 'transfer') {
-        const from = tx.fromAccount || tx.account
-        if (from === acct.name) bal += a // reverse: transfer out reduced balance
-        /* -a for every destination, credit included. applyBalanceEffect used
-           to special-case a transfer landing on a card as -a, and this line
-           was written to undo that. The special case is gone: it had the sign
-           backwards, so every card payment deepened the debt it was paying
-           off. A card is not an exception to "a transfer adds to where it
-           lands", which makes reversing one an ordinary subtraction. */
-        // What arrived - the received leg when the two ends differ in currency.
-        if (tx.toAccount === acct.name) bal -= receivedAmount(tx)
-      }
-    }
+    for (const tx of afterMonthTxs) bal -= moveOn(tx, acct.name)
     endingBalances[acct.name] = bal
   }
 

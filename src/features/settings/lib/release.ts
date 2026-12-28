@@ -20,7 +20,7 @@ import { version } from '../../../../package.json'
 export const APP_VERSION = version
 
 /** When this release went out, 'YYYY-MM-DD'. */
-export const RELEASE_DATE = '2026-12-25'
+export const RELEASE_DATE = '2026-12-29'
 
 export type ReleaseKind = 'new' | 'improved' | 'fixed'
 
@@ -42,9 +42,21 @@ export const SMALL_FIXES: ReleaseNote = { icon: 'settings', kind: 'fixed', title
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    icon: 'card',
+    kind: 'fixed',
+    title: 'One balance per card',
+    desc: 'Backups and Ask Spendr now give the same card balance as its own page.',
+  },
+  {
+    icon: 'card',
+    kind: 'new',
+    title: 'Far over the limit',
+    desc: 'A card well past its limit now says so, in case a payment is missing.',
+  },
+  {
     icon: 'phone',
     kind: 'improved',
-    title: 'Updates arrive by themselves',
-    desc: 'Open Spendr and the newest version comes in, with no closing and reopening.',
+    title: 'Fuller backups',
+    desc: "More settings come back, and a card that doesn't add up is asked about.",
   },
 ]

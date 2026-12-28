@@ -9,8 +9,10 @@ import LoanPaySheet from '@/features/accounts/components/LoanPaySheet'
 import UpdateValueSheet from '@/features/accounts/components/UpdateValueSheet'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { TYPE_LABEL, INVESTMENT_KIND_LABEL, bucketOf } from '@/features/accounts/lib/accountMeta'
+import { moveOn } from '@/features/accounts/lib/balance'
 import { cardDue, statementDueDate, daysToDue } from '@/features/accounts/lib/creditBills'
 import { getCreditStatus, getNextCycleRange, cutoffDayOf } from '@/features/accounts/lib/creditCycle'
+import { farOverLimit } from '@/features/accounts/lib/creditLimit'
 import { creditStatements } from '@/features/accounts/lib/creditStatements'
 import { estimateFinanceCharge, financeChargeLogged } from '@/features/accounts/lib/financeCharge'
 import { investmentStatus } from '@/features/accounts/lib/investments'
@@ -124,16 +126,10 @@ export default function WebAccountDetail() {
   // The balance after each row, newest first, worked back from today's (as the phone does).
   const withRunning = useMemo(() => {
     if (!account) return []
-    const isCard = account.type === 'credit'
     let bal = account.balance ?? 0
     return acctTxs.map(tx => {
       const balAfter = bal
-      if (tx.type === 'expense' && tx.account === account.name) bal += tx.amount ?? 0
-      else if (tx.type === 'inflow' && tx.account === account.name) bal -= tx.amount ?? 0
-      else if (tx.type === 'transfer') {
-        if (tx.fromAccount === account.name) bal += tx.amount ?? 0
-        if (tx.toAccount === account.name) bal += isCard ? receivedAmount(tx) : -receivedAmount(tx)
-      }
+      bal -= moveOn(tx, account.name)
       return { ...tx, balAfter }
     })
   }, [acctTxs, account])
@@ -353,6 +349,7 @@ export default function WebAccountDetail() {
     : TYPE_LABEL[account.type]
   const children = (accounts ?? []).filter(a => a.parentName === account.name)
   const limit = account.creditLimit ?? 0
+  const overLimit = farOverLimit(account, creditData?.currentBalance ?? 0)
   const chart = trend.map(p => ({ label: p.day, value: p.value }))
   const change = chart.length > 1 ? chart[chart.length - 1].value - chart[0].value : 0
   const late =
@@ -468,6 +465,27 @@ export default function WebAccountDetail() {
           )}
           <Btn size="sm" variant="primary" onClick={() => setPayOpen(true)}>
             Pay now
+          </Btn>
+        </div>
+      )}
+
+      {overLimit > 0 && (
+        <div
+          className="d-panel mb-6 px-6 py-4 flex items-center gap-3"
+          style={{
+            borderColor: 'color-mix(in srgb, var(--d-neg) 35%, var(--d-border))',
+            background: 'color-mix(in srgb, var(--d-neg) 5%, var(--d-panel))',
+          }}
+        >
+          <IAlert size={18} className="text-[var(--d-neg)]" />
+          <div className="flex-1 min-w-0 text-13">
+            <span className="font-semibold text-[var(--d-text)]">{fmt(overLimit, cur)} over its limit.</span>{' '}
+            <span className="text-[var(--d-text-2)]">
+              If your bank says you owe less, a payment may be missing here.
+            </span>
+          </div>
+          <Btn size="sm" onClick={() => setFormOpen('edit')}>
+            Correct it
           </Btn>
         </div>
       )}

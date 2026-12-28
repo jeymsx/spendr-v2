@@ -1,5 +1,7 @@
 /** Dexie rows to Supabase rows: the ledger, accounts, categories, debts, recurring. Part of sync/sync.ts. */
 
+import { openingOf } from '@/features/accounts/lib/balance'
+
 import type {
   Account,
   Category,
@@ -104,7 +106,8 @@ export function accountToRow(r: Account, userId: string): RemoteAccount {
     /* 033. What the account opened with; every device works the balance out
        from it and its own ledger (db/balances.ts reconcileBalances), so the
        balance above is only the sender's view of it. */
-    opening_balance: typeof r.opening === 'number' ? r.opening : null,
+    // A card opens at nothing (features/accounts/lib/balance.ts openingOf).
+    opening_balance: openingOf(r),
     currency: r.currency,
     credit_limit: r.creditLimit ?? null,
     statement_date: r.statementDate ?? null,

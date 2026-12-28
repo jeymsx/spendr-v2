@@ -1295,6 +1295,41 @@ describe('balances, worked out from the ledger', () => {
     expect(await cash()).toMatchObject({ opening: 1200, balance: 1100 })
   })
 
+  /* A card's opening is nothing (features/accounts/lib/balance.ts openingOf).
+     The wrong one, from payments once counted backwards, is on this device,
+     or in the cloud, or both; none of them may move the balance. */
+  it.each([
+    ['here', -1600, 0],
+    ['in the cloud', 0, -1600],
+    ['in both', -1600, -1600],
+  ])('puts a card right when the wrong opening is %s', async (_where, here, there) => {
+    const card = { id: 5, name: 'Test Card', type: 'credit', syncId: 'card' }
+    await tables.accounts.add(account({ ...card, opening: here, balance: here - 100, ...clean }))
+    await localTx({ txId: 'c', account: 'Test Card', amount: 900 })
+    await localTx({
+      txId: 'p',
+      type: 'transfer',
+      account: null,
+      fromAccount: 'Cash',
+      toAccount: 'Test Card',
+      amount: 800,
+    })
+    server.accounts = [
+      remoteAccount({
+        name: 'Test Card',
+        type: 'credit',
+        sync_id: 'card',
+        balance: there - 100,
+        opening_balance: there,
+        updated_at: earlier(6),
+      }),
+    ]
+    await pullChanges('u1', { only: new Set(['accounts']) })
+    const row = (await tables.accounts.toArray()).find(a => a.name === 'Test Card')!
+    expect(row).toMatchObject({ opening: 0, balance: -100 })
+    expect(accountToRow(row as unknown as Account, 'u1').opening_balance).toBe(0)
+  })
+
   it('sends an opening the cloud has a place for and no figure in, once', async () => {
     await tables.accounts.add(account({ opening: 1000, balance: 1000, ...clean }))
     server.accounts = [remoteAccount({ opening_balance: null, updated_at: earlier(1) })]

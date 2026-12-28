@@ -5,6 +5,7 @@ import { payLoan, recordValue, postFinanceCharge } from '@/db/accountWrites'
 import { postCardPayment } from '@/db/txHelpers'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { INVESTMENT_KIND_LABEL } from '@/features/accounts/lib/accountMeta'
+import { moveOn } from '@/features/accounts/lib/balance'
 import { cardDue, statementDueDate, daysToDue } from '@/features/accounts/lib/creditBills'
 import { getCreditStatus, getNextCycleRange, cutoffDayOf } from '@/features/accounts/lib/creditCycle'
 import { creditStatements } from '@/features/accounts/lib/creditStatements'
@@ -15,7 +16,6 @@ import { allocateGoals } from '@/features/goals/lib/goals'
 import OverdrawWarningSheet from '@/features/logging/components/OverdrawWarningSheet'
 import TxDetailSheet from '@/features/transactions/components/TxDetailSheet'
 import { editTransaction } from '@/features/transactions/lib/editTransaction'
-import { receivedAmount } from '@/features/transactions/lib/transferLegs'
 import PageHeader from '@/shared/components/PageHeader'
 import { useBack } from '@/shared/hooks/useBack'
 import useRates from '@/shared/hooks/useRates'
@@ -32,6 +32,7 @@ import AccountDetailCard from './accountDetail/AccountDetailCard'
 import AccountDetailEarmarks from './accountDetail/AccountDetailEarmarks'
 import AccountDetailHero from './accountDetail/AccountDetailHero'
 import AccountDetailLate from './accountDetail/AccountDetailLate'
+import AccountDetailOverLimit from './accountDetail/AccountDetailOverLimit'
 import AccountDetailTrend from './accountDetail/AccountDetailTrend'
 import { AccountFormSheet, QrViewerModal, TYPE_LABEL, fmt, nextOccurrenceDate } from './Accounts'
 import CardPaymentSheet from './CardPaymentSheet'
@@ -178,17 +179,10 @@ export default function AccountDetail() {
   // buckets keep the field the ledger renders.
   const txsWithRunning = useMemo((): RunningTx[] => {
     if (!account) return []
-    const acctIsCredit = account.type === 'credit'
     let bal = account.balance ?? 0
     return acctTxs.map(tx => {
       const balAfter = bal
-      if (tx.type === 'expense' && tx.account === account.name) bal += tx.amount ?? 0
-      else if (tx.type === 'inflow' && tx.account === account.name) bal -= tx.amount ?? 0
-      else if (tx.type === 'transfer') {
-        if (tx.fromAccount === account.name) bal += tx.amount ?? 0
-        // What arrived, which is the received leg across currencies.
-        if (tx.toAccount === account.name) bal += acctIsCredit ? receivedAmount(tx) : -receivedAmount(tx)
-      }
+      bal -= moveOn(tx, account.name)
       return { ...tx, balAfter }
     })
   }, [acctTxs, account])
@@ -563,6 +557,14 @@ export default function AccountDetail() {
         logFinanceCharge={logFinanceCharge}
         loggingCharge={loggingCharge}
       />
+
+      {isCredit && (
+        <AccountDetailOverLimit
+          account={account}
+          owed={creditData?.currentBalance ?? 0}
+          onEdit={() => setFormOpen(true)}
+        />
+      )}
 
       <AccountDetailCard
         isInvestment={isInvestment}

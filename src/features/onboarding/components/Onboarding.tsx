@@ -384,7 +384,7 @@ export default function Onboarding() {
           // A card's balance is its charges (features/accounts/lib/creditCycle.ts); what it owes today is one, below.
           balance: credit ? 0 : bal,
           // What its balance is worked out from from now on (db/balances.ts).
-          opening: await openingFor(acct.name, credit ? 0 : bal, currency),
+          opening: credit ? 0 : await openingFor(acct.name, bal, currency),
           ...(credit
             ? {
                 creditLimit: parseMoney(limits[acct.name]),
