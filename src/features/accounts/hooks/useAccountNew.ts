@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom'
 
 import { createInvestment, createCard } from '@/db/accountWrites'
 import { defaultRole, buildAccountRow, createAccount } from '@/features/accounts/components/Accounts'
+import { parentAtBank, presetBank } from '@/features/accounts/lib/accountBank'
 import { GRADIENT_PRESETS } from '@/features/accounts/lib/accountBrands'
-import { initialDraft, loanTerms, presetsMatching } from '@/features/accounts/lib/newAccountFlow'
+import { initialDraft, loanTerms, presetCalled, presetsMatching } from '@/features/accounts/lib/newAccountFlow'
 import { useBack } from '@/shared/hooks/useBack'
 import { useBackGuard, useLeaveGuard } from '@/shared/hooks/useBackGuard'
 import { useTable } from '@/shared/hooks/useTable'
@@ -28,16 +29,24 @@ export function useAccountNew() {
   const [saving, setSaving] = useState(false)
   const [created, setCreated] = useState(false)
   const [touchedName, setTouchedName] = useState(false)
+  /* What is in the bank search. Apart from the name: it was the same field, so
+     picking a bank you already had was a name you already had, and the flow
+     stopped there with no way to add a second account at it. */
+  const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
+  // Named by hand, so picking another bank leaves the name alone.
+  const [ownName, setOwnName] = useState(false)
+  // Whether it goes under the account already at that bank.
+  const [under, setUnder] = useState(false)
   const [currencyOpen, setCurrencyOpen] = useState(false)
 
   const [draft, setDraft] = useState<NewAccountDraft>(initialDraft())
 
   /* Leaving the flow - Back on the first step, the edge swipe, system Back -
-     asks once a name is typed or a step is behind you. Up to Accounts when
+     asks once a bank is picked or typed, or a step is behind you. Up to Accounts when
      it was opened cold, back to where you were otherwise (shared/hooks/useBack). */
   const leavePage = useBack('/accounts')
-  const leaveGuard = useLeaveGuard(!created && (draft.name.trim() !== '' || step > 0), leavePage)
+  const leaveGuard = useLeaveGuard(!created && (draft.preset !== '' || query.trim() !== '' || step > 0), leavePage)
   // System Back on a later step is the step back, as the header's button is.
   useBackGuard(!created && step > 0, () => {
     setStep(s => Math.max(s - 1, 0))
@@ -89,45 +98,47 @@ export function useAccountNew() {
       ? 'You already have an account with this name'
       : null
 
-  const canAdvance = current === 'institution' ? !nameProblem : true
+  const visiblePresets = useMemo(() => presetsMatching(query, filter), [query, filter])
 
-  const visiblePresets = useMemo(() => presetsMatching(draft.name, filter), [draft.name, filter])
+  /* The bank Continue would take: the tile that is on, or whatever is typed
+     when none is. '' is no bank at all, which cash and envelopes are. */
+  const bankChosen = draft.preset ? draft.bank : stripInvisible(query)
+
+  // The account already at this bank, if this one could go under it.
+  const parent = useMemo(() => parentAtBank(accounts ?? [], draft.bank, draft.type), [accounts, draft.bank, draft.type])
+
+  /** The name a bank's account starts with: the bank's, unless an account already has it. */
+  const nameFor = (suggested: string) => (taken.has(nameKey(suggested)) ? '' : suggested)
 
   function pickPreset(preset: PhAccountPreset) {
     /* Tapping the tile that is already on clears it.
 
        The grid is how you choose an institution, so it should also be how
-       you un-choose one - and the case that makes this matter is the one
-       where the name is rejected: tap BPI, get "you already have an account
-       with this name", and the only way out was to go to the field below and
-       delete the text the tile had just put there. The tile said "selected"
-       and offered no way to say otherwise.
-
-       Back to the draft's own defaults rather than just blanking the name.
-       The preset set four other fields on the way in - type, role, colour,
-       and the house colour the swatch row offers back - and leaving those
-       behind would mean an unnamed account still carrying BPI's crimson and
-       calling itself a bank.
-
-       touchedName goes back to false too. It exists to hold the error back
-       until you have interacted with the field, and clearing a name on
-       purpose should not immediately be told the name is missing. Both
-       advancing and saving set it themselves, so nothing stops validating. */
-    if (draft.name.trim() === preset.name) {
+       you un-choose one. Back to the draft's own defaults rather than just
+       forgetting the bank: the preset set four other fields on the way in -
+       type, role, colour, and the house colour the swatch row offers back -
+       and leaving those behind would mean an account at no bank still carrying
+       BPI's crimson. A name typed by hand stays. */
+    setUnder(false)
+    if (draft.preset === preset.name) {
       set({
-        name: '',
+        preset: '',
+        bank: '',
+        ...(ownName ? {} : { name: '' }),
         type: 'cash',
         role: defaultRole('cash'),
         color: GRADIENT_PRESETS[0].join(','),
         customColor: false,
         presetColor: null,
       })
-      setTouchedName(false)
       return
     }
 
     set({
-      name: preset.name,
+      preset: preset.name,
+      bank: presetBank(preset),
+      // Any number of accounts can be at one bank; only the name has to be new.
+      ...(ownName ? {} : { name: nameFor(preset.name) }),
       type: preset.type,
       role: defaultRole(preset.type),
       // An investment preset knows what kind it is - MP2, a fund, stocks.
@@ -144,6 +155,23 @@ export function useAccountNew() {
       // have been picked from the grid.
       presetColor: preset.color,
     })
+  }
+
+  /* An account already has this bank's name, which is why the name was left for
+     you to fill in - and the one time the field explains itself. */
+  const bankTaken = !!draft.bank && !ownName && taken.has(nameKey(draft.preset || draft.bank))
+
+  /** Typing looks for a bank, so it lets go of the one that was picked. */
+  function search(text: string) {
+    setQuery(text)
+    // From the whole list: the tile that is on can be behind another filter.
+    const on = draft.preset ? presetCalled(draft.preset) : undefined
+    if (on) pickPreset(on)
+  }
+
+  function setName(name: string) {
+    set({ name })
+    setOwnName(name.trim() !== '')
     setTouchedName(true)
   }
 
@@ -167,17 +195,27 @@ export function useAccountNew() {
 
   const nameRef = useRef<HTMLInputElement>(null)
 
+  /* The button is not greyed out for a missing name: pressing it goes to the
+     field and says why, which a dead button never did. */
+  function askForName() {
+    setTouchedName(true)
+    nameRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    nameRef.current?.focus({ preventScroll: true })
+  }
+
   function next() {
-    if (current === 'institution') {
-      setTouchedName(true)
-      if (nameProblem) {
-        // The button is disabled, so this only runs when something else calls
-        // next() - but keeping the scroll here means the reason is always one
-        // place, whatever route gets here.
-        nameRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        nameRef.current?.focus()
-        return
+    if (current === 'institution' && !draft.preset) {
+      // A bank off the list, typed. One on it, typed in full, is that one.
+      const known = bankChosen ? presetCalled(bankChosen) : undefined
+      if (known) pickPreset(known)
+      else if (draft.bank !== bankChosen) {
+        setUnder(false)
+        set({ bank: bankChosen, ...(ownName ? {} : { name: nameFor(bankChosen) }) })
       }
+    }
+    if (current === 'details' && nameProblem) {
+      askForName()
+      return
     }
     setStep(s => Math.min(s + 1, steps.length - 1))
   }
@@ -188,15 +226,19 @@ export function useAccountNew() {
   }
 
   async function save() {
+    /* Not only this step's own check: another device can sync an account with
+       this name while you stand on the last step. */
     if (nameProblem) {
-      setStep(0)
-      setTouchedName(true)
+      setStep(steps.indexOf('details'))
+      askForName()
       return
     }
     setSaving(true)
     try {
       const row = buildAccountRow({
-        name: stripInvisible(draft.name),
+        name: trimmed,
+        bank: stripInvisible(draft.bank) || null,
+        parentName: under && parent ? parent.name : null,
         type: draft.type,
         role: draft.role,
         color: draft.color,
@@ -239,7 +281,14 @@ export function useAccountNew() {
     saving,
     created,
     touchedName,
-    setTouchedName,
+    setName,
+    query,
+    search,
+    bankChosen,
+    bankTaken,
+    parent,
+    under,
+    setUnder,
     filter,
     setFilter,
     currencyOpen,
@@ -255,9 +304,7 @@ export function useAccountNew() {
     loanMonthsLeft,
     steps,
     current,
-    trimmed,
     nameProblem,
-    canAdvance,
     visiblePresets,
     pickPreset,
     nameRef,

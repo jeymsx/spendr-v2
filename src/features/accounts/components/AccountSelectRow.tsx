@@ -1,3 +1,4 @@
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { IconChevronRight } from '@/shared/components/Icons'
 import { fmt } from '@/shared/lib/money/money'
@@ -70,7 +71,7 @@ export default function AccountSelectRow({
     <button
       type="button"
       onClick={onClick}
-      aria-label={ariaLabel ? `${ariaLabel}: ${account?.name ?? 'none selected'}` : undefined}
+      aria-label={ariaLabel ? `${ariaLabel}: ${accountLabel(account) || 'none selected'}` : undefined}
       /* The same frame as the text fields it sits between - capsule, filled,
          hairline - because it is a field: it names a value and opens a picker
          to change it. It is 64px rather than the frame's 48, as a row of
@@ -107,7 +108,7 @@ export default function AccountSelectRow({
             account ? 'font-semibold text-slate-800 dark:text-white' : 'font-medium text-slate-400 dark:text-slate-500'
           }`}
         >
-          {account?.name ?? emptyText}
+          {accountLabel(account) || emptyText}
         </span>
         {(sub || (error && !account)) && (
           <span className="block mt-0.5 text-12 leading-4 truncate tabular-nums text-slate-500 dark:text-slate-400">

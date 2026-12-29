@@ -48,6 +48,8 @@ export interface AccountRowInput {
   lateFee?: string | number | null
   qrImage?: string | null
   parentName?: string | null
+  /** The bank it is at; left out, the row does not mention one (accountBank.ts bankToSave). */
+  bank?: string | null
   scheme?: string | null
   design?: string | null
   customColor?: boolean
@@ -70,6 +72,7 @@ export function buildAccountRow({
   lateFee,
   qrImage = null,
   parentName = null,
+  bank,
   scheme = '',
   design,
   customColor,
@@ -116,6 +119,8 @@ export function buildAccountRow({
     // a chosen design with null every time the edit form saved, and the
     // account form has no design field to put back.
     ...(design ? { design } : {}),
+    // The same: an account that has never said its bank is not made to by an unrelated edit.
+    ...(bank === undefined ? {} : { bank: bank || null }),
     // Same conditional spread, same reason: this row doubles as the patch for
     // db.accounts.update() when editing, and the edit form has no colour-
     // override field - an explicit key would clear the flag on every save.

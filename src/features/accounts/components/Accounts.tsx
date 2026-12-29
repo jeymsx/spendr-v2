@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import 'react-image-crop/dist/ReactCrop.css'
 import db from '@/db/db'
+import { isGrouped, presetBank } from '@/features/accounts/lib/accountBank'
 import {
   PALETTE,
   TYPE_OPTIONS,
@@ -239,7 +240,8 @@ export default function Accounts() {
   const flatAccts = useMemo(
     () =>
       (accounts ?? [])
-        .filter(a => !a.parentName && !parentNames.has(a.name))
+        // One whose parent is not here is on its own: it was in neither list, so it vanished.
+        .filter(a => !isGrouped(a, accounts ?? []) && !parentNames.has(a.name))
         .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999)),
     [accounts, parentNames],
   )
@@ -329,7 +331,7 @@ export default function Accounts() {
 
   function openFormWithPrefill(prefill: PhAccountPreset) {
     setEditingAccount(null)
-    setFormPrefill(prefill)
+    setFormPrefill({ ...prefill, bank: presetBank(prefill) })
     setFormOpen(true)
   }
 

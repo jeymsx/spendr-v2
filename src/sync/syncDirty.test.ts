@@ -150,7 +150,13 @@ class MemTable {
   }
   where(index: string) {
     return {
-      equals: (v: unknown) => new MemCollection(this, () => [...this.rows.values()].filter(r => r[index] === v)),
+      // A list is indexed by each thing in it, as goals.accounts is.
+      equals: (v: unknown) =>
+        new MemCollection(this, () =>
+          [...this.rows.values()].filter(r =>
+            Array.isArray(r[index]) ? (r[index] as unknown[]).includes(v) : r[index] === v,
+          ),
+        ),
       anyOf: (vs: unknown[]) =>
         new MemCollection(this, () => [...this.rows.values()].filter(r => vs.includes(r[index]))),
       // Only ever asked of a stamp, which compares as text.
@@ -997,6 +1003,145 @@ describe('a save made while a pull is writing', () => {
     await pullChanges('u1', { only: new Set(['accounts']) })
     duringRead = null
     expect(await unsentTables('u1')).toEqual(new Set(['goals']))
+  })
+})
+
+/**
+ * An account renamed on another device, met by one that has things of its own
+ * on the old name. Nothing finds an account but its name, so whatever is left
+ * on the old one belongs to nothing.
+ */
+describe('a rename made on another device', () => {
+  const parent = { name: 'GoTyme', syncId: 'p', updatedAt: earlier(1), syncedAt: earlier(1) }
+  const renamed = () => {
+    server.accounts = [
+      remoteAccount({ sync_id: 'p', name: 'Everyday', bank: 'GoTyme', updated_at: earlier(20) }),
+      remoteAccount({ sync_id: 'c', name: 'Travel Fund', parent_name: 'Everyday', updated_at: earlier(20) }),
+    ]
+  }
+
+  it.each([
+    ['before', ['p', 'c']],
+    ['after', ['c', 'p']],
+  ])('keeps a sub-account inside it, when the parent arrives %s it', async (_when, order) => {
+    await tables.accounts.add(account(parent))
+    await tables.accounts.add(
+      account({ name: 'Travel Fund', syncId: 'c', parentName: 'GoTyme', updatedAt: earlier(1), syncedAt: earlier(1) }),
+    )
+    renamed()
+    server.accounts.sort((a, b) => order.indexOf(a.sync_id as string) - order.indexOf(b.sync_id as string))
+    await pullChanges('u1', { only: new Set(['accounts']) })
+    await pullChanges('u1', { only: new Set(['accounts']) })
+    const rows = await tables.accounts.toArray()
+    expect(rows.map(r => [r.name, r.parentName ?? null])).toEqual([
+      ['Everyday', null],
+      ['Travel Fund', 'Everyday'],
+    ])
+    expect(rows.some(isUnsent)).toBe(false)
+  })
+
+  it('moves what only this device has: a sub-account, a bill, a goal, a template and a deleted entry', async () => {
+    await tables.accounts.add(account(parent))
+    await tables.accounts.add(account({ name: 'Rent jar', syncId: 'j', parentName: 'GoTyme', updatedAt: earlier(2) }))
+    await tables.recurring.add({
+      name: 'Rent',
+      toAccount: 'GoTyme',
+      account: 'Cash',
+      syncId: 'r',
+      updatedAt: earlier(2),
+    })
+    await tables.goals.add({ name: 'Trip', accounts: ['Cash', 'GoTyme'], syncId: 'g', updatedAt: earlier(2) })
+    await tables.templates.add({ name: 'Lunch', account: 'GoTyme', syncId: 't', updatedAt: earlier(2) })
+    await tables.trash.add({
+      syncId: 'x',
+      synced: 1,
+      deletedAt: earlier(2),
+      updatedAt: earlier(2),
+      txs: [{ txId: 'd', account: 'GoTyme', payment: 'GoTyme' }],
+    })
+    await tables.transactions.add({ txId: 'mine', account: 'GoTyme', payment: 'GoTyme', amount: 5, synced: 1 })
+    renamed()
+    await pullChanges('u1', { only: new Set(['accounts']) })
+    expect((await tables.accounts.toArray()).find(r => r.name === 'Rent jar')!.parentName).toBe('Everyday')
+    expect((await tables.recurring.toArray())[0]).toMatchObject({ account: 'Cash', toAccount: 'Everyday' })
+    expect((await tables.goals.toArray())[0].accounts).toEqual(['Cash', 'Everyday'])
+    expect((await tables.templates.toArray())[0].account).toBe('Everyday')
+    expect((await tables.trash.toArray())[0]).toMatchObject({
+      synced: 0,
+      txs: [{ txId: 'd', account: 'Everyday', payment: 'Everyday' }],
+    })
+    expect((await tables.transactions.toArray())[0]).toMatchObject({
+      account: 'Everyday',
+      payment: 'Everyday',
+      synced: 0,
+    })
+  })
+
+  /** Stamped now, the bill this device had would have beaten the newer one on its way. */
+  it('does not let the move beat a newer change to the same row', async () => {
+    await tables.accounts.add(account(parent))
+    await tables.recurring.add({
+      name: 'Rent',
+      amount: 100,
+      account: 'GoTyme',
+      syncId: 'r',
+      updatedAt: earlier(2),
+      syncedAt: earlier(2),
+    })
+    renamed()
+    server.recurring = [
+      { id: 1, user_id: 'u1', sync_id: 'r', name: 'Rent', amount: 150, account: 'Everyday', updated_at: earlier(21) },
+    ]
+    await pullChanges('u1', { only: new Set(['accounts', 'recurring']) })
+    expect((await tables.recurring.toArray())[0]).toMatchObject({ amount: 150, account: 'Everyday' })
+  })
+})
+
+describe('the bank an account is at', () => {
+  it('goes up and comes down', async () => {
+    await tables.accounts.add(account({ name: 'Travel Fund', bank: 'GoTyme', syncId: 'b' }))
+    await syncToSupabase('u1', { only: new Set(['accounts']) })
+    expect(sentTo('accounts')[0].rows[0]).toMatchObject({ name: 'Travel Fund', bank: 'GoTyme' })
+    server.accounts = [remoteAccount({ sync_id: 'n', name: 'Savings', bank: 'GoTyme' })]
+    await pullChanges('u1', { only: new Set(['accounts']) })
+    expect((await tables.accounts.toArray()).find(a => a.name === 'Savings')).toMatchObject({ bank: 'GoTyme' })
+  })
+
+  it('is not mentioned by an account that has never heard of one', async () => {
+    await tables.accounts.add(account())
+    await syncToSupabase('u1', { only: new Set(['accounts']) })
+    expect(sentTo('accounts')[0].rows[0]).not.toHaveProperty('bank')
+  })
+
+  it('is left out for a cloud that has no place for it (045 not run), and the account still goes', async () => {
+    await tables.accounts.add(account({ bank: 'GoTyme' }))
+    refuse = (_t, rows) =>
+      rows.some(r => 'bank' in r)
+        ? { message: "Could not find the 'bank' column of 'accounts' in the schema cache" }
+        : null
+    await syncToSupabase('u1', { only: new Set(['accounts']) })
+    expect(sentTo('accounts').at(-1)!.rows[0]).not.toHaveProperty('bank')
+    server.accounts = [remoteAccount({ updated_at: earlier(1) })]
+    await pullChanges('u1', { only: new Set(['accounts']) })
+    expect((await tables.accounts.toArray())[0].bank).toBe('GoTyme')
+  })
+
+  /** Read by a version from before there were banks, and called up to date. */
+  it('is taken by a device that already has the row without it, and is not an edit', async () => {
+    const id = await tables.accounts.add(account({ updatedAt: earlier(5), syncedAt: earlier(5) }))
+    server.accounts = [remoteAccount({ bank: 'GoTyme', updated_at: earlier(5) })]
+    await pullChanges('u1', { only: new Set(['accounts']) })
+    const row = await tables.accounts.get(id)
+    expect(row).toMatchObject({ bank: 'GoTyme', updatedAt: earlier(5) })
+    expect(isUnsent(row)).toBe(false)
+  })
+
+  it('taken off here stays off', async () => {
+    const id = await tables.accounts.add(account({ bank: 'GoTyme', updatedAt: earlier(5), syncedAt: earlier(5) }))
+    await tables.accounts.update(id, { bank: null })
+    server.accounts = [remoteAccount({ bank: 'GoTyme', updated_at: earlier(5) })]
+    await pullChanges('u1', { only: new Set(['accounts']) })
+    expect((await tables.accounts.get(id)).bank).toBeNull()
   })
 })
 

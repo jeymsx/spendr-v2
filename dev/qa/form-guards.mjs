@@ -1,8 +1,10 @@
 // Every form asks before typed input is thrown away, and none asks when
-// nothing would be lost.
+// nothing would be lost. It reloads some twenty pages, so ONLY=pages, goal or
+// account runs one part, to run them side by side.
 import { session, APP } from './harness.mjs'
 import { seedIdb } from './seed.mjs'
 let failures = 0
+const part = name => !process.env.ONLY || process.env.ONLY.split(',').includes(name)
 const check = (name, ok, detail = '') => {
   if (!ok) failures++
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  -- ' + detail : ''}`)
@@ -64,7 +66,7 @@ try {
     ['/inflow', 'main input[aria-label="Amount"]'],
     ['/transfer', 'main input[aria-label="Amount"]'],
   ]
-  for (const [p, sel] of pages) {
+  for (const [p, sel] of part('pages') ? pages : []) {
     // Untouched: Back just goes.
     await open(APP + '/transactions', 1500)
     await s.evaluate(`history.pushState(history.state, '', location.pathname)`)
@@ -87,65 +89,71 @@ try {
     )
   }
 
-  // A sheet form: typed, the scrim asks; Keep leaves it open; system Back asks too.
-  await open(APP + '/goals')
-  await click(
-    `[...document.querySelectorAll('#app-main button')].find(b => /New goal|Add goal|^\\+$/i.test(b.getAttribute('aria-label') || b.innerText))`,
-  )
-  await s.sleep(900)
-  await typeIn('[role=dialog] input', 'Trip')
-  await click(`document.querySelector('.sheet-overlay')`)
-  await s.sleep(900)
-  const scrimAsk = await asking()
-  await keep()
-  const stillOpen = await s.evaluate(`[...document.querySelectorAll('[role=dialog]')].length`)
-  await s.evaluate('history.back()')
-  await s.sleep(900)
-  const backAsk = await asking()
-  await click(`[...document.querySelectorAll('[role=dialog] button')].find(b => /^Discard$/.test(b.innerText.trim()))`)
-  await s.sleep(900)
-  const gone = await s.evaluate(`[...document.querySelectorAll('[role=dialog]')].length`)
-  check(
-    'a typed sheet form asks on the scrim and on Back',
-    scrimAsk && stillOpen >= 1 && backAsk && gone === 0 && (await path()) === '/goals',
-    JSON.stringify({ scrimAsk, stillOpen, backAsk, gone, at: await path() }),
-  )
+  if (part('goal')) {
+    // A sheet form: typed, the scrim asks; Keep leaves it open; system Back asks too.
+    await open(APP + '/goals')
+    await click(
+      `[...document.querySelectorAll('#app-main button')].find(b => /New goal|Add goal|^\\+$/i.test(b.getAttribute('aria-label') || b.innerText))`,
+    )
+    await s.sleep(900)
+    await typeIn('[role=dialog] input', 'Trip')
+    await click(`document.querySelector('.sheet-overlay')`)
+    await s.sleep(900)
+    const scrimAsk = await asking()
+    await keep()
+    const stillOpen = await s.evaluate(`[...document.querySelectorAll('[role=dialog]')].length`)
+    await s.evaluate('history.back()')
+    await s.sleep(900)
+    const backAsk = await asking()
+    await click(
+      `[...document.querySelectorAll('[role=dialog] button')].find(b => /^Discard$/.test(b.innerText.trim()))`,
+    )
+    await s.sleep(900)
+    const gone = await s.evaluate(`[...document.querySelectorAll('[role=dialog]')].length`)
+    check(
+      'a typed sheet form asks on the scrim and on Back',
+      scrimAsk && stillOpen >= 1 && backAsk && gone === 0 && (await path()) === '/goals',
+      JSON.stringify({ scrimAsk, stillOpen, backAsk, gone, at: await path() }),
+    )
 
-  // An untouched sheet form just closes.
-  await click(
-    `[...document.querySelectorAll('#app-main button')].find(b => /New goal|Add goal|^\\+$/i.test(b.getAttribute('aria-label') || b.innerText))`,
-  )
-  await s.sleep(900)
-  await click(`document.querySelector('.sheet-overlay')`)
-  await s.sleep(900)
-  check(
-    'an untouched sheet form closes on the scrim',
-    !(await asking()) && (await s.evaluate(`document.querySelectorAll('[role=dialog]').length`)) === 0,
-  )
+    // An untouched sheet form just closes.
+    await click(
+      `[...document.querySelectorAll('#app-main button')].find(b => /New goal|Add goal|^\\+$/i.test(b.getAttribute('aria-label') || b.innerText))`,
+    )
+    await s.sleep(900)
+    await click(`document.querySelector('.sheet-overlay')`)
+    await s.sleep(900)
+    check(
+      'an untouched sheet form closes on the scrim',
+      !(await asking()) && (await s.evaluate(`document.querySelectorAll('[role=dialog]').length`)) === 0,
+    )
+  }
 
-  // New account: system Back on a later step is a step back.
-  await open(APP + '/accounts/new')
-  await typeIn('main input', 'QA Wallet')
-  await click(
-    `[...document.querySelectorAll('#app-main button, main button')].find(b => /^Continue/.test(b.innerText.trim()))`,
-  )
-  await s.sleep(1000)
-  const stepTwo = await s.evaluate(`document.querySelector('main')?.innerText.match(/\\d\\/\\d/)?.[0]`)
-  await s.evaluate('history.back()')
-  await s.sleep(900)
-  const stepBack = await s.evaluate(`document.querySelector('main')?.innerText.match(/\\d\\/\\d/)?.[0]`)
-  check(
-    'New account: system Back steps back',
-    stepTwo &&
-      stepTwo.startsWith('2') &&
-      stepBack?.startsWith('1') &&
-      (await path()) === '/accounts/new' &&
-      !(await asking()),
-    `${stepTwo} -> ${stepBack}`,
-  )
-  await s.evaluate('history.back()')
-  await s.sleep(900)
-  check('New account: then Back on the first step asks', await asking(), String(await asking()))
+  if (part('account')) {
+    // New account: system Back on a later step is a step back.
+    await open(APP + '/accounts/new')
+    await typeIn('main input', 'QA Wallet')
+    await click(
+      `[...document.querySelectorAll('#app-main button, main button')].find(b => /^Continue/.test(b.innerText.trim()))`,
+    )
+    await s.sleep(1000)
+    const stepTwo = await s.evaluate(`document.querySelector('main')?.innerText.match(/\\d\\/\\d/)?.[0]`)
+    await s.evaluate('history.back()')
+    await s.sleep(900)
+    const stepBack = await s.evaluate(`document.querySelector('main')?.innerText.match(/\\d\\/\\d/)?.[0]`)
+    check(
+      'New account: system Back steps back',
+      stepTwo &&
+        stepTwo.startsWith('2') &&
+        stepBack?.startsWith('1') &&
+        (await path()) === '/accounts/new' &&
+        !(await asking()),
+      `${stepTwo} -> ${stepBack}`,
+    )
+    await s.evaluate('history.back()')
+    await s.sleep(900)
+    check('New account: then Back on the first step asks', await asking(), String(await asking()))
+  }
 } finally {
   await s.close()
   console.log(`\n${failures ? failures + ' FAILED' : 'all passed'}`)

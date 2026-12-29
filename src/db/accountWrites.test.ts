@@ -86,15 +86,8 @@ vi.mock('./balances', () => ({
   },
 }))
 
-const {
-  payLoan,
-  cardOwedChange,
-  cardOwedRow,
-  recordCardOwed,
-  createCard,
-  renameAccountInTransactions,
-  postFinanceCharge,
-} = await import('./accountWrites')
+const { payLoan, cardOwedChange, cardOwedRow, recordCardOwed, createCard, postFinanceCharge } =
+  await import('./accountWrites')
 
 const LOAN = {
   id: 7,
@@ -277,39 +270,6 @@ describe('recordCardOwed and createCard', () => {
     await createCard({ name: 'Amex', type: 'credit', currency: 'PHP' }, 0)
     expect(store.accounts.map(a => a.name)).toEqual(['Car Loan', 'BPI', 'Visa', 'Amex'])
     expect(store.transactions).toHaveLength(1) // only the loan payment the suite starts with
-  })
-})
-
-/**
- * Transactions have no updating hook, so a rename that only changed the name
- * left the rows marked as already synced: no other device ever heard of it.
- */
-describe('renameAccountInTransactions', () => {
-  it('renames every place a transaction names the account, and marks each row to sync', async () => {
-    // No dates: the rename never reads one.
-    store.transactions = [
-      { id: 1, type: 'expense', account: 'BPI', amount: 1, synced: 1, updatedAt: 'old' },
-      { id: 2, type: 'transfer', fromAccount: 'BPI', toAccount: 'Cash', amount: 1, synced: 1, updatedAt: 'old' },
-      { id: 3, type: 'transfer', fromAccount: 'Cash', toAccount: 'BPI', amount: 1, synced: 1, updatedAt: 'old' },
-      { id: 4, type: 'expense', account: 'Cash', amount: 1, synced: 1, updatedAt: 'old' },
-    ] as Transaction[]
-    await renameAccountInTransactions('BPI', 'BPI Payroll', '2026-10-08T01:00:00.000Z')
-    const [a, b, c, d] = store.transactions
-    expect(a).toMatchObject({ account: 'BPI Payroll', synced: 0, updatedAt: '2026-10-08T01:00:00.000Z' })
-    expect(b).toMatchObject({
-      fromAccount: 'BPI Payroll',
-      toAccount: 'Cash',
-      synced: 0,
-      updatedAt: '2026-10-08T01:00:00.000Z',
-    })
-    expect(c).toMatchObject({
-      fromAccount: 'Cash',
-      toAccount: 'BPI Payroll',
-      synced: 0,
-      updatedAt: '2026-10-08T01:00:00.000Z',
-    })
-    // Untouched: nothing to push.
-    expect(d).toMatchObject({ account: 'Cash', synced: 1, updatedAt: 'old' })
   })
 })
 

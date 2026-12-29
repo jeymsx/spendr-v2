@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+import { accountLabel, bankBeside } from '@/features/accounts/lib/accountBank'
 import { TYPE_LABEL, INVESTMENT_KIND_LABEL } from '@/features/accounts/lib/accountMeta'
 import { useAccountsView } from '@/features/accounts/lib/accounts'
 import { cardDue, upcomingDueDate } from '@/features/accounts/lib/creditBills'
@@ -298,8 +299,11 @@ export default function WebAccounts() {
                 render: r => (
                   <span className="flex items-center gap-2.5 min-w-0" style={{ paddingLeft: r.depth ? 26 : 0 }}>
                     <AccountTile account={r.acct} size="sm" />
-                    <MiddleTruncate text={r.acct.name} className="font-medium" />
-                    {r.depth > 0 && <span className="d-cell-faint text-12 truncate">in {r.acct.parentName}</span>}
+                    <MiddleTruncate text={accountLabel(r.acct)} className="font-medium" />
+                    {/* "Travel Fund · GoTyme" under GoTyme has said it already. */}
+                    {r.depth > 0 && r.acct.parentName !== bankBeside(r.acct) && (
+                      <span className="d-cell-faint text-12 truncate">in {r.acct.parentName}</span>
+                    )}
                   </span>
                 ),
               },

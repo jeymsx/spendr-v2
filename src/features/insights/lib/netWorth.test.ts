@@ -13,6 +13,13 @@ const loan = { name: 'Car Loan', type: 'loan', balance: -400000, currency: 'PHP'
 const card = { name: 'Card', type: 'credit', balance: 0, currency: 'PHP', cutoffDate: 25, dueDate: 10 }
 const charge = { type: 'expense', account: 'Card', amount: 1500, date: new Date().toISOString() }
 
+it('counts an account inside another once, and the one it is in once', () => {
+  const goTyme = { name: 'GoTyme', type: 'bank', balance: 1000, currency: 'PHP' }
+  const travel = { ...goTyme, name: 'Travel Fund', bank: 'GoTyme', parentName: 'GoTyme', balance: 200 }
+  const b = netWorthBreakdown({ accounts: [goTyme, travel] as Account[], transactions: [], view: 'PHP', rates: null })
+  expect(b.total).toBe(1200)
+})
+
 describe('which pile an account is in', () => {
   it('fixes the kinds whose meaning never changes, and honours Counts as for the rest', () => {
     expect(bucketOf(card)).toBe('credit')

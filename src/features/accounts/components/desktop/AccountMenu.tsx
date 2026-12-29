@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from 'react'
 
 import { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { TYPE_LABEL } from '@/features/accounts/lib/accountMeta'
 import { fmt } from '@/shared/lib/money/money'
 import { ICheck } from '@/shared/ui/desktop/Icons'
@@ -110,7 +111,7 @@ function Item({ acct, selected, creditAvailMap, onPick, child = false }: ItemPro
     >
       <AccountChip acct={acct} size={child ? 'sm' : 'md'} />
       <span className="flex-1 min-w-0">
-        <span className="d-acct-name truncate">{acct.name}</span>
+        <span className="d-acct-name truncate">{accountLabel(acct)}</span>
         <span className="d-acct-sub truncate">{TYPE_LABEL[acct.type] ?? acct.type}</span>
       </span>
       <span className="shrink-0">

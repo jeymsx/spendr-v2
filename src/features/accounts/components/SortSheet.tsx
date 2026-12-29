@@ -10,6 +10,8 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 
 import db from '@/db/db'
 import { useCreditAvailMap } from '@/features/accounts/hooks/useCreditAvailMap'
+import { isGrouped } from '@/features/accounts/lib/accountBank'
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { TYPE_LABEL } from '@/features/accounts/lib/accountMeta'
 import { useSortSensors } from '@/shared/hooks/useSortSensors'
 import { fmt } from '@/shared/lib/money/money'
@@ -59,7 +61,7 @@ export function SortableAccountItem({ acct, childCount, creditAvailMap }: Sortab
       <div className="flex-1 flex items-center gap-3 pl-1 pr-4 py-3 min-w-0">
         <AccountCardFace acct={acct} />
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{acct.name}</p>
+          <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{accountLabel(acct)}</p>
           <p className="text-xs text-slate-400 dark:text-slate-500 truncate">
             {TYPE_LABEL[acct.type] ?? acct.type}
             {childCount > 0 && ` · ${childCount} sub-account${childCount !== 1 ? 's' : ''}`}
@@ -99,7 +101,7 @@ export function AccountSortSheet({ open, onClose, accounts }: AccountSortSheetPr
   const topLevel = useMemo(
     () =>
       accounts
-        .filter(a => parentNames.has(a.name) || !a.parentName)
+        .filter(a => parentNames.has(a.name) || !isGrouped(a, accounts))
         .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999)),
     [accounts, parentNames],
   )

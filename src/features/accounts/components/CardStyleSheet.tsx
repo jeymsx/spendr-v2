@@ -5,6 +5,8 @@ import { CardDesignGallery, ColorRail } from './CardStyle'
 /** The card being styled, as features/accounts/components/CardStyle.tsx reads it. */
 export interface CardStyleDraft {
   name: string
+  /** The bank it is at, '' for none: the logo comes from here (accountBank.ts). */
+  bank: string
   type: string
   color: string
   customColor: boolean

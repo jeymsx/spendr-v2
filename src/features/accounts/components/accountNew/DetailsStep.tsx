@@ -1,5 +1,6 @@
 import { TYPE_OPTIONS, ROLE_OPTIONS, defaultRole } from '@/features/accounts/components/Accounts'
 import { ColorRail, SchemeRail } from '@/features/accounts/components/CardStyle'
+import { inputClass } from '@/features/accounts/components/Shared'
 import { INVESTMENT_KINDS } from '@/features/accounts/lib/accountMeta'
 import { currencyOf, symbolOf } from '@/shared/lib/money/currency'
 import { baseDecimals } from '@/shared/lib/money/money'
@@ -11,8 +12,10 @@ import PickSelect from '@/shared/ui/PickSelect'
 import Rail from '@/shared/ui/Rail'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Segmented from '@/shared/ui/Segmented'
+import Switch from '@/shared/ui/Switch'
 
 import type { NewAccountDraft } from '@/features/accounts/components/NewCardStyleStep'
+import type { Account } from '@/types'
 
 export interface DetailsStepProps {
   draft: NewAccountDraft
@@ -22,9 +25,19 @@ export interface DetailsStepProps {
   isInvestment: boolean
   isHolding: boolean
   setCurrencyOpen: (open: boolean) => void
+  setName: (name: string) => void
+  nameRef: React.RefObject<HTMLInputElement>
+  /** Why the name will not do, once there is a reason to say so. */
+  nameError: string | null
+  /** An account is already called what this bank is. */
+  bankTaken: boolean
+  /** The account at the same bank this one could go under. */
+  parent: Account | null
+  under: boolean
+  setUnder: (under: boolean) => void
 }
 
-/** The new-account flow's details step: kind, role, opening figure. Part of ../AccountNew.tsx. */
+/** The new-account flow's details step: name, kind, role, opening figure. Part of ../AccountNew.tsx. */
 export function DetailsStep({
   draft,
   set,
@@ -33,9 +46,55 @@ export function DetailsStep({
   isInvestment,
   isHolding,
   setCurrencyOpen,
+  setName,
+  nameRef,
+  nameError,
+  bankTaken,
+  parent,
+  under,
+  setUnder,
 }: DetailsStepProps) {
   return (
     <div className="px-5 mt-4 space-y-7">
+      <div>
+        <SectionLabel htmlFor="new-account-name" error={nameError}>
+          Account name
+        </SectionLabel>
+        <input
+          id="new-account-name"
+          ref={nameRef}
+          value={draft.name}
+          onChange={e => setName(e.target.value)}
+          placeholder="e.g. Travel Fund or Savings"
+          maxLength={40}
+          autoComplete="off"
+          className={inputClass(!!nameError)}
+        />
+        {bankTaken && (
+          <p className="text-12 text-slate-500 dark:text-slate-400 mt-2 px-1">
+            You already have an account called {draft.preset || draft.bank}, so this one needs a name of its own.
+          </p>
+        )}
+      </div>
+
+      {/* One bank app, several pots. Off until asked for: most second
+          accounts at a bank are accounts of their own. */}
+      {parent && (
+        <div>
+          <div className="flex items-center justify-between gap-4 px-1">
+            <span className="min-w-0 text-14 font-medium text-slate-800 dark:text-white truncate">
+              Add under {parent.name}
+            </span>
+            <Switch on={under} onChange={setUnder} label={`Add under ${parent.name}`} />
+          </div>
+          <p className="text-12 text-slate-500 dark:text-slate-400 mt-2 px-1">
+            {under
+              ? `If ${parent.name}’s balance already includes this money, leave the balance at zero and transfer it in.`
+              : 'Shows the two together, with one total.'}
+          </p>
+        </div>
+      )}
+
       <div>
         <SectionLabel>Account type</SectionLabel>
         {/* A real <select>, because this runs as a PWA on iOS and iOS
@@ -75,7 +134,11 @@ export function DetailsStep({
               [color-scheme:light] dark:[color-scheme:dark]"
             options={TYPE_OPTIONS.map(t => ({ value: t.value, label: t.label }))}
           />
-          <span className="shrink-0 pointer-events-none text-slate-400 dark:text-slate-500" aria-hidden="true">
+          {/* The phone's select has no arrow of its own; the computer's menu draws one. */}
+          <span
+            className="shrink-0 pointer-events-none text-slate-400 dark:text-slate-500 [html.web_&]:hidden"
+            aria-hidden="true"
+          >
             <svg
               width="16"
               height="16"

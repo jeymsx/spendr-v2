@@ -10,6 +10,7 @@
 import { useEffect, useId, useRef } from 'react'
 
 import { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { fmtCompact } from '@/shared/lib/money/money'
 import { cx } from '@/shared/ui/cx'
 import { EASE_MOVE } from '@/shared/ui/motion'
@@ -362,7 +363,9 @@ export function AccountPickRail({
               {on && <IconCheck size={10} />}
             </span>
 
-            <span className="mt-2 block truncate text-12 font-semibold text-slate-800 dark:text-white">{a.name}</span>
+            <span className="mt-2 block truncate text-12 font-semibold text-slate-800 dark:text-white">
+              {accountLabel(a)}
+            </span>
             <span className="mt-0.5 block truncate text-11 tabular-nums text-slate-400 dark:text-slate-500">
               {fmtCompact(a.balance ?? 0)}
             </span>

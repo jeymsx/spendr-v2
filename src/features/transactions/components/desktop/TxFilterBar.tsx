@@ -1,3 +1,4 @@
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { useTagChoices } from '@/features/tags/hooks/useTagChoices'
 import { DATE_OPTS } from '@/features/transactions/lib/shared'
 import { toDateInput } from '@/shared/lib/txDate'
@@ -140,7 +141,7 @@ export function TxFilterBar({
                   }
                 />
                 <AccountTile account={a} size="sm" />
-                <span className="flex-1 truncate">{a.name}</span>
+                <span className="flex-1 truncate">{accountLabel(a)}</span>
               </label>
             )
           })}

@@ -1,7 +1,9 @@
 /** The sheets the account form opens over itself: the page's delete modal, card style, QR crop and currency. Part of ./AccountFormSheet.tsx. */
 
+import BankPickerSheet from '@/features/accounts/components/BankPickerSheet'
 import { CardStyleSheet } from '@/features/accounts/components/CardStyleSheet'
 import { QrCropSheet } from '@/features/accounts/components/QrSheets'
+import { bankOf } from '@/features/accounts/lib/accountBank'
 import CurrencyPickerSheet from '@/shared/components/CurrencyPickerSheet'
 import { IconTrash } from '@/shared/components/Icons'
 import Sheet from '@/shared/ui/Sheet'
@@ -67,6 +69,18 @@ export default function AccountFormOverlays({ f, isPage, draft, deleteBody }: Ac
           f.setQrSrc(null)
         }}
         onConfirm={base64 => f.setQrImage(base64)}
+      />
+
+      <BankPickerSheet
+        open={f.bankOpen}
+        onClose={() => f.setBankOpen(false)}
+        selected={draft.bank}
+        canClear={!bankOf({ name: f.name, type: f.type })}
+        onSelect={(bank, preset) => {
+          f.setBank(bank)
+          // Its house colour too, unless the colour was somebody's own choice.
+          if (preset && !f.customColor) f.setColor(preset.color)
+        }}
       />
 
       <CurrencyPickerSheet

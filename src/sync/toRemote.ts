@@ -119,6 +119,10 @@ export function accountToRow(r: Account, userId: string): RemoteAccount {
     color: r.color,
     qr_image: r.qrImage ?? null,
     parent_name: r.parentName ?? null,
+    /* 045. Left out, not sent as null, by a device that has never heard whether
+       there is one: a version from before banks read the row without it, and
+       its first edit after updating would clear what another device had said. */
+    ...(r.bank !== undefined ? { bank: r.bank } : {}),
     // Optional: see OPTIONAL_ACCOUNT_COLS below. Dropped and retried if the
     // remote table has not had migration 005 applied yet.
     design: r.design ?? null,

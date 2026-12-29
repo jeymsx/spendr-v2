@@ -26,6 +26,8 @@
 import { parseHex, toHex, relativeLuminance } from '@/shared/lib/color'
 import { symbolOf } from '@/shared/lib/money/currency'
 
+import { saysBank } from './phAccounts'
+
 import type { Account } from '@/types'
 
 /** A pair of gradient stops, lighter first. */
@@ -347,8 +349,26 @@ function withCurrency(brand: AccountBrand, account: Partial<Account> | null | un
   return { ...brand, symbol: symbolOf(cur) }
 }
 
+/**
+ * The words an account's look is read from: its bank, when it says one the name
+ * does not. "Maya Black" at Maya goes by its name, which knows more than the
+ * bank does.
+ */
+function lookOf(account: Partial<Account> | null | undefined): string | undefined {
+  const bank = account?.bank?.trim()
+  return bank && !saysBank(account?.name, bank) ? bank : account?.name
+}
+
+/* A Maya card is the black one, and its savings have a look of their own. The
+   name used to be the only thing that could say so ("Maya Black"); at a bank
+   picked as Maya, the kind of account does. */
+const MAYA_BY_TYPE: Partial<Record<string, string>> = { credit: 'mayacredit', savings: 'mayasavings' }
+
 function brandOf(account: Partial<Account> | null | undefined): AccountBrand {
-  const key = norm(account?.name)
+  const look = lookOf(account)
+  const plain = norm(look)
+  const fromBank = look !== account?.name
+  const key = (fromBank && plain === 'maya' && MAYA_BY_TYPE[account?.type ?? '']) || plain
   const isCredit = account?.type === 'credit'
 
   for (const [pattern, brandKey, mark] of NAME_RULES) {
@@ -356,8 +376,8 @@ function brandOf(account: Partial<Account> | null | undefined): AccountBrand {
       const brand: AccountBrand = {
         key: brandKey,
         mark,
-        monogram: monogram(account?.name),
-        logoKeys: [brandKey, ...logoCandidates(account?.name)],
+        monogram: monogram(look),
+        logoKeys: [brandKey, ...logoCandidates(look)],
         // A brand whose own identity is already the card product - Maya's
         // black card, SPayLater - is left alone; deepening it twice would
         // take it to near-black.
@@ -395,8 +415,8 @@ function brandOf(account: Partial<Account> | null | undefined): AccountBrand {
     return {
       key: 'custom',
       mark,
-      monogram: monogram(account?.name),
-      logoKeys: logoCandidates(account?.name),
+      monogram: monogram(look),
+      logoKeys: logoCandidates(look),
       ...asCredit(own, isCredit),
     }
   }
@@ -404,8 +424,8 @@ function brandOf(account: Partial<Account> | null | undefined): AccountBrand {
   return {
     key: 'fallback',
     mark,
-    monogram: monogram(account?.name),
-    logoKeys: logoCandidates(account?.name),
+    monogram: monogram(look),
+    logoKeys: logoCandidates(look),
     ...asCredit({ from: '#3f4a5a', to: '#26303c' }, isCredit),
   }
 }

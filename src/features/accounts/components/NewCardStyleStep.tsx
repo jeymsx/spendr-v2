@@ -1,3 +1,4 @@
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import Confetti from '@/shared/components/Confetti'
 import Button from '@/shared/ui/Button'
 
@@ -8,6 +9,8 @@ import type { CardStyleDraft, CardStylePatch } from './CardStyleSheet'
 
 /** The new-account flow's draft (features/accounts/components/AccountNew): every field as typed. */
 export interface NewAccountDraft extends CardStyleDraft {
+  /** The tile picked in the bank grid, by its name; '' for none. */
+  preset: string
   role: string
   startingBal: string
   /** What a card already owes when it is added; blank for a new one. */
@@ -121,7 +124,10 @@ export function CreatedStep({ draft, onDone, onAddTransaction }: CreatedStepProp
       <div className="all-set-words">
         <h2 className="text-28 font-bold tracking-tight text-slate-900 dark:text-white">You&rsquo;re all set</h2>
         <p className="mt-2 text-14 leading-relaxed text-slate-500 dark:text-slate-400">
-          <span className="font-semibold text-slate-700 dark:text-slate-200">{draft.name.trim()}</span> {'added.'}
+          <span className="font-semibold text-slate-700 dark:text-slate-200">
+            {accountLabel({ ...draft, name: draft.name.trim() })}
+          </span>{' '}
+          {'added.'}
         </p>
       </div>
 

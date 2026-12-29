@@ -1,4 +1,5 @@
 import { useCreditAvailMap } from '@/features/accounts/hooks/useCreditAvailMap'
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { TYPE_LABEL } from '@/features/accounts/lib/accountMeta'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
@@ -193,7 +194,7 @@ function AccountRow({ acct, child = false, selected, creditAvailMap, onPick }: A
           face
         )
       }
-      title={acct.name ?? ''}
+      title={accountLabel(acct)}
       cut="middle"
       sub={TYPE_LABEL[acct.type] ?? acct.type}
       value={fmt(isCredit ? (creditAvailMap?.[acct.name] ?? 0) : acct.balance, acct.currency)}
@@ -222,7 +223,7 @@ export function AccountChoice({ acct, label, onClick }: AccountChoiceProps) {
     <SheetList className="mb-2">
       <ListRow
         onClick={onClick}
-        aria-label={`${label}: ${acct?.name ?? 'choose an account'}`}
+        aria-label={`${label}: ${accountLabel(acct) || 'choose an account'}`}
         tile={
           acct ? (
             <AccountChip acct={acct} size="sm" />
@@ -230,7 +231,7 @@ export function AccountChoice({ acct, label, onClick }: AccountChoiceProps) {
             <span className="w-10 h-7 rounded-lg border border-dashed border-slate-300 dark:border-white/20" />
           )
         }
-        title={acct?.name ?? 'Choose an account'}
+        title={accountLabel(acct) || 'Choose an account'}
         cut="middle"
         sub={label}
         value={acct && acct.type !== 'credit' ? fmt(acct.balance ?? 0, acct.currency) : undefined}

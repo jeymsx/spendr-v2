@@ -4,7 +4,7 @@ import db, { SYNCED } from '@/db/db'
 
 import { getPendingDeletes, isPendingDelete } from './deletes'
 import { fetchAllRows } from './pull'
-import { accountPatch, pulledMark, sendOpeningsTheCloudLacks, updateIfUnchanged } from './pullTxs'
+import { accountPatch, pulledMark, sendOpeningsTheCloudLacks, takeMissedBanks, updateIfUnchanged } from './pullTxs'
 import { followRename } from './push'
 import { getSupabase } from './supabase'
 
@@ -190,7 +190,10 @@ export async function pullSimpleTable<R extends RemoteSyncedRow>(
     }
   }
 
-  if (tableName === 'accounts') await sendOpeningsTheCloudLacks(data as unknown as RemoteAccount[])
+  if (tableName === 'accounts') {
+    await takeMissedBanks(data as unknown as RemoteAccount[])
+    await sendOpeningsTheCloudLacks(data as unknown as RemoteAccount[])
+  }
 
   await stampRemote(tableName, toStamp)
 }

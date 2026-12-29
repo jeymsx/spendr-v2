@@ -1,4 +1,5 @@
 import { BrandTile } from '@/features/accounts/components/NewFields'
+import { BANK_MAX } from '@/features/accounts/lib/accountBank'
 import { FILTERS } from '@/features/accounts/lib/newAccountFlow'
 import Chip from '@/shared/ui/Chip'
 import Rail from '@/shared/ui/Rail'
@@ -9,30 +10,30 @@ import type { PhAccountPreset } from '@/features/accounts/lib/phAccounts'
 
 export interface InstitutionStepProps {
   draft: NewAccountDraft
-  set: (patch: Partial<NewAccountDraft>) => void
-  setTouchedName: (touched: boolean) => void
-  nameRef: React.RefObject<HTMLInputElement>
-  touchedName: boolean
-  nameProblem: string | null
+  query: string
+  search: (text: string) => void
   filter: string
   setFilter: (filter: string) => void
   visiblePresets: PhAccountPreset[]
-  trimmed: string
   pickPreset: (preset: PhAccountPreset) => void
 }
 
-/** The new-account flow's first step: name it, or pick the institution. Part of ../AccountNew.tsx. */
+/**
+ * The new-account flow's first step: which bank it is at. Part of ../AccountNew.tsx.
+ *
+ * The bank and nothing else - the logo, the colours, the kind of account. It
+ * was also where the account was named, in the search box, so a bank you
+ * already used was a name you already had and there was no second account to be
+ * made at it. The name is asked for on the next step now, and nothing here can
+ * be taken.
+ */
 export function InstitutionStep({
   draft,
-  set,
-  setTouchedName,
-  nameRef,
-  touchedName,
-  nameProblem,
+  query,
+  search,
   filter,
   setFilter,
   visiblePresets,
-  trimmed,
   pickPreset,
 }: InstitutionStepProps) {
   return (
@@ -42,37 +43,17 @@ export function InstitutionStep({
             over it. It was the latter, which is why this screen read as
             something to fill in rather than something to search. */}
         <SearchField
-          value={draft.name}
-          /* Typing IS naming. The grid filters on the same value, so a
-             name that matches an institution surfaces its logo to tap, and
-             one that matches nothing is simply the name - no second field,
-             no "or". Tapping a logo writes its name back into this field,
-             which is what makes the two behaviours one control rather than
-             two sharing a box.
-
-             A colour already picked survives a rename, deliberately: it
-             was chosen for the card, not for the name on it. */
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-            set({ name: e.target.value })
-            setTouchedName(true)
-          }}
-          placeholder="Search, or type any name"
-          ref={nameRef}
-          invalid={touchedName && !!nameProblem}
+          value={query}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => search(e.target.value)}
+          onClear={() => search('')}
+          placeholder="Search banks, or type another"
+          maxLength={BANK_MAX}
         />
       </div>
 
-      {/* px-5, not px-1. This sits OUTSIDE the field's own px-5 wrapper -
-          it is a sibling of that div, not a child - so px-1 put it 4px
-          from the screen edge while the field it describes started at 20.
-          Aligned to the field's border box rather than its text, which
-          starts at 60px behind the search icon; an error indented under
-          the icon would read as belonging to the icon. */}
-      {touchedName && nameProblem && <p className="text-xs text-red-500 dark:text-red-400 mt-2 px-5">{nameProblem}</p>}
-
       {/* A filter row instead of four stacked sections. It scrolls
           sideways, so a narrow screen never wraps it into an orphan. */}
-      {!draft.name && (
+      {!query && (
         <Rail className="mt-1.5 gap-2 px-5 py-1.5">
           {FILTERS.map(f => (
             <Chip key={f.value} size="sm" on={filter === f.value} onClick={() => setFilter(f.value)}>
@@ -89,21 +70,19 @@ export function InstitutionStep({
               <BrandTile
                 key={preset.name + preset.group}
                 preset={preset}
-                selected={trimmed === preset.name}
+                selected={draft.preset === preset.name}
                 onPick={pickPreset}
               />
             ))}
           </div>
         ) : (
-          <p className="text-sm text-slate-500 dark:text-slate-400 px-1">No match. Tap Continue to use this name.</p>
+          /* The list will never have every bank, and the button under this
+             says what it will do with the one that was typed. */
+          <p className="text-sm text-slate-500 dark:text-slate-400 px-1">
+            Not on the list. You can still use it, without a logo.
+          </p>
         )}
       </div>
-
-      {/* Always reachable: the list will never cover every institution,
-          and cash, envelopes and joint pots have no institution at all. */}
-      {/* The manual-name field used to live here, under an "Or name it
-          yourself" heading. It is the field at the top now - see its
-          onChange. The error message moved up with it. */}
     </div>
   )
 }

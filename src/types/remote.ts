@@ -91,6 +91,7 @@ export type RemoteAccount = RemoteRowBase & {
   color?: string
   qr_image?: string | null
   parent_name?: string | null
+  bank?: string | null
   design?: string | null
   custom_color?: boolean | null
   sort_order?: number

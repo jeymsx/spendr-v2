@@ -32,6 +32,22 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ kind, title, desc }) => ({ kind, title, desc })),
   },
   {
+    version: '1.12.0',
+    date: '2026-12-29',
+    items: [
+      {
+        kind: 'new',
+        title: 'Pay an installment early',
+        desc: 'Pick the month a card payment is for, and it comes off that month’s bill.',
+      },
+      {
+        kind: 'fixed',
+        title: 'Early payments count as paid',
+        desc: 'A card’s bill now shows what you paid before it closed.',
+      },
+    ],
+  },
+  {
     version: '1.11.0',
     date: '2026-12-29',
     items: [

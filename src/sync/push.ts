@@ -1,6 +1,7 @@
 /** The push to Supabase: the ledger, the small tables, balances. Part of sync/sync.ts. */
 
-import db, { getUnsyncedTxs, SYNCED, UNSYNCED, dbReady } from '@/db/db'
+import db, { getUnsyncedTxs, SYNCED, dbReady } from '@/db/db'
+import { renameAccountElsewhere, renameAccountInTransactions, renameTables } from '@/db/renameAccount'
 
 import { upsertWithoutUnknown } from './columns'
 import { pushPreferences } from './preferences'
@@ -155,22 +156,21 @@ async function markTxsSent(sent: Transaction[]) {
 
 /**
  * An account renamed on another device, followed here: this device's own
- * transactions that still name it by the old name move to the new one.
+ * transactions that still name it by the old name move to the new one, and so
+ * does everything else that does (db/renameAccount.ts).
  *
  * The device that renamed it moved every transaction it had, and those arrive
  * renamed. What it could not move is what it did not have - an expense this
  * device added to the account while offline, before it heard of the rename.
  * Left on the old name, that expense belonged to an account that no longer
  * existed: counted as spending, in no balance, and found by nothing. Stamped
- * as changed, so the move goes up too.
+ * as changed, so the move goes up too. A bill, a goal, a template or a
+ * sub-account added offline was left behind the same way.
  */
 export async function followRename(from: string, to: string) {
-  const at = new Date().toISOString()
-  await db.transaction('rw', db.transactions, async () => {
-    for (const field of ['account', 'fromAccount', 'toAccount'] as const) {
-      const rows = await db.transactions.where(field).equals(from).toArray()
-      for (const tx of rows) await db.transactions.update(tx.id!, { [field]: to, synced: UNSYNCED, updatedAt: at })
-    }
+  await db.transaction('rw', [db.transactions, ...renameTables()], async () => {
+    await renameAccountInTransactions(from, to)
+    await renameAccountElsewhere(from, to, { followed: true })
   })
 }
 

@@ -80,6 +80,8 @@ export default function AccountFormBody({
             isLoanType={isLoanType}
             account={account}
             name={f.name}
+            bank={draft.bank}
+            setBankOpen={f.setBankOpen}
             type={f.type}
             kind={f.kind}
             color={f.color}

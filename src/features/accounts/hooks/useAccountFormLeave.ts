@@ -15,6 +15,7 @@ import type { AccountFormState } from '@/features/accounts/hooks/useAccountFormS
 export function useAccountFormLeave(open: boolean, isPage: boolean, f: AccountFormState, close: () => void) {
   const {
     name,
+    bank,
     type,
     role,
     color,
@@ -51,6 +52,7 @@ export function useAccountFormLeave(open: boolean, isPage: boolean, f: AccountFo
   const changed = useChangedSince(
     [
       name,
+      bank,
       type,
       role,
       color,

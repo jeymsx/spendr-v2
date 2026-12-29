@@ -41,6 +41,8 @@ const OPTIONAL_COLS: Record<string, string[]> = {
     'invested_start',
     'valued_at',
     'opening_balance',
+    // 045. Until it runs, the bank stays on the device it was picked on, and the others read it off the name.
+    'bank',
   ],
   /* 032's two. Until it runs, a category's carry-over setting stays on the
      device that made it: the budget page there still works, the others fall

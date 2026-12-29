@@ -33,9 +33,11 @@ export function useHydrateAccountForm(
     f.setDeleteBlocked(null)
     f.setSaving(false)
     f.setNameError(false)
+    f.setBankOpen(false)
     if (account?.id) {
       const t = account.type ?? 'cash'
       f.setName(account.name ?? '')
+      f.setBank(account.bank || null)
       f.setType(t)
       f.setRole(account.role ?? defaultRole(t))
       f.setColor(account.color ?? PALETTE[0])
@@ -64,6 +66,7 @@ export function useHydrateAccountForm(
     } else {
       const t = prefill?.type ?? 'cash'
       f.setName(prefill?.name ?? '')
+      f.setBank(prefill?.bank || null)
       f.setType(t)
       f.setRole(prefill?.role ?? defaultRole(t))
       f.setColor(prefill?.color ?? PALETTE[Math.floor(Math.random() * PALETTE.length)])

@@ -3,10 +3,10 @@ import Button from '@/shared/ui/Button'
 export interface NewAccountActionProps {
   last: boolean
   saving: boolean
-  nameProblem: string | null
-  canAdvance: boolean
   save: () => void
   next: () => void
+  /** What the button says on every step but the last. */
+  label: string
 }
 
 /**
@@ -22,14 +22,15 @@ export interface NewAccountActionProps {
  * what iOS does with a primary action, and it makes the target the full
  * width of the thumb's reach.
  */
-export function NewAccountAction({ last, saving, nameProblem, canAdvance, save, next }: NewAccountActionProps) {
+export function NewAccountAction({ last, saving, save, next, label }: NewAccountActionProps) {
   return last ? (
-    <Button size="lg" block onClick={save} disabled={!!nameProblem} loading={saving}>
+    <Button size="lg" block onClick={save} loading={saving}>
       Add account
     </Button>
   ) : (
-    <Button size="lg" block onClick={next} disabled={!canAdvance}>
-      Continue
+    <Button size="lg" block onClick={next}>
+      {/* A bank typed by hand can be longer than the button. */}
+      <span className="min-w-0 truncate">{label}</span>
     </Button>
   )
 }

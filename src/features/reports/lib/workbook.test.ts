@@ -2,7 +2,7 @@ import { unzipSync, strFromU8 } from 'fflate'
 import { describe, it, expect, vi } from 'vitest'
 import writeXlsxFile from 'write-excel-file/node'
 
-import type { Transaction } from '@/types'
+import type { Account, Transaction } from '@/types'
 
 vi.mock('@/db/db', () => ({ default: {} }))
 vi.mock('@/shared/lib/share', () => ({ saveFile: vi.fn() }))
@@ -133,6 +133,18 @@ describe('workbookSheets', () => {
     const loan = a.find((r: Cell[]) => val(r[0]) === 'Car loan')
     expect(val(loan[4])).toBe(-5000)
     expect(val(a.at(-1)[5])).toBe('SUM(F2:F5)')
+  })
+
+  /** At the end, so the total's column and anything built on the old ones stay where they were. */
+  it('says which bank each account is at, in the last column', () => {
+    const own = [accounts[0], accounts[1], { ...accounts[1], id: 9, name: 'Travel Fund', bank: 'GoTyme' }]
+    const a = sheet(workbookSheets({ ...input, accounts: own as Account[] }), 'Accounts').data
+    expect(val(a[0].at(-1)!)).toBe('Bank')
+    expect(a.slice(1, -1).map((r: Cell[]) => [val(r[0]), r.at(-1) ? val(r.at(-1)!) : null])).toEqual([
+      ['Cash', null],
+      ['BPI', 'BPI'],
+      ['Travel Fund', 'GoTyme'],
+    ])
   })
 
   it('lists every transaction newest first, signed so a column of them adds up', () => {

@@ -8,6 +8,7 @@ import { useAccountFormLeave } from '@/features/accounts/hooks/useAccountFormLea
 import { useAccountFormState } from '@/features/accounts/hooks/useAccountFormState'
 import { useCardLedger } from '@/features/accounts/hooks/useCardLedger'
 import { useHydrateAccountForm } from '@/features/accounts/hooks/useHydrateAccountForm'
+import { bankOf, bankToSave } from '@/features/accounts/lib/accountBank'
 import { balanceAdjustment, loanFigures, owedFigures, presetColorOf } from '@/features/accounts/lib/accountFormFigures'
 import {
   deleteAccountLocal,
@@ -41,6 +42,7 @@ export interface AccountPrefill {
   color?: string
   currency?: string
   kind?: string
+  bank?: string
   parentName?: string | null
 }
 
@@ -110,11 +112,15 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
   const cardStatus = useCardLedger(open, isEdit, account)
 
   // The institution's own colour, recovered from its name (presetColorOf).
-  const presetColor = useMemo(() => presetColorOf(name), [name])
+  /* The bank it is at. Until one is picked it is read off the name as you
+     type, and a name that stops saying one leaves it where it was: renaming
+     GoTyme to "Bills" does not move the account to no bank. */
+  const bank = f.bank ?? (bankOf({ name, type }) || bankOf(account))
+  const presetColor = useMemo(() => presetColorOf(name, bank), [name, bank])
 
   /* The draft half of the shape features/accounts/components/CardStyle.tsx
      speaks; the patch half is setDraft, in useAccountFormState. */
-  const draft = { name, type, color, customColor, design, scheme, creditLimit, presetColor, currency }
+  const draft = { name, bank, type, color, customColor, design, scheme, creditLimit, presetColor, currency }
 
   useHydrateAccountForm(open, account, prefill, f)
 
@@ -170,6 +176,7 @@ export function AccountFormSheet({ open, onClose, account, prefill = null, varia
     try {
       const data = buildAccountRow({
         name: cleanName,
+        bank: bankToSave(account, cleanName, type, stripInvisible(bank)),
         type,
         role,
         color,

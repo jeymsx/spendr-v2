@@ -294,27 +294,6 @@ export async function createCard(row: Account, owed = 0) {
 }
 
 /**
- * Follow an account's rename through the ledger: every transaction that names
- * it, as the account or either end of a transfer.
- *
- * Each row is stamped as changed. Transactions carry no updating hook - they
- * are identified by txId rather than syncId, and only the synced tables get
- * one (db/db.ts) - so a bare `{ account: newName }` update left the row marked
- * as already pushed, and the rename never reached another device: they kept
- * the old name on every transaction and the account's history split in two.
- *
- * Run it inside the caller's transaction, after the account itself is renamed.
- */
-export async function renameAccountInTransactions(oldName: string, newName: string, nowIso = new Date().toISOString()) {
-  for (const field of ['account', 'fromAccount', 'toAccount'] as const) {
-    const rows = await db.transactions.where(field).equals(oldName).toArray()
-    for (const tx of rows) {
-      await db.transactions.update(tx.id!, { [field]: newName, synced: UNSYNCED, updatedAt: nowIso })
-    }
-  }
-}
-
-/**
  * Post a card's finance charge: an expense on the card, filed under Fees &
  * Charges - which is created first when this ledger does not have it, the way
  * a transfer fee creates its own category, so the row never lands on a name

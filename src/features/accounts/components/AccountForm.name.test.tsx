@@ -38,7 +38,6 @@ vi.mock('@/db/accountWrites', async importActual => ({
   createInvestment: vi.fn(),
   createCard: vi.fn(),
   recordCardOwed: vi.fn(),
-  renameAccountInTransactions: vi.fn(),
 }))
 vi.mock('@/shared/hooks/useLiveQuery', () => ({
   useLiveQuery: <T,>(fn: () => Promise<T> | T, deps: DependencyList, initial: T) => {
@@ -111,6 +110,21 @@ describe('the account name', () => {
     rename('\u200B\u200C')
     expect(await screen.findByText('Name is required')).toBeTruthy()
     expect(update).not.toHaveBeenCalled()
+  })
+
+  /** The logo comes from the bank: renaming GoTyme must not take it away. */
+  it('keeps the bank when the new name stops saying it, and says nothing when it still does', async () => {
+    const goTyme = { ...piggy, name: 'GoTyme', type: 'bank' }
+    open(goTyme, [cash, goTyme])
+    rename('Bills')
+    await waitFor(() => expect(update).toHaveBeenCalled())
+    expect(update.mock.calls[0][1]).toMatchObject({ name: 'Bills', bank: 'GoTyme' })
+    cleanup()
+    update.mockClear()
+    open(goTyme, [cash, goTyme])
+    rename('GoTyme main')
+    await waitFor(() => expect(update).toHaveBeenCalled())
+    expect(update.mock.calls[0][1]).not.toHaveProperty('bank')
   })
 
   /** A twin made before this check must not make the account unsaveable. */

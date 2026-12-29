@@ -1,4 +1,5 @@
 import db from '@/db/db'
+import { bankOf } from '@/features/accounts/lib/accountBank'
 import { bucketOf, TYPE_LABEL, INVESTMENT_KIND_LABEL } from '@/features/accounts/lib/accountMeta'
 import { getCreditStatus } from '@/features/accounts/lib/creditCycle'
 import { isBudgeted } from '@/features/budget/lib/budgetLevels'
@@ -222,6 +223,7 @@ export function workbookSheets({
       isCard && a.dueDate ? { value: Number(a.dueDate), format: '0' } : null,
       a.interestRate ? { value: Number(a.interestRate), format: '0.00' } : null,
       text(a.parentName),
+      text(bankOf(a)),
     ]
   })
   const accountsData = [
@@ -238,6 +240,7 @@ export function workbookSheets({
       'Due day',
       'Interest a month %',
       'Inside',
+      'Bank',
     ]),
     ...accountRows,
     ...(accountRows.length

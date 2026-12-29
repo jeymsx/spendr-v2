@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import db from '@/db/db'
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import GoalFormSheet from '@/features/goals/components/GoalFormSheet'
 import { GoalRing, fmtTargetDate, fmtDateFull } from '@/features/goals/components/Shared'
 import { goalLine, inLastMonth } from '@/features/goals/lib/goalLine'
@@ -278,7 +279,7 @@ export default function WebGoal() {
                 >
                   <AccountTile account={acct} />
                   <div className="flex-1 min-w-0">
-                    <div className="text-14 font-semibold text-[var(--d-text)] truncate">{acct.name}</div>
+                    <div className="text-14 font-semibold text-[var(--d-text)] truncate">{accountLabel(acct)}</div>
                     <div className="text-13 text-[var(--d-text-3)] truncate d-num">
                       {amount === 0 && ahead.length > 0
                         ? `Claimed by ${ahead.join(', ')}`

@@ -139,6 +139,9 @@ export interface Account {
    *  of the schema - see the note in db.ts. */
   parentName?: string | null
   sort_order?: number
+  /** The bank, wallet or company it is at (045), when that was said apart from
+   *  the name. Absent or null, it is read off the name: accountBank.ts bankOf. */
+  bank?: string | null
   /** The card face. Unindexed; normalizeDesign() falls back for unknown keys. */
   design?: string | null
   /** The card network mark. */

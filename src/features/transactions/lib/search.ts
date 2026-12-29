@@ -31,6 +31,7 @@
  * find it; the separators are stripped from both sides.
  */
 
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { SINGLE_MARKS } from '@/shared/lib/money/currency'
 
 import type { Account, Category, Debt, Goal, Recurring, Transaction } from '@/types'
@@ -141,8 +142,8 @@ export function searchEverything(rawQuery: string, data: SearchData = {}, limit 
   add(
     'Accounts',
     data.accounts,
-    a => scoreAny([a.name, a.type, a.parentName], q),
-    a => ({ id: a.id, label: a.name, meta: a.type, to: `/accounts/${a.id}` }),
+    a => scoreAny([a.name, a.type, a.parentName, a.bank], q),
+    a => ({ id: a.id, label: accountLabel(a), meta: a.type, to: `/accounts/${a.id}` }),
   )
 
   add(

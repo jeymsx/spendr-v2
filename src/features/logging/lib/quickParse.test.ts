@@ -107,6 +107,17 @@ describe('accounts', () => {
     expect(quickParse('300 maya black', ctx()).account).toBe('Maya Black')
   })
 
+  it('finds an account by its bank when it is the only one there', () => {
+    const at = (...accounts: Array<{ name: string; type: string; bank?: string }>) =>
+      quickParse('150 lunch gotyme', { ...ctx(), accounts }).account
+    const travel = { name: 'Travel Fund', type: 'bank', bank: 'GoTyme' }
+    const savings = { name: 'Savings', type: 'bank', bank: 'GoTyme' }
+    expect(at(travel)).toBe('Travel Fund')
+    // Two there is a guess, and an account called GoTyme is always the one meant.
+    expect(at(travel, savings)).toBeNull()
+    expect(at(travel, savings, { name: 'GoTyme', type: 'bank' })).toBe('GoTyme')
+  })
+
   it('is case-insensitive', () => {
     expect(quickParse('150 BPI lunch', ctx()).account).toBe('BPI')
   })

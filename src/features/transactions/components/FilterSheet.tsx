@@ -1,5 +1,6 @@
 import BrandMark from '@/features/accounts/components/BrandMark'
 import BrandWatermark from '@/features/accounts/components/BrandWatermark'
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
 import { interestCarried, unfoldLoanPayment } from '@/features/accounts/lib/loans'
@@ -236,7 +237,7 @@ export function FilterModal({
                         </svg>
                       </span>
                     </span>
-                    <span className="block text-12 font-semibold leading-tight truncate w-full">{a.name}</span>
+                    <span className="block text-12 font-semibold leading-tight truncate w-full">{accountLabel(a)}</span>
                   </button>
                 )
               })}

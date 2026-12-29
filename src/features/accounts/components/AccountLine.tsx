@@ -1,3 +1,4 @@
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import MiddleTruncate from '@/shared/ui/MiddleTruncate'
 
@@ -61,7 +62,7 @@ export default function AccountLine({ role, account }: AccountLineProps) {
       <span className="flex-1 min-w-0">
         <span className="block text-11 leading-tight text-slate-400 dark:text-slate-500">{role}</span>
         <MiddleTruncate
-          text={account.name ?? ''}
+          text={accountLabel(account)}
           className="text-14 font-semibold leading-tight text-slate-800 dark:text-slate-100"
         />
       </span>
@@ -85,7 +86,7 @@ export function TransferLeg({ role, account }: AccountLineProps) {
       <span className="min-w-0">
         <span className="block text-11 leading-tight text-slate-400 dark:text-slate-500">{role}</span>
         <MiddleTruncate
-          text={account.name ?? ''}
+          text={accountLabel(account)}
           className="text-14 font-semibold leading-tight text-slate-800 dark:text-slate-100"
         />
       </span>

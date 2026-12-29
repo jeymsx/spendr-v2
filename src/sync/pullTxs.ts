@@ -189,6 +189,31 @@ export function accountPatch(
 }
 
 /**
+ * The bank of each account this device has never heard one for, taken from the
+ * cloud whatever the stamps say.
+ *
+ * A device still on a version from before 045 reads an account without its bank
+ * and calls itself up to date, so once it updates the pull has nothing newer to
+ * bring. Left like that it would show the account without its bank, and could
+ * send the row back with none. Not an edit: the row keeps its stamps.
+ *
+ * @param rows  the cloud's accounts
+ */
+export async function takeMissedBanks(rows: RemoteAccount[]) {
+  const said = new Map(rows.filter(r => r.bank && r.sync_id).map(r => [r.sync_id!, r.bank!]))
+  if (!said.size) return
+  await db.transaction('rw', db.accounts, async () => {
+    for (const a of await db.accounts.toArray()) {
+      const bank = a.syncId ? said.get(a.syncId) : undefined
+      if (!bank || a.bank !== undefined) continue
+      await db.accounts.update(a.id!, { bank })
+      // The write above was stamped as an edit (db/db.ts); this puts back the stamp it had.
+      await db.accounts.update(a.id!, { updatedAt: a.updatedAt })
+    }
+  })
+}
+
+/**
  * Accounts whose opening this device knows and the cloud does not - every one,
  * the first time a device meets the cloud after 033 has run - put down to be
  * sent, so each device works from the same one. Stamped as an edit, because it

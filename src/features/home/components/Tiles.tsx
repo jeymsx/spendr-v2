@@ -1,5 +1,6 @@
 import BrandMark from '@/features/accounts/components/BrandMark'
 import BrandWatermark from '@/features/accounts/components/BrandWatermark'
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { INVESTMENT_KIND_LABEL } from '@/features/accounts/lib/accountMeta'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
@@ -79,7 +80,7 @@ export function AccountCard({ acct, hidden, onClick, stmt }: AccountCardProps) {
         <p className="text-10 font-medium text-white/65 truncate">{kindLabel}</p>
       </div>
 
-      <p className="text-13 font-semibold truncate mt-2">{acct.name}</p>
+      <p className="text-13 font-semibold truncate mt-2">{accountLabel(acct)}</p>
 
       <div className="mt-auto pt-1">
         <p className="text-10 font-semibold text-white/60 mb-0.5">{figureLabel}</p>

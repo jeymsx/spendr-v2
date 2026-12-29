@@ -12,7 +12,10 @@ import { onDesktop } from '@/features/accounts/lib/accountRow'
 import { IconCard } from '@/shared/components/Icons'
 import Button from '@/shared/ui/Button'
 import Chip from '@/shared/ui/Chip'
+import { cx } from '@/shared/ui/cx'
+import { fieldFrame } from '@/shared/ui/Field'
 import Rail from '@/shared/ui/Rail'
+import RowChevron from '@/shared/ui/RowChevron'
 import SectionLabel from '@/shared/ui/SectionLabel'
 import Segmented from '@/shared/ui/Segmented'
 
@@ -24,6 +27,8 @@ export interface AccountFormIdentityProps {
   isLoanType: boolean
   account?: Account | null
   name: string
+  bank: string
+  setBankOpen: (open: boolean) => void
   type: string
   kind: string
   color: string
@@ -57,6 +62,8 @@ export default function AccountFormIdentity({
   isLoanType,
   account,
   name,
+  bank,
+  setBankOpen,
   type,
   kind,
   color,
@@ -106,6 +113,7 @@ export default function AccountFormIdentity({
               acct={{
                 ...(account ?? {}),
                 name,
+                bank,
                 type,
                 kind,
                 color,
@@ -158,6 +166,30 @@ export default function AccountFormIdentity({
           className={inputClass(nameError !== false)}
         />
       </div>
+
+      {/* The logo and the colours come from here, not from the name, so the
+          name can be anything. Cash is at no bank. */}
+      {(type !== 'cash' || bank) && (
+        <div>
+          <SectionLabel>Bank</SectionLabel>
+          <button
+            type="button"
+            onClick={() => setBankOpen(true)}
+            aria-label={`Bank: ${bank || 'none'}`}
+            className={cx(fieldFrame(), 'press w-full')}
+          >
+            <span
+              className={cx(
+                'min-w-0 flex-1 truncate text-left text-sm font-medium',
+                bank ? 'text-slate-800 dark:text-white' : 'text-slate-400 dark:text-slate-500',
+              )}
+            >
+              {bank || 'None'}
+            </span>
+            <RowChevron />
+          </button>
+        </div>
+      )}
 
       {/* Type */}
       <div>

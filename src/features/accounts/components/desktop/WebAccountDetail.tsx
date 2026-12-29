@@ -7,6 +7,7 @@ import { AccountFormSheet, QrViewerModal, nextOccurrenceDate } from '@/features/
 import CardPaymentSheet from '@/features/accounts/components/CardPaymentSheet'
 import LoanPaySheet from '@/features/accounts/components/LoanPaySheet'
 import UpdateValueSheet from '@/features/accounts/components/UpdateValueSheet'
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { TYPE_LABEL, INVESTMENT_KIND_LABEL, bucketOf } from '@/features/accounts/lib/accountMeta'
 import { moveOn } from '@/features/accounts/lib/balance'
@@ -373,7 +374,7 @@ export default function WebAccountDetail() {
         </Link>
       }
       media={<AccountTile account={account} size="xl" />}
-      title={account.name}
+      title={accountLabel(account)}
       subtitle={
         <AccountChips
           account={account}

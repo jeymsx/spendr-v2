@@ -19,10 +19,12 @@ import type { Account } from '@/types'
  * everywhere else that resolves a brand.
  *
  * @param name the account's name, as typed
+ * @param bank the bank it is at, for a name that is not one
  */
-export function presetColorOf(name: string) {
-  const n = name.trim().toLowerCase()
-  return [...PH_ACCOUNTS, ...PH_RETIRED_ACCOUNTS].find(p => p.name.toLowerCase() === n)?.color ?? null
+export function presetColorOf(name: string, bank = '') {
+  const called = (s: string) =>
+    [...PH_ACCOUNTS, ...PH_RETIRED_ACCOUNTS].find(p => p.name.toLowerCase() === s.trim().toLowerCase())
+  return (called(name) ?? called(bank))?.color ?? null
 }
 
 /**

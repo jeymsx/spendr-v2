@@ -106,6 +106,20 @@ export function matchAccount(
       if (account && !another) offer({ account, at: i, count: 1, score: 5, exact: false })
     })
   }
+  /* The bank, when only one account is at it: "gotyme" for Travel Fund. Last,
+     so an account that is called GoTyme is always the one meant, and never with
+     two there, where picking one would take the money out of a guess. */
+  if (!best) {
+    const other = new Set([...taken].map(norm))
+    const banks = accounts.map(account => ({ account, bank: norm(account?.bank).split(' ').filter(Boolean) }))
+    for (const { account, bank } of banks) {
+      const said = bank.join(' ')
+      if (!said || MERCHANTS.has(said) || other.has(said)) continue
+      if (banks.filter(b => b.bank.join(' ') === said).length > 1) continue
+      const at = words.findIndex((_, i) => bank.every((b, j) => words[i + j] === b))
+      if (at >= 0) offer({ account, at, count: bank.length, score: 5, exact: false })
+    }
+  }
   if (!best) return null
 
   const { account, at, count, exact } = best as Hit

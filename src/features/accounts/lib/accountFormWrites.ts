@@ -1,12 +1,13 @@
 /** What the account form writes when an account is saved over or deleted. Part of ../components/form/AccountFormSheet.tsx. */
 
-import { renameAccountInTransactions, recordCardOwed } from '@/db/accountWrites'
+import { recordCardOwed } from '@/db/accountWrites'
 import db, { UNSYNCED } from '@/db/db'
+import { renameAccountElsewhere, renameAccountInTransactions } from '@/db/renameAccount'
 import { deleteTxGroup } from '@/db/txHelpers'
 import { CORRECTION_DESC, isAdjustment } from '@/features/transactions/lib/flows'
 import { nameKey } from '@/shared/lib/nameKey'
 
-import type { Account, Transaction } from '@/types'
+import type { Account } from '@/types'
 
 /**
  * Whether another account already has this name.
@@ -78,49 +79,10 @@ export async function saveAccountEdit({
           await db.balances.put({ account: cleanName, balance: bal.balance })
         }
         /* Migrate transaction references - stamped as changed, so the
-         rename syncs (db/accountWrites.ts renameAccountInTransactions). */
+         rename syncs (db/renameAccount.ts). */
         await renameAccountInTransactions(oldName, cleanName)
-        // Update children's parentName reference
-        await db.accounts.where('parentName').equals(oldName).modify({ parentName: cleanName })
-        // Goals name their funding accounts. `accounts` is a multi-entry
-        // index, so where().equals() finds the goals holding this name
-        // without scanning the table - see the v9 comment in db/db.ts.
-        // Missing this would leave a goal pointing at an account that no
-        // longer exists, and it would silently read as ₱0 funded.
-        const linked = await db.goals.where('accounts').equals(oldName).toArray()
-        for (const g of linked) {
-          await db.goals.update(g.id!, {
-            accounts: (g.accounts ?? []).map(n => (n === oldName ? cleanName : n)),
-            updatedAt: new Date().toISOString(),
-            synced: 0,
-          })
-        }
-        /* And everything else that names it. Left behind, a bill kept
-         paying from an account that no longer existed - Rent posted
-         ₱12,000 against "BPI" after BPI became "BPI Payroll", moving
-         no balance at all - and a template did the same. Recently
-         deleted keeps copies of rows too; put back, they would land on
-         the old name. */
-        await db.recurring.where('account').equals(oldName).modify({ account: cleanName })
-        // A recurring transfer's destination too. Not indexed: the table is small.
-        await db.recurring.filter(r => r.toAccount === oldName).modify({ toAccount: cleanName })
-        for (const field of ['account', 'fromAccount', 'toAccount']) {
-          await db.templates
-            .where(field)
-            .equals(oldName)
-            .modify({ [field]: cleanName })
-        }
-        const rename = (t: Transaction) => ({
-          ...t,
-          ...(t?.account === oldName ? { account: cleanName } : {}),
-          ...(t?.fromAccount === oldName ? { fromAccount: cleanName } : {}),
-          ...(t?.toAccount === oldName ? { toAccount: cleanName } : {}),
-        })
-        for (const e of await db.trash.toArray()) {
-          const txs = Array.isArray(e.txs) ? e.txs : []
-          if (!txs.some(t => t?.account === oldName || t?.fromAccount === oldName || t?.toAccount === oldName)) continue
-          await db.trash.update(e.id!, { txs: txs.map(rename) })
-        }
+        // And everything else that names it: sub-accounts, goals, bills, templates, Recently deleted.
+        await renameAccountElsewhere(oldName, cleanName)
       }
 
       /* The balance correction, inside the same transaction as the rename

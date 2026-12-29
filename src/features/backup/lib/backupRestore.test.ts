@@ -121,6 +121,17 @@ describe('restoreBackup', () => {
     expect(writes.badges[0][1][0]).toMatchObject({ key: 'first-peso', earnedAt: MARK, synced: 0 })
   })
 
+  /** The bank is kept apart from the name (045); a file from before that has none to give. */
+  it('brings back the bank of each account, and reads a file that has none', async () => {
+    const now = backup()
+    Object.assign(now.accounts[0], { name: 'Travel Fund', bank: 'GoTyme' })
+    await restoreBackup(now)
+    expect(writes.accounts[0][1][0]).toMatchObject({ name: 'Travel Fund', bank: 'GoTyme' })
+    writes = {}
+    await restoreBackup(backup())
+    expect(writes.accounts[0][1][0]).not.toHaveProperty('bank')
+  })
+
   it('reads a backup from before the mark existed as it always did', async () => {
     const old = backup()
     for (const rows of [old.accounts, old.categories])

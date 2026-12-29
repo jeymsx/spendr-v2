@@ -38,7 +38,6 @@ vi.mock('@/db/accountWrites', async importActual => ({
   createInvestment: vi.fn(),
   createCard: vi.fn(),
   recordCardOwed: vi.fn(),
-  renameAccountInTransactions: vi.fn(),
 }))
 vi.mock('@/shared/hooks/useLiveQuery', () => ({
   useLiveQuery: <T,>(fn: () => Promise<T> | T, deps: DependencyList, initial: T) => {

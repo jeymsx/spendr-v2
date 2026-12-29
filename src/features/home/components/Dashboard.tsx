@@ -80,7 +80,10 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
   const { baseCurrency, rates, viewOptions, shownCurrency, cycleCurrency, separated, inScope } =
     useWalletCurrency(netWorthMode)
 
-  const parentCombinedBal = useMemo(() => combinedParentBalances(accounts), [accounts])
+  const parentCombinedBal = useMemo(
+    () => combinedParentBalances(accounts, baseCurrency, rates),
+    [accounts, baseCurrency, rates],
+  )
 
   const { recentTx, recentRows } = useRecentTransactions(txAll, layout)
 

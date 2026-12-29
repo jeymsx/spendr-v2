@@ -1,6 +1,7 @@
 import BrandMark from '@/features/accounts/components/BrandMark'
 import BrandWatermark from '@/features/accounts/components/BrandWatermark'
 import SchemeMark from '@/features/accounts/components/SchemeMark'
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
 
 import type { AccountBrand } from '@/features/accounts/lib/accountBrands'
@@ -50,7 +51,7 @@ export default function AccountDetailCard({
             <div className="flex items-center gap-2.5">
               <BrandMark mark={brand.mark} size={22} className="shrink-0" />
               <div className="min-w-0">
-                <p className="text-13 font-semibold leading-tight truncate">{account.name}</p>
+                <p className="text-13 font-semibold leading-tight truncate">{accountLabel(account)}</p>
                 {cardSubtitle && <p className="text-10 text-white/65 truncate">{cardSubtitle}</p>}
               </div>
             </div>

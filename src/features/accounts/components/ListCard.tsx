@@ -1,5 +1,6 @@
 import { forwardRef } from 'react'
 
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { INVESTMENT_KIND_LABEL, TYPE_LABEL } from '@/features/accounts/lib/accountMeta'
 import { normalizeDesign } from '@/features/accounts/lib/cardDesigns'
@@ -234,7 +235,7 @@ export const AccountCard = forwardRef<HTMLButtonElement, AccountCardProps>(funct
         <span className="flex items-center gap-2.5 min-w-0">
           <BrandMark mark={brand.mark} size={22} className="shrink-0" />
           <span className="min-w-0">
-            <MiddleTruncate text={acct.name ?? ''} className="text-14 font-semibold leading-tight" />
+            <MiddleTruncate text={accountLabel(acct)} className="text-14 font-semibold leading-tight" />
             {(due?.late || subtitle) && (
               <span className={`flex items-center gap-1.5 text-10 text-white/65 ${due?.late ? 'mt-px' : ''}`}>
                 {/* Red on white rather than red on the card: the faces are in

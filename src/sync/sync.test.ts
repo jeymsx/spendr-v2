@@ -183,6 +183,7 @@ describe('accounts', () => {
     color: '#b91c1c',
     qrImage: null,
     parentName: null,
+    bank: 'GoTyme',
     design: 'mosaic',
     customColor: false,
     sort_order: 3,

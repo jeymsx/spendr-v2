@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { accountBrand, GRADIENT_PRESETS } from '@/features/accounts/lib/accountBrands'
 import { PALETTE, TYPE_LABEL } from '@/features/accounts/lib/accountMeta'
 import { CARD_DESIGNS, designMeta, normalizeDesign } from '@/features/accounts/lib/cardDesigns'
@@ -30,6 +31,8 @@ import SchemeMark, { SCHEME_OPTIONS } from './SchemeMark'
 /** What every piece here reads off the account being styled. */
 export interface CardDraft {
   name?: string
+  /** The bank it is at, when that is said apart from the name. */
+  bank?: string | null
   type?: string
   color?: string
   customColor?: boolean
@@ -75,6 +78,7 @@ export function PreviewCard({ draft, large = false }: PreviewCardProps) {
   // currency too: a cash card draws its sign, and setup's yen Cash wore ₱.
   const brand = accountBrand({
     name: draft.name,
+    bank: draft.bank,
     type: draft.type,
     color: draft.color,
     customColor: draft.customColor,
@@ -109,7 +113,7 @@ export function PreviewCard({ draft, large = false }: PreviewCardProps) {
         <BrandMark mark={brand.mark} size={large ? 26 : 22} className="shrink-0" />
         <div className="min-w-0">
           <p className={`font-semibold leading-tight truncate ${large ? 'text-15' : 'text-13'}`}>
-            {named || 'New account'}
+            {named ? accountLabel({ name: named, bank: draft.bank }) : 'New account'}
           </p>
           {subtitle && <p className="text-10 text-white/65 truncate">{subtitle}</p>}
         </div>
@@ -429,19 +433,20 @@ export function ColorRail({ draft, set }: ColorRailProps) {
    * colour to offer, so their row starts with the gradients instead.
    */
   const brandColor = useMemo(() => {
-    const b = accountBrand({ name: draft.name, type: draft.type, customColor: false })
+    const b = accountBrand({ name: draft.name, bank: draft.bank, type: draft.type, customColor: false })
     if (b.key !== 'custom' && b.key !== 'fallback') return { from: b.from, to: b.to }
     // No hard-coded gradient, but the grid may still have handed over a house
     // colour - solve it the same way the card will.
     const own = draft.presetColor
       ? accountBrand({
           name: draft.name,
+          bank: draft.bank,
           type: draft.type,
           color: draft.presetColor,
         })
       : null
     return own ? { from: own.from, to: own.to } : null
-  }, [draft.name, draft.type, draft.presetColor])
+  }, [draft.name, draft.bank, draft.type, draft.presetColor])
 
   /**
    * Reveal the selected colour, but only if it is out of sight.

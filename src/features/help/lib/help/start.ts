@@ -87,8 +87,19 @@ export const START: HelpArticle[] = [
     topic: 'start',
     title: 'How do I add my bank, e-wallet or card?',
     summary:
-      'Press + on Accounts, pick your bank or e-wallet or type any name, enter what’s in it now, and choose how its card looks.',
-    keywords: ['new account', 'gcash', 'maya', 'bpi', 'bdo', 'bank account', 'credit card', 'setup'],
+      'Press + on Accounts, pick your bank or e-wallet, name the account, enter what’s in it now, and choose how its card looks.',
+    keywords: [
+      'new account',
+      'second account',
+      'same bank',
+      'gcash',
+      'maya',
+      'bpi',
+      'bdo',
+      'bank account',
+      'credit card',
+      'setup',
+    ],
     body: [
       {
         p: 'Spendr starts you with Cash. Add each place you keep money, so every expense comes out of the right one and your balances match real life.',
@@ -96,13 +107,16 @@ export const START: HelpArticle[] = [
       {
         steps: [
           'Open Accounts and press + at the top right.',
-          'Pick your bank or e-wallet, or type any name in the search box.',
-          'Press Continue. Check Account type, and enter the Opening balance: what is in it right now.',
+          'Pick your bank or e-wallet. Type it in the search box if it isn’t shown, or pick none.',
+          'Press Continue. Give it an Account name, check Account type, and enter the Opening balance: what is in it right now.',
           'Press Continue, swipe to the card design you like and pick a colour.',
           'Press Add account.',
         ],
       },
       { shot: 'accounts' },
+      {
+        p: 'You can add as many accounts at one bank as you like. The bank gives the card its logo and colours; only the name has to be different, like Travel Fund or Savings. Cards and pickers show both: Travel Fund · GoTyme. Turn on Add under to keep it inside the account you already have there.',
+      },
       {
         p: 'A credit card asks for its Credit limit, Owed, Cutoff day, Due day and Minimum payment instead of a balance. Leave Owed blank for a new card, or enter what it already owes: it is saved as a correction, not spending. From there the card fills in as you log what you charge and pay. A loan asks what you still owe, and an investment what it is worth now.',
       },

@@ -4,8 +4,10 @@ import { monthsToClear, solveMonthlyRate } from '@/features/accounts/lib/loans'
 import { PH_ACCOUNTS, PH_HOLDINGS } from '@/features/accounts/lib/phAccounts'
 import { getBaseCurrency } from '@/shared/lib/money/money'
 import { parseMoney } from '@/shared/lib/money/moneyInput'
+import { nameKey } from '@/shared/lib/nameKey'
 
 import type { NewAccountDraft } from '@/features/accounts/components/NewCardStyleStep'
+import type { PhAccountPreset } from '@/features/accounts/lib/phAccounts'
 
 /* The pure half of the new-account flow (features/accounts/components/AccountNew.tsx):
    the institution filters, the draft it starts from, and a loan's terms. */
@@ -31,23 +33,29 @@ const ALL_PRESETS = [...PH_ACCOUNTS, ...PH_HOLDINGS]
 
 /**
  * The institutions the grid shows for what has been typed and the filter picked.
- * @param name    the name typed so far
+ * @param query   what is in the search box
  * @param filter  a FILTERS value
  */
-export function presetsMatching(name: string, filter: string) {
+export function presetsMatching(query: string, filter: string) {
   // Search wins over the filter: typing means you already know what you
   // want, and hiding a match because a category pill happens to be selected
   // is the kind of thing that makes a search box feel broken.
-  const q = name.trim().toLowerCase()
+  const q = query.trim().toLowerCase()
   if (q) return ALL_PRESETS.filter(a => a.name.toLowerCase().includes(q))
   if (filter === 'all') return PH_ACCOUNTS
   return ALL_PRESETS.filter(a => a.group === filter)
 }
 
+/** What the grid's own spelling of a bank is, for one that was typed in full. */
+export const presetCalled = (query: string): PhAccountPreset | undefined =>
+  ALL_PRESETS.find(p => nameKey(p.name) === nameKey(query))
+
 /** The draft a new account starts from, before anything is picked or typed. */
 export function initialDraft(): NewAccountDraft {
   return {
     name: '',
+    bank: '',
+    preset: '',
     type: 'cash',
     role: 'spending',
     // The first gradient, not the first solid. Two reasons, and the second is

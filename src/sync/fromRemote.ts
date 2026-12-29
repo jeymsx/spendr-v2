@@ -121,6 +121,8 @@ export function rowToAccount(row: RemoteAccount): Account {
     color: row.color,
     qrImage: row.qr_image ?? null,
     parentName: row.parent_name ?? null,
+    // 045. Only when the column is there: a cloud without it must not blank the bank picked here.
+    ...(row.bank !== undefined ? { bank: row.bank } : {}),
     // undefined when the column does not exist yet, which normalizeDesign
     // renders as 'classic' - so a pull from a pre-migration table is a
     // no-op here rather than an error.

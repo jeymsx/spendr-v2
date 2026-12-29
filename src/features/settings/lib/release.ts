@@ -44,13 +44,20 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   {
     icon: 'card',
     kind: 'new',
-    title: 'Pay an installment early',
-    desc: 'Pick the month a card payment is for, and it comes off that month’s bill.',
+    title: 'Several accounts, one bank',
+    desc: 'Pick a bank you already use, and give the new account its own name.',
   },
   {
     icon: 'card',
-    kind: 'fixed',
-    title: 'Early payments count as paid',
-    desc: 'A card’s bill now shows what you paid before it closed.',
+    kind: 'new',
+    title: 'Name and bank together',
+    desc: 'Cards and account pickers show both, like Travel Fund · GoTyme.',
   },
+  {
+    icon: 'card',
+    kind: 'improved',
+    title: 'Renames reach everything',
+    desc: 'A rename now also follows bills and goals added offline on another device.',
+  },
+  SMALL_FIXES,
 ]

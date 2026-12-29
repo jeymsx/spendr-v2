@@ -8,6 +8,28 @@ export interface PhAccountPreset {
   popular?: boolean
   /** An investment's kind (accountMeta's INVESTMENT_KINDS). */
   kind?: string
+  /** The bank it is a product of, when that is not simply its name: a UnionBank
+   *  card is at UnionBank. Left out of PH_ACCOUNTS, the name is the bank; left
+   *  out of PH_HOLDINGS, there is none (accountBank.ts presetBank). */
+  bank?: string
+}
+
+const wordsOf = (s: string | null | undefined) =>
+  String(s ?? '')
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+
+/**
+ * Whether a name has the bank's in it: "BPI Payroll" does BPI, "Travel Fund"
+ * does not GoTyme. Whole words, so that ING is not found in "Shopping".
+ */
+export function saysBank(name: string | null | undefined, bank: string | null | undefined): boolean {
+  const said = wordsOf(bank)
+  const words = wordsOf(name)
+  if (!said.length) return false
+  if (words.join('') === said.join('')) return true
+  return words.some((_, i) => said.every((w, k) => words[i + k] === w))
 }
 
 export const PH_ACCOUNTS: PhAccountPreset[] = [
@@ -48,7 +70,14 @@ export const PH_ACCOUNTS: PhAccountPreset[] = [
      place. Named "UnionBank Credit Card" and not "UnionBank" because the bank
      itself is a preset above and account names are unique; accountBrands'
      logo lookup drops the product words, so it still finds unionbank.svg. */
-  { name: 'UnionBank Credit Card', type: 'credit', color: '#f97316', group: 'Traditional Banks', popular: false },
+  {
+    name: 'UnionBank Credit Card',
+    type: 'credit',
+    color: '#f97316',
+    group: 'Traditional Banks',
+    popular: false,
+    bank: 'UnionBank',
+  },
   { name: 'HSBC', type: 'credit', color: '#ef4444', group: 'Traditional Banks', popular: false },
 ]
 
@@ -78,20 +107,62 @@ export const PH_GROUPS = ['E-Wallets', 'Traditional Banks', 'Digital Banks']
    owner's call. */
 export const PH_HOLDINGS: PhAccountPreset[] = [
   // Government and pooled funds
-  { name: 'Pag-IBIG MP2', type: 'investment', kind: 'mp2', color: '#0ea5e9', group: 'Investments' },
-  { name: 'BPI UITF', type: 'investment', kind: 'fund', color: '#ef4444', group: 'Investments' },
-  { name: 'BDO UITF', type: 'investment', kind: 'fund', color: '#2D9DFF', group: 'Investments' },
-  { name: 'Metrobank UITF', type: 'investment', kind: 'fund', color: '#f59e0b', group: 'Investments' },
-  { name: 'Security Bank UITF', type: 'investment', kind: 'fund', color: '#10b981', group: 'Investments' },
-  { name: 'Landbank UITF', type: 'investment', kind: 'fund', color: '#22c55e', group: 'Investments' },
-  { name: 'RCBC UITF', type: 'investment', kind: 'fund', color: '#ec4899', group: 'Investments' },
-  { name: 'Sun Life Funds', type: 'investment', kind: 'fund', color: '#f59e0b', group: 'Investments' },
-  { name: 'GInvest', type: 'investment', kind: 'fund', color: '#2D9DFF', group: 'Investments' },
+  { name: 'Pag-IBIG MP2', type: 'investment', kind: 'mp2', color: '#0ea5e9', group: 'Investments', bank: 'Pag-IBIG' },
+  { name: 'BPI UITF', type: 'investment', kind: 'fund', color: '#ef4444', group: 'Investments', bank: 'BPI' },
+  { name: 'BDO UITF', type: 'investment', kind: 'fund', color: '#2D9DFF', group: 'Investments', bank: 'BDO' },
+  {
+    name: 'Metrobank UITF',
+    type: 'investment',
+    kind: 'fund',
+    color: '#f59e0b',
+    group: 'Investments',
+    bank: 'Metrobank',
+  },
+  {
+    name: 'Security Bank UITF',
+    type: 'investment',
+    kind: 'fund',
+    color: '#10b981',
+    group: 'Investments',
+    bank: 'Security Bank',
+  },
+  { name: 'Landbank UITF', type: 'investment', kind: 'fund', color: '#22c55e', group: 'Investments', bank: 'Landbank' },
+  { name: 'RCBC UITF', type: 'investment', kind: 'fund', color: '#ec4899', group: 'Investments', bank: 'RCBC' },
+  {
+    name: 'Sun Life Funds',
+    type: 'investment',
+    kind: 'fund',
+    color: '#f59e0b',
+    group: 'Investments',
+    bank: 'Sun Life',
+  },
+  { name: 'GInvest', type: 'investment', kind: 'fund', color: '#2D9DFF', group: 'Investments', bank: 'GCash' },
   // Stocks, through a broker
-  { name: 'COL Financial', type: 'investment', kind: 'stocks', color: '#1d4ed8', group: 'Investments' },
-  { name: 'BPI Trade', type: 'investment', kind: 'stocks', color: '#ef4444', group: 'Investments' },
-  { name: 'FirstMetroSec', type: 'investment', kind: 'stocks', color: '#1e3a8a', group: 'Investments' },
-  { name: 'Philstocks', type: 'investment', kind: 'stocks', color: '#0891b2', group: 'Investments' },
+  {
+    name: 'COL Financial',
+    type: 'investment',
+    kind: 'stocks',
+    color: '#1d4ed8',
+    group: 'Investments',
+    bank: 'COL Financial',
+  },
+  { name: 'BPI Trade', type: 'investment', kind: 'stocks', color: '#ef4444', group: 'Investments', bank: 'BPI' },
+  {
+    name: 'FirstMetroSec',
+    type: 'investment',
+    kind: 'stocks',
+    color: '#1e3a8a',
+    group: 'Investments',
+    bank: 'FirstMetroSec',
+  },
+  {
+    name: 'Philstocks',
+    type: 'investment',
+    kind: 'stocks',
+    color: '#0891b2',
+    group: 'Investments',
+    bank: 'Philstocks',
+  },
   // Fixed income and retirement
   { name: 'Retail Treasury Bonds', type: 'investment', kind: 'bonds', color: '#0f766e', group: 'Investments' },
   { name: 'Time Deposit', type: 'investment', kind: 'deposit', color: '#10b981', group: 'Investments' },
@@ -103,20 +174,20 @@ export const PH_HOLDINGS: PhAccountPreset[] = [
   { name: 'Business', type: 'investment', kind: 'business', color: '#475569', group: 'Investments' },
 
   // Government
-  { name: 'Pag-IBIG Housing Loan', type: 'loan', color: '#0ea5e9', group: 'Loans' },
-  { name: 'Pag-IBIG Salary Loan', type: 'loan', color: '#0284c7', group: 'Loans' },
-  { name: 'Pag-IBIG Calamity Loan', type: 'loan', color: '#0369a1', group: 'Loans' },
-  { name: 'SSS Salary Loan', type: 'loan', color: '#1e40af', group: 'Loans' },
-  { name: 'SSS Calamity Loan', type: 'loan', color: '#1e3a8a', group: 'Loans' },
-  { name: 'GSIS Loan', type: 'loan', color: '#0f766e', group: 'Loans' },
+  { name: 'Pag-IBIG Housing Loan', type: 'loan', color: '#0ea5e9', group: 'Loans', bank: 'Pag-IBIG' },
+  { name: 'Pag-IBIG Salary Loan', type: 'loan', color: '#0284c7', group: 'Loans', bank: 'Pag-IBIG' },
+  { name: 'Pag-IBIG Calamity Loan', type: 'loan', color: '#0369a1', group: 'Loans', bank: 'Pag-IBIG' },
+  { name: 'SSS Salary Loan', type: 'loan', color: '#1e40af', group: 'Loans', bank: 'SSS' },
+  { name: 'SSS Calamity Loan', type: 'loan', color: '#1e3a8a', group: 'Loans', bank: 'SSS' },
+  { name: 'GSIS Loan', type: 'loan', color: '#0f766e', group: 'Loans', bank: 'GSIS' },
   // Banks and lenders
   { name: 'Home Loan', type: 'loan', color: '#b45309', group: 'Loans' },
   { name: 'Car Loan', type: 'loan', color: '#64748b', group: 'Loans' },
   { name: 'Motorcycle Loan', type: 'loan', color: '#dc2626', group: 'Loans' },
   { name: 'Personal Loan', type: 'loan', color: '#f97316', group: 'Loans' },
-  { name: 'GCash GLoan', type: 'loan', color: '#2D9DFF', group: 'Loans' },
-  { name: 'Maya Personal Loan', type: 'loan', color: '#06b6d4', group: 'Loans' },
-  { name: 'Home Credit', type: 'loan', color: '#e11d48', group: 'Loans' },
+  { name: 'GCash GLoan', type: 'loan', color: '#2D9DFF', group: 'Loans', bank: 'GCash' },
+  { name: 'Maya Personal Loan', type: 'loan', color: '#06b6d4', group: 'Loans', bank: 'Maya' },
+  { name: 'Home Credit', type: 'loan', color: '#e11d48', group: 'Loans', bank: 'Home Credit' },
   // Money owed on a schedule to someone who is not a lender
   { name: 'Company Loan', type: 'loan', color: '#475569', group: 'Loans' },
   { name: 'Student Loan', type: 'loan', color: '#7c3aed', group: 'Loans' },

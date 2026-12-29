@@ -102,6 +102,7 @@ export const ACCOUNTS: HelpArticle[] = [
     body: [
       { p: 'Open Accounts, tap the account and press Edit.' },
       { p: 'Account name renames it everywhere: its transactions, bills, goals and templates follow.' },
+      { p: 'Bank sets the logo and the card’s own colours. Any number of accounts can be at the same one.' },
       {
         p: 'Customise card picks a design (Classic, Orbit, Bloom, Sweep, Glitter, Mosaic or Fluted) and a colour: your bank’s own, a gradient or a solid colour.',
       },

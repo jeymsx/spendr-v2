@@ -22,6 +22,10 @@ export function useAccountFormState() {
      body for exactly as long as it is up. */
 
   const [name, setName] = useState('')
+  /* The bank, once it is a choice: what the account says, or what was picked
+     here. null is "read it off the name", which is what it does until then. */
+  const [bank, setBank] = useState<string | null>(null)
+  const [bankOpen, setBankOpen] = useState(false)
   const [type, setType] = useState('cash')
   const [role, setRole] = useState('spending')
   const [color, setColor] = useState(PALETTE[0])
@@ -82,6 +86,10 @@ export function useAccountFormState() {
     setDeleteBlocked,
     name,
     setName,
+    bank,
+    setBank,
+    bankOpen,
+    setBankOpen,
     type,
     setType,
     role,

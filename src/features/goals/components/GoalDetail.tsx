@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 
 import db from '@/db/db'
 import { AccountChip } from '@/features/accounts/components/AccountPickerSheet'
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { goalLine, inLastMonth } from '@/features/goals/lib/goalLine'
 import { allocateGoals, isFundable, pace, monthsUntil } from '@/features/goals/lib/goals'
 import DeleteConfirmSheet from '@/shared/components/DeleteConfirmSheet'
@@ -277,7 +278,7 @@ export default function GoalDetail() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-baseline justify-between gap-3">
                         <span className="text-13 font-semibold text-slate-800 dark:text-white truncate">
-                          {acct.name}
+                          {accountLabel(acct)}
                         </span>
                         <span
                           className={`text-13 font-semibold tabular-nums shrink-0 ${

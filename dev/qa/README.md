@@ -83,6 +83,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `template-amount` | A template's amount can be changed on its confirm sheet |
 | `installments` | An installment plan counts as one purchase everywhere |
 | `pay-early` | Paying a card before its bills close: Pay early, Next statement, paid ahead covering the bill (`THEME`) |
+| `account-bank` | A second account at a bank you already use, added under the first, on both layouts (`THEME`; `LAYOUT` for `phone` or `desktop` alone) |
 | `pay-for-month` | Installment months paid before they are billed: each off its own bill, picked under Paying for (`THEME`) |
 | `wishlist` | The wishlist on the phone and computer: add, wait, decide, buy |
 | `recurring-transfers` | Recurring transfers on the phone and computer, light and dark: the reminder's link opens the check sheet, move with a changed amount, skip, the form's From and To, the Transfers tab and To move panel, the bell (`THEME`) |

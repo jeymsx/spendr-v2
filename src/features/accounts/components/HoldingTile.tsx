@@ -1,3 +1,4 @@
+import { accountLabel } from '@/features/accounts/lib/accountBank'
 import { accountBrand } from '@/features/accounts/lib/accountBrands'
 import { INVESTMENT_KIND_LABEL } from '@/features/accounts/lib/accountMeta'
 import { ordinal } from '@/features/recurring/lib/recurring'
@@ -167,7 +168,9 @@ export function HoldingTile({
       interactive={!preview}
       onClick={preview ? undefined : onTap}
       aria-label={
-        preview ? undefined : `${acct.name}, ${loan ? 'owed' : 'value'} ${hidden ? 'hidden' : fmt(figure, cur)}`
+        preview
+          ? undefined
+          : `${accountLabel(acct)}, ${loan ? 'owed' : 'value'} ${hidden ? 'hidden' : fmt(figure, cur)}`
       }
       className="h-[156px] flex flex-col p-3 min-w-0"
       {...(preview ? {} : dragProps)}
@@ -177,7 +180,7 @@ export function HoldingTile({
         {flag && <Tag tone={flag.tone}>{flag.text}</Tag>}
       </span>
       <MiddleTruncate
-        text={acct.name || (loan ? 'New loan' : 'New investment')}
+        text={accountLabel(acct) || (loan ? 'New loan' : 'New investment')}
         className="mt-2 text-13 font-semibold leading-tight text-slate-800 dark:text-white"
       />
       <span className="block text-11 text-slate-500 dark:text-slate-400 truncate">{sub}</span>
@@ -206,6 +209,7 @@ export function holdingFromDraft(draft: NewAccountDraft): HoldingAcct {
   const amount = parseMoney(draft.startingBal) || 0
   return {
     name: String(draft.name ?? '').trim(),
+    bank: draft.bank,
     type: draft.type,
     kind: draft.kind,
     color: draft.color,

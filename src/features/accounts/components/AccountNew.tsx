@@ -51,7 +51,14 @@ export default function AccountNew() {
     saving,
     created,
     touchedName,
-    setTouchedName,
+    setName,
+    query,
+    search,
+    bankChosen,
+    bankTaken,
+    parent,
+    under,
+    setUnder,
     filter,
     setFilter,
     currencyOpen,
@@ -67,9 +74,7 @@ export default function AccountNew() {
     loanMonthsLeft,
     steps,
     current,
-    trimmed,
     nameProblem,
-    canAdvance,
     visiblePresets,
     pickPreset,
     nameRef,
@@ -83,10 +88,15 @@ export default function AccountNew() {
     <NewAccountAction
       last={current === steps[steps.length - 1]}
       saving={saving}
-      nameProblem={nameProblem}
-      canAdvance={canAdvance}
       save={save}
       next={next}
+      label={
+        current !== 'institution' || draft.preset
+          ? 'Continue'
+          : bankChosen
+            ? `Continue with “${bankChosen}”`
+            : 'Continue without a bank'
+      }
     />
   )
 
@@ -164,15 +174,11 @@ export default function AccountNew() {
       {current === 'institution' && (
         <InstitutionStep
           draft={draft}
-          set={set}
-          setTouchedName={setTouchedName}
-          nameRef={nameRef}
-          touchedName={touchedName}
-          nameProblem={nameProblem}
+          query={query}
+          search={search}
           filter={filter}
           setFilter={setFilter}
           visiblePresets={visiblePresets}
-          trimmed={trimmed}
           pickPreset={pickPreset}
         />
       )}
@@ -187,6 +193,13 @@ export default function AccountNew() {
           isInvestment={isInvestment}
           isHolding={isHolding}
           setCurrencyOpen={setCurrencyOpen}
+          setName={setName}
+          nameRef={nameRef}
+          nameError={touchedName ? nameProblem : null}
+          bankTaken={bankTaken}
+          parent={parent}
+          under={under}
+          setUnder={setUnder}
         />
       )}
 
