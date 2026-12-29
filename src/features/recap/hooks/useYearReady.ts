@@ -5,9 +5,9 @@ import { useMetaRow } from '@/shared/hooks/useTable'
 import { useYearHasActivity } from './useYearHasActivity'
 
 /**
- * Whether last year's Wrapped is out and this device has not said so yet:
- * the first two weeks of January, the days its card is on Home, for a year
- * with something in it. Undefined while the ledger is being read.
+ * Whether the year's Wrapped is out and this device has not said so yet:
+ * December 26 to two weeks into January, the days its card is on Home, for a
+ * year with something in it. Undefined while the ledger is being read.
  *
  * Today is read on every render rather than once: an installed app is often
  * left open over New Year, and must not go on thinking it is December.

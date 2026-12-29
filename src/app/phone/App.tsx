@@ -167,7 +167,7 @@ export default function App() {
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/recap" element={<Recap />} />
               <Route path="/recap/:month" element={<Recap />} />
-              {/* The yearly Wrapped: /wrapped is last year's, from January 1. */}
+              {/* The yearly Wrapped: /wrapped is the latest one out, from December 26. */}
               <Route path="/wrapped" element={<YearWrapped />} />
               <Route path="/wrapped/:year" element={<YearWrapped />} />
               <Route path="/settings" element={<Settings />} />

@@ -3,8 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 
 import { useNewFeedback } from '@/features/feedback/hooks/useNewFeedback'
 import { clearCrashes, crashReport, readCrashes } from '@/features/feedback/lib/crashLog'
-import { primeYearMusic } from '@/features/recap/lib/year/yearMusic'
-import { IconGiftUI, IconWarning } from '@/shared/components/Icons'
+import { IconWarning } from '@/shared/components/Icons'
 import SubPage from '@/shared/components/SubPage'
 import { useIsDeveloper } from '@/shared/hooks/useIsDeveloper'
 import { shareOrCopy } from '@/shared/lib/share'
@@ -16,10 +15,10 @@ import { IconInbox, IconPalette, RowDivider, RowIcon, SectionCard, SettingsRow }
 
 /**
  * What only the person who builds Spendr sees (shared/lib/developer.ts): what
- * people have sent, this device's error log, the design system, and the year's
- * Wrapped ahead of time. Anyone else is sent back to Settings.
+ * people have sent, this device's error log, and the design system. Anyone
+ * else is sent back to Settings.
  *
- * They were four rows in Settings' Help & about, more than that group had for
+ * They were rows in Settings' Help & about, more than that group had for
  * everybody, so the developer's Settings read as a longer page than the one
  * people use. A computer still lists them in its overview, where there is room.
  */
@@ -33,7 +32,6 @@ export default function Developer() {
   const [crashes, setCrashes] = useState(() => readCrashes())
   const [crashesOpen, setCrashesOpen] = useState(false)
   const [crashNote, setCrashNote] = useState('')
-  const year = new Date().getFullYear()
 
   if (!developer) return <Navigate to="/settings" replace />
 
@@ -79,23 +77,6 @@ export default function Developer() {
             sublabel="Tokens, rules, components"
             right={<RowChevron />}
             onTap={() => navigate('/design-system')}
-          />
-          <RowDivider />
-          {/* The year so far as its Wrapped, on real data, before January 1:
-              for trying it out. Taking its plan saves nothing (year/YearPage.tsx). */}
-          <SettingsRow
-            iconEl={
-              <RowIcon color="amber">
-                <IconGiftUI />
-              </RowIcon>
-            }
-            label={`${year} Wrapped preview`}
-            sublabel="The year so far, as a story"
-            right={<RowChevron />}
-            onTap={() => {
-              primeYearMusic()
-              navigate(`/wrapped/${year}?preview`)
-            }}
           />
         </SectionCard>
       </div>

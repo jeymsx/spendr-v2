@@ -1,9 +1,10 @@
 // The yearly Wrapped: every slide draws on a phone and a computer, light and dark, nothing wider than the
 // screen, it ends on cards to share, the first-time hint shows once, a counting number holds the clock, the
-// plan can be taken and is kept, and a monthly Wrapped of the plan's year ends on how it is going.
+// plan is only shown while the year is going and can be taken from January 1, and a monthly Wrapped of the
+// plan's year ends on how it is going.
 //
-// The sample ledger (dev/seed-sample-data.html) is this year's, so the story is opened as a preview of the
-// year so far (?preview, dev servers only). The plan is then for next year, so the monthly check is read
+// The sample ledger (dev/seed-sample-data.html) is this year's, so the story is opened as the year so far
+// (?preview, for the days before it opens to everyone). The plan is then for next year, so the monthly check is read
 // with the plan's year set to this year by hand.
 import { session, APP } from './harness.mjs'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -22,6 +23,10 @@ const text = () => S.evaluate(`document.body.innerText`)
 const overflow = () => S.evaluate(`document.documentElement.scrollWidth - document.documentElement.clientWidth`)
 const key = k =>
   S.evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(k)}, bubbles: true }))`)
+const press = words =>
+  S.evaluate(
+    `[...document.querySelectorAll('button')].filter(b => b.textContent.trim() === ${JSON.stringify(words)}).at(-1)?.click()`,
+  )
 const slideName = () =>
   S.evaluate(`document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? ''`)
 
@@ -48,6 +53,7 @@ try {
         30000,
       )
       check(`${mode} ${theme}: the year opens as a story`, !!opened)
+      check(`${mode} ${theme}: it says it is the year so far`, /So far/.test(await text()))
       await key(' ')
       const total = Number((await slideName()).match(/of (\d+)/)?.[1] ?? 0)
       check(`${mode} ${theme}: it has a slide for each part of the year`, total >= 8, String(total))
@@ -153,25 +159,58 @@ try {
     check(
       'then the whole plan with its button',
       !!(await S.until(
-        `[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Use this plan')`,
+        `[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'See your plan')`,
         15000,
       )),
     )
     await S.shot('yw-plan.png')
-    await S.evaluate(
-      `[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Use this plan').click()`,
-    )
+    await press('See your plan')
     await sleep(900)
-    check('Use this plan opens the sheet, and the story holds still', /Use this plan\?/.test(await text()))
+    check('it opens the sheet, which says when it can be used', /Come back on January 1/.test(await text()))
+    check(
+      'with nothing to switch or take yet',
+      await S.evaluate(
+        `!document.querySelector('[role=dialog] [role=switch]') && ![...document.querySelectorAll('[role=dialog] button')].some(b => /^Use /.test(b.textContent.trim()))`,
+      ),
+    )
     await S.shot('yw-plan-sheet.png')
+    const kept = () =>
+      S.evaluate(
+        `new Promise(r => { const q = indexedDB.open('SpendrDB'); q.onsuccess = () => { const t = q.result.transaction('meta').objectStore('meta').get('yearPlan'); t.onsuccess = () => r(t.result?.value ?? null) } })`,
+      )
+    check('no plan is kept', (await kept()) === null)
+
+    // January 2: the year is over, and the plan can be taken.
+    const clock = await S.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `(() => { const R = Date, off = new R(${YEAR + 1}, 0, 2, 10).getTime() - R.now();
+        class D extends R { constructor(...a) { a.length ? super(...a) : super(R.now() + off) } static now() { return R.now() + off } }
+        window.Date = D })()`,
+    })
+    await S.goto(APP + `/wrapped/${YEAR}`, 2500)
+    await S.until(
+      `/Slide 1 of/.test(document.querySelector('[role=dialog][aria-modal] [aria-live=polite]')?.textContent ?? '')`,
+      30000,
+    )
+    await key(' ')
+    check('in January it is the whole year', !/So far/.test(await text()))
+    const slides = Number((await slideName()).match(/of (\d+)/)?.[1] ?? 0)
+    for (let i = 1; i < slides && !/game plan/.test(await slideName()); i++) {
+      await key('ArrowRight')
+      await sleep(150)
+    }
+    await S.until(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Use this plan')`, 20000)
+    await press('Use this plan')
+    await sleep(900)
+    check('in January the sheet asks', /Use this plan\?/.test(await text()))
     await S.evaluate(
-      `[...document.querySelectorAll('[role=dialog] button')].find(b => /^Use \\d move/.test(b.textContent.trim())).click()`,
+      `[...document.querySelectorAll('[role=dialog] button')].find(b => /^Use \\d move/.test(b.textContent.trim()))?.click()`,
     )
     await sleep(1500)
-    const plan = await S.evaluate(
-      `new Promise(r => { const q = indexedDB.open('SpendrDB'); q.onsuccess = () => { const t = q.result.transaction('meta').objectStore('meta').get('yearPlan'); t.onsuccess = () => r(t.result?.value ?? null) } })`,
-    )
-    check('a preview takes nothing: no plan is kept', plan === null, JSON.stringify(plan ?? {}).slice(0, 200))
+    const plan = await kept()
+    check('and the plan is kept, for next year', plan?.year === YEAR + 1, JSON.stringify(plan ?? {}).slice(0, 200))
+    await S.send('Page.removeScriptToEvaluateOnNewDocument', {
+      identifier: clock.identifier ?? clock.result?.identifier,
+    })
 
     // A monthly Wrapped of the plan's year ends on it: keep a plan for this year by hand to read last month's.
     await S.evaluate(

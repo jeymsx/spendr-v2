@@ -1,6 +1,6 @@
-// The pop-up that says the year's Wrapped is ready: once, on Home, from January 1 to 14, before What's New
+// The pop-up that says the year's Wrapped is ready: once, on Home, from December 26 to January 14, before What's New
 // and never with it; Later keeps the card on Home, Watch it opens the story, and a story opened some other
-// way first means no pop-up. The clock is moved to New Year inside the page; the sample ledger is this year's.
+// way first means no pop-up. The clock is moved to the end of the year inside the page; the sample ledger is this year's.
 import { session, sleep, APP } from './harness.mjs'
 
 const S = await session()
@@ -45,15 +45,17 @@ try {
   await S.until(`document.getElementById('status')?.textContent.startsWith('Sample data loaded')`, 60000)
   await layout('phone', 'dark')
 
-  await setDay(YEAR, 12, 31)
+  await setDay(YEAR, 12, 25)
   await home()
   await sleep(1200)
-  check('December 31: nothing yet, the year is still going', !(await S.evaluate(`!!${POP}`)))
+  check('December 25: nothing yet', !(await S.evaluate(`!!${POP}`)))
+  await S.goto(APP + `/wrapped/${YEAR}`, 1500)
+  check('and its page says when', await S.until(`/opens on December 26/.test(document.body.innerText)`, 15000))
 
-  await setDay(YEAR + 1, 1, 1)
+  await setDay(YEAR, 12, 29)
   await meta('whatsNewSeen', '0.0.1')
   await home()
-  check('January 1: the pop-up shows', await S.until(`!!${POP}`, 15000))
+  check('December 29: the pop-up shows', await S.until(`!!${POP}`, 15000))
   check('and What’s New waits its turn', !(await S.evaluate(`!!${NEWS}`)))
   // Once it has slid all the way in.
   await S.until(`${POP}.getBoundingClientRect().bottom <= innerHeight`, 5000)
@@ -116,6 +118,27 @@ try {
   await sleep(1200)
   check('opened from the bell first: no pop-up after', !(await S.evaluate(`!!${POP}`)))
 
+  // Its row on Insights, and the bell's line on January 1 for somebody who watched it in December.
+  await S.goto(APP + '/insights', 1500)
+  check('it is a row on Insights', await S.until(`!!document.querySelector('a[href="/wrapped/${YEAR}"]')`, 15000))
+  await setDay(YEAR + 1, 1, 1)
+  await home()
+  await sleep(1200)
+  check('January 1: watched already, so no second pop-up', !(await S.evaluate(`!!${POP}`)))
+  check('and the card is on Home', await S.evaluate(`/Your Wrapped is ready/.test(document.body.innerText)`))
+  await S.goto(APP + '/notifications', 1500)
+  check(
+    'the bell says the whole year is in',
+    await S.until(`/Your ${YEAR} Wrapped is ready/.test(document.body.innerText)`, 15000),
+  )
+  check(
+    'and it is unread',
+    await S.evaluate(
+      `(async () => { const { default: db } = await import('/src/db/db.ts'); const rows = await db.meta.toArray(); return !JSON.stringify(rows).includes('recap:${YEAR}-12') })()`,
+    ),
+  )
+
+  await setDay(YEAR, 12, 29)
   await meta('yearWrappedSeen', null)
   await layout('desktop', 'light')
   await size(1440, 900, false)
@@ -123,6 +146,14 @@ try {
   check('a computer shows it too', await S.until(`!!${POP}`, 15000))
   await sleep(600)
   await S.shot('year-ready-desktop.png')
+  await press('Later')
+  await sleep(600)
+  await S.goto(APP + '/insights', 1500)
+  check(
+    'and has its tile on Insights',
+    await S.until(`!!document.querySelector('a.d-wrapped-tile[href="/wrapped/${YEAR}"]')`, 15000),
+  )
+  await S.shot('year-ready-desktop-insights.png')
 
   await setDay(YEAR + 1, 1, 15)
   await home()

@@ -3,7 +3,7 @@ import { isInstallmentRow, spendingRows } from '@/features/transactions/lib/inst
 import { txBase } from '@/shared/lib/money/fxContext'
 import { isoToDateInput, txMonthKey } from '@/shared/lib/txDate'
 
-import { MONTH_NAMES, foldLabel, monthKeyOf, purchasesIn } from './recap'
+import { MONTH_NAMES, foldLabel, purchasesIn } from './recap'
 import { median } from './yearRecap'
 
 import type { PriceOf } from './recap'
@@ -93,11 +93,10 @@ export function yearLines({
   now = new Date(),
 }: YearLineInput): YearLine[] {
   const out: YearLine[] = []
-  const current = monthKeyOf(now)
   const posted = spendingRows(transactions).filter(t => t && isFlowRow(t) && (t.date ?? '') <= now.toISOString())
   const inYear = posted.filter(t => {
     const k = txMonthKey(t.date)
-    return !!k && k.startsWith(`${y.year}-`) && k < current
+    return !!k && k.startsWith(`${y.year}-`)
   })
   const expenses = inYear.filter(isSpend)
   const begun = posted.reduce((first, t) => (!first || t.date < first ? t.date : first), '')
@@ -105,8 +104,10 @@ export function yearLines({
   const firstEver = isoToDateInput(begun)
 
   /* Whole months only: a ledger begun on the 20th has a first month that is
-     cheap for no reason of anyone's. */
-  const whole = y.months.filter(m => m.active && !(m.month === firstEver.slice(0, 7) && Number(firstEver.slice(8)) > 1))
+     cheap for no reason of anyone's, and so has the month still going. */
+  const whole = y.months.filter(
+    m => m.active && m.month !== y.running && !(m.month === firstEver.slice(0, 7) && Number(firstEver.slice(8)) > 1),
+  )
 
   // ── Kept more, by the end ──
   const early = whole.slice(0, 3)

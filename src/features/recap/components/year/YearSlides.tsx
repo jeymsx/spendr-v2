@@ -82,8 +82,8 @@ export function YearIntro({ y }: YearIntroProps) {
       </div>
       <Hero text={String(r.year)} />
       <Body after={1.1}>
-        <T>{r.transactionCount.toLocaleString('en-US')}</T> transactions across <T>{r.activeMonths}</T>{' '}
-        {r.activeMonths === 1 ? 'month' : 'months'}
+        <T>{r.transactionCount.toLocaleString('en-US')}</T> transactions{r.running ? ' so far,' : ''} across{' '}
+        <T>{r.activeMonths}</T> {r.activeMonths === 1 ? 'month' : 'months'}
         {since}.
       </Body>
     </Beats>
@@ -112,8 +112,7 @@ export function YearSpent({ y }: YearSpentProps) {
       <Kicker>This year you spent</Kicker>
       <CountHero to={Math.max(0, r.spent)} format={v => money(v, currency)} />
       <Body after={AFTER_COUNT}>
-        About <T>{money(perDay, currency)}</T> a day, <T>{money(r.spent / Math.max(1, r.activeMonths), currency)}</T> a
-        month.
+        About <T>{money(perDay, currency)}</T> a day, <T>{money(r.avgMonth, currency)}</T> a month.
       </Body>
       <div className="relative w-full h-[20cqh]">
         <Art

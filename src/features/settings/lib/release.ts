@@ -42,22 +42,15 @@ export const SMALL_FIXES: ReleaseNote = { icon: 'settings', kind: 'fixed', title
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    icon: 'card',
+    icon: 'gift',
     kind: 'new',
-    title: 'Several accounts, one bank',
-    desc: 'Pick a bank you already use, and give the new account its own name.',
+    title: 'Your 2026 Wrapped',
+    desc: 'Watch your year now, with everything you’ve logged up to today.',
   },
   {
-    icon: 'card',
+    icon: 'sparkle',
     kind: 'new',
-    title: 'Name and bank together',
-    desc: 'Cards and account pickers show both, like Travel Fund · GoTyme.',
+    title: 'Your plan for 2027',
+    desc: 'See it at the end of Wrapped, and start it on January 1.',
   },
-  {
-    icon: 'card',
-    kind: 'improved',
-    title: 'Renames reach everything',
-    desc: 'A rename now also follows bills and goals added offline on another device.',
-  },
-  SMALL_FIXES,
 ]

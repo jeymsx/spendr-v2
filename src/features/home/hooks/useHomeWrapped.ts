@@ -4,7 +4,7 @@ import { preloadWrappedCard } from '@/features/recap/components/LazyWrappedCard'
 import { useRecapMonth } from '@/features/recap/hooks/useRecapMonth'
 import { useYearHasActivity } from '@/features/recap/hooks/useYearHasActivity'
 import { addMonths, monthKeyOf, wrappedOnHome } from '@/features/recap/lib/recap'
-import { yearWrappedOnHome } from '@/features/recap/lib/yearRecap'
+import { wrappedYear, yearWrappedOnHome } from '@/features/recap/lib/yearRecap'
 
 /** Which Wrapped, if any, Home shows today. */
 export default function useHomeWrapped() {
@@ -19,11 +19,11 @@ export default function useHomeWrapped() {
   useEffect(() => {
     if (wrappedDays) preloadWrappedCard()
   }, [wrappedDays])
-  /* The first two weeks of January, the year takes December's place: one
-     Wrapped on Home at a time, and the year is the bigger news. */
+  /* From December 26 to two weeks into January, the year takes the month's
+     place: one Wrapped on Home at a time, and the year is the bigger news. */
   const [yearDays] = useState(() => yearWrappedOnHome())
-  const lastYear = new Date().getFullYear() - 1
-  const yearReady = useYearHasActivity(yearDays ? lastYear : null) === true
+  const storyYear = wrappedYear()
+  const yearReady = useYearHasActivity(yearDays ? storyYear : null) === true
 
-  return { wrappedDays, recapMonth, wrappedMonth, lastYear, yearReady }
+  return { wrappedDays, recapMonth, wrappedMonth, storyYear, yearReady }
 }

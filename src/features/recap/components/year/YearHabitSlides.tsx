@@ -100,7 +100,7 @@ export function YearBudgets({ y }: YearBudgetsProps) {
                   ? { boxShadow: `inset 0 0 0 1.5px ${key}`, color: key }
                   : { color: key, opacity: 0.3 }
             }
-            aria-label={`${m.label}: ${m.onBudget === true ? 'on track' : m.onBudget === false ? 'went over' : 'no budgets yet'}`}
+            aria-label={`${m.label}: ${m.onBudget === true ? 'on track' : m.onBudget === false ? 'went over' : m.month === r.running ? 'not over yet' : 'no budgets yet'}`}
           >
             {m.label.slice(0, 3)}
           </span>

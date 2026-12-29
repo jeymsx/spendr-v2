@@ -74,7 +74,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
     netWorthMode,
   } = useHomeLedger()
 
-  const { wrappedDays, recapMonth, wrappedMonth, lastYear, yearReady } = useHomeWrapped()
+  const { wrappedDays, recapMonth, wrappedMonth, storyYear, yearReady } = useHomeWrapped()
 
   // ── Derived values ────────────────────────────────────────────────────────────
   const { baseCurrency, rates, viewOptions, shownCurrency, cycleCurrency, separated, inScope } =
@@ -214,7 +214,7 @@ export default function Dashboard({ layout = 'phone' }: DashboardProps = {}) {
   const wrappedSection = (
     <>
       {yearReady ? (
-        <YearWrappedCard year={lastYear} className="px-5 mt-8" />
+        <YearWrappedCard year={storyYear} className="px-5 mt-8" />
       ) : (
         wrappedMonth && <LazyWrappedCard month={wrappedMonth} className="px-5 mt-8" />
       )}

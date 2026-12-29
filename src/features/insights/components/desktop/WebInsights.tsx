@@ -28,10 +28,11 @@ import { whyTitle } from '@/features/insights/lib/whyOver'
 import LeftStat from '@/features/payday/components/desktop/LeftStat'
 import useLeftToSpend from '@/features/payday/hooks/useLeftToSpend'
 import { useRecapMonth } from '@/features/recap/hooks/useRecapMonth'
+import { useYearHasActivity } from '@/features/recap/hooks/useYearHasActivity'
 import { artUrl } from '@/features/recap/lib/assets'
 import { primeYearMusic } from '@/features/recap/lib/year/yearMusic'
 import { YEAR_GROUND, YEAR_GROUND_IMAGE } from '@/features/recap/lib/year/yearTheme'
-import { yearWrappedOnHome } from '@/features/recap/lib/yearRecap'
+import { wrappedYear, yearWrappedOnHome } from '@/features/recap/lib/yearRecap'
 import { shortDate, TxDescription, TxAmount, TxAccount } from '@/features/transactions/components/desktop/TxParts'
 import TxDetailSheet from '@/features/transactions/components/TxDetailSheet'
 import { editTransaction } from '@/features/transactions/lib/editTransaction'
@@ -171,7 +172,15 @@ function Figures({ data, period }: FiguresProps) {
   const earnedChange = data.previous ? changeOf(data.totalEarned, data.previous.earned) : null
   const net = data.totalEarned - data.totalSpent
   const top = data.categorySegments[0]
-  const recapMonth = useRecapMonth(period.range === '1m' ? monthOfPeriod(period) : null)
+  const shownMonth = period.range === '1m' ? monthOfPeriod(period) : null
+  const recapMonth = useRecapMonth(shownMonth)
+  /* While the year's Wrapped is news, its tile stands where the month's would,
+     unless the arrows point at some other month that has a story of its own. */
+  const storyYear = wrappedYear()
+  const yearNews = yearWrappedOnHome()
+  const yearActive = useYearHasActivity(yearNews ? storyYear : null)
+  const yearTile =
+    yearNews && yearActive && (!recapMonth || recapMonth !== shownMonth || recapMonth === `${storyYear}-12`)
   const vs = (c: ReturnType<typeof changeOf>) =>
     !c || !data.previous
       ? ''
@@ -204,8 +213,10 @@ function Figures({ data, period }: FiguresProps) {
           or the last one - and the biggest category when there is none. While
           that is being looked up, an empty place: the category card is not
           drawn first and then covered. */}
-      {recapMonth === undefined ? (
+      {recapMonth === undefined || (yearNews && yearActive === undefined) ? (
         <div aria-hidden="true" />
+      ) : yearTile ? (
+        <YearTile year={storyYear} />
       ) : recapMonth ? (
         <WrappedTile month={recapMonth} />
       ) : (
@@ -238,6 +249,31 @@ interface WrappedTileProps {
   month: string
 }
 
+/** The year's own, while it is news: the year is the bigger one, and the month is in it. */
+function YearTile({ year }: { year: number }) {
+  return (
+    <Link
+      to={`/wrapped/${year}`}
+      onClick={primeYearMusic}
+      className="d-wrapped-tile"
+      style={{ backgroundColor: YEAR_GROUND }}
+      aria-label={`Wrapped ${year}: watch the story of your year`}
+    >
+      <span className="d-wrapped-label">Wrapped</span> <span className="d-wrapped-value">{year}</span>{' '}
+      <span className="d-wrapped-note">
+        Watch the story <IChevronRight size={13} />
+      </span>
+      {/* The same foot of the picture as Home's card on a phone (YearWrappedEntry.tsx). */}
+      <img
+        src={YEAR_GROUND_IMAGE}
+        alt=""
+        className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_82%]"
+        draggable={false}
+      />
+    </Link>
+  )
+}
+
 function WrappedTile({ month }: WrappedTileProps) {
   const { accentColor, theme } = useTheme()
   const [y, m] = month.split('-').map(Number)
@@ -246,31 +282,6 @@ function WrappedTile({ month }: WrappedTileProps) {
     'en-US',
     d.getFullYear() === new Date().getFullYear() ? { month: 'long' } : { month: 'long', year: 'numeric' },
   )
-  /* In the first weeks of January, December's tile opens the year instead:
-     the year is the bigger news, and December is one of its slides. */
-  if (m === 12 && yearWrappedOnHome()) {
-    return (
-      <Link
-        to={`/wrapped/${y}`}
-        onClick={primeYearMusic}
-        className="d-wrapped-tile"
-        style={{ backgroundColor: YEAR_GROUND }}
-        aria-label={`Wrapped ${y}: watch the story of your year`}
-      >
-        <span className="d-wrapped-label">Wrapped</span> <span className="d-wrapped-value">{y}</span>{' '}
-        <span className="d-wrapped-note">
-          Watch the story <IChevronRight size={13} />
-        </span>
-        {/* The same foot of the picture as Home's card on a phone (YearWrappedEntry.tsx). */}
-        <img
-          src={YEAR_GROUND_IMAGE}
-          alt=""
-          className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_82%]"
-          draggable={false}
-        />
-      </Link>
-    )
-  }
   return (
     <Link
       to={`/recap/${month}`}

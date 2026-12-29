@@ -28,7 +28,7 @@ export interface PlanSheetProps {
   taken: YearPlan | null
   globalRollover: boolean
   currency: string
-  preview?: boolean
+  soFar?: boolean
   z?: number
 }
 
@@ -38,7 +38,7 @@ export interface PlanSheetProps {
  * already taken shows what was taken instead, with nothing to change here -
  * its budget and goals are changed where they live.
  *
- *        preview: the year is not over, so nothing is written - a plan taken in
+ *        soFar: the year is not over, so the moves are only shown - a plan taken in
  *        December would set real budgets and goals before the year it is for.
  */
 export default function PlanSheet({
@@ -49,7 +49,7 @@ export default function PlanSheet({
   taken,
   globalRollover,
   currency,
-  preview = false,
+  soFar = false,
   z = 40,
 }: PlanSheetProps) {
   const { showToast } = useToast()
@@ -59,11 +59,6 @@ export default function PlanSheet({
   const shown = taken ? taken.moves : moves.map((m, i) => ({ ...m, on: on[i] }))
 
   async function use() {
-    if (preview) {
-      showToast('Preview: nothing was saved')
-      onClose()
-      return
-    }
     setSaving(true)
     try {
       await takeYearPlan({ year, moves: moves.map((m, i) => ({ ...m, on: on[i] })), globalRollover })
@@ -77,7 +72,9 @@ export default function PlanSheet({
     }
   }
 
-  const footer = taken ? (
+  const look = !!taken || soFar
+
+  const footer = look ? (
     <Button block onClick={onClose}>
       Done
     </Button>
@@ -96,7 +93,7 @@ export default function PlanSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={taken ? `Your ${year} plan` : 'Use this plan?'}
+      title={look ? `Your ${year} plan` : 'Use this plan?'}
       footer={footer}
       dismissible={!saving}
       z={z}
@@ -104,8 +101,8 @@ export default function PlanSheet({
       <p className="px-1 text-14 text-slate-500 dark:text-slate-400">
         {taken
           ? 'Each month of the year ends its Wrapped with how this is going.'
-          : preview
-            ? 'A preview: on January 1 each move sets itself up. Nothing is saved now.'
+          : soFar
+            ? 'Come back on January 1 to use it. It may change a little by then.'
             : 'Each move sets itself up. Switch off any you don’t want.'}
       </p>
       <SheetList className="mt-2">
@@ -125,7 +122,7 @@ export default function PlanSheet({
                 {taken ? (m.on ? 'On' : 'Left out') : setsUp(m)}
               </span>
             </span>
-            {!taken && (
+            {!look && (
               <Switch
                 label={m.title}
                 on={!!on[i]}

@@ -116,7 +116,7 @@ export function wrappedMessage(month: string) {
   if (m === 12) {
     return {
       title: `Your ${year} Wrapped is ready`,
-      body: `See your year, and your plan for ${year + 1}`,
+      body: `See your whole year, and your plan for ${year + 1}`,
       url: `/wrapped/${year}`,
     }
   }

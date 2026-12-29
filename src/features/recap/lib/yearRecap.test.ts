@@ -5,7 +5,7 @@ import { gamePlan, planCandidates, planProgress } from './yearPlan'
 import { buildYearRecap, median, repeatCharges, wrappedYear, yearWrappedOnHome } from './yearRecap'
 
 import type { YearRecap } from './yearRecap'
-import type { Transaction } from '@/types'
+import type { Category, Transaction } from '@/types'
 
 /**
  * The yearly Wrapped's figures, personality and plan.
@@ -101,13 +101,8 @@ describe('what the year leaves out', () => {
     expect(year([])).toBeNull()
   })
 
-  it('leaves out the month still running', () => {
-    const y = buildYearRecap({
-      year: 2026,
-      transactions: [spend(11, 3, 100), spend(12, 3, 999)],
-      now: new Date(2026, 11, 20),
-      priceOf: valueOf,
-    })
+  it('leaves out what is dated after now', () => {
+    const y = year([spend(12, 3, 100), spend(12, 30, 999)], { now: new Date(2026, 11, 29, 20) })
     expect(y?.spent).toBe(100)
   })
 
@@ -120,6 +115,82 @@ describe('what the year leaves out', () => {
   it('does not call a price that moves around a repeat charge', () => {
     const rows = [1, 2, 3, 4, 5, 6].map(m => spend(m, 2, m * 100, 'Food', { description: 'Grab' }))
     expect(repeatCharges(rows, valueOf, v => v)).toEqual([])
+  })
+})
+
+describe('opened before the year is over', () => {
+  /** December 28, in the evening, with that day logged. */
+  const evening = new Date(2026, 11, 28, 20)
+  const rows = () => {
+    const steady = steadyYear().filter(t => !(t.date ?? '').startsWith('2026-12') || t.type === 'inflow')
+    return [...steady, spend(12, 5, 700, 'Food', { description: 'Jollibee' }), spend(12, 28, 25000, 'Travel')]
+  }
+  const y = year(rows(), { now: evening }) as YearRecap
+  const whole = year(rows()) as YearRecap
+
+  it('counts everything up to now', () => {
+    expect(y.running).toBe('2026-12')
+    expect(y.activeMonths).toBe(12)
+    expect(y.months[11].spent).toBe(25700)
+    expect(y.spent).toBe(whole.spent)
+    expect(y.biggest).toMatchObject({ amount: 25000, month: '2026-12', day: 28 })
+    expect(y.categories.find(c => c.name === 'Travel')?.amount).toBe(25000)
+    expect(y.transactionCount).toBe(rows().length)
+  })
+
+  it('counts the days to today, and today only once something is in it', () => {
+    expect(y.trackedDays).toBe(362)
+    const without = rows().filter(t => t.category !== 'Travel')
+    expect(year(without, { now: evening })?.trackedDays).toBe(361)
+    expect(whole.trackedDays).toBe(365)
+    expect(whole.running).toBeNull()
+  })
+
+  it('never calls part of a month the lightest, and can call it the heaviest', () => {
+    const quiet = rows().filter(t => t.category !== 'Travel')
+    const early = year(quiet, { now: evening }) as YearRecap
+    expect(early.lightest?.label).toBe('January')
+    expect((year(quiet) as YearRecap).lightest?.label).toBe('December')
+    expect(y.peak?.label).toBe('December')
+  })
+
+  it('keeps part of a month out of the averages and the plan', () => {
+    const quiet = year(
+      rows().filter(t => t.category !== 'Travel'),
+      { now: evening },
+    ) as YearRecap
+    expect(quiet.usualMonth).toBe(20977)
+    expect(quiet.avgMonth).toBeCloseTo((6 * 20977 + 5 * 22977) / 11, 2)
+    expect(quiet.secondHalfAvg).toBe(22977)
+    expect(quiet.grew).toEqual({ name: 'Food', pct: 25 })
+    expect(planCandidates(quiet, fmt).find(m => m.kind === 'cap')?.limit).toBe(7000)
+  })
+
+  it('says a month went over at once, and that it stayed under only once it is over', () => {
+    const categories = [{ name: 'Food', type: 'expense', budget: 9000 }] as Category[]
+    const under = year(rows(), { now: evening, categories }) as YearRecap
+    expect(under.months[11].onBudget).toBeNull()
+    expect(under.budgets).toEqual({ tracked: 11, onBudget: 6 })
+    expect((year(rows(), { categories }) as YearRecap).budgets).toEqual({ tracked: 12, onBudget: 7 })
+    const over = year([...rows(), spend(12, 20, 9000)], { now: evening, categories }) as YearRecap
+    expect(over.months[11].onBudget).toBe(false)
+    expect(over.budgets).toEqual({ tracked: 12, onBudget: 6 })
+  })
+
+  it('ends net worth on today’s figure, without what is scheduled after it', () => {
+    // Today's figure has the scheduled row in it already, as an account's balance does.
+    const more = [...rows(), spend(12, 31, 400)]
+    const nw = (year(more, { now: evening, netWorthNow: 9600 }) as YearRecap).netWorth
+    expect(nw?.end).toBe(10000)
+    expect((year(more, { netWorthNow: 9600 }) as YearRecap).netWorth?.end).toBe(9600)
+  })
+
+  it('has a story for someone who began this month', () => {
+    const y1 = year([spend(12, 20, 300), spend(12, 22, 500)], { now: evening }) as YearRecap
+    expect(y1.activeMonths).toBe(1)
+    expect(y1.usualMonth).toBe(800)
+    expect(y1.peak?.label).toBe('December')
+    expect(y1.lightest).toBeNull()
   })
 })
 
@@ -179,11 +250,15 @@ describe('the game plan', () => {
 })
 
 describe('when it shows', () => {
-  it('is last year, on Home for the first two weeks of January', () => {
+  it('opens on December 26 with the year still going, and is on Home to January 14', () => {
+    expect(wrappedYear(new Date(2026, 11, 25, 23, 59))).toBe(2025)
+    expect(yearWrappedOnHome(new Date(2026, 11, 25, 23, 59))).toBe(false)
+    expect(wrappedYear(new Date(2026, 11, 26))).toBe(2026)
+    expect(yearWrappedOnHome(new Date(2026, 11, 26))).toBe(true)
+    expect(yearWrappedOnHome(new Date(2026, 11, 31))).toBe(true)
     expect(wrappedYear(NOW)).toBe(2026)
-    expect(yearWrappedOnHome(new Date(2027, 0, 1))).toBe(true)
+    expect(yearWrappedOnHome(new Date(2027, 0, 14))).toBe(true)
     expect(yearWrappedOnHome(new Date(2027, 0, 15))).toBe(false)
-    expect(yearWrappedOnHome(new Date(2026, 11, 31))).toBe(false)
   })
 
   it('takes the middle of the months', () => {

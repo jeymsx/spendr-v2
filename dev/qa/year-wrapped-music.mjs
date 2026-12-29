@@ -29,22 +29,28 @@ const check = (name, pass, detail = '') => {
   console.log(pass ? 'PASS' : 'FAIL', name, detail)
 }
 await S.send('Emulation.setDeviceMetricsOverride', { width: 393, height: 852, deviceScaleFactor: 1, mobile: true })
+// December 28, when the story is out and its row is on Insights.
+await S.send('Page.addScriptToEvaluateOnNewDocument', {
+  source: `(() => { const R = Date, off = new R(${new Date().getFullYear()}, 11, 28, 10).getTime() - R.now();
+    class D extends R { constructor(...a) { a.length ? super(...a) : super(R.now() + off) } static now() { return R.now() + off } }
+    window.Date = D })()`,
+})
 await S.send('Page.navigate', { url: APP + '/dev/seed-sample-data.html?months=12' })
 await S.until(`(document.getElementById('status')?.textContent ?? '').startsWith('Sample data loaded')`, 120000)
 await S.evaluate(
-  `localStorage.setItem('spendr-view-mode','phone'); localStorage.setItem('spendr-developer','1'); localStorage.setItem('spendr-year-wrapped-hint','1'); localStorage.removeItem('spendr-year-wrapped-sound')`,
+  `localStorage.setItem('spendr-view-mode','phone'); localStorage.setItem('spendr-year-wrapped-hint','1'); localStorage.removeItem('spendr-year-wrapped-sound')`,
 )
-// In the way a person does: Settings' Developer page, then the preview row, with a real tap and no other.
-await S.goto(APP + '/settings/developer', 3000)
+// In the way a person does: the row at the foot of Insights, with a real tap and no other.
+await S.goto(APP + '/insights', 3000)
 const row = await S.until(
-  `(() => { const el = [...document.querySelectorAll('button, a')].find(b => /Wrapped preview/.test(b.textContent)); if (!el) return null; el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`,
+  `(() => { const el = document.querySelector('a[href^="/wrapped/"]'); if (!el) return null; el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`,
   20000,
 )
 await sleep(400)
 const at = await S.evaluate(
-  `(() => { const r = [...document.querySelectorAll('button, a')].find(b => /Wrapped preview/.test(b.textContent)).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`,
+  `(() => { const r = document.querySelector('a[href^="/wrapped/"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`,
 )
-check('the preview row is there', !!row)
+check('the row is there', !!row)
 await tap(at.x, at.y)
 await S.until(`/Slide 1 of/.test(${live})`, 60000)
 const firstPlays = p =>

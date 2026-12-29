@@ -65,7 +65,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `desktop-drawers` | A form's side panel keeps the page under it mounted |
 | `desktop-settings` | Desktop Settings: overview, sticky nav, accent picker, Recently deleted (`W`, `THEME`) |
 | `settings-phone` | The phone's Settings: what everybody sees, Recently deleted only while it holds something, the developer's page (`W`, `THEME`) |
-| `year-ready` | The pop-up that says the year's Wrapped is ready: when it shows, once, and never with What's New |
+| `year-ready` | The pop-up that says the year's Wrapped is ready: from December 26, once, never with What's New; the bell on January 1; its row and tile on Insights |
 | `orphans` | Text that ends on a line of one word, counted with and without the app's wrapping rule |
 | `insights-pages` | Net worth and Forecast: the figures on each page agree, the sum adds up, and Left to spend says the same everywhere (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
 | `one-daily-amount` | Home and Forecast give one Left to spend, and Budget says when the money is tighter; an overdue card says so; a paid bill is no warning; milestones, badges and picked challenges (`PART=phone\|desktop`, `W`, `THEME`, `STYLE`) |
@@ -74,7 +74,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `backup` | A whole account through a backup file and back, every table and setting; a card that does not add up is asked about; a card far over its limit says so |
 | `balances` | Two devices: every balance ends where the ledger says |
 | `report-a-bug` | Report a bug from the phone; the developer's inbox on the computer |
-| `year-wrapped` | The yearly Wrapped on phone and computer, light and dark; taking the plan; the plan check in a monthly Wrapped |
+| `year-wrapped` | The yearly Wrapped on phone and computer, light and dark; the plan shown in December and taken in January; the plan check in a monthly Wrapped |
 | `year-wrapped-music` | The yearly Wrapped's music: starts on a tap, crossfades between chapters with no gap, survives fast Next and Back, pause and the switch |
 | `year-line` | The one line on the yearly Wrapped: more kept, somewhere new with a long name, a trip, and none for a year with little in it; where it stands and what its share button sends (`PART=phone\|web`) |
 | `design-system` | Every design-system page for the developer, phone and computer, light and dark; anyone else sent back |

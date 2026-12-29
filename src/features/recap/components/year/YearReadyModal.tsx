@@ -16,8 +16,8 @@ export interface YearReadyModalProps {
 }
 
 /**
- * "Your 2026 Wrapped is ready", once, the first time Home opens in January
- * (app/launchNews.ts).
+ * "Your 2026 Wrapped is ready", once, the first time Home opens from
+ * December 26 (app/launchNews.ts).
  *
  * Laid out as the cards the story ends on (lib/year/yearPicture.ts), the
  * same in light and dark: their picture of Spendr's blue rings, whose year

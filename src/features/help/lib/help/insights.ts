@@ -316,11 +316,14 @@ export const INSIGHTS: HelpArticle[] = [
     topic: 'insights',
     title: 'What is the yearly Wrapped and the game plan?',
     summary:
-      'On January 1, a story of your whole year, ending with a plan for the next one: up to three moves worked out from your own numbers.',
+      'From December 26, a story of your year, ending with a plan for the next one: up to three moves worked out from your own numbers.',
     keywords: ['year in review', 'annual', 'yearly', 'game plan', 'resolutions', 'new year', 'personality'],
     body: [
       {
-        p: 'On January 1, once the year has something logged in it, the bell says “Your 2026 Wrapped is ready” in place of December’s. The first time you open Home after that, a pop-up says so too: press Watch it, or Later. For the first two weeks of January it’s a card on Home, and all year it’s a row at the foot of Insights. December’s own story is still there too.',
+        p: 'It opens on December 26, once the year has something logged in it. The first time you open Home after that, a pop-up says so: press Watch it, or Later. It’s a card on Home until January 14, and all year it’s a row at the foot of Insights.',
+      },
+      {
+        p: 'Until the year ends it says “So far” at the top and counts everything up to the moment you open it. Averages, your lightest month and the plan leave December out until it’s over. On January 1 it has the whole year, and the bell says “Your 2026 Wrapped is ready” in place of December’s. December’s own story is still there too.',
       },
       {
         p: 'It shows what you spent and kept, your biggest month, your top categories, your biggest buy and go-to place, the days you logged, your budgets and net worth across the year, your badges, and one of fourteen year personalities. If something else about your year stands out, like a new favorite place or a longer run of logging, one more line says so.',
@@ -329,7 +332,7 @@ export const INSIGHTS: HelpArticle[] = [
         p: 'Near the end comes your game plan: up to three moves picked from your year, like a limit on a category that grew, or putting a little aside for your heaviest month. Each says why, in your own figures.',
       },
       {
-        p: 'Press Use this plan, switch off any move you don’t want, and Spendr sets up the rest: a budget for the category, or a goal for the money to put aside. Each monthly Wrapped of the new year then ends with how the plan is going.',
+        p: 'From January 1, press Use this plan, switch off any move you don’t want, and Spendr sets up the rest: a budget for the category, or a goal for the money to put aside. Each monthly Wrapped of the new year then ends with how the plan is going.',
       },
       {
         p: 'It ends on three cards to share: your year, your money personality and your top categories. Swipe to pick one, then press Share this card. Hide amounts turns the amount into a share of what came in.',

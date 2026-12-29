@@ -18,6 +18,7 @@ import { YearWrappedLink } from '@/features/recap/components/year/YearWrappedEnt
 import { useRecapMonth } from '@/features/recap/hooks/useRecapMonth'
 import { useYearHasActivity } from '@/features/recap/hooks/useYearHasActivity'
 import { addMonths, monthKeyOf, wrappedOnHome } from '@/features/recap/lib/recap'
+import { wrappedYear } from '@/features/recap/lib/yearRecap'
 import RangePills from '@/shared/ui/RangePills'
 import Segmented from '@/shared/ui/Segmented'
 
@@ -139,9 +140,9 @@ export default function Insights() {
   }, [settled, kept.scroll])
 
   const showWrapped = !!recapMonth && !(wrappedOnHome() && recapMonth === addMonths(monthKeyOf(new Date()), -1))
-  // Last year's Wrapped stays here all year, once it has opened on January 1.
-  const lastYear = new Date().getFullYear() - 1
-  const lastYearReady = useYearHasActivity(lastYear) === true
+  // The year's Wrapped stays here once it has opened, on December 26, until the next one does.
+  const storyYear = wrappedYear()
+  const storyReady = useYearHasActivity(storyYear) === true
   const highlights = shownHighlights(data.trivia)
   // A period with nothing tagged in it goes back to categories by itself.
   const byTag = by === 'tag' && data.tagSegments.length > 0
@@ -212,13 +213,13 @@ export default function Insights() {
           )}
         </div>
 
-        {!loading && lastYearReady && (
+        {!loading && storyReady && (
           <div className="mt-6">
-            <YearWrappedLink year={lastYear} />
+            <YearWrappedLink year={storyYear} />
           </div>
         )}
         {!loading && showWrapped && (
-          <div className={lastYearReady ? 'mt-3' : 'mt-6'}>
+          <div className={storyReady ? 'mt-3' : 'mt-6'}>
             <WrappedLink month={recapMonth} />
           </div>
         )}

@@ -84,7 +84,7 @@ try {
   await open('/settings', '/Help centre/')
   page = await text()
   check(
-    'one Developer row, and none of the four',
+    'one Developer row, and none of the three',
     /Developer/.test(page) && !/Error log|Design system|Wrapped preview/.test(page),
     page,
   )
@@ -92,8 +92,8 @@ try {
   await S.until(`location.pathname === '/settings/developer' && /Error log/.test(document.body.innerText)`, 15000)
   page = await text()
   check(
-    'its page has all four',
-    ['Bug reports & ideas', 'Error log', 'Design system', 'Wrapped preview'].every(t => page.includes(t)),
+    'its page has all three, and Wrapped is no longer one of them',
+    ['Bug reports & ideas', 'Error log', 'Design system'].every(t => page.includes(t)) && !/Wrapped/.test(page),
     page,
   )
   await sleep(500)

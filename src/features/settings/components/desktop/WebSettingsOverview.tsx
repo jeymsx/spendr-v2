@@ -41,7 +41,6 @@ import {
   IEdit,
   IFileText,
   IGauge,
-  IGift,
   IGlobe,
   IGrid,
   IInbox,
@@ -401,12 +400,6 @@ export default function WebSettingsOverview() {
                 label="Design system"
                 to="/design-system/principles"
                 value="Tokens, rules, components"
-              />
-              <LinkRow
-                icon={<IGift size={17} />}
-                label={`${new Date().getFullYear()} Wrapped preview`}
-                to={`/wrapped/${new Date().getFullYear()}?preview`}
-                value="The year so far, as a story"
               />
             </>
           )}

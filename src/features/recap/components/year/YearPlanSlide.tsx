@@ -13,10 +13,12 @@ import type { YearWrapped } from '@/features/recap/lib/year/yearData'
 export interface YearPlanSlideProps {
   y: YearWrapped
   taken: boolean
+  /** the year is not over: the plan is there to look at, and taken from January 1 */
+  soFar?: boolean
   onUse: () => void
 }
 
-export function YearPlanSlide({ y, taken, onUse }: YearPlanSlideProps) {
+export function YearPlanSlide({ y, taken, soFar = false, onUse }: YearPlanSlideProps) {
   const { key, ink } = useYearTone()
   const next = y.recap.year + 1
   const moves = y.plan
@@ -144,7 +146,7 @@ export function YearPlanSlide({ y, taken, onUse }: YearPlanSlideProps) {
                 className="w-full h-[52px] rounded-full bg-white hover:bg-white/90 text-16 font-semibold press"
                 style={{ color: ink }}
               >
-                {taken ? 'See your plan' : 'Use this plan'}
+                {taken || soFar ? 'See your plan' : 'Use this plan'}
               </button>
             </Beat>
           </motion.div>

@@ -32,6 +32,28 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ kind, title, desc }) => ({ kind, title, desc })),
   },
   {
+    version: '1.13.0',
+    date: '2026-12-29',
+    items: [
+      {
+        kind: 'new',
+        title: 'Several accounts, one bank',
+        desc: 'Pick a bank you already use, and give the new account its own name.',
+      },
+      {
+        kind: 'new',
+        title: 'Name and bank together',
+        desc: 'Cards and account pickers show both, like Travel Fund · GoTyme.',
+      },
+      {
+        kind: 'improved',
+        title: 'Renames reach everything',
+        desc: 'A rename now also follows bills and goals added offline on another device.',
+      },
+      SMALL_FIXES,
+    ],
+  },
+  {
     version: '1.12.0',
     date: '2026-12-29',
     items: [

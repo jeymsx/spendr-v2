@@ -66,6 +66,12 @@ describe('kept', () => {
     expect(l.sub).toBe('₱3,200 a month from January to March, ₱5,000 from October to December')
   })
 
+  it('waits for a month to be over before it counts it', () => {
+    const rows = year(m => (m <= 3 ? 3200 : m >= 9 ? 5000 : 4000)).filter(t => t.date !== at(12, 2))
+    const l = find('kept', rows, undefined, new Date(2026, 11, 28, 20))!
+    expect(l.text).toBe('By November, you kept ₱1,800 more a month.')
+  })
+
   it('is not one good December', () => {
     expect(
       find(

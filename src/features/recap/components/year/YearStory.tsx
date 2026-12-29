@@ -50,7 +50,7 @@ export interface YearStoryProps {
   currency: string
   accent: string
   globalRollover: boolean
-  preview?: boolean
+  soFar?: boolean
   onClose: () => void
 }
 
@@ -64,14 +64,14 @@ export interface YearStoryProps {
  * to share (yearPicture.ts). Each slide stays as long as it takes to read;
  * share comes in once it has been.
  *
- *        preview: the year so far, before it is over - the plan can be looked at but not taken.
+ *        soFar: the year is not over yet - the header says so, and the plan can be looked at but not taken.
  */
 export default function YearStory({
   y: opened,
   currency,
   accent,
   globalRollover,
-  preview = false,
+  soFar = false,
   onClose,
 }: YearStoryProps) {
   // The year as it was when the story opened: a sync mid-story must not rebuild it.
@@ -203,7 +203,7 @@ export default function YearStory({
       case 'line':
         return <YearLineSlide y={y} />
       case 'plan':
-        return <YearPlanSlide y={y} taken={!!taken} onUse={() => setPlanOpen(true)} />
+        return <YearPlanSlide y={y} taken={!!taken} soFar={soFar} onUse={() => setPlanOpen(true)} />
       case 'outro':
         return <YearTeaser title={`That was your ${year}.`} line="See you next year." />
       default:
@@ -216,7 +216,7 @@ export default function YearStory({
       ids={ids}
       names={NAMES}
       title={`${year} Wrapped`}
-      titleNote={preview ? 'Preview' : ''}
+      titleNote={soFar ? 'So far' : ''}
       backdrop={YEAR_BACKDROP}
       backgrounds={backgrounds}
       texture={false}
@@ -282,7 +282,7 @@ export default function YearStory({
               taken={taken}
               globalRollover={globalRollover}
               currency={currency}
-              preview={preview}
+              soFar={soFar}
               z={40}
             />
           </>

@@ -91,7 +91,8 @@ export function planCandidates(
   const money = (v: number) => roundMoney(v, 'PHP')
   const out: Array<PlanMove & { score: number }> = []
   const next = y.year + 1
-  const activeIdx = y.months.map((m, i) => (m.active ? i : -1)).filter(i => i >= 0)
+  // Months that are over: part of one would pull every average down.
+  const activeIdx = y.months.map((m, i) => (m.active && m.month !== y.running ? i : -1)).filter(i => i >= 0)
 
   // ── Cap a category that kept growing ──
   for (const c of y.categories.slice(0, 5)) {
@@ -164,7 +165,7 @@ export function planCandidates(
 
   // ── Keep a little more ──
   if (y.income > 0 && (y.savingsRate ?? 0) < 0.2 && y.activeMonths >= 3) {
-    const perMonthIncome = y.income / y.activeMonths
+    const perMonthIncome = activeIdx.reduce((s, i) => s + y.months[i].income, 0) / activeIdx.length
     const monthly = roundUp(perMonthIncome * 0.05, 100)
     out.push({
       kind: 'save',

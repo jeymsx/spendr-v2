@@ -6,8 +6,8 @@ import { YEAR_GROUND, YEAR_GROUND_IMAGE, YEAR_TONES, yearBackground } from '@/fe
 import { IconChevronRight } from '@/shared/components/Icons'
 
 /*
- * The ways into the yearly Wrapped: a card on Home for the first two weeks of
- * January, while it is news, and a row on Insights for the rest of the year.
+ * The ways into the yearly Wrapped: a card on Home from December 26 to two
+ * weeks into January, while it is news, and a row on Insights all year.
  * The card stands on the picture the pop-up and the cards to share do; the
  * row, too low for it, is in the year's first colour with its gift. None of
  * the story's code comes with them, only the small music module: the tap that opens the story is the one an iPhone lets
