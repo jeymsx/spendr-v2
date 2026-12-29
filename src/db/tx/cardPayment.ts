@@ -40,6 +40,12 @@ import { OverdrawError, checkOverdraw } from './overdraw'
  * at today's rate, and with no rate at all the payment is refused rather
  * than written as the same number in two currencies.
  *
+ * ── `forTxId` ──
+ *
+ * The installment month it pays before that month is billed. Kept on the row
+ * in `settles`, so it comes off that month's bill and not whichever closes
+ * first (features/accounts/lib/paidFor.ts).
+ *
  * @returns the new row's id, for an undo
  */
 export async function postCardPayment({
@@ -48,12 +54,14 @@ export async function postCardPayment({
   amount,
   sourceAmount = null,
   allowOverdraw = false,
+  forTxId = null,
 }: {
   cardName: string
   fromName: string
   amount: number
   sourceAmount?: number | null
   allowOverdraw?: boolean
+  forTxId?: string | null
 }): Promise<number | null> {
   if (!cardName || !fromName) throw new Error('A payment needs an account on both ends.')
   if (!(amount > 0)) throw new Error('A payment needs an amount.')
@@ -86,6 +94,7 @@ export async function postCardPayment({
       ...leg,
       fromAccount: fromName,
       toAccount: cardName,
+      ...(forTxId ? { settles: [{ syncId: null, txId: forTxId, delta: amount }] } : {}),
       date: nowISO,
       synced: UNSYNCED,
       updatedAt: nowISO,

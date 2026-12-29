@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { isLiquid } from '@/features/accounts/lib/accountMeta'
 import { nextBillLeft } from '@/features/accounts/lib/creditBills'
+import { payableMonths } from '@/features/accounts/lib/payFor'
 import { estimateConversion } from '@/features/transactions/lib/transferLegs'
 import FadeScroller from '@/shared/components/FadeScroller'
 import SwipeConfirm from '@/shared/components/SwipeConfirm'
@@ -14,13 +15,17 @@ import AmountHero from '@/shared/ui/AmountHero'
 import AmountInput from '@/shared/ui/AmountInput'
 import Chip from '@/shared/ui/Chip'
 import DetailRow from '@/shared/ui/DetailRow'
+import ListRow from '@/shared/ui/ListRow'
 import { RAIL_TOUCH } from '@/shared/ui/Rail'
 import Sheet from '@/shared/ui/Sheet'
+import SheetList from '@/shared/ui/SheetList'
 
 import AccountPickerSheet, { AccountChoice } from './AccountPickerSheet'
+import PayForSheet, { monthDue } from './PayForSheet'
 
 import type { CardDue } from '@/features/accounts/lib/creditBills'
-import type { Account } from '@/types'
+import type { PaidFor } from '@/features/accounts/lib/paidFor'
+import type { Account, Transaction } from '@/types'
 
 /** What the sheet reads of a card's standing (AccountDetail's creditData). */
 export interface CardPayStatus {
@@ -31,6 +36,10 @@ export interface CardPayStatus {
   due?: CardDue | null
   carried?: number
   nextStatementTotal?: number
+  heldNext?: number
+  /** What is charged and not billed yet, for the months one can pay early. */
+  nextCharges?: Transaction[]
+  paidFor?: Map<Partial<Transaction>, PaidFor>
 }
 
 /** A payment as the sheet hands it back: what reaches the card, from where,
@@ -39,6 +48,8 @@ export interface CardPayment {
   amount: number
   from: Account | null
   sourceAmount: number | null
+  /** The txId of the installment month it is for; null for the card's bill. */
+  forTxId?: string | null
 }
 
 export interface CardPaymentSheetProps {
@@ -118,6 +129,17 @@ export default function CardPaymentSheet({
      is large and infrequent, and whatever covered the last one may not cover this. */
   const [from, setFrom] = useAccountChoice(open, payable)
   const [amount, setAmount] = useOpeningAmount(open, status?.stmtOutstanding || status?.currentBalance || 0)
+
+  /* An installment month paid before it is billed comes off its own bill, so
+     the sheet asks which - only on a card that has one (lib/paidFor.ts). */
+  const months = useMemo(() => payableMonths(card, status), [card, status])
+  const [forTxId, setForTxId] = useState<string | null>(null)
+  const [payForOpen, setPayForOpen] = useState(false)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!open) setForTxId(null)
+  }, [open])
+  const month = months.find(m => m.txId === forTxId) ?? null
 
   const cardCur = currencyOfAccountName(card?.name)
   const fromCur = currencyOfAccountName(from?.name)
@@ -204,7 +226,11 @@ export default function CardPaymentSheet({
                 <Chip
                   on={Math.abs(value - p.value) < 0.005}
                   key={p.label}
-                  onClick={() => setAmount(numToMoneyStr(p.value))}
+                  onClick={() => {
+                    // These are the card's own figures, so the payment is for its bill again.
+                    setForTxId(null)
+                    setAmount(numToMoneyStr(p.value))
+                  }}
                 >
                   {p.label} · {fmt(p.value, cardCur)}
                 </Chip>
@@ -216,7 +242,7 @@ export default function CardPaymentSheet({
               value hard right, no card and no rules between them. */}
           <div className="flex flex-col mb-2">
             <DetailRow label="Card" value={card?.name} padded={false} isLast />
-            {status?.due && (
+            {status?.due && !month && (
               <DetailRow
                 label="Due"
                 value={status.due.late ? `${status.due.date}, ${status.due.text}` : status.due.date}
@@ -225,6 +251,19 @@ export default function CardPaymentSheet({
               />
             )}
           </div>
+
+          {months.length > 0 && (
+            <SheetList className="mb-2">
+              <ListRow
+                onClick={() => setPayForOpen(true)}
+                aria-label={`Paying for: ${month?.name ?? 'the card’s bill'}`}
+                title={month?.name ?? 'The card’s bill'}
+                cut="middle"
+                sub={['Paying for', month && monthDue(month)].filter(Boolean).join(' · ')}
+                opens
+              />
+            </SheetList>
+          )}
 
           {payable.length === 0 ? (
             <p className="mb-5 text-12 text-amber-600 dark:text-amber-400">
@@ -270,7 +309,14 @@ export default function CardPaymentSheet({
 
           <div className="mt-5">
             <SwipeConfirm
-              onConfirm={() => onPay({ amount: value, from, sourceAmount: crosses ? sourceValue : null })}
+              onConfirm={() =>
+                onPay({
+                  amount: value,
+                  from,
+                  sourceAmount: crosses ? sourceValue : null,
+                  forTxId: month?.txId ?? null,
+                })
+              }
               disabled={!ready}
               busy={saving}
               label="Swipe to pay"
@@ -296,6 +342,18 @@ export default function CardPaymentSheet({
         accounts={payable}
         selected={from}
         onSelect={setFrom}
+      />
+
+      <PayForSheet
+        open={payForOpen}
+        onClose={() => setPayForOpen(false)}
+        months={months}
+        currency={cardCur}
+        selected={month?.txId ?? null}
+        onSelect={m => {
+          setForTxId(m?.txId ?? null)
+          setAmount(numToMoneyStr(m ? m.amount : status?.stmtOutstanding || nextBillLeft(status)))
+        }}
       />
     </>
   )

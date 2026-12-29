@@ -1,7 +1,8 @@
 import { receivedAmount } from '@/features/transactions/lib/transferLegs'
 
 import { statementDueDate } from './creditBills'
-import { getCycleRange, cutoffDayOf } from './creditCycle'
+import { getCycleRange, getNextCycleRange, cutoffDayOf } from './creditCycle'
+import { paidForOf } from './paidFor'
 
 import type { Account, Transaction } from '@/types'
 
@@ -23,7 +24,9 @@ import type { Account, Transaction } from '@/types'
  * rule getCreditStatus uses, because a card is paid once its statement has
  * come, by a transfer after the cutoff. So a statement's payments are the
  * ones made during the cycle after it, and for the newest statement every
- * payment made since it closed.
+ * payment made since it closed. The exception is a payment that names its
+ * charge (paidFor.ts), an installment paid early: it belongs to the statement
+ * that charge is on.
  *
  * A statement's balance is what was owed when it closed: this cycle's
  * charges, plus whatever the earlier ones left unpaid, less anything paid
@@ -88,6 +91,9 @@ export function creditStatements(
 
   const charges: Entry[] = []
   const payments: Entry[] = []
+  // Payments for a named charge, made before its statement closed; `due` is the charge's date.
+  const named: Array<Entry & { due: number }> = []
+  const paidFor = paidForOf(name, txs)
   for (const tx of txs ?? []) {
     const isCharge =
       (tx.type === 'expense' && tx.account === name) || (tx.type === 'transfer' && tx.fromAccount === name)
@@ -96,12 +102,20 @@ export function creditStatements(
     if (!Number.isFinite(at)) continue
     // What reached the card, for a transfer from another currency (features/transactions/lib/transferLegs.ts).
     if (isCharge) charges.push({ tx, at, amount: tx.amount ?? 0 })
-    else if (isPayment)
-      payments.push({ tx, at, amount: tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0) })
+    else if (isPayment) {
+      let rest = tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0)
+      const link = paidFor.get(tx)
+      if (link && at <= getNextCycleRange(cutoff, new Date(link.at)).cycleEnd.getTime()) {
+        named.push({ tx, at, amount: link.amount, due: link.at })
+        rest -= link.amount
+        if (rest < EPS) continue
+      }
+      payments.push({ tx, at, amount: rest })
+    }
   }
-  if (!charges.length && !payments.length) return []
+  if (!charges.length && !payments.length && !named.length) return []
 
-  const earliest = Math.min(...charges.map(c => c.at), ...payments.map(p => p.at))
+  const earliest = Math.min(...charges.map(c => c.at), ...payments.map(p => p.at), ...named.map(p => p.at))
 
   /* The closed cycles, newest first, back to the one the card's first entry
      falls in. getCycleRange asked as of a cycle's first day answers with the
@@ -134,7 +148,8 @@ export function creditStatements(
 
     const own = charges.filter(c => within(c, prevEnd, endMs))
     const paidDuring = payments.filter(p => within(p, prevEnd, endMs))
-    const settling = payments.filter(p => within(p, endMs, nextEnd)).sort((a, b) => a.at - b.at)
+    const early = named.filter(p => p.due > prevEnd && p.due <= endMs)
+    const settling = [...payments.filter(p => within(p, endMs, nextEnd)), ...early].sort((a, b) => a.at - b.at)
 
     /* Running totals, as at this close. A cycle's `settling` payments are the
        next cycle's payments made during it, so they join `paidSoFar` on the
@@ -145,6 +160,7 @@ export function creditStatements(
     const balance = billed - paidSoFar
     const paid = sum(settling)
     const remaining = balance - paid
+    paidSoFar += sum(early)
 
     /* A month the card sat in a drawer: nothing charged, nothing paid toward
        it, and nothing owed - a credit sitting on the card does not need a

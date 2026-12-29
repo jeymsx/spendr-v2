@@ -130,7 +130,7 @@ export function cardStatements(
   /* `carried` is signed on purpose: paying ahead of the cutoff leaves it
      negative, and that credit comes off the next statement - so a card paid
      in full before the statement closes has nothing to remind about. */
-  if (s.carried + s.nextStatementTotal > 0) {
+  if (s.carried + s.nextStatementTotal - s.heldNext > 0.005) {
     const due = statementDueDate(s.nextCycleEnd, acct.dueDate ?? undefined)
     if (due) out.push({ due, amount: null })
   }

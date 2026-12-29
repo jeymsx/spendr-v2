@@ -43,20 +43,14 @@ export const SMALL_FIXES: ReleaseNote = { icon: 'settings', kind: 'fixed', title
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
     icon: 'card',
-    kind: 'fixed',
-    title: 'One balance per card',
-    desc: 'Backups and Ask Spendr now give the same card balance as its own page.',
+    kind: 'new',
+    title: 'Pay an installment early',
+    desc: 'Pick the month a card payment is for, and it comes off that month’s bill.',
   },
   {
     icon: 'card',
-    kind: 'new',
-    title: 'Far over the limit',
-    desc: 'A card well past its limit now says so, in case a payment is missing.',
-  },
-  {
-    icon: 'phone',
-    kind: 'improved',
-    title: 'Fuller backups',
-    desc: "More settings come back, and a card that doesn't add up is asked about.",
+    kind: 'fixed',
+    title: 'Early payments count as paid',
+    desc: 'A card’s bill now shows what you paid before it closed.',
   },
 ]

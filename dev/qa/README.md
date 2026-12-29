@@ -83,6 +83,7 @@ node dev/qa/wishlist.mjs                 # one, on its own
 | `template-amount` | A template's amount can be changed on its confirm sheet |
 | `installments` | An installment plan counts as one purchase everywhere |
 | `pay-early` | Paying a card before its bills close: Pay early, Next statement, paid ahead covering the bill (`THEME`) |
+| `pay-for-month` | Installment months paid before they are billed: each off its own bill, picked under Paying for (`THEME`) |
 | `wishlist` | The wishlist on the phone and computer: add, wait, decide, buy |
 | `recurring-transfers` | Recurring transfers on the phone and computer, light and dark: the reminder's link opens the check sheet, move with a changed amount, skip, the form's From and To, the Transfers tab and To move panel, the bell (`THEME`) |
 | `polish-pass` | The December 2026 polish pass: Home's figure fits at 360, an over-limit card says "over", a sheet caught mid-rise turns round, 36px tabs, desktop text selection, a palette that opens without animating (`THEME`) |

@@ -232,6 +232,7 @@ function StatementCard({
       <StatementBody
         charges={s.charges}
         payments={s.payments}
+        paid={s.paid}
         accountName={accountName}
         onSelect={onSelect}
         catMap={catMap}

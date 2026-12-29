@@ -29,6 +29,8 @@ interface StatusLike {
   nextCycleEnd?: Date
   carried?: number
   nextStatementTotal?: number
+  heldNext?: number
+  heldLater?: number
 }
 
 /**
@@ -177,13 +179,16 @@ const EPS = 0.005
 /**
  * Money on the card beyond everything billed so far: a payment made before
  * the bills it was for. It is what getCreditStatus's `carried` is when it goes
- * below zero, and it pays the next statements as they close.
+ * below zero, and it pays the next statements as they close. With it, what
+ * was paid for charges still to be billed (paidFor.ts).
  *
  * @param status  what getCreditStatus returns
  */
-export function paidAhead(status: { carried?: number } | null | undefined): number {
-  const c = status?.carried ?? 0
-  return c < -EPS ? Math.round(-c * 100) / 100 : 0
+export function paidAhead(
+  status: { carried?: number; heldNext?: number; heldLater?: number } | null | undefined,
+): number {
+  const c = Math.max(0, -(status?.carried ?? 0)) + (status?.heldNext ?? 0) + (status?.heldLater ?? 0)
+  return c > EPS ? Math.round(c * 100) / 100 : 0
 }
 
 /**
@@ -193,8 +198,11 @@ export function paidAhead(status: { carried?: number } | null | undefined): numb
  *
  * @param status  what getCreditStatus returns
  */
-export function nextBillLeft(status: { carried?: number; nextStatementTotal?: number } | null | undefined): number {
-  const left = (status?.nextStatementTotal ?? 0) - paidAhead(status)
+export function nextBillLeft(
+  status: { carried?: number; nextStatementTotal?: number; heldNext?: number } | null | undefined,
+): number {
+  // Not what was paid for a month after it: that comes off its own bill.
+  const left = (status?.nextStatementTotal ?? 0) - (status?.heldNext ?? 0) - Math.max(0, -(status?.carried ?? 0))
   return left > EPS ? Math.round(left * 100) / 100 : 0
 }
 

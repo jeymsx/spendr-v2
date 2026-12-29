@@ -1,5 +1,7 @@
 import { receivedAmount } from '@/features/transactions/lib/transferLegs'
 
+import { paidForOf } from './paidFor'
+
 import type { Account, Transaction } from '@/types'
 
 function clampDay(year: number, month: number, day: number) {
@@ -163,7 +165,9 @@ export function getNextCycleRange(cutoffDay?: number | null, referenceDate = new
  *
  * Payments only count after `cycleEnd`. A payment made before the cutoff was
  * settling the *previous* statement — crediting it against this one would
- * double-count it and make the card look paid when it isn't.
+ * double-count it and make the card look paid when it isn't. The exception is
+ * a payment that names the charge it was for (paidFor.ts), an installment paid
+ * early: it counts on that charge's own statement, whenever it was made.
  *
  * @param account       A credit account row.
  * @param txs           Any transaction list; filtered by account here.
@@ -211,6 +215,18 @@ export function getCreditStatus<T extends Partial<Transaction>>(
      before this cycle opened. Both used to be discarded. */
   const priorCharges: T[] = []
   const priorPayments: T[] = []
+  /* Paid already, for charges not billed yet: held for their own bills, so
+     they take nothing off the one there is to pay now. */
+  const heldNextPayments: T[] = []
+  const heldLaterPayments: T[] = []
+  let heldNext = 0
+  let heldLater = 0
+  // Paid before this statement closed, for a charge on it.
+  let early = 0
+  // The parts of the payments above that stay ordinary ones, by when they were made.
+  let priorPaid = 0
+  let sincePaid = 0
+  const paidFor = paidForOf(name, txs)
 
   // Single pass. The previous copies of this ran three or four .filter()
   // sweeps over every transaction, per card, on every render.
@@ -243,25 +259,48 @@ export function getCreditStatus<T extends Partial<Transaction>>(
         // over billedTotal below for what that cost.
         priorCharges.push(tx)
       }
-    } else if (d > cycleEnd) {
+      continue
+    }
+
+    /* A payment counts for what reached the card. For a transfer from an
+       account in another currency that is its received leg, not the figure
+       that left the source - see features/transactions/lib/transferLegs.ts. An
+       inflow on the card (a refund) is in the card's own currency already. */
+    let rest = tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0)
+    const named = paidFor.get(tx)
+    if (named && named.at > cycleEnd.getTime()) {
+      rest -= named.amount
+      if (named.at <= nextCycleEnd.getTime()) {
+        heldNext += named.amount
+        heldNextPayments.push(tx)
+      } else {
+        heldLater += named.amount
+        heldLaterPayments.push(tx)
+      }
+      // All of it is for that charge: it is no part of any other bill.
+      if (rest < 0.005) continue
+    } else if (named && named.at >= cycleStart.getTime() && d <= cycleEnd) {
+      rest -= named.amount
+      early += named.amount
       payments.push(tx)
+      if (rest < 0.005) continue
+    }
+
+    if (d > cycleEnd) {
+      payments.push(tx)
+      sincePaid += rest
     } else {
       priorPayments.push(tx)
+      priorPaid += rest
     }
   }
 
   const sum = (arr: T[]) => arr.reduce((s, tx) => s + (tx.amount ?? 0), 0)
-  /* A payment counts for what reached the card. For a transfer from an
-     account in another currency that is its received leg, not the figure
-     that left the source - see features/transactions/lib/transferLegs.ts. An inflow on the card
-     (a refund) is in the card's own currency already. */
-  const paid = (arr: T[]) =>
-    arr.reduce((s, tx) => s + (tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0)), 0)
   const thisTotal = sum(thisCharges)
   const nextTotal = sum(nextCharges)
   const nextStatementTotal = sum(nextStatementCharges)
   const laterTotal = sum(laterCharges)
-  const totalPayments = paid(payments)
+  const totalPayments = sincePaid + early
 
   /* ── The carried balance ──────────────────────────────────────────────────
 
@@ -279,7 +318,11 @@ export function getCreditStatus<T extends Partial<Transaction>>(
      Nothing here needs a new field on a transaction or a new table. The rows
      were always right; only the window was wrong. */
   const billedTotal = sum(priorCharges) + thisTotal
-  const paidTotal = paid(priorPayments) + totalPayments
+  const paidTotal = priorPaid + totalPayments
+  /* What was already on the card when this statement opened its bill: money
+     paid over on the ones before. It comes off this one, so the page counts it
+     as paid - "Left to pay" went down by it while "paid" said nothing had been. */
+  const creditIn = Math.max(0, priorPaid - sum(priorCharges))
 
   /* Three states, where there used to be two.
 
@@ -309,11 +352,12 @@ export function getCreditStatus<T extends Partial<Transaction>>(
      billed, plus everything charged since the cutoff that has not been billed
      yet. Clamped at zero only at the very end, so an overpaid card offsets
      new charges instead of showing them at full value. */
-  const currentBalance = Math.max(0, carried + nextTotal)
+  const signedBalance = carried + nextTotal - heldNext - heldLater
+  const currentBalance = Math.max(0, signedBalance)
   /* The same, unclamped: below zero the card owes YOU - an overpayment's
      credit. "Balance used" cannot be negative, but net worth has to count
-     the credit, or overpaying a card by ₱3,000 made the ₱3,000 vanish. */
-  const signedBalance = carried + nextTotal
+     the credit, or overpaying a card by ₱3,000 made the ₱3,000 vanish.
+     That is `signedBalance`, above. */
 
   return {
     cycleStart,
@@ -326,12 +370,22 @@ export function getCreditStatus<T extends Partial<Transaction>>(
     payments,
     priorCharges,
     priorPayments,
+    heldNextPayments,
+    heldLaterPayments,
+    /** Paid early for a charge on the next statement, and for ones after it. */
+    heldNext,
+    heldLater,
+    /** Which charge each payment was for, where it says. */
+    paidFor,
     // nextTotal === nextStatementTotal + laterTotal, by construction.
     thisTotal,
     nextTotal,
     nextStatementTotal,
     laterTotal,
     totalPayments,
+    /** Of what is paid on this statement: from credit left by the ones before, and early for a charge on it. */
+    creditIn,
+    early,
     /* billedTotal/paidTotal are the running figures; `carried` is what they
        come to, signed - negative means the card owes YOU. */
     billedTotal,

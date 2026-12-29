@@ -32,6 +32,27 @@ export const CHANGELOG: Release[] = [
     items: RELEASE_NOTES.map(({ kind, title, desc }) => ({ kind, title, desc })),
   },
   {
+    version: '1.11.0',
+    date: '2026-12-29',
+    items: [
+      {
+        kind: 'fixed',
+        title: 'One balance per card',
+        desc: 'Backups and Ask Spendr now give the same card balance as its own page.',
+      },
+      {
+        kind: 'new',
+        title: 'Far over the limit',
+        desc: 'A card well past its limit now says so, in case a payment is missing.',
+      },
+      {
+        kind: 'improved',
+        title: 'Fuller backups',
+        desc: "More settings come back, and a card that doesn't add up is asked about.",
+      },
+    ],
+  },
+  {
     version: '1.10.3',
     date: '2026-12-25',
     items: [

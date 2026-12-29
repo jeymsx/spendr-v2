@@ -79,6 +79,7 @@ interface PayOverdraw {
   shortAmount?: number
   amount: number
   sourceAmount: number | null
+  forTxId?: string | null
   from: Account | null
 }
 
@@ -251,11 +252,13 @@ export default function AccountDetail() {
       amount,
       from,
       sourceAmount = null,
+      forTxId = null,
       force = false,
     }: {
       amount: number
       from: Account | null
       sourceAmount?: number | null
+      forTxId?: string | null
       force?: boolean
     }) => {
       if (!account || !from || !(amount > 0)) return
@@ -266,6 +269,7 @@ export default function AccountDetail() {
           fromName: from.name,
           amount,
           sourceAmount,
+          forTxId,
           allowOverdraw: force,
         })
         setPayOpen(false)
@@ -286,6 +290,7 @@ export default function AccountDetail() {
             shortAmount: err.amount,
             amount,
             sourceAmount,
+            forTxId,
             from,
           })
         } else {
@@ -641,7 +646,8 @@ export default function AccountDetail() {
         onSaveAnyway={() => {
           const p = payOverdraw
           setPayOverdraw(null)
-          if (p) handlePay({ amount: p.amount, from: p.from, sourceAmount: p.sourceAmount, force: true })
+          if (p)
+            handlePay({ amount: p.amount, from: p.from, sourceAmount: p.sourceAmount, forTxId: p.forTxId, force: true })
         }}
         accountName={payOverdraw?.accountName}
         balance={payOverdraw?.balance}

@@ -202,6 +202,7 @@ export const ACCOUNTS: HelpArticle[] = [
           'Open Accounts and tap the card.',
           'Under Last statement, press Make a payment. With nothing owed, press Pay early under Current cycle.',
           'Pick Statement, Minimum, Next statement or Full balance, or type your own amount.',
+          'Paying an installment early? Tap Paying for and pick the month.',
           'Check Paying from.',
           'Swipe to pay.',
         ],
@@ -213,7 +214,7 @@ export const ACCOUNTS: HelpArticle[] = [
         p: 'Recurring lists your card statements too, with what’s due. Press Pay there to open a transfer with the card and amount filled in.',
       },
       {
-        tip: 'Paid an installment off early? Press Pay early and pick Full balance, or type what you paid. It stays on the card as paid ahead and covers each statement as it closes, so those bills won’t ask again.',
+        tip: 'Paid an installment off early? Record one payment for each month, and pick that month under Paying for. Each one comes off its own bill. Without a month picked, the money covers the next bills in order.',
       },
     ],
     related: ['credit-card-statements', 'transfer-money', 'reminders'],

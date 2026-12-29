@@ -101,6 +101,9 @@ export interface SettlePart {
   syncId: string | null
   id?: number
   delta: number
+  /** On a card payment: the txId of the charge it was for, in place of a debt
+   *  (features/accounts/lib/paidFor.ts). */
+  txId?: string
 }
 
 /** A wallet, bank account, e-wallet or credit card. */

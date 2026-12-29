@@ -1,6 +1,7 @@
 import { bucketOf } from '@/features/accounts/lib/accountMeta'
 import { statementDueDate, upcomingDueDate } from '@/features/accounts/lib/creditBills'
 import { getCreditStatus } from '@/features/accounts/lib/creditCycle'
+import { paidForOf } from '@/features/accounts/lib/paidFor'
 import { receivedAmount } from '@/features/transactions/lib/transferLegs'
 
 import { addDays, dayOf, isoDay, startOfDay } from './days'
@@ -52,18 +53,22 @@ const isPayment = (t: Transaction, name: string): boolean =>
 /**
  * What is still owed on everything bought up to and including the day
  * `through`, less every payment since the start. The payment for a bill comes
- * after the day it closed, so payments of any date count.
+ * after the day it closed, so payments of any date count - but not one made for
+ * a charge dated later still, which is that charge's (accounts/lib/paidFor.ts).
  */
 export function owedThrough(name: string, transactions: readonly Transaction[], through: string): number {
   const last = dayOf(through)
   if (!last) return 0
   const end = addDays(last, 1).getTime()
+  const paidFor = paidForOf(name, transactions)
   let owed = 0
   for (const t of transactions) {
     if (isCharge(t, name)) {
       if (Date.parse(t.date) < end) owed += t.amount ?? 0
     } else if (isPayment(t, name)) {
+      const named = paidFor.get(t)
       owed -= t.type === 'transfer' ? receivedAmount(t) : (t.amount ?? 0)
+      if (named && named.at >= end) owed += named.amount
     }
   }
   return round2(owed)

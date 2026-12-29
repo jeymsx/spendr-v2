@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom'
 
 import { statementDueDate, paidAhead, nextBillLeft } from '@/features/accounts/lib/creditBills'
 import CategoryTile from '@/features/categories/components/CategoryTile'
-import { receivedAmount } from '@/features/transactions/lib/transferLegs'
 import { IconReceipt } from '@/shared/components/Icons'
 import { plural } from '@/shared/lib/plural'
 import Button from '@/shared/ui/Button'
@@ -105,6 +104,7 @@ export default function CreditSections({
     <StatementBody
       charges={credit.thisCharges}
       payments={credit.payments}
+      paid={credit.totalPayments}
       accountName={account.name}
       onSelect={onSelect}
       catMap={catMap}
@@ -115,6 +115,8 @@ export default function CreditSections({
   const currentBody = (
     <StatementBody
       charges={credit.nextStatementCharges}
+      payments={credit.heldNextPayments}
+      paid={credit.heldNext}
       accountName={account.name}
       onSelect={onSelect}
       catMap={catMap}
@@ -149,20 +151,25 @@ export default function CreditSections({
           {money(credit.stmtOutstanding)}
         </span>
       </div>
-      {/* What the statement asked for is what was owed when it closed -
-          this cycle's charges and anything carried from before - and
-          "paid" is what has gone in since. */}
+      {/* What the statement asked for is this cycle's charges and anything
+          left owing from before. "Paid" is all that has come off it: what has
+          gone in since it closed, and what was paid before it did. */}
       {(() => {
-        const asked = credit.stmtOutstanding + credit.totalPayments
+        const before = credit.creditIn + credit.early
+        const since = credit.totalPayments - credit.early
+        const paid = credit.creditIn + credit.totalPayments
+        const asked = credit.stmtOutstanding + paid
+        const words =
+          before <= EPS
+            ? `${money(paid)} paid`
+            : since <= EPS
+              ? `${money(before)} paid early`
+              : `${money(paid)} paid, ${money(before)} of it early`
         return (
           <>
-            <ProgressBar
-              className="mt-3"
-              value={asked > 0 ? (credit.totalPayments / asked) * 100 : 100}
-              fillClass="bg-primary"
-            />
+            <ProgressBar className="mt-3" value={asked > 0 ? (paid / asked) * 100 : 100} fillClass="bg-primary" />
             <div className="mt-1.5 flex items-baseline justify-between">
-              <span className="text-11 text-slate-400 dark:text-slate-500">{money(credit.totalPayments)} paid</span>
+              <span className="text-11 text-slate-400 dark:text-slate-500">{words}</span>
               <span className="text-11 text-slate-400 dark:text-slate-500">{money(asked)} total</span>
             </div>
           </>
@@ -330,6 +337,8 @@ export default function CreditSections({
       >
         <StatementBody
           charges={credit.laterCharges}
+          payments={credit.heldLaterPayments}
+          paid={credit.heldLater}
           accountName={account.name}
           onSelect={onSelect}
           catMap={catMap}
@@ -389,6 +398,8 @@ export function StatusPill({ status, partly = false }: StatusPillProps) {
 export interface StatementBodyProps {
   charges: DetailTx[]
   payments?: DetailTx[]
+  /** What those payments put toward it, which can be less than they came to. */
+  paid?: number
   accountName: string
   onSelect: (tx: DetailTx) => void
   catMap: Record<string, GlyphCategory>
@@ -402,14 +413,13 @@ export interface StatementBodyProps {
 export function StatementBody({
   charges,
   payments = [],
+  paid = 0,
   accountName,
   onSelect,
   catMap,
   money,
   empty,
 }: StatementBodyProps) {
-  // What reached the card: a transfer's received leg (features/transactions/lib/transferLegs.ts).
-  const paid = payments.reduce((s, tx) => s + (tx.type === 'transfer' ? receivedAmount(tx) : (tx.amount ?? 0)), 0)
   return (
     <>
       <Divider inset="row" />
