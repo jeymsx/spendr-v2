@@ -261,6 +261,9 @@ export default function SyncManager() {
      their names in the cloud - `*` for any - so a pull reads those and not
      every table. */
   const pullTables = useRef(new Set<string>())
+  /* The whole sync that is running, when one is: when it started, and the
+     waiting pulls it stands in for. */
+  const wholeSync = useRef<{ at: number; reads: Set<string> } | null>(null)
   const timers = useRef<{ pull: ReturnType<typeof setTimeout> | null; push: ReturnType<typeof setTimeout> | null }>({
     pull: null,
     push: null,
@@ -304,6 +307,19 @@ export default function SyncManager() {
        if this one does not finish. */
       const sent = new Set(dirty.current)
       dirty.current.clear()
+      /* A whole sync reads every table, so it answers any pull waiting to
+       start. Coming back to the app asks for both within a moment of each
+       other (the focus sync and onVisible, below), and each read the lot.
+       What is heard from here on is kept for a pull of its own, and what was
+       taken is handed back if this does not finish. A push of this device's
+       own changes takes nothing: it reads only the tables it sends. */
+      const reads = changes ? new Set<string>() : pullTables.current
+      if (!changes) {
+        pullTables.current = new Set()
+        if (timers.current.pull) clearTimeout(timers.current.pull)
+        timers.current.pull = null
+        wholeSync.current = { at: Date.now(), reads }
+      }
 
       if (!silent) {
         setStatus('syncing')
@@ -337,6 +353,10 @@ export default function SyncManager() {
         return true
       } catch (err) {
         for (const table of sent) dirty.current.add(table)
+        if (reads.size) {
+          for (const table of reads) pullTables.current.add(table)
+          followUp.current.pull = true
+        }
         /* Not a failure: nothing was sent or changed, and nothing will be until
          the sheet is answered. caughtUp stays false meanwhile, so the readers
          that wait for it - the reminder upload - wait for the answer too. */
@@ -359,6 +379,7 @@ export default function SyncManager() {
       } finally {
         syncingRef.current = false
         _syncLocked = false
+        wholeSync.current = null
         setSyncState({ syncing: false })
         followUpRef.current()
       }
@@ -603,7 +624,12 @@ export default function SyncManager() {
   useEffect(() => {
     if (!user?.id) return
     const onVisible = () => {
-      if (document.visibilityState === 'visible') schedulePull('*')
+      if (document.visibilityState !== 'visible') return
+      /* Some browsers give the window the focus before they say it is visible,
+         Safari among them. The sync that started has read nothing yet. */
+      const whole = wholeSync.current
+      if (whole && Date.now() - whole.at < PULL_WAIT) whole.reads.add('*')
+      else schedulePull('*')
     }
     /* Back online: a whole sync, both ways, since anything may have happened
        elsewhere. It is held to: one that fails, or finds another sync running
